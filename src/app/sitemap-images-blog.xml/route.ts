@@ -18,6 +18,7 @@
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
 import type { Prisma } from "../../../prisma/generated/client";
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -223,11 +224,11 @@ export async function compterPagesImagesBlog(): Promise<number> {
   }
 }
 
-export async function GET(): Promise<Response> {
-  return repondreImagesBlog(1);
+export async function GET(req?: Request): Promise<Response> {
+  return repondreImagesBlog(1, req);
 }
 
-export async function repondreImagesBlog(page: number): Promise<Response> {
+export async function repondreImagesBlog(page: number, req?: Request): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchArticles>>;
   try {
     rows = await fetchArticles(page);
@@ -286,10 +287,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

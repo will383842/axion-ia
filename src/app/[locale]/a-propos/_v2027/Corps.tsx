@@ -178,11 +178,13 @@ export async function CorpsAPropos2027() {
       {/* 3. La carte de France : le composant du site, les membres publiés seulement */}
       <Section fond="peche" id="carte" etiquette="t-carte">
         <div className="apr-carte-g">
-          {fiches.length > 0 ? (
-            <div className="apr-carte">
+          <div className="apr-carte">
+            {fiches.length > 0 ? (
               <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : null}
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
+          </div>
           <div className="apr-carte-t">
             <Titre niveau={2} id="t-carte" texte={CARTE.titre} />
             <p className="apr-liens">

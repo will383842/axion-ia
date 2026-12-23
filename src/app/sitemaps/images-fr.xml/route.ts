@@ -22,6 +22,7 @@
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
 import type { Prisma } from "../../../../prisma/generated/client";
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -198,11 +199,11 @@ export async function compterPagesImagesFr(): Promise<number> {
   return nombreDePages(retenir(await fetchPublishedImages()).length);
 }
 
-export async function GET(): Promise<Response> {
-  return repondreImagesFr(1);
+export async function GET(req?: Request): Promise<Response> {
+  return repondreImagesFr(1, req);
 }
 
-export async function repondreImagesFr(page: number): Promise<Response> {
+export async function repondreImagesFr(page: number, req?: Request): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
   try {
     rows = await fetchPublishedImages();
@@ -314,11 +315,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }

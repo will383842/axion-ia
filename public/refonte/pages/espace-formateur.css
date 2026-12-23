@@ -157,9 +157,9 @@
   }
   .p27 .ef-nav-d {
     display: block;
-    width: 248px;
+    width: 256px;
     flex: none;
-    padding: 28px 12px 28px 24px;
+    padding: 28px 8px 28px 24px;
   }
   .p27 .ef-nav-d a {
     display: flex;
@@ -197,6 +197,17 @@
   .p27 .ef-mn-in {
     max-width: 880px;
   }
+}
+/* Téléphone : 16 px pour le nom de l'espace et la déconnexion. */
+@media (max-width: 767px) {
+  .p27 .ef-lbl,
+  .p27 .ef-quit button {
+    font-size: 1rem;
+  }
+}
+/* Ordinateur : 14 px au moins. */
+.p27 .ef-lbl small {
+  font-size: 0.875rem;
 }
 .p27 .ef a:focus-visible,
 .p27 .ef button:focus-visible {

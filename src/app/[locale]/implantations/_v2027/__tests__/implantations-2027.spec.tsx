@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { horsCarte } from "../../../../../../tests/unit/refonte/outils/carte";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -165,13 +166,13 @@ describe("pages rendues", () => {
     }
   });
 
-  it("le hub porte la carte unique de la maquette (fond SVG + 13 repères-liens) ; Grenoble jamais citée", () => {
+  it("le hub porte la carte de France de référence (13 points-liens) ; Grenoble jamais citée", () => {
     const l = liens(hub);
-    // Maquette 37-implantations : treize repères-liens (un par région métropolitaine) sur un fond décoratif unique.
+    // Un point-lien par région métropolitaine, sur la même carte que l'accueil.
     const metropole = REGIONS.filter((x) => !estOutreMer(x.slug));
     expect(metropole).toHaveLength(13);
-    expect((hub.match(/class="imh-pin /g) ?? []).length).toBe(13);
-    expect((hub.match(/<img class="imh-carte-fond"/g) ?? []).length).toBe(1);
+    expect((hub.match(/data-carte-france-unique/g) ?? []).length).toBe(1);
+    expect((hub.match(/data-role="region"/g) ?? []).length).toBe(13);
     for (const r of metropole) {
       expect(
         l.filter((x) => x === `/fr/implantations/${r.slug}`).length,
@@ -179,13 +180,18 @@ describe("pages rendues", () => {
       ).toBeGreaterThanOrEqual(2);
       expect(hub).toContain(`aria-label="${r.nameFr.replaceAll("'", "&#x27;")}"`);
     }
-    // Les régions d'outre-mer ne sont pas citées sur le hub (maquette : pas de lien d'outre-mer).
-    for (const r of REGIONS.filter((x) => estOutreMer(x.slug)))
-      expect(l).not.toContain(`/fr/implantations/${r.slug}`);
+    // Les régions d'outre-mer ne sont citées que par les encarts de la carte commune, une fois chacune.
+    const horsDeLaCarte = liens(horsCarte(hub));
+    for (const r of REGIONS.filter((x) => estOutreMer(x.slug))) {
+      expect(horsDeLaCarte).not.toContain(`/fr/implantations/${r.slug}`);
+      expect(l.filter((x) => x === `/fr/implantations/${r.slug}`)).toHaveLength(1);
+    }
     expect(hub).not.toContain("Place libre");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
     for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain("imh-carte");
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain(
+        "data-carte-france-unique",
+      );
   });
 
   it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {

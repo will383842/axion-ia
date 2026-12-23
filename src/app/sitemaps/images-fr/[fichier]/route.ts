@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ fichier: string }> },
 ): Promise<Response> {
   const page = numeroDePage((await params).fichier);
   if (page === null || !decoupageActif()) return new Response("Not Found", { status: 404 });
-  return repondreImagesFr(page);
+  return repondreImagesFr(page, request);
 }
