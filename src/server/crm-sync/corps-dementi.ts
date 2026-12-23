@@ -71,7 +71,7 @@ export function construireCorpsDementi(entree: EntreeDementi): ResultatCorpsDeme
 }
 
 /** Le JSON objet de la réponse, ou un objet vide : rien d'autre n'en sort que des comparaisons. */
-function lireObjet(corps: string | null | undefined): { resultat?: unknown; error?: unknown } {
+function lireObjet(corps: string | null | undefined): { resultat?: unknown; erreur?: unknown } {
   try {
     const lu: unknown = JSON.parse(corps ?? "");
     return typeof lu === "object" && lu !== null ? lu : {};
@@ -82,7 +82,7 @@ function lireObjet(corps: string | null | undefined): { resultat?: unknown; erro
 
 /**
  * Classe la réponse du CRM. Ne rend QUE des codes fermés : le texte de la réponse ne sort pas.
- * Le code d'erreur est lu dans le champ `error`, comme pour l'ingestion (`CrmIngestResponse`).
+ * ⚠️ Ce canal nomme son code d'erreur `erreur`, et non `error` comme l'ingestion (`CrmIngestResponse`).
  */
 export function lireReponseDementi(
   statut: number,
@@ -96,7 +96,7 @@ export function lireReponseDementi(
   }
   if (statut === 409) return "fige";
   if (statut === 422)
-    return lireObjet(corps).error === "declaration_inconnue" ? "attendre_24h" : "fige";
+    return lireObjet(corps).erreur === "declaration_inconnue" ? "attendre_24h" : "fige";
   return "arret_du_passage";
 }
 
