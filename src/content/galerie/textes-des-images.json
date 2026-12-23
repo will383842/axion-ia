@@ -2679,7 +2679,6 @@
     "slug": "axion-ia-hero-ville-versailles-consultant-ia-formation-pme",
     "lignes": [
       "Versailles",
-      "L’IA au service de votre performance",
       "Formations",
       "Implémentations",
       "Audits en entreprises",
@@ -2964,7 +2963,8 @@
       "Développé par Anthropic",
       "Sécurisé, fiable et aligné",
       "Idéal pour la rédaction, l’analyse et l’automatisation de tâches"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
@@ -3324,7 +3324,8 @@
       "Système : Publication offre multi-plateformes auto → Collecte CV centralisée → Scoring et classement → Fiche candidat générée → Convocation automatique → CR entretien généré → Contrat rédigé auto",
       "RH : Validation shortlist → Conduit entretien → Décision finale → Signature",
       "Candidat : Postule → Reçoit confirmation auto → Reçoit convocation → Reçoit réponse personnalisée"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-reduction-dechets-viande-300-a-47-euros-reassort-ia-carre",
@@ -3771,7 +3772,6 @@
       "Organisation & plannings",
       "Traitement des documents (médical & administratif)",
       "Parcours patient",
-      "Efficacité & qualité des soins",
       "Axion-IA.com"
     ]
   },
