@@ -14,7 +14,28 @@ import { shingles } from "./plagiarism";
 export const SEUIL_PART_RECOPIEE = 0.3;
 const TAILLE_SUITE = 6;
 
-const sansBalises = (html: string): string => html.replace(/<[^>]+>/g, " ");
+const ACCENTS: Readonly<Record<string, string>> = {
+  acute: "\u0301",
+  grave: "\u0300",
+  circ: "\u0302",
+  uml: "\u0308",
+  cedil: "\u0327",
+  tilde: "\u0303",
+};
+
+/** Balises retirées et entités décodées : un flux RSS écrit souvent ses accents en entités. */
+const sansBalises = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(
+      /&([a-z])(acute|grave|circ|uml|cedil|tilde);/gi,
+      (_, lettre: string, accent: string) => lettre + ACCENTS[accent.toLowerCase()]!,
+    )
+    .replace(/&#(x[0-9a-f]{1,5}|[0-9]{1,6});/gi, (_, code: string) =>
+      String.fromCodePoint(Number(code[0]?.toLowerCase() === "x" ? `0${code}` : code)),
+    )
+    .replace(/&[a-z]+;/gi, " ")
+    .normalize("NFC");
 
 /** Part, entre 0 et 1, des suites de 6 mots de l'article qui figurent dans la source. */
 export function partRecopiee(article: string, source: string): number {

@@ -121,3 +121,18 @@ describe("SUJ-S2 et S5 : nouveaux mots-clés", () => {
     expect(allume).toHaveLength(ALL_KEYWORD_SEEDS.length + KW_S5_PROBLEMES.length);
   });
 });
+
+describe("SUJ-S2 : la préférence n'enferme pas le tirage (relecture 381)", () => {
+  it.each(["vs_comparator", "what_is_x"])(
+    "%s : un mot-clé adapté déjà pris récemment repasse dans l'ordre habituel",
+    async (contentType) => {
+      vi.stubEnv("SUJETS_MOTCLE_PAR_TYPE_ENABLED", "true");
+      await selectKeywordRich({ vertical: "audits", contentType });
+      const preference = sql().split("ORDER BY")[1]!.split("c.cluster_last")[0]!;
+      const criteres = preference.match(/CASE WHEN/g)!.length;
+      expect(preference.match(/k\.last_used_at IS NULL OR k\.last_used_at </g)).toHaveLength(
+        criteres,
+      );
+    },
+  );
+});

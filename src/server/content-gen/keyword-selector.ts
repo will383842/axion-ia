@@ -184,16 +184,19 @@ const TYPES_DEFINITION: ReadonlySet<string> = new Set(["what_is_x", "glossary_te
 /**
  * Premier critère de tri du vivier quand `SUJETS_MOTCLE_PAR_TYPE_ENABLED` est allumé (ÉTEINT par
  * défaut). Une préférence, pas un filtre : faute de mot-clé adapté, l'ordre habituel s'applique.
+ * Seuls les mots-clés adaptés non pris depuis 90 jours passent devant : sinon les quelques mêmes
+ * seraient retirés sans fin (dont les sujets déjà visés, consommés puis écartés).
  */
 function ordreParType(contentType: string | undefined): Prisma.Sql {
   if (process.env.SUJETS_MOTCLE_PAR_TYPE_ENABLED !== "true" || !contentType) return Prisma.empty;
   const intentions = INTENTIONS_PAR_TYPE[contentType];
   if (!intentions) return Prisma.empty;
+  const libre = Prisma.sql`(k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days')`;
   const definition = TYPES_DEFINITION.has(contentType)
-    ? Prisma.sql`CASE WHEN k.term ILIKE 'qu''est-ce%' THEN 0 ELSE 1 END,`
+    ? Prisma.sql`CASE WHEN k.term ILIKE 'qu''est-ce%' AND ${libre} THEN 0 ELSE 1 END,`
     : Prisma.empty;
   return Prisma.sql`${definition}
-                 CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) THEN 0 ELSE 1 END,`;
+                 CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) AND ${libre} THEN 0 ELSE 1 END,`;
 }
 
 /**

@@ -53,3 +53,12 @@ describe("part de texte recopiée d'une actualité (6 mots consécutifs)", () =>
     expect(barriereActualitePartPropre({ ...base, source: undefined, env: ALLUME })).toBeNull();
   });
 });
+
+describe("partRecopiee : entités HTML du flux RSS (relecture 381)", () => {
+  it("une copie reste une copie quand la source écrit ses accents en entités", () => {
+    const article = "<p>L’été dernier, l'équipe a présenté un modèle très économe à Rennes.</p>";
+    const source =
+      "L&rsquo;&eacute;t&#233; dernier,&nbsp;l&#39;&eacute;quipe a pr&#xE9;sent&eacute; un mod&egrave;le tr&egrave;s &eacute;conome &agrave; Rennes.";
+    expect(partRecopiee(article, source)).toBe(1);
+  });
+});
