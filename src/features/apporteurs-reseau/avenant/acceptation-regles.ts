@@ -148,9 +148,9 @@ export function cleAvenantApporteur(
   apporteurId: string,
   sha256: string,
   at: Date,
-  /** « 2.11 » : clé `avenant-2.11-…`, distincte de celle du n° 1. Absent ou autre : la clé d'avant. */
+  /** « 2.11 » ou « 2.12 » : clé `avenant-<version>-…`, distincte de celle du n° 1. Absent ou autre : la clé d'avant. */
   versionCible?: string,
 ): string {
-  const v = versionCible === "2.11" ? "2.11" : "2.8";
+  const v = versionCible === "2.12" || versionCible === "2.11" ? versionCible : "2.8";
   return `apporteurs/${apporteurId}/avenant-${v}-${at.getTime()}-${sha256.slice(0, 8)}.pdf`;
 }

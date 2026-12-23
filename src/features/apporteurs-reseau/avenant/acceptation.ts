@@ -30,7 +30,9 @@ import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
 import { empreinte, texteDuContrat } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { JETON_EMPRUNT } from "../emprunt/jeton-emprunt";
@@ -57,6 +59,11 @@ import {
   VERSIONS_SIGNEES_AVENANT_2_11,
   remplirTexteAvenant2_11,
 } from "./texte-avenant-2-11";
+import {
+  CASES_AVENANT_2_12,
+  VERSIONS_SIGNEES_AVENANT_2_12,
+  remplirTexteAvenant2_12,
+} from "./texte-avenant-2-12";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -101,13 +108,21 @@ export function remplirAvenantAccepte(
     texteAvenant: string;
     versionDepart: string;
     texteContratSha256: string;
-    /** « 2.11 » : avenant n° 2 (`remplirTexteAvenant2_11`). Absent ou autre : avenant n° 1, comme avant. */
+    /**
+     * « 2.11 » : avenant n° 2 (`remplirTexteAvenant2_11`) ; « 2.12 » : n° 3 (`remplirTexteAvenant2_12`). Absent ou
+     * autre : avenant n° 1, comme avant.
+     */
     versionCible?: string;
     /**
      * Avenant n° 2 d'un apporteur dont l'avenant n° 1 est en vigueur : sa ligne enregistrée (version signée d'alors, date
      * d'enregistrement). Absent : l'avenant n° 1 n'est pas en vigueur, rendu inchangé.
      */
     avenantUn?: { versionDepart: string; enregistreAt: Date } | null;
+    /**
+     * Avenant n° 3 d'un apporteur passé en 2.11 par l'avenant n° 2 : la version SIGNÉE et la date
+     * d'enregistrement du n° 2. Absent : signataire direct de la 2.11.
+     */
+    avenantDeux?: { versionSignee: string; enregistreAt: Date } | null;
   },
   maintenant: Date,
   /**
@@ -125,6 +140,11 @@ export function remplirAvenantAccepte(
     avenant.avenantUn.versionDepart !== avenant.versionDepart
       ? avenant.avenantUn
       : null;
+  // Avenant n° 3 : passé en 2.11 par le n° 2, le texte dit la version signée ET la portée.
+  const porteeDeux =
+    avenant.versionCible === CONTRAT_VERSION_2_12 && avenant.avenantDeux
+      ? avenant.avenantDeux
+      : null;
   const valeurs: ValeursAvenant2_8 = {
     apporteurPartie: v.denomination ?? identite,
     apporteurStatut: libelleStatut(v.statutJuridique),
@@ -136,9 +156,11 @@ export function remplirAvenantAccepte(
     apporteurRepresentant: v.denomination ? `, représentée par ${identite}` : "",
     // Signé avant la 2.8 puis porté à la version en vigueur par l'avenant n° 1 : le texte dit les deux, avec la date
     // d'effet du n° 1 ; la date de contresignature et l'empreinte restent celles du contrat SIGNÉ.
-    versionSignee: portee
-      ? `${portee.versionDepart}, portée à la version ${avenant.versionDepart} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(portee.enregistreAt)}`
-      : avenant.versionDepart,
+    versionSignee: porteeDeux
+      ? `${porteeDeux.versionSignee}, portée à la version ${avenant.versionDepart} par l'avenant n° 2 ayant pris effet le ${dateFrancaise(porteeDeux.enregistreAt)}`
+      : portee
+        ? `${portee.versionDepart}, portée à la version ${avenant.versionDepart} par l'avenant n° 1 ayant pris effet le ${dateFrancaise(portee.enregistreAt)}`
+        : avenant.versionDepart,
     dateContresignature: dateFrancaise(dossier.signeParSocieteAt ?? maintenant),
     // La preuve cite l'empreinte du contrat signé. Un dossier sans contresignature archivée
     // (donnée ancienne) garde une mention explicite plutôt qu'un champ vide.
@@ -170,6 +192,24 @@ export function remplirAvenantAccepte(
     );
     return { texte: texte2, sha256: sha256Texte(texte2) };
   }
+  if (avenant.versionCible === CONTRAT_VERSION_2_12) {
+    const { contrat2_8Sha256, ...reste } = valeurs;
+    if (porteeDeux) {
+      // Même contrôle que `remplirTexteAvenant2_12`, sur la version EN VIGUEUR.
+      if (!VERSIONS_SIGNEES_AVENANT_2_12.includes(avenant.versionDepart))
+        throw new Error("Avenant n° 3 réservé aux contrats en version 2.11");
+      const texteP = remplirTexteAvenant2_8(
+        valeurs,
+        avenant.texteAvenant.replace("{{CONTRAT_JOINT_SHA256}}", "{{CONTRAT_2_8_SHA256}}"),
+      );
+      return { texte: texteP, sha256: sha256Texte(texteP) };
+    }
+    const texte3 = remplirTexteAvenant2_12(
+      { ...reste, contrat2_12Sha256: contrat2_8Sha256 },
+      avenant.texteAvenant,
+    );
+    return { texte: texte3, sha256: sha256Texte(texte3) };
+  }
   const texte = remplirTexteAvenant2_8(valeurs, avenant.texteAvenant);
   return { texte, sha256: sha256Texte(texte) };
 }
@@ -184,6 +224,51 @@ export async function lireAvenantUnEnVigueur(apporteurId: string) {
   return ligne?.enregistreAt
     ? { versionDepart: ligne.versionDepart, enregistreAt: ligne.enregistreAt }
     : null;
+}
+
+/**
+ * L'avenant n° 2 (2.11) par lequel l'apporteur est passé en 2.11, ou `null` (signataire direct). Lit le DERNIER
+ * avenant enregistré (celui qui porte la 2.11) et le PREMIER, dont la version de départ est la version signée.
+ */
+export async function lireAvenantDeuxEnVigueur(apporteurId: string) {
+  const lignes = await prisma.apporteurAvenant.findMany({
+    where: { apporteurId, statut: "enregistre" },
+    orderBy: { numero: "asc" },
+    select: { versionDepart: true, versionCible: true, enregistreAt: true },
+  });
+  const dernier = lignes.at(-1);
+  if (!dernier?.enregistreAt || dernier.versionCible !== CONTRAT_VERSION_2_11) return null;
+  return {
+    versionSignee: lignes[0]!.versionDepart,
+    enregistreAt: dernier.enregistreAt,
+  };
+}
+
+/** Ce qui distingue les avenants n° 2 et n° 3 à l'acceptation ; `null` : avenant n° 1. */
+function choixDe(versionCible: string | undefined) {
+  if (versionCible === CONTRAT_VERSION_2_11) {
+    return {
+      contrat: CONTRAT_V2_11_MARKDOWN,
+      cases: CASES_AVENANT_2_11,
+      actif: contrat2_11Actif,
+      messageCases: LIBELLE_REFUS_AVENANT.cases_2_11,
+      avecAvenantPrecedent: async (a: { apporteurId: string }) => ({
+        avenantUn: await lireAvenantUnEnVigueur(a.apporteurId),
+      }),
+    };
+  }
+  if (versionCible === CONTRAT_VERSION_2_12) {
+    return {
+      contrat: CONTRAT_V2_12_MARKDOWN,
+      cases: CASES_AVENANT_2_12,
+      actif: contrat2_12Actif,
+      messageCases: LIBELLE_REFUS_AVENANT.cases,
+      avecAvenantPrecedent: async (a: { apporteurId: string }) => ({
+        avenantDeux: await lireAvenantDeuxEnVigueur(a.apporteurId),
+      }),
+    };
+  }
+  return null;
 }
 
 export async function deciderAvenant(e: {
@@ -218,10 +303,10 @@ export async function deciderAvenant(e: {
     where: { apporteurId: dossier.id },
     orderBy: { numero: "desc" },
   });
-  // Aucun avenant, ou un avenant retiré : rien à accepter. Avenant n° 2 (2.11) alors que l'interrupteur du contrat
-  // 2.11 est éteint : rien à accepter non plus (aucune réponse n'est écrite).
-  const deux = avenant?.versionCible === CONTRAT_VERSION_2_11;
-  if (!avenant || avenant.statut === "retire" || (deux && !contrat2_11Actif())) {
+  // Aucun avenant, ou un avenant retiré : rien à accepter. Avenant n° 2 ou n° 3 alors que l'interrupteur de son
+  // contrat est éteint : rien à accepter non plus (aucune réponse n'est écrite).
+  const choix = choixDe(avenant?.versionCible);
+  if (!avenant || avenant.statut === "retire" || (choix && !choix.actif())) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.rien_a_accepter };
   }
   // Idempotence : un double clic ne réécrit jamais (le statut est déjà la décision).
@@ -248,16 +333,16 @@ export async function deciderAvenant(e: {
   const maintenant = e.maintenant ?? new Date();
 
   if (e.decision === "accepte") {
-    // Avenant n° 2 : les quatre cases de l'article 5, trois obligatoires ; la quatrième (page et photo) est
-    // facultative, et son absence ne change rien à l'avenant. Contrôle refait ICI, jamais confié au navigateur.
-    const cases = deux
-      ? casesConnuesDe(CASES_AVENANT_2_11, [...e.cases])
+    // Avenants n° 2 et n° 3 : les cases de leur article 5 (seules les obligatoires comptent). Contrôle refait ICI,
+    // jamais confié au navigateur.
+    const cases = choix
+      ? casesConnuesDe(choix.cases, [...e.cases])
       : casesConnuesAvenant([...e.cases]);
-    if (deux ? !obligatoiresCochees(CASES_AVENANT_2_11, cases) : !casesCompletesAvenant(cases)) {
+    if (choix ? !obligatoiresCochees(choix.cases, cases) : !casesCompletesAvenant(cases)) {
       return {
         ok: false,
         raison: "refus",
-        message: deux ? LIBELLE_REFUS_AVENANT.cases_2_11 : LIBELLE_REFUS_AVENANT.cases,
+        message: choix ? choix.messageCases : LIBELLE_REFUS_AVENANT.cases,
       };
     }
     // Aucun contrat ni commission sans SIREN actif : entreprise fermée au registre (sans justificatif récent)
@@ -279,9 +364,9 @@ export async function deciderAvenant(e: {
     if (!empreintesEgales(e.empreinteLue, avenant.texteAvenantSha256)) {
       return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
-    // Le texte 2.8 proposé est figé par son empreinte : si le contrat déployé a changé
+    // Le texte du contrat proposé est figé par son empreinte : si le contrat déployé a changé
     // depuis la proposition, l'apporteur accepterait un autre texte que celui annoncé.
-    const contratDeploye = deux ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
+    const contratDeploye = choix ? choix.contrat : CONTRAT_V2_MARKDOWN;
     if (!empreintesEgales(avenant.texteContratSha256, empreinte(contratDeploye))) {
       return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
@@ -293,18 +378,21 @@ export async function deciderAvenant(e: {
     try {
       rempli = remplirAvenantAccepte(
         dossier,
-        deux ? { ...avenant, avenantUn: await lireAvenantUnEnVigueur(dossier.id) } : avenant,
+        choix
+          ? { ...avenant, ...(await choix.avecAvenantPrecedent({ apporteurId: dossier.id })) }
+          : avenant,
         maintenant,
       );
-      // Avenant n° 2 : le contrat 2.11 joint est LISIBLE (sans champ `{{…}}`) ; son texte rempli est figé dans la
+      // Avenants n° 2 et n° 3 : le contrat joint est LISIBLE (sans champ `{{…}}`) ; son texte rempli est figé dans la
       // preuve, à côté de l'empreinte du modèle (celle que la personne a vue et que l'on vérifie plus haut).
-      if (deux) {
+      if (choix) {
         const texte = texteDuContrat(
           valeursDuContrat(dossier, maintenant),
           avenant.versionCible,
-          CONTRAT_V2_11_MARKDOWN,
+          choix.contrat,
         );
-        if (texte.includes("{{")) throw new Error("Contrat 2.11 : champ non rempli");
+        if (texte.includes("{{"))
+          throw new Error(`Contrat ${avenant.versionCible} : champ non rempli`);
         contratRempli = { texte, sha256: sha256Texte(texte) };
       }
     } catch (err) {
@@ -315,7 +403,7 @@ export async function deciderAvenant(e: {
     }
     const preuve: PreuveAvenant = {
       cases,
-      ...(deux ? { casesDetail: detailDesCases(CASES_AVENANT_2_11, cases) } : {}),
+      ...(choix ? { casesDetail: detailDesCases(choix.cases, cases) } : {}),
       ipHash: e.ipHash,
       navigateur: resumerNavigateur(e.userAgent),
       accepteAt: maintenant.toISOString(),
@@ -336,7 +424,7 @@ export async function deciderAvenant(e: {
       versionCible: avenant.versionCible,
       preuve,
     });
-    const pdfCle = deux
+    const pdfCle = choix
       ? cleAvenantApporteur(
           dossier.id,
           avenant.texteAvenantSha256,
