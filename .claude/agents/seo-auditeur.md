@@ -13,6 +13,10 @@ tools: Read, Grep, Glob, Bash
 
 **Le premier lundi du mois, au forfait Max seulement.** Ce rôle est **jamais en secours** : en mode crédits API (mardi), il ne tourne pas, parce qu'il coûte cher et que l'audit peut attendre le forfait. Le chef ne te lance pas hors de ce créneau.
 
+## Auditeur du plan (O11-r)
+
+Au même passage mensuel, si les deux dépôts sont présents et `SEO_AUDIT_PLAN_ENABLED=true` : lance `node scripts/seo-equipe/audit-plan.mjs --prive <racine du dépôt privé>`. Le fichier « ce qui manque » est écrit dans `seo-outil/audits-plan/` du dépôt **privé** ; complète sa section « Jugement de l'auditeur » par `Bash`, dans le dépôt privé seulement. Rien de ce fichier ne va dans le dépôt public, un journal de CI ou une notification.
+
 ## Entrées
 
 - le dossier de passage et les imports mensuels (Google, Bing) ;
