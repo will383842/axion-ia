@@ -38,6 +38,13 @@
  *
  * Idempotente : un second appel avec les mêmes valeurs ne crée rien.
  *
+ * ## L'identité de salutation suit le nom
+ *
+ * Civilité, prénom et nom de famille appartiennent au NOM. Quand le nom change
+ * (casse, accents et espaces ne comptent pas), ceux de l'ancien nom ne sont pas
+ * gardés : chaque champ non transmis est vidé, et la salutation retombe sur
+ * « Bonjour, » plutôt que de nommer quelqu'un d'autre.
+ *
  * ⚠️ Module NEUTRE (ni `server-only`, ni Next) : il reçoit sa transaction, il
  * est appelé par la porte de création, par `updateClientAction`, et par le
  * script de reprise des contacts.
@@ -80,6 +87,8 @@ export interface ContactFacturationResultat {
   readonly contactId: string | null;
   /** Une personne a été créée. */
   readonly cree: boolean;
+  /** L'adresse a changé mais pas le nom du contact : à faire vérifier par l'admin. */
+  readonly nomAVerifier?: true;
 }
 
 function texteOuNull(v: string | null | undefined): string | null | undefined {
@@ -243,6 +252,17 @@ export async function definirContactFacturation(
   });
   if (fiche === null) throw new Error("contact de facturation : fiche client introuvable");
 
+  const ordreLibre = entree.nomCorrige === true;
+  const autreNom = (avant: string, apres: string): boolean =>
+    avant.trim() !== apres && !memeNom(avant, apres, ordreLibre);
+  const emailChange =
+    typeof email === "string" &&
+    email !== (fiche.contactEmail ? normalizeEmail(fiche.contactEmail) : null);
+  const signalement = (nomApres: string | null): { nomAVerifier?: true } =>
+    emailChange && fiche.contactNom && nomApres && !autreNom(fiche.contactNom, nomApres)
+      ? { nomAVerifier: true }
+      : {};
+
   const actuel = await tx.clientContact.findFirst({
     where: { clientId: entree.clientId, estContactFacturation: true },
     select: PERSONNE_CHOISIE,
@@ -285,7 +305,10 @@ export async function definirContactFacturation(
     // Aucune personne à créer (fiche d'avant le dossier client, pas encore
     // reprise) : on applique quand même ce qui est demandé sur la copie —
     // effacer une adresse fautive doit toujours être possible.
+    // Nom effacé : l'identité de l'ancien contact part avec lui.
+    const nomEfface = nom === null && !!fiche.contactNom;
     const copie = {
+      ...(nomEfface ? { contactCivilite: null, contactPrenom: null, contactNomFamille: null } : {}),
       ...(email !== undefined ? { contactEmail: email } : {}),
       ...(nom === null ? { contactNom: null } : {}),
       ...(telephone !== undefined ? { contactTelephone: telephone } : {}),
@@ -297,7 +320,7 @@ export async function definirContactFacturation(
     if (Object.keys(copie).length > 0) {
       await tx.client.update({ where: { id: entree.clientId }, data: copie });
     }
-    return { contactId: null, cree: false };
+    return { contactId: null, cree: false, ...signalement(nom === null ? null : fiche.contactNom) };
   }
 
   // Un seul contact de facturation par fiche (index partiel) : on retire
@@ -331,7 +354,9 @@ export async function definirContactFacturation(
     // Première personne de la fiche : pour chaque champ non transmis, elle reprend
     // celui de la fiche (comme `fonction` et `telephone`). Une personne qui en
     // REMPLACE une autre n'hérite jamais de l'identité de l'ancienne.
-    const reprise = actuel === null;
+    const reprise =
+      actuel === null &&
+      !(typeof nom === "string" && fiche.contactNom && autreNom(fiche.contactNom, nom));
     const identiteCreation = {
       civilite:
         civilite !== undefined ? civilite : reprise ? (fiche.contactCivilite ?? null) : null,
@@ -351,6 +376,10 @@ export async function definirContactFacturation(
       });
     }
   } else {
+    // Le nom d'une personne déjà nommée change : l'identité non retransmise est
+    // celle de l'ancien nom. « Nom à compléter » n'est pas un nom.
+    const renommee =
+      typeof nom === "string" && cible.nom !== NOM_A_COMPLETER && autreNom(cible.nom, nom);
     cible = await tx.clientContact.update({
       where: { id: cible.id },
       data: {
@@ -358,7 +387,13 @@ export async function definirContactFacturation(
         ...(typeof nom === "string" && nom !== cible.nom ? { nom } : {}),
         ...(telephone !== undefined ? { telephone } : {}),
         ...(fonction !== undefined ? { fonction } : {}),
-        ...identite,
+        ...(renommee
+          ? {
+              civilite: civilite ?? null,
+              prenom: prenom ?? null,
+              nomFamille: nomFamille ?? null,
+            }
+          : identite),
       },
       select: PERSONNE_CHOISIE,
     });
@@ -399,5 +434,9 @@ export async function definirContactFacturation(
     },
   });
 
-  return { contactId: cible.id, cree };
+  return {
+    contactId: cible.id,
+    cree,
+    ...signalement(cible.nom === NOM_A_COMPLETER ? null : cible.nom),
+  };
 }
