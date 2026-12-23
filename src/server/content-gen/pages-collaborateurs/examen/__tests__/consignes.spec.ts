@@ -327,7 +327,7 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
       "Le consentement à l'image n'est pas enregistré.",
     );
     expect(phraseDeRaison("photo_a_valider")).toBe(
-      "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+      "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
     );
     expect(phraseDeRaison("refus_page")).toBe("La personne a dit ne pas souhaiter de page.");
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");

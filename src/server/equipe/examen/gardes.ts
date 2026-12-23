@@ -36,7 +36,7 @@ export interface EtatGardes {
   readonly textesPage: ReadonlyArray<string>;
   /** Tout ce que la page affiche, avec le nom du champ : lu par la protection de la personne seulement. */
   readonly textesAffiches?: ReadonlyArray<TexteAffiche>;
-  /** Ville propre de la fiche (« Grenoble » n'est interdit que hors de la ville propre). */
+  /** Ville propre de la fiche. */
   readonly villePropre: string | null;
 }
 

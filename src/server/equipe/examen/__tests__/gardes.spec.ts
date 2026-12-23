@@ -43,7 +43,7 @@ const DECLENCHEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
   coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
-  mot_interdit: { textesPage: ["Camille connaît bien Grenoble"] },
+  mot_interdit: { textesPage: ["Camille travaille ici depuis 2023"] },
   mention_ia: { textesPage: ["Texte généré par IA"] },
   prix: { textesPersonne: ["Une journée à 1 490 € HT."] },
 };
@@ -116,8 +116,8 @@ describe("étage 0 · les interdits", () => {
     }
   });
 
-  it("mot interdit : seuls les interdits durs bloquent (Grenoble, générée par IA)", () => {
-    for (const t of ["Je connais bien Grenoble", "Page générée par IA"]) {
+  it("mot interdit : seuls les interdits durs bloquent (depuis 2023, générée par IA)", () => {
+    for (const t of ["Je travaille ici depuis 2023", "Page générée par IA"]) {
       const r = gardesLegales(propre({ textesPersonne: [t], villePropre: "Lyon" }));
       expect(r.ok).toBe(false);
       if (!r.ok) expect(r.codes).toContain("mot_interdit");
@@ -140,13 +140,13 @@ describe("étage 0 · les interdits", () => {
     );
   });
 
-  it("Grenoble n'est interdit que hors de la ville propre", () => {
+  it("Grenoble (siège) ne bloque sur aucune fiche", () => {
     const t = ["Je connais bien Grenoble."];
-    const hors = gardesLegales(propre({ textesPersonne: t, villePropre: "Lyon" }));
-    expect(hors.ok).toBe(false);
-    expect(gardesLegales(propre({ textesPersonne: t, villePropre: "Grenoble" }))).toEqual({
-      ok: true,
-    });
+    for (const villePropre of ["Lyon", "Grenoble", null]) {
+      expect(gardesLegales(propre({ textesPersonne: t, textesPage: t, villePropre }))).toEqual({
+        ok: true,
+      });
+    }
   });
 
   it("les codes sont rendus dans l'ordre de la liste fermée", () => {

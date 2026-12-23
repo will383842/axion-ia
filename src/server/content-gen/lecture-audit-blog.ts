@@ -36,7 +36,7 @@ export interface TraficGsc {
 export interface AuditBlogCharge {
   readonly resultat: ResultatAudit;
   readonly totalPublies: number;
-  /** Trafic par id d'article, pour les listes « Grenoble » et « très courts ». */
+  /** Trafic par id d'article, pour la liste « très courts ». */
   readonly trafic: ReadonlyMap<string, TraficGsc>;
   /** `false` : Search Console n'a rien répondu (identifiants absents ou erreur). */
   readonly gscDisponible: boolean;
@@ -189,7 +189,7 @@ export async function chargerAuditBlog(): Promise<AuditBlogCharge> {
   // `server/qualiopi/config/financing.ts` (divulgation fermée) est la règle de
   // l'audit, et lire ce réglage exigerait d'importer le domaine Qualiopi.
   const resultat = auditerArticles(entrees, { financementPublicAutorise: false });
-  const aMesurer = [...resultat.grenoble, ...resultat["tres-courts"]];
+  const aMesurer = resultat["tres-courts"];
   const { trafic, disponible } =
     aMesurer.length > 0
       ? await lireTraficGsc(aMesurer)

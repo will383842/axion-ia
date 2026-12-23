@@ -21,26 +21,13 @@ describe("gardes de contenu (§3.6)", () => {
     expect(controlerContenu(publicationValide(), REGLAGES)).toEqual([]);
   });
 
-  it("« Grenoble » refusé, quelle que soit la casse, dans n'importe quel champ", () => {
-    expect(regles({ titre: "Automatiser ses relances depuis GRENOBLE en une heure" })).toContain(
-      "grenoble",
-    );
+  it("« Grenoble » (siège) n'est plus refusé, dans aucun champ", () => {
     expect(
-      regles({
-        questions: [
-          {
-            question: "Faut-il être à Grenoble pour commencer ?",
-            reponse: "Non, la méthode fonctionne partout, à distance comme sur place.",
-          },
-          {
-            question: "Combien de relances au maximum ?",
-            reponse:
-              "Deux ou trois relances espacées suffisent dans la plupart des cas rencontrés.",
-          },
-        ],
-      }),
-    ).toContain("grenoble");
-    expect(regles({ transcription: "bonjour de grenoble" })).toContain("grenoble");
+      regles({ titre: "Automatiser ses relances depuis GRENOBLE en une heure" }),
+    ).not.toContain("grenoble");
+    expect(
+      regles({ transcription: "bonjour de grenoble, nous intervenons partout en France" }),
+    ).toEqual([]);
   });
 
   it("« aucun gain garanti » refusé", () => {
@@ -107,10 +94,10 @@ describe("gardes de contenu (§3.6)", () => {
 
   it("chaque violation nomme le champ fautif", () => {
     const v = controlerContenu(
-      publicationValide({ titre: "Relances à Grenoble pour les petites équipes" }),
+      publicationValide({ titre: "Relances sans gain garanti : aucun gain garanti" }),
       REGLAGES,
     );
-    expect(v).toEqual([{ regle: "grenoble", champ: "titre" }]);
+    expect(v).toEqual([{ regle: "aucun_gain_garanti", champ: "titre" }]);
   });
 });
 
