@@ -180,10 +180,12 @@ describe("rendu du corps", () => {
     ).toContain("mt-route-n mt-route-n-fin");
   });
 
-  it("deux boutons d'appel au plus, tous vers /fr/appel avec depuis", () => {
-    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+  it("deux boutons d'appel au plus, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {
+    const html = rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels.length).toBeLessThanOrEqual(2);
-    for (const a of appels) expect(a).toBe("/fr/appel?depuis=methodologie");
+    for (const a of appels) expect(a).toBe("/fr/appel");
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=methodologie"');
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", () => {

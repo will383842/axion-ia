@@ -18,7 +18,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. Rien n'est envoyé sans votre accord. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",
@@ -46,7 +46,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. Rien n'est envoyé sans votre accord. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",
@@ -122,7 +122,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : calculer son seuil de rentabilité en clair. Charges fixes d'un côté, marge sur coûts variables de l'autre, et le chiffre d'affaires à partir duquel l'activité couvre ses coûts. L'IA prépare les chiffres et le tableau de calcul, le dirigeant valide chaque chiffre retenu.",
+      "Informer : calculer son seuil de rentabilité en clair. Charges fixes d'un côté, marge sur coûts variables de l'autre, et le chiffre d'affaires à partir duquel l'activité couvre ses coûts. Chaque chiffre retenu est validé par le dirigeant.",
     liensInternes: [
       "/fr/implementation/par-fonction/donnees-pilotage",
       "/fr/implementation/par-fonction/administratif",

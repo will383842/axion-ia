@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { choisirQuestionsLiees, type QuestionCandidate } from "../questions-liees";
+import { choisirQuestionsLiees, lireVilles, type QuestionCandidate } from "../questions-liees";
 
 const angers = {
   slug: "ia-angers-facturation",
@@ -103,11 +103,13 @@ describe("choisirQuestionsLiees", () => {
     expect(avecLesBons(tours)).toContain("tours");
   });
 
-  it("exclut « Grenoble » et « grenoblois(es) » hors page Grenoble", () => {
-    for (const mot of ["à Grenoble", "pour un cabinet grenoblois", "pour les PME grenobloises"]) {
-      const local = candidat("local", titre, `Comment relancer ses devis ${mot} ?`);
-      expect(avecLesBons(local)).toEqual(bons);
+  it("« grenoblois(es) » n'est plus une ville réservée, et Grenoble suit la règle commune des villes", () => {
+    for (const mot of ["pour un cabinet grenoblois", "pour les PME grenobloises"]) {
+      const lu = lireVilles(`Comment relancer ses devis ${mot} ?`);
+      expect([...lu.villes]).toEqual([]);
+      expect(lu.reste).toMatch(/grenobl/i);
     }
+    expect([...lireVilles("Comment relancer ses devis à Grenoble ?").villes]).toEqual(["grenoble"]);
   });
 
   it("garde Grenoble sur la page dont le titre est Grenoble", () => {

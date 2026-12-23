@@ -233,7 +233,9 @@ describe("rendu serveur du glossaire", () => {
     for (const t of ALL_GLOSSARY_TERMS_EXTENDED) {
       const html = renderToStaticMarkup(<CorpsFiche2027 slug={t.slug} />);
       const heros = html.match(/<section[^>]*class="gf-hero"[\s\S]*?<\/section>/)?.[0] ?? "";
-      expect(heros, t.slug).toMatch(/<a [^>]*href="\/fr\/appel\?depuis=glossaire-fiche"/);
+      // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+      expect(heros, t.slug).toMatch(/<a [^>]*href="\/fr\/appel"/);
+      expect(heros, t.slug).toMatch(/plausible-event-depuis=glossaire-fiche"/);
       expect(heros, t.slug).toMatch(/\u00a0: <em[^>]*>définition simple<\/em><\/h1>/);
     }
   });

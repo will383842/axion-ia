@@ -87,7 +87,7 @@ export const METZ_COPY: VilleCopy = {
           "Tissu sectoriel dense : industrie automobile et matériaux (Stellantis Trémery, Materalia), banque/finance (BPCE, Caisse d'Épargne Grand Est), IT/numérique (Technopôle, BLIIIDA), services publics (préfecture Moselle, Université de Lorraine).",
           "Nos consultants se déplacent sur l'ensemble de l'Eurométropole : Metz centre, Technopôle Metz 2000, Quartier de l'Amphithéâtre, Montigny-lès-Metz, Woippy, Marly, Longeville-lès-Metz.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux messins, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -992,7 +992,7 @@ export const METZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Metz ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients dans l'Eurométropole de Metz ?",

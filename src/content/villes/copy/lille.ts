@@ -91,7 +91,7 @@ export const LILLE_COPY: VilleCopy = {
           "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
           "Nos consultants se déplacent sur l'ensemble de la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes.",
           "Restitutions toujours en présentiel : atelier d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Tarifs publics affichés : vous savez exactement ce que vous payez avant de signer, sans devis opaque à négocier.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Aucun lock-in : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -166,7 +166,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un audit Big Four ou un cabinet de conseil traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -274,7 +274,7 @@ export const LILLE_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Lille se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une équipe retail, logistique, IT ou finance.",
         whyHere: [
-          "Lille est l'une de nos places prioritaires d'intervention : tissu PME/ETI retail et e-commerce, startups EuraTechnologies, sièges de grands groupes (Decathlon, Auchan, La Redoute, OVHcloud) — toutes tailles, tous secteurs.",
+          "Lille est l'une de nos places prioritaires d'intervention : tissu de PME retail et e-commerce, startups EuraTechnologies, sièges de grands groupes (Decathlon, Auchan, La Redoute, OVHcloud) — toutes tailles, tous secteurs.",
           "Toute la métropole lilloise couverte en présentiel : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul, Lesquin et communes limitrophes.",
           "Le format collectif (1 journée) est calibré pour les structures de quelques personnes à une centaine de collaborateurs — idéal pour les PME lilloise en transformation digitale.",
           "Le format Conférence convient aux plénières d'entreprise (Lille Grand Palais, auditoriums Euralille, campus EuraTechnologies, Plaine Images Tourcoing).",
@@ -991,7 +991,7 @@ export const LILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Lille ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il à EuraTechnologies et dans toute la métropole lilloise ?",

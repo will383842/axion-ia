@@ -15,10 +15,11 @@ describe("garde-independance", () => {
     expect(motsInterdits("Je suis apporteur d'affaires indépendant.", "prive")).toEqual([]);
     expect(motsInterdits("Je suis apporteur d'affaires indépendant.", "public")).not.toEqual([]);
   });
-  it("Grenoble : accepté avec villePropre Grenoble, refusé sinon", () => {
+  it("Grenoble (siège) : accepté quelle que soit la ville de la fiche", () => {
     expect(motsInterdits("Je suis à Grenoble.", "public", { villePropre: "Grenoble" })).toEqual([]);
-    expect(motsInterdits("Je suis à Grenoble.", "public")).not.toEqual([]);
-    expect(motsInterdits("Je suis à Grenoble.", "public", { villePropre: "Lyon" })).not.toEqual([]);
+    expect(motsInterdits("Je suis à Grenoble.", "public")).toEqual([]);
+    expect(motsInterdits("Je suis à Grenoble.", "public", { portee: "dur" })).toEqual([]);
+    expect(motsInterdits("Je suis à Grenoble.", "public", { villePropre: "Lyon" })).toEqual([]);
   });
   it("normalise l'apostrophe typographique", () => {
     expect(motsInterdits("apporteur d’affaires", "public")).not.toEqual([]);

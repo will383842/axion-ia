@@ -80,7 +80,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "Toulouse est la capitale européenne de l'aérospatiale : nos consultants connaissent les processus PLM, documentation technique et cycles de conformité qui caractérisent les acteurs de l'Aerospace Valley.",
           "Tissu numérique dense — French Tech Toulouse, IoT Valley à Labège, startups ESA BIC Sud France : nous auditons aussi bien les scale-ups IA émergentes que les sous-traitants Tier 1 et Tier 2 de la chaîne aéronautique.",
           "Restitutions toujours en présentiel à Toulouse ou dans le bassin (Blagnac, Colomiers, Labège, Tournefeuille) : ateliers d'idéation, lecture du livrable avec votre comité de direction.",
-          "Tarifs publics affichés, pas de devis opaque : vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Démos sur vos vraies données — pas de slides théoriques : documentation technique, comptes-rendus de réunion programme, emails fournisseurs, données capteurs IoT.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
@@ -156,7 +156,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit réalisé par un grand cabinet de conseil ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à négocier. Méthode condensée, démos sur vos données réelles dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée, démos sur vos données réelles dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà mature sur l'IA pour vous solliciter ?",
