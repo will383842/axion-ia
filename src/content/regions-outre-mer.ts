@@ -104,8 +104,8 @@ export const DONNEES_OUTRE_MER: Readonly<Record<string, DonneesOutreMer>> = {
       {
         texte:
           "En 2025, le cyclone Garance et l’épidémie de chikungunya ont freiné la reprise, en particulier dans l’agriculture, le tourisme et la construction.",
-        libelle: "IEDOM, rapport annuel économique 2025 de La Réunion",
-        url: "https://www.iedom.fr/Publication-du-Rapport-annuel-economique-de-La-Reunion-2025?lang=fr",
+        libelle: "IEDOM, communiqué du rapport annuel économique 2025 de La Réunion",
+        url: "https://www.iedom.fr/IMG/pdf/cp_ra_2025_la_reunion.pdf",
       },
     ],
     lecture:
