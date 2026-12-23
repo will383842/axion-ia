@@ -21,7 +21,7 @@ import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
 import { regionsPresentes, type PresenceRegion } from "@/lib/equipe/presence-par-region";
-import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
+import { villesPhares } from "@/lib/equipe/villes-phares";
 
 import { pointsZoomDe } from "./points-zoom";
 import { PointsRegions, pointsZoomRegions, type PointRegionCarte } from "./PointsRegions";
@@ -120,12 +120,23 @@ function regions(idCarte: string): PropsCarteGenerique {
     href: adresse(`/implantations/${r.slug}`),
   }));
   return {
-    titre: "Carte de France : les treize régions",
+    titre: "Carte de France : toutes les régions",
     ...coucheRegions(points, idCarte),
     outreMer: outreMer(new Set(), false),
     attributs: { "data-carte-regions": "" },
     listes: [{ libelle: "Régions", items }],
   };
+}
+
+/** Titre accessible de la carte de présence : n'annonce que ce qui existe, et finit toujours par « toute la France ». */
+function titrePresence(personnes: number, libres: number): string {
+  const morceaux = [
+    ...(personnes > 0
+      ? [personnes > 1 ? "des collaborateurs déjà présents" : "un collaborateur déjà présent"]
+      : []),
+    ...(libres > 0 ? [libres > 1 ? "des places libres" : "une place libre"] : []),
+  ];
+  return `Carte de France : ${morceaux.length > 0 ? morceaux.join(", ") : "Axion-IA.com intervient"} dans toute la France`;
 }
 
 /**
@@ -162,19 +173,13 @@ function presenceParRegion(
   );
   const compteurs: CompteurCarte[] = [
     ...(gens.length > 0
-      ? [
-          { libelle: gens.length > 1 ? "personnes" : "personne", valeur: gens.length },
-          { libelle: presentes > 1 ? "régions" : "région", valeur: presentes },
-        ]
+      ? [{ libelle: gens.length > 1 ? "personnes" : "personne", valeur: gens.length }]
       : []),
-    // À trois sur une ligne, le libellé court : « places libres » ferait déborder la page à 320 px.
-    {
-      libelle: `${gens.length > 0 ? "" : libres > 1 ? "places " : "place "}${libres > 1 ? "libres" : "libre"}`,
-      valeur: libres,
-    },
+    // Deux compteurs au plus : « places libres » tient en entier, même à 320 px.
+    { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
   ];
   return {
-    titre: `Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`,
+    titre: titrePresence(gens.length, libres),
     ...coucheRegions(points, idCarte),
     compteurs,
     legende: [
@@ -261,13 +266,15 @@ function reference(): PropsCarteGenerique {
       poids: 1000,
       nomToujours: true,
     });
-  const nbRegions = nomsRegions().length || METROPOLE.length;
   const compteurs: CompteurCarte[] = [
     { libelle: nbVilles > 1 ? "villes" : "ville", valeur: nbVilles },
-    { libelle: nbRegions > 1 ? "régions" : "région", valeur: nbRegions },
   ];
   return {
-    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions`,
+    titre: `Carte de France : Axion-IA.com intervient dans toute la France${
+      nbVilles > 0
+        ? `, dont ${nbVilles} ville${nbVilles > 1 ? "s présentées" : " présentée"} ici`
+        : ""
+    }`,
     reperes,
     compteurs: nbVilles > 0 ? compteurs : [],
     legende: [
@@ -407,19 +414,16 @@ function collaborateurs(
       ) : null}
     </>
   );
-  // Les chiffres à côté de la carte (personnes, rôles, régions), comme sur les pages de personne.
+  // Les chiffres à côté de la carte : personnes et rôles. Jamais un nombre de régions, qui ferait croire à une zone limitée.
   const nbRoles = new Set(
     placees.map((f) => (f.roleOuvert ? `ouvert:${f.roleOuvert.slug}` : ROLE_DE[f.categorie])),
   ).size;
-  const nbRegionsToutes = new Set([...parRegion, ...drom]).size;
   const compteurs: CompteurCarte[] = [
     { libelle: d.total > 1 ? "personnes" : "personne", valeur: d.total },
     { libelle: nbRoles > 1 ? "rôles" : "rôle", valeur: nbRoles },
-    { libelle: nbRegionsToutes > 1 ? "régions" : "région", valeur: nbRegionsToutes },
   ];
-  const nbRegions = parRegion.size;
   return {
-    titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, dans ${nbRegions} région${nbRegions > 1 ? "s" : ""}, chacune à sa ville`,
+    titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, qui ${d.total > 1 ? "interviennent" : "intervient"} dans toute la France`,
     reperes: [],
     couche: (
       <PointsMetropole
