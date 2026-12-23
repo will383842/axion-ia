@@ -227,7 +227,6 @@ describe("G9-11 : images ajoutées encore masquées (BILAN-235, §4.1)", () => {
     "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
     "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
     "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
-    "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
     "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
   ];
   const EXCLUES = [
@@ -241,9 +240,18 @@ describe("G9-11 : images ajoutées encore masquées (BILAN-235, §4.1)", () => {
     "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
   ];
 
-  it("11 slugs distincts, tous masqués, aucun motif hors liste", () => {
-    expect(new Set(AJOUTEES).size).toBe(11);
+  it("10 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(10);
     for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
+  });
+
+  it("les deux bannières au visuel redevenu entier sont visibles", () => {
+    for (const s of [
+      "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+      "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    ]) {
+      expect(imageEstMasquee(s), s).toBe(false);
+    }
   });
 
   it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {

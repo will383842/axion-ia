@@ -23,6 +23,9 @@
  * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` est cachée depuis que le fichier montre le
  * visuel entier (#4555) : son « 80 % » y est désormais lisible.
  *
+ * Deux bannières (catalogue de services, méthode d'intervention) remises en ligne le 23/12/2026 :
+ * leur visuel est entier depuis #4555 et sans bleu.
+ *
  * 18 villes remises en ligne le 23/12/2026 : leur nouveau visuel ne porte plus « 100 % gagnant ».
  *
  * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; trois d'entre elles
@@ -106,12 +109,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: "Maquette de couverture du magazine « TIME »",
   },
 
-  // — Image coupée ou illisible —
-  {
-    slug: `${A}catalogue-services-ia-b2b-consulting-formation-france-banniere`,
-    motif: "image-coupee",
-    detail: "Titre et cartes tronqués à gauche et à droite",
-  },
   // — G9-11 (BILAN-235, §4.1) : 38 images supplémentaires, hors « douteux » et « modéré » —
   {
     slug: `${A}audit-ia-votre-avance-concurrents-benchmark-carre`,
@@ -157,11 +154,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     slug: `${A}marches-publics-score-opportunites-dossier-prepare-ia-banniere`,
     motif: "fausse-equipe",
     detail: `« 47,000 sources », « ROI moyen 380% », « Taux de succès +43% » ; clients cités (Mairie de Lyon, CHU de Bordeaux, Région PACA) ; « Aucun appel d'offres manqué » [chiffres-sans-source + fausse-equipe]`,
-  },
-  {
-    slug: `${A}methode-intervention-sur-mesure-objectifs-mesurables-banniere`,
-    motif: "image-coupee",
-    detail: `texte tronqué aux bords gauche et droit, logo coupé`,
   },
   {
     slug: `${A}photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans`,
