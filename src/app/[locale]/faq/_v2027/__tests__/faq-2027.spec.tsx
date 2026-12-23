@@ -139,9 +139,8 @@ describe("source du texte", () => {
     for (const q of QUESTIONS_FAQ) {
       for (const c of textesDe([q.reponse, q.points, q.chiffres, q.etapes, q.nuances])) {
         expect(c, q.id).not.toMatch(/(?:cinq|5) prestations/i);
-        // Le coaching ne se cite que dans ses propres fiches (et une comparaison), les sites web hors des listes d'offres.
-        if (q.cat !== "un-a-un" && q.id !== "former-equipes-ia")
-          expect(c, q.id).not.toMatch(/coaching/i);
+        // Le coaching ne se cite que dans ses propres fiches, les sites web hors des listes d'offres.
+        if (q.cat !== "un-a-un") expect(c, q.id).not.toMatch(/coaching/i);
         expect(c, q.id).not.toMatch(/sites? web IA/i);
       }
     }
@@ -151,8 +150,30 @@ describe("source du texte", () => {
       "accompagnement-ia-individuel-dirigeant",
       "coaching-ia-cadres-managers",
       "coaching-ia-prise-en-main-outils",
+      "mentorat-ia-dirigeant",
     ])
       expect(de(id).reponse[0], id).toMatch(/pas une offre à part.*sur devis, après un échange/);
+  });
+
+  it("ni « vrais dossiers », ni « vrais courriers », ni « vrais comptes rendus » dans la FAQ", () => {
+    for (const c of [
+      ...textesDe(contenu.HUB),
+      ...textesDe(contenu.AI_ACT),
+      ...textesDe(contenu.THEMATIQUES),
+      ...textesDe(THEMES_FAQ),
+      ...textesDe(QUESTIONS_FAQ),
+    ])
+      expect(c).not.toMatch(/vrais (dossiers|courriers|comptes rendus)/i);
+  });
+
+  it("« Comment se passe le premier échange » : gratuit, puis la Journée IA à son prix, puis l'audit si besoin", () => {
+    const q = QUESTIONS_FAQ.find((x) => x.id === "premier-diagnostic-ia")!;
+    expect(q.reponse[0]).toMatch(/premier échange est gratuit.*comprendre votre entreprise/);
+    expect(q.reponse[1]).toMatch(/suite habituelle est la Journée IA.*\{journee-ia\}/);
+    expect(q.reponse[2]).toMatch(/audit IA approfondi vient ensuite, si vous en avez besoin/);
+    expect(textesDe([q.q, q.reponse, q.points, q.etapes, q.nuances]).join(" ")).not.toMatch(
+      /diagnostic/i,
+    );
   });
 
   it("« Par où commencer » : un premier échange gratuit, puis la Journée IA ; jamais une demi-journée", () => {
@@ -272,6 +293,20 @@ describe("hub", () => {
     expect(html).toContain('"@type":"ItemList"');
     expect(jsonLdHub()).toHaveLength(2);
   });
+  it("les cinq offres, dans l'ordre ; la page des tarifs est liée à part", () => {
+    expect(contenu.HUB.offres.map((o) => o.nom)).toEqual([
+      "La Journée IA",
+      "L’audit IA approfondi",
+      "Les formations IA",
+      "Les automatisations",
+      "La mise en place",
+    ]);
+    const [offres, tarifs] = [...html.matchAll(/<p class="fq-offres">([\s\S]*?)<\/p>/g)].map((m) =>
+      [...m[1]!.matchAll(/href="([^"]+)"/g)].map((l) => l[1]),
+    );
+    expect(offres).toEqual(contenu.HUB.offres.map((o) => `/fr${o.href}`));
+    expect(tarifs).toEqual(["/fr/tarifs"]);
+  });
   it("premier échange : micro-ligne lue de PREMIER_CONTACT, jamais une durée", () => {
     expect(texteDe(html).replace(/\s+/g, " ").toLowerCase()).toContain(
       PREMIER_CONTACT.slice(0, 30).toLowerCase(),
@@ -301,6 +336,19 @@ describe("thématiques", () => {
       expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
     });
   }
+});
+
+describe("lien du héros des thématiques", () => {
+  it("sites web et un à un : page liée, libellé neutre, jamais présentée comme une offre", () => {
+    for (const [slug, href, nom] of [
+      ["sites-web", "/fr/sites-web-augmentes", "En savoir plus sur les sites web avec IA"],
+      ["un-a-un", "/fr/un-a-un", "En savoir plus sur l’accompagnement un à un"],
+    ] as const) {
+      const html = renderToStaticMarkup(<CorpsThematique2027 slug={slug} />);
+      expect(html, slug).toMatch(new RegExp(`href="${href}"[^>]*>${nom}<`));
+      expect(html, slug).not.toMatch(/Voir les Sites web IA|Voir le Coaching IA/);
+    }
+  });
 });
 
 describe("fiches", () => {

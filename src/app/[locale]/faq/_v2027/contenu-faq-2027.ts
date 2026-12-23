@@ -202,7 +202,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Le distanciel n’est pas un pis-aller",
         detail:
-          "Pour une petite structure, c’est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos vrais dossiers.",
+          "Pour une petite structure, c’est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos propres dossiers.",
       },
       {
         titre: "Ce n’est pas réservé aux entreprises déjà équipées",
@@ -1051,7 +1051,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Comment choisir son accompagnement en IA\u00a0?",
     reponse: [
-      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
+      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
       "Axion-IA.com répond positivement aux quatre. Deux vérifications supplémentaires font la différence à l’usage. Demandez enfin ce qui reste chez vous à la fin — le rapport, les consignes testés et les méthodes doivent vous appartenir.",
     ],
     points: [
@@ -1492,12 +1492,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "interventions",
     q: "Formation IA générale ou intervention Axion-IA.com\u00a0: quelle différence\u00a0?",
     reponse: [
-      "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec de vrais dossiers, de vrais courriers, de vrais comptes rendus, et repartent avec ce qu’ils ont produit dessus.",
+      "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec leurs dossiers, leurs courriers, leurs comptes rendus, et repartent avec ce qu’ils ont produit dessus.",
       "Trois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l’on n’ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d’activité, plutôt qu’en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d’être exposée puis illustrée.",
       "Enfin, on n’apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
     ],
     points: [
-      "Les exercices portent sur vos vrais dossiers, pas sur des cas fabriqués",
+      "Les exercices portent sur vos propres dossiers, pas sur des cas fabriqués",
       "Sessions en intra uniquement, en groupe de 2 à 15 personnes",
       "Catalogue découpé par métier et par secteur d’activité, pas un tronc commun unique",
       "Démonstration courte puis pratique immédiate, notion par notion",
@@ -2113,9 +2113,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Un premier groupe qui pratique vraiment vaut mieux qu’une plénière suivie de rien. Si l’objectif est justement de réunir toute l’entreprise le même jour, le format séminaire monte jusqu’à 50 participants.",
       },
       {
-        titre: "Ce n’est pas la même chose qu’un coaching individuel",
+        titre: "Ce n’est pas la même chose qu’un accompagnement individuel",
         detail:
-          "Le Coaching IA accueille une seule personne, une journée entière, sur son poste. Les interventions collectives installent une pratique partagée dans une équipe.",
+          "Un accompagnement un à un porte sur une seule personne ; il s’étudie au cas par cas, sur devis, après un échange. Les interventions collectives installent une pratique partagée dans une équipe.",
       },
       {
         titre: "Un outil déployé n’est pas une compétence installée",
@@ -3565,54 +3565,48 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Comment se passe le premier échange avec Axion-IA.com\u00a0?",
     reponse: [
-      "Tout commence par un échange, en visio ou par téléphone, gratuit : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L’analyse elle-même, c’est l’audit IA — une prestation à part entière, avec livrable écrit.",
-      "Il se déroule ensuite en trois temps. On repère les tâches chronophages automatisables et on teste l’IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d’usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.",
-      "Vous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s’active tout de suite, ce qui peut attendre, ce qu’il vaut mieux abandonner.",
+      "Le premier échange est gratuit, en visio ou par téléphone. Il sert à comprendre votre entreprise : vous décrivez votre activité, ce qui vous prend du temps et vos objectifs.",
+      "La suite habituelle est la Journée IA, à prix fixe ({journee-ia}) : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux.",
+      "L’audit IA approfondi vient ensuite, si vous en avez besoin, pour étudier en détail un ou plusieurs services. Il est sur devis, après un échange. Rien ne vous y oblige.",
     ],
     points: [
-      "Un premier échange d’abord, pour caler le périmètre et le niveau",
-      "L’analyse elle-même, c’est l’audit IA — une prestation à part entière",
-      "Observation des processus réels, y compris les procédures orales",
-      "2 à 3 cas d’usage à fort impact testés en direct sur vos vrais dossiers",
-      "En sortie : des actions classées par priorité, ROI et complexité",
+      "Un premier échange gratuit, en visio ou par téléphone, pour comprendre votre entreprise",
+      "La suite habituelle : la Journée IA, {journee-ia}",
+      "L’audit IA approfondi ensuite, si besoin, sur devis, après un échange",
     ],
-    chiffres: [
-      {
-        valeur: "3",
-        legende: "temps de l’audit",
-      },
-      {
-        valeur: "2-3",
-        legende: "cas d’usage prioritaires",
-      },
-    ],
+    chiffres: [],
     etapes: [
       {
         titre: "Le premier échange",
         detail:
-          "Vous décrivez votre activité, vos irritants et vos objectifs. On en déduit le périmètre prioritaire et le niveau d’audit adapté à votre taille.",
+          "Vous décrivez votre activité, ce qui vous prend du temps et vos objectifs. Nous vous disons si la Journée IA convient à votre situation.",
       },
       {
-        titre: "L’observation du terrain",
+        titre: "La Journée IA",
         detail:
-          "Entretiens et observation de vos processus et outils tels qu’ils fonctionnent vraiment, y compris les procédures orales qui ne sont écrites nulle part.",
+          "Le matin, l’audit de vos tâches. L’après-midi, la formation de vos équipes sur ces mêmes tâches. Tout se passe dans vos locaux.",
       },
       {
-        titre: "Les tests sur vos vrais cas",
+        titre: "L’audit IA approfondi, si besoin",
         detail:
-          "On teste l’IA en direct sur deux ou trois situations réelles de votre quotidien. Vous voyez ce qui marche, et tout aussi utile, ce qui ne marche pas.",
-      },
-      {
-        titre: "La priorisation",
-        detail:
-          "Chaque cas d’usage est scoré par ROI estimé et complexité, puis replacé dans un plan : ce qui démarre maintenant, ce qui attend, ce qu’on abandonne.",
+          "Il étudie en détail un ou plusieurs services de votre entreprise, sur devis, après un échange.",
       },
     ],
     nuances: [
       {
         titre: "Ce n’est pas un questionnaire à remplir",
         detail:
-          "On observe vos processus en situation. Les frictions d’équipe et les procédures orales ne remontent jamais dans un formulaire d’auto-évaluation.",
+          "C’est une conversation : vous parlez de votre travail avec vos mots, sans rien préparer de technique.",
+      },
+      {
+        titre: "Ce n’est pas encore un audit",
+        detail:
+          "Le premier échange sert à vous comprendre et à vous orienter. L’analyse de vos tâches commence le matin de la Journée IA.",
+      },
+      {
+        titre: "Votre besoin est déjà précis ?",
+        detail:
+          "Chaque offre se choisit seule. Dites-le dès le premier échange : nous irons directement à l’offre qui convient.",
       },
     ],
     liees: ["audit-ia-definition", "audit-maturite-ia-entreprise", "comment-commencer"],
@@ -4373,7 +4367,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Qu’est-ce qu’un mentorat IA pour dirigeant\u00a0?",
     reponse: [
-      "C’est le format qui s’inscrit dans la durée, là où la journée de coaching IA est ponctuelle. Entre deux sessions, vous appliquez sur votre propre terrain ; à la suivante, on repart de ce qui a réellement tenu et de ce qui a coincé, sans repasser par la théorie.",
+      "C’est le format qui s’inscrit dans la durée, là où la journée de coaching IA est ponctuelle. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. Entre deux sessions, vous appliquez sur votre propre terrain ; à la suivante, on repart de ce qui a réellement tenu et de ce qui a coincé, sans repasser par la théorie.",
       "L’intérêt n’est pas pédagogique, il est décisionnel. Les outils changent vite, vos priorités aussi, et un arbitrage pris en janvier ne se juge qu’en mars : le mentorat sert à trancher au bon moment — quel usage industrialiser, lequel abandonner, quand passer d’une pratique personnelle à un déploiement d’équipe, quand ne rien faire.",
     ],
     points: [

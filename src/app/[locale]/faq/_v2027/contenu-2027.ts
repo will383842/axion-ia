@@ -48,13 +48,16 @@ export const HUB = {
   } as Record<string, string>,
   /** Les trois questions de départ (identifiants du corpus). */
   depart: ["comment-commencer", "tarifs-publics-transparents", "securite-donnees-ia"],
+  /** Les cinq offres, dans l'ordre. Les automatisations n'ont pas de page à leur nom : leur page est l'index par fonction. */
   offres: [
     { nom: "La Journée IA", href: "/journee-ia" },
-    { nom: "L’audit IA", href: "/audit" },
-    { nom: "Les formations", href: "/formations" },
+    { nom: "L’audit IA approfondi", href: "/audit" },
+    { nom: "Les formations IA", href: "/formations" },
+    { nom: "Les automatisations", href: "/implementation/par-fonction" },
     { nom: "La mise en place", href: "/implementation" },
-    { nom: "Les tarifs", href: "/tarifs" },
   ],
+  /** Lien discret sous la liste : la page des tarifs n'est pas une offre. */
+  tarifs: { nom: "Voir les tarifs", href: "/tarifs" },
 } as const;
 
 /** Teinte de chaque thème : jetons de la charte (jamais d'hex, jamais de menthe). */
