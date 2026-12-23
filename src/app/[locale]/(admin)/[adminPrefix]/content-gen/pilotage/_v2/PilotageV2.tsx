@@ -76,6 +76,8 @@ import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
+import { PagesTemoins } from "./PagesTemoins";
+import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
@@ -576,6 +578,8 @@ interface Props {
   readonly apparences?: VueApparences | null | undefined;
   /** Onglet « Google » : contrôle des images ; `undefined` = bloc éteint. */
   readonly controleImages?: Parameters<typeof ControleImages>[0] | undefined;
+  /** Onglet « Santé » : pages témoins (G6) ; `null` = illisible, absent = jamais passée. */
+  readonly pagesTemoins?: VuePagesTemoins | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
@@ -673,6 +677,7 @@ export function PilotageV2({
   calendrier = null,
   apparences,
   controleImages,
+  pagesTemoins,
   requeteProspect = null,
   marqueLibelle,
   opportunitesValeur,
@@ -775,6 +780,11 @@ export function PilotageV2({
           ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
+          {pagesTemoins !== undefined ? (
+            <Section id="sec-temoins" titre="Pages témoins après chaque mise en ligne">
+              <PagesTemoins vue={pagesTemoins} />
+            </Section>
+          ) : null}
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>

@@ -8,6 +8,10 @@ import {
   lireApparencesJour,
   type VueApparences,
 } from "@/server/seo-pilotage/lecture-unique/apparences";
+import {
+  lirePagesTemoins,
+  type VuePagesTemoins,
+} from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { prisma } from "@/lib/prisma";
 import { archiveApparencesActive } from "@/server/seo-pilotage/ingestion/apparences-archive";
 import { requireAdmin } from "./_auth";
@@ -255,6 +259,12 @@ export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
 export async function chargerResultatsEnrichis(): Promise<VueApparences | null> {
   await requireAdmin();
   return lireApparencesJour(prisma, new Date());
+}
+
+/** Onglet « Santé » : pages témoins (G6). `undefined` = jamais passée. */
+export async function chargerPagesTemoins(): Promise<VuePagesTemoins | undefined> {
+  await requireAdmin();
+  return lirePagesTemoins(prisma);
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
