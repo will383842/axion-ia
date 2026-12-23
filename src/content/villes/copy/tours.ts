@@ -41,12 +41,12 @@ export const TOURS_COPY: VilleCopy = {
       en: "AI implementation in Tours: we deploy AI into your existing tools (CRM, ERP, email, CMMS) with contractually-costed ROI. Your teams stay in control, no external dependency created.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Tours : accompagnement individuel pour dirigeants et cadres des PME industrielles (STMicro, SKF, Michelin, Hutchinson), des PME du pôle S2E2 et de l'écosystème Mame. Sessions sur site à Tours Métropole ou à distance. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
-      en: "1-to-1 AI coaching in Tours: individual coaching for executives and managers at industrial SMEs (STMicro, SKF, Michelin, Hutchinson), S2E2 pole SMEs and the Mame ecosystem. On-site sessions across Tours Métropole or remote. Price on request.",
+      fr: "Coaching IA 1-to-1 à Tours : accompagnement individuel pour dirigeants et cadres des entreprises industrielles (STMicro, SKF, Michelin, Hutchinson), des PME du pôle S2E2 et de l'écosystème Mame. Sessions sur site à Tours Métropole ou à distance. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+      en: "1-to-1 AI coaching in Tours: individual coaching for executives and managers at industrial companies (STMicro, SKF, Michelin, Hutchinson), S2E2 pole SMEs and the Mame ecosystem. On-site sessions across Tours Métropole or remote. Price on request.",
     },
     sitesWeb: {
       fr: "Plateformes web et SaaS IA sur mesure pour PME tourangelles — site vitrine pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs PME industrielles et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial SMEs (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and SaaS AI for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial companies (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -453,7 +453,7 @@ export const TOURS_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Tours met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire à Tours. Priorité aux intégrations dans vos outils existants (ERP, GMAO, CRM, mails) — aucune reconstruction de stack.",
         whyHere: [
-          "Tours concentre des PME industrielles (STMicro, SKF, Hutchinson) et tertiaires dont les process sont mûrs pour l'IA : lecture automatique de documentation technique, gestion de non-conformités, optimisation d'ordres de fabrication, qualification de leads B2B.",
+          "Tours concentre des entreprises industrielles (STMicro, SKF, Hutchinson) et tertiaires dont les process sont mûrs pour l'IA : lecture automatique de documentation technique, gestion de non-conformités, optimisation d'ordres de fabrication, qualification de leads B2B.",
           "Le pôle S2E2 génère des cas IA spécifiques à l'énergie : analyse de données de consommation, maintenance prédictive sur réseaux, génération automatique de rapports réglementaires.",
           "L'écosystème startup tourangeau (Mame, Village by CA, French Tech Loire Valley) est demandeur de déploiements IA rapides sur des périmètres PME/scale-up — POC à production en quelques semaines.",
           "Le kick-off se déroule en présentiel à Tours ou sur votre site de Tours Métropole : accès aux données réelles, validation des intégrations ERP/GMAO, alignement des équipes techniques et métier.",
@@ -540,7 +540,7 @@ export const TOURS_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Tours brings your AI cases to production with contractually-costed ROI, team training included. Hybrid mode on-site / remote, with a mandatory Tours kick-off. Focus on integrations into your existing tools (ERP, CMMS, CRM, email) — no stack rebuild.",
         whyHere: [
-          "Tours concentrates industrial SMEs (STMicro, SKF, Hutchinson) and service firms whose processes are ripe for AI: automatic technical documentation reading, non-conformity management, work order optimisation, B2B lead qualification.",
+          "Tours concentrates industrial companies (STMicro, SKF, Hutchinson) and service firms whose processes are ripe for AI: automatic technical documentation reading, non-conformity management, work order optimisation, B2B lead qualification.",
           "The S2E2 pole generates AI use cases specific to energy: consumption data analysis, predictive maintenance on grids, automatic generation of regulatory reports.",
           "The Tours startup ecosystem (Mame, Village by CA, French Tech Loire Valley) demands fast AI deployments on SME/scale-up perimeters — POC to production in a few weeks.",
           "Kick-off happens in person in Tours or at your Tours Métropole site: access to real data, ERP/CMMS integration validation, technical and business team alignment.",
@@ -627,9 +627,9 @@ export const TOURS_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA.com à Tours s'adresse aux dirigeants, cadres et ingénieurs des PME industrielles (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), des PME et start-ups de l'écosystème Mame et Village by CA, et des entreprises du pôle S2E2 (Smart Electricity). Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels, votre secteur et votre rythme de dirigeant. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Tours s'adresse aux dirigeants, cadres et ingénieurs des entreprises industrielles (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), des PME et start-ups de l'écosystème Mame et Village by CA, et des entreprises du pôle S2E2 (Smart Electricity). Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels, votre secteur et votre rythme de dirigeant. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
         whyHere: [
-          "Tours concentre des PME industrielles de premier rang (STMicro, SKF, Michelin, Hutchinson) dont les cadres techniques et managers ont besoin d'intégrer l'IA dans leur pratique quotidienne — documentation technique, processus qualité, gestion de production — sans passer par une formation collective inadaptée.",
+          "Tours concentre des entreprises industrielles de premier rang (STMicro, SKF, Michelin, Hutchinson) dont les cadres techniques et managers ont besoin d'intégrer l'IA dans leur pratique quotidienne — documentation technique, processus qualité, gestion de production — sans passer par une formation collective inadaptée.",
           "Le pôle S2E2 (Smart Electricity) et son tissu de PME spécialisées en réseaux intelligents et efficacité énergétique génèrent des profils techniques et des dirigeants pour qui une montée en compétence IA personnalisée est stratégique.",
           "L'écosystème Mame Cité de la Création, Village by CA Touraine et French Tech Loire Valley produit des fondateurs et dirigeants de PME innovantes qui veulent aller plus vite que ne le permet un programme collectif.",
           "L'Université François-Rabelais, Polytech Tours et l'ESCEM forment chaque année des cadres qui, une fois en poste dans les PME du bassin, cherchent à approfondir leur pratique IA de façon concrète et personnalisée.",
@@ -692,7 +692,7 @@ export const TOURS_COPY: VilleCopy = {
         faq: [
           {
             q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA.com à Tours ?",
-            a: "À tout dirigeant, cadre ou manager de Tours Métropole souhaitant monter en compétence IA de façon personnalisée : ingénieurs et responsables des PME industrielles (STMicro, SKF, Michelin, Hutchinson), dirigeants de PME et startups Mame, responsables du pôle S2E2, professions libérales, commerce. Tout profil B2B est éligible.",
+            a: "À tout dirigeant, cadre ou manager de Tours Métropole souhaitant monter en compétence IA de façon personnalisée : ingénieurs et responsables des entreprises industrielles (STMicro, SKF, Michelin, Hutchinson), dirigeants de PME et startups Mame, responsables du pôle S2E2, professions libérales, commerce. Tout profil B2B est éligible.",
           },
           {
             q: "Le coaching est-il adapté aux contextes industriels (ERP, GMAO, process manufacturing) ?",
@@ -719,9 +719,9 @@ export const TOURS_COPY: VilleCopy = {
           "Entretien de positionnement inclus sans engagement. Séances facturées au forfait, pas à l'heure — vous savez exactement ce que vous payez. Confidentialité stricte dès le démarrage, aucune référence publiée sans accord écrit. Aucun lock-in : les compétences acquises sont utilisables en autonomie totale.",
       },
       en: {
-        hero: "Axion-IA.com's 1-to-1 AI coaching in Tours is for executives, managers and engineers at industrial SMEs (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), S2E2 Smart Electricity SMEs and the Mame and Village by CA innovation ecosystem. No group programme: each session is built around your real challenges, your sector and your executive pace. Price on request.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Tours is for executives, managers and engineers at industrial companies (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), S2E2 Smart Electricity SMEs and the Mame and Village by CA innovation ecosystem. No group programme: each session is built around your real challenges, your sector and your executive pace. Price on request.",
         whyHere: [
-          "Tours concentrates top-tier industrial SMEs (STMicro, SKF, Michelin, Hutchinson) whose technical managers and engineers need to integrate AI into their daily practice — technical documentation, quality processes, production management — without going through group training ill-suited to their level.",
+          "Tours concentrates top-tier industrial companies (STMicro, SKF, Michelin, Hutchinson) whose technical managers and engineers need to integrate AI into their daily practice — technical documentation, quality processes, production management — without going through group training ill-suited to their level.",
           "The S2E2 Smart Electricity pole and its cluster of specialist smart grid and energy efficiency SMEs generate technical profiles and executives for whom personalised AI upskilling is strategic.",
           "The Mame Cité de la Création, Village by CA Touraine and French Tech Loire Valley ecosystem produces SME founders and managers who want to move faster than a group programme allows.",
           "Université François-Rabelais, Polytech Tours and ESCEM train managers who, once in post at Tours basin SMEs, seek to deepen their AI practice concretely and individually.",
@@ -784,7 +784,7 @@ export const TOURS_COPY: VilleCopy = {
         faq: [
           {
             q: "Who is Axion-IA.com's 1-to-1 AI coaching in Tours for?",
-            a: "For any executive, manager or engineer in Tours Métropole wanting personalised AI upskilling: industrial SME engineers and managers (STMicro, SKF, Michelin, Hutchinson), Mame SME and startup founders, S2E2 pole managers, independent professionals, trade. Any B2B profile is eligible.",
+            a: "For any executive, manager or engineer in Tours Métropole wanting personalised AI upskilling: industrial company engineers and managers (STMicro, SKF, Michelin, Hutchinson), Mame SME and startup founders, S2E2 pole managers, independent professionals, trade. Any B2B profile is eligible.",
           },
           {
             q: "Is coaching suited to industrial contexts (ERP, CMMS, process manufacturing)?",

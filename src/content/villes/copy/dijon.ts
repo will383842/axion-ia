@@ -640,7 +640,7 @@ export const DIJON_COPY: VilleCopy = {
         hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou PME de Côte-d'Or.",
         whyHere: [
           "Dijon compte de nombreux dirigeants de domaines viticoles, coopératives agroalimentaires et cabinets de conseil qui préfèrent une montée en compétences IA privée, ancrée dans leurs propres données (fiches cuvées, notes de dégustation, spécifications produit).",
-          "Les responsables de PME pharma-santé (URGO-type) et de PME industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
+          "Les responsables d'entreprises pharma-santé (URGO-type) et de PME industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
           "La format individuel permet d'aborder des sujets stratégiques sensibles : positionnement tarifaire viticulture, données de formulation agroalimentaire, processus qualité pharma.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux dijonnais ou en distanciel si nécessaire.",
           "La French Tech BFC labellisée 2023 (~450 membres) compte de nombreux fondateurs dont l'emploi du temps ne correspond pas à un format de groupe collectif.",
@@ -728,7 +728,7 @@ export const DIJON_COPY: VilleCopy = {
         hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or Côte-d'Or SME.",
         whyHere: [
           "Dijon has many wine estate owners, agri-food co-op managers and consulting firm directors who prefer private AI skills development focused on their own data (cuvée sheets, tasting notes, product specifications).",
-          "Pharma-healthcare SME managers (URGO-type) and Côte-d'Or industrial SME executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",
+          "Pharma-healthcare company managers (URGO-type) and Côte-d'Or industrial SME executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",
           "The individual format allows tackling sensitive strategic topics: viticulture pricing positioning, agri-food formulation data, pharma quality processes.",
           "No minimum participants, no imposed date: you choose the slot at your Dijon premises or remotely if needed.",
           "The 2023-labelled French Tech BFC (~450 members) includes many founders whose schedule is incompatible with a group format.",

@@ -302,7 +302,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Mulhouse se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en atelier, en bureau d'études, en laboratoire ou sur le terrain transfrontalier.",
         whyHere: [
-          "Mulhouse est un terrain d'intervention industriel de premier plan pour Axion-IA.com : PME automobiles (Stellantis, équipementiers Île Napoléon), ingénieries (Clemessy), acteurs numérique (KMØ) et entreprises transfrontalières représentent une part significative de nos sessions.",
+          "Mulhouse est un terrain d'intervention industriel de premier plan pour Axion-IA.com : entreprises automobiles (Stellantis, équipementiers Île Napoléon), ingénieries (Clemessy), acteurs numérique (KMØ) et entreprises transfrontalières représentent une part significative de nos sessions.",
           "Toutes les zones du bassin couvertes en présentiel : centre-ville, Parc des Collines, Technoparc Bourtzwiller, Île Napoléon, Quartier DMC et communes (Riedisheim, Kingersheim, Illzach, Pfastatt).",
           "Le format collectif (1 journée) est calibré pour les structures mulhousiennes de quelques personnes à une centaine de collaborateurs, en particulier les PME industrielles et les bureaux d'études.",
           "Le format Conférence convient aux plénières d'entreprise mulhousiennes et aux événements du Parc Expo ou du KMØ.",
@@ -394,7 +394,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Mulhouse come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on the shop floor, in the engineering office, in the laboratory or in cross-border fieldwork.",
         whyHere: [
-          "Mulhouse is a prime industrial engagement ground for Axion-IA.com: automotive SMEs (Stellantis, Île Napoléon suppliers), engineering firms (Clemessy), digital players (KMØ) and cross-border companies represent a significant share of our sessions.",
+          "Mulhouse is a prime industrial engagement ground for Axion-IA.com: automotive companies (Stellantis, Île Napoléon suppliers), engineering firms (Clemessy), digital players (KMØ) and cross-border companies represent a significant share of our sessions.",
           "All basin zones covered in person: city centre, Parc des Collines, Technoparc Bourtzwiller, Île Napoléon, Quartier DMC and communes (Riedisheim, Kingersheim, Illzach, Pfastatt).",
           "The group format (one-day) is calibrated for Mulhouse structures from a few people to about a hundred staff, particularly industrial SMEs and engineering firms.",
           "The Talk format suits Mulhouse corporate plenaries and events at Parc Expo or KMØ.",

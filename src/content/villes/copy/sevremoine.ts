@@ -40,8 +40,8 @@ export const SEVREMOINE_COPY: VilleCopy = {
       en: "Interventions à Sèvremoine pour automatiser relances clients, suivi production et logistique des TPE et PME en code custom — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA à Sèvremoine pour TPE et PME agroalimentaires et métallurgiques (Groupe Grimaud et son écosystème) — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA à Sèvremoine pour TPE et PME agroalimentaires et métallurgiques (Groupe Grimaud et son écosystème) — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA à Sèvremoine pour TPE et entreprises agroalimentaires et métallurgiques (Groupe Grimaud et son écosystème) — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA à Sèvremoine pour TPE et entreprises agroalimentaires et métallurgiques (Groupe Grimaud et son écosystème) — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME sèvremoinaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",

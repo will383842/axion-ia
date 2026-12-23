@@ -120,7 +120,7 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels du Choletais comme Michelin, Thales ou Jeanneau ?",
-            a: "Notre offre sites web et SaaS s'adresse aux acteurs industriels du bassin — du grand site Michelin aux PME nautiques (Jeanneau) et plastiques bâtiment (Nicoll). Pour ces profils, nous concevons des portails B2B, des espaces revendeurs et SAV, des configurateurs produit et des plateformes de devis augmentées à l'IA, capables de gérer des catalogues techniques et des contraintes de production. Les missions démarrent par un cadrage sur site dans vos locaux ou en zone d'activité.",
+            a: "Notre offre sites web et SaaS s'adresse aux acteurs industriels du bassin — du grand site Michelin aux entreprises nautiques (Jeanneau) et plastiques bâtiment (Nicoll). Pour ces profils, nous concevons des portails B2B, des espaces revendeurs et SAV, des configurateurs produit et des plateformes de devis augmentées à l'IA, capables de gérer des catalogues techniques et des contraintes de production. Les missions démarrent par un cadrage sur site dans vos locaux ou en zone d'activité.",
           },
           {
             q: "Quels délais et quel devis pour un site ou une plateforme à Cholet ?",
@@ -206,7 +206,7 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Cholet industrials like Michelin, Thales or Jeanneau?",
-            a: "Our website and SaaS offer addresses the industrial players of the basin — from the large Michelin site to nautical SMEs (Jeanneau) and building-plastics makers (Nicoll). For these profiles we design B2B portals, reseller and after-sales spaces, product configurators and AI-augmented quoting platforms able to handle technical catalogs and production constraints. Missions start with on-site framing at your premises or in a business zone.",
+            a: "Our website and SaaS offer addresses the industrial players of the basin — from the large Michelin site to nautical companies (Jeanneau) and building-plastics makers (Nicoll). For these profiles we design B2B portals, reseller and after-sales spaces, product configurators and AI-augmented quoting platforms able to handle technical catalogs and production constraints. Missions start with on-site framing at your premises or in a business zone.",
           },
           {
             q: "What lead times and quote for a site or platform in Cholet?",

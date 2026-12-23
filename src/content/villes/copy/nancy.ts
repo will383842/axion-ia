@@ -454,7 +454,7 @@ export const NANCY_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Nancy met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nancéiens — centre-ville, Brabois, campus Artem ou commune du Grand Nancy.",
         whyHere: [
-          "Nancy concentre des profils d'implémentation variés : organisations de santé et de recherche (CHRU, Inria, CNRS, INRAE) à fort besoin documentaire et réglementaire, PME industrielles (Saint-Gobain PAM, Materalia) à fort besoin de production, PME de services et startups deeptech issues du Grand Nancy Innovation.",
+          "Nancy concentre des profils d'implémentation variés : organisations de santé et de recherche (CHRU, Inria, CNRS, INRAE) à fort besoin documentaire et réglementaire, entreprises industrielles (Saint-Gobain PAM, Materalia) à fort besoin de production, PME de services et startups deeptech issues du Grand Nancy Innovation.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux nancéiens : alignement des équipes, accès aux données de production, cliniques ou de recherche, validation des intégrations CRM/ERP/LIMS.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Nancy : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier.",
@@ -541,7 +541,7 @@ export const NANCY_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Nancy brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nancy offices — city centre, Brabois, Artem campus or a Grand Nancy commune.",
         whyHere: [
-          "Nancy brings together varied implementation profiles: health and research organisations (CHRU, Inria, CNRS, INRAE) with heavy documentary and regulatory needs, industrial SMEs (Saint-Gobain PAM, Materalia) with production needs, and service SMEs and deeptech startups from Grand Nancy Innovation.",
+          "Nancy brings together varied implementation profiles: health and research organisations (CHRU, Inria, CNRS, INRAE) with heavy documentary and regulatory needs, industrial companies (Saint-Gobain PAM, Materalia) with production needs, and service SMEs and deeptech startups from Grand Nancy Innovation.",
           "Kick-off always happens in person at your Nancy offices: team alignment, access to production, clinical or research data, CRM/ERP/LIMS integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Nancy: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or workshop.",

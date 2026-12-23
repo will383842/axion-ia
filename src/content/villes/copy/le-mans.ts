@@ -720,7 +720,7 @@ export const LE_MANS_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's individual AI coaching in Le Mans is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Le Mans premises — Novaxis, industrial sites or Sarthe SMEs.",
         whyHere: [
-          "Le Mans hosts insurance SME executives (MMA/Covéa, regional brokers) whose claims and contract data confidentiality makes the collective format unsuitable — individual coaching is the only viable option.",
+          "Le Mans hosts insurance company executives (MMA/Covéa, regional brokers) whose claims and contract data confidentiality makes the collective format unsuitable — individual coaching is the only viable option.",
           "Technical managers and engineers in the automotive sector (Renault ACI, iD4CAR suppliers) handle proprietary production data (purchase orders, PPAP, quality data) too sensitive for a group setting.",
           "Digital transformation directors at the Novaxis ecosystem benefit from individual coaching focused on their existing systems (insurance CRM, industrial ERP) — not generic examples.",
           "No minimum participants, no imposed date: you choose the slot at your Le Mans premises within your operational constraints.",

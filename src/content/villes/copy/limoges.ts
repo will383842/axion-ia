@@ -120,7 +120,7 @@ export const LIMOGES_COPY: VilleCopy = {
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME industrielles limougeaudes avec des workflows complexes (Legrand, Texelis, manufactures porcelaine).",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les entreprises industrielles limougeaudes avec des workflows complexes (Legrand, Texelis, manufactures porcelaine).",
           },
           {
             step: "Kick-off sur site",
@@ -212,7 +212,7 @@ export const LIMOGES_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Limoges industrial SMEs with complex workflows (Legrand, Texelis, porcelain manufacturers).",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Limoges industrial companies with complex workflows (Legrand, Texelis, porcelain manufacturers).",
           },
           {
             step: "On-site kick-off",
@@ -488,7 +488,7 @@ export const LIMOGES_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Limoges : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier de manufacture.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques limougeauds : PME industrielles (automatisation rapports qualité, surveillance production Texelis, sous-traitants Legrand), manufactures porcelaine (génération catalogues, gestion clientèle internationale), PME d'ESTER (agents support, copilotes R&D), agroalimentaire (documentation réglementaire, contrôle qualité Madrange).",
+          "Cas typiques limougeauds : entreprises industrielles (automatisation rapports qualité, surveillance production Texelis, sous-traitants Legrand), manufactures porcelaine (génération catalogues, gestion clientèle internationale), PME d'ESTER (agents support, copilotes R&D), agroalimentaire (documentation réglementaire, contrôle qualité Madrange).",
         ],
         methodology: [
           {
@@ -575,7 +575,7 @@ export const LIMOGES_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Limoges: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or manufacture workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Limoges cases: industrial SMEs (quality report automation, Texelis production monitoring, Legrand sub-contractors), porcelain manufacturers (catalogue generation, international client management), ESTER SMEs (support agents, R&D copilots), agri-food (regulatory documentation, Madrange quality control).",
+          "Typical Limoges cases: industrial companies (quality report automation, Texelis production monitoring, Legrand sub-contractors), porcelain manufacturers (catalogue generation, international client management), ESTER SMEs (support agents, R&D copilots), agri-food (regulatory documentation, Madrange quality control).",
         ],
         methodology: [
           {

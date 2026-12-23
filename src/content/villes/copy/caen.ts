@@ -28,8 +28,8 @@ export const CAEN_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Caen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des TPE caennaises aux PME industrielles du bassin (NXP, Bosch, Renault Trucks).",
-      en: "Operational AI audit in Caen: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Caen micro-businesses to industrial SMEs across the Caen la Mer area (NXP, Bosch, Renault Trucks).",
+      fr: "Audit IA opérationnel à Caen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des TPE caennaises aux entreprises industrielles du bassin (NXP, Bosch, Renault Trucks).",
+      en: "Operational AI audit in Caen: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Caen micro-businesses to industrial companies across the Caen la Mer area (NXP, Bosch, Renault Trucks).",
     },
     interventions: {
       fr: "Interventions IA à Caen : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",

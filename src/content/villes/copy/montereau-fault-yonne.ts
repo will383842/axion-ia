@@ -234,7 +234,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Montereau-Fault-Yonne ?",
-      a: "À Montereau, en priorité les TPE et PME : artisans BTP, PME industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises.",
+      a: "À Montereau, en priorité les TPE et PME : artisans BTP, entreprises industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Montereau-Fault-Yonne ?",
