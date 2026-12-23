@@ -272,3 +272,47 @@ describe("ClientEditForm — salutation des e-mails (B4)", () => {
     expect(envoye).not.toHaveProperty("contactNom");
   });
 });
+
+describe("ClientEditForm — identité périmée après un renommage (CONTACT-1)", () => {
+  const AVANT = {
+    contactNom: "Claire Martin",
+    contactCivilite: "madame",
+    contactPrenom: "Claire",
+    contactNomFamille: "Martin",
+  };
+  const form = (initial: Partial<ClientEditValues>) => (
+    <ClientEditForm
+      clientId="1"
+      estParticulier={false}
+      initial={{ ...INITIAL, ...initial }}
+      lecture={LECTURE}
+      retourHref="/fr/x/qualiopi/clients"
+    />
+  );
+  const saisir = (libelle: string, value: string) =>
+    fireEvent.change(document.getElementById(libelle)!, { target: { value } });
+
+  it("renommer n'envoie pas l'identité affichée, ni au premier ni au second enregistrement", async () => {
+    const { rerender } = render(form(AVANT));
+    saisir("edit-contactNom", "Paul Durand");
+    const premier = await enregistrer();
+    expect(Object.keys(premier).sort()).toEqual(["contactNom", "id"]);
+
+    // router.refresh() : la page renvoie la fiche, identité vidée par le serveur.
+    rerender(form({ contactNom: "Paul Durand" }));
+    saisir("edit-contactTelephone", "01");
+    actionSimulee.mockClear();
+    const second = await enregistrer();
+    expect(Object.keys(second).sort()).toEqual(["contactTelephone", "id"]);
+  });
+
+  it("une identité retouchée par la personne survit au rafraîchissement", async () => {
+    const { rerender } = render(form(AVANT));
+    saisir("edit-contactPrenom", "Paul");
+    rerender(form({ contactNom: "Paul Durand" }));
+    const envoi = await enregistrer();
+    expect(envoi["contactPrenom"]).toBe("Paul");
+    expect(envoi).not.toHaveProperty("contactNomFamille");
+    expect(envoi).not.toHaveProperty("contactCivilite");
+  });
+});

@@ -119,6 +119,8 @@ export interface ClientEditFormProps {
 
 const FLAGS_PAR_DEFAUT: ClientEditFlags = { penalitesRetardActives: false };
 
+const CHAMPS_IDENTITE = ["contactCivilite", "contactPrenom", "contactNomFamille"] as const;
+
 /** Chaîne de saisie → entier, ou `null` si vide ; `NaN` si non numérique. */
 function entierOuNull(saisie: string): number | null {
   const t = saisie.trim();
@@ -142,6 +144,18 @@ export function ClientEditForm({
 
   const [v, setV] = useState<ClientEditValues>(initial);
   const [flags, setFlags] = useState<ClientEditFlags>(initialFlags);
+  // Le serveur vide l'identité de salutation quand le nom change. Au
+  // rafraîchissement, un champ non retouché suit la fiche : sinon l'ancienne
+  // valeur repartirait au prochain envoi comme une saisie.
+  const [ficheLue, setFicheLue] = useState<ClientEditValues>(initial);
+  if (CHAMPS_IDENTITE.some((k) => ficheLue[k] !== initial[k])) {
+    setFicheLue(initial);
+    setV((p) => {
+      const suivant = { ...p };
+      for (const k of CHAMPS_IDENTITE) if (p[k] === ficheLue[k]) suivant[k] = initial[k];
+      return suivant;
+    });
+  }
 
   function set<K extends keyof ClientEditValues>(cle: K, valeur: string) {
     setV((p) => ({ ...p, [cle]: valeur }));
