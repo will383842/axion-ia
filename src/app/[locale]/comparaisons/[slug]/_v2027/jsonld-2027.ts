@@ -12,6 +12,8 @@ import { MAJ_COMPARATIFS_2027, FICHES_2027 } from "../../_v2027/contenu-2027";
  * `Person` de l'ancienne fiche, rebranché : l'auteur cité par `@id` est défini sur la page.
  */
 export function jsonLdFiche2027(slug: string) {
+  // `workLocation` écarté : son libellé porte le nom de marque sans « .com » (source : `lib/seo/williams-person`).
+  const { workLocation: _lieu, ...fondateur } = buildPersonWilliamsJsonLd("fr");
   const c = getComparison(slug);
   const f = FICHES_2027[slug];
   if (!c || !f) return [];
@@ -38,6 +40,6 @@ export function jsonLdFiche2027(slug: string) {
       dateModified: MAJ_COMPARATIFS_2027,
       isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     }),
-    buildPersonWilliamsJsonLd("fr"),
+    fondateur,
   ];
 }

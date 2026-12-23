@@ -59,6 +59,8 @@ const texte = (n: unknown): string => JSON.stringify(n);
 /** Mots que le texte public ne doit jamais porter (consigne du lot), cherchés dans les nœuds rebranchés. */
 const INTERDITS =
   /diagnostic\sia|garanti|\boffert|qualiopi|certifi[ée]|interlocuteur unique|\bETI\b|grands groupes|cas clients/i;
+/** Le nom de marque sans « .com » (les adresses en minuscules ne sont pas visées). */
+const MARQUE_SEULE = /Axion-IA(?!\.com)/;
 /** Ni prix ni durée : la page visible n'en donne pas (formations, coaching, appel : « sur devis », aucune durée). */
 const PRIX_OU_DUREE = /"offers"|"price"|"courseWorkload"|"timeRequired"|"duration"|"totalTime"/;
 
@@ -240,6 +242,7 @@ describe("FAQ 2027 : FAQPage du hub, ItemList des thèmes, Person des fiches", (
     expect(personnes).toHaveLength(1);
     expect(personnes[0]!["@id"]).toBe(FOUNDER_PERSON_ID);
     expect(personnes[0]!["worksFor"]).toEqual({ "@id": ORGANISATION });
+    expect(texte(personnes[0])).not.toMatch(MARQUE_SEULE);
     expect(duType(graphe, "WebPage")[0]!["author"]).toEqual({ "@id": FOUNDER_PERSON_ID });
   });
 });
@@ -266,6 +269,7 @@ describe("pages de confiance 2027 : Person de la presse et des comparatifs", () 
       expect(personnes).toHaveLength(1);
       expect(personnes[0]!["@id"]).toBe(FOUNDER_PERSON_ID);
       expect(personnes[0]!["worksFor"]).toEqual({ "@id": ORGANISATION });
+      expect(texte(personnes[0])).not.toMatch(MARQUE_SEULE);
       expect(duType(graphe, "Article")[0]!["author"]).toEqual({ "@id": FOUNDER_PERSON_ID });
     },
   );

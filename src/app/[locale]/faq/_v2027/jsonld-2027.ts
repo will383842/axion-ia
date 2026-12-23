@@ -106,6 +106,8 @@ export function jsonLdThematique(slug: string) {
 }
 
 export function jsonLdFiche(q: QuestionFaq2027, description: string) {
+  // `workLocation` écarté : son libellé porte le nom de marque sans « .com » (source : `lib/seo/williams-person`).
+  const { workLocation: _lieu, ...fondateur } = buildPersonWilliamsJsonLd("fr");
   const chemin = `${CHEMIN_FAQ}/${q.id}`;
   return [
     buildWebPageJsonLd({
@@ -124,7 +126,7 @@ export function jsonLdFiche(q: QuestionFaq2027, description: string) {
       speakable: false,
     }),
     // `Person` de l'ancienne fiche, rebranché : l'auteur cité par `@id` est de nouveau défini sur la page.
-    buildPersonWilliamsJsonLd("fr"),
+    fondateur,
   ];
 }
 
