@@ -10,9 +10,9 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
   pitchEn:
     "Villeneuve-Saint-Georges (36 221 habitants en 2023, Val-de-Marne) est située à environ 16 km au sud de Paris, dans la région naturelle de la Brie. Historiquement structurée autour du rail — la commune a abrité la plus grande gare de triage d'Europe — elle conserve aujourd'hui des dépôts SNCF importants (locomotives, TGV) et des zones d'activités industrielles et commerciales, notamment Val Pompadour. Axion-IA.com y accompagne en priorité les TPE et PME locales.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
+    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
+    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction.",
   seoHook: "TPE PME ferroviaire & logistique Val Pompadour",
   ecosystemFr:
     "Le tissu économique de Villeneuve-Saint-Georges reste marqué par son passé de grand carrefour ferroviaire : la SNCF y maintient d'importantes infrastructures (dépôts de locomotives et TGV). Les zones industrielles et le pôle commercial de Val Pompadour concentrent une activité logistique et de commerce de gros. Autour de ces ancres, le tissu local repose largement sur des TPE et PME — commerces de proximité dans les 7 quartiers, artisans du bâtiment, garages, prestataires B2B — qui constituent notre cible principale.",
@@ -130,7 +130,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
           {
             q: "Quels sont les délais pour un devis de site web ou SaaS à Villeneuve-Saint-Georges ?",
-            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après cadrage sur site à Villeneuve-Saint-Georges, nous calons un calendrier précis : un site vitrine TPE va plus vite qu'une plateforme SaaS IA-native multi-sites pour une ETI logistique ou de santé.",
+            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après cadrage sur site à Villeneuve-Saint-Georges, nous calons un calendrier précis : un site vitrine TPE va plus vite qu'une plateforme SaaS IA-native multi-sites pour une PME logistique ou de santé.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
           {
             q: "What are the lead times for a website or SaaS quote in Villeneuve-Saint-Georges?",
-            a: "We provide a quote from 24-48 h depending on project complexity. After on-site framing in Villeneuve-Saint-Georges, we set a precise schedule: a micro-business showcase site is faster than a multi-site AI-native SaaS platform for a logistics or healthcare mid-cap.",
+            a: "We provide a quote from 24-48 h depending on project complexity. After on-site framing in Villeneuve-Saint-Georges, we set a precise schedule: a micro-business showcase site is faster than a multi-site AI-native SaaS platform for a logistics or healthcare SME.",
           },
         ],
         guarantees:
@@ -240,7 +240,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeneuve-Saint-Georges ?",
-      a: "Priorité aux TPE et PME du transport et entreposage, du commerce de gros et de détail (notamment autour du pôle Val Pompadour), de la construction, de la réparation automobile et des services aux entreprises. Les ETI ferroviaires ou logistiques sont accompagnées plus ponctuellement.",
+      a: "Priorité aux TPE et PME du transport et entreposage, du commerce de gros et de détail (notamment autour du pôle Val Pompadour), de la construction, de la réparation automobile et des services aux entreprises.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Villeneuve-Saint-Georges ?",

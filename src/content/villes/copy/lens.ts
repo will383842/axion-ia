@@ -131,7 +131,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Faut-il un gros budget pour une boutique en ligne d'un commerce du centre de Lens ?",
-            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers, sans abonnement caché et sans verrou éditeur.",
+            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers, sans frais cachés et sans verrou éditeur.",
           },
         ],
         guarantees:
@@ -217,7 +217,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Do you need a big budget for an online store for a Lens city-centre shop?",
-            a: "No. For a Lens retailer, BTP craftsperson or restaurateur, we start with a mobile-first showcase or e-commerce store, with appointment booking and first AI automations. The platform then evolves in stages, with no hidden subscription and no vendor lock-in.",
+            a: "No. For a Lens retailer, BTP craftsperson or restaurateur, we start with a mobile-first showcase or e-commerce store, with appointment booking and first AI automations. The platform then evolves in stages, with no hidden fees and no vendor lock-in.",
           },
         ],
         guarantees:
@@ -229,7 +229,7 @@ export const LENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Lens ?",
-      a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures sur site), intervention dès {{price:intervention-4h|flat}}, implémentation IA dès {{price:impl-poc|entry}}. Tarifs publics consultables sur axion-ia.com/tarifs, sans coût d'abonnement caché.",
+      a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures sur site), intervention dès {{price:intervention-4h|flat}}, implémentation IA dès {{price:impl-poc|entry}}. Tarifs publics consultables sur axion-ia.com/tarifs, sans coût de frais cachés.",
     },
     {
       q: "Quels délais pour une intervention à Lens ?",
@@ -245,7 +245,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Lens ?",
-      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques. Les ETI restent minoritaires dans notre clientèle, axée TPE et PME.",
+      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques.",
     },
     {
       q: "Intervenez-vous à Lens ?",
