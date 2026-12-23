@@ -19864,6 +19864,30 @@ model GscApparenceJour {
   @@map("gsc_apparence_jours")
 }
 
+/// Résultats enrichis lus à l'inspection d'URL, un état par chemin × jour × type (P-mesure-3).
+/// Type `_aucun` = page sans aucun résultat enrichi. Aucune purge ici (P-mesure-7).
+/// rgpd: technique — types et compteurs de données structurées de pages publiques ; aucune donnée sur une personne
+model GscInspectionEnrichi {
+  id                  Int       @id @default(autoincrement())
+  chemin              String    @db.VarChar(1000)
+  jour                DateTime  @db.Date
+  type                String    @db.VarChar(80)
+  elements            Int       @default(0)
+  /// Éléments sans aucun problème ERROR.
+  valides             Int       @default(0)
+  erreurs             Int       @default(0)
+  avertissements      Int       @default(0)
+  verdict             String?   @db.VarChar(40)
+  problemes           Json?
+  dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
+  creeLe              DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([chemin, jour, type], map: "gsc_inspection_enrichi_chemin_jour_type_key")
+  @@index([type, jour], map: "gsc_inspection_enrichi_type_jour_idx")
+  @@index([jour], map: "gsc_inspection_enrichi_jour_idx")
+  @@map("gsc_inspection_enrichi")
+}
+
 /// Dictionnaire des requêtes (texte unique). Le texte passe le filtre de données personnelles
 /// AVANT stockage (e-mail, téléphone, nom connu) ; ligne purgée sous 3 impressions cumulées
 /// sur 90 jours (seul l'agrégat de la page reste).

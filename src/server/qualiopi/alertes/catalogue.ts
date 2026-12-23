@@ -2173,6 +2173,16 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par la sonde de santé e-mail, hors du balayage d'`evaluerAlertes`. Ce qui la ferme, c'est la vérification humaine dans « E-mails envoyés » (parti ou non), pas le temps qui passe.",
     guichet: "direction",
   },
+  emails_abandonnes_issue_inconnue: {
+    // W1-S6. Envoi abandonné à la durée maximale : la ligne du journal reste « en attente » (la
+    // clore en « échec » ferait renvoyer l'e-mail par les tâches planifiées).
+    niveau: "critique",
+    titre: "Des e-mails ont une issue inconnue, à vérifier",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par la sonde de santé e-mail, hors du balayage d'`evaluerAlertes`. Ce qui la ferme, c'est la vérification humaine chez le relais (parti ou non) ; la sonde cesse de la relancer après 7 jours.",
+    guichet: "direction",
+  },
   emails_rebonds: {
     niveau: "critique",
     titre: "E-mails rejetés par le destinataire",

@@ -14,11 +14,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   formateurPrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   numeroSession: string;
   /** « mercredi 16 septembre 2026 — matin », une entrée par demi-journée. */
@@ -67,7 +70,7 @@ export function FormateurContresignatureEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.formateurPrenomNom} — vos stagiaires ont émargé pour{" "}
+        {salutation({ prenom: p.prenom }, "fr")} vos stagiaires ont émargé pour{" "}
         <strong>{p.titreFormation}</strong> ({p.numeroSession}). La feuille attend maintenant votre
         contresignature pour :
       </Text>

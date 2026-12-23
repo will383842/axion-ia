@@ -47,6 +47,7 @@ import { enrichirPagesCitees } from "./pages-citees-io";
 import { suffixePage } from "../quality/garde-doublon-sujet";
 import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
+import { ErreurSujetIsole } from "./erreur-sujet";
 import { leverBudget, signalerBudget } from "../alertes-budget";
 
 export async function prendreVerrouJourPlan365(
@@ -274,10 +275,28 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         },
       });
       if (!ligne) return false;
-      const repris = await requeueContentGenJob(queue, {
-        ...ligne,
-        targetSearchIntent: String(ligne.targetSearchIntent),
-      });
+      let repris: boolean;
+      try {
+        repris = await requeueContentGenJob(queue, {
+          ...ligne,
+          targetSearchIntent: String(ligne.targetSearchIntent),
+        });
+      } catch (e) {
+        // Échec du seul job : la ligne n'a pas bougé ET la file répond. Sinon (ligne déjà passée à
+        // `queued`, file en panne), l'erreur arrête le tick : continuer remettrait d'autres lignes.
+        const [relue, fileRepond] = await Promise.all([
+          prisma.contentGenJob
+            .findUnique({ where: { id: ligne.id }, select: { status: true } })
+            .catch(() => null),
+          queue.getJob(`gen-${ligne.id}`).then(
+            () => true,
+            () => false,
+          ),
+        ]);
+        if (fileRepond && relue?.status === ligne.status)
+          throw new ErreurSujetIsole(job.idSujet, e);
+        throw e;
+      }
       if (repris) await noterJobReprisPlan365(ligne.id);
       return repris;
     },
@@ -371,7 +390,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         id = cree.id;
       } catch (e) {
         if (estContrainteUnique(e)) return "deja_present";
-        throw e;
+        throw new ErreurSujetIsole(s.id, e); // rien n'est écrit : le tick peut passer au suivant
       }
       await queue.add(
         "generate",

@@ -771,7 +771,13 @@ export const contentPsiMonitorQueue: Queue | null = connection
 export const contentWeeklyReportQueue: Queue | null = connection
   ? new Queue("content-weekly-report", {
       connection,
-      defaultJobOptions: { ...defaultJobOptions, attempts: 2 },
+      // W1-S6 : survivre à une coupure du relais (nouveaux essais après 1, 2 puis 4 min). Le
+      // worker ne réessaie que si rien n'est parti.
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 4,
+        backoff: { type: "exponential", delay: 60_000 },
+      },
     })
   : null;
 
