@@ -134,6 +134,11 @@ describe("interrupteur des pages", () => {
       "diagnostic",
       "questionnaire-barometre",
       "simulateur-tunnel",
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
       "carrieres",
       "carriere-offre",
@@ -183,11 +188,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("presse-communique", "fr")).toBe(apercu);
+      expect(await pn("porte-apporteur", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("presse-communique", { title: "x" });
+    const m = avecApercu("porte-apporteur", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
