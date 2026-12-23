@@ -361,12 +361,12 @@
         "conseiller en voyages"
       ],
       "title": "Audit IA : l'IA comme levier de croissance mesurable",
-      "alt": "Bannière « Audit IA » : titre sur un levier de croissance, liste à droite et encadré bleu avec une courbe",
+      "alt": "Bannière « Audit IA » : titre sur un levier de croissance, liste à droite et encadré terracotta avec une courbe",
       "caption": "Utile pour demander à votre équipe quelle tâche prend le plus d'allers-retours.",
-      "description": "Vos conseillers passent-ils plus de temps à chercher des offres qu'à écouter les voyageurs ? L'image, sur fond clair, présente l'IA comme un levier de croissance qui se mesure. La liste de droite cite une carte des activités principales et des idées d'usage. Suivent un plan et une estimation. En bas, un encadré bleu avec une petite courbe parle de décisions éclairées. Prenons l'exemple d'une agence de voyages indépendante. Un devis de séjour demande de comparer des vols, des hôtels et des conditions, puis de relancer le client. L'audit retrace ces étapes et repère celles qui pourraient être préparées à l'avance. Vous choisissez ensuite. Parlons-en : écrivez-nous. La Journée IA est une autre entrée possible.",
+      "description": "Vos conseillers passent-ils plus de temps à chercher des offres qu'à écouter les voyageurs ? L'image, sur fond clair, présente l'IA comme un levier de croissance qui se mesure. La liste de droite cite une carte des activités principales et des idées d'usage. Suivent un plan et une estimation. En bas, un encadré terracotta pâle avec une petite courbe parle de décisions éclairées. Prenons l'exemple d'une agence de voyages indépendante. Un devis de séjour demande de comparer des vols, des hôtels et des conditions, puis de relancer le client. L'audit retrace ces étapes et repère celles qui pourraient être préparées à l'avance. Vous choisissez ensuite. Parlons-en : écrivez-nous. La Journée IA est une autre entrée possible.",
       "aiSummary": "Chercher la croissance commence ici par le trajet d'un devis de séjour. Axion-IA.com étudie ce trajet et propose des pistes à votre agence.",
       "metaTitle": "Audit IA : une croissance qui se mesure",
-      "metaDescription": "Bannière « Audit IA » sur la croissance mesurable : à droite, une liste qui va des activités à observer aux gains à estimer ; en bas, un encadré bleu.",
+      "metaDescription": "Bannière « Audit IA » sur la croissance mesurable : à droite, une liste qui va des activités à observer aux gains à estimer ; en bas, un encadré terracotta.",
       "ogTitle": "Audit IA : l'IA comme levier de croissance mesurable",
       "ogDescription": "Une courbe discrète et une liste pour regarder ce qui aide une activité à grandir.",
       "embedTitle": "La bannière au levier de croissance",
@@ -910,6 +910,39 @@
         {
           "question": "À quel rythme les chiffres sont-ils actualisés ?",
           "reponse": "Cela se choisit à la conception, selon la façon dont vos relevés et vos factures peuvent être récupérés."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+    "slugPublic": "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+    "module": "proposition",
+    "fiche": {
+      "keywordsPrimary": "IA pour artisan",
+      "keywordsSecondary": [
+        "devis du soir plombier",
+        "demandes à rappeler",
+        "petite entreprise et IA"
+      ],
+      "title": "L'IA aussi pour l'artisan, pas seulement les grands",
+      "alt": "Bannière Axion-IA.com : cartes Artisans, Commerçants, TPE et PME avec icônes, près d'un titre « Audit IA »",
+      "caption": "Repérez la carte qui vous ressemble, puis notez la tâche de bureau qui vous pèse le plus.",
+      "description": "Vous êtes plombier, chauffagiste ou menuisier, et vous pensez que l'IA concerne surtout les grands groupes ? La bannière dit le contraire : « L'IA n'est pas réservée aux grandes entreprises. » À côté, des cartes nomment les artisans, les commerçants, les TPE et les PME. Chacune a son dessin : un marteau, une devanture, un petit groupe, puis un immeuble. Prenons l'exemple d'un artisan du chauffage. Le soir, il reste les demandes à rappeler et les devis à rédiger. Une formation ou un état des lieux ne demande pas d'être informaticien. L'audit part de ces moments précis pour choisir quoi essayer en premier. Écrivez-nous quelques lignes sur vos soirées de bureau. Pour les petites structures, la Journée IA ouvre aussi le chemin.",
+      "aiSummary": "Axion-IA.com s'adresse aux artisans comme aux PME. Son audit part de vos tâches réelles pour choisir un premier essai.",
+      "metaTitle": "L'IA pour les artisans : par où commencer ?",
+      "metaDescription": "Des cartes pour artisans, commerçants et entreprises. Voyez que l'IA ne se limite pas aux grands groupes, et partez de vos devis qui attendent le soir.",
+      "ogTitle": "Artisan, l'IA vous concerne-t-elle ?",
+      "ogDescription": "La bannière place les artisans au même rang que les autres tailles d'entreprise.",
+      "embedTitle": "Des profils d'entreprises, un même sujet",
+      "faq": [
+        {
+          "question": "Je n'ai pas de service informatique : est-ce un frein ?",
+          "reponse": "Non. L'échange se fait avec vos mots. Il part de ce que vous faites déjà au téléphone, sur chantier et au bureau."
+        },
+        {
+          "question": "La formation peut-elle suivre mon métier ?",
+          "reponse": "Oui, Axion-IA.com forme selon l'entreprise et son secteur. Les exercices peuvent partir de vos devis ou de vos messages."
         }
       ]
     }
@@ -4776,6 +4809,35 @@
         {
           "question": "Que travaille-t-on pendant le coaching ?",
           "reponse": "Vos vraies offres d'emploi et quelques candidatures d'exemple, pour voir ensemble comment préparer le tri."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    "slugPublic": "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    "module": "interventions",
+    "fiche": {
+      "keywordsPrimary": "IA pour artisans et commerçants",
+      "keywordsSecondary": ["accompagnement selon la taille", "Journée IA", "TPE et PME"],
+      "title": "Une approche adaptée à la taille de votre entreprise",
+      "alt": "Cartes Artisans, Commerçants, TPE et PME d'Axion-IA.com, avec photos d'établi, de boutique et de bureaux",
+      "caption": "Pour montrer qu'un artisan et une PME n'ont pas besoin du même accompagnement.",
+      "description": "Artisan, commerçant ou dirigeant de PME, vous demandez-vous par où commencer avec l'IA ? Cette bannière large aligne quatre colonnes : artisans, commerçants, TPE et PME. Chacune porte une icône, une photo et une courte phrase. Les photos montrent un établi, une devanture, un portable sur un bureau et un open space. Une ligne de confiance court en bas. Un artisan n'a pas les besoins d'une PME. La Journée IA, dans vos locaux, s'adapte à votre taille. Écrivez-nous en décrivant votre activité.",
+      "aiSummary": "Axion-IA.com adapte son accompagnement à la taille de l'entreprise, de l'artisan à la PME. La Journée IA se déroule dans vos locaux.",
+      "metaTitle": "Journée IA adaptée aux artisans, commerçants et PME",
+      "metaDescription": "Quatre colonnes, de l'atelier de l'artisan à l'open space de la PME. Une image pour dire qu'Axion-IA.com adapte la Journée IA à la taille de votre entreprise.",
+      "ogTitle": "De l'artisan à la PME : une approche adaptée",
+      "ogDescription": "Un établi, une boutique, un bureau, un open space : l'accompagnement change avec votre taille.",
+      "embedTitle": "Quatre profils d'entreprise en colonnes",
+      "faq": [
+        {
+          "question": "Un artisan seul peut-il se faire accompagner ?",
+          "reponse": "Oui. L'accompagnement se règle sur la taille de l'entreprise, de l'artisan à la PME."
+        },
+        {
+          "question": "En quoi l'accompagnement diffère-t-il d'une PME à une TPE ?",
+          "reponse": "Les exemples et le nombre de participants changent. La méthode reste la même : on part de vos propres dossiers."
         }
       ]
     }
