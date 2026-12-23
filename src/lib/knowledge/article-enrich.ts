@@ -32,7 +32,9 @@ const KEY_FACT_TYPES: ReadonlySet<string> = new Set(["fact", "industry_use_case"
 
 // Cœur numérique FR : milliers séparés par espace (fine \u202f / insécable \u00a0)
 // ou point ; décimale virgule/point. Jamais au milieu d'un mot ou d'un autre nombre.
-const NUM = "(?<![\\p{L}\\d.,])(\\d{1,4}(?:[\\s.]\\d{3}(?!\\d))*(?:[.,]\\d+)?)";
+// Groupes stricts : « En 2021 135 salariés » se lit « 135 », jamais « 2021 135 ».
+const NUM =
+  "(?<![\\p{L}\\d.,])((?:\\d{1,3}(?:[\\s.\\u00a0\\u202f]\\d{3}(?!\\d))+|\\d{1,4})(?:[.,]\\d+)?)";
 /** Fin d'unité : ni lettre ni chiffre derrière (`\b` ignore les lettres accentuées). */
 const FIN = "(?![\\p{L}\\d])";
 
@@ -52,17 +54,20 @@ function bienAccorde(nombre: string, unite: string): boolean {
 
 /** « 1 à 3 jours », « 15-25 % », « entre 10 et 20 % », « 6, 12 ou 24 mois » : une borne n'a pas de sens seule. */
 const BORNE_AVANT = /\d\s?(?:à|ou|-|–)\s?$|entre\s[^.;:]{1,20}\set\s$/iu;
-/** « tous les 90 jours » : une fréquence, pas une durée. */
-const FREQUENCE_AVANT = /tou(?:s|tes)\sles\s?$/iu;
+/** « tous les 90 jours », « depuis 30 ans » : une fréquence ou une ancienneté, pas un résultat. */
+const FREQUENCE_AVANT = /(?:tou(?:s|tes)\sles|depuis(?:\s(?:près\sde|environ))?)\s?$/iu;
 const BORNE_APRES = /^\s?(?:à|-|–)\s?\d/u;
-/** « moins de 250 salariés », « 10 salariés ou plus » : un seuil décrit un périmètre, pas un résultat. */
-const SEUIL_AVANT = /(?:[<>≤≥]|moins\sde|plus\sde|jusqu['’]à|au\smoins)\s?$/iu;
-const SEUIL_APRES = /^\s(?:ou|et)\s(?:plus|moins)(?!\p{L})/iu;
+/** « moins de 250 salariés », « > 95 % », « objectif : 95 % » : un seuil ou une cible, pas un résultat constaté. */
+const SEUIL_AVANT =
+  /(?:[<>≤≥]|(?<!\p{L})(?:(?:moins|plus)\sde|jusqu['’]à|au\s(?:moins|plus)|(?:visée?s?|objectifs?|cibles?)(?:\s?:|\sde|\sà)?))\s?$/iu;
+/** « 10 salariés ou plus », « 95 % visé ». */
+const SEUIL_APRES = /^\s(?:(?:ou|et)\s(?:plus|moins)|visée?s?)(?!\p{L})/iu;
+/** Fin de phrase : ponctuation, espace, puis une majuscule, un guillemet ou un chiffre. */
+const FIN_DE_PHRASE = /[.?!…]\s+(?=[\p{Lu}«\d])/gu;
 
 interface Lecture {
   readonly m: RegExpMatchArray;
   readonly avant: string;
-  readonly apres: string;
 }
 
 /**
@@ -116,19 +121,39 @@ const VALUE_MATCHERS: ReadonlyArray<{
     ),
     format: ({ m }) => (bienAccorde(m[1] ?? "", m[2] ?? "") ? `${m[1]} ${m[2]}` : null),
   },
-  // Population comptée ("155 000 habitants"), sauf un seuil d'enquête ("10 salariés ou plus").
+  // Population comptée ("155 000 habitants").
   {
     re: new RegExp(`${NUM}\\s?(salariée?s?|habitante?s?|emplois?)${FIN}`, "giu"),
-    format: ({ m, avant, apres }) =>
-      SEUIL_AVANT.test(avant) || SEUIL_APRES.test(apres) || !bienAccorde(m[1] ?? "", m[2] ?? "")
-        ? null
-        : `${m[1]} ${m[2]}`,
+    format: ({ m }) => (bienAccorde(m[1] ?? "", m[2] ?? "") ? `${m[1]} ${m[2]}` : null),
   },
 ];
 
 // Source explicite dans le titre/excerpt : "(selon X)", "d'après X", "source : X".
 const SOURCE_IN_TEXT =
   /(?:selon|d['’]apr[èe]s|source\s*:?|étude\s+(?:de\s+)?)\s+([A-ZÉÀÂÎÔÛ][^.,;:()<]{2,60})/u;
+
+/** Vrai si ce chiffre est une borne de fourchette (« 15-25 % », « 1 à 3 jours »). */
+const estBorne = (avant: string, apres: string): boolean =>
+  BORNE_AVANT.test(avant) || BORNE_APRES.test(apres);
+
+/**
+ * Position à partir de laquelle on ne cherche plus : le début de la première phrase dont le premier chiffre est une
+ * borne de fourchette. Le chiffre suivant (« 15-25 % … en 24 mois ») ne ferait que le cadre de cette fourchette.
+ */
+function debutFourchette(text: string): number {
+  const debuts = [0, ...[...text.matchAll(FIN_DE_PHRASE)].map((m) => m.index + m[0].length)];
+  const chiffres = VALUE_MATCHERS.flatMap(({ re }) => [...text.matchAll(re)]).sort(
+    (a, b) => a.index - b.index,
+  );
+  for (const [i, debut] of debuts.entries()) {
+    const fin = debuts[i + 1] ?? text.length;
+    const premier = chiffres.find((m) => m.index >= debut && m.index < fin);
+    if (!premier) continue;
+    const apres = text.slice(premier.index + premier[0].length);
+    if (estBorne(text.slice(0, premier.index), apres)) return debut;
+  }
+  return text.length;
+}
 
 /**
  * Extrait un chiffre-clé d'une entrée factuelle pour l'encart vedette.
@@ -149,13 +174,15 @@ export function extractKeyFact(input: {
   );
 
   for (const text of candidates) {
+    const limite = debutFourchette(text);
     for (const matcher of VALUE_MATCHERS) {
       for (const m of text.matchAll(matcher.re)) {
+        if (m.index >= limite) break;
         const avant = text.slice(0, m.index);
         const apres = text.slice(m.index + m[0].length);
-        if (BORNE_AVANT.test(avant) || FREQUENCE_AVANT.test(avant) || BORNE_APRES.test(apres))
-          continue;
-        const brut = matcher.format({ m, avant, apres });
+        if (estBorne(avant, apres) || FREQUENCE_AVANT.test(avant)) continue;
+        if (SEUIL_AVANT.test(avant) || SEUIL_APRES.test(apres)) continue;
+        const brut = matcher.format({ m, avant });
         if (brut === null) continue;
         const value = brut.replace(/\s+/g, " ").trim();
         // Contexte = la phrase porteuse, plafonnée (la carte doit rester lisible).

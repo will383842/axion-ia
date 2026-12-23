@@ -377,7 +377,8 @@ describe("rendu serveur : connaissances", () => {
 describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () => {
   const COUPE =
     "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024, avec une application par étapes : prat…";
-  const ENTIER = "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024";
+  const ENTIER =
+    "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024…";
   const fiche = {
     slug: "kb-fact-ai-act-001-fr",
     title: COUPE,
@@ -389,7 +390,7 @@ describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () 
   const jsonLd = (html: string) =>
     [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("");
 
-  it("fiche : H1 et fil d'Ariane sans coupure, sans la grande taille ; JSON-LD inchangé", async () => {
+  it("fiche : H1 et fil d'Ariane sans mot coupé, sans la grande taille ; JSON-LD inchangé", async () => {
     const { CorpsConnaissance2027 } = await import(
       `@/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche`
     );
@@ -405,12 +406,12 @@ describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () 
     expect(h1(html)).toEqual([ENTIER]);
     expect(html.match(/<h1[^>]*>/)?.[0]).not.toContain("p27-h--large");
     expect(texte(html)).not.toContain("prat…");
-    expect(html).toMatch(/<li aria-current="page">L[^<]*août 2024<\/li>/);
+    expect(html).toMatch(/<li aria-current="page">L[^<]*août 2024…<\/li>/);
     expect(jsonLd(html).match(/par étapes : prat…/g)?.length).toBeGreaterThanOrEqual(2);
     expect(html).toContain('<p class="ac-type">Règlement</p>');
     expect(html).not.toContain('class="ac-nb"');
   });
-  it("liste : carte sans « 4 heure », titre entier, étiquette juste ; ItemList inchangé", async () => {
+  it("liste : carte sans « 4 heure », titre sans mot coupé, étiquette juste ; ItemList inchangé", async () => {
     const { CorpsConnaissances2027 } = await import(
       `@/app/[locale]/connaissances/_v2027/CorpsListe`
     );

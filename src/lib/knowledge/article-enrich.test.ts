@@ -108,8 +108,49 @@ describe("extractKeyFact : un grand chiffre doit avoir un sens seul", () => {
     }
   });
 
-  it("passe au nombre suivant quand le premier n'a pas de sens seul", () => {
-    expect(valeur("Une formation de 1 à 3 jours, puis un point après 90 jours.")).toBe("90 jours");
+  it("passe au nombre suivant quand le premier est une fréquence ou un seuil", () => {
+    expect(valeur("Mis à jour tous les 90 jours, en 2 semaines.")).toBe("2 semaines");
+    expect(valeur("Une PME de moins de 250 salariés gagne 12 % de marge.")).toBe("12 %");
+  });
+
+  it("« depuis 30 ans » est une ancienneté, pas un grand chiffre", () => {
+    expect(valeur("La ville grandit depuis 30 ans.")).toBeNull();
+    expect(valeur("La ville grandit depuis près de 30 ans.")).toBeNull();
+    expect(valeur("La ville compte 295 000 habitants et grandit depuis 30 ans.")).toBe(
+      "295 000 habitants",
+    );
+  });
+
+  it("un seuil ou une cible est écarté pour toutes les unités", () => {
+    for (const t of [
+      "Quatre dimensions : exactitude (>95 % visé), cohérence.",
+      "Une exactitude de 95 % visée.",
+      "Objectif : 95 % de réponses justes.",
+      "Un objectif de 95 % de réponses justes.",
+      "Plus de 60 % des entreprises.",
+      "Moins de 5 000 € de budget.",
+      "Conservation d'au moins 6 mois.",
+      "Jusqu'à 3 fois plus rapide.",
+      "Plus de 2 milliards d'euros.",
+    ]) {
+      expect(valeur(t), t).toBeNull();
+    }
+  });
+
+  it("premier chiffre d'une phrase = fourchette : rien n'est pris à sa suite", () => {
+    expect(valeur("La valeur client augmente de 15-25 % sur 24 mois.")).toBeNull();
+    expect(valeur("Une formation de 1 à 3 jours, puis un point après 90 jours.")).toBeNull();
+    expect(valeur("Comptez 15-25 % de gain. Le suivi dure 24 mois.")).toBeNull();
+    // Un chiffre qui précède la fourchette garde son sens.
+    expect(valeur("Le temps baisse de 75 % et le coût de 30-40 %.")).toBe("75 %");
+    expect(valeur("Le temps baisse de 75 %. Le coût baisse de 30-40 %.")).toBe("75 %");
+  });
+
+  it("une année collée au nombre n'en fait pas partie", () => {
+    expect(valeur("En 2021 135 salariés travaillaient ici.")).toBe("135 salariés");
+    expect(valeur("En 2021 135 000 habitants.")).toBe("135 000 habitants");
+    expect(valeur("Un budget de 1\u202f500\u00a0€.")).toBe("1 500 €");
+    expect(valeur("Un budget de 1500 €.")).toBe("1500 €");
   });
 });
 

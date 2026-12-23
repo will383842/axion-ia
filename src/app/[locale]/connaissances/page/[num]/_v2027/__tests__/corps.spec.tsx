@@ -123,15 +123,16 @@ describe("connaissances v2027, page N", () => {
     expect(onglet2027("type_inconnu", "autre").nom).toBe("Repère");
   });
 
-  it("titre coupé en base : carte et tiroir sans coupure, ItemList inchangé", async () => {
+  it("titre coupé en base : carte et tiroir sans mot coupé, ItemList inchangé", async () => {
     const f = fiches[48]!;
     const avant = f.title;
-    f.title = "Un audit IA comprend cinq dimensions : gouvernance des don…";
+    f.title =
+      "Un audit IA comprend cinq dimensions : conformité au règlement, sécurité des accès, qualité des modèles et gouvernance des don…";
     try {
       const html = await rendre(2);
       const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
       expect(visible).not.toContain("gouvernance des don");
-      expect(visible.match(/>Un audit IA comprend cinq dimensions</g)).toHaveLength(2);
+      expect(visible.match(/>Un audit IA comprend cinq dimensions…</g)).toHaveLength(2);
       expect(html).toContain("gouvernance des don…");
     } finally {
       f.title = avant;
