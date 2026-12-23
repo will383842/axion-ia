@@ -34,7 +34,7 @@ export function jsonLdAuditHub2027() {
     path: CHEMIN_HUB,
     name: "Audit IA en entreprise",
     description:
-      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Trois niveaux (un service, plusieurs services, plusieurs sites), sur devis écrit.",
+      "Audit IA en entreprise, partout en France : repérage des tâches que l’IA peut prendre, classement par rentabilité, plan chiffré en heures et en euros. Deux niveaux (audit ciblé, un service ; audit stratégique, plusieurs services), sur devis écrit.",
     serviceType: "Audit IA",
     dateModified: DATE_MAJ_ISO,
     areasServed: [...ZONE],
@@ -43,7 +43,7 @@ export function jsonLdAuditHub2027() {
   const liste = buildItemListJsonLd({
     locale: "fr",
     path: CHEMIN_HUB,
-    name: "Les trois niveaux d’audit IA",
+    name: "Les deux niveaux d’audit IA",
     items: HUB.niveaux.cartes.map((c, i) => ({
       position: i + 1,
       name: c.nom,

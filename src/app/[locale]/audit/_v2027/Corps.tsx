@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027 : hub. Les trois niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
+ * Audit IA v2027 : hub. Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
  * (route à part : son formulaire n'est pas chargé par le hub). Composants SERVEUR, aucun JavaScript client.
  * Rendu seulement si `pageNouvelle(...)` (aperçu admin, ou clé à « nouvelle »).
  *
@@ -356,44 +356,6 @@ export async function CorpsAuditHub2027() {
                 </Link>
               </h3>
               <p className="b">Plusieurs services, un plan.</p>
-              <span className="go" aria-hidden="true">
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <path
-                    d="M5 12h14M13 6l6 6-6 6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </div>
-            <div
-              className="au-n"
-              style={{ "--bar": "var(--color-pep-safran)", "--h": "330px" } as CSSProperties}
-            >
-              <span className="pic">
-                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <g
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
-                  </g>
-                  <circle className="ac" cx="17" cy="4" r="2" />
-                </svg>
-              </span>
-              <span className="pill">Toute l’organisation</span>
-              <h3 className="n">
-                <Link href="/fr/audit/strategique-eti" className="cov" prefetch={false}>
-                  Audit multi-sites
-                </Link>
-              </h3>
-              <p className="b">Plusieurs sites, des règles communes.</p>
               <span className="go" aria-hidden="true">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                   <path
