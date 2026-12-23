@@ -300,7 +300,7 @@ exports[`S6 — montants, numéros, échéances et liens figés > relance — to
   "liens": [
     "https://axion-ia.com/fr/facture/temoin",
   ],
-  "objet": "MISE EN DEMEURE — solde de la facture AXI-FACT-2026-099 impayée",
+  "objet": "MISE EN DEMEURE — solde de la facture AXI-FACT-2026-099 impayé",
   "valeurs": [
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",

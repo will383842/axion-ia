@@ -764,8 +764,8 @@ const PROMESSE_MARCHE_PUBLIC = new RegExp(
 const ZONE_PREPOSITION = String.raw`(?:à|a|dans|sur|en|autour\s+de|pr[èe]s\s+de)\s+`;
 const ZONE_SIEGE = String.raw`(?:(?:l['’]|la\s+|le\s+|les\s+entreprises\s+(?:de\s+)?)?(?:(?:agglom[ée]ration|m[ée]tropole|r[ée]gion|bassin|ville|secteur|zone)\s+(?:(?:de\s+|d['’]))?)?)grenobl`;
 const ZONE_EXCLUSIVE = [
-  // « uniquement à … », « seulement dans l'agglomération de … » (mais « pas seulement » est permis).
-  String.raw`(?<!(?:pas|non)\s)\b(?:uniquement|seulement|exclusivement)\s+(?:${ZONE_PREPOSITION})?${ZONE_SIEGE}`,
+  // « uniquement à … », « seulement dans l'agglomération de … » (mais « pas seulement », « jamais uniquement », « plus seulement » sont permis).
+  String.raw`(?<!(?:pas|non|jamais|plus)\s)\b(?:uniquement|seulement|exclusivement)\s+(?:${ZONE_PREPOSITION})?${ZONE_SIEGE}`,
   // « n'intervient qu'à … »
   String.raw`(?<=\bn(?:e\s|['’])[^.!?]{0,40})(?<!pas\s)qu(?:e\s+|['’]\s*)${ZONE_PREPOSITION}${ZONE_SIEGE}`,
   // « à … uniquement »
@@ -774,6 +774,13 @@ const ZONE_EXCLUSIVE = [
   String.raw`\b(?:nous\s+(?:intervenons|venons|formons|travaillons|nous\s+d[ée]pla[çc]ons)|axion-ia(?:\.com)?\s+(?:intervient|vient|forme|travaille|se\s+d[ée]place))\s+(?:dans\s+vos\s+locaux\s+)?${ZONE_PREPOSITION}${ZONE_SIEGE}\p{L}*(?=\s*(?:[.!?<]|$)|\s+et\s+(?:ses|les)\s+(?:environs|alentours)(?![^.!?<]{0,40}partout))`,
 ];
 const SIEGE_SEULE_ZONE = new RegExp(ZONE_EXCLUSIVE.join("|"), "iu");
+
+// Le motif du siège juge le texte lu : balises en ligne retirées, espaces insécables ramenés à une
+// espace. Les balises de bloc restent (elles bornent la phrase). « [^<>]* » : temps linéaire.
+const BALISE_EN_LIGNE = /<\/?(?:strong|em|b|i|a|span)(?=[\s/>])[^<>]*>/gi;
+const ESPACE_INSECABLE = /\u00a0|\u202f|&nbsp;/gi;
+const texteLu = (texte: string): string =>
+  texte.replace(BALISE_EN_LIGNE, "").replace(ESPACE_INSECABLE, " ");
 
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["ville_siege", SIEGE_SEULE_ZONE],
@@ -791,7 +798,10 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
 export function verifierReglesMarque(texte: string): string[] {
-  const codes = MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  const lu = texteLu(texte);
+  const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
+    motif.test(code === "ville_siege" ? lu : texte),
+  ).map(([code]) => code);
   if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
   return codes;
 }
@@ -851,15 +861,27 @@ export function hrefInterdit(href: string): boolean {
 export function hrefsDe(html: string): string[] {
   const sortie: string[] = [];
   const blanc = /[\t\n\f\r ]/;
+  // Durée bornée : une position déjà lue par une balise précédente n'est pas relue (son issue est
+  // connue et ses liens sont déjà dans la sortie), et la fin d'une valeur sans guillemets est gardée.
+  const lues = new Map<number, boolean>();
+  let debutValeur = 0;
+  let finValeur = -1;
   for (const m of html.matchAll(/<a(?=[\s/>])/gi)) {
     let i = (m.index ?? 0) + 2;
     let fermee = false;
+    const parcourues: number[] = [];
     while (i < html.length) {
       while (i < html.length && (blanc.test(html[i]!) || html[i] === "/")) i++;
       if (html[i] === ">") {
         fermee = true;
         break;
       }
+      const dejaLue = lues.get(i);
+      if (dejaLue !== undefined) {
+        fermee = dejaLue;
+        break;
+      }
+      parcourues.push(i);
       // Nom d'attribut (HTML5 : jusqu'à un blanc, « / », « > » ou « = »).
       let nom = "";
       while (i < html.length && !blanc.test(html[i]!) && !"/>=".includes(html[i]!))
@@ -877,11 +899,23 @@ export function hrefsDe(html: string): string[] {
           i = fin + 1;
         } else {
           // Sans guillemets : jusqu'à un blanc ou « > » ; « " ' = ` » font partie de la valeur.
-          while (i < html.length && !blanc.test(html[i]!) && html[i] !== ">") valeur += html[i++];
+          if (i < debutValeur || i > finValeur) {
+            debutValeur = i;
+            finValeur = i;
+            while (
+              finValeur < html.length &&
+              !blanc.test(html[finValeur]!) &&
+              html[finValeur] !== ">"
+            )
+              finValeur++;
+          }
+          valeur = html.slice(i, finValeur);
+          i = finValeur;
         }
       }
       if (nom.toLowerCase() === "href") sortie.push(valeur.trim());
     }
+    for (const position of parcourues) lues.set(position, fermee);
     // Balise jamais fermée : un navigateur la fermerait sur un « > » ultérieur. Échec fermé.
     if (!fermee) sortie.push("#balise-illisible");
   }

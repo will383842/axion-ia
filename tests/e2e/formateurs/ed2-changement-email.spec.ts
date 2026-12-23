@@ -2,7 +2,7 @@
 //
 // Contrôle clé : après le changement fait en console, les liens et sessions
 // émis sous l'ancienne adresse sont morts, et l'ancienne adresse est prévenue
-// (F61 `formateur-email-modifie`) sans que l'avis porte la nouvelle adresse.
+// (F61 bis `formateur-email-modifie`) sans que l'avis porte la nouvelle adresse.
 // Chaque lien est d'abord relu AVANT le changement : il marchait (témoin).
 //
 // Deux défauts consignés (`test.fixme`, cf. le rapport de la PR) :

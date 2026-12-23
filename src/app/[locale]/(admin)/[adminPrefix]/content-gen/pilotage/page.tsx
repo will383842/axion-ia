@@ -5,6 +5,7 @@
  * Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
  */
 
+import { lireQuotaGoogle, QUOTA_GOOGLE_PAR_JOUR } from "@/server/content-gen/indexing/quota-google";
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -45,8 +46,12 @@ import {
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { lirePlansDuSite } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
 import { resoudreOnglet } from "./_v2/onglets";
 import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
+import { controleImagesAffiche } from "./_v2/ControleImages";
+import { lireInstantane } from "@/server/seo-pilotage/images/tache";
+import { lireInstantanePlans } from "@/server/seo-pilotage/images/plans-images";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -138,6 +143,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "google" && modele.etat === "actif"
       ? await chargerAmeliorationsSeo().catch(() => null)
       : undefined;
+  const quotaOffres =
+    ouvert === "google" && modele.etat === "actif"
+      ? {
+          envoyees: await lireQuotaGoogle(),
+          quota: QUOTA_GOOGLE_PAR_JOUR,
+          allume: process.env.GOOGLE_INDEXING_API_ENABLED === "true",
+        }
+      : null;
   const calendrier =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
@@ -148,6 +161,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     modele.etat === "actif" &&
     process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
       ? await chargerResultatsEnrichis().catch(() => null)
+      : undefined;
+  // P-images-2 : bloc éteint (`undefined`) sans `SEO_ECRAN_IMAGES_ENABLED`.
+  const controleImages =
+    ouvert === "google" && modele.etat === "actif" && controleImagesAffiche()
+      ? {
+          pages: await lireInstantane(prisma).catch(() => null),
+          plans: await lireInstantanePlans(prisma).catch(() => null),
+        }
       : undefined;
   // P-mesure-3 : bloc éteint (`undefined`) sans l'interrupteur d'archive.
   const enrichisInspection =
@@ -209,6 +230,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  const plansDuSite = ouvert === "exploration" ? await lirePlansDuSite(prisma) : undefined;
   // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
   const sousDomaines =
     ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
@@ -256,6 +278,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ameliorations={ameliorations}
       motifs={motifs}
       corrections={corrections}
+      quotaOffres={quotaOffres}
       sitemaps={sitemaps}
       decisions={decisions}
       majArticles={majArticles}
@@ -268,6 +291,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}
+      controleImages={controleImages}
       enrichisInspection={enrichisInspection}
       requeteProspect={requeteProspect}
       marqueLibelle={marqueLibelle}
@@ -277,6 +301,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      plansDuSite={plansDuSite}
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}

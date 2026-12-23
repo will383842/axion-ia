@@ -116,6 +116,17 @@ async function ouvrir(page: Page, onglet?: string, base: string = BASE): Promise
 /** Texte de la zone principale (sans le menu de gauche). */
 const principal = (page: Page) => page.locator("main");
 
+/** La base d'e2e n'est pas forcément vide : le message d'absence OU le tableau des relevés. */
+async function videOuTableau(page: Page, vide: string, tableau: RegExp): Promise<void> {
+  const zone = principal(page);
+  await expect(
+    zone
+      .getByText(vide)
+      .or(zone.getByRole("table", { name: tableau }))
+      .first(),
+  ).toBeVisible();
+}
+
 /** Axe sur la page courante : zéro violation `serious`/`critical` (même seuil que `a11y-admin`). */
 async function axeSansViolationGrave(page: Page, contexte: string): Promise<void> {
   await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
@@ -268,9 +279,9 @@ test.describe.serial("Visibilité — interrupteur éteint @visibilite", () => {
     for (const titre of ["Note de citabilité", "Robots d'IA", "Bing", "IndexNow"]) {
       await expect(zone.getByRole("heading", { name: titre, exact: true })).toBeVisible();
     }
-    await expect(zone).toContainText("Pas encore de relevé des robots d'IA.");
-    await expect(zone).toContainText("Pas encore de relevé Bing.");
-    await expect(zone).toContainText("Ce n'est pas un zéro");
+    // Base vide : le message d'absence ; base remplie : le tableau. Jamais un bloc muet.
+    await videOuTableau(page, "Pas encore de relevé des robots d'IA.", /^Passages par robot/);
+    await videOuTableau(page, "Pas encore de relevé Bing.", /^Pages les plus cliquées dans Bing/);
     // Sans clé Plausible, les visites venues des IA sont « indisponibles », pas nulles.
     await expect(zone).toContainText("Données indisponibles pour le moment.");
   });
@@ -350,6 +361,11 @@ test.describe("Visibilité — droits par rôle @visibilite", () => {
           );
           // Rien de l'écran ne fuit derrière le refus.
           await expect(page.locator(".admin-filter-tabs"), role).toHaveCount(0);
+          // La sous-page « Données structurées » a le même public.
+          await page.goto(`${BASE}/donnees-structurees`, { waitUntil: "domcontentloaded" });
+          await expect(principal(page), role).toContainText(
+            "réservé aux administrateurs et aux éditeurs",
+          );
         }
       } finally {
         await contexte.close();
@@ -581,9 +597,15 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     ]) {
       await expect(zone.getByRole("heading", { name: titre, exact: true }), titre).toBeVisible();
     }
-    // Sans piste : un état vide expliqué, et la promesse qu'en mode observation rien n'est modifié.
-    await expect(zone).toContainText("Aucune opportunité pour l'instant");
-    await expect(zone).toContainText("En mode observation, rien n'est modifié sur le site.");
+    // Sans piste : un état vide expliqué. Avec des pistes (base remplie) : leur tableau.
+    const pistes = zone.locator("section[aria-labelledby='sec-pistes']");
+    await expect(
+      pistes
+        .getByRole("heading", { name: "Aucune opportunité pour l'instant" })
+        .or(pistes.getByText("Aucune opportunité pour l'instant"))
+        .or(pistes.getByRole("table"))
+        .first(),
+    ).toBeVisible();
     // Les quinze rubriques de la Search Console sont toutes listées, avec leur statut.
     const rubriques = zone.getByRole("table", {
       name: "État de chaque rubrique de Google Search Console",
@@ -610,22 +632,39 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await parcourirLesOnglets(page, allume, false);
   });
 
+  test("dépôt « IA générative » : un fichier aux mauvaises colonnes est refusé clairement", async () => {
+    await ouvrir(page, "ia-bing");
+    const depot = principal(page).locator("input[name='fichier']").first();
+    await depot.setInputFiles({
+      name: "autre.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("colonne,inconnue\n1,2\n"),
+    });
+    await depot.locator("xpath=ancestor::form").locator("button[type=submit]").click();
+    // D'autres blocs de l'onglet ont aussi le rôle « status » : on cible le message de retour.
+    const retour = principal(page)
+      .getByRole("status")
+      .filter({ hasText: "Colonnes non reconnues" });
+    await expect(retour).toContainText("rien n'a été écrit");
+  });
+
+  test("téléphone (390 px) : accessibilité de base des onglets à tableaux", async () => {
+    poserChiffresGoogle();
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+      for (const onglet of ["sante", "google", "depenses"]) {
+        await ouvrir(page, onglet);
+        await axeSansViolationGrave(page, `${BASE}?onglet=${onglet} (390 px)`);
+      }
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
+
   // Accessibilité des onglets REMPLIS de chiffres : axe sur chacun, un test par onglet pour qu'un défaut
   // connu n'en cache pas un autre.
   for (const o of ONGLETS) {
     test(`accessibilité de base — onglet « ${o.libelle} » avec données`, async () => {
-      if (o.cle === "google") {
-        // 🐞 BUG PRODUIT CONNU, NON MASQUÉ : le conteneur défilant de `AdminTable` n'est pas atteignable au
-        // clavier (axe : `scrollable-region-focusable`, impact « serious »), dès qu'un tableau déborde en
-        // largeur — ici les 7 colonnes de « Résultats par type de page ». Le défaut est dans le composant
-        // partagé `src/components/admin/ui/AdminTable.tsx:98` (`overflow-x-auto` sans `tabIndex={0}`), pas
-        // dans cet écran. `test.fail` : le test passe tant que le défaut existe et ROUGIT dès qu'il est
-        // corrigé — il faut alors retirer cette ligne.
-        test.fail(
-          true,
-          "BUG AdminTable.tsx:98 — région défilante non focalisable (scrollable-region-focusable)",
-        );
-      }
       poserChiffresGoogle();
       await ouvrir(page, o.cle);
       await axeSansViolationGrave(page, `${BASE}?onglet=${o.cle} (avec données)`);

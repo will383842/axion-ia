@@ -113,7 +113,8 @@ export interface PhotoEnAttente {
 
 const PHOTO_A_REFAIRE =
   "Vous avez demandé une autre photo : la mise en ligne attend la nouvelle, ou votre validation.";
-const PHOTO_HORS_FILE = "La photo se valide depuis l'écran « À valider ».";
+const PHOTO_HORS_FILE =
+  "La photo se valide depuis l'écran « À valider », liste « Photos à examiner ».";
 
 /** Ce qu'on dit à la place des conseils quand la photo retient la mise en ligne ; `null` : rien de particulier. */
 function phrasePhoto(photo: PhotoEnAttente | undefined): string | null {
@@ -121,6 +122,10 @@ function phrasePhoto(photo: PhotoEnAttente | undefined): string | null {
   if (!photo.aRefaire) return `La photo n'est pas encore validée. ${PHOTO_HORS_FILE}`;
   return photo.surAValider ? PHOTO_A_REFAIRE : `${PHOTO_A_REFAIRE} ${PHOTO_HORS_FILE}`;
 }
+
+/** `retour` = adresse de la fiche : la file des photos est à côté. */
+const adresseDesPhotos = (retour: string): string =>
+  `${retour.replace(/\/[^/]+$/, "")}/a-valider?file=photos-a-valider`;
 
 function Pastille({ libelle }: { libelle: string }) {
   // Forme ronde + libellé : jamais la couleur seule.
@@ -263,6 +268,13 @@ export function ExamenPage({
       {etat === "en_cours" ? <meta httpEquiv="refresh" content="10" /> : null}
       <h3 className="font-semibold">Examen avant mise en ligne</h3>
       {attentePhoto ? <p>{attentePhoto}</p> : null}
+      {photo && !photo.surAValider ? (
+        <p>
+          <a className="underline" href={adresseDesPhotos(retour)}>
+            Ouvrir « Photos à examiner »
+          </a>
+        </p>
+      ) : null}
       {!attentePhoto && etat !== "eteint" && !uneProtectionBloque(examen) ? (
         <p>Conseils de relecture : ils n&apos;empêchent pas la mise en ligne.</p>
       ) : null}

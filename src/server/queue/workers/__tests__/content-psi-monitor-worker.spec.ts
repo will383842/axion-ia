@@ -17,17 +17,23 @@
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
-const { webVitalCreateMock, webVitalFindManyMock, alertBulkMock, readKillSwitchMock } = vi.hoisted(
-  () => ({
-    webVitalCreateMock: vi.fn().mockResolvedValue({}),
-    webVitalFindManyMock: vi.fn().mockResolvedValue([]),
-    alertBulkMock: vi.fn().mockResolvedValue(undefined),
-    readKillSwitchMock: vi.fn().mockResolvedValue({ active: false }),
-  }),
-);
+const {
+  webVitalCreateMock,
+  webVitalFindManyMock,
+  alertBulkMock,
+  readKillSwitchMock,
+  configUpsertMock,
+} = vi.hoisted(() => ({
+  configUpsertMock: vi.fn().mockResolvedValue({}),
+  webVitalCreateMock: vi.fn().mockResolvedValue({}),
+  webVitalFindManyMock: vi.fn().mockResolvedValue([]),
+  alertBulkMock: vi.fn().mockResolvedValue(undefined),
+  readKillSwitchMock: vi.fn().mockResolvedValue({ active: false }),
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    contentGenConfig: { upsert: configUpsertMock },
     webVitalSample: {
       create: webVitalCreateMock,
       findMany: webVitalFindManyMock,
@@ -215,5 +221,39 @@ describe("content-psi-monitor-worker — Sub-agent D Sprint S+5 P2-10", () => {
     // totalCount ≥ topFive.length (15 URLs × 1 metric LCP = 15 divergences)
     expect(totalCount).toBeGreaterThanOrEqual(topFive.length);
     expect(windowHours).toBe(168); // 7j
+  });
+
+  it("relevé bureau : éteint par défaut (15 appels, tous mobiles)", async () => {
+    process.env.GOOGLE_PSI_API_KEY = "test-psi-key";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => makePsiResponse({ lcp: 1500 }) });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await runPsiTickForTest();
+
+    expect(fetchMock).toHaveBeenCalledTimes(15);
+    expect(configUpsertMock).not.toHaveBeenCalled();
+  });
+
+  it("relevé bureau allumé : instantané à part, jamais mêlé aux mesures de terrain", async () => {
+    process.env.GOOGLE_PSI_API_KEY = "test-psi-key";
+    vi.stubEnv("PSI_BUREAU_ENABLED", "true");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => makePsiResponse({ lcp: 1500 }) });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await runPsiTickForTest();
+
+    expect(fetchMock).toHaveBeenCalledTimes(30);
+    expect(String(fetchMock.mock.calls[29]?.[0])).toContain("strategy=DESKTOP");
+    expect(webVitalCreateMock).toHaveBeenCalledTimes(15);
+    const ecrit = configUpsertMock.mock.calls[0]?.[0] as {
+      create: { key: string; value: { mesures: unknown[] } };
+    };
+    expect(ecrit.create.key).toBe("seo:psi-bureau");
+    expect(ecrit.create.value.mesures).toHaveLength(15);
+    vi.unstubAllEnvs();
   });
 });

@@ -2,6 +2,8 @@
  * Bornes de l'examen d'une page avant mise en ligne. Un test les fige : en changer une demande une décision.
  * Module neutre (aucun nom de la chaîne de rédaction).
  */
+import { MINIMUMS_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
+
 export const REPRISES_MAX = 2;
 export const SECTIONS_PAR_REPRISE_MAX = 4;
 export const CODES_PAR_SECTION_MAX = 3;
@@ -15,9 +17,11 @@ export const MOTS_PARAGRAPHE_MAX = 40;
 export const MOTS_PHRASE_MAX = 25;
 export const TITRE_MAX = 60;
 export const META_MAX = 155;
-export const PRESENTATION_MIN_CARACTERES = 300;
+/** Les minimums du formulaire « Ma page » : une page qu'il accepte n'est jamais signalée « trop courte ». */
+export const PRESENTATION_MIN_CARACTERES = MINIMUMS_MA_PAGE_V2.presentation;
 export const FAQ_REPONSE_MAX_MOTS = 80;
-export const FAQ_REPONSE_MIN_MOTS = 15;
+/** Le plus petit minimum des réponses reprises dans la FAQ. */
+export const FAQ_REPONSE_MIN_CARACTERES = MINIMUMS_MA_PAGE_V2.pourquoi_axion;
 export const REPONSE_COURTE_MIN_MOTS = 40;
 export const REPONSE_COURTE_MAX_MOTS = 60;
 
