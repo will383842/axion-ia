@@ -563,6 +563,32 @@ describe("D : report à la coupure", () => {
     expect(contenu.report.facturesNonVirees).toEqual([]);
   });
 
+  it("D1 : pièce de facture absente, le HT décide : le reste après avoir assujetti s'affiche", () => {
+    const { contenu } = calcul(
+      [
+        commission({ montantCents: 24_000 }),
+        commission({
+          id: "rep",
+          statut: "reprise",
+          montantCents: -20_000,
+          avoirNumero: "AXI-AV-2026-0001",
+        }),
+      ],
+      [
+        piece({
+          numero: "AXI-AV-2026-0001",
+          genre: "avoir",
+          totalHtCents: 20_000,
+          totalTvaCents: 4_000,
+          totalTtcCents: 24_000,
+        }),
+      ],
+    );
+    expect(contenu.report.facturesNonVirees).toEqual([
+      expect.objectContaining({ pieceNumero: "AXI-APP-2026-0001", htCents: 4_000 }),
+    ]);
+  });
+
   it("D2 : en attente d'autofacture à la coupure (motif et date)", () => {
     const { contenu } = calcul(
       [

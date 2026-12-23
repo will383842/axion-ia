@@ -978,6 +978,28 @@ const LOTS_SUPPLEMENTAIRES = [
   },
 ];
 
+/**
+ * Les ANCIENNES fiches (textes repris fiche par fiche le 2026-12-22) : lues par la seule portée
+ * « maj-textes-lots », JAMAIS par la création (elles ne sont donc pas dans LOTS_SUPPLEMENTAIRES).
+ * Le fichier est dans `private/`, la partie du dépôt que l'image Docker embarque : aucune copie à
+ * ajouter au workflow, mais il faut une mise en ligne avant le passage (absent = refus de tout).
+ * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Les 14 fiches du fondateur y sont
+ * (textes seuls) ; les images cachées en sont exclues. Garde : `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts`.
+ */
+const LOT_ANCIENNES = "anciennes-fiches";
+const FICHIER_ANCIENNES = path.join("image-bank", "anciennes-fiches.json");
+
+function lireLotAnciennes() {
+  const chemin = [
+    path.join("/app/private", FICHIER_ANCIENNES), // conteneur
+    path.join(__dirname, "..", "private", FICHIER_ANCIENNES), // dépôt
+  ].find((c) => fs.existsSync(c));
+  return {
+    nom: LOT_ANCIENNES,
+    fiches: chemin ? JSON.parse(fs.readFileSync(chemin, "utf8")) : null,
+  };
+}
+
 /** Toutes les fiches à semer : lot Williams + lots supplémentaires. SEED_FICHES_FILE = un seul fichier (tests). */
 function lireToutesLesFiches() {
   if (process.env.SEED_FICHES_FILE) return lireFiches();
@@ -1031,15 +1053,16 @@ function lireFichesDesLots() {
 }
 
 /**
- * Les lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
- * si le lot est absent (un lot `facultatif` absent n'est pas rendu). Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
+ * Les lots puis les anciennes fiches, un par un, pour valider chacun AVANT toute écriture :
+ * `fiches` vaut `null` si le lot est absent (un lot `facultatif` absent n'est pas rendu).
+ * Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
  * seul lot (tests).
  */
 function lireLotsDesLots() {
   if (process.env.SEED_FICHES_FILE) {
     return [{ nom: "SEED_FICHES_FILE", fiches: lireFiches() }];
   }
-  return LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
+  const lots = LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
     for (const chemin of [
       path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
       path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
@@ -1050,6 +1073,7 @@ function lireLotsDesLots() {
     }
     return lot.facultatif ? [] : [{ nom: lot.dossier, fiches: null }];
   });
+  return [...lots, lireLotAnciennes()];
 }
 
 // ─── Portée « maj-textes-lots » : mise à jour CIBLÉE des textes des fiches des lots ───
@@ -1057,7 +1081,8 @@ function lireLotsDesLots() {
 // Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
 // fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
 // portée les reporte en base, et RIEN D'AUTRE :
-//  - seulement les slugs des 4 lots (jamais Williams, jamais une ancienne image) ;
+//  - seulement les slugs des lots et des anciennes fiches reprises (`LOT_ANCIENNES`), dont
+//    celles du fondateur ;
 //  - seulement les champs de texte : titre, titre et description méta, titre et description
 //    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
 //    mots-clés (image) ; `updatedAt` de l'image est touché si seule la traduction change ;
@@ -1081,7 +1106,9 @@ function lireLotsDesLots() {
 //  - verrou sur `updatedAt` de l'image et de la traduction : une ligne modifiée entre la
 //    lecture et l'écriture annule tout ;
 //  - retour arrière : `--portee=maj-textes-lots --retablir=<sauvegarde.json>` (essai avec
-//    `--a-blanc`), voir `retablirTextesLots`.
+//    `--a-blanc`), voir `retablirTextesLots` ; dans le workflow : champ `retablir_run` ;
+//  - les lignes ✋ ∅ … du journal sont lues par `scripts/image-bank/resumer-sautees.mjs`
+//    (avertissements et résumé du run).
 // Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
 const CHAMPS_TEXTE_TRADUCTION = [
   "title",
@@ -1291,6 +1318,7 @@ async function lireLignes(db, slug) {
       id: true,
       updatedAt: true,
       isPublished: true,
+      slug: true,
       title: true,
       alt: true,
       caption: true,
@@ -1311,6 +1339,7 @@ async function lireLignes(db, slug) {
 function estCachee(slug, lignes, masquees) {
   return (
     masquees.has(slug) ||
+    masquees.has(lignes.traduction.slug) || // slug public renommé (G9-3), slug d'image inchangé
     lignes.image.isActive !== true ||
     (lignes.image.deletedAt !== null && lignes.image.deletedAt !== undefined) ||
     lignes.traduction.isPublished !== true
@@ -1642,6 +1671,57 @@ function geometrie(width, height) {
   return { orientation, aspectRatio: ratio };
 }
 
+// ─── Licence d'une fiche ─────────────────────────────────────────────────────
+//
+// Champ `licence` d'une entrée de `fiches.json` (à côté de `module`), écrit tel quel dans les
+// colonnes de texte `licenseType` et `licenseUrl` : aucune migration. Absent : CC BY 4.0, sauf
+// un logo (module « logo »), réservé avec usage de presse et de citation autorisé, ou une photo du
+// fondateur (slug à son nom), réservée sans autorisation. Une valeur inconnue, ou une autre licence pour eux, est
+// refusée. Le site lit les mêmes valeurs dans `src/server/image-bank/droits-reserves.ts`. Mode d'emploi : docs/image-bank/LICENCES.md.
+// Garde : `tests/unit/seo/seed-images-licence.spec.ts`.
+const LICENCES = {
+  "cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "all-rights-reserved": null,
+  "all-rights-reserved-press": null,
+};
+
+/**
+ * Seule licence permise pour une photo du fondateur ou un logo : le site l'affiche ainsi quoi que dise
+ * la base. `null` : la licence de la fiche est libre de choix.
+ */
+function toujoursReservee(entree) {
+  // Même liste que `src/content/galerie/photos-fondateur.ts` (test croisé), sans pouvoir la lire :
+  // ce script est copié seul dans le conteneur.
+  if (/(^|-)williams-jullin-/.test(entree.slug)) {
+    return { objet: "une photo du fondateur", licence: "all-rights-reserved" };
+  }
+  return entree.module === "logo"
+    ? { objet: "un logo", licence: "all-rights-reserved-press" }
+    : null;
+}
+
+/** Défaut du champ `licence`, ou `null` s'il est correct. */
+function defautDeLicence(entree) {
+  const { licence } = entree;
+  if (licence === undefined) return null;
+  if (typeof licence !== "string" || !Object.hasOwn(LICENCES, licence)) {
+    return `« licence » inconnue : ${JSON.stringify(licence)} (${Object.keys(LICENCES).join(" | ")})`;
+  }
+  const regle = toujoursReservee(entree);
+  if (regle && licence !== regle.licence) {
+    return `${regle.objet} : licence « ${regle.licence} » obligatoire, jamais « ${licence} »`;
+  }
+  return null;
+}
+
+/** Colonnes de licence d'une fiche. Lève si le champ est faux : jamais de licence devinée. */
+function licenceDe(entree) {
+  const defaut = defautDeLicence(entree);
+  if (defaut) throw new Error(defaut);
+  const licenseType = entree.licence ?? toujoursReservee(entree)?.licence ?? "cc-by-4.0";
+  return { licenseType, licenseUrl: LICENCES[licenseType] };
+}
+
 /** Ligne d'image et traduction FR d'une fiche des lots (textes de `fiches.json`). */
 function depuisFiche(entree) {
   const f = entree.fiche;
@@ -1650,6 +1730,7 @@ function depuisFiche(entree) {
       keywordsPrimary: f.keywordsPrimary || null,
       keywordsSecondary: f.keywordsSecondary || null,
       copyrightHolder: entree.copyright,
+      ...licenceDe(entree),
       // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
       photographerName: null,
       sourceType: "imported",
@@ -1680,6 +1761,7 @@ function depuisAncienne(entree) {
     image: {
       keywordsPrimary: entree.keywordsPrimary || null,
       copyrightHolder: "Axion-IA",
+      ...licenceDe(entree),
       sourceType: entree.sourceType || (entree.module === "logo" ? "original" : "imported"),
       isAiGenerated: entree.isAiGenerated === true, // images importées par Will, pas générées
       targetCity: entree.targetCity || null,
@@ -1767,8 +1849,6 @@ async function semer(db, entrees, enLigne, { journal = console, aBlanc = false }
         fileFormat: "webp",
         // Dimensions, orientation, ratio, taille et empreinte : lus dans le fichier.
         ...faitsDuFichier(`images/${entree.slug}.webp`),
-        licenseType: "cc-by-4.0",
-        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
         aiModel: null,
         isActive: true,
         publishedAt: new Date(),
@@ -1849,6 +1929,8 @@ const COLONNES_FICHE = { slug: 255, module: 20, copyright: 255, subModule: 60, v
 function defautsDesChampsCourts(fiches) {
   const defauts = [];
   for (const e of fiches) {
+    const licence = defautDeLicence(e);
+    if (licence) defauts.push(`${e.slug} : ${licence}`);
     for (const [champ, max] of Object.entries(COLONNES_FICHE)) {
       const v = e[champ];
       // Même règle que `semer` et `depuisFiche` : vide = `null` en base.
@@ -2036,7 +2118,10 @@ async function seed(
   if (erreurs > 0) process.exit(1);
 }
 
-/** `--retablir=` : retour arrière de « maj-textes-lots ». Sortie 1 s'il reste des fiches sautées. */
+/**
+ * `--retablir=` : retour arrière de « maj-textes-lots ». Une fiche sautée est comptée, pas une
+ * panne ; sortie 1 sur une erreur, ou si aucune fiche de la sauvegarde n'est en base.
+ */
 async function seedRetablirTextes(prisma, fichier, options) {
   console.log(
     `🌱 Retour arrière de « maj-textes-lots » depuis ${fichier}${options.aBlanc ? " (À BLANC : aucune écriture)" : ""}`,
@@ -2045,19 +2130,19 @@ async function seedRetablirTextes(prisma, fichier, options) {
   console.log(
     `── ${b.retablies} fiche(s) rétablie(s) sur ${b.total}${options.aBlanc ? ` (à blanc : ${b.aRetablir} à rétablir, 0 écriture)` : ""}, ${b.dejaRetablies} déjà rétablies, ${b.retouchees} retouchées à la main (sautées), ${b.absentes} absentes en base, ${b.erreurs} erreur(s) ──`,
   );
-  if (b.erreurs + b.retouchees + b.absentes > 0) process.exit(1);
+  if (b.erreurs > 0 || b.absentes === b.total) process.exit(1);
 }
 
 /** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
 async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
   console.log(
-    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes des fiches des lots seulement ; anciennes images et autres champs intacts.`,
+    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes seuls des fiches des lots et des anciennes fiches reprises ; tous les autres champs intacts.`,
   );
   let bilan;
   try {
     const lots = lireLotsDesLots();
     const fiches = lots.flatMap((l) => (Array.isArray(l.fiches) ? l.fiches : []));
-    console.log(`Avant : ${fiches.length} fiche(s) des lots lues dans le dépôt.`);
+    console.log(`Avant : ${fiches.length} fiche(s) lues dans le dépôt.`);
     bilan = await majTextesLots(prisma, fiches, {
       aBlanc,
       lots,
@@ -2104,6 +2189,7 @@ module.exports = {
   defautsDesLots,
   lireSlugsMasques,
   lireLotsDesLots,
+  lireLotAnciennes,
   lireFichesDesLots,
   lireABlanc,
   lireSauvegarde,
@@ -2112,6 +2198,8 @@ module.exports = {
   PORTEES,
   semerFiches,
   semerAnciennes,
+  LICENCES,
+  licenceDe,
   lireFiches,
   lireToutesLesFiches,
   LOTS_SUPPLEMENTAIRES,

@@ -140,19 +140,12 @@ export default async function CaseStudiesListing({ params }: Props) {
     { href: "/cas-concrets", label: isFr ? "Cas concrets" : "Case studies" },
   ];
 
-  // ImageObject @graph — construit DEPUIS le manifeste SSOT
-  // `@/lib/seo/page-images` (`PAGE_IMAGES_MANIFEST["/cas-concrets"]`). Le MÊME
-  // manifeste alimente le JSON-LD ImageObject ET le sitemap images → aucune
-  // divergence possible (avant : arrays inline + sitemap figé qui avaient dérivé).
-  // Photos « proof social » : équipe + portrait fondateur, pour Google Images +
-  // AI Overviews sur « cas clients IA », « références entreprise IA Axion-IA.com ».
+  // ImageObject @graph — construit DEPUIS le manifeste `@/lib/seo/page-images`, qui alimente aussi
+  // le plan des images. L'entrée « /cas-concrets » ne déclare aucune image : la valeur est `null`.
   const casConcretsImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/cas-concrets" });
 
-  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et
-  // du `primaryImageOfPage` (photo équipe représentative). La page /cas-concrets
-  // est un listing (index des cas clients) → CollectionPage. Nœud AJOUTÉ lors de
-  // la centralisation images SSOT (2026-07-01) : la page n'avait pas encore de
-  // nœud WebPage/CollectionPage porteur du primaryImageOfPage.
+  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et, si le manifeste
+  // en déclare un jour, du `primaryImageOfPage`.
   const collectionPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: "/cas-concrets",
@@ -361,8 +354,8 @@ export default async function CaseStudiesListing({ params }: Props) {
             src="/illustrations/cas-concrets-mid-1.avif"
             caption={
               isFr
-                ? "Collection éditoriale d'objets opérationnels — chaque cas, sa preuve"
-                : "Editorial collection of operational objects — each case, its proof"
+                ? "Collection éditoriale d'objets opérationnels"
+                : "Editorial collection of operational objects"
             }
             alt={
               isFr
