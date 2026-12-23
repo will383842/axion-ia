@@ -72,7 +72,7 @@ export function faqLocalisee(prenom: string, slug: string, lieu: LieuFaq): Quest
         slug,
         0,
         (s) =>
-          `${prenom} accompagne les dirigeants de TPE et de PME ${aVille(ville)}${secteurGeo}. Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise. Elle débouche sur des solutions concrètes : ${s}. La Journée IA se prolonge par la formation de votre équipe.`,
+          `${prenom} accompagne les dirigeants de TPE, de PME, d'associations et de fédérations ${aVille(ville)}${secteurGeo}. Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise. Elle débouche sur des solutions concrètes : ${s}. La Journée IA se prolonge par la formation de votre équipe.`,
       ),
       origine: "locale",
     });
@@ -85,7 +85,7 @@ export function faqLocalisee(prenom: string, slug: string, lieu: LieuFaq): Quest
         slug,
         2,
         (s) =>
-          `Pour une TPE ou une PME ${enRegion(region)}${ville ? `, comme ${aVille(ville)}` : ""}, Axion-IA.com commence par la Journée IA, qui analyse l'entreprise. Elle débouche sur des solutions concrètes : ${s}. ${prenom} vous met en relation avec Axion-IA.com, qui vous accompagne puis forme votre équipe.`,
+          `Pour une entreprise ou une organisation ${enRegion(region)}${ville ? `, comme ${aVille(ville)}` : ""}, Axion-IA.com commence par la Journée IA, qui analyse l'entreprise. Elle débouche sur des solutions concrètes : ${s}. ${prenom} vous met en relation avec Axion-IA.com, qui vous accompagne puis forme votre équipe.`,
       ),
       origine: "locale",
     });

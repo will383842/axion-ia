@@ -7,6 +7,8 @@ import { etendreRedirections } from "./src/lib/redirections/etendre";
 import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
+import { redirectionsAnciensCasConcrets } from "./src/lib/redirections/anciens-cas-concrets";
+import { REFONTE } from "./src/lib/refonte/pages";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
 // call `getMessages()` / `getTranslations()` without explicit context.
@@ -212,7 +214,8 @@ const nextConfig: NextConfig = {
     // Le worker isole la compilation dans un processus Node séparé : le pic de
     // la compilation ne partage plus le heap du processus principal. C'est le
     // levier qui manquait, et il ne touche PAS au plafond de tas (Dockerfile).
-    // Ce plafond a été relevé de 6144 à 8192 Mo le 29/10/2026 : le compile
+    // Ce plafond a été relevé de 8192 à 9728 Mo le 17/12/2026 (contenu villes/copy, #3943 :
+    // pic 7602/8233 Mo ; runner 12,2/15,6 Go). Il avait été relevé de 6144 à 8192 Mo le 29/10/2026 : le compile
     // webpack plantait (OOM à 5,73 Go / 6 Go, runs 40855519281 et 40865229540),
     // le pic runner mesuré à 6 Go était de 9,5 Go sur 15,6 Go, et le site n'a
     // plus que 2829 pages SSG (contre 17,6k). L'ancienne mise en garde « ~15-16
@@ -349,22 +352,14 @@ const nextConfig: NextConfig = {
         // et par Google : même si l'interrupteur repasse à true et que ces règles disparaissent
         // de la config, ceux qui l'ont déjà vue continueront d'être renvoyés vers /fr/methodologie
         // (purge du cache navigateur / réexploration Google nécessaires pour revenir en arrière).
+        // Refonte 2027, clé « cas-concrets » allumée : le nouveau hub et ses pages sont joignables, seules les
+        // adresses des ANCIENS cas restent en 301 (`src/lib/redirections/anciens-cas-concrets.ts`).
         // Garde : src/content/__tests__/cas-concrets-eteints.spec.ts.
         ...(CAS_CONCRETS_AFFICHES
           ? []
-          : [
-              { source: "/fr/cas-concrets", destination: "/fr/methodologie", statusCode: 301 },
-              {
-                source: "/fr/cas-concrets/:path+",
-                destination: "/fr/methodologie",
-                statusCode: 301,
-              },
-              {
-                source: "/en/case-studies/:path*",
-                destination: "/fr/methodologie",
-                statusCode: 301,
-              },
-            ]),
+          : redirectionsAnciensCasConcrets(
+              (REFONTE.pages["cas-concrets"] as string) === "nouvelle",
+            )),
         // ⛔ R7 (08/11/2026, ordre de Williams : plus aucun prix public hors Journée IA à
         // 1 490 € HT). Fichiers STATIQUES de `public/` porteurs de prix : servis hors du
         // middleware et des pages, l'interrupteur `PRIX_PUBLICS_AFFICHES` ne les atteint pas.
@@ -1134,6 +1129,27 @@ const nextConfig: NextConfig = {
       // globale `same-origin` bloquerait (logo cassé). Placée APRÈS `/:path*` : la dernière gagne.
       {
         source: "/email/:path*",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Logos rectangles officiels (JSON-LD, en-tête des e-mails, cartes) : fichiers publics de marque.
+      // L'aperçu d'e-mail de la console (iframe `sandbox=""`) et les sites tiers qui affichent le logo
+      // les chargent en cross-origin : sans cette règle, la règle globale `same-origin` les bloque.
+      {
+        source: "/logo-axion-ia-rectangle-:variante.png",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // IMG-03 — images de la banque (`/image-bank/<id>/<fichier>`) : chargées par d'autres sites
+      // (moteurs d'images, intégrations CC BY), que la règle globale `same-origin` bloquerait.
+      // PAS de `Cache-Control` ici : la route le pose elle-même, et long seulement sur `?v=`.
+      {
+        source: "/image-bank/:id/:fichier([^/]+\\.(?:webp|avif|jpg|jpeg|png))",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Images publiques du site (`public/images/…`, sous licence CC BY) : un site tiers doit pouvoir
+      // les afficher. Seuls les fichiers image (extension) sont concernés, comme `/image-bank/…`.
+      // PAS de `Cache-Control` ici.
+      {
+        source: "/images/:path*/:fichier([^/]+\\.(?:webp|avif|png|jpg|jpeg|svg))",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de

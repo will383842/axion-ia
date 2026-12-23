@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
@@ -22,6 +23,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    const { metaIndex2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-index", await metaIndex2027("techno"));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   return buildProductMetadata({
     locale,
@@ -43,6 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationByTechPage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    setRequestLocale(locale);
+    const { CorpsParTechno2027 } = await import("./_v2027/Corps");
+    return <CorpsParTechno2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -184,7 +194,7 @@ export default async function ImplementationByTechPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Premium" : "Premium"}
-        title={isFr ? "IA Custom · grands comptes" : "Custom AI · large accounts"}
+        title={isFr ? "IA Custom · sur mesure" : "Custom AI · tailor-made"}
         description={
           isFr
             ? "Pour les implémentations sur mesure, sur devis. Équipe dédiée, modèles fine-tuned sur vos données."

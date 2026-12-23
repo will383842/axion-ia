@@ -303,6 +303,39 @@ describe("worker seo-pilotage", () => {
     delete process.env.BING_RELEVE_ENABLED;
   });
 
+  it("bing-releve : l'étape volumes exige les deux interrupteurs, et son échec ne change pas l'issue du relevé", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    delete process.env.BING_RELEVE_ENABLED;
+    process.env.BING_WMT_API_KEY = "cle-secrete-test";
+    const volumes = vi.fn(async () => ({ issue: "fait" as const }));
+    const lancerAvec = () =>
+      lancer(
+        job("bing-releve"),
+        tachePanelGeo as never,
+        (async () => null) as never,
+        { volumesMotsCles: volumes } as never,
+      );
+    // Relevé éteint : l'étape ne tourne pas.
+    expect(await lancerAvec()).toEqual({ issue: "saute", motif: "bing_releve_eteint" });
+    expect(volumes).not.toHaveBeenCalled();
+    // Relevé allumé : l'étape est appelée ; son exception ne change pas l'issue du relevé.
+    process.env.BING_RELEVE_ENABLED = "true";
+    const attendu = { issue: "saute", motif: "lecture Bing indisponible" };
+    expect(await lancerAvec()).toEqual(attendu);
+    expect(volumes).toHaveBeenCalledTimes(1);
+    volumes.mockRejectedValueOnce(new Error("https://x/?apikey=cle-secrete-test"));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await lancerAvec()).toEqual(attendu);
+    expect(JSON.stringify(err.mock.calls)).not.toContain("cle-secrete-test");
+    err.mockRestore();
+    // Clé absente : l'étape n'est pas appelée.
+    delete process.env.BING_WMT_API_KEY;
+    volumes.mockClear();
+    expect(await lancerAvec()).toEqual({ issue: "saute", motif: "clé Bing absente du worker" });
+    expect(volumes).not.toHaveBeenCalled();
+    delete process.env.BING_RELEVE_ENABLED;
+  });
+
   it("panel-geo : éteint, rien ne part ; allumé, aiguillée ; une liste non validée saute", async () => {
     expect(await runSeoPilotageJob(job("panel-geo"))).toEqual({
       issue: "saute",

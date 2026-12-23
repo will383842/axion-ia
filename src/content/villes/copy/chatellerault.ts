@@ -132,7 +132,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur place dans les zones industrielles du Grand Châtellerault ?",
-            a: "Nous intervenons partout en France, sur place ou à distance. Le cadrage et la recette se font sur site, au plus près de vos ateliers et bureaux d'études.",
+            a: "Nous intervenons partout en France, dans vos locaux. Le cadrage et la recette se font sur site, au plus près de vos ateliers et bureaux d'études.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Châtellerault ?",
-      a: "Oui, Axion-IA.com intervient à Châtellerault et dans tout le bassin de la Vienne. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Châtellerault et dans tout le bassin de la Vienne. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Châtellerault ?",
@@ -246,7 +246,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Châtellerault ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
+      a: "Nous intervenons partout en France, dans vos locaux. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",

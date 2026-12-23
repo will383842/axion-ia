@@ -66,7 +66,7 @@ function buildFaqByCategorie(): Record<
         id: "metier-prix",
         question: "Combien coûte une formation par métier ?",
         answer:
-          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour Production/Opérations et IT/Développement) et du format. Le devis arrive sous 48 h ouvrées, sans engagement.",
+          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour Production/Opérations et IT/Développement) et du format. Le devis écrit vous est remis avant tout engagement.",
       },
       {
         id: "metier-perso",
@@ -92,7 +92,7 @@ function buildFaqByCategorie(): Record<
         id: "secteur-prix",
         question: "Combien coûte une formation par secteur d'activité ?",
         answer:
-          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour la formation Industrie) et du format. Le devis arrive sous 48 h ouvrées, sans engagement.",
+          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour la formation Industrie) et du format. Le devis écrit vous est remis avant tout engagement.",
       },
       {
         id: "secteur-absent",
@@ -151,7 +151,7 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
       courseMode: [...getFormationCourseModes(f)],
       duration: formationDureeIso(f.duree),
       audienceType:
-        "Décideurs, managers, équipes opérationnelles TPE PME ETI grandes entreprises (B2B)",
+        "Décideurs, managers, équipes opérationnelles TPE, PME, associations, fédérations, collectivités, administrations (B2B)",
       about: "IA opérationnelle (ChatGPT, Claude, Gemini, méthode AXION)",
     }),
   );

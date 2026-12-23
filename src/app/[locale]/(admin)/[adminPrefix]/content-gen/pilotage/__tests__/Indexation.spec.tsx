@@ -42,7 +42,7 @@ describe("SitemapsSante", () => {
     render(<SitemapsSante donnees={{ etat: "eteint" }} />);
     expect(screen.getByText(/lecture des plans du site est éteinte/)).toBeTruthy();
   });
-  it("indexées inconnues : « indisponible »", () => {
+  it("plus de colonne « présentes dans Google » : seulement les adresses envoyées, avec renvoi aux raisons ; lecture inconnue « indisponible »", () => {
     render(
       <SitemapsSante
         donnees={{
@@ -55,12 +55,17 @@ describe("SitemapsSante", () => {
               enAttente: false,
               estIndex: false,
               derniereLecture: null,
-              contenus: [{ type: "web", soumises: 10, indexees: null }],
+              contenus: [{ type: "web", soumises: 10 }],
             },
           ],
         }}
       />,
     );
+    expect(screen.queryByText("Adresses présentes dans Google")).toBeNull();
+    expect(screen.getByText("Adresses envoyées")).toBeTruthy();
+    expect(screen.getByText("10")).toBeTruthy();
+    expect(screen.getByText(/raison par raison/)).toBeTruthy();
+    // Dernière lecture inconnue : « indisponible », jamais une date inventée.
     expect(screen.getByText("indisponible")).toBeTruthy();
   });
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -38,6 +39,11 @@ import {
 // Couverture médias — retombées presse externes gérées depuis la console admin
 // (section masquée tant qu'il n'y a aucune entrée publiée).
 import { getPublishedMediaCoverage } from "@/server/press/media-coverage-queries";
+import {
+  MENTION_PHOTOS_PRESSE,
+  MENTION_PHOTOS_PRESSE_EN,
+  PHOTOS_PRESSE_FONDATEUR,
+} from "@/content/presse-photos-fondateur";
 import { PressImageCarousel } from "@/components/sections/PressImageCarousel";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
@@ -45,9 +51,11 @@ import {
   buildFaqSpeakableJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
+  urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { Link } from "@/i18n/navigation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { readLatestSnapshot } from "@/server/observatoire/snapshot";
 import { resolveLegalIdentity } from "@/lib/legal-identity";
 import {
@@ -67,6 +75,10 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("presse", locale)) {
+    const { metaPresse2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("presse", await metaPresse2027());
+  }
   const t = await getTranslations({ locale, namespace: "press" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -86,6 +98,11 @@ export default async function PressePage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("presse", locale)) {
+    const { CorpsPresse2027 } = await import("./_v2027/Corps");
+    const { lireFiltres } = await import("./_v2027/SectionsPlus");
+    return <CorpsPresse2027 filtres={lireFiltres((await searchParams) ?? {})} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const t = await getTranslations({ locale: loc, namespace: "press" });
@@ -284,7 +301,7 @@ export default async function PressePage({ params, searchParams }: Props) {
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
               },
-              image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
+              image: urlCarteParDefaut(`/presse/${r.slug}`),
             },
           })),
         }
@@ -468,7 +485,37 @@ export default async function PressePage({ params, searchParams }: Props) {
               : "High-resolution portrait — free for editorial press use.",
           }}
         />
+        <ul
+          className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label={isFr ? "Autres photos du fondateur" : "More founder photos"}
+        >
+          {PHOTOS_PRESSE_FONDATEUR.map((ph) => (
+            <li key={ph.src} className="flex flex-col gap-3">
+              <figure className="m-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ph.src}
+                  width={ph.largeur}
+                  height={ph.hauteur}
+                  alt={ph.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 text-sm">{ph.legende}</figcaption>
+              </figure>
+              <Button asChild variant="outline">
+                <a href={ph.telechargement} download>
+                  <Download aria-hidden="true" className="size-4" />
+                  {isFr ? "Télécharger la photo" : "Download photo"}
+                </a>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm">{isFr ? MENTION_PHOTOS_PRESSE : MENTION_PHOTOS_PRESSE_EN}.</p>
         {isFr ? <PressKitMedia textes={PRESS_KIT_MEDIA} /> : null}
+        {isFr ? <LiensFichesFondateur /> : null}
       </Section>
 
       {/* QUE SE PASSE-T-IL VRAIMENT — section pont (ton sobre), ancres internes */}

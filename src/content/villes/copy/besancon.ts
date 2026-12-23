@@ -18,7 +18,7 @@ import type { VilleCopy } from "./types";
 
 export const BESANCON_COPY: VilleCopy = {
   pitchFr:
-    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA.com y intervient sur site, des TPE du centre historique aux ETI microtechniques de la technopôle TEMIS.",
+    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux ETI microtechniques de la technopôle TEMIS.",
   pitchEn:
     "Besançon hosts 9,952 active businesses, France's capital of precision microtechnologies (PMT hub Phase V, ENSMM, Institut FEMTO-ST), headquarters of Maty and birthplace of the Yema/Lip watchmaking tradition, with the automotive cluster of Stellantis Sochaux nearby. Axion-IA.com delivers on site, from historic-centre micro-businesses to precision-tech mid-caps at the TEMIS technopole.",
 
@@ -40,15 +40,15 @@ export const BESANCON_COPY: VilleCopy = {
       en: "One-to-one AI coaching in Besançon: bespoke sessions for Besançon executives and decision-makers — precision industry, health, services — to build your personal AI strategy and move to action.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI bisontines — site vitrine premium pour acteurs microtechniques (Pôle PMT, ENSMM/FEMTO-ST) et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Besançon SMEs and mid-caps — premium showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI bisontines — site vitrine pour acteurs microtechniques et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Besançon SMEs and mid-caps — showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Besançon (25) sur site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les TPE, PME, ETI et grandes entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Besançon (25) dans vos locaux — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les entreprises, ETI et grandes entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an senior AI experts consultancy that intervenes in Besançon (25) on site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses, SMEs, mid-caps and large enterprises (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Besançon (25) at your premises — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses, SMEs, mid-caps and large enterprises (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "horlogerie, microtech & santé",
 
@@ -78,7 +78,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans les microtechniques ou le biomédical bisontins ?",
-      a: "Oui. Nos missions à Besançon couvrent des entreprises du tissu microtechnique (TEMIS Innovation), du secteur dispositifs médicaux (TEMIS Santé), des PME industrielles et des structures de recherche. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par secteur.",
+      a: "Oui. Les missions à Besançon couvrent des entreprises du tissu microtechnique (TEMIS Innovation), du secteur dispositifs médicaux (TEMIS Santé), des PME industrielles et des structures de recherche.",
     },
     {
       q: "Pouvez-vous intervenir en environnement industriel de précision ou laboratoire médical ?",
@@ -104,10 +104,10 @@ export const BESANCON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI microtechniques et médicales de la technopôle TEMIS et aux PME du bassin Grand Besançon.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit accompagne les TPE du centre historique, les PME microtechniques et médicales de la technopôle TEMIS, les associations et les collectivités du Grand Besançon.",
         whyHere: [
           "Besançon est la capitale française des microtechniques de précision : le tissu B2B bisontin (TEMIS Innovation, TEMIS Santé, PMT Phase V) génère une forte demande d'audits IA sur les processus de précision — documentation technique, contrôle qualité, R&D.",
-          "Tissu sectorisé caractéristique de nos clients bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
+          "Tissu sectorisé caractéristique des dirigeants bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
           "Nos consultants se déplacent sur l'ensemble du Grand Besançon : TEMIS, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux bisontins, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
@@ -143,13 +143,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits cabinets bisontins jusqu'à une dizaine de collaborateurs — centre historique, Planoise, Montrapon.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME microtechniques et médicales de TEMIS, les cabinets de conseil et agences de quelques dizaines à 250 collaborateurs implantés dans le bassin Grand Besançon.",
           },
@@ -169,11 +169,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Besançon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Un atelier d'horlogerie peut vouloir faire étudier un seul processus, un fabricant de dispositifs médicaux plusieurs, documentation réglementaire comprise. L'audit sera plus court ou plus long en conséquence. La durée est fixée avec vous au brief de cadrage initial, avant de commencer, d'après votre activité réelle.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI microtechnique bisontine ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, documentation technique, qualification appels d'offres, lecture de données de production). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans les microtechniques, l'audit examine les rapports qualité, la documentation technique, les appels d'offres et la lecture des données de production. Vous recevez un livrable qui précise quelles tâches automatiser, avec quel gain estimé et dans quel ordre. Nous n'annonçons aucun résultat avant d'avoir étudié vos propres processus.",
           },
           {
             q: "Mes données techniques ou médicales restent-elles confidentielles ?",
@@ -196,7 +196,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Besançon micro-businesses to precision-tech and medical mid-caps at the TEMIS technopole and Grand Besançon basin SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. On quote, the audit supports Besançon micro-businesses, precision-tech and medical SMEs at the TEMIS technopole, associations and local authorities in Grand Besançon.",
         whyHere: [
           "Besançon is France's capital of precision microtechnologies: the Besançon B2B fabric (TEMIS Innovation, TEMIS Santé, PMT Phase V) drives strong AI audit demand on precision processes — technical documentation, quality control, R&D.",
           "Sector fabric characteristic of our Besançon clients: microtechnologies and mechatronics (TEMIS Innovation, ENSMM), medical devices (TEMIS Santé, ISIFC, CHRU), watchmaking and jewellery (Maty, Yema), business services (Châteaufarine) and Trépillot industry.",
@@ -235,13 +235,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Besançon freelancers, micro-firms and small practices up to about ten staff — historic centre, Planoise, Montrapon.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for TEMIS precision-tech and medical SMEs, consulting firms and agencies from a few dozen to 250 staff across the Grand Besançon basin.",
           },
@@ -261,11 +261,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Besançon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "A watchmaking workshop may want a single process studied, a medical device manufacturer several, regulatory documentation included. The audit will be shorter or longer accordingly. The duration is set with you at the framing brief, before starting, based on your actual activity.",
           },
           {
             q: "What ROI can I expect for a precision-tech mid-cap in Besançon?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, technical documentation, tender qualification, production data reading). The deliverable details exact figures for your case.",
+            a: "In precision technologies, the audit examines quality reports, technical documentation, tenders and the reading of production data. You receive a deliverable specifying which tasks to automate, with what estimated gain and in what order. We announce no result before having studied your own processes.",
           },
           {
             q: "Does my technical or medical data stay confidential?",
@@ -540,7 +540,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions bisontines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions bisontines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -833,7 +833,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Projets web & SaaS bisontins : microtechniques de précision (FEMTO-ST, ENSMM, technopôle TEMIS), horlogerie & joaillerie (Yema, Maty), automobile (Stellantis Sochaux), PME franc-comtoises.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Microtech & horlogerie de luxe : e-commerce premium, configurateur produit, plateformes data — on adapte la brique IA à votre exigence de précision. Hébergement UE souverain.",
+          "Microtech & horlogerie de luxe : e-commerce, configurateur produit, plateformes data — on adapte la brique IA à votre exigence de précision. Hébergement UE souverain.",
         ],
         methodology: [
           {
@@ -879,7 +879,7 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Plateforme SaaS IA-native",
             detail:
-              "Plateforme métier, industrielle ou e-commerce premium sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, PIM, datalake).",
+              "Plateforme métier, industrielle ou e-commerce sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -891,11 +891,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Besançon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques horlogères premium.",
+            a: "Oui. On conçoit l'expérience complète à Besançon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques horlogères.",
           },
           {
-            q: "Vous gérez l'e-commerce premium et les configurateurs produit ?",
-            a: "Oui : e-commerce premium multilingue, configurateur produit, recommandation, génération de fiches (Shopify, WooCommerce, PrestaShop). Un vrai levier pour l'horlogerie, la joaillerie et la microtech bisontines à l'export. Hébergement UE, RGPD strict.",
+            q: "Vous gérez l'e-commerce et les configurateurs produit ?",
+            a: "Oui : e-commerce multilingue, configurateur produit, recommandation, génération de fiches (Shopify, WooCommerce, PrestaShop). Un vrai levier pour l'horlogerie, la joaillerie et la microtech bisontines à l'export. Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -919,7 +919,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Besançon web & SaaS projects: precision microtechnologies (FEMTO-ST, ENSMM, TEMIS technopole), watchmaking & jewellery (Yema, Maty), automotive (Stellantis Sochaux), Franche-Comté SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Microtech & luxury watchmaking: premium e-commerce, product configurator, data platforms — we adapt the AI brick to your precision standards. Sovereign EU hosting.",
+          "Microtech & luxury watchmaking: e-commerce, product configurator, data platforms — we adapt the AI brick to your precision standards. Sovereign EU hosting.",
         ],
         methodology: [
           {
@@ -965,7 +965,7 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS platform",
             detail:
-              "Bespoke business, industrial or premium e-commerce platform, AI built in, wired into your IS (PLM, ERP, PIM, datalake).",
+              "Bespoke business, industrial or e-commerce platform, AI built in, wired into your IS (PLM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Large enterprise",
@@ -977,11 +977,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Besançon — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for premium watch brands.",
+            a: "Yes. We design the full experience in Besançon — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for watch brands.",
           },
           {
-            q: "Do you handle premium e-commerce and product configurators?",
-            a: "Yes: premium multilingual e-commerce, product configurator, recommendation, sheet generation (Shopify, WooCommerce, PrestaShop). A real lever for Besançon watchmaking, jewellery and microtech at export. EU hosting, strict GDPR.",
+            q: "Do you handle e-commerce and product configurators?",
+            a: "Yes: multilingual e-commerce, product configurator, recommendation, sheet generation (Shopify, WooCommerce, PrestaShop). A real lever for Besançon watchmaking, jewellery and microtech at export. EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",

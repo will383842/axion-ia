@@ -8,6 +8,7 @@
 
 "use server";
 
+import { motifRefusUrlFluxRss } from "@/server/content-gen/shared/url-flux-rss";
 import * as Sentry from "@sentry/nextjs";
 
 import { revalidatePath } from "next/cache";
@@ -18,7 +19,14 @@ import { readContentGenConfig, writeContentGenConfig } from "./_settings";
 const KEY = "rss_sources";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
-const RssUrlSchema = z.string().url().max(2048);
+const RssUrlSchema = z
+  .string()
+  .url()
+  .max(2048)
+  .superRefine((v, ctx) => {
+    const motif = motifRefusUrlFluxRss(v);
+    if (motif) ctx.addIssue({ code: "custom", message: motif });
+  });
 const RssSourceSchema = z
   .object({
     url: RssUrlSchema,

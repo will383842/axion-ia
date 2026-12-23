@@ -74,7 +74,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de back-office. Démos hebdomadaires en visio, code versionné et lisible à chaque étape.",
+              "Greffe IA sur l'existant ou build IA-native, dans vos locaux : prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de back-office. Démos hebdomadaires en visio, code versionné et lisible à chaque étape.",
           },
           {
             step: "Recette + mise en ligne",
@@ -160,7 +160,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native, sur place ou à distance : prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de back-office. Démos hebdomadaires en visio, code versionné et lisible à chaque étape.",
+              "Greffe IA sur l'existant ou build IA-native, dans vos locaux : prise de rendez-vous en ligne, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de back-office. Démos hebdomadaires en visio, code versionné et lisible à chaque étape.",
           },
           {
             step: "Recette + mise en ligne",
@@ -230,7 +230,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Hérouville-Saint-Clair ?",
-      a: "Oui. Nous intervenons sur place à Hérouville-Saint-Clair, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Hérouville-Saint-Clair, comme partout en France.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à une TPE de services à Hérouville-Saint-Clair ?",

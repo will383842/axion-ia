@@ -196,10 +196,11 @@ export function SectionsPersonneA({
               </li>
             ))}
           </ul>
+          <p className="mt-4 font-semibold" data-origine="commun">
+            Axion-IA.com accompagne tous les secteurs.
+          </p>
           {v2.secteurs.length > 3 || (v2.autresSecteurs && v2.autresSecteurs.length > 0) ? (
-            <BasculeMobile
-              libelle={`Voir les ${v2.secteurs.length + (v2.autresSecteurs?.length ?? 0)} secteurs`}
-            />
+            <BasculeMobile libelle="Voir les autres exemples" />
           ) : null}
           {v2.autresSecteurs && v2.autresSecteurs.length > 0 ? (
             <div className="sup mt-6" data-origine="personne">

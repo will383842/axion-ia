@@ -43,7 +43,8 @@ import { appliquerReponse, chargerDonneesEnvoi, refusBienRecu } from "./reponse-
 import { adresseEnOpposition } from "./opposition-adresse";
 import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
-import { lireSignalements } from "./signalements-presentation";
+import { lireReceptionAppel } from "./reception-appel";
+import { lireSignalements, signalementDejaConnue } from "./signalements-presentation";
 
 /** Nom du job dans la file `apporteur-crons`. */
 export const NOM_JOB_CONTACT_AUTO = "contact-auto";
@@ -112,6 +113,8 @@ export async function programmerContactAuto(
   if (!contactAutoActif() || !apporteurCronsQueue) return false;
   try {
     // Pas de tâche pour le contrat 2.6, ni pour une déclaration née écartée : rien n'y partirait.
+    // `d.regle` vient de `chargerDonneesEnvoi`, qui ramène « reservation » (2.11) à « rendez_vous » :
+    // la valeur « reservation » n'arrive jamais ici, la 2.11 est donc bien traitée comme la 2.8.
     const d = await chargerDonneesEnvoi(presentationId);
     if (!d || d.statut !== "reservee" || d.regle !== "rendez_vous" || estEssai(d)) return false;
     await apporteurCronsQueue.add(
@@ -227,6 +230,7 @@ export async function passerContactAuto(
   if (d.statut !== "reservee" || d.contactEnvoyeAt !== null) return "deja";
   if (await dejaEnvoye(`entreprise-contact-apporteur-${presentationId}`)) return "deja";
   // Jamais le contrat 2.6 : seule la règle par rendez-vous / réservation envoie automatiquement.
+  // (`d.regle` est déjà ramenée de « reservation » à « rendez_vous » par `chargerDonneesEnvoi`.)
   if (d.regle !== "rendez_vous") return "regle-2-6";
   // Dossier d'essai : ni e-mail, ni trace, ni changement de statut.
   if (estEssai(d)) return "essai";
@@ -246,21 +250,19 @@ export async function passerContactAuto(
   // Signalements : déjà cliente → « Déjà connue » automatique ; tout autre signalement : Will tranche.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId);
   const fenetre = await lireFenetrePage(presentationId);
+  const reception = await lireReceptionAppel(presentationId);
   const signalements = await lireSignalements(
     d.siren,
     maintenant,
     presentationId,
     perimetre,
     fenetre ?? undefined,
+    reception ? { recueAt: reception } : undefined,
   );
   if (signalements.length > 0) {
-    // Un devis ou une facture postérieur à la transmission d'une page est inopposable : pas « cliente ».
-    const cliente = signalements.some(
-      (s) =>
-        s.type === "devis_signe_non_facture" ||
-        (s.type === "facture_recente" && s.posterieureA === undefined) ||
-        (s.type === "devis_recent" && s.posterieurA === undefined),
-    );
+    // Un devis ou une facture postérieur à la transmission d'une page est inopposable : pas « cliente ». Postérieur
+    // à la réception d'une demande `appel_v4` : l'équipe juge (signalement), jamais « déjà connue » d'office.
+    const cliente = signalements.some(signalementDejaConnue);
     if (!cliente) return "signalement";
     const r = await appliquerReponse(presentationId, "deja_connue", reponseNeutre, maintenant);
     if (r.ok) {

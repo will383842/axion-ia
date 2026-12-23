@@ -5,7 +5,7 @@
 // Pré-requis :
 //   - Dev server lancé (`pnpm dev`)
 //   - DB seed avec AdminUser existant (ADMIN_SEED_EMAIL + ADMIN_SEED_PASSWORD set)
-//   - 2FA désactivé pour l'admin de test (ou test E2E adapté pour saisir TOTP)
+//   - comptes de test semés avec la 2FA active et un secret fictif : le fixture saisit le code TOTP
 //
 // Usage :
 //   import { test, expect } from "@playwright/test";
@@ -19,6 +19,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { ADMIN_DEV_EMAIL, ADMIN_DEV_PASSWORD } from "../../../prisma/seeds/identifiants-admin-dev";
+import { codeTotp, ESSAIS_TOTP_MAX, msAvantFenetreSuivante, planEssai } from "./code-totp";
 import {
   ecrireSessionPartagee,
   lireSessionPartagee,
@@ -226,48 +227,62 @@ async function connexionParLeFormulaire(
 
   if (opts.skipDashboardCheck) return;
 
-  // Le login peut rediriger vers :
-  //   - / (dashboard) si pas de 2FA configuré
-  //   - /2fa si 2FA requis
-  //   - rester sur /login avec erreur si credentials invalides
+  // Le login mène au tableau de bord, ou demande le code 2FA (champ « totp » de la même page).
+  // 🔴 Un écran 2FA n'est PAS une connexion réussie : on saisit le code et on exige la console.
+  const urlConsole = (url: string): boolean => {
+    const pathname = new URL(url).pathname;
+    return pathname === `/fr/${ADMIN_PREFIX}` || pathname === `/fr/${ADMIN_PREFIX}/`;
+  };
+  const champTotp = page.locator("input#totp");
+  const delaiArrivee = baseSemeeAttendue() ? 60_000 : 180_000;
+
   try {
-    await page.waitForURL(
-      (url) => {
-        const pathname = new URL(url).pathname;
-        return (
-          pathname === `/fr/${ADMIN_PREFIX}` ||
-          pathname === `/fr/${ADMIN_PREFIX}/` ||
-          pathname.startsWith(`/fr/${ADMIN_PREFIX}/2fa`)
-        );
-      },
-      // 🔴 15 s NE SUFFISENT PAS EN CI — mesuré, pas supposé.
-      //
-      // Sur le run 32498161324, 42 connexions ont échoué, toutes avec la même
-      // cause (`Timeout 15000ms exceeded`) et le même texte d'écran : le bouton
-      // figé sur « Connexion… ». Autrement dit l'action tournait encore.
-      //
-      // La raison est structurelle et souhaitable : la vérification du mot de
-      // passe est DÉLIBÉRÉMENT coûteuse, et Gate B lance quatre workers qui se
-      // connectent en même temps. Quatre hachages concurrents sur un runner
-      // partagé dépassent 15 s sans que rien ne soit cassé.
-      //
-      // 🔑 Un délai d'attente n'est pas une assertion : le raccourcir ne rend
-      // pas le produit meilleur, il rend le journal faux. On mesure ce que la
-      // connexion coûte réellement sous charge, et on laisse de la marge.
-      //
-      // Sous `next dev`, la première soumission compile l'action serveur à la
-      // demande et coûte davantage encore.
-      {
-        waitUntil: "domcontentloaded", // défaut = `"load"` ; cf. la note de `creerSession` dans `_communs.ts`.
-        timeout: baseSemeeAttendue() ? 60_000 : 180_000,
-      },
-    );
+    // 🔴 15 s ne suffisent pas en CI : la vérification du mot de passe est délibérément coûteuse
+    // et quatre workers se connectent en même temps (mesuré, run 32498161324).
+    const premier = await Promise.any([
+      page
+        .waitForURL((url) => urlConsole(url.toString()), {
+          waitUntil: "domcontentloaded",
+          timeout: delaiArrivee,
+        })
+        .then(() => "console" as const),
+      champTotp.waitFor({ state: "visible", timeout: delaiArrivee }).then(() => "totp" as const),
+    ]);
+
+    if (premier === "totp") {
+      for (let essai = 0; essai < ESSAIS_TOTP_MAX; essai += 1) {
+        const plan = planEssai(essai);
+        if (plan.attendreFenetre) await page.waitForTimeout(msAvantFenetreSuivante());
+        // Le formulaire se vide après chaque envoi (champs non contrôlés) : on ressaisit tout.
+        await page.getByRole("textbox", { name: /email/i }).fill(email);
+        await page.getByRole("textbox", { name: /mot de passe/i }).fill(password);
+        await champTotp.fill(codeTotp(plan.decalage));
+        await page
+          .getByRole("button", { name: /vérifier|continuer|connexion/i })
+          .first()
+          .click({ timeout: 120_000 });
+        const abouti = await page
+          .waitForURL((url) => urlConsole(url.toString()), {
+            waitUntil: "domcontentloaded",
+            // Le hachage du mot de passe est coûteux : sous charge, une réponse peut dépasser 20 s.
+            timeout: baseSemeeAttendue() ? 90_000 : 180_000,
+          })
+          .then(() => true)
+          .catch(() => false);
+        if (abouti) break;
+        // Ne pas ressaisir pendant que l'envoi précédent tourne encore (champs désactivés).
+        await page
+          .getByRole("button", { name: /vérifier|continuer/i })
+          .first()
+          .waitFor({ state: "visible", timeout: 60_000 })
+          .catch(() => undefined);
+        if (essai === ESSAIS_TOTP_MAX - 1) {
+          throw new Error(`code 2FA refusé ${ESSAIS_TOTP_MAX} fois de suite`);
+        }
+      }
+    }
   } catch (cause) {
-    // 🔴 L'appelant attrape cette erreur pour se `test.skip`. Si elle ne dit pas
-    // CE QUI a échoué, le skip devient un trou noir : c'est précisément par là
-    // que la couverture admin a disparu pendant des mois. Le message porte donc
-    // l'URL atteinte et le texte visible — de quoi distinguer « base non semée »
-    // de « sélecteur cassé », qui n'appellent pas la même réaction.
+    // 🔴 L'appelant attrape cette erreur pour se `test.skip` : elle doit dire CE QUI a échoué.
     const visible = await page
       .locator("body")
       .innerText()
@@ -286,6 +301,14 @@ async function connexionParLeFormulaire(
 
 /** Clé de `localStorage` où `CookieConsent` inscrit la décision. */
 const CLE_CONSENTEMENT = "axion-cookie-consent-v2";
+
+/**
+ * Marqueur de la console et identifiant du bandeau : recopiés de `src/lib/analytics/surface-console.ts`
+ * (un test e2e n'importe pas `src/`). Si l'un des deux change, la détection ci-dessous ne répond plus
+ * et l'on retombe sur l'attente de 20 s : plus lent, jamais faux.
+ */
+const SELECTEUR_SHELL_CONSOLE = ".admin-layout-v2, .admin-layout";
+const ID_BANNIERE_CONSENTEMENT = "cookie-consent-banner";
 
 /**
  * Écarte la bannière de consentement en REFUSANT les cookies non essentiels.
@@ -353,11 +376,44 @@ export async function refuserLesCookies(page: Page): Promise<void> {
   // présent SANS bouton « Refuser » reconnaissable — libellé changé, rôle changé —
   // est exactement le cas qui intercepterait les clics suivants, et il rougit ici,
   // avec sa cause, plutôt que trente secondes plus tard sur un délai muet.
-  const apparue = await refuser
+  //
+  // 🔴 2026-12-22 — SUR LA CONSOLE, CETTE ATTENTE DURAIT SES 20 S ENTIÈRES, À CHAQUE APPEL.
+  //
+  // Depuis le 2026-09-02 le layout admin masque le bandeau en CSS (`display: none !important`,
+  // `lib/analytics/surface-console.ts`) : le bouton « Refuser » n'y devient JAMAIS visible. Chaque
+  // `loginAsAdmin` attendait donc 20 s un bouton qui ne peut pas paraître, avant d'emprunter la
+  // branche « jamais parue » ci-dessous. Mesuré sur le build de production : tableau de bord servi
+  // en 0,3 s, `loginAsAdmin` rendu à 20,7 s. Un test au budget de 30 s n'avait plus que 9 s utiles.
+  //
+  // 🔑 L'absence est ici OBSERVABLE, donc on l'observe au lieu de l'attendre : la coquille de la
+  // console est là (`SELECTEUR_SHELL_CONSOLE`) ET le bandeau est absent ou sans boîte de rendu.
+  // La suite ne change pas : mêmes exigences (aucun dialogue à l'écran), même refus inscrit.
+  // Hors console, ou si la console affichait de nouveau le bandeau, l'attente de 20 s reste entière.
+  const boutonVisible = refuser
     .first()
     .waitFor({ state: "visible", timeout: 20_000 })
-    .then(() => true)
-    .catch(() => false);
+    .then(
+      () => true,
+      () => false,
+    );
+  const consoleSansBandeau = page
+    .waitForFunction(
+      ({ coquille, bandeau }) => {
+        if (document.querySelector(coquille) === null) return false;
+        const b = document.getElementById(bandeau);
+        return b === null || b.getClientRects().length === 0;
+      },
+      { coquille: SELECTEUR_SHELL_CONSOLE, bandeau: ID_BANNIERE_CONSENTEMENT },
+      { timeout: 20_000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  const apparue = await Promise.race([
+    boutonVisible.then((vu) => vu || consoleSansBandeau.then(() => false)),
+    consoleSansBandeau.then((masque) => (masque ? false : boutonVisible)),
+  ]);
 
   if (!apparue) {
     await expect(

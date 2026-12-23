@@ -32,7 +32,9 @@ import sitemap, {
   editorialLastmodForSitemapId,
 } from "../sitemap";
 import { SITE_URL } from "@/lib/seo";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 // Gating anti-vide des sitemaps news (fenêtres glissantes 48h / 90j → vides en
 // creux d'actu). On réutilise les MÊMES builders que les routes → cohérence
@@ -46,6 +48,7 @@ import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 
 // Sub-sitemaps custom (Route Handlers XML brut, hors `generateSitemaps()`).
 // Référencés manuellement pour que Googlebot les découvre via l'index racine.
@@ -131,6 +134,10 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   // Landing du Tour France IA (2026-10-25) — listé CONDITIONNELLEMENT : seulement
   // quand `TOUR_PUBLIC` est vrai (la route rend un urlset vide tant qu'il est faux).
   "/sitemap-tour-france-ia.xml",
+  // Cas concrets de la refonte 2027 (hub + pages de cas PUBLIÉES, `app/sitemap-cas-concrets.xml/route.ts`) —
+  // listé CONDITIONNELLEMENT : seulement si la clé « cas-concrets » est allumée ET qu'au moins un cas est dans une
+  // vague publiée (sinon la route répond 404). `lastmod` = date de la dernière vague publiée.
+  "/sitemap-cas-concrets.xml",
 ];
 
 // Rendu DYNAMIQUE au runtime (2026-07-06). Auparavant `force-static` : l'index
@@ -195,8 +202,8 @@ async function getDifferentiatedLastmod(): Promise<{
     fallback,
   };
   try {
-    const newsMax = await prisma.article.findFirst({
-      where: { isNews: true, status: "published" },
+    const newsMax = await prisma.articleTranslation.findFirst({
+      where: { article: { isNews: true, status: "published" } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
@@ -205,8 +212,8 @@ async function getDifferentiatedLastmod(): Promise<{
     // best-effort
   }
   try {
-    const blogMax = await prisma.article.findFirst({
-      where: { isNews: false, status: "published" },
+    const blogMax = await prisma.articleTranslation.findFirst({
+      where: { article: { isNews: false, status: "published" } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
@@ -227,6 +234,30 @@ async function getDifferentiatedLastmod(): Promise<{
   return result;
 }
 
+/**
+ * Date de la dernière image publiée de la galerie (`updatedAt`, jamais dans le futur), ou `null`.
+ * Base absente au build (stub), table absente ou panne : `null`, l'index garde sa date générale.
+ */
+async function dateDerniereImageGalerie(): Promise<Date | null> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return null;
+  try {
+    const r = await prisma.imageAsset.aggregate({
+      _max: { updatedAt: true },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        updatedAt: { lte: new Date() },
+        translations: { some: { languageCode: "fr", isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
+      },
+    });
+    return r?._max?.updatedAt ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function lastmodForGeneratedId(
   id: string,
   lastmods: Awaited<ReturnType<typeof getDifferentiatedLastmod>>,
@@ -240,6 +271,21 @@ function lastmodForGeneratedId(
   // Une famille inchangée garde sa date ancienne (pas de date-gaming) ; une famille
   // modifiée voit sa date avancer (le signal manquait depuis le 2026-06-08).
   return editorialLastmodForSitemapId(id).toISOString();
+}
+
+/**
+ * Un compteur conditionnel (KB, blog, presse, news, evergreen) qui lève une PANNE de base
+ * ne vaut pas « 0 » : l'omettre ferait disparaître le plan de l'index, et Google le
+ * lirait comme « le plan a disparu ». Tout l'index répond donc 503 + Retry-After + no-store.
+ * (« 0 » réussi = vide voulu = plan non listé ; build stub = 200.)
+ */
+function reponse503Index(err: SitemapDbIndisponibleError): Response {
+  console.error(`[sitemap-index] ${err.message} — réponse 503`);
+  const r = reponseSitemap503();
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>\n`,
+    { status: r.status, headers: r.headers },
+  );
 }
 
 export async function GET(): Promise<Response> {
@@ -259,17 +305,19 @@ export async function GET(): Promise<Response> {
   // `sitemap-knowledge.xml` → cohérence index↔route garantie. Stub-safe
   // (`listKnowledgeSitemapEntries()` => [] au build stub → non listé ; recompté
   // au runtime via ISR/revalidate).
-  // Durcissement 2026-07-03 — le sitemap-index NE DOIT JAMAIS 500 (c'est l'entrée
-  // que Google lit à chaque crawl). Le fail-soft de `knowledge-sitemap.ts` couvre
-  // P2021/P1001/P1012/ECONNREFUSED, mais PAS un `PrismaClientInitializationError`
-  // (« Can't reach database server ») qui remonterait ici et 500-erait l'index
-  // entier lors d'un hoquet DB (restart/migration deploy). On isole donc le gating :
-  // si le compte échoue, on omet le sitemap-knowledge conditionnel et on sert
-  // l'index quand même (il réapparaît au prochain render réussi via ISR).
+  // P-sitemap-4 : une PANNE de base (SitemapDbIndisponibleError) répond 503 no-store ;
+  // seule une erreur autre que la panne tombe en « 0 ».
+  // Le sitemap-index ne doit jamais 500 (c'est l'entrée lue à chaque crawl) : une PANNE de
+  // base (estPanneBase, y compris PrismaClientInitializationError) lève SitemapDbIndisponibleError
+  // et l'index répond 503 + Retry-After + no-store ; seule une erreur hors panne retombe en « 0 »
+  // (plan omis, il réapparaît au prochain render réussi via ISR).
   let kbEmittableCount = 0;
   try {
-    kbEmittableCount = (await listKnowledgeSitemapEntries(buildExcludeSlugsByType())).length;
-  } catch {
+    kbEmittableCount = (
+      await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true })
+    ).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     kbEmittableCount = 0;
   }
 
@@ -279,8 +327,9 @@ export async function GET(): Promise<Response> {
   // Fail-soft : un hoquet DB ne doit JAMAIS 500 l'index (entrée lue à chaque crawl).
   let blogEmittableCount = 0;
   try {
-    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog") })).length;
-  } catch {
+    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog"), strict: true })).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     blogEmittableCount = 0;
   }
 
@@ -293,8 +342,9 @@ export async function GET(): Promise<Response> {
   // dès qu'un communiqué est publié. Fail-soft (jamais 500 l'index).
   let presseEmittableCount = 0;
   try {
-    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse") })).length;
-  } catch {
+    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse"), strict: true })).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     presseEmittableCount = 0;
   }
 
@@ -305,13 +355,15 @@ export async function GET(): Promise<Response> {
   let newsEmittableCount = 0;
   try {
     newsEmittableCount = (await listRecentNewsEntries()).length;
-  } catch {
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     newsEmittableCount = 0;
   }
   let evergreenEmittableCount = 0;
   try {
     evergreenEmittableCount = (await listEvergreenNewsEntries()).length;
-  } catch {
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     evergreenEmittableCount = 0;
   }
 
@@ -321,6 +373,23 @@ export async function GET(): Promise<Response> {
 
   // Vidéos : la lecture rend [] si l'interrupteur est éteint ou sur la base factice du build.
   const videosEnLigne = await videosPubliees();
+
+  // Cas concrets 2027 : même calcul que la route `sitemap-cas-concrets.xml` (index et route ne divergent pas).
+  // Clé éteinte : le catalogue (2 Mo) n'est même pas chargé. Une configuration de vagues invalide ne doit jamais
+  // faire tomber l'index (entrée lue à chaque crawl) : le plan est alors omis, comme la route répond 404.
+  let lastmodCasConcrets: string | null = null;
+  if (casConcretsAllumes()) {
+    try {
+      const [{ planCasConcrets }, { dateDernierePublication }] = await Promise.all([
+        import("@/lib/cas-concrets/plan"),
+        import("@/lib/cas-concrets/publication"),
+      ]);
+      if (planCasConcrets().length > 0)
+        lastmodCasConcrets = new Date(dateDernierePublication()).toISOString();
+    } catch (err) {
+      console.error("[sitemap-index] plan des cas concrets omis :", err);
+    }
+  }
 
   // Fiches de l'équipe indexables (même filtre que le plan des pages) ; lecture tolérante aux stubs et aux pannes.
   let fichesEquipe: Array<{ updatedAt: Date; avecPhoto: boolean }> = [];
@@ -342,6 +411,9 @@ export async function GET(): Promise<Response> {
     );
   };
 
+  // Plan d'images de la galerie : date de la dernière image (même filtre que le plan lui-même).
+  const derniereImageGalerie = await dateDerniereImageGalerie();
+
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
     if (path === "/sitemap-blog.xml") return blogEmittableCount > 0;
@@ -360,6 +432,8 @@ export async function GET(): Promise<Response> {
     if (path === "/sitemaps/images-equipe.xml" || path === "/sitemaps/equipe.xml") return true;
     // Tour France IA refermé → landing en 404 → pas de sitemap du Tour.
     if (path === "/sitemap-tour-france-ia.xml") return TOUR_PUBLIC;
+    // Clé éteinte ou aucun cas publié → pages de cas en 404 → pas de plan des cas concrets.
+    if (path === "/sitemap-cas-concrets.xml") return lastmodCasConcrets !== null;
     return true;
   });
 
@@ -383,21 +457,25 @@ export async function GET(): Promise<Response> {
     // sitemap-news-evergreen.xml → même source (Article isNews) → même signal
     // sitemap-knowledge.xml      → max(updatedAt) KnowledgeEntry (signal fraîcheur réel)
     const lm =
-      path === "/sitemaps/equipe.xml"
-        ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-        : path === "/sitemaps/images-equipe.xml"
-          ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-          : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-            ? derniereModification(videosEnLigne).toISOString()
-            : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-              ? lastmods.news
-              : path === "/sitemap-knowledge.xml"
-                ? lastmods.knowledge
-                : // Blog (articles tier-1) + images blog : suivent les articles →
-                  // max(updatedAt) blog (signal de fraîcheur réel).
-                  path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                  ? lastmods.blog
-                  : lastmods.fallback;
+      path === "/sitemap-cas-concrets.xml" && lastmodCasConcrets
+        ? lastmodCasConcrets
+        : path === "/sitemaps/equipe.xml"
+          ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+          : path === "/sitemaps/images-fr.xml" && derniereImageGalerie
+            ? derniereImageGalerie.toISOString()
+            : path === "/sitemaps/images-equipe.xml"
+              ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+              : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
+                ? derniereModification(videosEnLigne).toISOString()
+                : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
+                  ? lastmods.news
+                  : path === "/sitemap-knowledge.xml"
+                    ? lastmods.knowledge
+                    : // Blog (articles tier-1) + images blog : suivent les articles →
+                      // max(updatedAt) blog (signal de fraîcheur réel).
+                      path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
+                      ? lastmods.blog
+                      : lastmods.fallback;
     return `  <sitemap>
     <loc>${SITE_URL}${path}</loc>
     <lastmod>${lm}</lastmod>

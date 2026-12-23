@@ -17,6 +17,7 @@ import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
+import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
@@ -31,7 +32,13 @@ import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import {
+  LIBELLE_EN_PREAVIS,
+  lirePreavisDesApporteurs,
+} from "@/features/apporteurs-reseau/preavis-affichage";
 import { gardePage } from "@/server/auth/garde-page";
+import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +128,10 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const avenants =
     onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
 
+  // IMP-24 : « En préavis » (11.1) sur les lignes actives. Lecture seule.
+  const preavis =
+    onglet.cle === "actifs" ? await lirePreavisDesApporteurs(lignes.map((l) => l.id)) : {};
+
   const pagesEquipe =
     onglet.cle === "actifs" ? await lirePagesEquipeDesApporteurs(lignes.map((l) => l.id)) : {};
 
@@ -129,6 +140,32 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
+  // Console V10 (interrupteur éteint par défaut) : même lecture, autre présentation.
+  if (consoleV10Active())
+    return (
+      <ListeApporteursV10
+        {...{
+          base,
+          adminPrefix,
+          onglet,
+          compte,
+          q,
+          total,
+          page,
+          pages,
+          lignes,
+          avenants,
+          preavis,
+          groupe,
+          identiteSeulement,
+        }}
+        onglets={ONGLETS}
+        commissionsDuesCents={commissionsDuesCents}
+        pagesEquipe={pagesEquipe}
+        recherchePartielle={!!trouves?.partielle}
+        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message }}
+      />
+    );
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -285,10 +322,14 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                       <AdminBadge
                         plein
                         tone={
-                          onglet.cle === "retires" ? "neutral" : (TON_STATUT[a.statut] ?? "neutral")
+                          onglet.cle === "retires"
+                            ? "neutral"
+                            : preavis[a.id]
+                              ? "warning"
+                              : (TON_STATUT[a.statut] ?? "neutral")
                         }
                       >
-                        {LIBELLE_STATUT_APPORTEUR[a.statut]}
+                        {preavis[a.id] ? LIBELLE_EN_PREAVIS : LIBELLE_STATUT_APPORTEUR[a.statut]}
                       </AdminBadge>
                     </td>
                     <td className={`${cellule} text-right tabular-nums`}>{a.piecesAJuger}</td>
@@ -343,9 +384,21 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           preservedParams={q ? { onglet: onglet.cle, q } : { onglet: onglet.cle }}
         />
         {onglet.cle === "actifs" ? (
-          <AdminBlocRepliable titre="Avenant 2.8">
-            <ProposerAvenantATous />
-          </AdminBlocRepliable>
+          contrat2_11Actif() ? (
+            // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
+            <>
+              <AdminBlocRepliable titre="Avenant n° 1 (version 2.8)">
+                <ProposerAvenantATous numero={1} />
+              </AdminBlocRepliable>
+              <AdminBlocRepliable titre="Avenant n° 2 (version 2.11)">
+                <ProposerAvenantATous numero={2} />
+              </AdminBlocRepliable>
+            </>
+          ) : (
+            <AdminBlocRepliable titre="Avenant 2.8">
+              <ProposerAvenantATous />
+            </AdminBlocRepliable>
+          )
         ) : null}
       </div>
     </AdminPageShell>

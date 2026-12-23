@@ -203,6 +203,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     >
       {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{T.seulContact}</p>
 
       {phrase ? (
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">

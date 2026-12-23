@@ -19,10 +19,8 @@ export const ECHIROLLES_COPY: VilleCopy = {
     "Le tissu économique d'Échirolles combine industrie historique (héritage viscose depuis les années 1920), commerce de détail concentré sur Grand'Place et Espace Comboire, services de santé (Hôpital Sud, Clinique des Cèdres) et PME tertiaires installées dans la ZA des Essarts et Sud Galaxie. La commune profite de la dynamique de la métropole grenobloise et de la proximité immédiate des activités technologiques grenobloises.",
   ecosystemEn:
     "Le tissu économique d'Échirolles combine industrie historique (héritage viscose depuis les années 1920), commerce de détail concentré sur Grand'Place et Espace Comboire, services de santé (Hôpital Sud, Clinique des Cèdres) et PME tertiaires installées dans la ZA des Essarts et Sud Galaxie. La commune profite de la dynamique de la métropole grenobloise et de la proximité immédiate des activités technologiques grenobloises.",
-  distancesFr:
-    "Axion IA intervient partout en France, sur site ou à distance, y compris à Échirolles.",
-  distancesEn:
-    "Axion-IA.com works anywhere in France, on site or remotely, including in Échirolles.",
+  distancesFr: "Axion IA intervient partout en France, dans vos locaux, y compris à Échirolles.",
+  distancesEn: "Axion-IA.com works at your premises anywhere in France, including in Échirolles.",
   topSectorsNaf: [
     "Industrie mécanique et équipements",
     "Commerce de détail",
@@ -236,7 +234,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches d'Échirolles ?",
-      a: "Oui, nous couvrons Eybens, Pont-de-Claix, Seyssins, Seyssinet-Pariset et l'ensemble de la métropole grenobloise, sur place ou à distance.",
+      a: "Oui, nous couvrons Eybens, Pont-de-Claix, Seyssins, Seyssinet-Pariset et l'ensemble de la métropole grenobloise, dans vos locaux.",
     },
     {
       q: "Comment Axion-IA.com respecte-t-il le RGPD pour les PME industrielles d'Échirolles ?",

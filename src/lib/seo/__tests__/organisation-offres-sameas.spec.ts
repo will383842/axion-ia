@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 
 import { jsonLdAccueil } from "@/app/[locale]/_accueil/jsonld";
-import { AUDIT_TIERS } from "@/content/pricing";
+import { AUDIT_TIERS, UN_A_UN_RECURRING_TIER } from "@/content/pricing";
 import { FOUNDER } from "@/lib/brand";
 import { buildOrganizationJsonLd, JOURNEE_IA_SERVICE_ID, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { OFFRES_ORGANISATION } from "@/lib/seo/organisation-offres";
@@ -26,6 +26,12 @@ describe("G10 — Organization", () => {
     expect(new Set(sameAs).size).toBe(sameAs.length);
     for (const u of ORGANIZATION_SAME_AS) expect(sameAs).toContain(u);
     expect((org.founder as { sameAs: string[] }).sameAs).toEqual([...FOUNDER.profilsSociaux]);
+  });
+
+  it("sameAs de l'Organization : Wikidata présent, sans variable d'environnement", () => {
+    const sameAs = org.sameAs as string[];
+    expect(sameAs).toContain("https://www.wikidata.org/wiki/Q142257889");
+    expect(sameAs.filter((u) => u.includes("wikidata.org"))).toHaveLength(1);
   });
 
   it("logo et zone desservie (France)", () => {
@@ -50,6 +56,21 @@ describe("G10 — Organization", () => {
       expect(it).not.toHaveProperty("price");
       expect(JSON.stringify(it)).not.toMatch(/"price|priceCurrency|€/);
     }
+  });
+
+  it("sept offres exactement, dans l'ordre, et plus aucun palier retiré dans le JSON-LD", () => {
+    expect(OFFRES_ORGANISATION.map((o) => o.palier.id)).toEqual([
+      "audit-flash",
+      "audit-cible",
+      "audit-strategique-pme",
+      "intervention-4h",
+      UN_A_UN_RECURRING_TIER.id,
+      "impl-poc",
+      "impl-mission-pme",
+    ]);
+    const items = (org.hasOfferCatalog as { itemListElement: Noeud[] }).itemListElement;
+    expect(items).toHaveLength(8); // la Journée IA, puis les sept offres
+    expect(JSON.stringify(org)).not.toMatch(/\bETI\b/);
   });
 
   it("les noms viennent de pricing.ts (changer le palier change le Service)", () => {

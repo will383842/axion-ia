@@ -38,6 +38,11 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 
 import ImageDetailPublicPage from "../page";
 
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_: string, meta: unknown) => meta,
+}));
+
 const PARAMS = Promise.resolve({ locale: "fr" as const, slug: "audit-ia-pme" });
 
 function traduction() {
@@ -213,7 +218,8 @@ describe("G9-6 — signature et mention de droits", () => {
     expect(creator["@id"]).toBe(org?.["@id"]);
     expect(creator["@id"]).toBe("https://axion-ia.com/#organization");
     expect(creator.name).toBeUndefined();
-    expect(org?.name).toBeTruthy();
+    expect(org?.name).toBe("Axion-IA.com");
+    expect(graphe(await rendre()).find((n) => n["@type"] === "WebSite")?.name).toBe("Axion-IA.com");
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
     expect(image?.license).toBeTruthy();
   });

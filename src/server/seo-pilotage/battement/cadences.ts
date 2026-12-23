@@ -49,7 +49,10 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   alertes: 6 * H,
   "inventaire-urls": 24 * H,
   "inspection-hors-liste": 24 * H,
+  "jsonld-validateur": 24 * H,
   "etalonnage-marque": 7 * 24 * H,
+  "motifs-jour": 24 * H,
+  "propositions-motifs": 7 * 24 * H,
   "echantillon-familles": 24 * H,
 };
 

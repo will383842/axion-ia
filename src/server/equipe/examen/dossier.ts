@@ -14,6 +14,7 @@ import { SECTIONS_PAGE, SECTIONS_SANS_TITRE_SUR_LA_PAGE } from "@/lib/equipe/sec
 import { visibiliteGoogle } from "@/lib/equipe/donnees/visibilite-google";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
 import type { EtatGardes } from "./gardes";
 import { compterMots, mesurerPage, type MesuresPage, type TitreHn } from "./mesures";
@@ -174,8 +175,11 @@ export async function construireDossierPage(
       if (!estTableAbsente(e)) throw e;
     }
   }
+  // Interrupteur du logo sur la photo : lu une fois ; les noms de fichiers du dossier suivent l'adresse servie.
+  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const { fiche, contenu } = ficheDepuisMembre(membre, {
     textes: textesPourFiche,
+    logoPhoto,
     ...(arriveeLe ? { arriveeLe } : {}),
   });
   const publique = fichePublique(fiche);

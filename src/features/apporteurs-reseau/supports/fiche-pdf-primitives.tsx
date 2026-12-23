@@ -4,7 +4,7 @@
 // `ModeleFiche` (pur). Reproduit les maquettes S02 / S03 validées par Will.
 // Qualité d'impression : tout est VECTORIEL (polices incorporées, logo en chemins, QR en rectangles), UNE page.
 // Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 1,5 mm sur les quatre côtés
-// (216 × 303 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
+// (213 × 300 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 5,5 mm du bord (`BORD_IMPRIMEUR`)) ;
 // « bureau » = A4 exact, 210 × 297 mm, sans fond perdu. Palette « impression » (oranges plus mats) : ce PDF
 // seulement. Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
 
@@ -1614,6 +1614,69 @@ export const HAUTEUR_CONTACT = 47; // mm
 /** Hauteur du pied, bord FINI (le fond perdu s'y ajoute) : deux lignes de 9 pt, ≥ 5 mm sous la dernière. */
 export const HAUTEUR_PIED = 16; // mm
 
+/**
+ * Le bloc contact en VERSION CLIENT (sans apporteur) : MÊME hauteur et même fond que le bloc de la personne,
+ * mais aucun nom, téléphone, e-mail, mention ni QR : seulement la marque. Choisi par `m.sansApporteur`.
+ */
+export function ContactAxion({
+  fp,
+  l = L,
+  marge = MARGE,
+  hauteur,
+  fond,
+  disque,
+  idClip = "clipContactAxion",
+}: {
+  fp: number;
+  l?: number;
+  marge?: number;
+  hauteur: number;
+  fond: string;
+  disque: { couleur: string; opacite: number };
+  idClip?: string;
+}) {
+  const W = mm(l + 2 * fp);
+  const HH = mm(hauteur);
+  const style = { fontFamily: F.sans, fontWeight: GRAS, color: C.papier } as const;
+  return (
+    <View style={{ width: W, height: HH }}>
+      <Svg
+        viewBox={`0 0 ${W} ${HH}`}
+        style={{ position: "absolute", left: 0, top: 0, width: W, height: HH }}
+      >
+        <Defs>
+          <ClipPath id={idClip}>
+            <Rect x={0} y={0} width={W} height={HH} />
+          </ClipPath>
+        </Defs>
+        <Rect x={0} y={0} width={W} height={HH} fill={fond} />
+        <Circle
+          cx={W - mm(19) - mm(fp)}
+          cy={mm(11)}
+          r={mm(35)}
+          fill={disque.couleur}
+          fillOpacity={disque.opacite}
+          clipPath={`url(#${idClip})`}
+        />
+      </Svg>
+      <View
+        style={{
+          position: "absolute",
+          left: mm(marge + fp),
+          top: 0,
+          height: HH,
+          width: mm(l - 2 * marge),
+          justifyContent: "center",
+        }}
+      >
+        <Text style={{ ...style, fontSize: 18 }}>Axion-IA.com</Text>
+        <Text style={{ ...style, fontSize: 12, marginTop: mm(1.2) }}>axion-ia.com</Text>
+        <Text style={{ ...style, fontSize: 9, marginTop: mm(1.2) }}>AXION IA SAS</Text>
+      </View>
+    </View>
+  );
+}
+
 export function Contact({
   m,
   t,
@@ -1632,6 +1695,17 @@ export function Contact({
 }) {
   // Sur le fond brique de S02, le titre reste blanc (contraste) ; sur mocha, il prend la couleur de la personne.
   const contactTitre = t.carteStyle !== "etapes" ? C.papier : m.couleurs.contactTitre;
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        l={l}
+        marge={marge}
+        hauteur={hauteur}
+        fond={t.contactFond}
+        disque={t.contactDisque}
+      />
+    );
   const W = mm(l + 2 * fp);
   const HH = mm(hauteur);
   const cote = geometrieQr(m.urlQr).cote;
@@ -1809,12 +1883,15 @@ export function Pied({
   l = L,
   hauteur = HAUTEUR_PIED,
   apporteur = false,
+  sansApporteur = false,
 }: {
   t: Theme;
   fp: number;
   l?: number;
   hauteur?: number;
   apporteur?: boolean;
+  /** Version client sans apporteur : la phrase de statut des collaborateurs est retirée. */
+  sansApporteur?: boolean;
 }) {
   const style = { fontFamily: F.sans, fontWeight: GRAS, fontSize: 9, color: C.papier } as const;
   // Document pour l'apporteur seul : ni statut ni « qui fait quoi » (rien n'est remis à un client).
@@ -1844,7 +1921,7 @@ export function Pied({
         paddingHorizontal: mm(l < L ? 5 : 0),
       }}
     >
-      <Text style={centre}>{txt(PHRASE_STATUT)}</Text>
+      {sansApporteur ? null : <Text style={centre}>{txt(PHRASE_STATUT)}</Text>}
       <Text style={centre}>{txt(`${PHRASE_MISSION} · Axion-IA.com · AXION IA SAS`)}</Text>
     </View>
   );

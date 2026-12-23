@@ -49,7 +49,7 @@ export const SOUSTONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Soustons et alentours ?",
-      a: "Oui, Axion-IA.com intervient à Soustons et les communes voisines de la côte d'Argent (Azur, Messanges, Vieux-Boucau, Tosse, Seignosse) : lacs, plage et bourg. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Soustons et les communes voisines de la côte d'Argent (Azur, Messanges, Vieux-Boucau, Tosse, Seignosse) : lacs, plage et bourg. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings et hébergeurs ?",
@@ -65,7 +65,7 @@ export const SOUSTONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Soustons ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre établissement.",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission sur site dans votre établissement.",
     },
   ],
 };

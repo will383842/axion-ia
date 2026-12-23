@@ -49,7 +49,7 @@ export const COUTANCES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Coutances et dans le bocage coutançais ?",
-      a: "Oui, Axion-IA.com intervient à Coutances et dans tout le bocage coutançais (Granville, Agon-Coutainville, Périers, Gavray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Coutances et dans tout le bocage coutançais (Granville, Agon-Coutainville, Périers, Gavray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const COUTANCES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Coutances ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

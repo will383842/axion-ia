@@ -55,7 +55,7 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
   GLOSSARY_UPDATED_ISO,
@@ -87,6 +87,19 @@ import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
+import { REFONTE } from "@/lib/refonte/pages";
+import { clePourOuNull } from "@/app/[locale]/pour/[public]/cles";
+import {
+  CAS_USAGE,
+  CHEMIN_HUB as CHEMIN_CAS_USAGE,
+  DATE_MAJ_ISO as DATE_MAJ_CAS_USAGE,
+} from "@/app/[locale]/ce-que-l-ia-fait/_v2027/donnees";
+import {
+  CHEMIN_POUR,
+  DATE_MAJ_ISO as DATE_MAJ_POUR,
+  PAGES_POUR,
+} from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
@@ -199,7 +212,7 @@ type ServiceVillesKey =
 
 type PathnameKey = keyof typeof routing.pathnames;
 
-const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
+export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   // Vidéos du studio (lot W3, ADR 0070) : la galerie répond 404 tant qu'aucune vidéo n'est
   // publiée. Elle est annoncée par `sitemap-videos.xml`, qui est lui-même 404 dans ce cas ;
   // la déclarer ici ferait figurer une URL 404 dans pages.xml.
@@ -703,7 +716,9 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildGlossarySitemap(editorialFor("glossaire")));
     case "presse":
       // `publishedAt` réel par communiqué côté builder ; défaut ici.
-      return filterEnIfDisabled(await buildPresseSitemap(editorialFor("presse")));
+      return filterEnIfDisabled(
+        await buildPresseSitemap(editorialFor("presse"), props.strict === true),
+      );
     case "implementation":
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
@@ -882,6 +897,47 @@ async function dateDernierArticleBlog(): Promise<Date | null> {
   return tous.length > 0 ? new Date(Math.max(...tous)) : null;
 }
 
+/**
+ * Pages « L'IA pour <public> » (refonte 2027) : une adresse FR par page dont la clé `pour-<public>` vaut « nouvelle »
+ * (éteinte, la page répond 404 : jamais au plan). Jamais d'URL EN (langue désactivée). Liste lue de
+ * `contenu-2027.ts` (données seules, aucun composant). `lastModified` = la date que la page montre (`<time>`).
+ */
+export function pourEntries(): MetadataRoute.Sitemap {
+  return PAGES_POUR.flatMap((p) => {
+    const cle = clePourOuNull(p.slug);
+    if (!cle || (REFONTE.pages[cle] as string) !== "nouvelle") return [];
+    return [
+      {
+        url: `${SITE_URL}/fr${CHEMIN_POUR}/${p.slug}`,
+        lastModified: new Date(DATE_MAJ_POUR),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      },
+    ];
+  });
+}
+
+/**
+ * Pages « Ce que l'IA fait pour vous » (refonte 2027) : le hub si `cas-usage-hub` vaut « nouvelle », chaque cas si
+ * `cas-usage` vaut « nouvelle » (éteinte, la page répond 404 : jamais au plan). Jamais d'URL EN. `lastModified` = la date
+ * que les pages montrent (`<time>`).
+ */
+export function casUsageEntries(): MetadataRoute.Sitemap {
+  const entree = (chemin: string): MetadataRoute.Sitemap[number] => ({
+    url: `${SITE_URL}/fr${chemin}`,
+    lastModified: new Date(DATE_MAJ_CAS_USAGE),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  });
+  const hub =
+    (REFONTE.pages["cas-usage-hub"] as string) === "nouvelle" ? [entree(CHEMIN_CAS_USAGE)] : [];
+  const cas =
+    (REFONTE.pages["cas-usage"] as string) === "nouvelle"
+      ? CAS_USAGE.map((c) => entree(`${CHEMIN_CAS_USAGE}/${c.slug}`))
+      : [];
+  return [...hub, ...cas];
+}
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -974,6 +1030,8 @@ function buildPagesSitemap(
     changeFrequency: "monthly",
     priority: 0.8,
   });
+  entries.push(...pourEntries());
+  entries.push(...casUsageEntries());
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
   // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
@@ -1069,11 +1127,15 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
       where: { status: "published", ...WHERE_ARTICLE_DANS_LE_PLAN_BLOG },
       select: {
         publishedAt: true,
-        updatedAt: true,
         // `templateVariant` requis pour router les guides vers `/guides/:slug`
         // (fix 2026-07-06, cf. `resolveArticleRoute` — SSOT du redirect canonique).
         templateVariant: true,
-        translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
+        translations: {
+          where: { locale: "fr" },
+          take: 1,
+          // Date honnête : celle du texte (traduction), la même que la page et son JSON-LD.
+          select: { slug: true, updatedAt: true },
+        },
       },
       take: BLOG_SITEMAP_MAX_URLS,
     });
@@ -1087,7 +1149,7 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
         if (!isRoutableArticleSlug(t.slug)) return null;
         return {
           slug: t.slug,
-          updatedAt: r.updatedAt,
+          updatedAt: t.updatedAt,
           publishedAt: r.publishedAt,
           templateVariant: r.templateVariant,
         };
@@ -1111,11 +1173,14 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
           `(plafond ${BLOG_SITEMAP_MAX_URLS}, limite Google 50k) — planifier le chunking runtime du sitemap blog.`,
       );
     }
-  } catch {
+  } catch (err) {
     // Mode strict (Route Handler runtime) : on NE sert PAS un plan sans articles
     // en 200, la route répond 503. Mode tolérant (build SSG, stub.invalid) :
     // best-effort, la DB peut être down.
-    if (strict) throw new SitemapDbIndisponibleError("blog");
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("blog");
+      throw err;
+    }
     dbArticles = [];
   }
 
@@ -1127,7 +1192,9 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
   // Inject DB slugs not already in FS
   for (const a of dbArticles) {
     if (fsSlugs.has(a.slug)) continue;
-    const isoDate = (a.updatedAt ?? a.publishedAt ?? now).toISOString().slice(0, 10);
+    // F148 (D9) : date ET heure (ISO complet), pas le jour seul — le plan du blog classe ainsi
+    // les articles d'une même journée (le flux RSS donnait déjà l'heure).
+    const isoDate = (a.updatedAt ?? a.publishedAt ?? now).toISOString();
     datesBySlug.set(a.slug, isoDate);
   }
 
@@ -1501,7 +1568,7 @@ function buildGlossarySitemap(_now: Date): MetadataRoute.Sitemap {
  * canoniques typés `lancement-plateforme-axion-ia-2026` non traduits — la
  * traduction est dans le titre + body, pas l'URL).
  */
-async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
+async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataRoute.Sitemap> {
   // DB-driven (même source que la page). Slug par locale via la translation
   // correspondante (FR canonique requis, EN miroir si présent + EN activé).
   // try/catch défensif : une table absente / DB down ne doit jamais casser le
@@ -1510,7 +1577,13 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
     publishedAt: Date | null;
     createdAt: Date;
     pdfStoragePath: string | null;
-    translations: Array<{ locale: string; slug: string; body: string | null }>;
+    translations: Array<{
+      locale: string;
+      slug: string;
+      title: string;
+      dek: string | null;
+      body: string | null;
+    }>;
   }> = [];
   try {
     rows = await prisma.pressRelease.findMany({
@@ -1520,10 +1593,17 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
         publishedAt: true,
         createdAt: true,
         pdfStoragePath: true,
-        translations: { select: { locale: true, slug: true, body: true } },
+        translations: {
+          select: { locale: true, slug: true, title: true, dek: true, body: true },
+        },
       },
     });
-  } catch {
+  } catch (err) {
+    // Mode strict (route runtime) : panne ≠ « aucun communiqué » → 503, pas un plan vide.
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("presse");
+      throw err;
+    }
     rows = [];
   }
 
@@ -1536,6 +1616,17 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
     // teste `pdfUrl`, dérivé de `pdfStoragePath` (src/server/press/queries.ts).
     const pdfUrl = row.pdfStoragePath;
     if (!communiqueIndexable({ pdfUrl, body: fr.body })) continue;
+    // Communiqué retiré (formes interdites) : l'adresse redirige (301) → hors plan du site, quelle que
+    // soit la version de la page (ancienne ou nouvelle).
+    if (
+      communiqueRetire({
+        slug: fr.slug,
+        title: fr.title,
+        dek: fr.dek ?? "",
+        body: fr.body ?? "",
+      })
+    )
+      continue;
     const enRaw = row.translations.find((t) => t.locale === "en");
     const en = enRaw && communiqueIndexable({ pdfUrl, body: enRaw.body }) ? enRaw : undefined;
     // `publishedAt` peut être null (brouillon promu) → fallback createdAt.

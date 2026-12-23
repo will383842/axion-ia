@@ -20,6 +20,7 @@ import { CATEGORY_DESCRIPTIONS } from "@/server/content-gen/lib/category-descrip
 import { getBlogHubFaq } from "@/server/content-gen/lib/category-hub-content";
 import { buildCategoryHubJsonLd } from "@/server/content-gen/blog/category-jsonld";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // Hub des catégories de blog (2026-06-24). Liste STABLE des 5 catégories
 // content-gen (depuis BLOG_CATEGORY_SLUGS, pas dérivée de la DB) → toujours
@@ -33,6 +34,14 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { metaCategories2027 } = await import("../_v2027/meta-2027");
+    const auBuildStub = process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
+    const total = auBuildStub
+      ? 1
+      : Object.values(await getBlogCategoryCounts()).reduce((acc, n) => acc + n, 0);
+    return avecApercu("blog-rubrique", await metaCategories2027(total === 0));
+  }
   const isFr = locale === "fr";
   const base = await buildProductMetadata({
     locale,
@@ -61,6 +70,10 @@ export default async function BlogCategoriesHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("blog-rubrique", locale)) {
+    const { CorpsCategories2027 } = await import("../_v2027/CorpsCategories");
+    return <CorpsCategories2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -81,7 +94,7 @@ export default async function BlogCategoriesHub({ params }: Props) {
   // JSON-LD et sous `#axion-direct-answer` (speakable).
   const title = isFr ? "Toutes les thématiques" : "All topics";
   const intro = isFr
-    ? `Le blog Axion-IA.com réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants de TPE et PME, partout en France.`
+    ? `Le blog Axion-IA.com réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants d'entreprise, d'association et de collectivité.`
     : `The Axion-IA.com blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} categories: training, audit, implementation, coaching and AI-enhanced websites. Each category bundles a method and concrete use cases for small and mid-sized business leaders across France.`;
 
   const { collection: collectionJsonLd, itemList: itemListJsonLd } = buildCategoryHubJsonLd({

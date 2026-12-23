@@ -5,11 +5,13 @@ import { AdminBadge, AdminCard, AdminEmptyState, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import type {
   CleCouverture,
+  FamillesEcran,
   GroupeCouverture,
   GroupeType,
   IndexationEcran,
   SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
+import { LIBELLES_CAUSE } from "@/server/seo-pilotage/diagnostic";
 import type { GscSitemap } from "@/server/content-gen/seo/gsc-client";
 
 const COUVERTURES: Readonly<Record<CleCouverture, string>> = {
@@ -31,6 +33,21 @@ const TYPES: Readonly<Record<string, string>> = {
   galerie: "Galerie",
   autre: "Autres pages",
 };
+const FAMILLES: Readonly<Record<string, string>> = {
+  kb_fact: "Fiches de connaissances",
+  blog: "Articles du blog",
+  villes: "Pages de villes",
+  glossaire: "Glossaire",
+  actualites: "Actualités",
+  service_ville: "Services par ville",
+  faq: "Questions fréquentes",
+};
+const pourcent = (v: number): string => `${Math.round(v * 100)} %`;
+function tauxLisible(t: FamillesEcran["lignes"][number]["precedente"]): string {
+  if (!t || t.taux === null || t.bas === null || t.haut === null) return "indisponible";
+  return `${pourcent(t.taux)} (entre ${pourcent(t.bas)} et ${pourcent(t.haut)})`;
+}
+
 const nombre = (n: number | null): string =>
   n === null ? "indisponible" : new Intl.NumberFormat("fr-FR").format(n);
 
@@ -89,6 +106,33 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           caption="Pages absentes de Google, par type"
         />
       </section>
+      {donnees.familles ? (
+        <section aria-labelledby="idx-familles" className="space-y-2">
+          <h2 id="idx-familles" className="text-base font-semibold">
+            Vues par Google mais pas retenues, par famille de pages (échantillon)
+          </h2>
+          <p className="admin-meta-block">
+            Semaine du {donnees.familles.semaine}. Estimation sur un tirage de pages, avec sa marge
+            d&apos;incertitude.
+          </p>
+          <AdminTable
+            columns={[
+              { key: "f", header: "Famille", cell: (l) => FAMILLES[l.famille] ?? l.famille },
+              {
+                key: "n",
+                header: "Pages inspectées",
+                align: "right",
+                cell: (l) => nombre(l.courante.n),
+              },
+              { key: "t", header: "Cette semaine", cell: (l) => tauxLisible(l.courante) },
+              { key: "p", header: "Semaine précédente", cell: (l) => tauxLisible(l.precedente) },
+            ]}
+            rows={donnees.familles.lignes}
+            getRowId={(l) => l.famille}
+            caption="Part des pages vues mais non retenues, par famille"
+          />
+        </section>
+      ) : null}
       <section aria-labelledby="idx-canon" className="space-y-2">
         <h2 id="idx-canon" className="text-base font-semibold">
           Pages dont Google a retenu une autre adresse que celle du site
@@ -104,6 +148,26 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           emptyState={<AdminEmptyState title="Aucune divergence" description="Rien à signaler." />}
         />
       </section>
+      {donnees.diagnostics && donnees.diagnostics.length > 0 ? (
+        <section aria-labelledby="idx-diag" className="space-y-2">
+          <h2 id="idx-diag" className="text-base font-semibold">
+            Cause probable et correction conseillée
+          </h2>
+          <AdminTable
+            columns={[
+              { key: "p", header: "Page", cell: (l) => l.chemin },
+              { key: "c", header: "Cause", cell: (l) => LIBELLES_CAUSE[l.cause] },
+              {
+                key: "r",
+                header: "Correction (A : automatique, B : avec essai, C : à valider)",
+                cell: (l) => `${l.recette.classe} — ${l.recette.titre}`,
+              },
+            ]}
+            rows={donnees.diagnostics}
+            getRowId={(l) => l.chemin}
+          />
+        </section>
+      ) : null}
       <section aria-labelledby="idx-enrichis" className="space-y-2">
         <h2 id="idx-enrichis" className="text-base font-semibold">
           Résultats enrichis détectés
@@ -146,6 +210,11 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
   );
 }
 
+function dateLue(v: string | null): string {
+  const t = v ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "indisponible";
+}
+
 export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | null }) {
   if (donnees === null || donnees.etat === "eteint") {
     return (
@@ -158,10 +227,6 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     return <Indisponible quoi="Les plans du site envoyés à Google" />;
   const soumises = (s: GscSitemap) =>
     s.contenus.length ? s.contenus.reduce((a, c) => a + (c.soumises ?? 0), 0) : null;
-  const indexees = (s: GscSitemap) =>
-    s.contenus.length && s.contenus.every((c) => c.indexees !== null)
-      ? s.contenus.reduce((a, c) => a + (c.indexees ?? 0), 0)
-      : null;
   const colonnes: AdminTableColumn<GscSitemap>[] = [
     { key: "p", header: "Plan du site", cell: (s) => s.chemin },
     {
@@ -185,9 +250,9 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     { key: "s", header: "Adresses envoyées", align: "right", cell: (s) => nombre(soumises(s)) },
     {
       key: "i",
-      header: "Adresses présentes dans Google",
+      header: "Lu par Google le",
       align: "right",
-      cell: (s) => nombre(indexees(s)),
+      cell: (s) => dateLue(s.derniereLecture),
     },
   ];
   return (
@@ -195,6 +260,10 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
       <h2 id="sante-sitemaps" className="text-base font-semibold">
         Plans du site envoyés à Google
       </h2>
+      <p className="admin-meta-block">
+        Le nombre d&apos;adresses réellement présentes dans Google se lit dans « Pages présentes
+        dans Google » (onglet Google), raison par raison.
+      </p>
       <AdminTable
         columns={colonnes}
         rows={donnees.sitemaps}

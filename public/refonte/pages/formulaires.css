@@ -1,0 +1,342 @@
+/*
+ * Formulaires et pages isolées v2027 (lot B2) : compléments de `contact-recherche.css` (chargée avant). Feuille STATIQUE,
+ * liée seulement quand la nouvelle version est rendue. Règles sous `.p27`, jetons de globals.css, aucun hex, aucun JS.
+ * Texte >= 16 px ; cibles tactiles >= 44 px ; dimensions réservées (CLS 0).
+ */
+
+/* Liste de pictogrammes sous « En bref » (podcast, mémo) */
+.p27 .fo-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .fo-liste li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Puces « chiffres » (trois atouts en ligne) */
+.p27 .fo-puces {
+  list-style: none;
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+}
+.p27 .fo-puces li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.p27 .fo-puces svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta-deep);
+}
+
+/* Étapes numérotées, lisibles à tous les formats */
+.p27 .fo-etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.p27 .fo-etapes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .fo-etapes b {
+  display: block;
+}
+.p27 .fo-etapes span span {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 768px) {
+  .p27 .fo-etapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .fo-etapes--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .p27 .fo-etapes--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Texte de section (paragraphe de présentation) */
+.p27 .fo-texte {
+  max-width: 62ch;
+  margin: var(--s-2) 0 0;
+  font-size: 1.125rem;
+  color: var(--color-fg-soft);
+}
+
+/* Bloc outil (questionnaire réel dans une carte) */
+.p27 .fo-outil {
+  min-width: 0;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--color-border);
+  border-top: 6px solid var(--color-pep-mandarine);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  scroll-margin-top: 96px;
+}
+@media (min-width: 768px) {
+  .p27 .fo-outil {
+    padding: var(--s-4);
+  }
+}
+
+/* Repliés lisibles (méthode, retrait, mention RGPD) */
+.p27 .fo-plus {
+  margin-top: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .fo-plus > summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 var(--s-3);
+  font-weight: 700;
+  cursor: pointer;
+}
+.p27 .fo-plus > div {
+  padding: 0 var(--s-3) var(--s-3);
+  overflow-wrap: anywhere;
+}
+.p27 .fo-plus p,
+.p27 .fo-plus dd {
+  max-width: 68ch;
+}
+.p27 .fo-plus dt {
+  margin-top: var(--s-2);
+  font-weight: 700;
+}
+.p27 .fo-plus dd {
+  margin: 0.25rem 0 0;
+  color: var(--color-fg-soft);
+}
+.p27 .fo-plus a {
+  color: var(--color-terracotta-deep);
+  text-underline-offset: 3px;
+}
+
+/* Tableau de la formule (poids des critères) */
+.p27 .fo-defile {
+  overflow-x: auto;
+  margin-top: var(--s-2);
+}
+.p27 .fo-table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 1rem;
+}
+.p27 .fo-table th,
+.p27 .fo-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.p27 .fo-table thead th {
+  font-weight: 700;
+  border-bottom-width: 2px;
+}
+
+/* Mémo : encart de journal (décoratif) */
+.p27 .fo-journal {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  max-width: 24rem;
+}
+.p27 .fo-journal-tit {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding-bottom: var(--s-1);
+  border-bottom: 2px solid var(--color-fg);
+  font-weight: 800;
+}
+.p27 .fo-journal-tit small {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fo-col {
+  display: grid;
+  gap: 0.5rem;
+  margin: var(--s-2) 0;
+}
+.p27 .fo-col i {
+  display: block;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+.p27 .fo-annonce {
+  display: grid;
+  gap: 0.35rem;
+  padding: var(--s-2);
+  border: 2px solid var(--color-terracotta);
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta-soft);
+}
+.p27 .fo-annonce b {
+  font-size: 1.25rem;
+}
+.p27 .fo-annonce em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+}
+
+/* Visibilité : fenêtre d'exemple (décorative) */
+.p27 .fo-fenetre {
+  max-width: 26rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  overflow: hidden;
+}
+.p27 .fo-barre {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem var(--s-2);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-pep-peche);
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .fo-barre i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+.p27 .fo-corps-f {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+.p27 .fo-nom-f {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .fo-nom-f small {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .fo-rond {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+}
+.p27 .fo-exemple {
+  display: inline-block;
+  margin: var(--s-1) 0 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.p27 .fo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin-top: var(--s-2);
+}
+.p27 .fo-aside {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+@media (min-width: 1000px) {
+  .p27 .fo-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+
+/* Avancement et fermeture du questionnaire */
+.p27 .fo-info {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-pep-peche);
+  font-size: 1rem;
+}
+.p27 .fo-centre {
+  text-align: center;
+  justify-items: center;
+}
+.p27 .fo-retrait {
+  margin-top: var(--s-5);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 96px;
+}
+
+/* Formulaires réels (composants clients inchangés, balisés en Tailwind) : texte >= 16 px dans la carte et l'outil */
+.p27 :is(.cr-carte, .fo-outil) :is(.text-xs, .text-sm, [class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[0."]) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Score IA TPE-PME : la pastille du nom fait partie du h1 (titre lu en entier) ; elle se pose au-dessus du titre, à sa propre taille. */
+.p27[data-page="diagnostic"] .p27-h--1 .cr-chip {
+  display: flex;
+  width: fit-content;
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+@media (max-width: 999px) {
+  .p27[data-page="diagnostic"] .p27-h--1 .cr-chip {
+    margin-inline: auto;
+  }
+}

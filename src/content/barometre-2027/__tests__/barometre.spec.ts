@@ -7,6 +7,8 @@ vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: () => undefined }),
   Link: () => null,
 }));
+// Refonte v2027 : la page appelle pageNouvelle(), qui charge l'aperçu admin (next-auth) ; sans objet ici.
+vi.mock("@/lib/refonte/apercu", () => ({ lireApercu: async () => false }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/lib/prisma", () => ({ prisma: new Proxy({}, { get: () => () => [] }) }));
 

@@ -49,7 +49,7 @@ export const ALBERT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Albert et dans le bassin de la Somme ?",
-      a: "Oui, Axion-IA.com intervient a Albert et dans tout le bassin de la Somme (Amiens, Peronne, Corbie, Meaulte). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Albert et dans tout le bassin de la Somme (Amiens, Peronne, Corbie, Meaulte). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Albert ?",

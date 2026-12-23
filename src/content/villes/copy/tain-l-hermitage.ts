@@ -49,7 +49,7 @@ export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Tain-l'Hermitage et vallée du Rhône ?",
-      a: "Oui, Axion-IA.com intervient à Tain-l'Hermitage et toute la vallée du Rhône septentrionale (Tournon-sur-Rhône rive opposée Ardèche, Mercurol-Veaunes, Erôme). Couverture grands crus AOC. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Tain-l'Hermitage et toute la vallée du Rhône septentrionale (Tournon-sur-Rhône rive opposée Ardèche, Mercurol-Veaunes, Erôme). Couverture grands crus AOC. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Hermitage / Crozes-Hermitage ?",
@@ -65,7 +65,7 @@ export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tain-l'Hermitage ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Tain-l'Hermitage, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Tain-l'Hermitage, comme partout en France.",
     },
   ],
 };

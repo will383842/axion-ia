@@ -49,7 +49,7 @@ export const BRIEC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Briec et Centre Cornouaille ?",
-      a: "Oui, Axion-IA.com intervient à Briec et tout le Centre Cornouaille (Quimper, Châteaulin, Edern, Langolen, Coray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Briec et tout le Centre Cornouaille (Quimper, Châteaulin, Edern, Langolen, Coray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les éleveurs et agriculteurs cornouaillais ?",
@@ -65,7 +65,7 @@ export const BRIEC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Briec ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Briec, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Briec, comme partout en France.",
     },
   ],
 };

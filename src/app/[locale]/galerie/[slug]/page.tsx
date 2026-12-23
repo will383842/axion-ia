@@ -31,11 +31,14 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
@@ -80,7 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
   // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -108,12 +111,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     );
   }
 
-  return {
+  const meta: Metadata = {
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
-    description: tr.metaDescription ?? tr.caption ?? tr.alt,
+    title: {
+      absolute: cleanImageTitle(tr.metaTitle ?? tr.title, { logo: tr.image.module === "logo" }),
+    },
+    description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
     publisher: "Axion-IA.com",
@@ -178,6 +183,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       "max-snippet": -1,
     },
   };
+  // Refonte 2027 : métadonnées de la fiche inchangées ; clé encore « ancienne » = aperçu admin, noindex.
+  if (await pageNouvelle("galerie-fiche", locale)) return avecApercu("galerie-fiche", meta);
+  return meta;
 }
 
 export default async function ImageDetailPublicPage({ params }: PageProps) {
@@ -203,7 +211,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -236,7 +244,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: cleanImageTitle(tr.title, { logo: image.module === "logo" }), url: pageUrl },
     ],
   });
 
@@ -320,7 +328,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title);
+  const pageTitle = cleanImageTitle(tr.title, { logo: image.module === "logo" });
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -339,6 +347,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     imageId: image.id,
     lang: locale,
     module: image.module,
+    slug: tr.slug,
+    keywordsPrimary: image.keywordsPrimary,
+    keywordsSecondary: image.keywordsSecondary,
     limit: 10,
   });
   // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
@@ -401,6 +412,95 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     "focus-visible:ring-primary inline-flex min-h-11 flex-[1_1_12rem] items-center justify-center gap-2 rounded-full border px-5 py-2 text-center text-base font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
   const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
   const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
+
+  if (await pageNouvelle("galerie-fiche", locale)) {
+    const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
+    const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
+    const details = [
+      ...(image.width && image.height
+        ? [{ nom: "Dimensions", valeur: `${image.width} × ${image.height} pixels` }]
+        : []),
+      { nom: "Orientation", valeur: orientation },
+      { nom: "Format", valeur: image.fileFormat?.toUpperCase() ?? "WebP" },
+      { nom: "Ratio", valeur: ratioStr },
+      { nom: "Crédit", valeur: creditHolder },
+      ...(image.photographerName ? [{ nom: "Photographe", valeur: image.photographerName }] : []),
+      ...(image.geoPlacename ? [{ nom: "Lieu", valeur: image.geoPlacename }] : []),
+    ];
+    const liens = [
+      ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
+      { href: `/${locale}/journee-ia`, label: "La Journée IA" },
+      { href: `/${locale}/contact`, label: "Nous contacter" },
+      ...liensFiche,
+    ].filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i);
+    return (
+      <CorpsFicheGalerie2027
+        titre={pageTitle}
+        slug={tr.slug}
+        alt={tr.alt ?? tr.title ?? ""}
+        bref={tr.aiSummary ?? null}
+        legende={tr.caption ?? null}
+        description={tr.description ?? null}
+        texteImage={tr.embeddedText?.trim() ? tr.embeddedText : null}
+        src={contentUrl}
+        srcSet={heroSrcSet}
+        sizes={heroSrcSizes}
+        avifPath={avifPath}
+        largeur={heroWidth}
+        hauteur={heroHeight}
+        logo={logo}
+        reservee={reservee}
+        credit={
+          logo
+            ? MENTION_LOGO_DROITS_RESERVES
+            : reservee
+              ? mentionDroitsReserves(creditHolder, copyrightYear, "fr")
+              : `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+        }
+        attribution={attribution}
+        licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
+        telechargerJpeg={dlJpeg}
+        telechargerWebp={dlWebp}
+        details={details}
+        sujets={secondaryKeywords}
+        etiquettes={image.tags.map(
+          ({ tag }) => tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
+        )}
+        publieLe={image.publishedAt ?? null}
+        misAJourLe={image.updatedAt ?? null}
+        auteur={
+          fondateur
+            ? { nom: "Williams Jullin", href: `/${FOUNDER.pageLocale}${FOUNDER.pagePath}` }
+            : { nom: "Axion IA SAS", href: null }
+        }
+        rubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                blurb: moduleCtx.blurb,
+                href: moduleCtx.href,
+                cta: moduleCtx.cta,
+              }
+            : null
+        }
+        filRubrique={
+          moduleCtx
+            ? {
+                nom: moduleCtx.label,
+                href: moduleUrl.slice(siteUrl.length).replace(/^\/fr(?=\/)/, ""),
+              }
+            : null
+        }
+        faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
+        liens={liens}
+        voisines={related.slice(0, 8)}
+        graphe={(pageGraph["@graph"] as Record<string, unknown>[]).filter(
+          (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+        )}
+      />
+    );
+  }
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un

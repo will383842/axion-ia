@@ -49,7 +49,7 @@ export const PLOEREN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ploeren et dans l'agglomération vannetaise ?",
-      a: "Oui, Axion-IA.com intervient à Ploeren et dans toute l'agglomération de Vannes (Séné, Arradon, Baden, Theix-Noyalo, Saint-Avé). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ploeren et dans toute l'agglomération de Vannes (Séné, Arradon, Baden, Theix-Noyalo, Saint-Avé). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA proposez-vous aux PME de services à Ploeren ?",
@@ -57,7 +57,7 @@ export const PLOEREN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Ploeren  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Ploeren ?",

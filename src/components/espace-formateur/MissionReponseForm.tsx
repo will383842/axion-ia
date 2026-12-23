@@ -83,13 +83,13 @@ export function MissionReponseForm({
   }
 
   const boutonPrimaire =
-    "inline-flex min-h-[44px] items-center justify-center rounded-md bg-terracotta px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50";
+    "inline-flex min-h-[44px] items-center justify-center rounded-md bg-terracotta px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 efb-t";
   const boutonSecondaire =
-    "inline-flex min-h-[44px] items-center justify-center rounded-md border border-border px-5 py-2 text-sm font-semibold text-mocha hover:bg-sand disabled:opacity-50";
+    "inline-flex min-h-[44px] items-center justify-center rounded-md border border-border px-5 py-2 text-sm font-semibold text-mocha hover:bg-sand disabled:opacity-50 efa-btn2 efb-t";
 
   if (etat.phase === "fait" && refusLibre && etat.statut === "refusee") {
     return (
-      <div role="status" className="border-border rounded-lg border p-4">
+      <div role="status" className="border-border efa-carte efb-carte rounded-lg border p-4">
         <p className="text-mocha text-base font-semibold">{REPONSE_ENREGISTREE}</p>
       </div>
     );
@@ -98,32 +98,32 @@ export function MissionReponseForm({
   if (etat.phase === "fait") {
     const dit = SUITE_APRES_REPONSE[etat.statut];
     return (
-      <div role="status" className="border-border rounded-lg border p-4">
-        <p className="text-mocha text-sm font-semibold">{dit.titre}</p>
-        <p className="text-fg-soft mt-1 text-sm">Merci. {dit.suite}</p>
+      <div role="status" className="border-border efa-carte efb-carte rounded-lg border p-4">
+        <p className="text-mocha efb-t text-sm font-semibold">{dit.titre}</p>
+        <p className="text-fg-soft efb-t mt-1 text-sm">Merci. {dit.suite}</p>
       </div>
     );
   }
 
   return (
-    <div className="border-border space-y-4 rounded-lg border p-4">
-      <p className="text-mocha text-sm">{resume}</p>
+    <div className="border-border efa-carte efb-carte space-y-4 rounded-lg border p-4">
+      <p className="text-mocha efb-t text-sm">{resume}</p>
 
       {erreur !== null ? (
-        <p role="alert" className="text-sm font-semibold text-red-700">
+        <p role="alert" className="efb-t text-sm font-semibold text-red-700">
           {erreur}
         </p>
       ) : null}
 
       {refusLibre && etat.phase !== "refus" ? (
-        <p className="text-mocha text-sm">{PHRASE_LIBERTE}</p>
+        <p className="text-mocha efb-t text-sm">{PHRASE_LIBERTE}</p>
       ) : null}
 
       {etat.phase === "refus" && refusLibre ? (
         <div className="space-y-3">
           <fieldset className="space-y-2">
             <legend className="text-mocha text-base font-medium">
-              {QUESTION_REFUS_LIBRE} <span className="text-fg-muted">(facultatif)</span>
+              {QUESTION_REFUS_LIBRE} <span className="text-fg-muted efa-att">(facultatif)</span>
             </legend>
             <div className="flex flex-wrap gap-2">
               {CHOIX_MOTIF_REFUS_LIBRE.map((c) => (
@@ -135,8 +135,8 @@ export function MissionReponseForm({
                   onClick={() => setChoix(choix === c ? null : c)}
                   className={
                     choix === c
-                      ? "border-terracotta bg-sand text-mocha inline-flex min-h-[48px] items-center rounded-md border-2 px-4 text-sm font-semibold"
-                      : "border-border text-mocha inline-flex min-h-[48px] items-center rounded-md border px-4 text-sm"
+                      ? "border-terracotta bg-sand text-mocha efb-t inline-flex min-h-[48px] items-center rounded-md border-2 px-4 text-sm font-semibold"
+                      : "border-border text-mocha efa-btn2 efb-t inline-flex min-h-[48px] items-center rounded-md border px-4 text-sm"
                   }
                 >
                   {c}
@@ -144,7 +144,7 @@ export function MissionReponseForm({
               ))}
             </div>
           </fieldset>
-          <label htmlFor="mission-motif" className="text-mocha block text-sm font-medium">
+          <label htmlFor="mission-motif" className="text-mocha efb-t block text-sm font-medium">
             Un mot si vous le souhaitez
           </label>
           <textarea
@@ -155,7 +155,7 @@ export function MissionReponseForm({
             // 2 000 au plus côté serveur, choix et « : » compris.
             maxLength={1960}
             disabled={isPending}
-            className="border-border w-full rounded-md border px-3 py-2 text-sm"
+            className="border-border efb-zone efb-champ efb-t w-full rounded-md border px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap gap-3">
             <button
@@ -181,9 +181,11 @@ export function MissionReponseForm({
         </div>
       ) : etat.phase === "refus" ? (
         <div className="space-y-2">
-          <label htmlFor="mission-motif" className="text-mocha block text-sm font-medium">
+          <label htmlFor="mission-motif" className="text-mocha efb-t block text-sm font-medium">
             Motif du refus{" "}
-            <span className="text-fg-muted">(obligatoire, {motifMin} caractères au moins)</span>
+            <span className="text-fg-muted efa-att">
+              (obligatoire, {motifMin} caractères au moins)
+            </span>
           </label>
           <textarea
             id="mission-motif"
@@ -192,7 +194,7 @@ export function MissionReponseForm({
             rows={3}
             maxLength={2000}
             disabled={isPending}
-            className="border-border w-full rounded-md border px-3 py-2 text-sm"
+            className="border-border efb-zone efb-champ efb-t w-full rounded-md border px-3 py-2 text-sm"
             placeholder="Ex. : indisponible ces dates, déjà engagé ailleurs, formation hors de mon périmètre…"
           />
           <div className="flex flex-wrap gap-3">

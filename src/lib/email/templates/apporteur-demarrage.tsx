@@ -193,7 +193,7 @@ export const COPY_DEMARRAGE = {
     preview:
       "Comment nous présenter une entreprise, ce qui se passe ensuite et quand vous êtes payé.",
     merci:
-      "Votre contrat d'apporteur d'affaires est signé : merci, et bienvenue officiellement dans le réseau d'Axion-IA.",
+      "Votre contrat d'apporteur d'affaires est signé : merci, et bienvenue officiellement dans le réseau d'Axion-IA.com.",
     presenterTitre: "Pour nous présenter une entreprise",
     presenter:
       "Ouvrez votre lien personnel, celui de votre dossier : le formulaire « Déclarer une entreprise » vous y attend. Il demande :",
@@ -220,7 +220,7 @@ export const COPY_DEMARRAGE = {
         `Une fois l'entreprise attribuée, toutes ses commandes signées pendant ${mois} mois à compter de votre déclaration vous sont commissionnées. Vous n'avez pas à suivre le client : nous nous en occupons.`,
     ],
     parrainage: (pct: string, mois: number) =>
-      `Parrainage : si vous présentez une personne qui devient elle-même apporteur, vous touchez ${pct} des commissions nées de ses commandes signées pendant les ${mois} mois qui suivent la signature de son contrat par Axion-IA.`,
+      `Parrainage : si vous présentez une personne qui devient elle-même apporteur, vous touchez ${pct} des commissions nées de ses commandes signées pendant les ${mois} mois qui suivent la signature de son contrat par Axion-IA.com.`,
     paiement:
       "Votre commission vous est due dès que le client a payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée : nous établissons votre facture pour vous, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
     fiche:
@@ -280,16 +280,15 @@ export const COPY_DEMARRAGE = {
     // que pour le contrat 2.6 (`CONFIRMATION_TACITE_JOURS`), et ce texte ne le dit pas.
     subject: (a: string) => (a ? `${a} m'a parlé de vous` : "On m'a parlé de vous"),
     title: "Faisons connaissance",
-    preview:
-      "Quelques mots sur Axion-IA.com, et la possibilité d'un Diagnostic IA de 45 minutes, gratuit et sans engagement.",
+    preview: "Quelques mots sur Axion-IA.com, et la possibilité d'un premier échange gratuit.",
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
       `${a || "Une personne de notre réseau"} m'a parlé de votre intérêt pour l'intelligence artificielle${e ? ` chez ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
     quiSommesNous:
-      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place, de bout en bout.",
+      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place concrètement.",
     proposition:
-      "Si le sujet vous intéresse, je vous propose un Diagnostic IA de 45 minutes, en visio ou par téléphone, gratuit et sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
+      "Si le sujet vous intéresse, je vous propose un premier échange, en visio ou par téléphone, gratuit : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>
       `Vos coordonnées nous ont été transmises par la personne citée plus haut. Qui les traite : ${responsable}, ${adresse}. ` +
       "Pourquoi : vous présenter nos services et suivre notre relation avec la personne qui nous a mis en relation. " +
@@ -402,7 +401,7 @@ export const COPY_DEMARRAGE = {
     preview:
       "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande.",
     texte: (e: string) =>
-      `${e || "Une entreprise que vous nous avez présentée"} vient de signer une commande avec Axion-IA. Merci pour cette mise en relation.`,
+      `${e || "Une entreprise que vous nous avez présentée"} vient de signer une commande avec Axion-IA.com. Merci pour cette mise en relation.`,
     suite:
       "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée ; nous établissons alors votre facture en votre nom et nous vous l'envoyons par e-mail, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
   },

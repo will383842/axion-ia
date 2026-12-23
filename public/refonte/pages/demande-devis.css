@@ -1,0 +1,549 @@
+/*
+ * « Demande de devis » v2027 (/fr/demande-devis) : feuille de la page, servie comme FICHIER STATIQUE, chargée APRÈS
+ * contact-recherche.css et formulaires.css. Toutes les règles sous `.p27`, classes préfixées `dv-`.
+ * Idée de la page : LE DEVIS COMME OBJET (feuille dessinée, posée de biais, qui déborde du premier écran ; prix en
+ * traits ; tampon « Sur devis, après un échange »). Aucun hex, aucun rgba : jetons de globals.css. Aucun JavaScript.
+ * Texte >= 16 px hors dessin ; cibles tactiles >= 44 px ; dimensions réservées (CLS 0).
+ */
+
+/* ---------- 1. Premier écran ---------- */
+.p27 .dv-hero {
+  position: relative;
+  z-index: 1;
+  /* Décor (rond, tampon, agrandi au début de son animation) : jamais de défilement horizontal. `clip` et non
+     `hidden` : la feuille doit toujours déborder vers le bas. */
+  overflow-x: clip;
+  padding-block: var(--s-2) 0;
+  background:
+    radial-gradient(circle at 84% 30%, color-mix(in srgb, var(--color-pep-peche) 78%, transparent), transparent 52%),
+    var(--color-bg);
+}
+.p27 .dv-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.p27 .dv-hero-t {
+  display: contents;
+}
+.p27 .dv-hero .p27-h--1 {
+  order: 1;
+  margin: 0;
+  font-size: clamp(2.125rem, 1rem + 4.4vw, 4.5rem);
+  max-width: 13ch;
+}
+/* Mot d'accent souligné à la main (trait safran, ondulé) */
+.p27 .dv-hero .p27-acc {
+  text-decoration: underline wavy var(--color-pep-safran);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: none;
+}
+.p27 .dv-appui {
+  order: 2;
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .dv-actions {
+  order: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin-bottom: var(--s-4);
+}
+.p27 .dv-hero .dv-actions .p27-btn {
+  width: 100%;
+}
+.p27 .dv-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .dv-hero .dv-lien {
+  display: none;
+}
+
+/* La feuille de devis */
+.p27 .dv-fig {
+  order: 3;
+  position: relative;
+  width: min(100%, 300px);
+  margin: var(--s-2) auto var(--s-1);
+}
+.p27 .dv-rond {
+  position: absolute;
+  top: -18px;
+  right: -22px;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .dv-dessous {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--color-pep-peche);
+  border: 1px solid var(--color-border-strong);
+  transform: rotate(-5deg) translate(-10px, 6px);
+}
+.p27 .dv-feuille {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  padding: var(--s-2) var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-elevated);
+  transform: rotate(3deg);
+  color: var(--color-fg);
+}
+.p27 .dv-f-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid var(--color-mocha);
+}
+.p27 .dv-f-tete b {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.p27 .dv-f-ref {
+  display: grid;
+  gap: 5px;
+  justify-items: end;
+}
+.p27 .dv-f-ref i,
+.p27 .dv-f-lignes i,
+.p27 .dv-f-total i {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand-deep);
+}
+.p27 .dv-f-ref i {
+  width: 64px;
+}
+.p27 .dv-f-ref i + i {
+  width: 40px;
+}
+.p27 .dv-f-pour {
+  display: none;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+}
+.p27 .dv-f-lignes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .dv-f-lignes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--color-border-strong);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.p27 .dv-f-lignes li:nth-child(3) {
+  display: none;
+}
+.p27 .dv-f-lignes i {
+  flex: none;
+  width: 52px;
+}
+.p27 .dv-f-lignes li:nth-child(2) i {
+  width: 38px;
+}
+.p27 .dv-f-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.2rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .dv-f-total i {
+  width: 72px;
+  height: 10px;
+  background: var(--color-pep-safran);
+}
+.p27 .dv-tampon {
+  position: absolute;
+  right: -12px;
+  bottom: 30px;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border: 3px solid var(--color-terracotta);
+  border-radius: 12px;
+  outline: 1.5px solid var(--color-terracotta);
+  outline-offset: 3px;
+  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  color: var(--color-terracotta);
+  line-height: 1.15;
+  text-transform: uppercase;
+  transform: rotate(-11deg);
+  animation: dv-tamponne 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.35s both;
+}
+.p27 .dv-tampon b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.p27 .dv-tampon span {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+@keyframes dv-tamponne {
+  from {
+    opacity: 0;
+    transform: rotate(-11deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-11deg) scale(1);
+  }
+}
+@media (min-width: 900px) {
+  .p27 .dv-hero-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--s-6);
+    margin-top: var(--s-2);
+  }
+  .p27 .dv-hero-t {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    padding-bottom: var(--s-8);
+  }
+  .p27 .dv-appui {
+    font-size: 1.375rem;
+  }
+  .p27 .dv-actions {
+    margin-bottom: 0;
+  }
+  .p27 .dv-hero .dv-actions .p27-btn {
+    width: auto;
+    min-width: 16rem;
+  }
+  .p27 .dv-hero .dv-lien {
+    display: inline-flex;
+  }
+  /* La feuille déborde du premier écran sur la bande du formulaire */
+  .p27 .dv-fig {
+    /* La marge de droite se retire de la largeur : sinon la feuille sort de sa colonne sous 1 163 px */
+    width: min(100% - var(--s-6), 430px);
+    margin: var(--s-2) var(--s-6) -64px auto;
+  }
+  .p27 .dv-feuille {
+    gap: 0.9rem;
+    padding: var(--s-4) var(--s-4) calc(var(--s-6) + var(--s-2));
+    border-radius: 18px;
+    transform: rotate(4deg);
+  }
+  .p27 .dv-dessous {
+    border-radius: 18px;
+    transform: rotate(-4deg) translate(-22px, 10px);
+  }
+  .p27 .dv-rond {
+    top: -34px;
+    right: -54px;
+  }
+  .p27 .dv-f-tete b {
+    font-size: 2.25rem;
+  }
+  .p27 .dv-f-pour,
+  .p27 .dv-f-lignes li:nth-child(3) {
+    display: flex;
+  }
+  .p27 .dv-f-lignes li {
+    padding: 0.85rem 0;
+    font-size: 1.0625rem;
+  }
+  .p27 .dv-f-lignes i {
+    width: 84px;
+    height: 10px;
+  }
+  .p27 .dv-f-lignes li:nth-child(2) i {
+    width: 60px;
+  }
+  .p27 .dv-f-lignes li:nth-child(3) i {
+    width: 96px;
+  }
+  .p27 .dv-f-total {
+    padding: 0.9rem 1.1rem;
+    font-size: 1.125rem;
+  }
+  .p27 .dv-f-total i {
+    width: 110px;
+    height: 12px;
+  }
+  .p27 .dv-tampon {
+    right: -44px;
+    bottom: 58px;
+    padding: 0.7rem 1.3rem;
+    border-width: 4px;
+    outline-width: 2px;
+    outline-offset: 4px;
+  }
+  .p27 .dv-tampon b {
+    font-size: 1.875rem;
+  }
+  .p27 .dv-tampon span {
+    font-size: 1rem;
+  }
+}
+
+/* ---------- 2. Le formulaire réel et « après l'envoi » ---------- */
+.p27 .dv-demande {
+  border-radius: 40px 40px 0 0;
+}
+.p27 .dv-demande-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.p27 .dv-apres .p27-h {
+  margin-bottom: var(--s-3);
+}
+.p27 .dv-frise {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.p27 .dv-frise li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-2);
+  padding-bottom: var(--s-3);
+}
+/* le fil qui relie les trois temps */
+.p27 .dv-frise li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 3.25rem;
+  bottom: 0;
+  left: calc(1.625rem - 1.5px);
+  border-left: 3px dotted var(--color-border-strong);
+}
+.p27 .dv-frise-n {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 16px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1.5rem;
+  font-weight: 800;
+  transform: rotate(-4deg);
+}
+.p27 .dv-frise li:last-child .dv-frise-n {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(4deg);
+}
+.p27 .dv-frise-t {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+.p27 .dv-frise-t b {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.p27 .dv-frise-t span {
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .dv-frise .cr-pic {
+  background: var(--color-paper);
+}
+.p27 .dv-bref {
+  margin: var(--s-1) 0 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 4px solid var(--color-terracotta);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-bg);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+@media (min-width: 1000px) {
+  .p27 .dv-demande {
+    padding-top: calc(var(--sec-v) + var(--s-4));
+  }
+  .p27 .dv-demande-g {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .dv-demande .cr-carte {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .p27 .dv-apres {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 104px;
+    padding-top: var(--s-6);
+  }
+}
+
+/* ---------- 3. Quatre portes sur la bande sombre ---------- */
+.p27 .dv-portes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .dv-porte {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 76px;
+  height: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  text-decoration: none;
+  transition:
+    transform var(--duration-base) ease-out,
+    border-color var(--duration-base) ease-out;
+}
+.p27 .dv-porte:hover {
+  border-color: var(--color-terracotta-on-mocha);
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.p27 .dv-porte-t {
+  display: grid;
+  min-width: 0;
+}
+.p27 .dv-porte-t b {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.p27 .dv-porte-t span {
+  font-size: 1rem;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .dv-portes li:first-child .dv-porte {
+  border-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .dv-portes li:first-child .dv-porte-t span {
+  color: var(--color-fg-soft);
+}
+.p27 .dv-porte-prix {
+  display: none;
+}
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+@media (min-width: 768px) {
+  .p27 .dv-portes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+  .p27 .dv-portes li {
+    grid-column: span 3;
+  }
+  .p27 .dv-porte {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: var(--s-3);
+  }
+}
+@media (min-width: 1000px) {
+  /* bento : la Journée IA en grand, de biais ; les trois autres en colonne décalée */
+  .p27 .dv-portes {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .p27 .dv-portes li {
+    grid-column: span 4;
+  }
+  .p27 .dv-portes li:first-child {
+    grid-column: 1 / 6;
+    grid-row: 1 / 3;
+    transform: rotate(-1.5deg);
+  }
+  .p27 .dv-portes li:nth-child(2) {
+    grid-column: 6 / 13;
+  }
+  .p27 .dv-portes li:nth-child(3) {
+    grid-column: 6 / 10;
+  }
+  .p27 .dv-portes li:nth-child(4) {
+    grid-column: 10 / 13;
+  }
+  .p27 .dv-portes li:first-child .dv-porte {
+    justify-content: flex-end;
+    min-height: 16rem;
+    padding: var(--s-4);
+  }
+  .p27 .dv-porte-prix {
+    display: block;
+    margin-bottom: auto;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--color-terracotta);
+  }
+  .p27 .dv-portes li:first-child .dv-porte-t b {
+    font-size: 2.25rem;
+    letter-spacing: -0.03em;
+  }
+  .p27 .dv-portes li:first-child .dv-porte-t span {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .dv-tampon {
+    animation: none;
+  }
+  .p27 .dv-porte:hover {
+    transform: none;
+  }
+}

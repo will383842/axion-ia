@@ -49,7 +49,7 @@ export const SAINT_JAMES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-James et dans le bocage sud-manchois ?",
-      a: "Oui, Axion-IA.com intervient à Saint-James et dans tout le bocage sud-manchois (Avranches, Fougères, Pontorson, Ducey). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-James et dans tout le bocage sud-manchois (Avranches, Fougères, Pontorson, Ducey). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les éleveurs et agriculteurs du bocage ?",
@@ -65,7 +65,7 @@ export const SAINT_JAMES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-James ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

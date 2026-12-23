@@ -469,7 +469,12 @@ function repondreParFinalite(mesure: boolean, provenance: boolean): void {
   trackFunnel("Consent Banner Answered", { step: "accepted" });
 }
 
-export function CookieConsent() {
+/**
+ * `refonte` : vrai seulement quand l'en-tête v2027 est affiché. Pose `data-cookies-2027` : la feuille
+ * `nav-2027.css` (chargée avec l'en-tête 2027 seulement) compacte alors le bandeau au téléphone.
+ * Sans la prop, rien ne change pour le public.
+ */
+export function CookieConsent({ refonte = false }: { refonte?: boolean } = {}) {
   const locale = useLocale();
   const isFr = locale === "fr";
   const consent = useAnalyticsConsent();
@@ -537,6 +542,10 @@ export function CookieConsent() {
     <>
       <div
         id={BANNER_ID}
+        // Le script en ligne (l. ~340) retire la bannière AVANT l'hydratation quand un choix existe :
+        // le DOM diffère alors volontairement du HTML serveur, sur cet élément seulement.
+        suppressHydrationWarning
+        data-cookies-2027={refonte ? "" : undefined}
         role="dialog"
         aria-labelledby="cookie-consent-title"
         aria-describedby="cookie-consent-body"
@@ -559,7 +568,7 @@ export function CookieConsent() {
         }}
         className="bg-bg/95 border-terracotta-deep fixed right-0 bottom-0 left-0 z-50 border-t shadow-lg backdrop-blur"
       >
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+        <div className="cc-in mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex flex-col gap-1">
             <p
               id="cookie-consent-title"
@@ -645,7 +654,7 @@ export function CookieConsent() {
               </fieldset>
             ) : null}
           </div>
-          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <div className="cc-btns grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto">
             <button
               type="button"
               data-consent="declined"

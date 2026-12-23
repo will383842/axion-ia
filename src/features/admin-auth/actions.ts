@@ -9,19 +9,40 @@
 import { redirect } from "next/navigation";
 import { signIn, signOut, auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { generate2FASecret } from "@/lib/auth-2fa";
-import { chiffrerSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
+import QRCode from "qrcode";
+import { generate2FASecret, otpauthUri } from "@/lib/auth-2fa";
+import { chiffrerSecret2FA, lireSecret2FA, verifierCode2FAStocke } from "@/lib/auth-2fa-secret";
 import { verifyPasswordSafe } from "@/lib/auth-password";
-import { consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
+import { reserverCodeTotp } from "@/lib/auth-anti-rejeu-totp";
+import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import {
   LIMITE_CONNEXION_COMPTE,
+  LIMITE_CONFIRMATION_2FA,
   LIMITE_CONNEXION_IP,
+  cleConfirmation2FA,
   cleConnexionCompte,
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
 import { getClientIp } from "@/lib/client-ip";
-import { signInSchema, setup2FASchema, disable2FASchema } from "@/lib/schemas/auth";
+import {
+  champOptionnel,
+  signInSchema,
+  setup2FASchema,
+  secondFacteurSchema,
+} from "@/lib/schemas/auth";
+import {
+  consommerCodeSecours,
+  formaterCodeSecours,
+  genererCodesSecours,
+  invaliderCodesSecours,
+  MOTIF_CODE_SECOURS,
+  normaliserCodeSecours,
+  remplacerCodesSecours,
+} from "@/lib/auth-codes-secours";
+import { avecRelanceSerialisation } from "@/features/apporteurs-reseau/serialisation";
 import { adminPath } from "@/lib/admin-path";
+
+const MSG_ETAT_MODIFIE = "État du compte modifié, rechargez la page.";
 
 // ============================================================
 // signInAction — login email + password + (optionnel) TOTP
@@ -66,9 +87,20 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
-    totp: formData.get("totp") || undefined,
+    totp: champOptionnel(formData.get("totp")),
+    codeSecours: champOptionnel(formData.get("codeSecours")),
   });
   if (!parsed.success) {
+    const champ = parsed.error.issues[0]?.path[0];
+    if (champ === "totp")
+      return { ok: false, error: "Code à 6 chiffres invalide.", requires2FA: true };
+    if (champ === "codeSecours") {
+      return {
+        ok: false,
+        error: "Code de secours invalide. Vérifiez-le et réessayez.",
+        requires2FA: true,
+      };
+    }
     return { ok: false, error: "Email ou mot de passe invalide." };
   }
   const rlEmail = await consulterRateLimit(
@@ -104,7 +136,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   // utilisateur via le flag `twoFactorEnabled` (chaque admin peut l'activer
   // manuellement via /2fa/setup s'il le souhaite).
   const requires2FA = user.twoFactorEnabled;
-  if (requires2FA && !parsed.data.totp) {
+  if (requires2FA && !parsed.data.totp && !parsed.data.codeSecours) {
     return { ok: false, error: "Code 2FA requis.", requires2FA: true };
   }
 
@@ -117,7 +149,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
       email: parsed.data.email,
       password: parsed.data.password,
       totp: parsed.data.totp ?? undefined,
-      ipAddress: ip,
+      codeSecours: parsed.data.codeSecours ?? undefined,
       redirect: false,
     });
   } catch (err) {
@@ -175,44 +207,77 @@ export async function signOutAction(): Promise<void> {
 // ============================================================
 
 export type Setup2FAStartState =
-  { ok: true; secret: string; otpauthUrl: string } | { ok: false; error: string };
+  | { ok: true; secret: string; otpauthUrl: string; qrSvg: string }
+  | { ok: false; error: string; dejaActive?: boolean };
 
 export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
+  const adminUserId = session.user.id;
 
-  // Sprint 15 fix Fork 3 W6-3 : tx atomique + log activity pour tracer
-  // les races (2 tabs simultanes generent secret en parallele).
+  // Le secret en attente est RÉUTILISÉ à la réouverture ; il n'est régénéré
+  // que s'il est absent ou illisible. L'écriture est conditionnée à la valeur
+  // lue (deux onglets ne s'écrasent pas), puis on relit : c'est la valeur en
+  // base qui est affichée.
   const result = await prisma.$transaction(async (tx) => {
     const user = await tx.adminUser.findUnique({
-      where: { id: session.user.id },
-      select: { email: true, twoFactorEnabled: true },
+      where: { id: adminUserId },
+      select: { email: true, status: true, twoFactorEnabled: true, twoFactorSecret: true },
     });
-    if (!user) return { ok: false as const, error: "Utilisateur introuvable." };
-    if (user.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
+    if (!user || user.status !== "active")
+      return { ok: false as const, error: "Utilisateur introuvable." };
+    if (user.twoFactorEnabled) {
+      return { ok: false as const, error: "2FA déjà activée.", dejaActive: true };
+    }
 
-    const { secret, otpauthUrl } = generate2FASecret(user.email);
-    await tx.adminUser.update({
-      where: { id: session.user.id },
-      data: { twoFactorSecret: chiffrerSecret2FA(session.user.id, secret) },
-    });
-    await tx.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.setup_started",
-        ipAddress: await getClientIp(),
-      },
-    });
-    return { ok: true as const, secret, otpauthUrl };
+    let secret = lireSecret2FA(adminUserId, user.twoFactorSecret);
+    if (!secret) {
+      const neuf = generate2FASecret(user.email).secret;
+      const ecrit = await tx.adminUser.updateMany({
+        where: {
+          id: adminUserId,
+          status: "active",
+          twoFactorEnabled: false,
+          twoFactorSecret: user.twoFactorSecret ?? null,
+        },
+        data: { twoFactorSecret: chiffrerSecret2FA(adminUserId, neuf) },
+      });
+      const relu = await tx.adminUser.findUnique({
+        where: { id: adminUserId },
+        select: { twoFactorSecret: true, twoFactorEnabled: true },
+      });
+      if (relu?.twoFactorEnabled) return { ok: false as const, error: "2FA déjà activée." };
+      secret = lireSecret2FA(adminUserId, relu?.twoFactorSecret);
+      if (!secret) return { ok: false as const, error: "Préparation impossible, réessayez." };
+      if (ecrit.count > 0 && secret === neuf) {
+        await tx.activityLog.create({
+          data: {
+            adminUserId,
+            action: "auth.2fa.setup_started",
+            ipAddress: await getClientIp(),
+          },
+        });
+      }
+    }
+    return { ok: true as const, secret, email: user.email };
   });
-  return result;
+  if (!result.ok) return result;
+
+  const otpauthUrl = otpauthUri(result.email, result.secret);
+  const qrSvg = await QRCode.toString(otpauthUrl, {
+    type: "svg",
+    margin: 2,
+    errorCorrectionLevel: "M",
+  });
+  return { ok: true, secret: result.secret, otpauthUrl, qrSvg };
 }
 
 // ============================================================
 // setup2FAConfirmAction — valide le 1er code TOTP et active 2FA
 // ============================================================
 
-export type Setup2FAConfirmState = { ok: true } | { ok: false; error: string };
+/** `codes` : les codes de secours, rendus UNE seule fois (jamais relus ensuite). */
+export type Setup2FAConfirmState = { ok: true; codes: string[] } | { ok: false; error: string };
 
 export async function setup2FAConfirmAction(
   _prev: Setup2FAConfirmState,
@@ -221,14 +286,31 @@ export async function setup2FAConfirmAction(
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
 
+  // 10 essais par 15 minutes et par compte, comptés avant toute lecture du
+  // code. Compteur muet : on refuse, et on le dit.
+  const limite = await checkRateLimit(cleConfirmation2FA(session.user.id), LIMITE_CONFIRMATION_2FA);
+  if (!limite.allowed) {
+    return {
+      ok: false,
+      error: limite.panne
+        ? "Vérification momentanément indisponible. Réessayez dans quelques minutes."
+        : "Trop de tentatives. Réessayez dans 15 minutes.",
+    };
+  }
+
   const parsed = setup2FASchema.safeParse({ code: formData.get("code") });
   if (!parsed.success) return { ok: false, error: "Code invalide." };
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { twoFactorSecret: true, twoFactorEnabled: true },
+    select: { twoFactorSecret: true, twoFactorEnabled: true, status: true },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "Setup 2FA non initialisé." };
+  if (!user || user.status !== "active") return { ok: false, error: "Utilisateur introuvable." };
+  if (!user.twoFactorSecret)
+    return {
+      ok: false,
+      error: "Ouvrez d'abord la page d'activation pour obtenir votre code QR, puis réessayez.",
+    };
   if (user.twoFactorEnabled) return { ok: false, error: "2FA déjà activée." };
 
   const verification = verifierCode2FAStocke(
@@ -240,84 +322,228 @@ export async function setup2FAConfirmAction(
     return { ok: false, error: "Code 2FA incorrect." };
   }
 
-  // Sprint 15 fix Fork 3 W5-3 : atomique update + activity log dans une tx
+  // Écriture conditionnée à l'état lu : un seul des deux envois simultanés
+  // active le compte et écrit le journal, l'autre est refusé.
+  const adminUserId = session.user.id;
   const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
-      data: {
-        twoFactorEnabled: true,
-        twoFactorVerified: true,
-        ...(verification.aReecrire ? { twoFactorSecret: verification.aReecrire } : {}),
-      },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.enabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+  const codes = genererCodesSecours();
+  let active = false;
+  try {
+    active = await prisma.$transaction(async (tx) => {
+      const ecrit = await tx.adminUser.updateMany({
+        where: {
+          id: adminUserId,
+          status: "active",
+          twoFactorEnabled: false,
+          twoFactorSecret: user.twoFactorSecret,
+        },
+        data: {
+          twoFactorEnabled: true,
+          twoFactorVerified: true,
+          ...(verification.aReecrire ? { twoFactorSecret: verification.aReecrire } : {}),
+        },
+      });
+      if (ecrit.count === 0) return false;
+      // Les codes d'une ancienne activation ne servent plus ; le jeu neuf est
+      // écrit dans la même transaction que l'activation (tout ou rien).
+      await remplacerCodesSecours(tx, adminUserId, codes, new Date());
+      await tx.activityLog.create({
+        data: { adminUserId, action: "auth.2fa.enabled", ipAddress: ip },
+      });
+      return true;
+    });
+  } catch (err) {
+    console.error("[setup2FAConfirm] activation en échec", {
+      code: (err as { code?: unknown } | null)?.code,
+    });
+    return { ok: false, error: "Activation impossible pour le moment. Réessayez plus tard." };
+  }
+  if (!active) return { ok: false, error: MSG_ETAT_MODIFIE };
 
-  return { ok: true };
+  return { ok: true, codes: codes.map(formaterCodeSecours) };
 }
 
 // ============================================================
-// disable2FAAction — desactive 2FA (password + code requis)
+// Changer de téléphone / régénérer les codes — mot de passe + un code
 // ============================================================
 
-export type Disable2FAState = { ok: true } | { ok: false; error: string };
+export type SecondFacteurState = { ok: true; codes?: string[] } | { ok: false; error: string };
 
-export async function disable2FAAction(
-  _prev: Disable2FAState,
-  formData: FormData,
-): Promise<Disable2FAState> {
+type CompteSecondFacteur = {
+  passwordHash: string;
+  twoFactorSecret: string;
+  twoFactorEnabled: boolean;
+  status: string;
+};
+
+type Verifie =
+  | { ok: false; error: string }
+  | { ok: true; compte: CompteSecondFacteur; adminUserId: string; code: string; ip: string };
+
+/**
+ * Garde commune : session, limite de tentatives, mot de passe, forme du code.
+ * Le code lui-même (TOTP ou de secours) est vérifié par l'appelant, dans la
+ * transaction qui écrit.
+ */
+async function verifierMotDePasseEtCode(formData: FormData): Promise<Verifie> {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
+  const adminUserId = session.user.id;
 
-  const parsed = disable2FASchema.safeParse({
+  const limite = await checkRateLimit(cleConfirmation2FA(adminUserId), LIMITE_CONFIRMATION_2FA);
+  if (!limite.allowed) {
+    return {
+      ok: false,
+      error: limite.panne
+        ? "Vérification momentanément indisponible. Réessayez dans quelques minutes."
+        : "Trop de tentatives. Réessayez dans 15 minutes.",
+    };
+  }
+
+  const parsed = secondFacteurSchema.safeParse({
     password: formData.get("password"),
     code: formData.get("code"),
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
 
-  const user = await prisma.adminUser.findUnique({
-    where: { id: session.user.id },
-    select: { passwordHash: true, twoFactorSecret: true, role: true },
+  const compte = await prisma.adminUser.findUnique({
+    where: { id: adminUserId },
+    select: { passwordHash: true, twoFactorSecret: true, twoFactorEnabled: true, status: true },
   });
-  if (!user?.twoFactorSecret) return { ok: false, error: "2FA non activée." };
-
-  // Sprint Notif Infra fix 2026-05-27 — Will a désactivé l'enforcement 2FA
-  // role-based. Tout admin peut désactiver sa propre 2FA s'il l'avait activée.
-
-  const passwordOk = await verifyPasswordSafe(user.passwordHash, parsed.data.password);
-  if (!passwordOk) return { ok: false, error: "Mot de passe incorrect." };
-
-  if (!verifierCode2FAStocke(session.user.id, parsed.data.code, user.twoFactorSecret).valide) {
-    return { ok: false, error: "Code 2FA incorrect." };
+  if (!compte || compte.status !== "active") return { ok: false, error: MSG_ETAT_MODIFIE };
+  if (!compte.twoFactorSecret || !compte.twoFactorEnabled) {
+    return { ok: false, error: "2FA non activée." };
   }
+  if (!(await verifyPasswordSafe(compte.passwordHash, parsed.data.password))) {
+    return { ok: false, error: "Mot de passe incorrect." };
+  }
+  return {
+    ok: true,
+    compte: { ...compte, twoFactorSecret: compte.twoFactorSecret },
+    adminUserId,
+    code: parsed.data.code,
+    ip: await getClientIp(),
+  };
+}
 
-  // Sprint 15 fix Fork 3 W5-3 : update + log atomic — avant: 2 statements
-  // separes, crash entre = 2FA disabled sans audit trace.
-  const ip = await getClientIp();
-  await prisma.$transaction([
-    prisma.adminUser.update({
-      where: { id: session.user.id },
-      data: {
-        twoFactorEnabled: false,
-        twoFactorVerified: false,
-        twoFactorSecret: null,
-      },
-    }),
-    prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "auth.2fa.disabled",
-        ipAddress: ip,
-      },
-    }),
-  ]);
+/**
+ * Vérifie le code dans la transaction : six chiffres = TOTP du compte, sinon
+ * code de secours, consommé ici (une ligne exactement).
+ */
+async function codeAccepte(
+  db: Parameters<typeof consommerCodeSecours>[0],
+  v: Extract<Verifie, { ok: true }>,
+): Promise<boolean> {
+  if (/^\d{6}$/.test(v.code)) {
+    if (!verifierCode2FAStocke(v.adminUserId, v.code, v.compte.twoFactorSecret).valide) {
+      return false;
+    }
+    // Anti-rejeu, comme à la connexion : le même code TOTP ne sert qu'une fois.
+    return reserverCodeTotp(v.adminUserId, v.code);
+  }
+  const normalise = normaliserCodeSecours(v.code);
+  if (!MOTIF_CODE_SECOURS.test(normalise)) return false;
+  return consommerCodeSecours(db, v.adminUserId, normalise, new Date());
+}
 
-  return { ok: true };
+/**
+ * « Changer de téléphone » : mot de passe + code TOTP ou de secours, remise à
+ * zéro de la 2FA et des codes, déconnexion. On se reconnecte puis on réactive.
+ */
+export async function changerTelephone2FAAction(
+  _prev: SecondFacteurState,
+  formData: FormData,
+): Promise<SecondFacteurState> {
+  const v = await verifierMotDePasseEtCode(formData);
+  if (!v.ok) return v;
+
+  let fait: "ok" | "code" | "etat";
+  try {
+    fait = await avecRelanceSerialisation(() =>
+      prisma.$transaction(
+        async (tx): Promise<"ok" | "code" | "etat"> => {
+          if (!(await codeAccepte(tx, v))) return "code";
+          const maintenant = new Date();
+          const ecrit = await tx.adminUser.updateMany({
+            where: {
+              id: v.adminUserId,
+              status: "active",
+              twoFactorEnabled: true,
+              twoFactorSecret: v.compte.twoFactorSecret,
+            },
+            data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+          });
+          if (ecrit.count === 0) return "etat";
+          await invaliderCodesSecours(tx, v.adminUserId, maintenant);
+          return "ok";
+        },
+        { isolationLevel: "Serializable" },
+      ),
+    );
+  } catch (err) {
+    console.error("[changerTelephone2FA] transaction en échec", {
+      code: (err as { code?: unknown } | null)?.code,
+    });
+    return { ok: false, error: "Changement impossible pour le moment. Réessayez plus tard." };
+  }
+  if (fait === "code") return { ok: false, error: "Code incorrect ou déjà utilisé." };
+  if (fait === "etat") return { ok: false, error: MSG_ETAT_MODIFIE };
+
+  await prisma.activityLog.create({
+    data: { adminUserId: v.adminUserId, action: "auth.2fa.disabled", ipAddress: v.ip },
+  });
+  await signOut({ redirect: false });
+  redirect(adminPath("fr", "login"));
+}
+
+/** « Régénérer mes codes » : mot de passe + un code ; les anciens codes ne servent plus. */
+export async function regenererCodesSecoursAction(
+  _prev: SecondFacteurState,
+  formData: FormData,
+): Promise<SecondFacteurState> {
+  const v = await verifierMotDePasseEtCode(formData);
+  if (!v.ok) return v;
+
+  const codes = genererCodesSecours();
+  let fait: boolean;
+  try {
+    fait = await avecRelanceSerialisation(() =>
+      prisma.$transaction(
+        async (tx) => {
+          if (!(await codeAccepte(tx, v))) return false;
+          const maintenant = new Date();
+          // Écriture conditionnelle sur l'état : une réinitialisation
+          // concurrente (2FA éteinte) ne laisse pas de codes neufs.
+          const etat = await tx.adminUser.updateMany({
+            where: {
+              id: v.adminUserId,
+              status: "active",
+              twoFactorEnabled: true,
+              twoFactorSecret: v.compte.twoFactorSecret,
+            },
+            data: { twoFactorEnabled: true },
+          });
+          if (etat.count === 0) return false;
+          await remplacerCodesSecours(tx, v.adminUserId, codes, maintenant);
+          return true;
+        },
+        { isolationLevel: "Serializable" },
+      ),
+    );
+  } catch (err) {
+    console.error("[regenererCodesSecours] transaction en échec", {
+      code: (err as { code?: unknown } | null)?.code,
+    });
+    return { ok: false, error: "Régénération impossible pour le moment. Réessayez plus tard." };
+  }
+  if (!fait) return { ok: false, error: "Code incorrect ou déjà utilisé." };
+
+  await prisma.activityLog.create({
+    data: {
+      adminUserId: v.adminUserId,
+      action: "auth.2fa.backup_codes_regenerated",
+      ipAddress: v.ip,
+    },
+  });
+  return { ok: true, codes: codes.map(formaterCodeSecours) };
 }

@@ -49,7 +49,7 @@ export const COURNON_D_AUVERGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Cournon-d'Auvergne et Clermont Métropole ?",
-      a: "Oui. Nous intervenons à Cournon-d'Auvergne et dans toute Clermont Auvergne Métropole (Clermont-Ferrand, Chamalières, Beaumont, Aubière), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Cournon-d'Auvergne et dans toute Clermont Auvergne Métropole (Clermont-Ferrand, Chamalières, Beaumont, Aubière), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -65,7 +65,7 @@ export const COURNON_D_AUVERGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cournon-d'Auvergne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Cournon-d'Auvergne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cournon-d'Auvergne, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_BRICE_SOUS_FORET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Brice-sous-Forêt et vallée de Montmorency ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Brice-sous-Forêt et toute la vallée de Montmorency (Montmorency, Sarcelles, Enghien-les-Bains, Groslay, Deuil-la-Barre). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Brice-sous-Forêt et toute la vallée de Montmorency (Montmorency, Sarcelles, Enghien-les-Bains, Groslay, Deuil-la-Barre). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants de Saint-Brice ?",
@@ -65,7 +65,7 @@ export const SAINT_BRICE_SOUS_FORET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Brice-sous-Forêt ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Brice-sous-Forêt, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Brice-sous-Forêt, comme partout en France.",
     },
   ],
 };

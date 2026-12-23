@@ -28,6 +28,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -37,6 +38,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Link } from "@/i18n/navigation";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { kbFilItems, kbPagePath } from "./fil-kb";
 import { countPublicKbEntries, fetchPublicKbList } from "@/lib/knowledge/public-fetch";
@@ -49,6 +51,12 @@ export { kbPagePath };
 export async function buildKbListingMetadata(locale: string, page: number): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
+  if (await pageNouvelle("connaissances", locale)) {
+    return avecApercu(
+      "connaissances",
+      await (await import("../_v2027/meta-2027")).metaConnaissances2027(page),
+    );
+  }
 
   const suffixe = page > 1 ? ` — page ${page}` : "";
   return buildProductMetadata({
@@ -59,7 +67,7 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
         ? `Base de connaissances IA${suffixe} · Axion-IA.com`
         : "Base de connaissances IA pour les décideurs · Axion-IA.com",
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour les dirigeants d’entreprise, d’association et de collectivité. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -114,6 +122,18 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     skip: (page - 1) * KB_PAR_PAGE,
   });
 
+  if (await pageNouvelle("connaissances", locale)) {
+    const { CorpsConnaissances2027 } = await import("../_v2027/CorpsListe");
+    return (
+      <CorpsConnaissances2027
+        page={page}
+        totalPages={totalPages}
+        parPage={KB_PAR_PAGE}
+        items={items}
+      />
+    );
+  }
+
   const aPrecedent = page > 1;
   const aSuivant = page < totalPages;
   const cheminCourant = kbPagePath(page);
@@ -131,7 +151,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour les dirigeants d’entreprise, d’association et de collectivité. Des réponses simples, sans jargon.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",
@@ -259,7 +279,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
       <CtaBlock
         title="Besoin d'aller plus loin"
         titleEm="qu'un article"
-        description="Commencez par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone."
+        description={`Commencez par ${PREMIER_CONTACT}.`}
         cta={
           <Cta href="/appel" size="lg">
             Réserver un appel →

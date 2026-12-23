@@ -49,7 +49,7 @@ export const AUTUN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Autun et dans le Morvan ?",
-      a: "Oui, Axion-IA.com intervient à Autun et tout le sud Saône-et-Loire / Morvan. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Autun et tout le sud Saône-et-Loire / Morvan. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial autunois ?",
@@ -65,7 +65,7 @@ export const AUTUN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Autun ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Autun, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Autun, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LE_MEE_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Mée-sur-Seine et agglomération Melun ?",
-      a: "Oui, Axion-IA.com intervient au Mée-sur-Seine et dans toute l'agglomération melunaise (Melun, Corbeil-Essonnes), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Mée-sur-Seine et dans toute l'agglomération melunaise (Melun, Corbeil-Essonnes), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans du Mée-sur-Seine ?",
@@ -65,7 +65,7 @@ export const LE_MEE_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com au Mée-sur-Seine ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -3,7 +3,7 @@
 // Réalités Bordeaux sourcées depuis economic-data/bordeaux.ts :
 //   - Pôle aéronautique-défense : Dassault Aviation (Rafale/Falcon Mérignac),
 //     Thales, Safran, ArianeGroup, Aerospace Valley, ~30 000 emplois filière
-//   - Viticulture premium : 8 AOC (Médoc, Saint-Émilion, Pomerol, Sauternes,
+//   - Viticulture : 8 AOC (Médoc, Saint-Émilion, Pomerol, Sauternes,
 //     Pessac-Léognan, Graves, Margaux, Pauillac), Cité du Vin, INSEEC Wine MBA
 //   - Numérique : French Tech Bordeaux, H7 (Bassins à Flot), Cité Numérique
 //     (Bègles), Inria Centre Université Bordeaux, Cdiscount siège
@@ -24,7 +24,7 @@ import type { VilleCopy } from "./types";
 
 export const BORDEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Bordeaux concentre le 2e pôle aéronautique-défense de France (Dassault, Thales, Safran, ArianeGroup), la capitale mondiale du vin (8 AOC, Cité du Vin, INSEEC Wine MBA), un hub numérique actif (French Tech Bordeaux, Inria, Cdiscount) et le campus universitaire PTPG, le plus étendu hors Île-de-France. Axion-IA.com y intervient sur site, des TPE viticoles aux ETI de défense.",
+    "Bordeaux concentre le 2e pôle aéronautique-défense de France (Dassault, Thales, Safran, ArianeGroup), la capitale mondiale du vin (8 AOC, Cité du Vin, INSEEC Wine MBA), un hub numérique actif (French Tech Bordeaux, Inria, Cdiscount) et le campus universitaire PTPG, le plus étendu hors Île-de-France. Axion-IA.com peut y intervenir sur site, des TPE viticoles aux ETI de défense.",
   pitchEn:
     "Bordeaux hosts France's second aeronautics-defence hub (Dassault, Thales, Safran, ArianeGroup), the world wine capital (8 AOCs, Cité du Vin, INSEEC Wine MBA), an active digital cluster (French Tech Bordeaux, Inria, Cdiscount HQ) and the PTPG university campus, the largest outside Île-de-France. Axion-IA.com delivers on site, from wine-sector micro-businesses to mid-cap defence firms.",
 
@@ -46,15 +46,15 @@ export const BORDEAUX_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Bordeaux: bespoke sessions for executives and managers in aerospace/space, wine, French Tech Bordeaux and Gironde mid-caps. Grounded in the realities of Bordeaux's aerospace (Aerospace Valley), viticulture and digital sectors.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI girondines — site vitrine premium pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Gironde SMEs and mid-caps — premium showcase site for wine estates and export trading, B2B client portal for Aerospace Valley sub-contractors, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI girondines — site vitrine pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Gironde SMEs and mid-caps — showcase site for wine estates and export trading, B2B client portal for Aerospace Valley sub-contractors, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bordeaux (33063) et dans l'ensemble de la Métropole bordelaise (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). Nous accompagnons les TPE, PME, ETI et grandes entreprises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : aéronautique-défense (Aerospace Valley), viticulture premium, numérique (French Tech Bordeaux), santé-recherche (campus Carreire), conseil et services B2B. Aucun lock-in technologique, tarifs publics affichés.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Bordeaux (33063) et dans l'ensemble de la Métropole bordelaise (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). Nous accompagnons les entreprises, ETI et grandes entreprises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : aéronautique-défense (Aerospace Valley), viticulture, numérique (French Tech Bordeaux), santé-recherche (campus Carreire), conseil et services B2B. Aucun lock-in technologique, tarifs publics affichés.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Bordeaux (33063) and across the Bordeaux Métropole (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). We support micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: aerospace-defence (Aerospace Valley), premium viticulture, digital (French Tech Bordeaux), health-research (Carreire campus), consulting and B2B services. No tech lock-in, public pricing displayed.",
+    "Axion-IA.com is an AI company that intervenes in Bordeaux (33063) and across the Bordeaux Métropole (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). We support micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: aerospace-defence (Aerospace Valley), viticulture, digital (French Tech Bordeaux), health-research (Carreire campus), consulting and B2B services. No tech lock-in, public pricing displayed.",
 
   seoHook: "aéronautique, viticole & deeptech",
 
@@ -80,9 +80,9 @@ export const BORDEAUX_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Bordeaux cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. De la TPE viticole au groupe aéronautique de la Métropole, quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles. Restitution toujours en présentiel dans vos locaux bordelais, livrable PDF chiffré remis en main propre.",
+        hero: "L'audit IA Axion-IA.com à Bordeaux cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. De la TPE viticole à la PME aéronautique, en passant par les associations et les collectivités de la Métropole, chacun reçoit un devis établi pour son propre audit. Restitution toujours en présentiel dans vos locaux bordelais, livrable PDF chiffré remis en main propre.",
         whyHere: [
-          "Bordeaux est un pôle d'intervention Axion-IA.com en croissance rapide : aéronautique-défense, négoce viticole et numérique représentent trois verticalités majeures de nos missions dans la Métropole.",
+          "Bordeaux est un pôle d'intervention Axion-IA.com en croissance rapide : aéronautique-défense, négoce viticole et numérique représentent trois verticalités majeures des missions dans la Métropole.",
           "Le tissu B2B bordelais est dense et diversifié : sous-traitants Aerospace Valley (Dassault, Thales, Safran), négociants en vins, cabinets d'expertise et de conseil, éditeurs logiciels (Cité Numérique Bègles, H7), groupes de santé (campus Carreire).",
           "Nos consultants se déplacent dans toute la Métropole bordelaise : Bordeaux intra-muros, Mérignac (Aéroparc), Pessac, Talence, Le Bouscat, Bègles, Lormont, Cenon, Floirac, Villenave-d'Ornon.",
           "Restitutions toujours en présentiel : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre dans vos locaux.",
@@ -119,13 +119,13 @@ export const BORDEAUX_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux vignobles familiaux, petits négociants, cabinets bordelais ou PME du numérique jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les sous-traitants Aerospace Valley, les sociétés de services B2B, les agences numériques et les négociants en vins de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,7 +145,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Bordeaux ?",
-            a: "La durée varie selon le niveau : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage, en tenant compte de vos contraintes opérationnelles (périodes de vendanges, cycles de production aéronautique, etc.).",
+            a: "Le temps nécessaire varie avec votre activité et le nombre de processus à étudier. Nous fixons la durée avec vous dès le brief de cadrage, avant de commencer, en tenant compte de vos contraintes opérationnelles (périodes de vendanges, cycles de production aéronautique, etc.). Un château n'est donc pas sollicité en pleine récolte.",
           },
           {
             q: "Pouvez-vous auditer des sites industriels soumis à des contraintes de confidentialité élevées ?",
@@ -172,7 +172,7 @@ export const BORDEAUX_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Bordeaux maps what can be automated at your organisation and quantifies the 12-24 month return on investment. From a wine-estate micro-business to a metropolitan aerospace group, four tiers from Sur place to Mid-cap Strategic cover every size. Read-out always in person at your Bordeaux offices, costed PDF deliverable handed over face to face.",
+        hero: "Axion-IA.com's AI audit in Bordeaux maps what can be automated at your organisation and quantifies the 12-24 month return on investment. From wine-estate micro-businesses to aerospace SMEs, associations and local authorities in the metropolitan area, everyone receives a quote drawn up for their own audit. Read-out always in person at your Bordeaux offices, costed PDF deliverable handed over face to face.",
         whyHere: [
           "Bordeaux is a fast-growing Axion-IA.com engagement hub: aerospace-defence, wine trade and digital represent three major verticals of our Métropole missions.",
           "Bordeaux's B2B fabric is dense and diversified: Aerospace Valley sub-contractors (Dassault, Thales, Safran), wine merchants, accounting and consulting firms, software publishers (Cité Numérique Bègles, H7), health groups (Carreire campus).",
@@ -211,13 +211,13 @@ export const BORDEAUX_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to family wine estates, small merchants, Bordeaux practices or digital micro-firms up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for Aerospace Valley sub-contractors, B2B service companies, digital agencies and wine merchants from a few dozen to 250 staff.",
           },
@@ -237,7 +237,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Bordeaux?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, factoring in your operational constraints (harvest periods, aerospace production cycles, etc.).",
+            a: "The time needed varies with your activity and the number of processes to study. We set the duration with you at the framing brief, before starting, factoring in your operational constraints (harvest periods, aerospace production cycles, etc.). A wine estate is therefore not called upon in the middle of picking.",
           },
           {
             q: "Can you audit industrial sites subject to high confidentiality constraints?",
@@ -454,7 +454,7 @@ export const BORDEAUX_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Bordeaux met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site et à distance, avec un kick-off obligatoire dans vos locaux bordelais. Cas typiques : automatisation de documentation technique aéronautique, traitement de commandes export viticoles, agents de support numérique, analyse de données de production industrielle.",
         whyHere: [
-          "Bordeaux concentre une part importante de nos missions d'implémentation sur les secteurs aéronautique-défense, viti-vinicole export et numérique — trois verticalités où l'IA génère du ROI mesurable et rapide.",
+          "Bordeaux concentre une part importante des missions d'implémentation sur les secteurs aéronautique-défense, viti-vinicole export et numérique — trois verticalités où l'IA génère du ROI mesurable et rapide.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux bordelais : alignement des équipes, accès aux données, validation des intégrations (ERP industriel, outil de gestion cave, CRM commercial, messagerie).",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Bordeaux : passation de pouvoir, formation des ambassadeurs internes sur leur poste, documentation runbook remise.",
@@ -516,7 +516,7 @@ export const BORDEAUX_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions bordelaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions bordelaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous intégrer l'IA à nos outils métier spécifiques (ERP industriel, outil de gestion cave, PLM) ?",
@@ -999,7 +999,7 @@ export const BORDEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs sont prioritaires à Bordeaux ?",
-      a: "Nos missions bordelaises couvrent en priorité l'aéronautique-défense (sous-traitants Aerospace Valley, Dassault, Thales, Safran), le négoce et la production viticoles (propriétés, négociants, caves coopératives), le numérique (startups H7, éditeurs logiciels, e-commerce), les services B2B (conseil, expertise comptable, formation) et la santé-recherche (campus Carreire, Neurocampus). Tout secteur B2B est éligible à un audit.",
+      a: "Les missions bordelaises couvrent en priorité l'aéronautique-défense (sous-traitants Aerospace Valley, Dassault, Thales, Safran), le négoce et la production viticoles (propriétés, négociants, caves coopératives), le numérique (startups H7, éditeurs logiciels, e-commerce), les services B2B (conseil, expertise comptable, formation) et la santé-recherche (campus Carreire, Neurocampus). Tout secteur B2B est éligible à un audit.",
     },
     {
       q: "Pouvez-vous adapter votre approche aux spécificités du secteur viti-vinicole bordelais ?",

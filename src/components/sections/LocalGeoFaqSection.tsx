@@ -38,11 +38,11 @@ const FAQS_BY_SERVICE: Record<
       id: "audit-paris",
       fr: {
         q: "Réalisez-vous des audits IA à Paris et en Île-de-France ?",
-        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. Quatre niveaux d'audit sont disponibles selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre, sur devis.",
+        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. L'audit ciblé regarde un service, l'audit stratégique en regarde plusieurs ; chacun se chiffre sur devis écrit, après un échange.",
       },
       en: {
         q: "Do you run AI audits in Paris and Greater Paris?",
-        a: "Yes. We work in Paris and across Greater Paris, at your premises. Four audit tiers are available based on your size (micro-business, SME, mid-cap, large enterprise) and scope, on quote.",
+        a: "Yes. We work in Paris and across Greater Paris, at your premises. The targeted audit covers one department, the strategic audit covers several; each is priced on a written quote, after a conversation.",
       },
     },
     {
@@ -113,17 +113,6 @@ const FAQS_BY_SERVICE: Record<
         a: "Every format includes a pedagogical dimension: demos on your real data, concrete cases, prompting methodology, hands-on AI tools. The difference with a classic training organization: your staff leave with operational tools installed and configured on their workstations, not just theory.",
       },
     },
-    {
-      id: "interventions-international",
-      fr: {
-        q: "Intervenez-vous à l'international ou seulement en France ?",
-        a: "Pour les sièges français de groupes internationaux, oui, sur devis. Pour les filiales hors France (Belgique, Suisse, Luxembourg, Allemagne, etc.), c'est possible au cas par cas avec un devis sur mesure. Anglais possible.",
-      },
-      en: {
-        q: "Do you intervene internationally or only in France?",
-        a: "For French headquarters of international groups, yes, on quote. For non-French subsidiaries (Belgium, Switzerland, Luxembourg, Germany, etc.), it's possible case-by-case with a custom quote. English is possible.",
-      },
-    },
   ],
   implementation: [
     {
@@ -152,22 +141,11 @@ const FAQS_BY_SERVICE: Record<
       id: "implementation-coverage",
       fr: {
         q: "Quelles régions sont les plus actives en implémentation IA ?",
-        a: "Île-de-France (sièges grandes entreprises, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (ETI familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (entreprises familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active in AI implementation?",
-        a: "Île-de-France (large-enterprise HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family mid-caps), Occitanie (Toulouse aerospace). We work in every region, on quote.",
-      },
-    },
-    {
-      id: "implementation-international",
-      fr: {
-        q: "Implémentez-vous chez des filiales internationales ?",
-        a: "Pour les sièges français de groupes pilotant leurs filiales depuis Paris, oui, sur devis. Pour des déploiements purement à l'étranger, c'est étudié au cas par cas, sur devis.",
-      },
-      en: {
-        q: "Do you deploy at international subsidiaries?",
-        a: "For French headquarters of groups steering their subsidiaries from Paris, yes, on quote. For purely abroad deployments, it is studied case by case, on quote.",
+        a: "Île-de-France (company HQs, scale-ups), Auvergne-Rhône-Alpes (Lyon industry), Hauts-de-France (Lille logistics), Pays de la Loire (Nantes-Cholet family-run industry), Occitanie (Toulouse aerospace). We work in every region, on quote.",
       },
     },
   ],
@@ -176,11 +154,11 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-paris",
       fr: {
         q: "Développez-vous des plateformes IA à Paris et en Île-de-France ?",
-        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE, PME et ETI. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
+        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE et des PME. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
       },
       en: {
         q: "Do you build AI platforms in Paris and Greater Paris?",
-        a: "Yes, we build for companies in Paris and across Greater Paris. We work with startups as well as SMEs and mid-caps. Projects run in hybrid mode: on-site kick-off and demos, remote sprint development.",
+        a: "Yes, we build for companies in Paris and across Greater Paris. We work with startups as well as small businesses and SMEs. Projects run in hybrid mode: on-site kick-off and demos, remote sprint development.",
       },
     },
     {
@@ -209,11 +187,11 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-coverage",
       fr: {
         q: "Quelles régions sont les plus actives pour le développement de plateformes IA ?",
-        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (ETI Nantes). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (entreprises de Nantes). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active for AI platform development?",
-        a: "Île-de-France (HQs and scale-ups), Auvergne-Rhône-Alpes (Lyon tech industry), Occitanie (Toulouse SaaS), Brittany (naval and agri-tech), Pays de la Loire (Nantes mid-caps). We work in every region, on quote.",
+        a: "Île-de-France (HQs and scale-ups), Auvergne-Rhône-Alpes (Lyon tech industry), Occitanie (Toulouse SaaS), Brittany (naval and agri-tech), Pays de la Loire (Nantes industry). We work in every region, on quote.",
       },
     },
   ],
@@ -249,17 +227,6 @@ const FAQS_BY_SERVICE: Record<
       en: {
         q: "Can sessions be conducted entirely remotely?",
         a: "Yes. 1-to-1 coaching can be conducted by video. This allows maximum flexibility for busy executives.",
-      },
-    },
-    {
-      id: "unauun-international",
-      fr: {
-        q: "Accompagnez-vous des dirigeants basés à l'étranger ?",
-        a: "Oui, pour des dirigeants de filiales françaises basés hors de France ou des entrepreneurs francophones en Europe. Les séances à distance effacent les frontières géographiques.",
-      },
-      en: {
-        q: "Do you coach executives based abroad?",
-        a: "Yes, for directors of French subsidiaries based outside France or francophone entrepreneurs in Europe. Remote sessions erase geographic boundaries.",
       },
     },
   ],

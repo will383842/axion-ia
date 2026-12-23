@@ -51,6 +51,11 @@ describe("fond de carte", () => {
 });
 
 describe("preparerCarte", () => {
+  it("département seul : le nom du département, jamais le chef-lieu", () => {
+    const d = preparerCarte([fiche({ slug: "a", departement: "85" })]);
+    expect(d.regions.flatMap((r) => r.villes.map((v) => v.libelle))).toEqual(["Vendée"]);
+    expect(d.amas.map((x) => x.libelle).join("|")).not.toContain("Roche");
+  });
   it("couronne : 3 personnes d'une même ville partagent un point et 3 décalages", () => {
     const d = preparerCarte([
       fiche({ slug: "a", ville: "Lyon", departement: "69" }),
@@ -156,11 +161,9 @@ describe("CarteFrance (rendu HTML)", () => {
     const liens = c.querySelectorAll("svg a");
     expect(liens).toHaveLength(4);
     const paul = c.querySelector("svg a[href='/fr/equipe/paul']")!;
-    expect(paul.getAttribute("aria-label")).toBe(
-      "Paul, Collaboratrice ou collaborateur d'Axion-IA.com à Nice",
-    );
+    expect(paul.getAttribute("aria-label")).toBe("Paul, Collaborateur d'Axion-IA.com à Nice");
     expect(paul.querySelector("title")?.textContent).toBe(
-      "Paul, Collaboratrice ou collaborateur d'Axion-IA.com à Nice",
+      "Paul, Collaborateur d'Axion-IA.com à Nice",
     );
   });
   it("cibles de 12 de rayon, couleurs par jetons, pas de bleu", () => {
@@ -198,11 +201,11 @@ describe("CarteFrance (rendu HTML)", () => {
     expect(c.querySelectorAll("svg a")).toHaveLength(1);
   });
   it("encart d'outre-mer seulement s'il y a une personne", () => {
-    expect(rendu().querySelector("svg rect")).toBeNull();
+    expect(rendu().querySelector("svg rect:not([data-trame])")).toBeNull();
     const c = render(
       <CarteFrance fiches={[fiche({ slug: "r", ville: "Saint-Denis", departement: "974" })]} />,
     ).container;
-    expect(c.querySelector("svg rect")).not.toBeNull();
+    expect(c.querySelector("svg rect:not([data-trame])")).not.toBeNull();
     expect(c.querySelector("div#equipe-region-la-reunion")).not.toBeNull();
   });
   it("aucun point : rien n'est rendu", () => {

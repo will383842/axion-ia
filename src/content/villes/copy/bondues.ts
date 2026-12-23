@@ -49,7 +49,7 @@ export const BONDUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bondues et Métropole Lille ?",
-      a: "Oui, Axion-IA.com intervient à Bondues et toute la Métropole Européenne de Lille (Marcq-en-Barœul, Tourcoing, Roubaix, Mouvaux, Wasquehal). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Bondues et toute la Métropole Européenne de Lille (Marcq-en-Barœul, Tourcoing, Roubaix, Mouvaux, Wasquehal). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les sièges sociaux et PME du Nord lillois ?",
@@ -65,7 +65,7 @@ export const BONDUES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bondues ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Bondues, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bondues, comme partout en France.",
     },
   ],
 };

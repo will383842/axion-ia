@@ -49,7 +49,7 @@ export const BONNEVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Bonneville et dans la vallee de l'Arve ?",
-      a: "Oui, Axion-IA.com intervient a Bonneville et dans toute la vallee de l'Arve (Cluses, Sallanches, La Roche-sur-Foron, Marignier). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Bonneville et dans toute la vallee de l'Arve (Cluses, Sallanches, La Roche-sur-Foron, Marignier). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME du decolletage et de l'horlogerie ?",

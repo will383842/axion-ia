@@ -5,6 +5,7 @@
  */
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
+import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
 
 const MS_JOUR = 86_400_000;
@@ -218,8 +219,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
-    cle: "echantillon-familles",
-    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cle: "jsonld-validateur",
+    libelle: "Validation des données structurées servies",
     cadence: "chaque jour",
     quotidienne: true,
   },
@@ -228,6 +229,24 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
     quotidienne: false,
+  },
+  {
+    cle: "motifs-jour",
+    libelle: "Raisons pour lesquelles des pages ne sont pas dans Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "propositions-motifs",
+    libelle: "Corrections proposées pour les pages absentes de Google",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
   },
 ];
 
@@ -268,6 +287,19 @@ export interface EntreeAujourdhui {
   readonly taches: ReadonlyArray<TacheLue> | null;
   readonly indexation: IndexationEcran | null;
   readonly depenses: ReadonlyArray<DepenseLue> | null;
+  /** Écart import « Pages » / échantillon au-delà du seuil ; absent ou `null` : rien à signaler. */
+  readonly etalonnage?: EtalonnageIndexation | null;
+  /** K5 : changements de motifs du dernier relevé quotidien ; `null`/absent = pas de relevé. */
+  readonly motifs?: { readonly nouveaux: number; readonly entrees: number } | null;
+  /**
+   * P-mesure-4 : alertes de valeur du dernier passage. `undefined` = fonction éteinte (aucun feu) ;
+   * `null` = illisible (le feu « Valeurs » dit « indisponible »).
+   */
+  readonly valeurs?: ReadonlyArray<{
+    readonly cle: string;
+    readonly titre: string;
+    readonly quoi: string;
+  }> | null;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -275,6 +307,9 @@ export const NON_VERIFIE_DEPENSES = "la dépense des IA ce mois-ci";
 export const NON_VERIFIE_PAGES_ABSENTES = "les pages absentes de Google";
 /** Préfixe d'identifiant des problèmes de dépense (`depense-<fournisseur>`). */
 export const PREFIXE_PROBLEME_DEPENSE = "depense-";
+/** Préfixe d'identifiant des problèmes de valeur (`valeur-<clé>`, P-mesure-4) et libellé « non lu » du feu. */
+export const PREFIXE_PROBLEME_VALEUR = "valeur-";
+export const NON_VERIFIE_VALEURS = "les valeurs du site (motifs, 404, gabarits)";
 
 export interface Probleme {
   readonly id: string;
@@ -320,6 +355,8 @@ export interface VueAujourdhui {
   /** Ce qui n'a pas pu être vérifié (jamais présenté comme « rien à signaler »). */
   readonly nonVerifie: ReadonlyArray<string>;
   readonly taches: Section<LigneTache>;
+  /** P-mesure-4 : vrai quand les alertes de valeur ont été lues (le feu « Valeurs » peut alors être vert). */
+  readonly valeursLues?: boolean;
 }
 
 const CHAMPS: Readonly<Record<string, string>> = {
@@ -528,6 +565,51 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     }
   }
 
+  // P-mesure-4 : alertes de valeur (motif d'exclusion, 404, gabarit) du dernier passage.
+  if (e.valeurs === null) nonVerifie.push(NON_VERIFIE_VALEURS);
+  for (const v of e.valeurs ?? []) {
+    problemes.push({
+      id: `${PREFIXE_PROBLEME_VALEUR}${v.cle}`,
+      gravite: "alerte",
+      titre: `${v.titre} : ${v.quoi}`,
+      quoiFaire:
+        "Comparez avec la dernière mise en ligne (l'intervalle de SHA est indiqué) puis demandez à votre développeur de vérifier le gabarit concerné.",
+      lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+    });
+  }
+
+  // Étalonnage : l'échantillon inspecté s'écarte de l'export « Pages » de plus de 10 points.
+  if (e.etalonnage) {
+    const { echantillon, importPages, ecartPoints } = e.etalonnage;
+    problemes.push({
+      id: "etalonnage",
+      titre: `Étalonnage : la part de pages indexées mesurée sur l'échantillon (${Math.round(echantillon.part)} %, ${echantillon.taille} pages) s'écarte de l'export « Pages » du ${importPages.jour} (${Math.round(importPages.part)} %) de ${Math.round(ecartPoints)} points.`,
+      quoiFaire:
+        "Ne vous fiez pas à la mesure d'échantillon seule : retenez l'export « Pages », et demandez à votre développeur d'élargir ou de réorienter l'échantillon inspecté.",
+      lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+    });
+  }
+
+  // Motifs d'exclusion (K5) : un nouveau motif ou une adresse indexable entrée en exclusion.
+  if (e.motifs && (e.motifs.nouveaux > 0 || e.motifs.entrees > 0)) {
+    const morceaux = [
+      e.motifs.nouveaux > 0
+        ? `${e.motifs.nouveaux} ${pluriel(e.motifs.nouveaux, "nouvelle raison", "nouvelles raisons")} de non-présence dans Google`
+        : null,
+      e.motifs.entrees > 0
+        ? `${e.motifs.entrees} ${pluriel(e.motifs.entrees, "page est sortie", "pages sont sorties")} de Google`
+        : null,
+    ].filter((x): x is string => x !== null);
+    problemes.push({
+      id: "motifs-changement",
+      gravite: "alerte",
+      titre: `${morceaux.join(" et ")} depuis le dernier relevé.`,
+      quoiFaire:
+        "Ouvrez « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+      lien: { onglet: "google", texte: "Voir les raisons" },
+    });
+  }
+
   // Dépense proche du plafond.
   if (e.depenses === null) {
     nonVerifie.push(NON_VERIFIE_DEPENSES);
@@ -562,5 +644,14 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         ? "Aucun problème repéré, mais certaines vérifications n'ont pas pu être faites (voir plus bas)."
         : "Tout va bien : aucun problème repéré.";
 
-  return { bilan, phraseBilan, faits, aValider, problemes, nonVerifie, taches: lignesTaches };
+  return {
+    bilan,
+    phraseBilan,
+    faits,
+    aValider,
+    problemes,
+    nonVerifie,
+    taches: lignesTaches,
+    ...(e.valeurs !== undefined ? { valeursLues: e.valeurs !== null } : {}),
+  };
 }

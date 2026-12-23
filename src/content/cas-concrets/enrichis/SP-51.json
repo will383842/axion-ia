@@ -1,0 +1,111 @@
+{
+  "id": "SP-51",
+  "requete_principale": "rapport client d'agence",
+  "titre_question": "Préparer le rapport client d'agence avec l'IA ?",
+  "meta_description": "Préparer le rapport client d'agence avec l'IA : chiffres réunis, écarts calculés, source manquante signalée et commentaire à compléter. Exemple fictif.",
+  "reponse_directe": "L'IA peut préparer le rapport client d'agence en réunissant les chiffres de vos outils et en proposant un commentaire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le chef de projet relit, ajoute sa lecture et envoie lui-même.",
+  "definition": "Un rapport client d'agence est le compte rendu périodique qui présente les chiffres des actions menées, explique leurs évolutions et propose la suite au client.",
+  "intertitres": {
+    "gain": "Consacrer son temps à l'analyse, pas aux captures",
+    "demonstration": "Le mois de septembre d'un client fictif",
+    "situation": "Des captures d'écran collées à la hâte",
+    "moyen": "Des outils au commentaire à compléter",
+    "conditions": "Quand un chiffre juste induit en erreur",
+    "validation": "Qui explique les résultats au client ?",
+    "questions": "Vos questions sur les bilans mensuels"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les chiffres exportés, calcule les écarts avec le mois précédent, signale les données absentes et propose un commentaire.",
+  "demonstration": {
+    "entree": [
+      "Boutique Lilas, client fictif. Août : 4 200 visites, 35 demandes de devis.",
+      "Septembre : 4 800 visites, 28 demandes de devis.",
+      "Publicité : 900 € HT en août, 900 € HT en septembre.",
+      "Lettre d'information : accès à l'outil perdu, aucun chiffre."
+    ],
+    "traitement": [
+      "Écart = chiffre de septembre moins chiffre d'août.",
+      "Une donnée absente reste vide et signalée.",
+      "Hausse : à commenter ; baisse : à vérifier ; écart nul : stable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bilan d'août à septembre pour la Boutique Lilas",
+      "colonnes": ["Indicateur", "Août", "Septembre", "Écart", "État"],
+      "lignes": [
+        ["Visites", "4 200", "4 800", "+600", "À commenter"],
+        ["Demandes de devis", "35", "28", "−7", "À vérifier"],
+        ["Publicité HT", "900 €", "900 €", "0 €", "Stable"],
+        ["Clics de la lettre", "Absent", "Absent", "Non calculé", "Source manquante"]
+      ]
+    },
+    "lecture": "Commentaire proposé : « En septembre, le site reçoit 600 visites de plus et 7 demandes de devis de moins, à budget publicitaire égal. » Le chef de projet cherche la cause avant l'envoi."
+  },
+  "prerequis": [
+    "Les accès aux outils de mesure de chaque client, à jour.",
+    "Les indicateurs choisis avec le client, définis en quelques mots.",
+    "Un chef de projet qui connaît les actions menées ce mois-là."
+  ],
+  "limites": [
+    "Un changement de réglage dans un outil peut créer un écart qui ne vient pas de vos actions.",
+    "Le commentaire proposé décrit des variations, mais ne sait pas ce qui s'est passé chez le client."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le commentaire proposé peut-il embellir un mauvais mois ?",
+      "reponse": "Le commentaire proposé est réglé pour décrire les baisses aussi clairement que les hausses. Il peut toutefois choisir une tournure trop favorable : comparez chaque phrase au tableau. Vous ajoutez ensuite l'explication connue et la suite proposée, avec vos propres mots."
+    },
+    {
+      "question": "Que se passe-t-il quand un outil ne répond plus ?",
+      "reponse": "Quand un outil ne répond plus, la ligne concernée est marquée comme manquante et aucun chiffre n'est estimé à sa place. Rétablissez l'accès ou exportez le fichier à la main. Si la donnée reste introuvable, dites-le au client dans le bilan."
+    },
+    {
+      "question": "Chaque client peut-il recevoir des indicateurs différents ?",
+      "reponse": "Chaque client peut recevoir ses propres indicateurs, choisis selon ses objectifs : visites, demandes, ventes ou inscriptions. La trame du document reste commune, ce qui facilite la relecture. Revoyez la liste quand une campagne change, pour ne pas commenter un chiffre devenu inutile."
+    },
+    {
+      "question": "Comment expliquer une hausse de visites sans plus de demandes ?",
+      "reponse": "Une hausse de visites sans plus de demandes s'examine page par page et source par source. Le trafic peut venir d'un article lu par curiosité, ou le formulaire peut mal fonctionner. Testez le formulaire avant de rédiger, puis présentez au client ce qui est établi."
+    },
+    {
+      "question": "Les captures d'écran restent-elles nécessaires ?",
+      "reponse": "Les captures d'écran restent utiles pour les outils qui n'exportent aucun fichier, ou pour montrer un visuel de campagne. Pour les autres, les chiffres sont repris directement. Contrôlez au début quelques valeurs dans l'outil d'origine, afin de vérifier la période et les filtres."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre indicateurs fictifs comparés d'août à septembre ; la baisse des demandes est mise en couleur.",
+    "legende": "Données fictives : plus de visites, mais moins de demandes de devis.",
+    "lignes": [
+      ["Visites", "+600"],
+      ["Demandes", "−7"],
+      ["Publicité HT", "0 €"],
+      ["Lettre", "Absent"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les chiffres du mois réunis et commentés pour chaque client",
+    "resume_court": "Les chiffres de chaque client sont rassemblés, les écarts calculés et un commentaire préparé, que le chef de projet complète.",
+    "ce_que_ca_change": "Le chef de projet part d'un tableau déjà rempli et d'un premier texte. Son attention va aux évolutions à expliquer et aux actions à proposer au client.",
+    "ligne_des_comptes": "Chiffre d'affaires, charges de personnel",
+    "situation_depart": "Le 2 du mois, un collaborateur ouvre quatre outils différents, puis colle des captures d'écran dans un document et écrit quelques lignes sous chacune. Quand une campagne urgente tombe, le bilan du client part tard, ou bien sans aucune analyse.",
+    "moyen": "Les chiffres sont repris des outils reliés ou de leurs exports, puis placés dans une trame propre au client. Les écarts sont calculés et commentés. Vous vérifiez, complétez et envoyez le document.",
+    "etapes": [
+      "Vous choisissez les indicateurs utiles à chaque client",
+      "La collecte et la trame sont réglées avec vous",
+      "Vous vérifiez les chiffres qui surprennent",
+      "Vous ajoutez votre lecture, puis envoyez"
+    ],
+    "validation_humaine": "Le chef de projet relit le commentaire et ajoute sa lecture avant envoi.",
+    "formation_associee": "Votre équipe apprend à commenter des chiffres déjà rassemblés."
+  },
+  "a_verifier_droit": null
+}

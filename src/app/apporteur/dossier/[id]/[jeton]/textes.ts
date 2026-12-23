@@ -2,13 +2,18 @@
 // seul endroit. Vouvoiement, phrases courtes, aucun numéro de téléphone, aucun délai
 // promis. « e‑mail » porte un trait d'union INSÉCABLE (U+2011).
 
+import {
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
+
 export const ADRESSE_CONTACT = "contact@axion-ia.com";
 
 export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"] as const;
 
 export const TEXTES = {
   marque: "Axion-IA.com",
-  surtitre: "Votre espace apporteur Axion IA",
+  surtitre: "Votre espace apporteur",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
   etapeNsur4: (n: number) => `Étape ${n} sur 4`,
   duree: "Environ 10 minutes · vous pouvez reprendre plus tard",
@@ -88,6 +93,7 @@ export const TEXTES = {
   // Étape 4
   contratTitre: "Votre contrat, rempli",
   telecharger: "Télécharger en PDF",
+  versionContrat: (v: string) => `Version ${v}`,
   apercuDe: (piece: string) => `Aperçu : ${piece}`,
   voirLePdf: "Voir le fichier envoyé (PDF)",
   caseCertifie: "Je certifie que :",
@@ -119,17 +125,16 @@ export const TEXTES = {
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",
   signeLigneVigilance: "Déposez ici les attestations que nous vous demandons.",
-  // Préavis de résiliation en cours (lot L1b) : information, aucune action demandée.
-  // `dernierJour` : le dernier jour du contrat (la veille de la prise d'effet).
-  preavisLigne: (dernierJour: string) =>
-    `Votre contrat prend fin le ${dernierJour} au soir. Jusqu'à cette date, vous pouvez continuer à nous présenter des entreprises.`,
+  // IMP-24 : « Fin du contrat : le 31/12/2026 (préavis de 30 jours). L'espace reste ouvert jusqu'à cette date. »
+  finDeContratLigne: (dernierJourCourt: string, preavis: boolean) =>
+    `${phraseFinDeContrat(dernierJourCourt, preavis)}${preavis ? ` ${PHRASE_ESPACE_OUVERT}` : ""} Jusqu'à cette date, vous pouvez continuer à nous présenter des entreprises.`,
   telechargerSigne: "Télécharger mon contrat signé (PDF)",
   connexionPerdue: "Connexion perdue : vos réponses sont conservées sur cet écran, réessayez.",
   etapeAnnonce: (n: number, nom: string) => `Étape ${n} sur 4 : ${nom}`,
   // Écran juste après la signature (2026-11-27) : trois points simples.
   ensuiteTitre: "Et ensuite ?",
   ensuite: [
-    "Axion IA contresigne votre contrat, vous recevez un e-mail.",
+    "Axion-IA.com contresigne votre contrat, vous recevez un e-mail.",
     "Vous retrouvez tous vos documents dans « Mes documents ».",
     "Vous pouvez présenter vos premières entreprises.",
   ],
@@ -152,6 +157,9 @@ export const TEXTES = {
   invalideLigne: "Écrivez-nous : nous vous renvoyons le bon.",
   nousEcrire: "Nous écrire",
   trop: "Trop d'essais depuis cette connexion. Réessayez dans quelques minutes.",
+  // Limiteur en panne : la personne n'a fait aucun essai de trop, on ne le lui reproche pas.
+  panne:
+    "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.",
   erreurTitre: "Un souci est survenu",
   erreurLigne:
     "Votre saisie enregistrée est conservée. Réessayez dans quelques minutes, ou écrivez à",

@@ -43,6 +43,7 @@ import {
 } from "@/lib/seo";
 import { dateRoute } from "@/lib/seo/fraicheur";
 import { INTERVENTION_TIERS, getTierById } from "@/content/pricing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -51,6 +52,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("methodologie", locale)) {
+    const { metaMethodologie2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("methodologie", await metaMethodologie2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/methodologie",
@@ -85,6 +91,11 @@ export default async function MethodologyPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("methodologie", locale)) {
+    const { CorpsMethodologie2027 } = await import("./_v2027/Corps");
+    return <CorpsMethodologie2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -413,7 +424,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "La méthode fonctionne-t-elle pour une TPE de 5 personnes ?",
           answer:
-            "Oui, avec le même niveau d'exigence que pour un grand groupe. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 suffit souvent à dégager 1 à 3 heures par jour.",
+            "Oui, avec le même niveau d'exigence que pour une PME structurée. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 suffit souvent à dégager 1 à 3 heures par jour.",
         },
         {
           id: "roi-absent",
@@ -475,7 +486,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "Does the method work for a 5-person business?",
           answer:
-            "Yes, with the same standard as for a large group. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone often frees up 1 to 3 hours a day.",
+            "Yes, with the same standard as for a multi-site organisation. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone often frees up 1 to 3 hours a day.",
         },
         {
           id: "roi-absent",
@@ -532,7 +543,7 @@ export default async function MethodologyPage({ params }: Props) {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Cta href="/audit" size="lg">
-                  {isFr ? "Voir les 4 niveaux d'audit" : "See the 4 audit levels"}
+                  {isFr ? "Voir les 2 niveaux d'audit" : "See the 2 audit levels"}
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Cta>
                 {CAS_CONCRETS_AFFICHES ? (
@@ -637,8 +648,8 @@ export default async function MethodologyPage({ params }: Props) {
         titleEm={isFr ? "cette méthode" : "method"}
         description={
           isFr
-            ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique ETI."
-            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic mid-cap audit."
+            ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique PME."
+            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic audit."
         }
       >
         <Container>

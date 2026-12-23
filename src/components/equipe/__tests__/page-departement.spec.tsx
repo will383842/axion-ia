@@ -3,11 +3,27 @@ import { render } from "@testing-library/react";
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 
-const lecture = vi.hoisted(() => ({ membres: [] as unknown[], erreur: null as Error | null }));
+const lecture = vi.hoisted(() => ({
+  membres: [] as unknown[],
+  erreur: null as Error | null,
+  provisoires: [] as Array<{ slug: string; prenom: string; ville: string | null }>,
+  generiques: [] as Array<{ slug: string; prenom: string }>,
+}));
 
 vi.mock("@/lib/equipe/collaborateurs", () => ({
   listPublishedMembers: () =>
     lecture.erreur ? Promise.reject(lecture.erreur) : Promise.resolve(lecture.membres),
+}));
+// D3 : la lecture réelle (interrupteurs, cache, base) est testée à part ; ici, ce qu'elle rend.
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireProvisoiresDuDepartement: async () => lecture.provisoires,
+  lireGeneriquesDuDepartement: async () => lecture.generiques,
+}));
+// Ce fichier garde l'ANCIENNE page (celle que rend la clé « departement » repassée à « ancienne ») ; la version 2027,
+// en ligne depuis l'allumage du lot 4, a ses propres tests dans `_v2027/__tests__`.
+vi.mock("@/lib/refonte/cles-a-creer", () => ({
+  pageACreerNouvelle: async () => false,
+  avecApercuACreer: (_cle: string, meta: unknown) => meta,
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({
@@ -100,6 +116,8 @@ async function rendre(region: string, code: string) {
 afterEach(() => {
   lecture.membres = [];
   lecture.erreur = null;
+  lecture.provisoires = [];
+  lecture.generiques = [];
 });
 
 describe("page département", () => {
@@ -167,6 +185,43 @@ describe("page département", () => {
       "Ille-et-Vilaine",
     ]);
     expect(fil.itemListElement[3]?.item).toMatch(/\/fr\/implantations\/bretagne\/departement\/35$/);
+  });
+
+  it("D3 : une page provisoire visible du département y figure (lien) et dans l'ItemList (LOCAL-4)", async () => {
+    lecture.membres = [membre("alice", "35")];
+    lecture.generiques = [
+      { slug: "carla-ille-et-vilaine", prenom: "Carla" },
+      { slug: "alice", prenom: "Alice" },
+    ];
+    lecture.provisoires = [
+      { slug: "carla-ille-et-vilaine", prenom: "Carla", ville: null },
+      { slug: "dora-rennes", prenom: "Dora", ville: "Rennes" },
+    ];
+    const r = await rendre("bretagne", "35");
+    const bloc = r.c.querySelector("[data-provisoires]");
+    expect(bloc).not.toBeNull();
+    expect(bloc?.querySelector('a[href="/equipe/carla-ille-et-vilaine"]')?.textContent).toBe(
+      "Carla",
+    );
+    expect(bloc?.querySelector('a[href="/equipe/dora-rennes"]')?.textContent).toBe("Dora, Rennes");
+    expect(r.texte).not.toMatch(/provisoire/i);
+    // Pages génériques visibles = indexables : dans la liste structurée, une adresse une seule fois.
+    const liste = r.ld.find((n) => n["@type"] === "ItemList") as {
+      numberOfItems: number;
+      itemListElement: Array<{ url: string }>;
+    };
+    expect(liste.numberOfItems).toBe(2);
+    expect(liste.itemListElement.map((e) => e.url.split("/equipe/")[1])).toEqual([
+      "alice",
+      "carla-ille-et-vilaine",
+    ]);
+  });
+
+  it("D3 : interrupteurs éteints (lecture vide) : aucune section, aucune trace", async () => {
+    lecture.membres = [membre("alice", "35")];
+    const r = await rendre("bretagne", "35");
+    expect(r.c.querySelector("[data-provisoires]")).toBeNull();
+    expect(r.texte).not.toMatch(/rejoint l(’|')équipe récemment/);
   });
 
   it("département inconnu ou mauvaise région : 404", async () => {

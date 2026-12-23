@@ -57,6 +57,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/content-gen/providers/blog-claude-ledger.ts",
       "src/server/content-gen/plan-365/plan-365-io.ts",
       "src/server/seo-pilotage/alertes/tache.ts",
+      // F159 : plafond de coût PAR JOB (cumul d'un seul job avant un appel payant), pas un chiffre affiché.
+      "src/server/content-gen/providers/plafond-job.ts",
     ],
   },
   {
@@ -85,14 +87,24 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // V2-4 (plan K) : l'inventaire des adresses connues. Canonique : K6, `lecture-unique/inventaire.ts`.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
-    canoniques: ["src/server/seo-pilotage/lecture-unique/inventaire.ts"],
+    // K5 : le compte quotidien des motifs (groupBy par code et famille, adresses entrées en exclusion).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/inventaire.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {
-    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canoniques : K5 (`lecture-unique/motifs.ts`, `motifs/compte-jour.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
-    canoniques: [],
+    // P-mesure-6 : l'export « Pages » (série csv indexe / non_indexe) sert à étalonner l'échantillon.
+    // K5 : la lecture unique (90 jours, console) et le compte quotidien (historique de la veille, 28 jours).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts",
+      "src/server/seo-pilotage/lecture-unique/motifs.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {
@@ -154,8 +166,11 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   {
     nom: "dépenses de l'équipe SEO (SQL brut FROM seo_equipe_depenses)",
     re: /FROM\s+"?seo_equipe_depenses"?/,
-    // L8 : l'affichage. (L6 ajoute `equipe/depense/cumuls.ts`, les cumuls de la garde sous verrou.)
-    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    // L6 : les cumuls de la garde sous verrou ; L8 : l'affichage.
+    canoniques: [
+      "src/server/seo-pilotage/equipe/depense/cumuls.ts",
+      "src/server/seo-pilotage/lecture-unique/depenses.ts",
+    ],
     dette: [],
   },
   {

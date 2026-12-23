@@ -190,7 +190,10 @@ describe("registre (SIREN)", () => {
 describe("état « en_apercu »", () => {
   it("la requête de l'écran ne demande que « a_valider » : une fiche en aperçu n'apparaît pas", async () => {
     await rendre({});
-    expect(m.membres.mock.calls[0]![0].where).toEqual({ status: "a_valider" });
+    expect(m.membres.mock.calls[0]![0].where).toEqual({
+      status: "a_valider",
+      erasureRequestedAt: null,
+    });
   });
 });
 

@@ -8,6 +8,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
@@ -32,6 +33,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, ville } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const name = prettify(ville);
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    return avecApercu(
+      "avis-facette",
+      await metaFacette2027({
+        path: `/avis/ville/${ville}`,
+        title: `Avis clients Axion-IA.com à ${name}`,
+        description: `Retours d'expérience de clients Axion-IA.com à ${name} : audit, formation, mise en place et accompagnement IA.`,
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/avis/ville/${ville}`,
@@ -59,6 +71,22 @@ export default async function AvisVilleFacetPage({ params }: Props) {
   if (reviews.total < FACET_MIN_COUNT) notFound();
 
   const name = reviews.items[0]?.cityName ?? prettify(ville);
+
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    return (
+      <CorpsFacette2027
+        genre="ville"
+        etiquette="Avis par ville"
+        titre={{ avant: "Avis clients à ", accent: name }}
+        intro={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
+        nom={name}
+        chemin={`/avis/ville/${ville}`}
+        avis={reviews.items}
+        total={reviews.total}
+      />
+    );
+  }
 
   return (
     <>

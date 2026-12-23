@@ -49,7 +49,7 @@ export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Étoile-sur-Rhône et sud Valence ?",
-      a: "Oui, Axion-IA.com intervient à Étoile-sur-Rhône et dans tout le sud-Valence (Beauvallon, Montoison, Livron-sur-Drôme, Loriol), sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Étoile-sur-Rhône et dans tout le sud-Valence (Beauvallon, Montoison, Livron-sur-Drôme, Loriol), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires Valence Romans Agglo ?",
@@ -65,7 +65,7 @@ export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Étoile-sur-Rhône ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Étoile-sur-Rhône, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Étoile-sur-Rhône, comme partout en France.",
     },
   ],
 };

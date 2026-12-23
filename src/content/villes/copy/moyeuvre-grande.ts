@@ -65,7 +65,7 @@ export const MOYEUVRE_GRANDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Moyeuvre-Grande ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Axion IA intervient partout en France, dans vos locaux.",
     },
   ],
 };

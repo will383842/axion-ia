@@ -1,13 +1,14 @@
 "use client";
 // use-client: qualification (choix du palier) et versement confirmé, avec retour sans recharger.
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import {
   marquerVerseAction,
   qualifierCommissionAction,
   type EtatActionCommission,
 } from "@/features/apporteurs-reseau/actions-commissions";
+import { parseMontantCents } from "@/features/apporteurs-reseau/montant-vire";
 
 const INITIAL: EtatActionCommission = { etat: "initial" };
 
@@ -79,6 +80,10 @@ export function VerserForm({
   apporteurId,
   numero,
   montant,
+  attenduCents,
+  echeance,
+  echeanceDepassee = false,
+  siren,
   fin4Exigee = false,
   compteFin4 = null,
   precedentFin4 = null,
@@ -86,6 +91,13 @@ export function VerserForm({
   apporteurId: string;
   numero: string;
   montant: string;
+  /** IMP-22 : montant dû en centimes ; le « Montant viré » saisi doit lui être égal. */
+  attenduCents: number;
+  /** IMP-22 : date limite déjà formatée (30 jours après l'encaissement). */
+  echeance: string;
+  echeanceDepassee?: boolean;
+  /** IMP-22 : SIREN de la fiche (null = aucun virement). */
+  siren: string | null;
   /** Lot 7 : les quatre derniers caractères lus sur le RIB ouvert sont demandés (interrupteur allumé ou choix du compte). */
   fin4Exigee?: boolean;
   compteFin4?: string | null;
@@ -93,20 +105,58 @@ export function VerserForm({
   precedentFin4?: string | null;
 }) {
   const [etat, action, enCours] = useActionState(marquerVerseAction, INITIAL);
+  const [fin4, setFin4] = useState("");
+  const [compte, setCompte] = useState("");
+  const [coche, setCoche] = useState(false);
+  const [vire, setVire] = useState("");
   if (etat.etat === "ok") return <Retour etat={etat} />;
+  const pret =
+    !!siren &&
+    coche &&
+    (!fin4Exigee || /^[A-Za-z0-9]{4}$/.test(fin4)) &&
+    (!precedentFin4 || compte !== "") &&
+    parseMontantCents(vire) === attenduCents;
   return (
-    <form action={action} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+    <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
       <input type="hidden" name="apporteurId" value={apporteurId} />
       <input type="hidden" name="numero" value={numero} />
+      <input type="hidden" name="attenduCents" value={attenduCents} />
+      <h4 className="font-medium">Virement fait ?</h4>
+      <p className="text-[length:var(--text-admin-sm)]">
+        Montant dû : <strong>{montant}</strong> · à verser avant le {echeance} (30 jours après
+        l&apos;encaissement){echeanceDepassee ? " (dépassée)" : ""}
+      </p>
+      <p
+        className="text-[length:var(--text-admin-sm)]"
+        style={siren ? undefined : { color: "var(--color-admin-destructive)" }}
+      >
+        {siren
+          ? `SIREN ${siren.replace(/(\d{3})(?=\d)/g, "$1 ")} (vérifié à la signature)`
+          : "SIREN manquant : aucun virement."}
+      </p>
       {precedentFin4 ? (
         <fieldset className="text-[length:var(--text-admin-sm)]">
           <legend>Sur quel compte ce virement est-il parti ?</legend>
           <label className="mr-[var(--space-admin-3)] inline-flex items-center gap-[var(--space-admin-2)]">
-            <input type="radio" name="compte" value="actuel" required />
+            <input
+              type="radio"
+              name="compte"
+              value="actuel"
+              checked={compte === "actuel"}
+              required
+              onChange={() => setCompte("actuel")}
+            />
             Compte actuel (se termine par {compteFin4 ?? "?"})
           </label>
           <label className="inline-flex items-center gap-[var(--space-admin-2)]">
-            <input type="radio" name="compte" value="precedent" required />
+            <input
+              type="radio"
+              name="compte"
+              value="precedent"
+              checked={compte === "precedent"}
+              required
+              onChange={() => setCompte("precedent")}
+            />
             Compte précédent (se termine par {precedentFin4})
           </label>
         </fieldset>
@@ -124,16 +174,46 @@ export function VerserForm({
             autoComplete="off"
             className="admin-input"
             style={{ width: "5rem" }}
+            value={fin4}
+            onChange={(e) => setFin4(e.target.value)}
           />
         </label>
       ) : null}
       <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-        <input type="checkbox" name="confirmer" value="oui" required />
+        Montant viré (€)
+        <input
+          type="text"
+          name="montantVire"
+          inputMode="decimal"
+          required
+          autoComplete="off"
+          className="admin-input"
+          style={{ width: "8rem" }}
+          value={vire}
+          onChange={(e) => setVire(e.target.value)}
+        />
+      </label>
+      <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+        <input
+          type="checkbox"
+          name="confirmer"
+          value="oui"
+          required
+          checked={coche}
+          onChange={(e) => setCoche(e.target.checked)}
+        />
         Virement de {montant} fait
       </label>
-      <button type="submit" className="admin-button" disabled={enCours}>
-        {enCours ? "…" : "Virement fait"}
-      </button>
+      <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+        <button type="submit" className="admin-button" disabled={!pret || enCours}>
+          {enCours ? "…" : "Confirmer : virement fait"}
+        </button>
+        {pret ? null : (
+          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+            Le bouton reste fermé tant que les gardes ne sont pas remplies.
+          </span>
+        )}
+      </div>
       <Retour etat={etat} />
     </form>
   );

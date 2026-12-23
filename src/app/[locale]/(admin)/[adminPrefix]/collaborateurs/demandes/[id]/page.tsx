@@ -10,12 +10,14 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { BlocAppel } from "@/components/admin/collaborateurs/BlocAppel";
 import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
 import {
   lireAffectationDeLaDemande,
   lireCollaborateursAffectables,
 } from "@/features/apporteurs-reseau/affectations-console";
 import { peutEngager } from "@/server/auth/habilitations";
+import { lireBlocAppel } from "@/server/equipe/demandes/bloc-appel";
 import { hhMm, jjmm, lireDemande } from "@/server/equipe/demandes/console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
@@ -55,10 +57,20 @@ export default async function FicheDemandePage({
       ].sort((a, b) => a.quand.getTime() - b.quand.getTime())
     : fiche.journal;
   const peutAffecter =
-    !affectation &&
     peutEngager(acces.role, "affecter_de_force") &&
     (await interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false));
-  const collaborateurs = peutAffecter ? await lireCollaborateursAffectables().catch(() => []) : [];
+  const collaborateurs =
+    peutAffecter && !affectation ? await lireCollaborateursAffectables().catch(() => []) : [];
+
+  // Bloc « Appel » (#appel) : même garde d'accès que la fiche ; rien n'est lu si l'interrupteur est éteint.
+  const blocAppelOuvert = await interrupteurEquipeActif(CLES_EQUIPE.consoleAppels).catch(
+    () => false,
+  );
+  const blocAppel = blocAppelOuvert ? await lireBlocAppel(id).catch(() => null) : null;
+  // La question à l'apporteur part par e-mail : son bouton suit l'interrupteur des e-mails de suivi.
+  const questionOuverte =
+    blocAppel !== null &&
+    (await interrupteurEquipeActif(CLES_EQUIPE.emailsDemandeAppel).catch(() => false));
 
   return (
     <AdminPageShell width="wide">
@@ -74,6 +86,8 @@ export default async function FicheDemandePage({
           Voir la demande
         </Link>
       </p>
+
+      {fiche.quiAppelle ? <p className="mb-6 font-medium">{fiche.quiAppelle}</p> : null}
 
       <section className="mb-6">
         <h2 className="mb-2 text-lg font-semibold">Message de l&apos;entreprise</h2>
@@ -91,16 +105,26 @@ export default async function FicheDemandePage({
         </ul>
       </section>
 
-      {peutAffecter && collaborateurs.length > 0 ? (
-        <section className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold">Attribuer cette entreprise</h2>
-          <AffecterDeForce
-            collaborateurs={collaborateurs}
-            {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
-            {...(fiche.siret ? { siret: fiche.siret } : {})}
-            demandeId={id}
-          />
-        </section>
+      {blocAppelOuvert ? (
+        blocAppel ? (
+          <BlocAppel donnees={blocAppel} role={acces.role} questionOuverte={questionOuverte} />
+        ) : (
+          <section id="appel" className="mb-6">
+            <h2 className="mb-2 text-lg font-semibold">Appel</h2>
+            <p role="alert">Le journal des appels n&apos;a pas pu être lu. Rechargez la page.</p>
+          </section>
+        )
+      ) : null}
+
+      {peutAffecter && (affectation || collaborateurs.length > 0) ? (
+        <AffecterDeForce
+          enTete="Attribuer cette entreprise"
+          dejaAttribuee={Boolean(affectation)}
+          collaborateurs={collaborateurs}
+          {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
+          {...(fiche.siret ? { siret: fiche.siret } : {})}
+          demandeId={id}
+        />
       ) : null}
 
       <section>

@@ -2,6 +2,7 @@
 // Sans `server-only` : tourne dans le worker. Aucun prénom, aucun slug dans la table, l'alerte ni le journal.
 import { alerteInterne } from "@/features/apporteurs-reseau/alerte-interne";
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { ficheDepuisMembre, type MembrePublic } from "./depuis-membre";
 import { visibiliteGoogle } from "./donnees/visibilite-google";
@@ -139,6 +140,8 @@ export async function controlerPagesPubliees(
       },
     });
     const base = siteUrl();
+    // État du logo lu UNE fois : la même adresse de photo que celle servie par la page.
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
     let plan: string | null | undefined; // undefined = pas encore lu ; null = indisponible
     const lirePlan = async (): Promise<string | null> => {
       if (plan !== undefined) return plan;
@@ -177,7 +180,7 @@ export async function controlerPagesPubliees(
           if (p === null) indisponible = true;
           else planDuSiteOk = p.includes(`<loc>${url}</loc>`);
         }
-        const photo = ficheDepuisMembre(m as unknown as MembrePublic).fiche.photo;
+        const photo = ficheDepuisMembre(m as unknown as MembrePublic, { logoPhoto }).fiche.photo;
         if (photo) {
           const src = /^https?:/i.test(photo.src) ? photo.src : `${base}${photo.src}`;
           const rp = await lire(deps.fetch, src);

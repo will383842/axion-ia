@@ -128,6 +128,7 @@ import {
   interrupteurBlogClaude,
 } from "../blog-claude";
 import { __resetAlerteBlogClaudeMemoire } from "../anthropic-credit-alert";
+import { __resetAlertesPlafondMemoire } from "../blog-claude-alertes-plafond";
 
 const REQ: GenerationRequest = {
   jobId: "job1",
@@ -176,6 +177,7 @@ const REPONSE = {
 };
 
 beforeEach(() => {
+  __resetAlertesPlafondMemoire();
   sdk.mockReset();
   notifyMock.mockReset();
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
@@ -228,7 +230,7 @@ describe("plafonds invalides = refus avant tout appel", () => {
     ["-1", -1],
     ["0", 0],
     ["absent", undefined],
-    ["au-dessus de la borne dure (21)", 21],
+    ["au-dessus de la borne dure (100,01)", 100.01],
   ])("plafond du jour %s", async (_n, v) => {
     reg.config = configOk({ blog_claude_daily_cap_usd: v });
     await expect(genererTexteBlogClaude(REQ, "ecriture")).rejects.toMatchObject({
@@ -237,7 +239,7 @@ describe("plafonds invalides = refus avant tout appel", () => {
     expect(sdk).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(0);
   });
-  it.each(["5", "abc", null, Infinity, -1, 0, 301])("plafond du mois blog %j", async (v) => {
+  it.each(["5", "abc", null, Infinity, -1, 0, 1000.01])("plafond du mois blog %j", async (v) => {
     reg.config = configOk({ blog_claude_monthly_cap_usd: v });
     await expect(genererTexteBlogClaude(REQ, "ecriture")).rejects.toMatchObject({
       code: "config_invalide",
@@ -458,10 +460,7 @@ describe("seuils 80 % / 100 %", () => {
     expect(sdk).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(0);
     expect(notifyMock).toHaveBeenCalledTimes(1);
-    expect(notifyMock.mock.calls[0]![0]).toMatchObject({
-      category: "MONITORING_ALERT",
-      dedupTtlSec: 6 * 3600,
-    });
+    expect(notifyMock.mock.calls[0]![0]).toMatchObject({ category: "MONITORING_ALERT" });
   });
   it("80 % du jour : appel autorisé + alerte", async () => {
     reg.totaux = [1.7, 3];

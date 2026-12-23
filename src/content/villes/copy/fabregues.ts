@@ -49,7 +49,7 @@ export const FABREGUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fabrègues ?",
-      a: "Oui, Axion-IA.com intervient à Fabrègues et dans les communes limitrophes : Pignan, Cournonsec, Cournonterral, Gigean, Mireval, Saussan, Saint-Jean-de-Védas, Vic-la-Gardiole, Villeneuve-lès-Maguelone. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Fabrègues et dans les communes limitrophes : Pignan, Cournonsec, Cournonterral, Gigean, Mireval, Saussan, Saint-Jean-de-Védas, Vic-la-Gardiole, Villeneuve-lès-Maguelone. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous des audits IA pour les PME de logistique ?",

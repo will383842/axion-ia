@@ -117,7 +117,7 @@ export const FICHE_TOULON: FicheLocale = {
       "À Toulon, l’Urssaf recense 4 030 établissements employeurs privés et 35 146 salariés au 31 décembre 2025. Le commerce devance ici les activités scientifiques et techniques (750 contre 726). La part privée de l’administration, de l’enseignement et de la santé, avec 548 établissements, emploie 10 224 salariés, plus du double du commerce. L’hébergement-restauration suit avec 519 établissements, loin devant l’information et la communication (80).",
     ecosysteme:
       "La mer donne son ton à l’écosystème : le Pôle Mer Méditerranée soutient les projets de l’économie maritime et littorale. Pour se former, on y trouve l’Université de Toulon et ISEN Méditerranée, école d’ingénieurs du numérique qui a aussi un site à Marseille. Nous ne mentionnons aucune société privée ; ces trois noms sont des balises, sans engagement entre eux et nous.",
-    zone: "La métropole Toulon-Provence-Méditerranée rassemble 12 communes et 450 549 habitants : Carqueiranne, Hyères, La Crau, La Garde, La Seyne-sur-Mer, entre autres. L’intervention a lieu chez le client, qu’il se trouve sur le port, en zone d’activité ou en bordure de littoral. Nous ne possédons aucun bureau varois ; un échange vidéo de 45 minutes, gratuit, précède toute décision.",
+    zone: "La métropole Toulon-Provence-Méditerranée rassemble 12 communes et 450 549 habitants : Carqueiranne, Hyères, La Crau, La Garde, La Seyne-sur-Mer, entre autres. L’intervention a lieu chez le client, qu’il se trouve sur le port, en zone d’activité ou en bordure de littoral. Nous ne possédons aucun bureau varois ; un échange vidéo, gratuit, précède toute décision.",
   },
   faqLocale: [
     {
@@ -126,7 +126,7 @@ export const FICHE_TOULON: FicheLocale = {
     },
     {
       q: "Est-ce possible à Hyères ou à La Seyne-sur-Mer ?",
-      a: "Ces deux communes, comme La Garde, La Crau et Carqueiranne, appartiennent aux 12 de la métropole toulonnaise et sont donc concernées. Personne ne vous demande de vous rendre dans une agence : il n’y en a aucune dans le Var. L’adresse et la date sortent du premier échange vidéo gratuit de 45 minutes.",
+      a: "Ces deux communes, comme La Garde, La Crau et Carqueiranne, appartiennent aux 12 de la métropole toulonnaise et sont donc concernées. Personne ne vous demande de vous rendre dans une agence : il n’y en a aucune dans le Var. L’adresse et la date sortent du premier échange vidéo gratuit.",
     },
     {
       q: "Que dit-on de l’économie maritime à Toulon ?",
@@ -158,7 +158,7 @@ export const FICHE_TOULON: FicheLocale = {
       },
       {
         texte:
-          "Hors de Toulon, deux repères du territoire. L’appellation Bandol (AOC) couvre huit communes varoises, dont Ollioules, et fait du mourvèdre son cépage phare, de 50 à 95 % de l’encépagement des rouges. À Hyères, commune de la métropole, les salins des Pesquiers appartiennent au Conservatoire du littoral depuis 2001 et sont gérés par la Métropole TPM, dont l’équipe récolte à la main la fleur de sel offerte lors de la Fête du sel.",
+          "Hors de Toulon, deux repères du territoire. L’appellation Bandol (AOC) couvre huit communes varoises, dont Ollioules, et fait du mourvèdre son cépage phare, de 50 à 95 % de l’encépagement des rouges. À Hyères, commune de la métropole, les salins des Pesquiers appartiennent au Conservatoire du littoral depuis 2001 et sont gérés par la Métropole TPM, dont l’équipe récolte à la main la fleur de sel distribuée lors de la Fête du sel.",
         sources: [
           "https://www.inao.gouv.fr/node/32983/printable/pdf",
           "https://extranet.inao.gouv.fr/fichier/PNO2024AOPBandol.pdf",

@@ -36,8 +36,8 @@ export const SARCELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services.",
+      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Sarcelles pour automatiser devis, relances clients et suivi administratif — code custom, pas de no-code.",
@@ -240,7 +240,7 @@ export const SARCELLES_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Garges-lès-Gonesse, Villiers-le-Bel et Saint-Brice-sous-Forêt, autour de Sarcelles ?",
-      a: "Oui, nous intervenons dans les communes limitrophes de Sarcelles : Garges-lès-Gonesse, Villiers-le-Bel, Arnouville, Saint-Brice-sous-Forêt, Groslay, Montmagny, Écouen, Stains et Saint-Denis. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, nous intervenons dans les communes limitrophes de Sarcelles : Garges-lès-Gonesse, Villiers-le-Bel, Arnouville, Saint-Brice-sous-Forêt, Groslay, Montmagny, Écouen, Stains et Saint-Denis. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Sarcelles ?",

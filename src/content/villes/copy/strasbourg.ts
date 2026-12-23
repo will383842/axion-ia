@@ -28,7 +28,7 @@ import type { VilleCopy } from "./types";
 
 export const STRASBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Strasbourg abrite les institutions européennes (Parlement, Conseil de l'Europe, CEDH), un pôle biotech de rang mondial (Alsace BioValley, Parc d'Innovation d'Illkirch) et un tissu transfrontalier unique France-Allemagne-Suisse. Axion-IA.com y intervient sur site auprès des TPE, PME, ETI et grandes organisations strasbourgeoises.",
+    "Strasbourg abrite les institutions européennes (Parlement, Conseil de l'Europe, CEDH), un pôle biotech de rang mondial (Alsace BioValley, Parc d'Innovation d'Illkirch) et un tissu transfrontalier unique France-Allemagne-Suisse. Axion-IA.com peut y intervenir sur site auprès des entreprises, ETI et grandes organisations strasbourgeoises.",
   pitchEn:
     "Strasbourg hosts Europe's key institutions (European Parliament, Council of Europe, ECHR), a world-class biotech cluster (Alsace BioValley, Illkirch Innovation Park) and a unique France-Germany-Switzerland cross-border ecosystem. Axion-IA.com delivers on site to Strasbourg micro-businesses, SMEs, mid-caps and large organisations.",
 
@@ -50,15 +50,15 @@ export const STRASBOURG_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Strasbourg: individual coaching for executives and managers from European institutions, PII biotech firms and Eurométropole industrial mid-caps. Confidential sessions on-site (Wacken, Presqu'île, Illkirch) or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour institutions européennes, biotech Alsace BioValley et ETI industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for European institutions, Alsace BioValley biotech firms and Strasbourg industrial mid-caps — FR/DE/EN multilingual site, biotech business portal, dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour institutions européennes, biotech Alsace BioValley et ETI industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for European institutions, Alsace BioValley biotech firms and Strasbourg industrial mid-caps — FR/DE/EN multilingual site, biotech business portal, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Strasbourg (67) sur site, de la Presqu'île européenne au Parc d'Innovation d'Illkirch en passant par le Quartier Wacken-Europe. Nous accompagnons les TPE, PME, ETI et grandes organisations strasbourgeoises — institutions européennes, biotech Alsace BioValley, groupes industriels (Hager, Schmidt, Kronenbourg), médias (ARTE) et Crédit Mutuel — sur leurs cas IA opérationnels. Diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Strasbourg (67) dans vos locaux, de la Presqu'île européenne au Parc d'Innovation d'Illkirch en passant par le Quartier Wacken-Europe. Nous accompagnons les entreprises, ETI et grandes organisations strasbourgeoises — institutions européennes, biotech Alsace BioValley, groupes industriels, médias et banque-assurance — sur leurs cas IA opérationnels. Diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Strasbourg (67) on site, from the European Peninsula to the Illkirch Innovation Park and the Wacken-Europe Business District. We support Strasbourg micro-businesses, SMEs, mid-caps and large organisations — European institutions, Alsace BioValley biotech, industrial groups (Hager, Schmidt, Kronenbourg), media (ARTE) and Crédit Mutuel — on their operational AI use cases. Costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Strasbourg (67) at your premises, from the European Peninsula to the Illkirch Innovation Park and the Wacken-Europe Business District. We support Strasbourg micro-businesses, SMEs, mid-caps and large organisations — European institutions, Alsace BioValley biotech, industrial groups, media and banking-insurance — on their operational AI use cases. Costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "institutions EU, biotech & frontalier",
 
@@ -87,7 +87,7 @@ export const STRASBOURG_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE strasbourgeoises aux institutions européennes du Wacken et aux groupes industriels de l'Eurométropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit s'adresse aux TPE et PME strasbourgeoises, aux associations et aux collectivités de l'Eurométropole.",
         whyHere: [
           "Strasbourg est une place atypique : tissu institutionnel dense (Parlement européen, Conseil de l'Europe, CEDH, INSP ex-ENA) coexistant avec un secteur privé B2B très actif — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle biotech-santé de rang mondial : Alsace BioValley, Parc d'Innovation d'Illkirch (PII), IGBMC, Eli Lilly, IRCAD — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
@@ -126,13 +126,13 @@ export const STRASBOURG_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petites structures strasbourgeoises jusqu'à une dizaine de collaborateurs — cabinets, agences, startups deeptech en amorçage.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles (fournisseurs Hager, sous-traitants logistique), les cabinets spécialisés et les scale-ups French Tech Alsace de quelques dizaines à 250 collaborateurs.",
           },
@@ -152,7 +152,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Strasbourg ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme lors du brief de cadrage initial.",
+            a: "Votre secteur compte beaucoup : une PME de la biotech, une association installée près des institutions européennes et un producteur viticole ont des processus très différents à faire étudier. Leur nombre compte aussi. Nous fixons avec vous la durée lors du brief de cadrage initial, avant de commencer l'audit.",
           },
           {
             q: "Pouvez-vous auditer une organisation soumise au droit européen ou à des données réglementées ?",
@@ -179,7 +179,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande — point particulièrement important pour les organisations strasbourgeoises opérant dans un cadre juridique européen. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Strasbourg organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Strasbourg micro-businesses to European institutions at Wacken and Eurométropole industrial groups.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Strasbourg organisation and quantifies the 12-24 month return on investment. On quote, the audit is for Strasbourg micro-businesses and SMEs, associations and local authorities in the Eurométropole.",
         whyHere: [
           "Strasbourg is an atypical location: dense institutional fabric (European Parliament, Council of Europe, ECHR, INSP ex-ENA) coexisting with a very active private B2B sector — each organisation type has its own AI cases, which we master.",
           "World-class biotech-health cluster: Alsace BioValley, Illkirch Innovation Park (PII), IGBMC, Eli Lilly, IRCAD — an R&D-intense sector where AI accelerates document management, clinical data analysis and regulatory watch.",
@@ -218,13 +218,13 @@ export const STRASBOURG_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Strasbourg freelancers, micro-firms and small structures up to about ten staff — firms, agencies, early-stage deeptech startups.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial SMEs (Hager suppliers, logistics sub-contractors), specialist firms and French Tech Alsace scale-ups from a few dozen to 250 staff.",
           },
@@ -244,7 +244,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Strasbourg?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "Your sector matters a great deal: a biotech SME, an association based near the European institutions and a wine producer have very different processes to study. Their number matters too. We set the duration with you at the initial framing brief, before starting the audit.",
           },
           {
             q: "Can you audit an organisation subject to European law or regulated data?",
@@ -276,10 +276,10 @@ export const STRASBOURG_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Strasbourg se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel.",
         whyHere: [
-          "Nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons partout en France, dans vos locaux.",
           "Tous les secteurs du bassin strasbourgeois couverts en présentiel : Wacken-Europe, Presqu'île, Parc d'Innovation d'Illkirch (PII), Espace Européen de l'Entreprise à Schiltigheim, Port du Rhin, communes de l'Eurométropole.",
           "Dimension bilingue FR/DE gérée nativement : pour les équipes franco-allemandes de l'Eurodistrict, les démos et ateliers peuvent être conduits en français, en allemand ou en mode mixte selon les participants.",
-          "Le format collectif (1 journée) est calibré pour les TPE, PME et ETI industrielles, biotech et de services strasbourgeoises jusqu'à une centaine de collaborateurs.",
+          "Le format collectif (1 journée) est calibré pour les entreprises et ETI industrielles, biotech et de services strasbourgeoises jusqu'à une centaine de collaborateurs.",
           "Le format Conférence convient aux plénières d'entreprise : salles CIARUS, Palais des Congrès de Strasbourg, espaces Parc Expo du Wacken.",
           "Vocabulaire ajusté à votre secteur dominant : institutions et droit européen, biotech et R&D, industrie et domotique, banque-assurance, médias. Aucune session générique recyclée.",
         ],
@@ -368,7 +368,7 @@ export const STRASBOURG_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Strasbourg come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
         whyHere: [
-          "Axion-IA.com works anywhere in France, including Strasbourg, on site or remotely.",
+          "Axion-IA.com works anywhere in France, including Strasbourg, at your premises.",
           "All Strasbourg basin sectors covered in person: Wacken-Europe, Presqu'île, Illkirch Innovation Park (PII), Espace Européen de l'Entreprise in Schiltigheim, Port du Rhin, Eurométropole communes.",
           "FR/DE bilingualism natively handled: for Franco-German teams in the Eurodistrict, demos and workshops can be conducted in French, German or mixed mode per participants.",
           "The one-day format is calibrated for Strasbourg industrial, biotech and service SMEs and mid-caps up to about a hundred staff.",
@@ -528,7 +528,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions strasbourgeoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions strasbourgeoises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -649,7 +649,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
+              "Un premier échange (à distance ou en présentiel à Strasbourg) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur et votre langue de travail dominante. Pour les profils des institutions européennes, nous précisons en amont les contraintes de confidentialité et d'accès.",
           },
           {
             step: "Séances sur mesure dans votre contexte",
@@ -734,7 +734,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           "The trilingual FR/DE/EN dimension of the Eurodistrict makes Strasbourg a special case: we conduct sessions in the executive's working language, including bilingual mode for Franco-German profiles in the Strasbourg-Ortenau Eurodistrict.",
           "European institutions and international bodies (Parliament, Council of Europe, INSP ex-ENA) employ senior staff subject to strong confidentiality constraints — our 1-to-1 coaching addresses exactly this need for discreet support.",
           "PII biotech SME and mid-cap leaders (Alsace BioValley, Eli Lilly, IRCAD) need to integrate AI without exposing clinical or R&D data — our sovereign and confidential approach is calibrated for these constraints.",
-          "Axion-IA.com works anywhere in France, including Strasbourg, on site or remotely.",
+          "Axion-IA.com works anywhere in France, including Strasbourg, at your premises.",
           "No group dynamics: you progress at your own pace, on your real questions, in your working language, without adapting to a collective level that is not yours.",
         ],
         methodology: [

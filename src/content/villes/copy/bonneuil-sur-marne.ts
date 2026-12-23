@@ -49,7 +49,7 @@ export const BONNEUIL_SUR_MARNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bonneuil-sur-Marne et sud-est Val-de-Marne ?",
-      a: "Oui. Nous intervenons sur place à Bonneuil-sur-Marne et dans tout le sud-est du Val-de-Marne (Créteil, Sucy-en-Brie, Valenton, Limeil-Brévannes), comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Bonneuil-sur-Marne et dans tout le sud-est du Val-de-Marne (Créteil, Sucy-en-Brie, Valenton, Limeil-Brévannes), comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique du port fluvial ?",
@@ -61,7 +61,7 @@ export const BONNEUIL_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE artisans et PME BTP ?",
-      a: "Oui, diagnostic IA adapté aux artisans BTP et PME de la zone industrielle : automatisation devis, planning chantiers, gestion sous-traitants, facturation, suivi de flotte véhicules.",
+      a: "Oui, audit IA adapté aux artisans BTP et PME de la zone industrielle : automatisation devis, planning chantiers, gestion sous-traitants, facturation, suivi de flotte véhicules.",
     },
     {
       q: "Comment se déroule un coaching 1-to-1 à Bonneuil-sur-Marne ?",

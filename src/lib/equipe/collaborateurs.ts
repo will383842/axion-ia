@@ -7,18 +7,17 @@
  * hors demande d'effacement. Aucun contact (e-mail chiffré, hash, jeton de retrait, note de preuve).
  */
 import { prisma } from "@/lib/prisma";
+import { baseAbsente } from "./base-absente";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
+import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
+import { debutFenetreNouvelArrivant, estNouvelArrivant } from "./nouvel-arrivant";
+import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
-
-/** Test identique à `src/lib/cities.ts`. */
-export function isStubDatabase(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
-}
 
 const SELECT_PUBLIC = {
   // Lu pour retrouver la similarité de la fiche seulement ; retiré avant de rendre la fiche.
@@ -91,7 +90,7 @@ function estTableAbsente(e: unknown): boolean {
 }
 
 async function ouVide<T>(vide: T, lecture: () => Promise<T>): Promise<T> {
-  if (isStubDatabase()) return vide;
+  if (baseAbsente()) return vide;
   try {
     return await lecture();
   } catch (e) {
@@ -160,6 +159,8 @@ export interface PointCarteMembre {
   departmentCode: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** Page provisoire seulement : fin des 90 jours (ISO). Relue à chaque lecture du cache, jamais seulement à son remplissage. */
+  provisoireJusquau?: string;
 }
 
 export function listMapPoints(): Promise<PointCarteMembre[]> {
@@ -186,6 +187,8 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
 export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
+  /** Page provisoire (avatar, prénom, lieu) : `noindex`, jamais dans le plan du site ni les `llms`. */
+  | { type: "provisoire"; fiche: FicheProvisoirePublique }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
   | { type: "deplace"; slug: string }
   | { type: "retire" }
@@ -204,12 +207,29 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
   const membre = await getPublishedMember(slug);
   if (membre) return { type: "membre", membre };
-  const actuel = await ouVide<{ slug: string } | null>(null, () =>
-    prisma.teamMember.findFirst({
+  const provisoire = await lireFicheProvisoire(slug);
+  if (provisoire) return { type: "provisoire", fiche: provisoire };
+  const actuel = await ouVide<{ slug: string } | null>(null, async () => {
+    const publie = await prisma.teamMember.findFirst({
       where: { previousSlugs: { has: slug }, ...PUBLIE },
       select: { slug: true },
-    }),
-  );
+    });
+    if (publie) return publie;
+    // Une page provisoire dont l'adresse a changé (ville retirée, D4) redirige aussi vers l'adresse courante,
+    // seulement si cette page est visible (interrupteur allumé, accord en cours, dossier signé, < 90 jours) :
+    // sinon la redirection dévoilerait la nouvelle adresse (prénom, lieu) d'une page éteinte ou retirée.
+    const provisoireDeplacee = await prisma.teamMember.findFirst({
+      where: {
+        previousSlugs: { has: slug },
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
+      select: { slug: true },
+    });
+    if (!provisoireDeplacee) return null;
+    return (await lireFicheProvisoire(provisoireDeplacee.slug)) ? provisoireDeplacee : null;
+  });
   if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };
@@ -244,6 +264,49 @@ export function lireArriveesParSlug(slugs: readonly string[]): Promise<Map<strin
       const d = m.apporteurReseauId ? dateDe.get(m.apporteurReseauId) : undefined;
       if (d) sortie.set(m.slug, d);
     }
+    return sortie;
+  });
+}
+
+/**
+ * Slugs des collaborateurs « nouveaux arrivants » (règle unique : `nouvel-arrivant.ts`), parmi ceux demandés.
+ * Contresigné (statut `signe`) depuis moins de 60 jours ; résilié ou effacé : jamais. Deux lectures au plus,
+ * quel que soit le nombre de fiches. Seuls des slugs sortent d'ici, jamais une date.
+ */
+export function lireNouveauxArrivants(
+  slugs: readonly string[],
+  maintenant: Date = new Date(),
+): Promise<Set<string>> {
+  return ouVide<Set<string>>(new Set(), async () => {
+    const sortie = new Set<string>();
+    if (slugs.length === 0) return sortie;
+    const membres = await prisma.teamMember.findMany({
+      where: {
+        slug: { in: [...slugs] },
+        apporteurReseauId: { not: null },
+        // Fiches publiées ET fiches à page provisoire (public de l'accord « page sur le site »).
+        status: { in: ["publie", ...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
+      select: { slug: true, apporteurReseauId: true },
+    });
+    const ids = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));
+    if (ids.length === 0) return sortie;
+    const accords = await prisma.apporteurReseau.findMany({
+      where: {
+        id: { in: ids },
+        statut: "signe",
+        resilieAt: null,
+        effaceLe: null,
+        signeParSocieteAt: { gt: debutFenetreNouvelArrivant(maintenant) },
+      },
+      select: { id: true, signeParSocieteAt: true },
+    });
+    const recents = new Set(
+      accords.filter((a) => estNouvelArrivant(a.signeParSocieteAt, maintenant)).map((a) => a.id),
+    );
+    for (const m of membres)
+      if (m.apporteurReseauId && recents.has(m.apporteurReseauId)) sortie.add(m.slug);
     return sortie;
   });
 }

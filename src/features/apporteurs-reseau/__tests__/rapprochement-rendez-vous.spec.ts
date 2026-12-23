@@ -13,9 +13,17 @@ const bd = vi.hoisted(() => ({
   reports: [] as Ligne[],
   adresses: [] as Ligne[],
   propositions: [] as Ligne[],
+  avenants: [] as Ligne[],
   validations: [] as Ligne[],
   ecritures: 0,
   lecturesPresentations: 0,
+  /** Réception de la demande `appel_v4` d'où est née une présentation (`lireReceptionsAppel`). */
+  receptions: new Map<string, Date>(),
+}));
+
+vi.mock("../reception-appel", () => ({
+  lireReceptionsAppel: async (ids: readonly string[]) =>
+    new Map([...bd.receptions].filter(([id]) => ids.includes(id))),
 }));
 
 vi.mock("@/lib/security/email-hash", () => ({
@@ -30,14 +38,22 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({
         where,
       }: {
-        where: { id: { in: string[] }; statut: string; recueAt: { lte: Date } };
+        where: {
+          id: { in: string[] };
+          statut: string;
+          recueAt?: { lte: Date };
+          OR?: [{ recueAt: { lte: Date } }, { id: { in: string[] } }];
+        };
       }) => {
         bd.lecturesPresentations += where.id.in.length;
+        const avant = (p: Ligne, lte: Date) => (p.recueAt as Date).getTime() <= lte.getTime();
         return bd.presentations.filter(
           (p) =>
             where.id.in.includes(p.id as string) &&
             p.statut === where.statut &&
-            (p.recueAt as Date).getTime() <= where.recueAt.lte.getTime(),
+            (where.OR
+              ? avant(p, where.OR[0].recueAt.lte) || where.OR[1].id.in.includes(p.id as string)
+              : avant(p, where.recueAt!.lte)),
         );
       },
     },
@@ -76,6 +92,10 @@ vi.mock("@/lib/prisma", () => ({
           .sort((a, b) => ((a.presentationId as string) < (b.presentationId as string) ? -1 : 1));
         return take ? l.slice(0, take) : l;
       },
+    },
+    apporteurAvenant: {
+      findMany: async ({ where }: { where: { apporteurId: { in: string[] } } }) =>
+        bd.avenants.filter((a) => where.apporteurId.in.includes(a.apporteurId as string)),
     },
     presentationEtablissement: {
       findMany: async ({ where }: { where: { presentationId: { in: string[] } } }) =>
@@ -227,6 +247,7 @@ beforeEach(() => {
     if (Array.isArray(bd[k])) (bd[k] as unknown[]).length = 0;
   bd.ecritures = 0;
   bd.lecturesPresentations = 0;
+  bd.receptions.clear();
   vi.stubEnv("APPORTEURS_VALIDATION_RDV", "true");
   // Lot 5b : éteint par défaut dans chaque test (les stubs précédents persistent).
   delete process.env.APPORTEURS_RESERVATION_SUFFIT;
@@ -239,6 +260,34 @@ describe("proposerPourRendezVous", () => {
     presentation("p1");
     evenement("e1", "dirigeant@acme-industrie.fr", { status: "canceled" });
     expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+  });
+
+  describe("présentation née d'un contact appel_v4 déclaré à temps", () => {
+    // Déclarée APRÈS la prise du rendez-vous (PRIS), mais la demande a été reçue avant.
+    const DECLAREE = new Date("2026-11-06T10:00:00Z");
+
+    it("rendez-vous pris après la réception de la demande : proposé", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      bd.receptions.set("p1", new Date("2026-11-04T10:00:00Z"));
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+      expect(bd.propositions[0]).toMatchObject({ presentationId: "p1", motif: "email_exact" });
+    });
+
+    it("rendez-vous pris avant la réception de la demande : rien", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      bd.receptions.set("p1", new Date("2026-11-05T10:00:01Z"));
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+      expect(bd.propositions).toHaveLength(0);
+    });
+
+    it("déclaration tardive ou absente (aucune réception lue) : rien, comme avant", async () => {
+      presentation("p1", { recueAt: DECLAREE });
+      evenement("e1", "dirigeant@acme-industrie.fr");
+      expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+      expect(bd.propositions).toHaveLength(0);
+    });
   });
 
   it("Calendly « no_show » : rien n'est proposé", async () => {
@@ -699,8 +748,14 @@ describe("proposerPourRendezVous", () => {
 
 // Lot 5b (contrat 2.11) : la réservation suffit. Interrupteur APPORTEURS_RESERVATION_SUFFIT.
 describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
+  // Une ligne « reservation » appartient à un apporteur signé en 2.11 (le jugement se lit sur le contrat).
   const ligneReservation = () => {
     bd.reservations[bd.reservations.length - 1]!.regle = "reservation";
+    const p = bd.presentations[bd.presentations.length - 1]!;
+    p.apporteur = {
+      ...(p.apporteur as Ligne | undefined),
+      signatureApporteur: { version: "2.11" },
+    };
   };
 
   describe("interrupteur 5b allumé, ligne « reservation »", () => {
@@ -841,7 +896,7 @@ describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
       avec();
       presentation("p2", {
         apporteurId: "app-autre",
-        apporteur: { emailHash: "h:luc@exemple.fr" },
+        apporteur: { emailHash: "h:luc@exemple.fr", signatureApporteur: { version: "2.11" } },
         personneEmail: "enc:direction@acme-industrie.fr",
         personneEmailHash: "h:direction@acme-industrie.fr",
       });
@@ -860,5 +915,58 @@ describe("proposerPourRendezVous : règle « reservation » (lot 5b)", () => {
       await proposerPourRendezVous({ calendlyEventId: "e1" });
       expect(bd.validations).toHaveLength(1);
     });
+  });
+});
+
+// Contrat 2.11, art. 3.2 : l'attribution est définitive dès la RÉSERVATION, même si le rendez-vous est
+// ensuite annulé. Le jugement se lit sur le CONTRAT (signature, avenant), pas sur la ligne écrite à la saisie
+// (qui dit « rendez_vous » quand elle a été écrite interrupteur éteint).
+describe("proposerPourRendezVous : ligne « rendez_vous » d'un contrat 2.11 (lot J2)", () => {
+  const avec = (version: string | null) =>
+    presentation("p1", {
+      apporteur: {
+        emailHash: "h:paul@exemple.fr",
+        signatureApporteur: version ? { version } : null,
+      },
+    });
+
+  it("contrat 2.11, ligne « rendez_vous », annulé avant le rapprochement, 5b allumé : proposé", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    avec("2.11");
+    evenement("e1", "dirigeant@acme-industrie.fr", {
+      status: "scheduled",
+      rencontre: { statut: "reporte", client: null },
+    });
+    // La ligne n'a pas été réécrite : elle dit toujours « rendez_vous ».
+    expect(bd.reservations[0]!.regle).toBe("rendez_vous");
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+  });
+
+  it("contrat 2.11, ligne « rendez_vous », no_show, 5b allumé : proposé aussi", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    avec("2.11");
+    evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(1);
+  });
+
+  it("contrat 2.8, ligne « rendez_vous », 5b allumé : un no_show n'est toujours pas proposé (comme avant)", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    avec("2.8");
+    evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+    expect(bd.propositions).toHaveLength(0);
+  });
+
+  it("contrat 2.11, ligne « rendez_vous », 5b ÉTEINT : comportement actuel, un no_show n'est pas proposé", async () => {
+    avec("2.11");
+    evenement("e1", "dirigeant@acme-industrie.fr", { status: "no_show" });
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
+  });
+
+  it("contrat 2.6 (aucune ligne de réservation) : rien n'est proposé", async () => {
+    vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true");
+    presentation("p1", { __sansReservation: true });
+    evenement("e1", "dirigeant@acme-industrie.fr");
+    expect(await proposerPourRendezVous({ calendlyEventId: "e1" })).toBe(0);
   });
 });

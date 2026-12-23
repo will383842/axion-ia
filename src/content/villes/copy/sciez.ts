@@ -65,7 +65,7 @@ export const SCIEZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sciez ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Sciez, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sciez, comme partout en France.",
     },
   ],
 };

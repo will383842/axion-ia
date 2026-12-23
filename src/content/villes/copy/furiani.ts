@@ -49,7 +49,7 @@ export const FURIANI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Furiani et dans l'agglomération bastiaise ?",
-      a: "Oui. Nous intervenons à Furiani et dans toute l'agglomération bastiaise (Bastia, Corte), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Furiani et dans toute l'agglomération bastiaise (Bastia, Corte), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerces et services de l'agglo Bastia ?",
@@ -65,7 +65,7 @@ export const FURIANI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Furiani ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, y compris à Furiani et dans toute la région bastiaise.",
+      a: "Axion IA intervient partout en France, dans vos locaux, y compris à Furiani et dans toute la région bastiaise.",
     },
   ],
 };

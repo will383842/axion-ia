@@ -49,7 +49,7 @@ export const AUCAMVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aucamville ?",
-      a: "Oui, Axion-IA.com intervient à Aucamville et dans tout le nord de Toulouse (Castelginest, Fenouillet, Launaguet). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aucamville et dans tout le nord de Toulouse (Castelginest, Fenouillet, Launaguet). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Aucamville ?",
@@ -61,7 +61,7 @@ export const AUCAMVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Aucamville ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux.",
     },
     {
       q: "Proposez-vous du coaching individuel à Aucamville ?",

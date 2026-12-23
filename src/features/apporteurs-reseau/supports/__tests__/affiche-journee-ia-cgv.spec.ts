@@ -14,7 +14,7 @@ import {
   SEUIL_DEVIS_DEDUCTION_EUR,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT, JOURNEE_IA_TIER } from "@/content/pricing";
+import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 
 import * as AFFICHE from "../affiche-journee-ia";
@@ -38,9 +38,11 @@ const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/ 
 describe("affiche Journée IA : jamais plus que les CGV et l'offre publique", () => {
   it("les deux prix sont ceux du barème (CGV 47.5) et aucune phrase n'annonce le prix métropole pour l'outre-mer", () => {
     expect(TEXTE).toContain(`${fmt(JOURNEE_IA_TIER.priceFlat ?? 0)} € HT en France métropolitaine`);
-    expect(TEXTE).toContain(
-      `${fmt(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT)} € HT outre-mer et hors de France`,
-    );
+    expect(TEXTE).toContain("sur devis outre-mer et hors de France");
+    expect(TEXTE).toContain("CGV art. 47.5");
+    // Minimum et prix outre-mer : CGV seulement, jamais sur l'affiche.
+    expect(TEXTE).not.toMatch(/1[\s\u00a0\u202f]?690/);
+    expect(TEXTE).not.toMatch(/7 interventions/);
     expect(TEXTE).not.toMatch(/outre-mer compris/i);
     const legal = readFileSync(join(process.cwd(), "src/content/legal.ts"), "utf8");
     expect(legal).toContain("47.5 Déplacement et lieu");

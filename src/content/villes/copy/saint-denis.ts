@@ -26,7 +26,7 @@ import type { VilleCopy, VilleServiceCopyLocale } from "./types";
 
 // === AUDIT ===
 const AUDIT_FR: VilleServiceCopyLocale = {
-  hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation dyonisienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des structures ESS et studios audiovisuels de la Plaine Saint-Denis aux grandes directions logistiques et BTP de l'intercommunalité Plaine Commune.",
+  hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation dyonisienne et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis et s'adresse aux structures ESS et studios audiovisuels de la Plaine Saint-Denis, aux TPE et PME de la logistique et du BTP, ainsi qu'aux collectivités de Plaine Commune.",
   whyHere: [
     "Saint-Denis concentre un tissu B2B en reconversion rapide — Plaine Saint-Denis, hub Pleyel Grand Paris Express, Stade de France — avec des secteurs (logistique, audiovisuel, BTP, ESS) où l'IA opérationnelle délivre un ROI mesurable dès les premières semaines.",
     "La Plaine Saint-Denis représente l'un des plus grands chantiers de reconversion d'Île-de-France : studios de tournage, sociétés de production, prestataires techniques, ESS en croissance — tous secteurs pour lesquels nous avons des cas d'usage déployés.",
@@ -65,13 +65,13 @@ const AUDIT_FR: VilleServiceCopyLocale = {
   pricing: [
     {
       sizeLabel: "TPE",
-      price: "Audit sur place",
+      price: "Audit IA sur devis",
       detail:
         "Adapté aux structures ESS, studios indépendants, artisans et TPE de services dyonisiens jusqu'à une dizaine de collaborateurs.",
     },
     {
       sizeLabel: "PME",
-      price: "Audit Ciblé ou Stratégique PME",
+      price: "Audit IA sur devis",
       detail:
         "Idéal pour les PME logistiques, audiovisuelles, BTP et de services aux entreprises de quelques dizaines à 250 collaborateurs dans le bassin Plaine Commune.",
     },
@@ -91,7 +91,7 @@ const AUDIT_FR: VilleServiceCopyLocale = {
   faq: [
     {
       q: "Combien de temps dure un audit IA Axion-IA.com à Saint-Denis ?",
-      a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+      a: "Tout dépend de ce que vous faites et du nombre de processus à regarder. Un studio audiovisuel, une PME de la logistique et une structure de l'économie sociale n'ont pas le même périmètre. Nous arrêtons la durée avec vous lors du brief de cadrage initial, avant de commencer, pour qu'elle tienne compte de votre organisation.",
     },
     {
       q: "Quel ROI puis-je attendre pour une PME logistique à Saint-Denis ?",
@@ -107,7 +107,7 @@ const AUDIT_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Intervenez-vous aussi à Saint-Ouen, Aubervilliers ou Épinay-sur-Seine ?",
-      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -278,7 +278,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Le tarif est-il fixe ou au temps passé ?",
-      a: "Forfait fixe pour la grande majorité de nos missions. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+      a: "Forfait fixe pour la grande majorité des missions. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
     },
     {
       q: "Qui maintient la solution après la mission ?",
@@ -505,13 +505,13 @@ export const SAINT_DENIS_COPY: VilleCopy = {
       en: "Coaching IA individuel 1-to-1 à Saint-Denis : accompagnement dirigeant ou manager sur vos cas d'usage réels — logistique, audiovisuel, BTP, ESS, services publics. Sessions sur site dans la Plaine ou à distance, rythme ajusté à votre agenda.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE/PME dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Architectes seniors, design system Axion-IA.com, hébergement européen.",
-      en: "Plateformes web et SaaS IA sur mesure pour TPE/PME dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
+      en: "Plateformes web et SaaS IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis (93) sur site — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons TPE, PME, ETI et grandes entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Denis (93) dans vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons les entreprises, ETI et grandes entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
 
   topSectorsNaf: [
     "Logistique, Transport & Distribution",
@@ -539,15 +539,15 @@ export const SAINT_DENIS_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans l'audiovisuel ou la production créative à Saint-Denis ?",
-      a: "Oui. La Plaine Saint-Denis concentre des studios de tournage, sociétés de production et agences créatives avec lesquels nous travaillons. Les cas récents couvrent : automatisation scripts et plans de tournage, gestion post-production, qualification de contrats. Filtrables par secteur dans la rubrique Cas concrets.",
+      a: "Oui. La Plaine Saint-Denis concentre des studios de tournage, sociétés de production et agences créatives avec lesquels nous travaillons. Les cas récents couvrent : automatisation scripts et plans de tournage, gestion post-production, qualification de contrats.",
     },
     {
       q: "Comment se passe une intervention à Saint-Denis ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Intervenez-vous aussi dans les communes Plaine Commune voisines ?",
-      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse, L'Île-Saint-Denis. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute l'intercommunalité Plaine Commune : Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte-sur-Seine, Stains, Villetaneuse, L'Île-Saint-Denis. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Saint-Denis ?",

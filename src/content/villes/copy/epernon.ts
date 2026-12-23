@@ -49,7 +49,7 @@ export const EPERNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Épernon et dans la vallée de la Drouette ?",
-      a: "Oui, Axion-IA.com intervient à Épernon et toute la vallée de la Drouette (Hanches, Gas, Saint-Martin-de-Nigelles). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Épernon et toute la vallée de la Drouette (Hanches, Gas, Saint-Martin-de-Nigelles). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et indépendants d'Épernon ?",
@@ -65,7 +65,7 @@ export const EPERNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Épernon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Épernon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Épernon, comme partout en France.",
     },
   ],
 };

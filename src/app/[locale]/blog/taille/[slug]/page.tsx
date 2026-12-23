@@ -18,6 +18,7 @@ import {
   resolveTier,
   type BlogCompanySize,
 } from "@/content/blog";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
@@ -42,6 +43,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sizeSlugs = getAllBlogCompanySizeSlugs();
   if (!sizeSlugs.includes(slug as BlogCompanySize)) return {};
   const label = getCompanySizeLabel(slug as BlogCompanySize, isFr ? "fr" : "en");
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "taille",
+        chemin: `/blog/taille/${slug}`,
+        nom: label,
+        posts: getBlogPostsByCompanySize(slug as BlogCompanySize),
+        alternates: { fr: `/blog/taille/${slug}`, en: `/blog/size/${slug}` },
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/blog/taille/${slug}`,
@@ -63,6 +77,23 @@ export default async function BlogCompanySizePage({ params }: Props) {
   const isFr = loc === "fr";
   const label = getCompanySizeLabel(slug as BlogCompanySize, isFr ? "fr" : "en");
   const posts = getBlogPostsByCompanySize(slug as BlogCompanySize);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="taille"
+        nom={label}
+        chemin={`/blog/taille/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+        changer={getAllBlogCompanySizeSlugs().map((s) => ({
+          href: `/fr/blog/taille/${s}`,
+          libelle: getCompanySizeLabel(s, "fr"),
+          courant: s === slug,
+        }))}
+      />
+    );
+  }
   const tier1Posts = posts.filter((p) => resolveTier(p) === "tier-1-indexable");
 
   const collectionJsonLd = buildCollectionPageJsonLd({
@@ -97,7 +128,7 @@ export default async function BlogCompanySizePage({ params }: Props) {
         titleEm={label}
         description={
           isFr
-            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME, ETI ou grands comptes selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
+            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME ou organisations multi-sites selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
             : `${posts.length} article${posts.length > 1 ? "s" : ""} tailored for ${label} businesses. AI use cases, audit, sessions and implementation calibrated to your constraints.`
         }
       >

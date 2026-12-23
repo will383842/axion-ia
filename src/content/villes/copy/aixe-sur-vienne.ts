@@ -49,7 +49,7 @@ export const AIXE_SUR_VIENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aixe-sur-Vienne et agglo Limoges ?",
-      a: "Oui, Axion-IA.com intervient à Aixe-sur-Vienne et toute l'agglomération de Limoges sud-ouest (Saint-Priest-sous-Aixe, Verneuil-sur-Vienne, Séreilhac, Nexon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aixe-sur-Vienne et toute l'agglomération de Limoges sud-ouest (Saint-Priest-sous-Aixe, Verneuil-sur-Vienne, Séreilhac, Nexon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Aixe-sur-Vienne ?",
@@ -65,7 +65,7 @@ export const AIXE_SUR_VIENNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aixe-sur-Vienne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Visio également possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Visio également possible.",
     },
   ],
 };

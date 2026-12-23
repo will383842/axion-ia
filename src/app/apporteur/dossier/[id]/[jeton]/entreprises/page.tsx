@@ -11,8 +11,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import {
+  assurerCodeReservation,
+  lireCodesReservation,
+} from "@/features/apporteurs-reseau/code-reservation-base";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { lienReservationActif } from "@/features/apporteurs-reseau/interrupteur-lien-reservation";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { urlLienReservation } from "@/features/apporteurs-reseau/lien-reservation";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { VueEntreprisesV10 } from "../_v10/VueEntreprisesV10";
@@ -67,9 +73,34 @@ export default async function EntreprisesPage({
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
   return await VueEntreprises({
     dossier,
-    declaration: (lignesComment) => (
-      <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={lignesComment} />
+    declaration: (lignesComment, { replie }) => (
+      <DeclarationEntreprise
+        id={dossier.id}
+        jeton={jeton}
+        lignesComment={lignesComment}
+        replie={replie}
+      />
     ),
+    // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations
+    // de CET apporteur (la liste vient de `lireDeclarationsDe(dossier.id)`) encore réservées.
+    ...(lienReservationActif()
+      ? {
+          liensReservation: async (declarations) => {
+            const liens = new Map<string, string>();
+            const reservees = declarations.filter((d) => d.etat === "reservee").map((d) => d.id);
+            // UNE requête pour les codes déjà posés ; `assurerCodeReservation` seulement pour les manquants.
+            // Une erreur sur un lien ne fait jamais tomber la page : la déclaration reste sans lien.
+            const codes = await lireCodesReservation(reservees).catch(
+              () => new Map<string, string>(),
+            );
+            for (const id of reservees) {
+              const code = codes.get(id) ?? (await assurerCodeReservation(id).catch(() => null));
+              if (code) liens.set(id, urlLienReservation(code));
+            }
+            return liens;
+          },
+        }
+      : {}),
     contexte: {
       mode: "apporteur",
       id: dossier.id,

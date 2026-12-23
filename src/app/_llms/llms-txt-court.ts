@@ -25,13 +25,20 @@ import { GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { DEDUCTION_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { FOUNDER } from "@/lib/brand";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
-import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  BlogLlmsIndisponibleError,
+  actualitesPourLlms,
+  articlesBlogPourLlms,
+  sectionActualitesLlms,
+  sectionBlogLlms,
+} from "@/app/_llms/blog";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import {
   MAX_COLLABORATEURS_LLMS_COURT,
@@ -44,26 +51,36 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, pagesInfographies, collaborateurs, hubsType] =
-    await Promise.all([
-      videosPubliees(),
-      avisPublies(),
-      articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
-        if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
-        blogIndisponible = true;
-        return [];
-      }),
-      pagesAvecInfographiesPourLlms(),
-      collaborateursPourLlms(),
-      hubsTypePourLlms(),
-    ]);
+  const [
+    videos,
+    avisEnLigne,
+    articlesBlog,
+    actualites,
+    pagesInfographies,
+    collaborateurs,
+    hubsType,
+  ] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+      if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+      blogIndisponible = true;
+      return [];
+    }),
+    actualitesPourLlms(),
+    pagesAvecInfographiesPourLlms(),
+    collaborateursPourLlms(),
+    hubsTypePourLlms(),
+  ]);
   const sectionCollaborateurs = sectionCollaborateursLlms(
     collaborateurs,
     SITE_URL,
     MAX_COLLABORATEURS_LLMS_COURT,
     hubsType,
   );
-  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
+  const sectionBlog =
+    sectionBlogLlms(articlesBlog, SITE_URL, true) +
+    sectionActualitesLlms(actualites, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
@@ -84,10 +101,12 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   const ligneAvis = avisEnLigne
     ? `- [Avis clients](${SITE_URL}/fr/avis): chaque avis est déposé par un client puis contrôlé à la main avant publication ; les avis positifs comme négatifs sont publiés. Règles de contrôle : [Comment nous contrôlons les avis](${SITE_URL}/fr/avis/charte). Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n`
     : "";
-  // Les cas concrets sont éteints (retrait du 2026-11-08) : la ligne ne revient qu'avec l'interrupteur.
-  const ligneCasConcrets = CAS_CONCRETS_AFFICHES
-    ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples de missions.\n`
-    : "";
+  // Les ANCIENS cas restent éteints (retrait du 2026-11-08). La ligne suit aussi la clé du hub 2027, dont les pages
+  // sont des exemples types : ne jamais les annoncer comme des missions réalisées.
+  const ligneCasConcrets =
+    CAS_CONCRETS_AFFICHES || casConcretsAllumes()
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.\n`
+      : "";
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.
   const videosListe = auFormatNorme(sectionVideosLlms(videos, SITE_URL));

@@ -1,0 +1,111 @@
+{
+  "id": "OR-29",
+  "requete_principale": "baisse de livraisons en coopérative",
+  "titre_question": "Repérer une baisse de livraisons en coopérative avec l'IA ?",
+  "meta_description": "Repérer une baisse de livraisons en coopérative avec l'IA : volumes par campagne, derniers échanges et raison d'appeler. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à repérer une baisse de livraisons en coopérative en comparant les volumes par campagne et en rappelant les derniers échanges. Axion-IA.com met en place cette fiche ; le technicien lit la météo et la saison, puis décide d'appeler ou non.",
+  "definition": "Une baisse de livraisons en coopérative est un volume apporté par un associé nettement inférieur à ses campagnes précédentes, qu'il reste à comprendre avant d'agir.",
+  "intertitres": {
+    "gain": "Une bonne raison de prendre des nouvelles",
+    "demonstration": "Quatre associés, un appel à envisager",
+    "situation": "Les bons de livraison que personne ne relit",
+    "moyen": "Des volumes à la fiche d'appel",
+    "conditions": "Pourquoi un signal peut tromper",
+    "validation": "Qui juge s'il faut appeler ?",
+    "questions": "Vos questions sur les volumes apportés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA additionne les bons de livraison par campagne, compare chaque volume aux deux précédents et rappelle le dernier échange noté.",
+  "demonstration": {
+    "entree": [
+      "Blé livré en tonnes, campagnes 2024, 2025 et 2026.",
+      "Associé A : 310, 300, 305. Associé B : 420, 400, 330.",
+      "Associé C : 180, 190, 175. Associé D : 250, 260, 240.",
+      "Derniers échanges en 2026 : A, 12 novembre ; B, 3 février ; C, 8 octobre ; D, 20 septembre."
+    ],
+    "traitement": [
+      "Repère = moyenne des campagnes 2024 et 2025.",
+      "Signal si 2026 est sous le repère d'au moins 40 tonnes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : blé livré par quatre associés sur trois campagnes",
+      "colonnes": ["Associé", "Repère (t)", "2026 (t)", "Écart (t)", "Signal"],
+      "lignes": [
+        ["A", "305", "305", "0", "Aucun"],
+        ["B", "410", "330", "−80", "Appel à envisager"],
+        ["C", "185", "175", "−10", "Aucun"],
+        ["D", "255", "240", "−15", "Aucun"]
+      ]
+    },
+    "lecture": "L'associé B livre 80 tonnes sous son repère, sans échange noté depuis février 2026. Le technicien regarde la saison sur ses parcelles, puis choisit d'appeler ou non."
+  },
+  "prerequis": [
+    "Des bons de livraison saisis avec la date et le volume.",
+    "Trois campagnes comparables disponibles pour chaque coopérateur concerné.",
+    "Des échanges notés simplement, avec leur date et leur sujet."
+  ],
+  "limites": [
+    "Une sécheresse ou la grêle peut faire baisser les volumes de tout un secteur.",
+    "Un changement de culture ou de surface peut suffire à expliquer un écart de volume.",
+    "Des bons saisis en retard font apparaître une baisse qui n'existe pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une mauvaise récolte va-t-elle déclencher des signaux partout ?",
+      "reponse": "Une mauvaise récolte peut en effet faire apparaître de nombreux signaux en même temps. Comparez alors avec l'ensemble des livraisons du secteur : si tous baissent, la météo est une explication probable. Le technicien concentre son attention sur les écarts qui diffèrent nettement de ceux des voisins."
+    },
+    {
+      "question": "Comment choisir l'écart qui mérite un signal ?",
+      "reponse": "L'écart qui mérite un signal se choisit avec les techniciens, qui connaissent les cultures et les surfaces. Commencez par un seuil en tonnes simple à comprendre, puis regardez quels signaux étaient utiles. Ajustez-le par culture si une même valeur ne convient pas à toutes."
+    },
+    {
+      "question": "Que dire au coopérateur lors de l'appel ?",
+      "reponse": "L'appel commence par des nouvelles de la campagne et des parcelles, sans conclusion préparée. Le technicien peut évoquer le volume livré et écouter l'explication donnée. Il note ensuite l'essentiel avec la date, pour que la prochaine conversation reparte de ce qui a été dit."
+    },
+    {
+      "question": "Une baisse signalée entraîne-t-elle une conséquence automatique ?",
+      "reponse": "Non, une baisse signalée n'entraîne aucune conséquence automatique pour le coopérateur. Elle affiche une ligne à examiner et rien d'autre. Le technicien décide d'appeler ou non, selon ce qu'il sait de la saison, de la ferme et des derniers échanges avec cette personne."
+    },
+    {
+      "question": "Peut-on utiliser cette fiche pour plusieurs cultures ?",
+      "reponse": "Oui, la fiche peut couvrir plusieurs cultures si les volumes sont séparés pour chacune. Additionner du blé et du maïs brouillerait la comparaison. Présentez une ligne par culture et par campagne, puis laissez le technicien lire l'ensemble avant de préparer une conversation."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive des livraisons de quatre associés ; l'écart de l'associé B est mis en couleur.",
+    "legende": "Données fictives : un seul associé descend d'au moins 40 tonnes.",
+    "lignes": [
+      ["A", "0 t"],
+      ["B", "−80 t"],
+      ["C", "−10 t"],
+      ["D", "−15 t"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les volumes livrés comparés, pour savoir qui appeler",
+    "resume_court": "Les volumes livrés par campagne et les derniers échanges sont réunis sur une fiche, qui donne au technicien une raison d'appeler.",
+    "ce_que_ca_change": "Un écart de volume se voit dès que les bons de la campagne sont saisis, et non au hasard d'une réunion. Le technicien prépare sa conversation avec les chiffres et les échanges sous les yeux.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un agriculteur apporte moins de blé cette campagne. L'information figure dans les bons de livraison, mais personne ne les compare d'une année à l'autre. Au conseil, on s'en étonne sans savoir pourquoi.",
+    "moyen": "Les bons de livraison sont additionnés par campagne. La fiche compare le dernier volume aux deux précédents, ajoute les derniers échanges et signale les écarts au-delà du seuil choisi.",
+    "etapes": [
+      "La coopérative choisit cultures et écart d'alerte",
+      "La fiche des volumes est préparée avec vous",
+      "Le technicien lit météo, saison et échanges",
+      "Le technicien décide d'appeler ou non"
+    ],
+    "validation_humaine": "Le technicien décide d'appeler ou non ; aucune conséquence n'est automatique.",
+    "formation_associee": "Vos techniciens apprennent à lire un écart et à préparer un appel."
+  },
+  "a_verifier_droit": null
+}

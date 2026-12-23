@@ -84,8 +84,138 @@ describe("route d'aperçu de la refonte", () => {
 });
 
 describe("interrupteur", () => {
-  it("REFONTE vaut 'ancienne' partout", () => {
-    expect(REFONTE).toEqual({ header: "ancienne", footer: "ancienne" });
+  it("REFONTE : header, footer, accueil, tarifs, journee-ia, audit, prix-audit-ia, formations, formation-fiche, coaching, mise en place, sites web, contact et appel sont allumés (allumage page par page)", () => {
+    const allumes = [
+      "accueil",
+      "tarifs",
+      "journee-ia",
+      "audit",
+      "prix-audit-ia",
+      "formations",
+      "formation-fiche",
+      "coaching",
+      "mise-en-place",
+      "mise-en-place-fonction",
+      "mise-en-place-index",
+      "sites-web",
+      "sites-web-gabarit",
+      "contact",
+      "presse",
+      "appel",
+      "faq",
+      "faq-thematique",
+      "faq-fiche",
+      "ai-act",
+      "secteurs",
+      "secteur",
+      "blog",
+      "blog-article",
+      "glossaire",
+      "glossaire-fiche",
+      "ressources",
+      "galerie",
+      "galerie-fiche",
+      "guides",
+      "guide",
+      "stack-ia",
+      "stack-ia-outil",
+      "cartographie",
+      "pour-tpe",
+      "pour-pme",
+      "pour-associations",
+      "pour-administrations",
+      "pour-federations",
+      "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
+      "espace-ressources",
+      "verifier-attestation",
+      "questionnaire-client",
+      "desabonnement",
+      "mes-donnees",
+      "vivier-opposition",
+      "appel-annuler",
+      "appel-reporter",
+      "legal",
+      "aide",
+      "aide-article",
+      "plan-du-site",
+      "recherche",
+      "confirmation",
+      "methodologie",
+      "transparence",
+      "corrections",
+      "accessibilite",
+      "sous-processeurs",
+      "charte-editoriale",
+      "a-propos",
+      "guide-ia",
+      "avis",
+      "avis-charte",
+      "audit-niveau",
+      "audit-demande",
+      "mise-en-place-brique",
+      "formations-metiers",
+      "interventions-demande",
+      "simulateur",
+      "landing-apporteurs",
+      "avis-fiche",
+      "avis-facette",
+      "avis-deposer",
+      "avis-donner",
+      "avis-collaborateur",
+      // Lot 3 :
+      "formations-secteurs",
+      "barometre",
+      "comparatifs",
+      "comparatif-fiche",
+      "observatoire",
+      "erreur",
+      "cas-usage-hub",
+      "cas-usage",
+      "cas-concrets",
+      "demande-devis",
+      "podcast",
+      "memo-isere",
+      "visibilite-entreprise",
+      "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "departement",
+      // Lot 6 :
+      "interventions",
+      "actualites",
+    ];
+    expect(REFONTE.header).toBe("nouvelle");
+    expect(REFONTE.footer).toBe("nouvelle");
+    expect(Object.keys(REFONTE.pages).length).toBeGreaterThanOrEqual(65);
+    // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
+    const cles = Object.keys(REFONTE.pages);
+    expect(
+      cles.filter(
+        (c) =>
+          !allumes.includes(c) && REFONTE.pages[c as keyof typeof REFONTE.pages] !== "ancienne",
+      ),
+    ).toEqual([]);
+    expect(allumes.filter((c) => !cles.includes(c))).toEqual([]);
+    for (const [cle, valeur] of Object.entries(REFONTE.pages))
+      expect([cle, valeur]).toEqual([cle, allumes.includes(cle) ? "nouvelle" : "ancienne"]);
   });
 });
 
@@ -122,7 +252,7 @@ describe("registre de navigation v2027", () => {
   });
 
   it("aucun hex ni rgba en dur dans la feuille de style", () => {
-    const css = readFileSync(resolve(racine, "src/components/nav/v2027/nav-2027.css"), "utf8");
+    const css = readFileSync(resolve(racine, "public/refonte/nav-2027.css"), "utf8");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|%23|rgba?\(/);
     expect(css).toMatch(/:root:has\(\.nv-hd\)/);
   });

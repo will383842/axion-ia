@@ -216,6 +216,20 @@ export async function figerPiece(db: Db, p: PieceAFiger): Promise<void> {
 }
 
 /**
+ * LE jour d'émission d'une pièce : une seule définition, partagée par le rattrapage
+ * (`figerPiecesManquantes`) et la liste à virer (`lireVirementsAFaire`). C'est le MINIMUM des dates
+ * d'émission connues (`autofactureEmiseAt`) des lignes de la pièce ; seulement si aucune ligne n'en
+ * a, repli sur le plus ancien `majAt`. L'ordre des lignes n'y change rien.
+ */
+export function dateEmissionDeLaPiece(
+  lignes: ReadonlyArray<{ autofactureEmiseAt: Date | null; majAt: Date }>,
+): Date {
+  const connues = lignes.flatMap((l) => (l.autofactureEmiseAt ? [l.autofactureEmiseAt] : []));
+  const dates = connues.length > 0 ? connues : lignes.map((l) => l.majAt);
+  return new Date(Math.min(...dates.map((d) => d.getTime())));
+}
+
+/**
  * RATTRAPAGE idempotent : toute autofacture ou tout avoir déjà émis (numéro posé sur une ligne de
  * commission) mais sans pièce figée — émis par un ancien worker pendant la fenêtre de mise en ligne —
  * est figé au régime applicable au JOUR D'ÉMISSION. Limité à un apporteur si demandé (le changement de
@@ -237,24 +251,29 @@ export async function figerPiecesManquantes(apporteurId?: string): Promise<numbe
       palier: true,
     },
   });
+  const lignesDe = new Map<string, typeof lignes>();
   const voulues = new Map<
     string,
     { apporteurId: string; genre: GenrePiece; emiseAt: Date; origineId: string | null }
   >();
   for (const l of lignes) {
-    const emiseAt = l.autofactureEmiseAt ?? l.majAt;
+    for (const numero of [l.autofactureNumero, l.avoirNumero]) {
+      if (numero) lignesDe.set(numero, [...(lignesDe.get(numero) ?? []), l]);
+    }
+  }
+  for (const l of lignes) {
     if (l.autofactureNumero && !voulues.has(l.autofactureNumero))
       voulues.set(l.autofactureNumero, {
         apporteurId: l.apporteurId,
         genre: "facture",
-        emiseAt,
+        emiseAt: dateEmissionDeLaPiece(lignesDe.get(l.autofactureNumero)!),
         origineId: null,
       });
     if (l.avoirNumero && !voulues.has(l.avoirNumero))
       voulues.set(l.avoirNumero, {
         apporteurId: l.apporteurId,
         genre: "avoir",
-        emiseAt,
+        emiseAt: dateEmissionDeLaPiece(lignesDe.get(l.avoirNumero)!),
         origineId: l.palier?.startsWith(PREFIXE_PALIER_REPRISE)
           ? l.palier.slice(PREFIXE_PALIER_REPRISE.length)
           : null,

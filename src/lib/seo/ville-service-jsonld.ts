@@ -36,6 +36,8 @@ import {
 } from "@/lib/seo";
 import { idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 import { JOURNEE_IA_SERVICE_ID, buildJourneeIaServiceJsonLd } from "@/lib/seo/journee-ia-service";
+import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
+import { FORMULE_TARIF_OUTRE_MER, estOutreMer } from "@/content/villes/journee-ia-locale";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -342,9 +344,17 @@ interface PageLocaleInput {
 function noeudsPageLocale(
   input: PageLocaleInput,
   areaServed: Record<string, unknown>,
+  sansPrix = false,
 ): ReadonlyArray<Record<string, unknown>> {
   const url = `${SITE_URL}/${LOCALE_FR}${input.path}`;
-  const service = { ...buildJourneeIaServiceJsonLd(), areaServed };
+  const service: Record<string, unknown> = { ...buildJourneeIaServiceJsonLd(), areaServed };
+  if (sansPrix) {
+    // Outre-mer (décision D1 a, 17/12/2026) : ni `Offer` chiffrée ni montant dans la description.
+    delete service["offers"];
+    service["description"] = remplacerJetons(
+      DESCRIPTION_SERVICE_JOURNEE_IA.replace("{{PRIX}}.", FORMULE_TARIF_OUTRE_MER),
+    );
+  }
   const breadcrumb = buildBreadcrumbJsonLd({ locale: LOCALE_FR, items: input.filAriane });
   const webPage = buildWebPageJsonLd({
     locale: LOCALE_FR,
@@ -364,7 +374,7 @@ function noeudsPageLocale(
 
 export interface JourneeIaVilleJsonLdInput extends PageLocaleInput {
   readonly ville: { readonly nameFr: string };
-  readonly region: { readonly nameFr: string };
+  readonly region: { readonly nameFr: string; readonly slug: string };
   /** URL Wikidata de la commune (placée dans le nœud `City`). */
   readonly wikidataUrl: string;
 }
@@ -386,18 +396,22 @@ export function buildJourneeIaVilleJsonLd(
 }
 
 export interface JourneeIaRegionJsonLdInput extends PageLocaleInput {
-  readonly region: { readonly nameFr: string };
+  readonly region: { readonly nameFr: string; readonly slug: string };
 }
 
 /** Service (Journée IA, `areaServed` = la région) + BreadcrumbList + WebPage. */
 export function buildJourneeIaRegionJsonLd(
   input: JourneeIaRegionJsonLdInput,
 ): ReadonlyArray<Record<string, unknown>> {
-  return noeudsPageLocale(input, {
-    "@type": "AdministrativeArea",
-    name: input.region.nameFr,
-    containedInPlace: { "@type": "Country", name: "France" },
-  });
+  return noeudsPageLocale(
+    input,
+    {
+      "@type": "AdministrativeArea",
+      name: input.region.nameFr,
+      containedInPlace: { "@type": "Country", name: "France" },
+    },
+    estOutreMer(input.region.slug),
+  );
 }
 
 /** Le hub `/fr/implantations` : Service (France) + BreadcrumbList + WebPage. */

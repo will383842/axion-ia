@@ -30,6 +30,11 @@
 // stub (le garde `stub.invalid` retourne [] avant même le call Prisma).
 
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 
@@ -47,8 +52,7 @@ const MAX_URLS = 1000;
 
 interface Row {
   publishedAt: Date | null;
-  updatedAt: Date;
-  translations: Array<{ slug: string }>;
+  translations: Array<{ slug: string; updatedAt: Date }>;
 }
 
 async function fetchRecentNews(): Promise<Row[]> {
@@ -64,15 +68,16 @@ async function fetchRecentNews(): Promise<Row[]> {
       },
       select: {
         publishedAt: true,
-        updatedAt: true,
-        translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+        translations: { where: { locale: "fr" }, select: { slug: true, updatedAt: true }, take: 1 },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) / hoquet DB — fail-soft XML vide valide.
-    return [];
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
+    // et l'index (qui appelle la même fonction) répond 503 lui aussi.
+    throw new SitemapDbIndisponibleError("news-evergreen");
   }
 }
 
@@ -90,15 +95,24 @@ export async function listEvergreenNewsEntries(): Promise<Array<{ loc: string; l
     const t = row.translations[0];
     if (!t?.slug) continue;
     const loc = escapeXml(`${SITE_URL}/fr/actualites/${t.slug}`);
-    // lastmod = updatedAt (fraîcheur réelle), fallback publishedAt.
-    const lastmod = (row.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
+    // lastmod = updatedAt de la traduction (même date que la page et son JSON-LD), fallback publishedAt.
+    const lastmod = (t.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
     entries.push({ loc, lastmod });
   }
   return entries;
 }
 
 export async function GET(): Promise<Response> {
-  const entries = await listEvergreenNewsEntries();
+  let entries: Awaited<ReturnType<typeof listEvergreenNewsEntries>>;
+  try {
+    entries = await listEvergreenNewsEntries();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-news-evergreen] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
   const urlBlocks = entries.map(
     ({ loc, lastmod }) =>
       `  <url>

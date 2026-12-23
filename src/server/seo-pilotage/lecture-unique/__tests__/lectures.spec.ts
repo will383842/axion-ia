@@ -37,6 +37,14 @@ describe("dépenses", () => {
     expect(await lireDepensesUsd(db)).toBe(0);
   });
 
+  it("filtre par rôle, combinable avec la date", async () => {
+    const aggregate = vi.fn().mockResolvedValue({ _sum: { costUsd: "2" } });
+    const db = { costLedger: { aggregate } } as never;
+    const depuis = new Date("2026-01-01T00:00:00Z");
+    expect(await lireDepensesUsd(db, { depuis, role: "r1" })).toBe(2);
+    expect(aggregate.mock.calls[0]![0].where).toEqual({ role: "r1", timestamp: { gte: depuis } });
+  });
+
   it("par fournisseur", async () => {
     const groupBy = vi
       .fn()

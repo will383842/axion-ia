@@ -1,4 +1,5 @@
 /** Admin — modifier une fiche collaborateur, publier ou dépublier, lire le journal. */
+import { libelleJournalCollaborateur } from "@/server/equipe/libelles-journal";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -27,7 +28,7 @@ import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Fiche collaborateur | Axion-IA Admin",
+  title: "Fiche collaborateur | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 
@@ -113,7 +114,8 @@ export default async function CollaborateurPage({
           <ul className="mt-2 space-y-1">
             {journal.map((e) => (
               <li key={e.id}>
-                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} · {e.action} · {e.actor}
+                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} ·{" "}
+                {libelleJournalCollaborateur(e.action)} · {e.actor}
               </li>
             ))}
           </ul>

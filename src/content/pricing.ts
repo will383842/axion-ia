@@ -61,7 +61,7 @@ export interface PricingTier {
    * affiche « À partir de X € HT ». Miroir d'`isFromPrice` sur `PricingSubTier`.
    *
    * Décision Will 2026-07-17 : les audits s'annoncent TOUJOURS en « à partir
-   * de » (TPE dès 1 190 €, PME/ETI/grandes entreprises dès 1 900 €) — le
+   * de » (TPE dès 1 190 €, PME et organisations multi-sites dès 1 900 €) — le
    * chiffrage réel se fait au cas par cas.
    *
    * Opt-in par tier, volontairement : `priceFlat` reste un prix FERME pour les
@@ -255,7 +255,7 @@ export const AUDIT_STRATEGIQUE_PME_SUB_TIERS: ReadonlyArray<PricingSubTier> = [
   },
 ];
 
-/** Sous-tiers Audit Stratégique ETI — 1-2 BU vs multi-BU. */
+/** Sous-tiers Audit stratégique multi-sites — 1-2 BU vs multi-BU. */
 export const AUDIT_STRATEGIQUE_ETI_SUB_TIERS: ReadonlyArray<PricingSubTier> = [
   {
     id: "audit-strategique-eti-base",
@@ -340,13 +340,15 @@ export const AUDIT_TIERS: ReadonlyArray<PricingTier> = [
     // Le montant ci-dessous reste la référence INTERNE (devis, réservation, barème apporteurs).
     prixPublicMasque: true,
     commissionId: "com-audit",
-    labelFr: "Audit Stratégique ETI",
-    labelEn: "Mid-cap Strategic audit",
+    labelFr: "Audit stratégique multi-sites",
+    labelEn: "Multi-site strategic audit",
     // Will 2026-06-03 — passage de 12 000 € à « À partir de 1 900 € · sur devis ».
     priceMin: 1900,
     subTiers: AUDIT_STRATEGIQUE_ETI_SUB_TIERS,
-    descriptionFr: "Audit transverse + gouvernance IA pour ETI et grandes entreprises.",
-    descriptionEn: "Transverse audit + AI governance for mid-caps and large enterprises.",
+    descriptionFr:
+      "Audit transverse + gouvernance IA pour organisations à plusieurs sites ou plusieurs métiers.",
+    descriptionEn:
+      "Transverse audit + AI governance for organisations with several sites or business lines.",
     audienceSizes: ["eti", "grande-entreprise"],
   },
 ];
@@ -482,9 +484,19 @@ export const JOURNEE_IA_TIER: PricingTier = {
 
 /**
  * Décision de Williams du 13/12/2026 : outre-mer et entreprises françaises à l'étranger.
+ * Complétée le 17/12/2026 : 1 690 € HT PAR INTERVENTION en outre-mer (DROM-COM ; jamais 1 490 €). Le prix de la Journée IA à l'étranger n'est pas modifié et sans minimum, avec un
+ * MINIMUM de 7 interventions par déplacement (`MINIMUM_INTERVENTIONS_OUTRE_MER`).
  * Écrit seulement dans les CGV (art. 47.5) et le savoir interne ; jamais sur une page publique.
  */
 export const PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT = 1690;
+
+/**
+ * Minimum d'interventions par déplacement en outre-mer (DROM-COM) uniquement (décision de Williams du
+ * 17/12/2026). Les 7 interventions se répartissent librement entre plusieurs entreprises ou
+ * plusieurs jours dans une même entreprise, et entre prestations (Journée IA, audit, formation,
+ * accompagnement). Écrit seulement dans les CGV (art. 47.5) ; jamais sur une page publique.
+ */
+export const MINIMUM_INTERVENTIONS_OUTRE_MER = 7;
 
 /**
  * R7 — INTERRUPTEUR DES PRIX PUBLICS (ordre de Williams du 08/11/2026) :
@@ -798,8 +810,8 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
     // avancées trop variables pour publier un range).
     id: "impl-mission-eti",
     commissionId: "com-integration",
-    labelFr: "Mission ETI",
-    labelEn: "Mid-cap mission",
+    labelFr: "Mission multi-sites",
+    labelEn: "Multi-site mission",
     onQuote: true,
     descriptionFr: "Déploiement transverse + gouvernance IA + intégrations avancées.",
     descriptionEn: "Transverse deployment + AI governance + advanced integrations.",
@@ -812,8 +824,8 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
     labelFr: "Grand programme",
     labelEn: "Large program",
     onQuote: true,
-    descriptionFr: "Programmes annuels pour grandes entreprises et grands comptes.",
-    descriptionEn: "Annual programs for large enterprises and key accounts.",
+    descriptionFr: "Programmes annuels pour organisations à plusieurs sites ou plusieurs métiers.",
+    descriptionEn: "Annual programs for organisations with several sites or business lines.",
     audienceSizes: ["grande-entreprise"],
   },
   // Sprint 14.10.5 — IA custom d'entreprise (offre tech-spécifique).
@@ -831,9 +843,9 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
     durationFr: "4 à 12 semaines",
     durationEn: "4 to 12 weeks",
     descriptionFr:
-      "Implémentation IA sur mesure pour grands comptes : modèles fine-tuned, intégration profonde, équipe dédiée.",
+      "Implémentation IA sur mesure pour organisations à plusieurs sites : modèles fine-tuned, intégration profonde, équipe dédiée.",
     descriptionEn:
-      "Tailor-made AI implementation for large accounts: fine-tuned models, deep integration, dedicated team.",
+      "Tailor-made AI implementation for multi-site organisations: fine-tuned models, deep integration, dedicated team.",
     audienceSizes: ["pme", "eti", "grande-entreprise"],
   },
 ];

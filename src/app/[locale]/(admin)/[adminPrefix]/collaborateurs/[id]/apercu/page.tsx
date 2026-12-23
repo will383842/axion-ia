@@ -20,7 +20,7 @@ import { lireTextesEnVigueur, lireToutesVersions } from "@/server/equipe/textes/
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Aperçu de la page | Axion-IA Admin",
+  title: "Aperçu de la page | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

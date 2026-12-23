@@ -49,7 +49,7 @@ export const GRAND_COURONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Grand-Couronne et dans la boucle de Seine ?",
-      a: "Oui, Axion-IA.com intervient a Grand-Couronne et dans toute la boucle de Seine (Petit-Couronne, Rouen sud, Elbeuf). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Grand-Couronne et dans toute la boucle de Seine (Petit-Couronne, Rouen sud, Elbeuf). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les sous-traitants industriels de Grand-Couronne ?",

@@ -120,7 +120,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Les types d'entreprises que vous connaissez le mieux (secteurs, tailles)",
       true,
     ),
-    q("pourquoi_axion", "Pourquoi présentez-vous Axion IA aux dirigeants ?", true),
+    q("pourquoi_axion", "Pourquoi présentez-vous Axion-IA.com aux dirigeants ?", true),
     q("premier_echange", "Comment se passe un premier échange avec vous, concrètement ?", true, {
       indexabilite: "exemple",
     }),
@@ -166,7 +166,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Les technologies que vous maîtrisez vraiment (langages, outils d'IA, bases de données)",
       true,
     ),
-    q("experiences", "Vos expériences avant Axion IA (postes, durées)", false, {
+    q("experiences", "Vos expériences avant Axion-IA.com (postes, durées)", false, {
       indexabilite: "parcours",
     }),
     q(
@@ -219,7 +219,7 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
   specialiste_ia: [
     q("formations", "Les formations ou accompagnements que vous animez (intitulés simples)", true),
     q("secteurs", "Les métiers et secteurs que vous connaissez le mieux", true),
-    q("parcours", "Votre parcours avant Axion IA (postes, durées, secteurs)", false, {
+    q("parcours", "Votre parcours avant Axion-IA.com (postes, durées, secteurs)", false, {
       indexabilite: "parcours",
     }),
     q(
@@ -266,10 +266,10 @@ const QUESTIONS_CATEGORIE_V1: Record<TeamCategory, readonly Question[]> = {
       "Votre structure et son métier en une phrase (le nom n'est affiché qu'avec votre accord)",
       true,
     ),
-    q("apport", "Ce que vous apportez de complémentaire aux missions d'Axion IA", true),
+    q("apport", "Ce que vous apportez de complémentaire aux missions d'Axion-IA.com", true),
     q(
       "collaboration",
-      "Depuis quand et comment vous travaillez avec l'équipe Axion IA (qui fait quoi)",
+      "Depuis quand et comment vous travaillez avec l'équipe Axion-IA.com (qui fait quoi)",
       true,
     ),
     q("secteurs", "Les secteurs ou types d'entreprises que vous connaissez le mieux", false),
@@ -468,7 +468,7 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
 }
 
 /** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
-const PARCOURS_MIN_V2 = 20;
+export const PARCOURS_MIN_V2 = 20;
 
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
 export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: string }> = {
@@ -480,8 +480,8 @@ export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: st
     aide: "Vos métiers ou expériences d'avant, du plus ancien au plus récent. Une étape suffit pour publier.",
   },
   secteurs: {
-    titre: "Les secteurs que vous connaissez le mieux (de 2 à 5)",
-    aide: "Cochez de 2 à 5 secteurs. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers de la liste, dans l'ordre de la liste (au moins le premier). Tous les secteurs cochés apparaissent sur votre page.",
+    titre: "Les secteurs que vous connaissez le mieux",
+    aide: "Cochez de 2 à 5 secteurs que vous connaissez bien. Ils sont montrés comme des exemples : votre page dit aussi qu'Axion-IA.com accompagne tous les secteurs. Le premier de la liste apparaît en haut de votre page. Puis dites en une ou deux phrases ce que vous connaissez des trois premiers, dans l'ordre de la liste (au moins le premier).",
   },
   ia: { titre: "L'IA et Axion-IA.com" },
   region: { titre: "Votre région" },
@@ -575,7 +575,10 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
     "secteur_autre",
     "secteurs",
     "Si vous avez coché « Autre », précisez le secteur",
-    { exemple: "Location de matériel événementiel" },
+    {
+      aide: "Un nom de secteur court, sans deux-points.",
+      exemple: "Location de matériel événementiel",
+    },
     { max: 40, section: "secteurs" },
   ),
   ...secteurV2(1),

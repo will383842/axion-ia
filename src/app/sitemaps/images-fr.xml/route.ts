@@ -22,6 +22,11 @@
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
@@ -37,7 +42,11 @@ import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
 import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
-import { cheminsVuesIndexables } from "@/lib/galerie/vues-indexables";
+import {
+  dateLaPlusRecente,
+  vuesIndexablesDatees,
+  type ImageDeVue,
+} from "@/lib/galerie/vues-indexables";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -113,9 +122,10 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : 503 côté route.
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-fr");
   }
 }
 
@@ -154,7 +164,37 @@ ${e.images
 }
 
 export async function GET(): Promise<Response> {
-  const rows = await fetchPublishedImages();
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-fr] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
+
+  // Images retenues (même règle que la page `/galerie/[slug]`) : base de tous les `lastmod`.
+  const retenues: Array<{ row: ImageRow; tr: ImageRow["translations"][number]; date: Date }> = [];
+  for (const image of rows) {
+    const langTr = image.translations.find((t) => t.languageCode === LANG);
+    if (!langTr) continue;
+    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
+    retenues.push({
+      row: image,
+      tr: langTr,
+      date: image.updatedAt ?? image.publishedAt ?? image.createdAt,
+    });
+  }
+  const pourVues: ImageDeVue[] = retenues.map((r) => ({
+    slug: r.tr.slug,
+    module: r.row.module,
+    targetCity: r.row.targetCity,
+    geoPlacename: r.row.geoPlacename,
+    date: r.date,
+  }));
 
   const urlBlocks: string[] = [];
 
@@ -173,36 +213,31 @@ export async function GET(): Promise<Response> {
       : []),
     `<xhtml:link rel="alternate" hreflang="x-default" href="${indexUrl}" />`,
   ];
+  // Hub : `lastmod` = image la plus récente ; sans image (base absente au build), pas de date inventée.
+  const dateHub = dateLaPlusRecente(pourVues);
   urlBlocks.push(
     `  <url>
-    <loc>${indexUrl}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <loc>${indexUrl}</loc>${dateHub ? `\n    <lastmod>${dateHub.toISOString()}</lastmod>` : ""}
     ${indexAlternates.join("\n    ")}
   </url>`,
   );
 
-  // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : mêmes règles que la page.
-  for (const chemin of cheminsVuesIndexables()) {
+  // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : seulement celles qui ont
+  // au moins une image, chacune datée de son image la plus récente.
+  for (const vue of vuesIndexablesDatees(pourVues)) {
     urlBlocks.push(
       `  <url>
-    <loc>${indexUrl}${chemin.replace(/&/g, "&amp;")}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>${indexUrl}${vue.chemin.replace(/&/g, "&amp;")}</loc>
+    <lastmod>${vue.lastmod.toISOString()}</lastmod>
   </url>`,
     );
   }
 
-  for (const image of rows) {
-    const langTr = image.translations.find((t) => t.languageCode === LANG);
-    if (!langTr) continue;
-    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
-    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
-
+  for (const { row: image, tr: langTr, date } of retenues) {
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
     const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
-    const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
+    const lastmod = date.toISOString();
 
     // Hreflang alternates pour toutes les translations publiées de cette image
     const hreflang: string[] = [];
@@ -225,8 +260,6 @@ export async function GET(): Promise<Response> {
       `  <url>
     <loc>${pageUrl}</loc>
     <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
     </image:image>

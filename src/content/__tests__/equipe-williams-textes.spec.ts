@@ -4,11 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { ficheDepuisWilliams } from "@/lib/equipe";
-import {
-  CONDITION_GARANTIE,
-  DELAI_RAPPORT_JOURS_OUVRES,
-  GARANTIE_PHRASE,
-} from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 function texteComplet(financementPublic = false): string {
   const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
@@ -81,11 +77,12 @@ describe("fiche Williams — contenu v4", () => {
     expect(contenu.metaDescription).toMatch(/^Williams Jullin est le fondateur/);
   });
 
-  it("le délai du rapport, la garantie et sa condition sont injectés, jamais retapés", () => {
+  it("le rapport sans délai, la garantie et sa condition sont injectés, jamais retapés", () => {
     const j = JSON.stringify(contenu.porteEntree);
     expect(j).toContain(JSON.stringify(GARANTIE_PHRASE).slice(1, -1));
     expect(j).toContain(JSON.stringify(CONDITION_GARANTIE).slice(1, -1));
-    expect(j).toContain(`Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(j).toContain("Rapport complet, remis après la journée.");
+    expect(j).not.toMatch(/jours ouvrés/);
     expect(contenu.porteEntree?.points.map((p) => p.titre)).toContain(
       "Ensuite : vous avez vos chiffres.",
     );
@@ -96,8 +93,8 @@ describe("fiche Williams — contenu v4", () => {
     expect(hrefs).not.toContain("/interventions/individuel");
   });
 
-  it("le Diagnostic IA dure 45 minutes", () => {
-    expect(JSON.stringify(contenu)).toContain("45 minutes");
+  it("le premier échange n'annonce aucune durée (décision du 10/12)", () => {
+    expect(JSON.stringify(contenu)).not.toMatch(/45 ?min/);
   });
 
   it("plus de trente ans de direction, sans nombre de collaborateurs", () => {

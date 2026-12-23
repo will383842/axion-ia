@@ -49,7 +49,7 @@ export const SENE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Séné et dans le Golfe du Morbihan ?",
-      a: "Oui, Axion-IA.com intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les entreprises maritimes et ostréicoles à Séné ?",
@@ -57,7 +57,7 @@ export const SENE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Séné  ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme à Séné ?",

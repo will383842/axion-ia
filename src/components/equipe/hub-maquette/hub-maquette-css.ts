@@ -1000,9 +1000,6 @@ export const CSS_HUB = `.hubm {
   border-radius: 999px;
   padding: 0.12rem 0.7rem;
 }
-.hubm .bulle2 {
-  display: none;
-}
 .hubm .reu svg path {
   fill: url(#hm-fd);
   stroke: var(--color-paper);
@@ -1132,30 +1129,8 @@ export const CSS_HUB = `.hubm {
     right: auto;
     left: auto;
   }
-  .hubm .cluster,
-  .hubm .pt.ly,
-  .hubm .lyl {
+  .hubm .cluster {
     display: none;
-  }
-  .hubm .bulle2 {
-    display: grid;
-    position: absolute;
-    left: 63.89%;
-    top: 53.3%;
-    width: 44px;
-    height: 44px;
-    translate: -50% -50%;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--color-paper);
-    font-weight: 800;
-    font-size: 1.1rem;
-    border: 3px solid var(--ivory);
-    text-decoration: none;
-    box-shadow:
-      0 0 0 2px var(--ink),
-      0 6px 12px -4px rgba(0, 0, 0, 0.6);
   }
   .hubm .tip {
     display: block;
@@ -3111,7 +3086,7 @@ export const CSS_HUB = `.hubm {
     left: auto;
   }
 }
-.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl, .bulle2) {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl) {
   display: none;
 }
 .hubm .carte-sec:has([data-f="spec"]:checked) .pt.ly:not([data-role="spec"]),
@@ -3749,7 +3724,8 @@ export const CSS_HUB = `.hubm {
   display: none;
 }
 @media (hover: none) {
-  .hubm .pt .dot.souris {
+  /* Le lien ne cède sa place au bouton que si la petite fiche existe : un point ne disparaît jamais. */
+  .hubm .pt[data-fiche] .souris {
     display: none;
   }
   .hubm .pt .tact {
@@ -4162,6 +4138,135 @@ export const CSS_HUB = `.hubm {
   .hubm .pt,
   .hubm .fiche {
     transition: none;
+  }
+}
+
+/* Nouvel arrivant (contresigné depuis moins de 60 jours) : point framboise + ANNEAU, jamais la couleur seule.
+   Sur fond sombre (carte, légende, liste) : framboise vif ; sur la petite fiche ivoire : framboise foncé. */
+.hubm .nv-pt {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-pep-framboise-vif);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise-vif);
+  pointer-events: none;
+}
+.hubm .nv-m {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 5px;
+  border-radius: 50%;
+  background: var(--color-pep-framboise-vif);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise-vif);
+}
+.hubm .leg li.nv-leg .nv-m {
+  width: 16px;
+  height: 16px;
+  margin: 0 9px;
+}
+.hubm .fiche .nv-txt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--color-pep-framboise);
+}
+.hubm .fiche .nv-m {
+  background: var(--color-pep-framboise);
+  box-shadow:
+    0 0 0 2px var(--color-pep-framboise-soft),
+    0 0 0 4px var(--color-pep-framboise);
+}
+.hubm .rc .nv-l {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-pep-framboise-vif);
+}
+
+/* ===== Siège (Grenoble) et rôles ouverts : ajouts du code, jetons de la charte seulement ===== */
+.hubm .pt.siege {
+  z-index: 1;
+}
+.hubm .siege-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-terracotta);
+  pointer-events: none;
+}
+.hubm .siege-vl {
+  font-weight: 800;
+}
+.hubm .leg .r-siege {
+  --rc: var(--color-terracotta);
+}
+.hubm .siege-m {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--rc);
+}
+.hubm .siege-m .mk {
+  width: 26px;
+  height: 26px;
+  color: var(--rc);
+}
+.hubm .siege-m::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed var(--rc);
+}
+.hubm .siege-dot {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.hubm .siege-dot .mk {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 3px rgba(40, 20, 0, 0.45));
+}
+.hubm .siege-dot.tact {
+  cursor: pointer;
+}
+.hubm .siege-dot:focus-visible {
+  outline: 3px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+/* Points plus petits (consigne CARTE-1) : marque 26 px à l'ordinateur, 22 px sous 480 px. */
+.hubm .carte {
+  --sz: 26px;
+}
+@media (max-width: 479px) {
+  .hubm .carte {
+    --sz: 22px;
   }
 }
 `;

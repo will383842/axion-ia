@@ -15,6 +15,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { luhnValid } from "@/lib/siret";
+import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { ajouterMois } from "./regles";
 
@@ -382,6 +383,7 @@ export async function deciderAttribution(
   motifBrut = "",
 ): Promise<
   | { ok: true; ecartes: string[]; motif: string; siretCommande: string | null }
+  | { ok: true; dejaFait: true; message: string }
   | { ok: false; message: string }
 > {
   const motif = motifBrut.trim().slice(0, 1000);
@@ -390,13 +392,57 @@ export async function deciderAttribution(
     return { ok: false, message: "Motivez la décision « aucun apporteur » (art. 3.1)." };
   const l = await prisma.commandeAAttribuer.findUnique({
     where: { factureId },
-    select: { candidats: true, decideeAt: true, siret: true },
+    select: { candidats: true, decideeAt: true, siret: true, siren: true },
   });
   if (!l) return { ok: false, message: "Commande introuvable." };
   if (l.decideeAt) return { ok: false, message: "Cette commande est déjà attribuée." };
   if (presentationId !== null && !l.candidats.includes(presentationId))
     return { ok: false, message: "Cette attribution n'est pas candidate pour cette commande." };
-  const fait = await prisma.$transaction(async (tx) => {
+  if (presentationId !== null) {
+    // Le candidat est l'entreprise qui commande : aucune commission ne peut naître. Rien n'est écrit, la
+    // commande reste à traiter, et la raison est dite à l'écran.
+    const c = await prisma.presentationEntreprise.findUnique({
+      where: { id: presentationId },
+      select: { siren: true, apporteur: { select: { siren: true } } },
+    });
+    const sirenApporteur = c?.apporteur?.siren;
+    if (
+      memeSiren(sirenApporteur, l.siren) ||
+      memeSiren(sirenApporteur, l.siret) ||
+      memeSiren(sirenApporteur, c?.siren)
+    )
+      return { ok: false, message: MESSAGE_CANDIDAT_PROPRE_ENTREPRISE };
+  }
+  const fait = await ecrireDecision(factureId, presentationId, acteurId, maintenant, motif);
+  if (!fait) {
+    // Rien d'écrit : un autre clic vient de décider. On relit : si c'est fait, on le dit, sans renotifier.
+    const relue = await prisma.commandeAAttribuer.findUnique({
+      where: { factureId },
+      select: { decideeAt: true },
+    });
+    if (relue?.decideeAt) return { ok: true, dejaFait: true, message: MESSAGE_DEJA_FAIT };
+    return { ok: false, message: "La commande a changé : rechargez la page." };
+  }
+  return {
+    ok: true,
+    ecartes: l.candidats.filter((c) => c !== presentationId),
+    motif,
+    siretCommande: l.siret,
+  };
+}
+
+export const MESSAGE_DEJA_FAIT = "Déjà fait : cette commande est déjà attribuée.";
+export const MESSAGE_CANDIDAT_PROPRE_ENTREPRISE =
+  "Ce candidat est l'entreprise qui commande : aucune commission n'en naît. La commande reste à traiter ; choisissez un autre candidat ou « aucun apporteur » avec un motif.";
+
+async function ecrireDecision(
+  factureId: string,
+  presentationId: string | null,
+  acteurId: string | null,
+  maintenant: Date,
+  motif: string,
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
     const u = await tx.commandeAAttribuer.updateMany({
       where: { factureId, decideeAt: null },
       data: {
@@ -418,13 +464,6 @@ export async function deciderAttribution(
     });
     return true;
   });
-  if (!fait) return { ok: false, message: "La commande a changé : rechargez la page." };
-  return {
-    ok: true,
-    ecartes: l.candidats.filter((c) => c !== presentationId),
-    motif,
-    siretCommande: l.siret,
-  };
 }
 
 /** Délai de rattachement manuel (contrat 2.6, art. 3.1) et relance interne. */

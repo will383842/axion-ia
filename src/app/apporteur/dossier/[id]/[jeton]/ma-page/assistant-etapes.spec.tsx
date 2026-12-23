@@ -66,6 +66,13 @@ describe("assistant pas à pas", () => {
     expect(screen.queryByRole("button", { name: /Précédent/ })).toBeNull();
   });
 
+  it("la barre des pastilles est « relative » : ses libellés « remplie » (sr-only, absolus) ne sortent pas de son cadre", () => {
+    rendre();
+    const nav = screen.getByRole("navigation", { name: "Les groupes de questions" });
+    expect(nav.className.split(/\s+/)).toContain("relative");
+    expect(nav.className.split(/\s+/)).toContain("overflow-x-auto");
+  });
+
   it("Suivant / Précédent / pastille : l'étape change, aucune valeur n'est perdue", () => {
     const { container } = rendre({ presentation: "Texte de présentation déjà enregistré." });
     fireEvent.click(screen.getByRole("button", { name: /Suivant/ }));
@@ -215,7 +222,7 @@ describe("accord de publication", () => {
     expect(items[0]!.querySelector("svg")).not.toBeNull();
   });
 
-  it("« Préparer ma page » avec un champ trop court : l'action serveur est appelée, le retour ouvre l'étape et dit « Encore N caractères »", () => {
+  it("« Préparer ma page » avec un champ trop court : l'action serveur est appelée, le retour ouvre l'étape et dit le champ, la longueur attendue et ce qu'il manque", () => {
     vi.mocked(preparerMaPageAction).mockClear();
     const { container, unmount } = rendre({ presentation: "court" });
     const form = container.querySelector("form")!;
@@ -227,7 +234,9 @@ describe("accord de publication", () => {
     // Retour du serveur (`?e=presentation`) : l'étape du champ s'ouvre, le message est sous le champ.
     const retour = rendre({ presentation: "court" }, ["presentation"]);
     expect(etapeVisible(retour.container)).toEqual(["presentation"]);
-    expect(screen.getByRole("alert").textContent).toMatch(/Encore \d+ caractères/);
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /au moins \d+ caractères, il en manque \d+/,
+    );
   });
 
   it("Entrée dans un champ ne déclenche pas « Enregistrer et continuer plus tard »", () => {

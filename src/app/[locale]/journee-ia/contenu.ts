@@ -22,7 +22,6 @@ import {
   MENTION_DECLARATION_OF,
   RAPPORT_COMPLET,
   DEDUCTION_JOURNEE_IA,
-  DELAI_RAPPORT_JOURS_OUVRES,
   MAJORATION_PLANCHER_COUT_HORAIRE_PCT,
   DELAI_DEMANDE_REMBOURSEMENT_JOURS,
   DELAI_REPONSE_REMBOURSEMENT_JOURS,
@@ -45,7 +44,7 @@ export const LIBELLE_CTA = "Réserver un appel";
 export const TITRE = "Journée IA : gains chiffrés, dans vos locaux · Axion-IA.com";
 
 /** Description de la page, de l'aperçu social et de `WebPage.description` (décision 19). */
-export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport. {{PRIX}}.`;
 
 /** Texte alternatif de l'image d'aperçu (Open Graph et Twitter). */
 export const OG_IMAGE_ALT =
@@ -56,17 +55,17 @@ export const DEBUT_PROMESSE = "la journée vous est remboursée intégralement";
 
 export const CONTENU = {
   accroche: {
-    surtitre: "PME et TPE",
+    surtitre: "Entreprises, associations, collectivités",
     titre:
       "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
     titreAccent: "puis nous chiffrons vos gains.",
-    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
+    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     cta: LIBELLE_CTA,
     lienDecide: "Déjà décidé\u202f? Fixons la date ensemble",
-    microTexte: "Diagnostic IA gratuit et facultatif · en visio ou par téléphone · sans engagement",
+    microTexte: "Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement",
     tuiles: [
-      { valeur: JETON_PRIX, legende: "une fois, tout compris" },
+      { valeur: JETON_PRIX, legende: "prix forfaitaire, jusqu’à 15 personnes" },
       // Tuile mise en valeur (filet terracotta) : l’attestation remise à chaque personne formée.
       {
         valeur: "L’après-midi",
@@ -74,8 +73,8 @@ export const CONTENU = {
         attestation: true,
       },
       {
-        valeur: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
-        legende: "vos priorités, dans le rapport détaillé",
+        valeur: "3 à 5 priorités",
+        legende: "chiffrées dans le rapport détaillé",
       },
       {
         valeur: `Moins de ${formatAmount(seuilGarantieEur(), "fr", { compact: true })} HT`,
@@ -90,39 +89,39 @@ export const CONTENU = {
         "Un exemple, pas le vôtre\u202f: vos chiffres sont relevés sur place avec vous, service par service.",
       lignes: [
         {
-          libelle: "Ressaisies entre services",
+          libelle: "Veille concurrentielle",
           heures: "6\u00a0h",
           largeur: 100,
           plusGrosGain: "Plus gros gain",
         },
-        { libelle: "Devis et relances", heures: "3\u00a0h", largeur: 50 },
-        { libelle: "Comptes rendus", heures: "2\u00a0h", largeur: 33 },
-        { libelle: "Réponses clients", heures: "1\u00a0h\u00a030", largeur: 25 },
+        { libelle: "Factures fournisseurs", heures: "3\u00a0h", largeur: 50 },
+        { libelle: "Tri des e-mails", heures: "2\u00a0h", largeur: 33 },
+        { libelle: "Préparation des réunions", heures: "1\u00a0h\u00a030", largeur: 25 },
       ],
       total: {
-        phrase: "Ressaisies entre services\u202f: {{HEURES_EXEMPLE}} par semaine",
+        phrase: "Veille concurrentielle\u202f: {{HEURES_EXEMPLE}} par semaine",
         montant: "{{GAIN_EXEMPLE}}",
         suite: "de temps payé par an",
       },
-      prix: { avant: "La Journée IA\u202f:", montant: JETON_PRIX, apres: ", une fois." },
+      prix: { avant: "La Journée IA\u202f:", montant: JETON_PRIX, apres: "." },
       // Le ruban de la carte des gains : audit le matin, formation l'après-midi, priorités dans le rapport détaillé.
       ruban: {
         audit: "Audit",
         formation: "Formation",
         heures: ["2 à 4\u00a0h", "", "13\u00a0h 30", "17\u00a0h 30"],
       },
-      ariaLabelRuban: `Déroulé\u202f: audit de 2 à 4\u00a0h selon la structuration de l’entreprise, formation de 13\u00a0h 30 à 17\u00a0h 30, rapport détaillé avec vos priorités sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+      ariaLabelRuban: `Déroulé\u202f: audit de 2 à 4\u00a0h selon la structuration de l’entreprise, formation de 13\u00a0h 30 à 17\u00a0h 30, rapport détaillé avec vos priorités`,
     },
   },
   enBref: EN_BREF_JOURNEE_IA,
   pourQui: {
     surtitre: "Avant de réserver",
-    titre: "La Journée IA, pour quelles PME et TPE\u202f?",
+    titre: "La Journée IA, pour quelles organisations\u202f?",
     titreOui: "C’est pour vous",
     titreNon: "Pas pour vous",
     pourVous: [
-      "Entreprise, association ou collectivité, de 2 à 250 salariés",
-      "Des heures perdues sur des tâches qui reviennent",
+      "Entreprise, association ou collectivité, de toute taille",
+      "Des tâches qui reviennent et prennent trop de place",
       "Chacun utilise l’IA dans son coin",
     ],
     pasPourVous: ["Un cours technique", "Une équipe indisponible ce jour-là"],
@@ -151,7 +150,7 @@ export const CONTENU = {
       },
       {
         secteur: "Services et conseil",
-        phrase: "Les comptes rendus rédigés.",
+        phrase: "Les procédures internes, mises à jour.",
         image: "comptabilite_finance",
       },
     ],
@@ -188,7 +187,7 @@ export const CONTENU = {
         jalons: [
           { moment: "17\u00a0h 30", texte: "Fin de la journée\u202f: le point final avec vous" },
           {
-            moment: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+            moment: "Ensuite",
             texte: "Le rapport détaillé, avec vos 3 à 5 priorités",
           },
         ],
@@ -216,7 +215,7 @@ export const CONTENU = {
       {
         icone: "plan",
         titre: "Plan d’action à 90 jours",
-        delai: `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+        delai: "Dans le rapport complet",
       },
     ],
   },
@@ -234,7 +233,11 @@ export const CONTENU = {
     titre: "Combien coûte la Journée IA\u202f?",
     montant: JETON_PRIX,
     unite: "la journée",
-    lignes: ["Dans vos locaux", "Prix unique", "Devis écrit, rien à payer en ligne"],
+    lignes: [
+      "Dans vos locaux",
+      "Audit, formation et rapport compris",
+      "Devis écrit, rien à payer en ligne",
+    ],
     deduction: DEDUCTION_JOURNEE_IA,
     ancre: "Dans cet exemple type, la journée coûte moins de deux mois de ces heures.",
     titreGarantie: `Moins de ${SEUIL} de gains identifiés\u202f? Remboursement sur demande.`,
@@ -281,7 +284,7 @@ export const CONTENU = {
     titre: "Qui est derrière la Journée IA\u202f?",
     phrase:
       "Les intervenants d’Axion-IA.com qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
-    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
+    citation: `«\u202fDans chaque entreprise, du temps file sans bruit. Nous le trouvons et nous le chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
     auteur: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Le parcours de Williams Jullin",
     lienHref: "/equipe/williams",
@@ -291,7 +294,7 @@ export const CONTENU = {
     {
       id: "faq-prix",
       question: "Combien coûte la Journée IA, et qu’est-ce qui est compris\u202f?",
-      reponse: `{{PRIX}} la journée, dans vos locaux\u202f: un prix unique. Il comprend l’audit, la formation, les attestations, le rapport et le plan d’action. Rien ne se paie en ligne\u202f: les modalités figurent dans votre devis. ${DEDUCTION_JOURNEE_IA}`,
+      reponse: `{{PRIX}} la journée, dans vos locaux. Ce montant comprend l’audit, la formation, les attestations, le rapport et le plan d’action. Rien ne se paie en ligne\u202f: les modalités figurent dans votre devis. ${DEDUCTION_JOURNEE_IA}`,
     },
     {
       id: "faq-audit-cout",
@@ -307,7 +310,7 @@ export const CONTENU = {
     {
       id: "faq-garantie-calcul",
       question: "Comment calculez-vous les gains identifiés\u202f?",
-      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous estimons ce que votre entreprise pourrait gagner sur une année pleine en appliquant le plan (une estimation, pas un engagement de résultat)\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} HT par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
+      reponse: `Dans votre rapport, nous estimons ce que votre entreprise pourrait gagner sur une année pleine en appliquant le plan (une estimation, pas un engagement de résultat)\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} HT par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
     },
     {
       id: "faq-preparer",
@@ -324,24 +327,24 @@ export const CONTENU = {
     {
       id: "faq-rapport",
       question: "Quand recevons-nous le rapport\u202f?",
-      reponse: `Vos priorités sont écrites dans le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, avec le plan d’action sur 90 jours\u00a0: ce délai nous permet de vérifier chaque chiffre.`,
+      reponse: `Vos priorités sont écrites dans le rapport détaillé, avec le plan d’action sur 90 jours\u00a0: nous vérifions chaque chiffre avant de vous le remettre.`,
     },
     {
       id: "faq-personnes",
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
       reponse:
-        "L’audit du matin convient aux entreprises de 2 à 250 salariés\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
+        "L’audit du matin se fait avec le dirigeant et les personnes prévues\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
     },
     {
       id: "faq-apres",
       liens: [
-        { href: "/implementation", libelle: "L’implémentation IA" },
+        { href: "/implementation", libelle: "La mise en place" },
         { href: "/audit", libelle: "L’audit IA" },
       ],
       question: "Et après la journée\u202f?",
       reponse:
-        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous mettions en place les automatisations, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: l’implémentation IA. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
+        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous automatisions ces tâches, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: la mise en place. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
     },
     {
       id: "faq-donnees",
@@ -384,9 +387,9 @@ export const CONTENU = {
   ],
   rendezVous: {
     surtitre: "Prochaine étape",
-    titre: "Diagnostic IA gratuit et facultatif\u202f: pour commencer",
+    titre: "Un échange gratuit et facultatif\u202f: pour commencer",
     etapes: [
-      "Diagnostic IA gratuit et facultatif\u202f: une première tâche chiffrée",
+      "Un échange gratuit et facultatif\u202f: une première tâche chiffrée",
       "Journée IA, chez vous",
       "Mise en place, seulement si vous le décidez",
     ],

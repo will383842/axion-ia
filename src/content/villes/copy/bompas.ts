@@ -49,7 +49,7 @@ export const BOMPAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bompas et dans l'agglo Perpignan ?",
-      a: "Oui. Nous intervenons à Bompas et dans toute Perpignan Méditerranée Métropole (Perpignan, Pia, Canet-en-Roussillon), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Bompas et dans toute Perpignan Méditerranée Métropole (Perpignan, Pia, Canet-en-Roussillon), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME des zones d'activités ?",
@@ -65,7 +65,7 @@ export const BOMPAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bompas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre bureau, atelier ou commerce. Visio possible.",
+      a: "Nous intervenons partout en France, dans vos locaux. Missions sur site dans votre bureau, atelier ou commerce. Visio possible.",
     },
   ],
 };

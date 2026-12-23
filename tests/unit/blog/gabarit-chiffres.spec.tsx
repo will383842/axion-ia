@@ -200,7 +200,7 @@ describe("GabaritChiffres", () => {
     expect(h).toContain("37 %");
     expect(h.match(/chiffres__valeur/g)).toHaveLength(2);
     expect(h).toContain("pensent que leurs concurrents utilisent déjà l’IA");
-    expect(h).toContain("Source : Observatoire Axion-IA 2026");
+    expect(h).toContain("Source : Observatoire Axion-IA.com 2026");
   });
 
   it("barres : valeur en texte, piste aria-hidden, niveau inconnu écarté", () => {
@@ -267,7 +267,7 @@ describe("GabaritChiffres", () => {
     vi.doUnmock("@/server/content-gen/blog/charger-releve");
   });
 
-  it("CtaMilieu : bouton principal Journée IA (terracotta), lien Diagnostic IA", () => {
+  it("CtaMilieu : bouton principal Journée IA (terracotta), lien premier échange gratuit", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));
     expect(milieu).toMatch(/class="btn btn--terracotta"[^>]*data-cta="journee"/);

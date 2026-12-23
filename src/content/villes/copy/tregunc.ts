@@ -49,7 +49,7 @@ export const TREGUNC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Trégunc et littoral sud Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Trégunc et tout le littoral sud Finistère (Concarneau, Pont-Aven, Névez, Rosporden, Bannalec). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Trégunc et tout le littoral sud Finistère (Concarneau, Pont-Aven, Névez, Rosporden, Bannalec). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et acteurs du tourisme balnéaire ?",
@@ -65,7 +65,7 @@ export const TREGUNC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Trégunc ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Trégunc, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Trégunc, comme partout en France.",
     },
   ],
 };

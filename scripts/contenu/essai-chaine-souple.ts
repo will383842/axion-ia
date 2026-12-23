@@ -1,0 +1,664 @@
+/**
+ * C44, lot 3 : essai de la chaîne souple sur 5 titres, avec affichage du coût (plan § 3.4 et § 6).
+ *
+ * NE PUBLIE RIEN : aucune écriture de publication, aucun appel au worker de publication. Les ports
+ * d'écriture de la chaîne (refus, journal, dépôt en relecture) sont des ports EN MÉMOIRE. Le script
+ * n'est lancé par aucune CI.
+ *
+ *   --sec   (défaut) appels SIMULÉS : aucun réseau, aucune clé, aucune base, aucun coût.
+ *   --vrai  vrais appels au modèle (payants). Clé Anthropic lue dans l'environnement du processus
+ *           (jamais dans le dépôt). À lancer par le pilote seulement.
+ *
+ *   --ids=C496,C497,...   les titres choisis (identifiants du catalogue 2027, 200 titres)
+ *   --graine=44           sinon : 5 titres tirés avec cette graine fixe (défaut 44)
+ *   --nombre=5            nombre de titres tirés (défaut 5)
+ *   --sortie=chemin.md    résumé markdown (défaut docs/contenu/C44-ESSAI-RESULTAT.md)
+ *
+ * Garde-fou : PLAFOND_ESSAI_USD (3 $ ; dépassement borné par le contrôle avant appel : chaque appel
+ * est refusé si la dépense soldée + son coût maximal estimé dépasse le budget restant). Dès que le
+ * total l'atteint, le script s'arrête proprement et dit ce qui reste à faire.
+ *
+ * Code de sortie 1 si : un titre est bloqué pour la FORME (anomalie), un titre « publiable » porte un
+ * problème de FOND (« FOND publié sans relecture »), un incident technique, ou (en --vrai) un titre
+ * « non jugé ». Verdict aligné sur content-publish-worker.ts : retenu pour le FOND si et seulement si
+ * `relectureObligatoire`, sinon publiable.
+ *
+ * CE QUE L'ESSAI NE REPRODUIT PAS (répété en tête du résumé) : les réglages de la porte lus en base
+ * (porte évaluée avec `reglagesDepuisConfig(null)`), la preuve des faits du worker de publication
+ * (`verifierPreuveDesFaits`), le CostLedger et les plafonds jour/mois (réservation et solde en
+ * mémoire, `assertPlafondsClaude` jamais appelé).
+ *
+ * En --vrai, les interrupteurs de la chaîne manquants sont POSÉS dans le processus de l'essai (hors
+ * prod, écritures en mémoire) et listés en tête de sortie ; DATABASE_URL et REDIS_URL sont forcés à
+ * l'URL stub.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
+import { classerFondForme } from "@/server/content-gen/chaine/fond-forme";
+import {
+  PlafondAtteintError,
+  estimerCoutMax,
+  type AppelModele,
+  type RoleChaine,
+} from "@/server/content-gen/chaine/roles/commun";
+import {
+  ChaineEteinteError,
+  INTERRUPTEUR_CHAINE,
+  chaineAllumee,
+  roleAllume,
+} from "@/server/content-gen/chaine/roles/interrupteur";
+import type { Besoin, IssueContenu, PortsChaine } from "@/server/content-gen/chaine/orchestrateur";
+import type { SujetPlan365 } from "@/server/content-gen/plan-365/types";
+
+/** Plafond GLOBAL de l'essai, en dur : jamais lu dans l'environnement, jamais relevé sans décision. */
+export const PLAFOND_ESSAI_USD = 3;
+export const NOMBRE_TITRES_DEFAUT = 5;
+export const GRAINE_DEFAUT = 44;
+export const SORTIE_DEFAUT = "docs/contenu/C44-ESSAI-RESULTAT.md";
+const CSV_TITRES = "docs/contenu/titres-2027-priorite.csv";
+
+export type VerdictEssai =
+  | "publiable"
+  | "retenu pour le FOND"
+  | "bloqué pour la FORME"
+  | "arrêté par le plafond de l'essai"
+  | "incident technique"
+  | "non jugé";
+
+export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
+export const PLAFOND_REEL_TEXTE = "3 $ ; dépassement borné par le contrôle avant appel";
+/** Ce que l'essai ne reproduit pas : en tête du résumé markdown et du bilan. */
+export const NON_REPRODUIT: readonly string[] = [
+  "Les réglages de la porte lus en base (la porte est évaluée avec les réglages par défaut).",
+  "La preuve des faits du worker de publication : un titre « publiable » ici peut être retenu en production.",
+  "Le CostLedger et les plafonds jour/mois : réservation et solde en mémoire, la dépense de l'essai leur est invisible.",
+];
+
+/** Rôles de la chaîne appelés par `lancerContenu` : leurs interrupteurs doivent être allumés. */
+export const ROLES_ESSAI: readonly RoleChaine[] = [
+  "strateg",
+  "collecteur",
+  "redacteur",
+  "expert",
+  "verificateur",
+  "editeur",
+];
+
+export interface LigneEssai {
+  readonly id: string;
+  readonly titre: string;
+  readonly etat: IssueContenu["issue"];
+  readonly coutUsd: number;
+  readonly jetonsEntree: number;
+  readonly jetonsSortie: number;
+  readonly reecritures: number;
+  readonly problemesFond: readonly string[];
+  readonly avertissementsForme: readonly string[];
+  readonly verdict: VerdictEssai;
+  /** Vrai si la ligne est publiable alors qu'un problème de FOND est signalé. */
+  readonly fondPublieSansRelecture: boolean;
+}
+
+export interface BilanEssai {
+  readonly mode: "sec" | "vrai";
+  readonly lignes: readonly LigneEssai[];
+  readonly totalUsd: number;
+  readonly plafondUsd: number;
+  readonly arretPlafond: boolean;
+  /** Titres choisis mais non traités (plafond atteint). */
+  readonly restants: readonly { readonly id: string; readonly titre: string }[];
+  /** Interrupteurs posés dans le processus de l'essai (mode vrai). */
+  readonly interrupteursPoses: readonly string[];
+}
+
+/** Mesure d'un titre rendue par le lanceur (réel ou simulé). */
+export interface MesureTitre {
+  readonly issue: IssueContenu;
+  readonly jetonsEntree: number;
+  readonly jetonsSortie: number;
+  /** Réécritures réellement faites (relevées au journal, y compris pour un abandon). */
+  readonly reecritures?: number;
+  /** Vrai si un appel a été refusé par le garde de l'essai (plafond de l'essai). */
+  readonly arretEssai?: boolean;
+}
+export type Lanceur = (
+  besoin: Besoin,
+  sujet: SujetPlan365,
+  budgetRestantUsd: number,
+) => Promise<MesureTitre>;
+
+// ── Choix des titres ────────────────────────────────────────────────────────────────────────────
+
+/** Générateur pseudo-aléatoire à graine fixe (mulberry32) : même graine, même tirage. */
+export function aleatoireAvecGraine(graine: number): () => number {
+  let a = graine >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function lireIdentifiantsCatalogue(csv: string): string[] {
+  const lignes = csv.split(/\r?\n/).filter((l) => l.trim() !== "");
+  return lignes.slice(1).map((l) => l.split(";")[0]!.trim());
+}
+
+export function choisirTitres(
+  catalogue: readonly string[],
+  opts: {
+    readonly ids?: readonly string[] | undefined;
+    readonly graine?: number | undefined;
+    readonly nombre?: number | undefined;
+  },
+): string[] {
+  if (opts.ids && opts.ids.length > 0) {
+    const inconnus = opts.ids.filter((i) => !catalogue.includes(i));
+    if (inconnus.length > 0)
+      throw new Error(`Titres absents du catalogue : ${inconnus.join(", ")}`);
+    return [...opts.ids];
+  }
+  const alea = aleatoireAvecGraine(opts.graine ?? GRAINE_DEFAUT);
+  const pioche = [...catalogue];
+  const n = Math.min(opts.nombre ?? NOMBRE_TITRES_DEFAUT, pioche.length);
+  const choisis: string[] = [];
+  for (let i = 0; i < n; i++) {
+    choisis.push(pioche.splice(Math.floor(alea() * pioche.length), 1)[0]!);
+  }
+  return choisis;
+}
+
+// ── Lecture d'une issue ─────────────────────────────────────────────────────────────────────────
+
+function jeton(probleme: string): string {
+  return probleme.trim().split(/[\s:]/)[0] ?? "";
+}
+
+function classerProbleme(probleme: string): "fond" | "forme" {
+  return classerFondForme(jeton(probleme));
+}
+
+export function analyserIssue(
+  id: string,
+  titre: string,
+  mesure: MesureTitre,
+): Omit<LigneEssai, "id" | "titre"> {
+  const { issue } = mesure;
+  const base = { jetonsEntree: mesure.jetonsEntree, jetonsSortie: mesure.jetonsSortie };
+  if (issue.issue === "a_relire") {
+    const c = issue.contenu;
+    const fond: string[] = [];
+    const forme: string[] = [];
+    for (const corr of c.correctionsARelire ?? []) {
+      const texte = `${corr.demandeePar} : ${corr.probleme}`;
+      (classerProbleme(corr.probleme) === "fond" ? fond : forme).push(texte);
+    }
+    if (c.relectureObligatoire && fond.length === 0)
+      fond.push("fond non corrigé (relecture obligatoire)");
+    // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
+    const retenu = c.relectureObligatoire === true;
+    return {
+      ...base,
+      etat: "a_relire",
+      coutUsd: c.coutUsd,
+      reecritures: c.reecrituresFaites,
+      problemesFond: fond,
+      avertissementsForme: forme,
+      verdict: retenu ? "retenu pour le FOND" : "publiable",
+      fondPublieSansRelecture: !retenu && fond.length > 0,
+    };
+  }
+  if (issue.issue === "abandonne") {
+    const reecritures = mesure.reecritures ?? 0;
+    const texte = `${issue.code} : ${issue.raison}`;
+    const abandon = { ...base, etat: "abandonne" as const, coutUsd: issue.coutUsd, reecritures };
+    if (mesure.arretEssai === true) {
+      return {
+        ...abandon,
+        problemesFond: [],
+        avertissementsForme: [],
+        verdict: "arrêté par le plafond de l'essai",
+        fondPublieSansRelecture: false,
+      };
+    }
+    if (issue.code === "autre" && issue.raison.startsWith("Erreur inattendue")) {
+      return {
+        ...abandon,
+        problemesFond: [],
+        avertissementsForme: [],
+        verdict: "incident technique",
+        fondPublieSansRelecture: false,
+      };
+    }
+    const fond = classerProbleme(issue.code) === "fond";
+    return {
+      ...abandon,
+      problemesFond: fond ? [texte] : [],
+      avertissementsForme: fond ? [] : [texte],
+      verdict: fond ? "retenu pour le FOND" : "bloqué pour la FORME",
+      fondPublieSansRelecture: false,
+    };
+  }
+  void id;
+  void titre;
+  return {
+    ...base,
+    etat: issue.issue,
+    coutUsd: issue.coutUsd,
+    reecritures: mesure.reecritures ?? 0,
+    problemesFond: [],
+    avertissementsForme: [],
+    verdict: "non jugé",
+    fondPublieSansRelecture: false,
+  };
+}
+
+// ── Exécution ───────────────────────────────────────────────────────────────────────────────────
+
+export async function executerEssai(args: {
+  readonly mode: "sec" | "vrai";
+  readonly ids: readonly string[];
+  readonly lancer: Lanceur;
+  readonly plafondUsd?: number;
+  readonly plan?: ReadonlyArray<SujetPlan365>;
+  readonly interrupteursPoses?: readonly string[];
+}): Promise<BilanEssai> {
+  // Le plafond ne peut qu'être resserré par l'appelant (tests), jamais relevé au-delà du 3 $ en dur.
+  const plafond = Math.min(args.plafondUsd ?? PLAFOND_ESSAI_USD, PLAFOND_ESSAI_USD);
+  const plan = args.plan ?? PLAN_COMPLET;
+  const lignes: LigneEssai[] = [];
+  const restants: { id: string; titre: string }[] = [];
+  let total = 0;
+  let arret = false;
+  for (const id of args.ids) {
+    const sujet = plan.find((s) => s.id === id);
+    if (!sujet) throw new Error(`Titre inconnu du plan : ${id}`);
+    if (arret || total >= plafond - 1e-9) {
+      arret = true;
+      restants.push({ id, titre: sujet.question });
+      continue;
+    }
+    const besoin = besoinDepuisSujetPlan365(sujet, `essai-${id}`);
+    const mesure = await args.lancer(besoin, sujet, plafond - total);
+    const ligne = { id, titre: sujet.question, ...analyserIssue(id, sujet.question, mesure) };
+    lignes.push(ligne);
+    total += ligne.coutUsd;
+  }
+  return {
+    mode: args.mode,
+    lignes,
+    totalUsd: total,
+    plafondUsd: plafond,
+    arretPlafond: arret,
+    restants,
+    interrupteursPoses: args.interrupteursPoses ?? [],
+  };
+}
+
+// ── Affichage et résumé ─────────────────────────────────────────────────────────────────────────
+
+const usd = (v: number): string => `${v.toFixed(2)} $`;
+
+export function afficherBilan(b: BilanEssai): string {
+  const l: string[] = [];
+  l.push(`Essai de la chaîne souple (mode ${b.mode === "sec" ? "SEC, appels simulés" : "VRAI"})`);
+  if (b.interrupteursPoses.length > 0)
+    l.push(`Interrupteurs posés dans ce processus : ${b.interrupteursPoses.join(", ")}`);
+  l.push(`Plafond réel : ${PLAFOND_REEL_TEXTE}.`);
+  l.push("L'essai ne reproduit pas :");
+  for (const n of NON_REPRODUIT) l.push(`  - ${n}`);
+  for (const x of b.lignes) {
+    l.push(
+      `- ${x.id} · ${x.etat} · ${usd(x.coutUsd)} (${x.jetonsEntree} jetons entrée, ${x.jetonsSortie} sortie) · ` +
+        `${x.reecritures} réécriture(s) · FOND : ${x.problemesFond.length} · FORME : ${x.avertissementsForme.length} · ${x.verdict}${x.fondPublieSansRelecture ? ` · ⚠ ${DRAPEAU_FOND_PUBLIE}` : ""}`,
+    );
+    for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
+    for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
+  }
+  l.push(`TOTAL : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)}`);
+  if (b.arretPlafond) {
+    l.push(`ARRÊT : plafond atteint. Reste à faire (${b.restants.length}) :`);
+    for (const r of b.restants) l.push(`  - ${r.id} ${r.titre}`);
+  }
+  return l.join("\n");
+}
+
+const echapper = (s: string): string => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+
+/** Résumé markdown : titre, coût, avertissements, verdict. Aucun nom de client, aucune adresse de console. */
+export function resumeMarkdown(b: BilanEssai, date: string): string {
+  const l: string[] = [];
+  l.push("# C44 : résultat de l'essai de la chaîne souple", "");
+  l.push(
+    `Mode : ${b.mode === "sec" ? "SEC (appels simulés, aucun coût réel)" : "VRAI (appels payants)"} · date : ${date}`,
+    "",
+  );
+  l.push("## Ce que l'essai ne reproduit pas", "");
+  for (const n of NON_REPRODUIT) l.push(`- ${n}`);
+  l.push(`- Plafond réel : ${PLAFOND_REEL_TEXTE}.`);
+  if (b.interrupteursPoses.length > 0)
+    l.push(`- Interrupteurs posés dans ce processus : ${b.interrupteursPoses.join(", ")}.`);
+  l.push("");
+  l.push("## Publiés avec avertissements", "");
+  l.push("| Identifiant | Titre | Coût | Avertissements de FORME | Verdict |");
+  l.push("| --- | --- | --- | --- | --- |");
+  for (const x of b.lignes) {
+    const av =
+      x.avertissementsForme.length > 0 ? x.avertissementsForme.map(echapper).join(" ; ") : "aucun";
+    const verdict = x.fondPublieSansRelecture ? `${x.verdict} ⚠ ${DRAPEAU_FOND_PUBLIE}` : x.verdict;
+    l.push(`| ${x.id} | ${echapper(x.titre)} | ${usd(x.coutUsd)} | ${av} | ${verdict} |`);
+  }
+  l.push("");
+  const fonds = b.lignes.filter((x) => x.problemesFond.length > 0);
+  l.push("## Retenus pour le FOND", "");
+  if (fonds.length === 0) l.push("Aucun.");
+  for (const x of fonds) l.push(`- ${x.id} : ${x.problemesFond.map(echapper).join(" ; ")}`);
+  l.push("");
+  l.push("## Coût", "");
+  l.push(
+    `Total : ${usd(b.totalUsd)} sur un plafond de ${usd(b.plafondUsd)} (${PLAFOND_REEL_TEXTE}).`,
+  );
+  if (b.lignes.length > 0) {
+    const tries = b.lignes.map((x) => x.coutUsd).sort((a, c) => a - c);
+    l.push(`Médiane par article : ${usd(tries[Math.floor(tries.length / 2)]!)}.`);
+  }
+  if (b.arretPlafond) {
+    l.push("", "## Reste à faire (plafond atteint)", "");
+    for (const r of b.restants) l.push(`- ${r.id} : ${echapper(r.titre)}`);
+  }
+  l.push("");
+  return l.join("\n");
+}
+
+/**
+ * Code de sortie : 1 si une ligne est bloquée pour la FORME, publiable avec du FOND (drapeau), en
+ * incident technique, ou « non jugé » en mode vrai.
+ */
+export function codeSortie(b: BilanEssai): 0 | 1 {
+  return b.lignes.some(
+    (x) =>
+      x.verdict === "bloqué pour la FORME" ||
+      x.verdict === "incident technique" ||
+      x.fondPublieSansRelecture ||
+      (b.mode === "vrai" && x.verdict === "non jugé"),
+  )
+    ? 1
+    : 0;
+}
+
+// ── Mode SEC : appels simulés, déterministes ────────────────────────────────────────────────────
+
+function empreinte(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Lanceur simulé : coût, réécritures et avertissements dérivés de l'identifiant. Aucun appel externe. */
+export function creerLanceurSec(coutSimuleUsd?: number): Lanceur {
+  return async (besoin, sujet) => {
+    const h = empreinte(sujet.id);
+    const cout = coutSimuleUsd ?? 0.3 + (h % 40) / 100;
+    const entree = 60000 + (h % 20000);
+    const sortie = 9000 + (h % 4000);
+    const contenu = {
+      contenuId: besoin.contenuId,
+      titre: sujet.question,
+      metaDescription: "Description simulée.",
+      article: {
+        directAnswer: "Réponse simulée.",
+        bodyHtml: "<p>Simulé.</p>",
+        faq: [],
+        h1DansSortieBrute: false,
+      },
+      faits: [],
+      note: 80,
+      versionPorte: "simulee",
+      reecrituresFaites: h % 2,
+      coutUsd: cout,
+      relectureObligatoire: false,
+      correctionsARelire:
+        h % 3 === 0
+          ? []
+          : [
+              {
+                section: "global" as const,
+                probleme: "meta_longueur",
+                attendu: "160 caractères",
+                demandeePar: "editeur" as const,
+              },
+            ],
+    };
+    return { issue: { issue: "a_relire", contenu }, jetonsEntree: entree, jetonsSortie: sortie };
+  };
+}
+
+// ── Mode VRAI : ports réels de lecture, ports d'écriture en mémoire ─────────────────────────────
+
+type EnvEssai = Record<string, string | undefined>;
+
+/**
+ * Vérifie l'interrupteur général et ceux des rôles utilisés ; POSE ceux qui manquent dans cet
+ * environnement (celui du seul processus de l'essai : hors prod, écritures en mémoire). Rend la liste
+ * des variables posées, à afficher en tête de sortie.
+ */
+export function preparerInterrupteursEssai(env: EnvEssai = process.env): string[] {
+  const poses: string[] = [];
+  if (!chaineAllumee(env)) {
+    env[INTERRUPTEUR_CHAINE] = "true";
+    poses.push(INTERRUPTEUR_CHAINE);
+  }
+  for (const r of ROLES_ESSAI) {
+    if (!roleAllume(r, env)) {
+      const nom = `CONTENT_CHAINE_ROLE_${r.toUpperCase()}`;
+      env[nom] = "true";
+      poses.push(nom);
+    }
+  }
+  const manquants = ROLES_ESSAI.filter((r) => !roleAllume(r, env));
+  if (!chaineAllumee(env) || manquants.length > 0)
+    throw new Error(`Interrupteurs de la chaîne impossibles à poser : ${manquants.join(", ")}`);
+  return poses;
+}
+
+/** Force les URL stub : l'essai ne touche jamais une vraie base ni un vrai Redis. */
+export function forcerUrlsStub(env: EnvEssai = process.env): void {
+  env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
+  env["REDIS_URL"] = "redis://stub.invalid:6379";
+  env["SKIP_ENV_VALIDATION"] = "true";
+  env["BULLMQ_DISABLED"] = "true";
+}
+
+/** Réservation et solde injectés dans l'appel réel (factices, en mémoire, gardés par le budget). */
+export interface PortsFinanciersEssai {
+  readonly reserver: (
+    req: { model: string; systemPrompt: string; userPrompt: string; maxTokens: number },
+    role: unknown,
+    maintenant: Date,
+    fraisFixesUsd: number,
+    roleLedger: string,
+  ) => Promise<unknown>;
+  readonly solder: (
+    id: string,
+    cout: number,
+    jetons: { input: number; output: number },
+  ) => Promise<void>;
+}
+
+export interface DependancesLanceurVrai {
+  readonly lancerContenu: (besoin: Besoin, ports: PortsChaine) => Promise<IssueContenu>;
+  /** Construit l'appel modèle ; `appeler` injectable (le vrai : `creerAppelModeleChaine`). */
+  readonly creerAppel: (financiers: PortsFinanciersEssai) => AppelModele;
+  readonly portsLecture: Pick<PortsChaine, "testerLien" | "reparerAvantPorte" | "appelerPorte">;
+}
+
+/**
+ * Lanceur du mode vrai, à dépendances injectables. Chaque appel est refusé AVANT départ si
+ * dépense soldée + coût maximal estimé > budget restant ; la même vérification est faite dans la
+ * réservation factice, ce qui couvre aussi les reprises `pause_turn`.
+ */
+export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lanceur {
+  return async (besoin, _sujet, budgetRestantUsd) => {
+    let entree = 0;
+    let sortie = 0;
+    let depense = 0;
+    let reecritures = 0;
+    let arretEssai = false;
+    const refuser = (coutMax: number, role: RoleChaine | null): void => {
+      if (depense + coutMax > budgetRestantUsd + 1e-9) {
+        arretEssai = true;
+        throw new PlafondAtteintError("Plafond de l'essai atteint", role);
+      }
+    };
+    const appelReel = deps.creerAppel({
+      reserver: async (req, _role, _m, fraisFixesUsd) => {
+        refuser(
+          estimerCoutMax(req.model, {
+            system: req.systemPrompt,
+            user: req.userPrompt,
+            maxTokens: req.maxTokens,
+          }) + fraisFixesUsd,
+          null,
+        );
+        return { reservation: { id: "essai" } };
+      },
+      solder: async (_id, cout, jetons) => {
+        depense += cout;
+        entree += jetons.input;
+        sortie += jetons.output;
+      },
+    });
+    const appel: AppelModele = async (requete) => {
+      refuser(estimerCoutMax(requete.modele, requete), requete.role);
+      return appelReel(requete);
+    };
+    const ports: PortsChaine = {
+      appel,
+      consignes: { conviction: true, registre: "direct" },
+      maintenant: () => new Date(),
+      urlSite: "https://axion-ia.com",
+      urlCouvrante: () => null,
+      pageProprietaire: () => null,
+      ...deps.portsLecture,
+      enregistrerRefus: async () => undefined,
+      journaliser: async (e) => {
+        const m = /^réécriture (\d+)/.exec(e.detail ?? "");
+        if (m) reecritures = Math.max(reecritures, Number(m[1]));
+      },
+      deposerEnRelecture: async () => undefined,
+    };
+    let issue: IssueContenu;
+    try {
+      issue = await deps.lancerContenu(besoin, ports);
+    } catch (e) {
+      if (e instanceof ChaineEteinteError)
+        throw new Error(`Chaîne éditoriale éteinte malgré les interrupteurs posés : ${e.message}`);
+      throw e;
+    }
+    return { issue, jetonsEntree: entree, jetonsSortie: sortie, reecritures, arretEssai };
+  };
+}
+
+async function creerLanceurVrai(): Promise<Lanceur> {
+  // Imports tardifs : le mode sec ne charge ni client Anthropic ni base.
+  forcerUrlsStub();
+  const { lancerContenu } = await import("@/server/content-gen/chaine/orchestrateur");
+  const { creerAppelModeleChaine } =
+    await import("@/server/content-gen/chaine/branchement/appel-modele-io");
+  const { testerLienExterne } = await import("@/server/content-gen/chaine/branchement/ports-io");
+  const { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } =
+    await import("@/server/content-gen/chaine/branchement/porte-adaptateur");
+  const { reparerFormeAvantPorte } =
+    await import("@/server/content-gen/chaine/branchement/reparation-forme");
+  const { evaluerPorte } = await import("@/server/content-gen/porte-qualite/porte");
+  const { contexteDepuisEnv, reglagesDepuisConfig } =
+    await import("@/server/content-gen/porte-qualite/observation");
+
+  const maintenant = new Date();
+  return creerLanceurAvecDependances({
+    lancerContenu,
+    creerAppel: (f) =>
+      creerAppelModeleChaine("essai-c44", "blog_article", {
+        env: { ...process.env, DATABASE_URL: "essai-sans-base" },
+        reserver: f.reserver as never,
+        solder: f.solder as never,
+      }),
+    portsLecture: {
+      testerLien: (url) => testerLienExterne(url),
+      reparerAvantPorte: (e) => reparerFormeAvantPorte(e, "blog_article"),
+      appelerPorte: async (e) => {
+        try {
+          const contenu = contenuPorteDepuisEntree(e, "blog_article", maintenant);
+          if (!contenu) return { etat: "erreur", message: "contenu inexploitable pour la porte" };
+          const ctx = contexteDepuisEnv(reglagesDepuisConfig(null), maintenant, process.env);
+          return {
+            etat: "ok",
+            sortie: sortiePorteDepuisVerdict(evaluerPorte(contenu, ctx)),
+            coutUsd: 0,
+          };
+        } catch (err) {
+          return {
+            etat: "erreur",
+            message: err instanceof Error ? err.message.slice(0, 200) : "erreur",
+          };
+        }
+      },
+    },
+  });
+}
+
+// ── Point d'entrée ──────────────────────────────────────────────────────────────────────────────
+
+function entier(nom: string, v: string | undefined): number | undefined {
+  if (v === undefined) return undefined;
+  if (!/^\d+$/.test(v.trim())) throw new Error(`--${nom} doit être un entier positif : « ${v} »`);
+  return Number(v);
+}
+
+export function lireOptions(argv: readonly string[]) {
+  const val = (nom: string): string | undefined =>
+    argv.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3);
+  const vrai = argv.includes("--vrai");
+  if (vrai && argv.includes("--sec")) throw new Error("--sec et --vrai s'excluent");
+  return {
+    mode: (vrai ? "vrai" : "sec") as "sec" | "vrai",
+    ids: val("ids")
+      ?.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    graine: entier("graine", val("graine")),
+    nombre: entier("nombre", val("nombre")),
+    sortie: val("sortie") ?? SORTIE_DEFAUT,
+  };
+}
+
+async function main(): Promise<void> {
+  const o = lireOptions(process.argv.slice(2));
+  const catalogue = lireIdentifiantsCatalogue(
+    readFileSync(join(process.cwd(), CSV_TITRES), "utf8"),
+  );
+  const ids = choisirTitres(catalogue, { ids: o.ids, graine: o.graine, nombre: o.nombre });
+  const interrupteursPoses = o.mode === "vrai" ? preparerInterrupteursEssai() : [];
+  if (interrupteursPoses.length > 0)
+    console.log(`Interrupteurs posés dans ce processus : ${interrupteursPoses.join(", ")}`);
+  const lancer = o.mode === "vrai" ? await creerLanceurVrai() : creerLanceurSec();
+  const bilan = await executerEssai({ mode: o.mode, ids, lancer, interrupteursPoses });
+  console.log(afficherBilan(bilan));
+  writeFileSync(
+    isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie),
+    resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)),
+  );
+  console.log(`Résumé écrit : ${o.sortie}`);
+  process.exitCode = codeSortie(bilan);
+}
+
+if (process.argv[1] && /essai-chaine-souple\.[cm]?[tj]s$/.test(process.argv[1])) {
+  main().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(2);
+  });
+}

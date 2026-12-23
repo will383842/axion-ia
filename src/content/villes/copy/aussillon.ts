@@ -49,7 +49,7 @@ export const AUSSILLON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Aussillon ?",
-      a: "Oui, Axion-IA.com intervient à Aussillon et dans tout le bassin Castres-Mazamet (Mazamet, Labruguière, Pont-de-l'Arn). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Aussillon et dans tout le bassin Castres-Mazamet (Mazamet, Labruguière, Pont-de-l'Arn). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Aussillon ?",

@@ -49,7 +49,7 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Magny-en-Vexin et dans le Vexin français ?",
-      a: "Oui. Nous intervenons à Magny-en-Vexin et dans tout le Vexin français (Cergy-Pontoise, Mantes-la-Jolie, Gisors), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Magny-en-Vexin et dans tout le Vexin français (Cergy-Pontoise, Mantes-la-Jolie, Gisors), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Magny-en-Vexin ?",
@@ -65,7 +65,7 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Magny-en-Vexin ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

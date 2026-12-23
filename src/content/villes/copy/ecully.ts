@@ -49,7 +49,7 @@ export const ECULLY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Écully et ouest lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Écully et tout l'ouest lyonnais (Tassin-la-Demi-Lune limitrophe, Charbonnières-les-Bains, La Tour-de-Salvagny, Lyon 5e). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Écully et tout l'ouest lyonnais (Tassin-la-Demi-Lune limitrophe, Charbonnières-les-Bains, La Tour-de-Salvagny, Lyon 5e). Couverture Métropole de Lyon. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les sièges sociaux et écoles supérieures ?",
@@ -65,7 +65,7 @@ export const ECULLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Écully ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Écully, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Écully, comme partout en France.",
     },
   ],
 };

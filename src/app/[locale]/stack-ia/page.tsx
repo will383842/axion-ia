@@ -24,6 +24,7 @@ import {
   type StackTool,
 } from "@/content/stack-ia";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   buildProductMetadata,
   buildFaqSpeakableJsonLd,
@@ -38,6 +39,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("stack-ia", locale)) {
+    return avecApercu("stack-ia", await (await import("./_v2027/meta-2027")).metaStack2027());
+  }
   return buildProductMetadata({
     locale,
     path: locale === "fr" ? "/stack-ia" : "/ai-stack",
@@ -132,6 +136,10 @@ export default async function StackIaPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("stack-ia", locale)) {
+    const { CorpsStack2027 } = await import("./_v2027/Corps");
+    return <CorpsStack2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -287,7 +295,7 @@ export default async function StackIaPage({ params }: Props) {
 
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Quels outils IA pour votre entreprise ? Cette page présente une sélection par fonction métier ; la fiche de chaque outil dit ce qu’il permet, ses limites et le moment où il vaut la peine. Elle sert à choisir, pas à tout acheter. Pour savoir par où commencer dans votre entreprise : le Diagnostic IA gratuit."
+                  ? "Quels outils IA pour votre entreprise ? Cette page présente une sélection par fonction métier ; la fiche de chaque outil dit ce qu’il permet, ses limites et le moment où il vaut la peine. Elle sert à choisir, pas à tout acheter. Pour savoir par où commencer dans votre entreprise : un échange gratuit."
                   : "There are over 2,000 AI tools out there in 2026. Here's a selection of the most decisive ones to transform your business — by function, no commercial partnership, refreshed every quarter."}
               </p>
 
@@ -596,7 +604,7 @@ export default async function StackIaPage({ params }: Props) {
         titleEm={isFr ? "vraiment livrer" : "actually ship"}
         description={
           isFr
-            ? "La règle : un outil seul produit un brouillon, deux outils alignés produisent un livrable client. Voici les enchaînements qu'on rejoue chez la plupart de nos clients."
+            ? "La règle : un outil seul produit un brouillon, deux outils alignés produisent un livrable client. Voici des enchaînements courants."
             : "The rule: one tool produces a draft, two aligned tools produce a deliverable. Here are the chains we replay at most clients."
         }
         contentClassName={TIGHT_X}
@@ -830,8 +838,8 @@ export default async function StackIaPage({ params }: Props) {
         titleEm={isFr ? "votre entreprise ?" : "your company?"}
         description={
           isFr
-            ? "45 minutes en visio ou par téléphone, gratuit. On regarde ensemble ce que vous utilisez déjà, ce qui manque, ce qui peut sortir. Vous repartez avec votre stack ciblée — qu'on déploie ensuite ou non."
-            : "45 minutes by video or phone, free. Together we look at what you already use, what's missing, what can go. You leave with your targeted stack — whether or not we then deploy it."
+            ? "Un échange en visio ou par téléphone, gratuit. On regarde ensemble ce que vous utilisez déjà, ce qui manque, ce qui peut sortir. Vous repartez avec votre stack ciblée — qu'on déploie ensuite ou non."
+            : "A conversation by video or phone, free. Together we look at what you already use, what's missing, what can go. You leave with your targeted stack — whether or not we then deploy it."
         }
         cta={
           <>

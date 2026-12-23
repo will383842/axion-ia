@@ -49,7 +49,7 @@ export const ROSNY_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Rosny-sur-Seine et dans le bassin mantois ?",
-      a: "Oui, Axion-IA.com intervient à Rosny-sur-Seine et dans tout le bassin mantois (Mantes-la-Jolie, Les Mureaux, Bonnières-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Rosny-sur-Seine et dans tout le bassin mantois (Mantes-la-Jolie, Les Mureaux, Bonnières-sur-Seine). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME industrielles de l'axe Seine ?",
@@ -65,7 +65,7 @@ export const ROSNY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rosny-sur-Seine ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Rosny-sur-Seine, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Rosny-sur-Seine, comme partout en France.",
     },
   ],
 };

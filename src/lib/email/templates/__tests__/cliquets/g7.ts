@@ -57,6 +57,7 @@ export const GROUPE_G7 = {
     "apporteur-presentation-recue",
     "apporteur-presentation-refusee",
     "apporteur-presentation-non-retenue",
+    "apporteur-examen-appel-non-retenu",
     "apporteur-proposition-ecartee",
     "entreprise-prise-de-contact-apporteur",
     "apporteur-presentation-recue-rendez-vous",
@@ -80,11 +81,33 @@ export const GROUPE_G7 = {
     "apporteur-avenant-propose",
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
+    "apporteur-avenant-appel-enregistre",
     "vivier-information",
     "equipe-questionnaire-invitation",
     "equipe-page-en-ligne",
     // Pages des collaborateurs, F1a (livré au worker avant son émetteur).
     "apporteur-page-en-ligne",
+    // Demandes gardées (lot L5) : six pour le collaborateur, deux pour le client (livrés au worker avant leurs émetteurs).
+    "garde-collaborateur-arrivee",
+    "garde-collaborateur-rappel",
+    "garde-collaborateur-reprise",
+    "garde-collaborateur-creneau",
+    "garde-collaborateur-derogation",
+    "garde-collaborateur-annulee",
+    "garde-client-temoin",
+    "garde-client-message",
+    // Règle « appel réel » (lot S3) : onze gabarits dormants, livrés au worker avant tout émetteur.
+    "demande-appel-offre",
+    "demande-appel-rappel-offre",
+    "demande-appel-coordonnees",
+    "demande-appel-rappeler",
+    "demande-appel-delai-fini",
+    "demande-appel-reservee",
+    "demande-appel-reponse",
+    "demande-appel-attribuee",
+    "demande-appel-question-declaration",
+    "demande-appel-decision-declaration",
+    "demande-appel-client-essai",
   ] as const,
   dettes: {
     nonMigre: [
@@ -138,6 +161,7 @@ export const GROUPE_G7 = {
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
       "apporteur-presentation-non-retenue",
+      "apporteur-examen-appel-non-retenu",
       "apporteur-proposition-ecartee",
       "entreprise-prise-de-contact-apporteur",
       "apporteur-presentation-recue-rendez-vous",
@@ -153,6 +177,7 @@ export const GROUPE_G7 = {
       "apporteur-avenant-propose",
       "apporteur-avenant-relance",
       "apporteur-avenant-enregistre",
+      "apporteur-avenant-appel-enregistre",
       // Annonce d'un challenge (A2) : la seule dette est `nonMigre`, que le châssis ne sait pas encore lever
       // (`data-destinataire` n'est émis nulle part) ; aucune autre règle n'est violée.
       "apporteur-challenge-annonce",
@@ -164,6 +189,27 @@ export const GROUPE_G7 = {
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
       "apporteur-apres-echange",
+      // Demandes gardées (lot L5) : `nonMigre` seulement (le châssis n'émet pas `data-destinataire`), comme les autres.
+      "garde-collaborateur-arrivee",
+      "garde-collaborateur-rappel",
+      "garde-collaborateur-reprise",
+      "garde-collaborateur-creneau",
+      "garde-collaborateur-derogation",
+      "garde-collaborateur-annulee",
+      "garde-client-temoin",
+      "garde-client-message",
+      // Règle « appel réel » (lot S3) : `nonMigre` seulement, comme les gabarits de la garde (le châssis n'émet pas `data-destinataire`).
+      "demande-appel-offre",
+      "demande-appel-rappel-offre",
+      "demande-appel-coordonnees",
+      "demande-appel-rappeler",
+      "demande-appel-delai-fini",
+      "demande-appel-reservee",
+      "demande-appel-reponse",
+      "demande-appel-attribuee",
+      "demande-appel-question-declaration",
+      "demande-appel-decision-declaration",
+      "demande-appel-client-essai",
     ],
     salutationHorsOuverture: [
       "equipe-questionnaire-invitation",
@@ -215,6 +261,7 @@ export const GROUPE_G7 = {
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
       "apporteur-presentation-non-retenue",
+      "apporteur-examen-appel-non-retenu",
       "apporteur-proposition-ecartee",
       "entreprise-prise-de-contact-apporteur",
       "apporteur-presentation-recue-rendez-vous",
@@ -230,6 +277,7 @@ export const GROUPE_G7 = {
       "apporteur-avenant-propose",
       "apporteur-avenant-relance",
       "apporteur-avenant-enregistre",
+      "apporteur-avenant-appel-enregistre",
       // Annonce d'un challenge (A2) : comme tout gabarit apporteur, la salutation ouvre le corps ; le châssis de la
       // famille apporteur la sépare seul (« habillage commun »), ce que le cliquet mesure comme une dette.
       "apporteur-challenge-annonce",
@@ -241,15 +289,43 @@ export const GROUPE_G7 = {
       "apporteur-page-en-ligne",
       // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
       "apporteur-apres-echange",
+      // Demandes gardées (lot L5) : la salutation est sur la même ligne que la première information dans le
+      // gabarit ; c'est le châssis qui la sépare, comme pour tous les e-mails de la famille.
+      "garde-client-temoin",
+      "garde-client-message",
+      // Règle « appel réel » (lot S3, C2) : texte VALIDÉ mot pour mot (« Bonjour. [Prénom], collaborateur… ») : la
+      // salutation ouvre la même ligne que la première information, comme pour les e-mails de la garde au client.
+      "demande-appel-client-essai",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
     // signature est celle de la famille (2026-12, habillage apporteur).
-    signatureDansLeCorps: ["equipe-questionnaire-invitation", "equipe-page-en-ligne"],
+    // + avenant « option d'appel » : le CORPS porte la copie du texte contractuel figé (signataire de la Société, durées
+    // contractuelles), pas une prose du gabarit.
+    signatureDansLeCorps: [
+      "equipe-questionnaire-invitation",
+      "equipe-page-en-ligne",
+      "apporteur-avenant-appel-enregistre",
+    ],
     // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
-    repondezDansLeCorps: ["entreprise-demande-page-relance"],
+    repondezDansLeCorps: [
+      "entreprise-demande-page-relance",
+      // Texte validé mot pour mot (demandes gardées, e-mail n° 3) : « Répondez à cet e-mail aujourd'hui. »
+      "garde-collaborateur-reprise",
+      // Règle « appel réel » (lot S3) : textes validés mot pour mot (« Répondez à cet e-mail… » : A6, A10a, C2).
+      "demande-appel-delai-fini",
+      "demande-appel-question-declaration",
+      "demande-appel-client-essai",
+    ],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
-    delaiEnDur: ["vivier-information"],
+    // Règle « appel réel » (lot S3, A10b) : « réponse sous 30 jours » est un texte VALIDÉ mot pour mot, le délai
+    // vient de la procédure de contestation, pas d'un engagement de réponse sous le contrôle du gabarit.
+    // + avenant « option d'appel » : les durées sont celles du texte contractuel figé copié dans le corps.
+    delaiEnDur: [
+      "vivier-information",
+      "demande-appel-decision-declaration",
+      "apporteur-avenant-appel-enregistre",
+    ],
     valeurTechnique: [
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
@@ -258,5 +334,11 @@ export const GROUPE_G7 = {
     ],
     vocabulaire: [],
   },
-  exceptionsDurees: [] as { gabarit: string; constante: string }[],
+  // « d'ici [heure] » : l'heure est écrite par l'émetteur (`libelleLimiteAppel`, « jeudi 17 décembre, 12 h »), jamais une
+  // durée en dur du gabarit. Seul l'exemple fictif de l'aperçu (« 18 h 00 ») ressemble à une durée.
+  exceptionsDurees: [
+    { gabarit: "demande-appel-offre", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+    { gabarit: "demande-appel-coordonnees", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+    { gabarit: "demande-appel-rappeler", constante: "libelleLimiteAppel (emetteurs-appel.ts)" },
+  ] as { gabarit: string; constante: string }[],
 } as const;

@@ -49,7 +49,7 @@ export const VIEUX_CONDE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vieux-Condé et Valenciennois ?",
-      a: "Oui, Axion-IA.com intervient à Vieux-Condé et tout le Valenciennois (Condé-sur-l'Escaut limitrophe, Valenciennes, Anzin, Bruay-sur-l'Escaut). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vieux-Condé et tout le Valenciennois (Condé-sur-l'Escaut limitrophe, Valenciennes, Anzin, Bruay-sur-l'Escaut). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP vieux-condéens ?",
@@ -65,7 +65,7 @@ export const VIEUX_CONDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vieux-Condé ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vieux-Condé, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vieux-Condé, comme partout en France.",
     },
   ],
 };

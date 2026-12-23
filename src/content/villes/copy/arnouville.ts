@@ -49,7 +49,7 @@ export const ARNOUVILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Arnouville et bassin Gonesse-Sarcelles ?",
-      a: "Oui, Axion-IA.com intervient à Arnouville et tout le bassin Gonesse-Sarcelles (Garges-lès-Gonesse, Villiers-le-Bel, Sarcelles, Gonesse). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Arnouville et tout le bassin Gonesse-Sarcelles (Garges-lès-Gonesse, Villiers-le-Bel, Sarcelles, Gonesse). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants arnouvillois ?",
@@ -65,7 +65,7 @@ export const ARNOUVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Arnouville ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Arnouville, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Arnouville, comme partout en France.",
     },
   ],
 };

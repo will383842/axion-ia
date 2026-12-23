@@ -49,7 +49,7 @@ export const PAVILLY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Pavilly et dans le pays de Caux ?",
-      a: "Oui, Axion-IA.com intervient a Pavilly et dans tout le pays de Caux (Barentin, Yvetot, Duclair). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Pavilly et dans tout le pays de Caux (Barentin, Yvetot, Duclair). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les commercants de Pavilly ?",

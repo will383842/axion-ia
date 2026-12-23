@@ -32,9 +32,18 @@ export interface Alerte {
   readonly titre: string;
   readonly quoi: string;
   readonly action: string;
+  /** Absent = « alerte ». « info » : à lire, sans urgence. */
+  readonly niveau?: "alerte" | "info";
+  /** Durée d'anti-répétition propre (secondes) ; absent = durée par défaut de la tâche. */
+  readonly repetitionS?: number;
   /** Grave : part aussi sur Telegram si `SEO_ALERTES_TELEGRAM_ENABLED` est allumé (P-mesure-5). */
   readonly grave?: boolean;
 }
+
+/** Plan « en attente » ou « pas relu » : un rappel par semaine n'apprend rien, 14 jours suffisent. */
+export const REPETITION_SITEMAP_ATTENTE_S = 14 * 24 * 3600;
+/** Plan avec erreurs ou avertissements : un rappel par semaine. */
+export const REPETITION_SITEMAP_ERREURS_S = 7 * 24 * 3600;
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
 
@@ -75,6 +84,39 @@ export function alertesChute(courante: Totaux | null, precedente: Totaux | null)
     });
   }
   return sortie;
+}
+
+/** Journal des motifs du jour (K5) : le MÊME relevé que l'alerte Telegram et la console, jamais un second calcul. */
+export interface JournalMotifsLu {
+  readonly jour: string;
+  readonly etatInitial: boolean;
+  readonly nouveaux: ReadonlyArray<string>;
+  readonly entrees: number;
+}
+/** Au-delà de ce nombre de jours, le relevé est trop vieux pour alerter. */
+export const FRAICHEUR_MOTIFS_JOURS = 2;
+
+export function alertesMotifsJour(j: JournalMotifsLu | null, maintenant: Date): Alerte[] {
+  if (!j || j.etatInitial) return [];
+  const age = (maintenant.getTime() - Date.parse(`${j.jour}T00:00:00Z`)) / 86_400_000;
+  if (!Number.isFinite(age) || age > FRAICHEUR_MOTIFS_JOURS) return [];
+  const morceaux: string[] = [];
+  if (j.nouveaux.length > 0) {
+    morceaux.push(
+      `${j.nouveaux.length} nouvelle(s) raison(s) de non-présence dans Google (${j.nouveaux.join(", ")})`,
+    );
+  }
+  if (j.entrees > 0) morceaux.push(`${j.entrees} page(s) sortie(s) de Google`);
+  if (morceaux.length === 0) return [];
+  return [
+    {
+      cle: `motifs-${j.jour}`,
+      titre: "Changement dans les raisons de non-présence dans Google",
+      quoi: `${morceaux.join(" ; ")} depuis le relevé de la veille.`,
+      action:
+        "Ouvrir la console du pilotage, onglet Google, « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+    },
+  ];
 }
 
 export interface RunCollecte {
@@ -150,6 +192,80 @@ export function alertesExploration(s: StatsExplorationLues | null, maintenant: D
         "Dans la Search Console (Paramètres → Statistiques d'exploration), regarder l'état de l'hôte, les erreurs serveur et le temps de réponse ; vérifier que robots.txt n'a pas changé.",
     },
   ];
+}
+
+/** Un plan du site « en attente » depuis plus de ce nombre d'heures est bloqué. */
+export const SITEMAP_ATTENTE_HEURES = 48;
+/** Un plan du site que Google n'a pas relu depuis ce nombre de jours est à regarder. */
+export const SITEMAP_LECTURE_JOURS = 14;
+
+export interface SitemapLu {
+  readonly chemin: string;
+  readonly erreurs: number | null;
+  readonly avertissements: number | null;
+  readonly enAttente: boolean;
+  readonly derniereLecture: string | null;
+}
+
+/**
+ * Plans du site déclarés à Google. UNE alerte par plan, qui réunit ses problèmes. La clé ne porte
+ * PAS le jour : un même problème garde la même clé, donc l'anti-répétition (7 ou 14 jours, `repetitionS`) l'espace ; un
+ * problème d'une autre nature (erreurs, attente, pas relu) a sa propre clé.
+ *
+ * « En attente » est daté par la SOUMISSION, c'est-à-dire la première fois où le plan a été vu en
+ * attente (`vuEnAttenteLe`, chemin → date ISO, tenu par la tâche) et non par la dernière lecture de
+ * Google. Date absente ou illisible : le critère de durée se tait, jamais de fausse alerte.
+ */
+export function alertesSitemaps(
+  sitemaps: ReadonlyArray<SitemapLu> | null,
+  maintenant: Date,
+  vuEnAttenteLe: Readonly<Record<string, string>> = {},
+): Alerte[] {
+  if (!sitemaps) return [];
+  const sortie: Alerte[] = [];
+  for (const s of sitemaps) {
+    const t = s.derniereLecture ? Date.parse(s.derniereLecture) : NaN;
+    const ageJ = Number.isFinite(t) ? (maintenant.getTime() - t) / 86_400_000 : null;
+    const vu = vuEnAttenteLe[s.chemin] ? Date.parse(vuEnAttenteLe[s.chemin]!) : NaN;
+    const attenteH = Number.isFinite(vu) ? (maintenant.getTime() - vu) / 3_600_000 : null;
+    const graves: string[] = [];
+    const natures: string[] = [];
+    if (s.erreurs !== null && s.erreurs > 0) {
+      graves.push(`${s.erreurs} erreur(s)`);
+      natures.push("erreurs");
+    }
+    if (s.enAttente && attenteH !== null && attenteH > SITEMAP_ATTENTE_HEURES) {
+      graves.push(`en attente depuis plus de ${SITEMAP_ATTENTE_HEURES} h`);
+      natures.push("attente");
+    }
+    if (ageJ !== null && ageJ > SITEMAP_LECTURE_JOURS) {
+      graves.push(`pas relu par Google depuis plus de ${SITEMAP_LECTURE_JOURS} jours`);
+      natures.push("non-lu");
+    }
+    const infos: string[] = [];
+    if (s.avertissements !== null && s.avertissements > 0) {
+      infos.push(`${s.avertissements} avertissement(s)`);
+    }
+    if (graves.length === 0 && infos.length === 0) continue;
+    const alerte = graves.length > 0;
+    const chemin = s.chemin.replace(/[^A-Za-z0-9._~:/-]/g, "_").slice(0, 200);
+    sortie.push({
+      cle: `sitemap:${chemin}:${alerte ? natures.join("+") : "avertissements"}`,
+      titre: alerte
+        ? "Un plan du site pose problème à Google"
+        : "Un plan du site a des avertissements",
+      quoi: `${s.chemin.slice(0, 200)} : ${[...graves, ...infos].join(", ")}.`,
+      action:
+        "Ouvrir la Search Console (Plans du site), lire le détail du plan, corriger puis le renvoyer si besoin.",
+      niveau: alerte ? "alerte" : "info",
+      // Les erreurs n'héritent jamais des 14 jours : 7 jours dès qu'il y en a (ou seulement des avertissements).
+      repetitionS:
+        alerte && !natures.includes("erreurs")
+          ? REPETITION_SITEMAP_ATTENTE_S
+          : REPETITION_SITEMAP_ERREURS_S,
+    });
+  }
+  return sortie;
 }
 
 /** Instantané `exploration_sondeur_robots` (H8), déjà lu : des nombres et des dates seulement. */
@@ -403,4 +519,88 @@ export function alertesRobotsIaRefuses(s: RefusRobotsIaLu | null, maintenant: Da
       action:
         "Vérifier Cloudflare (Security Events, Bot Fight Mode, règles WAF) : un robot de recherche refusé ne peut pas citer le site dans ses réponses.",
     }));
+}
+
+/**
+ * R10 : titres, descriptions, contenu. Instantané `seo:titres-descriptions` déjà lu (worker d'anomalies).
+ * Une alerte par famille et par nature, clé stable (sans le jour), rappel hebdomadaire :
+ * - « alerte » : titre ou description ABSENTS, titres ou descriptions EN DOUBLE (doublons du détecteur
+ *   d'anomalies, source unique) ;
+ * - « info » (console seulement, jamais de courriel) : longueurs, année périmée, bourrage, micro-gabarits.
+ */
+export interface FamilleTitresLue {
+  readonly famille: string;
+  readonly defauts: Readonly<Record<string, { readonly nombre: number }>>;
+}
+export interface TitresDescriptionsLus {
+  readonly calculeLe: string;
+  readonly familles: ReadonlyArray<FamilleTitresLue>;
+  readonly gabarits: ReadonlyArray<{ readonly famille: string; readonly pages: number }>;
+}
+
+export const FRAICHEUR_TITRES_JOURS = 3;
+export const REPETITION_TITRES_S = 7 * 24 * 3600;
+
+const NATURES_ALERTE: ReadonlyArray<readonly [string, string]> = [
+  ["titre_absent", "page(s) sans titre"],
+  ["description_absente", "page(s) sans description"],
+  ["titre_en_double", "page(s) au titre en double"],
+  ["description_en_double", "page(s) à la description en double"],
+];
+const NATURES_INFO: ReadonlyArray<readonly [string, string]> = [
+  ["titre_longueur", "titre(s) trop court(s) ou trop long(s)"],
+  ["description_longueur", "description(s) trop courte(s) ou trop longue(s)"],
+  ["annee_perimee", "titre(s) avec une année passée"],
+  ["bourrage", "titre(s) ou H1 qui répètent le même mot"],
+];
+
+const nomSur = (s: string): string => s.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60);
+
+export function alertesTitresDescriptions(
+  s: TitresDescriptionsLus | null,
+  maintenant: Date,
+): Alerte[] {
+  if (!s) return [];
+  const t = Date.parse(s.calculeLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_TITRES_JOURS * 86_400_000) return [];
+  const sortie: Alerte[] = [];
+  const gabaritsParFamille = new Map<string, { n: number; pages: number }>();
+  for (const g of s.gabarits) {
+    const c = gabaritsParFamille.get(g.famille) ?? { n: 0, pages: 0 };
+    gabaritsParFamille.set(g.famille, { n: c.n + 1, pages: c.pages + g.pages });
+  }
+  for (const f of s.familles) {
+    const famille = nomSur(f.famille);
+    const nombre = (d: string): number => {
+      const n = f.defauts[d]?.nombre;
+      return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    const graves = NATURES_ALERTE.filter(([d]) => nombre(d) > 0);
+    if (graves.length > 0) {
+      sortie.push({
+        cle: `titres:${famille}:${graves.map(([d]) => d).join("+")}`,
+        titre: `Titres ou descriptions à corriger (famille ${famille})`,
+        quoi: `${graves.map(([d, l]) => `${nombre(d)} ${l}`).join(", ")}.`,
+        action:
+          "Ouvrir la console du pilotage (Exploration, anomalies du site) : chaque page est listée. Corriger le gabarit commun plutôt que page par page.",
+        repetitionS: REPETITION_TITRES_S,
+      });
+    }
+    const infos = NATURES_INFO.filter(([d]) => nombre(d) > 0).map(([d, l]) => `${nombre(d)} ${l}`);
+    const g = gabaritsParFamille.get(f.famille);
+    if (g) infos.push(`${g.n} gabarit(s) de titre qui ne changent que d'un mot (${g.pages} pages)`);
+    if (infos.length > 0) {
+      sortie.push({
+        cle: `titres-info:${famille}`,
+        titre: `Titres à améliorer (famille ${famille})`,
+        quoi: `${infos.join(", ")}.`,
+        action:
+          "Rien d'urgent. Les gabarits à réécrire sont proposés dans l'onglet Équipe › À valider (corrections proposées).",
+        niveau: "info",
+        repetitionS: REPETITION_TITRES_S,
+      });
+    }
+  }
+  return sortie;
 }

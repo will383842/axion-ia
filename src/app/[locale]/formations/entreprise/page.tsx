@@ -291,14 +291,11 @@ export default async function FormationsEntreprise({ params }: Props) {
       body: isFr ? "Sur votre site, ou à distance." : "At your site, or remotely.",
     },
     {
-      icon: Mic,
-      title: isFr ? "Interviews & podcast" : "Interviews & podcast",
-      body: isFr ? "On valorise vos participants." : "We spotlight your participants.",
-    },
-    {
       icon: Globe,
-      title: isFr ? "Votre page + backlink" : "Your page + backlink",
-      body: isFr ? "Page dédiée + lien dofollow." : "Dedicated page + dofollow link.",
+      title: isFr ? "Votre présentation sur Axion-IA.com" : "Your presentation on Axion-IA.com",
+      body: isFr
+        ? "Avec un lien vers votre site (accord écrit)."
+        : "With a link to your website (written agreement).",
     },
   ];
 
@@ -312,8 +309,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       ? "Comment réserver votre formation IA en entreprise"
       : "How to book your corporate AI training",
     description: isFr
-      ? "De la prise de contact à la visibilité offerte : les 7 étapes pour réserver et organiser votre formation IA en entreprise, dossier de financement OPCO inclus."
-      : "From first contact to the free visibility bonus: the 7 steps to book and organise your corporate AI training, OPCO funding file included.",
+      ? "De la prise de contact à la présentation de votre entreprise : les 7 étapes pour réserver et organiser votre formation IA en entreprise."
+      : "From first contact to the presentation of your company: the 7 steps to book and organise your corporate AI training, OPCO funding file included.",
     steps: reserveSteps.map((s) => ({ name: s.title, text: s.body })),
   });
 
@@ -362,8 +359,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       icon: MapPin,
       title: isFr ? "Sur site, partout en France" : "On site, across France",
       body: isFr
-        ? "Le formateur se déplace dans vos locaux, de la PME au grand groupe."
-        : "The trainer comes to your premises, from micro-business to large accounts.",
+        ? "Le formateur se déplace dans vos locaux, de la TPE à la PME."
+        : "The trainer comes to your premises, from micro-business to SMEs.",
     },
     {
       icon: Users,
@@ -468,11 +465,11 @@ export default async function FormationsEntreprise({ params }: Props) {
     {
       id: "visibilite",
       question: isFr
-        ? "Qu'est-ce que la visibilité offerte après la formation ?"
-        : "What is the free visibility after the training?",
+        ? "Votre entreprise est-elle présentée sur Axion-IA.com après la formation ?"
+        : "Is your company presented on Axion-IA.com after the training?",
       answer: isFr
-        ? "En plus de la montée en compétence, nous mettons votre entreprise en avant : podcast du dirigeant ou d'un collaborateur, interviews des participants, une page dédiée à votre entreprise et votre secteur sur axion-ia.com avec un lien dofollow vers votre site, et un relais LinkedIn. Un vrai coup de projecteur, local ou national."
-        : "Beyond upskilling, we spotlight your company: an executive or employee podcast, participant interviews, a dedicated page about your company and sector on axion-ia.com with a dofollow link to your site, and a LinkedIn share. Real exposure, local or national.",
+        ? "Oui : votre entreprise est présentée sur Axion-IA.com, avec un lien vers votre site, après accord écrit de votre part."
+        : "Yes: your company is presented on Axion-IA.com, with a link to your website, after your written agreement.",
     },
     {
       id: "sur-site",
@@ -555,8 +552,8 @@ export default async function FormationsEntreprise({ params }: Props) {
         titleEm={isFr ? "en entreprise" : "training"}
         description={
           isFr
-            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la PME au grand groupe, tous secteurs, tous métiers.`
-            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to large accounts, every sector, every role.`
+            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la TPE à la PME, tous secteurs, tous métiers.`
+            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to SMEs, every sector, every role.`
         }
         media={
           // Phase B : visuel héro = logo Qualiopi officiel (mention incluse) sur
@@ -756,8 +753,8 @@ export default async function FormationsEntreprise({ params }: Props) {
           </h2>
           <p className="text-fg-soft mt-4 text-lg leading-relaxed md:hidden">
             {isFr
-              ? "De la prise de contact au coup de projecteur sur votre entreprise : on s'occupe de tout, y compris du dossier de financement."
-              : "From first contact to the spotlight on your company: we handle everything, including the funding file."}
+              ? "De la prise de contact à la présentation de votre entreprise sur Axion-IA.com : on s'occupe de tout."
+              : "From first contact to the presentation of your company on Axion-IA.com: we handle everything, including the funding file."}
           </p>
         </header>
 
@@ -863,7 +860,7 @@ export default async function FormationsEntreprise({ params }: Props) {
         </Section>
       ) : null}
 
-      {/* ── LES PLUS (léger : 3 avantages + infographie visibilité) ──────── */}
+      {/* ── LES PLUS (léger : 3 avantages) ──────── */}
       <FormationsLesPlus isFr={isFr} ofPublic={ofPublic} />
 
       {/* ── SECTEURS + MÉTIERS ───────────────────────────────────────────── */}

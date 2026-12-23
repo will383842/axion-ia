@@ -1,8 +1,8 @@
 /**
  * Illustration de rubrique d'un article : URL (relative) et texte alternatif.
- * Remplace les photos Unsplash des cartes du blog et l'image de partage par défaut.
- * Les nouveaux articles n'ont plus de photo : en-tête, partage, JSON-LD et sitemap d'images
-utilisent tous cette illustration (charte v3.4, fin des photos Unsplash).
+ * Repli des cartes et des en-têtes d'article quand l'article n'a pas de photo, ET image de partage
+ * (og:image) de tout article, photo ou non (F122, 19/12/2026 : les nouveaux articles reprennent des
+ * photos Unsplash créditées ; l'illustration reste le repli et l'image de partage).
  */
 import type { Rubrique } from "@/lib/images/charte";
 import type { NomFormat } from "@/lib/images/formats";
@@ -28,30 +28,29 @@ export function urlIllustrationArticle(categorySlug: string | null | undefined):
 export function altIllustrationArticle(libelleCategorie: string | null | undefined): string {
   const rubrique = libelleCategorie?.trim();
   return rubrique
-    ? `Illustration verte de la rubrique ${rubrique}, Axion-IA.com.`
-    : "Illustration verte du blog, Axion-IA.com.";
+    ? `Illustration de la rubrique ${rubrique}, Axion-IA.com.`
+    : "Illustration du blog, Axion-IA.com.";
 }
 
 /** Texte alternatif fixe par rubrique : français, descriptif, 30 à 125 signes (charte § 10). */
 const ALT_PAR_RUBRIQUE: Readonly<Record<Rubrique, string>> = {
   generale:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com et un titre sur l'IA pour les dirigeants.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com et un titre sur l'IA pour les dirigeants.",
   formation:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Formation du blog.",
-  audit:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Audit du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Formation du blog.",
+  audit: "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Audit du blog.",
   automatisation:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Automatisation du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Automatisation du blog.",
   conseil:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Conseil du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Conseil du blog.",
   metiers:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Métiers du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Métiers du blog.",
   actualite:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Actualité du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Actualité du blog.",
   ressources:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Ressources du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Ressources du blog.",
   evenements:
-    "Illustration verte sur fond sombre avec le logo Axion-IA.com, pour la rubrique Événement du blog.",
+    "Illustration sur fond sombre avec le logo Axion-IA.com, pour la rubrique Événement du blog.",
 };
 
 /** Alt descriptif en français de l'illustration d'un article, selon sa catégorie. */

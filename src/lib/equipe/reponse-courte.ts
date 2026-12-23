@@ -4,26 +4,28 @@
  * lien de `llms.txt` et `ogImageAlt`.
  */
 import type { ContenuV2 } from "./contenu";
-import { listeExemples } from "./exemples-concrets";
+import { exemplesCandidats } from "./exemples-concrets";
+import { premierSecteurEnPhrase } from "./secteurs-phrase";
 import {
   duDepartement,
   libelleLieuComplet,
   localiserDansDepartement,
   nomDepartementSansArticle,
-  nomRegionDuDepartement,
 } from "./departements";
 import type { FichePublique } from "./types";
 
 type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement"> & { slug?: string };
 
-/** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité. */
+/** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité ; et 40 à 60 mots (examen). */
+const CARACTERES_MIN = 280;
 const CARACTERES_MAX = 440;
+const MOTS_MIN = 40;
+const MOTS_MAX = 60;
 const PLAFOND_DEPUIS = 60;
-/** G9 : la région n'entre dans la réponse courte que si la phrase d'ouverture reste à 60 mots ou moins. */
-const MOTS_MAX_AVEC_REGION = 60;
 
+/** Même découpage en mots que `compterMots` de l'examen (src/server/equipe/examen/mesures.ts). */
 function nbMots(t: string): number {
-  return t.split(/\s+/).filter((m) => m !== "").length;
+  return t.trim() === "" ? 0 : t.trim().split(/\s+/).length;
 }
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
@@ -82,7 +84,7 @@ export function libellePastille(accord: Lieu["accord"]): string {
     ? "Collaboratrice · Axion-IA.com"
     : accord === "m"
       ? "Collaborateur · Axion-IA.com"
-      : "Collaborateur(trice) · Axion-IA.com";
+      : "Équipe · Axion-IA.com";
 }
 
 /** `?depuis=` de l'emplacement : « equipe-{slug} », 60 caractères au plus, sans tiret final. */
@@ -104,87 +106,66 @@ export function formeSecteur(nom: string): string {
   return /^\p{Lu}\p{Ll}/u.test(n) ? n.charAt(0).toLocaleLowerCase("fr") + n.slice(1) : n;
 }
 
-function liste(noms: ReadonlyArray<string>): string {
-  if (noms.length <= 1) return noms.join("");
-  return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
-}
+type ModeZone = "vd" | "v" | "d" | "-";
 
-function phrases(
-  f: Lieu,
-  secteurs: ReadonlyArray<string>,
-  nbExemples = 3,
-  serre = false,
-  avecRegion = false,
-): string[] {
-  const lieu = lieuApres(f);
+/** « de Nantes et de la Loire-Atlantique », « d'Aix-en-Provence », « des Yvelines » ou rien. */
+function zoneDe(f: Lieu, mode: ModeZone): string {
   const dep = duDepartement(f.departement);
-  const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
-  const collab = f.accord === "f" ? "une collaboratrice" : "un collaborateur";
-  const zones: string[] = [];
-  if (f.ville) zones.push(deVille(f.ville));
-  if (dep && dep !== (f.ville ? deVille(f.ville) : "") && !serre) zones.push(dep);
-  const nomRegion = avecRegion ? nomRegionDuDepartement(f.departement) : null;
-  const zone =
-    zones.length > 0
-      ? ` ${zones.join(" et ")}${nomRegion ? `, dans toute la région ${nomRegion}` : ""}`
-      : "";
-  const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
-  // Ordre du discours : la Journée IA d'abord, les solutions concrètes ensuite, la formation en dernier.
-  const premiere = `${f.nom} accompagne les dirigeants de TPE et de PME${zone} : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ${exemples}.`;
-  const identite =
-    f.accord === "n"
-      ? `${f.nom} fait partie de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
-      : `${pronom} est ${collab} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
-  const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
-  const formation = "La Journée IA se prolonge par la formation de l'équipe.";
-  const derniere = "Écrivez à Axion-IA.com depuis cette page.";
-  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "");
+  const v = f.ville ? deVille(f.ville) : null;
+  if (mode === "vd" && v) return ` ${dep && dep !== v ? `${v} et ${dep}` : v}`;
+  if (mode === "v" && v) return ` ${v}`;
+  if ((mode === "d" || mode === "vd" || mode === "v") && dep) return ` ${dep}`;
+  return "";
 }
 
-function assembler(
+function texteReponse(
   f: Lieu,
-  secteurs: ReadonlyArray<string>,
-  nbExemples = 3,
-  serre = false,
-  avecRegion = false,
+  mode: ModeZone,
+  secteur: string | null,
+  formation: boolean,
+  exemple: string,
 ): string {
-  return phrases(f, secteurs, nbExemples, serre, avecRegion).join(" ");
+  return [
+    `${f.nom} aide les dirigeants${zoneDe(f, mode)} à mettre l'IA au travail, dans les TPE, PME, associations, collectivités et fédérations.`,
+    `Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre activité et propose des solutions concrètes, comme ${exemple}.`,
+    secteur ? `${f.nom} connaît notamment ${secteur}.` : "",
+    "Axion-IA.com accompagne tous les secteurs.",
+    formation ? "La Journée IA se prolonge par la formation de votre équipe." : "",
+  ]
+    .filter((p) => p !== "")
+    .join(" ");
+}
+
+function dansLesBornes(t: string): boolean {
+  const mots = nbMots(t);
+  return (
+    t.length >= CARACTERES_MIN && t.length <= CARACTERES_MAX && mots >= MOTS_MIN && mots <= MOTS_MAX
+  );
 }
 
 /**
- * Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. Au moins un
- * secteur de la personne est gardé (la personnalisation tombe en dernier, après les exemples génériques) ;
- * en dernier recours, le département sort de la phrase d'ouverture (formule serrée).
+ * Premier texte qui tient dans 280 à 440 caractères ET 40 à 60 mots : le secteur prime sur la formation
+ * et sur le lieu complet ; un nom de ville démesuré fait tomber la ville, jamais le département.
  */
 function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
-  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
-  let fiche = f;
-  let nb = 3;
-  let serre = false;
-  let avecRegion = true;
-  const trop = (): boolean => {
-    const p = phrases(fiche, noms, nb, serre, avecRegion);
-    // la région vit dans la phrase d'ouverture : c'est elle qui est plafonnée à 60 mots
-    return (
-      p.join(" ").length > CARACTERES_MAX ||
-      (avecRegion && nbMots(p[0] ?? "") > MOTS_MAX_AVEC_REGION)
-    );
-  };
-  while (trop()) {
-    if (nb > 2) nb--;
-    else if (avecRegion)
-      avecRegion = false; // la région saute avant tout secteur
-    else if (noms.length > 1) noms.pop();
-    else if (nb > 1) nb--;
-    else if (!serre) serre = true;
-    else if (fiche.ville) {
-      // nom de ville démesuré : la clé sort de la fiche (exactOptionalPropertyTypes), le département reste
-      const { ville: _ville, ...sansVille } = fiche;
-      fiche = sansVille;
-    } else if (noms.length > 0) noms.pop();
-    else break;
-  }
-  return assembler(fiche, noms, nb, serre, avecRegion);
+  const forme = premierSecteurEnPhrase(contenu.secteurs);
+  const exemples = exemplesCandidats(f.slug ?? f.nom);
+  const secteurs: Array<string | null> = forme ? [forme, null] : [null];
+  const modes: ModeZone[] = ["vd", "v", "d", "-"];
+  for (const secteur of secteurs)
+    for (const mode of modes)
+      for (const formation of [true, false])
+        for (const exemple of exemples) {
+          const t = texteReponse(f, mode, secteur, formation, exemple);
+          if (dansLesBornes(t)) return t;
+        }
+  const court = [...exemples].sort((a, b) => a.length - b.length)[0] ?? "";
+  return texteReponse(f, "d", null, false, court);
+}
+
+/** Découpe en phrases (point suivi d'une majuscule) ; `phrasesReponse(t).join(" ") === t`. */
+export function phrasesReponse(texte: string): string[] {
+  return texte.split(/(?<=\.) (?=\p{Lu})/u);
 }
 
 /**
@@ -196,28 +177,27 @@ export function reponseCourte(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): st
 }
 
 /**
- * Découpe la réponse courte : les noms de secteurs (propres à la personne) d'un côté, les mots fixes
- * (communs) de l'autre. La concaténation des morceaux redonne exactement le texte.
+ * Découpe la réponse courte : le secteur cité (propre à la personne) d'un côté, les mots fixes (communs)
+ * de l'autre. La concaténation des morceaux redonne exactement le texte.
  */
 export function segmenterReponse(
   texte: string,
   contenu: Pick<ContenuV2, "secteurs">,
 ): Array<{ texte: string; personne: boolean }> {
-  const marque = " connaît bien ";
+  const marque = " connaît notamment ";
   const debut = texte.indexOf(marque);
-  const morceaux: Array<{ texte: string; personne: boolean }> = [];
-  let curseur = 0;
-  if (debut >= 0) {
-    let lecture = debut + marque.length;
-    for (const s of contenu.secteurs.slice(0, 3)) {
-      const forme = formeSecteur(s.nom);
-      const i = texte.indexOf(forme, lecture);
-      if (i < 0) continue;
-      if (i > curseur) morceaux.push({ texte: texte.slice(curseur, i), personne: false });
-      morceaux.push({ texte: forme, personne: true });
-      curseur = lecture = i + forme.length;
+  const forme = premierSecteurEnPhrase(contenu.secteurs);
+  if (debut >= 0 && forme) {
+    const i = debut + marque.length;
+    if (texte.startsWith(forme, i)) {
+      const morceaux = [
+        { texte: texte.slice(0, i), personne: false },
+        { texte: forme, personne: true },
+      ];
+      if (i + forme.length < texte.length)
+        morceaux.push({ texte: texte.slice(i + forme.length), personne: false });
+      return morceaux;
     }
   }
-  if (curseur < texte.length) morceaux.push({ texte: texte.slice(curseur), personne: false });
-  return morceaux;
+  return [{ texte, personne: false }];
 }

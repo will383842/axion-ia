@@ -49,7 +49,7 @@ export const GEVEZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gévezé et nord-ouest rennais ?",
-      a: "Oui, Axion-IA.com intervient à Gévezé et dans tout le nord-ouest de Rennes Métropole (Pacé, La Mézière, Melesse, Betton). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Gévezé et dans tout le nord-ouest de Rennes Métropole (Pacé, La Mézière, Melesse, Betton). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Gévezé ?",
@@ -64,7 +64,7 @@ export const GEVEZE_COPY: VilleCopy = {
       a: "CRM fidélisation clients, gestion stocks prédictive, agents conversationnels pour commandes et réservations, automatisation comptabilité, optimisation horaires et plannings.",
     },
     {
-      q: "Les interventions se font-elles sur site ou à distance ?",
+      q: "Les interventions se font-elles dans vos locaux ?",
       a: "Les deux formats sont proposés : intervention sur site dans vos locaux à Gévezé ou en visio. Format hybride possible selon vos contraintes.",
     },
   ],

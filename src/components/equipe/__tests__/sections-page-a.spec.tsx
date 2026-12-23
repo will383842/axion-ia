@@ -94,7 +94,7 @@ describe("GAB-4a : sections de la personne (1)", () => {
       expect.arrayContaining([
         "Qui est Camille ?",
         "Le parcours de Camille",
-        "Les secteurs que Camille connaît",
+        "Des exemples de secteurs que Camille connaît",
       ]),
     );
     expect(r.h2).not.toContain("Comment Camille est venue à l'IA");
@@ -137,7 +137,7 @@ describe("GAB-4a : sections de la personne (1)", () => {
 
   it("aucun mot interdit, plan sans saut de niveau", () => {
     const r = rendre(membre(THOMAS_V2), new Date("2025-03-10T10:00:00Z"));
-    // « Comment se passe la mise en relation » (GAB-4b) porte le texte fixe « premier échange » :
+    // « Comment se passe votre demande » (GAB-4b) porte le texte fixe « premier échange » :
     // le contrôle de GAB-4a ne vise que ses propres sections.
     const clone = r.c.cloneNode(true) as HTMLElement;
     clone.querySelector("#mise-en-relation")?.remove();

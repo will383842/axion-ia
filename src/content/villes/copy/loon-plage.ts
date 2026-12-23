@@ -30,8 +30,8 @@ export const LOON_PLAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Loon-Plage : diagnostic adapté aux TPE artisans maintenance, PME logistique portuaire, sous-traitants industriels du Dunkerquois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Loon-Plage : diagnostic adapté aux TPE artisans maintenance, PME logistique portuaire, sous-traitants industriels du Dunkerquois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Loon-Plage : diagnostic adapté aux TPE artisans maintenance, PME logistique portuaire, sous-traitants industriels du Dunkerquois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Loon-Plage : diagnostic adapté aux TPE artisans maintenance, PME logistique portuaire, sous-traitants industriels du Dunkerquois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Loon-Plage : formations pratiques adaptées aux métiers portuaires, logistique et industrie lourde. Vos équipes repartent autonomes sur les outils IA métier.",
@@ -49,11 +49,11 @@ export const LOON_PLAGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Loon-Plage et dans le Dunkerquois ?",
-      a: "Oui, Axion-IA.com intervient à Loon-Plage et dans tout le Dunkerquois (Dunkerque, Grande-Synthe, Gravelines, Coudekerque-Branche). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Loon-Plage et dans tout le Dunkerquois (Dunkerque, Grande-Synthe, Gravelines, Coudekerque-Branche). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Loon-Plage  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Loon-Plage souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Loon-Plage souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les entreprises logistique portuaire et transport maritime ?",
@@ -65,7 +65,7 @@ export const LOON_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Loon-Plage ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Loon-Plage, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Loon-Plage, comme partout en France.",
     },
   ],
 };

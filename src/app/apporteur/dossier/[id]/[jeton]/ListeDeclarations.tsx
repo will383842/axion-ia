@@ -3,6 +3,7 @@
 import type { EtatPrestation } from "@/features/apporteurs-reseau/prestation-presentation";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
+import { BlocLienReservation } from "./BlocLienReservation";
 import {
   SEUIL_PASTILLE_ORANGE_JOURS,
   TEXTES_DECLARATION as T,
@@ -50,7 +51,10 @@ const date = (d: Date) =>
 export function ListeDeclarations({
   declarations,
   contratDepuis2_8 = false,
+  prenomApporteur = "",
 }: {
+  /** Prénom de l'apporteur : signature des messages du lien de réservation. */
+  prenomApporteur?: string;
   /**
    * Contrat signé en 2.8 ou après, où la commission ne dépend
    * plus de la réalisation de la prestation (art. 4.2) : aucune ligne « réalisée / en attente ».
@@ -70,6 +74,8 @@ export function ListeDeclarations({
     prestation: EtatPrestation;
     /** A1.7 : commission en attente de qualification « hors grille ». */
     horsGrille?: boolean;
+    /** Lien personnel de réservation (calculé côté serveur, interrupteur allumé, déclaration réservée). */
+    lienReservation?: string;
   }>;
 }) {
   return (
@@ -84,7 +90,7 @@ export function ListeDeclarations({
           {declarations.map((d) => (
             <li
               key={d.id}
-              className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
+              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border ${d.lienReservation ? "flex-wrap p-4" : "p-4"}`}
             >
               <div className="min-w-0">
                 <p className="text-[17px] font-bold break-words">{d.denomination}</p>
@@ -103,6 +109,23 @@ export function ListeDeclarations({
               >
                 {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
               </span>
+              {d.lienReservation ? (
+                <div className="w-full basis-full">
+                  <details className="mt-1">
+                    <summary className="text-terracotta-deep min-h-[44px] cursor-pointer text-[18px] font-bold">
+                      Lien de réservation pour cette entreprise
+                      <span className="sr-only"> : {d.denomination}</span>
+                    </summary>
+                    <BlocLienReservation
+                      uid={d.id}
+                      prenom=""
+                      entreprise={d.denomination}
+                      lien={d.lienReservation}
+                      prenomApporteur={prenomApporteur}
+                    />
+                  </details>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>

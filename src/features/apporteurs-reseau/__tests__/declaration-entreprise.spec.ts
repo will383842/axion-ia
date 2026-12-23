@@ -294,7 +294,7 @@ describe("declarerEntreprise", () => {
   });
 
   it("coordonnées de l'apporteur : le message est rendu à l'apporteur", async () => {
-    const message = "Indiquez les coordonnées de la personne de l'entreprise.";
+    const message = "Nous ne pouvons pas enregistrer cette déclaration telle quelle.";
     creerPresentation.mockResolvedValue({ ok: false, message, refus: "coordonnees_apporteur" });
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: false, message });
   });

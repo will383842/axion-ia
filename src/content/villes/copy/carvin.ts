@@ -49,7 +49,7 @@ export const CARVIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Carvin et dans le bassin minier ?",
-      a: "Oui, Axion-IA.com intervient à Carvin et tout le bassin minier du Pas-de-Calais (Lens, Liévin, Hénin-Beaumont, Libercourt, Oignies). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Carvin et tout le bassin minier du Pas-de-Calais (Lens, Liévin, Hénin-Beaumont, Libercourt, Oignies). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants de Carvin ?",
@@ -65,7 +65,7 @@ export const CARVIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Carvin ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Carvin, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carvin, comme partout en France.",
     },
   ],
 };

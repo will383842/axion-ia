@@ -40,6 +40,8 @@ describe("le PDF des fiches reste hors des pages", () => {
       // les briques de `fiche-pdf-primitives`, pas le gabarit.
       "src/features/apporteurs-reseau/supports/affiche-journee-ia-pdf.tsx",
       "src/features/apporteurs-reseau/supports/fiche-loi-ia-neutre-pdf.tsx",
+      // Les fiches jointes à l'e-mail du questionnaire : rendu serveur (action admin), hors page.
+      "src/features/questionnaire-preaudit/fiches-jointes.ts",
     ]);
   });
   it("le catalogue, les textes et le modèle n'importent aucun rendu PDF", () => {

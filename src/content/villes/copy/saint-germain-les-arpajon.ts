@@ -49,7 +49,7 @@ export const SAINT_GERMAIN_LES_ARPAJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Germain-lès-Arpajon ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans et commerçants de proximité ?",
@@ -65,7 +65,7 @@ export const SAINT_GERMAIN_LES_ARPAJON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Germain-lès-Arpajon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Germain-lès-Arpajon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Germain-lès-Arpajon, comme partout en France.",
     },
   ],
 };

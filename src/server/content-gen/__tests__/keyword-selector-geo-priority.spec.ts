@@ -27,6 +27,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// R2 : le filtre « déjà visé » est testé dans keyword-selector.spec.ts ; ici il est neutre.
+vi.mock("../lib/mot-cle-deja-vise", async (orig) => ({
+  ...(await orig<typeof import("../lib/mot-cle-deja-vise")>()),
+  chargerMotsClesDejaVises: async () => ({ requetes: new Set(), titres: [], complet: true }),
+}));
+
 import { selectKeywordRich, __resetInMemoryCounters } from "../keyword-selector";
 
 const LYON = { name: "Lyon", regionName: "Auvergne-Rhône-Alpes" };

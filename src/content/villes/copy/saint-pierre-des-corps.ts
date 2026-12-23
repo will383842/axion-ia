@@ -57,7 +57,7 @@ export const SAINT_PIERRE_DES_CORPS_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants industriels SNCF ?",
-      a: "Oui, diagnostic IA adapté aux ateliers maintenance, gestion qualité, traçabilité pièces, automatisation processus industriels.",
+      a: "Oui, audit IA adapté aux ateliers maintenance, gestion qualité, traçabilité pièces, automatisation processus industriels.",
     },
     {
       q: "Quels services pour les TPE artisans et commerces ?",
@@ -65,7 +65,7 @@ export const SAINT_PIERRE_DES_CORPS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Pierre-des-Corps ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Pierre-des-Corps, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Pierre-des-Corps, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const SAINT_GALMIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Galmier et plaine Forez ?",
-      a: "Oui. Nous intervenons à Saint-Galmier et dans toute la plaine du Forez (Montrond-les-Bains, Andrézieux-Bouthéon, Sury-le-Comtal), sur place ou à distance. Couverture Loire Forez Agglo.",
+      a: "Oui. Nous intervenons à Saint-Galmier et dans toute la plaine du Forez (Montrond-les-Bains, Andrézieux-Bouthéon, Sury-le-Comtal), dans vos locaux. Couverture Loire Forez Agglo.",
     },
     {
       q: "Travaillez-vous avec la filière agroalimentaire eau minérale ?",
@@ -65,7 +65,7 @@ export const SAINT_GALMIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Galmier ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Galmier, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Galmier, comme partout en France.",
     },
   ],
 };

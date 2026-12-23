@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  contenusApiParJour,
+  fileRelectureMax,
   lancerJournee,
   lireReglageChaine,
   sujetsAutorises,
@@ -22,7 +24,7 @@ describe("réglage console", () => {
     expect(lireReglageChaine({}).actif).toBe(false);
     expect(lireReglageChaine("oui").actif).toBe(false);
     expect(lireReglageChaine({ actif: "true" }).actif).toBe(false);
-    expect(lireReglageChaine({ actif: true, sujetsParJour: 50 }).actif).toBe(false);
+    expect(lireReglageChaine({ actif: true, sujetsParJour: 101 }).actif).toBe(false);
     expect(lireReglageChaine({ actif: true, extra: 1 }).actif).toBe(false);
     expect(lireReglageChaine({ actif: true })).toEqual({ actif: true, sujetsParJour: 3 });
   });
@@ -92,5 +94,57 @@ describe("lancerJournee", () => {
     const { p, lancer } = ports({ actif: true }, { n: 2 });
     await lancerJournee(p);
     expect(lancer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("B5 — limites par jour réglables, défauts inchangés", () => {
+  it("défauts : 3 sujets, 2 contenus API", () => {
+    expect(lireReglageChaine({ actif: true })).toEqual({ actif: true, sujetsParJour: 3 });
+    expect(contenusApiParJour(lireReglageChaine({ actif: true }))).toBe(2);
+  });
+  it("sujetsParJour et contenusApiParJour se règlent (jusqu'à 100)", () => {
+    const r = lireReglageChaine({ actif: true, sujetsParJour: 20, contenusApiParJour: 20 });
+    expect(r.sujetsParJour).toBe(20);
+    expect(contenusApiParJour(r)).toBe(20);
+    expect(lireReglageChaine({ actif: true, contenusApiParJour: 101 }).actif).toBe(false);
+  });
+  it("sujetsAutorises dépasse 3 quand le réglage le permet", () => {
+    expect(
+      sujetsAutorises(
+        etat({ reglage: { actif: true, sujetsParJour: 20 }, budgetJourRestantUsd: 200 }),
+      ),
+    ).toBe(10);
+  });
+});
+
+describe("C31 — fileRelectureMax réglable (défaut 10, bornes 1 à 60)", () => {
+  it("absent = 10, comme avant", () => {
+    expect(fileRelectureMax(lireReglageChaine({ actif: true }))).toBe(10);
+  });
+  it("se règle dans la plage", () => {
+    expect(fileRelectureMax(lireReglageChaine({ actif: true, fileRelectureMax: 25 }))).toBe(25);
+  });
+  it("hors bornes = borné à 1 et 60, sans éteindre la chaîne", () => {
+    const bas = lireReglageChaine({ actif: true, fileRelectureMax: 0 });
+    const haut = lireReglageChaine({ actif: true, fileRelectureMax: 500 });
+    expect(bas.actif).toBe(true);
+    expect(fileRelectureMax(bas)).toBe(1);
+    expect(fileRelectureMax(haut)).toBe(60);
+    expect(fileRelectureMax(lireReglageChaine({ actif: true, fileRelectureMax: 7.9 }))).toBe(7);
+  });
+  it("sujetsAutorises suit le réglage", () => {
+    const reglage = lireReglageChaine({ actif: true, sujetsParJour: 50, fileRelectureMax: 20 });
+    expect(
+      sujetsAutorises(etat({ reglage, enAttenteRelecture: 10, budgetJourRestantUsd: 100 })),
+    ).toBe(10);
+    expect(
+      sujetsAutorises(etat({ reglage, enAttenteRelecture: 20, budgetJourRestantUsd: 100 })),
+    ).toBe(0);
+  });
+  it("sans réglage, la file reste arrêtée à 10", () => {
+    const reglage = lireReglageChaine({ actif: true });
+    expect(
+      sujetsAutorises(etat({ reglage, enAttenteRelecture: 10, budgetJourRestantUsd: 100 })),
+    ).toBe(0);
   });
 });

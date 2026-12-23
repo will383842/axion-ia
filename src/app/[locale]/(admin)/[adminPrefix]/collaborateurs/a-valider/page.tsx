@@ -40,11 +40,17 @@ import {
   validesSurJustificatif,
   libelleValideSurJustificatif,
 } from "@/features/apporteurs-reseau/controle-registre";
+import {
+  WHERE_PAGES_WEB_A_VALIDER,
+  WHERE_PHOTOS_A_VALIDER,
+  cleDeFile,
+  type CleFileATraiter,
+} from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Fiches à valider | Axion-IA Admin",
+  title: "Fiches à valider | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 
@@ -93,6 +99,8 @@ export default async function AValiderPage({
     fiche?: string;
     examen?: string;
     agents?: string;
+    /** Lot IMP-17 : `?file=` des compteurs « À traiter » (pages-web-a-valider | photos-a-valider). */
+    file?: string;
   }>;
 }) {
   const { locale, adminPrefix } = await params;
@@ -101,6 +109,7 @@ export default async function AValiderPage({
     fiche: ficheConcernee,
     examen: resultatExamen,
     agents: resultatAgents,
+    file,
   } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
@@ -114,7 +123,7 @@ export default async function AValiderPage({
 
   let fiches: Awaited<ReturnType<typeof lire>> | null = null;
   try {
-    fiches = await lire();
+    fiches = await lire(cleDeFile(file));
   } catch {
     fiches = null; // table absente (migration en attente) : dit plus bas.
   }
@@ -365,9 +374,11 @@ export default async function AValiderPage({
   );
 }
 
-async function lire() {
+async function lire(file: CleFileATraiter | null) {
+  // Même clause `where` que le compteur « À traiter » (IMP-17) : comptes à effacement demandé exclus.
+  // Sans `?file=` ou pour une autre file : les pages à valider, comme le compteur « pages web ».
   const membres = await prisma.teamMember.findMany({
-    where: { status: "a_valider" },
+    where: file === "photos-a-valider" ? WHERE_PHOTOS_A_VALIDER : WHERE_PAGES_WEB_A_VALIDER,
     orderBy: { updatedAt: "asc" },
     take: 50,
   });

@@ -27,6 +27,11 @@
 // glissante).
 
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 // Sprint S+4-D 2026-05-18 (audit 19-TYPE-8-PRESSE P1-18) — sitemap-news fusionne
 // désormais les Articles `isNews=true` (RSS pipeline) ET les `PRESS_RELEASES`
@@ -34,6 +39,7 @@ import { SITE_URL } from "@/lib/seo";
 // dans la fenêtre 48h glissante n'apparaissaient PAS dans sitemap-news → Google
 // News + Top Stories les ignoraient (perte signal lancement / annonce produit).
 import { PRESS_RELEASES } from "@/content/press";
+import { communiqueRetire } from "@/lib/presse/communiques-retires";
 
 // Cap dur imposé par Google News (pas par sitemaps.org 50K) — cap GLOBAL
 // (DB Article isNews + PRESS_RELEASES additionnés). Si l'un des deux flux
@@ -100,9 +106,11 @@ async function fetchRecentNewsRows(): Promise<NewsRow[]> {
         },
       },
     });
-  } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
+    // et l'index (qui appelle la même fonction) répond 503 lui aussi.
+    throw new SitemapDbIndisponibleError("news");
   }
 }
 
@@ -121,6 +129,8 @@ function getRecentPressReleases(): NewsEntry[] {
     const ts = Date.parse(`${release.publishedAt}T00:00:00.000Z`);
     if (!Number.isFinite(ts)) continue;
     if (ts < cutoff) continue;
+    // Retiré : l'adresse redirige (301), jamais citée, quelle que soit la version de la page.
+    if (communiqueRetire({ slug: release.slug, ...release.fr })) continue;
     out.push({
       loc: `${SITE_URL}/fr/presse/${release.slug}`,
       pubDate: new Date(ts).toISOString(),
@@ -166,7 +176,16 @@ export async function listRecentNewsEntries(): Promise<NewsEntry[]> {
 }
 
 export async function GET(): Promise<Response> {
-  const merged = await listRecentNewsEntries();
+  let merged: Awaited<ReturnType<typeof listRecentNewsEntries>>;
+  try {
+    merged = await listRecentNewsEntries();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-news] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
   for (const entry of merged) {

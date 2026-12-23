@@ -14,9 +14,11 @@ const RACINE = join(process.cwd(), "src/app");
 /** Segments volontairement non mesurés, chacun avec son motif. */
 const EXCLUS: Readonly<Record<string, string>> = {
   "(admin)": "console d'administration, jamais publique",
+  "(console-contenus)": "console contenus, jamais publique (noindex)",
   "[...catchall]": "page 404, pas une section",
   __tests__: "dossier de tests, pas une route",
   _accueil: "composants de l'accueil, pas une route",
+  _v2027: "corps des pages refaites 2027 (dossier privé), pas une route",
   components: "page de développement, bloquée par robots.txt",
   design: "page de développement, bloquée par robots.txt",
   "espace-formateur": "espace connecté (noindex)",
@@ -25,7 +27,14 @@ const EXCLUS: Readonly<Record<string, string>> = {
   portail: "portail stagiaire connecté (noindex)",
   "completer-ma-candidature": "lien personnel (noindex)",
   "vivier-opposition": "lien personnel (noindex)",
+  demande: "page signée du client pour sa demande (lien personnel, noindex)",
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
+  "plan-du-site":
+    "refonte 2027 : page fermée (404) tant que la clé est éteinte ; type à poser à l'allumage",
+  retrouvez:
+    "refonte 2027 : page ouverte (lot 5) ; type de mesure encore à poser, comme pour /plan-du-site",
+  "ce-que-l-ia-fait":
+    "refonte 2027 : pages fermées (404) tant que les clés `cas-usage*` sont éteintes ; type à poser à l'allumage",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",
   "images-blog": "sitemap d'images",

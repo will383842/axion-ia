@@ -9,9 +9,9 @@ export const TALENCE_COPY: VilleCopy = {
   pitchEn:
     "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA.com accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
   directAnswerFr:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas de no-code, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, sur place ou à distance. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas de no-code, conformité RGPD intégrée.",
   seoHook: "tertiaire universitaire & professions libérales",
   ecosystemFr:
     "Talence est intégrée à Bordeaux Métropole et constitue un pôle universitaire majeur de Nouvelle-Aquitaine. Le tissu économique est tertiaire à plus de 90 % de la population active : services aux entreprises, professions libérales (santé, juridique, conseil), commerces de proximité, restauration étudiante. Présence forte de l'enseignement supérieur (Université de Bordeaux campus sciences, KEDGE, ENSEIRB-MATMECA, Arts et Métiers ParisTech) qui structure un écosystème R&D, ingénierie et services. Industrie marginale, agriculture quasi-inexistante.",
@@ -31,8 +31,8 @@ export const TALENCE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Talence : diagnostic pour TPE services, professions libérales, cabinets et PME du premier anneau bordelais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Talence : ateliers TPE/PME locales (cabinets libéraux, services aux entreprises, artisans). Formation équipes sur cas métier concrets, vos équipes repartent autonomes.",
@@ -129,7 +129,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous au-delà de Talence, sur le Sud-Bordeaux ?",
-            a: "Oui. Axion IA intervient partout en France, sur site ou à distance, notamment à Talence et sur le périmètre TISD — Gradignan, Villenave-d'Ornon, Pessac, Bègles — et plus largement Bordeaux Métropole.",
+            a: "Oui. Axion IA intervient partout en France, dans vos locaux, notamment à Talence et sur le périmètre TISD — Gradignan, Villenave-d'Ornon, Pessac, Bègles — et plus largement Bordeaux Métropole.",
           },
         ],
         guarantees:
@@ -215,7 +215,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "Do you work beyond Talence, across South Bordeaux?",
-            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including across South Bordeaux — Talence, Pessac, Gradignan, Bègles and beyond.",
           },
         ],
         guarantees:
@@ -231,7 +231,7 @@ export const TALENCE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com intervient-il à Talence ?",
-      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Délai d'intervention sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons partout en France, dans vos locaux. Délai d'intervention sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Talence ?",

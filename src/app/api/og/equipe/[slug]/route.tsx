@@ -7,6 +7,7 @@
 // Volontairement PAS un fichier `opengraph-image` du segment [slug] (il s'appliquerait à tous) et PAS
 // `force-static` : la fiche est relue à chaque appel, une photo retirée ne doit pas rester figée.
 // Satori ne lit pas le WebP (non vérifié sur la version installée) : la variante p640 est convertie en PNG.
+import { chargerLogo } from "@/lib/images/logo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -20,6 +21,7 @@ import { familleDePersonne } from "@/lib/equipe/familles";
 import { photoAffichable } from "@/lib/equipe/photo-publique";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
 import { fichePublique } from "@/lib/equipe/regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
 import { jetonDeUrl, nomDisque } from "@/server/equipe/photo-variantes";
 
@@ -30,9 +32,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const size = { width: 1200, height: 630 } as const;
-const HAUTEUR_LOGO = 112; // logo rectangle 1229 × 521, à x48 y40
+const HAUTEUR_LOGO = 112; // logo rectangle (sombre), ratio 1229:521, à x48 y40
 const LARGEUR_LOGO = Math.round((HAUTEUR_LOGO * 1229) / 521);
-const LOGO_SOURCE = "public/images/axion-ia-logo-vectoriel-couleur.svg";
 const X0 = 690; // début de la moitié droite
 
 // hex-ok: l'image est rendue hors Tailwind ; valeurs de la charte (§ 4, § 5.1).
@@ -53,16 +54,10 @@ const polices = () =>
     return [] as Awaited<typeof POLICES>;
   });
 
-/** Logo rectangle couleur (sa pilule blanche est dans le fichier), rastérisé à 2× ; null si illisible. */
+/** Logo rectangle officiel pour fond SOMBRE (la moitié gauche est encre), au ratio 1229:521 ; null si illisible. */
 async function logoRectangle(): Promise<string | null> {
   try {
-    const { default: sharp } = await import("sharp");
-    const svg = await readFile(join(process.cwd(), LOGO_SOURCE));
-    const png = await sharp(svg, { density: 200 })
-      .resize({ height: HAUTEUR_LOGO * 2 })
-      .png()
-      .toBuffer();
-    return `data:image/png;base64,${png.toString("base64")}`;
+    return await chargerLogo("sombre");
   } catch {
     return null;
   }
@@ -83,7 +78,8 @@ export async function GET(
   try {
     const membre = await getPublishedMember(slug);
     if (!membre || membre.slug !== slug) return NON_TROUVE();
-    const publique = fichePublique(ficheDepuisMembre(membre).fiche);
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
+    const publique = fichePublique(ficheDepuisMembre(membre, { logoPhoto }).fiche);
     if (!publique) return NON_TROUVE();
 
     const famille = familleDePersonne(publique.accord);

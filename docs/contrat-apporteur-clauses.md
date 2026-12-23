@@ -4,6 +4,8 @@
 > validé par Williams le 2026-10-05 (`src/features/apporteurs-reseau/contrat-v2.ts`, articles 3, 4, 5 et
 > 12 notamment) le remplace. Les clauses ci-dessous ne doivent plus être reprises telles quelles.
 
+> **Contrat 2.11 et avenant n° 2 (préparés, non activés).** Les textes de référence sont `src/features/apporteurs-reseau/contrat-v2-11.ts` et `src/features/apporteurs-reseau/avenant/texte-avenant-2-11.ts` ; l'avenant est réservé aux apporteurs liés par la version 2.8 ou 2.9, et la réservation d'un rendez-vous (et non sa tenue) valide l'attribution. Ce fichier-ci reste périmé.
+
 > **Statut du document.** Il n'existe aujourd'hui **aucun contrat d'apporteur** dans ce
 > dépôt : les autres documents le citent une quinzaine de fois, personne ne l'a rédigé.
 > Ce fichier commence à combler ce trou, en partant de la clause la plus urgente —

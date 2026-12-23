@@ -49,7 +49,7 @@ export const SAINT_MARTIN_LA_PALLU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Martin-la-Pallu et nord Poitou ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Martin-la-Pallu et tout le nord Poitou (Neuville-de-Poitou, Mirebeau, Vouillé, Jaunay-Marigny). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Martin-la-Pallu et tout le nord Poitou (Neuville-de-Poitou, Mirebeau, Vouillé, Jaunay-Marigny). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Saint-Martin-la-Pallu ?",

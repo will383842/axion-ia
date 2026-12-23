@@ -33,6 +33,15 @@ const h = vi.hoisted(() => {
   };
 });
 
+// Aléa figé : jetons (base64url) et empreintes (hex) sont déterministes, donc la valeur fictive
+// « ZQ47 » (Q absent de l'hexadécimal) ne peut jamais y apparaître par hasard.
+vi.mock("node:crypto", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("node:crypto")>();
+  let n = 0;
+  const randomBytes = (taille: number) => Buffer.alloc(taille, (++n % 200) + 1);
+  return { ...reel, default: { ...reel, randomBytes }, randomBytes };
+});
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurPaiementTelegramJeton: {
@@ -175,7 +184,7 @@ beforeEach(() => {
   });
   h.marquerVerse.mockImplementation(async (_a: string, _n: Date, numero: string) => {
     if (h.etat.marquerVerseLeve)
-      throw Object.assign(new Error("secret AB12 IBAN"), { name: "PanneBase" });
+      throw Object.assign(new Error("secret ZQ47 IBAN"), { name: "PanneBase" });
     if (h.etat.marquerVerseRefus) return { ok: false, message: h.etat.marquerVerseRefus };
     h.etat.aFaire = [];
     return { ok: true, numeros: [numero], totalCents: 75_000 };
@@ -283,7 +292,7 @@ describe("panne pendant l'enregistrement", () => {
     expect(h.etat.sentry).toHaveLength(1);
     const e = h.etat.sentry[0] as Error;
     expect(e.name).toBe("PanneBase");
-    expect(JSON.stringify([e.message, e.stack])).not.toMatch(/AB12|IBAN|secret/);
+    expect(JSON.stringify([e.message, e.stack])).not.toMatch(/ZQ47|IBAN|secret/);
   });
 
   it("panne après la saisie des 4 caractères : message neuf, valeur jamais renvoyée", async () => {
@@ -398,7 +407,7 @@ describe("étape des 4 caractères", () => {
       {
         messageId: 901,
         repondAMessageId: 424242,
-        texte: "AB12",
+        texte: "ZQ47",
         chatId: SALON,
         dejaSupprime: false,
       },
@@ -406,7 +415,7 @@ describe("étape des 4 caractères", () => {
     );
     expect(h.etat.envoyes.at(-1)!.texte).toMatch(/^Supprime ton message/);
     expect(h.marquerVerse).not.toHaveBeenCalled();
-    expect(JSON.stringify(h.etat.envoyes)).not.toMatch(/AB12/);
+    expect(JSON.stringify(h.etat.envoyes)).not.toMatch(/ZQ47/);
   });
 
   it("réponse hors demande, message supprimé par la route : rien à dire", async () => {
@@ -415,7 +424,7 @@ describe("étape des 4 caractères", () => {
       {
         messageId: 902,
         repondAMessageId: 424242,
-        texte: "AB12",
+        texte: "ZQ47",
         chatId: SALON,
         dejaSupprime: true,
       },
@@ -426,11 +435,11 @@ describe("étape des 4 caractères", () => {
 
   it("bonne saisie : marquerVerse reçoit fin4Lue, message supprimé, jamais renvoyé en texte", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse(rep("ab12", demande), ctx());
+    await traiterReponse(rep("zq47", demande), ctx());
     expect(h.marquerVerse).toHaveBeenCalledWith("APP1", NOW, NUMERO, {
       acteurId: ADMIN,
       montantAttenduCents: 75_000,
-      fin4Lue: "AB12",
+      fin4Lue: "ZQ47",
     });
     expect(h.etat.suppressions).toContain(900);
     const tout = JSON.stringify([
@@ -441,7 +450,7 @@ describe("étape des 4 caractères", () => {
       h.etat.sentry,
       h.etat.jetons,
     ]);
-    expect(tout).not.toMatch(/AB12/i);
+    expect(tout).not.toMatch(/ZQ47/i);
     expect(h.etat.suivis[0]).toMatchObject({ payeVia: "telegram" });
   });
 
@@ -464,59 +473,59 @@ describe("étape des 4 caractères", () => {
 
   it("rejeu de la réponse : un seul marquerVerse", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse(rep("AB12", demande), ctx());
-    await traiterReponse(rep("AB12", demande), ctx());
+    await traiterReponse(rep("ZQ47", demande), ctx());
+    await traiterReponse(rep("ZQ47", demande), ctx());
     expect(h.marquerVerse).toHaveBeenCalledTimes(1);
   });
 
   it("suppression impossible : rien n'est enregistré, message « Supprime ton message »", async () => {
     const demande = await jusquALaDemande();
     h.etat.suppressionEchoue = true;
-    await traiterReponse(rep("AB12", demande), ctx());
+    await traiterReponse(rep("ZQ47", demande), ctx());
     expect(h.marquerVerse).not.toHaveBeenCalled();
     expect(h.etat.envoyes.at(-1)!.texte).toMatch(
       /^Supprime ton message : contrôle impossible, à faire dans la console/,
     );
-    expect(JSON.stringify([h.etat.envoyes, h.etat.sentry])).not.toMatch(/AB12/i);
+    expect(JSON.stringify([h.etat.envoyes, h.etat.sentry])).not.toMatch(/ZQ47/i);
     expect(h.etat.suivis[0]!.payeAt).toBeNull();
   });
 
   it("déjà supprimée par la route : la suppression n'est pas refaite et la saisie est traitée", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse({ ...rep("ab12", demande), dejaSupprime: true }, ctx());
+    await traiterReponse({ ...rep("zq47", demande), dejaSupprime: true }, ctx());
     expect(h.etat.suppressions).not.toContain(900);
     expect(h.marquerVerse).toHaveBeenCalledTimes(1);
   });
 
   it("déjà supprimée par la route mais échec : rien enregistré", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse({ ...rep("ab12", demande), dejaSupprime: false }, ctx());
+    await traiterReponse({ ...rep("zq47", demande), dejaSupprime: false }, ctx());
     expect(h.marquerVerse).not.toHaveBeenCalled();
   });
 
   it("déjà supprimée par la route en échec, réponse d'une autre personne : « Supprime ton message »", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse({ ...rep("AB12", demande), dejaSupprime: false }, ctx({ fromId: "222" }));
+    await traiterReponse({ ...rep("ZQ47", demande), dejaSupprime: false }, ctx({ fromId: "222" }));
     expect(h.marquerVerse).not.toHaveBeenCalled();
     expect(h.etat.envoyes.at(-1)!.texte).toMatch(/^Supprime ton message/);
   });
 
   it("réponse d'une autre personne : message supprimé, rien enregistré", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse(rep("AB12", demande), ctx({ fromId: "222" }));
+    await traiterReponse(rep("ZQ47", demande), ctx({ fromId: "222" }));
     expect(h.marquerVerse).not.toHaveBeenCalled();
     expect(h.etat.suppressions).toContain(900);
   });
 
   it("réponse expirée : rien enregistré", async () => {
     const demande = await jusquALaDemande();
-    await traiterReponse(rep("AB12", demande), ctx({ now: new Date(NOW.getTime() + 6 * 60_000) }));
+    await traiterReponse(rep("ZQ47", demande), ctx({ now: new Date(NOW.getTime() + 6 * 60_000) }));
     expect(h.marquerVerse).not.toHaveBeenCalled();
   });
 
   it("réponse à un autre message : ignorée, pas supprimée", async () => {
     await jusquALaDemande();
-    await traiterReponse(rep("AB12", 12345), ctx());
+    await traiterReponse(rep("ZQ47", 12345), ctx());
     expect(h.marquerVerse).not.toHaveBeenCalled();
     expect(h.etat.suppressions).toHaveLength(0);
   });

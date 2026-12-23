@@ -45,6 +45,7 @@ import {
   buildBreadcrumbJsonLd,
   SITE_URL,
 } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { loadGuidesIndexForView } from "@/server/content-gen/guides/loader";
 import {
   hubGuidesEstIndexable,
@@ -64,18 +65,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   // V1-17 : noindex tant qu'aucun guide n'est publié ; se rétablit seul ensuite.
   const indexable = await hubGuidesEstIndexable();
-  const meta = await buildProductMetadata({
-    locale,
-    path: "/guides",
-    title:
-      locale === "fr"
-        ? "Guides IA opérationnelle · piliers Axion-IA.com"
-        : "Operational AI guides · Axion-IA.com pillars",
-    description:
-      locale === "fr"
-        ? "Guides piliers Axion-IA.com : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA en TPE, PME et ETI."
-        : "Axion-IA.com pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for SMBs and mid-market.",
-  });
+  const nouvelle = await pageNouvelle("guides", locale);
+  const meta = nouvelle
+    ? avecApercu("guides", await (await import("./_v2027/meta-2027")).metaGuides2027())
+    : await buildProductMetadata({
+        locale,
+        path: "/guides",
+        title:
+          locale === "fr"
+            ? "Guides IA opérationnelle · piliers Axion-IA.com"
+            : "Operational AI guides · Axion-IA.com pillars",
+        description:
+          locale === "fr"
+            ? "Guides piliers Axion-IA.com : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA : TPE, PME, associations, collectivités."
+            : "Axion-IA.com pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for small businesses and SMEs.",
+      });
   return indexable ? meta : { ...meta, robots: ROBOTS_HUB_GUIDES_VIDE };
 }
 
@@ -91,6 +95,10 @@ export default async function GuidesHubPage({ params }: Props) {
   // pour que les Link typed-routes valident et que le hreflang ne soit pas une
   // 404. La 301 proxy gère le reste.
   const guides = isFr ? await loadGuidesIndexForView("fr", { limit: 50 }) : [];
+  if (await pageNouvelle("guides", locale)) {
+    const { CorpsGuides2027 } = await import("./_v2027/CorpsListe");
+    return <CorpsGuides2027 guides={guides} />;
+  }
 
   const hubUrl = `${SITE_URL}/${locale}/guides`;
 
@@ -248,6 +256,8 @@ export default async function GuidesHubPage({ params }: Props) {
                     compact
                     {...(g.featuredImage ? { imageUrl: g.featuredImage } : {})}
                     {...(g.featuredImageAlt ? { imageAlt: g.featuredImageAlt } : {})}
+                    {...(g.photographerName ? { photographerName: g.photographerName } : {})}
+                    {...(g.photographerUrl ? { photographerUrl: g.photographerUrl } : {})}
                   />
                 </li>
               ))}

@@ -1,5 +1,5 @@
 /**
- * La promesse des 4 heures peut-elle être faite sur la fiche et la page « Écrire à » ?
+ * L'information de la personne peut-elle être promise sur la fiche et la page « Écrire à » ?
  * Mêmes conditions serveur que `enregistrerDemandePage` / `decisionInformation` : interrupteurs
  * `equipe.informer_collaborateur` ET `equipe.fenetre_rappel` allumés, personne non en pause, accord de
  * publication v2 ou v3 (`aAccordPublicationPourInformer`), pas d'opposition de la personne aux e-mails.
@@ -12,7 +12,7 @@ import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupte
 import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
 
-export async function promesseQuatreHeures(memberId: string | null | undefined): Promise<boolean> {
+export async function promesseInformation(memberId: string | null | undefined): Promise<boolean> {
   if (!memberId) return false;
   try {
     const e = await lireInterrupteursEquipe([

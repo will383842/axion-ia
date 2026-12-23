@@ -1,0 +1,112 @@
+{
+  "id": "AA-30",
+  "requete_principale": "pointer un relevé bancaire",
+  "titre_question": "Pointer un relevé bancaire avec l'IA ?",
+  "meta_description": "Pointer un relevé bancaire avec l'IA : les lignes claires sont associées, les douteuses vous sont proposées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut pointer un relevé bancaire en associant les mouvements évidents aux factures et en proposant une réponse pour les lignes douteuses. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; la comptable confirme chaque suggestion incertaine.",
+  "definition": "Pointer un relevé bancaire consiste à associer chaque mouvement du compte à la facture ou à la pièce qui l'explique, puis à isoler ce qui reste sans explication.",
+  "intertitres": {
+    "gain": "Repérer les écarts et les impayés",
+    "demonstration": "Quatre mouvements, trois restent à traiter",
+    "situation": "Quand le mois passé reste à pointer",
+    "moyen": "De la banque aux factures associées",
+    "conditions": "Ce qui complique le pointage",
+    "validation": "Qui confirme les lignes douteuses ?",
+    "questions": "Vos questions sur le rapprochement"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque mouvement aux factures ouvertes, associe les cas sans ambiguïté et explique pourquoi les autres demandent une décision.",
+  "demonstration": {
+    "entree": [
+      "Factures TTC : A-21 Lenoir 600 €, A-22 Garnier 450 €, A-23 Perrin 300 €.",
+      "Relevé, 3 juin : virement Lenoir « A-21 », 600 €.",
+      "3 juin : virement Garnier, 450 €, sans référence.",
+      "3 juin : second virement Lenoir « A-21 », 600 €.",
+      "3 juin : prélèvement « SERVWEB », 39 €, aucune pièce."
+    ],
+    "traitement": [
+      "Référence, nom et montant concordent avec une facture ouverte : ligne associée.",
+      "Nom et montant seuls, ou paiement répété : suggestion à confirmer.",
+      "Aucune pièce : ligne signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pointage de quatre mouvements du 3 juin",
+      "colonnes": ["Mouvement", "Montant", "Proposition", "État"],
+      "lignes": [
+        ["Lenoir, A-21", "+ 600 €", "Facture A-21", "Associé"],
+        ["Garnier", "+ 450 €", "Facture A-22", "À confirmer"],
+        ["Lenoir, A-21", "+ 600 €", "Payé deux fois ?", "À confirmer"],
+        ["SERVWEB", "− 39 €", "Pièce à demander", "Signalé"]
+      ]
+    },
+    "lecture": "Une seule ligne est associée sans vous. Lenoir semble avoir payé deux fois, à vérifier avant tout remboursement, et la facture A-23 de Perrin reste sans règlement."
+  },
+  "prerequis": [
+    "Un accès en lecture aux mouvements du compte, ou des exports réguliers.",
+    "Les factures clients et fournisseurs saisies avec leur numéro et leur montant.",
+    "Une comptable ou une personne référente pour trancher les doutes.",
+    "Des habitudes écrites pour les règlements groupés et les acomptes."
+  ],
+  "limites": [
+    "Des factures saisies tard font apparaître comme inexpliqués des mouvements tout à fait normaux.",
+    "Un libellé bancaire très court peut mener à une mauvaise suggestion : lisez avant de confirmer.",
+    "Le pointage prépare le travail comptable, mais ne remplace pas la clôture de votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "La connexion entre la banque et la comptabilité est-elle sûre ?",
+      "reponse": "La connexion entre la banque et la comptabilité présente moins de risques en lecture seule : les mouvements sont consultés, aucun paiement n'est lancé. Vérifiez avec votre banque les droits accordés et leur durée. Si vous préférez ne rien connecter, des fichiers exportés régulièrement peuvent servir de point de départ."
+    },
+    {
+      "question": "Un paiement groupé de plusieurs factures est-il reconnu ?",
+      "reponse": "Un paiement groupé peut être proposé sur plusieurs factures quand leur somme correspond au montant reçu. La comptable confirme avant que les factures soient soldées. Si plusieurs combinaisons sont possibles, ou si le total ne tombe pas juste, la ligne reste à traiter à la main."
+    },
+    {
+      "question": "Que devient un mouvement sans facture correspondante ?",
+      "reponse": "Un mouvement sans facture correspondante reste visible dans la liste jusqu'à votre décision. Il peut déclencher une demande de pièce au fournisseur ou à la personne qui a payé. Une fois le justificatif reçu, l'association est proposée. Rien n'est classé en silence pour faire disparaître l'écart."
+    },
+    {
+      "question": "Peut-on repérer un client qui n'a pas payé ?",
+      "reponse": "Oui, le pointage fait ressortir les factures échues auxquelles aucun mouvement ne correspond. Vérifiez la date du dernier relevé avant de conclure, car un virement récent peut manquer. La comptable peut ensuite préparer une relance, ou signaler le dossier à la personne qui suit ce client."
+    },
+    {
+      "question": "Qu'apporte l'IA de plus qu'un logiciel de comptabilité ?",
+      "reponse": "L'IA aide à comprendre un libellé approximatif, un nom écrit autrement ou un montant réparti sur plusieurs factures. Certains logiciels de comptabilité font déjà une partie de ce travail : regardez d'abord le vôtre. Un outil supplémentaire ne se justifie que pour les cas qu'il laisse de côté."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur le temps ou les erreurs du pointage bancaire.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre mouvements bancaires fictifs ; le second virement de 600 € de Lenoir, à confirmer, est coloré.",
+    "legende": "Données fictives : un paiement répété attend votre vérification.",
+    "lignes": [
+      ["Lenoir", "Associé"],
+      ["Garnier", "À confirmer"],
+      ["Lenoir bis", "Répété"],
+      ["SERVWEB", "Signalé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un relevé bancaire pointé où seules les lignes douteuses attendent",
+    "resume_court": "Les mouvements évidents sont associés aux factures ; les lignes douteuses vous sont proposées à confirmer.",
+    "ce_que_ca_change": "Les paiements répétés et les prélèvements inattendus ressortent à la lecture du relevé, et les factures sans règlement restent visibles. La comptable se concentre sur les écarts et les relances.",
+    "situation_depart": "Le 12 du mois, la comptable pointe encore le relevé précédent. Un client a payé deux fois, un autre pas du tout. Elle le découvre seulement à la ligne 340, des semaines après, quand il faut déjà recontacter les deux.",
+    "moyen": "Chaque mouvement reçu de la banque est comparé aux factures ouvertes : numéro cité, nom, montant et date. Si tout concorde, l'association est faite ; sinon, une suggestion expliquée est présentée à la comptable, qui tranche.",
+    "etapes": [
+      "La banque est reliée à la comptabilité avec vous",
+      "La comptable confirme les suggestions incertaines",
+      "Elle traite les anomalies signalées",
+      "Elle suit les factures restées sans règlement"
+    ],
+    "validation_humaine": "La comptable confirme les suggestions incertaines ; les associations évidentes sont déjà faites.",
+    "formation_associee": "Votre équipe apprend à traiter les lignes douteuses."
+  }
+}

@@ -49,7 +49,7 @@ export const LA_HAGUE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Hague et dans le Cotentin ?",
-      a: "Oui, Axion-IA.com intervient à La Hague et dans tout le Cotentin (Cherbourg, Valognes, Bricquebec). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Hague et dans tout le Cotentin (Cherbourg, Valognes, Bricquebec). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les PME sous-traitantes du secteur nucléaire ?",
@@ -65,7 +65,7 @@ export const LA_HAGUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à La Hague ?",
-      a: "Nous intervenons à La Hague sur place ou à distance, selon votre besoin.",
+      a: "Nous intervenons à La Hague dans vos locaux, selon votre besoin.",
     },
   ],
 };

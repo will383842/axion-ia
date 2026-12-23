@@ -28,6 +28,16 @@ import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
 import { SITE_URL } from "@/lib/site-url";
 
 export type GabaritApporteur =
+  | "demande-appel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappel-offre"
+  | "demande-appel-question-declaration"
+  | "demande-appel-decision-declaration"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
   | "apporteur-pieces-a-renvoyer"
@@ -52,6 +62,7 @@ export type GabaritApporteur =
   | "apporteur-presentation-recue-rendez-vous"
   | "apporteur-presentation-refusee"
   | "apporteur-presentation-non-retenue"
+  | "apporteur-examen-appel-non-retenu"
   | "apporteur-proposition-ecartee"
   | "entreprise-prise-de-contact-apporteur"
   | "apporteur-vigilance"
@@ -66,6 +77,13 @@ export type GabaritApporteur =
   | "apporteur-demande-avis"
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs, interrupteurs éteints.
+  | "garde-collaborateur-arrivee"
+  | "garde-collaborateur-rappel"
+  | "garde-collaborateur-reprise"
+  | "garde-collaborateur-creneau"
+  | "garde-collaborateur-derogation"
+  | "garde-collaborateur-annulee"
   | "apporteur-challenge-annonce"
   | "apporteur-declaration-accuse"
   | "apporteur-reservation-j10"
@@ -73,6 +91,7 @@ export type GabaritApporteur =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
   | "apporteur-compte-a-confirmer"
   | "apporteur-compte-demande-bloquee"
   | "apporteur-compte-change"
@@ -145,6 +164,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-examen-appel-non-retenu",
   "apporteur-proposition-ecartee",
   "entreprise-prise-de-contact-apporteur",
   "apporteur-vigilance",
@@ -159,6 +179,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   "apporteur-lien-espace",
   // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
   "apporteur-demande-avis",
@@ -168,6 +189,13 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-declaration-accuse",
   "apporteur-reservation-j10",
   "apporteur-reservation-terminee",
+  // Demandes gardées (lot L5) : le lien d'espace est posé par `envoyer`.
+  "garde-collaborateur-arrivee",
+  "garde-collaborateur-rappel",
+  "garde-collaborateur-reprise",
+  "garde-collaborateur-creneau",
+  "garde-collaborateur-derogation",
+  "garde-collaborateur-annulee",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
@@ -231,6 +259,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-examen-appel-non-retenu",
   "apporteur-proposition-ecartee",
   "apporteur-vigilance",
   "apporteur-commande-signee",
@@ -244,6 +273,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  "apporteur-avenant-appel-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
@@ -254,6 +284,24 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-declaration-accuse",
   "apporteur-reservation-j10",
   "apporteur-reservation-terminee",
+  // Demandes gardées (lot L5) : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "garde-collaborateur-arrivee",
+  "garde-collaborateur-rappel",
+  "garde-collaborateur-reprise",
+  "garde-collaborateur-creneau",
+  "garde-collaborateur-derogation",
+  "garde-collaborateur-annulee",
+  // Règle « appel réel » : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "demande-appel-offre",
+  "demande-appel-coordonnees",
+  "demande-appel-rappel-offre",
+  "demande-appel-question-declaration",
+  "demande-appel-decision-declaration",
+  "demande-appel-rappeler",
+  "demande-appel-delai-fini",
+  "demande-appel-reservee",
+  "demande-appel-reponse",
+  "demande-appel-attribuee",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).

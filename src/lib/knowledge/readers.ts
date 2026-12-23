@@ -11,7 +11,10 @@
  * Pattern adapter / strangler fig — permet bascule progressive sans casser.
  */
 
+import { LectureBaseIndisponibleError } from "./lecture-indisponible";
+import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { isKbBackendUnifiedFor, type KbBackendTarget } from "./feature-flag";
 import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import {
@@ -442,10 +445,9 @@ export async function getFaqBySlug(slug: string): Promise<FaqItem | null> {
     const row = await prisma.fAQ.findFirst({ where: { ...WHERE_FAQ_LISIBLES, slug } });
     return row ? faqRowToItem(row) : null;
   } catch (err) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn("[readers.getFaqBySlug] FAQ DB read failed:", err);
-    }
-    return null;
+    // Panne ≠ absent : `null` ferait un 404 + noindex caché. On lève (5xx non caché).
+    console.error("[faq] lecture indisponible", slug, err);
+    throw new LectureBaseIndisponibleError("faq", err);
   }
 }
 
@@ -579,6 +581,11 @@ export async function listFaqsByCategory(category: string): Promise<readonly Faq
 // ARTICLE (blog)
 // ============================================================
 
+/** Sortie publique : aucune mention d'un document interne d'Axion-IA (extrait, méta, corps). */
+function nettoyer(texte: string | null | undefined): string | null {
+  return texte == null ? null : sansDocumentsInternes(texte);
+}
+
 export interface ArticleSummary {
   readonly id: string;
   readonly slug: string;
@@ -605,6 +612,9 @@ export interface ArticleSummary {
   readonly featuredImage: string | null;
   /** Alt sémantique per-locale de la miniature (Article.featuredImageAlt{Fr,En}). */
   readonly featuredImageAlt: string | null;
+  /** F122 — crédit Unsplash de la miniature (nom + page du photographe) ; absent hors photo Unsplash. */
+  readonly featuredImagePhotographerName?: string | null;
+  readonly featuredImagePhotographerUrl?: string | null;
 }
 
 /**
@@ -633,9 +643,10 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         id: a.id,
         slug: t?.slug ?? a.id,
         title: t?.title ?? "(sans titre)",
-        excerpt: t?.excerpt ?? null,
+        excerpt: nettoyer(t?.excerpt),
         publishedAt: a.publishedAt,
-        updatedAt: a.updatedAt,
+        // Date honnête : celle du texte (traduction), pas Article.updatedAt.
+        updatedAt: t?.updatedAt ?? null,
         readingTime: a.readingTime,
         author: a.author,
         category: a.category
@@ -646,7 +657,12 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         indexationTier: a.indexationTier,
         // Miniatures cartes (audit 2026-06-24) — déjà chargé via `include`.
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: (locale === "fr" ? a.featuredImageAltFr : a.featuredImageAltEn) ?? null,
+        featuredImageAlt:
+          locale === "fr"
+            ? altFrOuNull(a.featuredImageAltFr, t?.title ?? "article")
+            : (a.featuredImageAltEn ?? null),
+        featuredImagePhotographerName: a.featuredImagePhotographerName ?? null,
+        featuredImagePhotographerUrl: a.featuredImagePhotographerUrl ?? null,
       };
     });
   }
@@ -671,7 +687,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
       id: e.id,
       slug: t?.slug ?? e.slug,
       title: t?.title ?? "(sans titre)",
-      excerpt: t?.excerpt ?? null,
+      excerpt: nettoyer(t?.excerpt),
       publishedAt: e.publishedAt,
       updatedAt: e.updatedAt,
       readingTime: null, // V1 : pas dans KnowledgeEntry direct, à enrichir KB-16 readingTime helper
@@ -705,11 +721,11 @@ export async function findArticleBySlug(
       type: "article",
       slug: translation.slug,
       title: translation.title,
-      excerpt: translation.excerpt,
-      body: translation.body,
-      bodyText: translation.bodyText,
+      excerpt: nettoyer(translation.excerpt),
+      body: sansDocumentsInternes(translation.body),
+      bodyText: nettoyer(translation.bodyText),
       metaTitle: translation.metaTitle,
-      metaDescription: translation.metaDescription,
+      metaDescription: nettoyer(translation.metaDescription),
       locale: translation.locale,
       publishedAt: translation.article.publishedAt,
       updatedAt: translation.updatedAt,
@@ -725,9 +741,9 @@ export async function findArticleBySlug(
       indexationTier: translation.article.indexationTier,
       directAnswer: translation.article.directAnswer ?? null,
       featuredImageAlt:
-        (locale === "fr"
-          ? translation.article.featuredImageAltFr
-          : translation.article.featuredImageAltEn) ?? null,
+        locale === "fr"
+          ? altFrOuNull(translation.article.featuredImageAltFr, translation.title)
+          : (translation.article.featuredImageAltEn ?? null),
       // Unsplash hero (Option A 2026-06-16) — attribution CGU §6 (null = image-bank).
       featuredImagePhotographerName: translation.article.featuredImagePhotographerName ?? null,
       featuredImagePhotographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
@@ -763,11 +779,11 @@ export async function findArticleBySlug(
     type: "article",
     slug: translation.slug,
     title: translation.title,
-    excerpt: translation.excerpt,
-    body: translation.body,
-    bodyText: translation.bodyText,
+    excerpt: nettoyer(translation.excerpt),
+    body: sansDocumentsInternes(translation.body),
+    bodyText: nettoyer(translation.bodyText),
     metaTitle: translation.metaTitle,
-    metaDescription: translation.metaDescription,
+    metaDescription: nettoyer(translation.metaDescription),
     locale: translation.locale,
     publishedAt: translation.entry.publishedAt,
     updatedAt: translation.updatedAt,

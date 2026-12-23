@@ -49,7 +49,7 @@ export const LES_AVENIERES_VEYRINS_THUELLIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Avenières Veyrins-Thuellin et Vals du Dauphiné ?",
-      a: "Oui, Axion-IA.com intervient aux Avenières Veyrins-Thuellin et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Saint-André-le-Gaz, Le Pont-de-Beauvoisin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient aux Avenières Veyrins-Thuellin et toute la Communauté de communes Les Vals du Dauphiné (La Tour-du-Pin, Saint-André-le-Gaz, Le Pont-de-Beauvoisin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Nord-Isère ?",
@@ -65,7 +65,7 @@ export const LES_AVENIERES_VEYRINS_THUELLIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com aux Avenières Veyrins-Thuellin ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Epagny Metz-Tessy et dans le bassin annécien ?",
-      a: "Oui, Axion-IA.com intervient à Epagny Metz-Tessy et dans tout le bassin annécien (Annecy, Meythet, Cran-Gevrier, Seynod, Pringy). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Epagny Metz-Tessy et dans tout le bassin annécien (Annecy, Meythet, Cran-Gevrier, Seynod, Pringy). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les enseignes commerciales de la zone Grand Épagny ?",
@@ -57,7 +57,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Epagny Metz-Tessy ?",
-      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique à Epagny Metz-Tessy ?",
