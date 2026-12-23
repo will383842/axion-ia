@@ -26,7 +26,8 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const revalidate = 86400;
+// 1 h (et non 24 h) : le noindex suit la présence d'avis publiés.
+export const revalidate = 3600;
 
 const TITRE = "Comment nous contrôlons les avis";
 

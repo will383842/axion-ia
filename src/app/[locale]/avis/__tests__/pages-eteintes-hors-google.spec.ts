@@ -78,6 +78,17 @@ describe("avis éteints : pages ouvertes mais noindex", () => {
   });
 });
 
+describe("fraîcheur du noindex", () => {
+  // Au build (base stub) la famille est vue éteinte : le noindex prérendu ne doit pas
+  // rester plus d'une heure une fois les avis allumés (sitemap-avis liste ces deux pages).
+  it.each([
+    ["deposer", () => import("../deposer/page")],
+    ["charte", () => import("../charte/page")],
+  ])("/avis/%s : revalidée au plus tard au bout d'une heure", async (_n, charger) => {
+    expect((await charger()).revalidate).toBeLessThanOrEqual(3600);
+  });
+});
+
 describe("flux RSS des avis", () => {
   it("404 quand la famille est éteinte", async () => {
     const { GET } = await import("../feed.xml/route");
