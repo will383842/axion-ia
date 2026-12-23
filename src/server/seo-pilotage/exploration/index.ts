@@ -10,3 +10,5 @@ export * from "./tache-dossiers";
 export * from "./stats-gsc";
 export * from "./tache-stats-gsc";
 export * from "./sondeur-robots";
+export * from "./plages-robots";
+export { verifierRobotsCloudflare, type VerificationRobots } from "./verification-cloudflare";
