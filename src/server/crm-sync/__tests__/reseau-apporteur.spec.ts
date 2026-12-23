@@ -505,6 +505,15 @@ describe("apporteur déjà transmis qui n'est plus candidat", () => {
     );
   });
 
+  it("retrait d'une ligne émise après le début de ce passage : différé au suivant", async () => {
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, efface);
+    await passage(-HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("termine");
+  });
+
   it("résiliation datée : la fin suit resilieAt (veille en 11.1)", async () => {
     await passage();
     Object.assign(h.etat.apporteurs[0]!, efface, { resilieAt: new Date("2026-09-30T22:00:00Z") });
