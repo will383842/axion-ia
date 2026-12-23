@@ -24,6 +24,7 @@
  *   - Pas d'AiContentDisclaimer (les communiqués sont éditoriaux humains, pas IA)
  */
 
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -225,13 +226,13 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",

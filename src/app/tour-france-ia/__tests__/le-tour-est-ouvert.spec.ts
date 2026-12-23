@@ -585,7 +585,7 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
     const service = graphe[1] ?? {};
     expect(service["provider"]).toEqual({
       "@id": expect.stringMatching(/\/#organization$/),
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: expect.stringMatching(/^https?:\/\//),
     });
     // Le JSON-LD dit la même chose que le texte visible : les six questions, mot pour mot.
