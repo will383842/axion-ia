@@ -93,7 +93,7 @@ const texteSeul = (html: string) =>
       .replace(/<script[\s\S]*?<\/script>/g, " ")
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " "),
-  ).replace(/\s+/g, " ");
+  ).replace(/[ \t\r\n]+/g, " ");
 const dedans = (html: string, motif: RegExp) =>
   [...html.matchAll(motif)].map((m) => decoder(m[1]!.replace(/<[^>]+>/g, "")).trim());
 const graphe = (html: string): Array<Record<string, unknown>> =>
@@ -132,8 +132,18 @@ describe("contenus enrichis branchés (toutes les vagues)", () => {
     }
   });
 
-  it("le contenu copié est celui de la source, au caractère près (rien d'inventé, rien de réécrit)", () => {
-    for (const id of LIVRES) expect(enrichiParId(id)).toEqual(lireFichier(id));
+  // Seules les espaces insécables, posées au chargement, s'ajoutent au fichier.
+  it("le chargeur rend le fichier tel quel", () => {
+    for (const id of LIVRES) {
+      const fichier = JSON.parse(
+        readFileSync(path.join(RACINE, "src/content/cas-concrets/enrichis", `${id}.json`), "utf8"),
+      ) as CasEnrichi;
+      const charge = JSON.stringify(enrichiParId(id));
+      expect(JSON.parse(charge.replaceAll("\u00a0", " "))).toEqual(fichier);
+      // Aucune ponctuation double, aucun « % » ni « € » ne peut passer seul à la ligne.
+      const affiches = textesPublicsEnrichi(enrichiParId(id)!).join("\n");
+      expect(affiches.match(/ [;:!?»]|« |\d [%€]/g), id).toBeNull();
+    }
   });
 
   /*
@@ -261,7 +271,7 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     const chiffre = enrichi.chiffre_public;
     if (chiffre) {
       expect(html.match(/data-chiffre-public/g)).toHaveLength(1);
-      expect(texte).toContain(chiffre.phrase.replace(/\s+/g, " "));
+      expect(texte).toContain(chiffre.phrase.replace(/[ \t\r\n]+/g, " "));
       expect(decoder(html)).toContain(`href="${chiffre.url}"`);
     } else {
       expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
@@ -292,7 +302,7 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
         .flatMap(([, v]) => v)
         .filter((t): t is string => typeof t === "string"),
     ])
-      expect(texte, t.slice(0, 40)).toContain(t.replace(/\s+/g, " "));
+      expect(texte, t.slice(0, 40)).toContain(t.replace(/[ \t\r\n]+/g, " "));
     expect(versCarte(cas).resume).toBe(enrichi.textes_reecrits.resume_court ?? cas.resume_court);
   });
 

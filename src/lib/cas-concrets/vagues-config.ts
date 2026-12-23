@@ -820,8 +820,8 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 ];
 
 /**
- * Les vagues : treize, toutes PROPOSÉES, aucune activée (`publiee: false`). La date de chacune est provisoire :
- * elle sera posée le jour de son allumage. La vague 1 compte 40 cas, les vagues 2 à 13 en comptent 472, dans
+ * Les vagues : treize. La première (40 cas variés) est PUBLIÉE ; les vagues 2 à 13 sont seulement PROPOSÉES
+ * (`publiee: false`), leur date est provisoire : elle sera posée le jour de leur allumage. La vague 1 compte 40 cas, les vagues 2 à 13 en comptent 472, dans
  * l'ordre de la proposition (`vagues-proposees.json`). Chaque cas inscrit a un contenu enrichi livré et publiable.
  * Hors vague : CV-33 et CV-35, proposés et livrés, mais dont la page affiche « abonnement » (libellé de secteur du
  * catalogue « vente en ligne (abonnements) »), mot interdit en public. Les inscrire après correction à la source.
@@ -834,7 +834,7 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 export const VAGUES: ReadonlyArray<Vague> = [
   {
     nom: "vague-1",
-    publiee: false,
+    publiee: true,
     date: "2026-12-22",
     cas: [
       "IS-15",

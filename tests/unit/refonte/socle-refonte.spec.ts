@@ -171,6 +171,7 @@ describe("interrupteur", () => {
       "erreur",
       "cas-usage-hub",
       "cas-usage",
+      "cas-concrets",
       "demande-devis",
       "podcast",
       "memo-isere",

@@ -13,6 +13,7 @@ import "server-only";
 import { CatalogueInvalideError, casParId } from "./chargeur";
 import { motifNonPubliable } from "./enrichi";
 import { schemaEnrichi, type CasEnrichi } from "./types";
+import { avecEspacesInsecables } from "./typographie";
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const BRUTS: Readonly<Record<string, unknown>> = {
@@ -533,7 +534,10 @@ const BRUTS: Readonly<Record<string, unknown>> = {
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-/** Valide des contenus enrichis bruts (`{ identifiant: contenu }`). `existe` : le cas est-il au catalogue ? */
+/**
+ * Valide des contenus enrichis bruts (`{ identifiant: contenu }`) et y pose les espaces insécables.
+ * `existe` : le cas est-il au catalogue ?
+ */
 export function validerEnrichis(
   bruts: Readonly<Record<string, unknown>>,
   existe: (id: string) => boolean,
@@ -547,7 +551,7 @@ export function validerEnrichis(
       for (const p of lu.error.issues) defauts.push(`${nom} · ${p.path.join(".")} : ${p.message}`);
       continue;
     }
-    const e = lu.data;
+    const e = avecEspacesInsecables(lu.data);
     if (e.id !== nom) defauts.push(`${nom} · le fichier porte l'identifiant ${e.id}`);
     if (!existe(e.id)) defauts.push(`${nom} · cas absent du catalogue`);
     if (e.image.decisive >= e.image.lignes.length)
