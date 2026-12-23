@@ -122,9 +122,7 @@ describe("🔑 la consigne du compte rendu visio dit UN seul rendez-vous, le pre
   const consigne = lire("src/server/visio/consignes/commun.md");
 
   it("un seul, sans durée : ni « Échange projet » proposé, ni deux rendez-vous", () => {
-    expect(consigne).toContain(
-      "le plus souvent le premier échange gratuit réservé sur le site",
-    );
+    expect(consigne).toContain("le plus souvent le premier échange gratuit réservé sur le site");
     expect(consigne).not.toMatch(/\b\d+ ?min(utes)?\b/);
     expect(consigne).not.toMatch(/l'un des deux rendez-vous/);
     expect(consigne).not.toContain("Diagnostic IA");
