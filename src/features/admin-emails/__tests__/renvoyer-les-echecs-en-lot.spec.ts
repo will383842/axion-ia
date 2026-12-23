@@ -51,6 +51,9 @@ vi.mock("@/lib/prisma", () => ({
       }),
     emailLog: {
       findUnique: vi.fn(),
+      findMany: (...a: unknown[]) => d.findMany(...a),
+      findFirst: vi.fn(async () => null),
+      count: vi.fn(async () => 0),
       updateMany: (...a: unknown[]) => d.update(...a),
     },
   },
@@ -73,6 +76,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { renvoyerEchecsEnLotAction } from "../actions";
+import { resumerEchecsRenvoyables } from "../query";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const verrouPris = (pris: boolean): void => {
   d.queryRaw.mockResolvedValue([{ locked: pris }]);
@@ -433,8 +438,10 @@ describe("🔴 le renvoi est tracé au registre d'activité", () => {
 
     await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
 
-    expect(d.logActivity).toHaveBeenCalledTimes(1);
-    const entree = d.logActivity.mock.calls[0]?.[0] as {
+    // Deux entrées : la trace des motifs (avant la réservation), puis le bilan du geste.
+    expect(d.logActivity).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(d.logActivity.mock.calls[0])).not.toContain("@");
+    const entree = d.logActivity.mock.calls[1]?.[0] as {
       action: string;
       targetType: string;
       changes: Record<string, unknown>;
@@ -482,5 +489,62 @@ describe("renvoi en lot : sommeil et réservation ligne par ligne", () => {
     expect(d.getJob).toHaveBeenCalledTimes(1);
     expect(d.getJob).toHaveBeenCalledWith("job-2");
     expect(d.updateMany.mock.calls[0]![0].where).toEqual({ id: "id-1", status: "failed" });
+  });
+});
+
+/**
+ * La base est simulée : on applique ici la clause `OR` reçue avec la logique à TROIS valeurs de SQL
+ * (`NOT` sur une colonne NULL ne rend pas vrai), sans quoi la perte des lignes sans motif serait
+ * invisible.
+ */
+type Clause = { error?: null | { startsWith: string }; NOT?: Clause };
+const evaluer = (c: Clause, error: string | null): boolean | null => {
+  if (c.NOT) {
+    const v = evaluer(c.NOT, error);
+    return v === null ? null : !v;
+  }
+  if (c.error === null) return error === null;
+  return error === null ? null : error.startsWith(c.error!.startsWith);
+};
+
+describe("lien de signature refusé : jamais dans le lot", () => {
+  const base = [
+    { ...ligne(1), error: MOTIF_LIEN_REFUSE_AU_RENDU },
+    { ...ligne(2), error: `${MOTIF_LIEN_REFUSE_AU_RENDU} | renvoi : Job purgé de la file.` },
+    { ...ligne(3), error: null },
+    ligne(4),
+  ];
+  const lire = async (a: unknown) => {
+    const { OR } = (a as { where: { OR?: Clause[] } }).where;
+    return base.filter((l) => !OR || OR.some((c) => evaluer(c, l.error) === true));
+  };
+
+  it("les exclut, et reprend toujours la ligne sans motif", async () => {
+    d.findMany.mockImplementation(lire);
+
+    const r = await renvoyerEchecsEnLotAction({
+      confirmation: "oui",
+      jusquA: AFFICHAGE,
+      attendus: 4,
+    });
+
+    expect(r).toMatchObject({ ok: true, renvoyes: 2 });
+    expect(d.getJob.mock.calls.map((c) => c[0])).toEqual(["job-3", "job-4"]);
+    expect(d.logActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "emails.renvoi_motif_precedent",
+        changes: { motifs: [{ ligne: "id-4", motif: "535" }] },
+      }),
+    );
+  });
+
+  it("le nombre annoncé à l'écran applique le même filtre", async () => {
+    d.findMany.mockResolvedValue([]);
+    await resumerEchecsRenvoyables();
+    const [premier] = d.findMany.mock.calls[0] as [{ where: { OR?: Clause[] } }];
+    expect(premier.where.OR).toEqual([
+      { error: null },
+      { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } },
+    ]);
   });
 });
