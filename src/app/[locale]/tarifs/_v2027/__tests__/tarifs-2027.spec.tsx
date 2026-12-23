@@ -217,7 +217,13 @@ describe("liens finaux", () => {
       expect(html, h).toContain(`href="${h}"`);
     }
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=tarifs-hero", "/fr/appel?depuis=tarifs-fin"]);
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
+    expect(appels).toEqual(["/fr/appel", "/fr/appel"]);
+    for (const depuis of ["tarifs-hero", "tarifs-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 });
 
