@@ -17,6 +17,7 @@ vi.mock("../interrupteur-contrat-2-11", async (orig) => ({
 import { avenantPourVersion, versionEnVigueur } from "../avenant/cible";
 import { estEligibleAvenant } from "../avenant/console";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
 import { CONTRAT_V2_9_MARKDOWN, CONTRAT_VERSION_EN_SERVICE } from "../contrat-v2-9";
 import { regleDe } from "../regle-attribution";
 import { GRILLE_DE_LA_VERSION, grilleDeLaCommande, versionContratSignee } from "../regles";
@@ -59,6 +60,43 @@ describe("la version à faire signer", () => {
     expect(
       choisirVersionASigner({ allume: true, signatureAnterieure: { version: "2.11" } }).version,
     ).toBe("2.11");
+  });
+});
+
+describe("la version à faire signer, contrat 2.12", () => {
+  const V2_11 = { version: CONTRAT_VERSION_2_11, gabarit: CONTRAT_V2_11_MARKDOWN };
+  const V2_12 = { version: CONTRAT_VERSION_2_12, gabarit: CONTRAT_V2_12_MARKDOWN };
+  const choisir = (signatureAnterieure: unknown, allume2_12: boolean, allume = true) =>
+    choisirVersionASigner({ allume, allume2_12, signatureAnterieure });
+
+  it("2.11 éteinte, 2.12 demandée : 2.9", () => {
+    for (const s of [null, { version: "2.11" }, { version: "2.12" }]) {
+      expect(choisir(s, true, false)).toEqual({ version: CONTRAT_VERSION_EN_SERVICE });
+    }
+  });
+
+  it("jamais signé, 2.12 éteinte : 2.11", () => {
+    expect(choisir(null, false)).toEqual(V2_11);
+  });
+
+  it("jamais signé, 2.12 allumée : 2.12", () => {
+    expect(choisir(null, true)).toEqual(V2_12);
+    expect(signeEn2_11(choisir(null, true))).toBe(true);
+  });
+
+  it("signé 2.11 : reste 2.11, même 2.12 allumée", () => {
+    expect(choisir({ version: "2.11" }, true)).toEqual(V2_11);
+  });
+
+  it("signé 2.12 : reste 2.12, interrupteur 2.12 allumé ou éteint", () => {
+    expect(choisir({ version: "2.12" }, true)).toEqual(V2_12);
+    expect(choisir({ version: "2.12" }, false)).toEqual(V2_12);
+  });
+
+  it("signé 2.10 ou moins, ou illisible : 2.9", () => {
+    for (const s of [{ version: "2.10" }, { version: "2.9" }, { version: "2.6" }, {}, "2.12"]) {
+      expect(choisir(s, true), JSON.stringify(s)).toEqual({ version: CONTRAT_VERSION_EN_SERVICE });
+    }
   });
 });
 
