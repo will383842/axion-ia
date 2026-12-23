@@ -123,6 +123,29 @@ export const INDISPONIBLE = {
   href: "/fr/contact",
 } as const;
 
+/**
+ * Rendez-vous PRIVÉS (lien direct) : seuls les mots communs à tous sont ici. Titre, promesse et étapes propres à chacun
+ * viennent de `types-reservables.ts` ; la durée, de Calendly.
+ */
+export const PRIVE = {
+  surtitre: "Votre rendez-vous",
+  lieux: {
+    visio: { texte: "En visio", picto: "i-visio" },
+    telephone: { texte: "Par téléphone", picto: "i-tel" },
+    sur_place: { texte: "Sur place", picto: "i-bat" },
+  },
+  etapeEmail: {
+    titre: "Vous recevez un e-mail",
+    court: "Un e-mail",
+    picto: "il-mail",
+  },
+  etapeEchange: { titre: "Vous échangez avec l’équipe", court: "Votre échange" },
+  etapeRencontre: { titre: "Vous rencontrez l’équipe", court: "Votre rencontre" },
+  confirmation: "Confirmation immédiate",
+  equipe: "Vous posez vos questions, nous vous écoutons.",
+  question: "Une question avant de réserver ?",
+} as const;
+
 export const FAQ = [
   {
     q: "L’échange est-il gratuit ?",
