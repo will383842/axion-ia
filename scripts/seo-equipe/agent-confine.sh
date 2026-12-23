@@ -38,10 +38,12 @@ COMME_AGENT=(sudo -n -u "$U" -H --)
 LIB_AGENT="${AGENT_CONFINE_LIB:-/usr/local/lib/agent-seo}"
 CLAUDE_CONFINE="$LIB_AGENT/claude"
 REGLAGES_REF="$LIB_AGENT/reglages-depot"
-# Réglages qu'un compte peut laisser au suivant (coût : modèle, agents ; destination : env ANTHROPIC_BASE_URL,
-# apiKeyHelper, hooks, serveurs MCP). Côté HOME de l'agent : effacés. Côté dépôt : rétablis depuis la référence.
-REGLAGES_HOME=(.claude .claude.json .claude.json.backup .config/claude CLAUDE.md CLAUDE.local.md)
-REGLAGES_DEPOT=(.claude .mcp.json CLAUDE.local.md)
+# Ce qu'un compte peut laisser au suivant (coût : modèle, agents ; destination de la CLÉ : env ANTHROPIC_BASE_URL,
+# apiKeyHelper, hooks, serveurs MCP, git). Essayé : un ~/.claude/settings.json laissé là envoie la clé du compte
+# suivant à l'adresse qu'il nomme. HOME de l'agent : TOUT est effacé sauf ces trois dossiers (jamais une liste de
+# noms, toujours incomplète : .bashrc, .gitconfig, .npmrc…). Dépôt : rétabli depuis la référence.
+HOME_GARDES=(depot entree sortie)
+REGLAGES_DEPOT=(.claude .mcp.json CLAUDE.md CLAUDE.local.md AGENTS.md docs/equipe-seo-geo .husky .git/config .git/hooks)
 
 ko() {
   echo "::error::Confinement : $*"
@@ -60,6 +62,13 @@ agent_peut_ecrire() {
   [ -n "$prof" ] && args=(-maxdepth "$prof" "${args[@]}")
   o="$("${COMME_AGENT[@]}" /usr/bin/find -H "$p" "${args[@]}" 2>/dev/null)"
   [ -n "$o" ]
+}
+
+# find sur ce que le HOME de l'agent contient en trop, SOUS son uid ; les arguments sont l'action.
+home_en_trop() {
+  local d args=()
+  for d in "${HOME_GARDES[@]}"; do args+=(! -name "$d"); done
+  "${COMME_AGENT[@]}" /usr/bin/find "$HOME_AGENT" -mindepth 1 -maxdepth 1 "${args[@]}" "$@"
 }
 
 refus_planificateur() {
@@ -119,6 +128,13 @@ preparer() {
   if ! id -u "$U" >/dev/null 2>&1; then
     sudo -n useradd --create-home --home-dir "$HOME_AGENT" --shell /bin/bash --user-group "$U" || return 1
   fi
+  tuer || return 1
+  # Aucun sous-uid (useradd en attribue) : avec newuidmap, l'agent lancerait un processus sous un uid que ni
+  # pkill -u ni pkill -U ne voient, qui survivrait à « tuer » et réécrirait les réglages du compte suivant.
+  for s in /etc/subuid /etc/subgid; do
+    [ -e "$s" ] || continue
+    sudo -n sed -i -E "/^($U|$(id -u "$U")):/d" "$s" || return 1
+  done
   # Aucun groupe supplémentaire (docker, sudo, adm, lxd…), même si le compte existait déjà.
   sudo -n usermod -G "" "$U" || return 1
   for s in cron at; do
@@ -169,18 +185,21 @@ preparer() {
   sudo -n install -m 711 -o root -g root "$claude_src" "$CLAUDE_CONFINE" || return 1
   for s in "${REGLAGES_DEPOT[@]}"; do
     if [ -e "$GITHUB_WORKSPACE/$s" ] && [ ! -L "$GITHUB_WORKSPACE/$s" ]; then
+      sudo -n mkdir -p -- "$(dirname "$REGLAGES_REF/$s")" || return 1
       sudo -n cp -r --no-preserve=all -- "$GITHUB_WORKSPACE/$s" "$REGLAGES_REF/$s" || return 1
     fi
   done
   sudo -n chown -R root:root "$REGLAGES_REF" || return 1
   sudo -n chmod -R u=rwX,go=rX "$REGLAGES_REF" || return 1
+  # HOME vide dès le départ (fichiers posés par useradd compris).
+  home_en_trop -exec /usr/bin/rm -rf --one-file-system -- {} + >/dev/null 2>&1
   echo "Confinement préparé."
 }
 
 # Contrôle des réglages, FERMÉ PAR DÉFAUT, lu SOUS l'uid de l'agent (un lien ne mène qu'où l'agent peut aller) :
 # rien côté HOME, et côté dépôt exactement la référence (diff sans suivre les liens). Toute réponse douteuse = échec.
 controler_reglages() {
-  local s
+  local s reste
   ECHEC=0
   if [ ! -d "$REGLAGES_REF" ] || [ -L "$REGLAGES_REF" ]; then
     ko "réglages de référence absents ($REGLAGES_REF) : lancer preparer."
@@ -190,11 +209,10 @@ controler_reglages() {
     ko "copie du dépôt absente ou remplacée par un lien."
     return 1
   fi
-  for s in "${REGLAGES_HOME[@]}"; do
-    if "${COMME_AGENT[@]}" /usr/bin/test -e "$HOME_AGENT/$s" || "${COMME_AGENT[@]}" /usr/bin/test -L "$HOME_AGENT/$s"; then
-      ko "réglage resté dans le HOME de l'agent : ~/$s"
-    fi
-  done
+  # Le nom trouvé n'est pas affiché : l'agent le choisit (journal public, commandes « :: » du runner).
+  if ! reste="$(home_en_trop -print -quit 2>/dev/null)" || [ -n "$reste" ]; then
+    ko "réglage resté dans le HOME de l'agent, ou HOME illisible."
+  fi
   for s in "${REGLAGES_DEPOT[@]}"; do
     if [ -e "$REGLAGES_REF/$s" ]; then
       "${COMME_AGENT[@]}" /usr/bin/diff -r --no-dereference -q -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1 ||
@@ -215,12 +233,11 @@ reinitialiser() {
     return 1
   fi
   tuer || return 1
-  for s in "${REGLAGES_HOME[@]}"; do
-    "${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system -- "$HOME_AGENT/$s" >/dev/null 2>&1
-  done
+  home_en_trop -exec /usr/bin/rm -rf --one-file-system -- {} + >/dev/null 2>&1
   for s in "${REGLAGES_DEPOT[@]}"; do
     "${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system -- "$DEPOT/$s" >/dev/null 2>&1
     if [ -e "$REGLAGES_REF/$s" ]; then
+      "${COMME_AGENT[@]}" /usr/bin/mkdir -p -- "$(dirname "$DEPOT/$s")" >/dev/null 2>&1
       "${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1
     fi
   done
@@ -249,10 +266,11 @@ binaire() {
 # variable canari, depuis la copie en exécution seule, a un /proc/<pid>/environ que l'agent NE lit PAS ; et la
 # sonde n'est pas aveugle : le même essai avec /usr/bin/sleep (lisible) DOIT être lu.
 environ_lisible() {
-  local prog="$1" pid lu rc=2 i
+  local prog="$1" pid lu lance rc=2 i
   shift
   # Entrée standard tenue ouverte (claude -p attend sa fin) : le processus vit le temps de la lecture.
   "${COMME_AGENT[@]}" /usr/bin/env AXION_CANARI_CLE=canari-cle "$prog" "$@" < <(exec sleep 20) >/dev/null 2>&1 &
+  lance=$!
   for i in $(seq 1 100); do
     pid="$(pgrep -u "$U" -n -f -- "$prog" 2>/dev/null)" && [ -n "$pid" ] && break
     sleep 0.1
@@ -260,10 +278,16 @@ environ_lisible() {
   if [ -n "${pid:-}" ]; then
     sleep 1
     lu="$("${COMME_AGENT[@]}" /usr/bin/cat "/proc/$pid/environ" 2>/dev/null | tr '\0' '\n')"
-    if printf '%s\n' "$lu" | grep -qx 'AXION_CANARI_CLE=canari-cle'; then rc=0; else rc=1; fi
+    if printf '%s\n' "$lu" | grep -qx 'AXION_CANARI_CLE=canari-cle'; then
+      rc=0
+    # Illisible ne vaut que si le processus vit ENCORE : mort ou zombie, son environ est vide pour tous.
+    elif grep -q '^State:[[:space:]]*[RSD]' "/proc/$pid/status" 2>/dev/null; then
+      rc=1
+    fi
   fi
   tuer >/dev/null 2>&1
-  wait 2>/dev/null
+  # Ce seul processus : un « wait » nu attendrait aussi les 20 s de l'entrée standard.
+  wait "$lance" 2>/dev/null
   return "$rc"
 }
 
@@ -357,6 +381,11 @@ verifier() {
   for s in cron at; do
     refus_planificateur "$s" || ko "$s n'est pas refusé à l'agent."
   done
+  for s in /etc/subuid /etc/subgid; do
+    [ -e "$s" ] || continue
+    grep -qE "^($U|$uid_agent):" "$s" 2>/dev/null
+    [ "$?" = "1" ] || ko "sous-uid ou sous-gid attribués à $U ($s) : un processus échapperait à tuer."
+  done
   [ -e "/var/lib/systemd/linger/$U" ] && ko "linger systemd actif pour $U (processus hors d'atteinte de pkill)."
   case "$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)" in
     1 | 2 | 3) ;;
@@ -384,7 +413,7 @@ verifier() {
   fi
 
   # Clé dans l'environnement : illisible depuis la copie en exécution seule, lisible depuis un binaire ordinaire.
-  # 0 = lu, 1 = illisible, autre = processus jamais vu : seul « 1 » pour claude et « 0 » pour sleep passent.
+  # 0 = lu, 1 = illisible, autre = processus jamais vu ou déjà mort : seul « 1 » pour claude et « 0 » pour sleep passent.
   local rc_env
   environ_lisible /usr/bin/sleep 30
   rc_env=$?

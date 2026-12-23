@@ -950,7 +950,9 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     expect(l).toContain("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1");
     expect(l).toContain('"$CLAUDE" -p');
     // Le chemin de claude est absolu ; la valeur de la clé n'apparaît qu'en préfixe d'environnement.
-    expect(c).toMatch(/CLAUDE="\$\(command -v claude\)"/);
+    // Copie en exécution seule, fournie (et vérifiée) par le script de confinement.
+    expect(c).toContain('CLAUDE="$(bash "$CONFINE" binaire)" && [ -n "$CLAUDE" ] || {');
+    expect(c).not.toContain("command -v claude");
     expect(l.slice(l.indexOf("timeout 6000"))).not.toMatch(/\$\{!v\}|API_KEY=/);
     // L'ancien retrait de sudo du runner n'existe plus : le runner garde sudo pour préparer et nettoyer.
     expect(YAML).not.toContain("sudoers.d");
@@ -1325,15 +1327,35 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all');
     expect(r).not.toMatch(/sudo -n rm/);
     expect(r).toMatch(/if ! controler_reglages; then\n[^\n]*::error::[^\n]*\n\s+return 1/);
-    for (const m of [".claude", ".claude.json", ".config/claude", ".mcp.json"]) {
-      expect(CONFINE).toContain(` ${m}`);
+    // HOME : tout sauf trois dossiers (une liste de noms oublierait .bashrc, .gitconfig…). Dépôt : liste rétablie.
+    expect(CONFINE).toMatch(/^HOME_GARDES=\(depot entree sortie\)$/m);
+    expect(r).toContain("home_en_trop -exec /usr/bin/rm -rf --one-file-system");
+    const liste = /^REGLAGES_DEPOT=\((.*)\)$/m.exec(CONFINE)?.[1]?.split(" ") ?? [];
+    for (const m of [
+      ".claude",
+      ".mcp.json",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "docs/equipe-seo-geo",
+      ".git/config",
+      ".git/hooks",
+    ]) {
+      expect(liste, m).toContain(m);
     }
     const c = CONFINE.slice(
       CONFINE.indexOf("controler_reglages() {"),
       CONFINE.indexOf("\nreinitialiser() {"),
     );
     expect(c).toContain("diff -r --no-dereference");
+    // Lecture du HOME en échec = refus ; le nom trouvé, choisi par l'agent, n'est jamais affiché.
+    expect(c).toContain('if ! reste="$(home_en_trop -print -quit 2>/dev/null)" || [ -n "$reste" ]');
+    expect(c).not.toMatch(/ko "[^"]*\$reste/);
     expect(c).toContain('"${COMME_AGENT[@]}"');
+    // Dans le workflow : à chaque compte, avant le lancement, échec fermé.
+    const p = corpsEtape(YAML, "passage");
+    const i = p.indexOf('bash "$CONFINE" reinitialiser || echec_ferme');
+    expect(i).toBeGreaterThan(p.indexOf('for i in "${!liste[@]}"; do'));
+    expect(i).toBeLessThan(p.indexOf("timeout 6000 sudo"));
   });
 
   it("clé du passage : claude lancé depuis une copie en exécution seule, environ prouvé illisible", () => {
@@ -1352,6 +1374,50 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     expect(v).toContain('[ "$rc_env" = "1" ] || ko');
     expect(v).toContain('agent_peut_ecrire "$LIB_AGENT" && ko');
     expect(v).toContain("agent_peut_ecrire /etc/claude-code && ko");
+    // « Illisible » ne compte que si le processus vit encore (mort ou zombie : environ vide pour tous).
+    const e = CONFINE.slice(
+      CONFINE.indexOf("environ_lisible() {"),
+      CONFINE.indexOf("verifier() {"),
+    );
+    expect(e).toMatch(/elif grep -q '\^State:[^\n]*\/status" 2>\/dev\/null; then\n\s+rc=1/);
+    expect(e).not.toMatch(/else\s+rc=1/);
+  });
+
+  it("aucun sous-uid : retirés à la préparation, exigés absents, prouvé par le job", () => {
+    const p = CONFINE.slice(CONFINE.indexOf("preparer() {"), CONFINE.indexOf("home_en_trop -exec"));
+    expect(p).toMatch(/for s in \/etc\/subuid \/etc\/subgid; do/);
+    expect(p).toMatch(/sudo -n sed -i -E [^\n]*"\$s" \|\| return 1/);
+    const v = CONFINE.slice(CONFINE.indexOf("verifier() {"), CONFINE.indexOf("\nvider() {"));
+    expect(v).toMatch(/\[ "\$\?" = "1" \] \|\| ko "sous-uid/);
+    const job = YAML.slice(YAML.indexOf("  confinement:"));
+    expect(job).toContain("unshare --user --map-auto");
+  });
+
+  it("contre-épreuves du job : la vérification doit échouer pour la BONNE raison", () => {
+    const job = YAML.slice(YAML.indexOf("  confinement:"));
+    const essais = job.split(
+      /if bash (?:"\$CONFINE"|scripts\/seo-equipe\/agent-confine\.sh) verifier/,
+    );
+    expect(essais).toHaveLength(4);
+    // Réglages remis à neuf avant (sinon elle échouerait pour eux), motif relu après.
+    for (let i = 0; i < 3; i++) {
+      expect(essais[i]!.slice(-500)).toContain("reinitialiser");
+      expect(essais[i + 1]!.slice(0, 500)).toContain('grep -q "');
+      expect(essais[i + 1]!.slice(0, 500)).toContain("contre-épreuve sans valeur");
+    }
+  });
+
+  it("le job « confinement » prouve réglages, clé et uid réel, avec contre-épreuves", () => {
+    const job = YAML.slice(YAML.indexOf("  confinement:"));
+    expect(job).toContain("bash scripts/seo-equipe/agent-confine.sh reinitialiser");
+    expect(job).toMatch(
+      /if bash scripts\/seo-equipe\/agent-confine\.sh reinitialiser; then\n[^\n]*::error::/,
+    );
+    expect(job).toMatch(
+      /if bash scripts\/seo-equipe\/agent-confine\.sh binaire >\/dev\/null; then\n[^\n]*::error::/,
+    );
+    expect(job).toContain("setpriv --ruid agent-seo");
+    expect(job).toMatch(/if pgrep -U agent-seo >\/dev\/null; then echo "::error::/);
   });
 
   it("le job « confinement » : PR sur ce workflow et ses scripts, aucun secret, aucun cache", () => {
@@ -1365,7 +1431,7 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     const iPrep = job.indexOf("agent-confine.sh preparer");
     const iVerif = job.indexOf("agent-confine.sh verifier");
     const iDocker = job.indexOf("usermod -aG docker agent-seo");
-    const iEchec = job.indexOf("if bash scripts/seo-equipe/agent-confine.sh verifier");
+    const iEchec = job.indexOf("if bash scripts/seo-equipe/agent-confine.sh verifier", iDocker);
     const iNet = job.indexOf("agent-confine.sh nettoyer");
     expect(iPrep).toBeLessThan(iVerif);
     expect(iVerif).toBeLessThan(iDocker);
@@ -1704,6 +1770,29 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
         rmSync(dossier, { recursive: true, force: true });
       }
     }
+
+    it("réglages non remis à neuf : claude n'est pas lancé, plafond déclaré, étape en échec", async () => {
+      const r = await passer({
+        reinitialiser: 1,
+        claude: `echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0}'`,
+      });
+      expect(r.code).not.toBe(0);
+      expect(Number(r.cout)).toBe(12);
+      expect(r.journal).toMatch(/^reinitialiser$/m);
+      // Le faux sudo journalise ses arguments : aucun lancement sous l'agent avec la clé.
+      expect(r.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY");
+    });
+
+    it("chaque lancement est précédé de reinitialiser", async () => {
+      const r = await passer({
+        claude: `echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":1}'`,
+      });
+      expect(r.code).toBe(0);
+      const lignes = r.journal.split("\n").filter(Boolean);
+      expect(lignes.indexOf("reinitialiser")).toBeGreaterThan(lignes.indexOf("verifier"));
+      const iLance = lignes.findIndex((l) => l.includes("--preserve-env=ANTHROPIC_API_KEY"));
+      expect(iLance).toBeGreaterThan(lignes.indexOf("reinitialiser"));
+    });
 
     it("passage normal : le coût lu dans le tube est écrit", async () => {
       const r = await passer({
