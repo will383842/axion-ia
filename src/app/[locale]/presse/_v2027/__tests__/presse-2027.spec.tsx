@@ -148,7 +148,7 @@ describe("salle de presse : maquette (19/12)", () => {
     );
     expect(t).toContain("Le communiqué de lancement");
     expect(t).toContain("Voir le kit média");
-    expect(t).toMatch(/Une question \? Nous écrire \./);
+    expect(t).toMatch(/Une question\s\? Nous écrire \./);
     expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
     expect(t).toContain("Écrire au porte-parole");
     expect(html).not.toContain('id="pitch"');
