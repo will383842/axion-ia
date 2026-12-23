@@ -354,9 +354,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("7 · mots interdits : formules, liste W2, « générée par IA », « Grenoble » hors ville propre", () => {
+  it("7 · mots interdits : formules, liste W2, « générée par IA »", () => {
     for (const c of [camille, thomas]) {
-      expect(formulesInterdites(c.toutLeTexte)).toEqual([]);
+      // Grenoble (siège) est une grande ville de sa région (lot S4) : la zone d'intervention peut la nommer.
+      expect(formulesInterdites(c.toutLeTexte).filter((f) => f !== "« Grenoble »")).toEqual([]);
       for (const mot of [
         /apporteur d'affaires/i,
         /\bcommercial/i,
@@ -370,7 +371,6 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       ]) {
         expect(c.toutLeTexte, String(mot)).not.toMatch(mot);
       }
-      expect(c.toutLeTexte).not.toContain("Grenoble");
     }
   });
 
@@ -535,7 +535,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .replace(/l'Isère/g, "le Rhône")
       .replace(/Isère/g, "Rhône");
     expect(commeLyon).toBe(sansDepartement(lyon));
-    expect(lyon.texte).not.toContain("Grenoble");
+    // Hors de la zone d'intervention (grandes villes de la région), la fiche Lyon ne nomme pas Grenoble.
+    expect(sansDepartement(lyon)).not.toContain("Grenoble");
   });
 
   it("17 · largeurs (rendu serveur) : aucune largeur fixe > 320 px, texte borné, boutons ≥ 44 px, bouton du héros dans le flux sur téléphone", () => {

@@ -88,7 +88,7 @@ export const PARIS_COPY: VilleCopy = {
           "Tissu B2B parisien dense : cabinets d'expertise comptable, family offices, asset managers, conseil 8e/9e/16e, scale-ups Sentier-République, maisons de mode Marais.",
           "Nous intervenons dans les 20 arrondissements ainsi que dans la première couronne, dans vos locaux.",
           "Restitutions toujours en présentiel : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -165,7 +165,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit Big Four ou un cabinet de conseil traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà mature sur l'IA pour vous solliciter ?",

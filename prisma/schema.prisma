@@ -13278,6 +13278,34 @@ model CrmDossierSynchro {
   @@map("crm_dossier_synchro")
 }
 
+/// État de la synchro vers le CRM Pro de la fiche d'un apporteur contresigné : une ligne par
+/// apporteur, pour retenir quelle version a été envoyée. `version` : nombre d'acquittements ;
+/// `empreinte` / `emisLe` : dernier envoi ACQUITTÉ ; `acquitteLe` : dernier 200 du CRM ;
+/// `empreinteRefusee` / `refuseLe` : dernier envoi refusé ; `dernierCode` / `dernierEssaiLe` : dernier essai ;
+/// `empreinteIndicateurs` : réservée aux indicateurs (V2-36b) ; `crmVuLe` / `crmEmpreinte` : dernier
+/// changement reçu DU CRM. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni e-mail, ni téléphone, ni IBAN, ni commission.
+/// Sans clé étrangère, et c'est voulu : rien ne la supprime en cascade avec la fiche.
+/// rgpd: technique — identifiant interne d'apporteur, compteur, dates, code de réponse et empreintes de synchro ; ni nom, e-mail, téléphone, IBAN ni commission
+model CrmReseauSynchro {
+  apporteurId          String    @id @map("apporteur_id") @db.Uuid
+  version              Int       @default(0)
+  empreinte            String?   @db.VarChar(64)
+  empreinteIndicateurs String?   @map("empreinte_indicateurs") @db.VarChar(64)
+  emisLe               DateTime? @map("emis_le") @db.Timestamptz(3)
+  crmVuLe              DateTime? @map("crm_vu_le") @db.Timestamptz(3)
+  crmEmpreinte         String?   @map("crm_empreinte") @db.VarChar(64)
+  acquitteLe           DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  empreinteRefusee     String?   @map("empreinte_refusee") @db.VarChar(64)
+  refuseLe             DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode          String?   @map("dernier_code") @db.VarChar(32)
+  dernierEssaiLe       DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_synchro")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // FILE DE SORTIE vers Axion Partners (INT-T02, partners/ADR-0022 point 15).
 //
@@ -17493,7 +17521,7 @@ model CommissionApporteur {
   /// Reprise : numéro de l'AVOIR d'autofacture (même série), distinct de l'autofacture d'imputation.
   avoirNumero              String?                   @map("avoir_numero") @db.VarChar(40)
   /// Autofacture impossible faute de donnée de l'apporteur : ce qui manque, et depuis quand
-  /// (première détection). Effacé à l'émission de l'autofacture.
+  /// (première détection). À l'émission, le motif est effacé ; la date est gardée.
   autofactureAttenteMotif  String?                   @map("autofacture_attente_motif") @db.VarChar(200)
   /// Code fermé de la règle de commission appliquée (relevé mensuel, plan § 5.3). Posé au calcul, jamais rétroactivement : NULL = commission antérieure.
   regleAppliquee           String?                   @map("regle_appliquee") @db.VarChar(40)

@@ -153,7 +153,7 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     };
     // Carte de référence : la ville du siège n'est écrite qu'une fois, dans la légende « Siège ».
     const reference = rendre()[1]!;
-    expect(reference).toMatch(/intervient dans \d+ villes et \d+ régions(?! ;)/);
+    expect(reference).toMatch(/intervient dans toute la France, dont \d+ villes présentées ici/);
     expect(reference).not.toContain("siège à");
     expect(reference.split(SIEGE.ville)).toHaveLength(2);
     expect(reference).toContain(`${SIEGE.libelle} · ${SIEGE.ville}`);

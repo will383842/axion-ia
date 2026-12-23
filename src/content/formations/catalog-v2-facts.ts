@@ -208,7 +208,7 @@ const FORMATION_SCENE_PHOTOS: ReadonlyArray<{ src: string; altFr: string }> = [
   {
     src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
     altFr:
-      "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé",
+      "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft",
   },
 ];
 

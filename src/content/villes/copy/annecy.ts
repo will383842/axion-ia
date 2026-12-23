@@ -53,7 +53,7 @@ export const ANNECY_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Annecy (74) dans vos locaux, dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in technologique, vos équipes restent autonomes.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Annecy (74) dans vos locaux, dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Devis détaillé, préparé après un premier échange gratuit, aucun lock-in technologique, vos équipes restent autonomes.",
   directAnswerEn:
     "Axion-IA.com is an AI company that intervenes in Annecy (74) at your premises across the Annecy basin, the Vallée de l'Arve and the cross-border area up to Geneva. We support micro-businesses and SMEs in Savoie — outdoor equipment makers, precision industry, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no tech lock-in, your teams stay autonomous.",
 
@@ -88,7 +88,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Nos consultants maîtrisent les enjeux spécifiques du secteur outdoor/montagne (cycles de développement produit, gestion saisonnière, contraintes normes EN/ISO) et de la mécanique de précision (traçabilité, contrôle qualité, maintenance prédictive).",
           "Proximité transfrontalière prise en compte : les PME à forte activité Genève ou à capitaux suisses bénéficient d'un regard bilingue sur les enjeux de conformité et de gouvernance des données.",
           "Restitutions toujours en présentiel à Annecy : atelier d'idéation dans vos locaux, lecture du livrable avec votre direction, plan d'action remis en main propre.",
-          "Tarifs publics affichés : vous savez exactement ce que vous payez avant de signer. Aucun devis opaque à plusieurs tours de table.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -163,7 +163,7 @@ export const ANNECY_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un consultant industriel traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Tarifs publics affichés, méthode condensée, démos sur vos vraies données plutôt que des slides théoriques. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Devis clair, établi après un premier échange gratuit. Méthode condensée, démos sur vos vraies données plutôt que des slides théoriques. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il avoir déjà un projet IA en cours pour solliciter un audit ?",
@@ -995,7 +995,7 @@ export const ANNECY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Annecy ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans le bassin industriel d'Annecy et la Vallée de l'Arve ?",

@@ -12,7 +12,7 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Comment est calculée la note globale ?",
-    r: "La note globale est la moyenne des notes de tous les avis publiés, sur une échelle de 1 à 5. Elle n'est affichée en donnée structurée qu'à compter de 5 avis publiés.",
+    r: "La note globale est la moyenne des notes de tous les avis publiés, sur une échelle de 1 à 5. Elle n'est affichée qu'à compter de 5 avis publiés.",
   },
   {
     q: "Comment laisser un avis sur Axion-IA.com ?",
@@ -27,7 +27,10 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
 export const REGLES: ReadonlyArray<{ t: string; d: string }> = [
   { t: "Relu à la main", d: "Chaque avis est relu par le fondateur avant publication." },
   { t: "Négatifs publiés", d: "Une note basse n’est jamais une raison de refuser un avis." },
-  { t: "Du plus récent au plus ancien", d: "Aucun tri par note, aucun avis mis en avant." },
+  {
+    t: "Du plus récent au plus ancien",
+    d: "Aucun tri par note, aucun avis mis en avant pour sa note.",
+  },
   { t: "Aucune contrepartie", d: "Ni remise, ni cadeau en échange d’un avis." },
 ];
 

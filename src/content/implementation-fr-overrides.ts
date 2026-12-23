@@ -149,7 +149,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
       },
       {
         title: "Équipes déchargées",
-        description: "Vos agents traitent enfin les vrais cas complexes.",
+        description: "Vos agents traitent enfin les cas complexes.",
       },
       {
         title: "Mise à jour facile",
@@ -840,7 +840,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
           description: "Périmètre borné. Une action sensible passe par vous.",
         },
         {
-          title: "Vos vrais cas",
+          title: "Vos propres cas",
           description: "Prospection, support, veille, opérations répétitives du quotidien.",
         },
       ],

@@ -1034,6 +1034,10 @@ jobs:
     # Le verdict ne porte PAS la condition « brouillon » des morceaux (relecture Opus) :
     # `skipped` compterait comme réussi. En brouillon, « Refus en brouillon » le rend rouge.
     if: ${{ !cancelled() && github.event_name != 'push' }}
+    permissions:
+      contents: read
+      pull-requests: read # GARDE-ARGENT : fichiers et commentaires de la PR
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -1070,6 +1074,18 @@ jobs:
           fi
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/checkout@v6
+      # GARDE-ARGENT, ÉTEINTE par défaut (vars.GARDE_ARGENT = « true ») : une PR qui touche la dépense des agents
+      # attend un verdict de relecture posé sur son commit de tête. Ici, dans un contexte DÉJÀ exigé : une étape
+      # rouge retient la fusion automatique sans toucher à la protection de `main`. Relancer les jobs en échec
+      # après le verdict suffit (le script relit la PR à chaque passage).
+      - name: GARDE-ARGENT (verdict de relecture exigé)
+        if: vars.GARDE_ARGENT == 'true' && github.event_name == 'pull_request' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/ci/garde-argent.sh
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: pnpm/action-setup@v5
         with:
@@ -3066,7 +3082,21 @@ jobs:
           # Miroir de secours si l'archive Ubuntu est injoignable (panne du 2026-11-11).
           if ! command -v ffmpeg > /dev/null 2>&1; then
             bash scripts/ci/apt-resistant.sh
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            # Délai court et trois essais : le 2026-12-23, apt s'est figé 13 min sur un miroir
+            # pourtant joignable, et le job entier a été coupé (deux PR bloquées).
+            for essai in 1 2 3; do
+              if sudo timeout -k 10 60 apt-get update -qq &&
+                sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends -o DPkg::Lock::Timeout=30 ffmpeg; then
+                break
+              fi
+              echo "::warning::Installation de ffmpeg figée ou en échec (essai ${essai} sur 3)."
+              sudo timeout -k 10 30 dpkg --configure -a || true
+              # Un miroir « joignable » peut se figer : on en change avant l'essai suivant.
+              if [ "${essai}" -lt 3 ]; then
+                FORCER_MIROIR_DE_SECOURS=1 timeout -k 10 60 bash scripts/ci/apt-resistant.sh || true
+              fi
+            done
+            command -v ffmpeg > /dev/null 2>&1 || { echo "::error::ffmpeg non installé après 3 essais."; exit 1; }
           fi
           pnpm test:integration tests/integration/videos/bout-en-bout
 

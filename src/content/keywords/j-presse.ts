@@ -217,7 +217,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Chiffres IA PME France 2026 — Données terrain Axion-IA exploitables par la presse",
       metaTitle: "Étude IA PME France 2026 — Chiffres & Sources | Axion-IA",
       metaDescription:
-        "Axion-IA publie des chiffres terrain sur l'adoption de l'IA en PME françaises : gains de temps, ROI, freins identifiés. Libres de droits presse.",
+        "Axion-IA publie des chiffres terrain sur l'adoption de l'IA en PME françaises : gains de temps, ROI, freins. À reprendre en citant la source.",
       h2Variants: [
         "Quels chiffres clés sur l'IA en PME Axion-IA a-t-il collectés en 2026 ?",
         "Méthodologie : comment ces données terrain sont-elles produites ?",
@@ -417,7 +417,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     urlCible: "/fr/presse/intervenants/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
-    note: "JSON-LD Person — une fiche par consultant/fondateur avec photo libre de droits, bio courte 100 mots, spécialités, secteurs maîtrisés",
+    note: "JSON-LD Person — une fiche par consultant/fondateur avec photo (tous droits réservés), bio courte 100 mots, spécialités, secteurs maîtrisés",
   },
 
   // ── J3.3 ────────────────────────────────────────────────────────────────────
@@ -485,7 +485,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Benchmark IA pour Startups, TPE, PME et ETI françaises — Axion-IA",
       metaTitle: "Benchmark IA France startups PME ETI | Axion-IA Presse",
       metaDescription:
-        "Axion-IA publie des benchmarks IA différenciés par taille d'entreprise. Données comparatives libres de droits pour rédacteurs de classements.",
+        "Axion-IA publie des benchmarks IA différenciés par taille d'entreprise. Données comparatives à citer avec leur source, pour les classements.",
       h2Variants: [
         "Comment l'usage de l'IA diffère-t-il entre startup, PME et ETI ?",
         "Benchmarks et indicateurs par taille d'entreprise",
@@ -516,10 +516,10 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Kit presse Axion-IA — Logos, photos et biographies libres de droits",
+      h1: "Kit presse Axion-IA — Logos, photos et biographies pour la presse",
       metaTitle: "Kit presse cabinet IA France | Axion-IA — Téléchargement",
       metaDescription:
-        "Téléchargez le kit presse Axion-IA : logos HD (PNG/SVG), photos équipe libres de droits, biographies, citations clés et contacts presse.",
+        "Téléchargez le kit presse Axion-IA : logos HD (PNG/SVG), photos (tous droits réservés), biographies, citations clés et contacts presse.",
       h2Variants: [
         "Que contient le kit presse Axion-IA ?",
         "Télécharger logos, photos et biographies en haute résolution",
@@ -594,10 +594,10 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Photos presse Axion-IA — Visuels libres de droits pour vos publications",
+      h1: "Photos presse Axion-IA — Visuels et conditions d'usage pour vos publications",
       metaTitle: "Photos presse cabinet IA France | Axion-IA Kit médias",
       metaDescription:
-        "Téléchargez les photos presse officielles d'Axion-IA : équipe, interventions, plateaux. Libres de droits avec mention 'Photo : Axion-IA'.",
+        "Téléchargez les photos presse officielles d'Axion-IA : équipe, interventions, plateaux. Photos du fondateur : tous droits réservés.",
       h2Variants: [
         "Photos équipe et fondateur disponibles en haute résolution",
         "Photos d'intervention et de formation en entreprise",
@@ -607,7 +607,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     urlCible: "/fr/presse/kit-media/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
-    note: "JSON-LD ImageObject — chaque photo avec caption, credit 'Axion-IA', licence CC BY 4.0 ; liée au pipeline image-bank pour variants WebP/AVIF automatiques",
+    note: "JSON-LD ImageObject — chaque photo avec caption, credit 'Axion-IA', licence selon l'image (photos du fondateur : tous droits réservés ; sinon CC BY 4.0) ; liée au pipeline image-bank pour variants WebP/AVIF automatiques",
   },
 
   // ── J4.5 ────────────────────────────────────────────────────────────────────

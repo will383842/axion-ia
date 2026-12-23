@@ -42,36 +42,49 @@ function deriveTldr(excerpt: string | null | undefined, fallback: string): strin
   return sentences.length > 0 ? sentences : null;
 }
 
-// Audit indexation 2026-05-18 P0-7 — anti-soft 404 (slugs FS-only).
-export const dynamicParams = false;
+// Une vague ouverte après la mise en ligne doit répondre sans reconstruction : les adresses hors construction sont
+// rendues à la demande. Toute adresse fermée ou inconnue appelle `notFound()` (audit P0-7, anti-soft 404).
+export const dynamicParams = true;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const slugs = getAllSlugs();
   const anciens = STATIC_LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
-  // Refonte 2027 : les cas des vagues PUBLIÉES, seulement si la clé « cas-concrets » est allumée. Tout autre
-  // segment répond 404 (`dynamicParams = false`) : un cas hors vague publiée n'a pas de page.
+  // Refonte 2027 : les cas des vagues du plancher du code, seulement si la clé « cas-concrets » est allumée. Les
+  // vagues ouvertes en base sont construites à la première visite.
   if (!casConcretsAllumes()) return anciens;
   const { casPublies } = await import("@/lib/cas-concrets/publication");
   return [...anciens, ...casPublies().map((c) => ({ locale: "fr", slug: c.slug }))];
 }
 
-/** Le cas publié de cette adresse (refonte 2027), ou `null` : clé éteinte, autre langue, cas hors vague publiée. */
+/**
+ * Le cas publié de cette adresse (refonte 2027) et l'état qui le publie, ou `null` : clé éteinte, autre langue, cas
+ * hors vague ouverte. Adresse absente du catalogue : la base n'est pas lue. Une panne de base LÈVE, elle ne devient
+ * jamais un 404.
+ */
 async function casPublie2027(locale: string, slug: string) {
   if (locale !== "fr" || !casConcretsAllumes()) return null;
-  const { casPublieParSlug } = await import("@/lib/cas-concrets/publication");
-  return casPublieParSlug(slug);
+  const { casParSlug } = await import("@/lib/cas-concrets/chargeur");
+  if (!casParSlug(slug)) return null;
+  const [{ casPublieParSlug }, { etatEffectif }] = await Promise.all([
+    import("@/lib/cas-concrets/publication"),
+    import("@/lib/cas-concrets/etat-effectif"),
+  ]);
+  const etat = await etatEffectif();
+  const cas = casPublieParSlug(slug, etat);
+  return cas ? { cas, etat } : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const cas2027 = await casPublie2027(locale, slug);
-  if (cas2027) {
+  const publie = await casPublie2027(locale, slug);
+  if (publie) {
     const [{ metaCas }, { enrichiParId }] = await Promise.all([
       import("../_v2027/meta"),
       import("@/lib/cas-concrets/chargeur-enrichis"),
     ]);
-    return metaCas(cas2027, enrichiParId(cas2027.id));
+    return metaCas(publie.cas, enrichiParId(publie.cas.id));
   }
   if (!CAS_CONCRETS_AFFICHES) return {};
   const cs = getCaseStudy(slug);
@@ -88,14 +101,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CaseStudyPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const cas2027 = await casPublie2027(locale, slug);
-  if (cas2027) {
+  const publie = await casPublie2027(locale, slug);
+  if (publie) {
     setRequestLocale(locale);
     const [{ donneesPageCas }, { PageCas }] = await Promise.all([
       import("../_v2027/donnees"),
       import("../_v2027/PageCas"),
     ]);
-    return <PageCas {...donneesPageCas(cas2027)} />;
+    return <PageCas {...donneesPageCas(publie.cas, publie.etat)} />;
   }
   if (!CAS_CONCRETS_AFFICHES) notFound();
   setRequestLocale(locale);

@@ -36,9 +36,9 @@ export const KIT_RESEAUX = {
       "Vos visuels portent déjà votre photo. Avec votre page en ligne, ils auront un lien à votre nom.",
     imagesAidePhoto:
       "Générées avec votre prénom et votre photo, aux couleurs d'Axion-IA.com. Le logo d'Axion-IA.com n'est jamais modifié.",
-    creer: "Créer ma page",
+    creer: "Créer ma page web",
     refus: "Votre page reste possible à tout moment :",
-    creerDiscret: "Créer ma page",
+    creerDiscret: "Créer ma page web",
     lienTitre: "Le lien d'Axion-IA.com",
     lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau social.",
     imagesAide:

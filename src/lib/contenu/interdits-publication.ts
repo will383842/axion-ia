@@ -2,7 +2,7 @@
  * Contenu — interdits de publication (doctrine Axion-IA.com), module PUR.
  *
  * Audit blog/RAG du 24/10/2026 : seule la faute « SIREN » bloquait vraiment la
- * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats, Grenoble,
+ * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats,
  * « garanti »… ne faisaient que baisser la note, et le titre, la méta, la FAQ,
  * le point clé et l'avis d'expert n'étaient jamais contrôlés.
  *
@@ -37,7 +37,6 @@ export type CodeInterdit =
   | "temoignage-axion"
   | "citation-temoin"
   | "stat-axion"
-  | "grenoble"
   | "ancrage-local"
   | "promesse-garantie"
   | "faites-le-vous-meme"
@@ -51,7 +50,13 @@ export type CodeInterdit =
   | "frais-venue"
   | "multiple-garantie"
   | "seuil-garantie-euros"
-  | "preuve-sociale-vague";
+  | "preuve-sociale-vague"
+  | "faux-client"
+  | "promesse-conformite"
+  | "fausse-equipe-locale"
+  | "superlatif-marche"
+  | "ancienne-offre"
+  | "suppression-postes";
 
 export interface OptionsInterdits {
   /** Contenu d'actualité (RSS) : une citation d'un tiers est permise. */
@@ -84,6 +89,86 @@ export interface MotifInterdit {
   /** Condition qui désactive le motif. */
   readonly sauf?: "actualite" | "financement-public-autorise";
   readonly raison: string;
+  /** Le motif lit le texte AVEC ses majuscules et accents (noms propres), HTML retiré. */
+  readonly surBrut?: boolean;
+  /** Une phrase négative (« ne … pas », « aucun », « jamais ») ou une question n'est pas refusée. */
+  readonly saufNegation?: "simple" | "avec-sans";
+  /** La phrase de l'occurrence doit aussi correspondre à ce motif. */
+  readonly exige?: RegExp;
+  /** La phrase de l'occurrence qui correspond à ce motif est permise. */
+  readonly excuse?: RegExp;
+  /** Simple avertissement : absent de `detecterInterdits`, rendu par `detecterAvertissements`. */
+  readonly avertissement?: boolean;
+}
+
+/**
+ * Texte lisible qui garde majuscules et accents : balises retirées, espaces et apostrophes
+ * unifiées. Sert aux motifs `surBrut`.
+ */
+function texteBrut(t: string): string {
+  return (t ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&rsquo;|&#8217;|&apos;|&#39;/gi, "'")
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .normalize("NFC")
+    .replace(/[\s\u00a0\u202f]+/g, " ");
+}
+
+/** Vrai si la phrase qui mène à l'occurrence (occurrence comprise) est négative. */
+function estNegative(texte: string, debut: number, trouve: string, avecSans: boolean): boolean {
+  // Une négation avant « : » ou « ; » porte sur une autre proposition.
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])|[:;]/i)
+      .pop() ?? "";
+  const phrase = `${avant}${trouve}`.toLowerCase();
+  if (/(?<![a-z])(?:ne |n'|pas(?![a-z])|jamais(?![a-z])|aucune?(?![a-z]))/.test(phrase))
+    return true;
+  return avecSans && /(?<![a-z])sans(?![a-z])/.test(phrase);
+}
+
+/** Vrai si la phrase qui suit l'occurrence se termine par « ? ». */
+function estQuestion(texte: string, fin: number): boolean {
+  return /^(?:[^.!?]|[.!?](?=[a-z0-9]))*\?/i.test(texte.slice(fin));
+}
+
+/** La phrase entière qui contient l'occurrence, en minuscules. */
+function phraseAutour(texte: string, debut: number, longueur: number): string {
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])/i)
+      .pop() ?? "";
+  const apres = texte.slice(debut + longueur).split(/[.!?](?![a-z0-9])/i)[0] ?? "";
+  return `${avant}${texte.slice(debut, debut + longueur)}${apres}`.toLowerCase();
+}
+
+/** Occurrences d'un motif, sur le bon texte, négations écartées. */
+function occurrencesDe(
+  m: MotifInterdit,
+  normalise: string,
+  brut: string,
+): { texte: string; occ: RegExpMatchArray[] } {
+  const texte = m.surBrut ? brut : normalise;
+  let occ = [...texte.matchAll(m.re)];
+  const negation = m.saufNegation;
+  if (negation) {
+    occ = occ.filter(
+      (o) =>
+        !estNegative(texte, o.index ?? 0, o[0], negation === "avec-sans") &&
+        !estQuestion(texte, (o.index ?? 0) + o[0].length),
+    );
+  }
+  const { exige, excuse } = m;
+  if (exige || excuse) {
+    occ = occ.filter((o) => {
+      const phrase = phraseAutour(texte, o.index ?? 0, o[0].length);
+      return (!exige || exige.test(phrase)) && !excuse?.test(phrase);
+    });
+  }
+  return { texte, occ };
 }
 
 /**
@@ -212,11 +297,6 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
     ),
     raison:
       "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
-  },
-  {
-    code: "grenoble",
-    re: new RegExp(String.raw`${B}grenobl`, "g"),
-    raison: "« Grenoble » est interdit en communication : écrire « partout en France ».",
   },
   {
     code: "ancrage-local",
@@ -374,7 +454,8 @@ export function motifInterdit(code: CodeInterdit): RegExp {
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
-export function raisonInterdit(code: CodeInterdit): string {
+export function raisonInterdit(code: CodeInterdit | "ancien-slogan"): string {
+  if (code === "ancien-slogan") return MOTIFS_ANCIENS_SLOGANS_GENERATION[0]!.raison;
   return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
@@ -395,17 +476,32 @@ function extraitAutour(texte: string, debut: number, longueur: number): string {
  * Renvoie un élément par code trouvé, avec le nombre d'occurrences.
  */
 export function detecterInterdits(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, false);
+}
+
+/** Constats notés qui ne retiennent rien (motifs `avertissement`). */
+export function detecterAvertissements(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, true);
+}
+
+function detecter(
+  texte: string,
+  opts: OptionsInterdits,
+  avertissements: boolean,
+): InterditDetecte[] {
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
+  const brut = texteBrut(texte);
   for (const m of TOUS_MOTIFS()) {
+    if ((m.avertissement === true) !== avertissements) continue;
     if (!motifActif(m, opts)) continue;
-    const occ = [...normalise.matchAll(m.re)];
+    const { texte: lu, occ } = occurrencesDe(m, normalise, brut);
     if (occ.length === 0) continue;
     const premiere = occ[0]!;
     trouves.push({
       code: m.code,
-      extrait: extraitAutour(normalise, premiere.index ?? 0, premiere[0].length),
+      extrait: extraitAutour(lu, premiere.index ?? 0, premiere[0].length),
       occurrences: occ.length,
     });
   }
@@ -430,6 +526,26 @@ export function detecterInterditsSurface(
   return out;
 }
 
+/**
+ * Liste commune pour les DÉRIVÉS (vidéo, épingle, image, pages collaborateurs). `exclure` : les
+ * codes que le garde juge lui-même avec sa propre règle (Qualiopi ou financement selon les
+ * réglages). Rend le premier interdit restant, sinon un ancien slogan, sinon `null`.
+ */
+export function premierInterditDerive(
+  texte: string,
+  exclure: ReadonlyArray<CodeInterdit> = [],
+  financementPublicAutorise = false,
+): InterditDetecte | InterditAncienSlogan | null {
+  return (
+    detecterInterdits(texte, { actualite: false, financementPublicAutorise }).find(
+      (d) => !exclure.includes(d.code),
+    ) ??
+    // Un dérivé est toujours un contenu neuf : les anciens slogans y sont refusés.
+    detecterAnciensSlogans(texte)[0] ??
+    null
+  );
+}
+
 /** Motifs de base + motifs de doctrine (fichier séparé). */
 function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
   return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
@@ -442,7 +558,9 @@ function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
  * ni dépubliés pour ces expressions, y compris lors de leur mise à jour. Cette liste est donc
  * volontairement HORS de `MOTIFS_INTERDITS` et de `TOUS_MOTIFS` : l'audit du blog existant, la file
  * de mise à jour, le crible du stock, la console, les barrières de publication et le garde-fou du
- * chatbot ne la lisent jamais. Seul le chemin de création du worker de génération l'appelle.
+ * chatbot ne la lisent jamais. Seuls l'appellent : le chemin de création du worker de génération,
+ * les gardes des dérivés (`premierInterditDerive`), et le geste manuel « remplacer un passage » de
+ * la console (SLOG-8), qui refuse un ancien slogan absent du champ avant la correction.
  */
 export interface MotifAncienSlogan {
   readonly code: "ancien-slogan";
@@ -462,13 +580,15 @@ export const MOTIFS_ANCIENS_SLOGANS_GENERATION: ReadonlyArray<MotifAncienSlogan>
   },
 ];
 
+export type InterditAncienSlogan = Omit<InterditDetecte, "code"> & {
+  readonly code: "ancien-slogan";
+};
+
 /** Cherche les anciens slogans dans un texte brut (normalisé ici). Un élément par occurrence trouvée. */
-export function detecterAnciensSlogans(
-  texte: string,
-): Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> {
+export function detecterAnciensSlogans(texte: string): InterditAncienSlogan[] {
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
-  const trouves: Array<Omit<InterditDetecte, "code"> & { readonly code: "ancien-slogan" }> = [];
+  const trouves: InterditAncienSlogan[] = [];
   for (const m of MOTIFS_ANCIENS_SLOGANS_GENERATION) {
     const occ = [...normalise.matchAll(m.re)];
     if (occ.length === 0) continue;

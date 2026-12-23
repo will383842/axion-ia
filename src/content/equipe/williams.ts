@@ -87,7 +87,7 @@ export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
  */
 export const WILLIAMS_DOCTRINE =
-  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur de vrais dossiers, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
+  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur les propres dossiers de l'entreprise, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
 
 /**
  * Fiche d'identité — rendue en `<dl>` et reprise en `Person` JSON-LD.
@@ -357,7 +357,7 @@ export const WILLIAMS_METHODE = {
     {
       numero: "2",
       titre: "Essayer",
-      texte: "Un test sur vos vrais dossiers, avec vos équipes, à petite échelle.",
+      texte: "Un test sur vos propres dossiers, avec vos équipes, à petite échelle.",
       obtenu: "La preuve sur votre terrain",
     },
     {
@@ -442,7 +442,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Méthode",
     question: "Quelle méthode suit Axion-IA.com pour installer l'IA ?",
     reponse:
-      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur de vrais dossiers, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
+      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur les propres dossiers de l'entreprise, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
   },
   "journee-ia": {
     surTitre: "Journée IA",
@@ -632,7 +632,7 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur les propres dossiers de l'entreprise, puis laisser le dirigeant trancher.`,
     },
     {
       id: "qui-a-fonde-axion-ia",

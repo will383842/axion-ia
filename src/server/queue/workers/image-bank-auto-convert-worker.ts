@@ -24,6 +24,12 @@ import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { SHARP_LIMITS, AUTO_CONVERT_QUEUE_NAME } from "@/server/image-bank/constants";
+import {
+  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
+  libelleDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { AUTEUR_FICHIERS } from "@/server/image-bank/utils/finitions";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -167,7 +173,14 @@ async function runConvert(data: ImageBankAutoConvertJobData): Promise<ImageBankA
     // est exactement ce qui laisserait repasser les tags de la source.
     pipe = pipe.withExif({
       IFD0: {
-        Copyright: `© ${new Date().getFullYear()} ${AUTEUR_FICHIERS} — CC BY 4.0`,
+        Copyright: `© ${new Date().getFullYear()} ${AUTEUR_FICHIERS} — ${
+          // Ni un logo, ni une photo du fondateur ne sort en CC BY.
+          estPhotoDuFondateur({ slug: targetSlug })
+            ? libelleDroitsReserves(LICENCE_TOUS_DROITS_RESERVES, "fr")
+            : isLogo || imageType === "logo"
+              ? libelleDroitsReserves(LICENCE_DROITS_RESERVES_PRESSE, "fr")
+              : "CC BY 4.0"
+        }`,
         Artist: AUTEUR_FICHIERS,
         ImageDescription: targetSlug,
         Software: "Axion-IA image pipeline (Sharp)",

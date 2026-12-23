@@ -5,6 +5,7 @@
  * feuille de la MAQUETTE, feuille partagée `public/refonte/pages/audit.css`, sous `.p27`.
  */
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
@@ -74,8 +75,8 @@ export function CorpsAuditDemande2027(): ReactNode {
             <span className="k">Au téléphone ou en visio</span>
             <h3 className="t">
               <Link
-                href="/fr/appel?depuis=audit-demande-alternative"
-                className="cov"
+                href="/fr/appel"
+                className={`cov ${classeEvenementAppel("audit-demande-alternative")}`}
                 prefetch={false}
               >
                 Réserver un appel

@@ -152,6 +152,17 @@ function regleLue(c: CommissionLue, anomalies: AnomalieReleve[]): RegleLue | nul
   return null;
 }
 
+// ── Avoirs rattachés à une autofacture ──────────────────────────────────────────────────────────
+
+// Littéraux copiés de `commissions.ts` (ACTIVITE_NEUTRALISATION) et `resiliation.ts`
+// (PREFIXE_PALIER_REPRISE) pour garder ce module pur ; un test vérifie l'égalité.
+export const ACTIVITE_NEUTRALISATION = "neutralisation";
+export const PREFIXE_PALIER_REPRISE = "reprise-de:";
+
+/** La ligne d'avoir qui neutralise une ligne retenue (art. 4.5) : elle n'est déduite de rien d'autre. */
+const estNeutralisation = (c: CommissionLue): boolean =>
+  c.activite === ACTIVITE_NEUTRALISATION && !!c.palier?.startsWith(PREFIXE_PALIER_REPRISE);
+
 // ── Dates ───────────────────────────────────────────────────────────────────────────────────────
 
 const emission = (c: CommissionLue): Date => c.autofactureEmiseAt ?? c.majAt;
@@ -367,9 +378,12 @@ function cumulVire(ctx: Contexte, numero: string, t: Date): number {
   const payees = payables.filter((c) => c.verseeAt !== null && c.verseeAt < t);
   if (payees.length === 0) return 0;
   const suspendues = payables.filter((c) => !(c.verseeAt !== null && c.verseeAt < t));
+  // La neutralisation d'une ligne retenue n'est pas une reprise à déduire : la ligne retenue est
+  // déjà dans `suspendues` (la déduire aussi ici la retirerait deux fois du viré).
   const reprises = toutes.filter(
     (c) =>
       c.avoirNumero !== null &&
+      !estNeutralisation(c) &&
       (ctx.pieces.get(c.avoirNumero) === undefined || ctx.pieces.get(c.avoirNumero)!.emiseAt < t),
   );
   const facture = ctx.pieces.get(numero);
@@ -434,15 +448,67 @@ function minEcheance(courante: string, c: CommissionLue): string {
   return e < courante ? e : courante;
 }
 
+/**
+ * Reste à virer TTC d'une pièce dont un avoir n'a pas le régime de TVA de la facture : même formule
+ * que le virement (`aVirerPartielCents`). `null` si tous les régimes sont égaux, ou si celui de la
+ * facture est inconnu (pièce absente) : le HT suffit.
+ */
+function resteTtcSiRegimesMeles(
+  ctx: Contexte,
+  numero: string,
+  dues: readonly CommissionLue[],
+  reprises: readonly CommissionLue[],
+  suspenduesCents: readonly number[],
+): number | null {
+  const facture = ctx.pieces.get(numero)?.regimeTva;
+  if (facture === undefined) return null;
+  const avoir = (n: string) => ctx.pieces.get(n)?.regimeTva ?? facture;
+  if (reprises.every((r) => avoir(r.avoirNumero!) === facture)) return null;
+  return aVirerPartielCents(
+    { facture, avoir },
+    [...dues, ...reprises].map((c) => ({
+      statut: c.statut,
+      montantCents: c.montantCents,
+      avoirNumero: c.avoirNumero,
+    })),
+    suspenduesCents,
+  ).totalCents;
+}
+
 function report(ctx: Contexte, preparationAt: Date) {
   const { coupure } = ctx;
   const sortieD1 = new Map<string, ReportFactureNonViree>();
   const idsReportes = new Set<string>();
+  // Avoirs émis AVANT la coupure et rattachés à une autofacture : une neutralisation retire sa
+  // ligne d'origine ; une reprise imputée et non soldée se déduit de la pièce.
+  const neutralisees = new Set<string>();
+  const reprisesImputees = new Map<string, CommissionLue[]>();
+  for (const c of ctx.commissions) {
+    if (c.autofactureNumero === null || c.avoirNumero === null || c.statut === "annulee") continue;
+    if (!((ctx.pieces.get(c.avoirNumero)?.emiseAt ?? emission(c)) < coupure)) continue;
+    if (estNeutralisation(c)) {
+      neutralisees.add(c.palier!.slice(PREFIXE_PALIER_REPRISE.length));
+    } else if (!(c.verseeAt !== null && c.verseeAt < coupure)) {
+      reprisesImputees.set(c.autofactureNumero, [
+        ...(reprisesImputees.get(c.autofactureNumero) ?? []),
+        c,
+      ]);
+    }
+  }
+  // Lignes non virées de chaque pièce : à verser, et neutralisées (suspendues du virement).
+  const lignesDeLaPiece = new Map<string, { dues: CommissionLue[]; neutralisees: number[] }>();
   for (const c of ctx.commissions) {
     if (c.autofactureNumero === null || c.avoirNumero !== null || c.statut === "annulee") continue;
     if (!(emission(c) < coupure)) continue;
     if (c.verseeAt !== null && c.verseeAt < coupure) continue;
     idsReportes.add(c.id);
+    const piece = lignesDeLaPiece.get(c.autofactureNumero) ?? { dues: [], neutralisees: [] };
+    lignesDeLaPiece.set(c.autofactureNumero, piece);
+    if (neutralisees.has(c.id)) {
+      piece.neutralisees.push(c.montantCents ?? 0);
+      continue;
+    }
+    piece.dues.push(c);
     const cur = sortieD1.get(c.autofactureNumero);
     if (cur) {
       // La date la plus ancienne : le résultat ne dépend pas de l'ordre de lecture.
@@ -464,7 +530,23 @@ function report(ctx: Contexte, preparationAt: Date) {
       });
     }
   }
-  const facturesNonVirees = [...sortieD1.values()].sort(
+  const facturesNonVirees: ReportFactureNonViree[] = [];
+  for (const f of sortieD1.values()) {
+    const reprises = reprisesImputees.get(f.pieceNumero) ?? [];
+    const htCents = f.htCents - reprises.reduce((s, c) => s + Math.abs(c.montantCents ?? 0), 0);
+    const { dues, neutralisees: suspendues } = lignesDeLaPiece.get(f.pieceNumero)!;
+    // Ce qui décide de masquer ou de signaler : le HT, ou, régimes de TVA mêlés, le reste TTC.
+    const reste = resteTtcSiRegimesMeles(ctx, f.pieceNumero, dues, reprises, suspendues) ?? htCents;
+    if (reste === 0) continue;
+    if (reste < 0) {
+      ctx.anomalies.push({
+        code: "report_negatif",
+        detail: `reste à virer négatif sur ${f.pieceNumero} : les avoirs dépassent les lignes`,
+      });
+    }
+    facturesNonVirees.push({ ...f, htCents });
+  }
+  facturesNonVirees.sort(
     (a, b) => comparer(a.echeanceLe, b.echeanceLe) || comparer(a.pieceNumero, b.pieceNumero),
   );
 

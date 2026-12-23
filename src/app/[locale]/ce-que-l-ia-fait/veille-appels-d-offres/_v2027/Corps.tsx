@@ -7,6 +7,7 @@
  */
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -70,8 +71,8 @@ export function CorpsVeilleAppelsOffres2027() {
             </div>
             <div className="cu-act">
               <Link
-                className="cu-btn"
-                href="/fr/appel?depuis=cas-veille-appels-offres"
+                className={`cu-btn ${classeEvenementAppel("cas-veille-appels-offres")}`}
+                href="/fr/appel"
                 prefetch={false}
               >
                 {"Réserver un appel "}
@@ -92,7 +93,7 @@ export function CorpsVeilleAppelsOffres2027() {
               />
               <source type="image/svg+xml" srcSet="/refonte/pages/cas-usage/hero-veille-1200.svg" />
               <img
-                src="/refonte/pages/cas-usage/veille-appels-d-offres-1200x630.jpg"
+                src="/images/cas/veille-appels-d-offres-1200x630.jpg"
                 width="1200"
                 height="630"
                 alt={
@@ -467,8 +468,8 @@ export function CorpsVeilleAppelsOffres2027() {
             {"\u00a0?"}
           </p>
           <Link
-            className="cu-btn cu-btn--clair"
-            href="/fr/appel?depuis=cas-veille-appels-offres"
+            className={`cu-btn cu-btn--clair ${classeEvenementAppel("cas-veille-appels-offres")}`}
+            href="/fr/appel"
             prefetch={false}
           >
             {"Réserver un appel "}

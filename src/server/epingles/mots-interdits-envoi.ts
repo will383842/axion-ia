@@ -63,7 +63,7 @@ export function motsInterditsEnvoiZernio(texte: string): string[] {
 // deux listes restent inchangées pour ne refuser aucune épingle saine. Mots entiers, insensible à la casse et aux accents.
 // Le site en garde une copie identique, testée sur le même fichier d'exemples (docs/epingles/contrat/textes-interdits.exemples.json).
 
-/** Pages qui peuvent nommer Grenoble (page Grenoble des implantations, décision D13 ; posée par le lot S-6). */
+/** Page Grenoble des implantations (lot S-6). Grenoble (siège) n'est plus un interdit : elle peut être nommée partout. */
 export const CHEMINS_GRENOBLE_AUTORISES: readonly string[] = [
   "/fr/implantations/auvergne-rhone-alpes/grenoble",
 ];
@@ -83,14 +83,12 @@ const TEXTES_SITE: readonly { libelle: string; motif: RegExp }[] = [
 ];
 // « OÜ » (forme légale estonienne) : le tréma compte, sinon « ou » (le mot français) serait refusé partout.
 const FORME_OU = /(?<![\p{L}\p{N}])O(?:Ü|Ü)(?![\p{L}\p{N}])/iu;
-const GRENOBLE = mot("grenoble");
 
-/** Textes interdits sur le site dans ce texte (libellés, sans doublon) : liste partagée du Studio + § 2.7. `chemin` : page visée. PUR. */
-export function motsInterditsSite(texte: string, chemin?: string): string[] {
+/** Textes interdits sur le site dans ce texte (libellés, sans doublon) : liste partagée du Studio + § 2.7. `_chemin` : page visée (sans effet depuis le lot S4). PUR. */
+export function motsInterditsSite(texte: string, _chemin?: string): string[] {
   const lectures = [aplatir(texte, false, false), aplatir(texte, true, false)];
   const trouves = [...motsInterditsEnvoi(texte), ...TEXTES_SITE.filter((r) => lectures.some((n) => r.motif.test(n))).map((r) => r.libelle)];
   const brut = texte.normalize("NFC").replace(INVISIBLES, "");
   if (FORME_OU.test(brut) || FORME_OU.test(brut.normalize("NFD"))) trouves.push("OÜ");
-  if (lectures.some((n) => GRENOBLE.test(n)) && !(chemin !== undefined && CHEMINS_GRENOBLE_AUTORISES.includes(chemin))) trouves.push("Grenoble");
   return [...new Set(trouves)];
 }

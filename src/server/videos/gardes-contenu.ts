@@ -15,10 +15,25 @@ import {
   isQualiopiPublicDisclosureEnabled,
 } from "@/server/qualiopi/config/flag";
 import { checkTranslationBannedWords } from "@/lib/knowledge/banned-words";
+import { premierInterditDerive, type CodeInterdit } from "@/lib/contenu/interdits-publication";
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 import type { PublicationVideo } from "./contrat";
 
 export type RegleContenu =
-  "grenoble" | "aucun_gain_garanti" | "qualiopi" | "financement" | "nom_de_client" | "mot_banni";
+  | "aucun_gain_garanti"
+  | "qualiopi"
+  | "financement"
+  | "nom_de_client"
+  | "mot_banni"
+  | "interdit_commun"
+  | "prix_non_officiel";
+
+const RE_NOTRE_OFFRE =
+  /(?<![\p{L}])(?:axion|nous|notre|nos|journ[ée]e|audit|formation|accompagnement)/iu;
+
+/** Codes de la liste commune jugés ici par les règles propres ci-dessous (avec leurs réglages). */
+const CODES_REGLES_PROPRES: ReadonlyArray<CodeInterdit> = ["qualiopi", "cpf", "financement-public"];
 
 export interface ViolationContenu {
   readonly regle: RegleContenu;
@@ -31,7 +46,6 @@ export interface ReglagesContenu {
   readonly nomsClientsInterdits: ReadonlyArray<string>;
 }
 
-const RE_GRENOBLE = /grenoble/i;
 const RE_GAIN_GARANTI = /aucun\s+gain\s+garanti/i;
 // « certifié(e)(s) … Qualiopi » ou « Qualiopi … certifié(e)(s) », dans une même phrase.
 const RE_QUALIOPI_CERTIFIE = /certifi\w*[^.!?\n]{0,80}qualiopi|qualiopi[^.!?\n]{0,80}certifi\w*/i;
@@ -78,7 +92,7 @@ export function textesDe(p: PublicationVideo): Array<[string, string]> {
 export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): ViolationContenu[] {
   const violations: ViolationContenu[] = [];
   for (const [champ, texte] of textesDe(p)) {
-    if (RE_GRENOBLE.test(texte)) violations.push({ regle: "grenoble", champ });
+    const avant = violations.length;
     if (RE_GAIN_GARANTI.test(texte)) violations.push({ regle: "aucun_gain_garanti", champ });
     if (!r.qualiopiCertificationObtenue && contientAffirmationQualiopi(texte)) {
       violations.push({ regle: "qualiopi", champ });
@@ -95,6 +109,24 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
     if (!checkTranslationBannedWords({ body: texte }).valid) {
       violations.push({ regle: "mot_banni", champ });
     }
+    // Un champ déjà refusé par une règle propre n'est pas signalé deux fois.
+    if (violations.length === avant && premierInterditDerive(texte, CODES_REGLES_PROPRES)) {
+      violations.push({ regle: "interdit_commun", champ });
+    }
+    // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.
+    // Une transcription peut citer le prix d'un tiers : seules les phrases qui parlent de nous
+    // ou de nos offres sont jugées.
+    const aJuger =
+      champ === "transcription"
+        ? texte
+            .split(/(?<=[.!?])\s+/)
+            .filter((phrase) => RE_NOTRE_OFFRE.test(phrase))
+            .join(" ")
+        : texte;
+    const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true }).filter(
+      (v) => !(v.value === SEUIL_REMBOURSEMENT_EUR && /rembours/i.test(texte)),
+    );
+    if (prix.length > 0) violations.push({ regle: "prix_non_officiel", champ });
   }
   return violations;
 }

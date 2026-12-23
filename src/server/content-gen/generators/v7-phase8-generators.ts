@@ -12,6 +12,7 @@
  * schema DefinedTerm, etc.).
  */
 
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
 import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -85,7 +86,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « ${FORMULE_SUR_DEVIS} » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
   "",
@@ -108,7 +109,7 @@ const VS_COMPARATOR_CONFIG = buildConfig(
   "vs_comparator",
   "Comparatif d'approches (sans marque)",
   `## Focus VS COMPARATOR — comparaison d'APPROCHES, JAMAIS de marque nommée
-Compare l'approche « cabinet de conseil IA opérationnel (Axion-IA) » à des
+Compare l'approche « accompagnement par Axion-IA.com » à des
 CATÉGORIES d'alternatives GÉNÉRIQUES — jamais une entreprise/marque/produit réel :
 équipe interne, solution SaaS générique, agence web classique, freelance IA,
 grand cabinet de conseil généraliste. Sur 6-8 critères (méthodologie, transparence

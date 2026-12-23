@@ -13,11 +13,19 @@
  *  - `hors-charte` (lot 1b du système d'images) : prix ou montant en euros lisible dans
  *    l'image, logo de société tierce, mention « apporteur » ou « indépendant ». Inventaire
  *    et limites de la vérification : `docs/images/inventaire-hors-charte.csv`.
- * Un slogan général (« Gagnez du temps ») ne suffit PAS. Un chiffre seul (« +45 % »,
- * « 80 % traités auto ») ne suffit PAS non plus : décision du propriétaire, les images
- * chiffrées restent indexées ; l'ancien motif `chiffres-sans-source` est retiré.
+ *  - `chiffres-sans-source` : pourcentage qui mesure un effet de l'IA ou du service (gain,
+ *    baisse, part automatisée), sans source, même dessiné dans un écran (décision du
+ *    propriétaire du 23/12/2026, qui remplace « les images chiffrées restent indexées »).
+ * Un slogan général (« Gagnez du temps ») ne suffit PAS. Les gains de temps sans pourcentage
+ * ne sont pas visés, ni les pourcentages qui décrivent une entreprise fictive dans un écran
+ * d'exemple (marge, répartition, avancement).
  *
- * 23 images remises en ligne le 22/12/2026 par décision du propriétaire.
+ * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` est cachée depuis que le fichier montre le
+ * visuel entier (#4555) : son « 80 % » y est désormais lisible.
+ *
+ * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; trois d'entre elles
+ * (personnalisation « 2847 visiteurs », veille des marchés publics, recrutement « 80 % ») sont
+ * recachées le 23/12.
  *
  * Retour arrière : retirer la ligne (la page redevient indexable si elle l'est
  * par ailleurs). Aucune donnée en base n'est touchée.
@@ -25,7 +33,12 @@
  */
 
 export type MotifMasquage =
-  "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe" | "hors-charte";
+  | "promesse-garantie"
+  | "marque-tiers"
+  | "image-coupee"
+  | "fausse-equipe"
+  | "hors-charte"
+  | "chiffres-sans-source";
 
 export interface ImageMasquee {
   slug: string;
@@ -243,7 +256,138 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     motif: "marque-tiers",
     detail: `écran projeté « Découvrir Claude : l'IA d'Anthropic », logo Claude`,
   },
-  // — Lot 1b : hors charte (prix ou montant lisible dans l'image) —
+  // — Pourcentage sans source (décision du 23/12/2026, inventaire IMAGES-120) —
+  {
+    slug: `${A}automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Gain de temps +45% », « Économies +32% », « Précision 98% »`,
+  },
+  {
+    slug: `${A}automatisation-ia-performance-86-pourcent-gain-temps-couts-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Performance +86% »`,
+  },
+  {
+    slug: `${A}cas-concret-leads-reponse-4-minutes-conversion-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Conversion 12% » (sans IA) contre « Conversion 34% » (avec Axion-IA)`,
+  },
+  {
+    slug: `${A}cas-concret-emails-inbox-zero-tri-automatique-priorites-ia-carre`,
+    motif: "chiffres-sans-source",
+    detail: `ancien nom de cas-concret-leads-reponse-4-minutes-conversion-carre`,
+  },
+  {
+    slug: `${A}cas-concret-emails-80-pourcent-traites-auto-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« 80% répondus automatiquement », « 20% pour vous », « 80% traités auto »`,
+  },
+  {
+    slug: `${A}cas-concret-facturation-automatique-zero-saisie-manuelle-carre`,
+    motif: "chiffres-sans-source",
+    detail: `ancien nom de cas-concret-emails-80-pourcent-traites-auto-carre`,
+  },
+  {
+    slug: `${A}cas-concret-impayes-relance-clients-automatique-argent-recupere-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Après : délai paiement -40% »`,
+  },
+  {
+    slug: `${A}cas-concret-appel-offres-2h-au-lieu-2-semaines-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« 80% fait automatiquement », « Mémoire technique rédigée 80% »`,
+  },
+  {
+    slug: `${A}cas-concret-pipeline-commercial-leads-qualifies-crm-ia-carre`,
+    motif: "chiffres-sans-source",
+    detail: `ancien nom de cas-concret-appel-offres-2h-au-lieu-2-semaines-carre`,
+  },
+  {
+    slug: `${A}cas-concret-80-pourcent-flux-sans-intervention-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Vous — 20% », « Auto — 80% »`,
+  },
+  {
+    slug: `${A}cas-concret-support-client-reponses-automatiques-ia-carre`,
+    motif: "chiffres-sans-source",
+    detail: `ancien nom de cas-concret-80-pourcent-flux-sans-intervention-carre`,
+  },
+  {
+    slug: `${A}crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Taux retour : 34% des clients relancés sont revenus »`,
+  },
+  {
+    slug: `${A}dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« Tâches automatisées 87% », « Erreurs réduites -92% »`,
+  },
+  {
+    slug: `${A}equipe-experts-ia-accompagnement-360-transformation-digitale-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Gain de productivité +45% » (écran)`,
+  },
+  {
+    slug: `${A}formation-equipe-ia-40-pourcent-productivite-100-mesure-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« +40% productivité », « 100% sur mesure »`,
+  },
+  {
+    slug: `${A}gain-productivite-45-pourcent-bureau-implementation-ia-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« Gain de productivité +45% »`,
+  },
+  {
+    slug: `${A}graphique-performance-ia-kpi-20-60-pourcent-dataviz`,
+    motif: "chiffres-sans-source",
+    detail: `« +20% », « +25% », « +30% », « +40% », « +50% », « +60% » (gains annoncés)`,
+  },
+  {
+    slug: `${A}onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« 90% automatisé. » (légende « 100% automatisé »)`,
+  },
+  {
+    slug: `${A}paris-consultante-tour-eiffel-performance-28-pourcent-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« Performance commerciale +28% », « Temps d'intervention -35% »`,
+  },
+  {
+    slug: `${A}paris-ia-reussite-entreprise-sacre-coeur-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« +27% de conversion », « -30% de coût d'acquisition », « +35% de satisfaction client », « -40% de temps de traitement »`,
+  },
+  {
+    slug: `${A}personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« Taux conversion +34% », « Panier moyen +28% », « Taux rebond -41% », « +23% vs hier »`,
+  },
+  {
+    slug: `${A}photo-celebration-formation-ia-reussie-equipe-satisfaite`,
+    motif: "chiffres-sans-source",
+    detail: `« -65% de temps de traitement », « +40% de demandes résolues », « +25% de satisfaction client » (écran projeté)`,
+  },
+  {
+    slug: `${A}photo-formateur-ia-presentation-tableau-equipe-entreprise`,
+    motif: "chiffres-sans-source",
+    detail: `« Gain de temps : jusqu'à 80% » (écran projeté)`,
+  },
+  {
+    slug: `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
+    motif: "chiffres-sans-source",
+    detail: `« Gain de productivité +45% » (écran)`,
+  },
+  {
+    slug: `${A}recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« 80% des tâches automatisées »`,
+  },
+  // — Vrais acheteurs publics cités dans un écran inventé (même décision) —
+  {
+    slug: `${A}veille-marches-publics-47000-sources-opportunites-ia-banniere`,
+    motif: "fausse-equipe",
+    detail: `acheteurs publics réels cités (Mairie de Lyon, Centre Hospitalier de Bordeaux, Région PACA), « Estimation de succès 94% », « Aucun appel d'offres manqué » [fausse-equipe + chiffres-sans-source]`,
+  },
 ];
 
 const SLUGS_MASQUES: ReadonlySet<string> = new Set(IMAGES_MASQUEES.map((i) => i.slug));

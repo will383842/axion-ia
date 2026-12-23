@@ -182,12 +182,16 @@ describe("mots interdits (3e contrôle) : liste identique à celle du Studio", (
     expect(motInterditDans(["Un", "abonn"])).toBe("abonne");
   });
   it("normalisation : majuscules, accents, apostrophe typographique", () => {
-    expect(motInterditDans("GRENOBLE")).toBe("grenoble");
+    expect(motInterditDans("GRENOBLE")).toBeNull();
+    expect(
+      motInterditDans("Notre siège est à Grenoble, nous intervenons partout en France"),
+    ).toBeNull();
     expect(motInterditDans("Je t\u2019explique")).toBe("tutoiement");
     expect(motInterditDans("R\u00E9abonnement")).toBe("abonne");
   });
   it("le titre et les puces sont contrôlés aussi", () => {
-    expect(erreur(validerContenu(corps({ titre: "Guide Grenoble" })))).toBe("texte_refuse");
+    expect(erreur(validerContenu(corps({ titre: "Guide Qualiopi" })))).toBe("texte_refuse");
+    expect(erreur(validerContenu(corps({ titre: "Guide Grenoble" })))).not.toBe("texte_refuse");
     expect(
       erreur(validerContenu(corps({ sections: [{ ...section(), puces: ["Qualiopi"] }] }))),
     ).toBe("texte_refuse");

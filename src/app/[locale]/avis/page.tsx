@@ -223,6 +223,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
       <CorpsHub2027
         avis={reviews.items}
         total={reviews.total}
+        totalPublies={aggBrut?.reviewCount ?? reviews.total}
         page={reviews.page}
         pages={totalPages}
         agg={agg}
@@ -597,7 +598,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
           tone="canvas"
           eyebrow="Organisme de formation"
           title="Une expertise IA"
-          titleEm="certifiée & finançable"
+          titleEm="finançable"
           description="Axion-IA.com est un organisme de formation engagé dans une démarche qualité. Selon votre situation, nos formations peuvent faire l'objet d'une prise en charge."
         >
           <div className="grid items-start gap-6 lg:grid-cols-2">
