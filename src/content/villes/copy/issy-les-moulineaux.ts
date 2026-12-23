@@ -233,11 +233,11 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Issy-les-Moulineaux ?",
-      a: "Oui. Nous intervenons sur place à Issy-les-Moulineaux, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Issy-les-Moulineaux, comme partout en France.",
     },
     {
       q: "Quels délais pour un audit à Issy-les-Moulineaux ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines d'Issy-les-Moulineaux couvrez-vous ?",

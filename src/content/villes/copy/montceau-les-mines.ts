@@ -30,8 +30,8 @@ export const MONTCEAU_LES_MINES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Montceau-les-Mines : diagnostic adapté aux TPE/PME industrielles du bassin montcellien, artisans, commerçants et professions de santé. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livrable sous 5 jours.",
-      en: "Audit IA à Montceau-les-Mines : diagnostic adapté aux TPE/PME industrielles du bassin montcellien, artisans, commerçants et professions de santé. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livrable sous 5 jours.",
+      fr: "Audit IA à Montceau-les-Mines : diagnostic adapté aux TPE/PME industrielles du bassin montcellien, artisans, commerçants et professions de santé. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Montceau-les-Mines : diagnostic adapté aux TPE/PME industrielles du bassin montcellien, artisans, commerçants et professions de santé. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Montceau-les-Mines : formats adaptés à l'atelier industriel, commerce, organisme de formation, bureau. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
@@ -49,11 +49,11 @@ export const MONTCEAU_LES_MINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montceau-les-Mines et dans le bassin montcellien ?",
-      a: "Oui, Axion-IA.com intervient à Montceau-les-Mines et sur tout le bassin montcellien (Blanzy, Saint-Vallier, Sanvignes, Le Creusot). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montceau-les-Mines et sur tout le bassin montcellien (Blanzy, Saint-Vallier, Sanvignes, Le Creusot). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Montceau-les-Mines  : quel budget prévoir ?",
-      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles du bassin montcellien. Diagnostic complet des opportunités IA avec ROI chiffré, livrable sous 5 jours. Tarifs publics sur notre site.",
+      a: "L'Audit sur place commence à {{price:audit-flash|flat}}, adapté aux TPE et PME industrielles du bassin montcellien. Diagnostic complet des opportunités IA avec ROI chiffré. Tarifs publics sur notre site.",
     },
     {
       q: "Quels services IA pour les industries de Montceau-les-Mines ?",
@@ -65,7 +65,7 @@ export const MONTCEAU_LES_MINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montceau-les-Mines ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Interventions sur site (atelier, commerce, bureau). Formats journée ou demi-journée.",
+      a: "Nous intervenons partout en France, dans vos locaux. Interventions sur site (atelier, commerce, bureau). Formats journée ou demi-journée.",
     },
   ],
 };

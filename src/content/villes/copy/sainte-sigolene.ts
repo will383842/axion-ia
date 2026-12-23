@@ -49,7 +49,7 @@ export const SAINTE_SIGOLENE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sainte-Sigolène et capitale plasturgie ?",
-      a: "Oui. Nous intervenons à Sainte-Sigolène et dans tout le bassin plasturgie du nord de la Haute-Loire : Monistrol et Yssingeaux, comme partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons à Sainte-Sigolène et dans tout le bassin plasturgie du nord de la Haute-Loire : Monistrol et Yssingeaux, comme partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME plasturgie ?",
@@ -65,7 +65,7 @@ export const SAINTE_SIGOLENE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sainte-Sigolène ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Sainte-Sigolène, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sainte-Sigolène, comme partout en France.",
     },
   ],
 };

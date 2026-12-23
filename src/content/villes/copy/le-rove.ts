@@ -49,7 +49,7 @@ export const LE_ROVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il au Rove et sur la Côte Bleue ?",
-      a: "Oui, Axion-IA.com intervient au Rove et dans toute la Côte Bleue (Ensuès-la-Redonne, Carry-le-Rouet, Sausset-les-Pins, Niolon, Marseille L'Estaque). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA.com intervient au Rove et dans toute la Côte Bleue (Ensuès-la-Redonne, Carry-le-Rouet, Sausset-les-Pins, Niolon, Marseille L'Estaque). Axion IA intervient partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Rove ?",
@@ -65,7 +65,7 @@ export const LE_ROVE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Rove ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place au Rove, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Rove, comme partout en France.",
     },
   ],
 };

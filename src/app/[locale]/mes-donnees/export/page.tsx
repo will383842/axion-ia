@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { GdprExportClient } from "./GdprExportClient";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 // Audit E2E 2026-05-11 P0-CONF-03 — page créée.
 // Avant ce patch : l'email envoyé par `/api/gdpr-export/request` contenait
@@ -46,6 +47,12 @@ export default async function MyDataExportPage({ params }: Props) {
   setRequestLocale(locale);
   const loc = locale as Locale;
   const isFr = loc === "fr";
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « mes-donnees » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("mes-donnees", locale)) {
+    const { Export2027 } = await import("./_v2027/Export2027");
+    return <Export2027 />;
+  }
 
   const breadcrumbItems = [
     { href: "/mes-donnees", label: isFr ? "Mes données" : "My data" },

@@ -49,7 +49,7 @@ export const PLAN_DE_CUQUES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Plan-de-Cuques ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète métropole Aix-Marseille.",
+      a: "Axion IA intervient partout en France, dans vos locaux. Couverture complète métropole Aix-Marseille.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Plan-de-Cuques ?",
@@ -65,7 +65,7 @@ export const PLAN_DE_CUQUES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plan-de-Cuques ?",
-      a: "Nos consultants interviennent sur site à Plan-de-Cuques sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Plan-de-Cuques sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

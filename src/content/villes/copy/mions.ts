@@ -49,7 +49,7 @@ export const MIONS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mions et SE lyonnais ?",
-      a: "Oui, Axion-IA.com intervient à Mions et tout le SE lyonnais (Corbas limitrophe, Saint-Priest, Vénissieux, Chassieu). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mions et tout le SE lyonnais (Corbas limitrophe, Saint-Priest, Vénissieux, Chassieu). Couverture Métropole de Lyon. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques ?",
@@ -65,7 +65,7 @@ export const MIONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Mions ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Mions, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mions, comme partout en France.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const VALLET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vallet et dans le vignoble Muscadet ?",
-      a: "Oui, Axion-IA.com intervient à Vallet et tout le vignoble Muscadet Sèvre-et-Maine (Clisson, Le Pallet, Mouzillon, La Chapelle-Heulin, Le Loroux-Bottereau). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vallet et tout le vignoble Muscadet Sèvre-et-Maine (Clisson, Le Pallet, Mouzillon, La Chapelle-Heulin, Le Loroux-Bottereau). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Muscadet ?",

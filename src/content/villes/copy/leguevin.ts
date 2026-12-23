@@ -49,7 +49,7 @@ export const LEGUEVIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Léguevin ?",
-      a: "Oui, Axion-IA.com intervient à Léguevin et dans tout l'ouest de Toulouse (Pibrac, Brax, Fonsorbes). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Léguevin et dans tout l'ouest de Toulouse (Pibrac, Brax, Fonsorbes). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Léguevin ?",
@@ -61,7 +61,7 @@ export const LEGUEVIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à Léguevin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Équipes autonomes.",
     },
     {
       q: "Proposez-vous du coaching individuel à Léguevin ?",

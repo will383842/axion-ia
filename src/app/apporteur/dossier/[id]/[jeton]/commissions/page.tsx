@@ -12,6 +12,7 @@
 
 import type { Metadata } from "next";
 
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
   DATE_PUBLICATION_GRILLE,
@@ -23,6 +24,7 @@ import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { VueGrilleV10 } from "../_v10/VueGrilleV10";
 import { EspaceCadre } from "../EspaceCadre";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +68,15 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   // branches gardent la coquille, qui porte alors le titre de la page.
   const sousContrat = !dossier.restreint && dossier.statut === "signe";
 
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueGrilleV10
+        dossier={dossier}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        sousContrat={sousContrat}
+      />
+    );
+
   const contenu = (
     <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
@@ -92,7 +103,12 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
               {t.titre}
             </h2>
             <p className="text-fg-soft mt-1 text-[14px]">{t.regle}</p>
-            <div className="border-border bg-paper mt-3 overflow-x-auto rounded-2xl border">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}
+              className="border-border bg-paper focus-visible:outline-terracotta mt-3 overflow-x-auto rounded-2xl border focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            >
               <table className="w-full text-left text-[14px]">
                 <thead className="bg-sand text-fg">
                   <tr>

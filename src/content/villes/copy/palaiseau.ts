@@ -232,11 +232,11 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Palaiseau ?",
-      a: "Oui. Nous intervenons sur place à Palaiseau, comme partout en France, ou à distance.",
+      a: "Oui. Nous intervenons sur place à Palaiseau, comme partout en France.",
     },
     {
       q: "Quels délais pour un audit à Palaiseau ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Palaiseau couvrez-vous également ?",

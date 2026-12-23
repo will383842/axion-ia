@@ -3,12 +3,21 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   assemblerDepensesEquipe,
-  assemblerJournalEquipe,
+  assemblerJournalEquipe as assemblerBrut,
   lireDepenses,
   lireJournalEquipe,
   type LigneEquipeBrute,
 } from "../depenses";
 import { periodesDepenses } from "../periodes-paris";
+import { lirePlafondsEquipe } from "../plafonds-equipe";
+
+// Valeurs INVENTÉES pour les tests (aucun rapport avec les plafonds réels).
+const PF = lirePlafondsEquipe({
+  SEO_EQUIPE_PLAFOND_PASSAGE_USD: "12",
+  SEO_EQUIPE_PLAFOND_JOUR_USD: "6",
+  SEO_EQUIPE_PLAFOND_SEMAINE_USD: "25",
+  SEO_EQUIPE_PLAFOND_MENSUEL_USD: "40",
+});
 
 const MAINTENANT = new Date("2026-12-09T12:00:00Z"); // mercredi 9 déc., 13 h Paris
 const P = periodesDepenses(MAINTENANT);
@@ -30,14 +39,36 @@ const ligne = (o: Partial<LigneEquipeBrute> = {}): LigneEquipeBrute => ({
   ...o,
 });
 
+const assemblerJournalEquipe = (
+  lignes: Parameters<typeof assemblerBrut>[0],
+  p: Parameters<typeof assemblerBrut>[1],
+  m: Date,
+) => assemblerBrut(lignes, p, m, PF);
+
+describe("assemblerJournalEquipe : plafonds non renseignés", () => {
+  it("restants null, jamais 0 ni négatif, et consommé intact", () => {
+    const j = assemblerBrut([ligne()], P, MAINTENANT, lirePlafondsEquipe({}));
+    expect(j.restantMoisUnites).toBeNull();
+    expect(j.restantSemaineUnites).toBeNull();
+    expect(j.restantJourUnites).toBeNull();
+    expect(j.moisUnites).toBe(112000);
+  });
+  it("valeur invalide, nulle ou négative = non renseignée", () => {
+    for (const v of ["", "abc", "0", "-5", "1e3", "12 $"]) {
+      expect(lirePlafondsEquipe({ SEO_EQUIPE_PLAFOND_MENSUEL_USD: v }).mensuel).toBeNull();
+    }
+    expect(lirePlafondsEquipe({ SEO_EQUIPE_PLAFOND_MENSUEL_USD: " 7.5 " }).mensuel).toBe(7.5);
+  });
+});
+
 describe("assemblerJournalEquipe", () => {
   it("aucune ligne : aucun passage payé, restants = plafonds", () => {
     const j = assemblerJournalEquipe([], P, MAINTENANT);
     expect(j.aucunPassagePaye).toBe(true);
     expect(j.moisUnites).toBe(0);
-    expect(j.restantMoisUnites).toBe(800000);
-    expect(j.restantSemaineUnites).toBe(350000);
-    expect(j.restantJourUnites).toBe(300000);
+    expect(j.restantMoisUnites).toBe(400000);
+    expect(j.restantSemaineUnites).toBe(250000);
+    expect(j.restantJourUnites).toBe(60000);
     expect(j.dernierPassage).toBeNull();
   });
 
@@ -67,7 +98,7 @@ describe("assemblerJournalEquipe", () => {
     expect(j.nonSoldees[0]!.ageHeures).toBe(7); // 05:00 → 12:00
     expect(j.dernierPassage).toEqual({ unites: 112000, compte: "A" });
     expect(j.semaineUnites).toBe(112000 + 275000);
-    expect(j.restantMoisUnites).toBe(800000 - 387000);
+    expect(j.restantMoisUnites).toBe(400000 - 387000);
   });
 
   it("les périodes suivent l'heure de Paris : ligne d'hier hors jour, dans la semaine et le mois", () => {
@@ -90,7 +121,7 @@ describe("assemblerJournalEquipe", () => {
     );
     expect(j.semaineUnites).toBe(112000);
     expect(j.moisUnites).toBe(0);
-    expect(j.restantSemaineUnites).toBe(350000 - 112000);
+    expect(j.restantSemaineUnites).toBe(250000 - 112000);
   });
 
   it("le forfait ne compte dans aucun plafond", () => {

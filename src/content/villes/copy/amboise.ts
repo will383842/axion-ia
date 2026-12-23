@@ -49,7 +49,7 @@ export const AMBOISE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Amboise et Val de Loire ?",
-      a: "Oui, Axion-IA.com intervient à Amboise et tout le Val de Loire tourangeau (Chargé, Pocé-sur-Cisse, Nazelles-Négron, Limeray). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Amboise et tout le Val de Loire tourangeau (Chargé, Pocé-sur-Cisse, Nazelles-Négron, Limeray). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimonial ?",

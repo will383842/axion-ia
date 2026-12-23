@@ -49,7 +49,7 @@ export const PONT_AUDEMER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Pont-Audemer et dans le Pays Risle-Charentonne ?",
-      a: "Oui, Axion-IA.com intervient à Pont-Audemer et dans tout le Pays Risle-Charentonne (Montfort-sur-Risle, Cormeilles, Thiberville). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Pont-Audemer et dans tout le Pays Risle-Charentonne (Montfort-sur-Risle, Cormeilles, Thiberville). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerces du centre-ville Venise normande ?",
@@ -65,7 +65,7 @@ export const PONT_AUDEMER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pont-Audemer ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-Audemer, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pont-Audemer, comme partout en France.",
     },
   ],
 };

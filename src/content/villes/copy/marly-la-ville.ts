@@ -49,7 +49,7 @@ export const MARLY_LA_VILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marly-la-Ville et nord Val-d'Oise ?",
-      a: "Oui. Nous intervenons à Marly-la-Ville et dans tout le nord Val-d'Oise (Fosses, Luzarches), sur place ou à distance.",
+      a: "Oui. Nous intervenons à Marly-la-Ville et dans tout le nord Val-d'Oise (Fosses, Luzarches), dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Marly-la-Ville ?",
@@ -65,7 +65,7 @@ export const MARLY_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Marly-la-Ville ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

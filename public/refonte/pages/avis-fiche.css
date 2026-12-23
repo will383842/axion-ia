@@ -1,0 +1,289 @@
+/*
+ * Fiche d'un avis v2027 : la note en très grand, puis la conversation (bulle du client, bulle de la réponse).
+ * FICHIER STATIQUE, tout sous `.p27` ; aucun hex, aucun rgba : jetons de globals.css. S'ajoute à `avis-famille.css`.
+ */
+.p27 .avf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.p27 .avf-hero .p27-h--1 {
+  font-size: clamp(2rem, 1rem + 3.4vw, 4rem);
+}
+
+/* La note de CET avis, en très grand, sur un aplat pêche */
+.p27 .avf-note {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 32px;
+  background: var(--color-pep-peche);
+}
+.p27 .avf-note-n {
+  grid-row: span 2;
+  white-space: nowrap;
+  font-size: clamp(4.5rem, 24vw, 6rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27 .avf-note-n small {
+  font-size: 0.34em;
+  letter-spacing: 0;
+  color: var(--color-mocha);
+}
+.p27 .avf-note .avm-etoiles {
+  align-self: end;
+}
+.p27 .avf-note .avm-et {
+  width: 28px;
+  height: 28px;
+  fill: var(--color-paper);
+}
+.p27 .avf-note .avm-et--pleine {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .avf-note-qui {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: start;
+  min-width: 0;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  color: var(--color-fg);
+}
+.p27 .avf-note-qui > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.p27 .avf-note-qui b {
+  font-weight: 800;
+}
+.p27 .avf-note-qui img,
+.p27 .avf-note-qui > :first-child {
+  flex: none;
+}
+@media (min-width: 900px) {
+  .p27 .avf-note {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: var(--s-2);
+    padding: var(--s-6) var(--s-6) var(--s-8);
+    margin-bottom: var(--s-4);
+  }
+  .p27 .avf-note::after {
+    content: "»";
+    position: absolute;
+    top: 0.05em;
+    right: 0.3em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 12rem;
+    line-height: 1;
+    color: var(--color-pep-mandarine);
+  }
+  .p27 .avf-note-n {
+    grid-row: auto;
+    font-size: clamp(8rem, 15vw, 13rem);
+  }
+  .p27 .avf-note .avm-et {
+    width: 48px;
+    height: 48px;
+  }
+  .p27 .avf-note-qui {
+    position: absolute;
+    right: -18px;
+    bottom: -30px;
+    padding: var(--s-2) var(--s-3);
+    border-radius: 22px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-elevated);
+    font-size: 1.0625rem;
+    transform: rotate(-3deg);
+  }
+}
+
+/* La conversation */
+.p27 .avf-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .avf-fil {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.p27 .avf-bulle {
+  position: relative;
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: 28px 28px 28px 6px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+.p27 .avf-bulle-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.p27 .avf-bulle-h p {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+  color: var(--color-fg-muted);
+}
+.p27 .avf-bulle-h b {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  color: var(--color-fg);
+}
+.p27 .avf-corps {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.p27 .avf-bulle--rep {
+  margin-left: var(--s-3);
+  border-color: var(--color-mocha);
+  border-radius: 28px 28px 6px 28px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .avf-bulle--rep .avf-corps {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.p27 .avf-bulle-qui {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem var(--s-2);
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-small);
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .avf-bulle-qui b {
+  font-weight: 800;
+  color: var(--color-pep-jaune-clair);
+}
+
+/* Repères de l'avis */
+.p27 .avf-faits {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  align-content: start;
+  min-width: 0;
+}
+.p27 .avf-faits dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1);
+  width: 100%;
+  margin: 0;
+}
+.p27 .avf-faits dl > div {
+  padding: var(--s-2);
+  border-radius: 18px;
+  background: var(--color-sand);
+}
+.p27 .avf-faits dt {
+  font-size: var(--fs-small);
+  color: var(--color-fg-muted);
+}
+.p27 .avf-faits dd {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.p27 .avf-faits dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .avf-faits .avm-badge {
+  margin: 0;
+}
+@media (min-width: 1000px) {
+  .p27 .avf-g {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .avf-bulle {
+    padding: var(--s-4) var(--s-6);
+  }
+  .p27 .avf-bulle--rep {
+    margin-left: var(--s-8);
+    padding: var(--s-3) var(--s-4);
+  }
+  .p27 .avf-faits {
+    position: sticky;
+    top: calc(var(--hdh, 72px) + 24px);
+  }
+  .p27 .avf-faits dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27 .avf-faits dl > div:nth-child(even) {
+    transform: translateX(var(--s-2));
+  }
+}
+
+/* Cet avis dans son ensemble */
+.p27 .avf-contexte {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .avf-contexte .p27-h {
+  margin: 0;
+}
+.p27 .avf-contexte .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+.p27 .avf-contexte-x {
+  margin: 0 0 var(--s-2);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.p27 .avm-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .p27 .avf-contexte {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+}

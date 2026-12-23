@@ -211,7 +211,7 @@ jobs:
           ZAP_EXIT=0
           timeout --signal=INT 13m docker run --rm \
             -v ${{ github.workspace }}:/zap/wrk \
-            zaproxy/zap-stable zap-baseline.py \
+            mirror.gcr.io/zaproxy/zap-stable zap-baseline.py \
             -t "${{ vars.STAGING_URL || 'https://axion-ia.com' }}" \
             -I -m 3 -T 5 -d \
             -c zap-rules.tsv \
@@ -269,7 +269,7 @@ jobs:
     if: ${{ !inputs.zap_only && vars.NIGHTLY_BACKUP_DRILL_ENABLED != 'false' }}
     services:
       postgres:
-        image: postgres:16-alpine
+        image: mirror.gcr.io/library/postgres:16-alpine
         env:
           POSTGRES_USER: axionia_drill
           POSTGRES_PASSWORD: drill

@@ -13,7 +13,7 @@ import { HoneypotField } from "@/components/forms/HoneypotField";
 import { ChampsAvisClient } from "@/components/reviews/ChampsAvisClient";
 import { BoutonGoogleAvis } from "@/components/reviews/BoutonGoogleAvis";
 
-export function ReviewSubmissionForm() {
+export function ReviewSubmissionForm({ replie = false }: { replie?: boolean } = {}) {
   const locale = useLocale();
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -74,7 +74,7 @@ export function ReviewSubmissionForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-8" encType="multipart/form-data">
       <HoneypotField />
-      <ChampsAvisClient avecEmail desactive={submitting} />
+      <ChampsAvisClient avecEmail desactive={submitting} replie={replie} />
       {turnstileWidget}
 
       {error ? (

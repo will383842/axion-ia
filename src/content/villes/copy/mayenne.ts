@@ -49,7 +49,7 @@ export const MAYENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mayenne et dans le nord du département ?",
-      a: "Oui, Axion-IA.com intervient à Mayenne et dans tout le nord-Mayenne (Gorron, Ambrières-les-Vallées, Lassay-les-Châteaux, Villaines-la-Juhel). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Mayenne et dans tout le nord-Mayenne (Gorron, Ambrières-les-Vallées, Lassay-les-Châteaux, Villaines-la-Juhel). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires et laitières du nord-Mayenne ?",
@@ -65,7 +65,7 @@ export const MAYENNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Mayenne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Format mixte sur site + visio. Tarifs publics.",
+      a: "Nous intervenons partout en France, dans vos locaux. Format mixte sur site + visio. Tarifs publics.",
     },
   ],
 };

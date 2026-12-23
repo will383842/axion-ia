@@ -8,20 +8,22 @@
  *
  * Création immédiate d'un ContentGenJob row + enqueue BullMQ. Le worker
  * `content-gen-worker` picke aussitôt. Idempotency = sha256(contentType + ville
- * + keyword + intent + timestamp 60s slot) pour éviter doublons clic.
+ * + keyword + intent + gabarit + département + créneau de 60 s) pour éviter doublons clic.
  */
 
 "use server";
 
+import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 import * as Sentry from "@sentry/nextjs";
-import { Queue } from "bullmq";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
 import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
-// Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
-import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import {
+  creneauAntiDoublon,
+  lancerGenerationManuelle,
+} from "@/server/content-gen/queue/lancement-manuel";
+import type { ResultatLancement } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { requireAdmin } from "./_auth";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -67,20 +69,6 @@ const EnqueueDirectGenInputSchema = z
   })
   .strict();
 
-let contentGenQueue: Queue | null = null;
-function getContentGenQueue(): Queue | null {
-  if (contentGenQueue) return contentGenQueue;
-  const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) return null;
-  // Fix 2026-08-15 (audit e2e) — `defaultJobOptions` partagées : sans elles
-  // la file héritait du défaut BullMQ (1 tentative, pas de backoff).
-  contentGenQueue = new Queue("content-gen", {
-    connection: { url: redisUrl },
-    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
-  });
-  return contentGenQueue;
-}
-
 export interface EnqueueDirectGenInput {
   readonly contentType: ContentType;
   readonly targetSearchIntent: SearchIntent;
@@ -92,37 +80,33 @@ export interface EnqueueDirectGenInput {
   readonly templateId?: string;
 }
 
-export interface EnqueueDirectGenResult {
-  readonly jobId: string;
-  readonly idempotencyKey: string;
-  readonly enqueuedInBullmq: boolean;
-}
-
 /**
  * Enqueue 1 job de génération unitaire (pas via campagne).
  *
- * Utilisé pour les quick actions dashboard ET pour /templates/[id] "Tester
- * avec ce template" ET pour /geo/[villeSlug]/generate. Pas de gating par
- * `CoverageCampaign` — pipeline 1 (landings) ou pipeline 3 (one-shot).
+ * Utilisé pour les quick actions dashboard ET pour /templates/[id] "Tester avec ce template" ET
+ * pour l'article du baromètre. Un refus métier est RENVOYÉ `{ ok:false, message }` (Next masque le
+ * texte d'une erreur levée) ; une erreur technique reste levée.
  */
-export async function enqueueDirectGen(
-  input: EnqueueDirectGenInput,
-): Promise<EnqueueDirectGenResult> {
+export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<ResultatLancement> {
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
     EnqueueDirectGenInputSchema.parse(input);
+    const refus = refuserH1Impose(input.contentType, input.primaryKeyword ?? input.title);
+    if (refus) return { ok: false, message: refus };
 
-    // Anti-doublon clic : slot 60s sur (type + ville + keyword + intent).
-    const slot = Math.floor(Date.now() / 60_000);
+    // Anti-doublon clic : slot 60s sur (type + ville + région + département + gabarit + mot-clé +
+    // titre + intention). Avant : tester deux gabarits dans la même minute rendait le job du premier.
     const idemSource = [
       input.contentType,
       input.anchorVilleSlug ?? "",
       input.anchorRegionSlug ?? "",
+      input.anchorDepartementCode ?? "",
+      input.templateId ?? "",
       input.primaryKeyword ?? "",
       input.title ?? "",
       input.targetSearchIntent,
-      slot,
+      creneauAntiDoublon(),
     ].join("::");
     const idempotencyKey = crypto
       .createHash("sha256")
@@ -130,26 +114,13 @@ export async function enqueueDirectGen(
       .digest("hex")
       .slice(0, 32);
 
-    // Si une row existe déjà avec ce key, on retourne son id (no-op insert).
-    const existing = await prisma.contentGenJob.findUnique({
-      where: { idempotencyKey },
-      select: { id: true },
-    });
-    if (existing) {
-      return {
-        jobId: existing.id,
-        idempotencyKey,
-        enqueuedInBullmq: false,
-      };
-    }
-
     const inputPayload: Record<string, unknown> = {};
     if (input.primaryKeyword) inputPayload["primaryKeyword"] = input.primaryKeyword;
     if (input.title) inputPayload["title"] = input.title;
 
-    const dbJob = await prisma.contentGenJob.create({
-      data: {
-        idempotencyKey,
+    const res = await lancerGenerationManuelle({
+      idempotencyKey,
+      donnees: {
         contentType: input.contentType,
         status: "queued",
         priority: 3, // user-initiated > campagnes (5)
@@ -166,37 +137,21 @@ export async function enqueueDirectGen(
         fallbackProvider: "anthropic",
         createdBy: session.userId,
       },
-      select: { id: true },
+      chargeFile: (jobId) => ({
+        contentGenJobId: jobId,
+        contentType: input.contentType,
+        targetSearchIntent: input.targetSearchIntent,
+        inputPayload,
+        // B4 — propage le templateId choisi (bouton « Tester ») : le worker teste CE gabarit.
+        ...(input.templateId ? { templateId: input.templateId } : {}),
+      }),
     });
 
-    const queue = getContentGenQueue();
-    let enqueuedInBullmq = false;
-    if (queue) {
-      await queue.add(
-        "generate",
-        {
-          contentGenJobId: dbJob.id,
-          contentType: input.contentType,
-          targetSearchIntent: input.targetSearchIntent,
-          inputPayload,
-          // B4 (CONTENT-GEN-UX 2026) — propage le templateId choisi (bouton
-          // « Tester » de /templates/[id]) pour que le worker teste CE template
-          // précis (override par id) au lieu de résoudre par contentType+isActive.
-          ...(input.templateId ? { templateId: input.templateId } : {}),
-        },
-        { jobId: `gen-${dbJob.id}` },
-      );
-      enqueuedInBullmq = true;
+    if (res.ok) {
+      revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen`);
+      revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/jobs`);
     }
-
-    revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen`);
-    revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/jobs`);
-
-    return {
-      jobId: dbJob.id,
-      idempotencyKey,
-      enqueuedInBullmq,
-    };
+    return res;
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "enqueueDirectGen" } });
     throw e;

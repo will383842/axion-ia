@@ -89,6 +89,7 @@ import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
 /**
  * Stats avis injectées par `renderEmailTemplate` juste avant le rendu (valeurs
@@ -106,6 +107,8 @@ let CURRENT_REVIEW_STATS: ReviewStats = { count: 0, avg: 0 };
 export function setReviewStats(stats: ReviewStats): void {
   CURRENT_REVIEW_STATS = stats;
 }
+/** Les mêmes stats, lues par le châssis alternatif (lot E0, `v2027/`). */
+export const lireReviewStats = (): ReviewStats => CURRENT_REVIEW_STATS;
 
 /**
  * Données PROPRES À UN RENDU — le lien « Ne plus recevoir de sollicitations commerciales »
@@ -150,6 +153,8 @@ export interface DonneesRenduEmail {
    * `reconstitution-invitation.ts`) : l'aperçu doit montrer ce qui est réellement parti.
    */
   readonly sansSignature?: boolean;
+  /** Châssis 2027 (lot E0), posé par `renderEmailTemplate` seulement si l'interrupteur ou l'aperçu l'allume. */
+  readonly chassisAlternatif?: (props: EmailLayoutProps) => ReactElement;
 }
 
 /** Mention posée sous chaque bouton dont le lien est personnel (famille apporteur). */
@@ -809,7 +814,7 @@ const TXT = {
      * à un dirigeant de PME, une liste de services suggère
      * qu'on prend ce qui passe. La ligne dit désormais CE QU'EST la structure.
      */
-    tagline: "Le partenaire IA de bout en bout des PME",
+    tagline: SLOGAN_AXION_COURT,
     reviewsWord: "avis clients",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
@@ -858,7 +863,7 @@ const TXT = {
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
   },
   en: {
-    tagline: "The end-to-end AI partner for SMEs",
+    tagline: SLOGAN_AXION_COURT_EN,
     reviewsWord: "client reviews",
     ctaFallback: "Button not working? Copy this address:",
     soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",
@@ -892,7 +897,12 @@ const TXT = {
   },
 } as const;
 
-export function EmailLayout({
+export function EmailLayout(props: EmailLayoutProps) {
+  const alt = RENDU_EN_COURS.getStore()?.chassisAlternatif;
+  return alt ? alt(props) : EmailLayoutActuel(props);
+}
+
+function EmailLayoutActuel({
   famille,
   preview,
   title,
@@ -979,7 +989,7 @@ export function EmailLayout({
                 <Img
                   src={LOGO_PILL}
                   width="210"
-                  height="115"
+                  height="89"
                   alt={BRAND}
                   style={{ margin: "0 auto", display: "block", border: "0" }}
                 />
@@ -988,7 +998,7 @@ export function EmailLayout({
               <Img
                 src={LOGO_PILL}
                 width="210"
-                height="115"
+                height="89"
                 alt={BRAND}
                 style={{ margin: "0 auto", display: "block", border: "0" }}
               />
@@ -1246,7 +1256,7 @@ export function EmailLayout({
                   </Link>
                 </>
               )}
-              <br />© {new Date().getFullYear()} {EMAIL_LEGAL.legalName} — {t.rights}
+              <br />© {new Date().getFullYear()} {BRAND} — {t.rights}
               {/* Désabonnement : jamais en famille A (§2.5). Ailleurs, dès qu'un
                   jeton est fourni — et LISIBLE, pas caché : un désabonnement
                   facile vaut infiniment mieux qu'une plainte, qui elle abîme le

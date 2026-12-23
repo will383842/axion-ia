@@ -13,6 +13,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { routing } from "@/i18n/routing";
 import { fmtPopulation } from "@/lib/intl";
 import { Container } from "@/components/layout/Container";
@@ -64,11 +65,25 @@ export const dynamicParams = true;
 /** Nombre de villes principales mises en avant (les autres restent dans la liste complète). */
 const NB_VILLES_PRINCIPALES = 12;
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("region", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, region: regionSlug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const region = getRegion(regionSlug);
   if (!region) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaRegion } = await import("../_v2027/meta-2027");
+    return avecApercu("region", await metaRegion(region.slug));
+  }
   const meta = await buildProductMetadata({
     locale,
     path: `/implantations/${region.slug}`,
@@ -91,6 +106,11 @@ export default async function RegionPage({ params }: Props) {
   const region = getRegion(regionSlug);
   if (!region) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsRegion2027 } = await import("../_v2027/CorpsRegion");
+    return <CorpsRegion2027 slug={region.slug} />;
+  }
 
   const villes = getVillesByRegion(region.slug);
   const parPopulation = [...villes].sort((a, b) => b.population - a.population);

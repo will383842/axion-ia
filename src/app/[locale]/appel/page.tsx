@@ -53,6 +53,7 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
 import { partageCarte } from "@/lib/images/cartes";
@@ -124,6 +125,16 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA.com` },
       robots: { index: false, follow: false },
     };
+  }
+  // Refonte 2027 : même adresse, même canonique ; porte 2 (`?rdv=demande-diagnostic`) en noindex, canonique /appel.
+  if (
+    isFr &&
+    (!choixDemande || estUnChoixPublic(choixDemande)) &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { metaAppel2027 } = await import("./_v2027/meta-2027");
+    const { porteDemandee } = await import("./_v2027/rendre");
+    return avecApercu("appel", await metaAppel2027(porteDemandee((await searchParams)[PARAM_RDV])));
   }
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
@@ -212,6 +223,19 @@ export default async function AppelPage({ params, searchParams }: Props) {
       : await resoudreChoix(choix);
   // Un type privé n'a ni description structurée ni fil d'Ariane de référencement.
   const referencable = !choix || estUnChoixPublic(choix);
+
+  // Refonte 2027 : le nouveau corps (deux portes, créneaux, FAQ) remplace SEUL le bloc ci-dessous, pour les rendez-vous
+  // publics. Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) ne changent pas.
+  if (isFr && referencable && (await pageNouvelle("appel", locale))) {
+    const { porteDemandee, rendreAppel2027 } = await import("./_v2027/rendre");
+    return rendreAppel2027({
+      locale,
+      porte: porteDemandee(sp[PARAM_RDV]),
+      resolu,
+      depuis,
+      suivi,
+    });
+  }
 
   // Sprint Notif Infra 2026-05-26 / fix P1-5 — extraction UTM côté Server.
   const trackingContext: {
@@ -573,7 +597,7 @@ function Calendrier({
                 <div className="ring-paper relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2">
                   <Image
                     src="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
-                    alt="Consultant IA Axion-IA.com"
+                    alt="Williams Jullin, fondateur d'Axion-IA.com, en veste beige et chemise blanche, devant un feuillage vert"
                     fill
                     sizes="56px"
                     className="object-cover"

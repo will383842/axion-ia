@@ -49,11 +49,11 @@ export const COMINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Comines et dans le nord lillois ?",
-      a: "Oui, Axion-IA.com intervient à Comines et dans tout le nord de la Métropole Européenne de Lille (Wervicq-Sud, Halluin, Tourcoing, Roncq). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Comines et dans tout le nord de la Métropole Européenne de Lille (Wervicq-Sud, Halluin, Tourcoing, Roncq). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Comines  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Comines souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Comines souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME industrielles et logistiques à Comines ?",
@@ -65,7 +65,7 @@ export const COMINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Comines ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

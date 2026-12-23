@@ -233,7 +233,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai vous déplacez-vous à Rambouillet ?",
-      a: "Notre équipe nationale intervient à Rambouillet sous 5 jours ouvrés après validation du devis. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Notre équipe nationale intervient à Rambouillet sous 5 jours ouvrés après validation du devis. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Rambouillet ?",

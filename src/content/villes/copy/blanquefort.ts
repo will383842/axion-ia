@@ -49,7 +49,7 @@ export const BLANQUEFORT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Blanquefort et dans le Médoc ?",
-      a: "Oui, Axion-IA.com intervient à Blanquefort, au Taillan-Médoc, à Parempuyre et dans tout le nord Bordeaux-Médoc. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Blanquefort, au Taillan-Médoc, à Parempuyre et dans tout le nord Bordeaux-Médoc. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Blanquefort  ?",
@@ -65,7 +65,7 @@ export const BLANQUEFORT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Blanquefort ?",
-      a: "Nos consultants interviennent dans vos locaux à Blanquefort ou en visio. Nous intervenons partout en France, sur place ou à distance. Tarifs et planning convenus en amont, livrables documentés.",
+      a: "Nos consultants interviennent dans vos locaux à Blanquefort ou en visio. Nous intervenons partout en France, dans vos locaux. Tarifs et planning convenus en amont, livrables documentés.",
     },
   ],
 };

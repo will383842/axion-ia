@@ -1,5 +1,5 @@
 /**
- * Réseau d'apporteurs — contrôle PÉRIODIQUE du registre public (PR L, #2464, point 20).
+ * Réseau d'apporteurs — contrôle PÉRIODIQUE du registre public (PR L, PR 2464, point 20).
  *
  * Un apporteur sous contrat (statut `signe`, préavis compris, ou `resilie` avec de l'argent en jeu)
  * dont l'entreprise ferme au registre public doit se voir. Ce passage relit le registre, sans cache,
@@ -13,6 +13,12 @@
 
 import { prisma } from "@/lib/prisma";
 
+import {
+  apresDateCroissante,
+  demanderPageConsole,
+  secretCurseurConsole,
+} from "@/lib/admin/curseur-console";
+import { construirePage, type PageCurseur, type RequetePage } from "@/lib/admin/liste-curseur";
 import { alerteInterne } from "./alerte-interne";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { argentEnJeu } from "./retrait";
@@ -145,8 +151,8 @@ async function controlerUn(
       titre: "Apporteur : l'entreprise n'est plus active au registre public",
       message:
         nouvel === "fermee"
-          ? "L'entreprise (ou l'établissement) d'un apporteur sous contrat est fermée au registre public depuis deux contrôles consécutifs. Aucune action automatique : le contrat et les paiements restent en l'état, la décision vous revient."
-          : "L'entreprise d'un apporteur sous contrat est introuvable au registre public depuis deux contrôles consécutifs. Aucune action automatique : le contrat et les paiements restent en l'état, la décision vous revient.",
+          ? "L'entreprise (ou l'établissement) d'un apporteur sous contrat est fermée au registre public depuis deux contrôles consécutifs. Les nouvelles commissions et l'acceptation des avenants sont suspendues tant que l'entreprise est fermée au registre sans justificatif d'immatriculation récent ; le contrat et les paiements déjà dus restent en l'état, la décision vous revient."
+          : "L'entreprise d'un apporteur sous contrat est introuvable au registre public depuis deux contrôles consécutifs. Le paiement reste en attente tant que l'immatriculation n'est pas confirmée ; le contrat reste en l'état, la décision vous revient.",
       cibleType: "ApporteurReseau",
       cibleId: a.id,
       niveau: "critique",
@@ -230,13 +236,41 @@ export async function controlerRegistreApporteurs(maintenant: Date): Promise<num
 
 /** Pour la page console : les apporteurs dont l'état n'est pas `active`. */
 export async function listerRegistreEnDefaut(): Promise<LigneControle[]> {
+  const { requete } = demanderPageConsole(undefined);
+  return (await listerRegistreEnDefautPage(requete)).lignes;
+}
+
+/** Une page du registre en défaut (IMP-20c) : curseur sur `(etatDepuis, apporteurId)`, la page dit s'il y a une suite. */
+export async function listerRegistreEnDefautPage(
+  requete: RequetePage,
+): Promise<PageCurseur<LigneControle>> {
   try {
-    return (await prisma.apporteurControleRegistre.findMany({
-      where: { etat: { not: "active" } },
-      orderBy: { etatDepuis: "asc" },
+    const apres = apresDateCroissante("etatDepuis", requete.apres, "apporteurId");
+    const lues = (await prisma.apporteurControleRegistre.findMany({
+      where: apres
+        ? { AND: [{ etat: { not: "active" } }, { OR: apres }] }
+        : { etat: { not: "active" } },
+      orderBy: [{ etatDepuis: "asc" }, { apporteurId: "asc" }],
+      take: requete.take,
     })) as LigneControle[];
+    return construirePage(
+      lues,
+      requete,
+      (l) => ({ cle: l.etatDepuis.getTime(), id: l.apporteurId }),
+      secretCurseurConsole(),
+    );
   } catch (err) {
-    if (tableAbsente(err)) return [];
+    if (tableAbsente(err)) return { lignes: [], suite: false, curseurSuivant: null };
+    throw err;
+  }
+}
+
+/** Nombre total d'apporteurs en défaut (pour dire « N sur M »). */
+export async function compterRegistreEnDefaut(): Promise<number> {
+  try {
+    return await prisma.apporteurControleRegistre.count({ where: { etat: { not: "active" } } });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
     throw err;
   }
 }

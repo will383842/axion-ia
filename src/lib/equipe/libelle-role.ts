@@ -21,3 +21,12 @@ export function libelleRole(
   const lieu = f.ville ? `à ${f.ville}` : localiserDansDepartement(f.departement);
   return lieu ? `${base} ${lieu}` : base;
 }
+
+/**
+ * Rôle court ACCORDÉ, pour les `aria-label` : « Collaboratrice » ou « Collaborateur » (accord neutre :
+ * « Collaborateur ») ; les autres catégories gardent leur libellé singulier. Jamais un texte fixe.
+ */
+export function libelleRoleAccorde(f: Pick<FichePublique, "categorie" | "accord">): string {
+  if (f.categorie !== "apporteur") return CATEGORIES[f.categorie].libelleSingulier;
+  return f.accord === "f" ? "Collaboratrice" : "Collaborateur";
+}

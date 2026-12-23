@@ -14,6 +14,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => {} }));
 vi.mock("@/lib/seo", () => ({ buildProductMetadata: async () => ({}) }));
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => false }));
 vi.mock("@/components/layout/Section", () => ({ Section: () => null }));
 vi.mock("@/components/layout/Container", () => ({ Container: () => null }));
 vi.mock("@/components/marketing/Cta", () => ({ Cta: () => null }));

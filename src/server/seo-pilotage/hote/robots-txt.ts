@@ -66,6 +66,31 @@ export function analyserRobots(texte: string): {
   return { groupes, sitemaps };
 }
 
+const NON_RESERVE = /^[A-Za-z0-9\-._~]$/;
+
+/**
+ * Forme commune d'un chemin ou d'un motif (RFC 9309 § 2.2.2) : caractères non ASCII encodés en
+ * UTF-8 `%XX`, `%xx` en majuscules, `%XX` d'un caractère non réservé décodé. `*` et `$` intacts.
+ */
+export function normaliserChemin(s: string): string {
+  let sortie = "";
+  const cars = [...s];
+  for (let i = 0; i < cars.length; i++) {
+    const c = cars[i] ?? "";
+    if (c === "%" && /^[0-9A-Fa-f]{2}$/.test((cars[i + 1] ?? "") + (cars[i + 2] ?? ""))) {
+      const hex = `${cars[i + 1]}${cars[i + 2]}`.toUpperCase();
+      const dec = String.fromCharCode(parseInt(hex, 16));
+      sortie += NON_RESERVE.test(dec) ? dec : `%${hex}`;
+      i += 2;
+    } else if (c.codePointAt(0)! > 0x7e || c.codePointAt(0)! <= 0x20) {
+      sortie += encodeURIComponent(c);
+    } else {
+      sortie += c;
+    }
+  }
+  return sortie;
+}
+
 function motifVersRegex(motif: string): RegExp {
   const fin = motif.endsWith("$");
   const corps = (fin ? motif.slice(0, -1) : motif)
@@ -74,10 +99,18 @@ function motifVersRegex(motif: string): RegExp {
   return new RegExp(`^${corps}${fin ? "$" : ""}`);
 }
 
-/** Groupes qui s'appliquent à l'agent : le plus précis (nom contenu), sinon `*`. */
+/** Jeton produit d'une ligne `User-agent` (« Googlebot/2.1 » → « googlebot »). */
+const jeton = (x: string): string => (x.split("/")[0] ?? "").trim().toLowerCase();
+
+/**
+ * Groupes qui s'appliquent à l'agent : ceux qui le nomment EXACTEMENT (RFC 9309 § 2.2.1, casse
+ * ignorée), sinon `*`. Un groupe `User-agent: bot` ou `User-agent:` vide ne vise pas Googlebot.
+ */
 function groupesPour(groupes: ReadonlyArray<GroupeRobots>, agent: string): GroupeRobots[] {
-  const a = agent.toLowerCase();
-  const nommes = groupes.filter((g) => g.agents.some((x) => x !== "*" && a.includes(x)));
+  const a = jeton(agent);
+  const nommes = groupes.filter((g) =>
+    g.agents.some((x) => x !== "*" && x !== "" && jeton(x) === a),
+  );
   if (nommes.length > 0) return nommes;
   return groupes.filter((g) => g.agents.includes("*"));
 }
@@ -89,10 +122,12 @@ export function estAutorise(
   chemin: string,
 ): boolean {
   let meilleur: { longueur: number; type: "allow" | "disallow" } | null = null;
+  const c = normaliserChemin(chemin);
   for (const g of groupesPour(groupes, agent)) {
     for (const r of g.regles) {
-      if (!motifVersRegex(r.motif).test(chemin)) continue;
-      const longueur = r.motif.length;
+      const motif = normaliserChemin(r.motif);
+      if (!motifVersRegex(motif).test(c)) continue;
+      const longueur = motif.length;
       if (
         meilleur === null ||
         longueur > meilleur.longueur ||

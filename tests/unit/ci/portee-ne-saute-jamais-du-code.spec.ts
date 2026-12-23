@@ -82,6 +82,10 @@ function ecrire(cwd: string, fichier: string, contenu: string): void {
 }
 
 type Resultat = { lourd: string; e2e: string };
+const MATRICE_REELLE = readFileSync(
+  path.join(process.cwd(), "scripts/ci/gate-b-matrice.json"),
+  "utf8",
+);
 
 /**
  * Bâtit une base, une branche qui ajoute/modifie `fichiers`, un commit de FUSION (comme le
@@ -101,6 +105,8 @@ function portee(
   git(dir, "init", "-q");
   for (const f of [...fichiers, ...(opts.supprimer ?? [])]) ecrire(dir, f, "base\n");
   ecrire(dir, "README-base.txt", "base\n");
+  // Le job lit la matrice de Gate B dans le dépôt extrait.
+  ecrire(dir, "scripts/ci/gate-b-matrice.json", MATRICE_REELLE);
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "base");
   git(dir, "checkout", "-q", "-b", "pr");
@@ -144,10 +150,150 @@ function portee(
       .split("\n")
       .map((l) => l.split("=") as [string, string]),
   );
+  dernier = { pages: lu.pages_seulement as string, tranches: lu.tranches as string };
   return { lourd: lu.lourd as string, e2e: lu.e2e as string };
 }
 
+let dernier = { pages: "", tranches: "" };
+
+/** Même exécution, mais renvoie `pages_seulement` / `tranches` (contrôle allégé, 2026-12-17). */
+function pagesSeulement(fichiers: string[], opts: Parameters<typeof portee>[1] = {}) {
+  portee(fichiers, opts);
+  return { ...dernier };
+}
+
 const TOUT: Resultat = { lourd: "true", e2e: "true" };
+
+describe("portee — contrôle allégé « pages seulement » : LISTE BLANCHE, fail-closed", () => {
+  const PAGES = { pages: "true", tranches: "2 7 8" };
+  const COMPLET = { pages: "false", tranches: "1 2 3 4 5" };
+
+  it.each([
+    "src/app/[locale]/a-propos/page.tsx",
+    "src/components/refonte/hero.tsx",
+    "src/content/refonte/textes.ts",
+    "src/lib/refonte/choix.ts",
+    "messages/fr.json",
+    "tests/e2e/refonte/socle.spec.ts",
+    "public/images/hero.webp",
+    "public/refonte/pages/accueil.css",
+    "public/refonte/images/hero.webp",
+    "public/refonte/fonts/x.woff2",
+  ])("%s seul → mode pages", (f) => {
+    expect(pagesSeulement([f])).toEqual(PAGES);
+  });
+
+  it("plusieurs fichiers de pages → mode pages", () => {
+    expect(
+      pagesSeulement(["src/app/[locale]/a-propos/page.tsx", "src/components/refonte/a.tsx"]),
+    ).toEqual(PAGES);
+  });
+
+  it.each([
+    "prisma/schema.prisma",
+    "src/server/queue/worker.ts",
+    "src/app/api/x/route.ts",
+    "src/app/[locale]/(admin)/x/page.tsx",
+    "src/app/[locale]/layout.tsx",
+    "src/app/apporteur/page.tsx",
+    "src/content/pricing.ts",
+    "src/components/paiement/form.tsx",
+    "src/components/auth/login.tsx",
+    "src/lib/prisma.ts",
+    "src/proxy.ts",
+    "src/content/cgv-version.ts",
+    "src/app/[locale]/contact/page.tsx",
+    "src/components/chatbot/x.tsx",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.ts",
+    ".github/workflows/ci.yml",
+    "scripts/ci/gate-b-matrice.json",
+    "tests/e2e/flows/x.spec.ts",
+    "docs/x.md",
+    "src/app/[locale]/../../server/x/page.tsx",
+    "public/refonte/x.js",
+    "public/refonte/x.mjs",
+    "public/refonte/x.json",
+    "public/refonte/x.html",
+    "public/refonte/../x.css",
+  ])("%s → CI complète", (f) => {
+    expect(pagesSeulement([f]).pages).toBe("false");
+    if (f !== "scripts/ci/gate-b-matrice.json") expect(pagesSeulement([f])).toEqual(COMPLET);
+  });
+
+  it("UN seul fichier hors liste dans un lot de pages → CI complète", () => {
+    expect(pagesSeulement(["src/app/[locale]/a-propos/page.tsx", "src/server/x.ts"])).toEqual(
+      COMPLET,
+    );
+  });
+
+  it("une feuille de style public/refonte + un fichier serveur → CI complète", () => {
+    expect(pagesSeulement(["public/refonte/pages/a.css", "src/server/x.ts"])).toEqual(COMPLET);
+  });
+
+  it("un fichier de page supprimé hors liste blanche (ancien chemin) → CI complète", () => {
+    expect(
+      pagesSeulement(["src/app/[locale]/a-propos/page.tsx"], { supprimer: ["src/lib/ancien.ts"] }),
+    ).toEqual(COMPLET);
+  });
+
+  it("autre événement que pull_request → CI complète", () => {
+    for (const event of ["push", "schedule", "merge_group", "workflow_dispatch"]) {
+      expect(pagesSeulement(["src/components/refonte/a.tsx"], { event })).toEqual(COMPLET);
+    }
+  });
+
+  it("HEAD qui n'est pas une fusion → CI complète", () => {
+    expect(pagesSeulement(["src/components/refonte/a.tsx"], { fusion: false })).toEqual(COMPLET);
+  });
+
+  it("un composant qui contient du code serveur → CI complète", () => {
+    for (const contenu of [
+      '"use server"',
+      'import "server-only"',
+      "process.env.X",
+      "@/server/db",
+      "'use server'",
+      'from "../../server/x"',
+      'from "next/headers"',
+      'from "@/lib/email"',
+      'from "./actions"',
+    ]) {
+      const dir = mkdtempSync(path.join(tmpdir(), "portee-srv-"));
+      racines.push(dir);
+      git(dir, "init", "-q");
+      ecrire(dir, "README.txt", "base\n");
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "base");
+      git(dir, "checkout", "-q", "-b", "pr");
+      ecrire(dir, "src/components/refonte/a.tsx", `${contenu}\n`);
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "pr");
+      const tete = git(dir, "rev-parse", "HEAD");
+      git(dir, "checkout", "-q", "main");
+      ecrire(dir, "autre.txt", "x\n");
+      git(dir, "add", "-A");
+      git(dir, "commit", "-q", "-m", "main avance");
+      git(dir, "merge", "--no-ff", "-q", "-m", "fusion", "pr");
+      const sortie = path.join(dir, "..", `sortie-${path.basename(dir)}.txt`);
+      writeFileSync(sortie, "");
+      racines.push(sortie);
+      execFileSync("bash", ["-c", scriptPortee()], {
+        cwd: dir,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          HOME: dir,
+          EVENT: "pull_request",
+          HEAD_SHA: tete,
+          GITHUB_OUTPUT: sortie,
+        },
+      });
+      expect(readFileSync(sortie, "utf8")).toContain("pages_seulement=false");
+    }
+  });
+});
 
 describe("portee — un fichier de code rend TOUJOURS tout (exécution du vrai script)", () => {
   const code = [
@@ -334,7 +480,7 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
         "needs.portee",
       );
       expect(cond).not.toContain(BROUILLON);
-      expect(cond).toMatch(/^always\(\) && /);
+      expect(cond).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 
@@ -346,6 +492,7 @@ describe("ci.yml — les quatre contextes exigés restent rendus sur toute PR", 
       (e) =>
         !/^name: Refus en brouillon/.test(e) &&
         !/^name: Documents de suivi seulement/.test(e) &&
+        !/^name: Pages seulement/.test(e) &&
         !e.includes("needs.portee.outputs.lourd != 'false'"),
     );
     expect(sansCondition.map((e) => e.split("\n")[0])).toEqual([]);

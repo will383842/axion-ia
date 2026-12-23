@@ -49,7 +49,7 @@ export const CALONNE_RICOUART_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Calonne-Ricouart et dans le bassin minier ?",
-      a: "Oui, Axion-IA.com intervient a Calonne-Ricouart et dans tout le bassin minier (Marles-les-Mines, Divion, Bethune, Bruay-la-Buissiere). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Calonne-Ricouart et dans tout le bassin minier (Marles-les-Mines, Divion, Bethune, Bruay-la-Buissiere). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les artisans de Calonne-Ricouart ?",

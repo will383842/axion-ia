@@ -49,11 +49,11 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marange-Silvange et dans le Pays de l'Orne ?",
-      a: "Oui, Axion-IA.com intervient à Marange-Silvange et dans tout le Pays de l'Orne (Hagondange, Amnéville, Rombas, Maizières-lès-Metz). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marange-Silvange et dans tout le Pays de l'Orne (Hagondange, Amnéville, Rombas, Maizières-lès-Metz). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marange-Silvange  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marange-Silvange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marange-Silvange souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Marange-Silvange ?",
@@ -65,7 +65,7 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Marange-Silvange ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Marange-Silvange fait partie de l'aire d'attraction messine. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Marange-Silvange fait partie de l'aire d'attraction messine. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

@@ -18,9 +18,9 @@ export const ROCHEFORT_COPY: VilleCopy = {
   ecosystemEn:
     "Rochefort concentre un tissu rare en France : l'arsenal historique de Colbert reconverti en pôle aéronautique de pointe (Stelia Aerospace pour les fuselages A350 d'Airbus, Sabena Technics pour la maintenance Boeing/Airbus, écosystème DGAC, École de Gendarmerie Maritime, BAN Rochefort-Soubise), un port commerce/plaisance actif sur la Charente navigable, le 4e centre thermal français (Casino-Thermes) et un patrimoine UNESCO-compatible (Corderie Royale de 374 m, Hermione, Pont Transbordeur 1900). L'agglomération CARO mutualise les zones d'activités (Béligon, Les Pertuis) et la proximité immédiate de La Rochelle (30 km), Saintes (35 km), Niort (60 km) et Bordeaux (130 km) ouvre un bassin TPE/PME élargi, complété par les ostréiculteurs de Marennes-Oléron (40 km) et les sauniers de l'Île de Ré.",
   distancesFr:
-    "Williams intervient sur site dans toute la Charente-Maritime, sur l'Île d'Aix, à Marennes-Oléron et sur le bassin Saintonge-Aunis. Nous intervenons partout en France, sur place ou à distance.",
+    "Williams intervient sur site dans toute la Charente-Maritime, sur l'Île d'Aix, à Marennes-Oléron et sur le bassin Saintonge-Aunis. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Williams intervient sur site dans toute la Charente-Maritime, sur l'Île d'Aix, à Marennes-Oléron et sur le bassin Saintonge-Aunis. Nous intervenons partout en France, sur place ou à distance.",
+    "Williams intervient sur site dans toute la Charente-Maritime, sur l'Île d'Aix, à Marennes-Oléron et sur le bassin Saintonge-Aunis. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Construction aéronautique et spatiale (Stelia Aerospace, Sabena Technics)",
     "Réparation et maintenance d'aéronefs (MRO Boeing/Airbus)",

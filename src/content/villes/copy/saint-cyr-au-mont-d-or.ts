@@ -49,7 +49,7 @@ export const SAINT_CYR_AU_MONT_D_OR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Cyr-au-Mont-d'Or et monts d'Or ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Cyr-au-Mont-d'Or et tous les monts d'Or (Collonges-au-Mont-d'Or, Saint-Didier-au-Mont-d'Or, Poleymieux). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Cyr-au-Mont-d'Or et tous les monts d'Or (Collonges-au-Mont-d'Or, Saint-Didier-au-Mont-d'Or, Poleymieux). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les professions libérales saint-cyrôts ?",
@@ -65,7 +65,7 @@ export const SAINT_CYR_AU_MONT_D_OR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Cyr-au-Mont-d'Or ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Cyr-au-Mont-d'Or, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Cyr-au-Mont-d'Or, comme partout en France.",
     },
   ],
 };

@@ -24,8 +24,8 @@ export const CLAPIERS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Clapiers : diagnostic pour professions libérales (santé, conseil), TPE de services, PME scientifiques type Osmozis ou R2D Automation, artisans BTP. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livrable sous 5 jours ouvrés.",
-      en: "Audit IA à Clapiers : diagnostic pour professions libérales (santé, conseil), TPE de services, PME scientifiques type Osmozis ou R2D Automation, artisans BTP. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livrable sous 5 jours ouvrés.",
+      fr: "Audit IA à Clapiers : diagnostic pour professions libérales (santé, conseil), TPE de services, PME scientifiques type Osmozis ou R2D Automation, artisans BTP. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Clapiers : diagnostic pour professions libérales (santé, conseil), TPE de services, PME scientifiques type Osmozis ou R2D Automation, artisans BTP. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Clapiers : ateliers pour cabinets libéraux, PME télécoms ou machinisme, commerces et artisans BTP. Équipes autonomes sur outils IA métier. Déplacement sur site.",
@@ -43,7 +43,7 @@ export const CLAPIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Clapiers ?",
-      a: "Oui, Axion-IA.com intervient à Clapiers (34830) et dans les communes voisines de Montpellier Méditerranée Métropole : Castelnau-le-Lez, Jacou, Prades-le-Lez, Montferrier-sur-Lez, Assas et Teyran. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Clapiers (34830) et dans les communes voisines de Montpellier Méditerranée Métropole : Castelnau-le-Lez, Jacou, Prades-le-Lez, Montferrier-sur-Lez, Assas et Teyran. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels sont les tarifs Axion-IA.com à Clapiers ?",
@@ -51,7 +51,7 @@ export const CLAPIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Clapiers ?",
-      a: "Audit sur place livré sous 5 jours ouvrés après validation. Les interventions sur site sont planifiées sous 2 à 3 semaines selon la disponibilité de votre équipe. Implémentation sur 4 à 8 semaines selon la complexité.",
+      a: "L'audit sur place donne lieu à un rapport écrit après validation. Les interventions sur site sont planifiées sous 2 à 3 semaines selon la disponibilité de votre équipe. Implémentation sur 4 à 8 semaines selon la complexité.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Clapiers ?",
@@ -63,7 +63,7 @@ export const CLAPIERS_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous sur site à Clapiers ?",
-      a: "Oui. Nous intervenons partout en France, sur place ou à distance. Pour les missions courtes ou les comités de pilotage, la visio reste possible.",
+      a: "Oui. Nous intervenons partout en France, dans vos locaux. Pour les missions courtes ou les comités de pilotage, la visio reste possible.",
     },
   ],
   // EN mirror FR (Will rule 2026-05-22 : NE JAMAIS traduire EN pour villes).

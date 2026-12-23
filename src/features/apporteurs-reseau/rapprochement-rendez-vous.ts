@@ -59,7 +59,9 @@ import { lienReservationActif } from "./interrupteur-lien-reservation";
 import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
-import { rendezVousRecevable } from "./regle-attribution";
+import { lireReceptionsAppel } from "./reception-appel";
+import { modeDeValidation, rendezVousRecevable } from "./regle-attribution";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 import { decisionValidationAuto } from "./validation-auto-reservation";
 import { validerParRendezVous } from "./validation-rendez-vous";
 import { lireFenetresDesVisios } from "./fenetre-page";
@@ -67,7 +69,6 @@ import {
   cleRendezVous,
   lireReservations,
   regleAvecRendezVous,
-  REGLE_RESERVATION,
   REGLES_AVEC_RENDEZ_VOUS,
   tableAbsente,
 } from "./reservation-presentation";
@@ -500,14 +501,21 @@ async function examinerPage(
   // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
   // page, ouverte avant cette prise, couvre la visio rattachée à sa demande.
   const fenetres = await lireFenetresDesVisios(ids, rdv.cle);
+  // Présentation née d'un contact `appel_v4` déclaré à temps : un rendez-vous pris à partir de la RÉCEPTION de la
+  // demande compte (`rendezVousRecevable` le rejuge ci-dessous). Toute autre présentation : filtre inchangé.
+  const receptions = await lireReceptionsAppel(ids);
+  const neesDUnAppel = [...receptions]
+    .filter(([, recue]) => recue.getTime() <= rdv.prisAt.getTime())
+    .map(([id]) => id);
+  const levees = [...new Set([...fenetres.keys(), ...neesDUnAppel])];
   const candidates = await prisma.presentationEntreprise.findMany({
     where:
-      fenetres.size === 0
+      levees.length === 0
         ? { id: { in: ids }, statut: "reservee", recueAt: { lte: rdv.prisAt } }
         : {
             id: { in: ids },
             statut: "reservee",
-            OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: [...fenetres.keys()] } }],
+            OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: levees } }],
           },
     select: {
       id: true,
@@ -518,7 +526,7 @@ async function examinerPage(
       recueAt: true,
       // Lot 5b (AA1) : l'empreinte de l'e-mail de l'apporteur (jamais l'adresse) pour ne jamais le valider lui-même.
       // Le SIREN de l'apporteur : un dossier d'essai (SIREN de la Société) n'est jamais validé sans clic.
-      apporteur: { select: { emailHash: true, siren: true } },
+      apporteur: { select: { emailHash: true, siren: true, signatureApporteur: true } },
     },
   });
   if (candidates.length === 0) return;
@@ -528,6 +536,12 @@ async function examinerPage(
     lireEtablissements(cids),
   ]);
   const maintenant = new Date();
+  // Contrat 2.11 : la règle se juge sur le CONTRAT (signature, avenant), pas sur la ligne écrite à la
+  // saisie (comme `validation-rendez-vous.ts`). Interrupteur éteint : jamais lu, comportement inchangé.
+  const reservationSuffitCle = reservationSuffitActive();
+  const avenants = reservationSuffitCle
+    ? await lireAvenantsEnregistres([...new Set(candidates.map((c) => c.apporteurId))])
+    : new Map<string, unknown[]>();
 
   // Les fiches client portant l'adresse du rendez-vous / celle de la personne présentée.
   const empreintesPresentees = candidates.flatMap((c) =>
@@ -542,9 +556,17 @@ async function examinerPage(
     const r = reservations.get(c.id);
     // Sans ligne de réservation ouverte (règle « rendez_vous »), la présentation est d'avant.
     if (!r || !regleAvecRendezVous(r.regle) || r.echueAt || r.valideeAt) continue;
-    // Lot 5b : ligne « reservation » ET interrupteur allumé : la réservation suffit (annulée, reportée,
-    // absente : proposée quand même). Sinon, règle actuelle : un rendez-vous caduc n'est pas proposé.
-    const reservationSuffit = reservationSuffitActive() && r.regle === REGLE_RESERVATION;
+    // Lot 5b : contrat 2.11 (`modeDeValidation` : contrat signé, avenant, date de prise) ET interrupteur
+    // allumé : la réservation suffit (annulée, reportée, absente : proposée quand même), même si la ligne
+    // écrite à la saisie dit « rendez_vous ». Sinon, règle actuelle : un rendez-vous caduc n'est pas proposé.
+    const reservationSuffit =
+      modeDeValidation({
+        regleLigne: r.regle,
+        signature: c.apporteur?.signatureApporteur,
+        avenant: avenants.get(c.apporteurId) ?? null,
+        prisAt: rdv.prisAt,
+        reservationSuffit: reservationSuffitCle,
+      }) === "reservation";
     if (rdv.caduc && !reservationSuffit) continue;
     // Règle du lot 2 : pris pendant la réservation, et pas tenu avant sa prise. SEUL « pas encore
     // tenu » n'est pas un refus ici (le dirigeant attendra) ; tout autre motif refuse.
@@ -554,6 +576,7 @@ async function examinerPage(
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
       fenetrePage: fenetres.get(c.id) ?? null,
+      receptionDemandeAppel: receptions.get(c.id) ?? null,
       modeReservation: reservationSuffit,
       maintenant,
     });

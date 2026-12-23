@@ -121,6 +121,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "votre suivi des demandes reçues par votre page (geste, choix, note, rappel prévu, SIRET) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de suivi (lot suivant).",
   },
   {
+    modele: "ApporteurIndisponibilite",
+    motif:
+      "vos jours d'absence déclarés (dates de début et de fin seulement) : rendus dans l'export de votre dossier de collaborateur (rubrique « absences »), annulations comprises.",
+  },
+  {
     modele: "ApporteurIbanHistorique",
     motif:
       "l'historique de vos comptes bancaires successifs : les comptes validés vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com).",
@@ -943,6 +948,48 @@ export async function exporterArriveesRendezVousPour(email: string): Promise<Rea
     return lignes.map((l) => ({
       pageArrivee: l.pageArrivee,
       canalArrivee: l.canalArrivee,
+      creeLe: l.createdAt,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Droit d'accès (art. 15) à ce que la personne a écrit dans le formulaire de rendez-vous (entreprise, « un mot »,
+ * porte : `rendez_vous_demandes`, `rgpd: dossier-client`). Retrouvée par les rendez-vous DE CETTE ADRESSE
+ * (`inviteeEmail` désigne le titulaire, jamais ses invités). Les deux textes sont déchiffrés ; une valeur
+ * illisible rend `null` pour ce champ. Ne lève pas : une lecture impossible rend `null`.
+ */
+export async function exporterDemandesRendezVousPour(email: string): Promise<ReadonlyArray<{
+  readonly entreprise: string | null;
+  readonly unMot: string | null;
+  readonly porte: string | null;
+  readonly creeLe: Date;
+}> | null> {
+  try {
+    const evenements = await prisma.calendlyEvent.findMany({
+      where: { inviteeEmail: email },
+      select: { eventUri: true },
+    });
+    const uris = evenements.map((e) => e.eventUri).filter((u): u is string => !!u);
+    if (uris.length === 0) return [];
+    const lignes = await prisma.rendezVousDemande.findMany({
+      where: { eventUri: { in: uris } },
+      orderBy: { createdAt: "desc" },
+      select: { entrepriseChiffree: true, unMotChiffre: true, porte: true, createdAt: true },
+    });
+    const lire = (v: string | null): string | null => {
+      try {
+        return dechiffrerParoleOuNull(v);
+      } catch {
+        return null;
+      }
+    };
+    return lignes.map((l) => ({
+      entreprise: lire(l.entrepriseChiffree),
+      unMot: lire(l.unMotChiffre),
+      porte: l.porte,
       creeLe: l.createdAt,
     }));
   } catch {

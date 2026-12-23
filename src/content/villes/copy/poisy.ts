@@ -47,7 +47,7 @@ export const POISY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Poisy et ouest Annecy ?",
-      a: "Oui, Axion-IA.com intervient à Poisy et dans tout l'ouest du bassin annécien (Annecy, Rumilly). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Poisy et dans tout l'ouest du bassin annécien (Annecy, Rumilly). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Combien coûte un audit IA à Poisy  ?",

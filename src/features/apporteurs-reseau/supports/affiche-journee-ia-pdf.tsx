@@ -27,6 +27,7 @@ import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
 import {
   AI_ACT_VERSO,
   APPEL,
+  APPEL_CLIENT,
   BANDEAU_JOUR,
   BRAS_DROIT,
   CACHET,
@@ -348,6 +349,35 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
   const hauteur = 44 + fp;
   const nomLong = m.nomComplet.length > 24;
   const nomTresLong = m.nomComplet.length > 40;
+  if (m.sansApporteur)
+    return (
+      <View style={{ width: W, height: mm(hauteur), flexShrink: 0 }}>
+        <FondSombre w={W} h={mm(hauteur)} c={c} id={id} liseré={false} />
+        <View
+          style={{
+            paddingHorizontal: mm(MARGE + fp),
+            paddingBottom: mm(4 + fp),
+            height: mm(hauteur),
+            justifyContent: "center",
+          }}
+        >
+          <Texte style={ts(17, K.ivoireChaud, { fontWeight: GRAS, lineHeight: 1.05 })}>
+            {t(APPEL_CLIENT.titre)}
+            <Texte
+              style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, color: c.corail }}
+            >
+              {t(APPEL_CLIENT.suite)}
+            </Texte>
+          </Texte>
+          <Texte style={ts(9, K.ivoireDoux, { fontWeight: 500, marginTop: mm(2) })}>
+            {t(APPEL.sans)}
+          </Texte>
+          <Texte style={ts(9, K.ivoireDoux, { fontWeight: 500, marginTop: mm(1) })}>
+            {t(APPEL_CLIENT.adresse)}
+          </Texte>
+        </View>
+      </View>
+    );
   return (
     <View style={{ width: W, height: mm(hauteur), flexShrink: 0 }}>
       <FondSombre w={W} h={mm(hauteur)} c={c} id={id} liseré={false} />

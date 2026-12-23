@@ -65,7 +65,7 @@ export const ORGEVAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Orgeval ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Orgeval, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Orgeval, comme partout en France.",
     },
   ],
 };

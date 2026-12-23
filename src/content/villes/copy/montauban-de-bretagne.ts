@@ -49,7 +49,7 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montauban-de-Bretagne ?",
-      a: "Oui, Axion-IA.com intervient à Montauban-de-Bretagne et dans tout le centre Ille-et-Vilaine (Bédée, Irodouër, Saint-Méen-le-Grand, Médréac). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Montauban-de-Bretagne et dans tout le centre Ille-et-Vilaine (Bédée, Irodouër, Saint-Méen-le-Grand, Médréac). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles bretons ?",
@@ -65,7 +65,7 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montauban-de-Bretagne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site ou en visio.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const OLLIOULES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ollioules et dans l'agglo Toulon ouest ?",
-      a: "Oui, Axion-IA.com intervient à Ollioules et dans toute l'agglo Toulon ouest (Sanary-sur-Mer, Six-Fours, Bandol, Le Beausset). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Ollioules et dans toute l'agglo Toulon ouest (Sanary-sur-Mer, Six-Fours, Bandol, Le Beausset). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les horticulteurs et fleuristes d'Ollioules ?",
@@ -65,7 +65,7 @@ export const OLLIOULES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ollioules ?",
-      a: "Axion IA intervient partout en France, sur site ou à distance, dans vos locaux professionnels, serre, atelier, usine ou commerce.",
+      a: "Axion IA intervient partout en France, dans vos locaux professionnels, serre, atelier, usine ou commerce.",
     },
   ],
 };

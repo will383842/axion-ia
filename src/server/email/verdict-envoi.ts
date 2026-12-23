@@ -130,6 +130,9 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   "apporteur-declaration-accuse",
   "apporteur-reservation-j10",
   "apporteur-reservation-terminee",
+  // 2026-12-16 (audit e-mails, n°26) — l'invitation au questionnaire d'un collaborateur porte un
+  // `List-Unsubscribe` : une personne opposée ne la reçoit pas (« Renvoyer » compris).
+  "equipe-questionnaire-invitation",
 ]);
 
 /**

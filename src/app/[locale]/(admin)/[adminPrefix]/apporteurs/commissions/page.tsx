@@ -39,6 +39,7 @@ import {
   lireVirementsAFaire,
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
+import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
 import { dateFr, etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   euros,
@@ -58,13 +59,24 @@ import { relanceAttributionDue } from "@/features/apporteurs-reseau/etablissemen
 import { peutEngager } from "@/server/auth/habilitations";
 import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-commissions";
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
+import {
+  lireVersementsEnExamen,
+  phraseLimite,
+  TEXTES_VERSEMENT_EN_EXAMEN as T_EXAMEN,
+  type VersementEnExamen,
+} from "@/features/apporteurs-reseau/versements-en-examen";
 import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
+import { cleDeFile } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
 import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
 import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
+import { OngletsCommissions } from "@/components/admin/apporteurs/v10/argent/OngletsCommissions";
+import { statutDemande } from "@/components/admin/apporteurs/v10/argent/regroupement";
+import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const dynamic = "force-dynamic";
@@ -110,6 +122,29 @@ const ACTIVITE: Record<string, string> = {
  * Objectif de virement (2 jours ouvrés, sans pénalité : ORANGE s'il est dépassé, jamais rouge) et
  * échéance ferme de 30 jours (ROUGE seulement une fois dépassée).
  */
+/**
+ * Un virement qui attend la fin d'un examen d'appel : la phrase, le lien vers la demande, et, à 7 jours ou moins de
+ * la date limite de virement, le rappel daté. Lecture seule : ni alerte ni e-mail.
+ */
+function AttenteExamen({ x, base }: { x: VersementEnExamen | undefined; base: string }) {
+  if (!x) return null;
+  const limite = phraseLimite(x);
+  const cheminDemande = base.replace(/\/apporteurs\/commissions$/, "/collaborateurs/demandes");
+  return (
+    <div className="text-[length:var(--text-admin-sm)]">
+      <p>{T_EXAMEN.ligne}</p>
+      {x.demandeIds.map((id, i) => (
+        <p key={id}>
+          <Link href={`${cheminDemande}/${id}`} className="font-medium underline">
+            {T_EXAMEN.lien(i + 1, x.demandeIds.length)}
+          </Link>
+        </p>
+      ))}
+      {limite ? <p className="font-semibold">{limite}</p> : null}
+    </div>
+  );
+}
+
 function Echeances({
   emission,
   maintenant,
@@ -196,14 +231,33 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const maintenant = new Date();
   const jour = jourParis(maintenant);
   const comptes = await compterCommissions();
+  const v10 = consoleV10Active();
   const ongletDefaut = comptes.a_qualifier > 0 ? "a_qualifier" : "due";
-  const onglet = ONGLETS.find((o) => o.cle === sp.statut)?.cle ?? ongletDefaut;
+  // Lot IMP-17 : `?file=a-qualifier|a-verser` (lien de « À traiter ») ouvre l'onglet de sa file.
+  const FILE_VERS_STATUT: Record<string, string | undefined> = {
+    "a-qualifier": "a_qualifier",
+    "a-verser": "due",
+  };
+  const statutDeFile = FILE_VERS_STATUT[cleDeFile(sp.file) ?? ""];
+  const statutLu = statutDeFile ?? (v10 ? statutDemande(sp.statut, comptes) : sp.statut);
+  const onglet = ONGLETS.find((o) => o.cle === statutLu)?.cle ?? ongletDefaut;
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
-  const [lignes, virements] = await Promise.all([
+  const [lignes, virements, enExamen] = await Promise.all([
     lireCommissions(onglet, page),
     lireVirementsAFaire(),
+    // Lecture seule d'affichage : une panne ne casse jamais la page (elle s'affiche comme sans examen).
+    lireVersementsEnExamen(maintenant).catch((err: unknown) => {
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "commissions-versements-en-examen" },
+      });
+      return [] as VersementEnExamen[];
+    }),
   ]);
+  const enExamenParNumero = new Map(enExamen.map((x) => [x.numero, x]));
+  const numerosAffiches = new Set(virements.map((v) => v.numero));
+  // Autofactures dont TOUT le virement attend : absentes de la liste ci-dessus, elles ont leur propre ligne.
+  const enExamenSeules = enExamen.filter((x) => !numerosAffiches.has(x.numero));
   // Lot 7 : gel (demande de changement de compte ouverte) et compte à virer masqué, par ligne.
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
@@ -240,7 +294,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             </Link>
             {/* L'export DAS2 exige le droit « facturer » : sans lui, la route répond 403. */}
             {peutPayer
-              ? [annee - 1, annee].map((a) => (
+              ? anneesDas2Proposees(annee).map((a) => (
                   <a key={a} href={`${base}/export?annee=${a}`} className="admin-button-secondary">
                     Versements {a} (DAS2)
                   </a>
@@ -262,22 +316,24 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       ) : null}
 
       {/* Quatre cartes = quatre statuts ; les trois autres statuts sont les onglets plus bas. */}
-      <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
-        {CARTES.map((cle) => {
-          const o = ONGLETS.find((x) => x.cle === cle)!;
-          return (
-            <AdminStatCard
-              key={cle}
-              label={cle === "due" ? "Dues" : o.libelle}
-              value={comptes[cle]}
-              href={`${base}?statut=${cle}`}
-              {...(onglet === cle
-                ? { className: "ring-2 ring-[color:var(--color-admin-accent)]" }
-                : {})}
-            />
-          );
-        })}
-      </div>
+      {v10 ? null : (
+        <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
+          {CARTES.map((cle) => {
+            const o = ONGLETS.find((x) => x.cle === cle)!;
+            return (
+              <AdminStatCard
+                key={cle}
+                label={cle === "due" ? "Dues" : o.libelle}
+                value={comptes[cle]}
+                href={`${base}?statut=${cle}`}
+                {...(onglet === cle
+                  ? { className: "ring-2 ring-[color:var(--color-admin-accent)]" }
+                  : {})}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {aAttribuer.length > 0 ? (
         // Contrat 2.6 (art. 3.1) : une commande sans attribution exacte n'est jamais perdue en
@@ -307,16 +363,62 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
-      <AdminBloc teinte="terracotta" titre={`Virements à faire (${virements.length})`}>
-        {virements.length === 0 ? (
-          <p className="text-[color:var(--color-admin-fg-muted)]">
-            Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+      <AdminBloc
+        teinte="terracotta"
+        titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
+      >
+        {enExamen.length > 0 ? (
+          <p role="status" className="font-semibold">
+            {T_EXAMEN.enTete(enExamen.length)}
           </p>
+        ) : null}
+        {enExamenSeules.length > 0 ? (
+          <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
+            {enExamenSeules.map((x) => (
+              <li
+                key={x.numero}
+                className="flex flex-col gap-[var(--space-admin-1)] py-[var(--space-admin-3)]"
+              >
+                <Link
+                  href={`/fr/${adminPrefix}/apporteurs/${x.apporteurId}`}
+                  className="font-medium"
+                >
+                  {x.apporteur}
+                </Link>
+                <AttenteExamen x={x} base={base} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {virements.length === 0 ? (
+          enExamenSeules.length === 0 ? (
+            <p className="text-[color:var(--color-admin-fg-muted)]">
+              Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+            </p>
+          ) : null
         ) : (
           <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
             {virements.map((v) => {
               const e = enrichis.get(v.numero);
               const gel = e?.gel ?? null;
+              const verser = (
+                <VerserForm
+                  apporteurId={v.apporteurId}
+                  numero={v.numero}
+                  montant={euros(v.totalCents)}
+                  attenduCents={v.totalCents}
+                  echeance={dateFr(
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeance,
+                  )}
+                  echeanceDepassee={
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeanceDepassee
+                  }
+                  siren={v.siren}
+                  fin4Exigee={controleFin4 || e?.precedentFin4 != null}
+                  compteFin4={e?.compteFin4 ?? null}
+                  precedentFin4={e?.precedentFin4 ?? null}
+                />
+              );
               return (
                 <li
                   key={v.numero}
@@ -339,6 +441,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       maintenant={maintenant}
                       paiementIntegral={v.paiementIntegralAt}
                     />
+                    <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
                     {gel ? (
                       <p
                         role="status"
@@ -369,14 +472,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                           RIB. Cette ouverture est enregistrée.
                         </p>
                       </form>
-                      <VerserForm
-                        apporteurId={v.apporteurId}
-                        numero={v.numero}
-                        montant={euros(v.totalCents)}
-                        fin4Exigee={controleFin4 || e?.precedentFin4 != null}
-                        compteFin4={e?.compteFin4 ?? null}
-                        precedentFin4={e?.precedentFin4 ?? null}
-                      />
+                      {v10 ? (
+                        <TiroirVerse montant={euros(v.totalCents)}>{verser}</TiroirVerse>
+                      ) : (
+                        verser
+                      )}
                     </div>
                   ) : null}
                 </li>
@@ -386,15 +486,19 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         )}
       </AdminBloc>
 
-      <AdminFilterTabs
-        current={CARTES.includes(onglet) ? "" : onglet}
-        options={ONGLETS.filter((o) => !CARTES.includes(o.cle)).map((o) => ({
-          value: o.cle,
-          label: o.libelle,
-          href: `${base}?statut=${o.cle}`,
-          count: comptes[o.cle],
-        }))}
-      />
+      {v10 ? (
+        <OngletsCommissions base={base} comptes={comptes} statutActif={onglet} />
+      ) : (
+        <AdminFilterTabs
+          current={CARTES.includes(onglet) ? "" : onglet}
+          options={ONGLETS.filter((o) => !CARTES.includes(o.cle)).map((o) => ({
+            value: o.cle,
+            label: o.libelle,
+            href: `${base}?statut=${o.cle}`,
+            count: comptes[o.cle],
+          }))}
+        />
+      )}
 
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>

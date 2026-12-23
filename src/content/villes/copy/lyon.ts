@@ -21,7 +21,7 @@ import type { VilleCopy } from "./types";
 
 export const LYON_COPY: VilleCopy = {
   pitchFr:
-    "Lyon regroupe 27 316 établissements actifs, la 2e place tertiaire française (Part-Dieu), le premier pôle biotech Auvergne-Rhône-Alpes (Gerland, Sanofi, bioMérieux) et un tissu industriel dense (Vallée de la Chimie, Renault Trucks). Axion-IA.com y intervient sur site, des TPE lyonnaises aux grandes directions IA de la Métropole.",
+    "Lyon regroupe 27 316 établissements actifs, la 2e place tertiaire française (Part-Dieu), le premier pôle biotech Auvergne-Rhône-Alpes (Gerland, Sanofi, bioMérieux) et un tissu industriel dense (Vallée de la Chimie, Renault Trucks). Axion-IA.com peut y intervenir sur site, des TPE lyonnaises aux grandes directions IA de la Métropole.",
   pitchEn:
     "Lyon hosts 27,316 active businesses, France's second largest business district (Part-Dieu), the leading Auvergne-Rhône-Alpes biotech hub (Gerland, Sanofi, bioMérieux) and a dense industrial fabric (Vallée de la Chimie, Renault Trucks). Axion-IA.com delivers on site, from Lyon micro-businesses to large-enterprise AI leadership across the Métropole.",
 
@@ -51,9 +51,9 @@ export const LYON_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lyon (69) sur site — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise et communes de la Métropole. Nous accompagnons les TPE, PME, ETI et grandes entreprises lyonnaises (industrie, biotech, banque, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes lyonnaises conservent la maîtrise pleine de la stack (modèles, prompts, intégrations Vallée de la Chimie ou Gerland) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lyon (69) dans vos locaux — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise et communes de la Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises lyonnaises (industrie, biotech, banque, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes lyonnaises conservent la maîtrise pleine de la stack (modèles, prompts, intégrations Vallée de la Chimie ou Gerland) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
   directAnswerEn:
-    "Axion-IA.com is a senior AI experts consultancy that intervenes in Lyon (69) on site — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise and Métropole communes. We support Lyon micro-businesses, SMEs, mid-caps and large enterprises (industry, biotech, banking, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Lyon (69) at your premises — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise and Métropole communes. We support Lyon micro-businesses, SMEs, mid-caps and large enterprises (industry, biotech, banking, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Chimie & Environnement industriel",
@@ -83,7 +83,7 @@ export const LYON_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lyon aux ETI industrielles de la Vallée de la Chimie et aux directions IA des sièges Part-Dieu.",
         whyHere: [
           "Lyon est notre deuxième pôle d'intervention après Paris : l'écosystème B2B lyonnais (Part-Dieu, Gerland, Confluence, Villeurbanne) génère une forte demande d'audits IA opérationnels.",
-          "Tissu B2B sectorisé sur-représenté chez nos clients lyonnais : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
+          "Tissu B2B sectorisé dense : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
           "Nos consultants se déplacent sur l'ensemble de la Métropole : Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise, Écully, Bron, Vénissieux, Saint-Priest et les communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux lyonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
@@ -253,7 +253,7 @@ export const LYON_COPY: VilleCopy = {
           },
           {
             q: "Do you cover Métropole communes (Villeurbanne, Vénissieux, Saint-Priest, Écully)?",
-            a: "Yes. The Métropole de Lyon is our full territory. Axion-IA.com works anywhere in France, on site or remotely, in all communes — from Villeurbanne (IT) to Saint-Priest (Renault Trucks), Écully (Centrale, Groupe SEB, EM Lyon) to Bron and Vénissieux.",
+            a: "Yes. The Métropole de Lyon is our full territory. Axion-IA.com works at your premises anywhere in France, in all communes — from Villeurbanne (IT) to Saint-Priest (Renault Trucks), Écully (Centrale, Groupe SEB, EM Lyon) to Bron and Vénissieux.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -454,7 +454,7 @@ export const LYON_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Lyon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux lyonnais — Part-Dieu, Gerland, Confluence ou commune de la Métropole.",
         whyHere: [
-          "Lyon concentre une part croissante de nos missions d'implémentation, principalement dans l'industrie (Vallée de la Chimie, équipementiers), le biotech (Gerland, Lyonbiopôle), les services financiers Part-Dieu et les éditeurs logiciels Villeurbanne.",
+          "Lyon concentre une part croissante des missions d'implémentation, principalement dans l'industrie (Vallée de la Chimie, équipementiers), le biotech (Gerland, Lyonbiopôle), les services financiers Part-Dieu et les éditeurs logiciels Villeurbanne.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux lyonnais : alignement des équipes, accès aux données de production ou cliniques, validation des intégrations CRM/ERP/LIMS.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Lyon : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier.",
@@ -516,7 +516,7 @@ export const LYON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions lyonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions lyonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -995,7 +995,7 @@ export const LYON_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans la Métropole de Lyon ?",
-      a: "Oui. Plusieurs de nos références sont des entreprises lyonnaises ou implantées dans la Métropole : ETI industrie Vallée de la Chimie, PME biotech Gerland, éditeur logiciel Villeurbanne, cabinet conseil Part-Dieu. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par ville.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Lyon pour une mission IA ?",

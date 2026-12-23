@@ -49,7 +49,7 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à La Ville-aux-Dames et est de Tours ?",
-      a: "Oui, Axion-IA.com intervient à La Ville-aux-Dames et tout l'est de Tours Métropole (Saint-Pierre-des-Corps, Montlouis-sur-Loire, Saint-Avertin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à La Ville-aux-Dames et tout l'est de Tours Métropole (Saint-Pierre-des-Corps, Montlouis-sur-Loire, Saint-Avertin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services pour les TPE et PME de la ZA des Granges ?",
@@ -61,7 +61,7 @@ export const LA_VILLE_AUX_DAMES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Ville-aux-Dames ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
     {
       q: "Respectez-vous le RGPD lors de vos interventions ?",

@@ -9,12 +9,12 @@
  * (note >= 70, BARRIERE_NOTE_DEPUIS, ressemblance) restent appliquées ailleurs, inchangées.
  */
 
-import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { couvertureFaits } from "../fact-check/couverture-faits";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
 } from "../fact-check/fact-check-claude-drapeau";
-import { texteVerifie, verifierPorteSansTolerance } from "../plan-365/publication-auto";
+import { texteVerifie, verifierPorteSansCritereTolere } from "../plan-365/publication-auto";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 
 const TYPES_ARTICLE: ReadonlySet<string> = new Set([
@@ -38,7 +38,6 @@ export function doubleConditionArticleVerifiee(args: {
   if (!TYPES_ARTICLE.has(args.contentType)) return false;
   if (!factCheckClaudeActif(args.contentType, args.env)) return false;
   if (!factCheckClaudePasse(args.output)) return false;
-  const nb = extractClaims(texteVerifie(args.output)).length;
-  if (nb <= 0 || nb >= MAX_CLAIMS_PER_ARTICLE) return false;
-  return verifierPorteSansTolerance(args.porte).autorise;
+  if (!couvertureFaits(args.output, texteVerifie(args.output)).couvert) return false;
+  return verifierPorteSansCritereTolere(args.porte).autorise;
 }

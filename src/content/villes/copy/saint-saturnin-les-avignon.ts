@@ -49,7 +49,7 @@ export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Saturnin-lès-Avignon et dans le Grand Avignon ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Saturnin-lès-Avignon et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Vedène, Sorgues). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Saint-Saturnin-lès-Avignon et dans toute l'agglomération du Grand Avignon (Avignon, Le Pontet, Morières-lès-Avignon, Vedène, Sorgues). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les TPE artisans et professions libérales ?",
@@ -65,7 +65,7 @@ export const SAINT_SATURNIN_LES_AVIGNON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Saturnin-lès-Avignon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier, cabinet ou commerce.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier, cabinet ou commerce.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LOUDUN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Loudun et nord Vienne ?",
-      a: "Oui, Axion-IA.com intervient à Loudun et tout le Loudunais / nord Vienne (Monts-sur-Guesnes, Trois-Moutiers, Richelieu à proximité). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Loudun et tout le Loudunais / nord Vienne (Monts-sur-Guesnes, Trois-Moutiers, Richelieu à proximité). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du Loudunais ?",
@@ -65,7 +65,7 @@ export const LOUDUN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Loudun ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

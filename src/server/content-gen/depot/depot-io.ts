@@ -18,9 +18,13 @@ import { checkDedup, checkOutlineDedup } from "../quality/dedup-guard";
 import { checkDoctrine, financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
+import { lireAutresPages } from "../plan-365/controle-doublon-io";
 import { selectHeroImage } from "../images/select-hero-image";
+import { altHeroFrancais } from "../images/alt-hero-francais";
+import { altImageDescriptif } from "../chaine/branchement/alt-image-io";
 import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
+import { CLE_AFFIRMATIONS_VERIFIEES } from "../fact-check/couverture-faits";
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
 import {
@@ -79,6 +83,7 @@ export function creerPortsDepot(): PortsDepot {
       });
       return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
     },
+    autresPages: lireAutresPages,
     doublonJobs: async (titre, motCle, excludeJobId) => {
       const r = await checkDedup({
         title: titre,
@@ -96,7 +101,7 @@ export function creerPortsDepot(): PortsDepot {
         articleProcheId: r.matchedArticleId ?? null,
       };
     },
-    poserCouverture: async (cle, { motCle, contentType }) => {
+    poserCouverture: async (cle, { motCle, contentType, titre }) => {
       try {
         const job = await prisma.contentGenJob.findUnique({
           where: { idempotencyKey: cle },
@@ -110,11 +115,21 @@ export function creerPortsDepot(): PortsDepot {
           primaryKeyword: motCle,
         });
         if (!hero) return null;
+        // Lot 10D : alt descriptif en français ; repli sur l'alt du fournisseur, jamais bloquant.
+        const altHero = await altImageDescriptif({
+          altActuel: altHeroFrancais(hero.alt, {
+            primaryKeyword: motCle,
+            ...(titre ? { titre } : {}),
+          }),
+          ...(titre ? { titre } : {}),
+          jobId: job.id,
+          contentType,
+        });
         await fusionnerSortie(job.id, (sortie) => ({
           ...sortie,
           heroImageAssetId: hero.assetId,
           heroImageFilePath: hero.url,
-          heroImageAlt: hero.alt,
+          heroImageAlt: altHero,
           heroImageSource: hero.source,
           heroImagePhotographerName: hero.photographerName,
           heroImagePhotographerUrl: hero.photographerUrl,
@@ -272,6 +287,7 @@ const CLES_VERDICT = [
   "coutFactCheckUsd",
   "barrieresRelecture",
   MARQUEUR_FACT_CHECK_CLAUDE,
+  CLE_AFFIRMATIONS_VERIFIEES,
   "verificationDepot",
 ] as const;
 

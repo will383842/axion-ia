@@ -227,6 +227,27 @@ export type EmailJobName =
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
   | "apporteur-demande-via-page"
+  // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs (interrupteurs éteints) ; aucun repli sûr.
+  | "garde-collaborateur-arrivee"
+  | "garde-collaborateur-rappel"
+  | "garde-collaborateur-reprise"
+  | "garde-collaborateur-creneau"
+  | "garde-collaborateur-derogation"
+  | "garde-collaborateur-annulee"
+  | "garde-client-temoin"
+  | "garde-client-message"
+  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker AVANT leurs émetteurs ; aucun repli sûr (charge `v: 1` exigée).
+  | "demande-appel-offre"
+  | "demande-appel-rappel-offre"
+  | "demande-appel-coordonnees"
+  | "demande-appel-rappeler"
+  | "demande-appel-delai-fini"
+  | "demande-appel-reservee"
+  | "demande-appel-reponse"
+  | "demande-appel-attribuee"
+  | "demande-appel-question-declaration"
+  | "demande-appel-decision-declaration"
+  | "demande-appel-client-essai"
   | "entreprise-demande-page-relance"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"
@@ -256,6 +277,9 @@ export type EmailJobName =
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
+  | "apporteur-avenant-appel-enregistre"
+  // Examen d'appel « non retenu » : nom propre, SANS `gabaritRepli` (un worker plus ancien ne rend jamais le texte générique).
+  | "apporteur-examen-appel-non-retenu"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"
@@ -563,9 +587,17 @@ export interface SiteRouteGscJobData {
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 
-export interface EquipeTextesJobData {
+export interface EquipeTextesTacheClassique {
   readonly tache: string;
   readonly ameliorationId: string;
   /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
   readonly examenId?: string;
 }
+
+/** Fiche locale par département : le code seul (aucun nom, aucune personne). Pas d'`ameliorationId`. */
+export interface EquipeTextesFicheDepartement {
+  readonly tache: "fiche_departement";
+  readonly codeDepartement: string;
+}
+
+export type EquipeTextesJobData = EquipeTextesTacheClassique | EquipeTextesFicheDepartement;

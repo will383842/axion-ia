@@ -12,6 +12,7 @@
  * Le fournisseur est injectable (`generer`) : aucun appel réseau dans les tests.
  */
 
+import { LONGUEUR_TITRE } from "../shared/titre-unique";
 import { z } from "zod";
 import {
   equipeEditorialeActive,
@@ -32,8 +33,8 @@ import {
 
 export { PASSAGE_MOTS_MAX, PASSAGE_MOTS_MIN, PASSAGES_CITABLES_MIN };
 
-export const META_TITRE_MIN = 40;
-export const META_TITRE_MAX = 49;
+export const META_TITRE_MIN = LONGUEUR_TITRE.metaTitle.min;
+export const META_TITRE_MAX = LONGUEUR_TITRE.metaTitle.max;
 export const META_DESCRIPTION_MIN = 140;
 export const META_DESCRIPTION_MAX = 160;
 export const FAQ_MIN = 6;

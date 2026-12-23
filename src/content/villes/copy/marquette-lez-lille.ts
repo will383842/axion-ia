@@ -49,11 +49,11 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Marquette-lez-Lille et dans le nord lillois ?",
-      a: "Oui, Axion-IA.com intervient à Marquette-lez-Lille et dans tout le nord de la Métropole Européenne de Lille (Saint-André-lez-Lille, Lambersart, La Madeleine, Wambrechies). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Marquette-lez-Lille et dans tout le nord de la Métropole Européenne de Lille (Saint-André-lez-Lille, Lambersart, La Madeleine, Wambrechies). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marquette-lez-Lille  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marquette-lez-Lille souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Marquette-lez-Lille souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Marquette-lez-Lille ?",
@@ -65,7 +65,7 @@ export const MARQUETTE_LEZ_LILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Marquette-lez-Lille ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Marquette-lez-Lille fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
+      a: "Nous intervenons partout en France, dans vos locaux. Marquette-lez-Lille fait partie de la MEL. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

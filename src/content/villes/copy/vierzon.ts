@@ -230,7 +230,7 @@ export const VIERZON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vierzon et dans le Cher ?",
-      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vierzon et du nord du Cher. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Vierzon et du nord du Cher. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et mécaniques vierzonnaises ?",
@@ -246,7 +246,7 @@ export const VIERZON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vierzon ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Vierzon, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vierzon, comme partout en France.",
     },
   ],
 };

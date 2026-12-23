@@ -65,7 +65,7 @@ export const PLOUFRAGAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ploufragan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

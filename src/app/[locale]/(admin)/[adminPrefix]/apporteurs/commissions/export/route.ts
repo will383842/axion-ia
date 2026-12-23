@@ -12,6 +12,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/auth";
 import { exportDas2 } from "@/features/apporteurs-reseau/commissions";
+import { anneeDas2Permise } from "@/features/apporteurs-reseau/annees-das2";
 import { peutEngager } from "@/server/auth/habilitations";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
@@ -30,7 +31,7 @@ export async function GET(
 
   const brut = req.nextUrl.searchParams.get("annee") ?? "";
   const annee = /^\d{4}$/.test(brut) ? Number(brut) : new Date().getUTCFullYear();
-  if (annee < 2026 || annee > 2100) return new NextResponse("Année invalide.", { status: 400 });
+  if (!anneeDas2Permise(annee)) return new NextResponse("Année invalide.", { status: 400 });
 
   const csv = await exportDas2(annee);
   return new NextResponse(csv, {

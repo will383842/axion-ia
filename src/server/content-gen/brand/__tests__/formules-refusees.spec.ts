@@ -13,8 +13,24 @@ describe("formules refusées", () => {
       "<p>Rien n’engage la suite, et le patron gagne du temps perdu.</p>",
     );
     expect(r.map((x) => x.formule.formule).sort()).toEqual(
-      ["patron", "rien n'engage la suite", "temps perdu"].sort(),
+      ["patron", "rien n'engage la suite"].sort(),
     );
+  });
+
+  it("« temps perdu » seul est permis (20/12), l'angle administratif reste refusé", () => {
+    expect(formulesRefuseesTrouvees("Du temps perdu sur la saisie.")).toEqual([]);
+    expect(formulesRefuseesTrouvees("rendre du temps")).toEqual([]);
+    const r = formulesRefuseesTrouvees("Le temps perdu en tâches administratives.");
+    expect(r.map((x) => x.formule.formule)).toEqual(["temps perdu en tâches administratives"]);
+  });
+
+  it("refuse « interlocuteur unique » et « heures perdues » (22/12)", () => {
+    const r = formulesRefuseesTrouvees("<p>Un interlocuteur unique, sans heures perdues.</p>");
+    expect(r.map((x) => x.formule.formule).sort()).toEqual(
+      ["heures perdues", "interlocuteur unique"].sort(),
+    );
+    expect(CONSIGNE_FORMULES_REFUSEES).toContain("interlocuteur unique");
+    expect(CONSIGNE_FORMULES_REFUSEES).toContain("heures perdues");
   });
 
   it("ne confond pas un mot qui contient « patron » (patronat)", () => {

@@ -9,18 +9,18 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
   pitchEn:
     "La Garenne-Colombes (92) est une commune résidentielle et tertiaire des Hauts-de-Seine, collée à La Défense et Courbevoie. Son tissu est dense en TPE de services, indépendants, cabinets (conseil, comptabilité, droit), commerces de proximité et PME tournées vers les grands comptes voisins. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME garennoises, plus marginalement les ETI, pour transformer un quotidien administratif chargé en flux automatisés et fiables.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Garenne-Colombes (92). Nous accompagnons en priorité les TPE — cabinets de conseil, experts-comptables, professions libérales, commerçants, indépendants — puis les PME de services, et plus marginalement les ETI. Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
   seoHook: "tertiaire & services proche La Défense",
   ecosystemFr:
     "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA.com y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
   ecosystemEn:
     "La Garenne-Colombes vit dans l'orbite immédiate de La Défense, premier quartier d'affaires européen. Son économie locale repose sur les TPE de services (conseil, comptabilité, droit, communication), les indépendants en télétravail, les commerces de centre-ville et les PME sous-traitantes des grands comptes voisins. Ce profil tertiaire génère un volume élevé de tâches répétitives — propositions commerciales, facturation, suivi client, veille — directement adressables par l'IA. Axion-IA.com y privilégie les TPE et PME, là où un gain de quelques heures par semaine change réellement la donne, l'ETI restant minoritaire dans ce tissu.",
   distancesFr:
-    "Gare de La Garenne-Colombes (ligne L Saint-Lazare) à 9 min de Paris-Saint-Lazare. La Défense à 10 min en transilien ou tramway T2. Aéroport Paris-Charles-de-Gaulle à 30 km, Paris-Orly à 25 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Gare de La Garenne-Colombes (ligne L Saint-Lazare) à 9 min de Paris-Saint-Lazare. La Défense à 10 min en transilien ou tramway T2. Aéroport Paris-Charles-de-Gaulle à 30 km, Paris-Orly à 25 km. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Gare de La Garenne-Colombes (ligne L Saint-Lazare) à 9 min de Paris-Saint-Lazare. La Défense à 10 min en transilien ou tramway T2. Aéroport Paris-Charles-de-Gaulle à 30 km, Paris-Orly à 25 km. Nous intervenons partout en France, sur place ou à distance.",
+    "Gare de La Garenne-Colombes (ligne L Saint-Lazare) à 9 min de Paris-Saint-Lazare. La Défense à 10 min en transilien ou tramway T2. Aéroport Paris-Charles-de-Gaulle à 30 km, Paris-Orly à 25 km. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Conseil de gestion et stratégie",
     "Activités comptables et juridiques",
@@ -230,7 +230,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Comment se déroule une mission à La Garenne-Colombes ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à La Garenne-Colombes, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Garenne-Colombes, comme partout en France.",
     },
     {
       q: "Travaillez-vous avec les TPE et indépendants garennois ?",
@@ -250,7 +250,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
     },
     {
       q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",
-      a: "Non. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Non. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

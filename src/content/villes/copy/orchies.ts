@@ -49,7 +49,7 @@ export const ORCHIES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Orchies et dans la Pévèle ?",
-      a: "Oui, Axion-IA.com intervient à Orchies et dans tout le Pévèle Carembault (Templeuve, Cysoing, Pont-à-Marcq, Mons-en-Pévèle). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Orchies et dans tout le Pévèle Carembault (Templeuve, Cysoing, Pont-à-Marcq, Mons-en-Pévèle). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous la filière chicorée à Orchies ?",
@@ -65,7 +65,7 @@ export const ORCHIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Orchies ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre exploitation, unité de transformation, commerce ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre exploitation, unité de transformation, commerce ou en visio.",
     },
   ],
 };

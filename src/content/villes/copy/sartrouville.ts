@@ -31,8 +31,8 @@ export const SARTROUVILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
-      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, livré sous 5 jours ouvrés.",
+      fr: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Sartrouville : diagnostic pour TPE commerçants, PME services et BTP, professions libérales et acteurs logistique de la Boucle de Seine. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Sartrouville : ateliers adaptés aux commerces centre-ville, artisans BTP, PME services et cabinets libéraux. Vos équipes repartent autonomes sur outils IA métier.",
@@ -141,7 +141,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           "Sartrouville's fabric is dominated by precision industrial subcontracting at Le Prunay (electronics, mechanics, metalworking, plastics, aeronautics/automotive/aerospace prototypes and series): these workshops need technical quote configurators, order-tracking portals and structured product catalogues, not decorative showcases.",
           "Les Perriers concentrate cosmetics, industrial design and wholesale trade — a manufacturer like Académie Scientifique de Beauté or a fastener distributor like Fontana Fasteners has B2B e-commerce needs (per-client pricing, technical references, safety sheets) that we handle on the main CMS platforms and in headless setups.",
           "Les Sureaux host digital and business-services activities tied to the As'tech and NextMove competitiveness clusters: these firms expect SaaS platforms and AI integrations (semantic search, agents) that match their technical demands.",
-          "The Urban Free Zone (ZFU) and the Sartrouville business incubator feed a steady stream of young SMEs and freelancers: we deliver scalable sites and SaaS MVPs sized for a structure that starts small then grows. Axion-IA.com works anywhere in France, on site or remotely, including in Sartrouville.",
+          "The Urban Free Zone (ZFU) and the Sartrouville business incubator feed a steady stream of young SMEs and freelancers: we deliver scalable sites and SaaS MVPs sized for a structure that starts small then grows. Axion-IA.com works at your premises anywhere in France, including in Sartrouville.",
         ],
         methodology: [
           {
@@ -235,7 +235,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sartrouville ?",
-      a: "L'Audit sur place est livré sous 5 jours ouvrés après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
+      a: "L'audit sur place donne lieu à un rapport écrit après validation de la demande. Les interventions sur site sont planifiables sous 2 à 3 semaines selon nos disponibilités.",
     },
     {
       q: "Accompagnez-vous les artisans BTP et commerçants de Sartrouville ?",

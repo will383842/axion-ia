@@ -49,7 +49,7 @@ export const VERGEZE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Vergèze et en Vaunage ?",
-      a: "Oui, Axion-IA.com intervient à Vergèze et dans toute la Vaunage (Calvisson, Congénies, Beauvoisin, Aimargues). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Vergèze et dans toute la Vaunage (Calvisson, Congénies, Beauvoisin, Aimargues). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les sous-traitants industriels ?",

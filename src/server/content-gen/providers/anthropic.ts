@@ -31,6 +31,7 @@ import {
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
 import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { exigerReservationSiPlafonne } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { redis } from "@/lib/redis";
 import { appelerAvecRotationCles, creerEtatCles, listerCles, type EnvCles } from "./anthropic-keys";
@@ -115,6 +116,11 @@ const HAIKU_5_5_HAUTE = {
   cacheRead: 0.05 / 1_000_000,
   cacheWrite: 0.625 / 1_000_000,
 } as const;
+
+/** Vrai si le modèle a un prix CONNU dans la grille (`computeCost` replie sinon sur Sonnet 4.6). */
+export function modeleAvecPrixConnu(model: string): boolean {
+  return Boolean(PRICING[model]) || model.startsWith("claude-haiku-5-5");
+}
 
 /** Exporté pour les tests. Lève si le prix du modèle est explicitement inconnu. */
 /** Prix inconnu : entrée `null` OU toute variante (datée) de Haiku 5.5. */
@@ -400,6 +406,8 @@ export const anthropicProvider: IProvider = {
     // Avec réservation, le plafond a déjà été vérifié ET débité par `reserverCout` :
     // ne pas le revérifier ici (ce serait compter deux fois la marge d'estimation).
     if (!reservationId) {
+      // Un job qui porte un plafond (jobs de campagne : 3 $) exige une réservation atomique.
+      await exigerReservationSiPlafonne(req.jobId, reservationId, "anthropic");
       await assertCostCapAvailable("anthropic", 0.15);
     }
 

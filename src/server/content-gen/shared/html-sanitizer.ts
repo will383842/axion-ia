@@ -105,6 +105,8 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeContentGenHtml(html: string): string {
   if (typeof html !== "string") return "";
+  // Au rendu, la balise H1 tombe (FORBID_TAGS) mais son texte reste : un contenu déjà publié ne
+  // perd rien. Le retrait AVEC le texte se fait à la génération (`sanitizeContentGenHtmlSansH1`).
   const sanitized = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
@@ -192,4 +194,13 @@ function ensureExternalLinkRel(html: string): string {
       : `${attrs} rel="${relValue}"`;
     return `<a${newAttrs}>`;
   });
+}
+
+/** Comme `sanitizeContentGenHtml`, mais retire aussi les H1 du modèle avec leur texte. */
+export function sanitizeContentGenHtmlSansH1(html: string): string {
+  if (typeof html !== "string") return "";
+  // Génération seulement : un H1 du modèle est retiré AVEC son texte (le garder en clair doublerait
+  // le titre de la page). Au RENDU on garde `sanitizeContentGenHtml`, qui conserve le texte d'un H1
+  // déjà publié ou d'une offre d'emploi saisie en admin.
+  return sanitizeContentGenHtml(html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, ""));
 }

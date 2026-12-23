@@ -51,10 +51,21 @@ function workflows(): ReadonlyArray<{ nom: string; contenu: string }> {
     .map((f) => ({ nom: f, contenu: readFileSync(join(DOSSIER, f), "utf8") }));
 }
 
+/**
+ * Seule exception : le filet du robot de codage (claude-credit-api.yml) pousse
+ * le travail non poussé d'un run sur une branche NEUVE `sauvetage/run-…`,
+ * jamais sur main ni sur une branche protégée. Le motif exige ce préfixe exact.
+ */
+const EST_PUSH_DE_SAUVETAGE = /git\s+push\s+-q\s+origin\s+"HEAD:refs\/heads\/sauvetage\/run-/;
+
 describe("workflows GitHub Actions", () => {
   it("🔴 aucun ne fait `git push` — la protection de branche le refuserait", () => {
     const fautifs = workflows()
-      .filter((w) => lignesExecutables(w.contenu).some((l) => /(^|[;&|\s])git\s+push\b/.test(l)))
+      .filter((w) =>
+        lignesExecutables(w.contenu).some(
+          (l) => /(^|[;&|\s])git\s+push\b/.test(l) && !EST_PUSH_DE_SAUVETAGE.test(l),
+        ),
+      )
       .map((w) => w.nom);
 
     expect(fautifs).toEqual([]);

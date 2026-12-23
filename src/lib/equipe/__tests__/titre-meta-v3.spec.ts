@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   contientInterditV3,
+  META_BESOIN_MAX,
+  META_BESOIN_MIN,
   META_V3_MAX,
   META_V3_MIN,
+  metaBesoinVilleV3,
   metaSeoV3,
   titreSeoV3,
   TITRE_V3_MAX,
@@ -146,6 +149,28 @@ describe("metaSeoV3", () => {
     }
     expect(contientInterditV3("Un prix gratuit")).toBe(true);
     expect(contientInterditV3("Axion-IA")).toBe(false);
+  });
+  it("la méta « besoin + ville » ne promet plus de prise en charge ; elle cite la Journée IA, la formation et l'intégration", () => {
+    const toutes: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      for (const [ville, dep] of LIEUX) {
+        toutes.push(
+          metaBesoinVilleV3({
+            slug: `personne-${i}`,
+            nom: PRENOMS[i % PRENOMS.length]!,
+            ville,
+            departement: dep,
+            depuis: i % 2 === 0 ? "collaboratrice d'Axion-IA.com depuis décembre 2026" : "",
+          } as never),
+        );
+      }
+    }
+    for (const m of toutes) {
+      expect(m).not.toContain("prend ensuite en charge");
+      expect(m.length).toBeGreaterThanOrEqual(META_BESOIN_MIN);
+      expect(m.length).toBeLessThanOrEqual(META_BESOIN_MAX);
+    }
+    expect(toutes.every((m) => /Journée IA/.test(m) && /intégration/.test(m))).toBe(true);
   });
   it("Grenoble n'apparaît jamais ; un métier interdit est écarté", () => {
     const g = {

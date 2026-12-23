@@ -38,7 +38,11 @@ const presentation: Record<string, unknown> = {
 };
 vi.mock("@/features/apporteurs-reseau/presentations", () => ({
   compterParOnglet: async () => ({ "a-traiter": 0, protegees: 0, toutes: 1 }),
-  lirePresentations: async () => [presentation],
+  lirePresentationsPage: async () => ({
+    lignes: [presentation],
+    suite: false,
+    curseurSuivant: null,
+  }),
   lireApporteursSignes: async () => [],
   lireSignalements: async () => [],
   libelleSignalement: () => "",
@@ -47,6 +51,9 @@ vi.mock("@/features/apporteurs-reseau/presentations", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/fenetre-page", () => ({
   lireFenetrePage: async () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/reception-appel", () => ({
+  lireReceptionAppel: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: async () => new Map(),

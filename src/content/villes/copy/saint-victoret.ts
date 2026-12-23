@@ -65,7 +65,7 @@ export const SAINT_VICTORET_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Victoret ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

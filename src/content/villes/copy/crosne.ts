@@ -49,7 +49,7 @@ export const CROSNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Crosne et dans l'est de l'Essonne ?",
-      a: "Oui, Axion-IA.com intervient à Crosne et dans tout l'est de l'Essonne (Yerres, Brunoy, Montgeron, Vigneux-sur-Seine, Draveil). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Crosne et dans tout l'est de l'Essonne (Yerres, Brunoy, Montgeron, Vigneux-sur-Seine, Draveil). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans crosnois ?",
@@ -65,7 +65,7 @@ export const CROSNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Crosne ?",
-      a: "Après un premier échange de cadrage, nous intervenons sur place à Crosne, comme partout en France, ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Crosne, comme partout en France.",
     },
   ],
 };

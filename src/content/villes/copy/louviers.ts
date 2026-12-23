@@ -49,7 +49,7 @@ export const LOUVIERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Louviers et dans l'agglomération Seine-Eure ?",
-      a: "Oui, Axion-IA.com intervient à Louviers et dans toute l'agglomération Seine-Eure (Val-de-Reuil, Pont-de-l'Arche, Acquigny, Gaillon). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Louviers et dans toute l'agglomération Seine-Eure (Val-de-Reuil, Pont-de-l'Arche, Acquigny, Gaillon). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et agroalimentaires de l'Eure ?",
@@ -65,7 +65,7 @@ export const LOUVIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Louviers ?",
-      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
+      a: "Nous intervenons partout en France, dans vos locaux. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

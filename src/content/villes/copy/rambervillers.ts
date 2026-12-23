@@ -65,7 +65,7 @@ export const RAMBERVILLERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Rambervillers ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

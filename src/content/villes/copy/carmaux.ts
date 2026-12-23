@@ -49,7 +49,7 @@ export const CARMAUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Carmaux ?",
-      a: "Oui, Axion-IA.com intervient à Carmaux et dans tout le Carmausin (Blaye-les-Mines, Saint-Benoît-de-Carmaux, Cagnac-les-Mines). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Carmaux et dans tout le Carmausin (Blaye-les-Mines, Saint-Benoît-de-Carmaux, Cagnac-les-Mines). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Carmaux ?",

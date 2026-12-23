@@ -49,7 +49,7 @@ export const BOURBOURG_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il a Bourbourg et en Flandre maritime ?",
-      a: "Oui, Axion-IA.com intervient a Bourbourg et dans toute la Flandre maritime (Dunkerque, Gravelines, Saint-Omer, Calais). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient a Bourbourg et dans toute la Flandre maritime (Dunkerque, Gravelines, Saint-Omer, Calais). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels services IA pour les PME industrielles du Dunkerquois ?",

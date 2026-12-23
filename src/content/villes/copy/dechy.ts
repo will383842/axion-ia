@@ -49,7 +49,7 @@ export const DECHY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Dechy et dans le Douaisis ?",
-      a: "Oui, Axion-IA.com intervient à Dechy et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Dechy et toute l'agglomération du Douaisis (Douai, Sin-le-Noble, Flers-en-Escrebieux, Lambres-lez-Douai). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les PME de la zone industrielle Dorignies ?",

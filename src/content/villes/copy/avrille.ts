@@ -18,9 +18,9 @@ export const AVRILLE_COPY: VilleCopy = {
   ecosystemEn:
     "Avrillé bénéficie de sa proximité avec Angers tout en conservant un cadre résidentiel attractif. Zones d'activités tertiaires, pôle santé, commerces de centre-ville et grandes enseignes. PME conseil, professions libérales et services à la personne constituent l'ossature économique.",
   distancesFr:
-    "Avrillé est limitrophe d'Angers, dans le Maine-et-Loire. Axion IA intervient partout en France, sur site ou à distance, y compris à Avrillé.",
+    "Avrillé est limitrophe d'Angers, dans le Maine-et-Loire. Axion IA intervient partout en France, dans vos locaux, y compris à Avrillé.",
   distancesEn:
-    "Avrillé borders Angers, in the Maine-et-Loire. Axion-IA.com works anywhere in France, on site or remotely, including in Avrillé.",
+    "Avrillé borders Angers, in the Maine-et-Loire. Axion-IA.com works at your premises anywhere in France, including in Avrillé.",
   topSectorsNaf: [
     "Services aux entreprises & conseil",
     "Professions de santé & libérales",
@@ -30,8 +30,8 @@ export const AVRILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Avrillé : diagnostic adapté aux PME tertiaires, professions libérales et commerces du nord angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Avrillé : formations pratiques pour cabinets, commerces et PME services. Ateliers adaptés aux équipes tertiaires du bassin nord-angevin.",
@@ -65,7 +65,7 @@ export const AVRILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Avrillé ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Avrillé. Diagnostic initial, ateliers pratiques avec vos équipes, livraison d'outils IA configurés métier.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Avrillé. Diagnostic initial, ateliers pratiques avec vos équipes, livraison d'outils IA configurés métier.",
     },
   ],
 };

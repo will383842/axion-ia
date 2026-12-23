@@ -40,6 +40,7 @@ import {
   mm,
   themeMaquette,
   type Theme,
+  ContactAxion,
 } from "../fiche-pdf-primitives";
 import type { ModeleFiche } from "../modele-fiche";
 
@@ -870,6 +871,16 @@ export function ContactMaquette({
   tailleNom: [number, number];
   anneau?: boolean;
 }) {
+  if (m.sansApporteur)
+    return (
+      <ContactAxion
+        fp={fp}
+        hauteur={hauteur}
+        fond={t.contactFond}
+        disque={t.contactDisque}
+        idClip="clipContactMAxion"
+      />
+    );
   const W = mm(L + 2 * fp);
   const HH = mm(hauteur);
   const cote = geometrieQr(m.urlQr).cote;
@@ -1096,7 +1107,7 @@ export function PageMaquette({
         tailleNom={tailleNomContact}
         anneau={anneauQr}
       />
-      <Pied t={t} fp={fp} hauteur={hauteurPied} />
+      <Pied t={t} fp={fp} hauteur={hauteurPied} sansApporteur={m.sansApporteur} />
     </View>
   );
 }

@@ -113,6 +113,40 @@ describe("la page d'acceptation de l'avenant", () => {
     await expect(Page(params())).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
+  it("IMP-34 : « Ce qui change » en 3 lignes, en tête, avant les changements détaillés", async () => {
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("Ce qui change");
+    expect(t.indexOf("Ce qui change")).toBeLessThan(t.indexOf("Les changements"));
+    const html = renderToStaticMarkup(await Page(params()));
+    const bloc = /id="avenant-resume".*?<\/section>/s.exec(html)![0];
+    expect(bloc.match(/<li>/g)).toHaveLength(3);
+  });
+
+  it("IMP-34 : version 2.11 sans texte complet affichable : rien à accepter, ni cases ni bouton", async () => {
+    h.avenant = avenantPropose({ versionCible: "2.11" });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Bientôt disponible");
+    expect(t).not.toContain("CONTRAT-2.8-COMPLET");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).not.toContain("data-barre-avenant");
+  });
+
+  it("IMP-34 : après acceptation, la version est celle de l'avenant (phrase interpolée)", async () => {
+    h.avenant = avenantPropose({ statut: "accepte", versionCible: "2.11" });
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("La version 2.11 de votre contrat");
+    expect(t).not.toContain("${");
+  });
+
+  it("IMP-34 : version inconnue (9.9) : rien d'inventé, rien à accepter", async () => {
+    h.avenant = avenantPropose({ versionCible: "9.9" });
+    const html = renderToStaticMarkup(await Page(params()));
+    expect(html).not.toContain("avenant-resume");
+    expect(html).not.toContain('type="checkbox"');
+    expect(texte(html)).toContain("Bientôt disponible");
+  });
+
   it("avenant proposé : version signée, date, empreinte, changements, texte 2.8, cases", async () => {
     const html = renderToStaticMarkup(await Page(params()));
     const t = texte(html);
@@ -148,6 +182,18 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(t).toContain("vous indiquera par e-mail");
     expect(t).not.toContain("Elle prend effet le");
     expect(html).not.toContain('data-testid="acceptation"');
+  });
+
+  it("accepté : la date et l'heure (Paris) de l'acceptation sont dites ; absentes, rien n'est inventé", async () => {
+    h.avenant = avenantPropose({
+      statut: "accepte",
+      enregistreAt: null,
+      accepteAt: new Date("2026-12-21T10:15:00.000Z"),
+    });
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toMatch(/Vous l\S{1,6}avez accepté le 21 décembre 2026 à 11 h 15 \(heure de Paris\)/);
+    h.avenant = avenantPropose({ statut: "accepte", enregistreAt: null, accepteAt: null });
+    expect(texte(renderToStaticMarkup(await Page(params())))).not.toContain("accepté le");
   });
 
   it("enregistré : « acceptation enregistrée » et date d'effet, sans formulaire", async () => {

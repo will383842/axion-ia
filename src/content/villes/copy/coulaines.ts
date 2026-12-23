@@ -49,7 +49,7 @@ export const COULAINES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Coulaines et dans le nord du Mans ?",
-      a: "Oui, Axion-IA.com intervient à Coulaines et dans tout le nord de Le Mans Métropole (Saint-Pavace, Sargé-lès-le-Mans, Yvré-l'Évêque, Savigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Coulaines et dans tout le nord de Le Mans Métropole (Saint-Pavace, Sargé-lès-le-Mans, Yvré-l'Évêque, Savigné-l'Évêque). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les artisans et professions libérales de Coulaines ?",

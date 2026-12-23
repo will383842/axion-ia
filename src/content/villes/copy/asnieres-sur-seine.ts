@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
+    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des entreprises et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
   pitchEn:
-    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
+    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des entreprises et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
   directAnswerFr:
     "Axion-IA.com accompagne les entreprises d'Asnières-sur-Seine — du commerce de détail aux activités informatiques — avec une méthode structurée en trois temps : audit des processus, identification des chantiers prioritaires, implémentation outillée. La Zone d'activités des Hauts d'Asnières et la ZAC du Bac d'Asnières accueillent des structures pour lesquelles l'automatisation des tâches répétitives et la fiabilisation des données constituent des gains opérationnels directs.",
   directAnswerEn:
@@ -51,9 +51,9 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA.com conçoit pour ces TPE, PME et ETI asniéroises des sites web et plateformes SaaS augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail premium au e-commerce, en passant par les services financiers.",
+        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA.com conçoit pour ces entreprises et ETI asniéroises des sites web et plateformes SaaS augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail au e-commerce, en passant par les services financiers.",
         whyHere: [
-          "Asnières-sur-Seine combine un patrimoine de luxe artisanal unique (atelier Louis Vuitton rue de la Comète, ~200 artisans, Galerie/Musée) et une attente e-commerce premium : nous concevons des vitrines et configurateurs produits dignes de ce positionnement, avec recherche sémantique et recommandation IA.",
+          "Asnières-sur-Seine combine un patrimoine de luxe artisanal unique (atelier Louis Vuitton rue de la Comète, ~200 artisans, Galerie/Musée) et une attente e-commerce : nous concevons des vitrines et configurateurs produits dignes de ce positionnement, avec recherche sémantique et recommandation IA.",
           "Le tissu retail et grande distribution asniérois (commerce de détail dominant dans les créations d'entreprises) a besoin de sites marchands multi-CMS performants : nous livrons sur Shopify, WooCommerce, PrestaShop ou headless selon votre catalogue, hébergés en UE.",
           "La forte densité d'agences web, e-commerce et SEO et de sociétés de programmation (ex. BRAINWAVE) crée un marché de scale-ups digitales asniéroises qui veulent une plateforme SaaS IA-native : chatbot RAG, agents conversationnels, automatisations — code custom, zéro lock-in éditeur.",
           "La reconversion de la friche PSA Peugeot Citroën en campus tertiaire (ZAC PSA, Nexity, halle historique conservée) et les sièges services/finance (KPMG, agroalimentaire Lesieur) génèrent une demande de portails métier et d'outils internes IA, que nous intégrons à vos systèmes existants (CRM, ERP, PIM).",
@@ -113,7 +113,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Concevez-vous des sites e-commerce adaptés au positionnement luxe et premium d'Asnières-sur-Seine ?",
+            q: "Concevez-vous des sites e-commerce adaptés au positionnement luxe et d'Asnières-sur-Seine ?",
             a: "Oui. Asnières est le berceau de Louis Vuitton (atelier Haute Maroquinerie rue de la Comète depuis 1859) et le standard d'exigence visuelle y est élevé. Nous concevons des vitrines et boutiques en ligne haut de gamme — configurateurs produits, gestion de commandes spéciales, recherche sémantique et recommandation IA — sur Shopify, WooCommerce, PrestaShop ou en headless sur mesure, avec un travail UX/UI et mobile poussé. Hébergement UE/RGPD.",
           },
           {
@@ -137,9 +137,9 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA.com : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
       },
       en: {
-        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Asnières micro-businesses, SMEs and mid-caps, on site at your offices along the Seine — from premium retail to e-commerce and financial services.",
+        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Asnières micro-businesses, SMEs and mid-caps, on site at your offices along the Seine — from retail to e-commerce and financial services.",
         whyHere: [
-          "Asnières-sur-Seine combines a unique artisanal luxury heritage (Louis Vuitton workshop on rue de la Comète, ~200 artisans, Galerie/Museum) with premium e-commerce expectations: we build storefronts and product configurators worthy of that positioning, with semantic search and AI recommendation.",
+          "Asnières-sur-Seine combines a unique artisanal luxury heritage (Louis Vuitton workshop on rue de la Comète, ~200 artisans, Galerie/Museum) with e-commerce expectations: we build storefronts and product configurators worthy of that positioning, with semantic search and AI recommendation.",
           "The Asnières retail and large-distribution fabric (retail is the dominant sector in new business creations) needs high-performance multi-CMS commerce sites: we deliver on Shopify, WooCommerce, PrestaShop or headless depending on your catalogue, hosted in the EU.",
           "The high density of web, e-commerce and SEO agencies and programming companies (e.g. BRAINWAVE) creates a market of Asnières digital scale-ups wanting an AI-native SaaS platform: RAG chatbot, conversational agents, automations — custom code, zero vendor lock-in.",
           "The reconversion of the former PSA Peugeot Citroën brownfield into a tertiary campus (ZAC PSA, Nexity, historic hall preserved) and the services/finance HQs (KPMG, food manufacturer Lesieur) generate demand for business portals and internal AI tools, which we integrate into your existing systems (CRM, ERP, PIM).",
@@ -199,7 +199,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Do you design e-commerce sites suited to the luxury and premium positioning of Asnières-sur-Seine?",
+            q: "Do you design e-commerce sites suited to the luxury and positioning of Asnières-sur-Seine?",
             a: "Yes. Asnières is the birthplace of Louis Vuitton (Haute Maroquinerie workshop on rue de la Comète since 1859) and the bar for visual quality is high. We build high-end storefronts and online shops — product configurators, special-order handling, semantic search and AI recommendation — on Shopify, WooCommerce, PrestaShop or custom headless, with strong UX/UI and mobile work. EU/GDPR hosting.",
           },
           {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -30,13 +31,18 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { metaAuditNiveau2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("audit-niveau", await metaAuditNiveau2027("strategique-eti"));
+  }
   const c = AUDIT_DETAIL_CONFIGS[TIER];
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: isFr ? "/audit/strategique-eti" : "/audit/strategic-eti",
     title: isFr
-      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA.com`
+      ? `Audit IA multi-sites : plan et règles communes · Axion-IA.com`
       : `Mid-cap Strategic AI audit · on request · Axion-IA.com`,
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-eti", en: "/audit/strategic-eti" },
@@ -47,6 +53,12 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { CorpsAuditNiveau2027 } = await import("../_v2027/CorpsNiveau");
+    return <CorpsAuditNiveau2027 cle="strategique-eti" />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -64,7 +76,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA ETI et grand groupe : plan et règles"
+      ? "Audit IA multi-sites : plan et règles communes"
       : "Mid-cap Strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,

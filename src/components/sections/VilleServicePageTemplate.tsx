@@ -9,6 +9,8 @@
 //     pages fabriquées à la demande, jamais au build (cf. `buildStaticParams`).
 
 import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -45,6 +47,7 @@ import {
   getEntryTier,
 } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { descriptionVilleService } from "@/components/sections/ville-service-description";
 import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
 
 // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will Option A
@@ -203,7 +206,30 @@ export function buildStaticParams(): Array<{ ville: string }> {
   return [];
 }
 
-export async function buildPageMetadata(
+/**
+ * Refonte 2027 (interrupteur `prestation-ville`, ÉTEINT) : version nouvelle seulement si la clé vaut « nouvelle », ou en
+ * aperçu admin. Jamais pour une ville hors maillage (sa page reste telle quelle). L'aperçu ne doit jamais casser la page
+ * publique : s'il ne peut pas être lu, on sert l'ancienne page.
+ */
+async function nouvelle2027(locale: string, villeSlug: string): Promise<boolean> {
+  if (!estCitableDansLeMaillage(villeSlug)) return false;
+  try {
+    return await pageNouvelle("prestation-ville", locale);
+  } catch {
+    return false;
+  }
+}
+
+export async function buildPageMetadata(service: ServiceKey, props: PageProps): Promise<Metadata> {
+  const ancien = await buildPageMetadataAncien(service, props);
+  const { locale, ville: villeSlug } = await props.params;
+  const ville = getVille(villeSlug);
+  if (!ville || !(await nouvelle2027(locale, villeSlug))) return ancien;
+  const { metaPrestationVille } = await import("@/components/prestation-ville-2027/meta");
+  return avecApercu("prestation-ville", await metaPrestationVille(ville, service, ancien));
+}
+
+async function buildPageMetadataAncien(
   service: ServiceKey,
   { params }: PageProps,
 ): Promise<Metadata> {
@@ -226,11 +252,15 @@ export async function buildPageMetadata(
   const serviceCopy = getVilleServiceCopy(ville, service) as
     { fr: { hero: string }; en: { hero: string } } | undefined;
   const description = serviceCopy
-    ? isFr
-      ? serviceCopy.fr.hero.slice(0, 157) + (serviceCopy.fr.hero.length > 157 ? "…" : "")
-      : serviceCopy.en.hero.slice(0, 157) + (serviceCopy.en.hero.length > 157 ? "…" : "")
+    ? descriptionVilleService({
+        serviceName: isFr ? meta.nameFr : meta.nameEn,
+        villeName: ville.nameFr,
+        departement: ville.departementLabel ?? ville.departement,
+        hero: isFr ? serviceCopy.fr.hero : serviceCopy.en.hero,
+        isFr,
+      })
     : isFr
-      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
+      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis écrit, calendrier en temps réel, vous gardez la main sur vos données.`
       : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
@@ -317,6 +347,17 @@ export async function renderVilleServicePage({
       label: isFr ? `${meta.nameFr} à ${ville.nameFr}` : `${meta.nameEn} in ${ville.nameFr}`,
     },
   ];
+
+  // ---- Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé. ----
+  // Une commune satellite de sites-web garde sa redirection vers la ville-hub (décision inchangée).
+  if (
+    (await nouvelle2027(locale, ville.slug)) &&
+    !(service === "sites-web-augmentes" && !hasCopy && nearestHubSlugWithCopy(ville, service))
+  ) {
+    const { CorpsPrestationVille2027 } =
+      await import("@/components/prestation-ville-2027/CorpsPrestationVille");
+    return <CorpsPrestationVille2027 ville={ville} famille={service} />;
+  }
 
   // ---- VILLE-SATELLITE (sans copy) → redirection vers le hub ----
   // Modèle hub-and-spoke (Will 2026-06-04) : pas de page maigre « faible valeur ».
@@ -802,8 +843,8 @@ export async function renderVilleServicePage({
         description={
           isSitesWeb
             ? isFr
-              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis ferme à partir de 24-48 h selon la complexité du projet. Code et données à vous.`
-              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a firm quote from 24-48 h depending on project complexity. Code and data yours.`
+              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit, délai précisé au devis. Code et données à vous.`
+              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote, timeline set out in the quote. Code and data yours.`
             : isFr
               ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
               : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`

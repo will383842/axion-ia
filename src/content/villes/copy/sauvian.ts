@@ -49,7 +49,7 @@ export const SAUVIAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sauvian ?",
-      a: "Oui, Axion-IA.com intervient à Sauvian et dans toute l'agglomération biterroise (Béziers, Sérignan, Villeneuve-lès-Béziers, Servian). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sauvian et dans toute l'agglomération biterroise (Béziers, Sérignan, Villeneuve-lès-Béziers, Servian). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs ?",

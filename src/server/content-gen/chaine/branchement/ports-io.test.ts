@@ -1,16 +1,43 @@
 /** Lot L4 : parties testables sans base ni réseau des ports réels (conception § 6, tests 18, 19, 23). */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => true) }));
 vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
 vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
 vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
+vi.mock("../../porte-qualite-coupe-circuit-io", () => ({ lireVueCoupeCircuitIo: vi.fn() }));
+vi.mock("../../queue/plafond-jour", () => ({
+  depenseDuJourParisUsd: vi.fn(),
+  plafondJourUsd: vi.fn(),
+  plafondJourUsdEffectif: vi.fn(async () => 15),
+  verifierPlafondJour: vi.fn(),
+}));
 
+vi.mock("../roles/pages-reelles", async (orig) => ({
+  ...(await orig<typeof import("../roles/pages-reelles")>()),
+  pagesProchesDuTitre: vi.fn(() => []),
+}));
+
+import { pagesProchesDuTitre } from "../roles/pages-reelles";
+import { sendTelegram } from "@/lib/telegram";
+import { prisma } from "@/lib/prisma";
+import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
+import { HOTES_DEFAUT, hotesDepuisUrl } from "../roles/pages-reelles";
 import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
-import { adressePrivee, appelQuiReporte, briefPretDepuisJson, testerLienExterne } from "./ports-io";
+import {
+  MESSAGE_CARTE_INDISPONIBLE,
+  adressePrivee,
+  appelQuiReporte,
+  lireCarteOuReporter,
+  creerPortsChaine,
+  briefPretDepuisJson,
+  repriseDepuisJson,
+  testerLienExterne,
+} from "./ports-io";
 
 const requete = { role: "strateg", modele: "m", system: "s", user: "u", maxTokens: 1 } as never;
 
@@ -145,5 +172,200 @@ describe("testerLienExterne", () => {
     await expect(
       testerLienExterne("file:///etc/passwd", { resoudre: publique, requeter: vi.fn() }),
     ).rejects.toThrow();
+  });
+});
+
+describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => {
+  const article = { directAnswer: "R.", bodyHtml: "<h2>A</h2>", faq: [], h1DansSortieBrute: false };
+  const verdict = { versionPorte: "v1", verdict: "publiable", note: 90, criteres: [] };
+
+  it("relit l'article, le compteur de réécritures et le verdict", () => {
+    const r = repriseDepuisJson({
+      version: 1,
+      reprise: { version: 1, article, reecritures: 1, verdict },
+    });
+    expect(r).toMatchObject({ article, reecritures: 1, verdict });
+  });
+
+  it("une enveloppe de brief ancienne, sans reprise, rend null (compatible avec l'existant)", () => {
+    expect(repriseDepuisJson({ version: 1, brief: {}, structure: {} })).toBeNull();
+    expect(repriseDepuisJson(null)).toBeNull();
+  });
+
+  it("une reprise abîmée rend null : on repaie plutôt que de rejouer à moitié", () => {
+    expect(
+      repriseDepuisJson({
+        reprise: { version: 1, article: { ...article, bodyHtml: "" }, reecritures: 0 },
+      }),
+    ).toBeNull();
+    expect(repriseDepuisJson({ reprise: { version: 1, article, reecritures: -1 } })).toBeNull();
+    expect(repriseDepuisJson({ reprise: { version: 2, article, reecritures: 0 } })).toBeNull();
+  });
+
+  it("un verdict illisible est ignoré, l'article reste repris", () => {
+    const r = repriseDepuisJson({
+      reprise: { version: 1, article, reecritures: 0, verdict: { note: "x" } },
+    });
+    expect(r?.verdict).toBeUndefined();
+    expect(r?.article).toEqual(article);
+  });
+});
+
+describe("creerPortsChaine : deposerEnRelecture sur la voie API (C44)", () => {
+  const contenuMin = (relectureObligatoire: boolean) => ({ relectureObligatoire }) as never;
+  const brancher = () => {
+    const updateMany = vi.fn(async () => ({ count: 1 }));
+    const upsert = vi.fn(async () => ({}));
+    Object.assign(prisma as object, {
+      contenuBrief: { updateMany },
+      reviewQueue: { upsert },
+    });
+    return { updateMany, upsert };
+  };
+
+  it("fond non corrigé : fiche en attente avec la note de relecture humaine", async () => {
+    const { updateMany, upsert } = brancher();
+    const ports = await creerPortsChaine("j-fond", "blog_article");
+    await ports.deposerEnRelecture(contenuMin(true));
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledWith({
+      where: { jobId: "j-fond" },
+      create: {
+        jobId: "j-fond",
+        status: "pending",
+        reviewNotes: "[C44] fond non corrigé, relecture humaine",
+      },
+      update: { reviewNotes: "[C44] fond non corrigé, relecture humaine" },
+    });
+  });
+
+  it("sinon : le brief est confirmé, aucune fiche posée ici", async () => {
+    const { updateMany, upsert } = brancher();
+    const ports = await creerPortsChaine("j-ok", "blog_article");
+    await ports.deposerEnRelecture(contenuMin(false));
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("creerPortsChaine : l'alerte de carte indisponible ne part qu'au premier usage de la carte", () => {
+  it("aucune alerte à la création ; une seule au premier appel, pas au second", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(warn).not.toHaveBeenCalled();
+    expect(() => ports.urlCouvrante("x")).toThrow(ChaineEteinteError);
+    expect(() => ports.pageProprietaire("x")).toThrow(ChaineEteinteError);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toMatchObject({
+      evt: "chaine.carte_requetes_indisponible",
+      jobId: "j1",
+    });
+    warn.mockRestore();
+  });
+
+  it("l'alerte Telegram chaine.carte_requetes_indisponible part avec la cause", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(sendTelegram).mockClear();
+    await expect(
+      lireCarteOuReporter(async () => ({ carte: new Map() }) as never, {
+        jobId: "j9",
+        contentType: "blog",
+      }),
+    ).rejects.toThrow(MESSAGE_CARTE_INDISPONIBLE);
+    expect(sendTelegram).toHaveBeenCalledTimes(1);
+    const msg = vi.mocked(sendTelegram).mock.calls[0]![0];
+    expect(msg.body).toContain("chaine.carte_requetes_indisponible");
+    expect(msg.body).toContain("j9");
+    warn.mockRestore();
+  });
+});
+
+describe("creerPortsChaine : l'interrupteur de conviction vaut exactement « true »", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it.each([
+    ["true", true],
+    ["TRUE", false],
+    ["1", false],
+    ["false", false],
+    [" true", false],
+    ["", false],
+  ])("CONTENU_GUIDE_CONVICTION_V1=%j → conviction=%s", async (valeur, attendu) => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", valeur);
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(ports.consignes?.conviction).toBe(attendu);
+  });
+  it("variable absente → conviction éteinte", async () => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", undefined as unknown as string);
+    delete process.env.CONTENU_GUIDE_CONVICTION_V1;
+    const ports = await creerPortsChaine("j1", "blog_article");
+    expect(ports.consignes?.conviction).toBe(false);
+  });
+});
+
+describe("creerPortsChaine : câblage du contrôle d'existence des pages (lot 6)", () => {
+  const carteOk = {
+    carte: new Map([["r", "https://axion-ia.com/fr/a-propos"]]),
+    proprietaire: () => null,
+  };
+  const appeler = async () => {
+    vi.mocked(chargerCarteRequetes).mockResolvedValue(carteOk as never);
+    vi.mocked(pagesProchesDuTitre).mockClear();
+    const ports = await creerPortsChaine("j1", "blog_article");
+    ports.pagesReelles?.("titre");
+    return vi.mocked(pagesProchesDuTitre).mock.calls[0]!;
+  };
+  it("interrupteur éteint : `existe` indéfini, hôtes d'origine", async () => {
+    vi.stubEnv("CONTENU_PAGES_REELLES_V1", "");
+    const [, , , existe, hotes] = await appeler();
+    expect(existe).toBeUndefined();
+    expect(hotes).toEqual(HOTES_DEFAUT);
+    vi.unstubAllEnvs();
+  });
+  it("interrupteur allumé : `existe` fourni (résultat mis en cache), hôtes tirés de l'URL du site", async () => {
+    vi.stubEnv("CONTENU_PAGES_REELLES_V1", "true");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.test");
+    const [, , , existe, hotes] = await appeler();
+    expect(existe).toBeTypeOf("function");
+    expect(hotes).toEqual(hotesDepuisUrl("https://exemple.test"));
+    expect(existe!("/fr/a-propos")).toBe(true);
+    expect(existe!("/fr/a-propos")).toBe(true);
+    expect(existe!("/fr/chemin/inexistant")).toBe(false);
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("lireCarteOuReporter : carte vide ou illisible = report, jamais « tout couvert »", () => {
+  const ctx = { jobId: "j1", contentType: "blog" };
+  it.each([
+    ["vide", async () => ({ carte: new Map(), cannibalisations: [] }) as never],
+    [
+      "illisible",
+      async () => {
+        throw new Error("historique Google incomplet");
+      },
+    ],
+  ])("carte %s : ChaineEteinteError et alerte JSON", async (_nom, charger) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(lireCarteOuReporter(charger, ctx)).rejects.toThrow(MESSAGE_CARTE_INDISPONIBLE);
+    await expect(lireCarteOuReporter(charger, ctx)).rejects.toBeInstanceOf(ChaineEteinteError);
+    const ligne = JSON.parse(String(warn.mock.calls[0]![0]));
+    expect(ligne).toMatchObject({ evt: "chaine.carte_requetes_indisponible", jobId: "j1" });
+    warn.mockRestore();
+  });
+  it("carte lisible : rendue telle quelle", async () => {
+    const c = { carte: new Map([["a", "https://x/fr/a"]]), cannibalisations: [] } as never;
+    expect(await lireCarteOuReporter(async () => c, ctx)).toBe(c);
   });
 });

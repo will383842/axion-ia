@@ -49,7 +49,7 @@ export const ARES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Arès ?",
-      a: "Oui, Axion-IA.com intervient à Arès et dans tout le nord Bassin d'Arcachon (Andernos, Lanton, Lège-Cap-Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Arès et dans tout le nord Bassin d'Arcachon (Andernos, Lanton, Lège-Cap-Ferret). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Tarifs audit IA à Arès  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const ARES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Arès ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, sur place ou à distance. Missions adaptées aux saisonnalités du Bassin.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Missions adaptées aux saisonnalités du Bassin.",
     },
   ],
 };

@@ -346,6 +346,7 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     acceptedAt: new Date("2026-02-14T15:00:00.000Z"),
     createdAt: new Date("2026-02-01T15:00:00.000Z"),
     updatedAt: new Date("2026-02-14T15:00:00.000Z"),
+    journeeIa: false,
     lignes: [
       {
         designation: "Formation IA 2 jours",
@@ -491,6 +492,153 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     });
   });
 
+  describe("devis à PLUSIEURS lignes : la somme transmise face au moteur sur le total", () => {
+    const p = PALIERS_FORMATION.find((x) => x.id.endsWith("-1j"))!;
+    const OFFRE = "AXI-OFF-CAT";
+    /** Prix public ferme, mais aucune durée : jamais calculée en formation. */
+    const SANS_DUREE_CONNUE = "AXI-OFF-SANS-DUREE";
+    type Ligne = { quantite: number; prixUnitaireHtCents: number; offreCode?: string };
+
+    const signer = (activite: "formation" | "audit" | "implementation", lignes: Ligne[]) =>
+      payloadDevisSigne({
+        devis: {
+          ...devis,
+          activite,
+          montantTotalHtCents: lignes.reduce((s, l) => s + l.quantite * l.prixUnitaireHtCents, 0),
+          lignes: lignes.map((l, i) => ({ designation: `Prestation ${i + 1}`, ...l })),
+        },
+        client: clientEntreprise,
+        prixPublics: new Map([
+          [OFFRE, p.prixCents / 100],
+          [SANS_DUREE_CONNUE, p.prixCents / 100],
+        ]),
+        dureesOffres: new Map([[OFFRE, 1]]),
+      });
+    const session = (part: number, quantite = 1): Ligne => ({
+      quantite,
+      prixUnitaireHtCents: Math.round(p.prixCents * part),
+      offreCode: OFFRE,
+    });
+    const moteurSurLeTotal = (r: ReturnType<typeof signer>, quantite: number): number => {
+      const m = calculerCommission({
+        activite: r.activite as "formation" | "audit" | "implementation",
+        factureHtCents: r.montantTotalHtCents,
+        ...(r.activite === "formation" ? { palier: p.id, quantite } : {}),
+      });
+      if (m.statut !== "calculee") throw new Error("le moteur devait calculer");
+      return m.montantCents;
+    };
+    const somme = (r: ReturnType<typeof signer>) =>
+      r.lignes.reduce((s, l) => s + (l.commission.montantCents ?? Number.NaN), 0);
+    /** Ce que donnerait chaque ligne prise seule : l'écart que le blocage évite. */
+    const sommeLigneALigne = (lignes: Ligne[]) =>
+      lignes.reduce(
+        (s, l) => s + (signer("formation", [l]).lignes[0]?.commission.montantCents ?? 0),
+        0,
+      );
+    const toutesAQualifier = (r: ReturnType<typeof signer>) => {
+      for (const l of r.lignes) {
+        expect(l.commission).toMatchObject({
+          statut: "bloquee",
+          motifBlocage: "a_qualifier",
+          montantCents: null,
+        });
+        expect(l.commission.commissionId).toBe(l.commissionId);
+      }
+    };
+
+    it("🔴 une session sous le prix public, une au-dessus : le moteur compense → toutes à qualifier", () => {
+      const lignes = [session(0.5), session(1.5)];
+      const r = signer("formation", lignes);
+      expect(moteurSurLeTotal(r, 2)).toBe(2 * p.forfaitCents);
+      expect(sommeLigneALigne(lignes)).toBeLessThan(moteurSurLeTotal(r, 2));
+      toutesAQualifier(r);
+      expect(r.lignes.map((l) => l.commissionId)).toEqual(["com-formation-1j", "com-formation-1j"]);
+    });
+
+    it("🔴 une session remisée et une ligne de frais sans prix public : toutes à qualifier", () => {
+      const lignes = [
+        session(0.5),
+        { quantite: 1, prixUnitaireHtCents: Math.round(p.prixCents / 4) },
+      ];
+      const r = signer("formation", lignes);
+      expect(sommeLigneALigne(lignes)).toBeLessThan(moteurSurLeTotal(r, 1));
+      toutesAQualifier(r);
+    });
+
+    it.each([
+      ["exactement à son prix public", 1],
+      ["sous son prix public", 0.9],
+    ])("🔴 une session remisée et une ligne à prix ferme sans durée, vendue %s", (_cas, part) => {
+      const lignes = [session(0.5), { ...session(part), offreCode: SANS_DUREE_CONNUE }];
+      const r = signer("formation", lignes);
+      expect(r.lignes[1]?.prixReferenceHtCents).toBe(p.prixCents);
+      expect(sommeLigneALigne(lignes)).toBeLessThan(moteurSurLeTotal(r, 1));
+      toutesAQualifier(r);
+    });
+
+    it("une ligne bloquée sous son prix public ne bloque pas une session au prix public", () => {
+      const r = signer("formation", [
+        session(1),
+        { ...session(0.5), offreCode: SANS_DUREE_CONNUE },
+      ]);
+      expect(r.lignes[0]?.commission.montantCents).toBe(moteurSurLeTotal(r, 1));
+      expect(r.lignes[1]?.commission.statut).toBe("bloquee");
+    });
+
+    it.each(["formation", "audit", "implementation"] as const)(
+      "🔴 ligne à prix négatif (%s) : aucun montant, le moteur la déduirait du total",
+      (activite) => {
+        const r = signer(activite, [session(1), session(-0.5)]);
+        const seule = signer(activite, [session(1)]);
+        expect(somme(seule)).toBeGreaterThan(moteurSurLeTotal(r, 1));
+        toutesAQualifier(r);
+      },
+    );
+
+    it("sans remise, une ligne de frais ou au-dessus du prix public ne bloque rien : égal au moteur", () => {
+      const frais = { quantite: 1, prixUnitaireHtCents: Math.round(p.prixCents / 4) };
+      const avecFrais = signer("formation", [session(1), frais]);
+      expect(avecFrais.lignes[0]?.commission.montantCents).toBe(moteurSurLeTotal(avecFrais, 1));
+      expect(avecFrais.lignes[1]?.commission.statut).toBe("bloquee");
+      const auDessus = signer("formation", [session(1), session(1.5)]);
+      expect(somme(auDessus)).toBe(moteurSurLeTotal(auDessus, 2));
+    });
+
+    it("une ligne OFFERTE sans prix public ne bloque pas une session remisée : égal au moteur", () => {
+      const r = signer("formation", [session(0.5), { quantite: 1, prixUnitaireHtCents: 0 }]);
+      expect(r.lignes[0]?.commission.montantCents).toBe(moteurSurLeTotal(r, 1));
+    });
+
+    it("la règle ne vise que la formation : un audit garde ses montants", () => {
+      const r = signer("audit", [session(0.5), session(1.5)]);
+      expect(somme(r)).toBe(moteurSurLeTotal(r, 1));
+    });
+
+    it("borne d'arrondi : un demi-centime par ligne, plus un demi-centime pour la commande", () => {
+      let ecartMax = 0;
+      for (const activite of ["formation", "audit", "implementation"] as const) {
+        for (let n = 1; n <= 10; n++) {
+          for (let decalage = 0; decalage < 40; decalage++) {
+            // Des remises qui ne tombent pas juste, au centime près.
+            const lignes = Array.from({ length: n }, (_, i) => ({
+              ...session(1),
+              prixUnitaireHtCents: p.prixCents - 1 - decalage - (i % 3) * 7,
+            }));
+            const r = signer(activite, lignes);
+            const ecart = Math.abs(somme(r) - moteurSurLeTotal(r, n));
+            expect(ecart, `${activite}, ${n} ligne(s), ${decalage}`).toBeLessThanOrEqual(
+              (n + 1) / 2,
+            );
+            ecartMax = Math.max(ecartMax, ecart);
+          }
+        }
+      }
+      // Contre-témoin : l'écart existe, la borne n'est pas verte faute de cas.
+      expect(ecartMax).toBeGreaterThan(0);
+    });
+  });
+
   it("le montant HT de la ligne est celui du devis, pas un produit recalculé de travers", () => {
     const p = payloadDevisSigne({
       devis,
@@ -517,6 +665,35 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     expect(p.lignes).toHaveLength(1);
     expect(p.lignes[0]?.commission.statut).toBe("bloquee");
     expect(p.lignes[0]?.commission.motifBlocage).toBe("a_qualifier");
+  });
+
+  it("devis d'intégration avec maintenance : seule la mise en service est commissionnée", () => {
+    const p = payloadDevisSigne({
+      devis: {
+        ...devis,
+        activite: "implementation",
+        montantTotalHtCents: 1_100_000,
+        lignes: [
+          { designation: "Mise en service", quantite: 1, prixUnitaireHtCents: 1_000_000 },
+          { designation: "Maintenance annuelle", quantite: 1, prixUnitaireHtCents: 100_000 },
+        ],
+      },
+      client: clientEntreprise,
+      prixPublics: SANS_PRIX,
+      dureesOffres: SANS_DUREE,
+    });
+    expect(p.lignes.map((l) => l.commission.montantCents)).toEqual([150_000, null]);
+  });
+
+  it("devis marqué Journée IA : ligne bloquée, et le marqueur ne traverse pas", () => {
+    const p = payloadDevisSigne({
+      devis: { ...devis, activite: "audit", journeeIa: true },
+      client: clientEntreprise,
+      prixPublics: SANS_PRIX,
+      dureesOffres: SANS_DUREE,
+    });
+    expect(p.lignes[0]?.commission.statut).toBe("bloquee");
+    expect(JSON.stringify(p)).not.toContain("journeeIa");
   });
 
   it("un devis NON signé lève : `devis.signe` n'est pas `devis.envoye`", () => {

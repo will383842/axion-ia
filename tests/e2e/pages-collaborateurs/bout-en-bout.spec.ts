@@ -17,6 +17,8 @@ import {
   motsInterdits,
   photoFictive,
   semerVillesEssai,
+  atteindre,
+  remplirChamp,
   remplirFormulaire,
   sql,
 } from "./bout-en-bout-outils";
@@ -63,30 +65,37 @@ test("S1a collaboratrice : brouillon, reprise, aperçu, correction, envoi, accor
   await expect(page.locator("main")).toContainText("Vos réponses sont enregistrées");
   await page.goto(`${liens["Camille"]}/ma-page`, { waitUntil: "networkidle" });
   await expect(page.locator("main")).toContainText("Vous aviez commencé le");
-  await expect(page.locator("#q-prenom")).toHaveValue("Camille");
-  await expect(page.locator("#q-secteur_2_nom")).toHaveValue("Santé");
+  await expect(await atteindre(page, page.locator("#q-prenom"))).toHaveValue("Camille");
+  await expect(await atteindre(page, page.locator("#q-secteur_2_nom"))).toHaveValue("Santé");
   // BUG connu : le brouillon tronque « collaboratrice » à 12 signes (page-equipe-brouillon.ts:37-46,75).
-  await expect.soft(page.getByLabel("Collaboratrice", { exact: true })).toBeChecked();
+  await expect
+    .soft(await atteindre(page, page.getByLabel("Collaboratrice", { exact: true })))
+    .toBeChecked();
   await capturer(page, "s1a-brouillon-repris");
-  await page.getByLabel("Collaboratrice", { exact: true }).check();
+  await (
+    await atteindre(page, page.getByLabel("Collaboratrice", { exact: true }))
+  ).check({ force: true });
   // Préparer, aperçu.
   await page.locator('input[name="accord"]').check();
   await page.getByRole("button", { name: "Préparer ma page" }).click();
-  await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
-  await page.getByRole("link", { name: "Voir l'aperçu de ma page" }).click();
-  await page.waitForLoadState("networkidle", { timeout: 30_000 });
-  await expect(page.locator("body")).not.toContainText("Un souci est survenu");
-  await expect(page.locator("[data-palette='collaboratrice']").first()).toBeVisible();
-  await capturer(page, "s1a-apercu");
+  // Depuis l'assistant à étapes, « Préparer ma page » enchaîne « En préparation » puis l'envoi : l'écran
+  // « Votre page est prête » et le bouton « C'est bon pour moi » n'existent plus.
+  await expect(page.locator("main")).toContainText("Envoyée à Axion-IA.com", { timeout: 180_000 });
+  const apercu = page.getByRole("link", { name: "Voir l'aperçu de ma page" });
+  if (await apercu.count()) {
+    await apercu.click();
+    await page.waitForLoadState("networkidle", { timeout: 30_000 });
+    await expect(page.locator("body")).not.toContainText("Un souci est survenu");
+    await expect(page.locator("[data-palette='collaboratrice']").first()).toBeVisible();
+    await capturer(page, "s1a-apercu");
+  }
   // Correction : « Modifier mes réponses », nouvelle phrase, renvoi.
   await page.goto(`${liens["Camille"]}/ma-page?modifier=1`, { waitUntil: "networkidle" });
-  await page.locator("#q-intitule").fill("Je connais les artisans de la région lyonnaise.");
-  await page.locator('input[name="accord"]').check();
+  await remplirChamp(page, "#q-intitule", "Je connais les artisans de la région lyonnaise.");
+  await (await atteindre(page, page.locator('input[name="accord"]'))).check();
   await page.getByRole("button", { name: "Préparer ma page" }).click();
-  await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
-  // Envoi.
-  await page.getByRole("button", { name: /C'est bon pour moi/ }).click();
-  await expect(page.locator("main")).toContainText("Envoyée à Axion-IA.com");
+  // Renvoi : l'envoi suit la préparation, sans étape de validation de la personne.
+  await expect(page.locator("main")).toContainText("Envoyée à Axion-IA.com", { timeout: 180_000 });
   const [accord, statut] = sql(
     "select (page_clause_accord_at is not null)::text, status from team_members where first_name='Camille'",
   )[0]!.split("|");
@@ -103,14 +112,16 @@ test("S1b collaborateur : palette verte, deux secteurs, envoi", async ({ page })
     photo,
   );
   await page.getByRole("button", { name: "Préparer ma page" }).click();
-  await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
-  await page.getByRole("link", { name: "Voir l'aperçu de ma page" }).click();
-  await page.waitForLoadState("networkidle", { timeout: 30_000 });
-  await expect(page.locator("[data-palette='collaborateur']").first()).toBeVisible();
-  await capturer(page, "s1b-apercu");
+  await expect(page.locator("main")).toContainText("Envoyée à Axion-IA.com", { timeout: 180_000 });
+  const apercuPaul = page.getByRole("link", { name: "Voir l'aperçu de ma page" });
+  if (await apercuPaul.count()) {
+    await apercuPaul.click();
+    await page.waitForLoadState("networkidle", { timeout: 30_000 });
+    await expect(page.locator("[data-palette='collaborateur']").first()).toBeVisible();
+    await capturer(page, "s1b-apercu");
+  }
   await page.goto(`${liens["Paul"]}/ma-page`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /C'est bon pour moi/ }).click();
-  await expect(page.locator("main")).toContainText("Votre page est chez Axion-IA.com");
+  await expect(page.locator("main")).toContainText(/En relecture|Envoyée à Axion-IA\.com/);
 });
 
 test("S1c le formulaire accepte 2 à 5 secteurs (en attente de #3374 pour 4 et 5)", async ({

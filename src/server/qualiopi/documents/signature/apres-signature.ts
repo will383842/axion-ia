@@ -61,6 +61,7 @@ import type { PartieSignataire } from "./document-signature-hash";
 import { circuitPour } from "./parties-requises";
 import { estPieceEngageante } from "./pieces-engageantes";
 import { lettreDue, reevaluerMission } from "./crochets-mission";
+import { alerterAContresigner } from "./alerte-a-contresigner";
 import { ficheDevisDePiece, prevenirDevisSigne } from "./notification-interne-devis";
 import { transmettreCopiePartielle, transmettreExemplaireSigne } from "./transmission-exemplaire";
 
@@ -765,9 +766,14 @@ export async function apresSignature(ctx: ContexteApresSignature): Promise<Resul
         const fiche = ctx.type === "devis" ? await ficheDevisDePiece(ctx.documentGenereId) : null;
         const numeroDevis = fiche !== null ? ` (n° ${fiche.numero})` : "";
         await sortieSaufEssai(essai, alerteBloquee, () =>
-          sendTelegram({
-            tag: "AUTO",
-            body: `✍️ ${libelle} ${ctx.numero}${numeroDevis} : signature reçue (${ctx.partie}). Reste à signer : ${manquantes.join(", ")}.`,
+          alerterAContresigner({
+            documentGenereId: ctx.documentGenereId,
+            libelle,
+            numero: ctx.numero,
+            numeroDevis,
+            partie: ctx.partie,
+            manquantes,
+            essai,
           }),
         );
       } catch (err) {

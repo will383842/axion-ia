@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -33,6 +34,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions-demande", locale)) {
+    return avecApercu(
+      "interventions-demande",
+      await (await import("./_v2027/meta-2027")).metaDemande2027(),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: "/interventions/demande",
@@ -98,6 +105,18 @@ export default async function InterventionsDemande({ params, searchParams }: Pro
   const { objet } = await searchParams;
   const defaultDescription = buildDefaultDescription(objet, isFr);
   const defaultSubject = mapObjetToSubject(objet);
+  if (await pageNouvelle("interventions-demande", locale)) {
+    const { CorpsDemande2027 } = await import("./_v2027/CorpsDemande");
+    return (
+      <CorpsDemande2027
+        formulaire={{
+          defaultType: defaultSubject === "coaching-individuel" ? "un_a_un" : "formation",
+          ...(defaultSubject ? { defaultSubType: defaultSubject } : {}),
+          ...(defaultDescription ? { defaultMessage: defaultDescription } : {}),
+        }}
+      />
+    );
+  }
 
   const breadcrumbItems = [
     { href: "/formations", label: serviceOfficial(SERVICE_BY_ID.formations, isFr) },

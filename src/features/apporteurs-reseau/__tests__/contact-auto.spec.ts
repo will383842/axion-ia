@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   ajouter: vi.fn(),
   telegram: vi.fn(),
   retrait: vi.fn(),
+  reception: vi.fn(async (_id: string): Promise<Date | null> => null),
 }));
 
 vi.mock("../reponse-presentation", () => ({
@@ -19,7 +20,11 @@ vi.mock("../reponse-presentation", () => ({
   refusBienRecu: m.refus,
   appliquerReponse: m.appliquer,
 }));
-vi.mock("../signalements-presentation", () => ({ lireSignalements: m.signalements }));
+vi.mock("../signalements-presentation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../signalements-presentation")>()),
+  lireSignalements: m.signalements,
+}));
+vi.mock("../reception-appel", () => ({ lireReceptionAppel: m.reception }));
 vi.mock("../etablissement-presentation", () => ({
   lireEtablissements: async () => new Map([["p1", { siret: null, entreprise: false, exclus: [] }]]),
 }));
@@ -192,6 +197,46 @@ describe("envoi automatique « m'a parlé de vous »", () => {
       expect(await passerContactAuto("p1", MAINTENANT)).toBe("signalement");
     }
     expect(m.appliquer).not.toHaveBeenCalled();
+  });
+
+  it("demande d'appel : un devis, une commande signée ou une facture POSTÉRIEURS à la réception ne font pas « déjà connue »", async () => {
+    const recue = new Date("2026-12-08T09:00:00Z");
+    m.reception.mockResolvedValue(recue);
+    for (const s of [
+      { type: "devis_signe_non_facture", nombre: 1, demandeRecueLe: recue },
+      { type: "devis_recent", nombre: 1, demandeRecueLe: recue },
+      { type: "facture_recente", nombre: 1, demandeRecueLe: recue },
+    ]) {
+      m.signalements.mockResolvedValue([s]);
+      expect(await passerContactAuto("p1", MAINTENANT)).toBe("signalement");
+    }
+    expect(m.appliquer).not.toHaveBeenCalled();
+    // La date de réception est passée à la lecture des signalements.
+    expect(m.signalements.mock.calls[0]![5]).toEqual({ recueAt: recue });
+    m.reception.mockResolvedValue(null);
+  });
+
+  it("demande d'appel : un élément ANTÉRIEUR reste « déjà connue », même avec un élément postérieur", async () => {
+    const recue = new Date("2026-12-08T09:00:00Z");
+    m.reception.mockResolvedValue(recue);
+    m.signalements.mockResolvedValue([
+      { type: "devis_signe_non_facture", nombre: 1 },
+      { type: "devis_recent", nombre: 1, demandeRecueLe: recue },
+    ]);
+    expect(await passerContactAuto("p1", MAINTENANT)).toBe("deja-cliente");
+    expect(m.appliquer.mock.calls[0]![1]).toBe("deja_connue");
+    m.reception.mockResolvedValue(null);
+  });
+
+  it("présentation sans demande d'appel : aucune date passée (comportement inchangé)", async () => {
+    m.signalements.mockResolvedValue([]);
+    await passerContactAuto("p1", MAINTENANT);
+    expect(m.signalements.mock.calls[0]![5]).toBeUndefined();
+  });
+
+  it("la décision ne demande jamais l'indication « déjà cliente » de la console (aucune option)", async () => {
+    await passerContactAuto("p1", MAINTENANT);
+    expect(m.signalements.mock.calls[0]![6]).toBeUndefined();
   });
 
   it("adresse au registre d'opposition : rien ne part", async () => {

@@ -51,12 +51,14 @@ describe("coupe-circuit", () => {
     expect(COUPE).not.toMatch(/uses:/);
   });
 
-  it("`actions: write` n'apparaît que sur les deux coupe-circuits", () => {
+  it("`actions: write` n'apparaît que sur les coupe-circuits et sur le job `brouillon-differe`", () => {
     expect(COUPE).toMatch(/permissions:\s*\n\s+actions: write/);
     for (const id of COUPES_0) {
       expect(job(id), id).toMatch(/permissions:\s*\n\s+actions: write/);
     }
-    expect([...yaml.matchAll(/actions:\s*write/g)]).toHaveLength(1 + COUPES_0.length);
+    // Liste blanche (CI-LOT1, 2026-12-20) : `brouillon-differe` annule le run d'une PR en brouillon.
+    expect(job("brouillon-differe")).toMatch(/permissions:\s*\n\s+actions: write/);
+    expect([...yaml.matchAll(/actions:\s*write/g)]).toHaveLength(1 + COUPES_0.length + 1);
   });
 
   it("son nom n'est pas un des contextes exigés", () => {
@@ -116,10 +118,10 @@ describe("coupe-circuit", () => {
     expect(yaml).not.toMatch(/needs:\s*\n(\s+- .+\n)*\s+- coupe-circuit/);
   });
 
-  it("les deux verdicts gardent `always()` et rougissent sur tout résultat ≠ success", () => {
+  it("les deux verdicts gardent `!cancelled()` (dans `${{ }}`) et rougissent sur tout résultat ≠ success", () => {
     for (const id of ["gate-a-couverture", "gate-b-verdict"]) {
       const bloc = job(id);
-      expect(bloc, id).toMatch(/if: (>-\s*\n\s+)?always\(\)/);
+      expect(bloc, id).toMatch(/if: (>-\s*\n\s+)?\$\{\{ !cancelled\(\) && /);
       expect(bloc, id).toMatch(/!= "success"/);
     }
   });

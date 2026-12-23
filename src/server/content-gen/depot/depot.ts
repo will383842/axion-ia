@@ -12,12 +12,12 @@
  * PUR (ports injectés) : l'accès base est dans `depot-io.ts`.
  */
 
+import { extraireUniteEntiere } from "../shared/titre-unique";
 import { computeReadabilityFr } from "../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../quality/seo-score";
 import {
   appendSourcesSection,
   articlePageSeoDefaults,
-  clampTitle,
   qualityFromScores,
 } from "../quality/article-quality";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -34,7 +34,12 @@ import {
   type LigneVerdictEcrite,
 } from "../porte-qualite/observation";
 import { evaluerPorte } from "../porte-qualite/porte";
-import { chargeUtilePlan365, cleIdempotencePlan365, preControleSujet } from "../plan-365/plan-365";
+import {
+  chargeUtilePlan365,
+  cleIdempotencePlan365,
+  preControleSujet,
+  type AutrePagePubliee,
+} from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import { apportsAConserver, retirerMarqueursApport } from "../porte-qualite/apports";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -64,6 +69,8 @@ export interface PortsDepot {
   /** Job portant déjà cette clé d'idempotence, quel que soit son état (même annulé). */
   readonly jobExistant: (cle: string) => Promise<{ id: string; status: string } | null>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
+  /** FAQ publiée, glossaire, guides (facultatif). */
+  readonly autresPages?: () => Promise<ReadonlyArray<AutrePagePubliee>>;
   /** Doublons de titre avec les jobs récents (même contrôle que la génération, gratuit). */
   readonly doublonJobs: (
     titre: string,
@@ -87,7 +94,7 @@ export interface PortsDepot {
    */
   readonly poserCouverture?: (
     cle: string,
-    entree: { readonly motCle: string; readonly contentType: string },
+    entree: { readonly motCle: string; readonly contentType: string; readonly titre?: string },
   ) => Promise<{ readonly source: string } | null>;
   /**
    * Dernier geste, après la couverture : émet la tâche de relecture de la chaîne si le job est
@@ -193,7 +200,11 @@ export async function preparerDepot(
   // doublon avec un article publié).
   const publies = await ports.articlesPublies();
   const autorise = ports.financementPublicAutorise();
-  const pre = preControleSujet(sujet, publies, { financementPublicAutorise: autorise });
+  const autresPages = ports.autresPages ? await ports.autresPages() : [];
+  const pre = preControleSujet(sujet, publies, {
+    financementPublicAutorise: autorise,
+    autresPages,
+  });
   if (pre)
     return refus(sujet.id, cle, [`sujet écarté (${pre.code}) : ${pre.detail}`], avertissements);
   if (publies.some((p) => p.slug === article.slug)) {
@@ -220,11 +231,14 @@ export async function preparerDepot(
   const bodyHtmlPorte = appendSourcesSection(
     injectInternalLinks(corpsAssaini, titre),
     article.sources,
+    null,
+    { toutesLues: true },
   );
   const bodyHtml = retirerMarqueursApport(bodyHtmlPorte);
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
-  const metaTitre = clampTitle(article.metaTitre ?? titre, 49);
+  // Jamais coupé : le metaTitre de l'auteur, sinon l'unité entière du titre, sinon vide (B11 retient).
+  const metaTitre = article.metaTitre ?? extraireUniteEntiere(titre) ?? "";
 
   // Avis d'expert : signature de la marque posée par la banque, jamais une personne.
   const expertQuote = buildExpertQuote(
@@ -481,6 +495,7 @@ export async function deposerArticle(
     const c = await ports.poserCouverture(cle, {
       motCle: sujet.question,
       contentType: "blog_from_title",
+      titre,
     });
     couverture = c ? c.source : null;
     if (!c)

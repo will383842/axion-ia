@@ -49,7 +49,7 @@ export const PRADES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Prades et dans le Conflent ?",
-      a: "Oui, Axion-IA.com intervient à Prades et dans tout le Conflent (Villefranche-de-Conflent, Ille-sur-Têt, Vernet-les-Bains, Mosset). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Prades et dans tout le Conflent (Villefranche-de-Conflent, Ille-sur-Têt, Vernet-les-Bains, Mosset). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les professionnels de santé et services ?",
@@ -65,7 +65,7 @@ export const PRADES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Prades ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Visio privilégiée pour le suivi.",
+      a: "Nous intervenons partout en France, dans vos locaux. Visio privilégiée pour le suivi.",
     },
   ],
 };

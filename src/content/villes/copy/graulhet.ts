@@ -49,7 +49,7 @@ export const GRAULHET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Graulhet ?",
-      a: "Oui, Axion-IA.com intervient à Graulhet et dans tout le bassin du Dadou (Briatexte, Busque, Puylaurens). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Graulhet et dans tout le bassin du Dadou (Briatexte, Busque, Puylaurens). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Graulhet ?",
@@ -61,7 +61,7 @@ export const GRAULHET_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les PME en reconversion industrielle ?",
-      a: "Oui, nous accompagnons les PME du bassin graulhétois en reconversion : diagnostic IA des processus existants, identification d'opportunités d'automatisation, formation équipes et implémentation progressive.",
+      a: "Oui, nous accompagnons les PME du bassin graulhétois en reconversion : audit IA des processus existants, identification d'opportunités d'automatisation, formation équipes et implémentation progressive.",
     },
     {
       q: "Proposez-vous du coaching IA individuel à Graulhet ?",

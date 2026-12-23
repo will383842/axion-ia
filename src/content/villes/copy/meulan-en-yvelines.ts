@@ -65,7 +65,7 @@ export const MEULAN_EN_YVELINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Meulan-en-Yvelines ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

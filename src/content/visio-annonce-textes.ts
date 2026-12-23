@@ -201,7 +201,8 @@ const PAGES = {
       spHorsUe:
         "L'hébergement principal (Hetzner) et les outils auto-hébergés (DocuSeal, Plausible) sont en Allemagne, dans l'UE. Les transferts vers des prestataires hors UE sont encadrés par des Clauses contractuelles types (SCC) ou une décision d'adéquation. Les modèles d'IA ne reçoivent que des prompts éditoriaux, jamais de données client.",
       spIa: "Non. Les modèles d'IA ne reçoivent que des prompts éditoriaux et des contenus publics de la base de connaissances. Une barrière logicielle refuse les contenus confidentiels ou secrets, et aucune donnée personnelle client n'est transmise. L'option « zéro rétention » / opt-out d'entraînement est activée.",
-      spEnBrefIa: "Aucune donnée personnelle client n'est transmise aux modèles d'IA.",
+      spEnBrefIa:
+        "Pour les contenus éditoriaux, aucune donnée personnelle client n'est transmise aux modèles d'IA.",
       trSousProcesseurs:
         "OpenAI, Anthropic, Perplexity sont listés exhaustivement sur la page sous-processeurs, avec leur finalité, la catégorie de données traitées (jamais de PII visiteur — helper `pii-safe` + hard gate code), la localisation des serveurs, le statut du DPA et le cadre de transfert international (Clauses Contractuelles Types + Data Privacy Framework le cas échéant).",
       trDroitsIa:
@@ -213,7 +214,7 @@ const PAGES = {
       spHorsUe:
         "Core hosting (Hetzner) and self-hosted tools (DocuSeal, Plausible) are in Germany, within the EU. Transfers to non-EU providers are framed by Standard Contractual Clauses (SCC) or an adequacy decision. AI models only receive editorial prompts, never client data.",
       spIa: "No. AI models only receive editorial prompts and public knowledge-base content. A code-level gate refuses confidential or secret content, and no client personal data is sent. Zero-retention / training opt-out is enabled.",
-      spEnBrefIa: "No client personal data is sent to AI models.",
+      spEnBrefIa: "For editorial content, no client personal data is sent to AI models.",
       trSousProcesseurs:
         "OpenAI, Anthropic, Perplexity are listed exhaustively on the sub-processors page, with their purpose, the category of data processed (never visitor PII — `pii-safe` helper + code-level hard gate), server location, DPA status and international transfer framework (Standard Contractual Clauses + Data Privacy Framework where applicable).",
       trDroitsIa: "Prompts sent to models contain no visitor personal data.",
@@ -267,12 +268,12 @@ export function textesPagesIa(
 
 const MEET_DONNEES = {
   avant: {
-    fr: "Flux audio et vidéo de la réunion, nom affiché, adresse email du participant, adresse IP et données de connexion. Aucune de ces données n'est enregistrée ni conservée par Axion-IA.",
-    en: "Audio and video streams of the meeting, display name, participant email address, IP address and connection data. None of this data is recorded or retained by Axion-IA.",
+    fr: "Flux audio et vidéo de la réunion, nom affiché, adresse email du participant, adresse IP et données de connexion. Aucune de ces données n'est enregistrée ni conservée par Axion-IA.com.",
+    en: "Audio and video streams of the meeting, display name, participant email address, IP address and connection data. None of this data is recorded or retained by Axion-IA.com.",
   },
   apres: {
-    fr: "Flux audio et vidéo de la réunion, nom affiché, adresse email du participant, adresse IP et données de connexion. Google n'enregistre pas la réunion pour notre compte et ne reçoit rien de plus : le son de la réunion peut être enregistré par Axion-IA avec l'accord des participants, depuis le poste de son intervenant, sans passer par Google (ligne « OpenAI, LLC (comptes rendus de rendez-vous) »).",
-    en: "Audio and video streams of the meeting, display name, participant email address, IP address and connection data. Google does not record the meeting for us and receives nothing more: the meeting audio may be recorded by Axion-IA with the participants' consent, from its speaker's computer, without going through Google (line « OpenAI, LLC (comptes rendus de rendez-vous) »).",
+    fr: "Flux audio et vidéo de la réunion, nom affiché, adresse email du participant, adresse IP et données de connexion. Google n'enregistre pas la réunion pour notre compte et ne reçoit rien de plus : le son de la réunion peut être enregistré par Axion-IA.com avec l'accord des participants, depuis le poste de son intervenant, sans passer par Google (ligne « OpenAI, LLC (comptes rendus de rendez-vous) »).",
+    en: "Audio and video streams of the meeting, display name, participant email address, IP address and connection data. Google does not record the meeting for us and receives nothing more: the meeting audio may be recorded by Axion-IA.com with the participants' consent, from its speaker's computer, without going through Google (line « OpenAI, LLC (comptes rendus de rendez-vous) »).",
   },
 } as const;
 

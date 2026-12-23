@@ -6,12 +6,15 @@
  * Williams est STATIQUE : toujours présent, en tête de « Direction », même sur la base stub.
  * Prénom seul pour tous les autres, jamais d'e-mail ni de nom de famille.
  */
+import { ficheDepuisProvisoire } from "./depuis-provisoire";
+import type { FicheProvisoirePublique } from "./provisoire-lecture";
 import { FICHES_HUB_STATIQUES } from "@/content/equipe/hub";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
 import { categoriesOrdonnees } from "./categories";
 import { fichePublique, SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { PointCarteMembre } from "./collaborateurs";
+import type { RoleOuvert } from "./role-ouvert";
 import type { Categorie, FichePublique } from "./types";
 
 /** Slugs de pages techniques qui ne sont jamais une fiche (jamais au sitemap). */
@@ -46,7 +49,13 @@ function fichesStatiques(): FichePublique[] {
 export function fichesCarteDepuisPoints(
   points: ReadonlyArray<PointCarteMembre>,
   membres: ReadonlyArray<MembrePublic> = [],
+  logoPhoto: boolean = false,
+  roles: ReadonlyMap<string, RoleOuvert> = new Map(),
 ): FichePublique[] {
+  const avecRole = (fiche: FichePublique, categorieBase: string): FichePublique => {
+    const role = roles.get(categorieBase);
+    return role ? { ...fiche, roleOuvert: role } : fiche;
+  };
   const parSlug = new Map(membres.map((m) => [m.slug, m]));
   const out: FichePublique[] = [];
   for (const p of points) {
@@ -56,12 +65,12 @@ export function fichesCarteDepuisPoints(
     if (p.slug === SLUG_DIRIGEANT_PRINCIPAL) continue;
     const membre = parSlug.get(p.slug);
     if (membre) {
-      const { fiche, contenu } = ficheDepuisMembre(membre);
+      const { fiche, contenu } = ficheDepuisMembre(membre, { logoPhoto });
       const complete = fichePublique({ ...fiche, afficherSurCarte: true });
       if (complete && complete.slug === p.slug) {
         // Un collaborateur : jamais l'intitulé libre (libelleRole le remplace).
         const ligne = complete.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
-        out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
+        out.push(avecRole(ligne ? { ...complete, ligneCarte: ligne } : complete, p.category));
         continue;
       }
     }
@@ -78,7 +87,7 @@ export function fichesCarteDepuisPoints(
       ...(ville ? { ville } : {}),
       departement,
     });
-    if (f && f.slug === p.slug) out.push(f);
+    if (f && f.slug === p.slug) out.push(avecRole(f, p.category));
   }
   return out;
 }
@@ -86,12 +95,18 @@ export function fichesCarteDepuisPoints(
 export function construireHubEquipe(
   membres: ReadonlyArray<MembrePublic>,
   points: ReadonlyArray<PointCarteMembre>,
+  logoPhoto: boolean = false,
+  roles: ReadonlyMap<string, RoleOuvert> = new Map(),
+  provisoires: ReadonlyArray<FicheProvisoirePublique> = [],
+  // Interrupteur « Pages génériques dans Google » : il ne commande que l'ItemList, jamais la liste visible.
+  // Allumé par défaut (comme en cas de panne de lecture) : seul le coupe-circuit l'éteint.
+  generiquesIndexables: boolean = true,
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
   const vus = new Set(statiques.map((f) => f.slug));
   for (const m of membres) {
-    const { fiche, contenu } = ficheDepuisMembre(m);
+    const { fiche, contenu } = ficheDepuisMembre(m, { logoPhoto });
     const base = fichePublique(fiche);
     if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
     vus.add(base.slug);
@@ -100,6 +115,13 @@ export function construireHubEquipe(
     const publique = ligne ? { ...base, ligneCarte: ligne } : base;
     deLaBase.push({ fiche: publique, indexable: true });
   }
+  // Pages génériques (contresignés sans « Ma page » validée) : même fiche publique, à la suite des pages complètes.
+  for (const p of provisoires) {
+    const base = fichePublique(ficheDepuisProvisoire(p).fiche);
+    if (!base || base.slug !== p.slug || vus.has(base.slug)) continue;
+    vus.add(base.slug);
+    deLaBase.push({ fiche: base, indexable: generiquesIndexables });
+  }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
   const sections = categoriesOrdonnees()
     .map((categorie) => ({
@@ -107,7 +129,7 @@ export function construireHubEquipe(
       fiches: toutes.filter((f) => f.categorie === (categorie.id as Categorie)),
     }))
     .filter((s) => s.fiches.length > 0);
-  const fichesCarte = fichesCarteDepuisPoints(points, membres);
+  const fichesCarte = fichesCarteDepuisPoints(points, membres, logoPhoto, roles);
   return {
     sections,
     fichesCarte,

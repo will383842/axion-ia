@@ -65,6 +65,21 @@ async function remplir(
 ) {
   await page.locator('input[name="siret"]').fill(siret);
   await page.locator('input[name="denomination"]').fill(denomination);
+  if (denomination === "") {
+    // Depuis la vérification du SIRET, un nom vide est complété par le registre (DeclarationEntreprise.tsx,
+    // `completerNom`). Pour éprouver le refus serveur d'un nom vide, on attend ce complément puis on
+    // efface le nom : la vérification reste la même (aucune ligne créée, message « nom de l'entreprise »).
+    await page
+      .waitForFunction(
+        () =>
+          (document.querySelector('input[name="denomination"]') as HTMLInputElement | null)
+            ?.value !== "",
+        null,
+        { timeout: 8_000 },
+      )
+      .catch(() => undefined);
+    await page.locator('input[name="denomination"]').fill("");
+  }
   const [prenom = "", ...reste] = (extra.nom ?? PERSONNE).split(" ");
   await remplirPersonneEtAdresse(page, { prenom, nom: reste.join(" ") });
   await page.locator('input[name="personneFonction"]').fill(extra.fonction ?? "Gérante");
@@ -109,7 +124,10 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
     await remplir(page, SIRET, NOM);
     await envoyer(page);
     await expect(page.getByText("Déclaration reçue")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Merci. Elle apparaît ci-dessous.")).toBeVisible();
+    // Dès la première déclaration, la liste passe AU-DESSUS du formulaire (liste en haut) : la confirmation le dit.
+    await expect(
+      page.getByText("Merci. Elle apparaît dans « Vos déclarations », plus haut, avec son état."),
+    ).toBeVisible();
     const lignes = sql(
       `select statut, coalesce(contact_envoye_at::text,'-'), siren, personne_nom, personne_email, coalesce(personne_telephone,'') from presentations_entreprise where apporteur_id='${a.id}'`,
     );
@@ -331,7 +349,10 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
     await expect(page.getByRole("region", { name: "Aperçu" })).toBeVisible({ timeout: 60_000 });
     await capture(page, "p12-06-console-apercu-bien-recu");
     await page.getByRole("button", { name: /^Envoyer/ }).click();
-    await expect(page.getByRole("status").first()).toBeVisible({ timeout: 60_000 });
+    // La confirmation est une zone de la page (elle survit au retrait de la carte) : on la vise par son texte.
+    await expect(page.getByRole("status").filter({ hasText: `${NOM} (agence)` })).toBeVisible({
+      timeout: 60_000,
+    });
     const [contact] = sql(
       `select coalesce(contact_envoye_at::text,'-') from presentations_entreprise where apporteur_id='${a.id}' and denomination='${NOM} (agence)'`,
     )[0]!;

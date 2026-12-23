@@ -184,6 +184,15 @@ describe("Ma page v2", () => {
     expect(html).toContain(TEXTES_MA_PAGE_V2.manque);
   });
 
+  it("(e1) ?e=etape : un seul élément par identifiant, la liste « année » du début est reliée au message", async () => {
+    const html = await rendre({ e: "etape" });
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
+    const doublons = ids.filter((x, i) => ids.indexOf(x) !== i);
+    expect(doublons).toEqual([]);
+    expect(ids.filter((x) => x === "q-etape_1_periode-erreur")).toHaveLength(1);
+    expect(html).toMatch(/id="q-etape_1_periode"[^>]*aria-describedby="q-etape_1_periode-erreur"/);
+  });
+
   it("(e2) ?e=presentation,accord : encadré #erreurs, 2 champs avec ancres, message sous le champ", async () => {
     h.vueV2 = {
       ...base,
@@ -201,7 +210,28 @@ describe("Ma page v2", () => {
     expect(html).toContain("Il manque quelque chose avant de préparer votre page");
     expect(html).toContain('href="#q-presentation"');
     expect(html).toContain('href="#groupe-accord"');
-    expect(html).toMatch(/Encore \d+ caractères : quelques phrases de plus suffisent/);
+    // Recette lot 5, D-11 : le message nomme le champ et la longueur attendue, à côté du champ.
+    expect(html).toMatch(
+      /Présentez-vous en quelques lignes : au moins 300 caractères, il en manque \d+\./,
+    );
+  });
+
+  it("(d2) D-11 : le champ fautif est relié à son message (aria-invalid, aria-describedby) pour un lecteur d'écran", async () => {
+    h.vueV2 = {
+      ...base,
+      etat: "brouillon",
+      brouillon: {
+        reponses: { presentation: "Trop court." },
+        afficherVille: false,
+        aUnePhoto: true,
+        photoAvertissement: null,
+        majAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    };
+    const html = await rendre({ e: "presentation" });
+    expect(html).toMatch(/<textarea[^>]*id="q-presentation"[^>]*aria-invalid="true"/);
+    expect(html).toMatch(/<textarea[^>]*aria-describedby="q-presentation-erreur"/);
+    expect(html).toMatch(/<p id="q-presentation-erreur" role="alert"/);
   });
 
   it("(e3) le formulaire porte noValidate et aucun minLength ni required (seul aria-required du champ « Autre »)", async () => {

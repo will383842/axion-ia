@@ -38,6 +38,7 @@ import { CarteFrance } from "./_accueil/CarteFrance";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import styles from "./_accueil/accueil.module.css";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
@@ -54,6 +55,9 @@ interface HomeProps {
 export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("accueil", locale)) {
+    return avecApercu("accueil", await (await import("./_v2027/meta-2027")).metaAccueil2027());
+  }
   return {
     ...(await buildProductMetadata({
       locale: "fr",
@@ -130,6 +134,10 @@ export default async function Home({ params }: HomeProps) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") permanentRedirect("/fr");
   setRequestLocale(locale);
+  if (await pageNouvelle("accueil", locale)) {
+    const { CorpsAccueil2027 } = await import("./_v2027/Corps");
+    return <CorpsAccueil2027 />;
+  }
 
   const { heros, deuxFacons, enBref, miseEnPlace, williams, pmeTpe, secteurs, france, faq } =
     CONTENU;

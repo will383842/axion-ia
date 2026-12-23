@@ -49,7 +49,7 @@ export const SAINGHIN_EN_WEPPES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Sainghin-en-Weppes et dans les Weppes ?",
-      a: "Oui, Axion-IA.com intervient à Sainghin-en-Weppes et dans toute la plaine des Weppes (Fournes-en-Weppes, Illies, Marquillies, La Bassée, Herlies) ainsi que l'ouest de la métropole lilloise (Haubourdin, Seclin, Wavrin). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Sainghin-en-Weppes et dans toute la plaine des Weppes (Fournes-en-Weppes, Illies, Marquillies, La Bassée, Herlies) ainsi que l'ouest de la métropole lilloise (Haubourdin, Seclin, Wavrin). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et PME agroalimentaires ?",
@@ -65,7 +65,7 @@ export const SAINGHIN_EN_WEPPES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sainghin-en-Weppes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre exploitation agricole, atelier, cabinet, commerce ou en visio.",
+      a: "Nous intervenons partout en France, dans vos locaux. Intervention sur site dans votre exploitation agricole, atelier, cabinet, commerce ou en visio.",
     },
   ],
 };

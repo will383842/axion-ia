@@ -288,6 +288,7 @@ describe("tickPlan365 — aucun sujet perdu", () => {
     expect(await tickPlan365(w.p, PLAN, 3)).toEqual({
       issue: "budget_insuffisant",
       placesConsommees: 0,
+      detail: expect.stringMatching(/plafond du jour/),
     });
     expect(verrou).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();
@@ -310,7 +311,7 @@ describe("tickPlan365 — aucun sujet perdu", () => {
     });
     // Jour 4 : cinq sujets dus (C001..C004 + ...) mais budget pour deux seulement.
     expect((await tickPlan365(w.p, PLAN, 9)).id).toBe("C001");
-    reste = 2;
+    reste = 3.5; // un article de plus (estimé 3 $), pas deux
     expect((await tickPlan365(w.p, PLAN, 9)).id).toBe("C002");
     reste = 0.4;
     for (let i = 0; i < 5; i++) {

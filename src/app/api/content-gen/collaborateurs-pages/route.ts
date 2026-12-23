@@ -65,10 +65,11 @@ export async function GET(req: NextRequest): Promise<Response> {
       }),
     ]);
     const exclus = new Set([...resilies, ...retires].map((l) => l.apporteurId));
+    const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
     return reponseJson(200, {
       schemaVersion: 1,
       luLe: new Date().toISOString(),
-      enLigne: construireListeStudio(membres, exclus, SITE_URL),
+      enLigne: construireListeStudio(membres, exclus, SITE_URL, logoPhoto),
     });
   } catch {
     // Rien d'autre que l'événement fixe : jamais le message d'erreur ni un secret.

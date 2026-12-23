@@ -50,7 +50,7 @@ export const GRABELS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Grabels ?",
-      a: "Oui, Axion-IA.com intervient à Grabels et dans tout le nord-ouest Montpellier. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Grabels et dans tout le nord-ouest Montpellier. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Grabels ?",

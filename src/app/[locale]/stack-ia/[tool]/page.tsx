@@ -38,6 +38,7 @@ import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ToolLogo } from "@/components/sections/ToolLogo";
 import { Badge } from "@/components/ui/badge";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { buildProductMetadata, buildWebPageJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import { STACK_CATEGORIES, type StackTool } from "@/content/stack-ia";
 import {
@@ -130,16 +131,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA.com`;
   const description = detail[loc].summary.slice(0, 158);
 
-  const meta = await buildProductMetadata({
-    locale,
-    path: `/stack-ia/${toolSlug}`,
-    title,
-    description,
-    alternates: {
-      fr: `/stack-ia/${toolSlug}`,
-      en: `/ai-stack/${toolSlug}`,
-    },
-  });
+  const meta = (await pageNouvelle("stack-ia-outil", locale))
+    ? avecApercu("stack-ia-outil", await (await import("./_v2027/meta-2027")).metaOutil2027(tool))
+    : await buildProductMetadata({
+        locale,
+        path: `/stack-ia/${toolSlug}`,
+        title,
+        description,
+        alternates: {
+          fr: `/stack-ia/${toolSlug}`,
+          en: `/ai-stack/${toolSlug}`,
+        },
+      });
 
   // Anti-doorway HCU 2024 : si la fiche tombe sous 200 mots (improbable
   // par construction mais filet de sécurité), on noindex pour ne pas
@@ -159,6 +162,10 @@ export default async function StackToolPage({ params }: Props) {
   setRequestLocale(locale);
 
   const { tool, detail } = resolved;
+  if (await pageNouvelle("stack-ia-outil", locale)) {
+    const { CorpsOutil2027 } = await import("./_v2027/Corps");
+    return <CorpsOutil2027 tool={tool} detail={detail} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -410,11 +417,9 @@ export default async function StackToolPage({ params }: Props) {
         tone="sand"
         eyebrow={isFr ? "Cas d'usage" : "Use cases"}
         title={isFr ? "Là où on" : "Where we"}
-        titleEm={isFr ? "le sort chez nos clients" : "reach for it at clients"}
+        titleEm={isFr ? "le sort en entreprise" : "reach for it in companies"}
         description={
-          isFr
-            ? "Sélection de scénarios concrets observés en mission. Les verbatims clients (à venir) compléteront chaque cas."
-            : "A selection of concrete scenarios observed in missions. Client verbatims (coming soon) will round out each case."
+          isFr ? "Sélection de scénarios concrets." : "A selection of concrete scenarios."
         }
         contentClassName={TIGHT_X}
       >
@@ -522,8 +527,8 @@ export default async function StackToolPage({ params }: Props) {
         titleEm={isFr ? ` ${tool.name} dans votre contexte ?` : ` ${tool.name} in your context?`}
         description={
           isFr
-            ? "45 minutes en visio ou par téléphone, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
-            : "45 minutes by video or phone, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
+            ? "Un échange en visio ou par téléphone, gratuit. On regarde ensemble si l'outil mérite sa place dans votre stack — et avec quoi on le pairerait."
+            : "A conversation by video or phone, free. Together we look at whether the tool earns its slot in your stack — and what we'd pair it with."
         }
         cta={
           <>

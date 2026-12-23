@@ -65,7 +65,7 @@ export const CLOYES_LES_TROIS_RIVIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Cloyes-les-Trois-Rivières ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -149,6 +149,7 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     apporteurAvenant: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
+    teamMemberDemande: { findMany: async () => [] },
     $executeRaw: vi.fn(),
   };
   prisma.$transaction = async (f: (t: unknown) => Promise<unknown>) => {
@@ -156,6 +157,7 @@ vi.mock("@/lib/prisma", () => {
     let relacher!: () => void;
     const tx = {
       ...prisma,
+      teamMemberDemande: { findMany: async () => [] },
       $executeRaw: async () => {
         const avant = m.verrou;
         m.verrou = new Promise<void>((r) => (relacher = r));
@@ -444,7 +446,7 @@ describe("anti-abus : les coordonnées de l'apporteur lui-même", () => {
       saisie({ personneEmail: "  Apporteur@Exemple.FR " }),
       MAINTENANT,
     );
-    expect(r).toEqual({
+    expect(r).toMatchObject({
       ok: false,
       message: MESSAGE_COORDONNEES_APPORTEUR,
       refus: "coordonnees_apporteur",

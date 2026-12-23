@@ -101,14 +101,14 @@ export function tauxTvaLigne(
  * ne l'empêchait**, et une facture émise fige son régime : la corriger après
  * coup suppose un avoir, pas une modification.
  *
- * ## Pourquoi le verrou est ICI, et pas aux huit lectures de config
+ * ## Où vit le verrou
  *
- * Verrouiller à la lecture demande de ne pas en oublier une, aujourd'hui **et à
- * chaque site ajouté demain**. Verrouiller à l'USAGE couvre tous les chemins
- * par construction : quelle que soit la façon dont un appelant obtient son
- * régime, il finit par passer par `tauxTvaLigne`, `computeTotauxFacture` ou
- * `mentionTva` — les trois seules portes qui transforment un régime en argent
- * ou en mention légale.
+ * Il n'est PAS dans `tauxTvaLigne` ni `computeTotauxFacture` : ces fonctions sont aussi
+ * employées pour re-rendre une pièce déjà émise, et y poser le verrou réimprimerait à 20 %
+ * une facture partie exonérée (ADR 0050 §3). Il vit au point de CRÉATION : `regimeTvaDepuisConfig`
+ * pour le régime lu depuis la configuration (devis, factures, pages qui affichent la mention),
+ * `normaliserLignesPourActivite` pour le taux de ligne. Tout nouveau site qui lit `regime_tva`
+ * doit passer par `regimeTvaDepuisConfig`.
  *
  * ## ⚠️ Comment LEVER ce verrou, le jour venu
  *

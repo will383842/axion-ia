@@ -49,7 +49,7 @@ export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Villeneuve-Loubet et littoral azuréen ?",
-      a: "Oui, Axion-IA.com intervient à Villeneuve-Loubet et sur tout le littoral azuréen (Cagnes-sur-Mer, Antibes, Nice, Saint-Laurent-du-Var). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-Loubet et sur tout le littoral azuréen (Cagnes-sur-Mer, Antibes, Nice, Saint-Laurent-du-Var). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les hébergeurs de la Marina Baie des Anges ?",
@@ -65,7 +65,7 @@ export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Villeneuve-Loubet ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
+      a: "Nous intervenons partout en France, dans vos locaux. Tarifs publics.",
     },
   ],
 };

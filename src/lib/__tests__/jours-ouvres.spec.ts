@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ajouterJoursOuvres, estJourFerieFrance, joursFeriesFrance } from "../jours-ouvres";
+import {
+  ajouterJoursOuvres,
+  estFerie,
+  estJourCivilOuvre,
+  estJourFerieFrance,
+  estJourOuvre,
+  joursFeriesFrance,
+} from "../jours-ouvres";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const midi = (s: string) => new Date(`${s}T10:00:00Z`);
@@ -56,5 +63,15 @@ describe("ajouterJoursOuvres", () => {
   });
   it("zéro jour ouvré : la date est inchangée", () => {
     expect(iso(ajouterJoursOuvres(midi("2026-10-05"), 0))).toBe("2026-10-05");
+  });
+});
+
+describe("lundi de Pentecôte : reste férié dans le calendrier général (virements, délai contractuel)", () => {
+  it("17/05/2027 et 25/05/2026 ne sont pas ouvrés", () => {
+    expect(estJourCivilOuvre("2027-05-17")).toBe(false);
+    expect(estJourOuvre("2027-05-17")).toBe(false);
+    expect(estFerie("2026-05-25")).toBe(true);
+    expect(joursFeriesFrance(2027)).toContain("2027-05-17");
+    expect(ajouterJoursOuvres("2027-05-14", 1)).toBe("2027-05-18");
   });
 });

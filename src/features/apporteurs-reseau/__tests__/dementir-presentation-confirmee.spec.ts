@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   updateMany: vi.fn(),
   annoncerRefus: vi.fn(async () => true),
+  nee: vi.fn(async (_id: string) => false),
+}));
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: h.nee,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { presentationEntreprise: { updateMany: h.updateMany } },
@@ -14,7 +19,22 @@ vi.mock("../refus-annonce", () => ({ annoncerRefus: h.annoncerRefus }));
 import { dementirPresentation } from "../presentations";
 
 describe("dementirPresentation", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.nee.mockResolvedValue(false);
+  });
+
+  it("T3 (c) : une réservation née d'une acceptation d'offre ne peut PAS être démentie (vaut échange, avenant [X].3)", async () => {
+    h.nee.mockResolvedValue(true);
+    h.updateMany.mockResolvedValue({ count: 1 });
+    const r = await dementirPresentation("p1");
+    expect(r).toEqual({
+      ok: false,
+      message: "Demande faite depuis la page : vaut échange (avenant [X].3).",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.annoncerRefus).not.toHaveBeenCalled();
+  });
 
   it("accepte une présentation confirmée, pose `dementie` et annonce le refus", async () => {
     h.updateMany.mockResolvedValue({ count: 1 });
