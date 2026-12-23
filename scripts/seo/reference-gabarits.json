@@ -244,5 +244,113 @@
     },
     "liens": 45,
     "illisibles": 0
+  },
+  "formation-fiche": {
+    "types": {
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "WebPage": 1,
+      "Course": 1,
+      "Service": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 48,
+    "illisibles": 0
+  },
+  "formations-metiers": {
+    "types": {
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "CollectionPage": 1,
+      "ItemList": 1,
+      "Course": 9,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 56,
+    "illisibles": 0
+  },
+  "formations-secteurs": {
+    "types": {
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "CollectionPage": 1,
+      "ItemList": 1,
+      "Course": 8,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 54,
+    "illisibles": 0
+  },
+  "coaching": {
+    "types": {
+      "Service": 1,
+      "WebPage": 1,
+      "FAQPage": 1,
+      "ItemList": 1,
+      "BreadcrumbList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 59,
+    "illisibles": 0
+  },
+  "faq-thematique": {
+    "types": {
+      "CollectionPage": 1,
+      "FAQPage": 1,
+      "BreadcrumbList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 77,
+    "illisibles": 0
+  },
+  "faq-fiche": {
+    "types": {
+      "WebPage": 1,
+      "FAQPage": 1,
+      "Person": 1,
+      "BreadcrumbList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 51,
+    "illisibles": 0
+  },
+  "presse": {
+    "types": {
+      "CollectionPage": 1,
+      "Person": 1,
+      "ImageObject": 2,
+      "BreadcrumbList": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 62,
+    "illisibles": 0
+  },
+  "comparatif-fiche": {
+    "types": {
+      "Article": 1,
+      "WebPage": 1,
+      "Person": 1,
+      "BreadcrumbList": 1,
+      "FAQPage": 1,
+      "Organization": 1,
+      "WebSite": 1,
+      "SiteNavigationElement": 1
+    },
+    "liens": 47,
+    "illisibles": 0
   }
 }
