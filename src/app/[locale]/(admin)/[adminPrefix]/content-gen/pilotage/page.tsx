@@ -37,6 +37,9 @@ import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-u
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { resoudreOnglet } from "./_v2/onglets";
+import { controleImagesAffiche } from "./_v2/ControleImages";
+import { lireInstantane } from "@/server/seo-pilotage/images/tache";
+import { lireInstantanePlans } from "@/server/seo-pilotage/images/plans-images";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -137,6 +140,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
       ? await chargerResultatsEnrichis().catch(() => null)
       : undefined;
+  // P-images-2 : bloc éteint (`undefined`) sans `SEO_ECRAN_IMAGES_ENABLED`.
+  const controleImages =
+    ouvert === "google" && modele.etat === "actif" && controleImagesAffiche()
+      ? {
+          pages: await lireInstantane(prisma).catch(() => null),
+          plans: await lireInstantanePlans(prisma).catch(() => null),
+        }
+      : undefined;
   const motifs =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerMotifsSeo().catch(() => null)
@@ -231,6 +242,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}
+      controleImages={controleImages}
       requeteProspect={requeteProspect}
       marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}
