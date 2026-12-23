@@ -105,7 +105,6 @@ export type WorkerName =
   | "chaine-analyse"
   // Chatbot (T-05) — ingestion RAG chat_kb_chunks
   | "chatbot-ingest"
-  // Sprint v7 Phase 9 — GSC HCU monitoring daily cron
   // Sprint v7 Phase 13 — Content refresh monthly cron
   | "content-refresh"
   // Qualiopi T6 — auto-transitions formation crons
