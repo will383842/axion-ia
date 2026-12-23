@@ -29,6 +29,7 @@ import {
 } from "./observation";
 import { evaluerPorte } from "./porte";
 import { evaluerB01, evaluerB03 } from "./criteres/doctrine";
+import { sujetDejaCouvert } from "./criteres/intention";
 import type { ContenuPorte, ContextePorte, Source, VerdictPorte } from "./types";
 
 export const DRAPEAU_POINT_FINAL = "CONTENT_PORTE_QUALITE";
@@ -293,6 +294,33 @@ export async function appliquerPointFinal(
           "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
         verdict,
       };
+    }
+    // AUD-L6 (P0-4, P0-5) : sans relecture humaine, l'article attend une personne (jamais abandonné)
+    // si le contrôle de doublon par le sens n'a pas tourné, ou si le sujet est déjà couvert. La
+    // décision unique reste inchangée : la publication à la main passe toujours.
+    if (passe && validePar === "") {
+      if (verdict.criteres.find((c) => c.id === "B06")?.statut !== "ok") {
+        const cause = verdict.criteres.find((c) => c.id === "B06")?.raison ?? "non évalué";
+        return {
+          action: "retenir",
+          code: "porte_doublon_non_controle",
+          raison:
+            `Contrôle de ressemblance par le sens non effectué (${cause}) : ` +
+            "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+          verdict,
+        };
+      }
+      if (sujetDejaCouvert(contexte)) {
+        const cause = verdict.criteres.find((c) => c.id === "B05")?.raison ?? "B05";
+        return {
+          action: "retenir",
+          code: "porte_sujet_deja_couvert",
+          raison:
+            `Sujet déjà couvert (${cause}) : ` +
+            "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+          verdict,
+        };
+      }
     }
     if (passe) {
       if (decision.notesForme.length > 0) {
