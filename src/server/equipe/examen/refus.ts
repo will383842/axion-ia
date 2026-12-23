@@ -103,10 +103,14 @@ export function codesConseils(e: EtatExamenPourPublication): string[] {
 /**
  * Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes.
  * `null` : rien à refuser. Un contrôle qui ne peut pas se faire refuse aussi.
+ * `db` : la transaction en cours, pour juger la fiche telle qu'elle serait enregistrée.
  */
-export async function refusProtection(memberId: string): Promise<string | null> {
+export async function refusProtection(
+  memberId: string,
+  db: Parameters<typeof construireDossierPage>[1] = prisma,
+): Promise<string | null> {
   try {
-    const dossier = await construireDossierPage(memberId);
+    const dossier = await construireDossierPage(memberId, db);
     if (!dossier) return MESSAGE_CONTROLE_IMPOSSIBLE;
     const { textesPersonne, textesPage, textesAffiches = [] } = dossier.etatGardes;
     // Les champs affichés d'abord : ils donnent le nom le plus précis à corriger.

@@ -26,6 +26,7 @@ const m = vi.hoisted(() => ({
   envoyerPageEnLigne: vi.fn(),
   dossier: { findUnique: vi.fn() },
   typeHub: { findFirst: vi.fn() },
+  textes: { textesPersonne: [] as string[], textesPage: [] as string[] },
 }));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
   cheminsHubDeCategorie: async (c: string) =>
@@ -67,7 +68,7 @@ vi.mock("@/lib/pii-crypto", async (orig) => ({
 vi.mock("@/server/equipe/examen/dossier", () => ({
   construireDossierPage: async () => ({
     empreinte: "A",
-    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+    etatGardes: { ...m.textes, villePropre: null },
   }),
 }));
 vi.mock("@/lib/prisma", () => {
@@ -1341,5 +1342,41 @@ describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () =
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.latitude).toBe(45.9);
     expect(data.longitude).toBe(6.13);
+  });
+});
+
+describe("AU27 A3 : enregistrer une fiche en ligne passe par les protections de la publication", () => {
+  const telephone = "Appelez-moi au 06 12 34 56 78";
+  beforeEach(() => {
+    connecte("admin");
+    m.textes.textesPage = [telephone];
+    m.tm.updateMany.mockResolvedValue({ count: 1 });
+    return () => {
+      m.textes.textesPage = [];
+    };
+  });
+
+  it("fiche en ligne : refus, le message dit quoi corriger, rien n'est journalisé ni revalidé", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "publie",
+        publicationConsentAt: new Date(),
+        updatedAt: new Date(VERSION),
+      }),
+    );
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r).toEqual({
+      ok: false,
+      erreur:
+        "Rien n'a été enregistré. Un numéro SIREN, un e-mail ou un téléphone apparaît dans le champ « Texte de la page » : retirez-le, puis enregistrez.",
+    });
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("fiche hors ligne : enregistrée librement", async () => {
+    m.tm.findUnique.mockResolvedValue(existant({ updatedAt: new Date(VERSION) }));
+    const r = await modifierCollaborateur(ID, fiche(), VERSION);
+    expect(r.ok).toBe(true);
   });
 });
