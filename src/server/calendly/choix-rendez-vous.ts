@@ -102,9 +102,12 @@ export function typeDuChoix(choix: ChoixRendezVous): TypeRendezVous {
 }
 
 /**
- * La valeur `utm_content` envoyée à Calendly : `diagnostic`, `projet`, ou
- * `diagnostic:accueil-hero` quand l'emplacement est connu. Elle mesure le
- * BOUTON cliqué, pas le type finalement réservé (le repli peut les séparer).
+ * Le `utm_content` de NOTRE capture (`CalendlyEventCapture`) : `diagnostic`, `projet`,
+ * ou `diagnostic:accueil-hero` quand l'emplacement est connu. Il mesure le BOUTON
+ * cliqué, pas le type finalement réservé (le repli peut les séparer). `depuis` repasse
+ * par `lireDepuis` : une valeur libre de l'adresse n'y arrive jamais.
+ * ⚠️ Vers Calendly, `utm_content` reste celui de l'arrivée et l'emplacement part dans
+ * `utm_term` (`avecUtmContent`, `provenanceEnBloc`).
  */
 export function utmContentDuChoix(choix: ChoixRendezVous, depuis?: string | null): string {
   const d = lireDepuis(depuis);
