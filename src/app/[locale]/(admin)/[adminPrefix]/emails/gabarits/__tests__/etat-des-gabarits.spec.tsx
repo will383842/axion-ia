@@ -86,7 +86,7 @@ describe("etatGabarit", () => {
       expect(etatGabarit(nom, null)).toBe("en-sommeil");
     }
     vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "true");
-    expect(etatGabarit("opco-suivi-entreprise", null)).toBe("actif");
+    expect(etatGabarit(GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL[0], null)).toBe("actif");
   });
 
   it("un texte formateur non validé attend sa validation", () => {

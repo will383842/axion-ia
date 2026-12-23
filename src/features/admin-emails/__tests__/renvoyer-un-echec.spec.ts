@@ -30,7 +30,10 @@ vi.mock("@/server/queue/queues", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => d.revalidatePath(...a) }));
 
-import { MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
+import {
+  GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL,
+  MESSAGE_EMAIL_EN_SOMMEIL,
+} from "@/server/qualiopi/financements/sommeil";
 import { renvoyerEmailAction } from "../actions";
 
 const ID = "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
@@ -98,7 +101,10 @@ describe("renvoyerEmailAction", () => {
     vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
     const retry = vi.fn();
     d.getJob.mockResolvedValue({ getState: async () => "failed", retry });
-    d.findUnique.mockResolvedValue({ ...LIGNE, template: "opco-suivi-entreprise" });
+    d.findUnique.mockResolvedValue({
+      ...LIGNE,
+      template: GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL[0],
+    });
     const r = await renvoyerEmailAction({ id: ID });
     expect(r).toEqual({ ok: false, error: MESSAGE_EMAIL_EN_SOMMEIL });
     expect(d.getJob).not.toHaveBeenCalled();
