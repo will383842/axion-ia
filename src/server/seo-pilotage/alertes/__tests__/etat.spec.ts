@@ -132,7 +132,7 @@ describe("tâche : états et Telegram des graves", () => {
             return {
               value: {
                 mesureLe: T0.toISOString(),
-                caddy: { robots: [] },
+                verification: { robots: [] },
                 robotsTxt: { modifieLe: opt.robotsModifieLe },
               },
             };

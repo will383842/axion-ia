@@ -1,0 +1,110 @@
+{
+  "id": "OC-33",
+  "requete_principale": "changer le prix d'une affiche",
+  "titre_question": "Comment changer le prix d'une affiche avec l'IA ?",
+  "meta_description": "Comment changer le prix d'une affiche avec l'IA : modèles à vos couleurs, supports à relire, photo manquante signalée. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à changer le prix d'une affiche en reprenant votre modèle à vos couleurs pour chaque support. Axion-IA.com met en place ces modèles avec les TPE et les PME ; vous relisez chaque visuel avant toute impression ou publication.",
+  "definition": "Changer le prix d'une affiche consiste à produire une nouvelle version du visuel avec le bon montant, les mêmes couleurs et la même mise en page, sur chaque support concerné.",
+  "intertitres": {
+    "gain": "Un nouveau prix sans attendre la retouche",
+    "demonstration": "Trois visuels à relire, un sans photo",
+    "situation": "Le montage refait à chaque fois",
+    "moyen": "Du modèle au visuel à relire",
+    "conditions": "Les affiches qui demandent autre chose",
+    "validation": "Le dernier regard sur le visuel",
+    "questions": "Vos questions sur les affiches à modifier"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reporte le nouveau prix et la date dans vos modèles, prépare chaque format et signale la photo qui manque.",
+  "demonstration": {
+    "entree": [
+      "Demande du mardi 12 janvier 2027 : la formule midi passe de 9,50 € TTC à 9,90 € TTC, le lundi 18 janvier.",
+      "Modèles à vos couleurs : affiche de vitrine, écran du comptoir, publication en ligne et dépliant.",
+      "Le dépliant montre le nouveau dessert, mais sa photo n'a pas encore été fournie."
+    ],
+    "traitement": [
+      "Même prix et même date sur les quatre supports.",
+      "Un support sans sa photo est marqué « Photo manquante » ; les autres sont « À relire »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : formule midi à 9,90 € TTC dès le 18 janvier",
+      "colonnes": ["Support", "Nouveau prix TTC", "Date affichée", "État"],
+      "lignes": [
+        ["Affiche de vitrine", "9,90 €", "18 janvier", "À relire"],
+        ["Écran du comptoir", "9,90 €", "18 janvier", "À relire"],
+        ["Publication en ligne", "9,90 €", "18 janvier", "À relire"],
+        ["Dépliant", "9,90 €", "18 janvier", "Photo manquante"]
+      ]
+    },
+    "lecture": "Trois visuels sont prêts à être relus. Le dépliant attend la photo du dessert : prenez-la avant le 18 janvier. Ce jour-là, retirez les anciens supports, qui affichent encore 9,50 € TTC."
+  },
+  "prerequis": [
+    "Votre logo et vos couleurs dans des fichiers de bonne qualité.",
+    "La liste des supports que vous modifiez le plus souvent.",
+    "Des photos de vos produits, prises par vous ou votre équipe."
+  ],
+  "limites": [
+    "Un texte beaucoup plus long que prévu peut déborder du modèle et demander une nouvelle mise en page.",
+    "Une photo sombre ou floue reste sombre ou floue : le modèle ne remplace pas la prise de vue.",
+    "Pour une identité neuve ou une grande campagne, un graphiste reste mieux placé qu'un modèle."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il savoir utiliser un logiciel de dessin ?",
+      "reponse": "Non, savoir utiliser un logiciel de dessin n'est pas nécessaire pour remplir un modèle préparé. Vous indiquez le texte, le prix et la photo dans des cases prévues. Les emplacements, les couleurs et le logo restent en place. Une courte prise en main permet à l'équipe de s'exercer sur ses propres affiches."
+    },
+    {
+      "question": "Peut-on garder les couleurs et les polices actuelles ?",
+      "reponse": "Oui, vos couleurs, votre logo et vos polices actuelles peuvent servir de base aux modèles, si vous en disposez dans des fichiers utilisables. Nous partons de vos affiches existantes. Vous comparez chaque modèle avec elles, puis vous demandez les ajustements avant de vous en servir au quotidien."
+    },
+    {
+      "question": "Comment éviter un ancien prix resté quelque part ?",
+      "reponse": "Un ancien prix resté quelque part s'évite en tenant la liste de tous les endroits où il apparaît. Chaque changement repart de cette liste, support par support. Ce qui n'y figure pas, comme une étiquette écrite à la main, doit être cherché et corrigé sur place par une personne."
+    },
+    {
+      "question": "Le visuel convient-il à la fois à l'impression et à l'écran ?",
+      "reponse": "Un même visuel ne convient pas toujours à l'impression et à l'écran, car les dimensions diffèrent. Le modèle prévoit donc une version par format : affiche, écran, publication ou dépliant. Imprimez un essai avant un grand tirage, et regardez la publication sur un téléphone avant de la mettre en ligne."
+    },
+    {
+      "question": "Et pour une promotion prévue dans plusieurs semaines ?",
+      "reponse": "Les visuels d'une promotion prévue dans plusieurs semaines peuvent être préparés à l'avance, avec ses dates affichées. Ils restent rangés jusqu'au jour voulu, puis vous les imprimez ou les publiez. Relisez le prix ce jour-là : un tarif fournisseur ou un choix de produit a pu changer entre-temps."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Vitrine, écran et publication fictifs en relecture ; le dépliant, sans photo, est mis en couleur.",
+    "legende": "Données fictives : un visuel attend encore sa photo.",
+    "lignes": [
+      ["Vitrine", "Relecture"],
+      ["Écran", "Relecture"],
+      ["Publication", "Relecture"],
+      ["Dépliant", "Photo manquante"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos affiches et publications préparées à partir de modèles à vos couleurs",
+    "resume_court": "Des modèles reprennent vos couleurs : vous indiquez le texte, le prix et la photo, puis relisez chaque visuel.",
+    "ce_que_ca_change": "Un nouveau prix se reporte sans repartir d'une page blanche. Votre graphiste peut se consacrer à votre image et aux créations qui demandent son regard, pendant que vos affiches courantes restent homogènes.",
+    "ligne_des_comptes": "Chiffre d'affaires et achats de création",
+    "situation_depart": "Le prix de la formule du midi change lundi. Il faut rappeler la personne qui avait fait l'affiche, ou bricoler un montage le soir après la fermeture. La vitrine, l'écran du comptoir et la publication n'affichent plus la même chose.",
+    "moyen": "Vos supports courants sont transformés en modèles avec des cases pour le texte, le prix, les dates et la photo. Une seule demande remplit les différents formats. Ce qui manque est signalé avant la relecture.",
+    "etapes": [
+      "Vous choisissez vos supports les plus utilisés",
+      "Les modèles sont préparés avec vos couleurs",
+      "Vous indiquez le changement et sa date",
+      "Vous relisez puis imprimez ou publiez"
+    ],
+    "validation_humaine": "Vous relisez chaque visuel et gardez le choix final avant impression ou publication.",
+    "formation_associee": "Votre équipe apprend à modifier une affiche sans la refaire."
+  },
+  "a_verifier_droit": null
+}

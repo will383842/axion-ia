@@ -1,0 +1,225 @@
+{
+  "slug": "pertes-invendus-et-gaspillage",
+  "requete_principale": "réduire les invendus",
+  "titre_question": "Réduire les invendus : que faire ?",
+  "meta_description": "Réduire les invendus : notez ce qui reste, chiffrez chaque produit, ajustez vos quantités et vos commandes, puis remontez aux causes.",
+  "reponse_directe": "Pour réduire les invendus, notez chaque soir ce qui reste, produit par produit, et comparez avec ce que vous aviez préparé ou commandé. Corrigez d'abord le produit dont la perte vous coûte le plus. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "definition": "Un invendu est un produit fabriqué ou acheté pour être vendu qui ne trouve pas preneur à temps, puis finit bradé, donné, transformé ou jeté.",
+  "intro": "À la fermeture, les bacs, les cagettes ou les fonds de rayon racontent la journée. Vous voyez bien ce qui reste, mais vous n'avez ni le temps ni l'envie de le compter.\n\nLe lendemain, les quantités se décident donc de mémoire. Pourtant, les ventes, les commandes et les restes permettent de décider plus juste, à condition de les noter au même endroit et de les relire avant de préparer.",
+  "signaux": [
+    "Vous jetez ou bradez des produits en fin de journée sans noter lesquels ni combien.",
+    "Vous commandez comme la semaine dernière, même quand la météo ou le calendrier changent.",
+    "Vous trouvez en réserve des articles dont la date est passée avant leur mise en vente.",
+    "Vous manquez d'un produit très demandé pendant qu'un autre s'accumule au fond du rayon.",
+    "Vous constatez à l'inventaire des écarts de stock que personne ne sait expliquer."
+  ],
+  "parties": [
+    {
+      "intertitre": "Compter ce qui est jeté, donné ou bradé",
+      "texte": "Sans relevé, chacun garde en tête la perte qui l'a marqué. Choisissez peu de produits, une unité simple et un moment fixe. Une croix sur une feuille suffit au début.\n\nAjoutez le motif : trop préparé, date dépassée, casse, défaut de fabrication. Après quelques semaines, les produits et les causes qui reviennent deviennent visibles, et la discussion porte sur des faits.",
+      "cas": [
+        {
+          "id": "NV-10",
+          "slug": "remontez-marge-notant-ce-qui-est-jete",
+          "phrase": "En jardinerie ou en pépinière, les pertes dictées chaque soir sont rapprochées des achats, puis rappelées avant la commande suivante."
+        },
+        {
+          "id": "SP-12",
+          "slug": "pertes-de-fabrication-mesurees-par-ligne",
+          "phrase": "En fabrication alimentaire, les opérateurs notent chaque perte avec son motif, et vous voyez sur quelle ligne et à quelle heure elle revient."
+        },
+        {
+          "id": "ME-34",
+          "slug": "cout-des-arrets-et-des-pieces-jetees",
+          "phrase": "En atelier, chaque pièce ratée ou arrêt reçoit une cause, puis les causes sont classées selon leur coût chaque semaine."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ajuster les quantités avant de préparer",
+      "texte": "Regardez les mêmes jours entre eux : un samedi de marché ne ressemble pas à un mardi. Notez aussi les ruptures, car un produit épuisé tôt cache une demande plus forte que les ventes.\n\nModifiez les quantités par petites touches, puis observez. Gardez votre jugement pour la fête locale, le temps annoncé ou l'habitué qui prévient.",
+      "cas": [
+        {
+          "id": "MC-37",
+          "slug": "invendus-quantites-ajustees-au-plus-juste",
+          "phrase": "En commerce de bouche, les ventes et les restes notés par produit servent à proposer les quantités du lendemain, que vous ajustez."
+        },
+        {
+          "id": "NV-46",
+          "slug": "preparez-bonne-quantite-vendez-plus-moins-pertes",
+          "phrase": "En vente ambulante, vous recevez des quantités proposées selon l'emplacement, le jour et le temps prévu, avec la liste de courses."
+        },
+        {
+          "id": "MC-36",
+          "slug": "commandes-fetes-precommandes-sans-cahier",
+          "phrase": "Pour les fêtes, les précommandes forment un récapitulatif de production, avec une limite par produit et un rappel au client avant le retrait."
+        }
+      ]
+    },
+    {
+      "intertitre": "Commander selon les ventes et les dates",
+      "texte": "La perte commence souvent à la commande. Avant de l'envoyer, regardez le stock réel, les ventes attendues, le délai du fournisseur et la durée de conservation du produit.\n\nRangez les lots les plus anciens devant. Pour une date proche, décidez tôt : mettre en avant, baisser le prix ou retirer. En cas de doute sur un produit, demandez l'avis d'un professionnel de l'hygiène.",
+      "cas": [
+        {
+          "id": "PI-24",
+          "slug": "commandes-fournisseurs-preparees-a-valider",
+          "phrase": "Vous relisez des propositions de commande par fournisseur, calculées d'après vos ventes, votre stock et les délais, avant de les envoyer."
+        },
+        {
+          "id": "ME-38",
+          "slug": "commandes-de-cuisine-selon-les-reservations",
+          "phrase": "En restauration, une commande est proposée pour chaque fournisseur d'après les réservations et les ventes passées, puis le chef la corrige."
+        },
+        {
+          "id": "ME-24",
+          "slug": "ruptures-et-peremptions-signalees-a-temps",
+          "phrase": "En magasin, les lots proches de leur date et les risques de rupture sont signalés, avec un réassort que vous validez."
+        }
+      ]
+    },
+    {
+      "intertitre": "Remonter aux causes avec votre équipe",
+      "texte": "Certaines pertes ne viennent pas des quantités. Une réception mal pointée, une portion trop généreuse ou un réglage mal fait coûtent aussi, sans remplir la poubelle de façon visible.\n\nRegardez ces écarts avec ceux qui font le travail. Parlez des gestes et des méthodes, pas des personnes. Choisissez une seule action à la fois, puis vérifiez son effet.",
+      "cas": [
+        {
+          "id": "SP-20",
+          "slug": "pertes-inexpliquees-de-marchandise-reperees-tot",
+          "phrase": "En magasin, les entrées, ventes, retours et casses sont rapprochés chaque semaine, et les rayons dont l'écart se creuse sont signalés."
+        },
+        {
+          "id": "SP-25",
+          "slug": "marge-par-plat-comparee-entre-restaurants",
+          "phrase": "Avec plusieurs restaurants, vous comparez le coût et la marge d'un même plat d'une adresse à l'autre, puis cherchez d'où vient la différence."
+        },
+        {
+          "id": "OC-43",
+          "slug": "idees-de-l-equipe-chiffrees-et-suivies",
+          "phrase": "Les idées de l'équipe pour jeter moins sont recueillies, chiffrées avec ce qu'elles évitent de dépenser, et reçoivent chacune une réponse."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Chercher le reste qui coûte le plus",
+    "entree": "Une sandwicherie fictive a noté ses restes pendant quatre mardis. Elle retient la moyenne d'un mardi et le coût de fabrication de chaque produit.",
+    "tableau": {
+      "titre": "Exemple fictif : restes moyens d'un mardi classés par coût",
+      "colonnes": ["Produit", "Préparés", "Vendus", "Restes", "Coût unitaire", "Coût des restes"],
+      "lignes": [
+        ["Salade", "20", "12", "8", "3 €", "24 €"],
+        ["Sandwich", "40", "30", "10", "2 €", "20 €"],
+        ["Quiche", "15", "10", "5", "2 €", "10 €"],
+        ["Tarte", "10", "9", "1", "8 €", "8 €"]
+      ]
+    },
+    "lecture": "Le sandwich laisse le plus d'unités, mais la salade coûte davantage : 24 € sur les 62 € de restes du mardi. La gérante essaie 16 salades mardi prochain, puis note si elle en manque et à quelle heure."
+  },
+  "premier_pas": "Lundi, choisissez cinq produits que vous jetez souvent. Affichez près de la poubelle une feuille avec trois colonnes : préparé, resté, motif. Demandez à la personne qui ferme de la remplir.\n\nÀ la fin de la semaine, calculez ce que chaque reste vous a coûté à l'achat ou à la fabrication. Entourez le montant le plus élevé et modifiez seulement la quantité de ce produit la semaine suivante.",
+  "limites": [
+    "L'IA ne devine pas un imprévu : une rue fermée ou un car de visiteurs peut démentir la quantité qu'elle propose.",
+    "L'IA ne juge pas si un produit peut encore être vendu : vous décidez, avec l'avis d'un professionnel de l'hygiène en cas de doute.",
+    "L'IA dépend de ce que vous notez : des restes oubliés ou un stock faux donnent des propositions trompeuses.",
+    "L'IA ne crée pas la demande : un produit que vos clients ne veulent pas reste à revoir ou à retirer par vous."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment savoir quelle quantité préparer demain ?",
+      "reponse": "Partez des ventes des mêmes jours passés, puis corrigez avec ce que vous savez de demain : réservations, commandes, temps annoncé, événement local. Notez l'heure à laquelle un produit vient à manquer. La quantité retenue reste un essai, à comparer le soir avec ce qui s'est réellement vendu."
+    },
+    {
+      "question": "Baisser les prix en fin de journée est-il une bonne idée ?",
+      "reponse": "Une baisse en fin de journée peut écouler des produits, si elle suit une règle décidée à l'avance. Fixez l'heure, les produits concernés et le nouveau prix. Observez ensuite si des clients attendent ce moment pour acheter. Dans ce cas, changez la règle ou préparez moins."
+    },
+    {
+      "question": "Faut-il un logiciel de caisse pour suivre ses restes ?",
+      "reponse": "Un logiciel de caisse n'est pas indispensable pour commencer à suivre ses restes. Une feuille remplie à la fermeture montre déjà les produits qui posent problème. La caisse aide ensuite à comparer avec les ventes par jour. Vérifiez qu'elle permet de sortir ces informations avant de compter dessus."
+    },
+    {
+      "question": "Comment obtenir que l'équipe note les pertes chaque soir ?",
+      "reponse": "Rendez le relevé très court et expliquez à quoi il sert : préparer juste, pas chercher un coupable. Placez la feuille là où l'on jette. Montrez chaque semaine ce qui a changé grâce aux notes. Si personne ne les relit, l'habitude disparaît vite, même chez une équipe motivée."
+    },
+    {
+      "question": "Moins préparer ne risque-t-il pas de faire perdre des ventes ?",
+      "reponse": "Préparer moins peut faire manquer des ventes si vous coupez au hasard. Réduisez un seul produit à la fois, par petites quantités, et notez les ruptures avec leur heure. Vous cherchez un équilibre entre ce qui reste et ce qui manque, pas une étagère vide à la fermeture."
+    },
+    {
+      "question": "Que faire quand une date limite approche en réserve ?",
+      "reponse": "Sortez le produit, lisez quel type de date porte l'emballage et décidez vite de sa destination : mise en avant, baisse de prix ou retrait. En cas de doute, demandez l'avis d'un professionnel de l'hygiène. Notez ensuite pourquoi il est resté : commande trop large, mauvais rangement ou demande en baisse. C'est ce motif qui évite la répétition."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des restes d'un mardi classés par coût ; la salade vient en premier.",
+    "legende": "Exemple type : corriger d'abord le produit dont les restes coûtent le plus.",
+    "lignes": [
+      ["Salade", "24 €"],
+      ["Sandwich", "20 €"],
+      ["Quiche", "10 €"],
+      ["Tarte", "8 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "MC-37",
+      "slug": "invendus-quantites-ajustees-au-plus-juste"
+    },
+    {
+      "code": "NV-10",
+      "slug": "remontez-marge-notant-ce-qui-est-jete"
+    },
+    {
+      "code": "NV-46",
+      "slug": "preparez-bonne-quantite-vendez-plus-moins-pertes"
+    },
+    {
+      "code": "PI-24",
+      "slug": "commandes-fournisseurs-preparees-a-valider"
+    },
+    {
+      "code": "SP-12",
+      "slug": "pertes-de-fabrication-mesurees-par-ligne"
+    },
+    {
+      "code": "ME-24",
+      "slug": "ruptures-et-peremptions-signalees-a-temps"
+    },
+    {
+      "code": "ME-38",
+      "slug": "commandes-de-cuisine-selon-les-reservations"
+    },
+    {
+      "code": "MC-36",
+      "slug": "commandes-fetes-precommandes-sans-cahier"
+    },
+    {
+      "code": "SP-20",
+      "slug": "pertes-inexpliquees-de-marchandise-reperees-tot"
+    },
+    {
+      "code": "ME-34",
+      "slug": "cout-des-arrets-et-des-pieces-jetees"
+    },
+    {
+      "code": "SP-25",
+      "slug": "marge-par-plat-comparee-entre-restaurants"
+    },
+    {
+      "code": "PI-27",
+      "slug": "peremptions-et-lots-suivis-a-la-trace"
+    },
+    {
+      "code": "NV-72",
+      "slug": "repartissez-dons-matin-avant-ils-se-perdent"
+    },
+    {
+      "code": "NV-51",
+      "slug": "vendez-chaque-bete-en-entier-avant-abattage"
+    },
+    {
+      "code": "OC-43",
+      "slug": "idees-de-l-equipe-chiffrees-et-suivies"
+    }
+  ]
+}

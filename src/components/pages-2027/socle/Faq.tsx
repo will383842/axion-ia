@@ -15,6 +15,7 @@ export function Faq({
   jsonLd = true,
   premiereOuverte = false,
   autresApres,
+  enPlus = [],
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -22,6 +23,11 @@ export function Faq({
   premiereOuverte?: boolean;
   /** Voir `FaqListe` : nombre de questions dépliables d'emblée au téléphone. */
   autresApres?: number;
+  /**
+   * Questions affichées plus bas dans la page par `FaqRetrouvee` (bloc « Autres questions ») : ajoutées au MÊME
+   * FAQPage, jamais affichées ici. Une seule FAQPage par page, égale à ce qui est visible.
+   */
+  enPlus?: ReadonlyArray<QuestionFaq>;
 }) {
   return (
     <>
@@ -34,7 +40,9 @@ export function Faq({
       {jsonLd ? (
         <JsonLd
           graphe={[
-            buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) }),
+            buildFaqJsonLd({
+              items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
+            }),
           ]}
         />
       ) : null}

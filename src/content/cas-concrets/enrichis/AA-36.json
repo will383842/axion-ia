@@ -1,0 +1,110 @@
+{
+  "id": "AA-36",
+  "requete_principale": "écritures du mois à compléter",
+  "titre_question": "Repérer les écritures du mois à compléter avec l'IA ?",
+  "meta_description": "Repérer les écritures du mois à compléter avec l'IA : champs vides et dates hors période listés. Exemple sur données fictives et ses limites.",
+  "reponse_directe": "L'IA peut repérer les écritures du mois à compléter : une pièce absente, un libellé vide ou une date hors période. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous réunissez les pièces, et votre comptable corrige.",
+  "definition": "Les écritures du mois à compléter sont les lignes auxquelles il manque une pièce ou une information, et qu'il faut reprendre avant de transmettre le dossier.",
+  "intertitres": {
+    "gain": "Le dossier complété avant de le transmettre",
+    "demonstration": "Quatre écritures, trois points à reprendre",
+    "situation": "La chasse aux papiers de dernière minute",
+    "moyen": "Des écritures à la liste de reprise",
+    "conditions": "Ce que le repérage laisse passer",
+    "validation": "Qui corrige les points signalés ?",
+    "questions": "Vos questions sur le dossier du mois"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA parcourt les écritures, vérifie la présence d'une pièce, d'un libellé et d'une date dans la période, puis dresse la liste.",
+  "demonstration": {
+    "entree": [
+      "Période : du 1er au 31 mars.",
+      "Écriture 1 : 5 mars, papeterie, pièce jointe. Écriture 2 : 9 mars, carburant, sans pièce.",
+      "Écriture 3 : 12 mars, libellé vide, pièce jointe. Écriture 4 : 27 février, loyer, pièce jointe."
+    ],
+    "traitement": [
+      "Pièce absente, libellé vide ou date hors période : la ligne est listée.",
+      "Aucune écriture n'est modifiée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : repérage sur les écritures du mois de mars",
+      "colonnes": ["Écriture", "Date", "Constat", "À faire"],
+      "lignes": [
+        ["1", "5 mars", "Complète", "Rien"],
+        ["2", "9 mars", "Pièce absente", "Trouver le reçu"],
+        ["3", "12 mars", "Libellé vide", "Préciser l'achat"],
+        ["4", "27 février", "Hors période", "Voir le comptable"]
+      ]
+    },
+    "lecture": "Trois écritures sur quatre demandent une reprise. L'outil ne choisit aucun taux et n'envoie rien : vous cherchez le reçu et précisez l'achat, puis transmettez la liste au comptable."
+  },
+  "prerequis": [
+    "Des écritures accessibles par export de votre logiciel.",
+    "Les pièces rangées en fichiers ou photos lisibles.",
+    "La liste des points à regarder, choisie avec votre comptable."
+  ],
+  "limites": [
+    "Une pièce jointe à la mauvaise écriture est comptée comme présente, sans aucune alerte.",
+    "Une dépense jamais saisie n'apparaît dans aucune liste, puisque l'outil part des écritures.",
+    "Le repérage ne juge pas le fond : montants, comptes et choix restent au comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'outil modifie-t-il mes écritures ?",
+      "reponse": "Non, l'outil ne modifie aucune écriture et n'envoie rien. Il lit, compare et dresse une liste avec la raison de chaque signalement. Vous retrouvez les pièces et précisez les libellés ; votre comptable corrige ensuite les écritures concernées dans votre logiciel de comptabilité."
+    },
+    {
+      "question": "Quand lancer le repérage des pièces absentes ?",
+      "reponse": "Lancez le repérage des pièces absentes assez tôt pour avoir le temps de les retrouver, par exemple à la fin de chaque mois. Un passage régulier évite une longue liste en une fois. La fréquence se choisit avec votre comptable selon votre volume."
+    },
+    {
+      "question": "Qui doit chercher les reçus qui manquent ?",
+      "reponse": "La personne qui a fait la dépense retrouve en général son reçu le plus vite. La liste peut donc indiquer un nom en face de chaque ligne, si vos écritures le permettent. Une relance unique, avec toutes les lignes, évite les messages en série."
+    },
+    {
+      "question": "Mon cabinet relit déjà ces écritures, est-ce utile ?",
+      "reponse": "Si votre cabinet relit déjà ces écritures, parlez-lui avant toute mise en place. Le repérage chez vous peut servir à lui transmettre un dossier plus complet. Convenez de la liste des points regardés, pour ne pas faire deux fois le même travail."
+    },
+    {
+      "question": "Que se passe-t-il pour une date hors période ?",
+      "reponse": "Une date hors période est simplement signalée, avec la pièce correspondante. L'écriture peut être justifiée ou mal placée : l'outil ne tranche pas. Vous la transmettez au comptable, qui choisit la correction éventuelle et vous dit s'il faut un document de plus."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre écritures fictives ; la pièce absente de la deuxième est mise en couleur.",
+    "legende": "Données fictives : un reçu de carburant manque au dossier.",
+    "lignes": [
+      ["Écriture 1", "Complète"],
+      ["Écriture 2", "Pièce absente"],
+      ["Écriture 3", "Libellé vide"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces absentes du dossier comptable repérées plus tôt",
+    "resume_court": "Pièces absentes, libellés vides et dates hors période réunis dans une liste à reprendre avec votre comptable.",
+    "ce_que_ca_change": "Les trous du dossier se voient pendant qu'il reste du temps pour chercher. Votre comptable reçoit des questions groupées, avec les lignes concernées.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "La veille d'envoyer le dossier au cabinet, vous découvrez une dépense de carburant sans reçu, un libellé resté vide et une facture datée du mois précédent. Il faut fouiller les boîtes mail et les voitures en pleine journée de travail.",
+    "moyen": "Les écritures du mois sont comparées aux pièces rangées. Chaque absence, champ vide ou date hors période rejoint une liste avec la raison du signalement. Aucune écriture n'est modifiée, aucun taux n'est choisi et rien n'est envoyé au cabinet.",
+    "etapes": [
+      "Vous choisissez les points regardés",
+      "Le repérage est réglé avec vous",
+      "Vous réunissez les pièces absentes",
+      "Le comptable corrige les écritures"
+    ],
+    "validation_humaine": "Votre comptable corrige, prépare et valide la déclaration. L'outil se limite à la liste des points à reprendre.",
+    "formation_associee": "Votre équipe apprend à lire la liste et à compléter le dossier.",
+    "secteurs": ["commerce", "industrie", "négoce", "agence", "hôtellerie-restauration"]
+  },
+  "a_verifier_droit": null
+}

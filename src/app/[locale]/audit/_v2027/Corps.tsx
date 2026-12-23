@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027 : hub. Les trois niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
+ * Audit IA v2027 : hub. Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; la demande est dans `demande/_v2027/`
  * (route à part : son formulaire n'est pas chargé par le hub). Composants SERVEUR, aucun JavaScript client.
  * Rendu seulement si `pageNouvelle(...)` (aperçu admin, ou clé à « nouvelle »).
  *
@@ -14,13 +14,17 @@ import { type CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { CLE_HUB, FIL_HUB, HUB, PRIX_HT } from "./contenu-2027";
 import { jsonLdAuditHub2027 } from "./jsonld-2027";
+import { FAQ_RETROUVEE_AUDIT, SUJET_FAQ_RETROUVEE_AUDIT } from "./faq-retrouvee-2027";
 import { Appel, EnBref, FaqMq, Fil, Maj, Nuit } from "./pieces";
 
 const FEUILLE = "audit";
@@ -30,6 +34,7 @@ const PRIX_MONTANT = PRIX_HT.replace(/\s+HT$/, "");
 // ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export async function CorpsAuditHub2027() {
+  const fichesGalerie = await fichesGaleriePourService(["audits"]);
   // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
   // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
   // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
@@ -64,7 +69,7 @@ export async function CorpsAuditHub2027() {
               </span>{" "}
               du temps.
             </h1>
-            <p className="appui">Les tâches que l’IA peut prendre, chiffrées.</p>
+            <p className="appui">{HUB.appui}</p>
             <Appel depuis="audit-hero" />
             <EnBref titre={HUB.enBrefTitre} texte={HUB.enBref} />
           </div>
@@ -369,44 +374,6 @@ export async function CorpsAuditHub2027() {
                 </svg>
               </span>
             </div>
-            <div
-              className="au-n"
-              style={{ "--bar": "var(--color-pep-safran)", "--h": "330px" } as CSSProperties}
-            >
-              <span className="pic">
-                <svg className="" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <g
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 21V4M5 4h12l-2 4 2 4H5" />
-                  </g>
-                  <circle className="ac" cx="17" cy="4" r="2" />
-                </svg>
-              </span>
-              <span className="pill">Toute l’organisation</span>
-              <h3 className="n">
-                <Link href="/fr/audit/strategique-eti" className="cov" prefetch={false}>
-                  Audit multi-sites
-                </Link>
-              </h3>
-              <p className="b">Plusieurs sites, des règles communes.</p>
-              <span className="go" aria-hidden="true">
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-                  <path
-                    d="M5 12h14M13 6l6 6-6 6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </div>
           </div>
         </div>
       </section>
@@ -606,19 +573,6 @@ export async function CorpsAuditHub2027() {
       </section>
       <section className="band sable" id="france" aria-labelledby="t-fr">
         <div className="in fm-france">
-          {fiches.length > 0 ? (
-            <div className="au-carte-fr">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : (
-            <img
-              src="/refonte/pages/audit/carte-france-fond.svg"
-              alt=""
-              width="1000"
-              height="1215"
-              loading="lazy"
-            />
-          )}
           <div>
             <h2 className="h2" id="t-fr">
               Partout en <em className="acc">France</em>
@@ -640,6 +594,14 @@ export async function CorpsAuditHub2027() {
               </Link>
             </p>
           </div>
+          {/* Une carte s'affiche toujours : sans fiche publiée, la carte de référence (villes et siège). */}
+          <div className="au-carte-fr">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
+          </div>
         </div>
       </section>
       <section className="band" id="questions" aria-labelledby="t-faq">
@@ -649,10 +611,15 @@ export async function CorpsAuditHub2027() {
               Avant de <em className="acc">demander</em> un audit
             </h2>
           </div>
-          <FaqMq questions={HUB.faq} />
+          <FaqMq questions={HUB.faq} enPlus={FAQ_RETROUVEE_AUDIT} />
           <Maj />
         </div>
       </section>
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "L’audit IA ", accent: "en images" }}
+        fond="sable"
+      />
       <Nuit
         titre={
           <>
@@ -662,6 +629,7 @@ export async function CorpsAuditHub2027() {
         liens={HUB.fin.liens}
         depuis="audit-fin"
       />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_AUDIT} questions={FAQ_RETROUVEE_AUDIT} />
       <JsonLd graphe={[...jsonLdAuditHub2027()]} />
     </CadrePage2027>
   );

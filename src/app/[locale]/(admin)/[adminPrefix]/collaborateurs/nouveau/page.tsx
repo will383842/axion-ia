@@ -13,7 +13,7 @@ import { categoriesEquipeValides } from "@/server/equipe/types/categories-ouvert
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Nouvelle fiche collaborateur | Axion-IA Admin",
+  title: "Nouvelle fiche collaborateur | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

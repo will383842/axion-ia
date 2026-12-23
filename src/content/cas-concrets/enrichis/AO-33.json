@@ -1,0 +1,109 @@
+{
+  "id": "AO-33",
+  "requete_principale": "fixer un entretien d'embauche",
+  "titre_question": "Fixer un entretien d'embauche avec l'IA ?",
+  "meta_description": "Fixer un entretien d'embauche avec l'IA : créneaux communs, choix par le candidat, invitation et rappels. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à fixer un entretien d'embauche en proposant au candidat les créneaux communs que vous avez ouverts. Axion-IA.com met en place cet outil avec les TPE et les PME ; après le choix du candidat, l'invitation et les rappels partent automatiquement.",
+  "definition": "Fixer un entretien d'embauche consiste à trouver un moment et un lieu qui conviennent au candidat et aux personnes qui le reçoivent, puis à le confirmer à chacun.",
+  "intertitres": {
+    "gain": "Une réponse du candidat suffit à réserver",
+    "demonstration": "Deux agendas, un rendez-vous retenu",
+    "situation": "La semaine des messages croisés",
+    "moyen": "Des créneaux ouverts à l'invitation",
+    "conditions": "Quand le lien ne suffit pas",
+    "validation": "Qui ouvre les créneaux ?",
+    "questions": "Vos questions sur les rendez-vous d'embauche"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise les créneaux ouverts, propose les horaires communs au candidat, puis envoie l'invitation et les rappels après son choix.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : Camille doit rencontrer Nadia et Louis pendant une heure.",
+      "Nadia ouvre mardi 9 à 10 h, jeudi 11 à 15 h, vendredi 12 à 9 h.",
+      "Louis ouvre mardi 9 à 14 h, jeudi 11 à 15 h, vendredi 12 à 9 h.",
+      "Camille choisit le jeudi."
+    ],
+    "traitement": [
+      "Seuls les créneaux ouverts par les deux sont proposés.",
+      "Le choix du candidat déclenche invitation et rappels."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : créneaux étudiés pour l'entretien de Camille",
+      "colonnes": ["Créneau", "Nadia", "Louis", "État"],
+      "lignes": [
+        ["Mardi 9, 10 h", "Ouvert", "Non ouvert", "Écarté"],
+        ["Mardi 9, 14 h", "Non ouvert", "Ouvert", "Écarté"],
+        ["Jeudi 11, 15 h", "Ouvert", "Ouvert", "Choisi"],
+        ["Vendredi 12, 9 h", "Ouvert", "Ouvert", "Non retenu"]
+      ]
+    },
+    "lecture": "Camille reçoit deux propositions et retient le jeudi à 15 h. Nadia et Louis reçoivent la même invitation ; le vendredi redevient disponible pour un autre rendez-vous."
+  },
+  "prerequis": [
+    "Des agendas tenus à jour par toutes les personnes qui reçoivent.",
+    "La durée, le lieu et les participants choisis pour chaque poste.",
+    "Une adresse ou un numéro pour joindre le candidat."
+  ],
+  "limites": [
+    "Un rendez-vous noté sur papier et absent de l'agenda peut faire proposer un horaire déjà pris.",
+    "Un candidat qui consulte rarement ses messages ne verra pas le lien : prévoyez un appel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si aucun créneau ne convient au candidat ?",
+      "reponse": "Quand aucun créneau ne convient au candidat, il peut le signaler et indiquer ses moments possibles. La personne chargée du recrutement ouvre alors un nouvel horaire ou appelle pour en convenir. Pensez à proposer au moins une plage en début ou en fin de journée pour les personnes déjà en poste."
+    },
+    {
+      "question": "Comment réunir deux recruteurs au même entretien ?",
+      "reponse": "Deux recruteurs se retrouvent au même entretien quand le lien ne propose que leurs horaires communs. Vous choisissez les participants avant l'envoi du lien. Si leurs agendas se croisent trop peu, réservez à l'avance une demi-journée commune aux entretiens, ou demandez si les deux présences sont utiles."
+    },
+    {
+      "question": "Comment gérer un report la veille du rendez-vous ?",
+      "reponse": "Un report la veille du rendez-vous se règle en choisissant un autre créneau ouvert, depuis le même lien. L'ancien horaire est libéré et les rappels suivent la nouvelle date, ce qui est à tester à la mise en place. Appelez tout de même le collègue concerné quand le changement est très proche."
+    },
+    {
+      "question": "Peut-on proposer une visio au lieu d'une salle ?",
+      "reponse": "Oui, une visio peut remplacer la salle, avec un lien de connexion joint à l'invitation. Précisez le choix avant l'envoi, ou laissez le candidat choisir si les deux formules vous conviennent. Vérifiez que la salle réservée est bien libérée quand l'entretien se tient finalement à distance."
+    },
+    {
+      "question": "L'IA choisit-elle les candidats à recevoir ?",
+      "reponse": "Non, l'IA présentée ici ne choisit pas les candidats : elle organise le rendez-vous avec les personnes que vous avez retenues. La lecture des candidatures, l'échange pendant l'entretien et la décision restent les vôtres. Le lien n'est envoyé qu'aux candidats que vous désignez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre créneaux fictifs étudiés ; le jeudi 11, choisi, est mis en couleur.",
+    "legende": "Données fictives : un horaire commun est retenu.",
+    "lignes": [
+      ["Mardi 9", "Écarté"],
+      ["Jeudi 11", "Choisi"],
+      ["Vendredi 12", "Non retenu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos entretiens d'embauche calés à partir de vos créneaux libres",
+    "resume_court": "Le candidat choisit parmi les horaires que vous avez ouverts, puis l'invitation, le lieu et les rappels lui sont envoyés.",
+    "ce_que_ca_change": "Le candidat voit tout de suite les horaires possibles et répond en un choix. Votre équipe retrouve le rendez-vous dans son agenda, sans avoir à relancer chaque personne par message.",
+    "ligne_des_comptes": "Frais de recrutement",
+    "situation_depart": "Vous voulez recevoir une candidate jeudi. Le responsable d'atelier propose vendredi, sa future collègue n'est libre que mardi, et la candidate travaille le matin. Après huit messages échangés, toujours aucun horaire n'est confirmé et la salle reste encore à réserver.",
+    "moyen": "Chaque recruteur ouvre des créneaux dans son agenda. Seuls les horaires communs figurent sur le lien envoyé au candidat. Son choix réserve le moment, ajoute la salle ou le lien de visio, puis déclenche l'envoi de l'invitation et des rappels.",
+    "etapes": [
+      "Les recruteurs ouvrent leurs créneaux",
+      "Les agendas sont reliés au lien de réservation",
+      "Le candidat choisit son horaire",
+      "Le recruteur reçoit et mène l'entretien"
+    ],
+    "validation_humaine": "Les recruteurs choisissent les créneaux ouverts et restent maîtres de leur agenda.",
+    "formation_associee": "Votre équipe apprend à ouvrir ses créneaux et à préparer ses entretiens."
+  },
+  "a_verifier_droit": null
+}

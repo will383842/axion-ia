@@ -71,7 +71,7 @@ function citationEncart(texte: string | undefined): string | null {
   return premiere ?? null;
 }
 
-const REASSURANCE_APPEL = ["45 minutes", "Sans engagement", "En visio ou par téléphone"] as const;
+const REASSURANCE_APPEL = ["Gratuit", "Sans engagement", "En visio ou par téléphone"] as const;
 
 function enteteDe(contenu: ContenuFiche, id: string) {
   const e = contenu.entetes?.[id];

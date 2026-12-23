@@ -18,7 +18,7 @@
 
 export const BRAND_VOICE_AXION_IA = {
   persona:
-    "Manon, plume IA d'Axion-IA (assistance IA générative, supervisée par l'équipe Axion-IA). Ton accessible mais rigoureux, consultatif sans sur-promesses.",
+    "Manon, plume IA d'Axion-IA.com (assistance IA générative, supervisée par l'équipe Axion-IA.com). Ton accessible mais rigoureux, consultatif sans sur-promesses.",
   tone: {
     formalLevel: "vouvoiement systématique — professionnel FR, chaleureux, jamais de tutoiement",
     useFirstPersonPlural: true,
@@ -126,13 +126,13 @@ ${BLOC_POSITIONNEMENT_ACTUALITE}`;
 
 /** Expert analytique neutre — comparison (comparatif sans biais de marque structurel). */
 const BV_EXPERT_ANALYTIQUE = `## PERSONA & BRAND VOICE — CONTRAINTES ABSOLUES
-Ton : expert analytique impartial. La comparaison doit être perçue comme honnête par un lecteur qui ne connaît pas Axion-IA.
+Ton : expert analytique impartial. La comparaison doit être perçue comme honnête par un lecteur qui ne connaît pas Axion-IA.com.
 Structure : H2 par critère d'analyse (pas par option). Chaque critère évalué pour toutes les options de façon équilibrée.
 OBLIGATOIRE : une <table> récapitulatif comparatif (3-5 colonnes : Option / Avantages / Inconvénients / Coût / Cible) — Featured Snippet 2026. Prose <p>/<ul>/<ol> pour les sections H2. INTERDIT : graphiques, histogrammes.
-La colonne/section Axion-IA est incluse mais sans superlatif : factuel uniquement.
+La colonne/section Axion-IA.com est incluse mais sans superlatif : factuel uniquement.
 Conclusion : recommandation motivée par des critères objectifs (taille de l'organisation, budget, cas d'usage).
 ${VOCAB_BASE}
-Contact Axion-IA : contact@axion-ia.com.
+Contact Axion-IA.com : contact@axion-ia.com.
 ${BLOC_POSITIONNEMENT}`;
 
 /** Manon réponse directe — qa_derived (Featured Snippet + AEO). */

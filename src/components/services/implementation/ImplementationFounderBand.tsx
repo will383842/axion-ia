@@ -34,12 +34,12 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
           number: "Formateur & consultant",
           label: "En IA générative, pour les équipes en entreprise",
         },
-        { number: "PME et ETI", label: "Tous secteurs d'activité" },
+        { number: "TPE, PME, associations", label: "Tous secteurs d'activité" },
       ]
     : [
         { number: "0 middlemen", label: "You talk directly to the expert who builds" },
         { number: "Trainer & consultant", label: "In generative AI, for in-house teams" },
-        { number: "SMEs and mid-caps", label: "All industries" },
+        { number: "Small businesses, SMEs, associations", label: "All industries" },
       ];
 
   return (

@@ -39,10 +39,6 @@ const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; descrip
     title: "Audit stratégique IA PME : décidez sur chiffres · Axion-IA",
   },
   {
-    page: "/fr/audit/strategique-eti",
-    title: "Audit IA ETI et grand groupe : plan et règles · Axion-IA",
-  },
-  {
     page: "/fr/implementation/par-fonction",
     title: "Automatisation IA : RH, ventes, service client · Axion-IA",
     description:
@@ -72,7 +68,7 @@ describe("SEO méta V3 / V5a : longueurs des pages touchées", () => {
   });
 
   it("audits : méta-descriptions propres (≤ 160) et premiers paragraphes", () => {
-    for (const tier of ["audit-cible", "audit-strategique-pme", "audit-strategique-eti"] as const) {
+    for (const tier of ["audit-cible", "audit-strategique-pme"] as const) {
       const c = AUDIT_DETAIL_CONFIGS[tier];
       expect(c.metaDescriptionFr, tier).toBeTruthy();
       verifier(tier, "description", c.metaDescriptionFr ?? "", MAX_DESC);

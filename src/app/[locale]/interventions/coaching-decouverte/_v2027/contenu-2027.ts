@@ -13,7 +13,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   objet: "coaching-decouverte-1j",
   nomFil: "Collaborateurs",
   chip: "Coaching IA · Collaborateurs",
-  h1: { avant: "Coaching IA : du temps ", accent: "retrouvé", apres: " sur votre poste" },
+  h1: { avant: "Coaching IA\u00a0: du temps ", accent: "retrouvé", apres: " sur votre poste" },
   h1Texte: "Coaching IA : du temps retrouvé sur votre poste",
   appui: "Une journée à deux : vos tâches répétitives allégées, vos dossiers avancent plus vite.",
   enBref:

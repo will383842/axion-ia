@@ -247,7 +247,7 @@ export const CLICHY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Pourquoi un cabinet IA pour les commerces et artisans de Clichy-sous-Bois ?",
-      a: "Le tissu local — commerces de détail, artisans du bâtiment, associations — gagne fortement en productivité sur les tâches administratives (devis, relances, planning). Nous priorisons les TPE puis les PME ; l'ETI reste marginale localement.",
+      a: "Le tissu local — commerces de détail, artisans du bâtiment, associations — gagne fortement en productivité sur les tâches administratives (devis, relances, planning). Nous priorisons les TPE puis les PME.",
     },
   ],
 };

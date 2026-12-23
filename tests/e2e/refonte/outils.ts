@@ -2,13 +2,28 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../fixtures/admin-auth";
+import { budgetLiensMs } from "./liens-du-main";
 
 /** Outils des tests e2e des pages v2027 (aperçu admin). Projet `chromium` seulement (cookie d'aperçu `Secure`). */
 
-/** Connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
+/**
+ * Points de mesure d'audience, limités en débit PAR IP (`/api/vitals` : 300 par minute, `/api/funnel` : 120). Les workers
+ * Playwright partagent la même IP : sous charge, la mesure reçoit 429 et l'erreur console fait rougir un test sans rapport.
+ */
+const POINTS_DE_MESURE = ["**/api/vitals", "**/api/funnel"] as const;
+
+/** Répond 204 (comme le vrai serveur) aux envois de mesure, sans les transmettre. À poser avant la navigation. */
+async function neutraliserMesures(page: Page): Promise<void> {
+  for (const adresse of POINTS_DE_MESURE) {
+    await page.route(adresse, (route) => route.fulfill({ status: 204 }));
+  }
+}
+
+/** Mesures neutralisées, connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
 export async function activerApercu(page: Page): Promise<void> {
+  await neutraliserMesures(page);
   await loginAsAdmin(page);
   const r = await page.goto("/api/refonte/apercu?on=1");
   expect(r?.ok()).toBe(true);
@@ -64,7 +79,8 @@ async function statutDuLien(page: Page, href: string): Promise<number> {
  * par `LIENS_DE_FRONT` requêtes de front en file continue : dès qu'une réponse arrive, la suivante part (par paquets de 6,
  * chaque paquet attendait son lien le plus lent, et le test dépassait 30 s sur un runner chargé). Chaque adresse est
  * demandée et contrôlée : le nombre de statuts lus est comparé au nombre d'adresses. Les liens ne dépendent pas de la
- * largeur d'écran : à appeler à une seule largeur, dans un test au délai adapté (`test.setTimeout`).
+ * largeur d'écran : à appeler à une seule largeur. Le délai du test est allongé ici selon le nombre de liens
+ * (`budgetLiensMs`), en plus du délai posé par le test (`test.setTimeout`).
  * `garder` filtre les liens à vérifier (échantillonnage). Retourne le nombre d'adresses vérifiées.
  */
 export async function verifierLiensDuMain(
@@ -72,6 +88,8 @@ export async function verifierLiensDuMain(
   garder: (href: string) => boolean = () => true,
 ): Promise<number> {
   const hrefs = (await liensDuMain(page)).filter(garder);
+  const info = test.info();
+  info.setTimeout(info.timeout + budgetLiensMs(hrefs.length));
   const statuts = new Map<string, number>();
   let suivant = 0;
   const ouvrier = async (): Promise<void> => {

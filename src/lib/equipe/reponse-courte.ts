@@ -126,7 +126,7 @@ function texteReponse(
   exemple: string,
 ): string {
   return [
-    `${f.nom} aide les dirigeants${zoneDe(f, mode)} à mettre l'IA au travail, dans les TPE, PME, ETI, associations et fédérations.`,
+    `${f.nom} aide les dirigeants${zoneDe(f, mode)} à mettre l'IA au travail, dans les TPE, PME, associations, collectivités et fédérations.`,
     `Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre activité et propose des solutions concrètes, comme ${exemple}.`,
     secteur ? `${f.nom} connaît notamment ${secteur}.` : "",
     "Axion-IA.com accompagne tous les secteurs.",
