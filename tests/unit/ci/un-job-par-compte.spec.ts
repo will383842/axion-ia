@@ -1,0 +1,659 @@
+/**
+ * P-autonomie-14 — un job par compte API : l'agent d'un compte ne peut pas lire la clé d'un autre,
+ * parce qu'elle n'est pas sur sa machine. GitHub n'envoie à un job que les secrets que son texte cite ;
+ * un index dynamique (`secrets[…]`) ou `toJSON(secrets)` les enverrait tous.
+ *
+ * Trois niveaux : texte de chaque job (renvois YAML dépliés), conditions `if:` évaluées sur toute la chaîne,
+ * scripts d'étapes joués pour de vrai avec un faux curl.
+ */
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterAll, describe, expect, it } from "vitest";
+
+import { jobDeplie, lireBrut, scriptEtape, texteJob } from "./_lire-workflow";
+
+const SEO = lireBrut("seo-equipe-api.yml");
+const CREDIT = lireBrut("claude-credit-api.yml");
+const COMPTES = ["A", "B", "C"] as const;
+type Compte = (typeof COMPTES)[number];
+const WORKFLOWS = [
+  ["seo-equipe-api.yml", SEO, "SEO_EQUIPE_JOB_PAR_COMPTE", "secours"],
+  ["claude-credit-api.yml", CREDIT, "CREDIT_API_JOB_PAR_COMPTE", "claude"],
+] as const;
+
+const secretsDe = (t: string) => [
+  ...new Set([...t.matchAll(/secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]!)),
+];
+const sansCommentaires = (t: string) =>
+  t
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("#"))
+    .join("\n");
+
+const dossiers: string[] = [];
+const dossierNeuf = () => {
+  const d = mkdtempSync(path.join(tmpdir(), "un-job-"));
+  dossiers.push(d);
+  return d;
+};
+afterAll(() => dossiers.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+describe.each(WORKFLOWS)("%s : la clé d'un seul compte par job", (_f, yaml, drapeau, ancien) => {
+  it.each(COMPTES)(
+    "compte %s : aucune autre clé, ni par secret, ni par index, ni par toJSON",
+    (X) => {
+      const job = sansCommentaires(jobDeplie(yaml, `compte-${X.toLowerCase()}`));
+      const cles = secretsDe(job).filter((s) => /ANTHROPIC/.test(s));
+      expect(cles).toEqual([`ANTHROPIC_API_KEY_COMPTE_${X}`]);
+      expect(job).not.toMatch(/secrets\s*\[|toJSON\(\s*secrets|secrets\s*\}\}|secrets:\s*inherit/i);
+      expect(job).not.toMatch(/\*\w+$/m); // tout renvoi est déplié : rien n'échappe à la lecture
+    },
+  );
+
+  it("les jobs sans agent ne citent aucune clé d'API", () => {
+    const noms = yaml === SEO ? ["preparation", "bilan"] : ["verdict-comptes"];
+    for (const n of noms) {
+      const job = sansCommentaires(jobDeplie(yaml, n));
+      expect(
+        secretsDe(job).filter((s) => /ANTHROPIC/.test(s)),
+        n,
+      ).toEqual([]);
+      expect(job).not.toMatch(/claude -p|"\$CLAUDE" -p/);
+    }
+  });
+
+  it("éteint par défaut : l'ancien job garde la main, jamais les deux", () => {
+    expect(texteJob(yaml, ancien)).toContain(`vars.${drapeau} != 'true'`);
+    for (const X of COMPTES)
+      expect(texteJob(yaml, `compte-${X.toLowerCase()}`)).toContain(`vars.${drapeau} == 'true'`);
+  });
+
+  it("rien ne passe d'une machine à l'autre : ni cache, ni artefact", () => {
+    for (const X of COMPTES) {
+      const job = sansCommentaires(jobDeplie(yaml, `compte-${X.toLowerCase()}`));
+      expect(job).not.toMatch(/^\s+cache:|actions\/cache|upload-artifact|download-artifact/m);
+      // setup-node peut activer un cache de lui-même : refusé en toutes lettres.
+      expect(job).toContain("package-manager-cache: false");
+    }
+  });
+});
+
+describe("seo-equipe-api.yml : droits et sorties des jobs", () => {
+  it("les comptes gardent `contents: read`, et l'agent ne reçoit aucun jeton", () => {
+    for (const X of COMPTES) {
+      const job = jobDeplie(SEO, `compte-${X.toLowerCase()}`);
+      expect(job).toMatch(/permissions:\n +contents: read/);
+      expect(job).not.toMatch(/: write/);
+      const passage = job.slice(job.indexOf("id: passage\n"));
+      expect(passage.slice(0, passage.indexOf("run: "))).not.toMatch(/JETON|TOKEN/);
+    }
+  });
+
+  it("aucun montant en clair dans une sortie de job", () => {
+    for (const j of ["preparation", "compte-a", "compte-b", "compte-c"]) {
+      const t = texteJob(SEO, j);
+      const sorties = t.slice(t.indexOf("outputs:"), t.indexOf("steps:"));
+      expect(sorties).not.toMatch(/cout|depense|reste|plafond_(?!mois)|budget|semaine/i);
+    }
+  });
+
+  it("réserver avant, solder après, dans le job du compte", () => {
+    for (const X of COMPTES) {
+      const job = jobDeplie(SEO, `compte-${X.toLowerCase()}`);
+      const i = (s: string) => {
+        const n = job.indexOf(`id: ${s}\n`);
+        expect(n, s).toBeGreaterThan(-1);
+        return n;
+      };
+      expect(i("cles")).toBeLessThan(i("reserver"));
+      expect(i("reserver")).toBeLessThan(i("passage"));
+      expect(i("passage")).toBeLessThan(i("solde_final"));
+      expect(i("solde_final")).toBeLessThan(i("suite"));
+    }
+  });
+});
+
+// ─────────────────────────── Conditions `if:` évaluées sur la chaîne ───────────────────────────
+
+type Issue = { result: string; outputs: Record<string, string> };
+type Contexte = { vars: Record<string, string>; needs: Record<string, Issue>; annule?: boolean };
+
+/** Évalue une condition GitHub : comparaisons sans casse, `contains`, `format`, `always`, `cancelled`. */
+function evaluer(yaml: string, job: string, ctx: Contexte): boolean {
+  const m = /\n {4}if: (?:>-\n((?: {6}.*\n)+)|(.*)\n)/.exec(texteJob(yaml, job));
+  const expr = (m?.[1] ?? m?.[2] ?? "").replace(/\s+/g, " ").trim();
+  expect(expr, job).not.toBe("");
+  const js = expr
+    .replace(/'([^']*)'/g, (_t, s: string) => JSON.stringify(s))
+    .replace(
+      /\b(vars|needs|github)((?:\.[A-Za-z0-9_-]+)+)/g,
+      (_t, r: string, p: string) => `lire(${JSON.stringify(r + p)})`,
+    )
+    .replace(/(lire\("[^"]*"\)) == ("[^"]*"|lire\("[^"]*"\))/g, "egal($1, $2)")
+    .replace(/(lire\("[^"]*"\)) != ("[^"]*")/g, "!egal($1, $2)");
+  const racine: Record<string, unknown> = {
+    vars: ctx.vars,
+    needs: ctx.needs,
+    github: {
+      ref: "refs/heads/main",
+      actor: "will",
+      triggering_actor: "will",
+      repository_owner: "will",
+    },
+  };
+  const lire = (p: string) =>
+    p
+      .split(".")
+      .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], racine) ?? "";
+  const bas = (v: unknown) => String(v).toLowerCase();
+
+  const f = new Function(
+    "lire",
+    "egal",
+    "contains",
+    "format",
+    "always",
+    "cancelled",
+    `return ${js};`,
+  );
+  return Boolean(
+    f(
+      lire,
+      (a: unknown, b: unknown) => bas(a) === bas(b),
+      (a: unknown, b: unknown) => bas(a).includes(bas(b)),
+      (g: string, ...v: unknown[]) =>
+        g.replace(/\{(\d)\}/g, (_t, n: string) => String(v[Number(n)])),
+      () => true,
+      () => ctx.annule === true,
+    ),
+  );
+}
+
+/** Ce que rend chaque compte s'il est lancé : fini, épuisé en route, vide au test, en panne, annulé. */
+type Sort = "fini" | "epuise" | "vide" | "panne" | "annule";
+const issueDe = (s: Sort): Issue => {
+  if (s === "panne") return { result: "failure", outputs: {} };
+  if (s === "annule") return { result: "cancelled", outputs: {} };
+  return {
+    result: "success",
+    outputs: {
+      suite: String(s !== "fini"),
+      lance: String(s !== "vide"),
+      termine: String(s === "fini"),
+    },
+  };
+};
+
+function chaine(yaml: string, drapeau: string, autorises: string, sorts: Record<Compte, Sort>) {
+  const vars = {
+    SEO_EQUIPE_SECOURS: "true",
+    [drapeau]: "true",
+    COMPTES_ROBOT_AUTORISES: autorises,
+  };
+  const needs: Record<string, Issue> = {
+    preparation: { result: "success", outputs: { pret: "true", pris: "true", comptes: autorises } },
+  };
+  const lances: Compte[] = [];
+  let annule = false;
+  for (const X of COMPTES) {
+    const nom = `compte-${X.toLowerCase()}`;
+    if (evaluer(yaml, nom, { vars, needs, annule })) {
+      lances.push(X);
+      needs[nom] = issueDe(sorts[X]);
+      if (sorts[X] === "annule") annule = true;
+    } else needs[nom] = { result: "skipped", outputs: {} };
+  }
+  return { lances: lances.join(""), needs, vars, annule };
+}
+
+describe.each(WORKFLOWS)("%s : bascule A → B → C entre jobs", (_f, yaml, drapeau, ancien) => {
+  const cas: Array<[string, string, Record<Compte, Sort>, string]> = [
+    ["A finit : ni B ni C", "A B C", { A: "fini", B: "fini", C: "fini" }, "A"],
+    ["A épuisé : B prend la suite", "A B C", { A: "epuise", B: "fini", C: "fini" }, "AB"],
+    ["A vide, B vide : C", "A B C", { A: "vide", B: "vide", C: "fini" }, "ABC"],
+    ["A vide, B épuisé : C", "A B C", { A: "vide", B: "epuise", C: "fini" }, "ABC"],
+    ["A en panne : personne d'autre", "A B C", { A: "panne", B: "fini", C: "fini" }, "A"],
+    ["A épuisé, B en panne : pas C", "A B C", { A: "epuise", B: "panne", C: "fini" }, "AB"],
+    ["annulé pendant A : arrêt net", "A B C", { A: "annule", B: "fini", C: "fini" }, "A"],
+    ["B non autorisé : A puis C", "A C", { A: "epuise", B: "fini", C: "fini" }, "AC"],
+    ["A non autorisé : B seul", "B", { A: "fini", B: "epuise", C: "fini" }, "B"],
+    ["C seul autorisé", "C", { A: "fini", B: "fini", C: "fini" }, "C"],
+  ];
+  it.each(cas)("%s", (_n, autorises, sorts, attendu) => {
+    expect(chaine(yaml, drapeau, autorises, sorts).lances).toBe(attendu);
+  });
+
+  it("drapeau éteint : aucun job « compte-x », l'ancien job part ; allumé (« TRUE » compris) : l'inverse", () => {
+    const needs = {
+      preparation: { result: "success", outputs: { pret: "true", comptes: "A" } },
+    } as Record<string, Issue>;
+    for (const [valeur, neuf] of [
+      ["", false],
+      ["false", false],
+      ["true", true],
+      ["TRUE", true],
+    ] as const) {
+      const vars = { SEO_EQUIPE_SECOURS: "true", [drapeau]: valeur, COMPTES_ROBOT_AUTORISES: "A" };
+      expect(evaluer(yaml, "compte-a", { vars, needs }), valeur).toBe(neuf);
+      expect(evaluer(yaml, ancien, { vars, needs }), valeur).toBe(!neuf);
+    }
+  });
+});
+
+describe("arrêts", () => {
+  it("SEO : SEO_EQUIPE_SECOURS éteint n'ouvre aucun job, même drapeau neuf allumé", () => {
+    const vars = { SEO_EQUIPE_JOB_PAR_COMPTE: "true" };
+    const needs = {
+      preparation: { result: "success", outputs: { pret: "true", pris: "true", comptes: "A" } },
+    };
+    for (const j of ["secours", "preparation", "compte-a", "bilan"])
+      expect(evaluer(SEO, j, { vars, needs }), j).toBe(false);
+  });
+
+  it("SEO : préparation non aboutie (verrou, plafond du mois, dossier) : aucun compte", () => {
+    const vars = { SEO_EQUIPE_SECOURS: "true", SEO_EQUIPE_JOB_PAR_COMPTE: "true" };
+    for (const p of [
+      { result: "failure", outputs: { pris: "true" } },
+      { result: "success", outputs: { pris: "true", plafond_mois: "true" } },
+      { result: "success", outputs: {} },
+    ] as Issue[])
+      expect(evaluer(SEO, "compte-a", { vars, needs: { preparation: p } })).toBe(false);
+  });
+
+  it("SEO : le bilan tourne même annulé, pour rendre le verrou", () => {
+    const r = chaine(SEO, "SEO_EQUIPE_JOB_PAR_COMPTE", "A B C", {
+      A: "annule",
+      B: "fini",
+      C: "fini",
+    });
+    expect(evaluer(SEO, "bilan", { vars: r.vars, needs: r.needs, annule: true })).toBe(true);
+  });
+
+  it("crédit API : deux lancements au plus, comme avec un seul job", () => {
+    const s = { A: "epuise", B: "epuise", C: "fini" } as const;
+    expect(chaine(CREDIT, "CREDIT_API_JOB_PAR_COMPTE", "A B C", s).lances).toBe("AB");
+  });
+});
+
+// ─────────────────────────── Scripts joués pour de vrai ───────────────────────────
+
+const JETON = "jeton-de-test-suffisamment-long";
+const ETAT_SH = path.join(process.cwd(), "scripts/seo-equipe/etat-passage.sh");
+const dansUneHeure = () => String(Math.floor(Date.now() / 1000) + 3600);
+
+function jouer(args: string[], env: Record<string, string>, cwd = process.cwd()) {
+  const r = spawnSync("bash", args, {
+    cwd,
+    encoding: "utf8",
+    env: { PATH: process.env["PATH"] ?? "", HOME: tmpdir(), NODE_ENV: "test", ...env },
+  });
+  return { code: r.status, stdout: r.stdout, sortie: r.stdout + r.stderr };
+}
+const chiffrer = (e: Record<string, string> = {}) =>
+  jouer([ETAT_SH, "chiffrer"], {
+    SEO_EQUIPE_JETON: JETON,
+    SEMAINE: "2026-S52",
+    RESTE_MOIS: "91.2500",
+    DEPENSE: "3.5000",
+    FIN: dansUneHeure(),
+    TENTATIVE: "1",
+    ...e,
+  });
+function dechiffrer(etat: string, e: Record<string, string> = {}) {
+  const temp = dossierNeuf();
+  const r = jouer([ETAT_SH, "dechiffrer"], {
+    SEO_EQUIPE_JETON: JETON,
+    RUNNER_TEMP: temp,
+    TENTATIVE: "1",
+    PLAFOND_PASSAGE_USD: "40",
+    ETAT: etat,
+    ...e,
+  });
+  const lire = (f: string) =>
+    existsSync(path.join(temp, f)) ? readFileSync(path.join(temp, f), "utf8") : null;
+  return { ...r, lire, temp };
+}
+
+describe("etat-passage.sh : l'état passe d'un job à l'autre sans montant lisible", () => {
+  it("aller-retour exact ; le reste du passage déduit ce qui est déjà dépensé", () => {
+    const c = chiffrer();
+    expect(c.code).toBe(0);
+    const d = dechiffrer(c.stdout.trim());
+    expect(d.code).toBe(0);
+    expect(d.lire("semaine")).toBe("2026-S52");
+    expect(d.lire("reste-mois-brut")).toBe("91.2500");
+    expect(d.lire("depense-avant")).toBe("3.5000");
+    expect(d.lire("reste-mois")).toBe("36.5000"); // min(91.25, 40 − 3.5)
+    expect(d.sortie).not.toMatch(/91|36\.5|3\.5/);
+  });
+
+  it("le mois peut limiter plus que le passage", () => {
+    expect(dechiffrer(chiffrer({ RESTE_MOIS: "8" }).stdout.trim()).lire("reste-mois")).toBe(
+      "8.0000",
+    );
+  });
+
+  it("lettres a-p seulement : aucun chiffre, donc jamais jeté par GitHub comme « contient un secret »", () => {
+    for (let i = 0; i < 5; i++) expect(chiffrer().stdout).toMatch(/^[a-p]+\n$/);
+  });
+
+  it.each([
+    ["absent", () => ({ etat: "" })],
+    ["pas une suite de lettres a-p", () => ({ etat: "$(id)" })],
+    ["altéré", () => ({ etat: "aa".repeat(40) })],
+    [
+      "chiffré avec un autre jeton",
+      () => ({ etat: chiffrer({ SEO_EQUIPE_JETON: "autre" }).stdout.trim() }),
+    ],
+    [
+      "autre tentative (re-run partiel)",
+      () => ({ etat: chiffrer().stdout.trim(), env: { TENTATIVE: "2" } }),
+    ],
+    ["passage déjà au plafond", () => ({ etat: chiffrer({ DEPENSE: "40" }).stdout.trim() })],
+    ["mois épuisé", () => ({ etat: chiffrer({ RESTE_MOIS: "0" }).stdout.trim() })],
+    ["plafond vide", () => ({ etat: chiffrer().stdout.trim(), env: { PLAFOND_PASSAGE_USD: "" } })],
+  ] as Array<[string, () => { etat: string; env?: Record<string, string> }]>)(
+    "échec fermé : %s",
+    (_n, f) => {
+      const { etat, env } = f();
+      const r = dechiffrer(etat, env);
+      expect(r.code).toBe(1);
+      expect(r.lire("reste-mois")).toBeNull();
+    },
+  );
+
+  it("refuse d'écrire un état mal formé", () => {
+    for (const e of [{ DEPENSE: "" }, { RESTE_MOIS: "-1" }, { FIN: "demain" }, { SEMAINE: "x y" }])
+      expect(chiffrer(e).code).toBe(1);
+  });
+});
+
+/** Joue une étape dans un dossier jetable, avec les scripts du dépôt et un faux curl qui note ses appels. */
+function banc(fichiers: Record<string, string> = {}) {
+  const temp = dossierNeuf();
+  const bin = path.join(temp, "bin");
+  mkdirSync(bin);
+  const journal = path.join(temp, "curl.log");
+  writeFileSync(
+    path.join(bin, "curl"),
+    `#!/usr/bin/env bash\ncat >/dev/null\nprintf '%s\\n' "$*" >> "${journal}"\n`,
+  );
+  chmodSync(path.join(bin, "curl"), 0o755);
+  for (const [f, t] of Object.entries(fichiers)) writeFileSync(path.join(temp, f), t);
+  return {
+    temp,
+    lancer(script: string, env: Record<string, string>) {
+      const sortie = path.join(temp, "github-output");
+      const resume = path.join(temp, "resume");
+      writeFileSync(sortie, "");
+      writeFileSync(resume, "");
+      const r = jouer(["-e", "-c", script], {
+        PATH: `${bin}:${process.env["PATH"] ?? ""}`,
+        RUNNER_TEMP: temp,
+        GITHUB_OUTPUT: sortie,
+        GITHUB_STEP_SUMMARY: resume,
+        GITHUB_RUN_ID: "7",
+        SITE_URL: "https://exemple.invalid",
+        SEO_EQUIPE_JETON: JETON,
+        TENTATIVE: "1",
+        ...env,
+      });
+      const outputs = Object.fromEntries(
+        readFileSync(sortie, "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+      ) as Record<string, string>;
+      return {
+        ...r,
+        outputs,
+        resume: readFileSync(resume, "utf8"),
+        appels: existsSync(journal) ? readFileSync(journal, "utf8") : "",
+      };
+    },
+  };
+}
+
+describe("compte-x : cumul du coût, puis fin ou suite", () => {
+  const job = jobDeplie(SEO, "compte-b");
+  const etat = () => ({
+    "reste-mois-brut": "50.0000",
+    "depense-avant": "3.0000",
+    "fin-passage": dansUneHeure(),
+  });
+  const suite = (env: Record<string, string>, cout?: string) => {
+    const b = banc({ ...etat(), ...(cout ? { "cout-passage": cout } : {}) });
+    if (cout) {
+      const i = job.indexOf("name: Coût cumulé");
+      const cumul = scriptEtape(`id: cumul\n${job.slice(i)}`, "cumul");
+      expect(b.lancer(cumul, {}).code).toBe(0);
+    }
+    return b.lancer(scriptEtape(job, "suite"), { SEMAINE: "2026-S52", ...env });
+  };
+
+  it("épuisé en route : suite, et l'état transmis compte la dépense des deux comptes", () => {
+    const r = suite({ CLE: "ok", PASSAGE: "success", EPUISE: "true" }, "2.5");
+    expect(r.outputs).toMatchObject({ suite: "true", lance: "true", termine: "false" });
+    const d = dechiffrer(r.outputs["etat"]!);
+    expect(d.lire("depense-avant")).toBe("5.5000");
+    expect(d.lire("reste-mois-brut")).toBe("47.5000");
+  });
+
+  it("fini : pas de suite", () => {
+    const r = suite({ CLE: "ok", PASSAGE: "success", EPUISE: "" }, "2.5");
+    expect(r.outputs).toMatchObject({ suite: "false", lance: "true", termine: "true" });
+  });
+
+  it("clé vide : suite, rien de dépensé", () => {
+    const r = suite({ CLE: "vide", PASSAGE: "skipped", EPUISE: "" });
+    expect(r.outputs).toMatchObject({ suite: "true", lance: "false", termine: "false" });
+    expect(dechiffrer(r.outputs["etat"]!).lire("depense-avant")).toBe("3.0000");
+  });
+
+  it("issue inconnue : échec, aucune sortie, donc aucun autre compte", () => {
+    const r = suite({ CLE: "ok", PASSAGE: "skipped", EPUISE: "" });
+    expect(r.code).toBe(1);
+    expect(r.outputs).toEqual({});
+  });
+});
+
+describe("bilan : un seul état rendu au verrou", () => {
+  const script = scriptEtape(jobDeplie(SEO, "bilan"), "bilan_comptes");
+  const bilan = (env: Record<string, string>) =>
+    banc().lancer(script, {
+      PLAFOND_PASSAGE_USD: "40",
+      TELEGRAM_BOT_TOKEN: "t",
+      TELEGRAM_CHAT_ID: "c",
+      PLAFOND_MOIS: "",
+      ETAT_RECU: chiffrer({ DEPENSE: "5.5" }).stdout.trim(),
+      VIDES: "A  ",
+      ABSENTS: "  ",
+      ...env,
+    });
+  const ALERTE = "toutes les clés API sont vides";
+
+  it("bascule puis réussite : fini, coût des deux comptes", () => {
+    const r = bilan({
+      ISSUES: "success success skipped",
+      TERMINES: "false true ",
+      LANCES: "true true ",
+    });
+    expect(r.code).toBe(0);
+    expect(r.appels).toContain('"etat":"fini","cout_usd":5.5');
+    expect(r.resume).toContain("Comptes vides : A ; secrets absents : aucun");
+    expect(r.sortie + r.resume).not.toMatch(/5\.5/);
+    expect(r.appels).not.toContain(ALERTE);
+  });
+
+  it("un compte en échec ou annulé : echoue, plafond déclaré, run rouge", () => {
+    for (const i of ["failure", "cancelled"]) {
+      const r = bilan({ ISSUES: `success ${i} skipped`, TERMINES: "false  ", LANCES: "true  " });
+      expect(r.code).toBe(1);
+      expect(r.appels).toContain('"etat":"echoue","cout_usd":40');
+    }
+  });
+
+  it("toutes les clés vides : une alerte, echoue, run rouge", () => {
+    const r = bilan({
+      ISSUES: "success success success",
+      TERMINES: "false false false",
+      LANCES: "false false false",
+    });
+    expect(r.code).toBe(1);
+    expect(r.appels).toContain('"etat":"echoue"');
+    expect(r.appels.split(ALERTE)).toHaveLength(2);
+  });
+
+  it("crédit épuisé partout : echoue, sans dire que les clés étaient vides", () => {
+    const r = bilan({ ISSUES: "success skipped skipped", TERMINES: "false  ", LANCES: "true  " });
+    expect(r.code).toBe(1);
+    expect(r.appels).not.toContain(ALERTE);
+  });
+
+  it("plafond du mois atteint : fini et vert, comme le job unique", () => {
+    const r = bilan({
+      PLAFOND_MOIS: "true",
+      ETAT_RECU: "",
+      ISSUES: "skipped skipped skipped",
+      TERMINES: "  ",
+      LANCES: "  ",
+    });
+    expect(r.code).toBe(0);
+    expect(r.appels).toContain('"etat":"fini","cout_usd":0');
+  });
+
+  it("état illisible : jamais « fini », verrou rendu quand même", () => {
+    const r = bilan({
+      ETAT_RECU: "",
+      ISSUES: "success skipped skipped",
+      TERMINES: "true  ",
+      LANCES: "true  ",
+    });
+    expect(r.code).toBe(1);
+    expect(r.appels).toContain('"etat":"echoue","cout_usd":40');
+  });
+});
+
+describe("verifier-cles.sh : un compte à la fois", () => {
+  const SCRIPT = "scripts/seo-equipe/verifier-cles.sh";
+  it("mode « comptes » : la liste retenue, sans aucun appel", () => {
+    for (const [liste, attendu] of [
+      ["A B", "A B"],
+      ["C,A", "C A"],
+      ["tous sauf B", "A"],
+      ["", "A"],
+    ] as const) {
+      const r = banc().lancer(`bash ${SCRIPT} comptes`, { AUTORISES: liste });
+      expect(r.outputs["comptes"], liste).toBe(attendu);
+      expect(r.appels).toBe("");
+    }
+  });
+
+  it("COMPTE_SEUL : clé absente = vide, sans annoncer que toutes le sont ni parler des autres comptes", () => {
+    const r = banc().lancer(`bash ${SCRIPT}`, {
+      AUTORISES: "B",
+      COMPTE_SEUL: "oui",
+      TELEGRAM_BOT_TOKEN: "t",
+      TELEGRAM_CHAT_ID: "c",
+    });
+    expect(r.code).toBe(0);
+    expect(r.outputs).toMatchObject({ etat: "vide", absents: "B" });
+    expect(r.appels).toBe("");
+    expect(r.sortie).not.toMatch(/Compte [AC]|[Tt]outes les clés/);
+  });
+});
+
+describe("claude-credit-api.yml : suite et verdict", () => {
+  const job = jobDeplie(CREDIT, "compte-b");
+  const suite = (resultat: unknown, valides = "B") => {
+    const b = banc({ "robot-debut.txt": "1760000000\n", "f.json": JSON.stringify(resultat) });
+    return b.lancer(scriptEtape(job, "suite"), {
+      COMPTE_JOB: "B",
+      VALIDES: valides,
+      FICHIER: valides ? path.join(b.temp, "f.json") : "",
+    }).outputs;
+  };
+
+  it("crédit épuisé = suite ; toute autre issue = le compte garde la main", () => {
+    const err = (t: string) => [{ type: "result", is_error: true, result: t }];
+    expect(suite(err("Credit balance is too low"))).toEqual({
+      suite: "true",
+      lance: "true",
+      debut: "1760000000",
+    });
+    expect(suite(err("autre erreur"))).toMatchObject({ suite: "false", lance: "true" });
+    expect(suite([{ type: "result", is_error: false }])).toMatchObject({ suite: "false" });
+    expect(suite([], "")).toMatchObject({ suite: "true", lance: "false" });
+  });
+
+  it("verdict final : vert seulement si un compte est allé au bout", () => {
+    const v = scriptEtape(jobDeplie(CREDIT, "verdict-comptes"), "verdict_comptes");
+    const code = (ISSUES: string) => banc().lancer(v, { ISSUES }).code;
+    expect(code("success:true success:false skipped:")).toBe(0);
+    expect(code("success:false skipped: skipped:")).toBe(0);
+    expect(code("success:true success:true skipped:")).toBe(1);
+    expect(code("success:true failure: skipped:")).toBe(1);
+    expect(code("skipped: skipped: skipped:")).toBe(1);
+  });
+
+  it("reprise : les branches du robot de ce run sont rendues au Verdict et citées au compte suivant", () => {
+    const b = banc({
+      "robot-email.txt": "robot-7@exemple.invalid\n",
+      "branches-avant.txt": "1\trefs/heads/main\n2\trefs/heads/seo/x\n3\trefs/heads/seo/x-2\n",
+    });
+    const depot = path.join(b.temp, "depot");
+    mkdirSync(depot);
+    const git = (email: string, ...a: string[]) => {
+      const r = jouer(
+        [
+          "-c",
+          'git "$@"',
+          "_",
+          "-C",
+          depot,
+          "-c",
+          "user.name=r",
+          "-c",
+          `user.email=${email}`,
+          ...a,
+        ],
+        { GIT_CONFIG_GLOBAL: "/dev/null" },
+      );
+      expect(r.code, r.sortie).toBe(0);
+    };
+    git("autre@exemple.invalid", "init", "-q");
+    git("autre@exemple.invalid", "commit", "-q", "--allow-empty", "-m", "a");
+    git("x", "update-ref", "refs/remotes/origin/seo/x-2", "HEAD");
+    git("robot-7@exemple.invalid", "commit", "-q", "--allow-empty", "-m", "b");
+    git("x", "update-ref", "refs/remotes/origin/seo/x", "HEAD");
+    writeFileSync(path.join(depot, ".consigne-claude.md"), "Pousse seo/x.\n");
+    const i = job.indexOf("name: Reprendre la suite");
+    const script = scriptEtape(`id: reprise\n${job.slice(i)}`, "reprise");
+    const r = b.lancer(`cd "${depot}"\n${script}`, { DEBUT: "1760000000" });
+    expect(r.code, r.sortie).toBe(0);
+    expect(readFileSync(path.join(b.temp, "robot-debut.txt"), "utf8")).toBe("1760000000\n");
+    expect(readFileSync(path.join(b.temp, "branches-avant.txt"), "utf8")).toBe(
+      "1\trefs/heads/main\n3\trefs/heads/seo/x-2\n",
+    );
+    const consigne = readFileSync(path.join(depot, ".consigne-claude.md"), "utf8");
+    expect(consigne).toMatch(/^Pousse seo\/x\./);
+    expect(consigne).toMatch(/\n- seo\/x\n$/);
+  });
+
+  it("chaque compte sauve son travail sur SA branche", () => {
+    expect(CREDIT.match(/sauvetage\/run-[^"]*\$\{COMPTE_JOB:\+-\$COMPTE_JOB\}/g)).toHaveLength(2);
+    for (const X of COMPTES)
+      expect(texteJob(CREDIT, `compte-${X.toLowerCase()}`)).toContain(`COMPTE_JOB: ${X}\n`);
+  });
+});

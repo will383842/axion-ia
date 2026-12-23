@@ -2,15 +2,11 @@
  * Alerte Telegram quand la réservation de dépense du secours SEO est refusée (plafond atteint).
  * Lecture statique du YAML : appel présent dans la branche de refus, aucun montant, jamais bloquant.
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-const YAML = readFileSync(
-  path.join(process.cwd(), ".github", "workflows", "seo-equipe-api.yml"),
-  "utf8",
-);
+import { lireJobUnique } from "./_lire-workflow";
+
+const YAML = lireJobUnique("seo-equipe-api.yml");
 const debut = YAML.indexOf("- name: Réserver la dépense");
 const fin = YAML.indexOf("\n      - name:", debut + 1);
 const reserver = YAML.slice(debut, fin);

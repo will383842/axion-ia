@@ -12,8 +12,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { lireJobUnique } from "./_lire-workflow";
+
 const racine = process.cwd();
-const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
+const YAML = lireJobUnique("seo-equipe-api.yml");
 const SCRIPT_CHEMIN = path.join(racine, "scripts", "seo-equipe", "depense.sh");
 const SCRIPT = readFileSync(SCRIPT_CHEMIN, "utf8");
 
@@ -108,7 +110,7 @@ describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton
   it("marque « lancé » posée AVANT le lancement ; Solder ne reçoit que coût et usage", () => {
     const iMarque = passage.indexOf(`printf '[]' > "$solde"`);
     expect(iMarque).toBeGreaterThan(-1);
-    expect(iMarque).toBeLessThan(passage.indexOf("timeout 6000 sudo"));
+    expect(iMarque).toBeLessThan(passage.indexOf('timeout "$duree" sudo'));
     expect(passage).toContain(
       `jq -c '[.[0] | {type, total_cost_usd, modelUsage}]' "$f" > "$solde"`,
     );

@@ -12,6 +12,13 @@
 #     neuf. Plus de cache pnpm ni de sauvetage dans ce mode. Éteint, rien ne change ;
 #   - aucun pas après Claude ne reçoit de secret, SAUF la relance sur le compte suivant (rare : crédit épuisé) ;
 #     la sortie du modèle n'est jamais affichée.
+#   - P-autonomie-14, UN JOB PAR COMPTE, ÉTEINT PAR DÉFAUT (vars.CREDIT_API_JOB_PAR_COMPTE = « true » pour l'allumer) :
+#     le job « claude » est remplacé par compte-a → compte-b → compte-c → verdict-comptes. Chaque job « compte-x »
+#     ne cite que la clé du compte X, sur sa propre machine : l'agent, même avec sudo, n'y trouve pas les autres.
+#     Le suivant ne part que si le précédent est sans crédit ; deux lancements au plus, comme aujourd'hui ; ordre
+#     fixe A, B, C ; le champ « compte » de la demande n'est pas lu. Le compte suivant repart d'une copie neuve :
+#     il reçoit le nom des branches déjà poussées, le travail non commité est perdu.
+#     ⛔ Jamais `secrets[...]`, `toJSON(secrets)` ni la clé d'un autre compte dans un job « compte-x », même en `if:`.
 # Déclenchement MANUEL seulement, par le propriétaire du dépôt, depuis main. Plusieurs exécutions peuvent tourner en parallèle.
 # Ne JAMAIS activer le mode debug sur ce workflow, ni publier d'artefact.
 #
@@ -59,19 +66,21 @@ env:
 
 jobs:
   claude:
-    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main'
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main' && vars.CREDIT_API_JOB_PAR_COMPTE != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
       contents: write
       pull-requests: read # le robot n'ouvre, n'arme et ne commente aucune PR
     steps:
-      - uses: actions/checkout@v6
+      - &depot
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' }}
 
-      - uses: pnpm/action-setup@v5
+      - &pnpm
+        uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
 
@@ -84,7 +93,8 @@ jobs:
       # Dépendances installées AVANT Claude, hors du bac à sable : dedans, le magasin pnpm (hors du dépôt)
       # est en lecture seule et `pnpm install` échoue (ENOENT/EROFS, mesuré le 26/11). Sans cette étape,
       # le robot ne peut lancer ni typecheck, ni lint, ni vitest, ni build.
-      - name: Installer les dépendances du projet (hors bac à sable)
+      - &dependances
+        name: Installer les dépendances du projet (hors bac à sable)
         env:
           SKIP_ENV_VALIDATION: "true"
         run: |
@@ -95,14 +105,16 @@ jobs:
       # ⚠️ DÉPÔT PUBLIC : la consigne ne passe JAMAIS par `env:` ni par `${{ inputs.consigne }}` dans un
       #    script — les deux s'affichent en clair dans le journal public. On la lit dans le fichier
       #    d'événement du runner ($GITHUB_EVENT_PATH), qui n'est ni affiché ni exposé par l'API publique.
-      - name: Écrire la consigne (fichier non suivi par git, jamais affiché)
+      - &consigne
+        name: Écrire la consigne (fichier non suivi par git, jamais affiché)
         run: |
           jq -r '.inputs.consigne // empty' "$GITHUB_EVENT_PATH" > .consigne-claude.md
           echo ".consigne-claude.md" >> .git/info/exclude
           test -s .consigne-claude.md || { echo "::error::Consigne vide."; exit 1; }
           echo "Consigne écrite : $(wc -c < .consigne-claude.md) octets."
 
-      - name: Installer Claude Code, le bac à sable et l'identité git
+      - &outils
+        name: Installer Claude Code, le bac à sable et l'identité git
         run: |
           sudo apt-get update -qq >/dev/null 2>&1 || true
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bubblewrap socat >/dev/null
@@ -167,7 +179,8 @@ jobs:
       # Relecture G : l'agent n'a NI le jeton du job, NI sudo, NI docker. Il tourne sous un utilisateur dédié,
       # dans une copie du dépôt hors du $HOME du runner (fichier d'événement, scripts d'étapes, $RUNNER_TEMP,
       # sorties de Claude : tous hors de sa portée, en lecture comme en écriture).
-      - name: Isoler l'agent (utilisateur sans sudo ni docker, dépôt hors du HOME du runner)
+      - &isoler
+        name: Isoler l'agent (utilisateur sans sudo ni docker, dépôt hors du HOME du runner)
         if: vars.CREDIT_API_AGENT_ISOLE == 'true'
         run: |
           set -eu
@@ -207,7 +220,7 @@ jobs:
           # Garde (11/12/2026, décision de Will) : seuls les comptes de CE réglage servent au codage (crédits PROMO mensuels = A).
           # Les crédits PAYÉS (B, C) sont gardés pour le pilotage : jamais testés ni utilisés ici tant que la variable ne les cite pas.
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
-        run: |
+        run: &script_choix |
           ordre=""; for n in $AUTORISES; do ordre="$ordre $n"; done
           case " $AUTORISES " in *" $DEMANDE "*) ;; *) DEMANDE="${AUTORISES%% *}"; echo "Compte demandé non autorisé pour le codage : on prend $DEMANDE." ;; esac
           choisi=""
@@ -247,7 +260,7 @@ jobs:
           CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
-        run: |
+        run: &script_claude |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::Clé du compte $COMPTE_DEMANDE absente du dépôt axion-ia : secret ANTHROPIC_API_KEY_COMPTE_$COMPTE_DEMANDE à créer"
             echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1
@@ -353,7 +366,8 @@ jobs:
 
       # 22/12/2026 : deux robots (LOCAL-1D, C44 lot 1) ont fini sans rien pousser (tours épuisés, push refusé) et leur
       # travail est mort avec le runner. Ce filet pousse les commits restés en local sur sauvetage/run-<id> ; le Verdict l'ignore.
-      - name: Sauvetage du travail non poussé
+      - &sauvetage
+        name: Sauvetage du travail non poussé
         if: always() && vars.CREDIT_API_AGENT_ISOLE != 'true'
         env:
           CLAUDE_CODE_REMOTE: "true"
@@ -364,14 +378,15 @@ jobs:
           # Le travail jamais committé est perdu : les consignes doivent dire « commit après chaque fichier ».
           if git branch -r --contains HEAD 2>/dev/null | grep -q .; then echo "Rien à sauver : tout est déjà poussé."; exit 0; fi
           if [ "$(git rev-parse HEAD)" = "$base" ]; then echo "Rien à sauver."; exit 0; fi
-          b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
+          b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}${COMPTE_JOB:+-$COMPTE_JOB}"
+          if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}${COMPTE_JOB:+-$COMPTE_JOB}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
 
       # P-autonomie-12 : poussée HORS AGENT. L'agent a commité en local ; seule cette étape tient le jeton.
       # Ses processus sont tous tués d'abord. Ses commits sortent par un paquet `git bundle` fait SOUS SON
       # identité (le runner n'exécute jamais git dans son dépôt, dont il écrit la config), puis relus dans un
       # dépôt NEUF (ni hooks, ni config, ni remote de l'agent), config git globale et système neutralisées.
-      - name: Pousser les branches commitées (hors agent, après contrôle)
+      - &pousser
+        name: Pousser les branches commitées (hors agent, après contrôle)
         id: pousser
         if: always() && vars.CREDIT_API_AGENT_ISOLE == 'true'
         env:
@@ -451,7 +466,7 @@ jobs:
           F2: ${{ steps.run2.outputs.execution_file }}
           COMPTE: ${{ steps.choix.outputs.compte }}
           SUIVANT: ${{ steps.bascule.outputs.suivant }}
-        run: |
+        run: &script_bilan |
           rm -f .consigne-claude.md
           [ "$AGENT_ISOLE" != "true" ] || sudo rm -f /srv/agent/depot/.consigne-claude.md 2>/dev/null || true
           # Les fichiers viennent d'une machine où Claude avait Bash : on n'en garde que des nombres revalidés.
@@ -475,7 +490,7 @@ jobs:
           F2: ${{ steps.run2.outputs.execution_file }}
           POUSSEES: ${{ steps.pousser.outputs.branches }}
           POUSSEE: ${{ steps.pousser.outcome }}
-        run: |
+        run: &script_verdict |
           if [ "$C1" != "success" ] && [ "$C2" != "success" ]; then
             echo "::error::Aucune exécution de Claude n'a réussi : voir le diagnostic de l'étape « Claude (premier compte) »."; exit 1; fi
           # Toute consigne doit pousser une branche (code, ou verdict/<nom> pour une relecture) : sinon, échec.
@@ -509,3 +524,265 @@ jobs:
             done
             echo "::error::Claude a fini sans pousser aucune branche ni rendre de VERDICT : voir « Résumé de Claude » et « Outils refusés » plus haut."; exit 1; fi
           echo "Claude a terminé. Branches poussées (créées ou mises à jour) :"; printf '  %s\n' $nouvelles
+
+  # ─────────── P-autonomie-14 : un job par compte (vars.CREDIT_API_JOB_PAR_COMPTE, éteint par défaut) ───────────
+  # Compte A : la SEULE clé d'API citée dans ce job est celle du compte A.
+  compte-a:
+    if: >-
+      vars.CREDIT_API_JOB_PAR_COMPTE == 'true' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main' && contains(format(' {0} ', vars.COMPTES_ROBOT_AUTORISES || 'A'), ' A ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      suite: ${{ steps.suite.outputs.suite }}
+      lance: ${{ steps.suite.outputs.lance }}
+      debut: ${{ steps.suite.outputs.debut }}
+      branches: ${{ steps.pousser.outputs.branches }}
+    env:
+      COMPTE_JOB: A
+    steps:
+      - *depot
+      - *pnpm
+      - &node_sans_cache
+        uses: actions/setup-node@v7
+        with:
+          # Aucun cache : l'agent d'un compte ne doit rien pouvoir laisser à la machine du suivant.
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - *dependances
+      - *consigne
+      - *outils
+      - *isoler
+      - name: Tester la clé du compte A (aucune valeur affichée)
+        id: choix
+        env:
+          CLE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          DEMANDE: A
+          AUTORISES: A
+        run: *script_choix
+      - name: Claude (compte A)
+        id: run1
+        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        if: steps.choix.outputs.valides != ''
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          COMPTE_DEMANDE: A
+          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          CLAUDE_CODE_REMOTE: "true"
+          MODELE: ${{ inputs.modele }}
+          TOURS: ${{ inputs.tours_max }}
+        run: *script_claude
+      - &suite
+        name: Fin, ou suite sur le compte suivant
+        id: suite
+        env:
+          VALIDES: ${{ steps.choix.outputs.valides }}
+          FICHIER: ${{ steps.run1.outputs.execution_file }}
+        run: |
+          suite=false; lance=true
+          if [ -z "$VALIDES" ]; then
+            suite=true; lance=false
+            echo "Compte $COMPTE_JOB sans crédit ou injoignable : le job du compte autorisé suivant prend la suite."
+          elif [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
+               any(.[]; .type == "result" and .is_error == true
+                        and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
+            suite=true
+            echo "Crédit épuisé ou plafond atteint sur le compte $COMPTE_JOB : le job du compte autorisé suivant prend la suite."
+          fi
+          { echo "suite=$suite"; echo "lance=$lance"; echo "debut=$(cat "$RUNNER_TEMP/robot-debut.txt")"; } >> "$GITHUB_OUTPUT"
+      - *sauvetage
+      - *pousser
+      - &bilan_compte
+        name: Bilan du compte (nombres seulement, aucun secret)
+        if: always()
+        env:
+          F1: ${{ steps.run1.outputs.execution_file }}
+          F2: ""
+          COMPTE: ${{ steps.choix.outputs.compte }}
+          SUIVANT: ""
+        run: *script_bilan
+      - name: Verdict du compte A (échec s'il n'a rien produit)
+        if: always() && steps.suite.outputs.suite != 'true'
+        env:
+          C1: ${{ steps.run1.outputs.conclusion }}
+          C2: ""
+          F1: ${{ steps.run1.outputs.execution_file }}
+          F2: ""
+          POUSSEES: ${{ steps.pousser.outputs.branches }}
+          POUSSEE: ${{ steps.pousser.outcome }}
+        run: *script_verdict
+
+  # Compte B : la SEULE clé d'API citée dans ce job est celle du compte B.
+  compte-b:
+    needs: [compte-a]
+    if: >-
+      !cancelled() && vars.CREDIT_API_JOB_PAR_COMPTE == 'true' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main' && contains(format(' {0} ', vars.COMPTES_ROBOT_AUTORISES || 'A'), ' B ')
+      && (needs.compte-a.result == 'skipped' || (needs.compte-a.result == 'success' && needs.compte-a.outputs.suite == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      suite: ${{ steps.suite.outputs.suite }}
+      lance: ${{ steps.suite.outputs.lance }}
+      debut: ${{ steps.suite.outputs.debut }}
+      branches: ${{ steps.pousser.outputs.branches }}
+    env:
+      COMPTE_JOB: B
+    steps:
+      - *depot
+      - *pnpm
+      - *node_sans_cache
+      - *dependances
+      - *consigne
+      - *outils
+      - name: Reprendre la suite du compte précédent (branches déjà poussées)
+        if: needs.compte-a.outputs.lance == 'true'
+        env:
+          DEBUT: ${{ needs.compte-a.outputs.debut }}
+        run: &script_reprise |
+          [[ "$DEBUT" =~ ^[0-9]{10}$ ]] || { echo "::error::Départ du compte précédent illisible."; exit 1; }
+          echo "$DEBUT" > "$RUNNER_TEMP/robot-debut.txt"
+          # Branches du robot de CE run : rendues au Verdict (elles existaient avant ce job, il les ignorerait).
+          email="$(cat "$RUNNER_TEMP/robot-email.txt")"
+          git for-each-ref --format='%(refname:lstrip=3) %(committeremail:trim)' refs/remotes/origin |
+            awk -v e="$email" '$2 == e && $1 ~ /^[A-Za-z0-9][A-Za-z0-9._\/-]*$/ {print $1}' > "$RUNNER_TEMP/branches-robot.txt"
+          while read -r b; do
+            awk -v r="refs/heads/$b" '$2 != r' "$RUNNER_TEMP/branches-avant.txt" > "$RUNNER_TEMP/branches-avant.tmp"
+            mv "$RUNNER_TEMP/branches-avant.tmp" "$RUNNER_TEMP/branches-avant.txt"
+          done < "$RUNNER_TEMP/branches-robot.txt"
+          if [ -s "$RUNNER_TEMP/branches-robot.txt" ]; then
+            {
+              printf '\n\n---\nNote du robot : un premier passage s'"'"'est arrêté faute de crédit. Son travail commité est déjà poussé ; repars de là au lieu de recommencer (git log origin/<branche>), et livre sur la branche demandée plus haut. Branches :\n'
+              sed 's/^/- /' "$RUNNER_TEMP/branches-robot.txt"
+            } >> .consigne-claude.md
+          fi
+      - *isoler
+      - name: Tester la clé du compte B (aucune valeur affichée)
+        id: choix
+        env:
+          CLE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          DEMANDE: B
+          AUTORISES: B
+        run: *script_choix
+      - name: Claude (compte B)
+        id: run1
+        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        if: steps.choix.outputs.valides != ''
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          COMPTE_DEMANDE: B
+          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          CLAUDE_CODE_REMOTE: "true"
+          MODELE: ${{ inputs.modele }}
+          TOURS: ${{ inputs.tours_max }}
+        run: *script_claude
+      - *suite
+      - *sauvetage
+      - *pousser
+      - *bilan_compte
+      - name: Verdict du compte B (échec s'il n'a rien produit)
+        if: always() && steps.suite.outputs.suite != 'true'
+        env:
+          C1: ${{ steps.run1.outputs.conclusion }}
+          C2: ""
+          F1: ${{ steps.run1.outputs.execution_file }}
+          F2: ""
+          POUSSEES: ${{ steps.pousser.outputs.branches }} ${{ needs.compte-a.outputs.branches }}
+          POUSSEE: ${{ steps.pousser.outcome }}
+        run: *script_verdict
+
+  # Compte C : la SEULE clé d'API citée dans ce job est celle du compte C.
+  compte-c:
+    needs: [compte-a, compte-b]
+    if: >-
+      !cancelled() && vars.CREDIT_API_JOB_PAR_COMPTE == 'true' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main' && contains(format(' {0} ', vars.COMPTES_ROBOT_AUTORISES || 'A'), ' C ')
+      && (needs.compte-a.result == 'skipped' || (needs.compte-a.result == 'success' && needs.compte-a.outputs.suite == 'true'))
+      && ((needs.compte-b.result == 'skipped' && !contains(format(' {0} ', vars.COMPTES_ROBOT_AUTORISES || 'A'), ' B ')) || (needs.compte-b.result == 'success' && needs.compte-b.outputs.suite == 'true'))
+      && !(needs.compte-a.outputs.lance == 'true' && needs.compte-b.outputs.lance == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      suite: ${{ steps.suite.outputs.suite }}
+      lance: ${{ steps.suite.outputs.lance }}
+      debut: ${{ steps.suite.outputs.debut }}
+      branches: ${{ steps.pousser.outputs.branches }}
+    env:
+      COMPTE_JOB: C
+    steps:
+      - *depot
+      - *pnpm
+      - *node_sans_cache
+      - *dependances
+      - *consigne
+      - *outils
+      - name: Reprendre la suite du compte précédent (branches déjà poussées)
+        if: needs.compte-a.outputs.lance == 'true' || needs.compte-b.outputs.lance == 'true'
+        env:
+          DEBUT: ${{ needs.compte-a.outputs.debut || needs.compte-b.outputs.debut }}
+        run: *script_reprise
+      - *isoler
+      - name: Tester la clé du compte C (aucune valeur affichée)
+        id: choix
+        env:
+          CLE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          DEMANDE: C
+          AUTORISES: C
+        run: *script_choix
+      - name: Claude (compte C)
+        id: run1
+        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        if: steps.choix.outputs.valides != ''
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          COMPTE_DEMANDE: C
+          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          CLAUDE_CODE_REMOTE: "true"
+          MODELE: ${{ inputs.modele }}
+          TOURS: ${{ inputs.tours_max }}
+        run: *script_claude
+      - *suite
+      - *sauvetage
+      - *pousser
+      - *bilan_compte
+      - name: Verdict du compte C (échec s'il n'a rien produit)
+        if: always() && steps.suite.outputs.suite != 'true'
+        env:
+          C1: ${{ steps.run1.outputs.conclusion }}
+          C2: ""
+          F1: ${{ steps.run1.outputs.execution_file }}
+          F2: ""
+          POUSSEES: ${{ steps.pousser.outputs.branches }} ${{ needs.compte-a.outputs.branches }} ${{ needs.compte-b.outputs.branches }}
+          POUSSEE: ${{ steps.pousser.outcome }}
+        run: *script_verdict
+
+  # Sans agent ni secret : rouge si aucun compte n'est allé au bout (la bascule laisse les jobs précédents verts).
+  verdict-comptes:
+    needs: [compte-a, compte-b, compte-c]
+    if: always() && vars.CREDIT_API_JOB_PAR_COMPTE == 'true' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Un compte est-il allé au bout ?
+        id: verdict_comptes
+        env:
+          ISSUES: ${{ needs.compte-a.result }}:${{ needs.compte-a.outputs.suite }} ${{ needs.compte-b.result }}:${{ needs.compte-b.outputs.suite }} ${{ needs.compte-c.result }}:${{ needs.compte-c.outputs.suite }}
+        run: |
+          case " $ISSUES " in
+            *" failure:"* | *" cancelled:"*) echo "::error::Un compte a échoué : voir son job."; exit 1 ;;
+            *" success:false "*) echo "Un compte est allé au bout." ;;
+            *) echo "::error::Aucun compte autorisé n'a pu finir (crédit épuisé, clé absente ou injoignable, deux lancements au plus)."; exit 1 ;;
+          esac

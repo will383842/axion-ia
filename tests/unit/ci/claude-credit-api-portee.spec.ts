@@ -10,13 +10,15 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const YAML = readFileSync(join(process.cwd(), ".github/workflows/claude-credit-api.yml"), "utf8");
+import { lireJobUnique } from "./_lire-workflow";
+
+const YAML = lireJobUnique("claude-credit-api.yml");
 
 function etapes(): string[] {
   const corps = YAML.slice(YAML.indexOf("\n    steps:"));

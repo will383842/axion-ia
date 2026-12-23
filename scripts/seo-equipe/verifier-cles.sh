@@ -6,6 +6,7 @@
 # Entrée : AUTORISES (liste de comptes, défaut « A », cf. vars.COMPTES_ROBOT_AUTORISES).
 # Sorties ($GITHUB_OUTPUT) : etat=ok|vide  compte=A|B|C  restants=<comptes utilisables, ex. "A B">
 #                            vides=<comptes vides>  absents=<comptes sans secret>
+# COMPTE_SEUL=oui (un job par compte) : ne parle que du compte testé, jamais des autres.
 # Sécurité : aucune valeur de clé en argument (config curl lue sur stdin), jamais `set -x`,
 # aucune réponse de l'API affichée, aucun message Telegram ne contient de clé.
 set -uo pipefail
@@ -51,6 +52,13 @@ if [ "$invalide" = "oui" ] || [ -z "$(echo $autorises)" ]; then
   autorises=" A"
 fi
 
+# Mode « comptes » (P-autonomie-14) : `verifier-cles.sh comptes` écrit la liste retenue et ne lit AUCUNE clé.
+if [ "${1:-}" = "comptes" ]; then
+  echo "comptes=$(echo $autorises)" >> "$SORTIE"
+  echo "Comptes autorisés :$autorises."
+  exit 0
+fi
+
 # Dernier compte autorisé de la liste (pour ne pas annoncer une clé suivante qui n'existe pas).
 dernier=""; for X in $autorises; do dernier="$X"; done
 
@@ -81,7 +89,10 @@ for X in $autorises; do
   if [ "$vide" = "oui" ]; then
     echo "Compte $X : vide ou refusé (HTTP $code)."
     vides="$vides $X"
-    if [ "$X" = "$dernier" ]; then
+    if [ "${COMPTE_SEUL:-}" = "oui" ]; then
+      # Un job par compte : ce job ignore s'il reste un compte après lui, il ne l'annonce donc pas.
+      alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours)."
+    elif [ "$X" = "$dernier" ]; then
       alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours). Crédit du compte $X épuisé."
     else
       alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours). Passage sur la clé suivante."
@@ -93,7 +104,7 @@ for X in $autorises; do
   fi
 done
 
-for X in A B C; do
+[ "${COMPTE_SEUL:-}" = "oui" ] || for X in A B C; do
   case " $autorises " in *" $X "*) ;; *) echo "Compte $X non autorisé : ignoré." ;; esac
 done
 
@@ -103,7 +114,10 @@ done
   echo "restants=$(echo $restants)"
 } >> "$SORTIE"
 
-if [ -z "$choisi" ]; then
+if [ -z "$choisi" ] && [ "${COMPTE_SEUL:-}" = "oui" ]; then
+  # « Toutes les clés sont vides » n'est annoncé que par le job Bilan, quand tous les comptes ont répondu.
+  echo "etat=vide" >> "$SORTIE"
+elif [ -z "$choisi" ]; then
   echo "etat=vide" >> "$SORTIE"
   echo "::error::Toutes les clés API sont vides ou absentes : aucune dépense."
   alerte_telegram "🔧 Technique : toutes les clés API sont vides : la routine forfait Max reprend (équipe SEO, secours arrêté sans dépense)."

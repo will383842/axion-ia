@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const RACINE = path.resolve(__dirname, "../../../../..");
-const yml = readFileSync(path.join(RACINE, ".github/workflows/seo-equipe-api.yml"), "utf8");
+const yml = readFileSync(path.join(RACINE, ".github/workflows/seo-equipe-api.yml"), "utf8")
+  // Ancres YAML (étapes partagées avec « un job par compte ») : même texte, sans elles.
+  .replace(/: &\w+ \|/g, ": |");
 
 /** Le YAML sans les lignes de commentaire (les explications ne comptent pas comme du code). */
 const code = yml

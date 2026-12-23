@@ -23,12 +23,14 @@ import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
 
+import { lireJobUnique } from "./_lire-workflow";
+
 import { RE_SEMAINE } from "@/server/seo-pilotage/equipe/verrou";
 
 const execFileP = promisify(execFile);
 
 const racine = process.cwd();
-const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
+const YAML = lireJobUnique("seo-equipe-api.yml");
 const SCRIPT = readFileSync(path.join(racine, "scripts", "seo-equipe", "verifier-cles.sh"), "utf8");
 const CHEMIN_CONFINE = path.join(racine, "scripts", "seo-equipe", "agent-confine.sh");
 const CONFINE = readFileSync(CHEMIN_CONFINE, "utf8");
@@ -942,7 +944,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
 
   it("l'agent est lancé sous agent-seo, la clé par --preserve-env, jamais en argument", () => {
     const c = passage();
-    const l = c.split("\n").find((x) => x.includes("timeout 6000 sudo")) ?? "";
+    const l = c.split("\n").find((x) => x.includes('timeout "$duree" sudo')) ?? "";
     expect(l).toContain(
       'sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo -H -- /usr/bin/env -C "$DEPOT_AGENT"',
     );
@@ -953,7 +955,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     // Copie en exécution seule, fournie (et vérifiée) par le script de confinement.
     expect(c).toContain('CLAUDE="$(bash "$CONFINE" binaire)" && [ -n "$CLAUDE" ] || {');
     expect(c).not.toContain("command -v claude");
-    expect(l.slice(l.indexOf("timeout 6000"))).not.toMatch(/\$\{!v\}|API_KEY=/);
+    expect(l.slice(l.indexOf('timeout "$duree"'))).not.toMatch(/\$\{!v\}|API_KEY=/);
     // L'ancien retrait de sudo du runner n'existe plus : le runner garde sudo pour préparer et nettoyer.
     expect(YAML).not.toContain("sudoers.d");
     expect(YAML).not.toMatch(/sudo -n true/);
@@ -963,7 +965,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     const c = passage();
     const iPrep = c.indexOf('"$CONFINE" preparer');
     const iVerif = c.indexOf('"$CONFINE" verifier');
-    const iClaude = c.indexOf("timeout 6000 sudo");
+    const iClaude = c.indexOf('timeout "$duree" sudo');
     const iPessimiste = c.indexOf('printf \'%s\' "$plafond" > "$RUNNER_TEMP/cout-passage"');
     expect(iPrep).toBeGreaterThan(-1);
     expect(iPrep).toBeLessThan(iVerif);
@@ -1010,7 +1012,9 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       .split("\n")
       .filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
     expect(lignes.length).toBe(1);
-    expect(lignes[0]).toContain("timeout 6000 sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo");
+    expect(lignes[0]).toContain(
+      'timeout "$duree" sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo',
+    );
   });
 
   it("curl est toujours lancé avec -q en premier argument", () => {
@@ -1232,7 +1236,7 @@ describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () =
     const corps = corpsEtape(YAML, "passage");
     const posePessimiste = corps.indexOf('"$RUNNER_TEMP/cout-passage"');
     expect(posePessimiste).toBeGreaterThan(-1);
-    expect(posePessimiste).toBeLessThan(corps.indexOf("timeout 6000 sudo"));
+    expect(posePessimiste).toBeLessThan(corps.indexOf('timeout "$duree" sudo'));
   });
 
   it("Bilan : cout-passage absent après un passage lancé = reste du mois, pas zéro", () => {
@@ -1356,7 +1360,7 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     const p = corpsEtape(YAML, "passage");
     const i = p.indexOf('bash "$CONFINE" reinitialiser || echec_ferme');
     expect(i).toBeGreaterThan(p.indexOf('for i in "${!liste[@]}"; do'));
-    expect(i).toBeLessThan(p.indexOf("timeout 6000 sudo"));
+    expect(i).toBeLessThan(p.indexOf('timeout "$duree" sudo'));
   });
 
   it("clé du passage : claude lancé depuis une copie en exécution seule, environ prouvé illisible", () => {
@@ -1624,7 +1628,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
   });
 
   it("(2) pkill -9 de tout agent-seo en boucle AVANT de lire le coût ; survivant = échec fermé", () => {
-    const iClaude = boucle.indexOf("timeout 6000 sudo");
+    const iClaude = boucle.indexOf('timeout "$duree" sudo');
     const iTuer = boucle.indexOf('bash "$CONFINE" tuer || echec_ferme');
     const iResidus = boucle.indexOf("tuer_residus", iTuer);
     const iWait = boucle.indexOf('wait "$lecteur" || echec_ferme');
@@ -1732,11 +1736,18 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
       tuer?: number;
       reinitialiser?: number;
       budgets?: string | null;
+      /** P-autonomie-14 : job du compte seul, secondes restantes avant l'heure limite commune. */
+      jobParCompte?: number;
     }) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-iso-"));
       try {
         const banc = bancConfinement(dossier, opts);
         writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
+        if (opts.jobParCompte !== undefined)
+          writeFileSync(
+            path.join(dossier, "fin-passage"),
+            String(Math.floor(Date.now() / 1000) + opts.jobParCompte),
+          );
         const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
           cwd: racine,
           env: {
@@ -1751,6 +1762,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
             COMPTES: "A",
             AUTORISES: "A",
             ANTHROPIC_API_KEY_COMPTE_A: "kA",
+            ...(opts.jobParCompte !== undefined ? { JOB_PAR_COMPTE: "oui" } : {}),
           },
         }).then(
           () => 0,
@@ -1766,11 +1778,51 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
         };
         // Journal absent : aucun appel au confinement ni à sudo (sortie avant toute préparation).
         const journal = lire("appels.log") ?? "";
-        return { code: r, cout, journal, soldeA: lire("solde-A.json") };
+        return {
+          code: r,
+          cout,
+          journal,
+          soldeA: lire("solde-A.json"),
+          outputs: lire("out") ?? "",
+        };
       } finally {
         rmSync(dossier, { recursive: true, force: true });
       }
     }
+
+    const CREDIT_EPUISE = `echo '{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low","total_cost_usd":2}'`;
+
+    it("P-autonomie-14 : crédit épuisé, l'étape passe la main (epuise=true, coût gardé) au lieu d'échouer", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, jobParCompte: 3600 });
+      expect(r.code).toBe(0);
+      expect(r.outputs).toBe("epuise=true\n");
+      expect(Number(r.cout)).toBe(2);
+      expect(r.soldeA).toContain('"total_cost_usd":2');
+      // Un seul job (drapeau éteint) : comme avant, échec et aucune sortie.
+      const avant = await passer({ claude: CREDIT_EPUISE });
+      expect(avant.code).not.toBe(0);
+      expect(avant.outputs).toBe("");
+    });
+
+    it("P-autonomie-14 : une autre erreur ne passe jamais la main", async () => {
+      const r = await passer({
+        claude: `echo '{"type":"result","is_error":true,"result":"panne","total_cost_usd":2}'`,
+        jobParCompte: 3600,
+      });
+      expect(r.code).not.toBe(0);
+      expect(r.outputs).toBe("");
+    });
+
+    it("P-autonomie-14 : heure limite commune, trop tard = aucun lancement ; sinon la durée est bornée", async () => {
+      const claude = `echo '{"type":"result","is_error":false,"total_cost_usd":1}'`;
+      const tard = await passer({ claude, jobParCompte: 300 });
+      expect(tard.code).not.toBe(0);
+      expect(tard.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY");
+      expect((await passer({ claude, jobParCompte: 3600 })).code).toBe(0);
+      const corps = corpsEtape(YAML, "passage");
+      expect(corps).toContain("duree=6000");
+      expect(corps).toContain('if [ "$reste_s" -lt "$duree" ]; then duree="$reste_s"; fi');
+    });
 
     it("réglages non remis à neuf : claude n'est pas lancé, plafond déclaré, étape en échec", async () => {
       const r = await passer({
