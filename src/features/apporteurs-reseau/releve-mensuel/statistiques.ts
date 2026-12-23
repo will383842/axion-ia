@@ -7,7 +7,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { bornesPeriode, moisPrecedent, periodePrecedente } from "./periode";
+import { bornesPeriode, debutAnnee, moisPrecedent, periodePrecedente } from "./periode";
 import type { Prisma, StatutReleveMensuel } from "../../../../prisma/generated/client";
 
 export type StatutReleveEcran = StatutReleveMensuel;
@@ -310,6 +310,9 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
   );
 
   const serie = construireSerie(periodes, deReleves, direct);
+  // Cumul de l'année : lu en base, jamais sur les seuls relevés du dernier mois (un apporteur sans
+  // relevé ce mois-là, résilié par exemple, garde ses factures de l'année).
+  const cumulAnneeHtCents = deReleves.has(derniere) ? await lireCumulAnneeHtCents(derniere) : null;
   const point = serie[serie.length - 1]!;
   const totaux = deReleves.get(derniere);
   const avecMouvement = totaux
@@ -343,12 +346,35 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
       facturesHtCents: point.facturesHtCents,
       viresTtcCents: point.viresTtcCents,
       enAttenteHtCents: totaux ? totaux.enAttenteHtCents : null,
-      cumulAnneeHtCents: totaux ? totaux.cumulAnneeHtCents : null,
+      cumulAnneeHtCents,
       source: point.source,
     },
     serie,
     periodes: [...parPeriode.values()].sort((a, b) => b.periode.localeCompare(a.periode)),
   };
+}
+
+/** Factures moins avoirs, HT, tous apporteurs, du 1er janvier de l'année à la coupure du mois. */
+async function lireCumulAnneeHtCents(periode: string): Promise<number> {
+  const { coupure } = bornesPeriode(periode);
+  const bornes = { gte: debutAnnee(periode), lt: coupure };
+  const [f, a] = await Promise.all([
+    prisma.commissionApporteur.aggregate({
+      _sum: { montantCents: true },
+      where: {
+        autofactureNumero: { not: null },
+        avoirNumero: null,
+        statut: { not: "annulee" },
+        // `majAt` : les plus anciennes autofactures n'ont pas de date d'émission.
+        OR: [{ autofactureEmiseAt: bornes }, { autofactureEmiseAt: null, majAt: bornes }],
+      },
+    }),
+    prisma.pieceAutofactureApporteur.aggregate({
+      _sum: { totalHtCents: true },
+      where: { genre: "avoir", emiseAt: bornes },
+    }),
+  ]);
+  return (f._sum.montantCents ?? 0) - Math.abs(a._sum.totalHtCents ?? 0);
 }
 
 /**

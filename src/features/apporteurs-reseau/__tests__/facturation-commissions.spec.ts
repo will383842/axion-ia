@@ -857,7 +857,8 @@ describe("autofacture impossible faute de donnée : en attente, une seule alerte
     expect(l.autofactureNumero).toBe("AXI-APP-2026-0001");
     expect(l.autofactureEmiseAt).toEqual(MERCREDI);
     expect(l.autofactureAttenteMotif).toBeNull();
-    expect(l.autofactureAttenteDepuis).toBeNull();
+    // La date du premier blocage survit à l'émission (relevé du mois clos).
+    expect(l.autofactureAttenteDepuis).toEqual(MARDI);
     expect(etat.envoyes).toHaveLength(1);
   });
 
