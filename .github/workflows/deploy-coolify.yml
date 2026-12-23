@@ -179,8 +179,30 @@ jobs:
               echo "::notice::Un passage (planifié ou à la fusion) a déjà échoué sur ${SHA} : passage sauté jusqu'au prochain commit (ou lancement manuel)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
-          prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
-            | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+          # Version en ligne. Sans `-f` : un 503 de maintenance (R16) porte aussi l'en-tête. Trois tours,
+          # deux adresses (`/api/healthz` reste servie en maintenance) : une panne passagère ne bloque pas.
+          # Tout ce qui n'est pas un SHA est « illisible » et n'est jamais recopié au journal.
+          prod=""
+          for tour in 1 2 3; do
+            for url in https://axion-ia.com/fr https://axion-ia.com/api/healthz; do
+              prod=$(curl -sSI --max-time 15 "${url}" | tr -d '\r' \
+                | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2; exit}' || true)
+              [[ "${prod}" =~ ^[0-9a-f]{7,40}$ ]] && break 2
+              prod=""
+            done
+            [ "${tour}" = "3" ] || sleep 15
+          done
+          # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
+          alerter_blocage() {
+            [ -n "${REVALIDATE_SECRET:-}" ] || return 0
+            local payload
+            payload=$(jq -nc --arg sha "${SHA:0:8}" --arg sujet "$1" --arg motif "$2" \
+              --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
+              '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $sujet),buildResult:"skipped",deployResult:$motif,runUrl:$runUrl}')
+            curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
+              -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+              --data "${payload}" || echo "::warning::Alerte de blocage non délivrée."
+          }
           if [ -n "${prod}" ]; then
             case "${SHA}" in
               "${prod}"*)
@@ -188,15 +210,17 @@ jobs:
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             esac
           else
-            # En-tête absent (curl en échec ou trop lent) : pour le filet planifié (toutes les
-            # 10 min), on ne reconstruit pas le même commit à chaque passage. Pour `push` et
-            # `relance`, on laisse passer : une fusion ne doit pas être perdue (le job `build`
-            # est de toute façon serialisé par les contrôles ci-dessus).
+            # Illisible malgré les 3 tours. Filet planifié : on saute (pas un échec toutes les 10 min).
+            # `push` et `relance` : REFUS net. Continuer sauterait la garde « une seule migration »
+            # en silence (relecture 412). Déblocage : lancement manuel, qui passe sans contrôle.
             if [ "${EVENT}" = "schedule" ]; then
               echo "::notice::Empreinte de la prod illisible : passage planifié sauté (lancement manuel possible)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
             fi
-            echo "::notice::Empreinte de la prod illisible : on continue (${EVENT}), garde migrations non évaluée."
+            echo "::error::Version en ligne illisible (/fr et /api/healthz) : la garde « une seule migration » ne peut pas être évaluée, mise en ligne refusée."
+            echo "::error::Vérifier que le site répond, puis lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+            alerter_blocage "version en ligne illisible" "version illisible"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
           fi
           # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
           # dossiers prisma/migrations/* de la prod et de ce commit. Plus d'une nouvelle migration
@@ -204,8 +228,8 @@ jobs:
           # applique tout d'un coup et le worker atterrit ~50 min avant l'app (AGENTS.md, « DEUX
           # conteneurs »). Déblocage : fusionner les changements par lots d'une migration, ou
           # lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will).
-          # CHOIX : API illisible (ou prod illisible) = on LAISSE PASSER ; la garde ne bloque
-          # jamais sur une panne d'API. L'échec envoie aussi une alerte Telegram (même route que
+          # CHOIX : API GitHub illisible = on LAISSE PASSER ; la garde ne bloque
+          # jamais sur une panne d'API (prod illisible : refus, plus haut). L'échec envoie aussi une alerte Telegram (même route que
           # `notify`), sinon il resterait silencieux (build et notify sautés).
           prod_complet=""
           if [ -n "${prod}" ]; then
@@ -220,15 +244,7 @@ jobs:
               if [ "${nb:-0}" -gt 1 ]; then
                 echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
                 echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
-                # Alerte Telegram (jamais bloquante) : le secret ne s'écrit nulle part.
-                if [ -n "${REVALIDATE_SECRET:-}" ]; then
-                  payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
-                    --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
-                    '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"skipped",deployResult:"plusieurs migrations",runUrl:$runUrl}')
-                  curl -sS -o /dev/null -m 20 -X POST "https://axion-ia.com/api/internal/deploy-notify" \
-                    -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
-                    --data "${payload}" || echo "::warning::Alerte migrations non délivrée."
-                fi
+                alerter_blocage "${nb} nouvelles migrations (une seule par mise en ligne)" "plusieurs migrations"
                 echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
               fi
             fi

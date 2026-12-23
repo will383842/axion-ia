@@ -99,9 +99,19 @@ describe("proxy() et le mode maintenance", () => {
     }
   });
 
-  it("la sonde de santé et robots.txt ne passent jamais par le proxy", async () => {
+  it("santé, connexion, webhooks, tâches internes et robots.txt ne passent jamais par le proxy", async () => {
     const { config } = await import("@/proxy");
-    for (const url of ["/api/healthz", "/api/auth/session", "/robots.txt"])
+    for (const url of [
+      "/api/healthz",
+      "/api/auth/session",
+      "/api/calendly/webhook",
+      "/api/docuseal/webhook",
+      "/api/zeptomail/webhook",
+      "/api/internal/revalidate",
+      "/api/internal/deploy-notify",
+      "/api/unsubscribe",
+      "/robots.txt",
+    ])
       expect(proxyConcerne({ config, url, nextConfig: {} }), url).toBe(false);
     expect(proxyConcerne({ config, url: "/fr", nextConfig: {} })).toBe(true);
   });
