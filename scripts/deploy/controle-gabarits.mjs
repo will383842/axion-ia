@@ -435,9 +435,12 @@ export async function executer({
   for (const d of favicon.ecarts) log(`Favicon : ${d}`);
   if (favicon.changee) log("Favicon : adresse changée depuis le relevé précédent.");
   if (env.CONTROLE_MISE_EN_LIGNE_ENABLED === "true" && env.REVALIDATE_SECRET) {
-    if (ecarts.length || favicon.ecarts.length || lourds.length) {
+    // Un défaut de favicon déjà au relevé précédent a déjà alerté : pas de rappel à chaque mise en ligne.
+    const connus = new Set(avant?.favicon?.ecarts ?? []);
+    const defauts = favicon.ecarts.filter((d) => !connus.has(d));
+    if (ecarts.length || defauts.length || lourds.length) {
       try {
-        const code = await alerter(ecarts, favicon.ecarts, lourds, sha, env, fetchImpl);
+        const code = await alerter(ecarts, defauts, lourds, sha, env, fetchImpl);
         log(`Alerte console : HTTP ${code}`);
       } catch {
         log("::warning::Alerte console non envoyée.");
