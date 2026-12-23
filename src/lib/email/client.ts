@@ -241,6 +241,37 @@ export interface SendEmailParams {
   }>;
 }
 
+/**
+ * W1-S6 — durée maximale TOTALE d'un envoi. `socketTimeout` ne borne que l'inactivité : un relais
+ * qui répond une ligne de temps en temps faisait durer un envoi sans fin. Nettement sous le seuil
+ * d'orphelin des réponses écrites à la main (`SEUIL_ORPHELIN_MS`, 30 min, `email-worker.ts`).
+ */
+export const DUREE_MAX_ENVOI_MS = 600_000;
+
+/**
+ * L'envoi abandonné n'est pas annulé : le relais a pu, ou peut encore, prendre le message. L'issue
+ * est DOUTEUSE, jamais un nouvel essai : `ETOTALTIMEOUT` est classé « ambigu » par
+ * `classerEchecEnvoi`, et le nom `UnrecoverableError` (lu par BullMQ) interdit la reprise du job.
+ */
+function erreurEnvoiTropLong(): Error {
+  return Object.assign(new Error("Envoi trop long : durée maximale dépassée"), {
+    name: "UnrecoverableError",
+    code: "ETOTALTIMEOUT",
+  });
+}
+
+async function avecDureeMaximale<T>(envoi: Promise<T>): Promise<T> {
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, rejeter) => {
+    minuterie = setTimeout(() => rejeter(erreurEnvoiTropLong()), DUREE_MAX_ENVOI_MS);
+  });
+  try {
+    return await Promise.race([envoi, limite]);
+  } finally {
+    clearTimeout(minuterie);
+  }
+}
+
 export async function sendEmail(params: SendEmailParams): Promise<{ messageId: string }> {
   const t = getTransport();
 
@@ -264,7 +295,7 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
     ...(params.fromName !== undefined ? { fromName: params.fromName } : {}),
   });
 
-  const info = await t.sendMail({
+  const envoi = t.sendMail({
     from: enveloppe.from,
     to: Array.isArray(params.to) ? params.to.join(", ") : params.to,
     subject: params.subject,
@@ -288,6 +319,7 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
         }
       : {}),
   });
+  const info = await avecDureeMaximale(envoi);
   return { messageId: info.messageId };
 }
 

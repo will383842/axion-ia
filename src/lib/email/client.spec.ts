@@ -149,3 +149,46 @@ describe("verifyTransport — le verdict rendu au démarrage du worker", () => {
     });
   });
 });
+
+// W1-S6 — un envoi ne peut plus durer sans fin, et son dépassement n'est jamais réessayé.
+describe("transport — durée maximale totale d'un envoi", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const message = { to: "a@exemple.fr", subject: "s", html: "<p>h</p>", text: "h" };
+
+  it("rejette à 600 s un envoi qui ne rend jamais, sans nouvel essai possible", async () => {
+    vi.resetModules();
+    createTransportMock.mockReturnValue({ sendMail: vi.fn(() => new Promise(() => {})) });
+    const { sendEmail, DUREE_MAX_ENVOI_MS } = await import("./client");
+    expect(DUREE_MAX_ENVOI_MS).toBe(600_000);
+    vi.useFakeTimers();
+    let erreur: unknown;
+    void sendEmail(message).catch((e: unknown) => {
+      erreur = e;
+    });
+    await vi.advanceTimersByTimeAsync(599_999);
+    expect(erreur).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    // `UnrecoverableError` : le nom que BullMQ lit pour ne jamais reprendre le job.
+    expect(erreur).toMatchObject({ code: "ETOTALTIMEOUT", name: "UnrecoverableError" });
+    const { classerEchecEnvoi } = await import("@/server/queue/workers/email-worker");
+    expect(classerEchecEnvoi(erreur)).toBe("ambigu");
+  });
+
+  it("ne laisse aucune minuterie après un envoi rapide ou refusé", async () => {
+    vi.resetModules();
+    const sendMail = vi
+      .fn()
+      .mockResolvedValueOnce({ messageId: "<m@x>" })
+      .mockRejectedValueOnce(new Error("refus"));
+    createTransportMock.mockReturnValue({ sendMail });
+    const { sendEmail } = await import("./client");
+    vi.useFakeTimers();
+    await expect(sendEmail(message)).resolves.toEqual({ messageId: "<m@x>" });
+    expect(vi.getTimerCount()).toBe(0);
+    await expect(sendEmail(message)).rejects.toThrow("refus");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
