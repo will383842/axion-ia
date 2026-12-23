@@ -17,6 +17,7 @@
 //
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
+import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -51,6 +52,23 @@ interface Row {
   translations: Array<{ slug: string; title: string; updatedAt: Date }>;
 }
 
+/**
+ * Découpage (P-sitemap-5) : les plus anciens d'abord, pour qu'une nouveauté ne fasse sauter aucune
+ * adresse d'une page à l'autre. Éteint : les 1 000 plus récents, comme avant.
+ */
+function ordreEtTranche(page: number): {
+  orderBy: Prisma.ArticleOrderByWithRelationInput[];
+  skip?: number;
+  take: number;
+} {
+  if (!decoupageActif()) return { orderBy: [{ publishedAt: "desc" }], take: MAX_URLS };
+  return {
+    orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
+    skip: (page - 1) * URLS_PAR_PAGE,
+    take: URLS_PAR_PAGE,
+  };
+}
+
 async function fetchArticles(page: number): Promise<Row[]> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return [];
   try {
@@ -72,15 +90,7 @@ async function fetchArticles(page: number): Promise<Row[]> {
           take: 1,
         },
       },
-      // Découpage (P-sitemap-5) : les plus anciens d'abord, pour qu'une nouveauté ne fasse sauter
-      // aucune adresse d'une page à l'autre. Éteint : les 1 000 plus récents, comme avant.
-      ...(decoupageActif()
-        ? {
-            orderBy: [{ publishedAt: "asc" as const }, { id: "asc" as const }],
-            skip: (page - 1) * URLS_PAR_PAGE,
-            take: URLS_PAR_PAGE,
-          }
-        : { orderBy: { publishedAt: "desc" as const }, take: MAX_URLS }),
+      ...ordreEtTranche(page),
     });
   } catch (err) {
     // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).

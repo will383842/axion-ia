@@ -21,6 +21,7 @@
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -89,6 +90,18 @@ interface ImageRow {
   }>;
 }
 
+/**
+ * Découpage (P-sitemap-5) : tout est lu (le hub et ses vues comptent toutes les images), les plus
+ * anciennes d'abord, puis découpé par pages. Éteint : les 1 000 plus récentes, comme avant.
+ */
+function ordreEtPlafond(): {
+  orderBy: Prisma.ImageAssetOrderByWithRelationInput[];
+  take?: number;
+} {
+  if (!decoupageActif()) return { orderBy: [{ publishedAt: "desc" }], take: MAX_URLS };
+  return { orderBy: [{ publishedAt: "asc" }, { id: "asc" }] };
+}
+
 async function fetchPublishedImages(): Promise<ImageRow[]> {
   // P2-SITEMAP-1 audit V1 verification 2026-05-16 — early-exit explicite
   // cohérence doctrine AGENTS.md / ADR 0026 (pattern knowledge-rss.ts +
@@ -120,11 +133,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
           },
         },
       },
-      // Découpage (P-sitemap-5) : tout est lu (le hub et ses vues comptent toutes les images), les plus
-      // anciennes d'abord, puis découpé par pages. Éteint : les 1 000 plus récentes, comme avant.
-      ...(decoupageActif()
-        ? { orderBy: [{ publishedAt: "asc" as const }, { id: "asc" as const }] }
-        : { orderBy: { publishedAt: "desc" as const }, take: MAX_URLS }),
+      ...ordreEtPlafond(),
     });
   } catch (err) {
     // Panne ≠ « aucune image » : 503 côté route.
