@@ -53,6 +53,9 @@ import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
+import { cheminsDesPagesSuivantes, decoupageActif } from "@/lib/seo/sitemap-decoupage";
+import { compterPagesImagesBlog } from "@/app/sitemap-images-blog.xml/route";
+import { compterPagesImagesFr } from "@/app/sitemaps/images-fr.xml/route";
 
 // Sub-sitemaps custom (Route Handlers XML brut, hors `generateSitemaps()`).
 // Référencés manuellement pour que Googlebot les découvre via l'index racine.
@@ -444,6 +447,24 @@ export async function GET(req?: Request): Promise<Response> {
   // Plan d'images de la galerie : date de la dernière image (même filtre que le plan lui-même).
   const derniereImageGalerie = await dateDerniereImageGalerie();
 
+  // P-sitemap-5 : pages 2 et suivantes des plans d'images découpés (interrupteur éteint : aucune).
+  const pagesSuivantes: Record<string, string[]> = {};
+  if (decoupageActif()) {
+    try {
+      pagesSuivantes["/sitemap-images-blog.xml"] = cheminsDesPagesSuivantes(
+        "images-blog",
+        await compterPagesImagesBlog(),
+      );
+      pagesSuivantes["/sitemaps/images-fr.xml"] = cheminsDesPagesSuivantes(
+        "images-fr",
+        await compterPagesImagesFr(),
+      );
+    } catch (err) {
+      if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
+      console.error("[sitemap-index] pages de découpage omises :", err);
+    }
+  }
+
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
     if (path === "/sitemap-blog.xml") return blogEmittableCount > 0;
@@ -513,10 +534,15 @@ export async function GET(req?: Request): Promise<Response> {
                       path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
                       ? lastmods.blog
                       : lastmods.fallback;
-    return `  <sitemap>
-    <loc>${SITE_URL}${path}</loc>
+    // Les pages suivantes d'un plan découpé portent la même date que sa page 1.
+    return [path, ...(pagesSuivantes[path] ?? [])]
+      .map(
+        (p) => `  <sitemap>
+    <loc>${SITE_URL}${p}</loc>
     <lastmod>${lm}</lastmod>
-  </sitemap>`;
+  </sitemap>`,
+      )
+      .join("\n");
   });
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

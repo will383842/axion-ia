@@ -89,6 +89,7 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { REFONTE } from "@/lib/refonte/pages";
+import { cheminsExclusDuPlan } from "@/lib/seo/plans-exclusions";
 import { clePourOuNull } from "@/app/[locale]/pour/[public]/cles";
 import {
   CAS_USAGE,
@@ -667,9 +668,14 @@ export default async function sitemap(props: {
   strict?: boolean;
 }): Promise<MetadataRoute.Sitemap> {
   const entrees = await construireSitemap(props);
-  // K10-auto (éteint par défaut : ensemble vide) : adresses cassées retirées du plan.
+  // Deux retraits, chacun éteint par défaut (ensemble vide) :
+  // K10-auto (adresses cassées) et P-sitemap-8 (retrait avec mesure).
+  const exclus = await cheminsExclusDuPlan();
   return filtrerEntreesRetirees(
-    entrees.filter((e) => estIndexableAuPlan(e.url)),
+    entrees.filter(
+      (e) =>
+        estIndexableAuPlan(e.url) && (exclus.size === 0 || !exclus.has(new URL(e.url).pathname)),
+    ),
     await cheminsRetiresDuPlan(),
   );
 }

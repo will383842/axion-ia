@@ -832,7 +832,7 @@ export async function runSeoPilotageJob(
     }
     if (tache === "plans-du-site") {
       // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
-      const { plansDuSiteActif, tachePlansDuSite, tachePlansDuSiteIndex } =
+      const { plansDuSiteActif, tachePlansDuSite, tachePlansDuSiteIndex, tacheRetraitsPlans } =
         await import("@/server/seo-pilotage/plans-du-site");
       if (!plansDuSiteActif()) return { issue: "saute", motif: "eteint" };
       const { notify } = await import("@/server/notifications");
@@ -857,6 +857,13 @@ export async function runSeoPilotageJob(
       if (i.issue === "fait") {
         console.log(
           `[seo-pilotage-worker] plans-du-site index : ${i.plans} plan(s), ${i.anomalies} anomalie(s), ${i.illisibles} illisible(s)`,
+        );
+      }
+      // P-sitemap-8 : interrupteur propre `SEO_PLANS_CORRECTION_AUTO_ENABLED`, lu avant tout appel réseau.
+      const x = await tacheRetraitsPlans({ prisma, alerter });
+      if (x.issue === "fait") {
+        console.log(
+          `[seo-pilotage-worker] plans-du-site retraits : ${x.verifiees} vérifiée(s), ${x.retires} retirée(s), ${x.propositions} proposition(s), ${x.reintegres} réintégrée(s)`,
         );
       }
       const b = await tachePlansDuSite({ prisma, alerter });
