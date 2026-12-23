@@ -51,10 +51,26 @@ const APPEL_DIRECT =
 const ANCIENNES_LISTES =
   /CRITERES_PORTE_DE_FORME|CRITERES_FORME_DEROGEABLES|estCritereDeFormeDeLaPorte|derogationForme|evaluerDerogationHumaine|analyserFormeSeule/;
 
+/**
+ * Course avec un fichier témoin : `tests/unit/ci/mcp-ne-fuit-aucun-chemin-admin.spec.ts` crée puis
+ * retire `src/server/mcp/__temoin-de-garde.ts` pendant que ce test parcourt les sources. Un fichier
+ * ou dossier disparu entre le listage et sa lecture (ENOENT seulement) est ignoré ; toute autre
+ * erreur est relancée telle quelle.
+ */
+function siPresent<T>(lecture: () => T): T | undefined {
+  try {
+    return lecture();
+  } catch (erreur) {
+    if ((erreur as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw erreur;
+  }
+}
+
 function fichiersSource(dossier: string, sortie: string[] = []): string[] {
-  for (const nom of readdirSync(dossier)) {
+  for (const nom of siPresent(() => readdirSync(dossier)) ?? []) {
     const chemin = join(dossier, nom);
-    const st = statSync(chemin);
+    const st = siPresent(() => statSync(chemin));
+    if (!st) continue;
     if (st.isDirectory()) {
       if (nom === "node_modules" || nom === "__tests__") continue;
       fichiersSource(chemin, sortie);
@@ -66,10 +82,10 @@ function fichiersSource(dossier: string, sortie: string[] = []): string[] {
 }
 
 const rel = (f: string): string => relative(RACINE, f).split(sep).join("/");
-const fichiers = fichiersSource(SRC).map((f) => ({
-  chemin: rel(f),
-  texte: readFileSync(f, "utf8"),
-}));
+const fichiers = fichiersSource(SRC).flatMap((f) => {
+  const texte = siPresent(() => readFileSync(f, "utf8"));
+  return texte === undefined ? [] : [{ chemin: rel(f), texte }];
+});
 
 describe("décision unique : inventaire des chemins qui appellent la porte", () => {
   it("aucun fichier hors liste blanche n'appelle la porte ou le contrôle avant publication", () => {
