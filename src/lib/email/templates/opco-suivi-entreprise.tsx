@@ -20,6 +20,7 @@ import { Button, Link, Section, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
 import { salutationDeCharge } from "../salutation-de-charge";
+import type { SalutationPayload } from "@/server/qualiopi/crm/salutation-payload";
 import type { Locale } from "../../../../prisma/generated/client";
 
 export type VarianteSuiviOpco = "envoi" | "relance_depot" | "relance_reponse";
@@ -28,6 +29,8 @@ export interface PayloadSuiviOpco {
   /** Défaut : `envoi`. */
   variante?: VarianteSuiviOpco;
   contactNom?: string | null;
+  /** Identité de salutation (lot S6) ; absente → « Bonjour, ». */
+  salutation?: SalutationPayload;
   raisonSociale: string;
   intituleFormation: string;
   numeroSession: string;
