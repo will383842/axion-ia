@@ -78,7 +78,7 @@ export function construireFaitsAutorises(): string {
     "Ces phrases sont des faits, pas un texte à recopier : reformulez-les sans jargon, sans reprendre leurs durées ni leurs chiffres.",
     `Présentation : ${DESCRIPTION_ENTITE_FR}`,
     `Journée IA (${LIENS.journeeIa}) : ${DEROULE_JOURNEE_IA}`,
-    "Journée IA : pour les PME et TPE de 2 à 250 salariés, dans leurs locaux. Jamais proposée sur une fiche destinée à une ETI.",
+    "Journée IA : pour les TPE et PME, dans leurs locaux. Jamais proposée sur une fiche destinée à une ETI.",
     "L'attestation est liée à l'après-midi de la Journée IA (la formation) seulement.",
     "Le rapport estime ce que chaque piste peut faire gagner à l'entreprise. Ne donnez jamais de chiffre.",
     `Entreprise : marque « ${MARQUE} », société ${IDENTITE_LEGALE.legalName}, start-up française avec des collaborateurs.`,

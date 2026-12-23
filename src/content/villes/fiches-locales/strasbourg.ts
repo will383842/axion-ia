@@ -138,7 +138,7 @@ export const FICHE_STRASBOURG: FicheLocale = {
       "Strasbourg compte 9 981 établissements employeurs privés et 112 618 salariés au 31 décembre 2025 (Urssaf). Le secteur privé de l’administration, de l’enseignement, de la santé et de l’action sociale y est modeste en établissements (1 383) mais emploie 24 105 salariés, plus que les activités scientifiques, techniques et administratives (19 698 salariés dans 1 982 établissements). Le commerce compte 1 721 établissements, l’hébergement-restauration 1 299 pour 11 931 salariés. L’information et la communication en rassemblent 394, pour 5 996 salariés, et l’agroalimentaire 191, pour 2 354 : une présence discrète mais réelle.",
     ecosysteme:
       "Trois organismes publics servent de repères. L’Université de Strasbourg, dont le site la place au cœur de Strasbourg et de l’Alsace, avec ses formations et sa recherche. L’INSA Strasbourg, école publique d’ingénieurs et d’architectes. L’aéroport de Strasbourg, qui complète la liste. Nous n’avons conclu d’accord avec aucun d’eux et ne nommons aucune entreprise : ces trois organismes servent seulement à situer le territoire, sans lien avec nos journées.",
-    zone: "L’Eurométropole de Strasbourg réunit 33 communes et 517 386 habitants, dont Schiltigheim, Illkirch-Graffenstaden, Bischheim, Lingolsheim, Ostwald, Hœnheim, Vendenheim et La Wantzenau. Aucun bureau alsacien : la journée se déroule dans une salle de votre entreprise. Une conversation préalable de 45 minutes, gratuite, tranche le jour, le lieu et le nombre de participants. Ensuite, audit de 2 à 4 h, puis formation de 4 h pour 15 personnes au plus.",
+    zone: "L’Eurométropole de Strasbourg réunit 33 communes et 517 386 habitants, dont Schiltigheim, Illkirch-Graffenstaden, Bischheim, Lingolsheim, Ostwald, Hœnheim, Vendenheim et La Wantzenau. Aucun bureau alsacien : la journée se déroule dans une salle de votre entreprise. Une conversation préalable, gratuite, tranche le jour, le lieu et le nombre de participants. Ensuite, audit de 2 à 4 h, puis formation de 4 h pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -147,7 +147,7 @@ export const FICHE_STRASBOURG: FicheLocale = {
     },
     {
       q: "Peut-on organiser la journée à Schiltigheim ou à Illkirch-Graffenstaden ?",
-      a: "Oui, partout dans l’Eurométropole : ses 33 communes, de Schiltigheim à Wolfisheim, en passant par Bischheim, Ostwald ou Vendenheim. L’audit puis la formation ont lieu chez vous, faute de bureau strasbourgeois. La conversation préalable, gratuite et de 45 minutes, détermine la date et l’adresse ; la formation de l’après-midi accueille jusqu’à 15 personnes, pas davantage.",
+      a: "Oui, partout dans l’Eurométropole : ses 33 communes, de Schiltigheim à Wolfisheim, en passant par Bischheim, Ostwald ou Vendenheim. L’audit puis la formation ont lieu chez vous, faute de bureau strasbourgeois. La conversation préalable, gratuite, détermine la date et l’adresse ; la formation de l’après-midi accueille jusqu’à 15 personnes, pas davantage.",
     },
     {
       q: "Les 394 établissements du numérique sont-ils les seuls concernés ?",

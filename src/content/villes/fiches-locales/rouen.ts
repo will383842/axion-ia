@@ -198,7 +198,7 @@ export const FICHE_ROUEN: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Boos ou à Sotteville-lès-Rouen ?",
-      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : nous nous rendons chez vous. Un échange gratuit de 45 minutes décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
+      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : nous nous rendons chez vous. Un échange gratuit décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
     },
     {
       q: "Quelles écoles rouennaises sont citées ?",

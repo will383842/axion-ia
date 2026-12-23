@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { SITE_URL, urlCarteParDefaut, urlOgParDefaut } from "@/lib/seo";
 import { carteDuChemin, REGLES_PAR_CHEMIN } from "@/lib/seo/carte-par-chemin";
-import { IMAGES_VERSION } from "@/lib/images/cache";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { SCHEMAS } from "@/lib/images/regles";
 
 const segments = (chemin: string): string[] => chemin.split("/").filter(Boolean);
@@ -17,12 +17,12 @@ describe("URL de la carte par défaut : déterministe, sans clé ni signature", 
     expect(urlCarteParDefaut("/blog/mon-article")).toBe(sans);
     if (avant === undefined) delete process.env["IMAGES_SIGNATURE_CLE"];
     else process.env["IMAGES_SIGNATURE_CLE"] = avant;
-    expect(sans).toBe(`${SITE_URL}/api/og/carte/page/blog/mon-article?v=${IMAGES_VERSION}`);
+    expect(sans).toBe(`${SITE_URL}/api/og/carte/page/blog/mon-article?v=${VERSION_CARTES_PAGE}`);
     expect(sans).not.toMatch(/[?&](s|d)=/);
   });
 
   it("accueil, barre finale et ancre", () => {
-    expect(urlCarteParDefaut("/")).toBe(`${SITE_URL}/api/og/carte/page?v=${IMAGES_VERSION}`);
+    expect(urlCarteParDefaut("/")).toBe(`${SITE_URL}/api/og/carte/page?v=${VERSION_CARTES_PAGE}`);
     expect(urlCarteParDefaut("/audit/")).toContain("/api/og/carte/page/audit?v=");
     expect(urlCarteParDefaut("/audit?x=1#a")).toContain("/api/og/carte/page/audit?v=");
   });
