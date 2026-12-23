@@ -94,7 +94,7 @@ describe("estimerProspectsParRequete", () => {
     const r = estimerProspectsParRequete(
       [
         ligne("rare", "/fr/p", 5, 2),
-        ligne("formation ia grenoble", "/fr/p", 5, 100),
+        ligne("formation ia qualiopi", "/fr/p", 5, 100),
         ligne("ia pme", "/fr/p", 10, 100),
       ],
       [{ chemin: "/fr/p", demandes: 6 }],
@@ -102,6 +102,14 @@ describe("estimerProspectsParRequete", () => {
     expect(r.lignes.map((l) => l.requete)).toEqual(["ia pme"]);
     // La répartition se fait entre les requêtes retenues seulement.
     expect(r.lignes[0]!.prospectsEstimes).toBe(6);
+  });
+
+  it("ne met plus Grenoble de côté", () => {
+    const r = estimerProspectsParRequete(
+      [ligne("formation ia grenoble", "/fr/p", 10, 100)],
+      [{ chemin: "/fr/p", demandes: 4 }],
+    );
+    expect(r.lignes.map((l) => l.requete)).toEqual(["formation ia grenoble"]);
   });
 
   it("sans demande attribuée : vide, jamais un faux zéro de prospects", () => {
