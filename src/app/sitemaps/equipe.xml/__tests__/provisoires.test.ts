@@ -28,7 +28,8 @@ describe("plan du site équipe : pages génériques", () => {
     ]);
     const xml = await (await GET()).text();
     expect(xml).toContain(`<loc>${SITE_URL}/fr/equipe/alix</loc>`);
-    expect(xml).toContain("<lastmod>2026-12-01T10:00:00.000Z</lastmod>");
+    // Mise en ligne avant la révision du gabarit (PR 4402) : la révision.
+    expect(xml).toContain("<lastmod>2026-12-22T05:01:45.000Z</lastmod>");
   });
   it("coupe-circuit « Retirer les pages génériques de Google » actionné : hors du plan, le reste est servi", async () => {
     lecture.indexables.mockResolvedValueOnce(false);
