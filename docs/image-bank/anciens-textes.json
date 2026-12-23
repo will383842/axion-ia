@@ -1019,21 +1019,6 @@
     "embedTitle": ["5952a3a9f5460270"],
     "faq": ["ea3f370ad3838697"]
   },
-  "axion-ia-ce-que-l-ia-fait-pour-vous-ia-prepare-vous-validez-banniere": {
-    "keywordsPrimary": ["622f9cd735a24a6a"],
-    "keywordsSecondary": ["de421698a1fc234e"],
-    "title": ["e8256eeeff814961"],
-    "alt": ["8172f5d39a7e7d6c"],
-    "caption": ["dbbb0cca8a91227b"],
-    "description": ["78102ca5c4dfbc83"],
-    "aiSummary": ["d7349a70b6bc1296"],
-    "metaTitle": ["e7ea345aa50bfb45"],
-    "metaDescription": ["efcb25f145e8e67b"],
-    "ogTitle": ["da297c3176dbf2f0"],
-    "ogDescription": ["5e234baad543cf02"],
-    "embedTitle": ["cae050e6be9fd3bb"],
-    "faq": ["4d46061895e3ddb0"]
-  },
   "axion-ia-cas-concret-trier-les-e-mails-trois-piles-banniere": {
     "keywordsPrimary": ["705d06b10020c03c"],
     "keywordsSecondary": ["4c1d2f205917283b"],
@@ -1070,14 +1055,14 @@
     "title": ["e63ebc3b958194a1"],
     "alt": ["49333dee43709fb4"],
     "caption": ["52d45009eaf7d44c"],
-    "description": ["8cd515dac80d0837"],
+    "description": ["8cd515dac80d0837", "7d44b85c95493987"],
     "aiSummary": ["13570962f27461b9"],
     "metaTitle": ["c26f931a54af4684"],
     "metaDescription": ["98c108c01777a999"],
     "ogTitle": ["813972b8122448b0"],
     "ogDescription": ["5f0f5d98c7dab730"],
     "embedTitle": ["cab92896ef456635"],
-    "faq": ["f66ce78c4ee9ebcf"]
+    "faq": ["f66ce78c4ee9ebcf", "61c69498b9df52da"]
   },
   "axion-ia-logo-officiel-cercle-orange-fond-blanc-avatar-profil": {
     "keywordsPrimary": ["ce132ff8751e4c88"],
@@ -1138,5 +1123,20 @@
     "ogDescription": ["2821869e5b8e0e26"],
     "embedTitle": ["f873ac32f95b890e"],
     "faq": ["675a228026d5bfb1"]
+  },
+  "axion-ia-ce-que-l-ia-fait-pour-vous-trois-taches-banniere": {
+    "keywordsPrimary": ["622f9cd735a24a6a"],
+    "keywordsSecondary": ["c66958eb8b723a16"],
+    "title": ["25eeb8d3253308fa"],
+    "alt": ["8172f5d39a7e7d6c"],
+    "caption": ["dbbb0cca8a91227b"],
+    "description": ["0c20eeb6f1c88915"],
+    "aiSummary": ["d7349a70b6bc1296"],
+    "metaTitle": ["1669092070732fb2"],
+    "metaDescription": ["efcb25f145e8e67b"],
+    "ogTitle": ["2d78b2b00dfa9994"],
+    "ogDescription": ["5e234baad543cf02"],
+    "embedTitle": ["cae050e6be9fd3bb"],
+    "faq": ["4d46061895e3ddb0"]
   }
 }
