@@ -1,6 +1,6 @@
 # C20 : 5 articles par jour sur le plan 365, prêt ou manque
 
-- **Relevé le 22 décembre 2026**, sur `main` (`7bd777dc`) plus la branche `blog/c20-preparation`. Les numéros de ligne sont ceux de cette branche.
+- **Relevé le 22 décembre 2026, mis à jour le 23** (plafonds, § 6 et § 7), sur la branche `blog/c20-preparation` fusionnée avec `main`. Les numéros de ligne sont ceux de cette branche.
 - **Rien n'est allumé.** Aucune valeur de drapeau ni de plafond existante n'a changé.
 - **Non vérifié** : les valeurs réelles en production (variables du worker, réglages en base). Ce document dit ce que fait le code, pas ce qui est réglé sur le serveur.
 - Abréviations : `plan-365/` = `src/server/content-gen/plan-365/`, `providers/` = `src/server/content-gen/providers/`, `workers/` = `src/server/queue/workers/`.
@@ -9,15 +9,16 @@
 
 Le code sait produire 5 articles par jour. **Avec les valeurs par défaut, il n'y arrive pas** : la relecture obligatoire bride à 3, la voie API à 2, la porte qualité à 3 publiés et le budget à 10 ou 15 $ par jour. Il faut des décisions de réglage (liste en fin de document), et de nouveaux sujets avant fin février 2027.
 
-| Point                                      | État                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------- |
-| 1. Drapeau d'allumage                      | **PRÊT**                                                                         |
-| 2. Cadence de 5 par jour                   | **PRÊT dans le code, MANQUE en réglages** (4 brides) **et en sujets**            |
-| 3. Pas de rafale                           | **PRÊT pour la génération**, ajouté ici, éteint ; **MANQUE pour la publication** |
-| 4. Garde-doublon de titre et de slug       | **PRÊT**                                                                         |
-| 5. Porte qualité                           | **PRÊT, éteinte par défaut** (effets décrits au § 5)                             |
-| 6. Un échec isolé ne bloque pas les autres | **PRÊT**, trou corrigé ici                                                       |
-| 7. Plafonds 3 $ / 30 $ / 300 $             | 3 $ par appel : **PRÊT**, ajouté ici ; 30 $ et 300 $ : **MANQUE** (réglages)     |
+| Point                                      | État                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| 1. Drapeau d'allumage                      | **PRÊT**                                                                           |
+| 2. Cadence de 5 par jour                   | **PRÊT dans le code, MANQUE en réglages** (4 brides) **et en sujets**              |
+| 3. Pas de rafale                           | **PRÊT pour la génération**, ajouté ici, éteint ; **MANQUE pour la publication**   |
+| 4. Garde-doublon de titre et de slug       | **PRÊT**                                                                           |
+| 5. Porte qualité                           | **PRÊT, éteinte par défaut** (effets décrits au § 5)                               |
+| 6. Un échec isolé ne bloque pas les autres | **PRÊT**, trou corrigé ici                                                         |
+| 7. Plafonds 3 $ / 30 $ / 300 $             | 3 $ par appel : **PRÊT** (vérification des faits : 5 $) ; 30 $, 300 $ : **MANQUE** |
+| 8. Vérification finale sur un job plafonné | **MANQUE** : refusée par le plafond de 3 $ du job (§ 8)                            |
 
 ## 1. Drapeau d'allumage : PRÊT
 
@@ -45,8 +46,8 @@ Ces brides sont simulées dans `plan-365/__tests__/c20-cinq-par-jour.spec.ts` (�
 
 **MANQUE (sujets)** : le plan compte 200 titres 2027 prioritaires et 365 sujets **datés à un par jour** (`plan-365/plan-complet.ts:11`). Un sujet ne part pas avant sa date (`plan-365/plan-365.ts:143-157`). Simulation à 5 par jour depuis le 1er janvier 2027, en supposant qu'aucun sujet n'est encore fait :
 
-- sans avance : moins de 5 sujets disponibles **dès le 27 février 2027** ;
-- avec l'avance maximale de 30 jours : dès le 7 mars 2027.
+- sans avance : moins de 5 sujets disponibles **dès le 26 février 2027** ;
+- avec l'avance maximale de 30 jours : dès le 6 mars 2027.
 
 Ensuite, le rythme retombe à un par jour. Il faut de nouveaux sujets, ou de nouvelles dates.
 
@@ -56,7 +57,7 @@ Ensuite, le rythme retombe à un par jour. Il faut de nouveaux sujets, ou de nou
 
 **Trou trouvé** : cette courbe suit le plafond général, pas la cadence du plan. À 20 par jour, les 5 places du plan s'ouvrent toutes avant 5 h ; après une panne, 5 sujets partent en un peu plus d'une heure.
 
-**Ajouté ici, éteint** : `CONTENT_PLAN_365_ETALEMENT` (`plan-365/etalement.ts`). À `"true"`, les places s'ouvrent vers 0 h, 4 h 48, 9 h 36, 14 h 24 et 19 h 12, reprises comprises (`plan-365/plan-365.ts:668` et `:746`).
+**Ajouté ici, éteint** : `CONTENT_PLAN_365_ETALEMENT` (`plan-365/etalement.ts`). À `"true"`, les places s'ouvrent vers 0 h, 4 h 48, 9 h 36, 14 h 24 et 19 h 12, reprises comprises (`plan-365/plan-365.ts:670` et `:748`). La console montre s'il est allumé (instantané des drapeaux du worker).
 
 - Limite : après une panne, les places déjà ouvertes se rattrapent à raison d'une par quart d'heure.
 - La clé n'est pas dans la liste de `.github/workflows/coolify-drapeau.yml` (fichier hors périmètre) : il faudra l'y ajouter ou la poser à la main sur le worker.
@@ -90,7 +91,7 @@ Ce qui protège encore quand les deux sont éteintes : relecture humaine obligat
 - **Sujets interrompus** : repris au plus 6 fois, puis montrés en console (`plan-365/reprise.ts:23`).
 - **Orchestrateur** : une erreur du plan n'arrête pas les campagnes (`workers/content-orchestrator-worker.ts:1000-1009`).
 
-**Trou trouvé et corrigé** : si le premier sujet de la liste levait une erreur (création, écart ou reprise), le tick s'arrêtait et retombait sur ce même sujet 15 min plus tard. Tout le plan restait bloqué. Maintenant l'échec est journalisé (`plan365_sujet_en_erreur`) et le sujet suivant part (`plan-365/plan-365.ts:771`, `:794`, `:803`). Si rien n'aboutit, l'erreur remonte comme avant. Une panne de la file, ou une ligne déjà remise en attente, arrête toujours le tick, à la création comme à la reprise.
+**Trou trouvé et corrigé** : si le premier sujet de la liste levait une erreur (création, écart ou reprise), le tick s'arrêtait et retombait sur ce même sujet 15 min plus tard. Tout le plan restait bloqué. Maintenant l'échec est journalisé (`plan365_sujet_en_erreur`) et le sujet suivant part (`plan-365/plan-365.ts:762`), son identifiant est écrit dans le détail de l'issue du plan, et la surveillance est alertée au plus une fois par jour (`plan-365/erreur-sujet.ts`, appel dans `workers/content-orchestrator-worker.ts`). Si rien n'aboutit, l'erreur remonte comme avant. Une panne de la file, ou une ligne déjà remise en attente, arrête toujours le tick, à la création comme à la reprise.
 
 - Actif dès la mise en ligne, sans drapeau, si le plan tourne.
 - Limite : 3 sujets au plus sont essayés par tick (`plan-365/plan-365.ts:90`). Trois sujets neufs de suite en erreur durable bloqueraient encore, avec une alerte.
@@ -99,18 +100,67 @@ Ce qui protège encore quand les deux sont éteintes : relecture humaine obligat
 
 | Plafond visé   | État       | Ce que fait le code                                                                                                                                                                                                           |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3 $ par appel  | **PRÊT**   | Il n'existait que par contenu (`chaine/roles/commun.ts:53`). **Ajouté ici** : un appel Claude dont le coût maximal estimé dépasse 3 $ est refusé avant dépense (`providers/blog-claude.ts:250`)                               |
-| 30 $ par jour  | **MANQUE** | Deux plafonds, tous deux à régler : générateur, **15 $** par défaut (`plafonds-console.ts:33`) ; Claude, `blog_claude_daily_cap_usd`, en base, sans défaut à l'appel : absent = appel refusé (`providers/blog-claude.ts:124`) |
-| 300 $ par mois | **MANQUE** | `blog_claude_monthly_cap_usd`, en base, absent = appel refusé (`providers/blog-claude.ts:127`). Le plafond global Anthropic, réserve Qualiopi déduite, s'applique en plus                                                     |
+| 3 $ par appel  | **PRÊT**   | Un appel Claude dont le coût maximal réservé dépasse 3 $ est refusé avant dépense (`providers/blog-claude.ts:258`). Les deux phases de la vérification des faits ont leur plafond : **5 $**                                   |
+| 30 $ par jour  | **MANQUE** | Deux plafonds, tous deux à régler : générateur, **15 $** par défaut (`plafonds-console.ts:33`) ; Claude, `blog_claude_daily_cap_usd`, en base, sans défaut à l'appel : absent = appel refusé (`providers/blog-claude.ts:126`) |
+| 300 $ par mois | **MANQUE** | `blog_claude_monthly_cap_usd`, en base, absent = appel refusé (`providers/blog-claude.ts:129`). Le plafond global Anthropic, réserve Qualiopi déduite, s'applique en plus                                                     |
 
-- Le mécanisme est prêt : réservation atomique avant chaque appel (`providers/blog-claude-ledger.ts:221-298`), et les bornes de saisie acceptent 30 $ et 300 $ (`providers/blog-claude-plafonds.ts:11-12`).
-- Le plafond de 3 $ par appel est nouveau et actif dès la mise en ligne, pour tout texte passant par ce chemin Claude. Les appels chiffrés dans `BRANCHEMENT-CHAINE-2026-12.md` (§ 5.2) réservent moins de 0,40 $ : il ne devrait gêner aucun appel normal. OpenAI et Perplexity n'ont pas ce contrôle par appel.
+- Le mécanisme est prêt : réservation atomique avant chaque appel (`providers/blog-claude-ledger.ts:222`), et les bornes de saisie acceptent 30 $ et 300 $ (`providers/blog-claude-plafonds.ts:11-12`).
+- Le plafond par appel est nouveau et actif dès la mise en ligne, pour tout texte passant par ce chemin Claude. OpenAI et Perplexity n'ont pas ce contrôle.
+
+**Ce que réservent les appels** (maximum, pas le coût réel ; calculé avec le code le 23 décembre) :
+
+| Appel                                                                    | Réservation maximale | Limite |
+| ------------------------------------------------------------------------ | -------------------- | ------ |
+| Écriture Sonnet, 16 000 à 24 000 jetons, prompt 100 à 200 000 caractères | 0,29 à 0,50 $        | 3 $    |
+| Relecture Opus, prompt 100 000 caractères                                | 0,30 $               | 3 $    |
+| Fact-check simple (5 recherches)                                         | 1,20 $               | 3 $    |
+| Chaîne, par rôle (au prompt le plus long que son plafond admet)          | 0,04 à 1,53 $        | 3 $    |
+| Panel GEO (Claude, moteurs externes)                                     | 0,04 à 0,37 $        | 3 $    |
+| Proposition du pilotage SEO                                              | 0,01 $               | 3 $    |
+| Dossier de preuves (reprise comprise)                                    | 1,45 $               | 5 $    |
+| Vérification finale, 25 phrases, dossier vide                            | 4,87 $               | 5 $    |
+| La même, reprise à 16 000 jetons                                         | 4,92 $               | 5 $    |
+
+La marge de la vérification finale est de 0,08 $, soit environ 70 000 caractères de prompt en plus. Des phrases bien plus longues que la normale (mise à jour d'articles : aucune borne par phrase) pourraient la dépasser.
+
+La réservation compte dans les plafonds du jour et du mois le temps de l'appel : près d'un plafond, la vérification finale est refusée (et reprise plus tard) avant les autres appels.
+
+**Quand l'appel est refusé** (`plafond_appel`) : la chaîne abandonne le contenu ; l'ancien générateur met le job en échec sans reprise ; une vérification des faits refusée envoie l'article en relecture humaine. Un refus du jour ou du mois reste repris, comme avant.
+
+**Coût réel par phase** : chaque appel écrit une ligne `cost_ledger` de rôle `dossier_preuves` ou `verification_finale`, soldée au coût réel et aux jetons. Le journal du worker montre le réservé à côté du réel (`[verification-faits] cout`). Requête de lecture (non exécutée) :
+
+```sql
+SELECT "role",
+       COUNT(*)                AS appels,
+       AVG("costUsd")          AS cout_moyen_usd,
+       MAX("costUsd")          AS cout_max_usd,
+       AVG("tokensInput")      AS jetons_entree_moyens,
+       AVG("tokensOutput")     AS jetons_sortie_moyens
+FROM cost_ledger
+WHERE "role" IN ('dossier_preuves', 'verification_finale')
+  AND "tokensOutput" > 0 -- écarte les réservations jamais soldées (appel en échec)
+GROUP BY "role";
+```
+
+Ces deux rôles apparaissent aussi dans le coût par rôle de la console et dans l'analyse hebdomadaire.
 
 **Est-ce que 300 $ suffisent pour 5 par jour ?**
 
 - Au coût moyen estimé de 1,6 $ (`BRANCHEMENT-CHAINE-2026-12.md`, § 5.3, non mesuré) : 5 × 30 × 1,6 = **240 $ par mois**. Oui, avec 60 $ de marge partagée avec les autres textes Claude.
 - Au pire, à 3 $ par article : 450 $. Les 300 $ s'arrêtent après 100 articles, soit 20 jours.
 - Les 30 $ par jour suffisent dans tous les cas : (30 − 2) / 3 = 9 articles.
+
+## 8. Vérification finale sur un job plafonné : MANQUE
+
+La réservation d'un job qui porte `plafondJobUsd` (3 $) est refusée si le cumul du job, réservation comprise, dépasse ce plafond (`providers/blog-claude-ledger.ts:268-279`). La vérification finale réserve jusqu'à 4,92 $ : avec 0 recherche déjà faite, elle est refusée même sur un job qui n'a rien dépensé. Ce contrôle existait avant cette branche ; il n'est **pas corrigé** ici.
+
+Jobs concernés, si `CONTENT_EQUIPE_EDITORIALE` et la vérification par Claude sont allumés :
+
+- articles de campagne (`workers/content-orchestrator-worker.ts`, `plafondJobUsd`) ;
+- textes déposés relus par la chaîne (`chaine/branchement/relecture-depot-io.ts:150`, puis `:187`) ;
+- mises à jour d'articles (`quality/file-reecriture-cas-io.ts:99`, `equipe/mise-a-jour-reel.ts:88`).
+
+L'article part alors en relecture humaine, ou la mise à jour n'est pas écrite.
 
 ## Avant d'allumer : décisions à prendre
 
@@ -121,3 +171,4 @@ Ce qui protège encore quand les deux sont éteintes : relecture humaine obligat
 5. **Étalement** : allumer `CONTENT_PLAN_365_ETALEMENT` en même temps que le plan.
 6. **Sujets** : en ajouter avant fin février 2027.
 7. **Écart entre publications** : décider s'il en faut un.
+8. **Plafond du job** : décider comment la vérification finale y échappe (§ 8).

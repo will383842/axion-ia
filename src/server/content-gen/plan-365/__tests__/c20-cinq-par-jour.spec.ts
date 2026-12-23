@@ -4,8 +4,9 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { lireReglageChaine } from "../../chaine/journee";
-import { ErreurSujetIsole } from "../erreur-sujet";
+import { alerterSujetsEnErreur, ErreurSujetIsole } from "../erreur-sujet";
 import { ENV_PLAN_365_ETALEMENT, etalementPlan365Allume, placesOuvertes } from "../etalement";
+import { construireInstantane } from "../instantane-drapeaux";
 import { tickPlan365, type PortsPlan365 } from "../plan-365";
 import type { JobPlanVue } from "../reprise";
 import type { SujetPlan365 } from "../types";
@@ -212,6 +213,63 @@ describe("un échec isolé ne bloque pas les autres sujets", () => {
     await expect(tickPlan365(w.p, PLAN, 20)).rejects.toThrow("redis");
     expect(enfiler).toHaveBeenCalledTimes(1);
     expect(w.etat.n).toBe(0);
+  });
+});
+
+describe("un sujet en erreur durable reste visible", () => {
+  const echecSurLePremier = () => {
+    let n = 0;
+    return monde({
+      enfiler: async (s) => {
+        if (n++ === 0) throw new ErreurSujetIsole(s.id, new Error("base"));
+        return "enfile";
+      },
+    });
+  };
+
+  it("son identifiant est dans le détail de l'issue", async () => {
+    const r = await tickPlan365(echecSurLePremier().p, PLAN, 20);
+    expect(r.issue).toBe("enfile");
+    expect(r.sujetsEnErreur).toHaveLength(1);
+    expect(r.detail).toBe(`sujet(s) en erreur : ${r.sujetsEnErreur![0]}`);
+    expect(r.sujetsEnErreur![0]).not.toBe(r.id);
+  });
+
+  it("alerte au plus une fois par jour, et ne fait jamais échouer le tick", async () => {
+    const poses = new Set<string>();
+    const capturer = vi.fn();
+    const deps = {
+      poserMarqueur: async (cle: string) => {
+        if (poses.has(cle)) return false;
+        poses.add(cle);
+        return true;
+      },
+      capturer,
+    };
+    await alerterSujetsEnErreur(undefined, "2026-12-15", deps);
+    await alerterSujetsEnErreur(["C001"], "2026-12-15", deps);
+    await alerterSujetsEnErreur(["C001"], "2026-12-15", deps);
+    expect(capturer).toHaveBeenCalledTimes(1);
+    expect(String(capturer.mock.calls[0]![0])).toContain("C001");
+    await alerterSujetsEnErreur(["C001"], "2026-12-16", deps);
+    expect(capturer).toHaveBeenCalledTimes(2);
+    vi.spyOn(console, "warn").mockImplementationOnce(() => undefined);
+    await expect(
+      alerterSujetsEnErreur(["C001"], "2026-12-17", {
+        poserMarqueur: async () => {
+          throw new Error("redis");
+        },
+        capturer,
+      }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe("instantané des drapeaux", () => {
+  it("la console voit si l'étalement est allumé", () => {
+    const i = construireInstantane(ETALE, new Date());
+    expect(i.drapeaux[ENV_PLAN_365_ETALEMENT]).toBe("true");
+    expect(construireInstantane({}, new Date()).drapeaux[ENV_PLAN_365_ETALEMENT]).toBe("false");
   });
 });
 

@@ -468,6 +468,8 @@ export interface IssueTickDetaillee {
   readonly id?: string;
   /** Précision lisible (jamais de texte de contenu) : raison du budget, cadence bornée… */
   readonly detail?: string;
+  /** Identifiants des sujets en erreur passés pendant ce tick : visibles, et alertés par le worker. */
+  readonly sujetsEnErreur?: ReadonlyArray<string>;
 }
 
 /**
@@ -753,13 +755,20 @@ async function tickInterne(
   // C20 : un sujet ou un job qui échoue SEUL est journalisé et on passe au suivant (sinon, premier de
   // la liste à chaque tick, il bloquerait tout le plan). Si rien d'autre n'aboutit, l'erreur remonte.
   const erreurs: unknown[] = [];
+  const enErreur: string[] = [];
   const noterErreur = (id: string, e: unknown): void => {
     erreurs.push(e);
+    enErreur.push(id);
     ports.journal("plan365_sujet_en_erreur", {
       id,
       erreur: (e instanceof Error ? e.message : String(e)).slice(0, 200),
     });
   };
+  /** L'issue porte les sujets en erreur : sinon ils ne laisseraient qu'une ligne de journal. */
+  const avecErreurs = (r: IssueTickDetaillee): IssueTickDetaillee =>
+    enErreur.length === 0
+      ? r
+      : { ...r, detail: `sujet(s) en erreur : ${enErreur.join(", ")}`, sujetsEnErreur: enErreur };
   try {
     for (const j of aReprendre.slice(0, ESSAIS_PAR_TICK_MAX)) {
       let repris = false;
@@ -774,7 +783,7 @@ async function tickInterne(
       if (repris) {
         aboutit = true;
         ports.journal("plan365_repris", { id: j.idSujet, job: j.id, essais: j.retryCount + 1 });
-        return { issue: "repris", placesConsommees: 1, id: j.idSujet };
+        return avecErreurs({ issue: "repris", placesConsommees: 1, id: j.idSujet });
       }
     }
     for (const s of dus.slice(0, ESSAIS_PAR_TICK_MAX)) {
@@ -803,9 +812,11 @@ async function tickInterne(
         noterErreur(s.id, e);
         continue;
       }
-      if (r === "deja_present") return { issue: "rien_a_faire", placesConsommees: 0 };
+      if (r === "deja_present") {
+        return avecErreurs({ issue: "rien_a_faire", placesConsommees: 0 });
+      }
       aboutit = true;
-      return { issue: "enfile", placesConsommees: 1, id: s.id };
+      return avecErreurs({ issue: "enfile", placesConsommees: 1, id: s.id });
     }
     if (erreurs.length > 0) throw erreurs[0];
     return { issue: "tous_ecartes", placesConsommees: 0 };

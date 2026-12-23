@@ -45,6 +45,7 @@ export type CodeRefusBlogClaude =
   | "base_indisponible"
   | "credit_refuse"
   | "plafond_job"
+  | "plafond_appel"
   | "plafond_pilotage_jour"
   | "plafond_pilotage_mois";
 
