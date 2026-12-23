@@ -49,7 +49,7 @@ export const INTERNAL_EXPERTS: ReadonlyArray<InternalExpert> = [
     displayName: "Manon",
     // Plume IA DÉCLARÉE (audit d'harmonie du 08/11/2026, n°16) : jamais « experte IA
     // chez Axion-IA », jamais présentée comme une personne de l'équipe.
-    title: "Plume IA d'Axion-IA, assistance IA supervisée par l'équipe",
+    title: "Plume IA d'Axion-IA.com, assistance IA supervisée par l'équipe",
     domains: [
       "ia",
       "intelligence artificielle",
@@ -68,7 +68,7 @@ export const INTERNAL_EXPERTS: ReadonlyArray<InternalExpert> = [
     // displayName = affichage UI. Dérivés du SSOT `FOUNDER`.
     name: FOUNDER.fullName,
     displayName: FOUNDER.displayName,
-    title: "Fondateur d'Axion-IA",
+    title: "Fondateur d'Axion-IA.com",
     domains: [
       "strategie",
       "dirigeant",

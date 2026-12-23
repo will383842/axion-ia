@@ -114,7 +114,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Villeurbanne (69100) cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE IT du quartier Gratte-Ciel aux ETI industrielles du campus LyonTech-La Doua et aux grands groupes comme FORVIA MATERI'ACT. Villeurbanne est notre terrain d'intervention à part entière — distinctement de Lyon.",
+        hero: "L'audit IA Axion-IA.com à Villeurbanne (69100) cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement. Un même audit, sur devis, sert les TPE IT du quartier Gratte-Ciel, les PME industrielles du campus LyonTech-La Doua, les associations et les collectivités. Villeurbanne est notre terrain d'intervention à part entière — distinctement de Lyon.",
         whyHere: [
           "Villeurbanne concentre un écosystème IT et ingénierie unique en France : campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL, ENSSIB, IUT Lyon 1, CNRS, Inria) — 25 000 étudiants et chercheurs — génère une demande d'audits IA à haute valeur technique.",
           "Tissu B2B villeurbannais sectorisé : IT et numérique (993 établissements section J), activités spécialisées et scientifiques (4 172 établissements sections M+N), industrie matériaux (FORVIA MATERI'ACT), conseil et intégration ERP (TVH Consulting).",
@@ -153,13 +153,13 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises IT et cabinets villeurbannais jusqu'à une dizaine de collaborateurs — Gratte-Ciel, Charpennes, Cusset.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, éditeurs logiciels, intégrateurs ERP et agences villeurbannaises de quelques dizaines à 250 collaborateurs.",
           },
@@ -179,11 +179,11 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Villeurbanne ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Nous partons de votre activité et des processus que vous voulez faire étudier : plus ils sont nombreux, plus l'audit demande de temps. Un éditeur de logiciels et un industriel des matériaux n'auront donc pas le même calendrier. La durée est décidée avec vous au brief de cadrage initial, avant le début du travail.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI industrielle à Villeurbanne ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables — rapports qualité matériaux, suivi R&D, qualification appels d'offres ERP, documentation réglementaire. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Votre livrable répond à cette question à partir de vos propres dossiers : rapports qualité matériaux, suivi R&D, appels d'offres ERP, documentation réglementaire. Pour chaque tâche à automatiser, il donne un gain estimé, puis un ordre de priorité. Avant l'audit, tout chiffre serait une supposition, et nous n'en donnons pas.",
           },
           {
             q: "Mes données R&D ou industrielles restent-elles confidentielles ?",
@@ -206,7 +206,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Villeurbanne (69100) maps what can be automated at your company and quantifies the ROI. Four tiers from Sur place to Mid-cap Strategic cover every size, from IT micro-businesses around Gratte-Ciel to industrial mid-caps at LyonTech-La Doua campus and large groups such as FORVIA MATERI'ACT. Villeurbanne is our standalone engagement territory — not a Lyon satellite.",
+        hero: "Axion-IA.com's AI audit in Villeurbanne (69100) maps what can be automated at your company and quantifies the ROI. The same audit, on quote, serves IT micro-businesses around Gratte-Ciel, industrial SMEs at the LyonTech-La Doua campus, associations and local authorities. Villeurbanne is our standalone engagement territory — not a Lyon satellite.",
         whyHere: [
           "Villeurbanne hosts a unique French IT and engineering ecosystem: LyonTech-La Doua campus (INSA Lyon, CPE Lyon, UCBL, ENSSIB, IUT Lyon 1, CNRS, Inria) — 25,000 students and researchers — generating high-value-technical AI audit demand.",
           "Villeurbanne B2B fabric by sector: IT and digital (993 establishments, section J), specialised scientific activities (4,172 establishments, sections M+N), materials industry (FORVIA MATERI'ACT), consulting and ERP integration (TVH Consulting).",
@@ -245,13 +245,13 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Villeurbanne freelancers, IT micro-firms and practices up to about ten staff — Gratte-Ciel, Charpennes, Cusset.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, software publishers, ERP integrators and agencies in Villeurbanne from a few dozen to 250 staff.",
           },
@@ -271,11 +271,11 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Villeurbanne?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "We start from your activity and the processes you want studied: the more there are, the more time the audit takes. A software publisher and a materials manufacturer will therefore not have the same schedule. The duration is decided with you at the initial framing brief, before work begins.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Villeurbanne?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows — materials quality reports, R&D tracking, ERP tender qualification, regulatory documentation. The deliverable details exact figures for your case.",
+            a: "Your deliverable answers this from your own files: materials quality reports, R&D tracking, ERP tenders, regulatory documentation. For each task to automate it gives an estimated gain, then an order of priority. Before the audit, any figure would be guesswork, so we do not give one.",
           },
           {
             q: "Does my R&D or industrial data stay confidential?",

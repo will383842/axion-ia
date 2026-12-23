@@ -641,8 +641,8 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
       },
       {
         slug: "audit-strategique-eti",
-        labelFr: "Audit Stratégique ETI",
-        labelEn: "Mid-cap Strategic audit",
+        labelFr: "Audit stratégique multi-sites",
+        labelEn: "Multi-site strategic audit",
         bookable: false,
         durationDays: 1,
         iconKey: "clipboard",
@@ -651,9 +651,8 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         priceEn: fromAudit("audit-strategique-eti").en,
         scheduleHintFr: "6-12 semaines · transverse + gouvernance",
         scheduleHintEn: "6-12 weeks · transverse + governance",
-        previewFr: "Audit transverse + gouvernance IA · TPE, PME, associations et collectivités",
-        previewEn:
-          "Transverse audit + AI governance · small businesses, SMEs, nonprofits and local authorities",
+        previewFr: "Audit transverse + gouvernance IA · organisations à plusieurs sites",
+        previewEn: "Transverse audit + AI governance · multi-site organisations",
         // Page de niveau retirée le 22/12 (301 vers /audit) : le lien va à la page de l'audit.
         hrefFr: "/audit",
         hrefEn: "/audit",

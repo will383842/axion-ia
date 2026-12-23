@@ -121,7 +121,7 @@ function getVerticaleSentence(
   }
   switch (verticale) {
     case "audits":
-      return `AI audits feasible in the ${villeName} economic fabric — micro-businesses, SMEs, mid-caps and large groups included.`;
+      return `AI audits feasible in the ${villeName} economic fabric — micro-businesses, SMEs, associations and local authorities included.`;
     case "implementations":
       return `Typical AI implementation projects for organisations in ${villeName} and its economic area.`;
     case "interventions":

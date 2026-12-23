@@ -238,7 +238,7 @@ describe("GabaritSelection", () => {
     expect(h).not.toContain("data-option");
   });
 
-  it("CtaMilieu : bouton principal Journée IA (terracotta), lien Diagnostic IA 45 min", () => {
+  it("CtaMilieu : bouton principal Journée IA (terracotta), lien premier échange gratuit", () => {
     const h = rendre(props());
     const m = h.slice(h.indexOf('class="cta-milieu"'));
     expect(m).toMatch(/class="btn btn--terracotta"[^>]*data-cta="journee"/);

@@ -184,7 +184,7 @@ describe("GabaritDefinition", () => {
     expect(h).not.toMatch(/prononc|sigle/i);
   });
 
-  it("CtaMilieu : bouton Diagnostic IA 45 min, lien « Le glossaire complet »", () => {
+  it("CtaMilieu : bouton premier échange gratuit, lien « Le glossaire complet »", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));
     expect(milieu).toMatch(/class="btn btn--terracotta"[^>]*data-cta="diagnostic"/);

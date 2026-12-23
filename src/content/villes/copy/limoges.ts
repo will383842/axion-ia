@@ -107,7 +107,7 @@ export const LIMOGES_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise limougeaude et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales de la porcelaine aux directions IA du siège Legrand en passant par les PME d'ESTER Technopole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise limougeaude et chiffre le retour sur investissement à 12-24 mois. L'audit s'obtient sur devis, que l'on soit une TPE artisanale de la porcelaine, une PME d'ESTER Technopole, une association ou une collectivité limougeaude.",
         whyHere: [
           "Limoges concentre un écosystème industriel rare en France : siège mondial Legrand (CAC 40), capitale mondiale de la porcelaine IGP, pôle céramique technique ESTER — des cas d'usage IA opérationnels spécifiques que nos consultants maîtrisent.",
           "Tissu B2B sectorisé dense : industrie électrique et domotique (Legrand et sous-traitants), manufactures porcelaine (Bernardaud, Haviland, Royal Limoges), céramique technique (ESTER), agroalimentaire (Madrange, filières Limousin).",
@@ -146,13 +146,13 @@ export const LIMOGES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans céramistes, manufactures familiales et petits cabinets limougeauds jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME d'ESTER Technopole, éditeurs logiciels (3iL), entreprises de services et manufactures de porcelaine de quelques dizaines à 250 collaborateurs.",
           },
@@ -172,11 +172,11 @@ export const LIMOGES_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Limoges ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Un atelier de porcelaine, un fabricant de matériel électrique et un éleveur sous label n'ont pas les mêmes tâches à faire analyser. La durée suit donc votre activité et le nombre de processus retenus. Nous la calons avec vous dès le brief de cadrage initial, avant que l'audit ne commence.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle à Limoges ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi de production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Il faut d'abord regarder comment vous travaillez : contrôle des pièces, suivi de production, réponses aux appels d'offres, factures fournisseurs. Le livrable réunit ensuite les tâches à automatiser, une estimation du gain pour chacune et un ordre des priorités. Avant cette étape, nous n'annonçons aucun retour sur investissement.",
           },
           {
             q: "Mes données industrielles ou de manufacture restent-elles confidentielles ?",
@@ -199,7 +199,7 @@ export const LIMOGES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Limoges business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from artisan porcelain micro-firms to large Legrand AI divisions and ESTER Technopole SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Limoges business and quantifies the 12-24 month return on investment. The audit is available on quote, whether you are an artisan porcelain micro-firm, an ESTER Technopole SME, an association or a Limoges local authority.",
         whyHere: [
           "Limoges hosts a rare industrial ecosystem in France: Legrand global HQ (CAC 40), world capital of protected GI porcelain, ESTER technical ceramics hub — specific operational AI use cases our consultants master.",
           "Limoges B2B fabric over-represented in our cases: electrical and smart-building industry (Legrand and sub-contractors), porcelain manufacturers (Bernardaud, Haviland, Royal Limoges), technical ceramics (ESTER), agri-food (Madrange, Limousin supply chains).",
@@ -238,13 +238,13 @@ export const LIMOGES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Limoges freelancers, artisan ceramicists, family manufacturers and small practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for ESTER Technopole SMEs, software publishers (3iL), service firms and porcelain manufacturers from a few dozen to 250 staff.",
           },
@@ -264,11 +264,11 @@ export const LIMOGES_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Limoges?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "A porcelain workshop, an electrical equipment maker and a quality-label livestock farmer do not have the same tasks to analyse. The duration therefore follows your activity and the number of processes selected. We agree on it with you at the initial framing brief, before the audit starts.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Limoges?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            a: "We first need to look at how you work: quality reports, production tracking, tender responses, supplier invoices. The deliverable then brings together the tasks to automate, an estimate of the gain for each and an order of priorities. Before that stage, we announce no return on investment.",
           },
           {
             q: "Does my industrial or manufacturing data stay confidential?",

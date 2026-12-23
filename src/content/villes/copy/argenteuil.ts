@@ -107,7 +107,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise argenteuillaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des commerçants et artisans du Val-d'Oise aux PME du BTP, des services et de la logistique implantées dans le bassin Seine–Saint-Lazare.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise argenteuillaise et chiffre le retour sur investissement à 12-24 mois. Le devis est établi selon votre activité, que vous soyez commerçant ou artisan du Val-d'Oise, PME du BTP, des services ou de la logistique du bassin Seine–Saint-Lazare, association ou collectivité.",
         whyHere: [
           "Argenteuil est la 3e ville d'Île-de-France hors Paris (9 045 établissements actifs, 2 690 créations par an) : tissu PME dense et diversifié qui représente exactement le profil où l'IA opérationnelle délivre le ROI le plus rapide.",
           "Tissu B2B local dense : commerce de gros et distribution, BTP et construction (23,6 % des établissements), services aux entreprises et TPE de services qui ont besoin d'automatiser pour rester compétitifs.",
@@ -146,13 +146,13 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux commerçants, artisans, indépendants et cabinets argenteuillais jusqu'à une dizaine de collaborateurs — commerce de proximité, TPE de services, micro-entrepreneurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME du BTP, de la logistique et des services aux entreprises du bassin argentin, de quelques dizaines à 250 collaborateurs.",
           },
@@ -172,7 +172,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Argenteuil ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Elle se règle sur votre activité et sur le nombre de processus à étudier. Pour une entreprise du BTP, par exemple, regarder seulement les devis ou bien aussi les comptes-rendus de chantier ne demande pas le même temps. Nous en convenons ensemble avant de commencer, au brief de cadrage initial.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une PME du BTP argenteuillaise ?",
@@ -199,7 +199,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Argenteuil business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Val-d'Oise traders and craftspeople to construction, services and logistics SMEs in the Seine–Saint-Lazare basin.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Argenteuil business and quantifies the 12-24 month return on investment. The quote is drawn up around your activity, whether you are a Val-d'Oise trader or craftsperson, a construction, services or logistics SME in the Seine–Saint-Lazare basin, an association or a local authority.",
         whyHere: [
           "Argenteuil is Île-de-France's 3rd largest city outside Paris (9,045 active businesses, 2,690 creations per year): a dense, diverse SME fabric that is precisely the profile where operational AI delivers the fastest ROI.",
           "Local B2B fabric over-represented in our cases: wholesale commerce and distribution, BTP and construction (23.6% of businesses), business services and micro-firms that need to automate to stay competitive.",
@@ -238,13 +238,13 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Argenteuil traders, craftspeople, freelancers and practices up to about ten staff — local commerce, services micro-firms, sole traders.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for construction, logistics and business services SMEs in the Argenteuil basin, from a few dozen to 250 staff.",
           },
@@ -264,7 +264,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Argenteuil?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "It is set by your activity and the number of processes to study. For a construction firm, for instance, looking only at quotes or also at site reports does not take the same time. We agree on it together before starting, at the initial framing brief.",
           },
           {
             q: "What ROI can I expect for a construction SME in Argenteuil?",

@@ -108,7 +108,7 @@ export const CAEN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise caennaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE de l'hypercentre aux ETI industrielles du bassin — NXP Semiconductors, Robert Bosch, Renault Trucks — et aux directions recherche du plateau Nord.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise caennaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, aussi bien pour les TPE de l'hypercentre que pour les PME industrielles du bassin, les structures de recherche du plateau Nord, les associations et les collectivités.",
         whyHere: [
           "Caen concentre un tissu B2B industriel et technologique dense : semi-conducteurs (NXP Colombelles), électronique automobile (Bosch Mondeville), mobilités électriques (Renault Trucks Blainville) et services numériques (EffiScience) génèrent une demande forte d'audits IA opérationnels.",
           "Le campus plateau Nord (UCN, ENSICAEN, GANIL, GREYC IA/cybersécurité) produit un écosystème recherche-industrie propice aux déploiements IA avancés — nos audits s'ancrent dans cette réalité locale.",
@@ -147,13 +147,13 @@ export const CAEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets caennais jusqu'à une dizaine de collaborateurs — hypercentre, quartiers résidentiels, ZAC Presqu'île.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques d'EffiScience, les sociétés de services, les agences et les éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -173,11 +173,11 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Caen ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Électronique embarquée, santé, assurance : d'un secteur caennais à l'autre, le travail d'observation change. Il change aussi avec le nombre de processus à étudier. C'est pourquoi nous ne donnons pas de durée toute faite ; nous la fixons avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle caennaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité électronique, contrôle production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Vous le saurez à la lecture du livrable, pas avant, car il repose sur vos données. Rapports qualité électronique, contrôle de production, appels d'offres, factures fournisseurs : chaque tâche à automatiser y figure avec son gain estimé et son rang dans l'ordre des priorités. À vous ensuite de choisir le rythme.",
           },
           {
             q: "Mes données industrielles ou médicales restent-elles confidentielles ?",
@@ -200,7 +200,7 @@ export const CAEN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Caen business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Caen micro-businesses to large industrial mid-caps across the Caen la Mer area — NXP Semiconductors, Robert Bosch, Renault Trucks — and research leadership on Plateau Nord.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Caen business and quantifies the 12-24 month return on investment. The audit is drawn up on quote, for Caen micro-businesses as well as industrial SMEs across the Caen la Mer area, research organisations on Plateau Nord, associations and local authorities.",
         whyHere: [
           "Caen concentrates a dense industrial and tech B2B fabric: semiconductors (NXP Colombelles), automotive electronics (Bosch Mondeville), electric vehicles (Renault Trucks Blainville) and digital services (EffiScience) drive strong operational AI audit demand.",
           "Plateau Nord campus (UCN, ENSICAEN, GANIL, GREYC AI/cybersecurity) produces a research-industry ecosystem conducive to advanced AI deployments — our audits are grounded in this local reality.",
@@ -239,13 +239,13 @@ export const CAEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Caen freelancers, micro-firms and practices up to about ten staff — city centre, residential districts, ZAC Presqu'île.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for EffiScience digital SMEs, service companies, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -265,11 +265,11 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Caen?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Embedded electronics, healthcare, insurance: from one Caen sector to another, the observation work changes. It also changes with the number of processes to study. That is why we do not give a ready-made duration; we set it with you at the initial framing brief, before starting.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Caen?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (electronics quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            a: "You will know when you read the deliverable, not before, because it rests on your data. Electronics quality reports, production tracking, tenders, supplier invoices: each task to automate appears there with its estimated gain and its rank in the order of priorities. The pace is then yours to choose.",
           },
           {
             q: "Does my industrial or medical data stay confidential?",
