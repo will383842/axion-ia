@@ -199,6 +199,8 @@ describe("interrupteur", () => {
       "espace-formateur",
       // Lot 11 :
       "porte-apporteur",
+      // Lot 12 :
+      "landing-qr",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",

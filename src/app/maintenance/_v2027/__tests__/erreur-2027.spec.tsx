@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -76,6 +77,18 @@ describe("404", () => {
       const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";
       expect(lienResolu(sansLocale) || sansLocale === "/", h).toBe(true);
     }
+  });
+
+  it("la tuile d'appel est mesurée (erreur-404), et elle seule porte l'événement", () => {
+    expect(liensAppel(html)).toEqual(appelsAttendus("erreur-404"));
+    expect(html.match(/plausible-event-name=/g)).toHaveLength(1);
+  });
+
+  it("aucune lecture de la requête : la 404 est rendue dans des routes statiques", () => {
+    for (const f of ["contenu-2027.ts", "Corps404.tsx", "meta-2027.ts"])
+      expect(sansCommentaires(lire(f)), f).not.toMatch(
+        /next\/headers|next\/navigation|cookies\(|headers\(|searchParams|draftMode/,
+      );
   });
 
   it("le texte rendu ne porte aucune valeur interdite", () => {

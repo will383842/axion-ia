@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -116,15 +117,11 @@ describe("rendu du corps", () => {
     expect(t).toContain(PREMIER_CONTACT.slice(0, 30).toLowerCase());
   });
 
-  it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
-    const html = await rendu();
-    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+  it("trois boutons d'appel (héros, fin, barre du pouce), TOUS mesurés, vers /fr/appel", async () => {
     // H10 : lien nu ; l'origine part dans l'événement Plausible « Appel clic » (classe du lien).
-    for (const depuis of ["coaching-heros", "coaching-fin"]) {
-      expect(html.split(`plausible-event-depuis=${depuis}"`), depuis).toHaveLength(2);
-    }
-    expect(appels.length).toBeGreaterThanOrEqual(2);
-    for (const a of appels) expect(a).toBe("/fr/appel");
+    expect(liensAppel(await rendu())).toEqual(
+      appelsAttendus("coaching-heros", "coaching-fin", "coaching-pouce"),
+    );
   });
 
   it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {

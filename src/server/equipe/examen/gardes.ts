@@ -29,7 +29,7 @@ export interface EtatGardes {
   readonly textesPersonne: ReadonlyArray<string>;
   /** Autres textes visibles (titre, méta, réponse courte…) : numéros, mots interdits, mention automatique, prix. */
   readonly textesPage: ReadonlyArray<string>;
-  /** Ville propre de la fiche (« Grenoble » n'est interdit que hors de la ville propre). */
+  /** Ville propre de la fiche. */
   readonly villePropre: string | null;
 }
 

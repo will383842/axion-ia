@@ -8,7 +8,8 @@
  *  · D1  l'avatar est permis pour la provisoire SEULEMENT ; `PHOTO_OBLIGATOIRE_POUR_PUBLIER` (page-equipe-regles.ts)
  *        reste vrai pour la page définitive ;
  *  · D3  département par défaut, ville seulement si la personne la choisit ;
- *  · D5  la provisoire est `noindex, follow` ; hors plan du site, llms et signalement aux moteurs ;
+ *  · D5  remplacée : la page générique est indexée, au plan du site, citée par `llms` et annoncée à IndexNow et Bing
+ *        (coupe-circuit `equipe.pages_generiques_retirees`) ;
  *  · D6  aucun mot « provisoire » sur le site ;
  *
  * Décisions de Will du 21/12/2026 (elles remplacent D3 pour le lieu, D8 et D19) :
