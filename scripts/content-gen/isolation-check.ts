@@ -532,6 +532,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/lib\/seo\/job-posting\.ts$/,
   /^src\/server\/queue\/workers\/site-route-gsc-worker\.ts$/,
   /^src\/server\/site-explorer\/route-enumerator\.ts$/,
+  // P-produit-4 : l'adaptateur du pilotage SEO relaie (`export *`) les modules du site, dont
+  // content-gen ; c'est la frontière elle-même. Son test cite ces chemins pour prouver la règle.
+  /^src\/server\/seo-pilotage\/adaptateur\//,
+  /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
   // - analyser.ts : `construireCarte` / `normaliserUrl`
