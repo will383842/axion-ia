@@ -262,13 +262,17 @@ async function main() {
             console.warn("[seo-pilotage-worker] mesure-pr en échec");
           }
           // K10-auto : corrections automatiques du jour, éteintes sans SEO_CORRECTIONS_AUTO_ENABLED.
-          const { tacheCorrectionsAuto } =
-            await import("@/server/seo-pilotage/corrections-auto/tache");
-          const c = await tacheCorrectionsAuto(d);
-          if (c.issue === "fait")
-            console.warn(
-              `[seo-pilotage] corrections-auto : ${c.retirees} retrait(s), ${c.remises} remise(s)`,
-            );
+          try {
+            const { tacheCorrectionsAuto } =
+              await import("@/server/seo-pilotage/corrections-auto/tache");
+            const c = await tacheCorrectionsAuto(d);
+            if (c.issue === "fait")
+              console.warn(
+                `[seo-pilotage] corrections-auto : ${c.retirees} retrait(s), ${c.remises} remise(s)`,
+              );
+          } catch {
+            console.warn("[seo-pilotage-worker] corrections-auto en échec");
+          }
           return issue;
         },
         // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.

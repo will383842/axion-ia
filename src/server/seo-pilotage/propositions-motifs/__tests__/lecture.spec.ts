@@ -67,14 +67,14 @@ describe("lireCorrections : adresses retirées du plan (K10-auto)", () => {
       seoUrlConnue: { findMany: async () => [] },
     }) as never;
 
-  it("reste à l'écran après sa semaine : « Écarter » la remet au plan", async () => {
+  it("listée depuis la liste des retraits, quel que soit l'état de la proposition", async () => {
     const r = await lireCorrections(prisma(), { SEO_CORRECTIONS_AUTO_ENABLED: "true" });
-    expect(r?.ouvertes.map((c) => c.id)).toEqual(["9"]);
-    expect(r?.ouvertes[0]?.preuves.join(" ")).toContain("Retirée du plan le 2026-12-01");
+    expect(r?.retirees).toEqual([{ chemin: "/fr/vieux", le: "2026-12-01T00:00:00Z" }]);
   });
 
   it("interrupteur éteint : écran inchangé", async () => {
     const r = await lireCorrections(prisma(), {});
     expect(r?.ouvertes).toEqual([]);
+    expect(r?.retirees).toEqual([]);
   });
 });
