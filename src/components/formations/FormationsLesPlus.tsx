@@ -30,7 +30,7 @@ export function FormationsLesPlus({
       accent: "bg-terracotta-soft text-terracotta-deep",
       title: isFr ? "Des résultats concrets dès le lendemain" : "Concrete results from day one",
       body: isFr
-        ? "Vos équipes s'entraînent sur leurs vrais dossiers et repartent avec un livrable terminé, réutilisable dès le lendemain."
+        ? "Vos équipes s'entraînent sur leurs propres dossiers et repartent avec un livrable terminé, réutilisable dès le lendemain."
         : "Your teams practise on their real files and leave with a finished deliverable, reusable the very next day.",
       on: true,
     },

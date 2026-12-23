@@ -63,7 +63,8 @@ export const VARIANTES: Record<TypeConfirmation, VarianteConfirmation> = {
 };
 
 export const TITRE_META = "Message reçu · Axion-IA.com";
-export const DESCRIPTION_META = "Votre demande a bien été reçue par Axion-IA.com.";
+export const DESCRIPTION_META =
+  "Votre demande a bien été reçue par Axion-IA.com. Vous pouvez aussi réserver un échange gratuit, en visio ou par téléphone, sans engagement.";
 
 export const ETAPES = ["Reçu", "Lu par l’équipe"] as const;
 export const ICONES_ETAPES = ["etincelle", "personnes", "courrier"] as const;

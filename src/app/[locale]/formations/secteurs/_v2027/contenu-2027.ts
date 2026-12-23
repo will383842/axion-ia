@@ -96,7 +96,7 @@ export const CONFIG_SECTEURS: ConfigListe = {
     },
   ],
   fin: {
-    titre: { avant: "Votre secteur, sur ses ", accent: "vrais dossiers", apres: "." },
+    titre: { avant: "Votre secteur, sur ses ", accent: "propres dossiers", apres: "." },
     appui: "Un échange, en visio ou par téléphone, gratuit et sans engagement.",
   },
   titreMeta: "Formation IA par secteur : santé, BTP… · Axion-IA.com",

@@ -284,7 +284,7 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
           titleEm={isFr ? "cas d'usage concret" : "concrete use case"}
           description={
             isFr
-              ? "Des compétences directement applicables sur vos vrais dossiers, travaillées ensemble."
+              ? "Des compétences directement applicables sur vos propres dossiers, travaillées ensemble."
               : "Skills directly applicable to your real files, worked on together."
           }
           contentClassName={TIGHT_X}

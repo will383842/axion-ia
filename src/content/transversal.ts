@@ -270,7 +270,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le distanciel n'est pas un pis-aller",
           detail:
-            "Pour une petite structure, c'est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos vrais dossiers.",
+            "Pour une petite structure, c'est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos propres dossiers.",
         },
         {
           title: "Ce n'est pas réservé aux entreprises déjà équipées",
@@ -637,7 +637,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       metaDescription:
         "Choisir une première tâche à essayer avec l'IA : quatre questions, trois décisions (lancer, tester, reporter), un exemple fictif et deux chiffres à mesurer.",
       answer:
-        "Commencez par une tâche fréquente, qui suit toujours le même chemin et dont l'erreur se voit avant d'être envoyée. Notez son volume et son temps actuel, choisissez qui valide, puis essayez-la sur de vrais dossiers pendant deux à quatre semaines. Cette durée est une méthode proposée, pas un engagement.\n\nTrois personnes suffisent : celle qui fait la tâche, celle qui valide le résultat, et vous, qui tranchez. Aucun informaticien n'est requis pour un premier essai, et rien ne s'achète avant la mesure : un assistant que l'équipe a déjà suffit, sur des dossiers sans donnée sensible. Écrivez d'abord ce que l'on confie à l'IA et ce que l'on ne lui confie jamais.\n\nPour mesurer, deux chiffres seulement : le temps passé par semaine et le nombre de corrections. Le calcul complet, avec le coût de l'outil, de la relecture et de la mise en place, se trouve sur la page /fr/roi#calcul-complet.\n\nPour être aidé, tout dépend du cas. Tâche évidente : essayez seul avec la grille. Plusieurs tâches en concurrence, ou un coût qui ne se voit pas : la Journée IA les chiffre dans vos locaux. Projet déjà cadré : mise en place sur devis. Plusieurs tâches à classer selon vos volumes : l'outil /fr/roi. Une TPE de cinq personnes suit la même méthode : une seule tâche, une personne qui la fait, vous qui validez ; seul le volume change.",
+        "Commencez par une tâche fréquente, qui suit toujours le même chemin et dont l'erreur se voit avant d'être envoyée. Notez son volume et son temps actuel, choisissez qui valide, puis essayez-la sur vos propres dossiers pendant deux à quatre semaines. Cette durée est une méthode proposée, pas un engagement.\n\nTrois personnes suffisent : celle qui fait la tâche, celle qui valide le résultat, et vous, qui tranchez. Aucun informaticien n'est requis pour un premier essai, et rien ne s'achète avant la mesure : un assistant que l'équipe a déjà suffit, sur des dossiers sans donnée sensible. Écrivez d'abord ce que l'on confie à l'IA et ce que l'on ne lui confie jamais.\n\nPour mesurer, deux chiffres seulement : le temps passé par semaine et le nombre de corrections. Le calcul complet, avec le coût de l'outil, de la relecture et de la mise en place, se trouve sur la page /fr/roi#calcul-complet.\n\nPour être aidé, tout dépend du cas. Tâche évidente : essayez seul avec la grille. Plusieurs tâches en concurrence, ou un coût qui ne se voit pas : la Journée IA les chiffre dans vos locaux. Projet déjà cadré : mise en place sur devis. Plusieurs tâches à classer selon vos volumes : l'outil /fr/roi. Une TPE de cinq personnes suit la même méthode : une seule tâche, une personne qui la fait, vous qui validez ; seul le volume change.",
       keyPoints: [
         "Fréquence : la tâche revient-elle plusieurs fois par semaine ?",
         "Chemin : les dossiers suivent-ils toujours les mêmes étapes ?",
@@ -677,7 +677,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Une seule tâche suffit pour commencer",
           detail:
-            "Il n'est pas nécessaire de cartographier toute l'entreprise : une tâche bien choisie, essayée sur de vrais dossiers, apprend plus qu'un grand plan.",
+            "Il n'est pas nécessaire de cartographier toute l'entreprise : une tâche bien choisie, essayée sur vos propres dossiers, apprend plus qu'un grand plan.",
         },
         {
           title: "Il n'y a pas d'ordre imposé",
@@ -877,7 +877,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Relevez l'état actuel",
           detail:
-            "Le temps passé par semaine sur la tâche et le nombre de corrections, sur un vrai dossier.",
+            "Le temps passé par semaine sur la tâche et le nombre de corrections, sur l'un de vos dossiers.",
         },
         {
           title: "Mesurez après",
@@ -1003,7 +1003,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quelle est la différence entre ChatGPT et Claude ?",
       answer:
-        "Ce sont deux assistants conversationnels concurrents, très proches dans l'usage quotidien, qui se distinguent surtout par leur tempérament. ChatGPT, édité par OpenAI, est le plus répandu et le plus riche en fonctions annexes : génération d'images, exécution de code, écosystème d'extensions. Claude, édité par Anthropic, est réputé pour l'analyse de documents longs, la finesse rédactionnelle et une approche prudente sur les sujets sensibles.\n\nDans les faits, un dirigeant qui teste les deux sur ses propres tâches constatera des écarts bien moins spectaculaires que ne le laissent croire les comparatifs en ligne. Les deux rédigent, résument, traduisent et raisonnent correctement. Ce qui fait vraiment la différence en entreprise, c'est le paramétrage de la confidentialité, l'intégration à vos outils existants et la qualité de vos consignes — pas la marque inscrite sur l'onglet.\n\nAxion-IA est indépendant des éditeurs. Sur une journée de coaching 1-to-1 de 7 à 8 heures, en tête-à-tête, on prend en main les 3 assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sur vos vrais dossiers. Vous tranchez ensuite en connaissance de cause.",
+        "Ce sont deux assistants conversationnels concurrents, très proches dans l'usage quotidien, qui se distinguent surtout par leur tempérament. ChatGPT, édité par OpenAI, est le plus répandu et le plus riche en fonctions annexes : génération d'images, exécution de code, écosystème d'extensions. Claude, édité par Anthropic, est réputé pour l'analyse de documents longs, la finesse rédactionnelle et une approche prudente sur les sujets sensibles.\n\nDans les faits, un dirigeant qui teste les deux sur ses propres tâches constatera des écarts bien moins spectaculaires que ne le laissent croire les comparatifs en ligne. Les deux rédigent, résument, traduisent et raisonnent correctement. Ce qui fait vraiment la différence en entreprise, c'est le paramétrage de la confidentialité, l'intégration à vos outils existants et la qualité de vos consignes — pas la marque inscrite sur l'onglet.\n\nAxion-IA est indépendant des éditeurs. Sur une journée de coaching 1-to-1 de 7 à 8 heures, en tête-à-tête, on prend en main les 3 assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sur vos propres dossiers. Vous tranchez ensuite en connaissance de cause.",
       keyPoints: [
         "Deux assistants concurrents, très proches dans l'usage courant",
         "ChatGPT : le plus répandu, l'écosystème de fonctions le plus large",
@@ -1224,7 +1224,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment choisir son accompagnement en IA ?",
       answer:
-        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?\n\nAxion-IA.com répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA.com les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. L'intervention a lieu dans vos locaux, partout en France, ou à distance.",
+        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?\n\nAxion-IA.com répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA.com les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. L'intervention a lieu dans vos locaux, partout en France, ou à distance.",
       keyPoints: [
         "Sur site avec vos données réelles, pas une démonstration générique",
         "Un ROI chiffré et mesurable, pas des promesses qualitatives",
@@ -1679,9 +1679,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       question:
         "Quelle est la différence entre une formation IA générale et l'intervention Axion-IA.com ?",
       answer:
-        "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec de vrais dossiers, de vrais courriers, de vrais comptes rendus, et repartent avec ce qu'ils ont produit dessus.\n\nTrois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l'on n'ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d'activité, plutôt qu'en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d'être exposée puis illustrée.\n\nEnfin, on n'apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
+        "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec leurs propres dossiers, leurs courriers, leurs comptes rendus, et repartent avec ce qu'ils ont produit dessus.\n\nTrois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l'on n'ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d'activité, plutôt qu'en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d'être exposée puis illustrée.\n\nEnfin, on n'apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
       keyPoints: [
-        "Les exercices portent sur vos vrais dossiers, pas sur des cas fabriqués",
+        "Les exercices portent sur vos propres dossiers, pas sur des cas fabriqués",
         "Sessions en intra uniquement, en groupe de 2 à 15 personnes",
         "Catalogue découpé par métier et par secteur d'activité, pas un tronc commun unique",
         "Démonstration courte puis pratique immédiate, notion par notion",
@@ -1952,7 +1952,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Une première journée",
           detail:
-            "Coaching 1-to-1 sur un poste, ou audit ciblé pour cartographier un service. Dans les deux cas, on travaille sur vos vrais dossiers, pas sur un cas d'école.",
+            "Coaching 1-to-1 sur un poste, ou audit ciblé pour cartographier un service. Dans les deux cas, on travaille sur vos propres dossiers, pas sur un cas d'école.",
         },
         {
           title: "Mesurer, pas ressentir",
@@ -3875,12 +3875,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe un premier diagnostic IA ?",
       answer:
-        "Tout commence par un premier échange gratuit, en visio ou par téléphone : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
+        "Tout commence par un premier échange gratuit, en visio ou par téléphone : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos propres cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
       keyPoints: [
         "Un premier échange gratuit d'abord, pour caler le périmètre et le niveau",
         "L'analyse elle-même, c'est l'audit IA — une prestation à part entière",
         "Observation des processus réels, y compris les procédures orales",
-        "2 à 3 cas d'usage à fort impact testés en direct sur vos vrais dossiers",
+        "2 à 3 cas d'usage à fort impact testés en direct sur vos propres dossiers",
         "En sortie : des actions classées par priorité, ROI et complexité",
       ],
       facts: [
@@ -3900,7 +3900,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Entretiens et observation de vos processus et outils tels qu'ils fonctionnent vraiment, y compris les procédures orales qui ne sont écrites nulle part.",
         },
         {
-          title: "Les tests sur vos vrais cas",
+          title: "Les tests sur vos propres cas",
           detail:
             "On teste l'IA en direct sur deux ou trois situations réelles de votre quotidien. Vous voyez ce qui marche, et tout aussi utile, ce qui ne marche pas.",
         },
@@ -4692,12 +4692,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Proposez-vous un accompagnement IA individuel pour dirigeant ?",
       answer:
-        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, partout en France ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un premier échange gratuit, en visio ou par téléphone, suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive ensuite après la journée.",
+        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, partout en France ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos propres dossiers, vos comptes et vos chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un premier échange gratuit, en visio ou par téléphone, suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive ensuite après la journée.",
       keyPoints: [
         "Une seule personne accompagnée, par un intervenant senior",
         "Journée de 7 à 8 h, déclinable sur deux jours selon le périmètre",
         "Dans vos locaux, à distance ou en hybride, partout en France",
-        "Vos vrais dossiers, rien de conservé après la journée",
+        "Vos propres dossiers, rien de conservé après la journée",
         "Le même expert du premier échange à la remise du livrable",
       ],
       facts: [

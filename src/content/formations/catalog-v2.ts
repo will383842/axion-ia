@@ -5375,7 +5375,7 @@ const IA_POUR_L_HOTELLERIE_RESTAURATION: FormationV2 = {
   titreFr: "IA pour l'hôtellerie-restauration",
   accrocheFr:
     "Répondez à chaque client, sans y passer vos soirées — gagner en efficacité au quotidien",
-  h1Fr: "Formation IA hôtellerie-restauration : vos équipes sur leurs vrais dossiers",
+  h1Fr: "Formation IA hôtellerie-restauration : vos équipes sur leurs propres dossiers",
   metaTitleFr: "Formation IA hôtels et restaurants, 1 jour · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA hôtellerie-restauration (1 jour) : avis clients, carte, allergènes. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
@@ -6070,7 +6070,7 @@ const IA_POUR_LE_TRANSPORT_LOGISTIQUE: FormationV2 = {
   titreFr: "IA pour le transport et la logistique",
   accrocheFr:
     "Des tournées mieux préparées, des documents produits en un instant — optimiser l'ensemble de l'activité",
-  h1Fr: "Formation IA transport et logistique : vos équipes sur leurs vrais dossiers",
+  h1Fr: "Formation IA transport et logistique : vos équipes sur leurs propres dossiers",
   metaTitleFr: "Formation IA transport et logistique, 1 jour · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA transport et logistique (1 jour) : écrits de tournée, réclamations. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
@@ -6362,7 +6362,7 @@ const IA_POUR_LA_BANQUE_ASSURANCE: FormationV2 = {
   titreFr: "IA pour la banque et l'assurance",
   accrocheFr:
     "Traitez chaque dossier plus vite, répondez à chaque client plus tôt — sécuriser et accélérer le quotidien",
-  h1Fr: "Formation IA banque et assurance : vos équipes sur leurs vrais dossiers",
+  h1Fr: "Formation IA banque et assurance : vos équipes sur leurs propres dossiers",
   metaTitleFr: "Formation IA banque et assurance, 1 jour · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA banque et assurance (1 jour) : synthèse de dossiers, courriers. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",

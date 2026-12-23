@@ -116,7 +116,7 @@ export const FORMATION_DUREES_META: ReadonlyArray<DureeMeta> = [
     labelFr: "Formats 2 jours",
     shortFr: "2 j",
     heuresFr: "2 jours (12-14 h)",
-    taglineFr: "Intégration : jour 1 la maîtrise, jour 2 vos vrais dossiers traités en séance.",
+    taglineFr: "Intégration : jour 1 la maîtrise, jour 2 vos propres dossiers traités en séance.",
   },
   {
     id: "3j",

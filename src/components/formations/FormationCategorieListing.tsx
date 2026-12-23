@@ -183,18 +183,18 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
         titleEm={
           categorie === "metier"
             ? "vos équipes sur leurs vraies tâches"
-            : "vos équipes sur leurs vrais dossiers"
+            : "vos équipes sur leurs propres dossiers"
         }
         description={
           // SEO méta V5a : 1er paragraphe propre au hub (le nombre est calculé, jamais écrit).
           // La branche de prix reste celle d'origine (`PRIX_PUBLICS_AFFICHES`).
           categorie === "metier"
-            ? `Chaque fonction a ses propres tâches, et la formation IA part d’elles. ${formations.length} formations couvrent les RH, le marketing, les commerciaux, la finance, le juridique, la production, les achats, la relation client et l’IT : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${EFFECTIF_VALEUR_FR}${
+            ? `Chaque fonction a ses propres tâches, et la formation IA part d’elles. ${formations.length} formations couvrent les RH, le marketing, les commerciaux, la finance, le juridique, la production, les achats, la relation client et l’IT : vos équipes s’exercent sur leurs propres dossiers et repartent avec des usages concrets. ${EFFECTIF_VALEUR_FR}${
                 PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
                   ? `, prix par groupe dès ${formatMontantPublic(minPrix, "fr")}.`
                   : ", sur devis."
               }`
-            : `Chaque secteur a ses propres documents et ses propres contraintes. ${formations.length} formations couvrent la santé, le BTP, l’immobilier, le commerce, l’hôtellerie-restauration, l’industrie, le transport et la logistique, la banque et l’assurance : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${
+            : `Chaque secteur a ses propres documents et ses propres contraintes. ${formations.length} formations couvrent la santé, le BTP, l’immobilier, le commerce, l’hôtellerie-restauration, l’industrie, le transport et la logistique, la banque et l’assurance : vos équipes s’exercent sur leurs propres dossiers et repartent avec des usages concrets. ${
                 PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
                   ? `Par groupe, dès ${formatMontantPublic(minPrix, "fr")}.`
                   : "Sur devis, par groupe."

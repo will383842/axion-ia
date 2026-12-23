@@ -63,7 +63,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Votre agence IA pour former votre équipe — même 2 personnes",
       metaTitle: "Agence IA : formation équipe TPE sur site",
       metaDescription:
-        "Axion-IA forme les équipes de petites entreprises à l'IA générative : session 4h sur vos vrais cas métier. Groupe de 2 à 15 personnes.",
+        "Axion-IA forme les équipes de petites entreprises à l'IA générative : session 4h sur vos propres cas métier. Groupe de 2 à 15 personnes.",
       h2Variants: [
         "Ce que change une demi-journée d'IA sur vos outils du quotidien",
         "Nous adaptons chaque session aux cas réels de votre structure",
@@ -95,7 +95,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Un expert IA directement dans vos locaux — pour votre TPE",
       metaTitle: "Cabinet IA · intervention sur site TPE France",
       metaDescription:
-        "Axion-IA se déplace dans vos locaux pour former vos équipes à l'IA. Format 4h ou 1 jour, exercices sur vos vrais dossiers. Devis sous 48h.",
+        "Axion-IA se déplace dans vos locaux pour former vos équipes à l'IA. Format 4h ou 1 jour, exercices sur vos propres dossiers. Devis sous 48h.",
       h2Variants: [
         "L'intervention sur site : pourquoi ça change tout pour une TPE",
         "Déroulé type d'une session 4h chez vous",
@@ -319,7 +319,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Formez vos équipes PME à l'IA — résultats dès J+1 sur vos vrais cas",
+      h1: "Formez vos équipes PME à l'IA — résultats dès J+1 sur vos propres cas",
       metaTitle: "Formation IA pour PME — sur site, cas réels",
       metaDescription:
         "Cabinet IA spécialisé PME : sessions de 1 à 2 jours sur site, exercices sur vos dossiers réels. Équipes autonomes, ROI mesurable sous 30 jours.",
@@ -354,7 +354,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Cabinet IA dédié PME : formation sur site, sans jargon, avec vos cas",
       metaTitle: "Cabinet IA · formation PME sur site — Axion-IA",
       metaDescription:
-        "Axion-IA, cabinet IA B2B : intervention sur site dans votre PME. Formateurs experts, exercices sur vos vrais dossiers. Devis 24h.",
+        "Axion-IA, cabinet IA B2B : intervention sur site dans votre PME. Formateurs experts, exercices sur vos propres dossiers. Devis 24h.",
       h2Variants: [
         "Ce qui distingue Axion-IA des formateurs IA généralistes",
         "Déroulé type d'une session 2 jours pour une équipe PME de 15 personnes",

@@ -298,7 +298,7 @@ describe("accueil : le vocabulaire proscrit", () => {
     const tuile = CONTENU.deuxFacons.blocJournee.tuiles[1];
     expect(tuile?.repere).toMatch(/^L’après-midi · 4\s+h de formation$/);
     expect(tuile?.texte).toBe(
-      "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
+      "Vos équipes, sur leurs propres dossiers. Une attestation de formation nominative par personne.",
     );
   });
 
