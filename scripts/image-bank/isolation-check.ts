@@ -239,6 +239,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-23 (cache des fichiers de `public/images`) : ce test compare l'empreinte `?v=` calculée
+  // par le module à la règle de cache de `next.config.ts`. Lecture seule.
+  "tests/unit/ci/cache-images-a-empreinte.spec.ts",
+  // 2026-12-23 (contrôle des plans du site) : ce test compare la taille maximale attendue de `images-fr.xml`
+  // à `SITEMAP_CHUNK_SIZE`, le vrai découpage du module. Lecture seule ; recopier le nombre le ferait diverger.
+  "src/server/seo-pilotage/plans-du-site/__tests__/plans-du-site.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

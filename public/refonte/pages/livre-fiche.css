@@ -117,7 +117,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-pep-safran);
   color: var(--color-ink);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 800;
   transform: rotate(-3deg);
 }
@@ -276,7 +276,7 @@
   transform: rotate(-3deg);
 }
 .p27 .lvf-colophon dt {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-fg-soft);
 }
@@ -446,7 +446,7 @@
   padding-top: 0.9rem;
   background: var(--color-terracotta);
   color: var(--color-paper);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 800;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }

@@ -58,7 +58,7 @@ export const CONTENU = {
     titrePartie1: "Plus de rentabilité, moins de charges.",
     titreEm: "Mettez l’IA au travail chez vous.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
@@ -82,7 +82,7 @@ export const CONTENU = {
         {
           repere: "L’après-midi · 4 h de formation",
           texte:
-            "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
+            "Vos équipes, sur leurs propres dossiers. Une attestation de formation nominative par personne.",
         },
         {
           repere: "Le rapport détaillé · vos priorités",
@@ -189,7 +189,7 @@ export const CONTENU = {
       slot: "why-05-votre-rythme",
     },
     {
-      titre: "Vos vrais dossiers.",
+      titre: "Vos propres dossiers.",
       texte: "Vos équipes apprennent sur leurs propres tâches, pas sur de la théorie.",
       slot: "why-01-aucun-intermediaire",
     },
@@ -278,7 +278,6 @@ export const CONTENU = {
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA.com intervient partout en France",
   },
 
   faq: {

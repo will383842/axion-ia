@@ -30,6 +30,10 @@ import {
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
 import {
+  lireAmeliorations,
+  type AmeliorationsEcran,
+} from "@/server/seo-pilotage/ameliorations/rapports";
+import {
   lireBingSemaines,
   lireIndexNowJours,
   lireRobotsIa,
@@ -45,6 +49,11 @@ import {
   lireIaGenerative,
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import {
+  lireGeoConcurrents,
+  lireSaisieConcurrents,
+  type GeoConcurrents,
+} from "@/server/seo-pilotage/lecture-unique/geo-concurrents";
 import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
@@ -80,6 +89,7 @@ import {
   lireDepenses,
   lireTaches,
 } from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
+import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -123,6 +133,12 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   return lireIndexation({ prisma, redis });
 }
 
+/** Onglet « Google » : rapports « Améliorations » (O9-r), éteint par défaut. */
+export async function chargerAmeliorationsSeo(): Promise<AmeliorationsEcran> {
+  await requireAdmin();
+  return lireAmeliorations({ prisma });
+}
+
 /** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
 export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
   await requireAdmin();
@@ -161,6 +177,7 @@ export async function chargerAujourdhui(
     etalonnage,
     journalMotifs,
     valeurs,
+    horaire,
   ] = await Promise.all([
     lireDecisions(prisma),
     chargerIndexationSeo().catch(() => null),
@@ -186,8 +203,9 @@ export async function chargerAujourdhui(
     lireEtalonnage(prisma, maintenant),
     lireJournalMotifs(prisma),
     lireAlertesValeur(prisma),
+    lireHoraire(prisma, maintenant),
   ]);
-  return construireAujourdhui({
+  const vue = construireAujourdhui({
     motifs:
       journalMotifs === null
         ? null
@@ -204,12 +222,17 @@ export async function chargerAujourdhui(
     ...(valeurs === undefined ? {} : { valeurs }),
     ...(archiveApparencesActive() ? { apparencesQuotidiennes: true } : {}),
   });
+  return horaire === null ? vue : { ...vue, horaire };
 }
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
 export interface DonneesIaBing {
   /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
   readonly iaGenerative?: IaGenerative;
+  /** G8 : concurrents dans les réponses d'IA (`null` = illisible). */
+  readonly geoConcurrents?: GeoConcurrents | null;
+  /** G8 : liste saisie, pour le formulaire (`null` = illisible). */
+  readonly saisieConcurrents?: { actif: boolean; texte: string } | null;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
@@ -257,13 +280,16 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
-    lireRobotsIa(prisma, maintenant),
-    lireBingSemaines(prisma, maintenant),
-    lireIndexNowJours(prisma, maintenant),
-    lireIaGenerative(prisma, maintenant),
-  ]);
-  return { robots, bing, indexNow, iaGenerative };
+  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents] =
+    await Promise.all([
+      lireRobotsIa(prisma, maintenant),
+      lireBingSemaines(prisma, maintenant),
+      lireIndexNowJours(prisma, maintenant),
+      lireIaGenerative(prisma, maintenant),
+      lireGeoConcurrents(prisma, maintenant),
+      lireSaisieConcurrents(prisma),
+    ]);
+  return { robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */

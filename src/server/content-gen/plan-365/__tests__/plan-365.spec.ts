@@ -420,13 +420,19 @@ describe("preControleSujet", () => {
     });
     expect(preControleSujet(s, [], opts)).toBeNull();
   });
-  it("une ville exclue écarte (règle de marque)", () => {
-    const ville = ["Gre", "noble"].join("");
+  it("un sujet hors cible écarte (règle de marque)", () => {
     const s = sujet(1, "2026-12-01", {
-      question: `Une PME de ${ville} peut-elle utiliser l'IA ?`,
-      motCle: `IA PME ${ville}`,
+      question: "Comment l'IA sert-elle une maison de luxe ?",
+      motCle: "IA maison de luxe",
     });
     expect(preControleSujet(s, [], opts)?.code).toBe("regle_de_marque");
+  });
+  it("Grenoble, le siège, n'écarte plus un sujet", () => {
+    const s = sujet(1, "2026-12-01", {
+      question: "Une PME de Grenoble peut-elle utiliser l'IA ?",
+      motCle: "IA PME Grenoble",
+    });
+    expect(preControleSujet(s, [], opts)).toBeNull();
   });
   it("un titre publié identique écarte (doublon)", () => {
     const s = sujet(1, "2026-12-01");

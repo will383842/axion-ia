@@ -1326,12 +1326,7 @@
   line-height: 1.2;
 }
 .p27 .cx-carte {
-  display: block;
-  width: 100%;
-  max-width: 260px;
-  height: auto;
-  margin-inline: auto;
-  aspect-ratio: 1000 / 1215;
+  min-width: 0;
 }
 .p27 .cx-seg .cx-st {
   font-size: var(--fs-small);

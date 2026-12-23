@@ -268,13 +268,21 @@ describe("problemesDeContenu", () => {
   it("accepte un texte conforme", () => {
     expect(problemesDeContenu(BON, "informational")).toEqual([]);
   });
-  it.each(["Qualiopi", "OPCO", "certification", "CPF", "financement public", "Grenoble"])(
+  it.each(["Qualiopi", "OPCO", "certification", "CPF", "financement public"])(
     "rejette « %s »",
     (mot) => {
       const html = BON.replace("Sources :", `Nous avons la ${mot} pour vous. Sources :`);
       expect(problemesDeContenu(html, "informational").length).toBeGreaterThan(0);
     },
   );
+  it("accepte Grenoble (siège) citée avec toute la France", () => {
+    const html = BON.replace(
+      "Sources :",
+      "Notre siège est à Grenoble et nous intervenons partout en France. Sources :",
+    );
+    expect(html).toContain("Grenoble");
+    expect(problemesDeContenu(html, "informational")).toEqual([]);
+  });
   it("rejette « Aucun gain garanti » et « Williams seul »", () => {
     expect(
       problemesDeContenu(BON + "<p>Aucun gain garanti.</p>", "informational").length,

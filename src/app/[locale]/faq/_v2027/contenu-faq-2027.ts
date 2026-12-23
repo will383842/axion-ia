@@ -483,7 +483,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     points: [
       "Devis détaillé valable 30 jours : la commande est ferme à la signature",
-      "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
+      "Un prix connu avant de commencer : devis écrit après un échange, règlement par virement",
       "Devis établis hors taxes — la TVA française à 20 % s’ajoute sur la facture",
       "Prestation reportable une fois sans frais en cas d’imprévu",
     ],
@@ -511,9 +511,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     nuances: [
       {
-        titre: "Ce n’est pas un contrat récurrent",
+        titre: "Le prix se décide sur devis, après un échange",
         detail:
-          "Chaque prestation est un livrable autonome, sans engagement de durée. Seuls les formats explicitement récurrents — coaching régulier, maintenance — reposent sur un contrat, et c’est écrit au devis.",
+          "Vous savez ce que vous payez avant de commencer : chaque prestation est chiffrée sur devis, après un échange. Quand un format revient dans le temps, coaching régulier ou maintenance, son rythme et sa durée sont écrits au devis.",
       },
       {
         titre: "Ce n’est pas de la régie",
@@ -1377,7 +1377,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que se passe-t-il après la mise en place de l’IA\u202f?",
     reponse: [
       "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
-      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire, sur devis, après un échange.",
+      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré à part, sur devis, après un échange : vous savez ce que vous payez avant de lancer.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
@@ -1387,15 +1387,15 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "engagement de durée imposé",
+        legende: "maintenance imposée",
       },
     ],
     etapes: [],
     nuances: [
       {
-        titre: "La maintenance reste un choix",
+        titre: "La suite se décide sur devis, après un échange",
         detail:
-          "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
+          "Le contrat de maintenance est optionnel et se souscrit sur devis, après un échange. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
       },
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
@@ -3881,12 +3881,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est la conception et le déploiement d’une solution IA calée sur vos processus, et non sur ceux d’un logiciel du marché : automatisation d’un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.",
       "Le déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Pas d’effet tunnel : vous voyez la solution prendre forme à chaque sprint.",
-      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. La maintenance reste optionnelle, sur devis, après un échange.",
+      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Le prix est fixé sur devis, après un échange, et la maintenance reste optionnelle.",
     ],
     points: [
       "Une solution calée sur vos processus, pas un outil générique adapté",
       "Sprints courts, démos régulières, validation métier à chaque étape",
-      "Code et documentation livrés, équipes formées, maintenance optionnelle sur devis",
+      "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
     chiffres: [
       {
@@ -3918,7 +3918,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Un outil du marché vous demande d’adapter vos process aux siens. Ici, c’est l’inverse : la solution se construit à partir de votre façon de travailler et de vos contraintes.",
       },
       {
-        titre: "Ce n’est pas un contrat récurrent",
+        titre: "Le prix est sur devis, après un échange",
         detail:
           "Le projet est cadré et devisé, le code vous est livré avec sa documentation. Un contrat de maintenance existe, mais il reste optionnel.",
       },
@@ -4159,9 +4159,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les fonctions IA sont branchées sur vos contenus et vos données métier. Un widget générique répond à tout le monde pareil ; ici, il répond depuis votre périmètre.",
       },
       {
-        titre: "Ce n’est pas un accès payant à notre plateforme",
+        titre: "Le site est à vous, pas loué sur notre plateforme",
         detail:
-          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous. Aucun contrat récurrent n’est imposé pour que le site continue de tourner.",
+          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous : le site continue de tourner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "Ce n’est pas forcément une refonte",
@@ -4221,7 +4221,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un logiciel Axion-IA.com loué",
         detail:
-          "Vous ne payez pas de redevance pour accéder à votre propre outil. Code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous.",
+          "L’outil est à vous : code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "IA-native ne veut pas dire tout automatique",

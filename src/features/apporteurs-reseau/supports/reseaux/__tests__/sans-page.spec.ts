@@ -66,6 +66,17 @@ describe("lirePersonneKit : état sans page", () => {
     expect((await lirePersonneKit("d", "Camille")).etat).toBe("sans-page");
   });
 
+  it("page provisoire éteinte ou retirée, jamais publiée : sans page ; page publiée puis retirée : hors ligne", async () => {
+    resoudre.mockResolvedValue({ type: "retire" });
+    prisma.teamMember.findUnique.mockResolvedValue({ slug: "camille-isere", publishedAt: null });
+    expect((await lirePersonneKit("d", "Camille")).etat).toBe("sans-page");
+    prisma.teamMember.findUnique.mockResolvedValue({
+      slug: "camille-lyon",
+      publishedAt: new Date(),
+    });
+    expect((await lirePersonneKit("d", "Camille")).etat).toBe("page-hors-ligne");
+  });
+
   it("« Je ne souhaite pas de page » : refusPage vrai ; sinon faux ; une erreur de lecture du refus ne casse rien", async () => {
     prisma.teamMember.findUnique.mockResolvedValue(null);
     refus.mockResolvedValue({ depuis: new Date() });

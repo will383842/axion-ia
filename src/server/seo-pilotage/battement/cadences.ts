@@ -53,6 +53,11 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "etalonnage-marque": 7 * 24 * H,
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
+  "gsc-horaire": 3 * H,
+  "echantillon-familles": 24 * H,
+  "analytique-horaire": 1 * H,
+  "enrichis-serie": 24 * H,
+  "plans-du-site": 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */

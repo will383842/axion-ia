@@ -14,6 +14,7 @@ export const MOTIFS = [
   "bloquee_robots",
   "canonique_absente",
   "canonique_differente",
+  "canonique_vers_erreur",
   "lien_casse",
   "lien_redirige",
 ] as const;

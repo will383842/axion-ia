@@ -21,13 +21,13 @@
  *    `if:` (dont `if: false`), `needs`, ou une commande qui avale l'échec
  *    (`|| true`, `|| :`, `; true`, `set +e`…) (revue sécurité, D2).
  *
- * 2026-10-10 — la suite est découpée en 4 morceaux parallèles
+ * 2026-10-10 — la suite est découpée en morceaux parallèles, 5 depuis le 2026-12-22
  * (`gate-a-couverture-morceau`, 3 avant le 13/12 ; depuis le 2026-12-18 répartis par DURÉE via
  * scripts/ci/couverture-morceaux.jsonc, plus de `--shard=N/4` qui découpait dans l'ordre : 919/828/783/1056 s), fusionnés par
  * « Gate A · couverture » (`vitest run --merge-reports --coverage`), qui
  * applique les seuils de vitest.config.ts à la couverture FUSIONNÉE. Ce fichier
  * verrouille en plus :
- *  - que la matrice couvre EXACTEMENT les morceaux 1, 2, 3 et 4, et que chaque fichier de test soit
+ *  - que la matrice couvre EXACTEMENT les morceaux 1 à 5, et que chaque fichier de test soit
  *    dans un seul morceau (un morceau ou un fichier oublié = une part de la suite qui ne tourne plus,
  *    en vert ; un doublon = du temps perdu) ;
  *  - que le job de fusion attende la matrice, tourne TOUJOURS (`always()`) et
@@ -88,7 +88,7 @@ function etapeAutour(corps: string, ligne: string): string {
   return lignes.slice(debut, fin).join("\n");
 }
 
-describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate A · couverture »", () => {
+describe("la suite Vitest tourne une fois, en 5 morceaux fusionnés par « Gate A · couverture »", () => {
   const ci = codeYaml(CI);
   const morceaux = corpsDuJob(ci, "gate-a-couverture-morceau");
   const couverture = corpsDuJob(ci, "gate-a-couverture");
@@ -97,7 +97,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   // 2026-12-18 : la liste des fichiers de chaque morceau vient de scripts/ci/couverture-morceaux.jsonc
   // (équilibrage par durée), lue par scripts/ci/couverture-morceaux.mjs ; plus de `--shard`.
   const LANCE_UN_MORCEAU =
-    'pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
+    'pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-5.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary';
   const LISTE_DU_MORCEAU =
     "mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})";
   const FUSIONNE = "pnpm exec vitest run --merge-reports=rapports-blob --coverage";
@@ -113,16 +113,16 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
     expect(couverture).toMatch(/^\s+name:\s+Gate A · couverture\s*$/m);
   });
 
-  it("la matrice lance `vitest run --coverage` sur la liste de fichiers des morceaux 1 à 4, et c'est le seul lancement de la suite", () => {
+  it("la matrice lance `vitest run --coverage` sur la liste de fichiers des morceaux 1 à 5, et c'est le seul lancement de la suite", () => {
     expect(morceaux, `🔴 job « gate-a-couverture-morceau » introuvable dans ${CI}`).not.toBeNull();
-    expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3, 4\]\s*$/m);
+    expect(morceaux).toMatch(/^ {8}shard: \[1, 2, 3, 4, 5\]\s*$/m);
     expect(morceaux).toMatch(/^ {6}fail-fast: false\s*$/m);
     expect(
       lignesQuiLancentVitest(morceaux!).map((l) => l.replace(/^(?:-\s+)?run:\s*/, "")),
     ).toEqual([LANCE_UN_MORCEAU]);
     expect(morceaux).not.toMatch(/--shard/);
     expect(morceaux).toContain(LISTE_DU_MORCEAU);
-    // Une liste vide ne doit pas lancer `vitest run` SANS filtre : ce serait la suite entière, ×4.
+    // Une liste vide ne doit pas lancer `vitest run` SANS filtre : ce serait la suite entière, ×5.
     expect(morceaux).toContain('test "${#FICHIERS[@]}" -gt 0');
     expect(
       lignesQuiLancentVitest(ci)
@@ -143,7 +143,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
     // `pnpm run` (pas `pnpm exec`) recolle tous les arguments en UN seul : au-delà de 131072 octets, E2BIG.
     // Seuil 120 000, soit une marge d'environ 8 % (relevé de 110 000 le 20/12/2026 : les quatre morceaux
     // étaient à 109-110 ko, la SOMME des chemins atteignait le plafond ; régénérer le découpage n'y change rien).
-    // Au-delà : passer la liste par fichier, ou cinq morceaux.
+    // Cinq morceaux depuis le 2026-12-22 (115,6 ko à quatre). Au-delà : passer la liste par fichier, ou six morceaux.
     const repartition = lireRepartition() as unknown;
     const liste = repartir(EXISTANTS, repartition as Parameters<typeof repartir>[1]);
     for (const [i, fichiers] of liste.entries()) {
@@ -255,7 +255,7 @@ describe("la suite Vitest tourne une fois, en 4 morceaux fusionnés par « Gate 
   });
 });
 
-describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/couverture-morceaux.jsonc)", () => {
+describe("la répartition des fichiers de test entre les 5 morceaux (scripts/ci/couverture-morceaux.jsonc)", () => {
   const existants = EXISTANTS;
   const repartition = lireRepartition() as {
     total: number;
@@ -263,11 +263,11 @@ describe("la répartition des fichiers de test entre les 4 morceaux (scripts/ci/
   };
   const morceaux = repartir(existants, repartition);
 
-  it("compte EXACTEMENT 4 morceaux", () => {
-    expect(TOTAL).toBe(4);
-    expect(repartition.total).toBe(4);
-    expect(repartition.morceaux).toHaveLength(4);
-    expect(morceaux).toHaveLength(4);
+  it("compte EXACTEMENT 5 morceaux", () => {
+    expect(TOTAL).toBe(5);
+    expect(repartition.total).toBe(5);
+    expect(repartition.morceaux).toHaveLength(5);
+    expect(morceaux).toHaveLength(5);
     for (const m of morceaux) expect(m.length).toBeGreaterThan(0);
   });
 

@@ -16,5 +16,6 @@ export const VSL_MERCI = {
   aucunCreneau: "Aucun créneau ne vous convient ? Répondez à notre e-mail.",
   kitTitre: "En attendant, découvrez ce que vous pourrez recommander",
   kitCatalogue: "Le catalogue des prestations",
-  description: "Choisissez votre créneau de 15 minutes.",
+  description:
+    "Choisissez votre créneau de 15 minutes avec l'équipe Axion-IA.com pour parler de l'activité d'apporteur d'affaires. Aucun engagement.",
 } as const;

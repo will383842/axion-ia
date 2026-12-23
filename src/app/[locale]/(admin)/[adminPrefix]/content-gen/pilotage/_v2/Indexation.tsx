@@ -5,6 +5,7 @@ import { AdminBadge, AdminCard, AdminEmptyState, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import type {
   CleCouverture,
+  FamillesEcran,
   GroupeCouverture,
   GroupeType,
   IndexationEcran,
@@ -32,6 +33,21 @@ const TYPES: Readonly<Record<string, string>> = {
   galerie: "Galerie",
   autre: "Autres pages",
 };
+const FAMILLES: Readonly<Record<string, string>> = {
+  kb_fact: "Fiches de connaissances",
+  blog: "Articles du blog",
+  villes: "Pages de villes",
+  glossaire: "Glossaire",
+  actualites: "Actualités",
+  service_ville: "Services par ville",
+  faq: "Questions fréquentes",
+};
+const pourcent = (v: number): string => `${Math.round(v * 100)} %`;
+function tauxLisible(t: FamillesEcran["lignes"][number]["precedente"]): string {
+  if (!t || t.taux === null || t.bas === null || t.haut === null) return "indisponible";
+  return `${pourcent(t.taux)} (entre ${pourcent(t.bas)} et ${pourcent(t.haut)})`;
+}
+
 const nombre = (n: number | null): string =>
   n === null ? "indisponible" : new Intl.NumberFormat("fr-FR").format(n);
 
@@ -90,6 +106,33 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           caption="Pages absentes de Google, par type"
         />
       </section>
+      {donnees.familles ? (
+        <section aria-labelledby="idx-familles" className="space-y-2">
+          <h2 id="idx-familles" className="text-base font-semibold">
+            Vues par Google mais pas retenues, par famille de pages (échantillon)
+          </h2>
+          <p className="admin-meta-block">
+            Semaine du {donnees.familles.semaine}. Estimation sur un tirage de pages, avec sa marge
+            d&apos;incertitude.
+          </p>
+          <AdminTable
+            columns={[
+              { key: "f", header: "Famille", cell: (l) => FAMILLES[l.famille] ?? l.famille },
+              {
+                key: "n",
+                header: "Pages inspectées",
+                align: "right",
+                cell: (l) => nombre(l.courante.n),
+              },
+              { key: "t", header: "Cette semaine", cell: (l) => tauxLisible(l.courante) },
+              { key: "p", header: "Semaine précédente", cell: (l) => tauxLisible(l.precedente) },
+            ]}
+            rows={donnees.familles.lignes}
+            getRowId={(l) => l.famille}
+            caption="Part des pages vues mais non retenues, par famille"
+          />
+        </section>
+      ) : null}
       <section aria-labelledby="idx-canon" className="space-y-2">
         <h2 id="idx-canon" className="text-base font-semibold">
           Pages dont Google a retenu une autre adresse que celle du site

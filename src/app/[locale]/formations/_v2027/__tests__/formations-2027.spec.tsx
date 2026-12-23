@@ -64,7 +64,9 @@ describe("hub /fr/formations v2027", () => {
   });
 
   it("une seule adresse d'appel préchargée, jamais de durée", () => {
-    expect(html).toContain('href="/fr/appel?depuis=formations"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=formations"');
     expect(sansPrixCalcule(trouverInterdits(texte(html)))).toEqual([]);
   });
 

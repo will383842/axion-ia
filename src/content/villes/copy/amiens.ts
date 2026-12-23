@@ -79,11 +79,11 @@ export const AMIENS_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Le devis correspond à ce que vous êtes : TPE artisanale du bassin amiénois, PME industrielle ou logistique, association, collectivité.",
         whyHere: [
           "Amiens est une place industrielle de premier plan : P&G y opère son 2e site mondial (Ariel/Dash/Lenor), Valeo y dirige son centre mondial des transmissions hybrides — des grands comptes où l'IA de production et l'automatisation qualité ont un ROI massif.",
-          "Le tissu PME/ETI amiénois est dense et varié : distributeurs, prestataires de services industriels, cabinets conseils, sous-traitants aéronautiques en périphérie — autant de structures qui bénéficient d'un audit ciblé sur leurs processus métier.",
+          "Le tissu de PME amiénois est dense et varié : distributeurs, prestataires de services industriels, cabinets conseils, sous-traitants aéronautiques en périphérie — autant de structures qui bénéficient d'un audit ciblé sur leurs processus métier.",
           "La présence du pôle Bioeconomy For Change ouvre des cas IA spécifiques : analyse de données R&D, veille scientifique automatisée, gestion de projets bioéconomie multi-partenaires.",
           "Nestlé Purina PetCare Center Amiens, centre R&D européen, illustre les enjeux IA dans la recherche appliquée : automatisation documentaire, accélération des cycles test produit, gestion des données nutritionnelles.",
           "Nos consultants se déplacent sur site à Amiens dans vos locaux, en centre-ville comme sur les zones d'activités nord ou le Pôle Jules Verne. Restitutions toujours en présentiel.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer. Votre plan d'action reste exécutable avec n'importe quel prestataire après notre audit.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer. Votre plan d'action reste exécutable avec n'importe quel prestataire après notre audit.",
         ],
         methodology: [
           {
@@ -157,7 +157,7 @@ export const AMIENS_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un cabinet conseil régional classique ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données plutôt que de longues études. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée, démos sur vos vraies données plutôt que de longues études. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il avoir déjà lancé des projets IA pour solliciter un audit ?",
@@ -987,7 +987,7 @@ export const AMIENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Amiens ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Intervenez-vous sur les zones industrielles d'Amiens (Pôle Jules Verne, zone nord) ?",

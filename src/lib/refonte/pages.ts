@@ -49,8 +49,8 @@ export const REFONTE = {
     secteur: "nouvelle",
     "secteur-activite": "ancienne",
     blog: "nouvelle",
-    "blog-rubrique": "ancienne",
-    "blog-facette": "ancienne",
+    "blog-rubrique": "nouvelle",
+    "blog-facette": "nouvelle",
     "blog-article": "nouvelle",
     glossaire: "nouvelle",
     "glossaire-fiche": "nouvelle",
@@ -79,6 +79,8 @@ export const REFONTE = {
     actualites: "nouvelle",
     actualite: "nouvelle",
     connaissances: "nouvelle",
+    // `landing` n'est lue par AUCUNE route : chaque landing a sa propre clé (`landing-apporteurs`, `landing-annonce`,
+    // `landing-tour`, `landing-qr`). L'allumer ne changerait rien (test : tests/unit/refonte/landings-portes.spec.tsx).
     landing: "ancienne",
     "landing-apporteurs": "nouvelle",
     // ⚠ Ces deux clés DOIVENT avoir la même valeur : le hub lie les trois cas et chaque cas lie le hub. L'une allumée et
@@ -114,15 +116,15 @@ export const REFONTE = {
     "sous-processeurs": "nouvelle",
     // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
     retrouvez: "nouvelle",
-    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR ; portes des espaces
-    // formateur et apporteur (éteintes) :
+    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour (éteinte) et page d'un QR inactif
+    // ou inconnu (lot 12, statut 404 gardé) ; portes des espaces formateur (lot 10) et apporteur (lot 11) :
     "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
-    "landing-qr": "ancienne",
-    "porte-formateur": "ancienne",
+    "landing-qr": "nouvelle",
+    "porte-formateur": "nouvelle",
     // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
-    "espace-formateur": "ancienne",
-    "porte-apporteur": "ancienne",
+    "espace-formateur": "nouvelle",
+    "porte-apporteur": "nouvelle",
     // Formulaires et pages isolées (B2, toutes éteintes) :
     diagnostic: "nouvelle",
     "demande-devis": "nouvelle",
@@ -169,9 +171,9 @@ export const REFONTE = {
     "apporteur-commissions": "nouvelle",
     "apporteur-video": "nouvelle",
     "apporteur-video-merci": "nouvelle",
-    // Livres : pages 2027 prêtes, laissées éteintes.
-    livres: "ancienne",
-    "livre-fiche": "ancienne",
+    // Livres : allumées ensemble au lot 9 (le hub lie chaque fiche).
+    livres: "nouvelle",
+    "livre-fiche": "nouvelle",
     departement: "nouvelle",
   },
 } as const;

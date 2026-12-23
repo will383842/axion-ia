@@ -9,17 +9,13 @@
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
+import { CLE_ANCIENNES_ADRESSES_HUB, anciennesAdressesDepuisValeur } from "./adresses-hub";
 import { listPublishedMembers } from "./collaborateurs";
 import { membresIndexablesEquipe } from "./hub";
 import { composerHubType, hubsIndexables, type HubType } from "./hub-type";
 import { lireTypesCollaborateur, type TypeCollaborateur } from "./types-collaborateur";
 
-/**
- * Anciennes adresses de hub (changement forcé d'un `hub_slug` déjà publié), sans migration :
- * `SiteSetting` `{ "adresses": { "<ancienne>": "<slug du type>" } }`. L'ancienne adresse répond 301
- * vers l'adresse ACTUELLE du type (une chaîne de changements ne fait jamais deux sauts).
- */
-export const CLE_ANCIENNES_ADRESSES_HUB = "equipe.hubs_par_type.anciennes_adresses";
+export { CLE_ANCIENNES_ADRESSES_HUB, anciennesAdressesDepuisValeur };
 
 function estStub(): boolean {
   return process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
@@ -27,18 +23,6 @@ function estStub(): boolean {
 
 export async function hubsParTypeAllume(): Promise<boolean> {
   return interrupteurEquipeActif(CLES_EQUIPE.hubsParType);
-}
-
-/** Lit la table des anciennes adresses ; tout ce qui n'est pas lisible = aucune. */
-export function anciennesAdressesDepuisValeur(value: unknown): Record<string, string> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
-  const a = (value as { adresses?: unknown }).adresses;
-  if (a === null || typeof a !== "object" || Array.isArray(a)) return {};
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(a as Record<string, unknown>)) {
-    if (typeof v === "string" && v !== "") out[k] = v;
-  }
-  return out;
 }
 
 export async function lireAnciennesAdressesHub(): Promise<Record<string, string>> {
@@ -58,7 +42,8 @@ export type HubResolu = { type: "hub"; hub: HubType } | { type: "ancien"; vers: 
 
 /**
  * `slug` est-il l'adresse d'un hub ? Interrupteur éteint → `null` (la route continue comme avant).
- * Hub `absent` (0 fiche indexable) → `null` aussi : la suite de la résolution rend la 404.
+ * Hub `absent` (0 fiche indexable) → `null` aussi : la suite de la résolution
+ * (`resoudreFicheEquipe`) rend le renvoi 307 des adresses de hub connues.
  */
 export async function resoudreHubType(slug: string): Promise<HubResolu> {
   try {

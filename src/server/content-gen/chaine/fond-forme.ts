@@ -39,6 +39,7 @@
  * meta-titre-marque      : FOND  (b) marque dans le metaTitle, ajoutée par le gabarit
  * h1_marque_ou_separateur: FOND  (b) mélange marque ET séparateur « | » : classé FOND en bloc
  * conseil_faire_seul     : FOND  (d) promesse fausse (« faites-le vous-même »), contraire à la doctrine
+ * ancien-slogan          : FOND  (b) ancien slogan de marque retiré, repris dans un contenu neuf
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
  * -- Critères de la porte (B01-B17, `porte-qualite/criteres/`)
@@ -94,6 +95,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "meta-titre-marque",
   "h1_marque_ou_separateur",
   "conseil_faire_seul",
+  "ancien-slogan",
   // Refus C4 (codes-refus.ts)
   "pas_d_angle",
   "chiffre_retire",

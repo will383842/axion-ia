@@ -528,6 +528,8 @@ export const env = createEnv({
     // compartiment de sauvegarde.
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
+    // Jeton de LECTURE « Analytics:Read », distinct du jeton de purge (P-obs-6).
+    CLOUDFLARE_ANALYTICS_TOKEN: z.string().optional(),
 
     // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
     // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
@@ -535,6 +537,8 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
+    // Réarmement du disjoncteur de l'équipe SEO : date ISO (UTC), posée par le dirigeant seulement.
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: z.string().optional(),
 
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
@@ -879,6 +883,7 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: process.env.SEO_EQUIPE_DISJONCTEUR_REARME_LE,
     NODE_ENV: process.env.NODE_ENV,
     PARRAINAGE_BLOC: process.env.PARRAINAGE_BLOC,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
@@ -997,6 +1002,7 @@ export const env = createEnv({
     DOCUSEAL_CONTRACT_TEMPLATE_ID: process.env.DOCUSEAL_CONTRACT_TEMPLATE_ID,
     CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
     CLOUDFLARE_ZONE_ID: process.env.CLOUDFLARE_ZONE_ID,
+    CLOUDFLARE_ANALYTICS_TOKEN: process.env.CLOUDFLARE_ANALYTICS_TOKEN,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,

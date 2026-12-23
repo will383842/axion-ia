@@ -33,9 +33,47 @@ const DRAPEAUX_WORKER = [
   "SOURCES_SITE_ENABLED",
   "SOURCES_SITE_INDEXNOW_ENABLED",
   "TENDANCES_INDEXATION_ENABLED",
+  "EXPLORATION_HORAIRE_ENABLED",
+  "EXPLORATION_SONDEUR_ROBOTS_ENABLED",
+  "GSC_APPARENCES_ALERTE_ENABLED",
+  "GSC_HORAIRE_ENABLED",
+  "INSPECTION_FAMILLES_ENABLED",
+  "SEO_MESURE_PR_ENABLED",
+  "BING_VOLUMES_ENABLED",
+  "OFFRES_FIN_NOTIFIER_ENABLED",
+  "SEO_ENRICHIS_SERIE_ENABLED",
+  "SEO_INSPECTION_HORS_LISTE_ENABLED",
+  "SEO_MOTIFS_ALERTE_ENABLED",
+  "SEO_MOTIFS_JOUR_ENABLED",
+  "SEO_PLANS_DU_SITE_ENABLED",
+  "SEO_PROPOSITIONS_MOTIFS_ENABLED",
+  "SEO_ECART_PLAN_ENABLED",
+  "ENTITE_SONDE_ENABLED",
+  "HOTE_SOUS_DOMAINES_ENABLED",
 ];
 // Lu par la console du site seulement.
-const DRAPEAUX_SITE = ["GSC_SITEMAPS_LECTURE_ENABLED", "SEO_IMPORT_GSC_ENABLED"];
+const DRAPEAUX_SITE = [
+  "GSC_SITEMAPS_LECTURE_ENABLED",
+  "SEO_IMPORT_GSC_ENABLED",
+  "KB_FACT_REDIRECTIONS_ESSAI",
+  "SEO_404_FAMILLES_ENABLED",
+  "SEO_AMELIORATIONS_ENABLED",
+  "SEO_CONTROLES_CI",
+  "SEO_JOURNAL_DEPLOIEMENTS_ENABLED",
+];
+// Lus par le site ET par le worker.
+const DRAPEAUX_LES_DEUX = [
+  "GSC_APPARENCES_ARCHIVE_ENABLED",
+  "JSONLD_VALIDATEUR_ENABLED",
+  "SEO_IMAGES_VIDEOS_ENABLED",
+];
+const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
+// Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).
+const LISIBLES = [
+  ...DRAPEAUX_WORKER.slice(DRAPEAUX_WORKER.indexOf("EXPLORATION_HORAIRE_ENABLED")),
+  ...DRAPEAUX_SITE.slice(DRAPEAUX_SITE.indexOf("KB_FACT_REDIRECTIONS_ESSAI")),
+  ...DRAPEAUX_LES_DEUX,
+];
 const runbook = readFileSync("docs/runbooks/R37-pilotage-seo-interrupteurs.md", "utf8");
 const VARIABLES = [
   "CLOUDFLARE_ZONE_ID",
@@ -103,7 +141,7 @@ describe("drapeaux du pilotage SEO dans coolify-drapeau.yml", () => {
 });
 
 describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", () => {
-  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE])(
+  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE, ...DRAPEAUX_LES_DEUX])(
     "%s est dans la liste fermée, une seule fois",
     (cle) => {
       expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);
@@ -116,6 +154,16 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
     expect(motif, "garde worker").not.toBeNull();
     expect((motif as RegExpMatchArray)[1]!.split("|")).toContain(cle);
   });
+  it.each(DRAPEAUX_LES_DEUX)("%s ne se pose que sur « les-deux »", (cle) => {
+    const motif = drapeau.match(
+      /\^\((GSC_APPARENCES_ARCHIVE_ENABLED[^)]*)\)\$ \]\] && \[ "\$CIBLE" != "les-deux" \]/,
+    );
+    expect(motif, "garde les-deux").not.toBeNull();
+    expect((motif as RegExpMatchArray)[1]!.split("|")).toContain(cle);
+  });
+  it.each(LISIBLES)("%s est lisible, une seule fois, par coolify-lire-drapeaux.yml", (cle) => {
+    expect(lecteur.split(`"${cle}"`).length - 1).toBe(1);
+  });
   it("la garde worker liste exactement les interrupteurs worker", () => {
     const motif = drapeau.match(
       /\^\((CONTENT_PILOTAGE_ALERTES\|[^)]*)\)\$ \]\] && \[ "\$CIBLE" != "worker" \]/,
@@ -125,7 +173,7 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
   it.each(DRAPEAUX_SITE)("%s ne se pose que sur « site »", (cle) => {
     expect(drapeau).toContain(`[ "$CLE" = "${cle}" ] && [ "$CIBLE" != "site" ]`);
   });
-  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE])(
+  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE, ...DRAPEAUX_LES_DEUX])(
     "%s n'a aucune branche de validation propre (true/false seulement)",
     (cle) => {
       // Les seules occurrences hors liste fermée sont les gardes de cible.
@@ -133,9 +181,12 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
       for (const l of lignes) expect(l).toMatch(/CIBLE/);
     },
   );
-  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE])("%s figure au runbook R37", (cle) => {
-    expect(runbook).toContain(`\`${cle}\``);
-  });
+  it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE, ...DRAPEAUX_LES_DEUX])(
+    "%s figure au runbook R37",
+    (cle) => {
+      expect(runbook).toContain(`\`${cle}\``);
+    },
+  );
 });
 
 describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {

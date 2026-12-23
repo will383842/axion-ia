@@ -1,9 +1,13 @@
-/** Porte apporteur v2027 : la carte commune, le formulaire « retrouver mon espace » existant inchangé. */
+/**
+ * Porte apporteur v2027 : la carte commune, le formulaire « retrouver mon espace » existant inchangé. Après l'envoi, le
+ * bloc serveur « Pas de message ? » de l'espace (le même pour toute adresse : il ne dit jamais qui est du réseau).
+ */
 import { CartePorte2027 } from "@/components/pages-2027/portes/CartePorte2027";
 
+import { LienEnvoye } from "../../[id]/[jeton]/_v10/acces/LienEnvoye";
 import { FormulaireRetrouver } from "../FormulaireRetrouver";
 
-import { AIDE, DECONNECTE, H1, H1_DECONNECTE, KICK, PHRASE } from "./contenu-2027";
+import { AIDE, COURRIEL, DECONNECTE, H1, H1_DECONNECTE, KICK, PHRASE } from "./contenu-2027";
 
 export function PorteApporteur2027({ deconnecte }: { deconnecte: boolean }) {
   return (
@@ -13,9 +17,13 @@ export function PorteApporteur2027({ deconnecte }: { deconnecte: boolean }) {
       titre={deconnecte ? H1_DECONNECTE : H1}
       phrase={PHRASE}
       alerte={deconnecte ? DECONNECTE : null}
-      aide={AIDE}
+      aide={
+        <>
+          {AIDE} <a href={`mailto:${COURRIEL}`}>{COURRIEL}</a>
+        </>
+      }
     >
-      <FormulaireRetrouver />
+      <FormulaireRetrouver apresEnvoi={<LienEnvoye />} />
     </CartePorte2027>
   );
 }

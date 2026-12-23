@@ -48,7 +48,6 @@ describe("fiche Journée IA", () => {
 
   it("détecte chaque interdit dans un texte fautif", () => {
     const fautifs = [
-      "Dans nos locaux à Grenoble",
       "frais de déplacement en sus",
       "déplacement inclus",
       "au lieu de 2 000 € prix barré",
@@ -69,14 +68,15 @@ describe("fiche Journée IA", () => {
       "réservez dès aujourd'hui en ligne",
       "payez directement sur le site",
       "annulez sans frais",
-      "nos amis grenoblois",
       "le déplacement est inclus",
       "journée annulée",
       "Frais kilométriques.",
       "1 690 € HT en outre-mer",
     ];
     for (const t of fautifs) expect(trouveInterdits(t).length, t).toBeGreaterThan(0);
-    expect(INTERDITS_JOURNEE_IA).toHaveLength(11);
+    expect(INTERDITS_JOURNEE_IA).toHaveLength(10);
+    for (const t of ["Dans nos locaux à Grenoble", "nos amis grenoblois"])
+      expect(trouveInterdits(t), t).toEqual([]);
   });
 
   it("la consigne ne s'active que si le sujet touche la Journée IA", () => {
@@ -86,7 +86,7 @@ describe("fiche Journée IA", () => {
     expect(consigneJourneeIA("Comment démarrer l'IA en PME")).toBe("");
     const c = consigneJourneeIA("Journée IA : à quoi s'attendre");
     expect(c).toContain(fiche);
-    expect(c).toContain("Grenoble");
+    expect(c).not.toContain("« Grenoble »");
     expect(sujetTouchelaJourneeIA("la journee audit IA")).toBe(true);
     expect(sujetTouchelaJourneeIA(undefined, null, "")).toBe(false);
   });

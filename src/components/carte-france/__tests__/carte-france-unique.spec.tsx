@@ -3,7 +3,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { SIEGE } from "@/lib/equipe/siege";
 
+import { CSS_CARTE_PERSONNES } from "@/components/equipe/hub-maquette/carte-personnes-css";
+import { CSS_HUB } from "@/components/equipe/hub-maquette/hub-maquette-css";
 import { CarteFranceUnique } from "../CarteFranceUnique";
+import { CSS_SCENE } from "../scene-css";
+
+/**
+ * Toutes les longueurs `rem`, `px` et `em` des déclarations `font-size` et `font` d'une feuille, en pixels. `em` est
+ * compté sur 16 px, la taille courante de la carte. Dans `font`, l'interligne (`/1.1`) est écarté.
+ */
+const taillesPolice = (css: string): { regle: string; px: number }[] =>
+  [...css.matchAll(/(?<![\w-])font(?:-size)?\s*:\s*([^;}]+)/g)].flatMap((m) =>
+    [...m[1]!.replace(/\/\s*[\d.]+\w*/g, "").matchAll(/(\d*\.?\d+)(rem|px|em)\b/g)].map((v) => ({
+      regle: m[0],
+      px: Number(v[1]) * (v[2] === "px" ? 1 : 16),
+    })),
+  );
 
 const fiche = (slug: string, nom: string, departement: string, ville?: string) =>
   ({
@@ -25,6 +40,10 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
   it("régions : 13 repères, 13 pastilles-liens, 5 territoires d'outre-mer, rien d'affirmé sur une présence", () => {
     expect(compte(regions, /data-repere="/g)).toBe(13);
     expect(compte(regions, /data-etat="lien"/g)).toBe(13);
+    // Chaque région est un point cliquable, nommé, avec sa petite fiche ; les identifiants sont uniques.
+    expect(compte(regions, /class="dot souris" href="\/fr\/implantations\/[a-z-]+"/g)).toBe(13);
+    const ids = Array.from(regions.matchAll(/ id="([^"]+)"/g)).map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(regions).toContain('aria-label="Outre-mer"');
     expect(regions).not.toContain("Place libre");
     expect(regions).not.toContain("Déjà présent");
@@ -49,6 +68,71 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     expect(compte(regions, /class="cfu-pied" id="listes-[a-zA-Z0-9_-]+"/g)).toBe(1);
   });
 
+  it("un nom long, même invisible, n'élargit jamais la page : la scène coupe en largeur", () => {
+    expect(CSS_SCENE).toMatch(/\.cfu-scene\{[^}]*overflow-x:clip/);
+  });
+
+  it("aucun texte de la carte sous 12 px, dans la scène, les points et la feuille du hub (`.vl`)", () => {
+    for (const css of [CSS_SCENE, CSS_CARTE_PERSONNES]) {
+      expect(taillesPolice(css).length).toBeGreaterThan(3);
+      expect(taillesPolice(css).filter((t) => t.px < 12)).toEqual([]);
+    }
+    const noms = [...CSS_HUB.matchAll(/\.vl(?:\.[a-z-]+)? \{[^}]*\}/g)].flatMap((m) =>
+      taillesPolice(m[0]),
+    );
+    expect(noms.length).toBeGreaterThan(1);
+    expect(noms.filter((t) => t.px < 12)).toEqual([]);
+  });
+
+  it("la garde des tailles lit rem, px et em, dans `font-size` et dans `font`", () => {
+    const px = (css: string) => taillesPolice(css).map((t) => t.px);
+    expect(px(".a{font-size:.7rem}.b{font-size:11px}.c{font-size: .7em}")).toEqual([
+      expect.closeTo(11.2),
+      11,
+      expect.closeTo(11.2),
+    ]);
+    expect(px(".a{font:800 11px/1.1 var(--font-sans)}.b{font:italic 700 .6em serif}")).toEqual([
+      11,
+      expect.closeTo(9.6),
+    ]);
+    expect(px(".a{font-size:clamp(10px,2vw,1rem)}.b{font-family:inherit}")).toEqual([10, 16]);
+  });
+
+  it("`sansOutreMer` : le panneau outre-mer disparaît de tous les usages, le reste de la carte est inchangé", () => {
+    const OM = /outre-mer|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte|Nouvelle-Calédonie/i;
+    const fiches = [
+      fiche("ana", "Ana", "69", "Lyon"),
+      fiche("rea", "Réa", "974", "Saint-Denis"),
+      fiche("noa", "Noa", "988", "Nouméa"),
+    ];
+    // `data-sans-colonne` : posé par le composant quand plus aucun bloc ne reste à côté du dessin (usage « regions »).
+    const sansPanneau = (html: string) =>
+      html
+        .replace(/<div class="cfu-om">[\s\S]*?<\/ul><\/div>/, "")
+        .replace(' data-sans-colonne=""', "");
+    for (const props of [
+      { usage: "regions", sansListes: true },
+      { usage: "reference", sansListes: true },
+      { usage: "presence", presence: [], sansListes: true },
+      { usage: "collaborateurs", fiches, sansListes: true },
+    ] as const) {
+      const avec = renderToStaticMarkup(<CarteFranceUnique {...props} />);
+      const sans = renderToStaticMarkup(<CarteFranceUnique {...props} sansOutreMer />);
+      expect(avec, props.usage).toContain('aria-label="Outre-mer"');
+      expect(sans.replace(/<style[\s\S]*?<\/style>/g, ""), props.usage).not.toMatch(OM);
+      if (props.usage !== "collaborateurs")
+        expect(sansPanneau(sans), props.usage).toBe(sansPanneau(avec));
+    }
+  });
+
+  it("avant le zoom, les noms des régions sont masqués comme ceux des personnes ; le lien garde le nom lu", () => {
+    expect(CSS_SCENE).toContain(
+      ".cfu-scene:not([data-zoom-pret]) .cfu-calque .pt:is(.ly,[data-role=region]) .vl{display:none}",
+    );
+    expect(compte(regions, /data-role="region"/g)).toBe(13);
+    expect(compte(regions, /class="dot souris" href="[^"]+" aria-label="[^"]+"/g)).toBe(13);
+  });
+
   it("zone des gestes : la scène seule, jamais le panneau entier (ni pied ni listes)", () => {
     expect(regions).toMatch(/<div class="cfu-scene"[^>]*data-zone-zoom=""/);
     expect(compte(regions, /data-zone-zoom=""/g)).toBe(1);
@@ -69,7 +153,7 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
     };
     // Carte de référence : la ville du siège n'est écrite qu'une fois, dans la légende « Siège ».
     const reference = rendre()[1]!;
-    expect(reference).toMatch(/intervient dans \d+ villes et \d+ régions(?! ;)/);
+    expect(reference).toMatch(/intervient dans toute la France, dont \d+ villes présentées ici/);
     expect(reference).not.toContain("siège à");
     expect(reference.split(SIEGE.ville)).toHaveLength(2);
     expect(reference).toContain(`${SIEGE.libelle} · ${SIEGE.ville}`);

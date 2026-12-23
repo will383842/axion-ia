@@ -654,8 +654,8 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "attestations-des-partenaires-suivies-a-date",
     titres: [
       "Limitez les arrêts de chantier en suivant la validité des attestations",
-      "Les attestations de vos partenaires suivies avant le chantier",
-      "Suivre les documents des sous-traitants avec l'IA ?",
+      "Les attestations qui prennent fin pendant vos chantiers",
+      "Attestation de sous-traitant qui expire : agir avec l'IA ?",
     ],
   },
   {
@@ -1553,8 +1553,8 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "fiches-produit-redigees-en-serie",
     titres: [
       "Les fiches produit ou service rédigées en série",
-      "Vos fiches produit rédigées par lots à partir de vos données",
-      "Rédiger des fiches produit en série avec l'IA ?",
+      "Les textes de votre catalogue réécrits à votre ton",
+      "Réécrire des descriptions copiées du fournisseur avec l'IA ?",
     ],
   },
   {
@@ -4181,8 +4181,8 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "defendez-vos-meilleurs-clients-face-nouveau-concurrent",
     titres: [
       "Défendez vos meilleurs clients face à un nouveau concurrent",
-      "Vos comptes professionnels en recul, rayon par rayon",
-      "Repérer les clients pros qui achètent moins avec l'IA ?",
+      "Vos ventes comparées avant et après l'arrivée d'une enseigne",
+      "Quand un concurrent s'installe, réagir avec l'IA ?",
     ],
   },
   {

@@ -14,6 +14,7 @@ import {
   resumerResultatsEnrichis,
   type RedisPassages,
 } from "./donnees";
+import { inspectionFamillesActive } from "./echantillon-familles";
 import { inspectionHorsListeActive } from "./hors-liste";
 import { cheminsEnAttenteReexploration } from "./reexploration";
 import { magasinQuotaRedis } from "./quota";
@@ -73,6 +74,8 @@ export async function tacheInspection(deps: {
     maintenant,
     // K4 : hors liste allumée ⇒ la rotation ne dispose plus que de 1 000 par jour (400 cédées).
     horsListeActif: inspectionHorsListeActive(),
+    // P-dc-7 : échantillon par famille allumé ⇒ la rotation cède 50 de plus.
+    famillesActif: inspectionFamillesActive(),
     attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     chargerCandidats: async () => {
       const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());

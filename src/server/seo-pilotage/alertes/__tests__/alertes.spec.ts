@@ -600,8 +600,8 @@ describe("sorties du plan du site (P-technique-2)", () => {
     expect(a.map((x) => x.cle)).toEqual(["plan-illisible"]);
   });
 
-  it("alerte « plan tronqué » et « plan vide », avec la procédure de réamorçage", () => {
-    for (const issue of ["plan_tronque", "plan_vide"]) {
+  it("alerte « plan tronqué », avec la procédure de réamorçage", () => {
+    for (const issue of ["plan_tronque"]) {
       const a = alertesSortiesPlan(
         { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue } },
         MAINTENANT,
@@ -610,6 +610,16 @@ describe("sorties du plan du site (P-technique-2)", () => {
       expect(a[0]?.action).toContain("reamorcerRegistreDisparues");
       expect(a[0]?.action).toContain("dernierTotal");
     }
+  });
+
+  it("alerte « plan vide » : sa propre action (réparer le plan), sans réamorçage", () => {
+    const a = alertesSortiesPlan(
+      { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue: "plan_vide" } },
+      MAINTENANT,
+    );
+    expect(a.map((x) => x.cle)).toEqual(["plan-vide"]);
+    expect(a[0]?.action).toContain("/sitemap-index.xml");
+    expect(a[0]?.action).not.toContain("reamorcer");
   });
 
   it("se tait : registre absent, passage trop ancien, passage sain", () => {

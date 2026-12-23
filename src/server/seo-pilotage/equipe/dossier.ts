@@ -38,6 +38,7 @@ import { lireRum } from "../sources-site/rum";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
 import { lireObjectifs } from "../lecture-unique/objectifs";
+import { lireVerdictsParRecette } from "../actions/verdict-recette";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
@@ -75,6 +76,8 @@ export interface Dossier {
   inspections: unknown;
   opportunites: unknown;
   modifications: unknown;
+  /** P-autonomie-9 : verdict par recette × type de page (codes et nombres, aucun chemin). */
+  recettes: unknown;
   /** Lot 29 : relevés planifiés (sitemaps, tendances d'exclusion). */
   sitemaps: unknown;
   /** Lot 29 : résultats enrichis par type d'élément (dernière inspection de chaque page). */
@@ -158,6 +161,7 @@ export async function construireDossier(
     inspections: "indisponible",
     opportunites: "indisponible",
     modifications: "indisponible",
+    recettes: "indisponible",
     sitemaps: "indisponible",
     ameliorations: "indisponible",
     sondes: "indisponible",
@@ -182,6 +186,7 @@ export async function construireDossier(
     inspections,
     opportunites,
     modifications,
+    recettes,
     sitemaps,
     ameliorations,
     sondes,
@@ -293,6 +298,7 @@ export async function construireDossier(
       });
       return l.map((x) => ({ champ: x.champ, etat: x.etat, nombre: x._count._all }));
     }),
+    lire(() => lireVerdictsParRecette(prisma, maintenant)),
     lire(() => lireConfig(prisma, CLE_TENDANCES_INDEXATION).then(assainir)),
     lire(async () => {
       const l = await prisma.gscInspection.findMany({
@@ -479,6 +485,7 @@ export async function construireDossier(
     inspections,
     opportunites,
     modifications,
+    recettes,
     sitemaps,
     ameliorations,
     sondes,
@@ -503,6 +510,7 @@ export async function construireDossier(
         "inspections",
         "opportunites",
         "modifications",
+        "recettes",
         "sitemaps",
         "ameliorations",
         "sondes",

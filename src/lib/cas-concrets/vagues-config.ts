@@ -826,8 +826,8 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 ];
 
 /**
- * Les vagues : treize. La première (40 cas variés) est PUBLIÉE ; les vagues 2 à 13 sont seulement PROPOSÉES
- * (`publiee: false`), leur date est provisoire : elle sera posée le jour de leur allumage. La vague 1 compte 40 cas,
+ * Les vagues : treize. `publiee: true` = en ligne ; les autres sont seulement PROPOSÉES, leur date est provisoire :
+ * elle sera posée le jour de leur allumage. La vague 1 compte 40 cas,
  * les vagues 2 à 13 en comptent 477, dans l'ordre de la proposition (`vagues-proposees.json`). Chaque cas inscrit a
  * un contenu enrichi livré et publiable.
  * Choix de la vague 1 : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les
@@ -884,8 +884,8 @@ export const VAGUES: ReadonlyArray<Vague> = [
   },
   {
     nom: "vague-2",
-    publiee: false,
-    date: "2026-12-22",
+    publiee: true,
+    date: "2026-12-23",
     cas: [
       "AA-31",
       "PI-23",

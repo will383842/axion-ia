@@ -44,7 +44,7 @@ function magasin(): MagasinQuota & { etat: Map<string, Record<string, number>> }
 
 describe("quota d'inspection partagé", () => {
   it("répartit 2 000 : 150 / 200 / 100 / 150 / 1 000 / 200 / 200 (hors liste dans la rotation)", () => {
-    const { hors_liste, ...usages } = QUOTA_PAR_USAGE;
+    const { hors_liste, familles, ...usages } = QUOTA_PAR_USAGE;
     expect(usages).toEqual({
       suivi: 150,
       verificateur: 200,
@@ -55,14 +55,16 @@ describe("quota d'inspection partagé", () => {
       reserve: 200,
     });
     expect(hors_liste).toBe(300);
+    expect(familles).toBe(50);
     expect(PLAFOND_JOUR).toBe(2000);
     expect(Object.values(usages).reduce((a, b) => a + b, 0)).toBe(PLAFOND_JOUR);
     // Hors liste allumé : la rotation cède exactement sa part, la somme ne bouge pas.
     const { reserve, ...auto } = usages;
     expect(PLAFOND_AUTOMATIQUE).toBe(PLAFOND_JOUR - reserve);
     expect(
-      partRotation(true) +
+      partRotation(true, true) +
         hors_liste +
+        familles +
         (Object.values(auto).reduce((a, b) => a + b, 0) - auto.rotation),
     ).toBe(PLAFOND_AUTOMATIQUE);
     expect(DEBIT_MAX_PAR_MINUTE).toBe(300);
@@ -142,6 +144,7 @@ describe("quota d'inspection partagé", () => {
     await reserverInspections(m, "suivi", 10, maintenant);
     await reserverInspections(m, "rotation", 25, maintenant);
     const lignes = await consommationParUsage(m, maintenant, { horsListeActif: true });
+    if (!lignes) throw new Error("lecture attendue");
     const par = Object.fromEntries(lignes.map((l) => [l.usage, l]));
     expect(par["suivi"]).toEqual({ usage: "suivi", plafond: 150, consomme: 50, reste: 100 });
     expect(par["rotation"]).toMatchObject({ plafond: 700, consomme: 25, reste: 675 });
@@ -234,5 +237,12 @@ describe("part « hors liste » du quota partagé (K4)", () => {
     const src = readFileSync("src/server/seo-pilotage/inspection/quota.ts", "utf8");
     expect(src).toContain("for i = 1, #h, 2 do");
     expect(src).toContain("total = total + v");
+  });
+});
+
+describe("consommation par usage sans lecture du magasin", () => {
+  it("rend null, jamais un faux zéro", async () => {
+    const magasin = { reserver: async () => 0 };
+    expect(await consommationParUsage(magasin, new Date("2026-12-10T12:00:00Z"))).toBeNull();
   });
 });

@@ -214,9 +214,7 @@
 .p27 .sw-g .pic svg{width:28px;height:28px}
 .p27 .sw-g .n{font:800 1.125rem/1.2 var(--font-sans)}
 .p27 .sw-g .d{font:500 .9375rem/1.4 var(--font-sans);color:var(--color-hm-ivoire-doux)}
-.p27 .sw-fr{display:grid;gap:var(--s-6);align-items:center}
-@media(min-width:900px){.p27 .sw-fr{grid-template-columns:.7fr 1.3fr;gap:var(--s-8)}}
-.p27 .sw-fr img{width:100%;max-width:340px;height:auto;margin-inline:auto;display:block;aspect-ratio:1000/1215}
+.p27 .sw-fr{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-6)}
 .p27 .sw-villes{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-4)}
 .p27 .sw-villes a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--color-terracotta);color:var(--color-terracotta-deep);font:700 .9375rem/1 var(--font-sans);text-decoration:none}
 .p27 .sw-villes a:hover{background:var(--color-terracotta-soft)}
@@ -274,8 +272,7 @@
 .p27 section.band.serre{padding-block:clamp(48px,5vw,88px)}
 .p27 a.cov{text-decoration:none;color:inherit}
 .p27 .sw-fin .acc{color:var(--color-pep-jaune-clair)}
-@media(max-width:767px){.p27 .sw-fr img{max-width:200px}
-.p27 .sw-fr{gap:var(--s-4)}}
+@media(max-width:767px){.p27 .sw-fr{gap:var(--s-4)}}
 .p27{color-scheme:light}
 .p27 .sw-dots i.on{background:var(--color-terracotta)!important}
 @media(max-width:699px){.p27 .sw-dots i{background:var(--color-border)}
@@ -372,11 +369,9 @@
 .p27 .sw-b--d{--bg:var(--color-pep-peche)}
 .p27 .sw-bn--a{--bg:var(--color-mocha)}
 .p27 .sw-bn--b{--bg:var(--color-terracotta-on-mocha)}
-.p27 .sw-fr-carte{max-width:340px;margin-inline:auto;width:100%}
-@media(max-width:767px){.p27 .sw-fr-carte{max-width:200px}}
+.p27 .sw-fr-carte{min-width:0;width:100%}
 .p27 .sw-fr-st{font:500 1.125rem/1.45 var(--font-sans);max-width:34ch}
 .p27 .sw-fr-tete{margin-bottom:var(--s-4)}
-.p27 .sw-fr--seule{grid-template-columns:minmax(0,1fr)}
 @media(min-width:768px){.p27 .sw-faq .sw-reste{display:block;margin-top:var(--s-4)}}
 .p27[data-page^="sites-web"]{font-size:1rem;line-height:1.5}
 .p27 .sw-fin .liens a,.p27 .sw-renvoi a,.p27 .sw-faq a{text-decoration:underline;text-underline-offset:3px}
@@ -409,14 +404,6 @@
     border-radius: 4px;
   }
 }
-
-/* Carte de France (style apporteurs) : grande, centrée, pleine largeur de la section. */
-.p27 .sw-fr-carte {
-  max-width: none;
-}
-
-/* Contraste : les territoires d'outre-mer de la carte (composant partagé, texte `text-fg`) sont posés sur la bande brique. */
-.p27 .sw-fr-carte a.text-fg { color: var(--color-paper); }
 
 /* ===== Finition visuelle (décembre 2026) : affinage sans changement d'identité, de texte ni de prix ===== */
 

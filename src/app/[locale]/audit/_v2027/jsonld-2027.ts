@@ -13,6 +13,8 @@ import {
   buildWebPageJsonLd,
 } from "@/lib/seo";
 
+import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+
 import { CHEMIN_HUB, DATE_MAJ_ISO, HUB, NIVEAUX, type CleNiveau } from "./contenu-2027";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -75,7 +77,18 @@ export function jsonLdAuditHub2027() {
     ],
   });
   const images = buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN_HUB });
-  return [webPage, service, liste, howTo, ...(images ? [images] : [])] as const;
+  // WebPageElement de l'ancien hub (émis par `AuditHero`), rebranché : il désigne le héros lu à voix haute. Les
+  // sélecteurs sont ceux de la page 2027 (titre et « En bref »), le nœud est rattaché à la page, donc à l'éditeur.
+  const heros = {
+    "@context": "https://schema.org",
+    "@type": "WebPageElement",
+    "@id": `${SITE_URL}/fr${CHEMIN_HUB}#heros`,
+    cssSelector: SPEAKABLE.selectors[0],
+    isPartOf: { "@id": `${SITE_URL}/fr${CHEMIN_HUB}#collectionpage` },
+    publisher: { "@id": ORGANIZATION_ID },
+    speakable: buildSpeakableSpecification({ selectors: [...SPEAKABLE.selectors] }),
+  } as const;
+  return [webPage, service, liste, howTo, heros, ...(images ? [images] : [])] as const;
 }
 
 export function jsonLdAuditNiveau2027(cle: CleNiveau) {

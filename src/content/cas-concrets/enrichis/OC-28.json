@@ -1,27 +1,28 @@
 {
   "id": "OC-28",
-  "requete_principale": "fiches produit en série",
-  "titre_question": "Rédiger des fiches produit en série avec l'IA ?",
-  "meta_description": "Rédiger des fiches produit en série avec l'IA : matière, dimension et délai repris de vos données, manques signalés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut rédiger des fiches produit en série à partir de vos informations et signaler ce qui manque. Axion-IA.com met en place cette rédaction pour les TPE et les PME ; vous relisez un échantillon et donnez votre accord par lots avant publication.",
-  "definition": "Des fiches produit en série sont des descriptions rédigées par lots selon une même consigne, chacune reprenant les caractéristiques réelles d'un article du catalogue.",
+  "requete_principale": "descriptions copiées du fournisseur",
+  "titre_question": "Réécrire des descriptions copiées du fournisseur avec l'IA ?",
+  "meta_description": "Remplacer des descriptions copiées du fournisseur avec l'IA : vos caractéristiques, vos mots, manques signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut remplacer des descriptions copiées du fournisseur par des textes à votre ton, à partir de vos propres caractéristiques d'articles. Axion-IA.com met en place cette réécriture pour les TPE et les PME ; vous donnez votre accord lot par lot.",
+  "definition": "Des descriptions copiées du fournisseur sont des textes repris tels quels de son catalogue, que l'on peut retrouver à l'identique sur d'autres sites vendant le même article.",
   "intertitres": {
     "gain": "Donner à l'acheteur de quoi choisir",
-    "demonstration": "Trois références, deux à compléter",
+    "demonstration": "Trois textes à remplacer, deux en attente",
     "situation": "Un catalogue qui copie ses fournisseurs",
-    "moyen": "Du tableau d'articles au texte",
-    "conditions": "Sans données, pas de fiche fiable",
-    "validation": "Que relire avant de publier ?",
-    "questions": "Vos questions sur les descriptions d'articles"
+    "moyen": "Vos données d'abord, puis vos mots",
+    "conditions": "Sans données, pas de texte à vous",
+    "validation": "Que relire avant de remplacer ?",
+    "questions": "Vos questions sur la réécriture du catalogue"
   },
   "forme": "document",
-  "role_ia": "L'IA rédige une description pour chaque article complet selon votre consigne, reprend les caractéristiques fournies et liste les informations absentes, sans publier.",
+  "role_ia": "L'IA réécrit la description de chaque article complet selon votre consigne, reprend les caractéristiques fournies et liste les informations absentes, sans publier.",
   "demonstration": {
     "entree": [
+      "Texte actuel d'A12, repris du fournisseur : « Tabouret en bois, qualité premium, design tendance. »",
       "Tabouret A12 : hêtre massif, hauteur 45 cm, expédié sous 3 jours.",
       "Tablier B07 : coton épais, noir, taille unique.",
       "Lampe C31 : acier peint ; hauteur et délai non renseignés.",
-      "Consigne : trois phrases avec matière, dimension ou taille, délai."
+      "Consigne : trois phrases, matière, dimension, délai ; aucune phrase du fournisseur."
     ],
     "traitement": [
       "La consigne demande de reprendre seulement les caractéristiques fournies.",
@@ -50,12 +51,12 @@
   ],
   "questions_longues": [
     {
-      "question": "La rédaction peut-elle inventer une caractéristique ?",
-      "reponse": "La rédaction par l'IA peut ajouter un détail qui ne figure pas dans vos données, même avec une consigne stricte. Comparez donc tailles, matières et délais avec votre fichier pendant la relecture. Si un écart apparaît, la consigne est corrigée et le lot concerné est repris."
+      "question": "Par quels articles commencer la réécriture ?",
+      "reponse": "Commencez par les articles les plus consultés ou les plus vendus dont le texte vient du fournisseur. Un premier lot réduit permet de régler le ton sans toucher à tout le catalogue. Gardez l'ancien texte de côté, pour pouvoir le remettre si la nouvelle version ne convient pas."
     },
     {
-      "question": "Faut-il relire toutes les fiches une par une ?",
-      "reponse": "Toutes les fiches ne demandent pas la même relecture. Un premier échantillon sert à régler le ton et à repérer les défauts qui reviennent. Les articles où une erreur coûte un retour, comme les dimensions ou la compatibilité, gagnent à être relus un par un."
+      "question": "Comment vérifier qu'un texte n'est plus copié ?",
+      "reponse": "Placez l'ancien texte et le nouveau côte à côte sur quelques articles. Si une phrase du fournisseur revient à l'identique, la consigne est corrigée et le lot repris. Vérifiez aussi les tailles, les matières et les délais : un texte différent peut contenir une erreur que l'original n'avait pas."
     },
     {
       "question": "Que faire quand les informations sur un article manquent ?",
@@ -66,7 +67,7 @@
       "reponse": "Des descriptions moins répétitives viennent d'abord de données précises : usage, matière, entretien, dimensions. La consigne peut aussi changer selon la famille d'articles et interdire les formules creuses. Relisez plusieurs fiches voisines côte à côte, car la répétition se voit mal une page à la fois."
     },
     {
-      "question": "Que faire des textes envoyés par les fournisseurs ?",
+      "question": "Le texte du fournisseur peut-il encore servir ?",
       "reponse": "Les textes des fournisseurs peuvent servir de source d'information, pour y relever matières, tailles et usages. La fiche est ensuite rédigée avec votre consigne et vos mots. Ajoutez ce que vos clients demandent souvent et que le texte du fournisseur ne dit pas."
     }
   ],
@@ -90,8 +91,8 @@
   "publie_le": null,
   "modifie_le": null,
   "textes_reecrits": {
-    "titre": "Vos fiches produit rédigées par lots à partir de vos données",
-    "resume_court": "Chaque article complet reçoit un projet de description tiré de vos informations ; les manques sont listés et vous relisez avant mise en ligne.",
+    "titre": "Les textes de votre catalogue réécrits à votre ton",
+    "resume_court": "Chaque article complet reçoit un projet de texte tiré de vos informations, à la place de celui du fournisseur ; vous relisez avant mise en ligne.",
     "ce_que_ca_change": "L'acheteur peut trouver la matière, la taille et le délai sur la page de l'article, et votre équipe relit des projets au lieu de partir d'une page blanche.",
     "ligne_des_comptes": "Chiffre d'affaires",
     "situation_depart": "Votre catalogue compte cent articles, aux descriptions souvent recopiées du fournisseur. Le site paraît pauvre et ressemble à ceux des concurrents. Un client cherche la hauteur d'une lampe, ne la trouve pas, hésite puis quitte la page sans commander.",

@@ -27,7 +27,10 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
 export const REGLES: ReadonlyArray<{ t: string; d: string }> = [
   { t: "Relu à la main", d: "Chaque avis est relu par le fondateur avant publication." },
   { t: "Négatifs publiés", d: "Une note basse n’est jamais une raison de refuser un avis." },
-  { t: "Du plus récent au plus ancien", d: "Aucun tri par note, aucun avis mis en avant." },
+  {
+    t: "Du plus récent au plus ancien",
+    d: "Aucun tri par note, aucun avis mis en avant pour sa note.",
+  },
   { t: "Aucune contrepartie", d: "Ni remise, ni cadeau en échange d’un avis." },
 ];
 

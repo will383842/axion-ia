@@ -117,4 +117,12 @@ export const GROUPES = {
   kb: "Base de connaissances",
 } as const;
 
+/** Type de fiche sans libellé propre : jamais l'identifiant technique de la base. */
+export const TYPE_INCONNU = "Fiche";
+
+/** Noms du menu 2027, là où le nom officiel du service porte de l'anglais (« Coaching IA 1-to-1 »). */
+const NOMS_SERVICES: Readonly<Record<string, string>> = { "/un-a-un": "Coaching IA" };
+export const nomService = (s: { href: string; name: string }): string =>
+  NOMS_SERVICES[s.href] ?? s.name;
+
 export const nombreResultats = (n: number): string => `${n} résultat${n > 1 ? "s" : ""} pour`;

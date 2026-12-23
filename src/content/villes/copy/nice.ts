@@ -84,7 +84,7 @@ export const NICE_COPY: VilleCopy = {
           "Le bassin Sophia Antipolis — à 20 km de Nice — héberge le 1er technopôle européen avec Amadeus, IBM, SAP, Accenture, EURECOM : autant de directions IA que nous accompagnons régulièrement.",
           "Nos consultants se déplacent sur site à Nice et dans toute la métropole (Grand Arénas, Nice Méridia, Sophia Antipolis, Cannes, Antibes, Grasse, Menton).",
           "Restitutions systématiquement en présentiel : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque remis en main propre.",
-          "Tarifs publics affichés, pas de devis opaque à six chiffres : vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — zéro lock-in.",
         ],
         methodology: [
@@ -159,7 +159,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit Big Four ou un cabinet de conseil traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, méthode condensée, démos sur vos vraies données plutôt que des slides théoriques. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée, démos sur vos vraies données plutôt que des slides théoriques. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà mature sur l'IA pour vous solliciter ?",
