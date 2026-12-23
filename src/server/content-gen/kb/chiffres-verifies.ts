@@ -26,7 +26,7 @@ export const CHIFFRES_VERIFIES: readonly ChiffreVerifie[] = [];
 
 /** Règle commune des prompts : un chiffre n'existe que s'il est sourcé. */
 export const REGLE_CHIFFRES_SOURCES =
-  "Un chiffre seulement s'il figure dans les faits fournis ou dans la section CHIFFRES VÉRIFIÉS (quand elle existe), avec sa source nommée ; sinon aucun chiffre, écris qualitativement. Aucun chiffre inventé, aucun chiffre attribué à Axion-IA.";
+  "Un chiffre seulement s'il figure dans les faits fournis ou dans la section CHIFFRES VÉRIFIÉS (quand elle existe), avec sa source nommée ; sinon aucun chiffre, écris qualitativement. Aucun chiffre inventé, aucun chiffre attribué à Axion-IA.com.";
 
 /**
  * Section de prompt listant les chiffres vérifiés.
