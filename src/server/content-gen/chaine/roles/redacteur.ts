@@ -332,7 +332,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     }
     const marque = verifierReglesMarque(html);
     if (marque.length > 0) {
-      pb.push({ section, probleme: "regle_de_marque", attendu: `Retirer : ${marque.join(", ")}` });
+      pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
     }
   };
   const urlsDossier = new Set(e.faits.map((f) => f.url));
@@ -448,6 +448,18 @@ function userRedaction(e: EntreeRedaction): string {
     ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");
+}
+
+// « Retirer : ville_siege » ferait ôter la ville : seule l'idée d'exclusivité est à retirer. La
+// consigne passe en tête : « Retirer : cta_multiple » en début de texte désigne un défaut non grave.
+const CONSIGNE_VILLE_SIEGE =
+  "ville_siege : garder le nom de la ville, retirer seulement l'idée d'exclusivité et dire que nous intervenons partout en France";
+
+function attenduDeMarque(codes: ReadonlyArray<string>): string {
+  const autres = codes.filter((c) => c !== "ville_siege");
+  const retirer = autres.length > 0 ? `Retirer : ${autres.join(", ")}` : "";
+  if (autres.length === codes.length) return retirer;
+  return [CONSIGNE_VILLE_SIEGE, retirer].filter(Boolean).join(". ");
 }
 
 export async function redigerArticle(
