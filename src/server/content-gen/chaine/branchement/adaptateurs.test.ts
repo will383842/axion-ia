@@ -245,7 +245,8 @@ const contenu = (o: Partial<ContenuARelire> = {}): ContenuARelire => ({
 describe("sortieDepuisContenu : apports (B07) et mot-clé (B05)", () => {
   const B =
     "<!--apport:B--><p>Selon l'<a href=\"https://www.insee.fr/x\">Insee</a> (2025), 18 % des PME utilisent l'IA.</p><!--/apport-->";
-  const C = "<!--apport:C--><p>L'AI Act concerne l'employeur.</p><!--/apport-->";
+  const C =
+    "<!--apport:C--><p>L'AI Act concerne l'employeur qui fait utiliser un outil d'IA à ses équipes.</p><!--/apport-->";
 
   it("garde les apports dans la sortie, jamais dans le HTML, et pose le mot-clé principal", () => {
     const c = contenu();

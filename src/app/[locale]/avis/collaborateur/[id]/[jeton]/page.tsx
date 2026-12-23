@@ -216,7 +216,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
       </label>
 
       {erreur && ERREURS[erreur] ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-error text-sm font-medium">
           {ERREURS[erreur]}
         </p>
       ) : null}

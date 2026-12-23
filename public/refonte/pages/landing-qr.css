@@ -29,3 +29,15 @@ body {
 a {
   color: inherit;
 }
+/* Logo en haut de page (charte § 3 : 44 px de haut, un vide égal à la pastille autour). */
+.p27 .lp-tete {
+  padding-block: 1.25rem 0;
+}
+.p27 .lp-logo {
+  display: inline-block;
+}
+.p27 .lp-logo img {
+  display: block;
+  width: 104px;
+  height: 44px;
+}

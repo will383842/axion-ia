@@ -4,11 +4,17 @@ import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
-import { SYSTEM_COLLECTEUR, schemaSortieCollecteur } from "./collecteur-faits";
+import {
+  DOMAINES_TEXTE_REFERENCE,
+  SYSTEM_COLLECTEUR,
+  schemaSortieCollecteur,
+} from "./collecteur-faits";
 import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
 import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
 import {
+  CONSIGNE_RELANCE_ANGLE,
+  CONSIGNE_SANS_NOTE,
   EXEMPLE_JSON_STRATEG,
   SYSTEM_STRATEG,
   estBesoinPlan365,
@@ -2095,5 +2101,93 @@ describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
     const r = await strategeBrief(entree(), appel, new CompteurCout());
     expect(requetes).toHaveLength(2);
     expect(r.verdict).toBe("brief_invalide");
+  });
+});
+
+describe("AUD-L33b : pages concurrentes insuffisantes (avertissement, jamais un refus)", () => {
+  const page = (url: string): SourceLue => ({ url, titre: url, texte: texte(1200) });
+  const avertissementDe = async (src: SourceLue[]) => {
+    const r = await strategeBrief(entree(), appelant({}, src), new CompteurCout());
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") return undefined;
+    return (r.avertissements ?? []).find((a) => a.startsWith("concurrents_insuffisants"));
+  };
+
+  it("moins de 5 pages concurrentes lues : avertissement avec lues, vues et 5", async () => {
+    const vueNonLue: SourceLue = { url: "https://d.fr/4", titre: "D" };
+    expect(await avertissementDe([...sources, vueNonLue])).toBe(
+      "concurrents_insuffisants (lues : 3 ; vues : 4 ; attendu : 5)",
+    );
+  });
+
+  it("5 pages concurrentes lues : aucun avertissement", async () => {
+    const cinq = [...sources, page("https://d.fr/4"), page("https://e.fr/5")];
+    expect(await avertissementDe(cinq)).toBeUndefined();
+  });
+
+  it("ne compte ni .gouv.fr, ni texte de référence, ni notre site, ni deux fois la même URL", async () => {
+    const r = await avertissementDe([
+      ...sources,
+      page("https://a.fr/1/"),
+      page("https://a.fr/1#ancre"),
+      page("https://economie.gouv.fr/x"),
+      page("https://www.service-public.fr/x"),
+      page("https://eur-lex.europa.eu/x"),
+      page("https://axion-ia.com/fr/blog/x"),
+      page("https://www.axion-ia.com/fr/y"),
+    ]);
+    expect(r).toBe("concurrents_insuffisants (lues : 3 ; vues : 3 ; attendu : 5)");
+  });
+
+  it("aucun domaine de texte de référence du collecteur ne compte comme concurrent", async () => {
+    const refs = DOMAINES_TEXTE_REFERENCE.map((d) => page(`https://${d}/x`));
+    expect(await avertissementDe([...sources, ...refs])).toBe(
+      "concurrents_insuffisants (lues : 3 ; vues : 3 ; attendu : 5)",
+    );
+  });
+
+  it("le prompt demande une lacune par page concurrente lue", () => {
+    expect(SYSTEM_STRATEG).toMatch(/une lacune par page concurrente lue[^.]*lacunesConcurrents/);
+  });
+});
+
+describe("AUD-L33b : vrai refus d'un sujet sans apport", () => {
+  const sansApport = {
+    verdict: "pas_d_angle",
+    apportInsuffisant: true,
+    raison: "Les trois pages lues disent déjà tout, avec exemple chiffré et calendrier.",
+  };
+
+  it("le schéma, l'exemple, le prompt et les consignes admettent apportInsuffisant", () => {
+    expect(schemaSortieStrateg.safeParse(sansApport).success).toBe(true);
+    expect(EXEMPLE_JSON_STRATEG).toHaveProperty("apportInsuffisant", null);
+    for (const t of [
+      SYSTEM_STRATEG,
+      CONSIGNE_ANGLE_PLAN,
+      CONSIGNE_SANS_NOTE,
+      CONSIGNE_RELANCE_ANGLE,
+    ]) {
+      expect(t).toContain("apportInsuffisant");
+    }
+  });
+
+  it("les quatre conditions réunies : refus en un seul appel", async () => {
+    const { appel, requetes } = sequence([sansApport]);
+    const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes).toHaveLength(1);
+    expect(r).toMatchObject({ verdict: "pas_d_angle", codeRefus: "pas_d_angle" });
+    if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("sans relance");
+  });
+
+  it.each([
+    ["2 pages lues seulement", sansApport, sources.slice(0, 2)],
+    ["la même page lue trois fois", sansApport, [sources[0]!, sources[0]!, sources[0]!]],
+    ["raison de moins de 40 caractères", { ...sansApport, raison: "Tout est dit." }, sources],
+    ["apportInsuffisant absent", { ...sansApport, apportInsuffisant: null }, sources],
+  ])("%s : la relance actuelle", async (_nom, reponse, src) => {
+    const { appel, requetes } = sequence([reponse, sortie()], src);
+    await strategeBrief(entreePlan(), appel, new CompteurCout());
+    expect(requetes.length).toBeGreaterThanOrEqual(2);
+    expect(requetes[1]!.user).toContain("reponse-precedente");
   });
 });

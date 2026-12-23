@@ -3,15 +3,25 @@
  * `50-images-partage/maquette-galerie-fiche.html`). Les images, leurs crédits et leurs licences viennent de la base ;
  * ici : le cadre éditorial. Aucun prix, aucune durée.
  */
-export const TITRE_GALERIE_2027 = "Banque d’images sur l’IA : libres de droits · Axion-IA.com";
+export const TITRE_GALERIE_2027 = "Banque d’images IA, CC BY 4.0 sauf réservées · Axion-IA.com";
 
 export const DESCRIPTION_GALERIE_2027 =
-  "Illustrations sur l’IA en entreprise, réutilisables sous licence Creative Commons CC BY. Citez le crédit affiché sur la page de l’image.";
+  "Illustrations sur l’IA en entreprise, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Citez le crédit affiché sur la page de l’image.";
 
 export const BREF_GALERIE_2027 =
-  "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence Creative Commons CC BY, à condition de citer le crédit de l’auteur affiché sur chaque image.";
+  "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence CC BY 4.0, hors logos et images réservées, à condition de citer le crédit affiché sur la page de chaque image.";
 
-export const PASTILLE_GALERIE_2027 = "Libres de droits · licence CC BY";
+/** H1 du hub nu : licence et exception (60 caractères au plus), jamais « libres de droits » (décision du 22/12/2026). */
+export const H1_GALERIE_2027 = {
+  avant: "Banque d’images sur l’IA, ",
+  accent: "CC BY 4.0",
+  apres: " sauf images réservées",
+} as const;
+
+export const PASTILLE_GALERIE_2027 = "CC BY 4.0, hors logos et images réservées";
+
+/** Rubrique des logos : jamais « CC BY ». */
+export const PASTILLE_LOGOS_2027 = "Tous droits réservés · presse et citation";
 
 export const OG_ALT_GALERIE_2027 = "Banque d’images sur l’IA, Axion-IA.com";
 

@@ -230,6 +230,12 @@
 .p27 .avq-f-vert {
   fill: var(--color-pep-vert);
 }
+.p27 .avq-etoile {
+  fill: var(--color-paper);
+  stroke: var(--color-terracotta);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
 .p27 .avq-f-trait {
   fill: var(--color-sand-deep);
 }

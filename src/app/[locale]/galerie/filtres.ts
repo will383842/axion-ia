@@ -204,7 +204,7 @@ export function buildHubTitle(filters: Filters, pageNum: number, locale: "fr" | 
       textesDeVue(filters)?.titre ??
       (filters.module === "logo"
         ? `${label} : tous droits réservés`
-        : `${label} : images libres CC BY`);
+        : `${label} : images CC BY 4.0, sauf images réservées`);
     return `${titre}${suffix} · Axion-IA.com`;
   }
   return label
@@ -222,7 +222,7 @@ export function buildHubDescription(
   if (locale === "fr") {
     const textes = textesDeVue(filters);
     if (textes) return `${textes.meta}${suffix}`;
-    return `Visuels « ${label} » de la banque d'images Axion-IA.com${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Libres de droits sous licence CC BY 4.0 (hors logos et images à droits réservés), à créditer lors de la réutilisation."}`;
+    return `Visuels « ${label} » de la banque d'images Axion-IA.com${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Réutilisables sous licence CC BY 4.0, hors logos et images réservées, avec le crédit de la page."}`;
   }
   return label
     ? `"${label}" visuals from the Axion-IA.com image bank${suffix}. Free under the CC BY 4.0 license (except logos and reserved-rights images), credit required when reused.`
