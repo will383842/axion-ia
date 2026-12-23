@@ -328,12 +328,12 @@
       "keywordsPrimary": "IA selon la taille de l'entreprise",
       "keywordsSecondary": ["fidéliser les habitués", "commandes de fêtes", "boutique de quartier"],
       "title": "Artisans, commerçants, TPE et PME : l'IA par profil",
-      "alt": "Cartes illustrées Artisans, Commerçants, TPE, PME et ETI, avec des photos d'atelier, de boutique et de bureaux",
+      "alt": "Cartes illustrées Artisans, Commerçants, TPE et PME, avec des photos d'atelier, de boutique et de bureaux",
       "caption": "La carte « Commerçants » rappelle qu'une boutique tenue à quelques personnes a aussi ses questions.",
-      "description": "Vous composez des bouquets toute la journée et n'avez pas une minute pour écrire à vos habitués ? Cette bannière titrée « Des solutions IA adaptées à votre réalité » aligne des cartes avec photo. Un artisan travaille à l'établi, une commerçante sourit avec une tablette, des collègues se penchent sur un bureau. Un immeuble vitré représente les entreprises les plus grandes. Le bord de l'image coupe une partie du texte. Prenons l'exemple d'un fleuriste de quartier. Fêtes, mariages et commandes régulières demandent de penser à chacun au bon moment. Un audit regarde comment vous gardez ces dates et préparez vos messages. Il aide à voir si un outil a sa place. Écrivez-nous quelques lignes sur votre boutique, ou découvrez la Journée IA.",
+      "description": "Vous composez des bouquets toute la journée et n'avez pas une minute pour écrire à vos habitués ? Cette bannière titrée « Des solutions IA adaptées à votre réalité » aligne quatre cartes avec photo. Un artisan travaille à l'établi, une commerçante sourit avec une tablette, deux collègues regardent un ordinateur portable. Pour la PME, une équipe se penche sur une table couverte de documents. Prenons l'exemple d'un fleuriste de quartier. Fêtes, mariages et commandes régulières demandent de penser à chacun au bon moment. Un audit regarde comment vous gardez ces dates et préparez vos messages. Il aide à voir si un outil a sa place. Écrivez-nous quelques lignes sur votre boutique, ou découvrez la Journée IA.",
       "aiSummary": "Même une petite boutique peut faire examiner sa façon de suivre ses habitués. L'audit d'Axion-IA.com aide à juger si l'IA y est utile.",
       "metaTitle": "L'IA selon la taille de l'entreprise : les profils",
-      "metaDescription": "Des cartes avec photo présentent artisans, commerçants, TPE, PME et ETI : atelier, boutique, bureaux et immeuble vitré. À chacun ses questions sur l'IA.",
+      "metaDescription": "Quatre cartes avec photo présentent artisans, commerçants, TPE et PME : un établi, une boutique et deux équipes au bureau. À chacun ses questions sur l'IA.",
       "ogTitle": "Artisans, commerçants, TPE et PME : l'IA par profil",
       "ogDescription": "Des photos d'atelier et de boutique pour dire que chaque métier a sa propre réalité.",
       "embedTitle": "Les cartes par type d'entreprise",
@@ -2402,7 +2402,7 @@
       "description": "À Aix-en-Provence, votre agence jongle entre visites, appels d'acquéreurs et dossiers à compléter ? L'infographie a la forme d'une découpe de carte. En haut, une place ensoleillée réunit façades ocre, fontaine, terrasses et platane. Au centre, un dessin au trait entoure le logo avec une fontaine, un édifice à deux tours et des arbres. Les mentions « TPE · PME » l'accompagnent, ainsi que des icônes : horloge, rouage avec robot, barres, cible et brins de lavande. Prenons l'exemple d'une agence immobilière. Les annonces, les comptes rendus et les pièces des locataires prennent sur le temps de terrain. La Journée IA commence dans vos locaux par un état des lieux, puis forme vos équipes sur leurs propres dossiers. Écrivez-nous pour préparer cette journée avec votre agence.",
       "aiSummary": "À Aix-en-Provence, la Journée IA d'Axion-IA.com aide une petite ou moyenne agence à choisir ses priorités. L'équipe se forme ensuite sur ses dossiers.",
       "metaTitle": "IA à Aix-en-Provence pour TPE et PME",
-      "metaDescription": "Place ensoleillée, fontaine et lavande. Une image pour les dirigeants d'Aix-en-Provence qui veulent former leur équipe sur de vrais dossiers.",
+      "metaDescription": "Place ensoleillée, fontaine et lavande. Une image pour les dirigeants d'Aix-en-Provence qui veulent former leur équipe sur ses propres dossiers.",
       "ogTitle": "Dirigeants aixois, quel dossier alléger ?",
       "ogDescription": "Fontaine, façades ocre et lavande entourent une invitation à parler de votre travail de bureau.",
       "embedTitle": "La découpe illustrée d'Aix-en-Provence",
@@ -2708,6 +2708,39 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-bordeaux-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-bordeaux-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "suivi commercial négoce de vin",
+      "keywordsSecondary": [
+        "acheteurs de vin à Bordeaux",
+        "rappels clients",
+        "Journée IA commerciaux"
+      ],
+      "title": "Négoce de vin à Bordeaux : suivre les demandes",
+      "alt": "Triangle orange et crème devant la place de la Bourse à Bordeaux, reflétée sur le miroir d'eau",
+      "caption": "Un repère visuel pour revoir en équipe commerciale les offres parties sans retour.",
+      "description": "Un caviste étranger a demandé vos tarifs, puis le courriel a disparu sous les autres ? La place de la Bourse se reflète dans le miroir d'eau, avec sa fontaine et quelques passants. Devant elle, un triangle rassemble une horloge, des barres avec un signe euro, une cible et la façade dessinée. Prenons l'exemple d'une maison de négoce en vins. Échantillons envoyés, questions sur les millésimes, délais d'expédition : le fil se perd vite. Pendant la Journée IA, vos commerciaux passent en revue leurs vraies demandes puis s'entraînent à préparer les rappels. Envie d'en discuter ? Le formulaire de contact est ouvert.",
+      "aiSummary": "La Journée IA permet à une maison de négoce de travailler le suivi de ses demandes. Les commerciaux s'exercent sur leurs propres échanges.",
+      "metaTitle": "Suivi des acheteurs de vin à Bordeaux",
+      "metaDescription": "Miroir d'eau, façades de pierre et triangle orange. Une vue bordelaise pour parler des acheteurs de vin dont la demande attend toujours une réponse.",
+      "ogTitle": "Tarifs envoyés, et après ?",
+      "ogDescription": "La place de la Bourse et son reflet accompagnent une réflexion sur les rappels commerciaux.",
+      "embedTitle": "Triangle devant le miroir d'eau",
+      "faq": [
+        {
+          "question": "Nos commerciaux voyagent beaucoup : à qui s'adresse la journée ?",
+          "reponse": "À ceux qui suivent les demandes, présents dans vos locaux ce jour-là : vente, assistance commerciale et direction."
+        },
+        {
+          "question": "Remet-on un document après l'état des lieux du matin ?",
+          "reponse": "Un rapport présente les pistes repérées et ce qu'elles pourraient apporter. Vous choisissez ensuite lesquelles essayer."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-boulogne-billancourt-consultant-ia-pme",
     "slugPublic": "axion-ia-hero-ville-boulogne-billancourt-consultant-ia-pme",
     "module": "ville",
@@ -2798,6 +2831,35 @@
         {
           "question": "Mes ventes sont notées sur un cahier, cela suffit-il ?",
           "reponse": "Oui pour commencer. Quelques semaines de notes aident déjà à voir les habitudes d'achat."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-cannes-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-cannes-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "devis traiteur événementiel Cannes",
+      "keywordsSecondary": ["menus à chiffrer", "réceptions et allergies", "coaching du gérant"],
+      "title": "Traiteur à Cannes : des propositions plus vite",
+      "alt": "Cercle en quatre parties devant la plage de Cannes, grand hôtel à coupole, palmiers et horloge orange",
+      "caption": "Une bonne entrée en matière pour parler des demandes de réception qui arrivent en rafale.",
+      "description": "Une réception se confirme au dernier moment et le menu chiffré n'est pas encore parti ? La baie, la jetée et les collines bordent un grand hôtel à coupole entouré de palmiers. Le cercle central associe horloge, cible, cases cochées et graphique au signe euro. Prenons l'exemple d'un traiteur événementiel. Chaque demande mêle nombre d'invités, allergies, matériel et horaires, à reprendre dans la proposition. En coaching individuel, le gérant apprend à bâtir ses brouillons avec l'IA, à partir de ses anciennes propositions. Il vérifie tout avant envoi. Présentez-nous votre activité en quelques lignes par le contact. Si vous avez une brigade permanente, la Journée IA peut ouvrir la démarche.",
+      "aiSummary": "Un traiteur cannois peut apprendre, en coaching individuel, à préparer des brouillons de propositions avec l'IA. Il contrôle chacun d'eux.",
+      "metaTitle": "Devis de traiteur à Cannes",
+      "metaDescription": "Plage, palmiers et grand hôtel à coupole. Un décor cannois pour aider un traiteur à préparer ses propositions de réception sans y laisser ses nuits.",
+      "ogTitle": "La fête approche, le menu attend",
+      "ogDescription": "Palmiers et bord de mer encadrent une interrogation de traiteur sur ses chiffrages.",
+      "embedTitle": "Cercle face à la baie de Cannes",
+      "faq": [
+        {
+          "question": "L'IA peut-elle gérer seule les allergies signalées par un hôte ?",
+          "reponse": "Non. Ce point se vérifie toujours par une personne, à partir de la demande d'origine et de vos fiches de recettes."
+        },
+        {
+          "question": "Combien de personnes suivent le coaching individuel ?",
+          "reponse": "Une seule, comme son nom l'indique. Pour toute une brigade, la formation en groupe convient davantage."
         }
       ]
     }
@@ -3030,6 +3092,39 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-le-havre-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-le-havre-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "formation IA transitaire Le Havre",
+      "keywordsSecondary": [
+        "cotations maritimes",
+        "suivi des courriels",
+        "commissionnaire de transport"
+      ],
+      "title": "Transitaire au Havre : chaque demande suivie",
+      "alt": "Arche de conteneurs colorés et haute tour au Havre, quai mouillé et rubriques avec cible et horloge",
+      "caption": "Pour discuter avec le service d'exploitation des demandes de cotation encore sans réponse.",
+      "description": "Un importateur demande une cotation et la réponse attend le tarif d'une compagnie maritime ? D'un côté du bassin s'élève une arche de conteneurs multicolores ; de l'autre, une tour claire domine les façades. Devant, une horloge, une cible, des cases cochées et des barres au signe euro. Prenons l'exemple d'un commissionnaire de transport maritime. Chaque cotation réclame plusieurs échanges, et un rappel oublié laisse partir une affaire. Axion-IA.com forme vos équipes à résumer les fils de courriels et à préparer les réponses avec l'IA. La validation reste dans vos mains. Contactez-nous pour choisir un format. La Journée IA figure parmi les manières de commencer.",
+      "aiSummary": "Les équipes d'un transitaire peuvent se former à résumer leurs échanges et préparer leurs cotations. Chaque envoi reste validé par elles.",
+      "metaTitle": "Cotations de fret au Havre",
+      "metaDescription": "Arche de conteneurs et grande tour au bord du bassin. Une vue du Havre pour les transitaires qui veulent suivre chaque demande de cotation reçue.",
+      "ogTitle": "Cotation demandée, rappel oublié",
+      "ogDescription": "Conteneurs colorés et quai havrais, pour songer aux demandes qui patientent.",
+      "embedTitle": "L'arche de conteneurs du Havre",
+      "faq": [
+        {
+          "question": "Peut-on se former sur des courriels rédigés en anglais ?",
+          "reponse": "Oui, les exercices reprennent vos échanges habituels, quelle que soit la langue, après retrait des informations sensibles."
+        },
+        {
+          "question": "L'IA connaît-elle les tarifs des compagnies ?",
+          "reponse": "Ne comptez pas là-dessus. Les montants viennent de vos sources ; l'outil aide à rédiger autour."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-le-mans-consultant-ia-formation-pme",
     "slugPublic": "axion-ia-hero-ville-le-mans-consultant-ia-formation-pme",
     "module": "ville",
@@ -3058,6 +3153,39 @@
         {
           "question": "L'audit porte-t-il aussi sur l'atelier de réparation ?",
           "reponse": "Il peut s'en tenir à la facturation ou inclure l'atelier, selon ce que vous souhaitez éclaircir."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Lille",
+      "keywordsSecondary": ["commerce de bricolage", "bons de commande", "stock du magasin"],
+      "title": "À Lille, moins de temps perdu sur vos commandes",
+      "alt": "Place lilloise sous une haute tour de brique, avec un triangle crème à trois pavés et le logo Axion-IA.com au centre",
+      "caption": "Un visuel lillois à poser sur la table de réunion, pour choisir un premier travail de bureau à alléger.",
+      "description": "À Lille, votre magasin passe-t-il ses matinées à refaire les mêmes bons de commande ? Sur l'image, une place aux façades dorées s'étend sous une haute tour de brique à horloge. Un triangle crème réunit trois pavés : horloge, courbe montante avec une pièce au signe euro, cible. Au centre se trouvent le logo Axion-IA.com et la mention TPE · PME. Prenons l'exemple d'un commerce de bricolage. Les références du fournisseur se recopient à la main, puis le stock se contrôle sur place. Un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier, prépare ces saisies. Votre équipe relit, puis valide. Montrez-nous un de vos bons de commande. Pour commencer : la Journée IA, dans vos locaux, à partir de vos vrais bons de commande.",
+      "aiSummary": "À Lille, la Journée IA d'Axion-IA.com aide un commerce à alléger ses commandes. L'équipe s'exerce sur ses propres bons de commande.",
+      "metaTitle": "IA à Lille : alléger les commandes d'un commerce",
+      "metaDescription": "Une place lilloise sous une haute tour de brique, avec le logo Axion-IA.com au centre d'un triangle. De quoi parler des commandes qui encombrent votre magasin.",
+      "ogTitle": "Lille : qui ressaisit vos bons de commande ?",
+      "ogDescription": "Une place dorée, une tour de brique et trois pavés. Une invitation à choisir un premier travail de bureau à alléger.",
+      "embedTitle": "Lille, place dorée et triangle crème",
+      "faq": [
+        {
+          "question": "Faut-il changer de logiciel de caisse ou de stock ?",
+          "reponse": "Pas forcément. L'IA travaille avec les logiciels que vous utilisez déjà, et votre équipe garde la main sur chaque validation."
+        },
+        {
+          "question": "Qui s'exerce en premier dans le magasin ?",
+          "reponse": "Les personnes qui recopient le plus de commandes. Elles travaillent sur leurs propres dossiers, puis chacune reçoit une attestation pour l'après-midi de formation."
+        },
+        {
+          "question": "Quels documents montrer ce jour-là ?",
+          "reponse": "Quelques bons de commande récents et un relevé de stock suffisent. Rien de technique à préparer."
         }
       ]
     }
@@ -3096,6 +3224,72 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "audit IA Lyon",
+      "keywordsSecondary": ["usine lyonnaise", "fiches de contrôle", "dossiers entre services"],
+      "title": "Lyon : repérer où vos dossiers d'usine s'arrêtent",
+      "alt": "Quais de Saône au couchant, colline à basilique, lettres LYON et triangle crème à trois pavés avec le logo Axion-IA.com",
+      "caption": "Un visuel lyonnais pour lancer, entre responsables de services, la discussion sur un regard extérieur.",
+      "description": "À Lyon, vos services avancent-ils chacun à leur rythme, avec des dossiers qui attendent entre deux équipes ? Sur l'image, un fleuve, un clocher gothique et une basilique sur sa colline baignent dans une lumière rose. De grandes lettres LYON se dressent sur le quai. Un triangle crème porte une horloge, une courbe avec pièce et une cible. Prenons l'exemple d'une usine. Les fiches de contrôle changent de format d'un atelier à l'autre et se ressaisissent. L'audit regarde comment vos équipes travaillent, tâche par tâche. Il montre où l'IA peut aider, et ce qu'il vaut mieux laisser en l'état. Décrivez-nous le trajet d'un dossier dans votre usine.",
+      "aiSummary": "À Lyon, l'audit d'Axion-IA.com regarde comment une usine travaille, tâche par tâche. Il désigne les endroits où l'IA peut aider les équipes.",
+      "metaTitle": "Audit IA à Lyon pour une PME",
+      "metaDescription": "Un quai lyonnais, une basilique sur sa colline et un triangle crème au logo Axion-IA.com. Un audit pour voir où les dossiers de votre usine s'arrêtent.",
+      "ogTitle": "Lyon : où vos dossiers attendent-ils ?",
+      "ogDescription": "Fleuve, clocher et basilique en lumière rose : un regard extérieur pour voir comment vos services se passent les dossiers.",
+      "embedTitle": "Lyon, le triangle crème sur la Saône",
+      "faq": [
+        {
+          "question": "Que regarde l'audit dans une usine ?",
+          "reponse": "Il regarde comment les équipes travaillent, tâche par tâche : documents, saisies, passages d'un service à l'autre."
+        },
+        {
+          "question": "Faut-il arrêter la production pendant l'audit ?",
+          "reponse": "Non. On observe le travail tel qu'il se fait, avec les personnes que vous désignez."
+        },
+        {
+          "question": "Que contient le rapport à la fin ?",
+          "reponse": "Une liste de pistes, avec une estimation de ce que chacune peut apporter à l'entreprise, sans chiffre promis."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "planning de tournées Marseille",
+      "keywordsSecondary": ["transporteur marseillais", "feuilles de route", "chauffeur absent"],
+      "title": "À Marseille, un planning de tournées moins pesant",
+      "alt": "Vieux port, basilique dorée, lettres MARSEILLE blanches à flancs bleus, triangle crème et logo Axion-IA.com",
+      "caption": "Un visuel marseillais pour parler, avec vos chefs d'équipe, de la façon dont les tournées s'organisent.",
+      "description": "À Marseille, vos plannings de tournées se refont-ils chaque matin à la main ? L'image montre un port plein de voiliers, une colline couronnée d'une basilique dorée et la mer. Des lettres bleues forment le mot MARSEILLE. Un triangle crème porte trois pavés : horloge, courbe montante avec pièce, cible. Prenons l'exemple d'un transporteur. Un chauffeur absent, un retard : tout le tableau se redessine. La mise en place sur mesure part de vos vraies feuilles de route. L'IA propose un planning, et le responsable ajuste. Expliquez-nous comment vos plannings se préparent. Pour commencer, la Journée IA permet de voir où l'organisation pèse le plus.",
+      "aiSummary": "À Marseille, la mise en place sur mesure d'Axion-IA.com aide un transporteur à préparer ses plannings. Le responsable garde la décision finale.",
+      "metaTitle": "IA à Marseille : des plannings de tournées plus légers",
+      "metaDescription": "Un port plein de voiliers, une basilique dorée sur sa colline et un triangle crème. De quoi parler des plannings de tournées qui se refont chaque matin.",
+      "ogTitle": "Marseille : qui refait le planning ce matin ?",
+      "ogDescription": "Voiliers, colline dorée et lettres bleues : une invitation à regarder comment vos tournées s'organisent.",
+      "embedTitle": "Marseille, port et triangle crème",
+      "faq": [
+        {
+          "question": "L'IA remplace-t-elle le responsable d'exploitation ?",
+          "reponse": "Non. Elle propose un planning ; la personne qui connaît vos chauffeurs et vos clients tranche."
+        },
+        {
+          "question": "Faut-il changer d'outil de suivi des tournées ?",
+          "reponse": "Pas forcément. La mise en place part des outils que vous utilisez déjà."
+        },
+        {
+          "question": "Par où commencer pour un transporteur ?",
+          "reponse": "Par une seule tâche, celle qui revient chaque matin. On l'essaie sur vos vraies tournées, puis on décide de la suite."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-metz-consultant-ia-formation-pme",
     "slugPublic": "axion-ia-hero-ville-metz-consultant-ia-formation-pme",
     "module": "ville",
@@ -3109,8 +3303,8 @@
       "title": "Metz au couchant : cathédrale, pont et repères IA",
       "alt": "Forme découpée « Metz » : cathédrale, pont et rivière au couchant, pavés à icônes et logo Axion-IA.com au centre",
       "caption": "Un visuel messin à partager en équipe pour choisir un premier sujet de formation.",
-      "description": "À Metz, le secrétariat de votre centre de soins passe-t-il ses journées à déplacer des rendez-vous ? L'image est une forme découpée : une grande cathédrale, un pont de pierre et une rivière au couchant. Le logo Axion-IA.com occupe un médaillon rond. Des pavés l'entourent : horloge, robot, courbe avec pièce, cible, et un encadré brun foncé. Prenons l'exemple d'un centre de kinésithérapie. Chaque annulation déclenche des appels et des notes à reporter. Une formation permet à vos salariés d'apprendre à se servir de l'IA sur leurs vrais dossiers. L'assistant prépare un message ; votre équipe relit et envoie. Un premier échange permet d'y voir plus clair. Pour commencer, la Journée IA reste ouverte aux petites structures.",
-      "aiSummary": "À Metz, les formations d'Axion-IA.com apprennent à un secrétariat de santé à se servir de l'IA sur ses vrais dossiers. L'équipe garde la main sur chaque message.",
+      "description": "À Metz, le secrétariat de votre centre de soins passe-t-il ses journées à déplacer des rendez-vous ? L'image est une forme découpée : une grande cathédrale, un pont de pierre et une rivière au couchant. Le logo Axion-IA.com occupe un médaillon rond. Des pavés l'entourent : horloge, robot, courbe avec pièce, cible, et un encadré brun foncé. Prenons l'exemple d'un centre de kinésithérapie. Chaque annulation déclenche des appels et des notes à reporter. Une formation permet à vos salariés d'apprendre à se servir de l'IA sur leurs propres dossiers. L'assistant prépare un message ; votre équipe relit et envoie. Un premier échange permet d'y voir plus clair. Pour commencer, la Journée IA reste ouverte aux petites structures.",
+      "aiSummary": "À Metz, les formations d'Axion-IA.com apprennent à un secrétariat de santé à se servir de l'IA sur ses propres dossiers. L'équipe garde la main sur chaque message.",
       "metaTitle": "L'IA à Metz, près de la cathédrale",
       "metaDescription": "Une grande cathédrale, un pont de pierre et une rivière au couchant : l'image de Metz, avec quatre pavés à icônes et un médaillon Axion-IA.com.",
       "ogTitle": "Metz au couchant : cathédrale, pont et repères IA",
@@ -3156,7 +3350,7 @@
       "faq": [
         {
           "question": "Ma structure est petite : la formation est-elle pour moi ?",
-          "reponse": "Oui, elle s'adapte à votre taille. On travaille sur vos vrais dossiers de recrutement."
+          "reponse": "Oui, elle s'adapte à votre taille. On travaille sur vos propres dossiers de recrutement."
         },
         {
           "question": "L'IA choisit-elle les candidats à ma place ?",
@@ -3165,6 +3359,39 @@
         {
           "question": "Combien de salariés peuvent suivre la formation ?",
           "reponse": "À vous d'inviter les personnes concernées. Commencez par celles qui aident à l'accueil des nouveaux."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Montpellier comptabilité",
+      "keywordsSecondary": ["étude comptable", "justificatifs en retard", "relances de pièces"],
+      "title": "À Montpellier, des pièces comptables moins en retard",
+      "alt": "Grande place aux façades à coupole et fontaine à statues au couchant, triangle crème et logo Axion-IA.com au centre",
+      "caption": "Un visuel montpelliérain pour discuter, avec votre petite étude, de la paperasse qui arrive toujours en retard.",
+      "description": "À Montpellier, les pièces de vos clients arrivent-elles toujours la veille de l'échéance ? Sur l'image, une vaste place au sol brillant s'ouvre devant des façades à coupole. Une fontaine à statues se dresse à gauche et des passants avancent au fond. Un triangle crème porte trois pavés : horloge, courbe avec pièce, cible. Prenons l'exemple d'une petite étude comptable. Elle relance, trie et classe les justificatifs avant de pouvoir commencer. L'IA peut préparer les relances et le tri ; vous contrôlez les écritures. Racontez-nous vos semaines d'échéance. Pour commencer : la Journée IA, qui part de vos propres dossiers et se tient dans vos locaux.",
+      "aiSummary": "À Montpellier, la Journée IA d'Axion-IA.com aide une petite étude comptable à alléger relances et tri des pièces. Elle contrôle toujours les écritures.",
+      "metaTitle": "Journée IA à Montpellier pour une petite étude comptable",
+      "metaDescription": "Une place à fontaine, des façades à coupole et un triangle crème au logo Axion-IA.com. De quoi parler des justificatifs de clients qui arrivent trop tard.",
+      "ogTitle": "Montpellier : les pièces arrivent-elles à temps ?",
+      "ogDescription": "Fontaine, coupoles et passants : l'invitation d'une étude comptable à regarder où se perd son temps.",
+      "embedTitle": "Montpellier, la place et le triangle crème",
+      "faq": [
+        {
+          "question": "La Journée IA s'adresse-t-elle à une profession réglementée ?",
+          "reponse": "Oui, elle s'adapte à votre métier. Vous gardez toute décision qui engage votre responsabilité."
+        },
+        {
+          "question": "Quelle différence entre le matin et l'après-midi ?",
+          "reponse": "Le matin, un audit regarde votre façon de travailler. L'après-midi, vos équipes se forment sur leurs dossiers."
+        },
+        {
+          "question": "Y a-t-il un document remis à la fin ?",
+          "reponse": "Oui, une attestation par participant pour l'après-midi de formation."
         }
       ]
     }
@@ -3310,6 +3537,76 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Nantes commerçant",
+      "keywordsSecondary": [
+        "fleuriste",
+        "publications de boutique",
+        "communication d'un petit commerce"
+      ],
+      "title": "Nantes : parler de votre boutique sans y passer le soir",
+      "alt": "Éléphant mécanique géant, quais de Loire au couchant, triangle crème à trois pavés, mot NANTES et logo Axion-IA.com",
+      "caption": "Un visuel nantais pour inviter un commerçant à choisir une première tâche de communication à alléger.",
+      "description": "À Nantes, vous tenez seul votre boutique et vos publications attendent la fermeture ? Sur l'image, un éléphant mécanique géant, mêlé de bois et de métal, avance sur un quai, près d'un dôme. Des immeubles de pierre bordent le fleuve, sous un ciel doré. Un triangle crème porte horloge, courbe avec pièce et cible. Un croquis et le mot NANTES entourent le logo Axion-IA.com. Prenons l'exemple d'un fleuriste. Photos, textes et réponses aux messages prennent ses soirées. L'IA prépare des brouillons, qu'il relit. Montrez-nous une de vos dernières publications. Pour commencer : la Journée IA, qui se tient dans vos locaux et part de vos vraies publications.",
+      "aiSummary": "À Nantes, la Journée IA d'Axion-IA.com aide un petit commerçant à préparer ses publications. Il les relit avant de les mettre en ligne.",
+      "metaTitle": "Journée IA à Nantes pour la communication d'une boutique",
+      "metaDescription": "Un éléphant mécanique sur les quais et un triangle crème au logo Axion-IA.com. Un commerçant nantais y prépare ses publications sans y passer ses soirées.",
+      "ogTitle": "Nantes : vos publications attendent la fermeture ?",
+      "ogDescription": "Éléphant mécanique, quais et ciel doré : l'invitation d'un commerçant à choisir une tâche à alléger.",
+      "embedTitle": "Nantes, l'éléphant et le triangle crème",
+      "faq": [
+        {
+          "question": "Faut-il déjà être présent sur les réseaux sociaux ?",
+          "reponse": "Non. On part de ce que vous faites déjà, même si c'est peu, et on avance pas à pas."
+        },
+        {
+          "question": "Qui reçoit une attestation à la fin ?",
+          "reponse": "Chaque participant, pour l'après-midi de formation."
+        },
+        {
+          "question": "Faut-il apporter quelque chose pour cette journée ?",
+          "reponse": "Rien de technique. Quelques photos de vos produits et vos derniers messages suffisent."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Nice immobilier",
+      "keywordsSecondary": ["agence de location", "demandes par mail", "suivi de dossiers"],
+      "title": "À Nice, des demandes de location mieux suivies",
+      "alt": "Baie et promenade aux palmiers devant un palace à dôme rose, lettres NICE et triangle crème avec le logo Axion-IA.com",
+      "caption": "Un visuel niçois à montrer à votre agence pour décider ensemble d'un premier suivi à mieux organiser.",
+      "description": "À Nice, les demandes de location se perdent-elles entre plusieurs boîtes mail ? Sur l'image, une baie turquoise longe une promenade bordée de palmiers. Un palace à dôme rose et une façade orange se tiennent à droite. De grandes lettres bleues, blanches et rouges forment le mot NICE. Un triangle crème porte horloge, courbe avec pièce et cible. Prenons l'exemple d'une agence immobilière. Chaque demande arrive par un canal différent, et l'on ne sait plus qui a répondu. L'IA aide à classer et à préparer les réponses ; votre équipe suit chaque dossier jusqu'au bout. Décrivez-nous le parcours d'une demande de location. Pour commencer : la Journée IA, dans vos locaux.",
+      "aiSummary": "À Nice, la Journée IA d'Axion-IA.com aide une agence immobilière à suivre chaque demande de location. L'équipe se forme sur ses propres messages.",
+      "metaTitle": "Journée IA à Nice pour une agence immobilière",
+      "metaDescription": "Une baie, des palmiers, un palace rose et un triangle crème au logo Axion-IA.com. Une agence immobilière niçoise y trouve comment mieux suivre ses demandes.",
+      "ogTitle": "Nice : qui a répondu à cette demande ?",
+      "ogDescription": "Baie, palmiers et palace rose : l'invitation d'une agence à remettre de l'ordre dans ses demandes.",
+      "embedTitle": "Nice, la baie et le triangle crème",
+      "faq": [
+        {
+          "question": "Faut-il changer de logiciel d'agence ?",
+          "reponse": "Pas forcément. On part des outils que vous utilisez déjà et de vos messages du moment."
+        },
+        {
+          "question": "Qui se forme au sein de l'agence ?",
+          "reponse": "Les personnes qui répondent aux demandes de location. Chacune s'exerce sur ses propres dossiers."
+        },
+        {
+          "question": "La journée se passe-t-elle chez nous ?",
+          "reponse": "Oui, dans vos locaux : l'audit le matin, puis la formation l'après-midi."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-nimes-consultant-ia-formation-pme",
     "slugPublic": "axion-ia-hero-ville-nimes-consultant-ia-formation-pme",
     "module": "ville",
@@ -3371,6 +3668,39 @@
         {
           "question": "Le rapport dit-il quoi faire en premier ?",
           "reponse": "Oui. Il propose des pistes classées par intérêt, pour vous aider à choisir un premier pas."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "coaching IA dirigeant Paris",
+      "keywordsSecondary": ["enseigne de magasins", "siège et magasins", "questions répétées"],
+      "title": "Paris : moins de questions répétées entre siège et magasins",
+      "alt": "Tour Eiffel, quai de Seine et enseigne de métro dans une lumière rosée, triangle crème à trois pavés et logo Axion-IA.com",
+      "caption": "Un visuel parisien à montrer au comité de direction d'une enseigne pour parler d'un accompagnement personnel.",
+      "description": "À Paris, vos magasins posent-ils chacun au siège les mêmes questions, jour après jour ? Sur l'image, une tour de fer, un quai de Seine et une enseigne de métro baignent dans une lumière rosée. À droite, des arbres fleuris bordent la rue. Un triangle crème réunit horloge, courbe avec pièce et cible, autour du logo Axion-IA.com et d'un croquis de monuments. Prenons l'exemple d'une enseigne de prêt-à-porter. Les mêmes réponses se retapent à chaque demande. Un coaching individuel aide un dirigeant à décider où l'IA prépare les réponses du siège. Précisez-nous les messages qui reviennent le plus.",
+      "aiSummary": "Le dirigeant d'une enseigne parisienne se fait aider, par le coaching individuel d'Axion-IA.com, à décider où l'IA aide le siège. Les équipes relisent les réponses préparées.",
+      "metaTitle": "Coaching IA à Paris pour le dirigeant d'une enseigne",
+      "metaDescription": "Une tour de fer, un quai de Seine et une enseigne de métro autour d'un triangle crème. Un dirigeant parisien peut y alléger le lien entre siège et magasins.",
+      "ogTitle": "Paris : la même question, magasin après magasin ?",
+      "ogDescription": "Tour de fer, quai et lumière rosée : l'invitation d'un dirigeant à se faire accompagner pour alléger son siège.",
+      "embedTitle": "Paris, le triangle crème et la tour de fer",
+      "faq": [
+        {
+          "question": "Qui suit le coaching dans une grande entreprise ?",
+          "reponse": "Le dirigeant, ou la personne qui pilote le lien avec les magasins. Chaque séance part de cas réels."
+        },
+        {
+          "question": "Les réponses du siège seront-elles envoyées sans relecture ?",
+          "reponse": "Non. L'IA prépare, une personne du siège relit, puis valide l'envoi."
+        },
+        {
+          "question": "Peut-on étendre ensuite l'accompagnement aux équipes ?",
+          "reponse": "Oui. Le dirigeant choisit ce qui prolonge le coaching, comme une formation ou un audit."
         }
       ]
     }
@@ -3446,6 +3776,101 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Reims domaine viticole",
+      "keywordsSecondary": ["vigneron", "demandes de visite", "commandes au caveau"],
+      "title": "Reims : accueillir mieux les visiteurs de votre domaine",
+      "alt": "Cathédrale gothique et place pavée au soleil couchant derrière un disque crème à pavés, avec le logo Axion-IA.com au centre",
+      "caption": "Un visuel rémois à partager avec un domaine viticole pour parler des demandes de visite et de commande.",
+      "description": "À Reims, votre domaine traite-t-il chaque demande de visite ou de commande à la main ? Sur l'image, une cathédrale gothique à deux tours domine une place pavée au soleil couchant. Un café et une façade de pierre se devinent à droite. Un grand disque crème rassemble une horloge, une courbe avec pièce, une cible et un bandeau. Au centre, un dessin de la cathédrale entoure le logo Axion-IA.com. Prenons l'exemple d'un vigneron. Les messages arrivent par mail, par téléphone et au caveau. L'IA prépare les réponses ; il relit. Racontez-nous comment arrivent vos demandes de visite. Pour commencer : la Journée IA, dans vos locaux, sans rien de technique à préparer.",
+      "aiSummary": "À Reims, la Journée IA d'Axion-IA.com aide un domaine viticole à répondre plus vite aux demandes de visite. Le vigneron relit chaque réponse.",
+      "metaTitle": "Journée IA à Reims pour un domaine viticole",
+      "metaDescription": "Une cathédrale à deux tours, une place pavée et un disque crème au logo Axion-IA.com. Un domaine rémois peut mieux répondre à ses visiteurs et à ses commandes.",
+      "ogTitle": "Reims : vos demandes de visite attendent-elles ?",
+      "ogDescription": "Cathédrale gothique et place pavée au couchant : l'invitation d'un domaine à répondre plus vite.",
+      "embedTitle": "Reims, la cathédrale et le disque crème",
+      "faq": [
+        {
+          "question": "Un domaine de petite taille peut-il en profiter ?",
+          "reponse": "Oui. La journée part de vos vrais messages et se tient dans vos locaux."
+        },
+        {
+          "question": "Mes saisonniers peuvent-ils y participer ?",
+          "reponse": "À vous de choisir les participants. Chacun reçoit une attestation pour l'après-midi de formation."
+        },
+        {
+          "question": "Quels mails de visiteurs faut-il rassembler ?",
+          "reponse": "Quelques messages récents de demandes de visite et de commande suffisent."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "formation IA artisan Rennes",
+      "keywordsSecondary": ["plombier-chauffagiste", "relance de factures", "suivi des impayés"],
+      "title": "À Rennes, des factures en retard suivies plus facilement",
+      "alt": "Place rennaise aux maisons à colombages et hôtel de ville à horloge, triangle crème à trois pavés avec le logo Axion-IA.com",
+      "caption": "Un visuel rennais à poser sur le bureau d'un artisan pour parler des factures qui traînent.",
+      "description": "À Rennes, qui relance les factures en retard quand le bureau est débordé ? Sur l'image, des maisons à colombages bordent une place pavée, face à un grand hôtel de ville à horloge. Des terrasses et des passants animent le soir. Un triangle crème réunit horloge, courbe avec pièce et cible, autour du logo Axion-IA.com et d'un dessin de la place. Prenons l'exemple d'un plombier-chauffagiste avec son équipe. Les relances partent quand quelqu'un trouve un moment. Une formation apprend à vos salariés à préparer ces rappels avec l'IA, sur de vraies factures. Expliquez-nous comment vous suivez vos factures. Pour commencer, la Journée IA convient aussi aux PME.",
+      "aiSummary": "À Rennes, les formations d'Axion-IA.com apprennent à une équipe d'artisans à suivre plus facilement ses factures en retard. Elle relit chaque rappel.",
+      "metaTitle": "Formation IA à Rennes pour suivre les factures en retard",
+      "metaDescription": "Des maisons à colombages, un hôtel de ville à horloge et un triangle crème au logo Axion-IA.com. Un artisan rennais suit plus aisément ses factures en retard.",
+      "ogTitle": "Rennes : les relances partent-elles à temps ?",
+      "ogDescription": "Colombages, hôtel de ville et terrasses : l'invitation d'un artisan à former son bureau au suivi des factures.",
+      "embedTitle": "Rennes, la place aux colombages",
+      "faq": [
+        {
+          "question": "L'IA écrit-elle des rappels trop fermes ?",
+          "reponse": "Non, vous réglez le ton. Chaque rappel est relu par une personne du bureau avant l'envoi."
+        },
+        {
+          "question": "Qui, dans l'entreprise, se forme sur les relances ?",
+          "reponse": "La personne qui tient le bureau, et celles qui l'aident le soir. À vous de choisir."
+        },
+        {
+          "question": "La formation utilise-t-elle nos vraies factures ?",
+          "reponse": "Oui, avec les précautions que vous souhaitez, et sur des exemples que vous nous confiez."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
+    "slugPublic": "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Romans-sur-Isère",
+      "keywordsSecondary": ["artisan à Romans-sur-Isère", "devis et relances", "petite entreprise"],
+      "title": "À Romans-sur-Isère, des devis moins lourds le soir",
+      "alt": "Place pavée de Romans-sur-Isère au soleil couchant, clocher, grand cercle avec logo Axion-IA.com et pastilles",
+      "caption": "Un visuel à partager avec un artisan romanais pour parler de ses devis du soir.",
+      "description": "Artisan à Romans-sur-Isère, vos devis attendent-ils la fermeture de l'atelier ? Cette image carrée montre une place pavée au soleil couchant, avec un clocher de pierre et des façades claires. Au centre d'un grand cercle, le logo Axion-IA.com surmonte un croquis de pont et de bord d'eau. Autour, des pastilles : une horloge, une courbe montante près d'une pièce, une cible cochée, et un encart en bas. Prenons l'exemple d'un artisan seul. Il rédige devis et relances en fin de journée, déjà fatigué. Pour y passer moins de soirées, on part de vos vrais devis. L'IA prépare un brouillon ; vous relisez et vous envoyez. Montrez-nous l'un de vos devis. Pour commencer, la Journée IA se déroule dans vos locaux.",
+      "aiSummary": "À Romans-sur-Isère, la Journée IA d'Axion-IA.com aide un artisan à passer moins de soirées sur ses devis. L'IA propose un brouillon, vous relisez.",
+      "metaTitle": "Journée IA à Romans-sur-Isère pour artisans",
+      "metaDescription": "Une place pavée, un clocher, un cercle orné du logo. Le décor de Romans-sur-Isère pour parler de devis plus légers grâce à la Journée IA, chez vous.",
+      "ogTitle": "Artisans romanais, vos devis du soir",
+      "ogDescription": "Clocher, place au soleil couchant et pastilles pour ouvrir la discussion sur vos devis.",
+      "embedTitle": "Romans-sur-Isère et pastilles",
+      "faq": [
+        {
+          "question": "Un artisan seul peut-il suivre cette journée ?",
+          "reponse": "Oui. Elle se tient chez vous, sur vos vrais devis. Rien de technique à préparer avant."
+        },
+        {
+          "question": "Qui envoie le devis une fois préparé ?",
+          "reponse": "Vous. L'outil propose un brouillon à partir de vos anciens devis. Vous relisez, corrigez, puis vous envoyez."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-roubaix-consultant-ia-formation-pme",
     "slugPublic": "axion-ia-hero-ville-roubaix-consultant-ia-formation-pme",
     "module": "ville",
@@ -3485,7 +3910,7 @@
       "alt": "Maisons à colombages et cathédrale de Rouen au bord de la Seine, logo Axion-IA.com au centre, volets brun foncé et clairs",
       "caption": "Une image pour lancer, dans une entreprise rouennaise, la discussion sur la formation de l'équipe.",
       "description": "À Rouen, les mêmes questions de clients reviennent-elles chaque semaine dans votre étude ? L'image s'ouvre sur la Seine, ses quais et des maisons à colombages. À droite, la cathédrale dresse ses flèches de pierre. Au centre, le logo Axion-IA.com est posé sur un croquis de pont et de façades. Cinq volets brun foncé et clairs l'entourent. Un bandeau d'icônes ferme le bas. Prenons l'exemple d'une étude d'avocats. Les clients posent souvent les mêmes questions sur l'avancée de leur dossier. Une formation pratique apprend à votre équipe à préparer des réponses types, qu'elle relit toujours. Envoyez-nous quelques lignes.",
-      "aiSummary": "À Rouen, les formations d'Axion-IA.com apprennent à une équipe à préparer des réponses types sur ses vrais dossiers. Chaque réponse est relue par une personne.",
+      "aiSummary": "À Rouen, les formations d'Axion-IA.com apprennent à une équipe à préparer des réponses types sur ses propres dossiers. Chaque réponse est relue par une personne.",
       "metaTitle": "L'IA en entreprise à Rouen, au bord de la Seine",
       "metaDescription": "La Seine, des maisons à colombages et les flèches de la cathédrale : l'image de Rouen, avec cinq volets de services et le logo Axion-IA.com.",
       "ogTitle": "Rouen : colombages, cathédrale et services IA",
@@ -3595,6 +4020,134 @@
     }
   },
   {
+    "slug": "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "Journée IA Saint-Étienne",
+      "keywordsSecondary": ["atelier d'usinage", "commandes de pièces", "bureau et production"],
+      "title": "Saint-Étienne : des commandes d'industrie mieux suivies",
+      "alt": "Chevalement de mine, bâtiments de brique et collines de Saint-Étienne au soleil couchant, triangle de pastilles",
+      "caption": "Un visuel à partager avec votre atelier pour parler des commandes de pièces et des délais.",
+      "description": "Dans votre atelier près de Saint-Étienne, une commande de pièces se perd-elle entre le bureau et la production ? Cette image carrée montre un chevalement de mine et des bâtiments de brique, sous un ciel orangé. Plus loin, des collines couvertes de maisons. À droite, de grandes lettres vertes forment le nom de la ville. Un triangle de pastilles occupe le centre : horloge, courbe montante, cible, et un encart en bas. Le logo Axion-IA.com y surmonte un croquis du chevalement. Prenons l'exemple d'un atelier d'usinage. Les ordres passent de main en main et chacun recopie. La Journée IA, chez vous, commence par regarder ce trajet ensemble.",
+      "aiSummary": "Près de Saint-Étienne, la Journée IA d'Axion-IA.com aide un atelier à mieux suivre ses commandes. On commence par regarder le trajet d'un ordre, du bureau à la production.",
+      "metaTitle": "Journée IA près de Saint-Étienne pour ateliers",
+      "metaDescription": "Chevalement, brique et collines au soleil couchant, un triangle de pastilles au centre. Une image de Saint-Étienne pour parler de vos commandes d'atelier.",
+      "ogTitle": "Saint-Étienne : le trajet d'une commande",
+      "ogDescription": "Un chevalement, des collines et des pastilles pour parler de la vie d'un atelier.",
+      "embedTitle": "Saint-Étienne, chevalement et pastilles",
+      "faq": [
+        {
+          "question": "La Journée IA convient-elle à un atelier ?",
+          "reponse": "Oui. Le matin, on regarde comment circulent vos ordres. L'après-midi, on forme vos équipes sur ces cas."
+        },
+        {
+          "question": "Faut-il arrêter la production ce jour-là ?",
+          "reponse": "Non. Seules les personnes concernées par les commandes se libèrent, dans vos locaux."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
+    "slugPublic": "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "IA café restaurant Saint-Marcellin",
+      "keywordsSecondary": [
+        "paperasse de fin de service",
+        "bons de livraison",
+        "comptabilité du patron"
+      ],
+      "title": "Saint-Marcellin : la paperasse du café, moins le soir",
+      "alt": "Place pavée de Saint-Marcellin au couchant, clocher à horloge, façade de café, cercle avec logo Axion-IA.com",
+      "caption": "Un visuel pour en parler, au comptoir ou en salle, avec votre associé ou votre conjoint.",
+      "description": "Vous tenez un café à Saint-Marcellin et la comptabilité attend le lendemain de la fermeture ? L'image a la forme d'un grand cercle aux bords lumineux. Derrière, une place pavée sous un ciel doré, un clocher à horloge et la terrasse d'un café. Au centre, le logo Axion-IA.com surmonte un croquis de pont et de maisons en bord d'eau. Des pastilles l'entourent : une horloge, une courbe, une cible, et un encart en bas. Une cuisine ou un comptoir produit chaque jour des tickets, des bons de livraison et des notes. Pour passer moins de soirées dans ces papiers, nous partons de vos pièces réelles. Écrivez-nous pour en parler.",
+      "aiSummary": "À Saint-Marcellin, Axion-IA.com aide un café ou un restaurant à passer moins de soirées dans ses papiers. L'IA prépare, le patron vérifie.",
+      "metaTitle": "IA à Saint-Marcellin pour cafés et restaurants",
+      "metaDescription": "Une place pavée, un clocher et une terrasse de café autour du logo. Une image de Saint-Marcellin pour parler des papiers de fin de service du café.",
+      "ogTitle": "Saint-Marcellin : les papiers du café",
+      "ogDescription": "Place au couchant, clocher à horloge et terrasse pour ouvrir la discussion sur la paperasse.",
+      "embedTitle": "Saint-Marcellin, place et café",
+      "faq": [
+        {
+          "question": "Quels papiers de mon café peuvent être préparés ?",
+          "reponse": "Les bons de livraison, les notes de fournisseurs, les tickets. On choisit ensemble ceux qui vous pèsent le plus."
+        },
+        {
+          "question": "Dois-je tout faire vérifier par mon comptable ?",
+          "reponse": "Vous gardez le dernier regard. Votre comptable continue de recevoir des pièces que vous avez relues."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "audit IA Strasbourg commerce",
+      "keywordsSecondary": [
+        "boutique de quartier",
+        "se faire connaître",
+        "publications sur les réseaux"
+      ],
+      "title": "Strasbourg : faire connaître votre commerce autrement",
+      "alt": "Cathédrale de Strasbourg, canal et colombages au crépuscule, lettres blanches du nom de la ville, triangle de pastilles",
+      "caption": "Une image à partager avec l'équipe de votre boutique pour réfléchir à la façon de vous faire connaître.",
+      "description": "Vous tenez un commerce à Strasbourg et trop peu de gens savent ce que vous proposez ? Cette image carrée montre la cathédrale à flèche, un canal et des maisons à colombages sous un ciel orange. À droite, de grandes lettres blanches forment le nom de la ville. Des pastilles dessinent un triangle : une horloge, une courbe, une cible, avec un encart en bas. Au centre, le logo Axion-IA.com surmonte un croquis de la cathédrale. Prenons l'exemple d'une boutique de quartier. Ses publications sur les réseaux se font quand il reste un moment. Un audit regarde ce que vous faites déjà pour attirer du monde, puis propose des pistes simples.",
+      "aiSummary": "À Strasbourg, l'audit d'Axion-IA.com aide un commerce à mieux se faire connaître. On part de ce que la boutique fait déjà.",
+      "metaTitle": "Audit IA à Strasbourg pour commerces de proximité",
+      "metaDescription": "La cathédrale, un canal et des maisons à colombages autour d'un triangle de pastilles. Une image de Strasbourg pour parler de la visibilité de votre boutique.",
+      "ogTitle": "Strasbourg : mieux faire connaître votre boutique",
+      "ogDescription": "Cathédrale, canal et colombages pour inviter les commerçants à parler de visibilité.",
+      "embedTitle": "Strasbourg, la cathédrale et pastilles",
+      "faq": [
+        {
+          "question": "Que regarde-t-on dans l'audit d'un commerce ?",
+          "reponse": "Vos vitrines, vos publications, vos fichiers de clients. Puis on retient quelques pistes faciles à essayer."
+        },
+        {
+          "question": "Combien de temps dois-je y consacrer ?",
+          "reponse": "Quelques échanges avec vous et avec la personne qui s'occupe de la communication, au rythme de la boutique."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "coaching IA Toulon praticien",
+      "keywordsSecondary": [
+        "rendez-vous des patients",
+        "agenda d'un kinésithérapeute",
+        "accompagnement individuel"
+      ],
+      "title": "Toulon : un agenda moins chargé pour un praticien libéral",
+      "alt": "Port de Toulon avec voiliers et façades, palmier, monument à statues, cercle avec logo Axion-IA.com et pastilles",
+      "caption": "Un visuel à poser sur le bureau d'un praticien pour parler de ses rendez-vous.",
+      "description": "Praticien libéral à Toulon, passez-vous vos pauses à rappeler des patients pour déplacer des rendez-vous ? Sur cette image, un palmier se dresse devant un port où dorment des voiliers. À droite, un monument de pierre et des statues de bronze se détachent sur des façades claires. Au centre d'un grand cercle, le logo Axion-IA.com surmonte un croquis du port et des collines. Des pastilles complètent le décor : horloge, courbe, cible et un encart en bas. Un kinésithérapeute seul répond au téléphone entre deux séances. Un coaching individuel travaille sur votre propre agenda, un à un. Expliquez-nous comment votre agenda se remplit.",
+      "aiSummary": "À Toulon, le coaching individuel d'Axion-IA.com aide un praticien libéral. Le but : alléger la gestion de ses rendez-vous, sur son propre agenda.",
+      "metaTitle": "Coaching IA à Toulon pour praticiens libéraux",
+      "metaDescription": "Un palmier, un port et un monument autour du logo. Une image de Toulon pour parler de rendez-vous déplacés et d'un agenda plus léger à tenir.",
+      "ogTitle": "Toulon : l'agenda d'un praticien",
+      "ogDescription": "Port, palmier et statues pour ouvrir la discussion sur les rendez-vous à reprogrammer.",
+      "embedTitle": "Toulon, le port et pastilles",
+      "faq": [
+        {
+          "question": "Un praticien seul peut-il se faire accompagner ?",
+          "reponse": "Oui, c'est fait pour cela. Le coaching se déroule un à un, sur vos propres pratiques."
+        },
+        {
+          "question": "Peut-on s'exercer sans utiliser de données de patients ?",
+          "reponse": "Oui. On s'exerce sur des exemples sans nom ni coordonnée de patient, que vous choisissez avec nous."
+        }
+      ]
+    }
+  },
+  {
     "slug": "axion-ia-hero-ville-tourcoing-consultant-ia-formation-pme",
     "slugPublic": "axion-ia-hero-ville-tourcoing-consultant-ia-formation-pme",
     "module": "ville",
@@ -3608,7 +4161,7 @@
       "title": "Tourcoing : beffroi, canal et services IA",
       "alt": "Canal, cheminée de brique et beffroi de Tourcoing, logo Axion-IA.com dans un hexagone, cinq volets et bandeau d'icônes",
       "caption": "Un support pour réunir l'équipe autour des courriers que l'on réécrit sans cesse.",
-      "description": "Dans votre syndic à Tourcoing, réécrivez-vous chaque semaine le même courrier à des copropriétaires ? L'image est un heptagone. Sa photo montre un canal bordé de bâtiments de brique, une haute cheminée et un beffroi à horloge. Au centre, un hexagone porte le logo Axion-IA.com et un croquis de ces bâtiments. Cinq volets et un bandeau d'icônes l'entourent. Un gestionnaire de copropriétés répond aux mêmes questions sur les charges, les travaux et les incidents. Une formation pratique l'aide à préparer des courriers types sur ses vrais dossiers. Il relit toujours avant d'envoyer. Écrivez-nous pour échanger sur votre équipe.",
+      "description": "Dans votre syndic à Tourcoing, réécrivez-vous chaque semaine le même courrier à des copropriétaires ? L'image est un heptagone. Sa photo montre un canal bordé de bâtiments de brique, une haute cheminée et un beffroi à horloge. Au centre, un hexagone porte le logo Axion-IA.com et un croquis de ces bâtiments. Cinq volets et un bandeau d'icônes l'entourent. Un gestionnaire de copropriétés répond aux mêmes questions sur les charges, les travaux et les incidents. Une formation pratique l'aide à préparer des courriers types sur ses propres dossiers. Il relit toujours avant d'envoyer. Écrivez-nous pour échanger sur votre équipe.",
       "aiSummary": "À Tourcoing, les formations d'Axion-IA.com aident une équipe de syndic à préparer des courriers types. Elle relit toujours avant d'envoyer.",
       "metaTitle": "L'IA à Tourcoing, autour d'un hexagone",
       "metaDescription": "Un canal, une haute cheminée de brique et un beffroi à horloge : l'image de Tourcoing, avec un hexagone Axion-IA.com et cinq volets de services.",
@@ -3681,6 +4234,35 @@
         {
           "question": "Les responsables d'étage sont-ils concernés ?",
           "reponse": "Vous choisissez les participants. Commencez par ceux qui accueillent et forment les nouveaux."
+        }
+      ]
+    }
+  },
+  {
+    "slug": "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
+    "slugPublic": "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
+    "module": "ville",
+    "fiche": {
+      "keywordsPrimary": "audit IA Villeurbanne comptable",
+      "keywordsSecondary": ["factures en retard", "relances de règlements", "expert-comptable"],
+      "title": "Villeurbanne : relancer vos factures sans y penser le soir",
+      "alt": "Tram, tours de bureaux et enseigne Gratte-Ciel à Villeurbanne au couchant, cercle avec logo Axion-IA.com, pastilles",
+      "caption": "Un visuel à glisser dans un point d'équipe sur les factures qui tardent à être payées.",
+      "description": "Dans votre société comptable à Villeurbanne, des factures de clients dorment-elles sans relance ? L'image montre un tram sur la gauche, des tours de bureaux et une enseigne rouge sur l'un d'eux. Le sol est dallé, sous un ciel de couchant. Au centre d'un grand cercle, le logo Axion-IA.com surmonte un croquis d'immeubles et d'un bâtiment à arche. Des pastilles l'entourent : horloge, courbe, cible, puis un encart clair en bas. Prenons l'exemple d'un expert-comptable. Il suit les règlements de nombreux clients dans plusieurs tableaux. Un audit repère où les relances se perdent. Il propose ensuite des pistes que votre équipe peut tester.",
+      "aiSummary": "À Villeurbanne, l'audit d'Axion-IA.com aide un comptable à suivre plus facilement les factures en retard. On repère où les relances se perdent.",
+      "metaTitle": "Audit IA à Villeurbanne pour experts-comptables",
+      "metaDescription": "Un tram, des tours de bureaux et une enseigne rouge autour du logo. Une image de Villeurbanne pour parler du suivi de vos factures en retard.",
+      "ogTitle": "Villeurbanne : les factures en retard",
+      "ogDescription": "Tram, tours de bureaux et couchant pour inviter à parler des relances de règlements.",
+      "embedTitle": "Villeurbanne, tram et pastilles",
+      "faq": [
+        {
+          "question": "Que couvre l'audit pour des factures impayées ?",
+          "reponse": "On suit le chemin d'une facture, de l'envoi au règlement. On note où les relances se perdent."
+        },
+        {
+          "question": "Dois-je changer d'outil de facturation ?",
+          "reponse": "Pas d'office. On part de ce que vous utilisez et on cherche d'abord les gestes simples."
         }
       ]
     }
@@ -4555,7 +5137,7 @@
         "IA pour artisans",
         "audit à son échelle"
       ],
-      "title": "L'IA n'est pas que pour les grandes entreprises",
+      "title": "L'IA est aussi faite pour les TPE et les PME",
       "alt": "Bannière « Audit IA » : à droite, cartes Artisans, Commerçants, TPE et PME avec leurs pictogrammes orange",
       "caption": "Une bannière pour répondre à une idée reçue : on peut commencer avec l'IA quelle que soit la taille de l'entreprise.",
       "description": "Vous croyez que l'IA est réservée aux grands groupes, pas à une exploitation comme la vôtre ? Sur la bannière, une étiquette « Audit IA » ouvre un titre qui dit le contraire. À droite, des cartes alignées montrent chacune un pictogramme : un marteau, une boutique, un groupe de personnes, puis un immeuble. Elles désignent artisans, commerçants, TPE et PME. Prenons l'exemple d'un maraîcher qui vend en direct. Il prépare ses paniers, ses factures et ses messages le soir, après les récoltes. Un audit regarde avec lui comment il travaille, tâche par tâche. Il en sort des pistes simples, à son échelle. Parlez-nous de votre exploitation : écrivez-nous. Pour débuter, la Journée IA se tient dans vos locaux.",
@@ -4731,8 +5313,8 @@
       "title": "Des solutions IA adaptées à chaque réalité d'entreprise",
       "alt": "Bannière à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau et open space",
       "caption": "Une bannière qui rappelle qu'une même formation s'adapte au métier de chacun, de l'atelier au siège.",
-      "description": "Dans votre entreprise, chaque service travaille-t-il à sa manière, au point de refaire les mêmes erreurs d'un site à l'autre ? La bannière aligne des cartes illustrées de photos. On y voit un établi avec un marteau et des copeaux, puis une devanture de boutique éclairée. Suivent un ordinateur sur un bureau et un open space. Le titre annonce des solutions adaptées à chaque réalité d'entreprise. Prenons l'exemple d'un industriel qui compte plusieurs sites. Chaque atelier note ses contrôles à sa façon. En formation, des équipes de plusieurs services apprennent à se servir de l'IA sur leurs vrais dossiers. Chacun repart avec une méthode que ses collègues comprennent. Parlez-nous de vos habitudes de travail.",
-      "aiSummary": "Les formations d'Axion-IA.com réunissent des équipes de métiers différents autour de leurs vrais dossiers. Les méthodes apprises restent compréhensibles par tous.",
+      "description": "Dans votre entreprise, chaque service travaille-t-il à sa manière, au point de refaire les mêmes erreurs d'un site à l'autre ? La bannière aligne des cartes illustrées de photos. On y voit un établi avec un marteau et des copeaux, puis une devanture de boutique éclairée. Suivent un ordinateur sur un bureau et un open space. Le titre annonce des solutions adaptées à chaque réalité d'entreprise. Prenons l'exemple d'un industriel qui compte plusieurs sites. Chaque atelier note ses contrôles à sa façon. En formation, des équipes de plusieurs services apprennent à se servir de l'IA sur leurs propres dossiers. Chacun repart avec une méthode que ses collègues comprennent. Parlez-nous de vos habitudes de travail.",
+      "aiSummary": "Les formations d'Axion-IA.com réunissent des équipes de métiers différents autour de leurs propres dossiers. Les méthodes apprises restent compréhensibles par tous.",
       "metaTitle": "L'IA adaptée à chaque réalité d'entreprise",
       "metaDescription": "Des cartes à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau, open space. L'IA se prépare métier par métier, avec vos équipes.",
       "ogTitle": "Un même sujet, des métiers différents",
@@ -4898,43 +5480,6 @@
         {
           "question": "Peut-on choisir ce que le rapport affiche ?",
           "reponse": "Oui. Vous retenez les quelques chiffres qui vous disent si tout va bien, et on ajuste au fil des semaines."
-        }
-      ]
-    }
-  },
-  {
-    "slug": "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
-    "slugPublic": "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
-    "module": "audits",
-    "fiche": {
-      "keywordsPrimary": "audit du recrutement",
-      "keywordsSecondary": [
-        "maison de santé",
-        "suivi des candidats",
-        "convocation et réponse aux candidats"
-      ],
-      "title": "Recruter sans perdre le fil de chaque candidat",
-      "alt": "Schéma à trois couloirs, Système, RH et Candidat, avec les étapes d'un recrutement reliées par des flèches",
-      "caption": "Un schéma qui montre qui fait quoi dans un recrutement : l'outil prépare, l'équipe décide, le candidat est tenu au courant.",
-      "description": "Dans votre maison de santé, chaque recrutement ouvre-t-il une pile de messages à suivre un par un ? Le schéma se lit en trois bandes de couleur. En haut, le couloir « Système » aligne l'annonce, la collecte des CV et le classement. Suivent la fiche du candidat, la convocation, le compte rendu et le contrat. Au milieu, les personnes des ressources humaines valident, mènent l'entretien, décident et signent. En bas, le candidat postule, puis reçoit des messages à chaque étape. Dans un audit, nous regardons votre recrutement tâche par tâche. Nous repérons ce qui peut être préparé pour vous et ce qui doit rester humain. Écrivez-nous pour en parler.",
-      "aiSummary": "L'audit d'Axion-IA.com examine chaque étape de votre recrutement. Il repère ce que l'IA peut préparer, tandis que la décision et l'entretien restent humains.",
-      "metaTitle": "Recrutement : un audit pour y voir clair",
-      "metaDescription": "Un schéma en trois couloirs suit un recrutement, de l'annonce à la signature, avec le rôle de l'équipe. Un audit pour repérer vos étapes lourdes.",
-      "ogTitle": "Qui fait quoi dans votre recrutement ?",
-      "ogDescription": "Un schéma à trois couloirs pour voir où l'outil prépare et où l'équipe décide.",
-      "embedTitle": "Schéma d'un recrutement en trois couloirs",
-      "faq": [
-        {
-          "question": "L'IA choisit-elle le candidat à ma place ?",
-          "reponse": "Non. Elle peut préparer des fiches et des messages. Vous lisez les profils, vous menez l'entretien, vous décidez."
-        },
-        {
-          "question": "Les candidats reçoivent-ils des réponses personnalisées ?",
-          "reponse": "Le but est qu'aucun ne reste sans nouvelle. Chaque message est relu par l'équipe avant son envoi."
-        },
-        {
-          "question": "Qu'apporte l'audit par rapport à un simple outil ?",
-          "reponse": "Il regarde d'abord comment vous recrutez aujourd'hui. Vous voyez ensuite quelles étapes méritent d'être allégées."
         }
       ]
     }

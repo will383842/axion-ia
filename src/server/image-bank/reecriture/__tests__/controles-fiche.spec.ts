@@ -134,7 +134,7 @@ describe("contrôles par script d'une fiche", () => {
 
   it.each([
     "Pour gagner du temps et pour mieux vendre.",
-    "Se former à l'IA avec vos vrais dossiers.",
+    "Se former à l'IA avec vos propres dossiers.",
     "Un outil d'IA comme ChatGPT, réglé pour votre métier.",
     "Ce que vous faites avec l'IA au bureau.",
     "Axion-IA accompagne les travailleurs indépendants.",

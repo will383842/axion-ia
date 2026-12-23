@@ -174,7 +174,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Mise en place de l'IA en images",
     meta: "Comment l'IA prend-elle sa place dans une petite entreprise ? Des visuels sur la mise en place sur mesure, à créditer, hors images à droits réservés.",
     intro:
-      "Vous avez repéré une tâche pénible, mais personne chez vous n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur de vrais dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY. Les images à droits réservés font exception.",
+      "Vous avez repéré une tâche pénible, mais personne chez vous n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur ses propres dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Faut-il changer de logiciels ?",
@@ -195,7 +195,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   interventions: {
     h1: "Formations IA : des images pour vos équipes",
     titre: "Formations IA en images pour organisations",
-    meta: "Envie que vos salariés essaient l'IA sur leurs vrais dossiers ? Les visuels de nos formations, à créditer en les reprenant, hors images à droits réservés.",
+    meta: "Envie que vos salariés essaient l'IA sur leurs propres dossiers ? Les visuels de nos formations, à créditer en les reprenant, hors images à droits réservés.",
     intro:
       "Certains salariés essaient l'IA dans leur coin, d'autres n'osent pas : comment avancer ensemble ? Les visuels réunis ici parlent de formations et d'interventions en entreprise. Chacun apprend à se servir d'un outil comme ChatGPT ou Claude sur les documents de son métier. On apprend aussi à relire une réponse et à protéger les informations sensibles. Avec la Journée IA, l'audit a lieu le matin et la formation l'après-midi, dans vos locaux. Chaque participant reçoit une attestation. Ces images peuvent annoncer une réunion interne ou illustrer un article, à condition de citer leur auteur. Les images à droits réservés font exception.",
     faq: [
@@ -347,7 +347,7 @@ export const CONTEXTE_MODULE_FR: Readonly<
     href: LIENS.implementation,
     label: "Mise en place sur mesure",
     blurb:
-      "Ce visuel se rattache à la mise en place sur mesure : un outil réglé pour votre métier, que votre équipe essaie sur ses vrais dossiers.",
+      "Ce visuel se rattache à la mise en place sur mesure : un outil réglé pour votre métier, que votre équipe essaie sur ses propres dossiers.",
     cta: "Voir la mise en place sur mesure",
   },
   interventions: {

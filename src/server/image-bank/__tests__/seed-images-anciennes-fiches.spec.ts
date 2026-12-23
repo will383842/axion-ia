@@ -58,7 +58,8 @@ const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
 describe("anciennes fiches : le fichier embarqué", () => {
   it("est à jour avec fiches-validees.json", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
-    expect(FICHES).toHaveLength(189);
+    // 206 : 188 fiches visibles avant le 23/12, plus les 18 villes remises en ligne.
+    expect(FICHES).toHaveLength(206);
   });
 
   it("exclut les images cachées", () => {

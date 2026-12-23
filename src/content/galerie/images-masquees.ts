@@ -23,6 +23,8 @@
  * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` est cachée depuis que le fichier montre le
  * visuel entier (#4555) : son « 80 % » y est désormais lisible.
  *
+ * 18 villes remises en ligne le 23/12/2026 : leur nouveau visuel ne porte plus « 100 % gagnant ».
+ *
  * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; trois d'entre elles
  * (personnalisation « 2847 visiteurs », veille des marchés publics, recrutement « 80 % ») sont
  * recachées le 23/12.
@@ -75,25 +77,10 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     motif: "promesse-garantie",
     detail: "« 100 % gagnant »",
   },
-  {
-    slug: `${A}hero-ville-bordeaux-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
-  {
-    slug: `${A}hero-ville-cannes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
   // Grenoble : entrée retirée le 2026-12-03. Image ouverte et relue : ses seuls textes sont
   // « Gagnez du temps », « Réduisez vos coûts », « Maximisez vos résultats » et « Moins de
   // complexité, plus de performance » (slogans, ni garantie ni « 100 % gagnant »). La fiche
   // galerie de Grenoble redevient indexable ; le hub /galerie garde son exclusion.
-  {
-    slug: `${A}hero-ville-le-havre-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
   {
     slug: `${A}cas-concret-saisie-commandes-unique-zero-erreur-carre`,
     motif: "promesse-garantie",
@@ -165,81 +152,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     slug: `${A}graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz`,
     motif: "marque-tiers",
     detail: `sources McKinsey, PwC, BCG ; « 72% », « ROI rapide 1 à 2 ans » [marque-tiers + chiffres-sans-source]`,
-  },
-  {
-    slug: `${A}hero-ville-lille-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-lyon-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-marseille-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-montpellier-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-nantes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-nice-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-paris-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-reims-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-rennes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-romans-sur-isere-consultant-ia-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-saint-etienne-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-saint-marcellin-consultant-ia-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-strasbourg-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-toulon-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-villeurbanne-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
   },
   {
     slug: `${A}marches-publics-score-opportunites-dossier-prepare-ia-banniere`,
