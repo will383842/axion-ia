@@ -32,7 +32,9 @@ import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { groupeDeProximite } from "@/content/galerie/classement";
+import { sansJumelles } from "@/content/galerie/images-jumelles";
 import { estSousDroitsReserves, genrePhotoFondateur, licenceAffichee } from "../droits-reserves";
+import { lirePrincipaleJumelle } from "../principale-jumelle";
 
 export interface CreateImageInput {
   /**
@@ -200,6 +202,10 @@ export class ImageBankService {
     revalidateTag(CACHE_TAGS.galleryByLang(lang), "default");
     revalidateTag(CACHE_TAGS.sitemap, "default");
 
+    // Image jumelle dont la principale est en ligne : sa canonique est une autre page, rien à
+    // annoncer ni à contrôler. Sans principale en ligne, elle est annoncée comme une autre.
+    if (lang === "fr" && (await lirePrincipaleJumelle(tr.slug))) return tr;
+
     // IndexNow — ping Bing/Yandex immédiatement après publication.
     // Fail silencieux : IndexNow down ne doit jamais bloquer une publication.
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -282,6 +288,7 @@ export class ImageBankService {
    * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
    * cachées (`images-masquees.ts`) : une image `noindex` n'est jamais liée depuis une autre.
    * Page du fondateur : seulement des images du même genre (`genrePhotoFondateur`), jamais une bannière commerciale.
+   * Une seule image par groupe de jumelles (`images-jumelles.ts`), aucune jumelle de l'image courante.
    */
   async findRelatedImages(opts: {
     imageId: string;
@@ -351,7 +358,11 @@ export class ImageBankService {
           (x.slugC < y.slugC ? -1 : x.slugC > y.slugC ? 1 : 0),
       );
 
-    return visuelsSansPrix(classes.slice(0, limit).map((e) => e.c));
+    return visuelsSansPrix(
+      sansJumelles(classes, (e) => e.slugC, slug)
+        .slice(0, limit)
+        .map((e) => e.c),
+    );
   }
 
   async listGallery(opts: {

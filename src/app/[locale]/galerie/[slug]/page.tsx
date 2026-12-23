@@ -37,11 +37,13 @@ import {
   resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { lirePrincipaleJumelle } from "@/server/image-bank/principale-jumelle";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
+import { avecTexteImage, sansRepetition, texteDeLImage } from "@/server/image-bank/texte-image";
 import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/carte-partage";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
@@ -113,7 +115,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const otherTr = tr.image.translations.find((t) => t.languageCode === otherLocale);
   const otherSlug = otherTr?.slug ?? tr.slug;
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
-  const frHreflang = `${siteUrl}/fr/galerie/${locale === "fr" ? tr.slug : otherSlug}`;
+  const frSlug = locale === "fr" ? tr.slug : otherSlug;
+  // Image jumelle (`images-jumelles.ts`) : la canonique est la fiche principale, si elle est en ligne.
+  const principale = await lirePrincipaleJumelle(frSlug);
+  const frHreflang = `${siteUrl}/fr/galerie/${principale ?? frSlug}`;
 
   // Image de partage. Format que les réseaux couperaient → carte 1200 × 630, image entière sur marges unies ;
   // sinon le vrai fichier. Réservé à `og:image` / `twitter:image` : la page et le JSON-LD gardent le vrai fichier.
@@ -167,14 +172,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // résiduelles /en/gallery/* en GSC). EN désactivé → canonique FR ;
       // EN réactivé → chaque locale redevient auto-canonique (symétrique du
       // gating `languages` ci-dessous).
-      canonical: isEnLocaleDisabled() ? frHreflang : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
+      canonical:
+        isEnLocaleDisabled() || principale
+          ? frHreflang
+          : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
       // EN désactivé (301→FR) : ne PAS émettre l'alternate `en-US` — sinon on
       // signale à Google ~133 URLs /en/gallery/* qui ne font que 301, gaspillant
       // du crawl-budget (audit GSC A-04). Aligné sur le hub + le sitemap images.
       // Togglable : si EN_LOCALE_ENABLED=true, l'alternate EN est ré-émis.
       languages: {
         "fr-FR": frHreflang,
-        ...(isEnLocaleDisabled()
+        ...(isEnLocaleDisabled() || principale
           ? {}
           : { "en-US": `${siteUrl}/en/gallery/${locale === "en" ? tr.slug : otherSlug}` }),
         "x-default": frHreflang,
@@ -185,7 +193,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
       type: "article",
       locale: locale === "fr" ? "fr_FR" : "en_US",
-      url: `${siteUrl}/${locale}/${segment}/${tr.slug}`,
+      url: principale ? frHreflang : `${siteUrl}/${locale}/${segment}/${tr.slug}`,
       images: [{ ...partage, alt: tr.alt }],
     },
     twitter: {
@@ -239,7 +247,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
+  const tr = lue
+    ? avecTexteImage(ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))))
+    : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -247,6 +257,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const cdnUrl = process.env.IMAGE_BANK_CDN_URL ?? siteUrl;
   const segment = locale === "fr" ? "galerie" : "gallery";
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
+  // Image jumelle : les données structurées déclarent la même adresse que la canonique.
+  const principale = locale === "fr" ? await lirePrincipaleJumelle(tr.slug) : null;
+  const canonicalUrl = principale ? `${siteUrl}/fr/galerie/${principale}` : pageUrl;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
   // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
@@ -258,6 +271,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     locale,
     cdnUrl,
     pageUrl,
+    canonicalUrl,
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
       {
@@ -272,7 +286,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: titreAffiche(tr.title, image), url: pageUrl },
+      { name: titreAffiche(tr.title, image), url: canonicalUrl },
     ],
   });
 
@@ -500,11 +514,16 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       <CorpsFicheGalerie2027
         titre={pageTitle}
         slug={tr.slug}
+        slugCanonique={principale}
         alt={tr.alt ?? tr.title ?? ""}
         bref={tr.aiSummary ?? null}
         legende={tr.caption ?? null}
         description={tr.description ?? null}
-        texteImage={tr.embeddedText?.trim() ? tr.embeddedText : null}
+        // Page du fondateur : le résumé n'y est pas affiché, il ne compte donc pas comme « déjà dit ».
+        texteImage={sansRepetition(texteDeLImage(tr), [
+          portrait ? null : tr.aiSummary,
+          tr.description,
+        ])}
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}
