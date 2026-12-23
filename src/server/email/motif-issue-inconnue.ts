@@ -19,14 +19,16 @@ export function motifIssueDouteuse(message: string): string {
 
 /**
  * Motifs écrits AVANT le marqueur, et qui restent en base. `Connection timeout` et `Greeting never
- * received` n'y sont pas : la connexion n'a jamais été établie.
+ * received` n'y sont pas : la connexion n'a jamais été établie. « Reached maximum number of retries
+ * after connection was closed » non plus : avec `ECONNECTION`, `classerEchecEnvoi` le dit « rien
+ * parti » ; sans ce code, le worker pose le marqueur.
  */
 const ANCIENS_MOTIFS_DOUTEUX = [
   MOTIF_ENVOI_TROP_LONG,
   "Timeout",
   "Connection closed unexpectedly",
   "Unexpected socket close",
-  "Reached maximum number of retries after connection was closed",
+  "read ECONNRESET",
 ];
 
 export function estMotifIssueDouteuse(motif: string | null): boolean {

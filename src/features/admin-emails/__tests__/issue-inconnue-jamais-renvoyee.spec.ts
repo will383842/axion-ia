@@ -53,13 +53,22 @@ import { resumerEchecsRenvoyables } from "../query";
 
 const DOUTEUX = [
   `${PREFIXE_ISSUE_INCONNUE}read ECONNRESET`,
+  `${PREFIXE_ISSUE_INCONNUE}Reached maximum number of retries after connection was closed`,
+  "read ECONNRESET",
   "Timeout",
   "Connection closed unexpectedly",
   "Unexpected socket close",
   "Envoi trop long : durée maximale dépassée",
   "Timeout | renvoi : Job purgé de la file.",
 ];
-const SURS = [null, "535 Authentication Failed", "Connection timeout", "Greeting never received"];
+const SURS = [
+  null,
+  "535 Authentication Failed",
+  "Connection timeout",
+  "Greeting never received",
+  // Coupure à l'accueil (`ECONNECTION`) : le worker la classe « rien parti », elle reste renvoyable.
+  "Reached maximum number of retries after connection was closed",
+];
 
 /** Évalue un `where` sur la seule colonne `error`, avec la logique NULL de SQL. */
 function vaut(w: unknown, error: string | null): boolean | null {
