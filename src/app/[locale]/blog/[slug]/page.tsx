@@ -55,7 +55,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -637,9 +637,28 @@ export default async function BlogArticle({ params }: Props) {
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
     const { hrefVilleComplement } = await import("../_v2027/href-ville");
-    const byline = bylineAuteurArticle(loc);
+    const {
+      auteurArticle2027,
+      photoArticle2027,
+      gabarit2027: choisirGabarit2027,
+    } = await import("../_v2027/rendu-commun");
+    // Gabarit (C30) : derrière le même drapeau que le bloc des gabarits ; éteint, aucune requête
+    // et rendu identique à avant.
+    let gabarit2027: GabaritArticle | undefined;
+    let jsonLdGabarit2027: Array<Record<string, unknown>> = [];
+    if (gabaritsV2Actifs()) {
+      const { jsonLdDuGabarit2027 } = await import("../_v2027/gabarit-presentation");
+      gabarit2027 = choisirGabarit2027(await chargerJobGabarit(view), dbBodyHtml, view.title);
+      jsonLdGabarit2027 = jsonLdDuGabarit2027(gabarit2027, {
+        html: dbBodyHtml,
+        titre: view.title,
+        pageUrl,
+        categorySlug: view.categorySlug,
+      });
+    }
     return (
       <CorpsArticle2027
+        {...(gabarit2027 ? { gabarit: gabarit2027, jsonLdGabarit: jsonLdGabarit2027 } : {})}
         titre={view.title}
         chapo={chapo}
         categorySlug={view.categorySlug}
@@ -647,30 +666,14 @@ export default async function BlogArticle({ params }: Props) {
         publieLe={view.publishedAt}
         majLe={view.updatedAt}
         lecture={view.readingTime}
-        auteur={{
-          nom: byline.nom,
-          href: byline.href,
-          role: "Fondateur d’Axion-IA.com",
-          avatarUrl: byline.avatarUrl,
-        }}
+        auteur={auteurArticle2027(loc)}
         html={dbBodyHtml}
         sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={tldrText}
         slug={slug}
         faqItems={itemsPourJsonLd(faqItemsAffiches)}
         faqSansJsonLd={faqJsonLdParLaPage}
-        photo={
-          view.featuredImage
-            ? {
-                src: view.featuredImage,
-                alt: altImageArticle(view.featuredImageAlt, view.title, loc),
-                photographerName: view.photographerName,
-                photographerUrl: view.photographerUrl,
-                largeur: view.featuredImageWidth,
-                hauteur: view.featuredImageHeight,
-              }
-            : null
-        }
+        photo={photoArticle2027(view, loc)}
         jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
         fil={[
           { nom: "Accueil", href: "/" },
@@ -736,7 +739,7 @@ export default async function BlogArticle({ params }: Props) {
     const jobGabarit = await chargerJobGabarit(view);
     return (
       <ArticleGabarit
-        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body)}
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body, view.title)}
         view={{
           ...view,
           faqItems: faqItemsAffiches,

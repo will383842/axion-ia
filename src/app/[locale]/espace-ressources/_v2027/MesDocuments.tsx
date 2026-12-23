@@ -5,6 +5,7 @@
  * SERVEUR seulement ; le bouton de déconnexion est le composant client existant.
  */
 import { Chassis } from "@/components/espace-ressources/v2027/Chassis";
+import { SceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
 import { Icone } from "@/components/espace-ressources/v2027/Icone";
 import { RessourcesLogoutButton } from "@/components/espace-ressources/RessourcesLogoutButton";
 import { buildRessourceDownloadHref } from "@/server/ressources/routes";
@@ -40,11 +41,14 @@ export function MesDocuments2027({
       pied="long"
       feuillesEnPlus={["ressources-attestation"]}
     >
-      <header className="pt">
-        <h1>
-          Mes <em>documents</em>
-        </h1>
-        {documents.length > 0 ? <p>{TEXTES_DOCUMENTS.phrase}</p> : null}
+      <header className="pt us-tete">
+        <div className="us-tete-tx">
+          <h1>
+            Mes <em>documents</em>
+          </h1>
+          {documents.length > 0 ? <p>{TEXTES_DOCUMENTS.phrase}</p> : null}
+        </div>
+        <SceneUsage nom="ressources" classe="us-scene us-scene--tete" />
       </header>
       {documents.length === 0 ? (
         <section className="etat neu">

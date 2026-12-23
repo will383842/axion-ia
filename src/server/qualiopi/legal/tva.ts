@@ -101,14 +101,14 @@ export function tauxTvaLigne(
  * ne l'empêchait**, et une facture émise fige son régime : la corriger après
  * coup suppose un avoir, pas une modification.
  *
- * ## Pourquoi le verrou est ICI, et pas aux huit lectures de config
+ * ## Où vit le verrou
  *
- * Verrouiller à la lecture demande de ne pas en oublier une, aujourd'hui **et à
- * chaque site ajouté demain**. Verrouiller à l'USAGE couvre tous les chemins
- * par construction : quelle que soit la façon dont un appelant obtient son
- * régime, il finit par passer par `tauxTvaLigne`, `computeTotauxFacture` ou
- * `mentionTva` — les trois seules portes qui transforment un régime en argent
- * ou en mention légale.
+ * Il n'est PAS dans `tauxTvaLigne` ni `computeTotauxFacture` : ces fonctions sont aussi
+ * employées pour re-rendre une pièce déjà émise, et y poser le verrou réimprimerait à 20 %
+ * une facture partie exonérée (ADR 0050 §3). Il vit au point de CRÉATION : `regimeTvaDepuisConfig`
+ * pour le régime lu depuis la configuration (devis, factures, pages qui affichent la mention),
+ * `normaliserLignesPourActivite` pour le taux de ligne. Tout nouveau site qui lit `regime_tva`
+ * doit passer par `regimeTvaDepuisConfig`.
  *
  * ## ⚠️ Comment LEVER ce verrou, le jour venu
  *
@@ -158,17 +158,15 @@ export function clampTauxLigneCreation(taux: number, tauxStandard: number): numb
 /**
  * Le régime à employer, lu depuis une valeur de configuration.
  *
- * 🔑 LA QUATRIÈME PORTE, et c'est un test existant qui l'a trouvée. Le verrou
- * posé sur les trois portes d'USAGE corrigeait les montants et la mention, mais
- * pas ce que la facture ENREGISTRE : `facturation-service` persistait le régime
- * brut de la config. Une facture serait née avec `regimeTva: "exoneration_261"`
- * ET 20 % de TVA — un enregistrement qui se contredit lui-même, exactement ce
- * qu'on refuse pour la mention imprimée.
+ * 🔑 C'est LE verrou du régime, au point de création (ADR 0050 §3) : une exonération ou une
+ * franchise saisie en configuration devient `assujetti` (`regimeTvaApplique`), une valeur absente
+ * ou inconnue donne le régime par défaut. Montants, mention imprimée et régime ENREGISTRÉ sur la
+ * pièce partent ainsi de la même valeur et ne peuvent pas se contredire.
  *
- * ⚠️ Les deux verrous sont COMPLÉMENTAIRES, aucun ne remplace l'autre :
- *  - celui-ci protège ce qui est LU et ENREGISTRÉ, aux sites qui l'emploient ;
- *  - celui des trois portes protège les chemins qui ne passeraient pas par ici,
- *    y compris ceux écrits demain par quelqu'un qui n'aura pas lu l'ADR 0050.
+ * ⚠️ Aucun autre verrou ne rattrape un oubli : `tauxTvaLigne`, `computeTotauxFacture` et
+ * `mentionTva` reproduisent le régime reçu, parce qu'ils servent aussi à re-rendre une pièce déjà
+ * émise. Tout site qui lit `regime_tva` pour créer une pièce ou afficher la mention passe donc
+ * par ici ; le taux de ligne a son propre verrou, `normaliserLignesPourActivite`.
  */
 export function regimeTvaDepuisConfig(valeur: unknown): RegimeTva {
   return isRegimeTva(valeur) ? regimeTvaApplique(valeur) : REGIME_TVA_DEFAUT;

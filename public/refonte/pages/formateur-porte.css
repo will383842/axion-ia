@@ -1,0 +1,214 @@
+/*
+ * Porte de l'espace formateur v2027. Idée visuelle : LE LIEN QUI ARRIVE (panneau mocha, trajet en trois disques, grand
+ * « 0 mot de passe »). Fichier STATIQUE ; règles sous `.p27 .fp`. Aucun hex, aucun rgb : jetons de globals.css.
+ * Téléphone : le formulaire d'abord (à portée de pouce), le trajet ensuite, en ligne.
+ */
+.p27 .fp {
+  min-height: 70vh;
+  padding-block: clamp(1.25rem, 0.6rem + 3vw, 4.5rem) var(--s-8);
+  background:
+    radial-gradient(circle at 8% 0%, var(--color-terracotta-soft), transparent 44%), var(--color-bg);
+}
+.p27 .fp-in {
+  display: grid;
+  gap: 18px;
+}
+.p27 .fp-carte {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .fp .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2.375rem, 1.2rem + 5.2vw, 4.75rem);
+  line-height: 0.98;
+}
+.p27 .fp-phrase {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fp-alerte {
+  width: 100%;
+}
+.p27 .fp-form {
+  width: 100%;
+  max-width: 520px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px var(--color-sand-deep),
+    0 26px 40px -30px var(--color-mocha);
+}
+/* Le formulaire existant, habillé à la charte sans toucher à son code. */
+.p27 .fp-form label {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-fg);
+}
+.p27 .fp-form p {
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+.p27 .fp-form input {
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-field);
+  border-radius: 18px;
+  background: var(--color-bg);
+  font: 600 1rem var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .fp-form input:focus-visible {
+  border-color: var(--color-terracotta);
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+.p27 .fp-form button {
+  min-height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1.0625rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .fp-form button:hover:not(:disabled) {
+  background: var(--color-terracotta-deep);
+}
+.p27 .fp-aide {
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+.p27 .fp-aide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Le trajet du lien */
+.p27 .fp-trajet {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 100% 0%, var(--color-mocha-soft), transparent 60%), var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fp .fp-trajet ol {
+  display: grid;
+  gap: 10px;
+}
+.p27 .fp-trajet li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.p27 .fp-disque {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-terracotta-on-mocha);
+  color: var(--color-mocha);
+  font: 800 1.125rem / 1 var(--font-sans);
+}
+.p27 .fp-etape-pic {
+  display: grid;
+  place-items: center;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .fp-etape-t {
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .fp-sans {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 2px dotted var(--color-border-on-mocha);
+}
+/* Seul le grand zéro penche (un chiffre, pas du texte courant). */
+.p27 .fp-sans b {
+  rotate: -6deg;
+  font: 800 4rem / 0.85 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .fp-sans span {
+  max-width: 12ch;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+@media (min-width: 900px) {
+  .p27 .fp-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 72px;
+  }
+  .p27 .fp-carte {
+    gap: 18px;
+  }
+  .p27 .fp-phrase {
+    font-size: 1.25rem;
+  }
+  .p27 .fp-form {
+    padding: 28px;
+  }
+  .p27 .fp-trajet {
+    gap: 26px;
+    padding: 44px 44px 36px;
+    border-radius: 44px;
+  }
+  .p27 .fp .fp-trajet ol {
+    position: relative;
+    gap: 26px;
+  }
+  /* Le fil qui relie les trois disques. */
+  .p27 .fp .fp-trajet ol::before {
+    content: "";
+    position: absolute;
+    left: 27px;
+    top: 28px;
+    bottom: 28px;
+    width: 3px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--color-terracotta-on-mocha) 0 6px,
+      transparent 6px 14px
+    );
+  }
+  .p27 .fp-trajet li {
+    position: relative;
+    gap: 18px;
+  }
+  .p27 .fp-disque {
+    width: 56px;
+    height: 56px;
+    font-size: 1.5rem;
+    box-shadow: 0 0 0 6px var(--color-mocha);
+  }
+  .p27 .fp-etape-pic .fv-pic {
+    width: 32px;
+    height: 32px;
+  }
+  .p27 .fp-etape-t {
+    font-size: 1.375rem;
+  }
+  .p27 .fp-sans b {
+    font-size: 8.5rem;
+  }
+  .p27 .fp-sans span {
+    font-size: 1.5rem;
+  }
+}

@@ -3,14 +3,14 @@
  *
  * Audit knowledge du 08/11/2026 : la liste de motifs de ce fichier était vide, donc
  * aucune fiche n'était contrôlée (import API, publication en console, seed). Une
- * fiche qui dit « Qualiopi », « Grenoble » ou vise une autre cible partait au chatbot et sur
+ * fiche qui dit « Qualiopi » ou vise une autre cible partait au chatbot et sur
  * `/connaissances`.
  *
  * Ce module ne définit AUCUN motif de la doctrine : il appelle
  * `detecterInterditsSurface` (`src/lib/contenu/interdits-publication.ts`, source
  * unique). Seul ajout propre à la base de connaissance : la cible. La doctrine
  * générale n'a pas de code « ETI » (le filtre de sujets `sujet-cible.ts` est
- * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de PME.
+ * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de TPE et de PME.
  *
  * Module PUR (ni Prisma ni Next) : utilisable par le seed, les server actions et
  * les scripts.
@@ -56,8 +56,10 @@ export function verifierDoctrineFiche(
     raison: raisonInterdit(d.code),
   }));
 
-  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne
-  // sont ni bloqués ni signalés.
+  // Le public est les TPE et PME de tous les métiers, plus associations, fédérations,
+  // groupements, collectivités et administrations. Aucun mot de taille n'est bloqué :
+  // un fait sourcé peut nommer les ETI ou de grands groupes (titre d'une étude citée,
+  // description du tissu d'un secteur) ; on garde le fait sans viser ce public.
   return out;
 }
 
@@ -65,7 +67,7 @@ export function verifierDoctrineFiche(
  * La porte de doctrine ne vaut que pour les fiches destinées au public : même critère
  * que `search-vector.ts` (confidentialité « public » ET audience public / client).
  * Une fiche interne (team / will_only, interne ou plus) peut énoncer une règle
- * (« jamais Grenoble ») sans être refusée.
+ * (« jamais Qualiopi ») sans être refusée.
  */
 export function ficheDestineeAuPublic(meta: {
   readonly audience?: string | null | undefined;

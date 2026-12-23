@@ -1,0 +1,506 @@
+/*
+ * Hub des livres v2027 (`/fr/livres`), page conçue sans maquette (accord de Will, 22/12/2026).
+ * Idée visuelle : L'ÉTAGÈRE (livres debout sur une planche, places libres en pointillés).
+ * Feuille servie comme FICHIER STATIQUE, toutes les règles sous `.p27`. Aucun hex, aucun rgb : jetons de globals.css.
+ * Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; images à dimensions réservées (CLS 0).
+ * Détails de charte : B1 (aplat brique débordant), D10 (cachet safran), D12 (pilule inclinée), D13 (soleil),
+ * D17 (ombre colorée), D20 (cadre pointillé). Inclinés : la jaquette et le cachet (2 par écran au plus).
+ */
+
+/* 1. Premier écran */
+.p27 .lvh-hero {
+  position: relative;
+  padding-block: var(--s-2) var(--s-6);
+  overflow: clip;
+  background: var(--color-bg);
+}
+.p27 .lvh-hero-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .lvh-hero-t {
+  display: contents;
+}
+.p27 .lvh-hero .p27-h--1 {
+  order: 1;
+  margin: var(--s-1) 0 0;
+  font-size: clamp(2.5rem, 1rem + 7.4vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  max-width: 11ch;
+}
+.p27 .lvh-accroche {
+  order: 2;
+  margin: 0;
+  max-width: 26ch;
+  font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-fg-soft);
+}
+.p27 .lvh-etagere {
+  order: 3;
+}
+.p27 .lvh-actions {
+  order: 4;
+}
+.p27 .lvh-actions .p27-btn {
+  width: 100%;
+}
+.p27 .lvh-reponse {
+  order: 5;
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  color: var(--color-fg-soft);
+}
+
+/* L'étagère : aplat brique, soleil, rang de livres, planche */
+.p27 .lvh-etagere {
+  position: relative;
+  margin: 0;
+  padding: 3.25rem var(--s-3) 0;
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+  isolation: isolate;
+}
+.p27 .lvh-soleil {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.p27 .lvh-soleil::before {
+  content: "";
+  position: absolute;
+  top: -24%;
+  right: -14%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--color-pep-jaune-clair) 0%,
+    var(--color-pep-safran) 42%,
+    color-mix(in srgb, var(--color-pep-braise) 70%, transparent) 62%,
+    transparent 72%
+  );
+}
+.p27 .lvh-rang {
+  display: flex;
+  align-items: flex-end;
+  gap: 4%;
+  padding-inline: 2%;
+}
+.p27 .lvh-debout {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 0 0 42%;
+  transform: rotate(-4deg);
+  transform-origin: 20% 100%;
+  border-radius: 4px 10px 10px 4px;
+  /* Tranche du livre (gauche) + ombre colorée (D17) */
+  box-shadow:
+    -6px 0 0 var(--color-sand-deep),
+    -7px 0 0 var(--color-mocha),
+    18px 26px 40px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+.p27 .lvh-debout img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px 10px 10px 2px;
+}
+.p27 .lvh-debout:focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .lvh-libre {
+  display: block;
+  flex: 1 1 0;
+  border: 3px dashed color-mix(in srgb, var(--color-mocha-fg) 70%, transparent);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+.p27 .lvh-libre--a {
+  aspect-ratio: 5 / 9.6;
+  max-width: 17%;
+}
+.p27 .lvh-libre--b {
+  aspect-ratio: 5 / 7.2;
+  max-width: 21%;
+}
+.p27 .lvh-planche {
+  display: block;
+  height: 16px;
+  margin-inline: calc(-1 * var(--s-3));
+  border-radius: 0 0 32px 32px;
+  background: var(--color-mocha);
+  box-shadow: inset 0 4px 0 var(--color-mocha-soft);
+}
+.p27 .lvh-pilule {
+  position: absolute;
+  z-index: 2;
+  top: var(--s-2);
+  left: var(--s-2);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.p27 .lvh-cachet {
+  position: absolute;
+  z-index: 2;
+  right: -6px;
+  bottom: 34px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 96px;
+  aspect-ratio: 1;
+  margin: 0;
+  border: 4px solid var(--color-mocha-fg);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(9deg);
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--color-pep-safran);
+}
+.p27 .lvh-cachet b {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.p27 .lvh-cachet span {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+@media (min-width: 600px) {
+  .p27 .lvh-actions .p27-btn {
+    width: auto;
+  }
+  .p27 .lvh-etagere {
+    max-width: 520px;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .lvh-hero {
+    padding-block: var(--s-2) var(--s-8);
+  }
+  /* L'aplat sort de la grille jusqu'au bord droit de l'écran (B1), coin bas gauche arrondi. */
+  .p27 .lvh-hero-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: var(--s-6);
+    min-height: min(640px, calc(100vh - 220px));
+  }
+  .p27 .lvh-hero-t {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .p27 .lvh-hero .p27-h--1,
+  .p27 .lvh-accroche,
+  .p27 .lvh-actions,
+  .p27 .lvh-reponse {
+    order: 0;
+    margin: 0;
+  }
+  .p27 .lvh-reponse {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .p27 .lvh-etagere {
+    order: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-width: none;
+    margin-right: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
+    margin-top: calc(-1 * var(--s-6));
+    padding: var(--s-6) var(--s-6) 0;
+    border-radius: 0 0 0 56px;
+  }
+  .p27 .lvh-rang {
+    gap: 5%;
+    padding-inline: 0 12%;
+  }
+  .p27 .lvh-debout {
+    flex-basis: 340px;
+    max-width: 50%;
+  }
+  .p27 .lvh-planche {
+    height: 22px;
+    margin-inline: calc(-1 * var(--s-6));
+    border-radius: 0 0 0 56px;
+  }
+  .p27 .lvh-pilule {
+    top: auto;
+    bottom: 56px;
+    left: -22px;
+    padding: 0.5rem 1.1rem;
+    font-size: 1rem;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+    border: 3px solid var(--color-bg);
+  }
+  .p27 .lvh-cachet {
+    right: 14%;
+    bottom: auto;
+    top: 12%;
+    width: 128px;
+  }
+  .p27 .lvh-cachet b {
+    font-size: 2.75rem;
+  }
+  .p27 .lvh-cachet span {
+    font-size: 1rem;
+  }
+}
+
+/* 2. Le catalogue */
+.p27 .lvh-liste {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lvh-carte {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--color-terracotta-deep) 55%, transparent);
+}
+.p27 .lvh-carte-l {
+  display: grid;
+  gap: var(--s-3);
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .lvh-carte-img {
+  display: block;
+  width: min(60%, 220px);
+  margin-inline: auto;
+  padding: var(--s-2);
+  border-radius: 50% 50% 20px 20px / 32% 32% 20px 20px;
+  background: linear-gradient(180deg, var(--color-pep-peche), var(--color-terracotta-soft));
+}
+.p27 .lvh-carte-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: -4px 0 0 var(--color-sand-deep);
+}
+.p27 .lvh-carte-t {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.p27 .lvh-num {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .lvh-carte-h {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.p27 .lvh-carte-s {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  line-height: 1.2;
+  color: var(--color-terracotta);
+}
+.p27 .lvh-carte-a {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .lvh-carte-c {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: var(--s-1);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .lvh-carte-c::after {
+  content: "→";
+}
+.p27 .lvh-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .lvh-themes li {
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .lvh-vide {
+  display: none;
+}
+.p27 .lvh-note {
+  margin: var(--s-3) 0 0;
+  max-width: 46ch;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 768px) {
+  .p27 .lvh-liste {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .p27 .lvh-carte {
+    padding: var(--s-4);
+  }
+  .p27 .lvh-carte-l {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .p27 .lvh-carte-img {
+    width: 100%;
+    margin-top: calc(-1 * var(--s-6));
+    transform: rotate(-3deg);
+  }
+  .p27 .lvh-themes {
+    padding-left: calc(240px + var(--s-4));
+  }
+  .p27 .lvh-vide {
+    display: block;
+    padding: var(--s-2);
+    border: 3px dashed var(--color-sand-deep);
+    border-radius: 28px;
+  }
+  .p27 .lvh-vide span {
+    display: block;
+    height: 100%;
+    border-radius: 18px;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 14px,
+      color-mix(in srgb, var(--color-sand-deep) 55%, transparent) 14px 16px
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .lvh-carte,
+  .p27 .lvh-debout {
+    transition: transform 0.25s ease;
+  }
+  .p27 .lvh-carte:hover {
+    transform: translateY(-6px);
+  }
+  .p27 .lvh-debout:hover {
+    transform: rotate(-1deg) translateY(-6px);
+  }
+}
+
+/* 3. L'auteur */
+.p27 .lvh-auteur {
+  display: grid;
+  gap: var(--s-3);
+  align-items: center;
+}
+.p27 .lvh-mono {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  border: 5px solid var(--color-mocha-fg);
+  border-radius: 50% 50% 24px 24px / 40% 40% 24px 24px;
+  background: linear-gradient(180deg, var(--color-pep-safran), var(--color-terracotta-on-mocha));
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 3rem;
+  line-height: 1;
+}
+.p27 .lvh-auteur .p27-h {
+  margin-bottom: var(--s-2);
+}
+.p27 .lvh-auteur-n {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-pep-safran);
+}
+.p27 .lvh-auteur-p {
+  margin: 0.25rem 0 0;
+  max-width: 44ch;
+  color: var(--color-mocha-fg);
+}
+.p27 .lvh-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s-1);
+  color: var(--color-mocha-fg);
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+@media (min-width: 768px) {
+  .p27 .lvh-auteur {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .p27 .lvh-mono {
+    width: 200px;
+    font-size: 4.5rem;
+    transform: rotate(-3deg);
+  }
+}
+
+/* 4. Appel final */
+.p27 .lvh-fin {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+.p27 .lvh-fin .p27-h {
+  margin: 0;
+}
+.p27 .lvh-fin-p {
+  margin: 0 0 var(--s-1);
+  max-width: 44ch;
+  font-weight: 600;
+}
+.p27 .p27-sec--peche .p27-acc {
+  color: var(--color-terracotta-deep);
+}
+@media (max-width: 599px) {
+  .p27 .lvh-fin .p27-btn {
+    width: 100%;
+  }
+}

@@ -29,7 +29,7 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
-import { IMAGES_VERSION } from "@/lib/images/cache";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -278,6 +278,13 @@ function resolveLocalizedPath(path: string, locale: Locale): string {
 export const META_DESCRIPTION_MAX = 158;
 
 /**
+ * Plafond de la méta-description d'un ARTICLE DE BLOG (`/blog/<slug>`, `ogType: "article"`).
+ * La porte qualité accepte 110 à 160 caractères ; le rendu doit donc servir ces textes
+ * INTACTS. Les autres pages gardent `META_DESCRIPTION_MAX`.
+ */
+export const META_DESCRIPTION_ARTICLE_MAX = 160;
+
+/**
  * Borne une meta description à 158 caractères (anti-troncature SERP Google).
  * Coupe au dernier mot complet sous la limite + ellipse. Perfection 2026 :
  * démontre un contrôle éditorial et évite les « … » imposés par le moteur.
@@ -367,7 +374,7 @@ export function ensureArticleMetaDescription(
   const candidates = [md, (fallbacks.excerpt ?? "").trim(), (fallbacks.directAnswer ?? "").trim()];
   const acceptable = candidates.find((c) => c.length >= META_DESCRIPTION_MIN);
   const best = acceptable ?? candidates.reduce((a, b) => (b.length > a.length ? b : a), "");
-  return best ? truncateMetaDescription(best) : md;
+  return best ? truncateMetaDescription(best, META_DESCRIPTION_ARTICLE_MAX) : md;
 }
 
 /**
@@ -507,11 +514,16 @@ export async function buildProductMetadata({
   const enNorm = normalizePath(en);
   const pathNorm = normalizePath(path);
   // Perfection 2026 — description bornée 158 car (SERP/OG/Twitter cohérents).
-  const metaDescription = truncateMetaDescription(description);
+  // Articles de blog seulement : plafond 160 (méta acceptée par la porte, servie intacte).
+  const plafondDescription =
+    ogType === "article" && /^\/blog\/[^/]+$/.test(path)
+      ? META_DESCRIPTION_ARTICLE_MAX
+      : META_DESCRIPTION_MAX;
+  const metaDescription = truncateMetaDescription(description, plafondDescription);
   // Description de l'APERÇU. Bornée elle aussi : une surcharge trop longue
   // serait tronquée par les réseaux, autant le faire proprement chez nous.
   const ogDescriptionEffective = surcharge?.ogDescription?.trim()
-    ? truncateMetaDescription(surcharge.ogDescription.trim())
+    ? truncateMetaDescription(surcharge.ogDescription.trim(), plafondDescription)
     : metaDescription;
   const languages: Record<string, string> = {
     fr: `/fr${frNorm}`,
@@ -607,13 +619,13 @@ export async function buildProductMetadata({
 export function urlCarteParDefaut(path: string): string {
   const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
   const propre = chemin.replace(/\/+$/, "");
-  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${IMAGES_VERSION}`;
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${VERSION_CARTES_PAGE}`;
 }
 
 /**
  * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
- * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne carte dynamique `/api/og` (titre,
- * accent et surtitre facultatifs), gardée pour les URL déjà émises. Source unique du calcul :
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne URL `/api/og`, dont la route ignore
+ * désormais tout paramètre et sert la carte « marque » neutre ; à éviter, toujours passer `path`. Source unique du calcul :
  * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
  * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
@@ -1661,7 +1673,7 @@ export function buildArticleJsonLd({
 }: ArticleJsonLdInput) {
   const isFr = locale === "fr";
   const url = `${SITE_URL}/${locale}${path}`;
-  const resolvedImage = image ?? `${SITE_URL}/api/og?title=${encodeURIComponent(headline)}`;
+  const resolvedImage = image ?? urlCarteParDefaut(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",

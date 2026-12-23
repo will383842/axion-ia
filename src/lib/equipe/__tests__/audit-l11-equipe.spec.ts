@@ -86,9 +86,10 @@ describe("métadonnées de /contact", () => {
 });
 
 describe("rôle accordé des cartes", () => {
-  it("« Collaboratrice » / « Collaborateur » selon l'accord", () => {
+  it("« Collaboratrice » / « Collaborateur » selon l'accord (inconnu : « Collaborateur »)", () => {
     expect(libelleRoleAccorde({ categorie: "apporteur", accord: "f" })).toBe("Collaboratrice");
     expect(libelleRoleAccorde({ categorie: "apporteur", accord: "m" })).toBe("Collaborateur");
+    expect(libelleRoleAccorde({ categorie: "apporteur", accord: "n" })).toBe("Collaborateur");
   });
 });
 

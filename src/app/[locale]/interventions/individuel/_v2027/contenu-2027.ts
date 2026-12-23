@@ -14,7 +14,11 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   objet: "coaching-individuel-ia",
   nomFil: "Individuel",
   chip: "Coaching IA · Individuel",
-  h1: { avant: "Coaching IA individuel : ", accent: "plus productif", apres: " à votre poste" },
+  h1: {
+    avant: "Coaching IA individuel\u00a0: ",
+    accent: "plus productif",
+    apres: " à votre poste",
+  },
   h1Texte: "Coaching IA individuel : plus productif à votre poste",
   appui: "Un expert, une journée, vos tâches : choisissez votre format.",
   enBref:
@@ -63,5 +67,5 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   ],
   titreMeta: "Coaching IA 1-to-1 · managers, indépendants · Axion-IA.com",
   description:
-    "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h.",
+    "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis, après un échange gratuit et sans engagement.",
 };

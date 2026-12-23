@@ -18,13 +18,18 @@
 
 import { z } from "zod";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
+import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
-import { normaliserLienInterne, retirerLiensHorsListe } from "./pages-reelles";
+import {
+  completerLiensInternes,
+  normaliserLienInterne,
+  retirerLiensHorsListe,
+} from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
 import {
   CONSIGNE_DONNEES,
@@ -46,6 +51,7 @@ import {
   type CompteurCout,
   type LectureJson,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import {
   FORMATS_OBSERVES,
   GABARITS,
@@ -66,6 +72,8 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
+/** Liens internes attendus par la porte qualité (critère B13). */
+const LIENS_INTERNES_ATTENDUS = 3;
 
 export const INTENTIONS_RECHERCHE = [
   "informational",
@@ -348,6 +356,12 @@ export interface ContextePlan365 {
   /** Angle proposé par le plan : une hypothèse éditoriale à vérifier dans les pages lues. */
   readonly angle: string | null;
   readonly longueurCible: number | null;
+  /**
+   * Gabarit du type du titre (`modele` du plan), quand il existe dans le catalogue des gabarits :
+   * IMPOSÉ par le code. La fourchette de longueur et les règles de plan viennent de lui, jamais du
+   * gabarit que le modèle aurait choisi (un comparatif ne se mesure pas avec la fourchette d'une analyse).
+   */
+  readonly gabaritImpose?: Gabarit;
   /** Chemins internes déjà préfixés par la langue (« /fr/… »), jamais /appel. */
   readonly liensInternes: ReadonlyArray<string>;
   /** Libellés de sources officielles à chercher (pas des pages lues). */
@@ -364,7 +378,20 @@ export interface ContextePlan365 {
   readonly metaTitreImpose?: string;
   /** Bloc DÉJÀ sérialisé (`serialiserSituations`, filtre public F149) ; absent si l'interrupteur est éteint. */
   readonly situations?: string;
+  /** Identifiants des réalisations du catalogue dont `situations` est tirée (traçabilité de l'apport C). */
+  readonly situationsIds?: ReadonlyArray<string>;
 }
+
+/** Vrai pour un besoin du plan 365 dont le contexte porte des situations du catalogue (matière valable). */
+export function avecSituationsCatalogue(e: EntreeStrateg): boolean {
+  return estBesoinPlan365(e.besoin) && (e.contextePlan?.situations ?? "").trim() !== "";
+}
+
+/** Consigne ajoutée quand le bloc plan-situations est fourni : une matière valable, jamais un client réel. */
+export const CONSIGNE_SITUATIONS_CATALOGUE = [
+  "Le bloc plan-situations contient des exemples TYPES du catalogue Axion-IA.com : c'est une matière VALABLE, en plus des pages lues. Réserve-la en apport de type C (angle PME française : situation type) et appuie l'angle dessus.",
+  "Ces situations restent des exemples types, étiquetés comme tels : ne les présente JAMAIS comme un client réel ni comme un témoignage, et n'invente aucun client, aucun chiffre.",
+].join("\n");
 
 /**
  * Vrai pour un besoin né du plan 365, et lui seul : origine « plan » ET référence `plan365:v1:<id>`.
@@ -510,6 +537,7 @@ export type ResultatStrateg =
 const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
+  "Avant d'écrire le brief, LIS avec l'outil web_fetch au moins 2 des pages trouvées par web_search (les plus officielles) : un résultat de recherche seul ne suffit pas. pagesLues ne cite que des pages réellement ouvertes avec web_fetch.",
   "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable.",
   "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
@@ -615,12 +643,12 @@ export const CONSIGNE_FORMES_STRATEG = [
 ].join("\n");
 
 export const SYSTEM_STRATEG = [
-  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
+  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs des TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles que le plan ne traite pas déjà ; moins si tu n'en as pas assez.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -714,9 +742,16 @@ function texteCompletDe(s: Sortie): string {
 
 export async function strategeBrief(
   e: EntreeStrateg,
-  appel: AppelModele,
+  appelBrut: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatStrateg> {
+  // C44 : appels payants comptés. Règle : UNE redemande de qualité (angle OU brief) au total, la
+  // correction JSON de la 1re lecture comptant pour la redemande de brief.
+  let nbAppels = 0;
+  const appel: AppelModele = (requete) => {
+    nbAppels += 1;
+    return appelBrut(requete);
+  };
   // Filtres sans appel : les moins chers.
   const noteSuffisante =
     !!e.noteTerrain && e.noteTerrain.trim().length >= NOTE_TERRAIN_MIN_CARACTERES;
@@ -727,6 +762,7 @@ export async function strategeBrief(
       verdict: "pas_de_matiere",
       raison: "Aucune note de terrain réelle ni constat anonymisé pour ce sujet.",
       codeRefus: "pas_de_matiere",
+      diagnostic: `refus avant tout appel : note de terrain absente ou de moins de ${NOTE_TERRAIN_MIN_CARACTERES} caractères, et besoin hors plan 365 (origine « ${e.besoin.origine} »)`,
     };
   }
   const deja = e.urlCouvrante(e.besoin.question);
@@ -740,9 +776,11 @@ export async function strategeBrief(
   }
 
   const planBesoin = estBesoinPlan365(e.besoin);
+  const avecSituations = avecSituationsCatalogue(e);
   const systemBase = [
     sansNotePlan ? `${SYSTEM_STRATEG}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM_STRATEG,
     ...(planBesoin ? [CONSIGNE_ANGLE_PLAN] : []),
+    ...(avecSituations ? [CONSIGNE_SITUATIONS_CATALOGUE] : []),
   ].join("\n\n");
   const systemComplet = avecConsignes(
     avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
@@ -752,10 +790,12 @@ export async function strategeBrief(
     system: systemComplet,
     user: construireUser(e, sansNotePlan),
     maxTokens: MAX_TOKENS_STRATEG,
+    schemaJson: schemaJsonDe(sortieSchema),
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
     maxLectures: 5,
   });
+  const appelsAvantLecture = nbAppels;
   // Trace propre à cet appel, passée par fermeture aux schémas (aucun état global).
   const traceFaqIgnorees: string[] = [];
   const traceMetier: string[] = [];
@@ -825,10 +865,13 @@ export async function strategeBrief(
 
   // Titre du plan : « pas_d_angle » n'est admis qu'avec la justification « aucune source publique
   // exploitable ». Sinon UNE relance ciblée (sans outil web, sous les plafonds de coût existants).
+  // C44 : UNE seule relance payante pour tout le rôle (angle OU brief refusé), jamais les deux.
+  let relanceFaite = false;
   if (s.verdict === "pas_d_angle" && planBesoin && s.aucuneSourcePublique !== true) {
     const lues = (reponse.sources ?? []).filter((p) => (p.texte ?? "").trim().length > 0);
     // Aucune page lue : « aucune source » est établi par le code lui-même, pas de relance payée.
     if (lues.length > 0) {
+      relanceFaite = true;
       const relance = await relancerAngle(e, systemComplet, sansNotePlan, s, lues, appel, compteur);
       if (relance !== null) {
         diagnostic += `\nrelance ciblée après pas_d_angle non justifié (raison d'origine : ${s.raison ?? "?"}) : ${
@@ -869,19 +912,125 @@ export async function strategeBrief(
       codeRefus: "intention_couverte",
     });
   }
+  const notesCode: string[] = [];
   if (sansNotePlan) {
-    // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
-    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle
-    // (jamais de fait tiré des questions du brief : cela masquerait un vrai refus).
-    if (bilan.avecTexte === 0 || (s.faitsACollecter ?? []).length === 0) {
+    // Ordre du propriétaire du 21/12 : « beaucoup moins de contrôles, seul le fond grave bloque ».
+    // On ne refuse que sans aucune source web (ni page lue, ni résultat de recherche) ou sans fait
+    // à collecter. Des résultats de recherche non lus suffisent : la vérification des faits est
+    // faite plus loin par le vérificateur. Jamais de fait tiré des questions du brief.
+    // Apport C (C44/C45) : des situations du catalogue fournies tiennent lieu de fait à collecter ;
+    // le collecteur cherche alors les faits depuis les questions du brief.
+    const nbFaits = (s.faitsACollecter ?? []).length;
+    if ((bilan.avecTexte === 0 && bilan.nonLues === 0) || (nbFaits === 0 && !avecSituations)) {
       return avec({
         verdict: "pas_de_matiere",
-        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, (s.faitsACollecter ?? []).length)}`,
+        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, nbFaits)}`,
         codeRefus: "pas_de_matiere",
       });
     }
+    if (nbFaits === 0) {
+      const questionsBrief = (s.questions ?? []).map((q) => q.question);
+      const questionsFaits = (questionsBrief.length > 0 ? questionsBrief : [e.besoin.question])
+        .slice(0, 20)
+        .map((q) => tronquerProprement(`Quelle source officielle datée répond à : ${q}`, 300));
+      s = { ...s, faitsACollecter: questionsFaits };
+      notesCode.push(
+        `faitsACollecter vide : ${questionsFaits.length} question(s) du brief confiée(s) au collecteur (situations du catalogue fournies)`,
+      );
+    }
   }
-  return avec(valider(e, s, intention, reponse.sources ?? []));
+  const premier = valider(e, s, intention, reponse.sources ?? [], notesCode);
+  const noterCode = () => {
+    const nouvelles = notesCode.splice(0);
+    const refus = nouvelles.filter((n) => n.startsWith("B07 refusé"));
+    const formes = nouvelles.filter((n) => !n.startsWith("B07 refusé"));
+    for (const r of refus) diagnostic += `\n${r}`;
+    if (formes.length > 0) {
+      diagnostic += `\nforme corrigée par le code (aucun abandon) : ${formes.join(" | ")}`;
+    }
+  };
+  noterCode();
+  // Brief incomplet ou refusé par le schéma : UNE seule redemande au stratège, avec la liste des
+  // problèmes, sous les plafonds de coût (un plafond atteint ou une erreur d'appel garde le refus).
+  // La réparation JSON de la 1re lecture (appel de plus) compte : pas de redemande de brief ensuite.
+  const reparationJsonFaite = nbAppels > appelsAvantLecture;
+  if (
+    !relanceFaite &&
+    !reparationJsonFaite &&
+    premier.verdict === "brief_invalide" &&
+    premier.problemes.some(
+      (p) => p === "champs_manquants" || p === "brief_schema" || p === "h2_nombre",
+    )
+  ) {
+    const relu = await redemanderBrief(
+      e,
+      systemComplet,
+      sansNotePlan,
+      schemaLecture,
+      premier.problemes,
+      reponse.texte,
+      appel,
+      compteur,
+    );
+    if (relu !== null && relu.ok && relu.valeur.verdict === "brief") {
+      const intentionRelue = relu.valeur.intention ?? intention;
+      if (intentionRelue === "informational" || intentionRelue === "commercial_investigation") {
+        diagnostic += `\nbrief redemandé une fois (problèmes : ${premier.problemes.join(", ")})`;
+        const reponseRelue = valider(
+          e,
+          relu.valeur,
+          intentionRelue,
+          reponse.sources ?? [],
+          notesCode,
+        );
+        noterCode();
+        return avec(reponseRelue);
+      }
+    }
+    diagnostic += `\nbrief redemandé une fois sans résultat utilisable (problèmes : ${premier.problemes.join(", ")})`;
+  }
+  return avec(premier);
+}
+
+export const CONSIGNE_REDEMANDE_BRIEF =
+  "REDEMANDE : ton brief précédent a été refusé par le code pour une raison de FORME (liste dans le bloc problemes-du-code). Rends le brief COMPLET et conforme au schéma, en gardant le même fond. Tu n'as plus d'outil web.";
+
+/** UNE redemande bornée : mêmes plafonds de coût que tout rôle, jamais d'outil web. */
+async function redemanderBrief(
+  e: EntreeStrateg,
+  system: string,
+  sansNote: boolean,
+  schema: ReturnType<typeof creerSortieSchema>,
+  problemes: ReadonlyArray<string>,
+  texteAvant: string,
+  appel: AppelModele,
+  compteur: CompteurCout,
+): Promise<LectureJson<Sortie> | null> {
+  try {
+    const reponse = await appelerRole(appel, compteur, "strateg", {
+      system: `${system}\n\n${CONSIGNE_REDEMANDE_BRIEF}`,
+      user: [
+        construireUser(e, sansNote),
+        encadrerDonnees(
+          "problemes-du-code",
+          problemes
+            .map((p) =>
+              p === "h2_nombre"
+                ? `h2_nombre (le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2)`
+                : p,
+            )
+            .join(", "),
+        ),
+        encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
+      ].join("\n\n"),
+      maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(schema),
+    });
+    return lireJson(reponse.texte, schema, { preparer: normaliserFormeSortie });
+  } catch (err) {
+    if (estAnnulationJob(err)) throw err;
+    return null;
+  }
 }
 
 /** Bilan séparé des lectures de pages d'une réponse : jamais une seule raison fourre-tout. */
@@ -954,6 +1103,7 @@ async function relancerAngle(
           ),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(sortieSchema),
     });
   } catch (err) {
     if (estAnnulationJob(err)) throw err;
@@ -969,6 +1119,8 @@ function valider(
   sortieBrute: Sortie,
   intention: "informational" | "commercial_investigation",
   sourcesLues: ReadonlyArray<{ url: string; texte?: string }>,
+  /** Corrections de forme faites par le code et raisons détaillées d'un refus : versées au diagnostic. */
+  notes: string[] = [],
 ): ResultatStrateg {
   const problemes: string[] = [];
   const invalide = (raison: string): ResultatStrateg => ({
@@ -994,7 +1146,14 @@ function valider(
         }),
       );
     }
-    s = { ...sortieBrute, liensInternes: gardes };
+    // B13 en exige 3 : le plan en donne parfois moins (dont la page d'offre, qui est un appel à
+    // l'action). On complète depuis les pages réelles autorisées, jamais depuis un lien interdit.
+    const complets = completerLiensInternes(
+      gardes,
+      [...(e.contextePlan?.liensInternes ?? []), ...e.pagesReelles!],
+      e.hotesSite,
+    );
+    s = { ...sortieBrute, liensInternes: complets };
   } else if (sortieBrute.liensInternes !== undefined) {
     // Sans liste : un lien absolu du MÊME site est ramené à « /fr/… » au lieu de rendre le brief
     // invalide ; tout autre lien est laissé tel quel (refusé plus bas, comme avant).
@@ -1025,7 +1184,8 @@ function valider(
     problemes.push("champs_manquants");
     return invalide("Brief incomplet : champs obligatoires absents.");
   }
-  const gabarit = s.gabaritCible as Gabarit;
+  const gabaritImpose = e.contextePlan?.gabaritImpose;
+  let gabarit: Gabarit = gabaritImpose ?? (s.gabaritCible as Gabarit);
   // Mot-clé du plan : imposé par le code. Les règles SEO qui en découlent sont des AVERTISSEMENTS :
   // un brief refusé = un contenu payé abandonné.
   const motCleImpose = e.contextePlan?.motCle?.trim() || null;
@@ -1034,11 +1194,20 @@ function valider(
   const h1 = s.h1 as string;
   const plan = s.planHn!;
 
-  // Règles de marque, par le code.
-  if ((s.liensInternes ?? []).some((l) => !/^\/fr(\/|$)/.test(l) || hrefInterdit(l))) {
-    problemes.push("lien_interne_invalide");
-    return invalide("Lien interne invalide : chemin /fr/… attendu, jamais /appel.");
+  // FORME : un lien interne fautif (hors /fr/…, ou vers /appel ou une réservation) est RETIRÉ avec un
+  // avertissement ; un lien vers /appel ou une réservation n'est jamais gardé.
+  if (s.liensInternes !== undefined) {
+    const gardesLiens = s.liensInternes.filter((l) => /^\/fr(\/|$)/.test(l) && !hrefInterdit(l));
+    if (gardesLiens.length < s.liensInternes.length) {
+      avertissements.push("lien_interne_invalide");
+      if (gardesLiens.length < LIENS_INTERNES_ATTENDUS)
+        avertissements.push(
+          `liens_internes_sous_le_minimum (${gardesLiens.length} gardé(s) sur ${LIENS_INTERNES_ATTENDUS} attendus)`,
+        );
+      s = { ...s, liensInternes: gardesLiens };
+    }
   }
+  // FOND : règles de marque, par le code.
   const marque = verifierReglesMarque(texteCompletDe(s));
   if (marque.length > 0) {
     problemes.push(...marque.map((m) => `marque_${m}`));
@@ -1058,10 +1227,6 @@ function valider(
   pagesLues.sort((a, b) => Number(b.mots > 0) - Number(a.mots > 0));
   if (pagesLues.length > 5) pagesLues.length = 5;
   const dominant = formatDominant(pagesLues);
-  const regles = GABARITS_REGLES[gabarit];
-  const compatible =
-    dominant === "mixte" || (regles.formatsCompatibles as ReadonlyArray<string>).includes(dominant);
-  if (!compatible && !s.ecartFormat) problemes.push("ecart_format_non_justifie");
 
   // Questions : jamais sans origine réelle.
   const questionsEcartees: Array<{ question: string; motif: string }> = [];
@@ -1101,13 +1266,28 @@ function valider(
       principale = gardees.length - 1;
     }
   }
+  // Inatteignable (la question du besoin est rattachée plus haut) ; gardé comme garde-fou de FOND.
   if (gardees.length === 0 || principale < 0) problemes.push("question_principale_absente");
 
   // Plan : réindexation, titres, couverture (L-4).
+  // FORME : une référence de H2 inconnue passe à null (avertissement).
+  // FOND de la porte de publication : un nombre de H2 hors de ses bornes ferait retenir l'article payé.
+  // Refus (ou redemande unique) ; jamais de coupe automatique du plan.
+  const nbH2HorsBornes = plan.length < H2_MIN || plan.length > H2_MAX;
+  if (nbH2HorsBornes) problemes.push("h2_nombre");
   const planRemappe = plan.map((p) => ({
     ...p,
     question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
   }));
+  for (const p of plan) {
+    if (
+      p.question !== null &&
+      !ancienVersNouveau.has(p.question) &&
+      p.question >= (s.questions ?? []).length
+    ) {
+      avertissements.push("question_inconnue");
+    }
+  }
   const faqPrevue = (s.faqPrevue ?? [])
     .map((i) => ancienVersNouveau.get(i))
     .filter((i): i is number => i !== undefined);
@@ -1115,24 +1295,41 @@ function valider(
     ...planRemappe.map((p) => p.question).filter((q): q is number => q !== null),
     ...faqPrevue,
   ]);
+  // FORME : une question non couverte est ajoutée à la FAQ prévue (avertissement).
   gardees.forEach((_, i) => {
-    if (i !== principale && !couvertes.has(i)) problemes.push("question_non_couverte");
+    if (i !== principale && !couvertes.has(i)) {
+      faqPrevue.push(i);
+      avertissements.push("question_non_couverte");
+    }
   });
-  for (const p of planRemappe) {
-    if (p.question !== null && p.question >= gardees.length) problemes.push("question_inconnue");
-  }
+  // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.
   if (gabarit === "faq" && gardees.length - 1 < QUESTIONS_FAQ_MIN) {
-    problemes.push("faq_questions_insuffisantes");
+    // Bascule permise seulement si le plan a déjà le minimum de H2 de la porte (sinon h2_nombre).
+    if (gabaritImpose === undefined && plan.length >= H2_MIN) gabarit = "guide";
+    avertissements.push("faq_questions_insuffisantes");
   }
 
+  // FORME : format des pages lues différent de celui du gabarit. Avertissement ; la justification du
+  // modèle est gardée, sinon le code en écrit une.
+  const regles = GABARITS_REGLES[gabarit];
+  const compatible =
+    dominant === "mixte" || (regles.formatsCompatibles as ReadonlyArray<string>).includes(dominant);
+  let ecartFormat: string | null = s.ecartFormat ?? null;
+  if (!compatible && !ecartFormat) {
+    avertissements.push("ecart_format_non_justifie");
+    ecartFormat =
+      gabaritImpose !== undefined
+        ? `Format du gabarit imposé par le plan ; pages lues au format ${dominant}`
+        : `Gabarit « ${gabarit} » retenu ; pages lues au format ${dominant}`;
+  }
+
+  // Titres : « Axion-IA » seul ou « | » dans le H1 est une règle de MARQUE (bloquante). Les autres
+  // problèmes avertissent ; h2_nombre n'avertit ici que dans les bornes de la porte (préférence du gabarit).
   const titres: ProblemeTitre[] = verifierTitres({ h1, motCle, plan: planRemappe, gabarit });
-  if (motCleImpose === null) problemes.push(...titres);
-  else {
-    // Mot-clé imposé : ces deux règles n'ont plus de fautif côté modèle, elles avertissent.
-    for (const t of titres) {
-      if (t === "h1_sans_mot_cle" || t === "motcle_exact_trop_present") avertissements.push(t);
-      else problemes.push(t);
-    }
+  for (const t of titres) {
+    if (t === "h1_marque_ou_separateur") problemes.push(t);
+    else if (t !== "h2_nombre" || (plan.length >= H2_MIN && plan.length <= H2_MAX))
+      avertissements.push(t);
   }
   const motsCle = new Set(motsSignificatifs(motCle));
   if (
@@ -1156,11 +1353,30 @@ function valider(
   if (secondaires.length < 3) avertissements.push("secondaires_insuffisants");
 
   // Apports originaux (B07), réservés dès le brief.
-  const apports = (s.apportsReserves ?? []).filter(
-    (a) => a.type !== "D" || e.donneePropreDisponible,
-  );
+  const apports: Array<{ type: (typeof TYPES_APPORT)[number]; description: string }> = (
+    s.apportsReserves ?? []
+  ).filter((a) => a.type !== "D" || e.donneePropreDisponible);
+  // Plan 365 avec situations du catalogue : elles comptent comme un apport original de type C (angle PME
+  // française, exemple type étiqueté, jamais un client réel). Le modèle n'en a pas réservé : le code l'ajoute.
+  const situations = avecSituationsCatalogue(e);
+  if (situations && !apports.some((a) => a.type === "C")) {
+    const ids = e.contextePlan?.situationsIds ?? [];
+    apports.push({
+      type: "C",
+      description: tronquerProprement(
+        `Situations types du catalogue Axion-IA.com : ${ids.length > 0 ? ids.join(", ") : "catalogue"}`,
+        300,
+      ),
+    });
+    notes.push("apport C ajouté (situations types du catalogue)");
+    avertissements.push("apport_c_situations_catalogue_ajoute");
+  }
   const types = new Set(apports.map((a) => a.type));
   if (types.size < 2 || (!types.has("B") && !types.has("C"))) {
+    const avecTexte = sourcesLues.filter((p) => (p.texte ?? "").trim().length > 0).length;
+    notes.push(
+      `B07 refusé : apports reçus ${apports.length > 0 ? apports.map((a) => a.type).join(", ") : "aucun"} (${types.size} type(s) distinct(s)) ; pages lues avec texte : ${avecTexte} ; faits à collecter : ${(s.faitsACollecter ?? []).length} ; situations du catalogue : ${situations ? "oui" : "non"}`,
+    );
     return {
       verdict: "pas_de_matiere",
       raison:
@@ -1173,16 +1389,29 @@ function valider(
   const appelAction = s.appelAction ?? "diagnostic";
 
   // Longueur.
-  const fourchette = calculerFourchetteMots({
+  const calculee = calculerFourchetteMots({
     gabarit,
     pagesLues,
     nbH2: planRemappe.length,
     nbQuestions: gardees.length - 1,
   });
-  if (!fourchette.ok) problemes.push(fourchette.raison);
+  // Fourchette impossible (plan trop long pour le gabarit) : jamais de repli, dont le maximum pourrait
+  // passer sous le plancher du plan. Trop de H2 = h2_nombre (déjà levé) ; sinon refus.
+  if (!calculee.ok) {
+    problemes.push(nbH2HorsBornes ? "h2_nombre" : "fourchette_impossible");
+    return invalide(
+      nbH2HorsBornes
+        ? `Brief refusé par le code : le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+        : `Brief refusé par le code : ${calculee.raison}.`,
+    );
+  }
+  const fourchette = calculee;
 
-  if (problemes.length > 0 || !fourchette.ok) {
-    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.`);
+  if (problemes.length > 0) {
+    const h2 = problemes.includes("h2_nombre")
+      ? ` Le plan doit avoir entre ${H2_MIN} et ${H2_MAX} H2 (${plan.length} reçus).`
+      : "";
+    return invalide(`Brief refusé par le code : ${[...new Set(problemes)].join(", ")}.${h2}`);
   }
 
   const intentionBrief: Brief["intention"] =
@@ -1223,7 +1452,7 @@ function valider(
     lacunesConcurrents: s.lacunesConcurrents ?? [],
     pagesLues,
     formatDominant: dominant,
-    ecartFormat: s.ecartFormat ?? null,
+    ecartFormat,
     questionPrincipale: principale,
     questionsEcartees,
     faitsACollecter: s.faitsACollecter ?? [],

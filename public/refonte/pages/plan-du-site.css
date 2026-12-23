@@ -612,3 +612,48 @@
   padding-block: 11px;
   margin-block: -11px;
 }
+
+/* ───── Finition (22/12/2026) ───── */
+/* Débordement au téléphone (442 px de large à 390 et 360 px) : la colonne implicite de la grille prenait la largeur
+   de la rangée de pastilles, qui ne revient pas à la ligne. Colonne bornée : la rangée défile, la page non. */
+.p27 .pd-tx {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .pd-sauts {
+  max-width: 100%;
+  min-width: 0;
+}
+/* Titre : quatre lignes à l'ordinateur (335 px de haut). Deux ou trois, équilibrées. */
+.p27 .pd-hero .p27-h--1 {
+  max-width: 16ch;
+  font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.p27 .pd-intro {
+  max-width: 36rem;
+  text-wrap: pretty;
+}
+.p27 .pd-champ input:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .pd-ok {
+  flex: none;
+}
+.p27 .pd-ok:focus-visible,
+.p27 .pd-sauts a:focus-visible {
+  outline: 3px solid var(--color-terracotta-deep);
+  outline-offset: 3px;
+}
+.p27 .pd-sauts a:hover {
+  border-color: var(--color-terracotta);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .pd-sauts a,
+  .p27 .pd-ok {
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+}

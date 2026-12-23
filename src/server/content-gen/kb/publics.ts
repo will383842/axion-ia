@@ -1,9 +1,11 @@
 /**
  * Fiches de PUBLIC des rédacteurs automatiques (derrière `CONTENU_GUIDE_CONVICTION_V1`).
  *
- * 32 publics, tous ouverts, sans ordre de priorité : TPE, PME, ETI, grands groupes,
- * administrations et services de l'État, collectivités, hôpitaux, enseignement et recherche
- * publics, mais aussi les fonctions (DRH, DSI, DAF…) et les prescripteurs. Chaque contenu
+ * 32 publics, tous ouverts, sans ordre de priorité : TPE et PME de tous les métiers,
+ * associations, fédérations, administrations, collectivités, hôpitaux, enseignement et recherche
+ * publics, mais aussi les fonctions (DRH, DSI, DAF…) et les prescripteurs. Depuis le 22/12, les
+ * fiches « ETI » et « grand groupe » restent en place (identifiants stables) mais ne sont plus
+ * choisies par défaut : voir `public-du-job.ts`. Chaque contenu
  * parle à UN public précis, avec ses mots, et à UN secteur (cf. `sector-pain-matrix.ts`).
  *
  * Données PUBLIABLES : vouvoiement, aucun chiffre, aucun montant, aucune fiche qui ferme
@@ -507,7 +509,7 @@ export const PUBLICS: readonly PublicCible[] = [
     accroches: [
       "Un site, une journée, un plan d'action : commencer là où c'est le plus utile, avant le projet groupe.",
       "Vos équipes testent déjà l'IA chacune de leur côté : des règles communes, écrites avec elles, sur leurs propres dossiers.",
-      "La direction métier garde la main : l'outil prépare, l'équipe valide.",
+      "La direction métier garde la main : rien ne part sans l'accord de l'équipe.",
     ],
   },
   {
@@ -520,7 +522,7 @@ export const PUBLICS: readonly PublicCible[] = [
       "Les marchés publics, ce n'est pas votre cas. → C'est un sujet à part, rien n'est promis sur un appel d'offres ; la prestation se décrit au devis, à prix affiché.",
       "Nos données sont sensibles ou protégées. → Aucune donnée sensible ne va dans un outil grand public ; on travaille d'abord sur des documents non sensibles et sur vos règles ; le choix des outils et de leur hébergement reste le vôtre et celui de votre responsable de la sécurité.",
       "Souveraineté : où vont les données ? → Aucun hébergement ni aucune qualification n'est promis ; la journée n'impose aucun outil.",
-      "Les agents vont-ils être remplacés ? → L'outil prépare, l'agent décide et signe ; aucune suppression de poste n'est promise ni évoquée.",
+      "Les agents vont-ils être remplacés ? → L'agent décide et signe ; aucune suppression de poste n'est promise ni évoquée.",
       "Notre administration a déjà une doctrine ou une charte. → On part d'elle et on l'écrit avec vos agents, sans la remplacer.",
     ],
     aEviter: [
@@ -543,7 +545,7 @@ export const PUBLICS: readonly PublicCible[] = [
       "Une secrétaire de mairie seule ou un service de dix agents reprennent du temps sur le courrier, les comptes rendus et les dossiers répétés ; le service garde la décision et le lien avec l'usager.",
     objections: [
       "Je suis seule à la mairie, je n'ai pas le temps. → Une journée sur place, sur vos propres dossiers.",
-      "Les administrés éloignés du numérique. → L'outil prépare, l'agent garde le contact.",
+      "Les administrés éloignés du numérique. → L'agent garde le contact.",
       "Le conseil ne validera pas. → La charte d'usage s'écrit avec les agents, vous la présentez.",
     ],
     aEviter: [
@@ -589,7 +591,7 @@ export const PUBLICS: readonly PublicCible[] = [
     objections: [
       "Triche et intégrité académique. → Ce n'est pas le sujet de la journée : elle vise les tâches de l'établissement ; la doctrine d'usage des étudiants reste la vôtre.",
       "Propriété intellectuelle et données de recherche confidentielles. → Aucune donnée de recherche sensible dans un outil grand public ; règles écrites avec les équipes.",
-      "Liberté pédagogique et académique. → L'outil prépare, l'enseignant garde le contenu.",
+      "Liberté pédagogique et académique. → L'enseignant garde le contenu.",
       "Nos étudiants en savent plus que nous. → Partir de leurs tâches, pas d'un cours général.",
     ],
     aEviter: [

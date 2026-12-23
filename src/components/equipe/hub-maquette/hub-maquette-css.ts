@@ -1000,9 +1000,6 @@ export const CSS_HUB = `.hubm {
   border-radius: 999px;
   padding: 0.12rem 0.7rem;
 }
-.hubm .bulle2 {
-  display: none;
-}
 .hubm .reu svg path {
   fill: url(#hm-fd);
   stroke: var(--color-paper);
@@ -1132,30 +1129,8 @@ export const CSS_HUB = `.hubm {
     right: auto;
     left: auto;
   }
-  .hubm .cluster,
-  .hubm .pt.ly,
-  .hubm .lyl {
+  .hubm .cluster {
     display: none;
-  }
-  .hubm .bulle2 {
-    display: grid;
-    position: absolute;
-    left: 63.89%;
-    top: 53.3%;
-    width: 44px;
-    height: 44px;
-    translate: -50% -50%;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--color-paper);
-    font-weight: 800;
-    font-size: 1.1rem;
-    border: 3px solid var(--ivory);
-    text-decoration: none;
-    box-shadow:
-      0 0 0 2px var(--ink),
-      0 6px 12px -4px rgba(0, 0, 0, 0.6);
   }
   .hubm .tip {
     display: block;
@@ -3030,7 +3005,7 @@ export const CSS_HUB = `.hubm {
   background: rgba(20, 16, 14, 0.88);
   color: var(--ivory);
   font-weight: 800;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.1;
   padding: 1px 5px;
   border-radius: 999px;
@@ -3111,7 +3086,7 @@ export const CSS_HUB = `.hubm {
     left: auto;
   }
 }
-.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl, .bulle2) {
+.hubm .carte-sec:not(:has([data-f="tous"]:checked)) :is(.cluster, .lyl) {
   display: none;
 }
 .hubm .carte-sec:has([data-f="spec"]:checked) .pt.ly:not([data-role="spec"]),
@@ -3749,8 +3724,8 @@ export const CSS_HUB = `.hubm {
   display: none;
 }
 @media (hover: none) {
-  .hubm .pt .dot.souris,
-  .hubm .pt .siege-dot.souris {
+  /* Le lien ne cède sa place au bouton que si la petite fiche existe : un point ne disparaît jamais. */
+  .hubm .pt[data-fiche] .souris {
     display: none;
   }
   .hubm .pt .tact {

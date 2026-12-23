@@ -22,12 +22,14 @@ import {
   appelerRole,
   encadrerDonnees,
   diagnosticDe,
+  lireJson,
   lireJsonAvecUneCorrection,
   PlafondAtteintError,
   listeFermee,
   type AppelModele,
   type CompteurCout,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
 
@@ -123,7 +125,7 @@ export interface ResultatCollecte {
 }
 
 export const SYSTEM_COLLECTEUR = [
-  "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (toute organisation, sans priorité).",
+  "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
@@ -175,9 +177,15 @@ function hoteDe(url: string): string {
 
 export async function collecterFaits(
   entree: EntreeCollecte,
-  appel: AppelModele,
+  appelBrut: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatCollecte> {
+  // C44 : au plus UNE relance payante pour tout le rôle (correction du JSON OU relance du dossier).
+  let appelsFaits = 0;
+  const appel: AppelModele = (requete) => {
+    appelsFaits += 1;
+    return appelBrut(requete);
+  };
   const reponse = await appelerRole(appel, compteur, "collecteur", {
     system: SYSTEM_COLLECTEUR,
     user: construireUser(entree),
@@ -185,6 +193,7 @@ export async function collecterFaits(
     outils: ["web_search", "web_fetch"],
     maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
     maxLectures: MAX_LECTURES_COLLECTE,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
 
   const lu = await lireJsonAvecUneCorrection(
@@ -238,11 +247,20 @@ export async function collecterFaits(
     }
   };
   retenir(lu.valeur.faits);
+  // Faits retirés par le code d'E/S (url non renvoyée par la lecture) : écartés avec un motif, pas en silence.
+  const noterRetires = (r: { retiresUrlNonLue?: ReadonlyArray<{ enonce: string }> }) => {
+    for (const x of r.retiresUrlNonLue ?? []) {
+      if (!ecartes.some((e) => e.enonce === x.enonce)) {
+        ecartes.push({ enonce: x.enonce, raison: "url_non_lue" });
+      }
+    }
+  };
+  noterRetires(reponse);
 
   let raisonDossier = verifierDossier(faits, entree);
   // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
   // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
-  if (raisonDossier !== null) {
+  if (raisonDossier !== null && appelsFaits < 2) {
     try {
       const relance = await appelerRole(appel, compteur, "collecteur", {
         system: SYSTEM_COLLECTEUR,
@@ -259,16 +277,12 @@ export async function collecterFaits(
         outils: ["web_search", "web_fetch"],
         maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
         maxLectures: MAX_LECTURES_COLLECTE,
+        schemaJson: schemaJsonDe(sortieSchema),
       });
       noterPages(relance);
-      const lue = await lireJsonAvecUneCorrection(
-        appel,
-        compteur,
-        "collecteur",
-        relance,
-        sortieSchema,
-        MAX_TOKENS_COLLECTEUR,
-      );
+      noterRetires(relance);
+      // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).
+      const lue = lireJson(relance.texte, sortieSchema);
       if (lue.ok) retenir(lue.valeur.faits);
     } catch (e) {
       // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.

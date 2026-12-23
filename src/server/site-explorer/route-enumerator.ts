@@ -57,7 +57,6 @@ import {
 
 import type { SiteRouteType } from "../../../prisma/generated/client";
 import type { ArticleIndexationTier } from "./indexability";
-import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LOCALE = "fr";
@@ -219,27 +218,14 @@ async function enumCaseStudiesDb(): Promise<EnumeratedRoute[]> {
     );
 }
 
-export async function enumGallery(): Promise<EnumeratedRoute[]> {
+async function enumGallery(): Promise<EnumeratedRoute[]> {
   const items = await prisma.imageAssetTranslation.findMany({
     where: { languageCode: "fr", isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
-    select: {
-      slug: true,
-      imageId: true,
-      image: {
-        select: { slug: true, filePath: true, translations: { select: { slug: true } } },
-      },
-    },
+    select: { slug: true, imageId: true },
   });
   const out: EnumeratedRoute[] = [];
   for (const t of items) {
     if (!t.slug) continue;
-    // Photo du fondateur hors Google : la route /telecharger répond 404 (voulu), on ne l'énumère pas.
-    const horsGoogle = imageEstPhotoFondateurHorsGoogle({
-      slug: t.slug,
-      slugCanonique: t.image?.slug,
-      filePath: t.image?.filePath,
-      translations: t.image?.translations,
-    });
     out.push(
       dbRoute(`/fr/galerie/[slug]`, t.slug, {
         source: "prisma:image_assets",
@@ -247,7 +233,6 @@ export async function enumGallery(): Promise<EnumeratedRoute[]> {
         sourceDbId: t.imageId,
       }),
     );
-    if (horsGoogle) continue;
     out.push(
       dbRoute(`/fr/galerie/[slug]/telecharger`, t.slug, {
         source: "prisma:image_assets",

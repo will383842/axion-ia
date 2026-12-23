@@ -26,11 +26,11 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
-import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { imageEstUnLogo } from "@/content/galerie/classement";
 import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
 import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
-import { xmpBanque } from "@/server/image-bank/xmp-banque";
+import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
@@ -96,19 +96,6 @@ export async function GET(
     return NextResponse.json({ error: "Image not found" }, { status: 404 });
   }
 
-  // Photos du fondateur cachées de Google : aucun téléchargement (décision du 21/12/2026).
-  // Même réponse qu'une image absente, avant toute lecture de fichier, tout compteur ou tout journal.
-  if (
-    imageEstPhotoFondateurHorsGoogle({
-      slug,
-      slugCanonique: image.slug,
-      filePath: image.filePath,
-      translations: image.translations,
-    })
-  ) {
-    return NextResponse.json({ error: "Image not found" }, { status: 404 });
-  }
-
   // ── Résolution du fichier selon le type de stockage ─────────────────────────
   const isSlugBased = image.filePath && !image.filePath.startsWith("/image-bank");
 
@@ -162,21 +149,24 @@ export async function GET(
   if (format === "jpeg" || format === "jpg") {
     const sharp = (await import("sharp")).default;
     let jpeg = sharp(buffer).jpeg({ quality: 92 });
-    // Image à droits réservés : le JPG garde ses métadonnées de droits (XMP). Sans cela,
-    // la conversion les efface et le fichier circule sans mention.
-    if (estSousDroitsReserves(image)) {
+    // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
+    // conversion les efface et le fichier circule sans mention ni licence.
+    {
+      const reserve = estSousDroitsReserves(image);
       const xmpSource = (await sharp(buffer).metadata()).xmp;
       const titulaire = resolveCreditHolder(image.copyrightHolder);
+      const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+      const licence = (image.licenseType ?? DEFAULT_LICENSE_TYPE)
+        .toUpperCase()
+        .replace("CC-BY-4.0", "CC BY 4.0");
       const xmp = xmpSource
         ? xmpSource.toString("utf8")
         : xmpBanque({
             creditText: titulaire,
-            copyrightNotice: mentionDroitsReserves(
-              titulaire,
-              (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear(),
-              "fr",
-            ),
-            droitsReserves: true,
+            copyrightNotice: reserve
+              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr")
+              : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
+            ...(reserve ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
             ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
           });
       jpeg = jpeg.withXmp(xmp);

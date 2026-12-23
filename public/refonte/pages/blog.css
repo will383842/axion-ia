@@ -1033,3 +1033,40 @@
 .p27 .bl-pg-sep {
   padding: 0 var(--s-1);
 }
+
+/* État vide d'une liste d'articles (page, rubrique, facette, hub) : encart posé, jamais un paragraphe nu. */
+.p27 .bl-vide {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  max-width: 640px;
+  margin: var(--s-4) 0 0;
+  padding: 32px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 24px;
+  background: var(--color-paper);
+}
+.p27 .bl-vide-t {
+  margin: 0;
+  font: 800 1.375rem/1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.p27 .bl-vide-p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+.p27 .bl-vide .bl-plus {
+  margin: var(--s-2) 0 0;
+}
+@media (max-width: 767px) {
+  .p27 .bl-vide {
+    padding: var(--s-4) 16px;
+    border-radius: 20px;
+  }
+  .p27 .bl-pages ul {
+    justify-content: center;
+  }
+}

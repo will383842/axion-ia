@@ -10,6 +10,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { Fragment, type ReactNode } from "react";
 
 import { BarreGuideCollante } from "@/components/guide-ia/BarreGuideCollante";
@@ -331,7 +332,7 @@ export function CorpsGuideIa2027() {
                   Pour qui, <Acc>pour quoi faire</Acc>
                 </>
               }
-              appui="Quatre parcours, selon votre taille."
+              appui="Deux parcours, selon votre taille."
             />
             <ul
               className="g-pro m-car"
@@ -461,13 +462,11 @@ export function CorpsGuideIa2027() {
             ) : null}
             <p className="k-maj">
               Page mise à jour le{" "}
-              <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>. Guide :
-              édition de septembre 2026.
+              <time dateTime={DATE_MAJ_ISO.slice(0, 10)}>{dateLisible(DATE_MAJ_ISO)}</time>.
             </p>
             <p className="k-ia">
               <strong>Contenu rédigé avec l’aide de l’IA</strong>
-              Contrôlé automatiquement avant publication, conformément à l’article 50 du règlement
-              européen sur l’IA.{" "}
+              Contrôlé automatiquement avant publication.{" "}
               <Link href="/fr/transparence" prefetch={false}>
                 Transparence IA
               </Link>{" "}
@@ -502,21 +501,21 @@ export function CorpsGuideIa2027() {
               <article className="b">
                 <h3>{SUITE.appel.titre}</h3>
                 <p>{SUITE.appel.texte}</p>
-                <Link className="lien-fl" href="/fr/appel?depuis=guide-ia" prefetch={false}>
+                <Link
+                  className={`lien-fl ${classeEvenementAppel("guide-ia")}`}
+                  href="/fr/appel"
+                  prefetch={false}
+                >
                   Réserver un appel <Icone nom="fleche" />
                 </Link>
               </article>
             </div>
-            <p style={{ marginTop: "var(--s-5)" }}>
+            {/* Liens alignés à gauche, sur une ligne ou empilés (`.g-liens`) : la marge en ligne décalait le second au téléphone. */}
+            <p className="g-liens">
               {SUITE.liens.map((l, i) => (
                 <Fragment key={l.href}>
                   {i > 0 ? " " : null}
-                  <Link
-                    className="lien-fl"
-                    style={i > 0 ? { marginLeft: 20 } : undefined}
-                    href={`/fr${l.href}`}
-                    prefetch={false}
-                  >
+                  <Link className="lien-fl" href={`/fr${l.href}`} prefetch={false}>
                     {l.libelle} <Icone nom="fleche" />
                   </Link>
                 </Fragment>

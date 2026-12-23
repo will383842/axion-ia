@@ -1,0 +1,336 @@
+/*
+ * « Dossier apporteur d'affaires » v2027 : chronomètre, « 3 min », étapes, chiffres. Feuille STATIQUE, sous `.p27`,
+ * jetons de globals.css, aucun hex, aucun rgba. Chargée après `candidature-formulaire.css` (feuille, repères, formes).
+ */
+.p27 .ado.cfo-zone {
+  background:
+    radial-gradient(
+      circle at 12% 60%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 44%
+    ),
+    var(--color-bg);
+}
+@media (max-width: 767px) {
+  .p27 .ado .p27-fil li:last-child {
+    display: none;
+  }
+}
+.p27 .ado-t {
+  min-width: 0;
+}
+.p27 .ado .p27-h--1 {
+  font-size: clamp(2.125rem, 1.3rem + 3.6vw, 4.25rem);
+}
+.p27 .ado-scene {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.p27 .ado-gros {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .ado-gros b {
+  font-size: clamp(6.5rem, 30vw, 13rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+}
+.p27 .ado-gros span {
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  letter-spacing: -0.03em;
+  color: var(--color-mocha);
+}
+.p27 .ado-fig {
+  position: relative;
+  flex: none;
+  width: 112px;
+  margin: 0 0 0 auto;
+}
+.p27 .ado-chrono {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(8deg);
+}
+.p27 .ado-aiguille {
+  transform-origin: 130px 164px;
+  transform: rotate(60deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .ado-aiguille {
+    animation: ado-tourne 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  @keyframes ado-tourne {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(60deg);
+    }
+  }
+}
+.p27 .ado-tampon {
+  position: absolute;
+  left: -34%;
+  bottom: -4%;
+  padding: 0.3rem 0.7rem;
+  border: 3px solid var(--color-terracotta-deep);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-terracotta-deep);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-9deg);
+}
+.p27 .ado-appui {
+  margin: var(--s-2) 0 0;
+  max-width: 40ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .ado-rassure {
+  margin: var(--s-2) 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 1024px) {
+  .p27 .ado-t {
+    position: sticky;
+    top: 96px;
+  }
+  .p27 .ado-fig {
+    width: 200px;
+    margin-left: var(--s-3);
+  }
+  .p27 .ado-tampon {
+    font-size: 1.0625rem;
+  }
+  .p27 .ado-appui {
+    font-size: 1.25rem;
+  }
+}
+
+/* 2. Ensuite */
+.p27 .ado-etapes {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ado-etapes li {
+  position: relative;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-hm-mocha-tuile);
+  border: 1px solid var(--color-border-on-mocha);
+}
+.p27 .ado-etapes li:nth-child(2) {
+  background: var(--color-terracotta-deep);
+  border-color: transparent;
+}
+.p27 .ado-etapes li:nth-child(3) {
+  background: var(--color-pep-safran);
+  border-color: transparent;
+  color: var(--color-ink);
+}
+.p27 .ado-num {
+  position: absolute;
+  top: -0.18em;
+  right: 0.12em;
+  font-size: 7rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: color-mix(in srgb, currentColor 16%, transparent);
+}
+.p27 .ado-qui {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+.p27 .ado-etapes h3 {
+  margin: var(--s-2) 0 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .ado-etapes p {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  color: var(--color-hm-ivoire-doux);
+}
+.p27 .ado-etapes li:nth-child(2) p {
+  color: var(--color-mocha-fg);
+}
+.p27 .ado-etapes li:nth-child(3) p {
+  color: var(--color-ink);
+}
+@media (min-width: 900px) {
+  .p27 .ado-etapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    padding-bottom: var(--s-4);
+  }
+  .p27 .ado-etapes li:nth-child(2) {
+    transform: translateY(var(--s-3));
+  }
+  .p27 .ado-etapes li:nth-child(3) {
+    transform: translateY(var(--s-6)) rotate(1.5deg);
+  }
+  .p27 .ado-etapes {
+    padding-bottom: var(--s-6);
+  }
+}
+
+/* 3. Rappel */
+.p27 .ado-chiffres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ado-chiffres li {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .ado-chiffres b {
+  font-size: clamp(1.75rem, 1rem + 3.4vw, 3.5rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta-deep);
+  white-space: nowrap;
+}
+.p27 .ado-chiffres span {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.p27 .ado-chiffres .ado-c--prix,
+.p27 .ado-chiffres .ado-c--com {
+  grid-column: 1 / -1;
+}
+.p27 .ado-chiffres .ado-c--com {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .ado-chiffres .ado-c--com b {
+  color: var(--color-pep-safran);
+  font-size: clamp(2.5rem, 1rem + 7vw, 5rem);
+}
+.p27 .ado-statut {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: var(--s-3) 0 0;
+  max-width: 62ch;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.p27 .ado-statut .car-pic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-terracotta-deep);
+}
+@media (min-width: 900px) {
+  .p27 .ado-chiffres li {
+    padding: var(--s-3);
+  }
+}
+/* Quatre cartes de front seulement dès 1280 px : les chiffres ne se coupent pas (`nowrap`), et plus étroit la rangée
+   sortait de l'écran (+180 px à 900, +112 px à 1024). En dessous, la grille à deux colonnes reste. */
+@media (min-width: 1280px) {
+  .p27 .ado-chiffres {
+    grid-template-columns: 1.1fr 1.4fr 0.8fr 0.8fr;
+  }
+  .p27 .ado-chiffres li {
+    min-height: 11rem;
+  }
+  .p27 .ado-chiffres .ado-c--prix,
+  .p27 .ado-chiffres .ado-c--com {
+    grid-column: auto;
+  }
+  .p27 .ado-chiffres .ado-c--com {
+    transform: rotate(-2deg) translateY(-8px);
+  }
+}
+
+/* 4. Questions */
+.p27 .ado-faq {
+  display: grid;
+  gap: var(--s-2);
+}
+@media (min-width: 1024px) {
+  .p27 .ado-faq {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+}
+
+/* Barre collante, téléphone seulement ; retirée tant que le dossier est à l'écran */
+.p27 .ado-barre {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--s-1) var(--gutter) max(var(--s-1), env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .ado-barre .p27-btn {
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .p27 .ado-barre {
+    display: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .p27[data-page="apporteur-dossier"] {
+    timeline-scope: --ado-dossier;
+  }
+  .p27 .ado .cfo-feuille {
+    view-timeline: --ado-dossier block;
+  }
+  .p27 .ado-barre {
+    animation: ado-cache linear;
+    animation-timeline: --ado-dossier;
+    animation-range: entry 0% exit 100%;
+  }
+  @keyframes ado-cache {
+    from,
+    to {
+      transform: translateY(110%);
+    }
+  }
+}

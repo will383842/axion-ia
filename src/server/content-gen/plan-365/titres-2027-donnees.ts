@@ -18,7 +18,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : où lire les avis de marché et les profils d'acheteur, quelles pièces préparer. Rien n'est envoyé sans votre accord. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",
@@ -46,7 +46,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. L'IA prépare, vous validez. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
+      "Informer : quelles pièces préparer avant la date limite et qui les valide chez vous. Rien n'est envoyé sans votre accord. Ne jamais présenter l'IA comme un moyen de gagner ni citer un taux de réussite.",
     liensInternes: [
       "/fr/implementation/documents",
       "/fr/implementation/par-fonction/administratif",
@@ -122,11 +122,11 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Décidez quelles règles de relecture appliquer avant toute publication d'entreprise en période de forte actualité, pour ne pas relayer une information douteuse.",
+      "Informer : calculer son seuil de rentabilité en clair. Charges fixes d'un côté, marge sur coûts variables de l'autre, et le chiffre d'affaires à partir duquel l'activité couvre ses coûts. Chaque chiffre retenu est validé par le dirigeant.",
     liensInternes: [
-      "/fr/implementation/par-fonction/marketing-communication",
-      "/fr/glossaire/hallucination",
-      "/fr/glossaire/charte-ia",
+      "/fr/implementation/par-fonction/donnees-pilotage",
+      "/fr/implementation/par-fonction/administratif",
+      "/fr/roi",
     ],
     metaTitre: "Seuil de rentabilité : le calcul en clair",
     realisationIds: ["PI-38"],
@@ -326,7 +326,11 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle: "Décidez comment inventorier vos dépenses récurrentes et lesquelles conserver.",
-    liensInternes: ["/fr/rgpd", "/fr/journee-ia", "/fr/glossaire/donnee-personnelle"],
+    liensInternes: [
+      "/fr/implementation/par-fonction/administratif",
+      "/fr/implementation/par-fonction/donnees-pilotage",
+      "/fr/roi",
+    ],
     metaTitre: "Abonnements logiciels inutilisés : le coût",
     realisationIds: ["AA-23", "AA-28"],
   },
@@ -345,11 +349,11 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     titreDate: false,
     prioritaire: true,
     angle:
-      "Distinguez ce que dit une fiction sur l'IA de ce que fait aujourd'hui un outil dans votre entreprise, pour décider sur des faits.",
+      "Décidez quels leviers commerciaux et administratifs l'IA peut préparer (relance des devis, suivi des clients, documents) pour absorber plus d'activité sans embaucher, et ce que vous validez vous-même. Aucun résultat promis.",
     liensInternes: [
-      "/fr/glossaire/intelligence-artificielle",
-      "/fr/glossaire/gouvernance-ia",
-      "/fr/observatoire-ia",
+      "/fr/implementation/par-fonction/ventes-prospection",
+      "/fr/implementation/par-fonction/donnees-pilotage",
+      "/fr/roi",
     ],
     metaTitre: "Chiffre d'affaires sans recruter : comment ?",
     realisationIds: ["CV-13", "CV-32", "CV-34"],

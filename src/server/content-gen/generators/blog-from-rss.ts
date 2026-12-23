@@ -84,6 +84,7 @@ import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
 import { applySystemPromptOverride } from "@/server/content-gen/template-resolver";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
+import { ajusterMetaDescription } from "./ajuster-meta-description";
 
 const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
@@ -97,6 +98,19 @@ const BUDGET_CAP_USD = 0.1;
 function metaTitreActualite(metaTitle: string | undefined, title: string | undefined): string {
   const r = normaliserMetaTitreActualite(metaTitle ?? "", title ?? "");
   return r.metaTitle ?? retirerMarkdownTitre(metaTitle ?? "");
+}
+
+/** Date ISO → « 5 mars 2026 » (UTC). Vide si absente ou illisible. */
+export function formaterDateFr(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
 }
 
 export const H2_CE_QUE_CA_CHANGE = "Ce que ça change pour vous";
@@ -115,7 +129,7 @@ function normaliserIntitule(t: string): string {
     .toLowerCase();
 }
 
-/** Vrai si le nom de la source RSS apparaît dans le texte (interdit : la source ne se nomme pas). */
+/** Vrai si le nom de la source RSS apparaît dans le texte (attendu : l'actualité nomme sa source ; l'absence est une note de forme). */
 export function sourceNommeeDansTexte(
   bodyText: string,
   rssSourceName: string | null | undefined,
@@ -142,7 +156,7 @@ export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant 
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
-- INTERDICTION DE CITER LA SOURCE : ne mentionne JAMAIS dans le body visible le nom du média/site/source d'origine ni d'expressions du type "Selon X", "d'après Y", "le média Z rapporte". Présente l'information comme un constat factuel ré-analysé avec un angle neutre. (Traçabilité préservée côté machine via JSON-LD \`isBasedOn\` au publish — AI Act art. 50.)
+- Les 60 premiers mots disent : qui (l'acteur, nom complet), quoi (le fait), quand (la date exacte, jour mois année, fournie dans le bloc source), et d'où vient l'information (nom de la source, avec un lien <a href> vers la page d'origine). Une seule mention de la source suffit. Si la source donne un chiffre, reprends-le tel quel avec son unité, dans la même phrase que la source. Puis une phrase : la conséquence concrète pour une organisation française. Tu ne recopies aucune phrase de la source.
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
 - Public : un dirigeant d'entreprise, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
 - Le lecteur est un patron de petite entreprise qui n'est PAS informaticien. Écris comme pour lui expliquer de vive voix.
@@ -153,9 +167,10 @@ Règles absolues :
 - Structure : 3 à 6 sous-titres <h2>, article scannable, aucun <h2> vide. DEUX <h2> sont obligatoires, avec exactement ces intitulés et dans cet ordre, en fin d'article : « ${H2_CE_QUE_CA_CHANGE} » (l'effet concret sur une petite entreprise), puis « ${H2_NOTRE_RECOMMANDATION} » (notre avis, net : ce qu'il faut faire, ou ne pas faire, et dans quel ordre). Le TOUT DERNIER <h2> de l'article est « ${H2_CE_QUE_CA_CHANGE_ORGANISATION} » (voir la consigne de fin) : l'ordre des trois <h2> de fin est donc, sans exception, « ${H2_CE_QUE_CA_CHANGE} », « ${H2_NOTRE_RECOMMANDATION} », « ${H2_CE_QUE_CA_CHANGE_ORGANISATION} ».
 - Fin d'article : termine par un court paragraphe (3 à 4 phrases) sous un dernier <h2> titré « ${H2_CE_QUE_CA_CHANGE_ORGANISATION} ». Il est concret et neutre : une conséquence pratique pour une organisation, une question à se poser. Aucune vente, aucun nom d'entreprise, aucune adresse e-mail, aucun lien de contact, aucun appel à nous écrire.
 - Le keyword principal DOIT apparaître textuellement dans le H1.
-- 0 délai chiffré, 0 prix en dur.
-- Longueur : vise 550-750 mots (digest d'actualité commenté). Minimum STRICT 550 mots. Si la source est courte, développe l'analyse de marché et l'angle concret (impact pour une organisation de quelques dizaines de personnes, exemples d'usage, ce que ça change pour un dirigeant). N'INVENTE JAMAIS de faits pour rallonger : enrichis uniquement avec le contexte marché vérifiable et des exemples d'usage concrets (sans nom d'entreprise). Reste plus court qu'un guide, mais suffisamment développé pour être autonome et utile.
-- 6 à 8 questions FAQ réelles optimisées Featured Snippet — réponse answer-first : 1ère phrase directe autonome (≤ 25 mots, citable seule), puis 1-2 phrases ; 40 à 55 mots au total.
+- Aucun délai chiffré inventé (seul un chiffre de la source se reprend, tel quel) ; aucun prix en dur.
+- Longueur : 350 à 600 mots. Si la source est courte, reste court : n'ajoute aucun développement général pour atteindre une longueur. N'INVENTE JAMAIS de faits.
+- FAQ : 5 questions, formulées comme on les pose à une IA, dont une sur la date d'effet et une sur qui est concerné. Réponses de 40 à 60 mots, la 1ère phrase répond seule (autonome, citable).
+- Langage simple, sans jargon technique : écris pour un dirigeant non informaticien.
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
@@ -228,23 +243,22 @@ export const blogFromRssGenerator: Generator = {
     // Sprint External Links Database 2026-05-22 — 4 sources d'autorité injectées.
     const externalLinksCtx = injectExternalLinks(input, { count: 4, minAuthority: 4 });
 
-    // Bloc actualité source RSS injecté dans le prompt — usage CONTEXTE INTERNE
-    // uniquement. Le nom de la source / URL sont fournis au modèle pour comprendre
-    // le sujet et éviter le hors-sujet, mais l'output visible ne doit JAMAIS les
-    // mentionner (directive Will "ne pas dire la source"). La traçabilité reste
-    // assurée côté machine via JSON-LD NewsArticle.isBasedOn (AI Act art. 50).
+    // Bloc actualité source RSS : le nom de la source, sa date et son lien sont fournis pour être
+    // NOMMÉS et LIÉS dans le texte (GEO-C). Nommer n'est pas copier : le garde-fou Jaccard reste.
+    const datePublicationFr = formaterDateFr(input.rssItemPublishedAt);
     const rssSection =
       input.rssSourceName || input.rssItemSummary
         ? [
-            `## Actualité à RÉ-ÉCRIRE (contexte interne — NE PAS citer dans le body)`,
+            `## Actualité à RÉ-ÉCRIRE (bloc source)`,
             input.rssSourceName
-              ? `Source d'origine (NE PAS mentionner) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
+              ? `Source (à nommer une fois) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
               : "",
+            datePublicationFr ? `Date de publication de la source : ${datePublicationFr}` : "",
             input.rssItemLink
-              ? `URL d'origine (NE PAS mentionner) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
+              ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
               : "",
             input.rssItemSummary
-              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais citer littéralement ; sert aussi à caler la longueur cible) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
+              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
               : "",
           ]
             .filter(Boolean)
@@ -304,7 +318,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 ## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags, keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×5], tags, keyTakeaway, expertTake }`;
 
       const effectiveSystem = applySystemPromptOverride(
         SYSTEM_PROMPT,
@@ -324,7 +338,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
           blogClaudeRole: "ecriture",
           systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
           userPrompt,
-          // 6 à 8 questions de FAQ : un budget trop court tronque le JSON.
+          // 5 questions de FAQ : un budget trop court tronque le JSON.
           maxTokens:
             input.templateOverride?.maxTokens ??
             (interrupteurBlogClaude() ? MAX_TOKENS_RSS_CLAUDE : 4096),
@@ -404,7 +418,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       const readability = computeReadabilityFr(bodyText);
       const seo = computeSeoScore({
         title: parsed.title ?? "",
-        metaDescription: parsed.metaDescription ?? "",
+        metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
         bodyHtml: parsed.bodyHtml ?? "",
         bodyText,
         auxBodyText: buildAuxBodyText({
@@ -438,7 +452,6 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
 
       const h2Manquants = h2ObligatoiresManquants(parsed.bodyHtml ?? "");
 
-      const sourceNommee = sourceNommeeDansTexte(bodyText, input.rssSourceName);
       // B07 à la source : deux apports détectables (dont un chiffre sourcé ou un angle français).
       // Drapeau éteint : exigence d'apports non posée (conforme d'office).
       const apports = porteQualiteActive()
@@ -449,7 +462,6 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
         qualityScore >= QUALITY_THRESHOLD &&
         rssSim.passed &&
         h2Manquants.length === 0 &&
-        !sourceNommee &&
         apports.conforme
       ) {
         await logStep(
@@ -496,7 +508,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
           `apports originaux insuffisants (détectés : ${apports.types.join(", ") || "aucun"}) : il faut un « Exemple type : » avec l'effectif ET un paragraphe d'au moins 30 mots qui cite AI Act / droit du travail / CSE / code du travail`,
         );
       }
-      if (wordCount < 400) issues.push(`contenu trop court (${wordCount} mots, minimum 400)`);
+      if (wordCount < 250) issues.push(`contenu trop court (${wordCount} mots, minimum 250)`);
       // Longueur titre/meta hors cible = points SEO perdus (scoreTitle,
       // scoreMetaDescription 140-160). Feedback pour correction à l'itération suivante.
       if (verifierH1(parsed.title).length > 0)
@@ -506,14 +518,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
       const metaDescLen = (parsed.metaDescription ?? "").length;
       if (metaDescLen < 120 || metaDescLen > 180)
         issues.push(`meta description ${metaDescLen} caractères hors cible 140-160`);
-      // V-06 P0a (Sprint Correctif 2026-05-22) — gate INVERSÉ : si la source RSS
-      // est mentionnée dans le body, c'est un fail (directive Will "ne pas dire
-      // la source"). Traçabilité source via JSON-LD NewsArticle.isBasedOn.
-      if (sourceNommee && input.rssSourceName) {
-        issues.push(
-          `mention de la source "${input.rssSourceName}" détectée dans le body — interdit (la source ne doit jamais apparaître visiblement, traçabilité via JSON-LD isBasedOn)`,
-        );
-      }
+      // GEO-C : source absente = note de forme (journal à la fin), jamais une réécriture.
       // V-06 P0b (Sprint Correctif 2026-05-22) — gate anti-régurgitation Jaccard
       // 0.10 vs résumé RSS source. Si la similarité dépasse, l'article paraphrase
       // trop la source → re-write strict obligatoire.
@@ -603,7 +608,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
     const doctrine = await checkDoctrine(bodyText, { actualite: true });
     const seo = computeSeoScore({
       title: parsed.title ?? "",
-      metaDescription: parsed.metaDescription ?? "",
+      metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
       bodyHtml: parsed.bodyHtml,
       bodyText,
       auxBodyText: buildAuxBodyText({
@@ -628,13 +633,22 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
     // Revérification finale (la dernière passe n'est jamais acceptée par la boucle) : une
     // source nommée ou un H2 obligatoire absent ne part jamais en tier_1 ; passage tier_3.
     const h2ManquantsFinal = h2ObligatoiresManquants(parsed.bodyHtml);
-    const defautEditorial = h2ManquantsFinal.length > 0 || sourceNommeeFinale;
+    const sourceAbsenteFinale = !!input.rssSourceName?.trim() && !sourceNommeeFinale;
+    const defautEditorial = h2ManquantsFinal.length > 0;
+    if (sourceAbsenteFinale) {
+      await logStep(
+        input.jobId,
+        "validation",
+        "Note de forme : la source n'est pas nommée dans le texte (aucun refus, aucune réécriture)",
+        { sourceNommee: false },
+      );
+    }
     if (defautEditorial) {
       await logStep(
         input.jobId,
         "rss_similarity_block",
-        `Défaut après quality loop (H2 absents : ${h2ManquantsFinal.join(", ") || "aucun"} ; source nommée : ${sourceNommeeFinale ? "oui" : "non"}) — tier_3 forcé`,
-        { h2Manquants: h2ManquantsFinal, sourceNommee: sourceNommeeFinale },
+        `Défaut après quality loop (H2 absents : ${h2ManquantsFinal.join(", ") || "aucun"} }) — tier_3 forcé`,
+        { h2Manquants: h2ManquantsFinal },
       );
     }
 
@@ -679,7 +693,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
     return {
       title: parsed.title ?? "",
       metaTitle: parsed.metaTitle ?? "",
-      metaDescription: parsed.metaDescription ?? "",
+      metaDescription: ajusterMetaDescription(parsed.metaDescription ?? ""),
       slug: parsed.slug ?? "",
       directAnswer: parsed.directAnswer ?? "",
       bodyHtml: parsed.bodyHtml,

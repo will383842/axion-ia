@@ -25,14 +25,14 @@ import type { VilleCopy } from "./types";
 
 export const LE_HAVRE_COPY: VilleCopy = {
   pitchFr:
-    "Le Havre concentre 10 876 entreprises actives, le 1er port français à conteneurs (HAROPA Port, 3,1 M EVP) et un tissu industriel unique — logistique, pétrochimie, aéronautique, automobile. Axion-IA.com intervient sur site auprès des TPE havraises comme des ETI et grandes entreprises de la ZIP.",
+    "Le Havre concentre 10 876 entreprises actives, le 1er port français à conteneurs (HAROPA Port, 3,1 M EVP) et un tissu industriel unique — logistique, pétrochimie, aéronautique, automobile. Axion-IA.com intervient sur site auprès des TPE havraises comme des PME de la ZIP.",
   pitchEn:
-    "Le Havre hosts 10,876 active businesses, France's leading container port (HAROPA Port, 3.1 M TEU) and a unique industrial fabric — logistics, petrochemicals, aeronautics, automotive. Axion-IA.com delivers on site from Le Havre micro-businesses to mid-caps and large enterprises in the industrial port zone.",
+    "Le Havre hosts 10,876 active businesses, France's leading container port (HAROPA Port, 3.1 M TEU) and a unique industrial fabric — logistics, petrochemicals, aeronautics, automotive. Axion-IA.com delivers on site from Le Havre micro-businesses to SMEs in the industrial port zone.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel au Havre : nous identifions les automatisations rentables dans votre organisation — supply chain, production, maintenance prédictive, documentation — et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Le Havre: we identify profitable automations in your organisation — supply chain, production, predictive maintenance, documentation — and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel au Havre : nous identifions les automatisations rentables dans votre organisation — supply chain, production, maintenance prédictive, documentation — et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Le Havre: we identify profitable automations in your organisation — supply chain, production, predictive maintenance, documentation — and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA au Havre : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -47,15 +47,15 @@ export const LE_HAVRE_COPY: VilleCopy = {
       en: "Individual AI coaching in Le Havre — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Le Havre or ZIP premises: logistics executive, industrial technical director or port SME manager who wants to progress alone, on their own data and business constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI havraises — site vitrine pour logistique portuaire, pétrochimie et aéronautique, espace client interactif supply chain, dashboard métier connecté à votre TMS/ERP industriel ou CRM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Le Havre SMEs/mid-caps — showcase site for port logistics, petrochemicals and aeronautics (HAROPA, Safran Nacelles, Sidel), interactive customer space for supply chain, business dashboard connected to your TMS/industrial ERP or CRM. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME havraises — site vitrine pour logistique portuaire, pétrochimie et aéronautique, espace client interactif supply chain, dashboard métier connecté à votre TMS/ERP industriel ou CRM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Le Havre SMEs — showcase site for port logistics, petrochemicals and aeronautics (HAROPA, Safran Nacelles, Sidel), interactive customer space for supply chain, business dashboard connected to your TMS/industrial ERP or CRM. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient au Havre (76) sur site dans la ville et le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). Nous accompagnons les entreprises havraises du commerce et des services, les ETI industrielles de la Zone Industrialo-Portuaire (logistique, pétrochimie, aéronautique) et les grandes entreprises du cluster HAROPA sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient au Havre (76) sur site dans la ville et le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). Nous accompagnons les entreprises havraises du commerce et des services, les PME industrielles de la Zone Industrialo-Portuaire (logistique, pétrochimie, aéronautique) et les PME du cluster HAROPA sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Le Havre (76) at your premises across the city and the Seine Estuaire basin (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). We support Le Havre micro-businesses and SMEs in trade and services, industrial mid-caps in the Port Industrial Zone (logistics, petrochemicals, aeronautics) and large enterprises in the HAROPA cluster on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Le Havre (76) at your premises across the city and the Seine Estuaire basin (Gonfreville-l'Orcher, Montivilliers, Harfleur, Sandouville). We support Le Havre micro-businesses and SMEs in trade and services, industrial SMEs in the Port Industrial Zone (logistics, petrochemicals, aeronautics) and SMEs in the HAROPA cluster on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "port, logistique & énergie",
 
@@ -82,13 +82,13 @@ export const LE_HAVRE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com au Havre cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du commerce havrais aux grandes entreprises industrielles de la Zone Industrialo-Portuaire (ZIP). Le tissu économique havrais — logistique maritime, pétrochimie, aéronautique, automobile — présente des opportunités IA spécifiques : automatisation documentaire portuaire, maintenance prédictive, optimisation supply chain. Notre diagnostic les quantifie pour vous.",
+        hero: "L'audit IA Axion-IA.com au Havre cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. L'audit est proposé sur devis aux TPE du commerce havrais, aux PME de la Zone Industrialo-Portuaire (ZIP), aux associations et aux collectivités. Le tissu économique havrais — logistique maritime, pétrochimie, aéronautique, automobile — présente des opportunités IA spécifiques : automatisation documentaire portuaire, maintenance prédictive, optimisation supply chain. Notre diagnostic les quantifie pour vous.",
         whyHere: [
           "Le Havre concentre un tissu industriel B2B rare en France : logistique maritime (HAROPA Port, CMA CGM), pétrochimie (TotalEnergies, Yara, Chevron Oronite), aéronautique (Safran Nacelles), automobile (Renault Sandouville), emballage (Sidel) — autant de secteurs où l'IA apporte des gains mesurables sur documentation, maintenance prédictive et optimisation de flux.",
-          "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Ses 152 membres TPE/PME/ETI sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
-          "Le CRIANN (Centre Régional Informatique et Numérique de Normandie) offre une infrastructure calcul HPC/IA régionale — contexte favorable aux déploiements IA exigeants pour les ETI et GE du bassin.",
+          "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Parmi ses 152 membres, les TPE et PME sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
+          "Le CRIANN (Centre Régional Informatique et Numérique de Normandie) offre une infrastructure calcul HPC/IA régionale — contexte favorable aux déploiements IA exigeants pour les PME du bassin.",
           "Nos consultants se déplacent en présentiel au Havre et dans le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse), avec kick-off et restitution toujours sur site.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -121,13 +121,13 @@ export const LE_HAVRE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits commerces havrais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME logistiques, prestataires portuaires, agences, cabinets de quelques dizaines à 250 collaborateurs dans le bassin Seine Estuaire.",
           },
@@ -147,11 +147,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com au Havre ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage, sans imposer un planning prédéfini.",
+            a: "Un transporteur aura des liasses et des bons de livraison à nous montrer, un équipementier plutôt des rapports de maintenance. Votre activité et le nombre de processus à étudier fixent donc le temps nécessaire. Nous calons avec vous la durée dès le brief de cadrage, avant de commencer, sans imposer un planning prédéfini.",
           },
           {
             q: "Quel ROI identifier pour une PME logistique havraise ?",
-            a: "Sur les audits Stratégique PME dans le secteur logistique, les gains les plus fréquents portent sur le traitement documentaire (bons de livraison, CMR, liasses douanières), la qualification de leads transporteurs et la rédaction d'offres. Le livrable chiffre précisément les équivalents temps plein récupérables pour votre cas.",
+            a: "Le traitement documentaire (bons de livraison, CMR, liasses douanières), la qualification de leads transporteurs et la rédaction d'offres sont les premiers sujets à regarder dans ce métier. Pour chaque tâche à automatiser, le livrable donne le gain estimé dans votre entreprise, puis l'ordre des priorités. Rien n'est promis avant cette étude.",
           },
           {
             q: "Mes données industrielles restent-elles confidentielles pendant l'audit ?",
@@ -163,7 +163,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit Big Four ou un cabinet de conseil industriel classique ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, aucun devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données industrielles. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis clair, établi après un premier échange gratuit. Méthode condensée, démos sur vos vraies données industrielles. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour vous solliciter ?",
@@ -174,11 +174,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Le Havre maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Le Havre micro-businesses to large industrial enterprises in the Port Industrial Zone (ZIP). Le Havre's economic fabric — maritime logistics, petrochemicals, aeronautics, automotive — presents specific AI opportunities: port document automation, predictive maintenance, supply chain optimisation. Our diagnosis quantifies these for you.",
+        hero: "Axion-IA.com's AI audit in Le Havre maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The audit is offered on quote to Le Havre micro-businesses, SMEs in the Port Industrial Zone (ZIP), associations and local authorities. Le Havre's economic fabric — maritime logistics, petrochemicals, aeronautics, automotive — presents specific AI opportunities: port document automation, predictive maintenance, supply chain optimisation. Our diagnosis quantifies these for you.",
         whyHere: [
           "Le Havre hosts a rare B2B industrial fabric: maritime logistics (HAROPA Port, CMA CGM), petrochemicals (TotalEnergies, Yara, Chevron Oronite), aeronautics (Safran Nacelles), automotive (Renault Sandouville), packaging (Sidel) — sectors where AI delivers measurable gains on documentation, predictive maintenance and flow optimisation.",
-          "Nov@log, France's only dedicated logistics competitiveness cluster, is headquartered in Le Havre. Its 152 SME/mid-cap members are precisely the core target of our AI audits: logistics process automation, port document processing, TMS optimisation.",
-          "CRIANN (Normandy Regional Computing and Digital Centre) provides a regional HPC/AI computing infrastructure — a favourable context for demanding AI deployments for mid-caps and large enterprises in the basin.",
+          "Nov@log, France's only dedicated logistics competitiveness cluster, is headquartered in Le Havre. Among its 152 members, SMEs are precisely the core target of our AI audits: logistics process automation, port document processing, TMS optimisation.",
+          "CRIANN (Normandy Regional Computing and Digital Centre) provides a regional HPC/AI computing infrastructure — a favourable context for demanding AI deployments for SMEs in the basin.",
           "Our consultants travel in person to Le Havre and the Seine Estuaire basin (Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse), with kick-off and read-out always on site.",
           "No opaque quote game: public pricing displayed, you know exactly what you pay before signing.",
           "You keep control: your action plan is executable with any vendor or in-house after our audit.",
@@ -213,13 +213,13 @@ export const LE_HAVRE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Le Havre freelancers, micro-firms and small traders up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for logistics SMEs, port service providers, agencies and firms from a few dozen to 250 staff in the Seine Estuaire basin.",
           },
@@ -239,11 +239,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Le Havre?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, without imposing a preset schedule.",
+            a: "A haulier will have customs files and delivery notes to show us, an equipment maker maintenance reports instead. Your activity and the number of processes to study therefore set the time needed. We agree on the duration with you at the framing brief, before starting, without imposing a preset schedule.",
           },
           {
             q: "What ROI to expect for a Le Havre logistics SME?",
-            a: "On SME Strategic audits in the logistics sector, the most frequent gains relate to document processing (delivery notes, CMR, customs dossiers), carrier lead qualification and tender writing. The deliverable quantifies precisely the FTEs recoverable for your case.",
+            a: "Document processing (delivery notes, CMR, customs dossiers), carrier lead qualification and tender writing are the first subjects to look at in this trade. For each task to automate, the deliverable gives the estimated gain in your company, then the order of priorities. Nothing is promised before this study.",
           },
           {
             q: "Does my industrial data stay confidential during the audit?",
@@ -275,7 +275,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           "Toutes les zones couvertes en présentiel : ville du Havre, Zone Industrialo-Portuaire, Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse, Saint-Romain-de-Colbosc.",
           "Le format collectif (1 journée) est calibré pour les entreprises havraises de quelques personnes à une centaine de collaborateurs.",
           "Le format Équipes permet de focaliser sur un département clé : équipe logistique, service commercial, ADV, RH, bureau d'études technique.",
-          "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction d'ETI et grandes entreprises industrielles.",
+          "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction de PME industrielles.",
           "Vocabulaire ajusté à votre secteur dominant : logistique maritime, pétrochimie, aéronautique, services B2B portuaires. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -367,7 +367,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           "All zones covered in person: Le Havre city, Port Industrial Zone, Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse, Saint-Romain-de-Colbosc.",
           "The one-day format is calibrated for Le Havre micro-businesses and SMEs from a few people to about a hundred staff.",
           "The Teams format focuses on a key department: logistics team, sales department, customer service, HR, technical office.",
-          "The Executives format enables an AI framing in-camera for industrial mid-cap and large enterprise executive committees.",
+          "The Executives format enables an AI framing in-camera for industrial SME executive committees.",
           "Vocabulary adjusted to your dominant sector: maritime logistics, petrochemicals, aeronautics, port B2B services. No recycled generic session.",
         ],
         methodology: [
@@ -516,7 +516,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com au Havre ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année ou plus. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année ou plus. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -603,7 +603,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Le Havre take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year or more. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year or more. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -635,7 +635,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA individuel Axion-IA.com au Havre s'adresse au dirigeant, directeur technique ou responsable logistique qui veut progresser sur l'IA à son rythme, sur ses propres données portuaires et industrielles — sans session collective. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux havrais ou de la Zone Industrialo-Portuaire.",
         whyHere: [
-          "Le Havre concentre des dirigeants et directeurs techniques d'ETI industrielles (logistique, pétrochimie, aéronautique) dont les contraintes de confidentialité (secret industriel, données de fret, contrats d'affrètement) rendent le format collectif inadapté.",
+          "Le Havre concentre des dirigeants et directeurs techniques de PME industrielles (logistique, pétrochimie, aéronautique) dont les contraintes de confidentialité (secret industriel, données de fret, contrats d'affrètement) rendent le format collectif inadapté.",
           "Les responsables de PME logistiques portuaires (Nov@log, commissionnaires de transport) traitent des données propriétaires — manifestes de cargaison, liasses douanières, CMR — qui ne peuvent pas être partagées dans un cadre collectif.",
           "Les directeurs transformation digitale et DSI de la ZIP bénéficient d'un coaching individuel centré sur leurs systèmes existants (TMS, ERP industriel, WMS) — pas sur des exemples génériques déconnectés du port.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux havrais ou de la ZIP, selon vos contraintes opérationnelles.",
@@ -646,7 +646,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",
@@ -713,8 +713,8 @@ export const LE_HAVRE_COPY: VilleCopy = {
             a: "Non. Le coaching s'adapte à votre niveau — du débutant au praticien avancé souhaitant aller plus loin. Le brief de cadrage initial permet d'ajuster le programme avant la session.",
           },
           {
-            q: "Peut-on organiser plusieurs coachings pour différents managers d'une même ETI havraise ?",
-            a: "Oui. Certaines ETI de la ZIP organisent plusieurs sessions individuelles pour leurs directeurs ou responsables clés. Tarif dégressif possible selon le volume — à préciser en cadrage.",
+            q: "Peut-on organiser plusieurs coachings pour différents managers d'une même PME havraise ?",
+            a: "Oui. Certaines PME de la ZIP organisent plusieurs sessions individuelles pour leurs directeurs ou responsables clés. Tarif dégressif possible selon le volume — à préciser en cadrage.",
           },
         ],
         guarantees:
@@ -723,7 +723,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's individual AI coaching in Le Havre is for the executive, technical director or logistics manager who wants to progress on AI at their own pace, on their own port and industrial data — without a group session. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Le Havre or Port Industrial Zone premises.",
         whyHere: [
-          "Le Havre hosts industrial mid-cap executives and technical directors (logistics, petrochemicals, aeronautics) whose confidentiality constraints (trade secrets, freight data, charter contracts) make the collective format unsuitable.",
+          "Le Havre hosts industrial SME executives and technical directors (logistics, petrochemicals, aeronautics) whose confidentiality constraints (trade secrets, freight data, charter contracts) make the collective format unsuitable.",
           "Port logistics SME managers (Nov@log members, freight forwarders) handle proprietary data — cargo manifests, customs dossiers, CMR — that cannot be shared in a group setting.",
           "Digital transformation directors and CIOs in the ZIP benefit from individual coaching focused on their existing systems (TMS, industrial ERP, WMS) — not generic examples disconnected from the port.",
           "No minimum participants, no imposed date: you choose the slot at your Le Havre or ZIP premises, within your operational constraints.",
@@ -801,8 +801,8 @@ export const LE_HAVRE_COPY: VilleCopy = {
             a: "No. Coaching adapts to your level — from beginner to advanced practitioner wishing to go further. The initial framing brief allows adjusting the programme before the session.",
           },
           {
-            q: "Can we organise several coachings for different managers at the same Le Havre mid-cap?",
-            a: "Yes. Some ZIP mid-caps organise several individual sessions for their key directors or managers. Volume discount possible — to be specified at framing.",
+            q: "Can we organise several coachings for different managers at the same Le Havre SME?",
+            a: "Yes. Some ZIP SMEs organise several individual sessions for their key directors or managers. Volume discount possible — to be specified at framing.",
           },
         ],
         guarantees:
@@ -813,7 +813,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente au Havre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Havre, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS havrais : logistique & portuaire (HAROPA Port, 1er port français à conteneurs), industrie (pétrochimie, aéronautique, automobile), PME et ETI de la ZIP.",
+          "Projets web & SaaS havrais : logistique & portuaire (HAROPA Port, 1er port français à conteneurs), industrie (pétrochimie, aéronautique, automobile), PME de la ZIP.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Plateformes logistiques & portuaires : tracking, automatisations métier et agents branchés sur vos outils (TMS, ERP, douane) — un terrain naturel avec HAROPA. Hébergement UE, RGPD strict.",
@@ -899,7 +899,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
       en: {
         hero: "In Le Havre, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Le Havre kick-off, remote iterations.",
         whyHere: [
-          "Le Havre web & SaaS projects: logistics & port (HAROPA Port, France's leading container port), industry (petrochemicals, aeronautics, automotive), ZIP SMEs and mid-caps.",
+          "Le Havre web & SaaS projects: logistics & port (HAROPA Port, France's leading container port), industry (petrochemicals, aeronautics, automotive), ZIP SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Logistics & port platforms: tracking, business automations and agents wired to your tools (TMS, ERP, customs) — a natural fit with HAROPA. EU hosting, strict GDPR.",
@@ -988,11 +988,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel au Havre ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre industriel.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre industriel.",
     },
     {
       q: "Avez-vous des références clients au Havre ou en Seine Estuaire ?",
-      a: "Oui. Nous accompagnons des PME logistiques portuaires, des prestataires industriels de la ZIP et des ETI de services du bassin Seine Estuaire.",
+      a: "Oui. Nous accompagnons des PME logistiques portuaires, des prestataires industriels de la ZIP et des PME de services du bassin Seine Estuaire.",
     },
     {
       q: "Quels secteurs prioritaires au Havre pour l'IA ?",

@@ -9,14 +9,17 @@
  *         → a_relire | abandonne (ou reporte / en_attente / a_trancher : le contenu attend).
  *
  * Règles :
- *  - un seul compteur de réécritures (2 au plus), partagé avec la porte (`reecrituresFaites`) ;
+ *  - réécritures de fond : 2 au plus ; réécritures de forme seule (aucun défaut grave) : 2 au plus,
+ *    compteur distinct, le plafond de forme envoie en relecture, jamais d'abandon. La porte reçoit
+ *    le TOTAL (`reecrituresFaites` = fond + forme) ;
  *  - plafond de 3 $ par contenu : l'atteindre, ou être sur le point de le dépasser = abandon ;
  *  - porte fail-closed : appel en erreur ou sortie illisible = le contenu attend, jamais publié ;
  *  - interrupteur général relu avant tout appel (éteint par défaut).
  */
 
 import { estAnnulationJob } from "./est-annulation-job";
-import type { CodeRefus } from "./codes-refus";
+import { estCodeRefus, type CodeRefus } from "./codes-refus";
+import { classerFondForme, CODES_FORME } from "./fond-forme";
 import {
   actionApresVerdict,
   defautsCorrigeablesSeuls,
@@ -33,6 +36,9 @@ import {
 import {
   CompteurCout,
   MAX_REECRITURES,
+  MAX_REECRITURES_FORME,
+  PLAFOND_COUT_ARTICLE_USD,
+  estLotDeForme,
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
@@ -45,7 +51,8 @@ import {
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import type { ExemplesRecents } from "./roles/exemples-recents";
-import { critiquerArticle } from "./roles/expert-critique";
+import { critiquerArticle, type ResultatExpert } from "./roles/expert-critique";
+import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import {
   controlerSeo,
@@ -146,6 +153,24 @@ export interface CorrectionARelire extends Correction {
 /** Brief validé par R2 (verdict `brief_pret`) : ce qu'un point de reprise relit et réécrit. */
 export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret" }>;
 
+/** Ce que le port de réparation de forme reçoit (texte déjà écrit, rien d'autre). */
+export interface EntreeReparation {
+  readonly titre: string;
+  readonly motCle: string;
+  readonly metaTitre?: string;
+  readonly metaTitreImpose?: string;
+  readonly metaDescription: string;
+  readonly article: ArticleRedige;
+}
+
+export interface ResultatReparationPorte {
+  readonly article: ArticleRedige;
+  readonly metaDescription: string;
+  readonly metaTitre?: string;
+  /** Un code court par geste posé ; vide = rien n'a changé. */
+  readonly reparations: ReadonlyArray<string>;
+}
+
 export interface PortsChaine {
   readonly appel: AppelModele;
   /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
@@ -172,6 +197,12 @@ export interface PortsChaine {
   readonly testerLien: (url: string) => Promise<ResultatLien>;
   /** Appel à la porte qualité ; une exception est traitée comme une erreur (échec fermé). */
   readonly appelerPorte: (entree: EntreePorte) => Promise<ResultatAppelPorte>;
+  /**
+   * C40, FACULTATIF : corrige la FORME de l'article (metaTitre, méta-description, réponse directe)
+   * JUSTE AVANT la porte, sur du texte déjà présent. Le texte rendu est celui que la porte juge ET
+   * celui qui sera déposé. Une exception laisse l'article inchangé (noté au journal).
+   */
+  readonly reparerAvantPorte?: (entree: EntreeReparation) => ResultatReparationPorte;
   /** Écrit un refus (table `ContenuRefus`) : un seul mécanisme pour la chaîne et la porte. */
   readonly enregistrerRefus: (ligne: LigneRefusChaine) => Promise<void>;
   readonly journaliser: (evenement: EvenementJournal) => Promise<void>;
@@ -264,9 +295,63 @@ class Abandon extends Error {
     readonly dejaEnregistre = false,
     /** Diagnostic (erreur de schéma de la 1re lecture + extrait borné) : colonne `preuve` du refus. */
     readonly preuve?: string,
+    /** Critère ou code du DERNIER contrôle raté (jamais vide pour un plafond de réécritures). */
+    readonly critere?: string,
   ) {
     super(raison);
   }
+}
+
+/** Code d'une correction : « B10 : code » (porte) → « B10 » ; sinon le problème lui-même. */
+function codeDeCorrection(c: Correction): string {
+  const brut = (c.probleme.split(/\s*:\s*/)[0] ?? c.probleme).trim() || c.probleme;
+  // Texte libre du vérificateur de faits (roles/verificateur-faits.ts) : rattaché à son code de FOND.
+  if (brut === "affirmation non confirmée" || brut === "affirmation à nuancer") {
+    return "fait_non_source";
+  }
+  if (brut === "lien mort ou détourné") return "lien_mort";
+  return brut;
+}
+
+/** Corrections demandées par le vérificateur ou la porte : FOND, quel que soit leur libellé. */
+const FOND_DE_DEMANDEUR = new WeakSet<Correction>();
+function marquerFond(corrections: ReadonlyArray<Correction>, demandeur: string): void {
+  if (demandeur !== "verificateur" && demandeur !== "porte") return;
+  // Dans le doute : FOND. Seul un code de FORME explicitement connu reste de la forme.
+  for (const c of corrections) {
+    if (!CODES_FORME.has(codeDeCorrection(c))) FOND_DE_DEMANDEUR.add(c);
+  }
+}
+
+/** Défaut de FOND selon fond-forme.ts ; `regle_de_marque` pour un appel à l'action en trop seul = FORME. */
+function correctionDeFond(c: Correction): boolean {
+  if (FOND_DE_DEMANDEUR.has(c)) return true;
+  if (c.probleme === "regle_de_marque" && /^Retirer : cta_multiple(?![\w,])/.test(c.attendu)) {
+    return false;
+  }
+  return classerFondForme(codeDeCorrection(c)) === "fond";
+}
+
+/** Score d'un jet : le fond pèse plus que toute la forme (moins = meilleur). */
+function scoreDefauts(defauts: ReadonlyArray<Correction>): number {
+  return defauts.reduce((n, c) => n + (correctionDeFond(c) ? 100 : 1), 0);
+}
+
+/** Critère et preuve courte du dernier contrôle raté (les défauts de fond d'abord). */
+function critereEtPreuve(defauts: ReadonlyArray<Correction>): { critere: string; preuve: string } {
+  const tries = [...defauts].sort(
+    (a, b) => Number(correctionDeFond(b)) - Number(correctionDeFond(a)),
+  );
+  const premier = tries[0];
+  return {
+    critere: premier ? codeDeCorrection(premier) : "inconnu",
+    preuve:
+      tries
+        .slice(0, 5)
+        .map((c) => `${codeDeCorrection(c)} (section ${String(c.section)}) : ${c.attendu}`)
+        .join(" | ")
+        .slice(0, 800) || "aucun détail du contrôle",
+  };
 }
 
 /** Panne d'un port d'écriture (journal, refus, file) : remonte, ne devient jamais un abandon. */
@@ -298,6 +383,38 @@ async function ecrire<T>(f: () => Promise<T>): Promise<T> {
 }
 
 /** Index de section lisible : « 2 », « directAnswer », « faq » ; tout le reste = global. */
+/**
+ * C44 : un code de refus est du FOND quand il touche (a) la matière, (b) la marque, (c) un fait ou un
+ * chiffre sans source, (d) un contenu interdit ou à risque juridique. Tout autre code est de FORME.
+ */
+const CODES_REFUS_FOND: ReadonlySet<CodeRefus> = new Set<CodeRefus>([
+  "pas_de_matiere",
+  "dossier_insuffisant",
+  "fait_non_source",
+  "chiffre_retire",
+  "texte_cache",
+  "doctrine",
+  "plagiat",
+]);
+function codeRefusEstFond(code: CodeRefus | null | undefined): boolean {
+  if (code === undefined || code === null) return false;
+  return CODES_REFUS_FOND.has(code) || classerFondForme(code) === "fond";
+}
+
+/**
+ * C44 : l'expert abandonne pour le FOND dès que la question 3 (chiffre crédible et sourcé) est sous 3,
+ * ou qu'un conseil « faire seul » (règle de doctrine) est relevé, quel que soit le code de la question
+ * la plus faible. Les autres corrections de l'expert restent des avertissements (voulu).
+ */
+/** Note sous laquelle q3 abandonne (= NOTE_MIN_REFUS de l'expert ; recopiée : le rôle est mocké dans les tests). */
+const NOTE_Q3_MIN_ABANDON = 3;
+function abandonFondExpert(critique: ResultatExpert): CodeRefus | null {
+  if (critique.verdict === "illisible" || critique.verdict === "ok") return null;
+  if (critique.corrections.some((c) => c.probleme === "conseil_faire_seul")) return "doctrine";
+  if (critique.notes.q3 < NOTE_Q3_MIN_ABANDON) return "fait_non_source";
+  return null;
+}
+
 function sectionDePorte(section: string): Correction["section"] {
   const s = section.trim();
   if (/^\d+$/.test(s)) return Number(s);
@@ -396,11 +513,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   const compteur = new CompteurCout();
   const total = () => compteur.totalUsd;
   let reecritures = 0;
+  /** Réécritures de FORME seule (corrections non graves) : plafond distinct, jamais un abandon. */
+  let reecrituresForme = 0;
   /** Qui a demandé la réécriture en cours : les abandons lui sont imputés. */
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   /** SEO : une seule tentative de correction ; chaque constat n'est journalisé qu'une fois. */
-  let seoReecritureTentee = false;
   let seoJournalises = new Set<string>();
   /**
    * Passe SEO SEULE (aucune autre correction en attente) : copie de l'article d'avant la passe et
@@ -412,6 +530,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let sautCritique = false;
   /** Défauts non graves non appliqués (lot porte) : joints à l'article déposé en relecture. */
   const avertissements: CorrectionARelire[] = [];
+  /** C44 : un défaut de FOND n'a pas pu être corrigé (plafond de coût) : relecture humaine obligatoire. */
+  let fondNonCorrige = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -438,6 +558,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     code: CodeRefus,
     raison: string,
     preuve?: string,
+    critere?: string,
   ): Promise<void> =>
     ecrire(() =>
       ports.enregistrerRefus({
@@ -445,18 +566,51 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         role,
         code,
         raison,
+        ...(critere !== undefined && critere !== "" ? { critere: critere.slice(0, 120) } : {}),
         ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
-        tentative: reecritures + 1,
+        tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
     );
   /** Exige une réécriture : applique le plafond de 2 et l'impossibilité de cibler une section. */
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
-    if (corrections.some((c) => !peutSeReecrire(c))) {
+    if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
-    if (reecritures >= MAX_REECRITURES) {
-      throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
+    // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
+    // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
+    if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "plafond_atteint",
+        "Plafond de réécritures atteint",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
+    }
+  };
+  /** Dernier contrôle raté (critère + preuve) : repris par tout refus « plafond atteint ». */
+  let dernierControle: { critere: string; preuve: string } | null = null;
+  /** C48 : jet gardé au plafond de réécritures sur des défauts de FORME seuls : relecture humaine. */
+  let formeAuPlafond = false;
+  /** C48 : les jets écrits et les défauts connus de chacun (union des contrôles qui l'ont vu). */
+  const jets: Array<{ article: ArticleRedige; defauts: Correction[]; controles: Set<string> }> = [];
+  const noterJet = (a: ArticleRedige, defauts: ReadonlyArray<Correction>, controle: string) => {
+    let jet = jets.find((j) => j.article === a);
+    if (jet === undefined) {
+      jet = { article: a, defauts: [], controles: new Set() };
+      jets.push(jet);
+    }
+    jet.controles.add(controle);
+    marquerFond(defauts, controle);
+    for (const c of defauts) {
+      const existant = jet.defauts.find(
+        (d) => d.section === c.section && d.probleme === c.probleme,
+      );
+      if (existant === undefined) jet.defauts.push(c);
+      else if (FOND_DE_DEMANDEUR.has(c)) FOND_DE_DEMANDEUR.add(existant);
     }
   };
 
@@ -605,8 +759,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       await journal("redige", "article relu (reprise)");
       if (
         reprise.verdict !== undefined &&
-        actionApresVerdict(reprise.verdict, { reecrituresFaites: reecritures, coutUsd: total() })
-          .action !== "reporter"
+        actionApresVerdict(reprise.verdict, {
+          reecrituresFaites: reecritures + reecrituresForme,
+          coutUsd: total(),
+        }).action !== "reporter"
       ) {
         verdictRepris = reprise.verdict;
       }
@@ -628,6 +784,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       article = premiere.article;
       articleCourant = article;
       aCorriger = premiere.problemes;
+      noterJet(article, aCorriger, "redacteur");
     }
     demandeur = "redacteur";
 
@@ -655,7 +812,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (
           seoRepli !== null &&
           !seoPasseEnCours &&
-          reecritures >= MAX_REECRITURES &&
+          (estLotDeForme(aCorriger, demandeur)
+            ? reecrituresForme >= MAX_REECRITURES_FORME
+            : reecritures >= MAX_REECRITURES) &&
           aCorriger.every(peutSeReecrire)
         ) {
           await reculerSeo("plafond de réécritures atteint");
@@ -665,6 +824,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         // il est listé pour la relecture humaine. Les défauts graves gardent le refus.
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
+          plafondFormeAtteint: reecrituresForme >= MAX_REECRITURES_FORME,
           demandeur,
           ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
@@ -686,9 +846,115 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             continue;
           }
         }
+        if (total() >= PLAFOND_COUT_ARTICLE_USD) {
+          // C44 : plafond de coût atteint : la réécriture est sautée, l'article n'est pas abandonné.
+          // Un défaut de FOND non corrigé impose la relecture humaine.
+          for (const c of aCorriger) {
+            if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+              avertissements.push({ ...c, demandeePar: demandeur });
+            }
+            if (estCorrectionGrave(c, demandeur)) fondNonCorrige = true;
+          }
+          await journal(
+            etat,
+            `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : réécriture sautée, à relire : ${aCorriger.map((c) => c.probleme).join(", ")}`,
+          );
+          aCorriger = [];
+          // C44 : jamais `auPorte` quand la demande vient du rédacteur (texte réécrit, critique et
+          // vérificateur à passer) ; l'expert saute sa critique une fois, comme à la branche de tri.
+          if (demandeur === "expert") sautCritique = true;
+          else if (demandeur !== "redacteur") auPorte = true;
+          continue;
+        }
+        marquerFond(aCorriger, demandeur);
+        dernierControle = critereEtPreuve(aCorriger);
+        if (
+          !estLotDeForme(aCorriger, demandeur) &&
+          reecritures >= MAX_REECRITURES &&
+          !aCorriger.some(correctionDeFond)
+        ) {
+          // C48 : plafond atteint sur de la FORME seule : jamais d'abandon. On garde le meilleur jet
+          // (le moins de défauts), défauts notés pour la relecture humaine, jamais publié seul.
+          noterJet(article, aCorriger, demandeur);
+          // Le jet EN COURS (le dernier réécrit), sauf un jet antérieur noté par exactement les mêmes
+          // contrôles avec strictement moins de défauts.
+          const courant = jets.find((j) => j.article === article)!;
+          let gardee = courant;
+          for (const j of jets) {
+            if (
+              j !== courant &&
+              !j.defauts.some(correctionDeFond) &&
+              j.controles.size === courant.controles.size &&
+              [...j.controles].every((k) => courant.controles.has(k)) &&
+              scoreDefauts(j.defauts) < scoreDefauts(gardee.defauts)
+            ) {
+              gardee = j;
+            }
+          }
+          if (gardee.article !== article) {
+            article = gardee.article;
+            articleCourant = article;
+          }
+          const defauts: ReadonlyArray<Correction> = gardee.defauts;
+          for (const c of defauts) {
+            if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+              avertissements.push({ ...c, demandeePar: demandeur });
+            }
+          }
+          formeAuPlafond = true;
+          try {
+            await refuser(
+              demandeur,
+              "plafond_atteint",
+              "Plafond de réécritures atteint sur des défauts de forme : meilleur jet gardé en relecture",
+              dernierControle.preuve,
+              dernierControle.critere,
+            );
+          } catch (e) {
+            if (estAnnulationJob(e) || (e instanceof PanneEcriture && estAnnulationJob(e.origine)))
+              throw e;
+            await journal(
+              etat,
+              `ligne de refus (plafond de forme) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+            );
+          }
+          await journal(
+            etat,
+            `plafond de réécritures atteint, défauts de forme seuls : meilleur jet gardé, à relire : ${defauts.map((c) => codeDeCorrection(c)).join(", ")}`,
+          );
+          aCorriger = [];
+          if (demandeur === "expert") sautCritique = true;
+          else if (demandeur !== "redacteur") auPorte = true;
+          continue;
+        }
         exigerReecriture(aCorriger);
-        reecritures += 1;
-        await aller("redige", `réécriture ${reecritures}`);
+        // C48 : chaque renvoi en réécriture laisse une ligne de refus (la porte a déjà écrit les siennes).
+        if (demandeur !== "porte") {
+          try {
+            await refuser(
+              demandeur,
+              estCodeRefus(codeDeCorrection(aCorriger[0]!))
+                ? (codeDeCorrection(aCorriger[0]!) as CodeRefus)
+                : "autre",
+              `Renvoi en réécriture (${estLotDeForme(aCorriger, demandeur) ? "forme" : "fond"}) : ${aCorriger.map((c) => codeDeCorrection(c)).join(", ")}`.slice(
+                0,
+                300,
+              ),
+              dernierControle.preuve,
+              dernierControle.critere,
+            );
+          } catch (e) {
+            if (estAnnulationJob(e) || (e instanceof PanneEcriture && estAnnulationJob(e.origine)))
+              throw e;
+            await journal(
+              etat,
+              `ligne de refus (renvoi) non écrite : ${e instanceof Error ? e.message : String(e)}`,
+            );
+          }
+        }
+        if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
+        else reecritures += 1;
+        await aller("redige", `réécriture ${reecritures + reecrituresForme}`);
         const r = await reecrireSections(
           entreeRedaction,
           article,
@@ -736,6 +1002,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         article = r.article;
         articleCourant = article;
         aCorriger = r.problemes;
+        noterJet(article, aCorriger, "redacteur");
         demandeur = "redacteur";
         // Les problèmes de contrat se corrigent avant tout autre appel : on ne paie pas l'expert
         // pour un texte que le code sait déjà non conforme.
@@ -758,7 +1025,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             {
               titre: structure.h1,
               lecteur: structure.lecteur,
-              secteur: structure.lecteur.metier,
+              secteur: secteurPourCritique(besoin.secteurSlug),
               directAnswer: article.directAnswer,
               bodyHtml: article.bodyHtml,
               faq: article.faq,
@@ -772,9 +1039,28 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
             await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
           }
-          if (critique.verdict === "illisible")
-            throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
-          if (critique.verdict === "abandonner") {
+          if (critique.verdict === "illisible") {
+            // C44 : illisible après la relance du rôle : l'article d'avant est gardé, la chose est notée.
+            await journal(
+              "critique",
+              `avertissement : critique illisible, article gardé (${critique.raison})`,
+            );
+          } else if (
+            abandonFondExpert(critique) !== null &&
+            !(critique.verdict === "abandonner" && codeRefusEstFond(critique.codeRefus))
+          ) {
+            throw new Abandon(
+              abandonFondExpert(critique) ?? "autre",
+              "Expert : chiffre non crédible ou conseil de faire seul (FOND)",
+              "expert",
+            );
+          } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
+            // C44 : l'expert n'abandonne que pour le FOND ; un motif de forme devient un avertissement.
+            await journal(
+              "critique",
+              `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`,
+            );
+          } else if (critique.verdict === "abandonner") {
             throw new Abandon(
               critique.codeRefus ?? "autre",
               "L'expert juge le contenu non sauvable",
@@ -784,17 +1070,21 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (
             critique.verdict === "reecrire" &&
             critique.q7Seule === true &&
-            reecritures >= MAX_REECRITURES
+            (reecritures >= MAX_REECRITURES || reecrituresForme >= MAX_REECRITURES_FORME)
           ) {
             // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
             await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
           } else if (critique.verdict === "reecrire") {
             aCorriger = critique.corrections;
             demandeur = "expert";
+            noterJet(article, aCorriger, "expert");
             if (aCorriger.length === 0) {
-              throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
-            }
-            continue;
+              // C44 : rien de localisé à réécrire : avertissement, la chaîne continue.
+              await journal(
+                "critique",
+                "avertissement : réécriture demandée sans correction localisée",
+              );
+            } else continue;
           }
         }
 
@@ -816,24 +1106,43 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (verif.verdict === "a_corriger") {
           aCorriger = verif.corrections;
           demandeur = "verificateur";
+          noterJet(article, aCorriger, "verificateur");
           if (aCorriger.length === 0) {
-            throw new Abandon(
-              verif.codeRefus ?? "autre",
-              "Vérification en défaut sans correction localisée",
-              "verificateur",
+            // C44 : seul un défaut de FOND (fait sans source…) retient l'article ; sinon avertissement.
+            if (codeRefusEstFond(verif.codeRefus)) {
+              throw new Abandon(
+                verif.codeRefus ?? "autre",
+                "Vérification en défaut sans correction localisée",
+                "verificateur",
+              );
+            }
+            await journal(
+              "verifie",
+              "avertissement : vérification en défaut de forme sans correction localisée",
             );
-          }
-          continue;
+          } else continue;
         }
 
         // édition de forme
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-        if (edition.verdict === "illisible")
-          throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
-        article = articleMarqueNormalisee(edition.article);
-        articleCourant = article;
-        const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+        if (edition.verdict === "illisible") {
+          // C44 : édition illisible : on garde l'article d'avant l'édition, noté.
+          await journal(
+            "edite",
+            `avertissement : édition illisible, article gardé (${edition.raison})`,
+          );
+          // C44 : la marque est normalisée aussi sur l'article gardé (« Axion IA » → « Axion-IA.com »).
+          article = articleMarqueNormalisee(article);
+          articleCourant = article;
+        } else {
+          article = articleMarqueNormalisee(edition.article);
+          articleCourant = article;
+        }
+        const renvoi =
+          edition.verdict === "illisible"
+            ? []
+            : [...edition.renvoiR4, ...edition.problemesResiduels];
         // SEO : les corrections rejoignent la MÊME passe de réécriture ; seule une liste vide
         // autorise une correction ciblée de plus (une fois, sous le plafond de réécritures).
         const seo = controlerSeo({
@@ -846,11 +1155,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const corrSeo = versCorrections(seo);
         // Payant : interrupteur allumé, une seule tentative, et — passe SEO seule — il doit rester
         // une réécriture AU-DELÀ de celle-ci pour qu'une étape suivante puisse en exiger une.
-        const seoPossible =
-          ports.seoCorrection === true &&
-          corrSeo.length > 0 &&
-          !seoReecritureTentee &&
-          (renvoi.length > 0 || reecritures + 1 < MAX_REECRITURES);
+        // C44 : la passe SEO payante est retirée ; les constats à corriger deviennent des avertissements.
+        const seoPossible = false as boolean;
+        for (const c of corrSeo) {
+          if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+            avertissements.push({ ...c, demandeePar: "editeur" });
+          }
+        }
         // Constats recalculés à chaque passage : ceux qui ont disparu sont oubliés.
         const presents = new Set(seo.map((c) => `${c.code}:${String(c.section)}`));
         seoJournalises = new Set([...seoJournalises].filter((k) => presents.has(k)));
@@ -864,7 +1175,6 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
         if (renvoi.length > 0 || seoPossible) {
           if (seoPossible) {
-            seoReecritureTentee = true;
             if (renvoi.length === 0) {
               seoRepli = { article, constats: seo.filter((c) => c.niveau === "corriger") };
               seoPasseEnCours = true;
@@ -872,6 +1182,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
           aCorriger = [...renvoi, ...(seoPossible ? corrSeo : [])];
           demandeur = "editeur";
+          noterJet(article, aCorriger, "editeur");
           continue;
         }
         seoRepli = null;
@@ -885,14 +1196,50 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // ── porte (échec fermé) ───────────────────────────────────────────
       await aller("porte");
+      // C40 : la forme est réparée JUSTE AVANT la porte ; la porte juge, et le dépôt garde,
+      // exactement ce texte. En cas d'erreur : article inchangé, étape notée, rien n'est perdu.
+      let metaTitreFinal: string | undefined = structure.metaTitre || undefined;
+      let metaDescriptionFinale = metaDescriptionDepuis(article.directAnswer);
+      if (ports.reparerAvantPorte !== undefined) {
+        try {
+          const rep = ports.reparerAvantPorte({
+            titre: structure.h1,
+            motCle: brief.brief.motCle,
+            ...(metaTitreFinal ? { metaTitre: metaTitreFinal } : {}),
+            ...(besoin.strateg.contextePlan?.metaTitreImpose
+              ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
+              : {}),
+            metaDescription: metaDescriptionFinale,
+            article,
+          });
+          if (rep.reparations.length > 0) {
+            // La méta-description est tirée de la réponse directe : si celle-ci vient d'être
+            // posée, on la retire du texte réparé (même règle qu'avant la porte).
+            metaDescriptionFinale =
+              rep.article.directAnswer !== article.directAnswer
+                ? metaDescriptionDepuis(rep.article.directAnswer)
+                : rep.metaDescription;
+            article = rep.article;
+            articleCourant = article;
+            metaTitreFinal = rep.metaTitre || undefined;
+            await journal("porte", `forme réparée avant la porte : ${rep.reparations.join(", ")}`);
+          }
+        } catch (e) {
+          if (estAnnulationJob(e)) throw e;
+          await journal(
+            "porte",
+            `réparation de forme ignorée (erreur) : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}`,
+          ).catch(() => undefined);
+        }
+      }
       const entreePorte: EntreePorte = {
         contenuId: besoin.contenuId,
         titre: structure.h1,
         ...(besoin.strateg.contextePlan?.metaTitreImpose
           ? { metaTitreImpose: besoin.strateg.contextePlan.metaTitreImpose }
           : {}),
-        ...(structure.metaTitre ? { metaTitreBrief: structure.metaTitre } : {}),
-        metaDescription: metaDescriptionDepuis(article.directAnswer),
+        ...(metaTitreFinal ? { metaTitreBrief: metaTitreFinal } : {}),
+        metaDescription: metaDescriptionFinale,
         ...(pointCleDepuis(article.directAnswer)
           ? { pointCle: pointCleDepuis(article.directAnswer) as string }
           : {}),
@@ -905,7 +1252,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           datePublication: f.datePublication,
         })),
         brief: { requetePrincipale: brief.brief.motCle, intention: brief.brief.intention },
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
       };
       // La porte a un coût (juge, sources) : il compte dans le plafond du contenu, et l'appel
       // n'est pas lancé si le plafond est déjà atteint.
@@ -916,8 +1263,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ports.coutMaxPorteUsd >= 0
           ? ports.coutMaxPorteUsd
           : COUT_MAX_PORTE_DEFAUT_USD;
-      if (total() + reservePorte > PLAFOND_COUT_USD) {
-        throw new Abandon("plafond_atteint", "Plafond de coût atteint avant la porte", "porte");
+      if (total() + reservePorte > PLAFOND_COUT_ARTICLE_USD) {
+        // C44 : le plafond ne fait pas perdre un article écrit ; la porte reste le juge du FOND.
+        await journal(
+          "porte",
+          `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`,
+        );
       }
       let appelPorte: ResultatAppelPorte;
       if (verdictRepris !== null) {
@@ -935,8 +1286,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
       // Le coût réel de la porte peut dépasser la réserve : le plafond atteint = abandon, quel que
       // soit le verdict (un contenu « publiable » à 3 $ ou plus n'entre pas en relecture).
-      if (total() >= PLAFOND_COUT_USD) {
-        throw new Abandon("plafond_atteint", "Plafond de coût atteint par la porte", "porte");
+      if (total() >= PLAFOND_COUT_ARTICLE_USD) {
+        await journal(
+          "porte",
+          "plafond de coût atteint par la porte : verdict gardé, aucune réécriture",
+        );
       }
       if (appelPorte.etat !== "ok") {
         await journal("porte", `en attente : ${appelPorte.message}`);
@@ -948,7 +1302,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       const ctx = {
         contenuId: besoin.contenuId,
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       };
       const lignesPorte = refusDepuisVerdict(sortie, ctx);
@@ -969,9 +1323,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       const action = actionApresVerdict(sortie, {
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
+      /** C44 : seuls des critères de FORME en échec : l'article n'est pas retenu pour cela. */
+      let formeSeule = false;
       /** Dépose en relecture humaine (seule issue favorable), avertissements non appliqués joints. */
       const deposer = async (): Promise<IssueContenu> => {
         // Seul chemin vers la file : une note valide. La porte « publiable » complète est
@@ -982,18 +1338,20 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const contenu: ContenuARelire = {
           contenuId: besoin.contenuId,
           titre: structure.h1,
-          ...(structure.metaTitre ? { metaTitre: structure.metaTitre } : {}),
+          ...(metaTitreFinal ? { metaTitre: metaTitreFinal } : {}),
           metaDescription: entreePorte.metaDescription,
           article,
           faits,
           note: sortie.note,
           versionPorte: sortie.versionPorte,
-          reecrituresFaites: reecritures,
+          reecrituresFaites: reecritures + reecrituresForme,
           coutUsd: total(),
+          // C44 : les avertissements de forme ne forcent plus la relecture humaine.
           relectureObligatoire:
             brief.relectureHumaineObligatoire ||
-            avertissements.length > 0 ||
-            !publicationAutorisee(appelPorte),
+            fondNonCorrige ||
+            formeAuPlafond ||
+            (!formeSeule && !publicationAutorisee(appelPorte)),
           ...(avertissements.length > 0 ? { correctionsARelire: [...avertissements] } : {}),
         };
         await ecrire(() => ports.deposerEnRelecture(contenu));
@@ -1028,7 +1386,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         tolerables !== null &&
         action.action === "abandonner" &&
         action.code === "plafond_atteint" &&
-        reecritures >= MAX_REECRITURES
+        reecritures + reecrituresForme >= MAX_REECRITURES
       ) {
         noterAvertissements(tolerables);
         await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
@@ -1036,6 +1394,18 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       switch (action.action) {
         case "relecture_humaine":
+          return deposer();
+        case "publier_apres_avertissements":
+          noterAvertissements(
+            sortie.criteres.filter(
+              (c) => c.etat === "echec" && (action.criteres as readonly string[]).includes(c.id),
+            ),
+          );
+          formeSeule = true;
+          await journal(
+            "porte",
+            `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`,
+          );
           return deposer();
         case "reporter":
           await journal("porte", "reporté (plafond du jour ou coupe-circuit)");
@@ -1050,14 +1420,28 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         case "derogation_ou_fusion":
           await journal("porte", `à trancher : ${action.criteres.join(", ")}`);
           return { issue: "a_trancher", criteres: action.criteres, coutUsd: total() };
-        case "abandonner":
+        case "abandonner": {
           // Les lignes de la porte sont déjà écrites : pas de seconde ligne pour la même cause.
+          const echecs = sortie.criteres.filter((c) => c.etat === "echec");
+          const echec = echecs.find((c) => classerFondForme(c.id) === "fond") ?? echecs[0];
           throw new Abandon(
             action.code,
             "Abandon décidé après le verdict de la porte",
             "porte",
             lignesPorte.length > 0 && action.code !== "plafond_atteint",
+            action.code === "plafond_atteint"
+              ? (
+                  echec?.preuve ||
+                  echec?.raison ||
+                  dernierControle?.preuve ||
+                  "verdict de la porte sans détail"
+                ).slice(0, 800)
+              : undefined,
+            action.code === "plafond_atteint"
+              ? (echec?.id ?? dernierControle?.critere ?? "porte")
+              : undefined,
           );
+        }
         case "reecrire": {
           const globales = action.corrections.filter((c) => sectionDePorte(c.section) === "global");
           if (globales.length > 0 && tolerables !== null) {
@@ -1122,7 +1506,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     const etatAtteint = etat;
     // Le plafond de coût est le dernier filet : un total au plafond ou au-delà = abandon motivé.
     if (!abandon.dejaEnregistre) {
-      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve);
+      await refuser(
+        abandon.role,
+        abandon.code,
+        abandon.raison,
+        abandon.preuve ??
+          (abandon.code === "plafond_atteint" ? dernierControle?.preuve : undefined),
+        abandon.critere ??
+          (abandon.code === "plafond_atteint" ? dernierControle?.critere : undefined),
+      );
     }
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {
@@ -1249,6 +1641,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   const total = () => compteur.totalUsd;
   const reecritureAutorisee = d.reecritureAutorisee ?? REECRITURE_DEPOT_AUTORISEE_DEFAUT;
   let reecritures = 0;
+  /** Réécritures de FORME seule (corrections non graves) : plafond distinct, jamais un abandon. */
+  let reecrituresForme = 0;
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
@@ -1288,15 +1682,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         code,
         raison,
         ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
-        tentative: reecritures + 1,
+        tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
     );
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
-    if (corrections.some((c) => !peutSeReecrire(c))) {
+    if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
       throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
     }
-    if (reecritures >= MAX_REECRITURES) {
+    // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
+    // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
+    if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
       throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
     }
   };
@@ -1392,6 +1788,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         // listé pour la relecture humaine. Les défauts graves gardent le refus.
         const tri = trierCorrections(aCorriger, {
           plafondAtteint: reecritures >= MAX_REECRITURES,
+          plafondFormeAtteint: reecrituresForme >= MAX_REECRITURES_FORME,
           demandeur,
           ctaSeulementIntro: ctaSeulementDansIntroduction(article),
         });
@@ -1407,9 +1804,22 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             continue;
           }
         }
+        if (total() >= PLAFOND_COUT_ARTICLE_USD) {
+          // C44 : plafond de coût atteint : réécriture sautée, défauts listés pour la relecture humaine.
+          enAvertissement(aCorriger);
+          await journal(
+            etat,
+            `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : réécriture sautée, à relire : ${aCorriger.map((c) => c.probleme).join(", ")}`,
+          );
+          aCorriger = [];
+          // C44 : jamais `auPorte` quand la demande vient du rédacteur ; l'expert saute sa critique une fois.
+          apresAbsenceDeCorrection();
+          continue;
+        }
         exigerReecriture(aCorriger);
-        reecritures += 1;
-        await aller("redige", `réécriture ${reecritures}`);
+        if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
+        else reecritures += 1;
+        await aller("redige", `réécriture ${reecritures + reecrituresForme}`);
         const r = await reecrireSections(
           entreeRedaction,
           article,
@@ -1459,9 +1869,26 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           if (critique.verdict !== "illisible" && critique.notes.q7 !== undefined) {
             await journal("critique", `verdict ${critique.verdict}, q7 ${critique.notes.q7}`);
           }
-          if (critique.verdict === "illisible")
-            throw new Abandon("autre", critique.raison, "expert", false, critique.diagnostic);
-          if (critique.verdict === "abandonner") {
+          if (critique.verdict === "illisible") {
+            await journal(
+              "critique",
+              `avertissement : critique illisible, article gardé (${critique.raison})`,
+            );
+          } else if (
+            abandonFondExpert(critique) !== null &&
+            !(critique.verdict === "abandonner" && codeRefusEstFond(critique.codeRefus))
+          ) {
+            throw new Abandon(
+              abandonFondExpert(critique) ?? "autre",
+              "Expert : chiffre non crédible ou conseil de faire seul (FOND)",
+              "expert",
+            );
+          } else if (critique.verdict === "abandonner" && !codeRefusEstFond(critique.codeRefus)) {
+            await journal(
+              "critique",
+              `avertissement : motif de forme (${critique.codeRefus ?? "autre"}), article gardé`,
+            );
+          } else if (critique.verdict === "abandonner") {
             throw new Abandon(
               critique.codeRefus ?? "autre",
               "L'expert juge le contenu non sauvable",
@@ -1471,15 +1898,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           if (
             critique.verdict === "reecrire" &&
             critique.q7Seule === true &&
-            reecritures >= MAX_REECRITURES
+            (reecritures >= MAX_REECRITURES || reecrituresForme >= MAX_REECRITURES_FORME)
           ) {
             // q7 seule cause et plafond atteint : jamais d'abandon pour elle, on continue.
             await journal("critique", "avertissement q7_basse : plafond de réécritures atteint");
           } else if (critique.verdict === "reecrire") {
             if (critique.corrections.length === 0) {
-              throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
-            }
-            if (demander(critique.corrections, "expert")) continue;
+              await journal(
+                "critique",
+                "avertissement : réécriture demandée sans correction localisée",
+              );
+            } else if (demander(critique.corrections, "expert")) continue;
           }
         }
 
@@ -1500,23 +1929,36 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
         if (verif.verdict === "a_corriger") {
           if (verif.corrections.length === 0) {
-            throw new Abandon(
-              verif.codeRefus ?? "autre",
-              "Vérification en défaut sans correction localisée",
-              "verificateur",
+            if (codeRefusEstFond(verif.codeRefus)) {
+              throw new Abandon(
+                verif.codeRefus ?? "autre",
+                "Vérification en défaut sans correction localisée",
+                "verificateur",
+              );
+            }
+            await journal(
+              "verifie",
+              "avertissement : vérification en défaut de forme sans correction localisée",
             );
-          }
-          if (demander(verif.corrections, "verificateur")) continue;
+          } else if (demander(verif.corrections, "verificateur")) continue;
         }
 
         // édition de forme (R7)
         await aller("edite");
         const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-        if (edition.verdict === "illisible")
-          throw new Abandon("autre", edition.raison, "editeur", false, edition.diagnostic);
-        // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
-        article = edition.article;
-        const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+        if (edition.verdict === "illisible") {
+          await journal(
+            "edite",
+            `avertissement : édition illisible, article gardé (${edition.raison})`,
+          );
+        } else {
+          // Le texte de l'auteur n'est jamais modifié en silence : l'écart de marque est signalé.
+          article = edition.article;
+        }
+        const renvoi =
+          edition.verdict === "illisible"
+            ? []
+            : [...edition.renvoiR4, ...edition.problemesResiduels];
         if (JSON.stringify(articleMarqueNormalisee(article)) !== JSON.stringify(article)) {
           const marque: CorrectionARelire = {
             section: "global",
@@ -1566,7 +2008,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           datePublication: f.datePublication,
         })),
         brief: { requetePrincipale: brief.motCle, intention: brief.intention },
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
       };
       const reservePorte =
         typeof ports.coutMaxPorteUsd === "number" &&
@@ -1574,8 +2016,12 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.coutMaxPorteUsd >= 0
           ? ports.coutMaxPorteUsd
           : COUT_MAX_PORTE_DEFAUT_USD;
-      if (total() + reservePorte > PLAFOND_COUT_USD) {
-        throw new Abandon("plafond_atteint", "Plafond de coût atteint avant la porte", "porte");
+      if (total() + reservePorte > PLAFOND_COUT_ARTICLE_USD) {
+        // C44 : le plafond ne fait pas perdre un article écrit ; la porte reste le juge du FOND.
+        await journal(
+          "porte",
+          `plafond de coût (${PLAFOND_COUT_ARTICLE_USD} $) : plus de réécriture, la porte juge`,
+        );
       }
       let appelPorte: ResultatAppelPorte;
       try {
@@ -1585,8 +2031,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
       }
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
-      if (total() >= PLAFOND_COUT_USD) {
-        throw new Abandon("plafond_atteint", "Plafond de coût atteint par la porte", "porte");
+      if (total() >= PLAFOND_COUT_ARTICLE_USD) {
+        await journal(
+          "porte",
+          "plafond de coût atteint par la porte : verdict gardé, aucune réécriture",
+        );
       }
       if (appelPorte.etat !== "ok") {
         await journal("porte", `en attente : ${appelPorte.message}`);
@@ -1595,7 +2044,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       const sortie: SortiePorte = appelPorte.sortie;
       const lignesPorte = refusDepuisVerdict(sortie, {
         contenuId: d.contenuId,
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
       for (const refus of lignesPorte) {
@@ -1615,7 +2064,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       const action = actionApresVerdict(sortie, {
-        reecrituresFaites: reecritures,
+        reecrituresFaites: reecritures + reecrituresForme,
         coutUsd: total(),
       });
 
@@ -1632,7 +2081,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           faits,
           note: sortie.note,
           versionPorte: sortie.versionPorte,
-          reecrituresFaites: reecritures,
+          reecrituresFaites: reecritures + reecrituresForme,
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
@@ -1681,7 +2130,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         tolerables !== null &&
         action.action === "abandonner" &&
         action.code === "plafond_atteint" &&
-        reecritures >= MAX_REECRITURES
+        reecritures + reecrituresForme >= MAX_REECRITURES
       ) {
         noterAvertissements(tolerables);
         await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
@@ -1690,6 +2139,17 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
 
       switch (action.action) {
         case "relecture_humaine":
+          return await deposer();
+        case "publier_apres_avertissements":
+          noterAvertissements(
+            sortie.criteres.filter(
+              (c) => c.etat === "echec" && (action.criteres as readonly string[]).includes(c.id),
+            ),
+          );
+          await journal(
+            "porte",
+            `avertissements de forme, FOND sans écart : ${action.criteres.join(", ")}`,
+          );
           return await deposer();
         case "reporter":
           await journal("porte", "reporté (plafond du jour ou coupe-circuit)");

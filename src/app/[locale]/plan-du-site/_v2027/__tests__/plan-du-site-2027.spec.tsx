@@ -27,7 +27,11 @@ describe("Plan du site v2027", () => {
   it("n'a qu'un seul H1 et 7 rubriques ouvertes", () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html.match(/<details[^>]*pd-gr[^>]*open/g)).toHaveLength(7);
-    expect(contenu.NB_LIENS).toBe(47);
+    expect(contenu.NB_LIENS).toBe(50);
+  });
+
+  it("renvoie vers la banque d'images", () => {
+    expect(html).toContain('href="/fr/galerie"');
   });
 
   it("ne contient aucune valeur interdite", () => {
@@ -57,25 +61,17 @@ describe("Plan du site v2027", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("l'ItemList liste les 43 pages indexables, sans accès ni réglage", () => {
+  it("l'ItemList liste les 46 pages indexables (dont les 4 pages « Ce que l'IA fait », lot 3), sans accès ni réglage", () => {
     const liste = jsonLdPlan2027()[1];
-    expect(liste.numberOfItems).toBe(43);
+    expect(liste.numberOfItems).toBe(46);
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/espace-formateur");
     expect(pagesIndexables().map((p) => p.href)).not.toContain("/fr/recherche");
     for (const it of liste.itemListElement) expect(it.url).toMatch(/^https?:\/\/[^/]+\/fr\//);
   });
 
-  it("les 7 pages « pour » sont liées, clés allumées (rubrique Prestations)", () => {
+  it("les 5 pages « pour » sont liées, clés allumées (rubrique Prestations)", () => {
     const hrefs = contenu.RUBRIQUES.flatMap((r) => r.liens.map((l) => l.href));
-    for (const s of [
-      "tpe",
-      "pme",
-      "eti",
-      "grands-groupes",
-      "associations",
-      "administrations",
-      "federations",
-    ])
+    for (const s of ["tpe", "pme", "associations", "administrations", "federations"])
       expect(hrefs).toContain(`/fr/pour/${s}`);
   });
 
@@ -86,12 +82,12 @@ describe("Plan du site v2027", () => {
       expect(sansCommentaires(lire(f))).not.toMatch(/["']use client["']/);
   });
 
-  it("n'allume rien : la page est un 404 tant que la clé est éteinte", () => {
+  it("la page est servie (non 404) : la clé est allumée", () => {
     const page = lire("../page.tsx");
     expect(page).toContain('pageNouvelle("plan-du-site"');
     expect(page).toContain("notFound()");
     const pages = readFileSync(resolve(DOSSIER, "../../../../lib/refonte/pages.ts"), "utf8");
-    expect(pages).toMatch(/"plan-du-site":\s*"ancienne"/);
+    expect(pages).toMatch(/"plan-du-site":\s*"nouvelle"/);
   });
 
   it("la feuille n'a ni hex ni rgba", () => {

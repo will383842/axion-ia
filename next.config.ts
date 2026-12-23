@@ -7,7 +7,8 @@ import { etendreRedirections } from "./src/lib/redirections/etendre";
 import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
-import { PREFIXES_PHOTOS_FONDATEUR } from "./src/content/galerie/photos-fondateur-hors-google";
+import { redirectionsAnciensCasConcrets } from "./src/lib/redirections/anciens-cas-concrets";
+import { REFONTE } from "./src/lib/refonte/pages";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
 // call `getMessages()` / `getTranslations()` without explicit context.
@@ -351,22 +352,14 @@ const nextConfig: NextConfig = {
         // et par Google : même si l'interrupteur repasse à true et que ces règles disparaissent
         // de la config, ceux qui l'ont déjà vue continueront d'être renvoyés vers /fr/methodologie
         // (purge du cache navigateur / réexploration Google nécessaires pour revenir en arrière).
+        // Refonte 2027, clé « cas-concrets » allumée : le nouveau hub et ses pages sont joignables, seules les
+        // adresses des ANCIENS cas restent en 301 (`src/lib/redirections/anciens-cas-concrets.ts`).
         // Garde : src/content/__tests__/cas-concrets-eteints.spec.ts.
         ...(CAS_CONCRETS_AFFICHES
           ? []
-          : [
-              { source: "/fr/cas-concrets", destination: "/fr/methodologie", statusCode: 301 },
-              {
-                source: "/fr/cas-concrets/:path+",
-                destination: "/fr/methodologie",
-                statusCode: 301,
-              },
-              {
-                source: "/en/case-studies/:path*",
-                destination: "/fr/methodologie",
-                statusCode: 301,
-              },
-            ]),
+          : redirectionsAnciensCasConcrets(
+              (REFONTE.pages["cas-concrets"] as string) === "nouvelle",
+            )),
         // ⛔ R7 (08/11/2026, ordre de Williams : plus aucun prix public hors Journée IA à
         // 1 490 € HT). Fichiers STATIQUES de `public/` porteurs de prix : servis hors du
         // middleware et des pages, l'interrupteur `PRIX_PUBLICS_AFFICHES` ne les atteint pas.
@@ -1070,20 +1063,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
-      // Photos du fondateur cachées de Google (décision du 21/12/2026, règle par préfixe dans
-      // `src/content/galerie/photos-fondateur-hors-google.ts`) : `noindex` sur leurs fichiers
-      // statiques, SANS `Disallow` dans robots.txt (Google doit lire l'en-tête). Placées
-      // APRÈS `/:path*` : même clé, la dernière règle gagne pour `X-Robots-Tag`.
-      {
-        source: "/images/:fichier(axion-ia-williams-jullin-.*)",
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
-      // Le même fichier re-servi par l'optimiseur : `/_next/image?url=/images/axion-ia-williams-jullin-…`.
-      {
-        source: "/_next/image",
-        has: [{ type: "query", key: "url", value: ".*axion-ia-williams-jullin-.*" }],
-        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
       // X-Frame-Options: DENY partout SAUF la route d'embed widget
       // `/[locale]/carrieres/widget` (qui doit être framable sur sites tiers).
       // Le lookahead négatif `(?:/|$)` après `widget` n'exclut PAS
@@ -1163,9 +1142,29 @@ const nextConfig: NextConfig = {
       // (moteurs d'images, intégrations CC BY), que la règle globale `same-origin` bloquerait.
       // PAS de `Cache-Control` ici : la route le pose elle-même, et long seulement sur `?v=`.
       {
-        // Hors photos du fondateur (même liste de préfixes que leur `noindex`).
-        source: `/image-bank/:id/:fichier((?!${PREFIXES_PHOTOS_FONDATEUR.join("|")})[^/]+\\.(?:webp|avif|jpg|jpeg|png))`,
+        source: "/image-bank/:id/:fichier([^/]+\\.(?:webp|avif|jpg|jpeg|png))",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Images publiques du site (`public/images/…`, sous licence CC BY) : un site tiers doit pouvoir
+      // les afficher. Seuls les fichiers image (extension) sont concernés, comme `/image-bank/…`.
+      // PAS de `Cache-Control` ici : voir la règle suivante, réservée aux adresses à empreinte.
+      {
+        source: "/images/:path*/:fichier([^/]+\\.(?:webp|avif|png|jpg|jpeg|svg))",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Même décision D3 que la route `/image-bank` : cache d'un an seulement si l'adresse porte
+      // l'empreinte du CONTENU. `?v=` est celle du WebP PRINCIPAL ; l'AVIF et la vignette
+      // (`-thumb.webp`) portent la même, qui ne bouge donc pas quand on les remplace seuls :
+      // ils gardent le cache par défaut. `?v=` vaut soit les 12 premiers signes hexadécimaux du SHA-256
+      // du fichier (`fileHash`), soit, à défaut, une date en base 36 (`updatedAt`), qui ne bouge
+      // pas quand on remplace le fichier : celle-là, et l'adresse nue, gardent le cache par défaut.
+      // ⚠️ Remplacer un fichier de `public/images` oblige à lancer `corriger-dimensions` : c'est
+      // elle qui met à jour `fileHash`, donc l'adresse.
+      // Un seul segment, avec extension (SEC-1a, cf. la règle `/videos/` ci-dessous).
+      {
+        source: "/images/:fichier((?!.*-thumb\\.webp$)[^/]+\\.webp)",
+        has: [{ type: "query", key: "v", value: "[0-9a-f]{12}" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait

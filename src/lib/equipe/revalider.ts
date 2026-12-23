@@ -85,14 +85,15 @@ export function expirerCarteCollaborateurs(): void {
 
 /**
  * Après une mise en ligne : revalide TOUT ce qui liste des collaborateurs (liste `/fr/equipe`, hubs par type,
- * pages région, département et ville des implantations, carte). Le build tourne sur la base factice
+ * pages région, département et ville des implantations, accueil, Journée IA, carte). Le build tourne sur la base factice
  * (`stub.invalid`) : ces pages sortent pré-rendues VIDES et restaient ainsi jusqu'à `revalidate` (1 h).
  * Les chemins sont calculés ici, depuis la base réelle, pour ne jamais dériver d'une liste recopiée.
  * Les fiches individuelles ne sont pas listées (elles ne dépendent pas d'une liste vide).
  */
 export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatInvalidation> {
-  expirerCarteCollaborateurs();
   const membres = await listPublishedMembers();
+  // Après la lecture : base en panne, on n'expire rien et /fr/equipe garde sa page (pas de 500).
+  expirerCarteCollaborateurs();
   const categories = [...new Set(membres.map((m) => m.category))];
   const hubs = (await Promise.all(categories.map((c) => cheminsHubDeCategorie(c)))).flat();
   const zones = membres.flatMap((m) => cheminsZoneCollaborateur(m));
@@ -117,6 +118,10 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
     "/fr/equipe",
     CHEMIN_PAGE_WILLIAMS,
     CHEMIN_PAGE_REJOINDRE,
+    // La carte de France y figure aussi : nées sans carte (base factice), elles étaient ensuite recopiées par
+    // Cloudflare (`s-maxage`). Avant les hubs : le plafond de purge coupe la FIN de la liste.
+    "/fr",
+    "/fr/journee-ia",
     ...hubs,
     ...plans,
     "/fr/implantations",

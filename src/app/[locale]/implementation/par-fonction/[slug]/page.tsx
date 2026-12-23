@@ -59,8 +59,8 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
   const { locale, slug } = await params;
   if (await pageNouvelle("mise-en-place-fonction", locale)) {
     setRequestLocale(locale);
-    const { CorpsFonction2027 } = await import("../../_v2027/CorpsFonction");
-    return <CorpsFonction2027 slug={slug} />;
+    const { CorpsFonctionImp2027 } = await import("./_v2027/Corps");
+    return <CorpsFonctionImp2027 slug={slug} />;
   }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
@@ -240,14 +240,13 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
       <JsonLd data={faqJsonLd} scriptId={`jsonld-par-fonction-${slug}-faq`} />
 
       <CtaBlock
-        eyebrow={isFr ? "Forfait fixe · sans abonnement" : "Fixed fee · no subscription"}
-        title={isFr ? "Vous payez une fois." : "You pay"}
-        titleEm={isFr ? "C'est à vous." : "once."}
-        titleTail={isFr ? "" : " It's yours."}
+        eyebrow={isFr ? "Sur devis · après un échange" : "Written quote · after a conversation"}
+        title={isFr ? "Ce qui est installé" : "What we install"}
+        titleEm={isFr ? "est à vous." : "is yours."}
         description={
           isFr
-            ? "Devis écrit avant de démarrer. Délai précisé au devis. Formation incluse. Pas de maintenance mensuelle imposée."
-            : "Written quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. No imposed monthly maintenance."
+            ? "Prix fixé sur devis écrit, après un échange, avant de démarrer. Délai précisé au devis. Formation incluse. Maintenance optionnelle."
+            : "Written quote before kick-off. Timing set in the quote. Training included. Maintenance is optional."
         }
         cta={
           <Cta href="/contact" size="lg">

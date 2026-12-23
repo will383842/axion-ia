@@ -48,15 +48,15 @@ describe("IMG-03 : CORP des images de la banque", () => {
     );
   });
 
-  it("une photo du fondateur (nom parlant) n'a pas l'en-tête cross-origin", async () => {
+  it("une photo du fondateur (nom parlant) est servie en cross-origin comme les autres", async () => {
     const regles = (await config.headers?.()) as Regle[];
     for (const f of [
       "williams-jullin-portrait-0b7e1234-lg.webp",
       "axion-ia-williams-jullin-bureau-0b7e1234-og.webp",
     ]) {
-      expect(
-        valeurFinale(regles, `/image-bank/0b7e/${f}`, "cross-origin-resource-policy"),
-      ).not.toBe("cross-origin");
+      expect(valeurFinale(regles, `/image-bank/0b7e/${f}`, "cross-origin-resource-policy")).toBe(
+        "cross-origin",
+      );
     }
     expect(
       valeurFinale(
@@ -70,5 +70,30 @@ describe("IMG-03 : CORP des images de la banque", () => {
   it("aucune règle de next.config ne pose de Cache-Control sur /image-bank (la route le fait)", async () => {
     const regles = (await config.headers?.()) as Regle[];
     expect(valeurFinale(regles, "/image-bank/0b7e/image-lg.webp", "cache-control")).toBeUndefined();
+  });
+
+  it("une image de /images/ est cross-origin ; pages, API et _next restent inchangés", async () => {
+    const regles = (await config.headers?.()) as Regle[];
+    const c = "cross-origin-resource-policy";
+    for (const f of [
+      "/images/photo.webp",
+      "/images/presse/portrait-fondateur-axion-ia-bureau.webp",
+      "/images/presse/portrait-fondateur-axion-ia-muret-de-pierre-hd.jpg",
+      "/images/apporteurs/supports/miniatures/a.png",
+      "/images/logo.svg",
+      "/images/x.avif",
+    ]) {
+      expect(valeurFinale(regles, f, c)).toBe("cross-origin");
+    }
+    for (const f of [
+      "/fr/a-propos",
+      "/images",
+      "/images/page.html",
+      "/api/images/x.webp",
+      "/_next/static/x.webp",
+    ]) {
+      expect(valeurFinale(regles, f, c)).toBe("same-origin");
+    }
+    expect(valeurFinale(regles, "/images/presse/a.webp", "cache-control")).toBeUndefined();
   });
 });

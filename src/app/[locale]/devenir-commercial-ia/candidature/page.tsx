@@ -26,6 +26,11 @@ import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsDossier } from "@/components/recrutement/landings/SectionsDossier";
 import { SectionFaq, faqDossier } from "@/components/recrutement/landings/faq-pages";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_DOSSIER_APPORTEUR = "apporteur-dossier" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -43,7 +48,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return {
+  // Refonte 2027 : mêmes balises ; en aperçu admin (clé pas encore « nouvelle »), `noindex, nofollow`.
+  const nouvelle = await pageNouvelle(CLE_DOSSIER_APPORTEUR, locale);
+  const meta: Metadata = {
     ...(await buildProductMetadata({
       locale,
       path: PATH,
@@ -53,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: TITRE },
     keywords: buildCommercialKeywords({ financementAffichable: isQualiopiCertificationObtenue() }),
   };
+  return nouvelle ? avecApercu(CLE_DOSSIER_APPORTEUR, meta) : meta;
 }
 
 export default async function DossierApporteurPage({ params }: Props) {
@@ -62,6 +70,31 @@ export default async function DossierApporteurPage({ params }: Props) {
 
   const p = chiffresApporteurs();
   const faq = faqDossier(p);
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « apporteur-dossier ». Même formulaire en étapes, même FAQ,
+  // même JSON-LD (WebPage + FAQPage) ; l'ancien code suit, inchangé.
+  if (await pageNouvelle(CLE_DOSSIER_APPORTEUR, locale)) {
+    const { CorpsDossierApporteur2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsDossierApporteur2027
+        p={p}
+        faq={faq}
+        jsonLd={[
+          webPageApporteurs({
+            locale: locale as Locale,
+            path: PATH,
+            name: "Dossier apporteur d'affaires · Axion-IA.com",
+            description: DESCRIPTION,
+            speakable: ["h1", "[data-en-bref]"],
+            ariane: true,
+          }),
+          faqApporteurs(faq),
+        ]}
+      >
+        <CommercialApplicationWizard />
+      </CorpsDossierApporteur2027>
+    );
+  }
 
   return (
     <>

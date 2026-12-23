@@ -242,7 +242,7 @@ export const FICHE_PARIS: FicheLocale = {
       "Paris compte 164 575 établissements employeurs privés et 1 607 723 salariés au 31 décembre 2025 (Urssaf, sur les vingt arrondissements). À cette échelle, les activités scientifiques, techniques et les services administratifs pèsent 54 135 établissements, plus du double du commerce (23 884). Viennent ensuite l’hébergement-restauration (18 322) et les autres services (15 090). L’information et la communication, avec 15 457 établissements, emploie 210 525 salariés. Ces volumes dépassent largement ceux de toutes les autres villes de ce site.",
     ecosysteme:
       "La capitale réunit Sorbonne Université et Université Paris Cité, deux universités de recherche. Cap Digital se présente comme le pôle européen de la transition numérique et écologique, et la CCI Paris Île-de-France accompagne la création et le développement des entreprises. Ces quatre institutions publiques ou consulaires situent le territoire, sans lien contractuel avec nous. Leur liste n’est pas exhaustive : elle s’arrête à ce que nous avons pu lire sur leurs sites officiels.",
-    zone: "Paris appartient à la Métropole du Grand Paris, qui regroupe 130 communes et 7 142 540 habitants. Nous intervenons chez le client, dans Paris intra-muros comme dans la petite couronne, sans local ni bureau à Paris. Les autres communes de la Métropole, d’Antony à Argenteuil en passant par Alfortville et Arcueil, relèvent du même cadre. Chaque Journée IA se prépare lors d’un Diagnostic IA gratuit de 45 minutes.",
+    zone: "Paris appartient à la Métropole du Grand Paris, qui regroupe 130 communes et 7 142 540 habitants. Nous intervenons chez le client, dans Paris intra-muros comme dans la petite couronne, sans local ni bureau à Paris. Les autres communes de la Métropole, d’Antony à Argenteuil en passant par Alfortville et Arcueil, relèvent du même cadre. Chaque Journée IA se prépare lors d’un premier échange gratuit.",
   },
   faqLocale: [
     {
@@ -251,7 +251,7 @@ export const FICHE_PARIS: FicheLocale = {
     },
     {
       q: "La Journée IA se tient-elle seulement dans Paris intra-muros ?",
-      a: "Non. La métropole du Grand Paris compte 130 communes, d’Alfortville à Argenteuil, et nous venons dans les locaux de votre entreprise partout dans ce périmètre. Nous n’avons pas de bureau parisien : l’adresse et la date se fixent pendant le Diagnostic IA gratuit de 45 minutes, avant toute réservation. Le déroulé reste le même qu’ailleurs en France.",
+      a: "Non. La métropole du Grand Paris compte 130 communes, d’Alfortville à Argenteuil, et nous venons dans les locaux de votre entreprise partout dans ce périmètre. Nous n’avons pas de bureau parisien : l’adresse et la date se fixent pendant le premier échange gratuit, avant toute réservation. Le déroulé reste le même qu’ailleurs en France.",
     },
     {
       q: "Le numérique parisien change-t-il quelque chose à la Journée IA ?",

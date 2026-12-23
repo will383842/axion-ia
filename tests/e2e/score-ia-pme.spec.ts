@@ -84,6 +84,9 @@ async function compter(): Promise<number | null> {
 }
 
 test.describe("Score IA TPE-PME — rien ne part sans la case", () => {
+  // Un test écrit une ligne entre les deux comptages de l'autre : un seul à la fois.
+  test.describe.configure({ mode: "default" });
+
   test("1. parcours complet sans cocher : aucune requête d'envoi, aucune réponse dans le trafic", async ({
     page,
   }) => {
@@ -92,7 +95,8 @@ test.describe("Score IA TPE-PME — rien ne part sans la case", () => {
 
     await page.goto(PAGE);
     await parcourir(page);
-    await expect(page.getByText(/sur 100/)).toBeVisible();
+    // Dans l'outil seulement : le premier écran de la page annonce lui aussi « un score sur 100 ».
+    await expect(page.locator("#questionnaire").getByText(/sur 100/)).toBeVisible();
     await expect(page.getByText(/^Niveau :/)).toBeVisible();
 
     // Clic sur le bouton SANS la case : message, et toujours rien dans le réseau.

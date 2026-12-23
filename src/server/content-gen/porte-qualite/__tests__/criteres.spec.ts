@@ -34,30 +34,33 @@ describe("B01 doctrine (appelle interdits-publication, ne la copie pas)", () => 
     expect(v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id)).toEqual([]);
     expect(v.verdict).toBe("publiable");
   });
-  it("refuse « Grenoble » dans le corps", () => {
-    const x = r("B01", { corpsHtml: corpsValide() + "<p>Notre équipe à Grenoble.</p>" });
-    expect(x.statut).toBe("echec");
-  });
-  it("refuse Grenoble dans le titre, la méta, un champ supplémentaire (alt, JSON-LD)", () => {
-    expect(r("B01", { titre: "IA à Grenoble" }).statut).toBe("echec");
-    expect(r("B01", { corpsHtml: corpsValide() + "<p>Gre<span></span>noble</p>" }).statut).toBe(
-      "echec",
+  it("ne refuse plus Grenoble (le siège), ni dans le corps ni dans le titre", () => {
+    expect(r("B01", { corpsHtml: corpsValide() + "<p>Notre équipe à Grenoble.</p>" }).statut).toBe(
+      "ok",
     );
+    expect(r("B01", { titre: "IA à Grenoble et partout en France" }).statut).toBe("ok");
+    expect(r("B01", { metaDescription: "Axion-IA, de Grenoble à toute la France" }).statut).toBe(
+      "ok",
+    );
+  });
+  it("refuse Qualiopi dans le titre, la méta, un champ supplémentaire (alt, JSON-LD)", () => {
+    expect(r("B01", { titre: "IA certifiée Qualiopi" }).statut).toBe("echec");
     // un champ supplémentaire ne peut pas masquer le titre
     expect(
-      r("B01", { titre: "IA à Grenoble", champsSupplementaires: { titre: "propre" } }).statut,
+      r("B01", { titre: "IA certifiée Qualiopi", champsSupplementaires: { titre: "propre" } })
+        .statut,
     ).toBe("echec");
-    expect(r("B01", { metaDescription: "Axion-IA à Grenoble" }).statut).toBe("echec");
-    expect(r("B01", { champsSupplementaires: { "image.alt": "bureau à Grenoble" } }).statut).toBe(
+    expect(r("B01", { metaDescription: "Axion-IA certifiée Qualiopi" }).statut).toBe("echec");
+    expect(r("B01", { champsSupplementaires: { "image.alt": "label Qualiopi" } }).statut).toBe(
       "echec",
     );
   });
   it("un champ supplémentaire sale sous un nom propre n'est jamais perdu (B01)", () => {
+    expect(r("B01", { champsSupplementaires: { corps: "Qualiopi", titre: "propre" } }).statut).toBe(
+      "echec",
+    );
     expect(
-      r("B01", { champsSupplementaires: { corps: "Grenoble", titre: "Qualiopi" } }).statut,
-    ).toBe("echec");
-    expect(
-      r("B01", { champsSupplementaires: { directAnswer: "Axion-IA à Grenoble" } }).statut,
+      r("B01", { champsSupplementaires: { directAnswer: "Axion-IA certifiée Qualiopi" } }).statut,
     ).toBe("echec");
   });
   it("refuse Qualiopi", () => {
@@ -169,27 +172,53 @@ describe("B11 complétude (sans la FAQ ni expertQuote)", () => {
   it("refuse un article long de moins de 850 mots", () => {
     expect(r("B11", { corpsHtml: corpsValide({ motsParSection: 150 }) }).statut).toBe("echec");
   });
-  it("refuse moins de 3 ou plus de 8 H2", () => {
-    expect(r("B11", { corpsHtml: corpsValide({ h2: 2, motsParSection: 400 }) }).statut).toBe(
-      "echec",
-    );
-    expect(r("B11", { corpsHtml: corpsValide({ h2: 9, motsParSection: 100 }) }).statut).toBe(
-      "echec",
-    );
+  it("note sans bloquer moins de 3 ou plus de 8 H2 (C46)", () => {
+    for (const h2 of [2, 9]) {
+      const x = r("B11", { corpsHtml: corpsValide({ h2, motsParSection: h2 === 2 ? 400 : 100 }) });
+      expect(x.statut, String(h2)).toBe("ok");
+      expect(x.preuves.join(" ")).toMatch(
+        /À améliorer \(non bloquant\) : Il faut de \d+ à \d+ titres H2/,
+      );
+    }
   });
   it("refuse moins de 2 sources externes", () => {
     const html = corpsValide().replace(/<a href="https:\/\/www\.economie[^>]*>.*?<\/a>/, "la DGE");
     expect(r("B11", { corpsHtml: html }).statut).toBe("echec");
   });
-  it("refuse un point clé absent ou trop court, sauf pour l'actualité RSS", () => {
-    expect(r("B11", { keyTakeaway: null }).statut).toBe("echec");
-    expect(r("B11", { keyTakeaway: "trop court" }).statut).toBe("echec");
+  it("note sans bloquer un point clé absent ou trop court (C46), rien pour l'actualité RSS", () => {
+    for (const keyTakeaway of [null, "trop court"]) {
+      const x = r("B11", { keyTakeaway });
+      expect(x.statut).toBe("ok");
+      expect(x.preuves.join(" ")).toMatch(/À améliorer \(non bloquant\) : Point clé absent/);
+    }
     const rss = r("B11", {
       contentType: "blog_from_rss",
       keyTakeaway: null,
       corpsHtml: corpsValide({ motsParSection: 100 }),
     });
     expect(rss.statut).toBe("ok");
+  });
+  // C46 (ordre du 21/12) : une longueur de metaTitle ne bloque plus ; le fond, si.
+  const META_48 = "Automatiser la facturation des PME de services !";
+  it("C46 (i) : metaTitle de 48 caractères seul défaut : B11 non bloquant, défaut noté", () => {
+    expect(META_48.length).toBe(48);
+    const x = r("B11", { champsSupplementaires: { metaTitle: META_48 } });
+    expect(x.statut).not.toBe("echec");
+    expect(x.preuves).toContain(
+      `À améliorer (non bloquant) : Le titre de la page (metaTitle) fait 48 caractères : il en faut de 38 à 45.`,
+    );
+  });
+  it("C46 (ii) : metaTitle de 48 caractères + sources externes insuffisantes : échec, deux raisons", () => {
+    const html = corpsValide().replace(/<a href="https:\/\/www\.economie[^>]*>.*?<\/a>/, "la DGE");
+    const x = r("B11", { corpsHtml: html, champsSupplementaires: { metaTitle: META_48 } });
+    expect(x.statut).toBe("echec");
+    expect(x.raison).toMatch(/Sources externes insuffisantes/);
+    expect(x.raison).toMatch(/metaTitle\) fait 48 caractères/);
+  });
+  it("C46 (iii) : metaTitle vide : échec", () => {
+    const x = r("B11", { champsSupplementaires: { metaTitle: "" } });
+    expect(x.statut).toBe("echec");
+    expect(x.raison).toMatch(/metaTitle à rédiger/);
   });
   it("une page non article refuse sous 350 mots (page mince)", () => {
     const mince = r("B11", {

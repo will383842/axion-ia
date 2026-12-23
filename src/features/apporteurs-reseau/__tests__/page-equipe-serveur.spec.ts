@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   depot: vi.fn(),
   traiter: vi.fn(),
   telegram: vi.fn(),
+  red: { findUnique: vi.fn(), createMany: vi.fn() },
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -40,6 +41,7 @@ vi.mock("@/lib/prisma", () => {
     $queryRaw: async (sql: TemplateStringsArray) =>
       sql.join("?").includes("FROM cities") ? m.city.findMany() : m.geo.findMany(),
     authorProfile: m.ap,
+    teamMemberRedirection: m.red,
     apporteurReseau: m.app,
     apporteurAvenant: m.avenant,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
@@ -67,6 +69,7 @@ vi.mock("../retrait", () => ({ retraitDe: m.retrait }));
 vi.mock("../alerte-telegram", () => ({ alerterPageEquipeAttendRelecture: m.telegram }));
 
 import { demanderMaPage, MESSAGE_PAGE_INDISPONIBLE } from "../page-equipe";
+import { empreinteSlug } from "@/lib/equipe/redirections";
 import { CLAUSE_PAGE_EQUIPE, CONSENTEMENT_PAGE_EQUIPE } from "../page-equipe-regles";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -134,6 +137,8 @@ beforeEach(() => {
   m.traiter.mockResolvedValue({ ok: true, avertissements: [] });
   m.depot.mockResolvedValue({ ok: true, slug: "julie" });
   m.telegram.mockResolvedValue("envoye");
+  m.red.findUnique.mockResolvedValue(null);
+  m.red.createMany.mockResolvedValue({ count: 1 });
 });
 
 afterEach(() => vi.unstubAllEnvs());
@@ -218,6 +223,28 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
       await demanderMaPage(demande({ afficherVille: false }) as never);
       expect(m.tm.updateMany.mock.calls[0]![0].data.slug).toBe("julie-rhone");
     });
+    it("page provisoire retirée puis redemandée sous une autre adresse : l'ancienne garde son 307 (empreinte)", async () => {
+      vi.stubEnv("PII_EMPREINTE_SECRET", "secret-de-test-redirections");
+      m.city.findMany.mockResolvedValue([lyon]);
+      m.tm.findUnique.mockResolvedValue(
+        brouillon({
+          status: "retire",
+          provisoireEnLigneAt: null,
+          provisoireGabarit: "provisoire-v1",
+        }),
+      );
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data.slug).toBe("julie-rhone");
+      expect(m.red.createMany).toHaveBeenCalledTimes(1);
+      expect(m.red.createMany.mock.calls[0]![0].data).toEqual([
+        { empreinte: empreinteSlug("julie-lyon"), motif: "retrait" },
+      ]);
+      // Jamais en ligne : rien à garder, l'ancienne adresse répond 404.
+      m.red.createMany.mockClear();
+      m.tm.findUnique.mockResolvedValue(brouillon({ status: "retire" }));
+      await demanderMaPage(demande({ afficherVille: false }) as never);
+      expect(m.red.createMany).not.toHaveBeenCalled();
+    });
     it("page provisoire en ligne (adresse partagée dès le premier jour, D4) : jamais recalculée, même case décochée", async () => {
       m.city.findMany.mockResolvedValue([lyon]);
       m.tm.findUnique.mockResolvedValue(
@@ -232,6 +259,49 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
       expect(data).not.toHaveProperty("slug");
       // La mise en ligne provisoire n'est pas touchée par « Ma page » : seule la publication l'éteint.
       expect(data).not.toHaveProperty("provisoireEnLigneAt");
+    });
+    it("E : commune ambiguë dans « Ma page » : la page générique garde son département, son point et ses coordonnées", async () => {
+      m.geo.findMany.mockResolvedValue([
+        { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+        { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+      ]);
+      m.tm.findUnique.mockResolvedValue(
+        brouillon({
+          status: "provisoire",
+          slug: "julie-isere",
+          provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z"),
+          departmentCode: "38",
+          citySlug: null,
+          locationLabel: "Isère",
+          latitude: 45.19,
+          longitude: 5.72,
+        }),
+      );
+      await demanderMaPage(demande({ reponse: reponse({ lieu: "Saint-Pierre" }) }) as never);
+      const data = m.tm.updateMany.mock.calls[0]![0].data;
+      expect(data).toMatchObject({
+        departmentCode: "38",
+        locationLabel: "Isère",
+        latitude: 45.19,
+        longitude: 5.72,
+      });
+      // Le signalement « département à préciser » reste écrit pour la console.
+      expect(data.categoryAnswers.lieu).toEqual({ departementAPreciser: true });
+    });
+    it("E : même saisie ambiguë sur une fiche NON provisoire : le lieu est bien remis à zéro", async () => {
+      m.geo.findMany.mockResolvedValue([
+        { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+        { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+      ]);
+      m.tm.findUnique.mockResolvedValue(brouillon({ departmentCode: "38" }));
+      await demanderMaPage(demande({ reponse: reponse({ lieu: "Saint-Pierre" }) }) as never);
+      expect(m.tm.updateMany.mock.calls[0]![0].data.departmentCode).toBeNull();
+    });
+    it("H : prénom saisi tout en minuscules : majuscule aussi quand « Ma page » le réécrit", async () => {
+      m.tm.findUnique.mockResolvedValue(null);
+      await demanderMaPage(demande() as never);
+      const data = (m.tm.create.mock.calls[0] ?? m.tm.updateMany.mock.calls[0])![0].data;
+      expect(data.firstName).toMatch(/^\p{Lu}/u);
     });
     it("case cochée : le slug avec la ville est conservé tel quel (pas de changement inutile)", async () => {
       m.city.findMany.mockResolvedValue([lyon]);

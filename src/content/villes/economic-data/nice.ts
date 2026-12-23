@@ -1,4 +1,4 @@
-// Nice (06088) — data économique enrichie sourcée V3 multi-taille.
+// Nice (06088) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°5.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.

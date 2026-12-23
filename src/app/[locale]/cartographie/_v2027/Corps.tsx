@@ -41,7 +41,7 @@ export function CorpsCartographie2027() {
           { nom: "Cartographie", href: "/cartographie" },
         ]}
         retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Cartographie IA de l’entreprise : ", accent: "où gagner temps et marge" }}
+        titre={{ avant: "Cartographie IA de l’entreprise : ", accent: "où gagner temps et marge" }}
         bref={BREF_2027}
         bas={<p className="ac-pastille">Par vos tâches, pas par un outil</p>}
         maj={
@@ -105,7 +105,7 @@ export function CorpsCartographie2027() {
           {gains.map((g) => (
             <li key={g.libelle}>
               <span>
-                {g.libelle} : {g.heures} par semaine
+                {g.libelle} : {g.heures} par semaine
               </span>
               <i style={{ "--l": `${g.largeur}%` } as CSSProperties} aria-hidden="true" />
             </li>

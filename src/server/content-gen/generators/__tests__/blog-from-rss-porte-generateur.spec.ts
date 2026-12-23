@@ -120,7 +120,7 @@ describe("blog_from_rss : sortie conforme à la porte à la source", () => {
     expect(ids).not.toContain("B11c");
   });
 
-  it("metaTitle de 58 car. : jamais coupé, Markdown retiré ; B11 le retient avec un motif lisible", async () => {
+  it("metaTitle de 58 car. : jamais coupé, Markdown retiré ; B11 le note sans bloquer (C46)", async () => {
     const long = "IA générative : ce que change la nouvelle règle européenne";
     routerGenerate.mockResolvedValue(
       reponseModele({
@@ -134,7 +134,8 @@ describe("blog_from_rss : sortie conforme à la porte à la source", () => {
       ...base,
       sortie: sortie as unknown as Record<string, unknown>,
     });
-    expect(echecs.map((e) => e.id)).toContain("B11");
+    // C46 (ordre du 21/12) : une longueur de metaTitle est notée, jamais bloquante.
+    expect(echecs.map((e) => e.id)).not.toContain("B11");
   });
 
   it("aucun apport aux deux passes : la 2e passe le demande, coût et nombre de passes inchangés", async () => {

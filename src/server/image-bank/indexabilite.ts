@@ -7,10 +7,6 @@
  */
 
 import { imageEstMasquee } from "@/content/galerie/images-masquees";
-import {
-  imageEstPhotoFondateurHorsGoogle,
-  slugEstPhotoFondateurHorsGoogle,
-} from "@/content/galerie/photos-fondateur-hors-google";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 
 /** Champs de l'image qui décident de la règle « ville ». */
@@ -18,9 +14,6 @@ export interface ImageVille {
   module: string | null;
   targetCity: string | null;
   geoPlacename: string | null;
-  /** Facultatifs : servent à reconnaître une photo du fondateur par son fichier ou ses autres slugs. */
-  filePath?: string | null;
-  translations?: ReadonlyArray<{ slug?: string | null }> | null;
 }
 
 /** Slug de la ville d'une image (« Lyon, France » → `lyon`), ou `null`. */
@@ -61,8 +54,7 @@ export function hasSubstantiveContent(tr: {
  * Vrai si la page galerie de cette locale est indexable : seul le FR l'est
  * (l'EN est désactivé, 301 → FR), la traduction doit être substantielle ET, pour
  * une image de ville, la page de cette ville doit être indexée, ET l'image ne doit
- * pas figurer dans `IMAGES_MASQUEES` (défauts graves, G9-10e), NI être une photo du
- * fondateur (préfixe de slug, `photos-fondateur-hors-google.ts`, décision du 21/12/2026).
+ * pas figurer dans `IMAGES_MASQUEES` (défauts graves, G9-10e).
  */
 export function isGalleryPageIndexable(
   locale: string,
@@ -73,8 +65,6 @@ export function isGalleryPageIndexable(
     locale === "fr" &&
     hasSubstantiveContent(tr) &&
     villeImageIndexable(image) &&
-    !imageEstMasquee(tr.slug) &&
-    !slugEstPhotoFondateurHorsGoogle(tr.slug) &&
-    !imageEstPhotoFondateurHorsGoogle(image)
+    !imageEstMasquee(tr.slug)
   );
 }

@@ -21,16 +21,16 @@ import type { VilleCopy } from "./types";
 
 export const LYON_COPY: VilleCopy = {
   pitchFr:
-    "Lyon regroupe 27 316 établissements actifs, la 2e place tertiaire française (Part-Dieu), le premier pôle biotech Auvergne-Rhône-Alpes (Gerland, Sanofi, bioMérieux) et un tissu industriel dense (Vallée de la Chimie, Renault Trucks). Axion-IA.com peut y intervenir sur site, des TPE lyonnaises aux grandes directions IA de la Métropole.",
+    "Lyon regroupe 27 316 établissements actifs, la 2e place tertiaire française (Part-Dieu), le premier pôle biotech Auvergne-Rhône-Alpes (Gerland, Sanofi, bioMérieux) et un tissu industriel dense (Vallée de la Chimie, Renault Trucks). Axion-IA.com peut y intervenir sur site, des TPE lyonnaises aux PME de la Métropole.",
   pitchEn:
-    "Lyon hosts 27,316 active businesses, France's second largest business district (Part-Dieu), the leading Auvergne-Rhône-Alpes biotech hub (Gerland, Sanofi, bioMérieux) and a dense industrial fabric (Vallée de la Chimie, Renault Trucks). Axion-IA.com delivers on site, from Lyon micro-businesses to large-enterprise AI leadership across the Métropole.",
+    "Lyon hosts 27,316 active businesses, France's second largest business district (Part-Dieu), the leading Auvergne-Rhône-Alpes biotech hub (Gerland, Sanofi, bioMérieux) and a dense industrial fabric (Vallée de la Chimie, Renault Trucks). Axion-IA.com delivers on site, from Lyon micro-businesses to SMEs across the Métropole.",
 
   seoHook: "biotech, industrie & banque",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Lyon : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, du cabinet lyonnais à l'ETI industrielle de la Vallée de la Chimie.",
-      en: "Operational AI audit in Lyon: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Lyon practices to industrial mid-caps in the Vallée de la Chimie.",
+      fr: "Audit IA opérationnel à Lyon : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet lyonnais à la PME industrielle de la Vallée de la Chimie.",
+      en: "Operational AI audit in Lyon: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Lyon practices to industrial SMEs in the Vallée de la Chimie.",
     },
     interventions: {
       fr: "Interventions IA à Lyon : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, configurés pour leur métier — chimie industrielle, biotech, banque Part-Dieu, équipementiers ou services tertiaires.",
@@ -45,15 +45,15 @@ export const LYON_COPY: VilleCopy = {
       en: "Individual AI coaching in Lyon: 1-to-1 coaching for executives and managers who want to integrate AI into their daily leadership practice. Confidential sessions at your Lyon offices (Part-Dieu, Confluence, Gerland, Écully) or remote.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour ETI industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour ETI industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lyon (69) dans vos locaux — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise et communes de la Métropole. Nous accompagnons les entreprises, ETI et grandes entreprises lyonnaises (industrie, biotech, banque, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes lyonnaises conservent la maîtrise pleine de la stack (modèles, prompts, intégrations Vallée de la Chimie ou Gerland) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lyon (69) dans vos locaux — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise et communes de la Métropole. Nous accompagnons les entreprises lyonnaises (industrie, biotech, banque, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes lyonnaises conservent la maîtrise pleine de la stack (modèles, prompts, intégrations Vallée de la Chimie ou Gerland) après notre mission — sans verrou éditeur ni dépendance contractuelle.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Lyon (69) at your premises — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise and Métropole communes. We support Lyon micro-businesses, SMEs, mid-caps and large enterprises (industry, biotech, banking, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Lyon (69) at your premises — Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise and Métropole communes. We support Lyon micro-businesses and SMEs (industry, biotech, banking, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Chimie & Environnement industriel",
@@ -80,20 +80,20 @@ export const LYON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lyon aux ETI industrielles de la Vallée de la Chimie et aux directions IA des sièges Part-Dieu.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, et nous l'adaptons aux TPE du Vieux-Lyon, aux PME industrielles de la Vallée de la Chimie, aux associations et aux collectivités.",
         whyHere: [
           "Lyon est notre deuxième pôle d'intervention après Paris : l'écosystème B2B lyonnais (Part-Dieu, Gerland, Confluence, Villeurbanne) génère une forte demande d'audits IA opérationnels.",
           "Tissu B2B sectorisé dense : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
           "Nos consultants se déplacent sur l'ensemble de la Métropole : Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise, Écully, Bron, Vénissieux, Saint-Priest et les communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux lyonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI industrielles lyonnaises avec des workflows complexes.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME industrielles lyonnaises avec des workflows complexes.",
           },
           {
             step: "Kick-off sur site",
@@ -119,13 +119,13 @@ export const LYON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets lyonnais jusqu'à une dizaine de collaborateurs — Presqu'île, Vieux Lyon, Caluire.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques Villeurbanne/Vaise, cabinets conseil Presqu'île, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,11 +145,11 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Lyon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Deux choses comptent : votre activité et le nombre de processus à étudier. Une PME de la chimie qui veut revoir ses rapports qualité et ses achats n'a pas le même périmètre qu'un commerce du Vieux-Lyon. Nous fixons la durée avec vous avant de commencer, au moment du brief de cadrage initial.",
           },
           {
-            q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle lyonnaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi de production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle lyonnaise ?",
+            a: "Le gain dépend de vos ateliers et de vos outils, nous ne l'annonçons donc pas d'avance. Le livrable reprend chaque tâche à automatiser, qu'il s'agisse de rapports qualité, de suivi de production, d'appels d'offres ou de factures fournisseurs, avec son gain estimé et sa place dans l'ordre des priorités.",
           },
           {
             q: "Mes données industrielles ou médicales restent-elles confidentielles ?",
@@ -172,7 +172,7 @@ export const LYON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout intégrateur de la French Tech Lyon-Auvergne-Rhône-Alpes ou par vos équipes en interne, sans contrat de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Lyon micro-businesses to large industrial mid-caps in the Vallée de la Chimie and AI leadership at Part-Dieu HQs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. The audit is drawn up on quote, and we adapt it to Vieux-Lyon micro-businesses, industrial SMEs in the Vallée de la Chimie, associations and local authorities.",
         whyHere: [
           "Lyon is our second top engagement hub after Paris: the sectorised Lyon B2B ecosystem (Part-Dieu, Gerland, Confluence, Villeurbanne) drives strong operational AI audit demand.",
           "Lyon B2B fabric over-represented in our cases: chemical and pharmaceutical industry (Vallée de la Chimie, Gerland), banking/insurance at Part-Dieu, digital SMEs in Villeurbanne and Vaise, consulting firms in Presqu'île.",
@@ -185,7 +185,7 @@ export const LYON_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Lyon industrial mid-caps with complex workflows.",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Lyon industrial SMEs with complex workflows.",
           },
           {
             step: "On-site kick-off",
@@ -211,13 +211,13 @@ export const LYON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Lyon freelancers, micro-firms and practices up to about ten staff — Presqu'île, Vieux Lyon, Caluire.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs in Villeurbanne/Vaise, consulting firms in Presqu'île, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -237,11 +237,11 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Lyon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Two things matter: your activity and the number of processes to study. A chemicals SME reviewing its quality reports and purchasing does not have the same scope as a shop in Vieux-Lyon. We set the duration with you before starting, at the initial framing brief.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Lyon?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Lyon?",
+            a: "The gain depends on your workshops and tools, so we do not announce it in advance. The deliverable covers each task to automate, whether quality reports, production tracking, tenders or supplier invoices, with its estimated gain and its place in the order of priorities.",
           },
           {
             q: "Does my industrial or medical data stay confidential?",
@@ -272,7 +272,7 @@ export const LYON_COPY: VilleCopy = {
           "Tous les arrondissements et communes de la Métropole couverts en présentiel : Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise, Écully, Bron, Saint-Priest, Vénissieux, Caluire.",
           "Le format collectif (1 journée) est calibré pour les structures lyonnaises de quelques personnes à une centaine de collaborateurs, en particulier les PME numériques de Villeurbanne et les cabinets de la Presqu'île.",
           "Le format Conférence convient aux plénières d'entreprise lyonnaises (auditoriums Part-Dieu, salles Confluence, espaces incubateur H7).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des groupes implantés dans la Métropole.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des groupes implantés dans la Métropole.",
           "Vocabulaire ajusté à votre secteur dominant : industrie, pharma/biotech, finance, numérique, gastronomie/hôtellerie. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -364,7 +364,7 @@ export const LYON_COPY: VilleCopy = {
           "All arrondissements and Métropole communes covered in person: Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise, Écully, Bron, Saint-Priest, Vénissieux, Caluire.",
           "The one-day format is calibrated for Lyon structures from a few people to about a hundred staff, particularly digital SMEs in Villeurbanne and Presqu'île consulting firms.",
           "The Talk format suits Lyon corporate plenaries (Part-Dieu auditoriums, Confluence rooms, H7 incubator spaces).",
-          "The Executives format enables in-camera framing for industrial mid-cap and large group executive committees in the Métropole.",
+          "The Executives format enables in-camera framing for industrial SME executive committees in the Métropole.",
           "Vocabulary adjusted to your dominant sector: industry, pharma/biotech, finance, digital, hospitality/gastronomy. No recycled generic session.",
         ],
         methodology: [
@@ -459,7 +459,7 @@ export const LYON_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Lyon : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques lyonnais : ETI industrielles (automatisation rapports qualité, surveillance production), PME biotech Gerland (analyse données cliniques, documentation réglementaire), cabinets conseil Part-Dieu (qualification prospects, génération documents), éditeurs logiciels Villeurbanne (agents support, copilotes développeurs).",
+          "Cas typiques lyonnais : PME industrielles (automatisation rapports qualité, surveillance production), PME biotech Gerland (analyse données cliniques, documentation réglementaire), cabinets conseil Part-Dieu (qualification prospects, génération documents), éditeurs logiciels Villeurbanne (agents support, copilotes développeurs).",
         ],
         methodology: [
           {
@@ -512,7 +512,7 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Lyon ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -546,7 +546,7 @@ export const LYON_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Lyon: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Lyon cases: industrial mid-caps (quality report automation, production monitoring), Gerland biotech SMEs (clinical data analysis, regulatory documentation), Part-Dieu consulting firms (prospect qualification, document generation), Villeurbanne software publishers (support agents, developer copilots).",
+          "Typical Lyon cases: industrial SMEs (quality report automation, production monitoring), Gerland biotech SMEs (clinical data analysis, regulatory documentation), Part-Dieu consulting firms (prospect qualification, document generation), Villeurbanne software publishers (support agents, developer copilots).",
         ],
         methodology: [
           {
@@ -599,7 +599,7 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Lyon take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -630,7 +630,7 @@ export const LYON_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching 1-to-1 IA Axion-IA.com à Lyon est conçu pour les dirigeants et managers qui pilotent une transformation, une restructuration ou une montée en compétence IA sans vouloir exposer leurs doutes en groupe. Sessions confidentielles, en présentiel dans vos locaux lyonnais — Part-Dieu, Confluence, Gerland, Villeurbanne, Écully — ou à distance selon vos impératifs d'agenda. Nous travaillons sur votre pratique réelle : vos emails, vos rapports, vos décisions, votre relation aux équipes. L'objectif n'est pas une certification : c'est que vous soyez opérationnel sur l'IA comme levier de direction dans vos 90 premiers jours. Pas de contrat récurrent ni de suite logicielle imposés, aucun suivi prolongé au-delà de ce que vous validez.",
         whyHere: [
-          "Lyon concentre des dirigeants d'ETI industrielles (Vallée de la Chimie, Renault Trucks, équipementiers) et de PME biotech (Gerland, Lyonbiopôle) qui ne trouvent pas de pairs pour parler IA en toute confidentialité — notre coaching 1-to-1 répond exactement à ce besoin.",
+          "Lyon concentre des dirigeants d'entreprises industrielles (Vallée de la Chimie, Renault Trucks, équipementiers) et de PME biotech (Gerland, Lyonbiopôle) qui ne trouvent pas de pairs pour parler IA en toute confidentialité — notre coaching 1-to-1 répond exactement à ce besoin.",
           "L'écosystème EM Lyon et INSA produit chaque année des cadres dirigeants lyonnais qui prennent des postes à responsabilité sans avoir été formés sur l'IA opérationnelle — le coaching 1-to-1 comble ce gap en quelques sessions.",
           "Les sièges Part-Dieu (banque, assurance, conseil) et les directions Confluence (services numériques, startups scale-up) sont accessibles en moins de 30 minutes depuis n'importe quel point de la Métropole — les sessions présentielles s'intègrent sans friction dans l'agenda.",
           "Confidentialité absolue : aucun compte-rendu ne sort de la session, aucune référence client publiée sans accord explicite. Essentiel pour les dirigeants de groupes industriels ou de structures sensibles (pharma, médical, données réglementées).",
@@ -722,7 +722,7 @@ export const LYON_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Lyon is designed for executives and managers steering a transformation, restructuring or AI skills upgrade without wanting to expose their questions in a group setting. Confidential sessions at your Lyon offices — Part-Dieu, Confluence, Gerland, Villeurbanne, Écully — or remote depending on your schedule. We work on your real practice: your emails, your reports, your decisions, your relationship with your teams. The goal is not a certification: it is that you are operational with AI as a leadership lever within your first 90 days. No lock-in, no follow-up imposed beyond what you validate.",
         whyHere: [
-          "Lyon concentrates industrial mid-cap executives (Vallée de la Chimie, Renault Trucks, equipment suppliers) and biotech SME leaders (Gerland, Lyonbiopôle) who find no peers to discuss AI in full confidence — our 1-to-1 coaching addresses exactly that need.",
+          "Lyon concentrates industrial company executives (Vallée de la Chimie, Renault Trucks, equipment suppliers) and biotech SME leaders (Gerland, Lyonbiopôle) who find no peers to discuss AI in full confidence — our 1-to-1 coaching addresses exactly that need.",
           "The EM Lyon and INSA ecosystem produces Lyon senior managers every year who take leadership positions without operational AI training — 1-to-1 coaching bridges that gap within a few sessions.",
           "Part-Dieu HQs (banking, insurance, consulting) and Confluence leadership (digital services, scale-up startups) are within 30 minutes of any Métropole point — on-site sessions integrate seamlessly into any executive schedule.",
           "Absolute confidentiality: no notes leave the session, no client reference published without explicit written consent. Essential for industrial group executives or leaders in sensitive structures (pharma, medical, regulated data).",
@@ -816,7 +816,7 @@ export const LYON_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente à Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lyon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS lyonnais : ETI industrielles de la vallée de la Chimie, biotech/santé Gerland (Lyonbiopôle), scale-ups de Part-Dieu et Confluence (H7), banque/assurance.",
+          "Projets web & SaaS lyonnais : PME industrielles de la vallée de la Chimie, biotech/santé Gerland (Lyonbiopôle), scale-ups de Part-Dieu et Confluence (H7), banque/assurance.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Données sensibles santé/biotech : hébergement UE strict, chaîne IA souveraine RGPD — un vrai atout pour Gerland et la French Tech One.",
@@ -902,7 +902,7 @@ export const LYON_COPY: VilleCopy = {
       en: {
         hero: "In Lyon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Lyon kick-off, remote iterations.",
         whyHere: [
-          "Lyon web & SaaS projects: industrial mid-caps of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
+          "Lyon web & SaaS projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Sensitive health/biotech data: strict EU hosting, GDPR-sovereign AI chain — a real asset for Gerland and French Tech One.",
@@ -991,7 +991,7 @@ export const LYON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Lyon ?",
-      a: "Quatre paliers tarifaires publics couvrent toutes les configurations lyonnaises — Sur place pour les TPE Presqu'île/Vieux Lyon, Ciblé pour les PME Villeurbanne IT et Vaise, Stratégique PME pour les cabinets de banque Part-Dieu et services Confluence, Stratégique ETI pour les industriels Vallée de la Chimie, biotechs Gerland et grands comptes Écully/Saint-Priest. La grille appliquée à Lyon est strictement identique à celle de Paris ou Marseille.",
+      a: "Deux paliers tarifaires publics couvrent toutes les configurations lyonnaises — audit ciblé (un service) pour les TPE Presqu'île/Vieux Lyon et les PME Villeurbanne IT et Vaise, audit stratégique (plusieurs services) pour les cabinets de banque Part-Dieu et services Confluence et les industriels Vallée de la Chimie, biotechs Gerland et entreprises Écully/Saint-Priest. La grille appliquée à Lyon est strictement identique à celle de Paris ou Marseille.",
     },
     {
       q: "Avez-vous des cas clients dans la Métropole de Lyon ?",
@@ -1007,7 +1007,7 @@ export const LYON_COPY: VilleCopy = {
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Lyon ?",
-      a: "Pour les structures lyonnaises en cycle court (scale-ups H7 Confluence, PME tech Villeurbanne, cabinets de la Presqu'île), démarrage post-brief de cadrage sous quelques semaines en général. Pour les missions ETI industrielles Vallée de la Chimie, biotechs Gerland ou grands comptes Écully/Saint-Priest, le calendrier intègre votre fenêtre achat et la disponibilité de votre comité de pilotage. Date contractuelle fixée à la signature et tenue.",
+      a: "Pour les structures lyonnaises en cycle court (scale-ups H7 Confluence, PME tech Villeurbanne, cabinets de la Presqu'île), démarrage post-brief de cadrage sous quelques semaines en général. Pour les missions PME industrielles Vallée de la Chimie, biotechs Gerland ou entreprises Écully/Saint-Priest, le calendrier intègre votre fenêtre achat et la disponibilité de votre comité de pilotage. Date contractuelle fixée à la signature et tenue.",
     },
     {
       q: "Travaillez-vous avec les startups lyonnaises (French Tech One, H7, Pulsalys) ?",

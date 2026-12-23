@@ -6,6 +6,8 @@
  * Williams est STATIQUE : toujours présent, en tête de « Direction », même sur la base stub.
  * Prénom seul pour tous les autres, jamais d'e-mail ni de nom de famille.
  */
+import { ficheDepuisProvisoire } from "./depuis-provisoire";
+import type { FicheProvisoirePublique } from "./provisoire-lecture";
 import { FICHES_HUB_STATIQUES } from "@/content/equipe/hub";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
@@ -95,6 +97,10 @@ export function construireHubEquipe(
   points: ReadonlyArray<PointCarteMembre>,
   logoPhoto: boolean = false,
   roles: ReadonlyMap<string, RoleOuvert> = new Map(),
+  provisoires: ReadonlyArray<FicheProvisoirePublique> = [],
+  // Interrupteur « Pages génériques dans Google » : il ne commande que l'ItemList, jamais la liste visible.
+  // Allumé par défaut (comme en cas de panne de lecture) : seul le coupe-circuit l'éteint.
+  generiquesIndexables: boolean = true,
 ): HubEquipe {
   const statiques = fichesStatiques();
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
@@ -108,6 +114,13 @@ export function construireHubEquipe(
     const ligne = base.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
     const publique = ligne ? { ...base, ligneCarte: ligne } : base;
     deLaBase.push({ fiche: publique, indexable: true });
+  }
+  // Pages génériques (contresignés sans « Ma page » validée) : même fiche publique, à la suite des pages complètes.
+  for (const p of provisoires) {
+    const base = fichePublique(ficheDepuisProvisoire(p).fiche);
+    if (!base || base.slug !== p.slug || vus.has(base.slug)) continue;
+    vus.add(base.slug);
+    deLaBase.push({ fiche: base, indexable: generiquesIndexables });
   }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
   const sections = categoriesOrdonnees()

@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
 
 // Habillage v2027 (composant asynchrone, hors sujet ici) : sans effet clé éteinte.
 vi.mock("../../_habillage-b", () => ({ HabillageFormateurB: () => null }));
+// Clé « espace-formateur » éteinte : c'est la page actuelle que ces tests lisent.
+vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => false }));
 vi.mock("@/lib/prisma", () => ({ prisma: { marque: "prisma" } }));
 vi.mock("@/server/formateur/guard", () => ({
   requireFormateurLecture: async () => ({ trainerId: "t-moi" }),

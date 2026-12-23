@@ -1,6 +1,6 @@
 /**
  * Page « L'IA pour <public> » v2027 (`/fr/pour/<public>`) : composant SERVEUR, aucun JavaScript client. Source : les
- * sept maquettes `55-pages-publics` (texte et ordre des sections repris tels quels : héros, gains, tâches, enjeux,
+ * maquettes `55-pages-publics` (texte et ordre des sections repris tels quels : héros, gains, tâches, enjeux,
  * journée pas à pas, Bras droit IA, offre, FAQ, autres publics, appel). Prix et règle de remboursement : lus de
  * `src/content`. Le texte « En bref » est visible partout (réponse citable) ; seuls quelques textes secondaires sont
  * repliés au téléphone (`pc-seul`, clip 1 px, jamais retirés de la page).
@@ -19,6 +19,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { BullesFaq } from "../../../secteurs/_v2027/blocs";
 import { BrasDroit, Feuille } from "../../../secteurs/_v2027/commun";
 
 import {
@@ -136,7 +137,7 @@ function CorpsPage({ p }: { p: PagePour }) {
   const autres = PAGES_POUR.filter((x) => x.slug !== p.slug);
   const liens = [
     ...(p.slug === "administrations"
-      ? [{ href: "/secteurs/collectivites-public", texte: "Collectivités locales" }]
+      ? [{ href: "/secteurs/collectivites_public", texte: "Collectivités locales" }]
       : []),
     ...(p.lienAudit ? [p.lienAudit] : []),
     { href: "/journee-ia", texte: "La Journée IA en détail" },
@@ -214,7 +215,7 @@ function CorpsPage({ p }: { p: PagePour }) {
           <Titre
             niveau={2}
             id="t-t"
-            texte={{ avant: "Ce que l’IA prépare, ", accent: "vous validez" }}
+            texte={{ avant: "Ce que l’IA prépare ", accent: "pour vous" }}
           />
           <p className="pub-intro pc-seul">
             Six tâches choisies pour vous, chacune avec son garde-fou. L’IA prépare, une personne de
@@ -228,7 +229,7 @@ function CorpsPage({ p }: { p: PagePour }) {
             {p.taches.map((t, i) => (
               <li key={t.titre} className={`sc-k ${CLASSES_TACHES[i] ?? "k-a"}`}>
                 <span className="t">
-                  <i>
+                  <i className="tt-mocha">
                     <Pic id={t.icone} />
                   </i>
                   <span>Tâche</span>
@@ -236,12 +237,10 @@ function CorpsPage({ p }: { p: PagePour }) {
                 </span>
                 <h3>{t.titre}</h3>
                 <p className="av">
-                  <b>Avant</b>
-                  <span>{t.avant}</span>
+                  <b>Avant</b> <span>{t.avant}</span>
                 </p>
                 <p className="ap">
-                  <b>Avec l’IA</b>
-                  <span>{t.apres}</span>
+                  <b>Avec l’IA</b> <span>{t.apres}</span>
                 </p>
                 <p className="gf pc-seul">
                   <Pic id="t-shield" />
@@ -274,7 +273,11 @@ function CorpsPage({ p }: { p: PagePour }) {
         </Section>
 
         <Section id="journee" etiquette="t-j">
-          <Titre niveau={2} id="t-j" texte={{ avant: "Votre Journée IA, ", accent: "pas à pas" }} />
+          <Titre
+            niveau={2}
+            id="t-j"
+            texte={{ avant: "Votre Journée\u00a0IA, ", accent: "pas à pas" }}
+          />
           <ol className="pub-jr">
             {p.etapes.map((e, i) => (
               <li key={ETAPES_TITRES[i]}>
@@ -292,7 +295,11 @@ function CorpsPage({ p }: { p: PagePour }) {
         <BrasDroit />
 
         <Section fond="peche" id="offre" etiquette="t-o">
-          <Titre niveau={2} id="t-o" texte={{ avant: "La Journée IA, ", accent: "chez vous" }} />
+          <Titre
+            niveau={2}
+            id="t-o"
+            texte={{ avant: "La Journée\u00a0IA, ", accent: "chez vous" }}
+          />
           <div className="sc-of">
             <div className="prix">
               <b>{formatTierPrice(JOURNEE_IA_TIER)}</b>
@@ -324,9 +331,15 @@ function CorpsPage({ p }: { p: PagePour }) {
         </Section>
 
         <Section fond="mocha" id="faq" etiquette="t-f">
-          <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />
-          <div className="sc-faq">
-            <Faq id={`faq-${p.slug}`} questions={p.faq} jsonLd={false} premiereOuverte />
+          {/* Deux colonnes dès 1 100 px (maquette) : titre et bulles à gauche, questions à droite. */}
+          <div className="pub-faq">
+            <div>
+              <Titre niveau={2} id="t-f" texte={{ avant: "Vos ", accent: "questions" }} />
+              <BullesFaq />
+            </div>
+            <div className="sc-faq">
+              <Faq id={`faq-${p.slug}`} questions={p.faq} jsonLd={false} premiereOuverte />
+            </div>
           </div>
         </Section>
 
@@ -336,7 +349,7 @@ function CorpsPage({ p }: { p: PagePour }) {
             id="t-a"
             texte={{ avant: "L’IA pour les autres ", accent: "publics" }}
           />
-          <ul className="sc-pills">
+          <ul className="sc-pills pub-pills">
             {autres.map((x) => (
               <li key={x.slug}>
                 <Link href={`/fr${CHEMIN_POUR}/${x.slug}`} prefetch={false}>

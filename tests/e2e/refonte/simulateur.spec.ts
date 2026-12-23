@@ -10,6 +10,8 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
+  texteDuMain,
 } from "./outils";
 
 // CI : chaque page vérifie axe et tous les liens de <main> ; 30 s ne suffisent pas sur un runner chargé (audit du 17/12).
@@ -110,46 +112,9 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
       );
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/roi$/);
 
-      const deborde = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      );
-      expect(deborde).toBe(false);
-
-      // Plancher : 16 px au téléphone (≤ 767 px, la feuille impose 1 rem) ; au-delà, légendes et mentions de la charte (14 px au moins).
-      const plancher = t.width <= 767 ? 16 : 14;
-      const petits = await page.evaluate((plancher) => {
-        const trop: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>(
-          ".p27 :is(p,li,a,span,b,summary,small,label,button,dt,dd,figcaption)",
-        )) {
-          if (!el.childNodes.length || !el.offsetParent) continue;
-          if (el.closest(".sim-scope, [data-formulaire-guide]")) continue; // îlots existants, non refaits
-          const aTexte = [...el.childNodes].some(
-            (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-          );
-          if (!aTexte) continue;
-          const px = parseFloat(getComputedStyle(el).fontSize);
-          if (px < plancher) trop.push(`${el.tagName}.${el.className} ${px}px`);
-        }
-        return trop.slice(0, 5);
-      }, plancher);
-      expect(petits).toEqual([]);
-
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
-      const deformees = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-          .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-          .filter((i) => {
-            // Taille de mise en page (offset*) : insensible aux rotations décoratives de la couverture.
-            if (i.offsetWidth === 0) return false;
-            return (
-              Math.abs(i.offsetWidth / i.offsetHeight - i.naturalWidth / i.naturalHeight) > 0.02
-            );
-          })
-          .map((i) => i.getAttribute("src")),
-      );
-      expect(deformees).toEqual([]);
+      await exigerForme(page, { exclure: ".sim-scope, [data-formulaire-guide]" });
 
       const feuille = await feuilleAppliquee(page, FEUILLE.split("/").pop()!.split("?")[0]!);
       expect(feuille).toBe(true);
@@ -195,7 +160,7 @@ test.describe("Simulateur de gains v2027, aperçu allumé", () => {
   test("aucun chiffre de résultat avant la première réponse", async ({ page }) => {
     await activerApercu(page);
     await page.goto("/fr/roi");
-    const texte = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+    const texte = await texteDuMain(page);
     expect(texte).not.toMatch(/\d[\d\s]*\s?€\s?(?:par an|\/ an)|heures récupérées\s*:\s*\d/i);
     await eteindreApercu(page);
   });

@@ -9,9 +9,9 @@ export const ORNEX_COPY: VilleCopy = {
   pitchEn:
     "Ornex, dans l'Ain, est une commune du pays de Gex en plein essor, posée à quelques minutes de la frontière suisse, de Genève et du CERN. Portée par une économie frontalière dynamique et une démographie en forte croissance, elle concentre PME tertiaires, TPE artisanales du BTP, commerces de proximité et services aux entreprises tournés vers le bassin genevois. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME gessiennes pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ornex (01, Ain). Nous accompagnons en priorité les TPE puis les PME du pays de Gex et de l'économie frontalière de Genève : services aux entreprises, artisans du BTP, commerces de proximité et tertiaires transfrontaliers. Audit des processus, automatisation des devis et relances, agents conversationnels multilingues, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ornex (01, Ain). Nous accompagnons en priorité les TPE puis les PME du pays de Gex et de l'économie frontalière de Genève : services aux entreprises, artisans du BTP, commerces de proximité et tertiaires transfrontaliers. Audit des processus, automatisation des devis et relances, agents conversationnels multilingues, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ornex (01, Ain). Nous accompagnons en priorité les TPE puis les PME du pays de Gex et de l'économie frontalière de Genève : services aux entreprises, artisans du BTP, commerces de proximité et tertiaires transfrontaliers. Audit des processus, automatisation des devis et relances, agents conversationnels multilingues, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ornex (01, Ain). Nous accompagnons en priorité les TPE puis les PME du pays de Gex et de l'économie frontalière de Genève : services aux entreprises, artisans du BTP, commerces de proximité et tertiaires transfrontaliers. Audit des processus, automatisation des devis et relances, agents conversationnels multilingues, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "économie frontalière & tertiaire Gex",
   ecosystemFr:
     "Ornex appartient au pays de Gex, territoire frontalier en pleine expansion qui vit à l'heure de Genève, de son bassin d'emploi et du CERN tout proche. La forte croissance démographique alimente le BTP, l'artisanat, les commerces de proximité et un tertiaire de services tourné vers la Suisse voisine. Ces TPE et PME gessiennes, souvent multilingues et confrontées à des flux administratifs transfrontaliers, trouvent dans l'automatisation IA et les agents conversationnels FR/EN/DE un levier concret de productivité et de qualité de service.",
@@ -65,7 +65,7 @@ export const ORNEX_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les TPE artisans et commerces d'Ornex ?",
-      a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour un premier cas d'usage, puis coaching 1-to-1 du dirigeant. Les TPE puis les PME sont prioritaires ; les ETI restent marginales pour nous.",
+      a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour un premier cas d'usage, puis coaching 1-to-1 du dirigeant. Les TPE puis les PME sont prioritaires.",
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Ornex ?",

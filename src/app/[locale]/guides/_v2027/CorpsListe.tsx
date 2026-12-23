@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heros2027, Visuel, dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
+import { Heros2027, Visuel, dateLongue, typoFr } from "@/app/[locale]/actualites/_v2027/commun";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -87,7 +87,7 @@ export function CorpsGuides2027({ guides }: { guides: ReadonlyArray<GuideSummary
           { nom: "Guides", href: "/guides" },
         ]}
         retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Guides IA pour dirigeants : ", accent: "piloter plutôt que subir" }}
+        titre={{ avant: "Guides IA pour dirigeants\u00a0: ", accent: "piloter plutôt que subir" }}
         bref={BREF_GUIDES_2027}
         bas={<p className="ac-pastille">Étapes claires · exemples concrets</p>}
         maj={
@@ -110,7 +110,7 @@ export function CorpsGuides2027({ guides }: { guides: ReadonlyArray<GuideSummary
         <Titre niveau={2} texte={{ avant: "Les guides ", accent: "piliers" }} id="t-piliers" />
         {guides.length === 0 ? (
           <>
-            <p>{VIDE_GUIDES_2027}</p>
+            <p className="ac-vide">{VIDE_GUIDES_2027}</p>
             <p className="ac-act">
               <Link className="ac-lien" href="/fr/blog" prefetch={false}>
                 Lire le blog
@@ -146,10 +146,10 @@ export function CorpsGuides2027({ guides }: { guides: ReadonlyArray<GuideSummary
                       <p className="ac-cat">Guide</p>
                       <h3 className="ac-t">
                         <Link href={`/fr/guides/${g.slug}`} prefetch={false}>
-                          {g.title}
+                          {typoFr(g.title)}
                         </Link>
                       </h3>
-                      {g.excerpt ? <p className="ac-chapo">{g.excerpt}</p> : null}
+                      {g.excerpt ? <p className="ac-chapo">{typoFr(g.excerpt)}</p> : null}
                       <p className="ac-src">{g.readingTimeMinutes} min de lecture</p>
                       {im.photo && estUrlPhotoUnsplash(g.featuredImage) ? (
                         <UnsplashCreditTexte
@@ -172,7 +172,7 @@ export function CorpsGuides2027({ guides }: { guides: ReadonlyArray<GuideSummary
       </Section>
 
       <FinNuit2027
-        titre={{ avant: "Un cadrage ", accent: "personnalisé", apres: " ?" }}
+        titre={{ avant: "Un cadrage ", accent: "personnalisé", apres: "\u00a0?" }}
         depuis="guides"
         ligne="Un échange, en visio ou par téléphone, gratuit et sans engagement."
       />

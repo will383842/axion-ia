@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Actions2027, Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import {
+  Actions2027,
+  FeuilleMaillage2027,
+  Maillage2027,
+} from "@/components/pages-2027/maillage/Maillage2027";
 import { getIndexableRegions } from "@/content/regions";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -180,7 +184,10 @@ export function CorpsBrique2027({ slug }: { slug: string }) {
         </nav>
       </Bande>
 
+      {/* Une seule feuille « maillage » pour les deux blocs (elle n'est plus dédoublonnée par React). */}
+      <FeuilleMaillage2027 />
       <Actions2027
+        feuille={false}
         id="t-actions"
         titre={{ avant: "Passer à ", accent: "l’action" }}
         actions={[
@@ -197,6 +204,7 @@ export function CorpsBrique2027({ slug }: { slug: string }) {
         ]}
       />
       <Maillage2027
+        feuille={false}
         termes={termesPourOffre("implementation", f.slug)}
         regions={getIndexableRegions()}
       />

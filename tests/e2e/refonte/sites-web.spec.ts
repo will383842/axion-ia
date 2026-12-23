@@ -8,6 +8,7 @@ import {
   feuilleAppliquee,
   pageAllumee,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -52,44 +53,7 @@ async function verifier(page: Page, p: (typeof PAGES)[number]) {
     new RegExp(`${p.chemin}$`),
   );
 
-  // Aucun débordement horizontal.
-  const deborde = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(deborde).toBe(false);
-
-  // Texte courant : jamais sous 16 px (hors décors masqués).
-  // Plancher : 16 px au téléphone (≤ 767 px, la feuille impose 1 rem) ; au-delà, légendes et mentions de la charte (14 px au moins).
-  const plancher = (page.viewportSize()?.width ?? 1440) <= 767 ? 16 : 14;
-  const petits = await page.evaluate((plancher) => {
-    const trop: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      ".p27 :is(p,li,a,span,b,summary,small)",
-    )) {
-      if (!el.childNodes.length || !el.offsetParent) continue;
-      const aTexte = [...el.childNodes].some(
-        (n) => n.nodeType === 3 && (n.textContent ?? "").trim().length > 0,
-      );
-      if (!aTexte) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < plancher) trop.push(`${el.tagName}.${el.className} ${px}px`);
-    }
-    return trop.slice(0, 5);
-  }, plancher);
-  expect(petits).toEqual([]);
-
-  // Images : aucune déformée (ratio affiché = ratio naturel, à 2 % près).
-  const deformees = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLImageElement>(".p27 img")]
-      .filter((i) => i.naturalWidth > 0 && getComputedStyle(i).objectFit !== "cover")
-      .filter((i) => {
-        const r = i.getBoundingClientRect();
-        if (r.width === 0) return false;
-        return Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02;
-      })
-      .map((i) => i.getAttribute("src")),
-  );
-  expect(deformees).toEqual([]);
+  await exigerForme(page);
 
   // La feuille de la famille est réellement chargée.
   const feuille = await feuilleAppliquee(page, "sites-web.css");
@@ -167,8 +131,10 @@ test.describe("Sites web IA v2027, aperçu allumé", () => {
     await activerApercu(page);
     await page.goto("/fr/sites-web-augmentes");
     await verifierLiensDuMain(page);
-    const href = await page.locator("main a.btn-p").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=sites-web-heros");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("main a.btn-p").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=sites-web-heros(\\s|$)`));
     await eteindreApercu(page);
   });
 });

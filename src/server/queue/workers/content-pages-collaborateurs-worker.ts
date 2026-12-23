@@ -9,11 +9,28 @@
 import { Worker, type Job } from "bullmq";
 
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import { EQUIPE_TEXTES_QUEUE_NAME, type EquipeTextesJobData } from "@/server/queue/types";
+import {
+  EQUIPE_TEXTES_QUEUE_NAME,
+  type EquipeTextesFicheDepartement,
+  type EquipeTextesJobData,
+} from "@/server/queue/types";
 
 export { EQUIPE_TEXTES_QUEUE_NAME };
 
+function estFicheDepartement(d: EquipeTextesJobData): d is EquipeTextesFicheDepartement {
+  return d.tache === "fiche_departement";
+}
+
 export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
+  if (estFicheDepartement(job.data)) {
+    // Fiche locale par département : le code seul dans la charge. Éteint par défaut (`equipe.fiches_departement`).
+    const { traiterFicheDepartement } = await import("@/server/equipe/fiche-departement/traiter");
+    const issue = await traiterFicheDepartement(job.data.codeDepartement);
+    console.warn(
+      `[pages-collaborateurs-worker] fiche département ${job.data.codeDepartement} : ${issue}`,
+    );
+    return;
+  }
   if (job.data.tache === "ameliorer") {
     // Import PARESSEUX : Prisma et le client du modèle ne se chargent qu'au premier passage.
     const { executerAmelioration } =

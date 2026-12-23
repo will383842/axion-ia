@@ -23,6 +23,10 @@
  * short-circuitée par le proxy (renvoie null) → early-exit propre.
  */
 
+import {
+  identiteContact,
+  SELECT_CONTACT_CLIENT,
+} from "@/server/qualiopi/notifications/identite-contact";
 import { prisma } from "@/lib/prisma";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -378,6 +382,7 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
     {
       ...(amenagements !== null ? { amenagements } : {}),
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateDebut: fmtDate(session.dateDebut),
       dateFin: fmtDate(session.dateFin),
@@ -727,6 +732,7 @@ export async function envoyerRappelJ7(sessionId: string): Promise<boolean> {
         "fr",
         {
           stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+          prenom: trainee.prenom,
           titreFormation: session.titreSession,
           dateDebut: fmtDate(session.dateDebut),
           dateFin: fmtDate(session.dateFin),
@@ -941,6 +947,7 @@ export async function envoyerRappelJ1(sessionId: string): Promise<boolean> {
         "fr",
         {
           stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+          prenom: trainee.prenom,
           titreFormation: session.titreSession,
           dateDebut: fmtDate(session.dateDebut),
           dateFin: fmtDate(session.dateFin),
@@ -1046,6 +1053,7 @@ export async function envoyerSatisfactionJ1(enrollmentId: string): Promise<boole
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),
       lienQuestionnaire,
@@ -1113,6 +1121,7 @@ export async function envoyerSuiviJ30(enrollmentId: string): Promise<boolean> {
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),
       lienPortail,
@@ -1224,6 +1233,7 @@ export async function envoyerAttestationDisponible(enrollmentId: string): Promis
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       typeDocument,
       lienPortail,
@@ -1329,6 +1339,7 @@ export async function envoyerPositionnement(
     "fr",
     {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`.trim(),
+      prenom: trainee.prenom,
       titreFormation: session.titreSession,
       dateDebutFormation: fmtDate(session.dateDebut),
       lienQuestionnaire,
@@ -1378,7 +1389,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
               numero: true,
               titreSession: true,
               dateFin: true,
-              client: { select: { contactNom: true, contactEmail: true, raisonSociale: true } },
+              client: { select: SELECT_CONTACT_CLIENT },
             },
           },
         },
@@ -1409,6 +1420,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
       "fr",
       {
         contactNom: client.contactNom ?? client.raisonSociale,
+        ...identiteContact(client),
         raisonSociale: client.raisonSociale,
         titreFormation: session.titreSession,
         dateFinFormation: fmtDate(session.dateFin),
@@ -1481,6 +1493,7 @@ export async function envoyerRelanceQuestionnaire(questionnaireId: string): Prom
       "fr",
       {
         stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`,
+        prenom: trainee.prenom,
         titreFormation: session.titreSession,
         libelleQuestionnaire: libelle,
         lienQuestionnaire,
@@ -1545,7 +1558,7 @@ export async function envoyerEnqueteEntreprise(sessionId: string): Promise<boole
       numero: true,
       titreSession: true,
       dateFin: true,
-      client: { select: { contactNom: true, contactEmail: true, raisonSociale: true } },
+      client: { select: SELECT_CONTACT_CLIENT },
       enrollments: {
         where: { statut: { in: ["planifiee", "presente"] } },
         orderBy: { createdAt: "asc" },
@@ -1590,6 +1603,7 @@ export async function envoyerEnqueteEntreprise(sessionId: string): Promise<boole
     "fr",
     {
       contactNom: client.contactNom ?? client.raisonSociale,
+      ...identiteContact(client),
       raisonSociale: client.raisonSociale,
       titreFormation: session.titreSession,
       dateFinFormation: fmtDate(session.dateFin),

@@ -3,7 +3,8 @@ import { FeuilleEnLigne } from "./feuille-en-ligne";
 /**
  * Feuilles de style des pages v2027, servies comme FICHIERS STATIQUES (`public/refonte/`), jamais importées :
  * un CSS importé par un composant serveur part chez tout le monde, même interrupteur éteint (leçon de la PR 3845).
- * La balise n'existe que si une page v2027 est rendue. `precedence` : React 19 la remonte dans `<head>` et dédoublonne.
+ * La balise n'existe que si une page v2027 est rendue. Socle : `precedence`, React 19 la remonte dans `<head>` et
+ * dédoublonne. Feuille de page : jamais remontée (voir `FeuillePage2027`).
  * `?v=` : SHA du build (le fichier public n'est pas empreinté par Next) ; « dev » hors build de production.
  */
 const VERSION = (process.env["BUILD_SHA"] ?? "dev").slice(0, 12);
@@ -16,7 +17,17 @@ export function FeuillePages2027() {
   return <FeuilleEnLigne chemin="/refonte/socle-2027.css" versionnee={FEUILLE_SOCLE_2027} />;
 }
 
-/** Feuille propre à une page ou famille : `public/refonte/pages/<cle>.css`. */
+/**
+ * Feuille propre à une page ou famille : `public/refonte/pages/<cle>.css`.
+ * NON remontée dans `<head>` (cf. feuille-en-ligne.tsx) : elle est démontée avec la page, donc elle ne déborde plus
+ * sur la page suivante après une navigation côté client. À rendre AVANT le contenu qu'elle habille.
+ */
 export function FeuillePage2027({ cle }: { cle: string }) {
-  return <FeuilleEnLigne chemin={`/refonte/pages/${cle}.css`} versionnee={feuillePage2027(cle)} />;
+  return (
+    <FeuilleEnLigne
+      chemin={`/refonte/pages/${cle}.css`}
+      versionnee={feuillePage2027(cle)}
+      remontee={false}
+    />
+  );
 }

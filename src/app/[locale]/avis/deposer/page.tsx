@@ -15,6 +15,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Star, MessageSquareReply } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -31,10 +32,26 @@ interface Props {
 // 1 h (et non 24 h) : les liens vers /avis suivent la présence d'avis publiés.
 export const revalidate = 3600;
 
+// Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+async function horsGoogleSiEteint(meta: Metadata): Promise<Metadata> {
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { metaStatique2027, DESCRIPTION_DEPOSER, TITRE_DEPOSER } =
+      await import("../_v2027/meta-2027");
+    return horsGoogleSiEteint(
+      avecApercu(
+        "avis-deposer",
+        await metaStatique2027("/avis/deposer", TITRE_DEPOSER, DESCRIPTION_DEPOSER),
+      ),
+    );
+  }
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/deposer",
     title: "Déposer un avis client · Axion-IA.com",
@@ -42,6 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Partagez votre retour d'expérience sur Axion-IA.com. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
     alternates: { fr: "/avis/deposer", en: "/avis/deposer" },
   });
+  return horsGoogleSiEteint(meta);
 }
 
 export default async function DeposerAvisPage({ params }: Props) {
@@ -52,6 +70,10 @@ export default async function DeposerAvisPage({ params }: Props) {
   setRequestLocale(locale);
   // Les liens vers le hub /avis ne s'affichent que s'il existe (≥ 1 avis publié).
   const hubAvisOuvert = await avisPublies();
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { CorpsDeposer2027 } = await import("./_v2027/CorpsDeposer");
+    return <CorpsDeposer2027 hubOuvert={hubAvisOuvert} />;
+  }
 
   const webPageJsonLd = buildWebPageJsonLd({
     locale,

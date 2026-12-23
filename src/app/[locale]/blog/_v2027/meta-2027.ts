@@ -46,16 +46,3 @@ export async function metaFacette2027(opts: {
   });
   return opts.indexable ? base : { ...base, robots: { index: false, follow: true } };
 }
-
-/** Vue d'ensemble des rubriques : même adresse que l'ancienne page ; `noindex, follow` si aucun article (comme avant). */
-export async function metaCategories2027(vide: boolean): Promise<Metadata> {
-  const base = await buildProductMetadata({
-    locale: "fr",
-    path: "/blog/categorie",
-    title: "Rubriques du blog : audit, formations, mise en place",
-    description:
-      "Toutes les rubriques du blog Axion-IA.com : audit, formations, mise en place, accompagnement et sites web. Choisissez celle qui répond à votre question.",
-    rssFeed: "/fr/blog/feed.xml",
-  });
-  return vide ? { ...base, robots: { index: false, follow: true } } : base;
-}

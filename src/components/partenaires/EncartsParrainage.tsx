@@ -4,6 +4,7 @@ import { type OffrePartenaire } from "@/content/partenaires/offres";
 import {
   classeEvenementPartenaire,
   ligneLegale,
+  ligneReserveBoursoBank,
   modeParrainage,
   offresVisibles,
   parrainageActif,
@@ -129,12 +130,25 @@ export function PetiteLigne({ offres }: { offres: readonly OffrePartenaire[] }) 
       </a>
     </span>
   ));
+  const reserve = offres.map(ligneReserveBoursoBank).find((r) => r !== null);
   return (
     <p className="pa-mini">
       {debut}
       {corps}
+      {reserve ? ` · ${reserve}` : null}
     </p>
   );
+}
+
+/**
+ * La feuille `partenaires.css`. UNE SEULE PAR PAGE : la feuille de page n'est plus dédoublonnée par React
+ * (cf. `feuille-en-ligne.tsx`), chaque encart qui l'écrit l'écrit en entier (7 Ko). Une page qui pose plusieurs
+ * encarts écrit `<FeuillePartenaires />` une fois, avant le premier, et passe `feuille={false}` à chacun
+ * (`EncartParrainage`, `FinParrainage`, `BarreParrainage`, `EncartSystemeIo`).
+ * Par défaut (`feuille` absent), chaque encart écrit encore sa feuille : il reste habillé posé seul.
+ */
+export function FeuillePartenaires() {
+  return <FeuillePage2027 cle="partenaires" />;
 }
 
 const ARIA_PUB = "Publicité : offre partenaire";
@@ -142,9 +156,12 @@ const ARIA_PUB = "Publicité : offre partenaire";
 export function EncartParrainage({
   maintenant,
   id = "offres-parrainage",
+  feuille = true,
 }: {
   maintenant: Date;
   id?: string;
+  /** `false` : la page a déjà écrit `<FeuillePartenaires />` plus haut. */
+  feuille?: boolean;
 }) {
   const c = contexte(maintenant);
   if (!c) return null;
@@ -159,7 +176,7 @@ export function EncartParrainage({
         : "Votre compte pro en ligne";
   return (
     <aside className="pa-encart" id={id} aria-label={ARIA_PUB} data-nosnippet>
-      <FeuillePage2027 cle="partenaires" />
+      {feuille ? <FeuillePartenaires /> : null}
       <Pub />
       <p className="pa-t">{titre}</p>
       <div className={cx("pa-duo", c.mode === "duo" && "x2")}>
@@ -194,9 +211,12 @@ function titreFin(c: Contexte): ReactNode {
 export function FinParrainage({
   maintenant,
   cible = false,
+  feuille = true,
 }: {
   maintenant: Date;
   cible?: boolean;
+  /** `false` : la page a déjà écrit `<FeuillePartenaires />` plus haut. */
+  feuille?: boolean;
 }) {
   const c = contexte(maintenant);
   if (!c) return null;
@@ -208,7 +228,7 @@ export function FinParrainage({
       aria-label={ARIA_PUB}
       data-nosnippet
     >
-      <FeuillePage2027 cle="partenaires" />
+      {feuille ? <FeuillePartenaires /> : null}
       {duo && c.total !== null ? (
         <span className="pa-cachet" aria-hidden="true">
           Jusqu’à<b>{euros(c.total)}</b>offerts
@@ -225,7 +245,14 @@ export function FinParrainage({
 }
 
 /** Barre fine sous 1000 px : case à cocher + CSS, aucun script. À poser en dernier enfant du cadre. */
-export function BarreParrainage({ maintenant }: { maintenant: Date }) {
+export function BarreParrainage({
+  maintenant,
+  feuille = true,
+}: {
+  maintenant: Date;
+  /** `false` : la page a déjà écrit `<FeuillePartenaires />` plus haut. */
+  feuille?: boolean;
+}) {
   const c = contexte(maintenant);
   if (!c) return null;
   const duo = c.mode === "duo";
@@ -238,7 +265,7 @@ export function BarreParrainage({ maintenant }: { maintenant: Date }) {
         : `${euros(m)} offerts`;
   return (
     <>
-      <FeuillePage2027 cle="partenaires" />
+      {feuille ? <FeuillePartenaires /> : null}
       <input
         className="pa-cc"
         type="checkbox"

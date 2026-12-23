@@ -20,8 +20,14 @@ import { REFONTE } from "@/lib/refonte/pages";
 
 import * as contenu from "../contenu-2027";
 import { QUESTIONS_FAQ, THEMES_FAQ } from "../contenu-faq-2027";
-import { QUESTIONS, THEMES, estFicheCorpus } from "../donnees-2027";
-import { jsonLdAiAct, jsonLdFiche, jsonLdHub, jsonLdThematique } from "../jsonld-2027";
+import { QUESTIONS, THEMES, decouperReponse, estFicheCorpus } from "../donnees-2027";
+import {
+  jsonLdAiAct,
+  jsonLdFiche,
+  jsonLdHub,
+  jsonLdThematique,
+  questionsVisiblesHub,
+} from "../jsonld-2027";
 import { descriptionFiche } from "../meta-2027";
 import { CorpsAiAct2027 } from "../CorpsAiAct";
 import { CorpsFiche2027 } from "../CorpsFiche";
@@ -58,6 +64,9 @@ const lesFaqPage = (html: string) => jsonLd(html).filter((n) => n["@type"] === "
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
 const interdits = /obligatoire|obligation de formation/i;
+/** Règlement européen sur l'IA : ni nom, ni numéro, ni article (seule phrase permise : « Nous formons vos équipes à bien utiliser l'IA. »). */
+const REGLEMENT_IA =
+  /AI[\s\u00a0\u202f]?Act|2024\/1689|2026\/1744|eur-lex|règlement européen|\bart(icle|\.)[\s\u00a0\u202f]?(4|5|50)\b|annexe III/i;
 const FICHES = QUESTIONS.filter((q) => q.id !== contenu.SLUG_AI_ACT);
 
 describe("source du texte", () => {
@@ -75,7 +84,7 @@ describe("source du texte", () => {
     for (const c of [...chaines, ...corpus]) expect(trouverInterdits(c), c).toEqual([]);
   });
 
-  it("la page AI Act ne dit ni « obligatoire » ni « obligation de formation » ; titre et H1 suivent la maquette 26-aiact (FICHE-SEO)", () => {
+  it("la page « Former vos équipes » (adresse /faq/ai-act-2026 gardée) ne dit ni « obligatoire » ni « obligation de formation », ne cite ni règlement ni article", () => {
     const t = textesDe(contenu.AI_ACT).join(" ");
     expect(t).not.toMatch(interdits);
     for (const c of [
@@ -84,12 +93,41 @@ describe("source du texte", () => {
       contenu.AI_ACT.descriptionMeta,
     ])
       expect(c).not.toMatch(interdits);
-    expect(contenu.AI_ACT.titreMeta).toBe("AI Act : obligations des entreprises, dates");
-    expect(contenu.AI_ACT.h1Texte).toBe("AI Act : quelles obligations pour une entreprise ?");
+    expect(contenu.AI_ACT.titreMeta).toBe("Former vos équipes à bien utiliser l’IA");
+    expect(contenu.AI_ACT.h1Texte).toBe("Former vos équipes à bien utiliser l’IA");
+    expect(contenu.SLUG_AI_ACT).toBe("ai-act-2026");
+    expect(t).toContain("Nous formons vos équipes à bien utiliser l’IA.");
+    expect(t).not.toMatch(REGLEMENT_IA);
   });
 
   it("le corpus ne dit « obligation de formation » nulle part", () => {
     expect(JSON.stringify(QUESTIONS_FAQ)).not.toMatch(/obligation de formation/i);
+  });
+
+  it("audit : deux niveaux partout, ni « quatre niveaux », ni « multi-BU », ni « ETI » (décision du 22/12)", () => {
+    for (const c of [...textesDe(THEMES_FAQ), ...textesDe(QUESTIONS_FAQ)])
+      expect(c).not.toMatch(/(?:quatre|4)\s+niveaux|multi-BU|\bETI\b/i);
+    const compteurs = QUESTIONS_FAQ.flatMap((q) => q.chiffres).filter((c) =>
+      /^niveaux (?:d’audit|tarifés)/.test(c.legende),
+    );
+    expect(compteurs).toHaveLength(5);
+    for (const c of compteurs) expect(c.valeur, c.legende).toBe("2");
+  });
+
+  it("FAQ_GLOBAL : audit décrit par le périmètre seul, sans seuil d'effectif ni anciennes formules", () => {
+    const anciennes =
+      /(?:quatre|4)\s+niveaux|multi-BU|\bETI\b|mid-cap|audit sur (?:place|site)|journée d['’]audit|audit flash|on-site audit|Stratégique PME|SMB strategic|\bCOMEX\b/i;
+    const seuil =
+      /(?:moins de|plus de|jusqu['’]à|under|up to|over)\s+\d[\d\s,]*(?:salariés|employees)|\d+\s*(?:à|-|–|to)\s*\d+\s+(?:salariés|employees)/i;
+    for (const f of FAQ_GLOBAL) {
+      const chiffres = [...(f.fr.facts ?? []), ...(f.en.facts ?? [])].map(
+        (c) => `${c.figure} ${c.label}`,
+      );
+      for (const c of [...textesDe(f), ...chiffres]) {
+        expect(c, f.id).not.toMatch(anciennes);
+        expect(c, f.id).not.toMatch(seuil);
+      }
+    }
   });
 
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
@@ -176,13 +214,31 @@ describe("hub", () => {
     for (const q of QUESTIONS) expect(hrefs, q.id).toContain(`/fr/faq/${q.id}`);
     for (const t of THEMES) expect(hrefs, t.slug).toContain(`/fr/faq/par-thematique/${t.slug}`);
   });
-  it("aucun FAQPage (réponses invisibles), CollectionPage + ItemList + BreadcrumbList", () => {
-    expect(lesFaqPage(html)).toHaveLength(0);
+  it("FAQPage = les seules questions à réponse VISIBLE (cartes « pour démarrer »), texte identique ; CollectionPage + ItemList + BreadcrumbList", () => {
+    const faq = lesFaqPage(html);
+    expect(faq).toHaveLength(1);
+    const entrees = faq[0]!["mainEntity"] as Array<{
+      name: string;
+      acceptedAnswer: { text: string };
+    }>;
+    const visibles = questionsVisiblesHub();
+    expect(visibles.map((v) => v.id)).toEqual([...contenu.HUB.depart]);
+    expect(entrees.map((e) => e.name)).toEqual(visibles.map((v) => v.q));
+    const cartes = [...html.matchAll(/<article><h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p>/g)].map(
+      (m) => ({
+        q: texteDe(m[1]!),
+        r: texteDe(m[2]!),
+      }),
+    );
+    // Texte du JSON-LD = texte de la carte, au caractère près (espaces insécables compris).
+    expect(entrees.map((e) => ({ q: e.name, r: e.acceptedAnswer.text }))).toEqual(cartes);
+    // Jamais une question de l'index (réponse absente de la page) dans le FAQPage.
+    expect(entrees.length).toBeLessThan(QUESTIONS.length);
     const types = jsonLd(html).map((n) => n["@type"]);
     expect(types).toContain("CollectionPage");
     expect(types).toContain("BreadcrumbList");
     expect(html).toContain('"@type":"ItemList"');
-    expect(jsonLdHub()).toHaveLength(1);
+    expect(jsonLdHub()).toHaveLength(2);
   });
   it("premier échange : micro-ligne lue de PREMIER_CONTACT, jamais une durée", () => {
     expect(texteDe(html).replace(/\s+/g, " ").toLowerCase()).toContain(
@@ -228,11 +284,12 @@ describe("fiches", () => {
       const reponse = (faq[0] as { mainEntity: { acceptedAnswer: { text: string } }[] })
         .mainEntity[0]!.acceptedAnswer.text;
       // La réponse du JSON-LD est exactement la réponse affichée (réponse courte + suite).
+      // Passe du 22/12/2026 : la réponse courte est dans la bulle du premier écran, la suite dans la section.
       const visible = norm(
-        texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/div>/)![0]).replace(
-          /Contenu rédigé[\s\S]*$/,
-          "",
-        ),
+        [
+          texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/p>/)![0]),
+          texteDe(html.match(/<div class="fq-corps ff-corps">[\s\S]*?<\/div>/)?.[0] ?? ""),
+        ].join(" "),
       );
       expect(visible, q.id).toBe(norm(reponse));
       expect(html, q.id).toContain("data-en-bref");
@@ -240,22 +297,66 @@ describe("fiches", () => {
       expect(sansPrix(trouverInterdits(texteGarde(html))), q.id).toEqual([]);
     }
   });
+  it("question sans suite : une seule colonne (« fq-2c ff-seul »), « À retenir » porte le titre visé", () => {
+    const sansSuite = FICHES.filter(
+      (q) => decouperReponse(q.reponse).suite.length === 0 && q.points.length > 0,
+    );
+    expect(sansSuite.length).toBeGreaterThan(0);
+    for (const q of sansSuite) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+      expect(html, q.id).toContain('class="fq-2c ff-seul"');
+      expect(html, q.id).toContain('<h2 id="titre-reponse">À retenir</h2>');
+      expect(html, q.id).toContain("Ce qu’il faut retenir");
+    }
+  });
+  it("chaque aria-labelledby d'une fiche vise un id présent une seule fois", () => {
+    for (const q of FICHES) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+      for (const m of html.matchAll(/aria-labelledby="([^"]+)"/g))
+        expect(html.split(` id="${m[1]}"`).length - 1, `${q.id} → ${m[1]}`).toBe(1);
+    }
+  });
+  it("ni suite ni points : titre de repli, aucun lien « Ce qu'il faut retenir » dans le héros", () => {
+    const q = FICHES.find((x) => decouperReponse(x.reponse).suite.length === 0)!;
+    // Aucune fiche du corpus n'est dans ce cas : on vide les points le temps du rendu.
+    const modifiable = q as { points: typeof q.points };
+    const points = q.points;
+    let html: string;
+    try {
+      modifiable.points = [];
+      html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+    } finally {
+      modifiable.points = points;
+    }
+    expect(html).toContain('class="fq-2c ff-seul"');
+    expect(html).toMatch(
+      /<h2 id="titre-reponse"[^>]*>À propos de cette <em[^>]*>réponse<\/em><\/h2>/,
+    );
+    expect(html).not.toContain("Ce qu’il faut retenir");
+    expect(html).not.toContain('href="#reponse"');
+  });
   it("description de fiche : jamais vide, 140 caractères au plus", () => {
     for (const q of FICHES) {
       const d = descriptionFiche(q);
       expect(d.length, q.id).toBeGreaterThan(40);
       expect(d.length, q.id).toBeLessThanOrEqual(200);
     }
-    expect(jsonLdFiche(FICHES[0]!, "x")).toHaveLength(2);
+    // WebPage, FAQPage et Person de l'auteur (rebranché).
+    expect(jsonLdFiche(FICHES[0]!, "x").map((n) => n["@type"])).toEqual([
+      "WebPage",
+      "FAQPage",
+      "Person",
+    ]);
   });
 });
 
 describe("page AI Act", () => {
   const html = renderToStaticMarkup(<CorpsAiAct2027 />);
-  it("H1 de la maquette 26-aiact, un seul H1, fil d'Ariane AI Act", () => {
+  it("un seul H1, celui du contenu ; fil d'Ariane « Former vos équipes »", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(norm(contenu.AI_ACT.h1Texte));
     expect(html).toContain('data-page="ai-act"');
+    expect(html).toContain(">Former vos équipes</");
     expect(html).not.toMatch(interdits);
   });
   it("les six questions visibles sont exactement le FAQPage", () => {
@@ -274,15 +375,23 @@ describe("page AI Act", () => {
     expect(reponses).toEqual(me.map((q) => norm(q.acceptedAnswer.text)));
     expect(jsonLdAiAct()).toHaveLength(2);
   });
-  it("sujet de la page = le règlement (Legislation), source EUR-Lex, mention IA", () => {
-    expect(html).toContain('"@type":"Legislation"');
-    expect(html).toContain("https://eur-lex.europa.eu/eli/reg/2024/1689/oj");
+  it("ni règlement ni article dans le texte visible et le JSON-LD ; aucun lien externe ; mention IA", () => {
+    expect(texteGarde(html)).not.toMatch(REGLEMENT_IA);
+    expect(JSON.stringify(jsonLdAiAct())).not.toMatch(REGLEMENT_IA);
+    expect(html).not.toContain('"@type":"Legislation"');
+    expect(html).not.toMatch(/<a [^>]*href="https?:/);
+    expect(html).toContain("Nous formons vos équipes à bien utiliser l’IA.");
     expect(html).toContain("Transparence IA");
     expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
   });
-  it("deux adresses d'appel (bande « Nous faisons » et finale), chacune avec son origine", () => {
+  it("deux boutons d'appel (bande « Nous faisons » et finale), lien nu, origine dans l'événement (H10)", () => {
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=ai-act-axion", "/fr/appel?depuis=ai-act-fin"]);
+    expect(appels).toEqual(["/fr/appel", "/fr/appel"]);
+    for (const depuis of ["ai-act-axion", "ai-act-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 });
 

@@ -124,7 +124,7 @@ describe("lancerContenu : q7 seule, expert réel (LOT 3)", () => {
   const consignes = { conviction: true, registre: "direct" } as const;
   const notes = { q1: 4, q2: 4, q3: 4, q4: 4, q5: 4, q6: 4 };
 
-  it("q7 seule : reecrireSections reçoit directAnswer ET des sections du corps", async () => {
+  it("q7 seule (C44, forme) : aucune réécriture payante, avertissement q7_basse noté", async () => {
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
       article,
@@ -140,14 +140,12 @@ describe("lancerContenu : q7 seule, expert réel (LOT 3)", () => {
       }),
       coutUsd: 0.1,
     }));
-    await lancerContenu(besoin, { ...p, appel, consignes });
-    const passees = vi.mocked(reecrireSections).mock.calls[0]![2].map((c) => c.section);
-    expect(passees).toContain("directAnswer");
-    expect(passees.some((s) => typeof s === "number")).toBe(true);
-    expect(passees).not.toEqual(["directAnswer"]);
+    const r = await lancerContenu(besoin, { ...p, appel, consignes });
+    expect(r.issue).toBe("a_relire");
+    expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("q7 = 1 sans correction : réécriture (une), jamais Abandon", async () => {
+  it("q7 = 1 sans correction : aucune réécriture (C44), jamais Abandon", async () => {
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
       article,
@@ -164,9 +162,9 @@ describe("lancerContenu : q7 seule, expert réel (LOT 3)", () => {
       coutUsd: 0.1,
     }));
     const r = await lancerContenu(besoin, { ...p, appel, consignes });
-    expect(r).toMatchObject({ issue: "a_relire", contenu: { reecrituresFaites: 1 } });
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { reecrituresFaites: 0 } });
     expect(refus).toEqual([]);
-    expect(reecrireSections).toHaveBeenCalledTimes(1);
+    expect(reecrireSections).not.toHaveBeenCalled();
   });
 });
 
@@ -225,7 +223,7 @@ describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
     }));
     const res = await r;
     expect(res).toMatchObject({ issue: "a_relire" });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
     expect(refus).toEqual([]);
     expect(details.some((d) => d.includes("q7_basse"))).toBe(true);
   });
@@ -239,7 +237,7 @@ describe.each(voies)("q7 et plafond de réécritures (%s)", (voie) => {
     // Lot porte : voie API = relecture avec avertissements ; voie dépôt inchangée.
     // C37d : la voie de reprise suit la voie principale, jamais d'abandon pour un défaut non grave.
     expect(await r).toMatchObject({ issue: "a_relire" });
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
   });
 
   it("correction du modèle + q7 basse seule note faible : le plafond envoie en relecture, sans abandon", async () => {

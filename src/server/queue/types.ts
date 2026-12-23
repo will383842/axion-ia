@@ -236,7 +236,7 @@ export type EmailJobName =
   | "garde-collaborateur-annulee"
   | "garde-client-temoin"
   | "garde-client-message"
-  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker AVANT leurs émetteurs ; aucun repli sûr (charge `v: 1` exigée).
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun repli sûr (charge `v: 1` exigée).
   | "demande-appel-offre"
   | "demande-appel-rappel-offre"
   | "demande-appel-coordonnees"
@@ -587,9 +587,17 @@ export interface SiteRouteGscJobData {
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 
-export interface EquipeTextesJobData {
+export interface EquipeTextesTacheClassique {
   readonly tache: string;
   readonly ameliorationId: string;
   /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
   readonly examenId?: string;
 }
+
+/** Fiche locale par département : le code seul (aucun nom, aucune personne). Pas d'`ameliorationId`. */
+export interface EquipeTextesFicheDepartement {
+  readonly tache: "fiche_departement";
+  readonly codeDepartement: string;
+}
+
+export type EquipeTextesJobData = EquipeTextesTacheClassique | EquipeTextesFicheDepartement;

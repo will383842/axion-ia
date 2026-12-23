@@ -50,9 +50,9 @@ describe("modèles par rôle (conception § 6.1)", () => {
 });
 
 describe("plafonds de la conception (§ 4)", () => {
-  it("3 $ par contenu lancé et 2 réécritures au plus", () => {
+  it("3 $ par contenu lancé et 1 réécriture au plus", () => {
     expect(PLAFOND_COUT_CONTENU_USD).toBe(3);
-    expect(MAX_REECRITURES).toBe(2);
+    expect(MAX_REECRITURES).toBe(1);
   });
   it("chaque plafond de rôle reste sous le plafond du contenu", () => {
     for (const v of Object.values(PLAFOND_ROLE_USD)) expect(v).toBeLessThanOrEqual(3);
@@ -338,5 +338,19 @@ describe("C27quater : troncature propre, stop_reason", () => {
     );
     expect(r.ok).toBe(false);
     expect(formaterDiagnostic(r.diagnostic!)).toContain("max_tokens (réponse TRONQUÉE");
+  });
+
+  it("C37b : un appel 2 déjà mis en forme et coupé par max_tokens ne relance pas la relance courte", async () => {
+    const appel = vi.fn<AppelModele>(async () => ({ texte: '{"a": 1}', coutUsd: 0 }));
+    const r = await lireJsonAvecUneCorrection(
+      appel,
+      new CompteurCout(),
+      "redacteur",
+      { texte: '{"a": 1', coutUsd: 0, arret: "max_tokens", dejaMisEnForme: true },
+      z.object({ a: z.number() }),
+      9000,
+    );
+    expect(r.ok).toBe(false);
+    expect(appel).not.toHaveBeenCalled();
   });
 });

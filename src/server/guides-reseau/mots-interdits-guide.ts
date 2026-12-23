@@ -24,7 +24,6 @@ export const REGLES_MOTS_INTERDITS: RegleMotInterdit[] = [
     motif: "abonn",
     exemples: ["abonné", "abonnement", "désabonner", "réabonnement"],
   },
-  { id: "grenoble", description: "Grenoble", motif: "grenoble", exemples: ["Grenoble"] },
   {
     id: "aucun-gain-garanti",
     description: "« Aucun gain garanti »",

@@ -19,8 +19,10 @@ const PAR_ORGANISATION: Readonly<Partial<Record<OrganisationType, string>>> = {
 const PAR_TAILLE: Readonly<Record<CompanySize, string>> = {
   TPE: "dirigeant-tpe",
   PME: "dirigeant-pme",
-  ETI: "dirigeant-eti",
-  GRANDE_ENTREPRISE: "direction-grand-groupe",
+  // Décision du 22/12 : on ne vise plus les ETI ni les grands groupes. Une valeur de taille qui
+  // reste en base (énumération inchangée) est rattachée à la fiche du dirigeant de PME.
+  ETI: "dirigeant-pme",
+  GRANDE_ENTREPRISE: "dirigeant-pme",
 };
 
 export function publicDuJob(a: {

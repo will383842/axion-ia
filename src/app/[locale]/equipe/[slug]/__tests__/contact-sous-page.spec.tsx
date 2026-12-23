@@ -111,15 +111,24 @@ describe("sous-page de contact [E1b]", () => {
     );
   });
 
-  it("(1) locale en : seul cas en 404 ; fiche absente, retirée ou hors réseau → 307 vers Axion-IA.com", async () => {
+  it("(1) locale en ou adresse jamais en ligne → 404 ; fiche retirée ou hors réseau → 307 vers Axion-IA.com", async () => {
     await expect(SousPage({ params: params("marie-lyon", "en") })).rejects.toThrow(
       "NEXT_NOT_FOUND",
     );
     resoudre.mockResolvedValue(null);
-    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
+    await expect(SousPage({ params: params() })).rejects.toThrow("NEXT_NOT_FOUND");
+    expect((await generateMetadata({ params: params() })).robots).toEqual({
+      index: false,
+      follow: false,
+    });
     resoudre.mockResolvedValue({ type: "retire" });
     await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ category: "developpeur" }) });
+    await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
+  });
+
+  it("(1) base en panne → 307, jamais 404", async () => {
+    resoudre.mockRejectedValue(new Error("base indisponible"));
     await expect(SousPage({ params: params() })).rejects.toThrow(REPLI);
   });
 

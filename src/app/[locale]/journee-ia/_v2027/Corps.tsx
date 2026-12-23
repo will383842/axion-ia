@@ -13,9 +13,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -47,6 +49,9 @@ import {
   STRUCTURES,
   type QuestionJournee,
 } from "./contenu-2027";
+import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
+import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
+import { FAQ_RETROUVEE_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
@@ -60,7 +65,8 @@ function Pic({ id, className }: { id: string; className?: string }) {
   );
 }
 
-/** Titre à mot d'accent : « avant <em class="acc">accent</em> après ». */
+/** Titre à mot d'accent : « avant <em class="acc">accent</em> après ». Le montant reste d'un seul tenant dans le HTML
+ *  (la garde des prix publics, tests/e2e/prix-publics.spec.ts, lit « 10 000 € » en entier). */
 function Accent({ t }: { t: { avant?: string; accent: string; apres?: string } }) {
   return (
     <>
@@ -137,6 +143,15 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionJournee; ouverte?: boo
 }
 
 export async function CorpsJourneeIA2027() {
+  const fichesGalerie = await fichesGaleriePourService(["audits", "interventions"]);
+  // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
+  // elle arrive après le premier affichage et le premier écran glisse au changement de police (titres en 800, piliers,
+  // prix : CLS mesuré de 0,06 à 0,09 à l'ordinateur). Même fichier que celui du site : aucun octet de plus.
+  preload("/refonte/polices/manrope-latin-var.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   const { fiches } = await lireCarteCollaborateurs();
   const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
@@ -144,6 +159,8 @@ export async function CorpsJourneeIA2027() {
 
   return (
     <CadrePage2027 cle={CLE_PAGE}>
+      {/* Avant le contenu : la feuille de page n'est plus remontée dans <head> (cf. feuille-en-ligne.tsx). */}
+      <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
       {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}
@@ -180,7 +197,14 @@ export async function CorpsJourneeIA2027() {
                 <small aria-hidden="true">{PRIX_HERO.petit}</small>
               </p>
               <a className="tampon" href="#conditions" aria-label={PRIX_HERO.tamponAlt}>
-                <Image src={`${BASE}/tampon.svg`} width={140} height={140} alt="" unoptimized />
+                <Image
+                  src={`${BASE}/tampon.svg`}
+                  width={140}
+                  height={140}
+                  alt=""
+                  loading="eager"
+                  unoptimized
+                />
               </a>
               <div className="hero-act">
                 <BoutonAppel depuis="journee-ia-heros" classe="btn-p p27-btn" fleche={<Fleche />} />
@@ -487,7 +511,7 @@ export async function CorpsJourneeIA2027() {
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
-          <div className={fiches.length > 0 ? "vient-c" : "vient-c vient-c--seul"}>
+          <div className="vient-c">
             <div className="vient-t">
               <h2 className="h2" id="t-vient">
                 <Accent t={QUI_VIENT.titre} />
@@ -499,11 +523,14 @@ export async function CorpsJourneeIA2027() {
                 </Link>
               </p>
             </div>
-            {fiches.length > 0 ? (
-              <div className="carte-j">
+            {/* Une carte s'affiche TOUJOURS, comme à l'accueil : sans fiche (base absente ou vide), la carte de référence. */}
+            <div className="carte-j">
+              {fiches.length > 0 ? (
                 <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-              </div>
-            ) : null}
+              ) : (
+                <CarteFranceUnique usage="reference" />
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -543,6 +570,11 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
+      <ImagesGalerieService
+        fiches={fichesGalerie}
+        titre={{ avant: "La Journée IA ", accent: "en images" }}
+        fond="sable"
+      />
       {/* 9. Appel final : la scène de nuit de la maquette 17 (lune et fenêtre) */}
       <section className="nuit" id="appel-final" aria-labelledby="t-final">
         <div className="in">
@@ -576,7 +608,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
-      <FeuillePage2027 cle={CLE_PAGE} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
     </CadrePage2027>
   );
 }

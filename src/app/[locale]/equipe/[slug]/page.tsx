@@ -15,7 +15,8 @@
  *    d'une fiche et réciproquement (`console/types`). Éteint : rien ne change.
  *  - sinon, ordre de résolution (`resoudreFicheEquipe`) : `TeamMember` publié (gabarit
  *    `<ProfilCollaborateur>`, prénom seul, consentements respectés), puis `AuthorProfile`
- *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon 404.
+ *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon : adresse déjà en ligne un jour → 307 vers
+ *    le formulaire ; jamais en ligne → 404.
  *
  * Anti-doorway HCU 2024 : la page n'agrège pas de listes — chaque slug = page
  * dédiée avec contenu unique.
@@ -23,6 +24,7 @@
  * FR uniquement (doctrine content-gen v1.2). Si locale != fr → 404.
  */
 
+import { PhotosFondateurDeLaFiche } from "@/components/equipe/PhotosFondateurIndexables";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -58,7 +60,8 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
-import { preparerPageProvisoire } from "@/lib/equipe/provisoire-page";
+import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
+import { ficheDepuisProvisoire } from "@/lib/equipe/depuis-provisoire";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { altPortrait } from "@/lib/equipe/reponse-courte";
@@ -71,6 +74,9 @@ import {
   lireNouveauxArrivants,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
+import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
+import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
@@ -255,18 +261,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   )
     return { robots: "noindex, nofollow" };
 
-  // Page provisoire (avant « Ma page » validée) : `noindex, follow`, canonique sur elle-même, hors plan du site (D5).
+  // Page générique (avant « Ma page » validée) : même gabarit que la page complète, indexable (`index, follow`),
+  // canonique sur elle-même, titre et description par prénom et département. Aucune image de partage avec photo.
   if (resolu.type === "provisoire") {
-    const { gabarit } = await preparerPageProvisoire(resolu.fiche);
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) return { robots: "noindex, nofollow" };
     const meta = await buildProductMetadata({
       locale,
-      path: `/equipe/${resolu.fiche.slug}`,
-      title: gabarit.titre,
-      description: gabarit.description,
-      alternates: { fr: `/equipe/${resolu.fiche.slug}` },
+      path: `/equipe/${publique.slug}`,
+      title: contenu.titreSeo,
+      description: contenu.metaDescription,
+      alternates: { fr: `/equipe/${publique.slug}` },
+      ogType: "profile" as const,
+      profil: { prenom: publique.nom },
       seulementFr: true,
     });
-    return { ...meta, title: { absolute: gabarit.titre }, robots: { index: false, follow: true } };
+    return {
+      ...meta,
+      title: { absolute: contenu.titreSeo },
+      // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
+      robots: (await generiquesIndexables())
+        ? { index: true, follow: true }
+        : { index: false, follow: true },
+    };
   }
 
   if (resolu.type === "membre") {
@@ -412,6 +430,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
+          <PhotosFondateurDeLaFiche />
         </>
       );
       return CadreWilliams2027 ? (
@@ -451,6 +470,7 @@ export default async function PublicAuthorPage({ params }: Props) {
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
+        <PhotosFondateurDeLaFiche />
       </>
     );
     return CadreWilliams2027 ? (
@@ -477,8 +497,10 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  // Décision du 20/12 : jamais de 404 sur une fiche, et un seul code (307) vers le formulaire d'Axion-IA.com.
-  if (!resolu || resolu.type === "retire") return allerAuRepli();
+  // Adresse jamais en ligne (inconnue, faute de frappe, brouillon) : 404, sans quoi chaque nom inventé deviendrait une adresse redirigée.
+  if (!resolu) notFound();
+  // Adresse qui a été en ligne (fiche publiée ou page provisoire), retirée ou éteinte : 307 vers le formulaire d'Axion-IA.com, code unique quel que soit le motif.
+  if (resolu.type === "retire") return allerAuRepli();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {
@@ -494,6 +516,12 @@ export default async function PublicAuthorPage({ params }: Props) {
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.membre.departmentCode);
+    // Import paresseux : le bloc n'est chargé que si la fiche locale est affichée (interrupteur, fiche publiée).
+    const FicheLocale = ficheLocale
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .FicheDepartementResume
+      : null;
     // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
     const hub =
       hubType && !publique.estDirigeantPrincipal
@@ -514,53 +542,54 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+        {ficheLocale && FicheLocale ? (
+          <FicheLocale
+            fiche={ficheLocale}
+            nomDepartement={nomDepartementAffiche(ficheLocale.code)}
+          />
+        ) : null}
       </>
     );
   }
 
-  // ── Page provisoire : avatar, prénom, lieu, faits réels. Jamais de FAQ ni de photo. ───────────────
+  // ── Page générique : même gabarit que la page complète (prénom seul, avatar, rien d'inventé). ──────
   if (resolu.type === "provisoire") {
-    const { gabarit, initiales: ini } = await preparerPageProvisoire(resolu.fiche);
-    // Import paresseux : le gabarit provisoire (liens localisés) n'est chargé que pour ce cas, jamais pour les autres fiches.
-    const { ProfilProvisoire } = await import("@/components/equipe/provisoire/ProfilProvisoire");
-    const url = `${SITE_URL}/fr/equipe/${resolu.fiche.slug}`;
+    const { fiche, contenu } = ficheDepuisProvisoire(resolu.fiche);
+    const publique = fichePublique(fiche);
+    if (!publique) redirect(CIBLE_REPLI);
+    const carteFrance = await carteDesMembres();
+    const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
+    // LOCAL-4 : contenu propre à la personne, seulement si la fiche du département est lisible (sinon rien).
+    const ficheLocale = await lireFicheDepartementAffichee(resolu.fiche.departementCode);
+    const contenuLocal = ficheLocale
+      ? construireContenuGeneriqueLocal({
+          slug: publique.slug,
+          prenom: resolu.fiche.prenom,
+          code: ficheLocale.code,
+          clesSecteurs: ficheLocale.secteurs.map((x) => x.cle),
+        })
+      : null;
+    const SectionLocale = contenuLocal
+      ? (await import("@/components/equipe/fiche-departement/FicheDepartement"))
+          .SectionGeneriqueLocale
+      : null;
     return (
       <>
-        <JsonLdGraph
-          schemas={[
-            {
-              "@type": "ProfilePage",
-              "@id": `${url}#profilepage`,
-              url,
-              name: gabarit.titre,
-              mainEntity: { "@id": `${url}#person` },
-            },
-            {
-              "@type": "Person",
-              "@id": `${url}#person`,
-              name: resolu.fiche.prenom,
-              url,
-              ...(gabarit.lieuAffiche
-                ? { workLocation: { "@type": "Place", name: gabarit.lieuAffiche } }
-                : {}),
-            },
-          ]}
-        />
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: `/equipe/${resolu.fiche.slug}`, label: resolu.fiche.prenom },
-            ]}
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: null })} />
+        <FicheAvecPalette palette={paletteDe({})}>
+          <ProfilCollaborateur
+            filAriane
+            contactPage={contactPage}
+            promesse={false}
+            fiche={publique}
+            contenu={contenu}
+            indexable
+            {...(carteFrance ? { carteFrance } : {})}
           />
-        </Container>
-        <ProfilProvisoire
-          slug={resolu.fiche.slug}
-          prenom={resolu.fiche.prenom}
-          initiales={ini}
-          gabarit={gabarit}
-          contactPage={await interrupteurEquipeActif(CLES_EQUIPE.contactPage)}
-        />
+        </FicheAvecPalette>
+        {contenuLocal && SectionLocale && ficheLocale ? (
+          <SectionLocale contenu={contenuLocal} code={ficheLocale.code} />
+        ) : null}
       </>
     );
   }

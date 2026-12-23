@@ -17,6 +17,15 @@ export const LIBELLES_CRITERES: Readonly<Record<string, string>> = {
   B13: "liens internes",
   B14: "auteur et dates",
   B15: "texte caché",
+  // Notes GEO (signal seulement, jamais bloquantes)
+  G1: "titres de section en questions",
+  G2: "FAQ de 5 à 8 questions",
+  G3: "réponses de FAQ de 40 à 60 mots",
+  G4: "définition dans les premiers mots",
+  G5: "chiffres sourcés avec leur année",
+  G6: "liste ou tableau",
+  G7: "actualité : date, source, acteur",
+  G8: "réponse en tête de section",
 };
 
 export interface CodePorteLu {
@@ -67,4 +76,21 @@ export function libelleRetenuePorte(errorMessage: string | null | undefined): st
   } catch {
     return null;
   }
+}
+
+/**
+ * C49 : motif de la dernière retenue de la porte qualité, lu dans les notes de la fiche. Le worker de
+ * publication rejoue la porte APRÈS l'approbation : une fiche qu'il retient revient « en attente » avec
+ * cette ligne ; sans elle la ligne réapparaissait sans explication. `null` si la porte n'a rien retenu.
+ */
+export function motifRetenuePorte(notes: string | null | undefined): string | null {
+  const ligne = (notes ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("Retenu par la porte qualité"))
+    .pop();
+  if (!ligne) return null;
+  return ligne
+    .replace(/^Retenu par la porte qualité/, "Retenue par la porte qualité")
+    .slice(0, 500);
 }

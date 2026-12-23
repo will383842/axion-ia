@@ -20,6 +20,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { KbListingView, buildKbListingMetadata } from "../../_views/KbListingView";
 
 export const revalidate = 3600;
@@ -84,6 +85,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, num } = await params;
   const parsed = parseCanonicalPageNum(num);
   if (parsed === null || parsed === "one") return {};
+  // Refonte 2027 : la page N a son propre corps (« le tiroir à fiches ») et ses propres métadonnées, qui portent
+  // le numéro de page. Clé éteinte hors aperçu : l'ancien rendu suit, inchangé.
+  if (await pageNouvelle("connaissances", locale)) {
+    const { metaKbPage2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("connaissances", await metaKbPage2027(parsed));
+  }
   return buildKbListingMetadata(locale, parsed);
 }
 
@@ -92,5 +99,9 @@ export default async function ConnaissancesPaginee({ params }: Props) {
   const parsed = parseCanonicalPageNum(num);
   if (parsed === null) notFound();
   if (parsed === "one") permanentRedirect(`/${locale}/connaissances`);
+  if (await pageNouvelle("connaissances", locale)) {
+    const { CorpsConnaissancesPage2027 } = await import("./_v2027/Corps");
+    return <CorpsConnaissancesPage2027 page={parsed} />;
+  }
   return <KbListingView locale={locale} page={parsed} />;
 }

@@ -1,7 +1,7 @@
 /**
  * R5 · Expert métier critique, « le décideur exigeant du public visé » (conception § 3 ; PR C8). Modèle : Opus.
  *
- * Il lit le texte comme un décideur du public visé (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration), dans le secteur ciblé, sans indulgence, sur une grille de
+ * Il lit le texte comme un décideur du public visé (dirigeant de TPE ou de PME, responsable d'une association, d'une collectivité ou d'une administration), dans le secteur ciblé, sans indulgence, sur une grille de
  * 6 questions. INDÉPENDANT du rédacteur par instruction et par contexte : il ne reçoit que le
  * texte final et le titre, jamais le brief détaillé ni le raisonnement de R4 (parade au « juge
  * partial »). Le modèle note ; le CODE tranche :
@@ -32,6 +32,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
@@ -171,7 +172,7 @@ const sansBalises = (h: string) =>
     .trim();
 
 export const SYSTEM_EXPERT = [
-  "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
+  "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE ou de PME, responsable d'une association, d'une collectivité ou d'une administration), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
   "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
@@ -212,6 +213,7 @@ export async function critiquerArticle(
     ),
     user: userExpert(e, mesures),
     maxTokens: MAX_TOKENS_EXPERT,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -249,7 +251,6 @@ export async function critiquerArticle(
     (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
   const refusDur = (["q1", "q3"] as const).filter((q) => notes[q] < NOTE_MIN_REFUS);
-  let forceCode: CodeRefusExpert | null = null;
   if (FAIRE_SEUL.test(texte)) {
     const idx = decouperSections(e.bodyHtml).sections.findIndex((s) =>
       FAIRE_SEUL.test(sansBalises(s)),
@@ -259,20 +260,18 @@ export async function critiquerArticle(
       probleme: "conseil_faire_seul",
       attendu: `Ne jamais suggérer de faire seul : Axion-IA.com s'occupe de la mise en place (premier pas : ${PREMIER_CONTACT})`,
     });
-    forceCode = "non_actionnable";
   }
 
   let verdict = lu.valeur.verdict;
-  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || forceCode || q7Basse))
+  if (verdict === "ok" && (refusDur.length > 0 || corrections.length > 0 || q7Basse))
     verdict = "reecrire";
   // q7 basse seule : on réécrit, on n'abandonne jamais l'article pour elle.
-  if (verdict === "abandonner" && q7Basse && faibles.length === 1 && forceCode === null)
-    verdict = "reecrire";
+  if (verdict === "abandonner" && q7Basse && faibles.length === 1) verdict = "reecrire";
   if (verdict === "ok") {
     return { verdict: "ok", notes, corrections: [], codeRefus: null };
   }
 
-  const q7Seule = q7Basse && faibles.length === 1 && forceCode === null && corrections.length === 0;
+  const q7Seule = q7Basse && faibles.length === 1 && corrections.length === 0;
   if (corrections.length === 0) {
     const q = refusDur[0] ?? faibles[0] ?? "q1";
     // q7 seule : correction RÉÉCRIVABLE (la section "global" ferait Abandon("autre") côté orchestrateur).
@@ -301,7 +300,7 @@ export async function critiquerArticle(
   faibles = faibles.length ? faibles : refusDur;
   const plusFaible =
     faibles.sort((a, b) => (notes[a] ?? NOTE_Q7_DEFAUT) - (notes[b] ?? NOTE_Q7_DEFAUT))[0] ?? "q1";
-  const codeRefus = forceCode ?? CODE_PAR_QUESTION[plusFaible];
+  const codeRefus = CODE_PAR_QUESTION[plusFaible];
   return {
     verdict,
     notes,

@@ -80,6 +80,19 @@ describe("communiqué v2027 : rendu", () => {
     }
   });
 
+  it("premier écran : un visuel propre (feuille et porte-voix), un seul bouton plein, la date de la source au tampon", () => {
+    const hero = html.slice(
+      html.indexOf('<section class="cm-hero"'),
+      html.indexOf('class="p27-sec cm-corps"'),
+    );
+    expect(hero).toContain('<svg class="cm-svg"');
+    expect(hero.match(/class="p27-btn/g)).toHaveLength(1);
+    expect(hero).toContain('href="#texte-communique"');
+    expect(hero).toMatch(/class="cm-tampon"><b>7 mai 2026<\/b>/);
+    expect(html).toContain('id="texte-communique"');
+    expect(html).not.toContain("pdf-communique");
+  });
+
   it("aucun « Autres communiqués », aucun bouton « Copier » (zéro JavaScript ajouté)", () => {
     expect(html).not.toMatch(/Autres communiqués|Copier le texte|<button/);
     expect(html).not.toMatch(
@@ -103,6 +116,10 @@ describe("communiqué v2027 : rendu", () => {
     expect(pdf).toContain("<object");
     expect(pdf).toContain('href="/api/presse/x.pdf"');
     expect(pdf).toContain("Télécharger le PDF");
+    // Le lien « lire » du premier écran mène au bloc du PDF, pas au texte (absent ici).
+    expect(pdf).toMatch(/<a class="cm-lien" href="#pdf-communique">/);
+    expect(pdf).toContain('<div class="cm-pdf" id="pdf-communique">');
+    expect(pdf).not.toContain('href="#texte-communique"');
   });
 
   it("JSON-LD : NewsArticle daté de la source, auteur et éditeur par @id, pas de Person recopiée", () => {
@@ -152,8 +169,8 @@ describe("communiqués retirés et titre", () => {
 describe("branchement et interrupteur", () => {
   const page = readFileSync(resolve(DOSSIER, "../[slug]/page.tsx"), "utf8");
 
-  it("la clé « presse-communique » est éteinte (ancienne) : le public ne voit rien changer", () => {
-    expect(REFONTE.pages["presse-communique"]).toBe("ancienne");
+  it("la clé « presse-communique » est allumée (lot 8)", () => {
+    expect(REFONTE.pages["presse-communique"]).toBe("nouvelle");
   });
 
   it("la page lit l'interrupteur pour les métadonnées ET le corps, et garde l'ancien rendu", () => {

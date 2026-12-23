@@ -94,12 +94,14 @@ import {
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
 import {
   fautesDures,
+  fautesAnciensSlogans,
   fautesFormulesRefusees,
   surfaceDepuisSortie,
 } from "@/server/content-gen/quality/doctrine-surface";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import {
   evaluerBarrieresRelecture,
+  separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
@@ -222,6 +224,7 @@ import {
   garantirLiensInternes,
   reponseDirecteTropLongue,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { reparerFormeSansRisque } from "@/server/content-gen/quality/reparer-forme";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
@@ -1341,6 +1344,11 @@ async function processJobInterne(
         ? inputPayload["rssLink"]
         : undefined;
 
+    const rssItemPublishedAt =
+      contentType === "blog_from_rss" && typeof inputPayload["rssPubDate"] === "string"
+        ? inputPayload["rssPubDate"]
+        : undefined;
+
     // 2026-06-15 — Résout un éventuel ContentTemplate (éditable console
     // /content-gen/templates) pour ce contentType. Présent → override prompt ;
     // absent / DB indispo → null → fallback prompt code (zéro régression).
@@ -1765,6 +1773,7 @@ async function processJobInterne(
         ...(rssItemTitle ? { rssItemTitle } : {}),
         ...(rssItemSummary ? { rssItemSummary } : {}),
         ...(rssItemLink ? { rssItemLink } : {}),
+        ...(rssItemPublishedAt ? { rssItemPublishedAt } : {}),
       });
     };
     let output: GeneratorOutput;
@@ -2185,6 +2194,27 @@ async function processJobInterne(
           );
         }
       }
+      // C40 : la forme se corrige seule juste avant la porte (metaTitle, méta, réponse sous le H1).
+      // Texte déjà présent seulement ; le fond reste jugé tel quel. Jamais sur un texte corrigé à la main.
+      if (estArticleDeBlog(contentType) && !corrigeParHumain) {
+        const forme = reparerFormeSansRisque(output as unknown as Record<string, unknown>, {
+          contentType,
+        });
+        if (forme.erreur !== undefined) {
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Réparation de forme ignorée (erreur) : ${forme.erreur}`,
+          ).catch(() => undefined);
+        } else if (forme.reparations.length > 0) {
+          output = forme.sortie as unknown as typeof output;
+          await logStep(
+            contentGenJobId,
+            "intent_enforcement",
+            `Forme réparée avant la porte : ${forme.reparations.join(", ")}`,
+          );
+        }
+      }
       return output;
     };
     output = await retoucherSortie(output);
@@ -2491,6 +2521,8 @@ async function processJobInterne(
       }),
       // Formules refusées dans un titre, le metaTitle, la méta ou un intertitre : relecture.
       ...fautesFormulesRefusees(output),
+      // Anciens slogans : seulement pour un contenu NEUF, jamais pour la régénération d'un article existant.
+      ...fautesAnciensSlogans(output, { nouveauContenu: !idArticleARefaire }),
     ];
     const doctrineHardFail = doctrineHardFaults.length > 0;
     await logStep(
@@ -2705,14 +2737,31 @@ async function processJobInterne(
     });
     if (barriereJourneeIa) barrieresRelecture.push(barriereJourneeIa);
 
-    const barrieresFail = barrieresRelecture.length > 0;
+    // C44 lot 2 : seules les barrières de FOND retiennent ; les autres sont notées au journal.
+    const { bloquantes: barrieresBloquantes, avertissements: barrieresAvertissements } =
+      separerBarrieres(barrieresRelecture);
+    const barrieresFail = barrieresBloquantes.length > 0;
+    if (barrieresAvertissements.length > 0) {
+      await logStep(
+        contentGenJobId,
+        "validation",
+        `Avertissements (n'empêchent pas la publication) : ${barrieresAvertissements.map((b) => b.code).join(", ")}`,
+        {
+          avertissements: barrieresAvertissements.map((b) => ({
+            code: b.code,
+            libelle: b.libelle,
+            ...(b.detail ?? {}),
+          })),
+        },
+      );
+    }
     if (barrieresFail) {
       await logStep(
         contentGenJobId,
         "validation",
-        `Barrières de relecture : ${barrieresRelecture.map((b) => b.code).join(", ")}`,
+        `Barrières de relecture : ${barrieresBloquantes.map((b) => b.code).join(", ")}`,
         {
-          barrieres: barrieresRelecture.map((b) => ({
+          barrieres: barrieresBloquantes.map((b) => ({
             code: b.code,
             libelle: b.libelle,
             ...(b.detail ?? {}),
@@ -2902,7 +2951,7 @@ async function processJobInterne(
         blockCauses.push(
           "Doctrine (mots interdits : Qualiopi, CPF, financement, partenariat, garanti, SIREN, prix…)",
         );
-      for (const b of barrieresRelecture) blockCauses.push(b.libelle);
+      for (const b of barrieresBloquantes) blockCauses.push(b.libelle);
       if (benefitFail) blockCauses.push("Bénéfice concret insuffisant");
       // Fix 2026-08-15 — le journal annonçait un déclassement « en noindex »
       // qui n'a plus lieu à la publication : `content-publish-worker.ts` force

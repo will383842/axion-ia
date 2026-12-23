@@ -135,6 +135,7 @@ jobs:
           }
           EOF
           git ls-remote --heads origin | sort > "$RUNNER_TEMP/branches-avant.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/robot-debut-sha.txt"
 
       - name: Choisir le premier compte qui a du crédit (A, B, C testés sans afficher aucune valeur)
         id: choix
@@ -170,6 +171,9 @@ jobs:
           fi
           echo "Compte retenu : $choisi"
           echo "compte=$choisi" >> "$GITHUB_OUTPUT"
+          valides=""; for n in $ordre; do v="CODE_$n"; if [ "${!v:-}" = "200" ]; then valides="$valides $n"; fi; done
+          echo "Comptes qui répondent 200 :${valides:- aucun}"
+          echo "valides=${valides# }" >> "$GITHUB_OUTPUT"
 
       - name: Claude (premier compte)
         id: run1
@@ -179,6 +183,8 @@ jobs:
           COMPTE_DEMANDE: ${{ steps.choix.outputs.compte }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
+          CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: |
@@ -215,12 +221,19 @@ jobs:
           CLE_B_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B != '' }}
           CLE_C_PRESENTE: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C != '' }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
+          # 21/12/2026 : la bascule prend d'abord un compte qui a répondu 200 au test de départ (avant : elle repartait sur un compte vide, ex. B vide → A vide au lieu de C).
+          VALIDES: ${{ steps.choix.outputs.valides }}
         run: |
           suivant=""
           if [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
                any(.[]; .type == "result" and .is_error == true
                         and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
-            for n in $AUTORISES; do
+            for n in $VALIDES; do
+              [ "$n" = "$COMPTE" ] && continue
+              presente="CLE_${n}_PRESENTE"
+              if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi
+            done
+            [ -z "$suivant" ] && [ -z "$VALIDES" ] && for n in $AUTORISES; do
               [ "$n" = "$COMPTE" ] && continue
               presente="CLE_${n}_PRESENTE"
               if [ "${!presente}" = "true" ]; then suivant="$n"; break; fi
@@ -242,6 +255,8 @@ jobs:
           COMPTE_DEMANDE: ${{ steps.bascule.outputs.suivant }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+          # 22/12/2026 : le robot tourne sur un runner (cloud) : .husky/pre-push laisse alors les tests liés à la CI (Gate A), comme prévu ; sans cela un outil absent du runner (pdftotext) faisait échouer le push et le travail était perdu.
+          CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: |
@@ -267,6 +282,22 @@ jobs:
             echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1
           fi
           rm -f "$RUNNER_TEMP/err-run2.txt"
+
+      # 22/12/2026 : deux robots (LOCAL-1D, C44 lot 1) ont fini sans rien pousser (tours épuisés, push refusé) et leur
+      # travail est mort avec le runner. Ce filet pousse les commits restés en local sur sauvetage/run-<id> ; le Verdict l'ignore.
+      - name: Sauvetage du travail non poussé
+        if: always()
+        env:
+          CLAUDE_CODE_REMOTE: "true"
+        run: |
+          rm -f .consigne-claude.md
+          base=$(cat "$RUNNER_TEMP/robot-debut-sha.txt" 2>/dev/null || git rev-parse origin/main)
+          # Seuls les commits DÉJÀ faits (donc passés par le pre-commit) sont sauvés : aucun hook n'est contourné.
+          # Le travail jamais committé est perdu : les consignes doivent dire « commit après chaque fichier ».
+          if git branch -r --contains HEAD 2>/dev/null | grep -q .; then echo "Rien à sauver : tout est déjà poussé."; exit 0; fi
+          if [ "$(git rev-parse HEAD)" = "$base" ]; then echo "Rien à sauver."; exit 0; fi
+          b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if git push -q origin "HEAD:refs/heads/sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; then echo "::warning::Travail non poussé sauvé sur la branche $b"; else echo "::warning::Sauvetage impossible"; fi
 
       - name: Bilan (nombres seulement, aucun secret)
         if: always()
@@ -308,6 +339,7 @@ jobs:
           debut=$(cat "$RUNNER_TEMP/robot-debut.txt" 2>/dev/null || echo 0)
           nouvelles=""
           for b in $candidates; do
+            case "$b" in sauvetage/*) continue;; esac
             git fetch -q --depth=1 origin "refs/heads/$b" 2>/dev/null || continue
             read -r ce ct < <(git log -1 --format='%ce %ct' FETCH_HEAD)
             if [ -n "$robot_email" ] && [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]; then

@@ -12,7 +12,8 @@ export function FilAriane({
   classe = "p27-fil",
   iconeAccueil,
 }: {
-  items: ReadonlyArray<{ nom: string; href: string }>;
+  /** `nomVisible` : libellé affiché quand il diffère de `nom`, qui reste celui du BreadcrumbList. */
+  items: ReadonlyArray<{ nom: string; nomVisible?: string; href: string }>;
   /** Classe du `<nav>` : `fil` pour les pages qui reprennent le fil de la maquette (Tarifs). */
   classe?: string;
   /** Pictogramme posé avant le premier libellé (maquette de la Journée IA : la maison). */
@@ -26,11 +27,11 @@ export function FilAriane({
           {items.map((it, i) => (
             <li key={it.href} aria-current={i === dernier ? "page" : undefined}>
               {i === dernier ? (
-                it.nom
+                (it.nomVisible ?? it.nom)
               ) : (
                 <Link href={`/fr${it.href === "/" ? "" : it.href}`} prefetch={false}>
                   {i === 0 ? iconeAccueil : null}
-                  {it.nom}
+                  {it.nomVisible ?? it.nom}
                 </Link>
               )}
             </li>

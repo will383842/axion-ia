@@ -26,6 +26,8 @@ const PROD_ORIGIN = "https://axion-ia.com" as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL.startsWith("http://localhost") ? PROD_ORIGIN : SITE_URL),
+  // Hors `[locale]/layout.tsx`, aucun titre ni gabarit n'est hérité : titre complet, français et anglais.
+  title: "Page introuvable · Page not found · Axion-IA.com",
   robots: { index: false, follow: false },
   openGraph: {
     // Audit GSC 2026-05-18 — cohérence dimensions avec `src/app/opengraph-image.tsx`

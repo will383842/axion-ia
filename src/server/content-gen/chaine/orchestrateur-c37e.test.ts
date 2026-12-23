@@ -168,7 +168,7 @@ const echecDur: ResultatCritere = {
 const redigeSansProbleme = { verdict: "redige", article, problemes: [] } as never;
 
 describe("C37e : porte de la voie de reprise (tolérables, comme la voie principale)", () => {
-  it("plafond atteint + défaut corrigeable non grave + note ≥ 85 : a_relire, jamais plafond_atteint", async () => {
+  it("défaut corrigeable non grave + note ≥ 85 : a_relire sans réécriture (C44), jamais plafond_atteint", async () => {
     vi.mocked(reecrireSections).mockResolvedValue(redigeSansProbleme);
     const { p, deposes, refus } = ports(async () => ({
       etat: "ok",
@@ -176,9 +176,11 @@ describe("C37e : porte de la voie de reprise (tolérables, comme la voie princip
     }));
     const r = await lancerRelecture(depose, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(0);
     expect(deposes[0]).toMatchObject({
-      correctionsARelire: [expect.objectContaining({ demandeePar: "porte" })],
+      correctionsARelire: expect.arrayContaining([
+        expect.objectContaining({ demandeePar: "porte" }),
+      ]),
     });
     expect(refus.every((x) => x.code !== "plafond_atteint")).toBe(true);
   });
@@ -192,7 +194,9 @@ describe("C37e : porte de la voie de reprise (tolérables, comme la voie princip
     expect(r.issue).toBe("a_relire");
     expect(reecrireSections).not.toHaveBeenCalled();
     expect(deposes[0]).toMatchObject({
-      correctionsARelire: [expect.objectContaining({ section: "global", demandeePar: "porte" })],
+      correctionsARelire: expect.arrayContaining([
+        expect.objectContaining({ section: "global", demandeePar: "porte" }),
+      ]),
     });
   });
 
@@ -214,7 +218,7 @@ describe("C37e : grave perdu au repli (jamais silencieux)", () => {
   const corr = { section: 0, probleme: "trop vague", attendu: "précis" };
   const grave = { section: 0, probleme: "chiffre_sans_source", attendu: "Retirer ou sourcer" };
 
-  it("voie de reprise : correction non grave puis chiffre sans source : signalé en a_relire", async () => {
+  it("voie de reprise : correction non grave : aucune réécriture, signalée en a_relire (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValueOnce({
       verdict: "reecrire",
       notes: {},
@@ -233,12 +237,11 @@ describe("C37e : grave perdu au repli (jamais silencieux)", () => {
     expect(deposes[0]).toMatchObject({
       correctionsARelire: expect.arrayContaining([
         expect.objectContaining({ probleme: "trop vague" }),
-        expect.objectContaining({ probleme: "chiffre_sans_source" }),
       ]),
     });
   });
 
-  it("voie principale : idem, le défaut grave figure dans correctionsARelire", async () => {
+  it("voie principale : idem, la correction de forme figure dans correctionsARelire (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValueOnce({
       verdict: "reecrire",
       notes: {},
@@ -256,7 +259,7 @@ describe("C37e : grave perdu au repli (jamais silencieux)", () => {
     expect(r.issue).toBe("a_relire");
     expect(deposes[0]).toMatchObject({
       correctionsARelire: expect.arrayContaining([
-        expect.objectContaining({ probleme: "chiffre_sans_source" }),
+        expect.objectContaining({ probleme: "trop vague" }),
       ]),
     });
   });
@@ -279,7 +282,7 @@ describe("C37e : appel à l'action seulement dans l'introduction", () => {
       codeRefus: null,
     }) as never;
 
-  it("ne consomme aucune réécriture : deux corrections du vérificateur ensuite, pas de plafond_atteint", async () => {
+  it("ne consomme aucune réécriture : une correction du vérificateur ensuite, pas de plafond_atteint (C44 : une réécriture de fond)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValueOnce({
       verdict: "reecrire",
       notes: {},
@@ -288,7 +291,6 @@ describe("C37e : appel à l'action seulement dans l'introduction", () => {
     } as never);
     vi.mocked(verifierFaits)
       .mockResolvedValueOnce(defautVerif("a"))
-      .mockResolvedValueOnce(defautVerif("b"))
       .mockResolvedValue({
         verdict: "verifie",
         tableau: [],
@@ -304,7 +306,7 @@ describe("C37e : appel à l'action seulement dans l'introduction", () => {
     const { p, deposes } = ports(async () => porteOk);
     const r = await lancerRelecture(avecCtaIntro, p);
     expect(r.issue).toBe("a_relire");
-    expect(reecrireSections).toHaveBeenCalledTimes(2);
+    expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(deposes[0]).toMatchObject({
       correctionsARelire: [expect.objectContaining({ probleme: "regle_de_marque" })],
     });
@@ -338,7 +340,7 @@ describe("C37e : voie de reprise, corrections mêlées et reprises", () => {
       verdict: "reecrire",
       notes: {},
       codeRefus: null,
-      corrections: [{ section: 0, probleme: "x", attendu: "y" }, CTA],
+      corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "y" }, CTA],
     } as never);
     vi.mocked(reecrireSections).mockResolvedValue({
       verdict: "redige",
@@ -359,14 +361,11 @@ describe("C37e : éditeur et vérificateur illisibles", () => {
   const illisibleEditeur = { verdict: "illisible", raison: "Éditeur illisible (JSON)" } as never;
   const illisibleVerif = { verdict: "illisible", raison: "Vérificateur illisible (JSON)" } as never;
 
-  it("voie de reprise : éditeur illisible → abandon « autre » avec son motif", async () => {
+  it("voie de reprise : éditeur illisible → article d'avant gardé, a_relire (C44)", async () => {
     vi.mocked(editerForme).mockResolvedValue(illisibleEditeur);
     const { p } = ports(async () => porteOk);
-    expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "autre",
-      raison: "Éditeur illisible (JSON)",
-    });
+    // C44 : édition illisible : l'article d'avant est gardé, la chaîne continue.
+    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "a_relire" });
   });
 
   it("voie de reprise : vérificateur illisible → abandon « autre » avec son motif", async () => {
@@ -379,14 +378,10 @@ describe("C37e : éditeur et vérificateur illisibles", () => {
     });
   });
 
-  it("voie principale : éditeur illisible → abandon « autre » avec son motif", async () => {
+  it("voie principale : éditeur illisible → article d'avant gardé, a_relire (C44)", async () => {
     vi.mocked(editerForme).mockResolvedValue(illisibleEditeur);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "autre",
-      raison: "Éditeur illisible (JSON)",
-    });
+    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
   });
 
   it("voie principale : vérificateur illisible → abandon « autre » avec son motif", async () => {

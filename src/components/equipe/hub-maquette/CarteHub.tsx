@@ -8,7 +8,8 @@
  * des liens avec leur nom de ville.
  */
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FondFranceSombre } from "@/components/carte-france/CarteFranceUnique";
+import { SceneCarte } from "@/components/carte-france/CarteFranceUnique";
+import { pointsZoomDe } from "@/components/carte-france/points-zoom";
 import { preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -201,19 +202,32 @@ function CarteTracee({
         </fieldset>
       ) : null}
 
-      <div className="cg">
+      {/* La colonne de la légende (18rem) n'a de place qu'à la grande taille : ailleurs elle réduirait la carte à zéro. */}
+      <div
+        className="cg"
+        style={taille === "grande" ? undefined : { gridTemplateColumns: "minmax(0,1fr)" }}
+      >
         <div className="cw">
           <div className="cmap">
-            <div className="carte">
-              <FondFranceSombre className="fr" />
-              <PointsMetropole
-                donnees={d}
-                idCarte={idListe}
-                hrefFiche={hrefFiche}
-                miniFiches={miniFiches}
-                rangDe={rangDe}
-                siege={avecSiege}
-                fichesSiege={fichesSiege}
+            {/* La scène de la carte de référence (même dessin, même zoom, mêmes gestes que partout) dans le
+                cadre du hub : le cadre garde son fond, la scène fixe le format (1/1 en mobile, 4/3 au-delà). */}
+            <div className="carte" style={{ aspectRatio: "auto" }}>
+              <SceneCarte
+                decoratif
+                zone
+                classe="cfu-hub"
+                zoom={pointsZoomDe(d)}
+                couche={
+                  <PointsMetropole
+                    donnees={d}
+                    idCarte={idListe}
+                    hrefFiche={hrefFiche}
+                    miniFiches={miniFiches}
+                    rangDe={rangDe}
+                    siege={avecSiege}
+                    fichesSiege={fichesSiege}
+                  />
+                }
               />
             </div>
             {afficherOutreMer ? (

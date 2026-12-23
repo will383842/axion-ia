@@ -19,6 +19,7 @@ import {
   type AppelModele,
   type CompteurCout,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 
 /** Longueur maximale d'un alt (recommandation d'accessibilité usuelle). */
 export const LONGUEUR_ALT_MAX = 125;
@@ -79,6 +80,7 @@ export async function reformulerAlt(
       encadrerDonnees("titre-article", (e.titre ?? "").slice(0, 200)),
     ].join("\n\n"),
     maxTokens: 500,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = lireJson(reponse.texte, sortieSchema);
   if (!lu.ok) return { alt: null, erreur: `réponse illisible (${lu.raison})` };
@@ -95,3 +97,5 @@ export async function reformulerAlt(
   if (verifierReglesMarque(alt).length > 0) return { alt: null, erreur: "règle de marque" };
   return { alt, erreur: null };
 }
+
+export { sortieSchema as schemaSortieAlt };

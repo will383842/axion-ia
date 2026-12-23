@@ -35,6 +35,8 @@ import {
 } from "./features/apporteurs-reseau/emprunt/methode-requete";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { redirectionCommuniqueRetire } from "./lib/presse/communiques-retires";
+import { redirectionPourRetire } from "./lib/refonte/pour-retires";
+import { redirectionAuditRetire } from "./lib/refonte/audit-retires";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
@@ -181,6 +183,26 @@ const authPipeline = auth(async (req) => {
     const destPresse = redirectionCommuniqueRetire(req.nextUrl.pathname);
     if (destPresse) {
       const cible = isEnLocaleDisabled() ? mapEnToFr(destPresse) : destPresse;
+      return NextResponse.redirect(new URL(cible, req.url), 301);
+    }
+  }
+
+  // 0-pour. Pages « L'IA pour <public> » retirées (22/12) : 301 vers l'accueil de la même langue, jamais de 404.
+  //   Placé AVANT la règle 0 : en EN désactivé, `/en/pour/<slug>` va droit à `/fr` (un seul saut).
+  {
+    const destPour = redirectionPourRetire(req.nextUrl.pathname);
+    if (destPour) {
+      const cible = isEnLocaleDisabled() ? mapEnToFr(destPour) : destPour;
+      return NextResponse.redirect(new URL(cible, req.url), 301);
+    }
+  }
+
+  // 0-audit. Niveau d'audit retiré (22/12) : 301 vers la page de l'audit de la même langue, jamais de 404.
+  //   Placé AVANT la règle 0 : en EN désactivé, `/en/audit/<slug>` va droit à `/fr/audit` (un seul saut).
+  {
+    const destAudit = redirectionAuditRetire(req.nextUrl.pathname);
+    if (destAudit) {
+      const cible = isEnLocaleDisabled() ? mapEnToFr(destAudit) : destAudit;
       return NextResponse.redirect(new URL(cible, req.url), 301);
     }
   }

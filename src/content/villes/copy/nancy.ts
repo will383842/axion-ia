@@ -23,14 +23,14 @@ import type { VilleCopy } from "./types";
 
 export const NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA.com peut y intervenir sur site, des TPE nancéiennes aux ETI industrielles du bassin lorrain.",
+    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA.com peut y intervenir sur site, des TPE nancéiennes aux PME industrielles du bassin lorrain.",
   pitchEn:
-    "Nancy brings together 4,334 active businesses, the Grand Est's leading university cluster (Université de Lorraine, Mines Nancy, ICN, Sciences Po European Campus, ~52,000 students), the Henri Poincaré Brabois Technopole (health, AI, surgical robotics), the CHRU and major industrial groups (Saint-Gobain PAM). Axion-IA.com delivers on site, from Nancy micro-businesses to industrial mid-caps across the Lorraine basin.",
+    "Nancy brings together 4,334 active businesses, the Grand Est's leading university cluster (Université de Lorraine, Mines Nancy, ICN, Sciences Po European Campus, ~52,000 students), the Henri Poincaré Brabois Technopole (health, AI, surgical robotics), the CHRU and major industrial groups (Saint-Gobain PAM). Axion-IA.com delivers on site, from Nancy micro-businesses to industrial SMEs across the Lorraine basin.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Nancy : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, calibrés pour les TPE du centre-ville, les ETI industrielles du bassin lorrain et les organisations de santé du Brabois.",
-      en: "Operational AI audit in Nancy: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Nancy city-centre micro-businesses, Lorraine basin industrial mid-caps and Brabois health organisations.",
+      fr: "Audit IA opérationnel à Nancy : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour les TPE du centre-ville, les PME industrielles du bassin lorrain et les organisations de santé du Brabois.",
+      en: "Operational AI audit in Nancy: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Nancy city-centre micro-businesses, Lorraine basin industrial SMEs and Brabois health organisations.",
     },
     interventions: {
       fr: "Interventions IA à Nancy : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, adaptés à leur contexte — industrie, santé, recherche, tertiaire.",
@@ -45,15 +45,15 @@ export const NANCY_COPY: VilleCopy = {
       en: "Individual AI coaching in Nancy: bespoke coaching for executives, managers and researchers in the Nancy basin. Intensive 1-to-1 format grounded in your real cases (Brabois Technopole, Artem campus, industry). No lock-in, your learnings stay yours.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME, ETI et organisations nancéiennes — site vitrine pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Nancy SMEs, mid-caps and organisations — showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME et organisations nancéiennes — site vitrine pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Nancy SMEs and organisations — showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nancy (54) dans vos locaux — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les entreprises, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nancy (54) dans vos locaux — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Nancy (54) at your premises — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nancy (54) at your premises — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses and SMEs (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "santé, chru & industrie matériaux",
   topSectorsNaf: [
@@ -80,7 +80,7 @@ export const NANCY_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI industrielles du bassin lorrain et aux directions des organisations de santé du Technopôle Brabois.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Établi sur devis, il s'adapte aux TPE du centre-ville, aux PME industrielles du bassin lorrain, aux structures de santé du Technopôle Brabois, aux associations et aux collectivités.",
         whyHere: [
           "Nancy est un carrefour B2B singulier : tissu académique et de recherche dense (Université de Lorraine, Mines Nancy, Inria, CHRU) coexistant avec une industrie lorraine robuste (Saint-Gobain PAM, Materalia) — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle santé-recherche Brabois de rang national : CHRU, robotique chirurgicale, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
@@ -119,13 +119,13 @@ export const NANCY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petites structures nancéiennes — centre-ville, quartier Charles III, Rives de Meurthe.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME de services, les startups issues du Grand Nancy Innovation ou de l'Incubateur Lorrain, les cabinets et agences de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,11 +145,11 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Nancy ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Dans une structure de santé de Brabois, chez un éditeur de logiciels ou un industriel des matériaux, le nombre de processus à étudier change du tout au tout. La durée de l'audit s'y ajuste. Elle est convenue avec vous dès le brief de cadrage initial, avant que nous commencions.",
           },
           {
-            q: "Quel ROI puis-je attendre pour une ETI industrielle du bassin lorrain ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre pour une PME industrielle du bassin lorrain ?",
+            a: "Une réponse honnête suppose d'avoir vu vos processus. Le livrable la donne à la fin de l'audit : liste des tâches à automatiser (rapports qualité, suivi de production, appels d'offres, factures fournisseurs), gain estimé en face de chacune, ordre des priorités. Vous pouvez ensuite le confier à qui vous voulez.",
           },
           {
             q: "Mes données cliniques ou industrielles restent-elles confidentielles ?",
@@ -172,7 +172,7 @@ export const NANCY_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Nancy micro-businesses to Lorraine basin industrial mid-caps and Brabois Technopole health organisations.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Drawn up on quote, it adapts to Nancy micro-businesses, industrial SMEs in the Lorraine basin, health organisations at the Brabois Technopole, associations and local authorities.",
         whyHere: [
           "Nancy is a distinctive B2B junction: dense academic and research fabric (Université de Lorraine, Mines Nancy, Inria, CHRU) coexisting with robust Lorraine industry (Saint-Gobain PAM, Materalia) — each type of organisation has its own AI use cases we master.",
           "National-level Brabois health-research hub: CHRU, surgical robotics, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — R&D-intensive sector where AI accelerates document management, clinical data analysis and regulatory monitoring.",
@@ -211,13 +211,13 @@ export const NANCY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Nancy freelancers, micro-firms and small structures — city centre, Charles III district, Rives de Meurthe.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for service SMEs, startups from Grand Nancy Innovation or Incubateur Lorrain, firms and agencies from a few dozen to 250 staff.",
           },
@@ -237,11 +237,11 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Nancy?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "In a Brabois health organisation, at a software publisher or at a materials manufacturer, the number of processes to study changes completely. The length of the audit adjusts to it. It is agreed with you at the initial framing brief, before we begin the work.",
           },
           {
-            q: "What ROI can I expect for a Lorraine basin industrial mid-cap?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for a Lorraine basin industrial SME?",
+            a: "An honest answer requires having seen your processes. The deliverable gives it at the end of the audit: a list of tasks to automate (quality reports, production tracking, tenders, supplier invoices), an estimated gain against each one, an order of priorities. You can then hand it to whoever you want.",
           },
           {
             q: "Does my clinical or industrial data stay confidential?",
@@ -272,7 +272,7 @@ export const NANCY_COPY: VilleCopy = {
           "Tous les quartiers et communes du Grand Nancy couverts en présentiel : centre-ville, Brabois (Vandœuvre-lès-Nancy), campus Artem, Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
           "Le format collectif (1 journée) est calibré pour les structures nancéiennes de quelques personnes à une centaine de collaborateurs, en particulier les PME de services, les cabinets et les équipes de recherche du campus Artem.",
           "Le format Conférence convient aux plénières d'entreprise ou aux séminaires institutionnels (salles CHRU, espaces de congrès Grand Nancy).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des grandes organisations du bassin nancéien.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles du bassin nancéien.",
           "Vocabulaire ajusté à votre secteur dominant : industrie des matériaux, santé/médical, recherche académique, services B2B, agroalimentaire. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -343,7 +343,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur santé ou industrie matériaux nancéien ?",
-            a: "Oui systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une équipe du CHRU n'a rien à voir avec une session pour une ETI de Saint-Gobain PAM ou une startup du campus Artem.",
+            a: "Oui systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une équipe du CHRU n'a rien à voir avec une session pour une équipe de Saint-Gobain PAM ou une startup du campus Artem.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -364,7 +364,7 @@ export const NANCY_COPY: VilleCopy = {
           "All Grand Nancy districts and communes covered in person: city centre, Brabois (Vandœuvre-lès-Nancy), Artem campus, Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
           "The one-day format is calibrated for Nancy structures from a few people to about a hundred staff, particularly service SMEs, consulting firms and research teams on the Artem campus.",
           "The Talk format suits corporate plenaries or institutional seminars (CHRU conference rooms, Grand Nancy congress spaces).",
-          "The Executives format enables in-camera framing for executive committees of Lorraine basin industrial mid-caps and large organisations.",
+          "The Executives format enables in-camera framing for executive committees of Lorraine basin industrial SMEs.",
           "Vocabulary adjusted to your dominant sector: materials industry, health/medical, academic research, B2B services, agri-food. No recycled generic session.",
         ],
         methodology: [
@@ -435,7 +435,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Can you adapt content to the Nancy health or materials industry sector?",
-            a: "Yes systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a CHRU team has nothing to do with one for a Saint-Gobain PAM mid-cap or an Artem campus startup.",
+            a: "Yes systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a CHRU team has nothing to do with one for a Saint-Gobain PAM team or an Artem campus startup.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -454,12 +454,12 @@ export const NANCY_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Nancy met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nancéiens — centre-ville, Brabois, campus Artem ou commune du Grand Nancy.",
         whyHere: [
-          "Nancy concentre des profils d'implémentation variés : organisations de santé et de recherche (CHRU, Inria, CNRS, INRAE) à fort besoin documentaire et réglementaire, ETI industrielles (Saint-Gobain PAM, Materalia) à fort besoin de production, PME de services et startups deeptech issues du Grand Nancy Innovation.",
+          "Nancy concentre des profils d'implémentation variés : organisations de santé et de recherche (CHRU, Inria, CNRS, INRAE) à fort besoin documentaire et réglementaire, entreprises industrielles (Saint-Gobain PAM, Materalia) à fort besoin de production, PME de services et startups deeptech issues du Grand Nancy Innovation.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux nancéiens : alignement des équipes, accès aux données de production, cliniques ou de recherche, validation des intégrations CRM/ERP/LIMS.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Nancy : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques nancéiens : CHRU (gestion documentaire médicale, aide à la décision clinique), ETI industrielles (automatisation rapports qualité, maintenance prédictive), organisations de recherche Inria/CNRS (veille scientifique, synthèse documentaire), PME services (qualification prospects, génération documents), startups campus Artem (agents support, accélération R&D).",
+          "Cas typiques nancéiens : CHRU (gestion documentaire médicale, aide à la décision clinique), PME industrielles (automatisation rapports qualité, maintenance prédictive), organisations de recherche Inria/CNRS (veille scientifique, synthèse documentaire), PME services (qualification prospects, génération documents), startups campus Artem (agents support, accélération R&D).",
         ],
         methodology: [
           {
@@ -512,7 +512,7 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Nancy ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -541,12 +541,12 @@ export const NANCY_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Nancy brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nancy offices — city centre, Brabois, Artem campus or a Grand Nancy commune.",
         whyHere: [
-          "Nancy brings together varied implementation profiles: health and research organisations (CHRU, Inria, CNRS, INRAE) with heavy documentary and regulatory needs, industrial mid-caps (Saint-Gobain PAM, Materalia) with production needs, and service SMEs and deeptech startups from Grand Nancy Innovation.",
+          "Nancy brings together varied implementation profiles: health and research organisations (CHRU, Inria, CNRS, INRAE) with heavy documentary and regulatory needs, industrial companies (Saint-Gobain PAM, Materalia) with production needs, and service SMEs and deeptech startups from Grand Nancy Innovation.",
           "Kick-off always happens in person at your Nancy offices: team alignment, access to production, clinical or research data, CRM/ERP/LIMS integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Nancy: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Nancy cases: CHRU (medical document management, clinical decision support), industrial mid-caps (quality report automation, predictive maintenance), Inria/CNRS research (scientific monitoring, document synthesis), service SMEs (prospect qualification, document generation), Artem campus startups (support agents, R&D acceleration).",
+          "Typical Nancy cases: CHRU (medical document management, clinical decision support), industrial SMEs (quality report automation, predictive maintenance), Inria/CNRS research (scientific monitoring, document synthesis), service SMEs (prospect qualification, document generation), Artem campus startups (support agents, R&D acceleration).",
         ],
         methodology: [
           {
@@ -599,7 +599,7 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Nancy take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -641,7 +641,7 @@ export const NANCY_COPY: VilleCopy = {
           {
             step: "Bilan d'entrée",
             detail:
-              "Un entretien approfondi pour cartographier votre usage actuel de l'IA, vos objectifs prioritaires et vos cas d'usage métier nancéiens — direction d'ETI industrielle, médecine/recherche CHRU, ingénierie Mines Nancy, management PME services.",
+              "Un entretien approfondi pour cartographier votre usage actuel de l'IA, vos objectifs prioritaires et vos cas d'usage métier nancéiens — direction de PME industrielle, médecine/recherche CHRU, ingénierie Mines Nancy, management PME services.",
           },
           {
             step: "Programme sur-mesure",
@@ -701,7 +701,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Le contenu est-il vraiment personnalisé à mon métier nancéien ?",
-            a: "Oui. Le programme est construit autour de VOS cas d'usage réels — médecine et recherche clinique pour le CHRU, ingénierie matériaux pour Materalia, direction d'ETI industrielle pour le bassin lorrain. Aucun module générique préfabriqué.",
+            a: "Oui. Le programme est construit autour de VOS cas d'usage réels — médecine et recherche clinique pour le CHRU, ingénierie matériaux pour Materalia, direction de PME industrielle pour le bassin lorrain. Aucun module générique préfabriqué.",
           },
           {
             q: "Mes échanges et données sont-ils confidentiels ?",
@@ -733,7 +733,7 @@ export const NANCY_COPY: VilleCopy = {
           {
             step: "Entry assessment",
             detail:
-              "An in-depth interview to map your current AI use, priority objectives and Nancy-specific use cases — industrial mid-cap management, CHRU medicine/research, Mines Nancy engineering, service SME management.",
+              "An in-depth interview to map your current AI use, priority objectives and Nancy-specific use cases — industrial SME management, CHRU medicine/research, Mines Nancy engineering, service SME management.",
           },
           {
             step: "Bespoke programme",
@@ -793,7 +793,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Is the content truly personalised to my Nancy work context?",
-            a: "Yes. The programme is built around YOUR real use cases — clinical medicine and research for CHRU, materials engineering for Materalia, industrial mid-cap management for the Lorraine basin. No prefabricated generic modules.",
+            a: "Yes. The programme is built around YOUR real use cases — clinical medicine and research for CHRU, materials engineering for Materalia, industrial SME management for the Lorraine basin. No prefabricated generic modules.",
           },
           {
             q: "Are my exchanges and data confidential?",
@@ -816,7 +816,7 @@ export const NANCY_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente à Nancy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nancy, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS nancéiens : santé & robotique chirurgicale (Technopôle Brabois, CHRU), recherche & université (~52 000 étudiants, IA), industrie (Saint-Gobain PAM), PME et ETI lorraines.",
+          "Projets web & SaaS nancéiens : santé & robotique chirurgicale (Technopôle Brabois, CHRU), recherche & université (~52 000 étudiants, IA), industrie (Saint-Gobain PAM), PME lorraines.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Santé & data sensible : plateformes santé, RAG, agents — hébergement UE strict, HDS sur demande, conforme RGPD. Un atout pour l'écosystème Brabois.",
@@ -902,7 +902,7 @@ export const NANCY_COPY: VilleCopy = {
       en: {
         hero: "In Nancy, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nancy kick-off, remote iterations.",
         whyHere: [
-          "Nancy web & SaaS projects: health & surgical robotics (Brabois technopole, university hospital), research & university (~52,000 students, AI), industry (Saint-Gobain PAM), Lorraine SMEs and mid-caps.",
+          "Nancy web & SaaS projects: health & surgical robotics (Brabois technopole, university hospital), research & university (~52,000 students, AI), industry (Saint-Gobain PAM), Lorraine SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Health & sensitive data: health platforms, RAG, agents — strict EU hosting, HDS on request, GDPR-compliant. An asset for the Brabois ecosystem.",
@@ -991,7 +991,7 @@ export const NANCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nancy ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients dans le Grand Nancy ?",

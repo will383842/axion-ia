@@ -21,7 +21,6 @@ export type CodeConstat =
   | "prix"
   | "coordonnee"
   | "mot_interdit"
-  | "grenoble"
   | "tutoiement"
   | "mention_ia"
   | "balise"
@@ -176,7 +175,6 @@ export function controlerSection(
   if (interditsAmeliore.length > 0) {
     c.push("mot_interdit");
   }
-  if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");
   if (detecterTutoiement(amelioree).tutoie) c.push("tutoiement");
   if (MENTION_IA.test(amelioree)) c.push("mention_ia");
   if (BALISE.test(amelioree)) c.push("balise");

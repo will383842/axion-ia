@@ -3,6 +3,7 @@
  * dans leurs bornes, FAQPage = texte visible, prix et règle lus des sources, liens sur disque, texte propre à chaque
  * page (aucune page pauvre, aucun doublon), interrupteurs éteints, aucun JavaScript client.
  */
+import { CLIENT_SECTOR_SLUGS } from "@/content/sectors";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -63,13 +64,11 @@ const pages = PAGES_POUR.map((p) => ({
 }));
 
 describe("pages Pour v2027", () => {
-  it("sept pages, sept clés d'interrupteur, toutes allumées", () => {
+  it("cinq pages, cinq clés d'interrupteur, toutes allumées", () => {
     expect(SLUGS_POUR).toEqual(PAGES_POUR.map((p) => p.slug));
     expect(PAGES_POUR.map((p) => p.slug)).toEqual([
       "tpe",
       "pme",
-      "eti",
-      "grands-groupes",
       "associations",
       "administrations",
       "federations",
@@ -111,8 +110,8 @@ describe("pages Pour v2027", () => {
       expect(p.descriptionMeta.length, p.slug).toBeLessThanOrEqual(155);
       expect(p.titreMeta.endsWith("Axion-IA.com"), p.slug).toBe(true);
     }
-    expect(new Set(PAGES_POUR.map((p) => p.titreMeta)).size).toBe(7);
-    expect(new Set(PAGES_POUR.map((p) => p.descriptionMeta)).size).toBe(7);
+    expect(new Set(PAGES_POUR.map((p) => p.titreMeta)).size).toBe(5);
+    expect(new Set(PAGES_POUR.map((p) => p.descriptionMeta)).size).toBe(5);
   });
 
   it("réponse citable visible (≤ 60 mots) dans le héros, repérée par data-en-bref", () => {
@@ -202,7 +201,14 @@ describe("pages Pour v2027", () => {
       expect(html, p.slug).toContain('href="/fr/secteurs"');
     }
     const admin = pages.find((x) => x.p.slug === "administrations")!.html;
-    expect(admin).toContain('href="/fr/secteurs/collectivites-public"');
+    // Le lien « Collectivités locales » vise une fiche qui existe : son identifiant est celui de la liste des
+    // secteurs (`collectivites_public`), pas une variante à tiret, qui rendait une 404 (audit GEO du 22/12/2026).
+    expect(admin).toContain('href="/fr/secteurs/collectivites_public"');
+    expect(admin).not.toContain("collectivites-public");
+    for (const { p, html } of pages) {
+      for (const m of html.matchAll(/href="\/fr\/secteurs\/([^"#?]+)"/g))
+        expect(CLIENT_SECTOR_SLUGS, `${p.slug} → /fr/secteurs/${m[1]}`).toContain(m[1]);
+    }
     expect(pages.find((x) => x.p.slug === "tpe")!.html).toContain('href="/fr/audit/tpe-1-jour"');
   });
 

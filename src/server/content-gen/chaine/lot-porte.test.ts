@@ -137,7 +137,7 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     attendu: "Entre 400 et 1200 mots (actuel : 1201)",
   };
 
-  it("C37b : longueur hors fourchette = correction RÉÉCRIVABLE (envoyée au rédacteur), jamais un abandon", async () => {
+  it("C37b/C44 : longueur hors fourchette = défaut de forme : aucune réécriture payante, avertissement, jamais un abandon", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
@@ -151,11 +151,8 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p, refus } = ports();
     const r = await lancerContenu(besoin, p);
-    expect(reecrireSections).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(reecrireSections).mock.calls[0]![2]).toEqual([
-      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
-    ]);
-    expect(r.issue).not.toBe("abandonne");
+    expect(reecrireSections).not.toHaveBeenCalled();
+    expect(r.issue).toBe("a_relire");
     expect(refus).toEqual([]);
   });
 
@@ -172,11 +169,13 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p, refus } = ports();
     const r = await lancerContenu(besoin, p);
-    expect(reecrireSections).toHaveBeenCalled();
+    expect(reecrireSections).not.toHaveBeenCalled();
     expect(r).toMatchObject({ issue: "a_relire" });
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({ section: "global", probleme: "longueur_hors_fourchette" }),
-    ]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ section: "global", probleme: "longueur_hors_fourchette" }),
+      ]),
+    );
     expect(refus).toEqual([]);
   });
 
@@ -198,11 +197,11 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     } as never);
     const { p, refus } = ports();
     const r = await lancerContenu(besoin, p);
-    expect(reecrireSections).toHaveBeenCalled();
+    expect(reecrireSections).not.toHaveBeenCalled();
     expect(r).toMatchObject({ issue: "a_relire" });
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({ probleme: "regle_de_marque" }),
-    ]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([expect.objectContaining({ probleme: "regle_de_marque" })]),
+    );
     expect(refus).toEqual([]);
   });
 
@@ -219,14 +218,14 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     const { p, refus } = ports();
     const r = await lancerContenu(besoin, p);
     expect(r).toMatchObject({ issue: "a_relire" });
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
-    ]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([expect.objectContaining({ probleme: "longueur_hors_fourchette" })]),
+    );
     expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).toBe(bodyHtml);
     expect(refus).toEqual([]);
   });
 
-  it("C37c : longueur puis réécriture qui ajoute un chiffre non sourcé = a_relire avec l'article d'avant", async () => {
+  it("C37c/C44 : longueur seule : pas de réécriture, donc aucun chiffre ajouté ; l'article d'avant est déposé", async () => {
     vi.mocked(redigerArticle).mockResolvedValue({
       verdict: "redige",
       article,
@@ -241,9 +240,9 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     const r = await lancerContenu(besoin, p);
     expect(r).toMatchObject({ issue: "a_relire" });
     expect(r.issue === "a_relire" && r.contenu.article.bodyHtml).not.toContain("87 %");
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
-    ]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([expect.objectContaining({ probleme: "longueur_hors_fourchette" })]),
+    );
     expect(refus).toEqual([]);
   });
 
@@ -287,10 +286,11 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     expect(vi.mocked(reecrireSections).mock.calls[0]![2].map((c) => c.probleme)).toEqual([
       "chiffre_sans_source",
     ]);
-    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual([
-      expect.objectContaining({ probleme: "longueur_hors_fourchette" }),
-    ]);
-    expect(refus).toEqual([]);
+    expect(r.issue === "a_relire" && r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([expect.objectContaining({ probleme: "longueur_hors_fourchette" })]),
+    );
+    // C48 : le renvoi en réécriture laisse une ligne de refus (tentative 1), jamais un abandon.
+    expect(refus).toEqual([expect.objectContaining({ role: "redacteur", code: "autre" })]);
   });
 
   it("C37d : collision de clé section:probleme (cta non grave avant, règle grave après) : défaut grave nouveau détecté, article d'avant gardé", async () => {
@@ -363,7 +363,7 @@ describe("lot porte : un bon article n'est plus abandonné", () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "abandonner",
       notes: {},
-      codeRefus: null,
+      codeRefus: "fait_non_source",
       corrections: [],
     } as never);
     const { p } = ports();

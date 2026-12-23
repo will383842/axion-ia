@@ -117,7 +117,9 @@ describe("rendu", () => {
     });
 
     it(`${nom} : appel préchargé, fin illustrée, mention de rédaction`, () => {
-      expect(html).toContain(`/fr/appel?depuis=mise-en-place-`);
+      expect(html).toContain('href="/fr/appel"');
+      expect(html).toContain("plausible-event-depuis=mise-en-place-");
+      expect(html).not.toMatch(/\/appel\?depuis=/);
       expect(html).toContain("/refonte/pages/mise-en-place/nuit-d.svg");
       expect(html).toContain("avec l’aide d’une IA");
     });
@@ -203,17 +205,18 @@ describe("interrupteurs", () => {
     ...FICHES_BRIQUES.map((f): [string, string, string] => [
       `src/app/[locale]/implementation/${f.slug}/page.tsx`,
       "mise-en-place-brique",
-      "../_v2027/CorpsBrique",
+      "./_v2027/Corps",
     ]),
+    // Grille qualité du 22/12 : chaque page a son corps (`<route>/_v2027/Corps.tsx`), cf. famille/__tests__.
     [
       "src/app/[locale]/implementation/par-fonction/page.tsx",
       "mise-en-place-index",
-      "../_v2027/CorpsIndex",
+      "./_v2027/Corps",
     ],
     [
       "src/app/[locale]/implementation/par-techno/page.tsx",
       "mise-en-place-index",
-      "../_v2027/CorpsIndex",
+      "./_v2027/Corps",
     ],
     ["src/app/[locale]/simulateur/page.tsx", "simulateur-tunnel", "./_v2027/CorpsTunnel"],
   ];
@@ -225,10 +228,21 @@ describe("interrupteurs", () => {
       expect(src).not.toMatch(/^import .*_v2027/m);
     });
   }
-  it("clés posées à « ancienne » dans pages.ts (rien n'est allumé ici)", () => {
+  it("clés de pages.ts : briques, index et tunnel « nouvelle » (allumés)", () => {
     const pages_ = REFONTE.pages as Record<string, string>;
     for (const k of ["mise-en-place-brique", "mise-en-place-index", "simulateur-tunnel"])
-      expect(pages_[k], k).toBe("ancienne");
+      expect(pages_[k], k).toBe("nouvelle");
+  });
+  it("feuille du tunnel : fond mocha posé, et chaque classe `sm-` du corps y a sa règle", () => {
+    const css = lire("public/refonte/pages/simulateur-tunnel.css");
+    expect(css).toMatch(/\.p27 \.sm-tun \{[^}]*background: var\(--color-mocha\)/);
+    const corps = lire("src/app/[locale]/simulateur/_v2027/CorpsTunnel.tsx");
+    const classes = [...corps.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1]!.split(" "));
+    // `sm-hero` et `sm-maj` accompagnent toujours une classe du tunnel, qui porte la règle.
+    for (const c of classes.filter(
+      (k) => k.startsWith("sm-") && !["sm-hero", "sm-maj"].includes(k),
+    ))
+      expect(css, c).toMatch(new RegExp(`\\.${c}\\b(?!-)`));
   });
   it("le tunnel reste noindex (layout et métadonnées inchangés)", () => {
     expect(lire("src/app/[locale]/simulateur/layout.tsx")).toContain("index: false");

@@ -7,6 +7,7 @@ import {
   pageAllumee,
   pageStable,
   robotsAttendu,
+  exigerForme,
 } from "./outils";
 
 /**
@@ -63,7 +64,11 @@ test.describe("aperçu allumé", () => {
     for (const largeur of LARGEURS) {
       test(`${p.chemin} à ${largeur} px`, async ({ page }) => {
         const erreurs: string[] = [];
-        page.on("console", (m) => m.type() === "error" && erreurs.push(m.text()));
+        // L'adresse de la ressource est dans l'erreur : « Failed to load resource » seul ne dit pas laquelle.
+        page.on(
+          "console",
+          (m) => m.type() === "error" && erreurs.push(`${m.text()} (${m.location().url})`),
+        );
         await page.setViewportSize({ width: largeur, height: 900 });
         const r = await page.goto(p.chemin);
         expect(r?.ok()).toBe(true);
@@ -76,26 +81,7 @@ test.describe("aperçu allumé", () => {
         );
         await pageStable(page, "glossaire-ressources.css");
 
-        // Rien ne déborde à droite.
-        const debord = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(debord).toBeLessThanOrEqual(0);
-
-        // Texte ≥ 16 px (hors icônes) : chaque élément porteur de texte direct.
-        const petits = await page.evaluate(() =>
-          [...document.querySelectorAll(".p27 *")]
-            .filter((el) =>
-              [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()),
-            )
-            .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 15.99)
-            .map(
-              (el) =>
-                `${el.tagName}.${el.className} ${getComputedStyle(el).fontSize} dans ${el.parentElement?.tagName}.${el.parentElement?.className} « ${(el.textContent ?? "").trim().slice(0, 30)} »`,
-            )
-            .slice(0, 5),
-        );
-        expect(petits).toEqual([]);
+        await exigerForme(page);
 
         // Cibles tactiles ≥ 44 px de haut au téléphone.
         if (largeur === 390) {

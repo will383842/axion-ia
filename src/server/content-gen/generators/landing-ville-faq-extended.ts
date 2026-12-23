@@ -15,6 +15,7 @@ import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { avecConsigneConvictionCourte } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { FORMULE_SUR_DEVIS, JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 
@@ -103,7 +104,8 @@ export async function generateVilleFaqExtended(
   const safeRegion = escapeLlmInput(regionName, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt =
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com (start-up française de l'IA en entreprise).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -119,7 +121,7 @@ OBLIGATIONS :
 - Mention naturelle "${safeVille}" dans au moins 2-3 réponses (contexte géo)
 - Réponses directes, factuel, 1-2 phrases MAX par réponse (AEO direct answer)
 - Brand voice : sobre, factuel, opérationnel
-- Output JSON strict : { "faqs": [...] }${consigneJourneeIAForcee()}`;
+- Output JSON strict : { "faqs": [...] }${consigneJourneeIAForcee()}`);
 
   const userPrompt = `Génère une FAQ géolocalisée étendue (5-8 Q/R) pour la ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 

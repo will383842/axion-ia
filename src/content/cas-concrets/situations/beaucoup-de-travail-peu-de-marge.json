@@ -1,0 +1,247 @@
+{
+  "slug": "beaucoup-de-travail-peu-de-marge",
+  "requete_principale": "marge trop faible",
+  "titre_question": "Marge trop faible : que faire quand le travail ne manque pas ?",
+  "meta_description": "Marge trop faible malgré un carnet plein : comptez ce que laisse chaque activité, client ou produit, puis corrigez d'abord ce qui rapporte le moins.",
+  "reponse_directe": "Face à une marge trop faible, commencez par calculer ce que laisse chaque activité une fois les achats et les heures payés, avant de chercher à vendre davantage. Axion-IA.com aide les TPE et les PME à monter ce calcul avec l'IA ; le dirigeant tranche.",
+  "definition": "Une marge est trop faible quand ce qui reste des ventes, une fois les achats et les heures payés, ne suffit pas à couvrir les frais fixes de l'entreprise.",
+  "intro": "L'atelier tourne, l'équipe finit tard et les commandes se suivent. Pourtant, il reste peu à la fin. Le total des ventes ne dit pas quel travail a payé ses coûts et lequel a seulement occupé vos journées.\n\nAvant de travailler davantage, découpez le résultat. Par activité, produit, client ou mission, cherchez ce qui laisse de l'argent. Quelques lignes bien calculées suffisent pour ouvrir la bonne discussion sur les prix.",
+  "signaux": [
+    "Vous avez un carnet plein et pourtant vous hésitez à vous verser davantage.",
+    "Vous acceptez des commandes sans savoir lesquelles couvrent réellement leurs coûts.",
+    "Vos devis oublient la préparation, les trajets, les retouches ou les messages du client.",
+    "Vous jugez un client important au volume commandé, pas à ce qu'il vous laisse.",
+    "Vous connaissez le total de vos ventes, mais aucun résultat par activité."
+  ],
+  "parties": [
+    {
+      "intertitre": "Classer vos produits et clients selon ce qu'ils laissent",
+      "texte": "Choisissez un découpage simple : vos produits les plus vendus ou vos plus gros clients. Pour chacun, retirez du prix vendu la matière, les heures, les retours et les remises.\n\nÉcrivez la même règle de calcul pour tous. Une estimation signalée vaut mieux qu'une case vide que personne ne revient remplir.",
+      "cas": [
+        {
+          "id": "PI-12",
+          "slug": "marge-reelle-produit-par-produit",
+          "phrase": "Vous voyez la marge de chaque produit, service ou client, avec une couleur dès qu'elle baisse, pour décider ce qu'il faut corriger ou arrêter."
+        },
+        {
+          "id": "PI-37",
+          "slug": "meilleurs-clients-et-produits-en-une-page",
+          "phrase": "Une page classe clients, produits et zones par ventes et par marge, et montre votre dépendance à quelques acheteurs."
+        }
+      ]
+    },
+    {
+      "intertitre": "Séparer les métiers, les circuits et les sociétés",
+      "texte": "Un total peut cacher une activité qui soutient les autres. Rattachez chaque vente et chaque dépense directe à sa partie de l'entreprise.\n\nPour les frais communs, choisissez une répartition avec votre expert-comptable et gardez-la d'une période à l'autre. Vous comparez alors des parties calculées de la même manière.",
+      "cas": [
+        {
+          "id": "NV-08",
+          "slug": "developpez-activite-qui-rapporte-grace-resultat-par",
+          "phrase": "Vous obtenez chaque trimestre un résultat par métier, avec le personnel et la trésorerie que chacun mobilise, et vous pouvez y essayer une hypothèse avant de décider."
+        },
+        {
+          "id": "NV-22",
+          "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez",
+          "phrase": "Vous suivez chaque semaine le montant de ventes à atteindre et ce que chaque circuit apporte pour couvrir vos charges."
+        },
+        {
+          "id": "AA-54",
+          "slug": "comptes-de-plusieurs-societes-reunis",
+          "phrase": "Les chiffres de vos sociétés sont présentés de la même façon et les prêts entre elles sont rapprochés, pour voir laquelle vit sur les autres."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ajouter au prix les heures oubliées",
+      "texte": "La préparation, le dessin, les visites et les reprises prennent du temps, même quand le devis n'en parle pas. Faites noter ce temps pendant quelques semaines, sur des commandes choisies.\n\nComparez le temps prévu au temps réellement passé. Puis corrigez le prix, le forfait de départ ou le périmètre proposé. Vous défendez mieux un devis que vous savez expliquer.",
+      "cas": [
+        {
+          "id": "NV-34",
+          "slug": "devis-qui-comptent-tout-le-travail",
+          "phrase": "Artisan seul, vous obtenez votre vrai coût à l'heure et une trame de devis qui compte dessin, visites et finition."
+        },
+        {
+          "id": "NV-07",
+          "slug": "gagnez-sur-petites-series-facturant-temps-lancement",
+          "phrase": "Vous mesurez le temps de lancement de chaque petite série, puis ajoutez au devis un minimum de commande ou un forfait."
+        },
+        {
+          "id": "JC-34",
+          "slug": "rentabilite-de-chaque-mission-de-conseil",
+          "phrase": "Vous comparez temps passé, livrables et honoraires par mission, avec une alerte quand le budget de temps approche."
+        },
+        {
+          "id": "MC-19",
+          "slug": "honoraires-suivis-phase-par-phase",
+          "phrase": "Vos heures sont suivies phase par phase ; un dérapage est signalé et la facture préparée dès que la phase se termine."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chiffrer le coût de vos moyens de production",
+      "texte": "Machines, parcelles, ateliers et matériel partagé n'ont pas tous le même coût. Rattachez à chacun ses réparations, son carburant, ses heures et ses pertes.\n\nVous saurez alors si le problème vient du prix, de la production ou d'un moyen qui coûte plus que prévu.",
+      "cas": [
+        {
+          "id": "SP-39",
+          "slug": "cout-de-production-de-chaque-parcelle",
+          "phrase": "Sur une exploitation, vous voyez ce que coûte et rapporte chaque parcelle ou atelier, avec les postes les plus lourds."
+        },
+        {
+          "id": "SP-06",
+          "slug": "deux-ateliers-compares-avec-la-meme-mesure",
+          "phrase": "Vos deux ateliers comptent rebuts, arrêts et heures de la même façon, et une page traduit leur écart en euros."
+        },
+        {
+          "id": "NV-70",
+          "slug": "encaissez-plus-tot-grace-aux-heures-reelles",
+          "phrase": "Pour du matériel partagé en coopérative, les heures relevées au compteur donnent le coût réel de chaque engin et un relevé par adhérent."
+        }
+      ]
+    },
+    {
+      "intertitre": "Suivre les efforts qui précèdent les ventes",
+      "texte": "Certaines dépenses précèdent la vente : répondre à un marché, ouvrir un commerce, constituer un stock. Notez-les dès le départ.\n\nRegardez chaque mois ce que ces efforts rapportent. Vous pourrez réserver vos prochaines heures aux affaires qui ont une chance de payer leurs coûts.",
+      "cas": [
+        {
+          "id": "AO-13",
+          "slug": "tableau-de-bord-appels-offres",
+          "phrase": "Chaque réponse à un marché est suivie avec son temps passé, son résultat et sa marge, pour orienter vos prochains efforts."
+        },
+        {
+          "id": "MV-02",
+          "slug": "marge-suivie-des-les-premiers-mois",
+          "phrase": "Dans un jeune commerce, vous réunissez ventes, achats, loyers et échéances dans une vue simple, lisible chaque semaine avec l'argent disponible."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Comparer trois travaux d'un même atelier",
+    "entree": "Un atelier de métallerie fictif reprend un mois de travail. La gérante compte chaque heure de production 36 €. Elle retire les achats et ces heures des ventes de chaque famille de travaux.",
+    "tableau": {
+      "titre": "Exemple fictif : ce que laissent trois travaux de métallerie",
+      "colonnes": ["Travaux", "Ventes", "Achats", "Heures", "Coût des heures", "Reste"],
+      "lignes": [
+        ["Garde-corps", "20 000 €", "9 000 €", "250", "9 000 €", "2 000 €"],
+        ["Portails", "16 000 €", "6 000 €", "150", "5 400 €", "4 600 €"],
+        ["Dépannages", "8 000 €", "1 500 €", "100", "3 600 €", "2 900 €"],
+        ["Total", "44 000 €", "16 500 €", "500", "18 000 €", "9 500 €"]
+      ]
+    },
+    "lecture": "Les garde-corps apportent les plus grosses ventes mais le plus petit reste. La gérante vérifie d'abord les heures prévues sur ces devis. Le total de 9 500 € doit encore payer les frais fixes."
+  },
+  "premier_pas": "Lundi, choisissez trois travaux, produits ou clients qui occupent le plus votre équipe. Sur une feuille, notez pour chacun le montant vendu, les achats et les heures passées. Donnez un coût à l'heure, le même partout.\n\nSoustrayez, puis entourez la ligne qui laisse le moins. Reprenez son dernier devis et cherchez ce qui manque : préparation, trajet, retouche, remise. Ne changez qu'un point, puis observez les prochaines commandes.",
+  "limites": [
+    "L'IA ne fixe pas vos prix : vous décidez, en tenant compte de vos clients, de vos concurrents et de ce que vous savez faire.",
+    "L'IA calcule avec les heures et les achats qu'on lui donne ; des saisies oubliées rendent la marge trop flatteuse.",
+    "L'IA ne tranche pas l'arrêt d'un produit ou d'un client : un travail peu rentable peut en amener un autre, à vous d'en juger."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Pourquoi mon entreprise travaille-t-elle beaucoup et gagne-t-elle peu ?",
+      "reponse": "Une entreprise peut beaucoup travailler et gagner peu quand certaines ventes couvrent mal leurs coûts. Les causes fréquentes sont des heures non comptées, des achats mal reportés dans les prix, des remises accordées vite ou des frais fixes élevés. Un calcul par activité montre laquelle regarder en premier."
+    },
+    {
+      "question": "Par où commencer avec une marge trop faible ?",
+      "reponse": "Commencez par les quelques travaux, produits ou clients qui pèsent le plus dans vos journées. Calculez pour chacun les ventes moins les achats et les heures. Ce premier tri suffit pour choisir un devis à revoir. Élargissez ensuite le calcul, sans attendre d'avoir des données parfaites."
+    },
+    {
+      "question": "Faut-il augmenter tous ses prix ?",
+      "reponse": "Une hausse générale n'est pas toujours la bonne réponse, car toutes vos ventes ne posent pas le même problème. Regardez d'abord lesquelles laissent le moins. Selon le cas, ajoutez des heures oubliées, facturez la préparation, fixez un minimum de commande ou réduisez ce qui est inclus."
+    },
+    {
+      "question": "Comment calculer le coût d'une heure de travail ?",
+      "reponse": "Additionnez sur une période les salaires et les charges de ceux qui produisent, puis rapportez ce total à leurs heures réellement vendables, sans les congés, les trajets non facturés ni l'administratif. Ajoutez les frais généraux à part, une seule fois. Faites vérifier les montants par votre expert-comptable, puis utilisez ce coût dans vos devis."
+    },
+    {
+      "question": "Un client qui commande beaucoup est-il forcément rentable ?",
+      "reponse": "Un gros client n'est pas forcément un client rentable : le volume peut s'accompagner de remises, d'urgences et de retouches. Comparez ce qu'il paie à ce qu'il mobilise, heures de suivi comprises. Vous pourrez alors discuter du prix, des délais ou du contenu de la commande."
+    },
+    {
+      "question": "Que peut apporter l'IA pour suivre sa marge ?",
+      "reponse": "L'IA peut réunir vos ventes, vos achats et vos heures, calculer le reste par ligne et signaler ce qui se dégrade. Elle explique aussi les écarts en phrases simples. Elle ne connaît que les données transmises : faites vérifier la règle de calcul avant de vous y fier."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif du reste laissé par trois travaux de métallerie ; les garde-corps laissent le moins.",
+    "legende": "Exemple type : les plus grosses ventes laissent le moins.",
+    "lignes": [
+      ["Garde-corps", "2 000 €"],
+      ["Portails", "4 600 €"],
+      ["Dépannages", "2 900 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-12",
+      "slug": "marge-reelle-produit-par-produit"
+    },
+    {
+      "code": "PI-37",
+      "slug": "meilleurs-clients-et-produits-en-une-page"
+    },
+    {
+      "code": "PI-31",
+      "slug": "temps-passes-connus-projet-par-projet"
+    },
+    {
+      "code": "NV-08",
+      "slug": "developpez-activite-qui-rapporte-grace-resultat-par"
+    },
+    {
+      "code": "NV-22",
+      "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez"
+    },
+    {
+      "code": "NV-07",
+      "slug": "gagnez-sur-petites-series-facturant-temps-lancement"
+    },
+    {
+      "code": "NV-34",
+      "slug": "devis-qui-comptent-tout-le-travail"
+    },
+    {
+      "code": "JC-34",
+      "slug": "rentabilite-de-chaque-mission-de-conseil"
+    },
+    {
+      "code": "MC-19",
+      "slug": "honoraires-suivis-phase-par-phase"
+    },
+    {
+      "code": "SP-39",
+      "slug": "cout-de-production-de-chaque-parcelle"
+    },
+    {
+      "code": "NV-70",
+      "slug": "encaissez-plus-tot-grace-aux-heures-reelles"
+    },
+    {
+      "code": "AA-54",
+      "slug": "comptes-de-plusieurs-societes-reunis"
+    },
+    {
+      "code": "SP-06",
+      "slug": "deux-ateliers-compares-avec-la-meme-mesure"
+    },
+    {
+      "code": "AO-13",
+      "slug": "tableau-de-bord-appels-offres"
+    },
+    {
+      "code": "MV-02",
+      "slug": "marge-suivie-des-les-premiers-mois"
+    },
+    {
+      "code": "NV-63",
+      "slug": "baissez-le-cout-tonne-suivant-chaque-engin"
+    },
+    {
+      "code": "NV-40",
+      "slug": "diversifiez-vos-ressources-connaissant-cout-chaque-action"
+    }
+  ]
+}

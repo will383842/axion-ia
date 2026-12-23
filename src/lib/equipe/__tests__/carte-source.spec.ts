@@ -148,7 +148,8 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     const carte = preparerCarte(fiches);
     // Deux villes différentes masquées : un seul lieu, celui du département (jamais deux positions de ville).
     expect(carte.amas).toHaveLength(1);
-    expect(carte.amas[0]!.libelle).toMatch(/38/);
+    // Jamais « département 38 » : le nom du département.
+    expect(carte.amas[0]!.libelle).toBe("Isère");
   });
 
   it("nouvel arrivant : le booléen est posé sur la seule fiche concernée, sans date", async () => {
@@ -202,6 +203,13 @@ describe("lireCarteCollaborateurs : source unique de la carte", () => {
     lecture.echecProvisoires = true;
     const { fiches } = await lireCarteCollaborateurs();
     expect(fiches.map((f) => f.slug)).toEqual(expect.arrayContaining(["alice", "bruno", "chloe"]));
+  });
+
+  it("remplacement : la page finale publiée et la générique de la même fiche ne font qu'UN point", async () => {
+    lecture.points = [point({ slug: "marie" })];
+    lecture.provisoires = [point({ slug: "marie" })];
+    const carte = await lireCarteCollaborateurs();
+    expect(carte.fiches.filter((f) => f.slug === "marie")).toHaveLength(1);
   });
 
   it("page provisoire : marquée `provisoire` même sans date de fin, une page publiée ne l'est jamais", async () => {

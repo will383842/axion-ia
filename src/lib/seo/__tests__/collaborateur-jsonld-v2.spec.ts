@@ -113,7 +113,7 @@ describe("Person v2", () => {
     });
     expect(noeuds(hom).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
     const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
-    expect(noeuds(n).person.jobTitle).toBe("Collaboratrice ou collaborateur d'Axion-IA.com");
+    expect(noeuds(n).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
   });
 
   it("knowsLanguage égal aux langues affichées", () => {
@@ -165,11 +165,11 @@ describe("Person v2 : zone servie (lot 11)", () => {
       { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
       { "@type": "City", name: "Saint-Étienne" },
       { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Grenoble" },
       { "@type": "City", name: "Clermont-Ferrand" },
       { "@type": "City", name: "Annecy" },
       { "@type": "City", name: "Vénissieux" },
       { "@type": "City", name: "Valence" },
-      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
     expect(JSON.stringify(person)).not.toContain("LocalBusiness");
@@ -201,11 +201,11 @@ describe("Person v2 : zone servie (lot 11)", () => {
       { "@type": "City", name: "Lyon" },
       { "@type": "City", name: "Saint-Étienne" },
       { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Grenoble" },
       { "@type": "City", name: "Clermont-Ferrand" },
       { "@type": "City", name: "Annecy" },
       { "@type": "City", name: "Vénissieux" },
       { "@type": "City", name: "Valence" },
-      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
     const noms = (person.areaServed as Array<{ name: string }>).map((z) => z.name);

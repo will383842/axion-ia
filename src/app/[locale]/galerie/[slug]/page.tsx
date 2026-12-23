@@ -15,7 +15,6 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { imageEstPhotoFondateurHorsGoogle } from "@/content/galerie/photos-fondateur-hors-google";
 import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -32,9 +31,11 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -82,7 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
   // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -114,8 +115,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
-    description: tr.metaDescription ?? tr.caption ?? tr.alt,
+    title: {
+      absolute: cleanImageTitle(tr.metaTitle ?? tr.title, { logo: tr.image.module === "logo" }),
+    },
+    description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
     publisher: "Axion-IA.com",
@@ -201,8 +204,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           include: {
             category: { include: { translations: true } },
             tags: { include: { tag: { include: { translations: true } } } },
-            // Slugs de toutes les langues : la règle « photo du fondateur » les lit tous.
-            translations: { where: { isPublished: true }, select: { slug: true } },
           },
         },
       },
@@ -210,7 +211,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
+  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -243,7 +244,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: cleanImageTitle(tr.title, { logo: image.module === "logo" }), url: pageUrl },
     ],
   });
 
@@ -327,7 +328,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title);
+  const pageTitle = cleanImageTitle(tr.title, { logo: image.module === "logo" });
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -346,6 +347,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     imageId: image.id,
     lang: locale,
     module: image.module,
+    slug: tr.slug,
+    keywordsPrimary: image.keywordsPrimary,
+    keywordsSecondary: image.keywordsSecondary,
     limit: 10,
   });
   // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
@@ -363,15 +367,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  // Photo du fondateur cachée de Google (règle par préfixe, toutes langues) : ni téléchargement,
-  // ni invitation à la réutiliser ; la fiche se présente comme une image à droits réservés.
-  const horsGoogle = imageEstPhotoFondateurHorsGoogle({
-    slug: tr.slug,
-    slugCanonique: image.slug,
-    filePath: image.filePath,
-    translations: image.translations,
-  });
-  const reservee = estSousDroitsReserves(image) || horsGoogle;
+  const reservee = estSousDroitsReserves(image);
   const attribution = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee
@@ -463,12 +459,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         }
         attribution={attribution}
         licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
-        licenceHref={
-          logo || reservee || horsGoogle
-            ? undefined
-            : "https://creativecommons.org/licenses/by/4.0/"
-        }
-        sansTelechargement={horsGoogle}
+        licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
@@ -690,28 +681,24 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               chemin. Les trois sont volontaires : un seul suffirait à un robot
               respectueux, les trois couvrent les autres. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            {!horsGoogle && (
-              <>
-                <a
-                  href={dlJpeg}
-                  download
-                  rel="nofollow"
-                  className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
-                >
-                  <DownloadIcon className="h-4 w-4" />
-                  {isFr ? "Télécharger JPG" : "Download JPG"}
-                </a>
-                <a
-                  href={dlWebp}
-                  download
-                  rel="nofollow"
-                  className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
-                >
-                  <DownloadIcon className="h-4 w-4" />
-                  {isFr ? "Télécharger WebP" : "Download WebP"}
-                </a>
-              </>
-            )}
+            <a
+              href={dlJpeg}
+              download
+              rel="nofollow"
+              className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
+            >
+              <DownloadIcon className="h-4 w-4" />
+              {isFr ? "Télécharger JPG" : "Download JPG"}
+            </a>
+            <a
+              href={dlWebp}
+              download
+              rel="nofollow"
+              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+            >
+              <DownloadIcon className="h-4 w-4" />
+              {isFr ? "Télécharger WebP" : "Download WebP"}
+            </a>
             {!logo && (
               <a
                 href="#licence"
@@ -840,17 +827,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         {/* Licence, détails, sujets, attribution. */}
         <section id="licence" aria-labelledby="lic" className="mx-auto max-w-6xl px-4 py-10">
           <h2 id="lic" className={intituleBloc}>
-            {horsGoogle
+            {logo
               ? isFr
-                ? "Droits"
-                : "Rights"
-              : logo
-                ? isFr
-                  ? "Droits et téléchargement"
-                  : "Rights and download"
-                : isFr
-                  ? "Licence et téléchargement"
-                  : "License and download"}
+                ? "Droits et téléchargement"
+                : "Rights and download"
+              : isFr
+                ? "Licence et téléchargement"
+                : "License and download"}
           </h2>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}

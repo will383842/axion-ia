@@ -29,12 +29,13 @@ import { join, resolve } from "node:path";
 import { revaliderFicheDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
-import { noterRedirection } from "@/lib/equipe/redirections";
+import { aEteEnLigne, noterRedirection } from "@/lib/equipe/redirections";
 import { prisma } from "@/lib/prisma";
 import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-variantes";
 
 import { alerteInterne } from "./alerte-interne";
 import { retirerAccordProvisoire } from "./page-provisoire-accord";
+import { enregistrerRefus } from "./page-equipe-refus";
 import { dejaEnvoye } from "./commissions";
 import { viderBrouillon } from "./page-equipe-brouillon-vidage";
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
@@ -169,13 +170,22 @@ export async function retirerPageEquipeDeLApporteur(
         signalerErreurReseau("page équipe d'un apporteur : brouillon", err);
       }
     }
-    // Page provisoire : l'accord facultatif tombe avec le retrait, tous motifs, même sans fiche (sinon le filet
-    // quotidien pourrait recréer une page retirée). Jamais bloquant.
+    // Page provisoire : l'accord éventuel tombe avec le retrait, tous motifs, même sans fiche ; sans accord, la fiche retirée
+    // (ou le refus ci-dessous) empêche le filet quotidien de recréer la page. Jamais bloquant.
     if (decision.retirer) {
       try {
         await retirerAccordProvisoire(apporteurId, maintenant);
       } catch (err) {
         signalerErreurReseau("page équipe d'un apporteur : accord provisoire", err);
+      }
+    }
+    // Sans accord enregistré et sans fiche, rien ne garderait la trace d'un retrait demandé par la personne : le
+    // filet quotidien créerait la page générique. Le retrait explicite devient donc un refus de page (réversible).
+    if (!m && decision.retirer && motif === "personne") {
+      try {
+        await enregistrerRefus(apporteurId, "espace");
+      } catch (err) {
+        signalerErreurReseau("page équipe d'un apporteur : refus après retrait", err);
       }
     }
     if (!m) return { etat: "aucune_fiche" };
@@ -275,8 +285,8 @@ async function mettreALEcart(
       },
     });
     if (r.count !== 1) return false;
-    // D9 : l'adresse d'une page publiée au moins une fois n'est jamais redonnée (empreinte seule).
-    if (m.publishedAt !== null) {
+    // D9 : l'adresse d'une page déjà en ligne (publiée ou provisoire) n'est jamais redonnée (empreinte seule).
+    if (aEteEnLigne(m)) {
       await noterRedirection(tx, m.slug, motif === "fin_contrat" ? "fin_contrat" : "retrait");
     }
     await tx.teamMemberEvent.create({

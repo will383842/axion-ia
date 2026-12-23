@@ -53,3 +53,16 @@ export function intertitreCategorie(
   }
   return libelles.pluriel;
 }
+
+/**
+ * Pastille du hub : le nombre affiché et les accords qui servent à écrire le mot sont toujours ceux des MÊMES
+ * personnes. On compte les personnes placées sur la carte ; si aucune ne l'est, on reprend la liste affichée
+ * (jamais 0 devant une liste non vide).
+ */
+export function pastilleHub(
+  placees: Accords,
+  listees: Accords,
+): { nombre: number; accords: Accords } {
+  const accords = placees.length > 0 ? placees : listees;
+  return { nombre: accords.length, accords };
+}

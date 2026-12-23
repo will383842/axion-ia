@@ -2,12 +2,14 @@
 // Server Component, sans JavaScript propre : `<form action>` ; le seul client est `SubmitButton`.
 // L'état (filtre) est dans l'adresse. « Approuver » renvoie l'empreinte du texte AFFICHÉ.
 
+import { RefusFocalise } from "./RefusFocalise";
+import { ApprouverQuandMeme, ficheAUnRefus } from "./ApprouverQuandMeme";
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
 import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
-import type { MessageRelire } from "./message";
+import { detailRefus, motifLisible, retenueLisible, type MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
 export const CLASSE_NIVEAU = {
@@ -66,12 +68,15 @@ export function Liste({
   seuil,
   maintenant,
   peutEcrire,
+  message = null,
 }: {
   adminPrefix: string;
   fiches: ReadonlyArray<FicheARelire>;
   seuil: number;
   maintenant: Date;
   peutEcrire: boolean;
+  /** Retour de la dernière décision : affiché sous la fiche concernée si son id y correspond. */
+  message?: MessageRelire | null;
 }) {
   if (fiches.length === 0) {
     return (
@@ -86,14 +91,16 @@ export function Liste({
   return (
     <ul className="cc-liste cc-relire-liste">
       {fiches.map((f) => (
-        <li key={f.jobId} className="cc-ligne">
+        <li key={f.jobId} id={f.reviewId ? `fiche-${f.reviewId}` : undefined} className="cc-ligne">
           <Note note={f.note} seuil={seuil} />
           <div>
             <h3 className="cc-une-ligne" title={f.titre}>
               {f.titre}
             </h3>
             <Meta fiche={f} maintenant={maintenant} />
-            {f.retenuePorte ? <p className="cc-relire-porte">{f.retenuePorte}</p> : null}
+            {f.retenuePorte ? (
+              <p className="cc-relire-porte">{retenueLisible(f.retenuePorte)}</p>
+            ) : null}
           </div>
           <div className="cc-act">
             <Link
@@ -123,8 +130,7 @@ export function Liste({
                   className="cc-btn cc-btn-n cc-sm cc-relire-btn"
                   title="Demander des modifications"
                 >
-                  <span aria-hidden="true">…</span>
-                  <span className="cc-sr">Demander des modifications pour « {f.titre} »</span>
+                  Plus d&apos;actions<span className="cc-sr"> pour « {f.titre} »</span>
                 </summary>
                 <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
                   <input type="hidden" name="id" value={f.reviewId} />
@@ -147,10 +153,35 @@ export function Liste({
                 </form>
               </details>
             ) : null}
+            {peutEcrire && ficheAUnRefus(f, message) ? <ApprouverQuandMeme fiche={f} /> : null}
+            <RefusFiche message={message} reviewId={f.reviewId} />
           </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Refus affiché sous la fiche concernée : phrase simple en tête, raison détaillée repliée. */
+export function RefusFiche({
+  message,
+  reviewId,
+}: {
+  message: MessageRelire | null | undefined;
+  reviewId: string | null;
+}) {
+  if (!message || message.ok || !reviewId || message.id !== reviewId) return null;
+  const detail = detailRefus(message.message);
+  return (
+    <RefusFocalise reviewId={reviewId}>
+      <p>! {motifLisible(message.message)}</p>
+      {detail ? (
+        <details className="cc-relire-refus-detail">
+          <summary>Détail</summary>
+          <p>{detail}</p>
+        </details>
+      ) : null}
+    </RefusFocalise>
   );
 }
 
@@ -162,7 +193,7 @@ export function BandeauMessage({ message }: { message: MessageRelire }) {
       className={`cc-relire-message ${message.ok ? "cc-ok" : "cc-ko"}`}
     >
       {message.ok ? "✓ " : "! "}
-      {message.message}
+      {motifLisible(message.message)}
     </p>
   );
 }

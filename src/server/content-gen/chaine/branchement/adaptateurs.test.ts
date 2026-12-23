@@ -54,6 +54,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(b.strateg.contextePlan).toEqual({
       angle: "Hypothèse éditoriale : le temps de relecture, pas la saisie, est le vrai coût.",
       longueurCible: 1500,
+      gabaritImpose: "guide",
       liensInternes: ["/fr/implementation/processus", "/fr/glossaire/assistant-ia"],
       sourcesOfficielles: ["Baromètre France Num 2026 (DGE)"],
       motCle: sujet().motCle,
@@ -65,6 +66,13 @@ describe("besoinDepuisSujetPlan365", () => {
       sujet({ metaTitre: "Automatiser vos notes de frais sans saisie" }),
     );
     expect(c.metaTitreImpose).toBe("Automatiser vos notes de frais sans saisie");
+  });
+
+  it("type du titre : le modèle du plan devient le gabarit imposé (comparatif), un modèle inconnu n'impose rien", () => {
+    expect(contextePlanDepuisSujet(sujet({ modele: "comparatif" })).gabaritImpose).toBe(
+      "comparatif",
+    );
+    expect("gabaritImpose" in contextePlanDepuisSujet(sujet({ modele: "inconnu" }))).toBe(false);
   });
 
   it("metaTitre du CSV absent : metaTitreImpose est omis (clé absente)", () => {
@@ -80,6 +88,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(besoinDepuisSujetPlan365(nu, "j").strateg.contextePlan).toEqual({
       angle: null,
       longueurCible: null,
+      gabaritImpose: "guide",
       liensInternes: [],
       sourcesOfficielles: [],
       motCle: sujet().motCle,
@@ -409,5 +418,58 @@ describe("contextePlanDepuisSujet : situations du catalogue (CONTENU_SITUATIONS_
   it("allumé sans identifiant : pas de champ", () => {
     vi.stubEnv("CONTENU_SITUATIONS_V1", "true");
     expect(contextePlanDepuisSujet(sujet())).not.toHaveProperty("situations");
+  });
+});
+
+describe("sortieDepuisContenu : relecture obligatoire (C44)", () => {
+  const s = sujet();
+  it("transmet le marqueur quand un défaut de fond n'a pas été corrigé", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: true }), s);
+    expect(r.chaine.relectureObligatoire).toBe(true);
+  });
+  it("ne pose rien sinon", () => {
+    const r = sortieDepuisContenu(contenu({ relectureObligatoire: false }), s);
+    expect(r.chaine).not.toHaveProperty("relectureObligatoire");
+  });
+});
+
+describe("questionsConnues (GEO-D)", () => {
+  const mc = sujet().motCle;
+  const mot = mc.split(/\s+/).find((m) => m.length > 4) ?? mc;
+  const requetes = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ requete: `comment utiliser ${mot} cas ${i} ?` }));
+
+  it("sans source : liste vide", () => {
+    expect(besoinDepuisSujetPlan365(sujet(), "j").strateg.questionsConnues).toEqual([]);
+  });
+
+  it("requêtes fournies : remplies, plafonnées à 20, origine et référence", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", { requetesSearchConsole: requetes(35) });
+    expect(b.strateg.questionsConnues).toHaveLength(20);
+    expect(b.strateg.questionsConnues[0]).toEqual({
+      question: `comment utiliser ${mot} cas 0 ?`,
+      origine: "search-console",
+      reference: `comment utiliser ${mot} cas 0 ?`,
+    });
+  });
+
+  it("écarte : hors question, sans mot commun, donnée personnelle, doublon", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", {
+      requetesSearchConsole: [
+        { requete: `${mot} prix logiciel` },
+        { requete: "comment cuire des pâtes ?" },
+        { requete: `comment utiliser ${mot} avec jean@exemple.fr ?` },
+        { requete: `comment utiliser ${mot} ?` },
+        { requete: `Comment utiliser ${mot}` },
+      ],
+      besoinsReserve: [
+        { id: "b1", question: `Quel coût pour ${mot} ?` },
+        { id: "b2", question: `Appelez le 06 12 34 56 78 pour ${mot}` },
+      ],
+    });
+    expect(b.strateg.questionsConnues.map((q) => [q.origine, q.question])).toEqual([
+      ["search-console", `comment utiliser ${mot} ?`],
+      ["autre-source", `Quel coût pour ${mot} ?`],
+    ]);
   });
 });

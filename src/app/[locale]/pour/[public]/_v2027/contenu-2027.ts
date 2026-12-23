@@ -1,5 +1,5 @@
 /**
- * Contenu des sept pages « L'IA pour <public> » (refonte 2027, `/fr/pour/<public>`). Source : maquettes
+ * Contenu des cinq pages « L'IA pour <public> » (refonte 2027, `/fr/pour/<public>`). Source : maquettes
  * `refonte-2027/55-pages-publics` (dépôt des plans, 19/12/2026), texte repris tel quel, sauf le délai de remise du
  * rapport, retiré du public (demande du 20/12). Aucune donnée de personne, aucun chiffre hors prix et règle de
  * remboursement (lus de `src/content`). Une tâche = un exemple du catalogue, avec son garde-fou.
@@ -70,7 +70,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     pastille: "Pour les TPE",
     titreMeta: "IA pour les TPE : plus de temps client · Axion-IA.com",
     descriptionMeta:
-      "Devis, saisie des dépenses, suivi des factures, avis clients : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
+      "Devis, saisie des dépenses, suivi des factures, avis : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
     ogAlt: "L’IA pour les TPE : plus de temps pour vos clients, Axion-IA.com",
     h1: {
       avant: "L’IA pour les TPE : plus de temps pour vos ",
@@ -96,7 +96,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         icone: "p-croissance",
         titre: "Chiffre d’affaires",
         texte:
-          "Un devis envoyé le jour même et des clients suivis à temps : moins d’affaires perdues en route.",
+          "Des devis envoyés sans attendre et des clients suivis à temps : moins d’affaires perdues en route.",
       },
       {
         icone: "p-masse",
@@ -121,7 +121,8 @@ const PAGES_BRUTES: readonly PagePour[] = [
         icone: "t-contract",
         titre: "Devis depuis vos documents",
         avant: "Recopié le soir, envoyé trop tard",
-        apres: "L’IA reprend vos prix et vos modèles ; vous relisez et envoyez le jour même.",
+        apres:
+          "Votre devis est prêt à partir de vos prix et de vos modèles ; vous relisez et vous l’envoyez.",
         gardeFou: "Les prix restent validés par vous.",
         fiche: "devis-a-partir-de-vos-documents",
       },
@@ -155,7 +156,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         avant: "Questions sans réponse le soir",
         apres:
           "Un assistant répond jour et nuit aux questions courantes et vous transmet le reste.",
-        gardeFou: "Il s’annonce comme une IA (AI Act, article 50).",
+        gardeFou: "Il s’annonce comme une IA.",
         fiche: "repondre-aux-clients-24h-sur-24",
       },
       {
@@ -183,7 +184,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       {
         titre: "Un budget connu d’avance",
         texte:
-          "La Journée IA a un prix fixe, sans abonnement imposé. Le rapport classe les usages par effort et par gain, pour commencer par ceux qui rapportent le plus tôt.",
+          "La Journée IA a un prix fixe ; la suite se chiffre sur devis, après un échange. Le rapport classe les usages par effort et par gain, pour commencer par ceux qui rapportent le plus tôt.",
       },
       {
         titre: "Votre façon de travailler",
@@ -381,322 +382,6 @@ const PAGES_BRUTES: readonly PagePour[] = [
       texte: "Audit stratégique PME",
     },
     perimetre: null,
-  },
-  {
-    slug: "eti",
-    court: "ETI",
-    picto: "p-factory",
-    fil: "ETI",
-    pastille: "Pour les ETI",
-    titreMeta: "IA pour les ETI : des process solides · Axion-IA.com",
-    descriptionMeta:
-      "Demandes entrantes, réclamations, achats, reporting : l’IA fiabilise les process de votre ETI. Journée IA par site, par service ou par équipe.",
-    ogAlt: "L’IA pour les ETI : des process qui tiennent la croissance, Axion-IA.com",
-    h1: {
-      avant: "L’IA pour les ETI : des process qui tiennent la ",
-      accent: "croissance",
-      apres: "",
-    },
-    bref: "Axion-IA.com aide les ETI à fiabiliser les process qui craquent quand l’activité grandit : demandes entrantes, réclamations, achats, communication interne, reporting. La Journée IA se tient par site, par service ou par équipe. Rien ne part sans votre accord.",
-    illAlt:
-      "Illustration : une usine, des bureaux et un entrepôt reliés entre eux, les flux circulent d’un site à l’autre",
-    audience: {
-      type: "BusinessAudience",
-      nom: "Entreprises de taille intermédiaire (ETI)",
-      min: 250,
-      max: 4999,
-    },
-    gains: [
-      {
-        icone: "p-rentabilite",
-        titre: "Rentabilité",
-        texte: "Des process plus fiables coûtent moins cher en reprises, en retards et en litiges.",
-      },
-      {
-        icone: "p-croissance",
-        titre: "Chiffre d’affaires",
-        texte: "Aucune demande entrante perdue entre deux sites ou deux services.",
-      },
-      {
-        icone: "p-masse",
-        titre: "Masse salariale mieux pilotée",
-        texte:
-          "La croissance se finance sans gonfler les fonctions support au même rythme que l’activité.",
-      },
-      {
-        icone: "p-productivite",
-        titre: "Productivité",
-        texte: "Les bonnes pratiques d’un site se diffusent aux autres au lieu de rester isolées.",
-      },
-      {
-        icone: "p-reactivite",
-        titre: "Temps",
-        texte: "Une synthèse du mois prête le lundi pour le comité de direction.",
-      },
-    ],
-    taches: [
-      {
-        icone: "t-search",
-        titre: "Demandes entrantes qualifiées",
-        avant: "Des demandes qui se perdent",
-        apres:
-          "L’IA lit chaque demande, la qualifie et l’oriente vers le bon service ou le bon site.",
-        gardeFou: "Les cas sensibles vont à un humain.",
-        fiche: "qualifier-les-demandes-entrantes",
-      },
-      {
-        icone: "t-headset",
-        titre: "Réclamations traitées plus vite",
-        avant: "Des clients qui attendent",
-        apres:
-          "L’IA résume la réclamation, retrouve l’historique du client et prépare une réponse.",
-        gardeFou: "Tout geste commercial est validé par un humain.",
-        fiche: "traiter-les-reclamations",
-      },
-      {
-        icone: "t-cart",
-        titre: "Offres fournisseurs comparées",
-        avant: "Tableaux comparatifs faits à la main",
-        apres:
-          "L’IA met les offres côte à côte : prix, délais, conditions, écarts au cahier des charges.",
-        gardeFou: "Le choix reste humain.",
-        fiche: "comparer-les-offres-fournisseurs",
-      },
-      {
-        icone: "t-megaphone",
-        titre: "Communication interne",
-        avant: "L’information n’arrive pas aux sites",
-        apres:
-          "L’IA décline une annonce pour chaque public interne : ateliers, bureaux, encadrement.",
-        gardeFou: "Validée par la direction avant diffusion.",
-        fiche: "communication-interne",
-      },
-      {
-        icone: "t-doc",
-        titre: "Assistant interne sur vos documents",
-        avant: "Procédures introuvables",
-        apres:
-          "Un assistant répond aux questions des équipes à partir de vos procédures, en citant la source.",
-        gardeFou: "Les droits d’accès sont respectés.",
-        fiche: "assistant-interne-sur-vos-documents",
-      },
-      {
-        icone: "t-chart",
-        titre: "Synthèse du mois prête le lundi",
-        avant: "Reporting compilé pendant des jours",
-        apres:
-          "L’IA assemble chiffre d’affaires, encaissements, marge et alertes dans une synthèse lisible.",
-        gardeFou: "Les chiffres viennent de vos outils.",
-        fiche: "synthese-mensuelle-de-pilotage",
-      },
-    ],
-    enjeuxTitre: {
-      avant: "Plusieurs sites, une même ",
-      accent: "exigence",
-      apres: "",
-    },
-    enjeuxIntro:
-      "Une ETI combine la réactivité d’une entreprise de taille moyenne et la complexité d’un groupe : sites multiples, métiers variés, outils hérités des rachats.",
-    enjeux: [
-      {
-        titre: "Commencer là où ça coince",
-        texte:
-          "Une Journée IA par site, par service ou par équipe. On choisit le périmètre où les pertes de temps se voient le plus, puis on étend ce qui marche ; au-delà, sur mesure.",
-      },
-      {
-        titre: "Des règles communes",
-        texte:
-          "Le rapport propose des règles d’usage de l’IA que la direction peut adopter pour tous les sites : quelles données confier, qui valide, comment garder la trace.",
-      },
-      {
-        titre: "La DSI associée",
-        texte:
-          "Les usages proposés respectent vos outils et vos droits d’accès. La DSI peut participer à l’audit pour valider ce qui se branche et ce qui reste à l’écart.",
-      },
-    ],
-    etapes: [
-      "Un spécialiste de l’équipe vient sur le site choisi et suit les flux avec les responsables concernés.",
-      "Quatre heures de pratique pour les personnes du périmètre retenu, sur leurs propres dossiers, avec attestation.",
-      "Les gains identifiés du périmètre, un plan sur 90 jours et les éléments pour décider de l’étendre.",
-    ],
-    faq: [
-      {
-        q: "Peut-on faire une Journée IA pour plusieurs sites ?",
-        r: "Oui, la Journée IA se tient par site, par service ou par équipe. Chaque journée a son audit, sa formation et son rapport. Pour un programme qui couvre plusieurs sites ou un plus grand nombre de personnes, nous établissons un devis à partir de votre organisation.",
-      },
-      {
-        q: "Quel rôle pour notre DSI ?",
-        r: "La DSI est la bienvenue dès l’audit. Elle valide les outils utilisés, les données qui peuvent être confiées à l’IA et les droits d’accès. Le rapport distingue ce qui fonctionne avec vos logiciels actuels et ce qui demanderait un développement, pour que la DSI garde la maîtrise du calendrier.",
-      },
-      {
-        q: "Comment éviter des usages différents sur chaque site ?",
-        r: "Le rapport propose une charte d’usage de l’IA que la direction peut adopter pour toute l’entreprise : données autorisées, validation humaine, traçabilité. Chaque site garde ses usages propres, mais dans un cadre commun. C’est la condition pour diffuser ensuite les bonnes pratiques d’un site à l’autre.",
-      },
-      {
-        q: "Comment mesurer les effets dans une ETI ?",
-        r: "Le rapport chiffre les gains identifiés pour le périmètre audité et fixe, pour chaque action du plan sur 90 jours, un indicateur simple : délai de traitement, nombre de demandes, heures de ressaisie. Vos contrôleurs de gestion suivent ainsi les effets avant de décider d’étendre la démarche.",
-      },
-    ],
-    lienAudit: {
-      href: "/fr/audit/strategique-eti",
-      texte: "Audit stratégique ETI",
-    },
-    perimetre: "La Journée IA se tient par site, par service ou par équipe ; au-delà, sur mesure.",
-  },
-  {
-    slug: "grands-groupes",
-    court: "Grands groupes",
-    picto: "p-pilotage",
-    fil: "Grands groupes",
-    pastille: "Pour les grands groupes",
-    titreMeta: "IA pour les grands groupes, par équipe · Axion-IA.com",
-    descriptionMeta:
-      "Support, traduction, contrôle documentaire, comptes rendus : l’IA allège une équipe de grand groupe. Journée IA par site, service ou équipe.",
-    ogAlt: "Grands groupes : une équipe plus efficace avec l’IA, Axion-IA.com",
-    h1: {
-      avant: "Grands groupes : une équipe plus efficace avec l’",
-      accent: "IA",
-      apres: "",
-    },
-    bref: "Axion-IA.com intervient dans les grands groupes au niveau d’un site, d’un service ou d’une équipe : support client, traduction, contrôle documentaire, comptes rendus. Un périmètre clair, des gains identifiés, puis la décision vous appartient. Rien ne part sans votre accord.",
-    illAlt:
-      "Illustration : une tour de bureaux en coupe, un seul étage allumé où une équipe travaille avec l’IA",
-    audience: {
-      type: "BusinessAudience",
-      nom: "Grands groupes : un site, un service ou une équipe",
-      min: 5000,
-      max: null,
-    },
-    gains: [
-      {
-        icone: "p-rentabilite",
-        titre: "Rentabilité",
-        texte: "Des gains mesurés sur un périmètre précis, avant tout engagement plus large.",
-      },
-      {
-        icone: "p-croissance",
-        titre: "Chiffre d’affaires",
-        texte: "Des équipes commerciales et support qui consacrent plus de temps aux clients.",
-      },
-      {
-        icone: "p-masse",
-        titre: "Masse salariale mieux pilotée",
-        texte:
-          "Des équipes qui absorbent les pics d’activité sans renfort temporaire à chaque fois.",
-      },
-      {
-        icone: "p-productivite",
-        titre: "Productivité",
-        texte:
-          "Moins de temps passé sur la traduction, les comptes rendus et la vérification des documents.",
-      },
-      {
-        icone: "p-reactivite",
-        titre: "Temps",
-        texte: "Des réunions suivies de décisions claires, avec les actions envoyées le jour même.",
-      },
-    ],
-    taches: [
-      {
-        icone: "t-headset",
-        titre: "Base de réponses du support",
-        avant: "Les mêmes questions, chaque jour",
-        apres:
-          "L’IA tient une base de réponses validées ; le support se concentre sur les cas difficiles.",
-        gardeFou: "Réponses validées par l’équipe.",
-        fiche: "base-de-reponses-du-support",
-      },
-      {
-        icone: "t-pen",
-        titre: "Comptes rendus de réunion",
-        avant: "Rédigés tard, ou jamais",
-        apres:
-          "L’IA rédige le compte rendu, les décisions prises et la liste des actions à suivre.",
-        gardeFou: "Consentement à l’enregistrement.",
-        fiche: "comptes-rendus-de-reunion",
-      },
-      {
-        icone: "t-globe",
-        titre: "Traduction des documents",
-        avant: "Des délais d’agence",
-        apres: "L’IA traduit notes, procédures et e-mails dans le vocabulaire du groupe.",
-        gardeFou: "Relecture humaine des contrats.",
-        fiche: "traduire-les-documents",
-      },
-      {
-        icone: "t-shield",
-        titre: "Contrôle des documents de production",
-        avant: "Vérification ligne à ligne",
-        apres: "L’IA compare chaque document aux règles applicables et signale les écarts.",
-        gardeFou: "L’humain tranche.",
-        fiche: "controle-documents-de-production",
-      },
-      {
-        icone: "t-flag",
-        titre: "Usages recensés pour l’AI Act",
-        avant: "Usages jamais inventoriés",
-        apres: "L’IA aide à recenser les usages de l’équipe et à documenter leur niveau de risque.",
-        gardeFou: "Vos juristes valident.",
-        fiche: "ia-en-conformite-ai-act",
-      },
-      {
-        icone: "t-mic",
-        titre: "Appels clients transcrits",
-        avant: "Notes prises à la volée",
-        apres: "L’IA transcrit et résume chaque appel, puis met la fiche client à jour.",
-        gardeFou: "Appelants informés au préalable.",
-        fiche: "resumer-les-appels-clients",
-      },
-    ],
-    enjeuxTitre: {
-      avant: "Un périmètre clair, une décision ",
-      accent: "éclairée",
-      apres: "",
-    },
-    enjeuxIntro:
-      "Dans un grand groupe, l’IA se décide souvent loin des équipes. Nous partons de l’inverse : un site, un service ou une équipe, ses tâches réelles et ses gains identifiés.",
-    enjeux: [
-      {
-        titre: "Un pilote local",
-        texte:
-          "La Journée IA se tient pour un périmètre que vous choisissez. Le responsable obtient des résultats lisibles à présenter à sa direction, sans attendre un programme global.",
-      },
-      {
-        titre: "Vos règles d’abord",
-        texte:
-          "Les usages proposés respectent la politique du groupe : outils autorisés, données confidentielles, sécurité. Vos équipes sécurité et juridique peuvent relire le rapport avant toute mise en œuvre.",
-      },
-      {
-        titre: "Une suite à décider",
-        texte:
-          "Au-delà d’un site, d’un service ou d’une équipe, l’intervention se fait sur mesure. Le rapport donne les éléments pour décider en interne, sans engagement de votre part.",
-      },
-    ],
-    etapes: [
-      "Un spécialiste de l’équipe vient sur place et passe en revue les tâches du périmètre retenu avec son responsable.",
-      "Quatre heures de pratique pour l’équipe, sur ses outils autorisés et ses propres dossiers, avec attestation.",
-      "Les gains identifiés du périmètre, un plan sur 90 jours et une note à présenter à votre direction.",
-    ],
-    faq: [
-      {
-        q: "Pouvez-vous intervenir pour un seul service ?",
-        r: "Oui, c’est même le format conseillé. La Journée IA se tient par site, par service ou par équipe, et la formation de l’après-midi réunit jusqu’à 15 personnes. Le responsable du périmètre réserve l’appel, l’audit porte sur vos tâches réelles et le rapport lui donne de quoi décider de la suite en interne.",
-      },
-      {
-        q: "Comment respectez-vous notre politique de sécurité ?",
-        r: "Les usages proposés se limitent aux outils autorisés par votre groupe. Pendant l’audit, nous listons les données qui ne doivent pas sortir et nous en tenons compte dans chaque recommandation. Vos équipes sécurité et juridique peuvent relire le rapport et les règles proposées avant toute mise en œuvre.",
-      },
-      {
-        q: "Que se passe-t-il après un premier périmètre ?",
-        r: "Vous décidez. Le rapport donne les gains identifiés et un plan sur 90 jours pour le périmètre audité. Si d’autres sites, services ou équipes veulent suivre la même démarche, chaque intervention fait l’objet d’un devis, établi à partir de votre organisation et de vos priorités.",
-      },
-      {
-        q: "Pouvez-vous aider sur l’AI Act ?",
-        r: "La formation explique les obligations qui concernent les usages de l’équipe, et l’IA aide à les recenser et à documenter leur niveau de risque. Ce travail prépare celui de vos juristes et de votre service conformité, qui gardent la décision finale sur la classification et les mesures à prendre.",
-      },
-    ],
-    lienAudit: null,
-    perimetre: "La Journée IA se tient par site, par service ou par équipe ; au-delà, sur mesure.",
   },
   {
     slug: "associations",
@@ -991,7 +676,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "L’IA prend-elle des décisions à la place des agents ?",
-        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine, comme l’attend aussi l’AI Act pour les usages publics.",
+        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine.",
       },
       {
         q: "Comment sont protégées les données des usagers ?",

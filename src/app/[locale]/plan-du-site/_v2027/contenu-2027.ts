@@ -8,6 +8,11 @@ import { REFONTE } from "@/lib/refonte/pages";
 
 import { PAGES_POUR } from "../../pour/[public]/_v2027/contenu-2027";
 import { clePourOuNull } from "../../pour/[public]/cles";
+import {
+  CAS_USAGE,
+  CHEMIN_HUB as CHEMIN_CAS_USAGE,
+  NOM_HUB as NOM_HUB_CAS_USAGE,
+} from "../../ce-que-l-ia-fait/_v2027/donnees";
 
 export const CHEMIN = "/plan-du-site";
 export const TITRE_META = "Plan du site : les pages principales · Axion-IA.com";
@@ -52,6 +57,16 @@ const LIENS_POUR: ReadonlyArray<LienPlan> = PAGES_POUR.filter((p) => {
   return cle !== null && (REFONTE.pages[cle] as string) === "nouvelle";
 }).map((p) => ({ href: `/fr/pour/${p.slug}`, nom: p.pastille }));
 
+/** « Ce que l'IA fait pour vous » : le hub et les cas, chacun seulement si sa clé vaut « nouvelle » (éteinte, 404). */
+const LIENS_CAS_USAGE: ReadonlyArray<LienPlan> = [
+  ...((REFONTE.pages["cas-usage-hub"] as string) === "nouvelle"
+    ? [{ href: `/fr${CHEMIN_CAS_USAGE}`, nom: NOM_HUB_CAS_USAGE }]
+    : []),
+  ...((REFONTE.pages["cas-usage"] as string) === "nouvelle"
+    ? CAS_USAGE.map((c) => ({ href: `/fr${CHEMIN_CAS_USAGE}/${c.slug}`, nom: c.nom }))
+    : []),
+];
+
 export const RUBRIQUES: ReadonlyArray<Rubrique> = [
   {
     nom: "Prestations",
@@ -65,6 +80,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/sites-web-augmentes", nom: "Sites web IA" },
       { href: "/fr/tarifs", nom: "Tarifs" },
       ...LIENS_POUR,
+      ...LIENS_CAS_USAGE,
     ],
   },
   {
@@ -87,11 +103,12 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/guide-ia", nom: "Guide IA entreprise" },
       { href: "/fr/roi", nom: "Simulateur de gains" },
       { href: "/fr/faq", nom: "Questions fréquentes" },
-      { href: "/fr/faq/ai-act-2026", nom: "AI Act : former vos équipes (article 4)" },
+      { href: "/fr/faq/ai-act-2026", nom: "Former vos équipes à bien utiliser l’IA" },
       { href: "/fr/blog", nom: "Blog" },
       { href: "/fr/glossaire", nom: "Glossaire" },
       { href: "/fr/comparaisons", nom: "Comparatifs" },
       { href: "/fr/observatoire-ia", nom: "Observatoire IA" },
+      { href: "/fr/galerie", nom: "Banque d’images" },
       { href: "/fr/ressources", nom: "Toutes les ressources" },
     ],
   },

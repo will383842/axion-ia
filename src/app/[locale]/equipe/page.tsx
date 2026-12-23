@@ -38,7 +38,9 @@ import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { pastilleHub } from "@/lib/equipe/accords-hub";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
@@ -85,7 +87,7 @@ export default async function HubEquipePage({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // Lectures stub-aware : sur la base stub, `[]` sans appeler Prisma (Williams reste présent).
-  const [membres, laCarte, miniFiches, hubsType] = await Promise.all([
+  const [membres, laCarte, miniFiches, hubsType, provisoires] = await Promise.all([
     listPublishedMembers(),
     // G7 : la carte vient de la source unique (cache `carte-collaborateurs`, expiré à chaque publication).
     lireCarteCollaborateurs(),
@@ -93,12 +95,16 @@ export default async function HubEquipePage({ params }: Props) {
     interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte),
     // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
     lireHubsIndexables(),
+    // Pages génériques (sous `equipe.page_provisoire`) : dans la liste « Les collaborateurs », sans toucher à la carte.
+    listFichesProvisoires().catch(() => []),
   ]);
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
   const hubDeSection = (id: string): string | null =>
     hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
-  const hub = construireHubEquipe(membres, [], logoPhoto);
+  // L'interrupteur « Pages génériques dans Google » ne touche que l'ItemList JSON-LD, jamais la liste visible.
+  const genIndexables = await generiquesIndexables();
+  const hub = construireHubEquipe(membres, [], logoPhoto, undefined, provisoires, genIndexables);
   const { sections, indexables } = hub;
   // Une seule date, visible ET JSON-LD : la plus récente des fiches listées (repli fixe si aucune).
   // Jamais avant HUB_DATE_MAJ (dernière retouche des textes du hub) : les dates AAAA-MM-JJ se trient en texte.
@@ -116,7 +122,12 @@ export default async function HubEquipePage({ params }: Props) {
   const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
   // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
   const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
-  const nbCollaborateurs = fichesCompteur.length;
+  // Pastille : les personnes PLACÉES sur la carte (pas les fiches listées), et les lieux où elles sont.
+  // Le nombre et l'accord viennent des mêmes personnes ; sans point placé, la pastille reprend la liste.
+  const { nombre: nbCollaborateurs, accords: accordsPastille } = pastilleHub(
+    carte.amas.flatMap((a) => a.personnes).map((f) => f.accord),
+    fichesCompteur.map((f) => f.accord),
+  );
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -175,7 +186,7 @@ export default async function HubEquipePage({ params }: Props) {
         reponse={HUB_REPONSE}
         majIso={dateMaj}
         nbCollaborateurs={nbCollaborateurs}
-        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
+        accordsCollaborateurs={accordsPastille}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"

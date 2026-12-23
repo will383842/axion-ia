@@ -85,6 +85,17 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
+  /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
+  emailsDemandeAppel: "equipe.e_mails_demande_appel",
+  /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
+  fichesDepartement: "equipe.fiches_departement",
+  /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
+  fichesDepartementAffichage: "equipe.fiches_departement_affichage",
+  /**
+   * COUPE-CIRCUIT : retire les pages génériques de Google (noindex, hors plan du site, hors ItemList). Éteint par
+   * défaut : les pages génériques sont indexées. Ne sert qu'à éteindre ; il ne touche pas à la liste visible.
+   */
+  pagesGeneriquesRetirees: "equipe.pages_generiques_retirees",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -129,7 +140,9 @@ type CleLue = CleEquipe | CleReglageEquipe;
  * contraire : l'écran de la console et la commande du pilote refusent. Éteindre n'est jamais refusé.
  * Aucune valeur déjà posée n'est modifiée par cette règle.
  */
-export const PREREQUIS_ALLUMAGE: Readonly<Partial<Record<CleLue, CleEquipe>>> = {
+export const PREREQUIS_ALLUMAGE: Readonly<
+  Partial<Record<CleLue, CleEquipe | readonly CleEquipe[]>>
+> = {
   [REGLAGES_EQUIPE.examenPagesVision]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
@@ -146,10 +159,13 @@ export async function refusPrerequisAllumage(
     c,
   ) => lireInterrupteursEquipe(c),
 ): Promise<string | null> {
-  const parent = PREREQUIS_ALLUMAGE[cle];
+  const declare = PREREQUIS_ALLUMAGE[cle];
+  if (!declare) return null;
+  const parents: readonly CleEquipe[] = typeof declare === "string" ? [declare] : declare;
+  if (parents.length === 0) return null;
+  const etats = await lire(parents);
+  const parent = parents.find((p) => !etats[p].actif);
   if (!parent) return null;
-  const etat = (await lire([parent]))[parent];
-  if (etat.actif) return null;
   return `Impossible d'allumer ${cle} : ${parent} est éteint. Allumez d'abord ${parent}.`;
 }
 
@@ -398,6 +414,25 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.fichesDepartement]: {
+    nom: "Fiche locale par département : recherche",
+    allume:
+      "à la contresignature, si le département n'a pas de fiche, une recherche sur des sources officielles en crée une (plafonds de dépense obligatoires, compte désigné seulement)",
+    eteint: "aucune recherche, aucun appel payant ; les fiches existantes ne bougent pas",
+  },
+  [CLES_EQUIPE.fichesDepartementAffichage]: {
+    nom: "Fiche locale par département : affichage",
+    allume:
+      "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés)",
+    eteint: "aucune fiche affichée : pages inchangées",
+  },
+  [CLES_EQUIPE.pagesGeneriquesRetirees]: {
+    nom: "Retirer les pages génériques de Google (coupe-circuit)",
+    allume:
+      "les pages génériques passent en noindex et sortent du plan du site et des listes pour les moteurs ; elles restent visibles sur le site",
+    eteint:
+      "les pages génériques sont indexées, dans le plan du site et dans les listes (état normal)",
+  },
   [CLES_EQUIPE.nouvelArrivant]: {
     nom: "Mention « Vient de rejoindre Axion-IA.com »",
     allume:
@@ -413,7 +448,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.pageProvisoire]: {
     nom: "Page provisoire à la contresignature",
     allume:
-      "la contresignature crée la page provisoire (avatar, prénom, ville ou département) pour les personnes qui ont coché la case",
+      "la contresignature crée la page générique (avatar, prénom, département) de chaque personne contresignée, sauf refus ou retrait de sa part",
     eteint: "aucune page provisoire n'est créée ; les pages existantes ne bougent pas",
   },
   [CLES_EQUIPE.provisoireSurCarte]: {
@@ -640,6 +675,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.emailsDemandeAppel]: {
+    nom: "E-mails de suivi des demandes d'appel",
+    allume:
+      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
+    eteint:
+      "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

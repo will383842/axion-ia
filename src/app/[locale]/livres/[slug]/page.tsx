@@ -26,6 +26,7 @@ import { buildProductMetadata } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
 import { LIVRES, estPublie, livreParSlug } from "@/content/livres";
 import { buildLivreJsonLd } from "@/lib/seo/livre-jsonld";
+import { avecApercuACreer, pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 // Le catalogue est un module statique : la page ne dépend d'aucune requête. ISR 24 h par
 // cohérence avec les autres fiches d'autorité du site (`/equipe/[slug]`).
@@ -65,7 +66,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   // Pas encore en vente ⇒ hors index. Voir l'en-tête du fichier.
-  return estPublie(livre) ? base : { ...base, robots: "noindex, follow" };
+  const meta: Metadata = estPublie(livre) ? base : { ...base, robots: "noindex, follow" };
+  // Refonte 2027 (clé « livre-fiche » de pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
+  return (await pageACreerNouvelle("livre-fiche", locale))
+    ? avecApercuACreer("livre-fiche", meta)
+    : meta;
 }
 
 export default async function FicheLivrePage({ params }: Props) {
@@ -75,6 +80,12 @@ export default async function FicheLivrePage({ params }: Props) {
 
   const livre = livreParSlug(slug);
   if (livre === undefined) notFound();
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé « livre-fiche » vaut « nouvelle », ou en aperçu admin.
+  if (await pageACreerNouvelle("livre-fiche", locale)) {
+    const { CorpsFicheLivre2027 } = await import("./_v2027/Corps");
+    return <CorpsFicheLivre2027 livre={livre} />;
+  }
 
   const publie = estPublie(livre);
 

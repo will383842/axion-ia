@@ -1,0 +1,364 @@
+/*
+ * Espace formateur v2027, accueil « À faire ». Idée visuelle : LE COMPTEUR (grand chiffre sur carton mocha, trois
+ * tickets). Fichier STATIQUE lié seulement quand la vue est rendue ; toutes les règles sous `.p27 .fa`.
+ * Aucun hex, aucun rgb : jetons de globals.css. Socle seul (charte § 13.8), brique = seule couleur d'action.
+ * Téléphone composé à part : carton à plat et tickets en ligne, bouton à portée de pouce.
+ */
+.p27 .fa-hero {
+  display: grid;
+  gap: 20px;
+}
+.p27 .fa-hero-t {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .fa-phrase {
+  max-width: 34ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .fa .fa-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+/* Le carton : mocha, chiffre corail (5,82:1 sur mocha), posé de biais à l'ordinateur. */
+.p27 .fa-compteur {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.p27 .fa-carton {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 88% 0%, var(--color-mocha-soft), transparent 62%), var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fa-carton b {
+  font: 800 clamp(4.5rem, 3rem + 9vw, 11rem) / 0.86 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta-on-mocha);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fa-carton span {
+  max-width: 9ch;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.p27 .fa-carton-coche {
+  width: 72px;
+  height: 72px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--color-terracotta-on-mocha);
+  color: var(--color-mocha);
+  stroke-width: 2.6;
+}
+.p27 .fa-tickets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.p27 .fa .fa-ticket {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .fa .fa-ticket .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+.p27 .fa .fa-ticket b {
+  font: 800 2rem / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fa .fa-ticket span {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.p27 .fa a.fa-ticket:hover {
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+}
+.p27 .fa .fa-ticket--zero {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--color-sand-deep);
+}
+.p27 .fa .fa-ticket--zero b,
+.p27 .fa .fa-ticket--zero .fv-pic {
+  color: var(--color-fg-muted);
+}
+
+/* Titres de bloc : disque à pictogramme + titre. */
+.p27 .fa .fa-bloc-t {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.p27 .fa-bloc > .fv-note {
+  margin-bottom: 16px;
+}
+
+/* Missions à confirmer : un billet par mission, la date d'abord. */
+.p27 .fa-missions {
+  display: grid;
+  gap: 14px;
+}
+.p27 .fa-mission {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+}
+.p27 .fa-mission .fv-feuillet {
+  rotate: -3deg;
+  margin-top: 4px;
+}
+.p27 .fa-mission-c {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.p27 .fa .fa-mission-t {
+  margin: 0;
+  font: 800 1.1875rem / 1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.p27 .fa-mission-t small {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+.p27 .fa-mission-d {
+  color: var(--color-fg-soft);
+}
+.p27 .fa-mission-avant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .fa-mission-avant .fv-pic {
+  width: 20px;
+  height: 20px;
+}
+.p27 .fa-mission-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 6px;
+}
+.p27 .fa-mission-total span {
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .fa-mission-total strong {
+  font: 800 1.75rem / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.p27 .fa .fa-mission-btn {
+  width: 100%;
+}
+
+/* Échéances et pièces à signer : composants de l'espace, posés sur une feuille. */
+.p27 .fa-echeances,
+.p27 .fa-piece {
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+}
+.p27 .fa-piece + .fa-piece {
+  margin-top: 14px;
+}
+.p27 .fa-piece-t {
+  margin-bottom: 10px;
+  font-weight: 800;
+  color: var(--color-fg);
+}
+
+/* Les deux portes : formations de groupe (pêche), accompagnements (sable). */
+.p27 .fa-portes {
+  display: grid;
+  gap: 12px;
+}
+.p27 .fa a.fa-porte {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 20px 72px 20px 20px;
+  border-radius: var(--radius-card);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .fa a.fa-porte--groupe {
+  background: var(--color-terracotta-soft);
+}
+.p27 .fa a.fa-porte--solo {
+  background: var(--color-sand);
+}
+.p27 .fa-porte-pic {
+  width: 36px;
+  height: 36px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .fa-porte-t {
+  font: 800 1.375rem / 1.15 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.p27 .fa-porte-d {
+  max-width: 44ch;
+  color: var(--color-fg-soft);
+}
+.p27 .fa-porte-go {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transition: translate 0.2s ease;
+}
+.p27 .fa a.fa-porte:hover .fa-porte-go {
+  background: var(--color-terracotta-deep);
+}
+
+@media (min-width: 600px) {
+  .p27 .fa .fa-btn,
+  .p27 .fa .fa-mission-btn {
+    width: auto;
+  }
+  .p27 .fa-portes {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fa-hero {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 40px;
+    min-height: 420px;
+  }
+  .p27 .fa-hero-t {
+    gap: 18px;
+  }
+  .p27 .fa-phrase {
+    font-size: 1.25rem;
+  }
+  /* Le carton penche, les tickets débordent dessous et le chevauchent. */
+  .p27 .fa-compteur {
+    padding: 8px 0 44px 12px;
+  }
+  .p27 .fa-carton {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    min-height: 330px;
+    padding: 32px 36px 96px;
+    border-radius: 40px;
+    rotate: -2deg;
+  }
+  .p27 .fa-carton span {
+    max-width: none;
+    font-size: 1.5rem;
+  }
+  .p27 .fa-carton-coche {
+    width: 120px;
+    height: 120px;
+    padding: 24px;
+  }
+  .p27 .fa-tickets {
+    position: absolute;
+    left: 36px;
+    right: -6px;
+    bottom: 0;
+    gap: 12px;
+  }
+  .p27 .fa .fa-ticket {
+    min-height: 124px;
+    padding: 14px 16px;
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 1px var(--color-sand-deep),
+      0 18px 30px -20px var(--color-mocha);
+  }
+  .p27 .fa .fa-ticket--zero {
+    background: var(--color-bg);
+  }
+  .p27 .fa .fa-ticket b {
+    font-size: 2.75rem;
+  }
+  .p27 .fa .fa-ticket span {
+    font-size: 1rem;
+  }
+  .p27 .fa .fa-ticket:nth-child(2) {
+    translate: 0 10px;
+  }
+  .p27 .fa-mission {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 22px;
+    padding: 22px 26px;
+  }
+  .p27 .fa-mission .fv-feuillet {
+    width: 92px;
+  }
+  .p27 .fa-missions {
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  }
+  .p27 .fa-echeances,
+  .p27 .fa-piece {
+    padding: 24px;
+  }
+  .p27 .fa a.fa-porte {
+    padding: 28px 96px 28px 28px;
+    min-height: 190px;
+    align-content: start;
+  }
+  .p27 .fa-porte-t {
+    font-size: 1.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .fa a.fa-porte:hover .fa-porte-go {
+    translate: 6px 0;
+  }
+  .p27 .fa .fa-ticket {
+    transition: translate 0.2s ease;
+  }
+  .p27 .fa a.fa-ticket:hover {
+    translate: 0 -4px;
+  }
+}

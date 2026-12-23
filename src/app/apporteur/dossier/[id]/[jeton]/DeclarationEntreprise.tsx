@@ -9,7 +9,7 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useId, useState, useSyncExternalStore, useTransition } from "react";
+import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -107,20 +107,33 @@ export function DeclarationEntreprise({
   const [caseManquante, setCaseManquante] = useState(false);
   // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
   const [prenomContact, setPrenomContact] = useState<string | null>(null);
-  const [denomination, setDenomination] = useState(prerempli?.denomination ?? "");
-  const [adresse, setAdresse] = useState({ rue: "", codePostal: "", ville: "" });
+  // Nom et adresse sont NON contrôlés (`defaultValue`) : un champ contrôlé (`value={état}` à "") réécrit
+  // à l'hydratation ce qui a été tapé avant elle, et l'envoi était refusé « Indiquez le nom de
+  // l'entreprise » champ rempli. La valeur vit dans le DOM ; on la lit à l'envoi (FormData).
+  const formRef = useRef<HTMLFormElement>(null);
+  const lire = (nom: string) =>
+    formRef.current?.querySelector<HTMLInputElement>(`input[name="${nom}"]`) ?? null;
+  const ecrire = (nom: string, valeur: string) => {
+    const el = lire(nom);
+    if (el) el.value = valeur;
+  };
   // L'adresse reprise du registre, pour savoir si l'apporteur l'a retouchée (« modifiee »).
-  const [duRegistre, setDuRegistre] = useState<typeof adresse | null>(null);
+  const [duRegistre, setDuRegistre] = useState<{
+    rue: string;
+    codePostal: string;
+    ville: string;
+  } | null>(null);
   // Le SIRET dont vient l'adresse du registre : s'il change, l'adresse n'est plus celle du registre.
   const [siretDuRegistre, setSiretDuRegistre] = useState<string | null>(null);
   const [registreMuet, setRegistreMuet] = useState(false);
-  const origine = !duRegistre
-    ? "saisie"
-    : duRegistre.rue === adresse.rue &&
-        duRegistre.codePostal === adresse.codePostal &&
-        duRegistre.ville === adresse.ville
+  function origineDe(fd: FormData): "saisie" | "registre" | "modifiee" {
+    if (!duRegistre) return "saisie";
+    return duRegistre.rue === String(fd.get("adresseRue") ?? "") &&
+      duRegistre.codePostal === String(fd.get("adresseCodePostal") ?? "") &&
+      duRegistre.ville === String(fd.get("adresseVille") ?? "")
       ? "registre"
       : "modifiee";
+  }
   // « Aujourd'hui » en heure de Paris, comme le serveur (et non en UTC : entre 00 h et 02 h
   // la date UTC est celle d'hier et refuserait le jour même).
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(
@@ -135,17 +148,22 @@ export function DeclarationEntreprise({
       setRegistreMuet(true);
       return;
     }
-    if (r.denomination) setDenomination((d) => d || r.denomination || "");
+    if (r.denomination && !lire("denomination")?.value) ecrire("denomination", r.denomination);
     // Jamais d'écrasement d'une adresse déjà écrite par l'apporteur.
     if (r.adresse) {
       const a = r.adresse;
       setRegistreMuet(false);
-      setAdresse((cur) => {
-        if (cur.rue || cur.codePostal || cur.ville) return cur;
+      if (
+        !lire("adresseRue")?.value &&
+        !lire("adresseCodePostal")?.value &&
+        !lire("adresseVille")?.value
+      ) {
+        ecrire("adresseRue", a.rue);
+        ecrire("adresseCodePostal", a.codePostal);
+        ecrire("adresseVille", a.ville);
         setDuRegistre(a);
         setSiretDuRegistre(s);
-        return a;
-      });
+      }
     } else setRegistreMuet(true);
   }
 
@@ -155,7 +173,7 @@ export function DeclarationEntreprise({
     const fd = new FormData(formulaire);
     fd.set("id", id);
     fd.set("jeton", jeton);
-    fd.set("adresseOrigine", origine);
+    fd.set("adresseOrigine", origineDe(fd));
     if (prerempli) fd.set("demandeId", prerempli.demandeId);
     // Même schéma que le serveur : la première faute est dite tout de suite, sans aller-retour.
     const controle = validerDeclaration(Object.fromEntries(fd.entries()), new Date());
@@ -180,8 +198,8 @@ export function DeclarationEntreprise({
             r.contactAuto ? String(fd.get("personnePrenom") ?? "").trim() || null : null,
           );
           formulaire.reset();
-          setDenomination("");
-          setAdresse({ rue: "", codePostal: "", ville: "" });
+          for (const nom of ["denomination", "adresseRue", "adresseCodePostal", "adresseVille"])
+            ecrire(nom, "");
           setDuRegistre(null);
           setRegistreMuet(false);
           setRecue(true);
@@ -240,7 +258,7 @@ export function DeclarationEntreprise({
       <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
       {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
-      <form noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
+      <form ref={formRef} noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
         <fieldset className="grid gap-3">
           <legend className="text-[18px] font-bold">{T.entreprise}</legend>
           <Champ
@@ -260,8 +278,7 @@ export function DeclarationEntreprise({
             nom="denomination"
             libelle={T.denomination}
             longueur={250}
-            value={denomination}
-            onChange={(e) => setDenomination(e.target.value)}
+            defaultValue={prerempli?.denomination ?? ""}
           />
         </fieldset>
         <fieldset className="grid gap-3">
@@ -275,8 +292,6 @@ export function DeclarationEntreprise({
             libelle={T.adresseRue}
             longueur={200}
             autoComplete="street-address"
-            value={adresse.rue}
-            onChange={(e) => setAdresse((a) => ({ ...a, rue: e.target.value }))}
           />
           <Champ
             uid={uid}
@@ -285,17 +300,8 @@ export function DeclarationEntreprise({
             longueur={5}
             mode="numeric"
             pattern="[0-9]{5}"
-            value={adresse.codePostal}
-            onChange={(e) => setAdresse((a) => ({ ...a, codePostal: e.target.value }))}
           />
-          <Champ
-            uid={uid}
-            nom="adresseVille"
-            libelle={T.adresseVille}
-            longueur={100}
-            value={adresse.ville}
-            onChange={(e) => setAdresse((a) => ({ ...a, ville: e.target.value }))}
-          />
+          <Champ uid={uid} nom="adresseVille" libelle={T.adresseVille} longueur={100} />
         </fieldset>
         <fieldset className="grid gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>

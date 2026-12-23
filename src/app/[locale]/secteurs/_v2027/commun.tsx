@@ -146,12 +146,10 @@ export function CarteTache({
       </span>
       <h3>{titre}</h3>
       <p className="av">
-        <b>Avant</b>
-        <span>{avant}</span>
+        <b>Avant</b> <span>{avant}</span>
       </p>
       <p className="ap">
-        <b>Avec l’IA</b>
-        <span>{apres}</span>
+        <b>Avec l’IA</b> <span>{apres}</span>
       </p>
       {lien ? (
         <Link href={adresse(lien.href)} prefetch={false} className="go" aria-label={lien.etiquette}>
