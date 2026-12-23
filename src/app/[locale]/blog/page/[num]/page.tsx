@@ -76,9 +76,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = parseCanonicalPageNum(num);
   if (page === null || page === "one") return {};
   if (await pageNouvelle("blog", locale)) {
-    const { blogPagePath } = await import("@/components/blog/BlogPagination");
-    const { metaHubBlog2027 } = await import("../../_v2027/meta-2027");
-    return avecApercu("blog", await metaHubBlog2027(page, blogPagePath(page)));
+    const { metaPageBlog2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("blog", await metaPageBlog2027(page));
   }
   return buildBlogListingMetadata(locale, page);
 }
@@ -89,7 +88,7 @@ export default async function BlogListingPaged({ params }: Props) {
   if (page === "one") permanentRedirect(`/${locale}/blog`);
   if (page === null) notFound();
   if (await pageNouvelle("blog", locale)) {
-    const { CorpsBlogPage2027 } = await import("../../_v2027/CorpsPage");
+    const { CorpsBlogPage2027 } = await import("./_v2027/Corps");
     return <CorpsBlogPage2027 page={page} />;
   }
   // Hors bornes (page > totalPages) → notFound() DANS la vue (elle seule

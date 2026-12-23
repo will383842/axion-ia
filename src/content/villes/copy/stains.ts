@@ -30,8 +30,8 @@ export const STAINS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Stains : diagnostic adapté aux TPE/PME franciliennes et structures ESS. 4 niveaux du Sur place au Stratégique, ROI chiffré avant mission, plan d'action exécutable par vos équipes ou tout prestataire.",
-      en: "Audit IA à Stains : diagnostic adapté aux TPE/PME franciliennes et structures ESS. 4 niveaux du Sur place au Stratégique, ROI chiffré avant mission, plan d'action exécutable par vos équipes ou tout prestataire.",
+      fr: "Audit IA à Stains : diagnostic adapté aux TPE/PME franciliennes et structures ESS. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), ROI chiffré avant mission, plan d'action exécutable par vos équipes ou tout prestataire.",
+      en: "Audit IA à Stains : diagnostic adapté aux TPE/PME franciliennes et structures ESS. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), ROI chiffré avant mission, plan d'action exécutable par vos équipes ou tout prestataire.",
     },
     interventions: {
       fr: "Interventions IA sur site à Stains : formats demi-journée à 2 jours dans vos locaux ou en visio. Vos collaborateurs repartent avec des outils IA installés sur leur poste, configurés pour leur métier réel.",

@@ -81,7 +81,7 @@ export function CorpsFacette2027({
               <p className="avm-chip">{etiquette}</p>
               <Titre niveau={1} texte={titre} id="av-h1" />
               <p className="avm-appui" data-en-bref>
-                <span className="avm-pc">{intro}</span>
+                <span className="avm-pc">{intro}</span>{" "}
                 <span className="avm-tel">
                   {total} {mot}, relus un à un avant publication.
                 </span>

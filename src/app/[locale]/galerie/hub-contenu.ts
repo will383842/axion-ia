@@ -129,7 +129,7 @@ export const HUB_GENERAL_FR: ContenuHub = {
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
       answer:
-        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés, et les images à droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
+        "Oui, y compris pour un usage commercial, sauf les logos d'Axion-IA.com, tous droits réservés, et les images à droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
     },
     {
       question: "Par où commencer quand on découvre l'IA ?",

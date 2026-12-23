@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import {
   BRIQUES,
@@ -14,6 +15,7 @@ import {
 } from "./contenu-2027";
 import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
 import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
+import { FAQ_RETROUVEE_HUB, SUJET_FAQ_RETROUVEE_HUB } from "./faq-retrouvee-2027";
 import { grapheHub } from "./jsonld-2027";
 import { Picto } from "./pictos";
 import {
@@ -213,7 +215,7 @@ export async function CorpsHub2027() {
           <TitreMp niveau={2} large id="t-faq" texte={HUB.h2Questions} />
           <BulleQuestion />
         </div>
-        <FaqMp id="faq-mise-en-place" questions={faqHub()} />
+        <FaqMp id="faq-mise-en-place" questions={faqHub()} enPlus={FAQ_RETROUVEE_HUB} />
       </Bande>
 
       <ImagesGalerieService
@@ -221,6 +223,7 @@ export async function CorpsHub2027() {
         titre={{ avant: "La mise en place ", accent: "en images" }}
       />
       <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={FAQ_RETROUVEE_HUB} />
       <Maj />
     </CadrePage2027>
   );

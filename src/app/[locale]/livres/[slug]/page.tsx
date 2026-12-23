@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Pas encore en vente ⇒ hors index. Voir l'en-tête du fichier.
   const meta: Metadata = estPublie(livre) ? base : { ...base, robots: "noindex, follow" };
-  // Refonte 2027 (clé « livre-fiche », à créer dans pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
+  // Refonte 2027 (clé « livre-fiche » de pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
   return (await pageACreerNouvelle("livre-fiche", locale))
     ? avecApercuACreer("livre-fiche", meta)
     : meta;

@@ -9,6 +9,7 @@
 import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
 import { enregistrerTexteDeWill } from "@/server/actions/equipe/textes";
 
 export interface VersionAffichee {
@@ -112,7 +113,9 @@ function ZoneQuestion({
 
   const enregistrer = () =>
     demarrer(async () => {
-      const r = await enregistrerTexteDeWill(memberId, q.id, texte, changeLeFond);
+      const r = await appelSurErreur(() =>
+        enregistrerTexteDeWill(memberId, q.id, texte, changeLeFond),
+      );
       setMessage(
         r.ok
           ? { ok: true, texte: "Texte enregistré. Le texte d'origine est gardé." }

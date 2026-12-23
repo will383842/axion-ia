@@ -58,7 +58,7 @@ Les modèles de scoring en temps réel analysent chaque transaction pour détect
 
 ## Points d'entrée pour une intervention IA
 
-Un cabinet comme Axion-IA.com intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
+Axion-IA.com intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
     sources: [
       "https://www.fcd.fr/",
       "https://www.fevad.com/",
@@ -299,7 +299,7 @@ La plupart des PME industrielles opèrent avec un ERP principal (SAP Business On
 
 ### Peu ou pas de data scientists internes
 
-Contrairement aux grandes entreprises dotées de centres de compétences data, les PME industrielles n'ont généralement pas de data scientist interne. Le projet IA s'appuie sur les référents métier (responsable production, directeur supply chain, DSI) dont la disponibilité est limitée. Le cabinet intervenant assume donc la totalité de la charge technique, tout en formant les équipes à la prise en main des outils livrés.
+Contrairement aux grandes entreprises dotées de centres de compétences data, les PME industrielles n'ont généralement pas de data scientist interne. Le projet IA s'appuie sur les référents métier (responsable production, directeur supply chain, DSI) dont la disponibilité est limitée. Axion-IA.com assume donc la totalité de la charge technique, tout en formant les équipes à la prise en main des outils livrés.
 
 ---
 

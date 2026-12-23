@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Demander l'argent avant de l'avancer",
-      "texte": "Regardez vos prochaines commandes. Pour chacune, notez ce que vous paierez avant le premier règlement du client : fournitures, sous-traitants, heures de l'équipe.\n\nSi votre devis prévoit un acompte, demandez-le dès la signature. S'il n'en prévoit pas, posez la question pour les devis suivants, avec votre expert-comptable.",
+      "texte": "Regardez vos prochaines commandes. Pour chacune, notez ce que vous paierez avant le premier règlement du client : fournitures, sous-traitants, heures de l'équipe.\n\nSi votre devis prévoit un acompte, demandez-le au moment convenu ; sinon, posez la question pour les prochains, avec votre expert-comptable. Pour un contrat signé chez un particulier, vérifiez d'abord avec votre avocat quand vous pouvez l'encaisser.",
       "cas": [
         {
           "id": "CV-11",
@@ -115,7 +115,7 @@
         {
           "id": "MC-16",
           "slug": "acomptes-et-soldes-d-evenement-suivis",
-          "phrase": "Pour vos événements, vous voyez quels acomptes et soldes réclamer, et vous validez le calcul prévu au contrat en cas d'annulation."
+          "phrase": "Pour vos événements, vous voyez quels acomptes et soldes réclamer ; en cas d'annulation, vous relisez le contrat et décidez de la suite."
         }
       ]
     }

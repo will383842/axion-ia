@@ -58,6 +58,9 @@ const lesFaqPage = (html: string) => jsonLd(html).filter((n) => n["@type"] === "
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
 const interdits = /obligatoire|obligation de formation/i;
+/** Règlement européen sur l'IA : ni nom, ni numéro, ni article (seule phrase permise : « Nous formons vos équipes à bien utiliser l'IA. »). */
+const REGLEMENT_IA =
+  /AI[\s\u00a0\u202f]?Act|2024\/1689|2026\/1744|eur-lex|règlement européen|\bart(icle|\.)[\s\u00a0\u202f]?(4|5|50)\b|annexe III/i;
 const FICHES = QUESTIONS.filter((q) => q.id !== contenu.SLUG_AI_ACT);
 
 describe("source du texte", () => {
@@ -75,7 +78,7 @@ describe("source du texte", () => {
     for (const c of [...chaines, ...corpus]) expect(trouverInterdits(c), c).toEqual([]);
   });
 
-  it("la page AI Act ne dit ni « obligatoire » ni « obligation de formation » ; titre et H1 suivent la maquette 26-aiact (FICHE-SEO)", () => {
+  it("la page « Former vos équipes » (adresse /faq/ai-act-2026 gardée) ne dit ni « obligatoire » ni « obligation de formation », ne cite ni règlement ni article", () => {
     const t = textesDe(contenu.AI_ACT).join(" ");
     expect(t).not.toMatch(interdits);
     for (const c of [
@@ -84,8 +87,11 @@ describe("source du texte", () => {
       contenu.AI_ACT.descriptionMeta,
     ])
       expect(c).not.toMatch(interdits);
-    expect(contenu.AI_ACT.titreMeta).toBe("AI Act : obligations des entreprises, dates");
-    expect(contenu.AI_ACT.h1Texte).toBe("AI Act : quelles obligations pour une entreprise ?");
+    expect(contenu.AI_ACT.titreMeta).toBe("Former vos équipes à bien utiliser l’IA");
+    expect(contenu.AI_ACT.h1Texte).toBe("Former vos équipes à bien utiliser l’IA");
+    expect(contenu.SLUG_AI_ACT).toBe("ai-act-2026");
+    expect(t).toContain("Nous formons vos équipes à bien utiliser l’IA.");
+    expect(t).not.toMatch(REGLEMENT_IA);
   });
 
   it("le corpus ne dit « obligation de formation » nulle part", () => {
@@ -100,6 +106,22 @@ describe("source du texte", () => {
     );
     expect(compteurs).toHaveLength(5);
     for (const c of compteurs) expect(c.valeur, c.legende).toBe("2");
+  });
+
+  it("FAQ_GLOBAL : audit décrit par le périmètre seul, sans seuil d'effectif ni anciennes formules", () => {
+    const anciennes =
+      /(?:quatre|4)\s+niveaux|multi-BU|\bETI\b|mid-cap|audit sur (?:place|site)|journée d['’]audit|audit flash|on-site audit|Stratégique PME|SMB strategic|\bCOMEX\b/i;
+    const seuil =
+      /(?:moins de|plus de|jusqu['’]à|under|up to|over)\s+\d[\d\s,]*(?:salariés|employees)|\d+\s*(?:à|-|–|to)\s*\d+\s+(?:salariés|employees)/i;
+    for (const f of FAQ_GLOBAL) {
+      const chiffres = [...(f.fr.facts ?? []), ...(f.en.facts ?? [])].map(
+        (c) => `${c.figure} ${c.label}`,
+      );
+      for (const c of [...textesDe(f), ...chiffres]) {
+        expect(c, f.id).not.toMatch(anciennes);
+        expect(c, f.id).not.toMatch(seuil);
+      }
+    }
   });
 
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
@@ -301,10 +323,11 @@ describe("fiches", () => {
 
 describe("page AI Act", () => {
   const html = renderToStaticMarkup(<CorpsAiAct2027 />);
-  it("H1 de la maquette 26-aiact, un seul H1, fil d'Ariane AI Act", () => {
+  it("un seul H1, celui du contenu ; fil d'Ariane « Former vos équipes »", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(norm(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]))).toBe(norm(contenu.AI_ACT.h1Texte));
     expect(html).toContain('data-page="ai-act"');
+    expect(html).toContain(">Former vos équipes</");
     expect(html).not.toMatch(interdits);
   });
   it("les six questions visibles sont exactement le FAQPage", () => {
@@ -323,9 +346,12 @@ describe("page AI Act", () => {
     expect(reponses).toEqual(me.map((q) => norm(q.acceptedAnswer.text)));
     expect(jsonLdAiAct()).toHaveLength(2);
   });
-  it("sujet de la page = le règlement (Legislation), source EUR-Lex, mention IA", () => {
-    expect(html).toContain('"@type":"Legislation"');
-    expect(html).toContain("https://eur-lex.europa.eu/eli/reg/2024/1689/oj");
+  it("ni règlement ni article dans le texte visible et le JSON-LD ; aucun lien externe ; mention IA", () => {
+    expect(texteGarde(html)).not.toMatch(REGLEMENT_IA);
+    expect(JSON.stringify(jsonLdAiAct())).not.toMatch(REGLEMENT_IA);
+    expect(html).not.toContain('"@type":"Legislation"');
+    expect(html).not.toMatch(/<a [^>]*href="https?:/);
+    expect(html).toContain("Nous formons vos équipes à bien utiliser l’IA.");
     expect(html).toContain("Transparence IA");
     expect(sansPrix(trouverInterdits(texteGarde(html)))).toEqual([]);
   });

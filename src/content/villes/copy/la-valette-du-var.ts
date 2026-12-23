@@ -248,7 +248,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les TPE varoises ou seulement les PME ?",
-      a: "Axion-IA.com cible prioritairement les TPE (1-9 salariés), puis les PME (10-249 salariés) du Var. Les ETI restent l'exception. Notre offre {{price:intervention-4h|flat}} est calibrée pour artisans, commerçants et petites structures de services.",
+      a: "Axion-IA.com cible prioritairement les TPE (1-9 salariés), puis les PME (10-249 salariés) du Var. Notre offre {{price:intervention-4h|flat}} est calibrée pour artisans, commerçants et petites structures de services.",
     },
   ],
 };

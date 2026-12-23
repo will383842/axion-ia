@@ -17,6 +17,7 @@ import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -50,6 +51,7 @@ import {
 } from "./contenu-2027";
 import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
 import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
+import { FAQ_RETROUVEE_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
@@ -509,7 +511,7 @@ export async function CorpsJourneeIA2027() {
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
-          <div className={fiches.length > 0 ? "vient-c" : "vient-c vient-c--seul"}>
+          <div className="vient-c">
             <div className="vient-t">
               <h2 className="h2" id="t-vient">
                 <Accent t={QUI_VIENT.titre} />
@@ -521,11 +523,14 @@ export async function CorpsJourneeIA2027() {
                 </Link>
               </p>
             </div>
-            {fiches.length > 0 ? (
-              <div className="carte-j">
+            {/* Une carte s'affiche TOUJOURS, comme à l'accueil : sans fiche (base absente ou vide), la carte de référence. */}
+            <div className="carte-j">
+              {fiches.length > 0 ? (
                 <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-              </div>
-            ) : null}
+              ) : (
+                <CarteFranceUnique usage="reference" />
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -603,6 +608,7 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
     </CadrePage2027>
   );
 }

@@ -7,6 +7,7 @@
 
 import { useState, useTransition } from "react";
 
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import {
   apercuTousEligiblesAction,
   proposerAvenantATousAction,
@@ -30,9 +31,10 @@ export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 } = {}) {
 
   const apercu = () =>
     demarrer(async () => {
-      const r = numero
-        ? await apercuTousEligiblesAction(numero)
-        : await apercuTousEligiblesAction();
+      setRetour(null);
+      const r = await appelSur(() =>
+        numero ? apercuTousEligiblesAction(numero) : apercuTousEligiblesAction(),
+      );
       if (r.ok) setEligibles(r.eligibles);
       else setRetour({ ok: false, message: r.message });
     });
@@ -84,9 +86,9 @@ export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 } = {}) {
             onSubmit={(ev) => {
               ev.preventDefault();
               demarrer(async () => {
-                const r = numero
-                  ? await proposerAvenantATousAction(numero)
-                  : await proposerAvenantATousAction();
+                const r = await appelSur(() =>
+                  numero ? proposerAvenantATousAction(numero) : proposerAvenantATousAction(),
+                );
                 setRetour(
                   r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message },
                 );

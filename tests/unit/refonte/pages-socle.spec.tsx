@@ -130,7 +130,19 @@ describe("interrupteur des pages", () => {
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
-      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
       "carriere-postuler",
@@ -179,11 +191,11 @@ describe("choix.ts (sans mock de @/auth)", () => {
       vi.resetModules();
       vi.doMock("@/lib/refonte/apercu", () => ({ lireApercu: async () => apercu }));
       const { pageNouvelle: pn } = await import("@/lib/refonte/choix");
-      expect(await pn("presse-communique", "fr")).toBe(apercu);
+      expect(await pn("porte-apporteur", "fr")).toBe(apercu);
       expect(await pn("tarifs", "fr")).toBe(true);
     }
     vi.doUnmock("@/lib/refonte/apercu");
-    const m = avecApercu("presse-communique", { title: "x" });
+    const m = avecApercu("porte-apporteur", { title: "x" });
     expect(m.robots).toEqual({ index: false, follow: false });
     expect(m.title).toBe("x");
     // page allumée : métadonnées telles quelles, aucun noindex
@@ -236,6 +248,9 @@ describe("aucun JavaScript client ajouté", () => {
         // Exception voulue (CARTE-6, zoom de la carte de France) : deux îlots clients NOUVEAUX, chargés à la demande
         // (arrivée dans l'écran ou première interaction), jamais dans le premier chargement.
         if (/carte-france[\\/](ChargeurZoom|ZoomCarte)\.tsx$/.test(c)) continue;
+        // Exception voulue (vignettes en 502 passager) : îlot sans rendu, ≈ 0,3 Ko, sur la SEULE route de la galerie ;
+        // une image en erreur ne peut être redemandée que par le navigateur.
+        if (/[\\/]galerie$/.test(route) && /galerie[\\/]RelanceImages\.tsx$/.test(c)) continue;
         if (!dejaPresents.has(c)) fautes.push(`${route} : ${c}`);
       }
     }
@@ -315,25 +330,47 @@ describe("feuille statique du socle", () => {
     expect(baliseSocle).not.toContain("data-feuille");
   });
 
-  it("FeuilleEnLigne : remontée par défaut ; repli <link precedence> si le fichier est illisible, dans les deux modes", () => {
+  it("FeuilleEnLigne : remontée par défaut ; repli <link> si le fichier est illisible, démontable pour une feuille de page", () => {
     const defaut = renderToStaticMarkup(
       <FeuilleEnLigne chemin="/refonte/nav-2027.css" versionnee="/refonte/nav-2027.css?v=t" />,
     );
     const baliseDefaut = /^<style\b[^>]*>/.exec(defaut)?.[0] ?? "";
     expect(baliseDefaut).toMatch(/\bhref="\/refonte\/nav-2027\.css"/);
     expect(baliseDefaut).toMatch(/\bprecedence="default"/);
-    for (const remontee of [true, false]) {
-      const repli = renderToStaticMarkup(
+    const repli = (remontee: boolean): string =>
+      renderToStaticMarkup(
         <FeuilleEnLigne
           chemin="/refonte/pages/absente-du-disque.css"
           versionnee="/refonte/pages/absente-du-disque.css?v=t"
           remontee={remontee}
         />,
       );
-      expect(repli).toMatch(/^<link\b/);
-      expect(repli).toContain('href="/refonte/pages/absente-du-disque.css?v=t"');
-      expect(repli).not.toContain("<style");
+    for (const remontee of [true, false]) {
+      expect(repli(remontee)).toMatch(/^<link\b/);
+      expect(repli(remontee)).toContain('rel="stylesheet"');
+      expect(repli(remontee)).toContain('href="/refonte/pages/absente-du-disque.css?v=t"');
+      expect(repli(remontee)).not.toContain("<style");
     }
+    // Socle et nav : `precedence`, React remonte la balise dans <head> (elle vaut pour toutes les pages).
+    expect(repli(true)).toMatch(/\bprecedence="default"/);
+    expect(repli(true)).not.toContain("data-feuille");
+    // Feuille de PAGE : AUCUN `precedence`. Avec lui, React remonte le <link> dans <head> et ne le retire jamais : la
+    // feuille de la page quittée restait active sur la page suivante, par le repli. Sans lui, la balise reste dans la
+    // page et se démonte avec elle. `data-feuille` : même repère que le <style> (tests e2e).
+    expect(repli(false)).not.toMatch(/\bprecedence\b/);
+    expect(repli(false)).toContain('data-feuille="/refonte/pages/absente-du-disque.css"');
+  });
+
+  it("aucune feuille de page ne peut être remontée : le seul `precedence` du repli est celui du mode remonté", () => {
+    const source = sansCommentaires(lire("src/components/pages-2027/socle/feuille-en-ligne.tsx"));
+    // Deux `precedence` en tout : le <link> de repli et le <style>, tous deux APRÈS le retour du mode non remonté.
+    expect(source.match(/precedence=/g) ?? []).toHaveLength(2);
+    const sortieNonRemontee = source.lastIndexOf("if (!remontee)");
+    expect(sortieNonRemontee).toBeGreaterThan(-1);
+    const branchePage = source.slice(source.indexOf("export function FeuilleEnLigne"));
+    for (const m of branchePage.matchAll(/if \(!remontee\) return ([^;]+);/g))
+      expect(m[1]).not.toContain("precedence");
+    expect([...branchePage.matchAll(/if \(!remontee\) return /g)]).toHaveLength(2);
   });
 });
 

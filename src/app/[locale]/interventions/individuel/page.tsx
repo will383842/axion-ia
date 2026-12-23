@@ -225,7 +225,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
           description={
             isFr
               ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Premier échange gratuit, devis sous 48 h ouvrées."
-              : "No pre-packaged format: we build your journey based on your AI level, role and goals. 45-min preliminary call by video, quote within 48 business hours."
+              : "No pre-packaged format: we build your journey based on your AI level, role and goals. Free first call by video, quote within 48 business hours."
           }
           contentClassName={TIGHT_X}
         >
@@ -251,7 +251,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                     "Devis détaillé sous 48 h ouvrées · facturation après chaque séance",
                   ]
                 : [
-                    "45-min preliminary video call to understand your context",
+                    "Free first video call to understand your context",
                     "Personalised journey built together — sessions, duration, format",
                     "Detailed quote within 48 business hours · invoiced after each session",
                   ]
@@ -405,7 +405,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}
-        title={isFr ? "Réservez votre premier échange gratuit" : "Book your 45-minute call"}
+        title={isFr ? "Réservez votre premier échange gratuit" : "Book a free first call"}
         description={
           isFr
             ? "On vous appelle, on comprend votre besoin, on construit un parcours, on chiffre. Aucun engagement avant la signature du devis."

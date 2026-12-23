@@ -18,9 +18,9 @@ import type { CasConcret, CasEnrichi } from "./types";
 export const SOURCE_ENRICHIS = {
   depot: "will383842/axion-plans-prive",
   branche: "main",
-  commit: "a5009b1c0",
+  commit: "2c70d7ea5",
   dossier: "geo/cas-concrets-geo/enrichis",
-  copieLe: "2026-12-22",
+  copieLe: "2026-12-23",
 } as const;
 
 /** Signature des pages de cas (modèle § 6) : l'auteur, comme sur le blog. Jamais de ligne « Relu par ». */

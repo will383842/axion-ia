@@ -210,9 +210,9 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
               La base de connaissances d’Axion-IA.com rassemble des articles, des méthodes et des
-              comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand
-              groupe. Chaque fiche traite un sujet précis, en mots simples. Choisissez un sujet ou
-              parcourez les fiches les plus récentes.
+              comparatifs sur l’IA en entreprise, pour tous les dirigeants. Chaque fiche traite un
+              sujet précis, en mots simples. Choisissez un sujet ou parcourez les fiches les plus
+              récentes.
             </p>
           </div>
 

@@ -123,7 +123,7 @@ export const FRESNES_COPY: VilleCopy = {
             a: "Oui. Fresnes abrite le siège de Fresenius Medical Care France, leader mondial de la dialyse. Pour ce type d'acteur, nous concevons des portails et outils métier avec contraintes fortes : conformité RGPD-données de santé, hébergement UE, traçabilité documentaire et clauses de réversibilité (pas de lock-in fournisseur).",
           },
           {
-            q: "Pouvez-vous accompagner une ETI industrielle comme MGI Digital Technology à Fresnes ?",
+            q: "Pouvez-vous accompagner une entreprise industrielle comme MGI Digital Technology à Fresnes ?",
             a: "Oui. MGI Digital Technology, ETI cotée Euronext et siège mondial à Fresnes, illustre le type de projet que nous traitons : SaaS de pilotage de parc machines, espaces revendeurs, configurateurs produit et search sémantique sur documentation technique. Code custom et intégration à vos systèmes de production.",
           },
           {
@@ -209,7 +209,7 @@ export const FRESNES_COPY: VilleCopy = {
             a: "Yes. Fresnes hosts the HQ of Fresenius Medical Care France, world dialysis leader. For such players we build portals and business tools with strong constraints: GDPR health-data compliance, EU hosting, document traceability and reversibility clauses (no vendor lock-in).",
           },
           {
-            q: "Can you support an industrial mid-cap like MGI Digital Technology in Fresnes?",
+            q: "Can you support an industrial company like MGI Digital Technology in Fresnes?",
             a: "Yes. MGI Digital Technology, a Euronext-listed mid-cap with its global HQ in Fresnes, illustrates the kind of project we handle: machine-fleet management SaaS, reseller spaces, product configurators and semantic search over technical documentation. Custom code and integration with your production systems.",
           },
           {

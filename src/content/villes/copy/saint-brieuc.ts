@@ -10,9 +10,9 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
+    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée. Les ETI restent un complément : notre cible prioritaire reste TPE puis PME, plus représentatives du tissu briochin.",
+    "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée.",
   seoHook: "Zoopôle biotech & Véhipôle automobile",
   ecosystemFr:
     "Saint-Brieuc structure son économie autour de deux technopôles emblématiques : le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile). Le port du Légué, dont l'expansion remonte à 1819, reste une infrastructure commerciale et de plaisance importante. Historiquement, l'arrivée du chemin de fer en 1865 a transformé la ville (Paris en 17 heures contre 6 jours auparavant en diligence). L'agglomération briochine compte 154 167 habitants, ce qui en fait le principal pôle d'emploi du département. Les Côtes-d'Armor mêlent agro-alimentaire, services et industrie légère.",
@@ -247,7 +247,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
     },
     {
       q: "Pourquoi un cabinet IA pour les TPE/PME briochines ?",
-      a: "Le tissu de Saint-Brieuc (Zoopôle, Véhipôle, agro-alimentaire, port du Légué) regorge de processus administratifs et de traçabilité automatisables. Nous priorisons TPE puis PME ; les ETI restent marginales localement.",
+      a: "Le tissu de Saint-Brieuc (Zoopôle, Véhipôle, agro-alimentaire, port du Légué) regorge de processus administratifs et de traçabilité automatisables. Nous priorisons TPE puis PME.",
     },
   ],
 };

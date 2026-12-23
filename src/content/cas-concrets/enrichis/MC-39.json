@@ -1,0 +1,109 @@
+{
+  "id": "MC-39",
+  "requete_principale": "tournée du fleuriste",
+  "titre_question": "Préparer la tournée du fleuriste avec l'IA ?",
+  "meta_description": "Préparer la tournée du fleuriste avec l'IA : commandes, cartes, adresses et créneaux réunis avant la fête. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer la tournée du fleuriste en réunissant appels, messages et commandes en ligne, avec la carte, l'adresse et le créneau. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous fixez les quantités et composez.",
+  "definition": "La tournée du fleuriste est l'ordre dans lequel les bouquets commandés sont livrés, avec pour chacun l'adresse, le créneau promis et la carte à joindre.",
+  "intertitres": {
+    "gain": "La bonne carte avec le bon bouquet",
+    "demonstration": "Trois commandes, une adresse à compléter",
+    "situation": "La veille de fête au téléphone",
+    "moyen": "De la commande à la camionnette",
+    "conditions": "Les jours où la liste se trompe",
+    "validation": "Qui accepte une commande de plus ?",
+    "questions": "Vos questions avant un jour de fête"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les commandes, les classe par créneau, signale les informations manquantes et prépare le message envoyé après chaque livraison.",
+  "demonstration": {
+    "entree": [
+      "Samedi 13 février 2027, 17 h : livraisons du dimanche 14.",
+      "Appel : Mme Petit, 8 rue des Lilas, roses rouges, carte « Pour Léa », 9-11 h.",
+      "Message : M. Morel, 3 rue Neuve, bouquet pastel, sans carte, 9-11 h.",
+      "En ligne : Mme Roux, avenue du Parc, tulipes, carte « Merci », 11-13 h."
+    ],
+    "traitement": [
+      "Les commandes sont classées par créneau.",
+      "Une adresse sans numéro est signalée.",
+      "Le message de livraison part quand le livreur marque « livré »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tournée du dimanche 14 février",
+      "colonnes": ["Créneau", "Client", "Bouquet", "Carte", "État"],
+      "lignes": [
+        ["9 h à 11 h", "Petit", "Roses rouges", "Pour Léa", "À préparer"],
+        ["9 h à 11 h", "Morel", "Pastel", "Aucune", "À préparer"],
+        ["11 h à 13 h", "Roux", "Tulipes", "Merci", "À compléter"]
+      ]
+    },
+    "lecture": "Deux bouquets peuvent passer à l'atelier. Pour Mme Roux, il manque le numéro dans l'avenue : un appel ce soir évite au livreur de chercher dimanche."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "prerequis": [
+    "Vos commandes saisies au même endroit, appels et messages compris.",
+    "Un nombre maximal de livraisons fixé par vous pour chaque créneau.",
+    "L'adresse complète et un numéro de téléphone demandés à la commande."
+  ],
+  "limites": [
+    "Une commande prise au comptoir et jamais saisie n'apparaît ni à l'atelier ni dans la tournée.",
+    "L'ordre proposé ne voit pas une rue fermée ni un destinataire absent au moment du passage."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les commandes d'une plateforme peuvent-elles entrer dans la liste ?",
+      "reponse": "Les commandes d'une plateforme peuvent entrer dans la liste si elle permet un export ou une connexion, ce qui se vérifie avant le jour de fête. Sinon, vous les saisissez à la main dès réception, avec la carte, l'adresse et le créneau, comme un appel téléphonique."
+    },
+    {
+      "question": "Le livreur doit-il suivre l'ordre proposé ?",
+      "reponse": "Le livreur peut modifier l'ordre proposé selon la circulation, un accès difficile ou un appel du destinataire. La liste lui donne un point de départ, classé par créneau. Il marque chaque bouquet livré, ce qui montre à la boutique ce qui reste dans la camionnette."
+    },
+    {
+      "question": "Que faire quand une adresse est incomplète ?",
+      "reponse": "Une adresse incomplète est signalée sur la ligne de la commande, avec la mention « À compléter ». Vous rappelez la personne qui a commandé, idéalement la veille. La ligne reste signalée tant que le numéro, le bâtiment ou le code d'accès n'est pas ajouté."
+    },
+    {
+      "question": "Comment éviter d'accepter trop de bouquets le même jour ?",
+      "reponse": "Vous fixez à l'avance un nombre maximal de livraisons par créneau, selon l'atelier et le nombre de livreurs. La saisie indique quand un créneau approche de cette limite. Vous restez libre d'en proposer un autre, un retrait en boutique, ou de refuser."
+    },
+    {
+      "question": "Que contient le message envoyé après la livraison ?",
+      "reponse": "Le message envoyé après la livraison confirme à l'acheteur que le bouquet a été remis, avec le créneau concerné. Vous en choisissez les mots avant la fête. Il ne part que lorsque le livreur marque la commande livrée ; un bouquet non remis demande un appel."
+    }
+  ],
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois commandes fictives de la tournée ; Roux, dont l'adresse est à compléter, est mise en couleur.",
+    "legende": "Données fictives : une adresse incomplète se voit la veille.",
+    "lignes": [
+      ["Petit", "À préparer"],
+      ["Morel", "À préparer"],
+      ["Roux", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos commandes de fête réunies pour l'atelier et le livreur",
+    "resume_court": "Carte, adresse et créneau sont saisis une seule fois ; l'atelier a sa liste et le livreur sa tournée.",
+    "ce_que_ca_change": "Les informations manquantes ressortent avant le départ du livreur. L'atelier prépare d'après une seule liste, et chaque carte reste liée à son bouquet dès la saisie.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "La veille d'une fête, votre boutique reçoit une avalanche de commandes par téléphone, par message et en ligne. Une carte part avec le mauvais bouquet : il faut refaire la composition et la livraison à vos frais, en pleine journée chargée.",
+    "moyen": "Chaque commande entre dans une liste unique, avec carte, adresse et créneau. L'atelier y lit les compositions à préparer ; le livreur reçoit la tournée classée par horaire, avec les informations manquantes signalées avant son départ.",
+    "etapes": [
+      "Vous fixez les quantités par créneau",
+      "La saisie unique est réglée avec vous",
+      "Votre équipe saisit appels et messages",
+      "Vous composez les bouquets, puis le livreur part"
+    ],
+    "validation_humaine": "Vous fixez les quantités acceptées et restez seul juge des compositions.",
+    "formation_associee": "Votre équipe apprend à saisir une commande complète avant un jour de fête."
+  },
+  "a_verifier_droit": null
+}

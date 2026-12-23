@@ -10,26 +10,27 @@
 - **Exports à déposer chaque mois** : dans la Search Console, onglet « Pages », exporter l'aperçu puis les 3 plus gros motifs d'exclusion, et les déposer dans Visibilité › Google (formulaire « Déposer un export de la Search Console »). La ligne `pages_motifs` dit lesquels ont été déposés.
 - **Poste éteint, onglet illisible, doute** : la ligne est **« non lue »**. Jamais « rien à signaler » par défaut.
 
-## Les 14 lignes (toutes obligatoires ; l'API Bing n'est pas confirmée comme exposant « AI Performance » : lecture manuelle jusqu'à preuve du contraire)
+## Les 15 lignes (toutes obligatoires ; l'API Bing n'est pas confirmée comme exposant « AI Performance » : lecture manuelle jusqu'à preuve du contraire)
 
 Chaque ligne a un statut : `rien_a_signaler` (lu, vraiment rien), `a_signaler` (note obligatoire), `non_lue`.
 
-| Clé                   | Onglet Search Console                   | Que lire                                                                            | Alerte si                                |
-| --------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------- |
-| `actions_manuelles`   | Sécurité et actions manuelles           | Actions manuelles                                                                   | Toute action présente                    |
-| `securite`            | Sécurité et actions manuelles           | Problèmes de sécurité                                                               | Tout problème listé                      |
-| `suppressions`        | Suppressions                            | Demandes en cours                                                                   | Toute demande que Williams n'a pas faite |
-| `videos`              | Vidéos                                  | Pages vidéo indexées / exclues et motifs                                            | Chute ou nouveau motif d'exclusion       |
-| `exploration`         | Paramètres → Statistiques d'exploration | Erreurs serveur, temps de réponse                                                   | Hausse des erreurs                       |
-| `liens_csv`           | Liens → export CSV                      | Pages les plus liées, liens externes inattendus                                     | Lien suspect                             |
-| `utilisateurs`        | Paramètres → Utilisateurs               | Liste des propriétaires et utilisateurs                                             | Utilisateur inconnu                      |
-| `bing_ai_performance` | Bing Webmaster Tools → AI Performance   | Citations par les réponses d'IA de Bing, pages citées                               | Chute ou page clé absente                |
-| `associations`        | Paramètres → Associations               | Comptes liés (Analytics, YouTube, etc.)                                             | Association inconnue                     |
-| `emails_google`       | Boîte de réception de la Search Console | Messages de Google sur le site (sécurité, indexation, actions manuelles)            | Tout message non traité                  |
-| `pages_motifs`        | Pages (indexation des pages)            | Aperçu et 3 plus gros motifs d'exclusion : exports déposés dans Visibilité › Google | Nouveau motif ou forte hausse d'un motif |
-| `signaux_web`         | Expérience → Signaux Web essentiels     | Pages « à améliorer » ou « médiocres », mobile et ordinateur                        | Toute page médiocre                      |
-| `https`               | Expérience → HTTPS                      | Pages non servies en HTTPS, certificat                                              | Toute page non HTTPS                     |
-| `ameliorations`       | Améliorations (fil d'Ariane, FAQ, etc.) | Éléments invalides ou avertissements des données structurées                        | Toute erreur nouvelle                    |
+| Clé                   | Onglet Search Console                   | Que lire                                                                                                | Alerte si                                |
+| --------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `actions_manuelles`   | Sécurité et actions manuelles           | Actions manuelles                                                                                       | Toute action présente                    |
+| `securite`            | Sécurité et actions manuelles           | Problèmes de sécurité                                                                                   | Tout problème listé                      |
+| `suppressions`        | Suppressions                            | Demandes en cours                                                                                       | Toute demande que Williams n'a pas faite |
+| `videos`              | Vidéos                                  | Pages vidéo indexées / exclues et motifs                                                                | Chute ou nouveau motif d'exclusion       |
+| `exploration`         | Paramètres → Statistiques d'exploration | Erreurs serveur, temps de réponse                                                                       | Hausse des erreurs                       |
+| `liens_csv`           | Liens → export CSV                      | Pages les plus liées, liens externes inattendus                                                         | Lien suspect                             |
+| `utilisateurs`        | Paramètres → Utilisateurs               | Liste des propriétaires et utilisateurs                                                                 | Utilisateur inconnu                      |
+| `bing_ai_performance` | Bing Webmaster Tools → AI Performance   | Citations par les réponses d'IA de Bing, pages citées                                                   | Chute ou page clé absente                |
+| `bing_site_scan`      | Bing Webmaster Tools → Site Scan        | Résultats de la dernière analyse (lecture seule, ne rien lancer) ; aucune analyse du mois = « non lue » | Erreur nouvelle ou en hausse             |
+| `associations`        | Paramètres → Associations               | Comptes liés (Analytics, YouTube, etc.)                                                                 | Association inconnue                     |
+| `emails_google`       | Boîte de réception de la Search Console | Messages de Google sur le site (sécurité, indexation, actions manuelles)                                | Tout message non traité                  |
+| `pages_motifs`        | Pages (indexation des pages)            | Aperçu et 3 plus gros motifs d'exclusion : exports déposés dans Visibilité › Google                     | Nouveau motif ou forte hausse d'un motif |
+| `signaux_web`         | Expérience → Signaux Web essentiels     | Pages « à améliorer » ou « médiocres », mobile et ordinateur                                            | Toute page médiocre                      |
+| `https`               | Expérience → HTTPS                      | Pages non servies en HTTPS, certificat                                                                  | Toute page non HTTPS                     |
+| `ameliorations`       | Améliorations (fil d'Ariane, FAQ, etc.) | Éléments invalides ou avertissements des données structurées                                            | Toute erreur nouvelle                    |
 
 ## Les 10 questions Copilot
 
