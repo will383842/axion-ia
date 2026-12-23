@@ -1,8 +1,7 @@
 /**
  * Ce qui est PUBLIC parmi les pages de situation : seul point d'entrée des pages et du plan. SERVEUR SEULEMENT.
  *
- * `situationsOuvertes` et `planSituations` sont prêts à servir au hub, au fil d'Ariane des cas et au plan du site.
- * Ils n'y sont PAS branchés (décision du lot : à faire après la fusion des changements en cours sur le hub).
+ * `situationsOuvertes` sert au hub, aux pages de cas et à `/llms.txt` ; `planSituations` au plan du site.
  */
 import "server-only";
 
@@ -105,7 +104,7 @@ export function donneesSituation(
   };
 }
 
-/** Entrées du plan du site pour les situations ouvertes (à ajouter à `planCasConcrets`). NON branché. */
+/** Entrées du plan du site pour les situations ouvertes (ajoutées à celles de `planCasConcrets`). */
 export function planSituations(etat: EtatSituations = etatReel()): EntreePlan[] {
   return situationsOuvertes(etat).map((s) => ({
     loc: urlSituation(s.slug),

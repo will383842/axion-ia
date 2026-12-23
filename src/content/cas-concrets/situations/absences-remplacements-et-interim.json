@@ -97,7 +97,7 @@
     },
     {
       "intertitre": "Préparer une demande claire à l'agence d'intérim",
-      "texte": "Avant d'appeler une agence, vérifiez avec votre expert-comptable ou votre avocat que l'intérim convient à votre situation. Décrivez ensuite la mission avec précision : dates, horaires, compétences et lieu.\n\nDésignez la personne qui valide les heures sur place. Vous comparerez ensuite la facture de l'agence à ce relevé, et non à un souvenir.",
+      "texte": "Avant d'appeler une agence, vérifiez avec votre expert-comptable ou votre avocat que l'intérim convient à votre situation et au motif de l'absence. Décrivez ensuite la mission avec précision : dates, horaires, compétences et lieu.\n\nDésignez la personne qui valide les heures sur place. Vous comparerez ensuite la facture de l'agence à ce relevé, et non à un souvenir.",
       "cas": [
         {
           "id": "TR-11",
