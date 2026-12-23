@@ -31,12 +31,15 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("../commissions", () => ({
   grilleDeLaLigne: vi.fn(async () => ({ grille: "v3", signeeAt: null })),
 }));
+vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../resiliation", () => ({
   PREFIXE_PALIER_REPRISE: "reprise:",
   enregistrerReprise: (...a: unknown[]) => d.reprise(...a),
 }));
 
 import { annulerCommission, reduireCommission } from "../ajustement";
+import { signalerErreurReseau } from "../signaler";
+import { prisma } from "@/lib/prisma";
 
 const FILLEUL = {
   id: "f1",
@@ -168,5 +171,15 @@ describe("suivreParrain annonce l'écriture faite sur la part du parrain", () =>
       throw new Error("boum");
     });
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("AU29 : trace non écrite", () => {
+  it("l'annulation réussit quand même, et l'échec de la trace est signalé", async () => {
+    d.parts = [];
+    const panne = new Error("journal indisponible");
+    vi.mocked(prisma.activityLog.create).mockRejectedValueOnce(panne);
+    expect(await annulerCommission("f1", "avoir total", null)).toMatchObject({ ok: true });
+    expect(signalerErreurReseau).toHaveBeenCalledWith("ajustement : trace non écrite", panne);
   });
 });

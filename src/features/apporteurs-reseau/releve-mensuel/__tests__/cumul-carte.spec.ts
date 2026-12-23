@@ -36,7 +36,7 @@ const facturee = (montantCents: number, emise: string | null, majAt = emise) => 
   majAt: new Date(`${majAt}T10:00:00Z`),
 });
 
-async function carte(commissions: Ligne[], avoirs: Ligne[] = []) {
+async function vue(commissions: Ligne[], avoirs: Ligne[] = []) {
   const somme = {
     periode: "2026-11",
     _count: { _all: 1 },
@@ -54,8 +54,10 @@ async function carte(commissions: Ligne[], avoirs: Ligne[] = []) {
       findMany: async (arg: { where: Ligne }) => avoirs.filter((l) => correspond(l, arg.where)),
     },
   });
-  return (await lireVueStatistiques(new Date("2026-12-05T10:00:00Z"))).cartes.cumulAnneeHtCents;
+  return lireVueStatistiques(new Date("2026-12-05T10:00:00Z"));
 }
+const carte = async (commissions: Ligne[], avoirs: Ligne[] = []) =>
+  (await vue(commissions, avoirs)).cartes.cumulAnneeHtCents;
 
 describe("carte : cumul de l'année", () => {
   it("résilié 1 000 en février et signé 500 ce mois-ci : 1 500", async () => {
@@ -80,5 +82,12 @@ describe("carte : cumul de l'année", () => {
         [avoir],
       ),
     ).toBe(80_000);
+  });
+});
+
+describe("série mensuelle : mois non préparé", () => {
+  it("une facture sans date d'émission est comptée à son mois de mise à jour (comme le cumul)", async () => {
+    const { serie } = await vue([facturee(100_000, null, "2026-02-10")]);
+    expect(serie.find((p) => p.periode === "2026-02")?.facturesHtCents).toBe(100_000);
   });
 });
