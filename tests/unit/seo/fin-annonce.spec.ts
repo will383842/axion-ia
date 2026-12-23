@@ -66,20 +66,25 @@ describe("notifierFinsDAnnonce", () => {
     expect(lister).not.toHaveBeenCalled();
     expect(r.envoyees).toEqual([]);
   });
-  it("une offre déjà notifiée n'est pas renvoyée (clé envoye:offre-fin:<slug>)", async () => {
+  it("une offre déjà notifiée n'est pas renvoyée (clé envoye:offre-fin:<slug>:<date de fin>)", async () => {
     const { args, envoyer, dejaEnvoye } = entree();
     dejaEnvoye.mockResolvedValue(true);
     await notifierFinsDAnnonce(args);
-    expect(dejaEnvoye).toHaveBeenCalledWith("envoye:offre-fin:expiree-hier");
-    expect(cleDejaEnvoye("x")).toBe("envoye:offre-fin:x");
+    expect(dejaEnvoye).toHaveBeenCalledWith("envoye:offre-fin:expiree-hier:2026-12-09");
     expect(envoyer).not.toHaveBeenCalled();
   });
   it("envoi non mis en file : le marqueur est retiré, rien n'est compté", async () => {
     const { args, envoyer, liberer } = entree();
     envoyer.mockResolvedValue(false);
     const r = await notifierFinsDAnnonce(args);
-    expect(liberer).toHaveBeenCalledWith("envoye:offre-fin:expiree-hier");
+    expect(liberer).toHaveBeenCalledWith("envoye:offre-fin:expiree-hier:2026-12-09");
     expect(r.envoyees).toEqual([]);
+  });
+});
+
+describe("offre prolongée", () => {
+  it("une nouvelle date de fin donne un nouveau marqueur : la seconde échéance est signalée", () => {
+    expect(cleDejaEnvoye("x", h(24))).not.toBe(cleDejaEnvoye("x", h(24 * 8)));
   });
 });
 

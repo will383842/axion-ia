@@ -21,7 +21,8 @@ export async function lireResumeEnrichis(
         NOT: { motif: { contains: ":probleme:" } },
       },
       orderBy: { date: "desc" },
-      take: 600,
+      // Une ligne par motif (sa dernière date) : un type importé il y a longtemps reste affiché.
+      distinct: ["motif"],
       select: { date: true, motif: true, nombre: true },
     });
     const parType = new Map<string, ResumeEnrichi>();

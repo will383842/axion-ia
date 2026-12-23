@@ -1963,7 +1963,7 @@ async function handleOffresFraicheur(): Promise<void> {
  * N2 — fin d'annonce (quotidien 08:30 UTC). Les offres ouvertes dont `validThrough`
  * est passée depuis moins de 48 h reçoivent un `URL_UPDATED` (la page reste en 200,
  * en noindex) : Google la relit et retire l'annonce. Un envoi par offre, marqueur
- * Redis `envoye:offre-fin:<slug>`. Éteint par défaut : `OFFRES_FIN_NOTIFIER_ENABLED=true`,
+ * Redis `envoye:offre-fin:<slug>:<date>`. Éteint par défaut : `OFFRES_FIN_NOTIFIER_ENABLED=true`,
  * et sans effet tant que `GOOGLE_INDEXING_API_ENABLED` n'est pas à true (aucun marqueur posé).
  */
 async function handleOffresFinAnnonce(): Promise<void> {

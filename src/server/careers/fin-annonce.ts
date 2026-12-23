@@ -11,8 +11,9 @@ import { SITE_URL } from "@/lib/seo";
 /** Fenêtre après l'échéance pendant laquelle l'envoi est tenté (48 h). */
 export const FENETRE_FIN_ANNONCE_MS = 48 * 3_600_000;
 
-export function cleDejaEnvoye(slug: string): string {
-  return `envoye:offre-fin:${slug}`;
+/** La date de fin entre dans la clé : une offre prolongée puis expirée à nouveau est re-signalée. */
+export function cleDejaEnvoye(slug: string, validThrough: Date): string {
+  return `envoye:offre-fin:${slug}:${validThrough.toISOString().slice(0, 10)}`;
 }
 
 export interface OffreAEcheance {
@@ -40,12 +41,12 @@ export async function notifierFinsDAnnonce(e: FinsDAnnonceEntree): Promise<{ env
     if (!o.validThrough) continue;
     const age = e.now.getTime() - o.validThrough.getTime();
     if (age < 0 || age > FENETRE_FIN_ANNONCE_MS) continue;
-    if (await e.dejaEnvoye(cleDejaEnvoye(o.slug))) continue;
+    if (await e.dejaEnvoye(cleDejaEnvoye(o.slug, o.validThrough))) continue;
     let parti = false;
     try {
       parti = await e.envoyer(`${SITE_URL}/fr/carrieres/${o.slug}`);
     } finally {
-      if (!parti) await e.liberer(cleDejaEnvoye(o.slug));
+      if (!parti) await e.liberer(cleDejaEnvoye(o.slug, o.validThrough));
     }
     if (parti) envoyees.push(o.slug);
   }
