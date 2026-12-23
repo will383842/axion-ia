@@ -578,7 +578,7 @@ export function CarteFranceGenerique({
                         strokeLinejoin="round"
                       />
                     </svg>
-                    <span className="text-center text-base leading-tight font-semibold break-words">
+                    <span className="cfu-om-nom text-center text-base leading-tight font-semibold break-words hyphens-auto">
                       {d.nom}
                     </span>
                   </>

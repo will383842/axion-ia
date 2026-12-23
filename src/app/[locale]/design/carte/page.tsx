@@ -70,7 +70,7 @@ const METROPOLE = REGIONS.filter((r) => r.type === "metropole");
 
 export default function DemoCartePage() {
   return (
-    <main className="bg-[var(--color-sand)] py-10" data-demo-carte="">
+    <div className="bg-[var(--color-sand)] py-10" data-demo-carte="">
       <div className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-8">
         <header>
           <h1 className="text-fg font-serif text-3xl">Carte de France de référence</h1>
@@ -122,6 +122,6 @@ export default function DemoCartePage() {
           </HubShell>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

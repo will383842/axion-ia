@@ -27,7 +27,7 @@ export const CSS_SCENE = `
 .cfu-tete{padding:20px 20px 4px}
 .cfu-infos{padding:4px 20px 20px}
 .cfu-om{padding:4px 20px 20px}
-.cfu-om li span{font-size:.8125rem;line-height:1.15}
+.cfu-om .cfu-om-nom{width:100%;font-size:1rem;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .cfu-infos>ul[aria-label]{margin-block:22px}
 .cfu .cfu-pied>ul{margin-top:16px}
 .cfu-infos:empty,.cfu-tete:empty{display:none}
