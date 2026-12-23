@@ -48,6 +48,7 @@ import {
   type Correction,
   type RoleChaine,
 } from "./roles/commun";
+import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import type { ExemplesRecents } from "./roles/exemples-recents";
@@ -725,6 +726,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
+      for (const url of collecte.desaccordsSansPaire ?? []) {
+        await journal("faits", `désaccord déclaré sans paire retrouvée : ${url.slice(0, 300)}`);
+      }
+    }
+    // Sources en désaccord (faits relus compris) : l'article part en relecture humaine.
+    const desaccord = faits.some((f) => f.enonce.startsWith(MARQUE_DESACCORD));
+    if (desaccord) {
+      fondNonCorrige = true;
+      await journal(etat, "sources en désaccord : relecture humaine obligatoire");
     }
     const entreeRedaction: EntreeRedaction = {
       brief: brief.brief,
@@ -864,6 +874,28 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           // vérificateur à passer) ; l'expert saute sa critique une fois, comme à la branche de tri.
           if (demandeur === "expert") sautCritique = true;
           else if (demandeur !== "redacteur") auPorte = true;
+          continue;
+        }
+        // Sources en désaccord : le vérificateur au plafond ne fait jamais perdre l'article.
+        if (
+          desaccord &&
+          demandeur === "verificateur" &&
+          reecritures >= MAX_REECRITURES &&
+          !estLotDeForme(aCorriger, demandeur)
+        ) {
+          for (const c of aCorriger) {
+            if (!avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)) {
+              avertissements.push({ ...c, demandeePar: demandeur });
+            }
+          }
+          await journal(
+            etat,
+            `sources en désaccord, plafond de réécritures atteint, à relire : ${aCorriger.map((c) => codeDeCorrection(c)).join(", ")}`,
+          );
+          article = articleMarqueNormalisee(article);
+          articleCourant = article;
+          aCorriger = [];
+          auPorte = true;
           continue;
         }
         marquerFond(aCorriger, demandeur);
@@ -1390,6 +1422,19 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       ) {
         noterAvertissements(tolerables);
         await journal("porte", "avertissement : plafond de réécritures atteint, à relire");
+        return deposer();
+      }
+      // Sources en désaccord : au plafond, les échecs de la porte sont listés, jamais un abandon.
+      if (desaccord && action.action === "abandonner" && action.code === "plafond_atteint") {
+        for (const c of sortie.criteres.filter((x) => x.etat === "echec")) {
+          avertissements.push({
+            section: sectionDePorte(c.section ?? "global"),
+            probleme: `${c.id} : ${c.raison}`.slice(0, 300),
+            attendu: "Défaut de la porte non corrigé : à lire avant toute publication",
+            demandeePar: "porte",
+          });
+        }
+        await journal("porte", "sources en désaccord, plafond atteint : à relire");
         return deposer();
       }
       switch (action.action) {

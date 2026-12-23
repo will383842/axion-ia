@@ -79,7 +79,11 @@ import {
 } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
 import { agregerBadges, type BadgeTone as BadgeToneRollup } from "./badge-rollup";
-import { badgeApporteurs, type ApporteursNavCountsProp } from "./badges-apporteurs";
+import {
+  badgeApporteurs,
+  libelleElementsATraiter,
+  type ApporteursNavCountsProp,
+} from "./badges-apporteurs";
 import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
 import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
 import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
@@ -873,7 +877,7 @@ export function AdminSidebarNav({
         >
           <Link
             href={accountHref ?? "#"}
-            aria-label="Tableau de bord Axion-IA"
+            aria-label="Tableau de bord Axion-IA.com"
             className={cn(
               "flex items-center gap-[var(--space-admin-4)] rounded-[var(--radius-admin-md)]",
               "transition-opacity hover:opacity-90",
@@ -897,7 +901,7 @@ export function AdminSidebarNav({
                     de l'autre console — alignement demandé par Will le
                     2026-08-26. Elle pesait 16 px ici. */}
                 <span className="text-[length:var(--text-admin-md)] font-bold tracking-tight text-[color:var(--color-admin-rail-fg)]">
-                  Axion-IA
+                  Axion-IA.com
                 </span>
                 <span className="mt-[3px] text-[length:var(--text-admin-xs)] font-medium tracking-wide text-[color:var(--color-admin-rail-fg-muted)] uppercase">
                   Console admin
@@ -1280,7 +1284,7 @@ export function AdminSidebarNav({
                                 ? "var(--color-admin-rail-badge-danger)"
                                 : "var(--color-admin-rail-badge-warn)",
                           }}
-                          aria-label={`${closedBadge.count} éléments à traiter dans cet onglet`}
+                          aria-label={`${libelleElementsATraiter(closedBadge.count)} dans cet onglet`}
                         >
                           {closedBadge.count > 99 ? "99+" : closedBadge.count}
                         </span>
@@ -1359,7 +1363,7 @@ export function AdminSidebarNav({
                                             ? "var(--color-admin-rail-badge-danger)"
                                             : "var(--color-admin-rail-badge-warn)",
                                       }}
-                                      aria-label={`${b.count} éléments à traiter dans cette section`}
+                                      aria-label={`${libelleElementsATraiter(b.count)} dans cette section`}
                                     >
                                       {b.count > 99 ? "99+" : b.count}
                                     </span>

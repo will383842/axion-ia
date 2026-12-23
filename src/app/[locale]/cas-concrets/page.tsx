@@ -43,9 +43,9 @@ import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { PORTEES } from "@/lib/reviews/portees";
 // ISR public — la page est purement statique côté serveur, le filtre joue
 // uniquement côté client (cf. CaseStudiesFilteredGrid). Cache CDN-friendly :
-// `Cache-Control: public, max-age=..., s-maxage=86400, must-revalidate`.
-// Audit Edge 2026-05-15 AGENT 5 §5.7.
-export const revalidate = 86400;
+// `Cache-Control: public, max-age=..., s-maxage=..., must-revalidate`.
+// Audit Edge 2026-05-15 AGENT 5 §5.7. Une heure : le hub suit les vagues ouvertes en base.
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -91,11 +91,12 @@ export default async function CaseStudiesListing({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale === "fr" && casConcretsAllumes()) {
     setRequestLocale(locale);
-    const [{ donneesHub }, { HubCasConcrets }] = await Promise.all([
+    const [{ donneesHub }, { HubCasConcrets }, { etatEffectif }] = await Promise.all([
       import("./_v2027/donnees"),
       import("./_v2027/Hub"),
+      import("@/lib/cas-concrets/etat-effectif"),
     ]);
-    const donnees = donneesHub({}, 1);
+    const donnees = donneesHub({}, 1, await etatEffectif());
     if (!donnees) notFound();
     return <HubCasConcrets {...donnees} />;
   }
@@ -139,19 +140,12 @@ export default async function CaseStudiesListing({ params }: Props) {
     { href: "/cas-concrets", label: isFr ? "Cas concrets" : "Case studies" },
   ];
 
-  // ImageObject @graph — construit DEPUIS le manifeste SSOT
-  // `@/lib/seo/page-images` (`PAGE_IMAGES_MANIFEST["/cas-concrets"]`). Le MÊME
-  // manifeste alimente le JSON-LD ImageObject ET le sitemap images → aucune
-  // divergence possible (avant : arrays inline + sitemap figé qui avaient dérivé).
-  // Photos « proof social » : équipe + portrait fondateur, pour Google Images +
-  // AI Overviews sur « cas clients IA », « références entreprise IA Axion-IA.com ».
+  // ImageObject @graph — construit DEPUIS le manifeste `@/lib/seo/page-images`, qui alimente aussi
+  // le plan des images. L'entrée « /cas-concrets » ne déclare aucune image : la valeur est `null`.
   const casConcretsImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/cas-concrets" });
 
-  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et
-  // du `primaryImageOfPage` (photo équipe représentative). La page /cas-concrets
-  // est un listing (index des cas clients) → CollectionPage. Nœud AJOUTÉ lors de
-  // la centralisation images SSOT (2026-07-01) : la page n'avait pas encore de
-  // nœud WebPage/CollectionPage porteur du primaryImageOfPage.
+  // CollectionPage JSON-LD — porteur VALIDE du `speakable` (h1/h2 + réponses) et, si le manifeste
+  // en déclare un jour, du `primaryImageOfPage`.
   const collectionPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: "/cas-concrets",
@@ -360,8 +354,8 @@ export default async function CaseStudiesListing({ params }: Props) {
             src="/illustrations/cas-concrets-mid-1.avif"
             caption={
               isFr
-                ? "Collection éditoriale d'objets opérationnels — chaque cas, sa preuve"
-                : "Editorial collection of operational objects — each case, its proof"
+                ? "Collection éditoriale d'objets opérationnels"
+                : "Editorial collection of operational objects"
             }
             alt={
               isFr

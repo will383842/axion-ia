@@ -29,7 +29,11 @@ import {
 } from "@/lib/equipe/console/schemas";
 import { cheminsFichesDeCategorie, cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import {
+  publierFicheEquipe,
+  signalerFicheAuxMoteurs,
+  type StatutMoteurs,
+} from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -451,7 +455,7 @@ export async function modifierCollaborateur(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string }>> {
+): Promise<ResultatAction<{ slug: string; version?: string | undefined }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -664,7 +668,12 @@ export async function modifierCollaborateur(
           ]),
         ];
       }
-      return { ok: true as const, slug };
+      // La version écrite par CE geste : la mise en ligne qui suit refuse toute autre.
+      const ecrite = await tx.teamMember.findUnique({
+        where: { id: actuel.id },
+        select: { updatedAt: true },
+      });
+      return { ok: true as const, slug, version: ecrite?.updatedAt?.toISOString() };
     });
     if (res.ok) {
       // Ancienne adresse d'abord (elle redirige désormais), puis la nouvelle.
@@ -710,6 +719,17 @@ export type LienRetraitStatut =
   | "email_page_en_ligne"
   | "email_page_en_ligne_echec";
 
+/** Ce que l'écran dit d'une mise en ligne réussie. */
+export type BilanMiseEnLigne = {
+  slug: string;
+  lienRetrait: LienRetraitStatut;
+  moteurs: StatutMoteurs;
+  annonceEteinte: boolean;
+  avis: string[];
+  adresseCorrigee: boolean;
+  planDuSite: boolean;
+};
+
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
   return r.raison === "envoi" ? "echec_envoi" : r.raison;
@@ -719,7 +739,11 @@ export async function publierCollaborateur(
   id: unknown,
   /** « Publier quand même » (RED-4i) : revérifié dans `publierFicheEquipe`, jamais cru sur parole. */
   force?: unknown,
-): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
+  /** Adresse de la photo affichée à l'administrateur : la validation de la page vaut alors pour elle. */
+  photoVue?: unknown,
+  /** Version de la fiche affichée à l'administrateur (`updatedAt`). */
+  version?: unknown,
+): Promise<ResultatAction<BilanMiseEnLigne>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -732,12 +756,23 @@ export async function publierCollaborateur(
   const res = await publierFicheEquipe(idOk.data, {
     type: "admin",
     userId: admin.userId,
+    photoVue: typeof photoVue === "string" ? photoVue : undefined,
+    versionAttendue:
+      typeof version === "string" && !Number.isNaN(Date.parse(version)) ? version : undefined,
     force:
       forceLu && typeof forceLu.examenId === "string" && typeof forceLu.motif === "string"
         ? { examenId: forceLu.examenId, motif: forceLu.motif }
         : undefined,
   });
   if (!res.ok) return res;
+  const bilan = {
+    slug: res.slug,
+    moteurs: res.moteurs,
+    annonceEteinte: res.annonceEteinte,
+    avis: res.avis,
+    adresseCorrigee: res.adresseCorrigee,
+    planDuSite: res.planDuSite,
+  };
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
   // Fiche d'apporteur et « Ma page » v2 allumée : l'e-mail « Votre page est en ligne » (PUB-1b), un seul par mise en
@@ -745,7 +780,7 @@ export async function publierCollaborateur(
   if (res.apporteurReseauId !== null && (await maPageV2Active())) {
     return {
       ok: true as const,
-      slug: res.slug,
+      ...bilan,
       lienRetrait: await mettrePageEnLigneEnFile({
         apporteurId: res.apporteurReseauId,
         memberId: res.memberId,
@@ -755,7 +790,7 @@ export async function publierCollaborateur(
     };
   }
   const lien = await remettreLienRetrait(idOk.data);
-  return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
+  return { ok: true as const, ...bilan, lienRetrait: statutLienRetrait(lien) };
 }
 
 /** Jamais d'exception : la page est déjà en ligne. */

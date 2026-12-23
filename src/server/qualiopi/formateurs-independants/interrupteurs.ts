@@ -163,7 +163,9 @@ export function estCleProtegee(key: string): boolean {
   const k = key.toLowerCase();
   // `signature.` : les interrupteurs du socle de signature (S6a, en fin de module).
   // `textes_valides.` : le registre « texte validé » (FAC-1), écrit par son acte seul.
+  // `cas_concrets.` : ouvertures de vagues (jamais modifiées ni supprimées), bouton et contrôle.
   return (
+    k.startsWith("cas_concrets.") ||
     k.startsWith(PREFIXE_CLES_FORMATEURS) ||
     k.startsWith("signature.") ||
     k.startsWith("textes_valides.")
