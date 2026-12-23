@@ -95,6 +95,12 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 | « La prod sert déjà … » (commit identique)  | sauté                 | redéploie                                 |
 | « La prod sert déjà … » (prod plus récente) | sauté                 | sauté, sauf `-f forcer=true`              |
 
+Avant de rejouer ou de relancer :
+
+- Rejouer le run d'une fusion déjà servie (« identical ») ne purge pas, ne réchauffe pas et n'annonce rien : seul un lancement manuel répare.
+- Ne jamais rejouer un run d'avant la fusion de la PR #4572 (ancien workflow, sans l'étape `garde`).
+- Un worker non parti après une attente expirée (« Coolify toujours occupé après 20 min ») se relance à la main : « Redeploy » du worker dans Coolify, quand aucun autre déploiement n'y tourne.
+
 ```bash
 gh workflow run deploy-coolify.yml --ref main
 # OU

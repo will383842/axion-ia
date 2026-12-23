@@ -32,7 +32,8 @@ const SIMULES: Record<string, string> = {
 esac
 [ -n "$FAUSSE_PROD" ] && printf 'x-axion-build-sha: %s\\r\\n' "$FAUSSE_PROD"
 exit 0`,
-  gh: `case "$2" in
+  gh: `echo "$*" >> "$TRACE_GH"
+case "$2" in
   */compare/*) [ -n "$FAUX_STATUT" ] || exit 1; echo "$FAUX_STATUT" ;;
   */commits/*) echo "complet-prod" ;;
   */git/trees/complet-prod:*) echo "m1" ;;
@@ -47,6 +48,14 @@ afterEach(() => {
   for (const d of dossiers.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
+/** Les appels attendus au caractère près : sens de la comparaison, image source et cible. */
+const COMPARAISON = "api repos/o/r/compare/abcdef0123456789...1234567 --jq .status";
+const RETAG =
+  "buildx imagetools create -t ghcr.io/o/axion-ia:latest ghcr.io/o/axion-ia:sha-abcdef0";
+
+const lignes = (f: string) =>
+  existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean) : [];
+
 interface Cas {
   lancement: "push" | "relance" | "manuel";
   prod?: string;
@@ -56,16 +65,22 @@ interface Cas {
   ref?: string;
 }
 
-function garde(c: Cas) {
+function simuler() {
   const d = mkdtempSync(join(tmpdir(), "garde-"));
   dossiers.push(d);
   for (const [nom, corps] of Object.entries(SIMULES)) {
     writeFileSync(join(d, nom), `#!/bin/bash\n${corps}\n`);
     chmodSync(join(d, nom), 0o755);
   }
+  return d;
+}
+
+function garde(c: Cas) {
+  const d = simuler();
   const sortie = join(d, "sortie");
   const resume = join(d, "resume");
   const trace = join(d, "trace-docker");
+  const traceGh = join(d, "trace-gh");
   writeFileSync(sortie, "");
   writeFileSync(resume, "");
   const r = spawnSync("bash", ["-c", script("Garde avant mise en ligne")], {
@@ -90,13 +105,19 @@ function garde(c: Cas) {
       FAUX_STATUT: c.statut ?? "behind",
       FAUSSES_MIGRATIONS: c.migrations ?? "",
       TRACE_DOCKER: trace,
+      TRACE_GH: traceGh,
     },
     encoding: "utf8",
   });
+  const comparaisons = lignes(traceGh).filter((l) => l.includes("/compare/"));
+  for (const appel of comparaisons) expect(appel).toBe(COMPARAISON);
+  const creations = lignes(trace).filter((l) => l.includes("imagetools create"));
+  if (creations.length > 0) expect(creations).toEqual([RETAG]);
   return {
     code: r.status,
     saute: readFileSync(sortie, "utf8").includes("saute=true"),
-    retague: existsSync(trace) && readFileSync(trace, "utf8").includes("imagetools create"),
+    retague: creations.length > 0,
+    compare: comparaisons.length > 0,
     resume: readFileSync(resume, "utf8"),
   };
 }
@@ -107,7 +128,7 @@ const BLOQUE = { code: 1, saute: false, retague: false };
 
 describe("garde · cas ordinaire", () => {
   it.each(["push", "relance", "manuel"] as const)("%s : prod plus ancienne, on part", (l) => {
-    expect(garde({ lancement: l })).toMatchObject(PART);
+    expect(garde({ lancement: l })).toMatchObject({ ...PART, compare: true });
   });
 });
 
@@ -155,6 +176,18 @@ describe("garde · commit déjà servi ou plus ancien", () => {
     expect(garde({ lancement: "manuel", ref, forcer: true })).toMatchObject({ retague: false });
     expect(garde({ lancement: "manuel", ref, statut: "ahead", forcer: true })).toMatchObject(PART);
   });
+
+  it("hors main, `forcer` : prod muette, `latest` est retagué (sinon l'image en panne repart)", () => {
+    const ref = "refs/tags/v1";
+    expect(garde({ lancement: "manuel", ref, prod: "", forcer: true })).toMatchObject(PART);
+    expect(garde({ lancement: "manuel", ref, prod: "" })).toMatchObject({ retague: false });
+  });
+
+  it("hors main, `forcer` : comparaison illisible, `latest` est retagué", () => {
+    const ref = "refs/tags/v1";
+    expect(garde({ lancement: "manuel", ref, statut: "", forcer: true })).toMatchObject(PART);
+    expect(garde({ lancement: "manuel", ref, statut: "" })).toMatchObject({ retague: false });
+  });
 });
 
 describe("garde · une seule migration, prod lisible", () => {
@@ -165,6 +198,37 @@ describe("garde · une seule migration, prod lisible", () => {
 
   it("manuel : déblocage documenté, inchangé", () => {
     expect(garde({ lancement: "manuel", migrations: "m2 m3" })).toMatchObject(PART);
+  });
+});
+
+describe("worker · un lot plus récent est-il en ligne ?", () => {
+  function perime(statut: string) {
+    const d = simuler();
+    const sortie = join(d, "sortie");
+    const traceGh = join(d, "trace-gh");
+    writeFileSync(sortie, "");
+    const r = spawnSync("bash", ["-c", script("Un lot plus récent est-il déjà en ligne ?")], {
+      env: {
+        ...process.env,
+        PATH: `${d}:${process.env.PATH}`,
+        SHA: "abcdef0123456789",
+        REPO: "o/r",
+        GH_TOKEN: "faux",
+        GITHUB_OUTPUT: sortie,
+        FAUSSE_PROD: "1234567",
+        FAUX_STATUT: statut,
+        TRACE_GH: traceGh,
+      },
+      encoding: "utf8",
+    });
+    expect(r.status).toBe(0);
+    expect(lignes(traceGh)).toEqual([COMPARAISON]);
+    return readFileSync(sortie, "utf8").includes("saute=true");
+  }
+
+  it("compare `SHA...prod` : `ahead` = la prod est plus récente, worker sauté", () => {
+    expect(perime("ahead")).toBe(true);
+    expect(perime("behind")).toBe(false);
   });
 });
 

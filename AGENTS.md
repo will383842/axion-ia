@@ -301,7 +301,7 @@ code serveur, 29 fichiers, aucune route nouvelle.
 **Règles de Will, tenues par `precheck` puis par l'étape `garde` du job `deploy`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts` et `garde-avant-mise-en-ligne.spec.ts`) :
 
 - **Un seul POST Coolify à la fois** : `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` (`queue: max`, jamais annulé). Un passage planifié ou une relance est SAUTÉ si un run plus ancien est en cours (hors run dont le job `deploy` du site est terminé). Une fusion (`push`) passe : son build tourne pendant la mise en ligne en cours, son job `deploy` attend.
-- **Un build en cours n'est jamais tué** : groupe `build-*` avec `cancel-in-progress: false`, sans `queue: max` (seul le build en attente le plus récent est gardé).
+- **Un build en cours n'est jamais tué** : groupe `build-*` avec `cancel-in-progress: false`, sans `queue: max` (seul le dernier build ARRIVÉ en attente dans le groupe est gardé). Le lancement manuel a son groupe (suffixe `-manuel`) : une fusion ne l'évince pas.
 - **`latest` n'est posé qu'à l'étape `garde`**, jamais au build. Cette étape, en série, lit la prod, saute le lot si elle sert déjà ce commit ou un plus récent, contrôle les migrations, puis retague `latest` sur `sha-<7 car>`. Lot sauté : pas de POST, de purge, de `warm`, d'`indexnow` ni de worker. `content-gen-seed.yml` part quand même (il lit la conclusion du job `deploy`) : sans effet nuisible, les seeds sont rejouables.
 - **Aucune fusion perdue** : le job `relance` relance un passage (`relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé (pas après un retour arrière forcé).
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.

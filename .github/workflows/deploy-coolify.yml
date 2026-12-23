@@ -102,8 +102,10 @@ permissions:
 # pushes rapprochés en un seul deploy SANS rouvrir le P0-01 :
 #   - job `build`  → groupe `build-*`, cancel-in-progress: FALSE, sans `queue: max`
 #     (2026-12-22). Un build en cours n'est JAMAIS tué ; GitHub ne garde qu'UN build en
-#     attente, le plus récent (l'ancien est annulé : `main` est linéaire, le suivant
-#     l'emporte). Le build ne touche jamais Coolify et ne pousse pas `latest`.
+#     attente par groupe, le dernier ARRIVÉ (le précédent est annulé ; entre fusions,
+#     `main` est linéaire, le suivant l'emporte). Le lancement MANUEL a son groupe à part
+#     (suffixe `-manuel`) : une fusion ne l'évince pas. Le build ne touche jamais Coolify
+#     et ne pousse pas `latest`.
 #   - jobs `deploy` ET `deploy_worker` → même groupe `deploy-coolify`, cancel-in-progress: FALSE.
 #     Les deux seuls jobs qui POSTent Coolify sont SÉRIALISÉS (un POST à la fois, jamais
 #     annulé en cours) → P0-01 toujours prévenu. Le build du passage suivant, lui, tourne
@@ -260,11 +262,11 @@ jobs:
     name: Build & push image to GHCR
     needs: precheck
     if: needs.precheck.outputs.go == 'true'
-    # Concurrence build-only : un seul build à la fois, jamais tué en cours. Sans `queue: max`
-    # (volontaire) : seul le build en attente le plus récent est gardé (cf. bloc
-    # « concurrence SCINDÉE » en tête de fichier).
+    # Concurrence build-only : un seul build à la fois par groupe, jamais tué en cours. Sans
+    # `queue: max` (volontaire) : seul le dernier build ARRIVÉ en attente est gardé (cf. bloc
+    # « concurrence SCINDÉE » en tête de fichier). Groupe à part pour le lancement manuel.
     concurrency:
-      group: build-${{ github.workflow }}-${{ github.ref }}
+      group: build-${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.relance != true) && '-manuel' || '' }}
       cancel-in-progress: false
     # Audit deploy-unstuck 2026-05-18 : streak 12+ deploys ratés depuis fea4b2e
     # (last green 2026-05-17 13:40 UTC) avec pattern OOM-kill silencieux à ~38 min
@@ -739,10 +741,13 @@ jobs:
           fi
           # (iv) `latest` = l'image de CE commit, posée en série juste avant l'envoi à Coolify.
           # Hors `main`, `latest` ne bouge pas (comme l'ancien `enable={{is_default_branch}}`).
-          # Exception : retour arrière forcé (commit ancêtre de la prod) lancé depuis une étiquette,
-          # sans quoi Coolify retirerait l'image déjà en ligne.
+          # Exception : retour arrière forcé lancé depuis une étiquette (commit ancêtre de la prod, ou
+          # `statut` vide : prod muette ou comparaison illisible), sans quoi Coolify redéploierait
+          # l'image déjà en ligne, celle qui est en panne.
           retour_force=false
-          if [ "${manuel}" = "true" ] && [ "${FORCER}" = "true" ] && [ "${statut}" = "ahead" ]; then retour_force=true; fi
+          if [ "${manuel}" = "true" ] && [ "${FORCER}" = "true" ]; then
+            case "${statut}" in ahead|"") retour_force=true ;; esac
+          fi
           if [ "${REF}" != "refs/heads/main" ] && [ "${retour_force}" != "true" ]; then
             echo "::warning::${REF} n'est pas main : \`latest\` n'est pas retagué."
             exit 0
