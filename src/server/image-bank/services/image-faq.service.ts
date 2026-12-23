@@ -90,10 +90,10 @@ export function buildImageFaqItems(args: {
 
   if (droitsReserves) {
     const image = args.objetReserve === "image";
-    // Image réservée : une réponse de fiche qui annonce une licence libre ou une réutilisation
+    // Image réservée ou logo : une réponse de fiche qui annonce une licence libre ou une réutilisation
     // serait fausse, on ne la reprend pas.
     const base = (faqFiche ?? [])
-      .filter((q) => !image || !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      .filter((q) => !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
       .map((q) => ({ question: q.question, answer: q.reponse }));
     const objetFr = image ? "cette image" : "ce logo";
     const objetEn = image ? "this image" : "this logo";
