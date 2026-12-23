@@ -47,6 +47,7 @@ import {
   type IntentionRecherche,
   type ResultatFileMaj,
 } from "./file-maj-articles";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../encadrement-donnees";
 
 /** Plafond de coût d'UNE réécriture (job porteur). Le plafond du jour est réglé par l'env. */
 export const PLAFOND_PORTEUR_MAJ_USD = 3;
@@ -183,11 +184,13 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
       "(aucune preuve disponible : hors faits juridiques fournis ci-dessus, écris tout le texte sans aucun chiffre)",
     );
   } else {
-    for (const p of dossier.preuves) {
-      lignes.push(
-        `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
-      );
-    }
+    const liste = dossier.preuves
+      .map(
+        (p) =>
+          `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
+      )
+      .join("\n");
+    lignes.push(encadrerDonnees("dossier-de-preuves", liste), CONSIGNE_DONNEES);
   }
   return `${lignes.join("\n")}\n`;
 }

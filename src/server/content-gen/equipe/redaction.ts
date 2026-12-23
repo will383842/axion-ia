@@ -21,6 +21,7 @@ import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { compterH2, PLANCHER_MOTS_RELECTURE } from "../quality/barrieres-publication";
 import { computeReadabilityFr } from "../quality/readability";
 import { detecterTutoiement } from "../quality/vouvoiement";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../encadrement-donnees";
 
 /** Plan minimal : un `Plan` validé (PR 5) convient, de même que le plan issu du générateur. */
 export interface PlanRedaction {
@@ -73,18 +74,22 @@ export function consigneRedactionEquipe(
   const preuvesPlan = (ctx.plan?.sections ?? []).filter((x) => x.preuve);
   if (preuvesPlan.length > 0) {
     lignes.push("", "### Preuves prévues par section");
-    for (const x of preuvesPlan) lignes.push(`- ${esc(x.h2)} : ${esc(x.preuve)}`);
+    const parSection = preuvesPlan.map((x) => `- ${esc(x.h2)} : ${esc(x.preuve)}`).join("\n");
+    lignes.push(encadrerDonnees("preuves-par-section", parSection));
   }
   lignes.push("", "### Dossier de preuves");
   if (preuves.length === 0) {
     lignes.push("(aucune preuve disponible : écris tout le texte sans aucun chiffre)");
   } else {
-    for (const p of preuves) {
-      lignes.push(
-        `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
-      );
-    }
+    const liste = preuves
+      .map(
+        (p) =>
+          `- ${esc(p.affirmation)}${p.chiffre ? ` — ${esc(`chiffre : ${p.chiffre}`)}` : ""} (${esc(p.url)})`,
+      )
+      .join("\n");
+    lignes.push(encadrerDonnees("dossier-de-preuves", liste));
   }
+  if (preuvesPlan.length > 0 || preuves.length > 0) lignes.push(CONSIGNE_DONNEES);
   return `${lignes.join("\n")}\n`;
 }
 

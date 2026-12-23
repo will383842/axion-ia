@@ -2,7 +2,7 @@
 //
 // Ordre de Williams du 08/11/2026 : plus aucun montant au public, sauf la Journée IA
 // (1 490 € HT). Pour toute autre offre, le chatbot et les contenus générés disent « sur
-// devis, parlons-en lors d'un premier échange gratuit et sans engagement ».
+// devis, après un échange » (formule unique du Guide de conviction, AUD-L37).
 //
 // La garde centrale (`src/content/__tests__/prix-publics-masques.spec.ts`) verrouille
 // l'interrupteur et les jetons `{{price:…}}`. Celle-ci verrouille ce qui passe AUTOUR :
@@ -31,6 +31,7 @@ import { verifyOutput } from "@/server/chatbot/security/output-guard";
 import { chatbotTools } from "@/server/chatbot/tools/registry";
 import { gatherKbFactSources } from "@/server/chatbot/ingestion/seed-sources";
 import { injectBrandVoiceForType } from "@/server/content-gen/brand/brand-voice";
+import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 
 const RACINE = process.cwd();
@@ -58,7 +59,7 @@ const tenant: ResolvedTenant = {
 
 /** La consigne que le chatbot et les rédacteurs doivent recevoir. */
 function porteLaConsigneSurDevis(prompt: string): boolean {
-  return /sur devis/i.test(prompt) && /premier échange gratuit et sans engagement/i.test(prompt);
+  return prompt.includes(`« ${FORMULE_SUR_DEVIS} »`);
 }
 
 describe("R7 — chatbot : prompt système", () => {
@@ -79,7 +80,7 @@ describe("R7 — chatbot : prompt système", () => {
       expect(prompt.match(JETON_AUTRE_OFFRE) ?? []).toEqual([]);
     });
 
-    it(`${nom} : impose « sur devis » et le premier échange gratuit et sans engagement`, () => {
+    it(`${nom} : impose la formule « sur devis, après un échange »`, () => {
       expect(porteLaConsigneSurDevis(prompt)).toBe(true);
     });
   }

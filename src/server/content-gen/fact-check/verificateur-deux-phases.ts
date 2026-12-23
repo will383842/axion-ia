@@ -31,6 +31,7 @@ import {
   type AppelMessages,
   type ReponseMessages,
 } from "../clients/claude-search";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../encadrement-donnees";
 
 export const PLAFOND_RECHERCHES_ARTICLE = 6;
 /** Part des 6 recherches laissée à la phase A (le reste sert la phase B). */
@@ -409,7 +410,8 @@ const SYSTEME_B = `Tu fais la vérification finale d'un article rédigé. Pour C
 3. sinon, la phrase est à retirer.
 Réponds UNIQUEMENT par un tableau JSON :
 [{"id": 1, "statut": "confirmee" | "a_retirer", "preuve": 2 ou null, "url": "https://..." ou null, "note": "une phrase"}]
-En cas de doute, choisis TOUJOURS "a_retirer". Ne cite jamais une URL que tu n'as pas lue. Aucune prose hors du tableau JSON.`;
+En cas de doute, choisis TOUJOURS "a_retirer". Ne cite jamais une URL que tu n'as pas lue. Aucune prose hors du tableau JSON.
+${CONSIGNE_DONNEES}`;
 
 export async function verifierTexteFinal(
   args: {
@@ -438,7 +440,7 @@ export async function verifierTexteFinal(
         .join("\n")
     : "(dossier vide)";
   const user =
-    `Dossier de preuves :\n${dossierTexte}\n\nPhrases à vérifier :\n` +
+    `Dossier de preuves :\n${encadrerDonnees("dossier-de-preuves", dossierTexte)}\n\nPhrases à vérifier :\n` +
     aVerifier.map((p, i) => `Phrase ${i + 1} : « ${p} »`).join("\n");
 
   const r = await appelerAvecReservation(

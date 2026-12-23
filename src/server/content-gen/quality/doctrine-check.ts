@@ -23,6 +23,7 @@ import {
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
 import { financementPublicCitable } from "@/server/qualiopi/config/financing";
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
 
 export interface DoctrineCheckResult {
   readonly passed: boolean;
@@ -297,7 +298,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",
-      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement ».`,
+      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « ${FORMULE_SUR_DEVIS} ».`,
       occurrences: 1,
     });
   }

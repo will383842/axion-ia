@@ -9,9 +9,13 @@
  * Journée IA dans un contenu à publier.
  */
 
-/** Formule à écrire à la place d'un prix, pour toute offre autre que la Journée IA. */
-export const FORMULE_SUR_DEVIS =
-  "sur devis, parlons-en lors d'un premier échange gratuit et sans engagement";
+/**
+ * Formule à écrire à la place d'un prix, pour toute offre autre que la Journée IA.
+ * C'est celle du Guide de conviction (`guide-conviction.ts`). Elle ne peut pas être importée de
+ * là-bas (ce module-là importe déjà celui-ci) : `__tests__/formule-sur-devis.spec.ts` échoue si
+ * les deux divergent.
+ */
+export const FORMULE_SUR_DEVIS = "sur devis, après un échange";
 
 /** Jeton (résolu au rendu depuis `pricing.ts`) du seul montant citable : la Journée IA. */
 export const JETON_PRIX_JOURNEE_IA = "{{price:journee-ia|flat}}";

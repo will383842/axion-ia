@@ -17,6 +17,7 @@ import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { runV7Phase8Pipeline, type V7Phase8GeneratorConfig } from "./v7-phase8-shared";
 import { INTERVENTION_TIERS, getTierById, formatPricePublic } from "@/content/pricing";
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
 
 // Libellé prix de la formation d'une journée pour les CTA, dérivé de la SSOT (pricing.ts).
 // R7 (08/11/2026) : passe par l'interrupteur des prix publics → « Sur devis » tant que
@@ -85,7 +86,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « ${FORMULE_SUR_DEVIS} » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
   "",

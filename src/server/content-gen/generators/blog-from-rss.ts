@@ -63,6 +63,7 @@ import {
   retirerResidusMarkdownCorps,
 } from "./blog-from-rss-porte";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../encadrement-donnees";
 import { logStep } from "../shared/generation-log";
 import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -246,23 +247,24 @@ export const blogFromRssGenerator: Generator = {
     // Bloc actualité source RSS : le nom de la source, sa date et son lien sont fournis pour être
     // NOMMÉS et LIÉS dans le texte (GEO-C). Nommer n'est pas copier : le garde-fou Jaccard reste.
     const datePublicationFr = formaterDateFr(input.rssItemPublishedAt);
+    // Tout ce qui vient du flux (titre, nom, lien, résumé) est une DONNÉE, jamais une consigne.
+    const blocSource = [
+      input.rssSourceName
+        ? `Source (à nommer une fois) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
+        : "",
+      datePublicationFr ? `Date de publication de la source : ${datePublicationFr}` : "",
+      input.rssItemLink
+        ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
+        : "",
+      input.rssItemSummary
+        ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
     const rssSection =
       input.rssSourceName || input.rssItemSummary
-        ? [
-            `## Actualité à RÉ-ÉCRIRE (bloc source)`,
-            input.rssSourceName
-              ? `Source (à nommer une fois) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
-              : "",
-            datePublicationFr ? `Date de publication de la source : ${datePublicationFr}` : "",
-            input.rssItemLink
-              ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
-              : "",
-            input.rssItemSummary
-              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
-              : "",
-          ]
-            .filter(Boolean)
-            .join("\n")
+        ? `## Actualité à RÉ-ÉCRIRE (bloc source)\n${encadrerDonnees("actualite-rss", blocSource)}`
         : "";
 
     // 2. Quality loop
@@ -303,7 +305,8 @@ export const blogFromRssGenerator: Generator = {
       const consignePorte = porteQualiteActive()
         ? `\n${CONSIGNE_APPORTS_ACTUALITE}\nLe corps commence par un paragraphe <p> de 25 à 50 mots qui répond directement au titre (jamais une accroche de 2 ou 3 mots). Aucun Markdown (\`**\`, \`#\`) : uniquement du HTML.`
         : "";
-      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
+      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet ci-dessous.
+${encadrerDonnees("titre-actualite", safeTopic)}
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 ${rssSection ? `\n${rssSection}\n` : ""}
@@ -325,9 +328,8 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
         input.templateOverride,
         "blog_from_rss",
       );
-      lastPromptHash = hashPrompt(
-        effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
-      );
+      const systemPrompt = `${effectiveSystem}${getIntentPromptAddendum(input.targetSearchIntent)}\n\n${CONSIGNE_DONNEES}`;
+      lastPromptHash = hashPrompt(systemPrompt + userPrompt);
 
       const llmResult = await generateAvecRelance(
         routerGenerate,
@@ -336,7 +338,7 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
           contentType: "blog_from_rss",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
+          systemPrompt,
           userPrompt,
           // 5 questions de FAQ : un budget trop court tronque le JSON.
           maxTokens:
