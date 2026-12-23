@@ -1,5 +1,5 @@
 // Hub /fr/equipe à 390 px : aucun défilement horizontal, et la grille .om-g de la carte sur 2 colonnes.
-// Aucune donnée semée : un semis dans ce fichier a fait échouer `equipe-publication` (même base) et la page
+// Aucune donnée semée : un semis dans ce fichier a fait échouer `console-publication` (même base) et la page
 // du hub est mise en cache, donc ne montre pas une fiche semée après le démarrage. La carte n'est tracée qu'avec
 // au moins une fiche publiée : sans elle (base de CI vide) il n'y a pas de grille à mesurer. La règle des
 // 2 colonnes et la présence des cinq encarts sont verrouillées par les tests unitaires de la carte et de la feuille.
