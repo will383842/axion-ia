@@ -18,6 +18,16 @@ import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
+/** Le nom technique (clé ou variable) reste disponible, replié. */
+function DetailTechnique({ nom }: { nom: string }) {
+  return (
+    <details className="text-[length:var(--text-admin-sm)]">
+      <summary className="cursor-pointer">Détail technique</summary>
+      <code>{nom}</code>
+    </details>
+  );
+}
+
 export default async function InterrupteursApporteursPage({
   params,
 }: {
@@ -78,7 +88,7 @@ export default async function InterrupteursApporteursPage({
                   <span>Rien ne le lit encore : l&apos;allumer ne change rien.</span>
                 ) : null}
                 {i.risque ? <span>{MESSAGE_RISQUE[i.risque]}</span> : null}
-                <code>{i.cle}</code>
+                <DetailTechnique nom={i.cle} />
                 <BasculeInterrupteurEquipe
                   cle={i.cle}
                   libelle={i.libelle}
@@ -110,7 +120,7 @@ export default async function InterrupteursApporteursPage({
                 {!r.parentActif ? <AdminBadge tone="neutral">Parent éteint</AdminBadge> : null}
               </div>
               <span>Parent : {r.parentLibelle}.</span>
-              <code>{r.cle}</code>
+              <DetailTechnique nom={r.cle} />
             </li>
           ))}
           <li className="flex flex-col gap-1" data-reglage={CLE_LISTE_FORCAGE}>
@@ -122,7 +132,7 @@ export default async function InterrupteursApporteursPage({
                   : `${vue.nbAutorisesForcage} compte${vue.nbAutorisesForcage > 1 ? "s" : ""}`}
               </AdminBadge>
             </div>
-            <code>{CLE_LISTE_FORCAGE}</code>
+            <DetailTechnique nom={CLE_LISTE_FORCAGE} />
           </li>
         </ul>
       </AdminCard>
@@ -152,7 +162,7 @@ export default async function InterrupteursApporteursPage({
                 ) : null}
               </div>
               <span>Ce que ça change : {v.effet}</span>
-              <code>{v.nom}</code>
+              <DetailTechnique nom={v.nom} />
             </li>
           ))}
         </ul>

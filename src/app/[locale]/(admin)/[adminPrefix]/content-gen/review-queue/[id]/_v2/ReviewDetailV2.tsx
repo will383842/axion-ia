@@ -4,6 +4,11 @@
 // SP-04 P0-11 UI — boutons feedback disabled après vote (lecture serveur).
 // SP-04 P0-13 — section Historique de décision (4 champs DB reviewedBy/reviewNotes/reviewedAt/promotedToTier1At).
 
+import {
+  MESSAGE_MOTIF_FORCAGE,
+  MOTIF_FORCAGE_MAX,
+  MOTIF_FORCAGE_MIN,
+} from "@/server/content-gen/approbation-forcee";
 import { SUCCES_DEMANDE_ENVOYEE } from "@/server/content-gen/quality/demande-humaine";
 import { auth } from "@/auth";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
@@ -139,7 +144,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   }
   async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReviewEnForcant(id, empreinteVue(formData));
+    return approveReviewEnForcant(
+      id,
+      String(formData.get("motifForcage") ?? ""),
+      empreinteVue(formData),
+    );
   }
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -444,9 +453,22 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <FormulaireAvecRefus action={approveEnForcant}>
               <p className="admin-meta-block">
                 Publie tout de suite, sans tenir compte de la porte qualité (ni la forme, ni le
-                fond). Seuls les interdits de publication de la marque restent bloquants. Votre nom
-                et la date sont notés sur la fiche.
+                fond). Les interdits de publication de la marque et les faits contredits restent
+                bloquants. Votre nom, la date et votre motif sont notés au journal.
               </p>
+              <label htmlFor="motif-forcage" className="admin-label">
+                Motif (obligatoire)
+              </label>
+              <textarea
+                id="motif-forcage"
+                name="motifForcage"
+                required
+                minLength={MOTIF_FORCAGE_MIN}
+                maxLength={MOTIF_FORCAGE_MAX}
+                rows={3}
+                title={MESSAGE_MOTIF_FORCAGE}
+                className="admin-input"
+              />
               {empreinteAffichee ? (
                 <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
               ) : null}
