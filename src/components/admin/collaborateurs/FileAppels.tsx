@@ -134,28 +134,54 @@ function Section({
 /** La file elle-même (présentation pure). `base` = `/{locale}/{adminPrefix}/collaborateurs`. */
 export function FileAppels({ file, base }: { file: Donnees; base: string }) {
   if (file.aAppeler.length === 0 && file.chezApporteur.length === 0) return <p>{TEXTE_VIDE}</p>;
+  // Les demandes de test sont repliées, jamais retirées : leur nombre et leur nom restent lisibles.
+  const aAppeler = file.aAppeler.filter((c) => !c.test);
+  const chez = file.chezApporteur.filter((c) => !c.test);
+  const tests = [...file.aAppeler, ...file.chezApporteur].filter((c) => c.test);
+  // Une vraie demande mal classée ne doit pas y perdre son retard : le bloc s'ouvre et le dit.
+  const testsEnRetard = tests.filter((c) => c.delai?.depasse).length;
   return (
     <>
       {file.tronquee ? <p className="font-medium">{MESSAGE_TRONQUEE}</p> : null}
       <Section
         id="section-a-appeler"
         titre="À appeler maintenant"
-        vide={file.aAppeler.length === 0 ? TEXTE_VIDE : undefined}
+        vide={aAppeler.length === 0 ? TEXTE_VIDE : undefined}
       >
-        {file.aAppeler.map((c) => (
+        {aAppeler.map((c) => (
           <li key={c.id}>
             <CarteAAppeler c={c} base={base} />
           </li>
         ))}
       </Section>
-      {file.chezApporteur.length > 0 ? (
+      {chez.length > 0 ? (
         <Section id="section-chez-apporteur" titre="Chez un apporteur">
-          {file.chezApporteur.map((c) => (
+          {chez.map((c) => (
             <li key={c.id}>
               <CarteChezApporteur c={c} base={base} />
             </li>
           ))}
         </Section>
+      ) : null}
+      {tests.length > 0 ? (
+        <details className="mt-6" open={testsEnRetard > 0}>
+          <summary className="min-h-11 cursor-pointer font-semibold break-words">
+            Demandes de test ({tests.length})
+            {testsEnRetard > 0 ? `, dont ${testsEnRetard} en retard` : ""} :{" "}
+            {tests.map((c) => c.entreprise).join(", ")}
+          </summary>
+          <ul className="mt-3 space-y-3">
+            {tests.map((c) => (
+              <li key={c.id}>
+                {c.section === "a_appeler" ? (
+                  <CarteAAppeler c={c} base={base} />
+                ) : (
+                  <CarteChezApporteur c={c} base={base} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
     </>
   );

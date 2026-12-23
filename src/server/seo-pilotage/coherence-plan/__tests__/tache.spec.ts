@@ -298,3 +298,62 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     ).not.toHaveBeenCalled();
   });
 });
+
+describe("P-sitemap-6 : canonique d'une page du plan vers une adresse non 200", () => {
+  const plan = {
+    ...PLAN,
+    [`${BASE}/sitemap/pages.xml`]: {
+      status: 200,
+      body: `<url><loc>${BASE}/fr/canon</loc></url><url><loc>${BASE}/fr/autre</loc></url>`,
+    },
+    [`${BASE}/fr/autre`]: { status: 200, body: page(`${BASE}/fr/ok`) },
+  };
+  const lancer = async (env: Record<string, string>) => {
+    const m = prismaMemoire();
+    const { fetchImpl, appels } = reponses(plan);
+    await tacheCoherencePlan({
+      prisma: m.prisma,
+      fetchImpl,
+      env,
+      base: BASE,
+      maintenant: () => MAINTENANT,
+      pause: async () => {},
+    });
+    return { motifs: m.lire().parMotif, appels };
+  };
+
+  it("allumé : la cible en 404 est nommée ; la cible en 200 reste « différente »", async () => {
+    const r = await lancer({ ...ENV, SEO_ECART_PLAN_ENABLED: "true" });
+    expect(r.motifs).toMatchObject({ canonique_vers_erreur: 1, canonique_differente: 1 });
+  });
+
+  it("cible en panne passagère (503 puis 200) ou en quota (429) : pas « vers erreur »", async () => {
+    for (const statuts of [
+      [503, 200],
+      [429, 429],
+    ]) {
+      const m = prismaMemoire();
+      const { fetchImpl } = reponses(plan);
+      const restants = [...statuts];
+      const avecPanne = (async (url: string, init?: RequestInit) =>
+        url === `${BASE}/fr/ailleurs`
+          ? new Response("", { status: restants.shift() ?? 200 })
+          : fetchImpl(url, init)) as unknown as typeof fetch;
+      await tacheCoherencePlan({
+        prisma: m.prisma,
+        fetchImpl: avecPanne,
+        env: { ...ENV, SEO_ECART_PLAN_ENABLED: "true" },
+        base: BASE,
+        maintenant: () => MAINTENANT,
+        pause: async () => {},
+      });
+      expect(m.lire().parMotif["canonique_vers_erreur"]).toBeUndefined();
+    }
+  });
+
+  it("éteint : comportement inchangé, aucune requête de plus", async () => {
+    const r = await lancer(ENV);
+    expect(r.motifs["canonique_differente"]).toBe(2);
+    expect(r.appels).not.toContain(`HEAD ${BASE}/fr/ailleurs`);
+  });
+});

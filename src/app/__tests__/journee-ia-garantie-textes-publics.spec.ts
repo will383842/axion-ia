@@ -81,6 +81,9 @@ const FICHIERS_SOURCE = [
   "src/components/recrutement/landings/SectionsPrincipale.tsx",
 ];
 
+/** Retire les lignes `ville: "Q1234"` : des identifiants Wikidata, jamais affichés comme du texte. */
+const sansIdentifiants = (code: string) => code.replace(/^\s*"?[a-z-]+"?: "Q\d+",?\s*$/gm, "");
+
 const TEXTES: Record<string, string> = {
   GARANTIE,
   GARANTIE_PHRASE,
@@ -98,7 +101,9 @@ const TEXTES: Record<string, string> = {
   OFFRE: JSON.stringify(OFFRE_JOURNEE_IA),
   LLMS_TXT: corpsLlms,
   LLMS_FULL_TXT: corpsLlmsFull,
-  ...Object.fromEntries(FICHIERS_SOURCE.map((f) => [f, sansCommentaires(lire(f))])),
+  ...Object.fromEntries(
+    FICHIERS_SOURCE.map((f) => [f, sansIdentifiants(sansCommentaires(lire(f)))]),
+  ),
   "positionnement.ts (Journée IA)": lignesAvec(
     "src/server/content-gen/brand/positionnement.ts",
     /Journée IA|jours ouvrés/,
@@ -133,6 +138,11 @@ const INTERDITS: ReadonlyArray<RegExp> = [
 ];
 
 describe("Journée IA : aucun mot interdit dans les textes publics", () => {
+  it("seule la ligne d'identifiant est écartée, jamais une phrase", () => {
+    expect(sansIdentifiants('  grenoble: "Q1289",')).not.toMatch(/Grenoble/i);
+    expect(sansIdentifiants('  titre: "Depuis Grenoble",')).toMatch(/Grenoble/i);
+  });
+
   it("le périmètre n'est pas vide", () => {
     for (const [nom, t] of Object.entries(TEXTES)) expect(t.length, nom).toBeGreaterThan(20);
   });
