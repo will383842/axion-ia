@@ -246,6 +246,10 @@ function CompteursBing({
         <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
       ) : donnees.perime ? (
         <AdminFeu etat="perime" />
+      ) : donnees.dernier["cle_refusee"] === 1 ? (
+        <AdminFeu etat="alerte" libelle="Clé Bing refusée" />
+      ) : !lignes.some(([cle]) => cle in donnees.dernier) ? (
+        <AdminFeu etat="indisponible" />
       ) : (
         <AdminFeu etat="ok" />
       )}
