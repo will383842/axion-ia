@@ -646,7 +646,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",

@@ -640,7 +640,7 @@ export const TOURS_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Tours) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (industrie, énergie, services, agri) et vos cas d'usage cibles. Pour les profils industriels, nous précisons en amont les contraintes de confidentialité industrielle applicables.",
+              "Un premier échange (à distance ou en présentiel à Tours) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (industrie, énergie, services, agri) et vos cas d'usage cibles. Pour les profils industriels, nous précisons en amont les contraintes de confidentialité industrielle applicables.",
           },
           {
             step: "Séances sur mesure dans votre contexte",

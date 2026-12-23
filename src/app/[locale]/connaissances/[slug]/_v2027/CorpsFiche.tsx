@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { FOUNDER } from "@/lib/brand";
-import { SITE_URL } from "@/lib/seo";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
@@ -18,7 +18,7 @@ import {
   extractSources,
   sourcesToCitations,
 } from "@/lib/knowledge/article-enrich";
-import { AppelFinal2027, Feuille2027, dateLongue } from "../../../actualites/_v2027/commun";
+import { AppelFinal2027, Feuille2027, dateLongue, typoFr } from "../../../actualites/_v2027/commun";
 import { MENTION_IA_FICHE_2027, libelleType2027 } from "../../_v2027/contenu-2027";
 
 /** Chiffre-clé d'une fiche liée (tuile de fiche chiffre), comme sur la liste. */
@@ -63,8 +63,8 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     updatedAt: entry.updatedAt,
     section: "Connaissances IA",
     urlSegment: "connaissances",
-    imageUrl: `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`,
-    imageAlt: entry.title,
+    imageUrl: urlCarteParDefaut(`/connaissances/${slug}`),
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),
@@ -89,7 +89,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
               ‹ Connaissances
             </Link>
             <p className="ac-type">{typeLabel}</p>
-            <Titre niveau={1} texte={entry.title} id="hero-heading" large />
+            <Titre niveau={1} texte={typoFr(entry.title)} id="hero-heading" large />
             {fait ? (
               <div className="ac-chiffre">
                 <p className="ac-nb">{fait.value}</p>
@@ -197,10 +197,12 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
                   {faitLiee(f) ? <p className="ac-nb">{faitLiee(f)?.value}</p> : null}
                   <h3 className="ac-t">
                     <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-                      {f.title}
+                      {typoFr(f.title)}
                     </Link>
                   </h3>
-                  {!faitLiee(f) && f.excerpt ? <p className="ac-chapo">{f.excerpt}</p> : null}
+                  {!faitLiee(f) && f.excerpt ? (
+                    <p className="ac-chapo">{typoFr(f.excerpt)}</p>
+                  ) : null}
                 </article>
               </li>
             ))}
@@ -209,7 +211,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
       ) : null}
 
       <AppelFinal2027
-        titre={{ avant: "Et dans ", accent: "votre entreprise", apres: " ?" }}
+        titre={{ avant: "Et dans ", accent: "votre entreprise", apres: "\u00a0?" }}
         depuis="connaissances-fiche"
       />
     </CadrePage2027>

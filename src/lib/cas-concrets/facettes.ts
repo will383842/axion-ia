@@ -260,12 +260,16 @@ export function vautPourToutesActivites(cas: Pick<CasConcret, "secteurs">): bool
   return cas.secteurs.some((s) => normaliser(s) === "toutes");
 }
 
-/** Familles de secteurs d'un cas. Un cas « toutes » activités les porte toutes. */
+/**
+ * Familles de secteurs d'un cas. Un cas « toutes » activités les porte toutes. Elles se calculent sur les secteurs
+ * du CATALOGUE : les familles sont reconnues par motifs sur ses mots, un texte réécrit pour l'affichage les fausserait.
+ */
 export function secteursDuCas(
-  cas: Pick<CasConcret, "secteurs" | "formes_organisation">,
+  cas: Pick<CasConcret, "secteurs" | "secteurs_catalogue" | "formes_organisation">,
 ): ReadonlyArray<string> {
-  if (vautPourToutesActivites(cas)) return FAMILLES_SECTEUR.map((f) => f.cle);
-  const cles = new Set(familles(cas.secteurs, FAMILLES_SECTEUR));
+  const secteurs = cas.secteurs_catalogue ?? cas.secteurs;
+  if (vautPourToutesActivites({ secteurs })) return FAMILLES_SECTEUR.map((f) => f.cle);
+  const cles = new Set(familles(secteurs, FAMILLES_SECTEUR));
   const formes = new Set<string>(cas.formes_organisation);
   if (["association", "federation", "groupement", "cooperative"].some((f) => formes.has(f)))
     cles.add("associations");

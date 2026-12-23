@@ -229,6 +229,21 @@ describe("accueil : la garantie et le titre", () => {
     expect(CONTENU.heros.titreEm).toBe(fr.home["heroTitleEm"]);
     expect(CONTENU.heros.titrePartie2).toBe(fr.home["heroTitlePart2"]);
   });
+
+  it("le h1 porte l'accroche du 22/12, plus l'ancienne (« Nous, si. »)", () => {
+    const fr = JSON.parse(lire("src/messages/fr.json")) as { home: Record<string, string> };
+    expect(CONTENU.heros.titrePartie1).toBe("Plus de rentabilité, moins de charges.");
+    expect(CONTENU.heros.titreEm).toBe("Mettez l’IA au travail chez vous.");
+    expect(CONTENU.heros.titrePartie2).toBe("");
+    const titres = [
+      ...Object.values(CONTENU.heros),
+      fr.home["heroTitlePart1"],
+      fr.home["heroTitleEm"],
+      fr.home["heroTitlePart2"],
+    ].join(" ");
+    expect(titres).not.toMatch(/Nous,\s*si\s*\./);
+    expect(titres).not.toContain("par où commencer");
+  });
 });
 
 describe("accueil : le vocabulaire proscrit", () => {

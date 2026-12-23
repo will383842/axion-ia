@@ -118,7 +118,7 @@ export function CorpsFonctionImp2027({ slug }: { slug: string }) {
                 id="t-inst"
                 texte={{ avant: "Ce que l’IA ", accent: "prépare", apres: ` ${f.contexte}` }}
               />
-              <p className="imp-lead">L’IA prépare, vous validez.</p>
+              <p className="imp-lead">Vous validez ce que l’IA prépare.</p>
               <p className="fn-coches">
                 {f.coches.map((c) => (
                   <i key={c}>{c}</i>

@@ -156,7 +156,7 @@ export const FICHE_NICE: FicheLocale = {
       "Nice aligne 13 953 établissements employeurs privés et 111 608 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques, techniques et administratives (2 924 établissements) talonnent le commerce (2 695), mais c’est le commerce qui emploie le plus de salariés des deux : 19 178 contre 18 789. L’hébergement-restauration compte 14 840 salariés dans 1 782 établissements ; la construction, quatrième secteur chiffré, 1 449 établissements et 7 441 salariés. L’information et la communication, 363 établissements ; l’agroalimentaire, 225.",
     ecosysteme:
       "Trois repères publics situent Nice. L’Université Côte d’Azur, qui se présente comme une université intensive en recherche, aux formations d’excellence dans les secteurs innovants, implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton. La CCI Nice Côte d’Azur, dont le site annonce conseil, aide à la création d’entreprise, cession et reprise. L’aéroport Nice Côte d’Azur, pour le suivi des vols. Aucun n’est partenaire, aucune entreprise n’est citée. Ces trois repères relèvent de domaines distincts : enseignement supérieur et recherche, accompagnement des entreprises, transport aérien. Aucun ne dit quoi que ce soit de votre manière de travailler.",
-    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants, de Villefranche-sur-Mer, Cagnes-sur-Mer et Saint-Laurent-du-Var à Saint-Martin-Vésubie, Valdeblore et Saint-Étienne-de-Tinée, en passant par Vence, Èze, Carros et La Trinité. La journée se tient dans vos locaux, sans bureau niçois ; le Diagnostic IA gratuit de 45 minutes fixe l’adresse et la date. L’audit prend de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
+    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants, de Villefranche-sur-Mer, Cagnes-sur-Mer et Saint-Laurent-du-Var à Saint-Martin-Vésubie, Valdeblore et Saint-Étienne-de-Tinée, en passant par Vence, Èze, Carros et La Trinité. La journée se tient dans vos locaux, sans bureau niçois ; le premier échange gratuit fixe l’adresse et la date. L’audit prend de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -165,7 +165,7 @@ export const FICHE_NICE: FicheLocale = {
     },
     {
       q: "La journée peut-elle se tenir à Cagnes-sur-Mer, à Vence ou dans la vallée de la Vésubie ?",
-      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le Diagnostic IA offert de 45 minutes arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
+      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le premier échange gratuit arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
       q: "Quelles institutions niçoises citez-vous, et pourquoi ?",

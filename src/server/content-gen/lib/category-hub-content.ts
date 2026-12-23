@@ -10,6 +10,7 @@
  * preset générique pour les catégories FS legacy hors content-gen.
  */
 
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import type { Locale } from "@/i18n/routing";
 
 type Accent = "terracotta" | "primary" | "sage" | "mocha";
@@ -272,8 +273,7 @@ const CATALOG: Catalog = {
         },
         {
           question: "Combien coûte un audit IA ?",
-          answer:
-            "Le coût d'un audit IA dépend du périmètre à étudier et de vos objectifs. Un Diagnostic IA gratuit permet de définir le bon format puis d'obtenir un devis clair, sans engagement, adapté à la taille et à la maturité de votre organisation.",
+          answer: `La Journée IA, audit le matin et formation l'après-midi, a un prix public : ${formatTierPrice(JOURNEE_IA_TIER, "fr")} la journée, dans vos locaux, partout en France. Le coût d'un audit plus approfondi dépend du périmètre et de vos objectifs : un échange gratuit avec une personne de l'équipe permet de le définir, puis d'obtenir un devis clair, sans engagement.`,
         },
       ],
     },
@@ -314,8 +314,7 @@ const CATALOG: Catalog = {
         },
         {
           question: "How much does an AI audit cost?",
-          answer:
-            "The cost of an AI audit depends on the scope to be studied and your objectives. A free scoping call defines the right format and then gives you a clear, no-commitment quote, sized to the maturity and needs of your organization.",
+          answer: `La Journée IA, an audit in the morning and training in the afternoon, has a public price: ${formatTierPrice(JOURNEE_IA_TIER, "en")} for the day, on your premises, across France. The cost of a deeper audit depends on the scope and your objectives: a free call defines it and then gives you a clear, no-commitment quote.`,
         },
       ],
     },

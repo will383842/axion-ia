@@ -36,9 +36,9 @@ describe("configuration réelle des vagues", () => {
     expect(verifier([...VAGUES])).toEqual([]);
   });
 
-  it("aucune vague n'est publiée : la première est seulement proposée", () => {
-    expect(VAGUES.every((v) => !v.publiee)).toBe(true);
-    expect(idsPublies(VAGUES)).toEqual([]);
+  it("la vague 1 est publiée, seule, avec ses 40 cas", () => {
+    expect(VAGUES.map((v) => [v.nom, v.publiee])).toEqual([["vague-1", true]]);
+    expect(idsPublies(VAGUES)).toHaveLength(40);
   });
 
   it("aucune remarque de droit n'est levée", () => {
@@ -64,7 +64,7 @@ describe("configuration réelle des vagues", () => {
   });
 });
 
-describe("première vague proposée", () => {
+describe("première vague", () => {
   const premiere = VAGUES[0]!.cas.map((id) => parId.get(id)!);
 
   it("compte 40 cas, tous au catalogue", () => {
@@ -151,11 +151,12 @@ describe("ce qui est public", () => {
   const deuxVagues = [vague("v1", [a!, b!], true), vague("v2", [c!], false)];
   const slug = (id: string) => parId.get(id)!.slug;
 
-  it("clé absente de pages.ts : lue « ancienne », rien n'est public", () => {
-    expect(valeurCleCasConcrets()).toBe("ancienne");
-    expect(casConcretsAllumes()).toBe(false);
-    expect(casPublies()).toEqual([]);
-    expect(casPublieParSlug(slug(VAGUES[0]!.cas[0]!))).toBeNull();
+  it("état réel : clé allumée, les 40 cas de la vague 1 sont publics, les autres répondent 404", () => {
+    expect(valeurCleCasConcrets()).toBe("nouvelle");
+    expect(casConcretsAllumes()).toBe(true);
+    expect(casPublies().map((x) => x.id)).toEqual([...VAGUES[0]!.cas]);
+    expect(casPublieParSlug(slug(VAGUES[0]!.cas[0]!))?.id).toBe(VAGUES[0]!.cas[0]);
+    expect(casPublieParSlug(slug(b!))).toBeNull();
   });
 
   it("la clé se lit avec repli sur « ancienne »", () => {
@@ -183,7 +184,8 @@ describe("ce qui est public", () => {
   });
 
   it("clé allumée, aucune vague publiée : rien de public", () => {
-    expect(casPublies({ allume: true, vagues: [...VAGUES] })).toEqual([]);
+    const eteintes = VAGUES.map((v) => ({ ...v, publiee: false }));
+    expect(casPublies({ allume: true, vagues: eteintes })).toEqual([]);
   });
 
   it("une vague publiée sans contenu enrichi pour un cas empêche toute publication", () => {
@@ -197,20 +199,24 @@ describe("ce qui est public", () => {
     );
   });
 
-  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable (AA-11 : « offert »)", () => {
-    expect(idsEnrichis().sort()).toEqual(["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"]);
-    expect(idsPretsAPublier().sort()).toEqual(["AA-09", "AA-14", "CV-11", "OC-18"]);
-    expect(motifNonPubliable(enrichiParId("AA-11")!)).toMatch(/offert/);
-    expect(() => casPublies({ allume: true, vagues: [vague("v1", ["AA-11"], true)] })).toThrow(
+  it("un contenu enrichi qui porte une tournure interdite n'est pas publiable", () => {
+    const livres = [...new Set([...VAGUES[0]!.cas, "AA-11", "AA-14", "CV-11", "OC-18"])].sort();
+    expect(idsEnrichis().sort()).toEqual(livres);
+    // Au 23/12, tous les contenus livrés sont publiables (AA-11 a été repris sans « offert »).
+    expect(idsPretsAPublier().sort()).toEqual(livres);
+    const aa11 = enrichiParId("AA-11")!;
+    expect(motifNonPubliable(aa11)).toBeNull();
+    expect(motifNonPubliable({ ...aa11, role_ia: "Un essai est offert." })).toMatch(/offert/);
+    // Un cas non publiable dans une vague publiée est refusé.
+    const regles = { ...REGLES, pretsAPublier: livres.filter((id) => id !== "AA-11") };
+    expect(verifier([vague("v1", ["AA-11"], true)], regles).join()).toMatch(
       /sans contenu enrichi publiable/,
     );
   });
 
-  it("la première vague ne peut pas encore être publiée : son contenu enrichi n'est pas livré", () => {
-    const publiee = VAGUES.map((v) => ({ ...v, publiee: true }));
-    expect(() => casPublies({ allume: true, vagues: publiee })).toThrow(
-      /sans contenu enrichi publiable/,
-    );
+  it("chaque cas de la vague 1 a un contenu enrichi publiable", () => {
+    const prets = idsPretsAPublier();
+    for (const id of VAGUES[0]!.cas) expect(prets, id).toContain(id);
   });
 
   it("un cas publié porte ses textes réécrits et ses questions longues", () => {

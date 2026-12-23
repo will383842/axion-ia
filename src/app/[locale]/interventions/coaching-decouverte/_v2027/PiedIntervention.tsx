@@ -125,7 +125,7 @@ export function ComparerIntervention({ fond }: { fond?: "sable" | "peche" }): Re
               {k.texte}
               {"lien" in k ? (
                 <>
-                  {" · "}
+                  {" "}
                   <Link href={k.lien.href} prefetch={false}>
                     {k.lien.libelle}
                   </Link>

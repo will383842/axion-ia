@@ -14,12 +14,10 @@ name: Image Bank · Seed + Enrich (SEO/AEO/GEO)
 # 2e passage n'écrit rien. Les deux portées qui modifient des lignes publient d'abord les
 # valeurs d'avant en artefact.
 #
-# Déclenchements :
-#   - Automatique : après chaque **job `deploy`** réussi de deploy-coolify.yml
-#     (et NON après le workflow entier — cf. le job `porte` : un gate
-#     Lighthouse rouge ou une compilation annulée éteignaient tout le seed)
-#     Portée « nouvelles-seulement », en écriture : création seule, sans enrichissement.
-#   - Manuel : GitHub Actions → Run workflow
+# Déclenchement : à la main seulement (GitHub Actions → Run workflow).
+# L'import automatique des nouvelles images vit dans image-bank-import-auto.yml, lancé par
+# deploy-coolify.yml. Ne pas remettre de `workflow_run` ici : l'ancien n'est jamais parti (le
+# `+` du nom surveillé est un caractère spécial du filtre) et ce semis n'a ni plafond ni alerte.
 
 on:
   workflow_dispatch:
@@ -43,17 +41,18 @@ on:
         type: choice
         options: ["nouvelles-seulement", "toutes", "maj-textes-lots", "corriger-dimensions"]
 
-  workflow_run:
-    workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
-    types: [completed]
-    branches: [main]
-
 permissions:
   contents: read
   # Requis par le job `porte` : lire la conclusion du job `deploy` de l'exécution
   # amont via l'API. Sans cette permission, `gh api …/jobs` renvoie 403 et la
   # porte resterait fermée — c'est-à-dire le défaut qu'elle répare.
   actions: read
+
+# Même groupe que image-bank-import-auto.yml : jamais deux semis à la fois, aucun perdu.
+concurrency:
+  group: image-bank-ecriture
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   # ── Porte de déclenchement — GEO-089 (audit GEO/AEO 2026-08-14, lot 18) ──────
@@ -249,7 +248,7 @@ jobs:
           # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
           # Un lot absent du dépôt est ignoré par le script.
           NB_LOTS=0
-          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12; do
+          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12 banque-cas-logos-2026-12:fiches-cas-logos-2026-12; do
             DOSSIER="${LOT%%:*}"
             NOM="${LOT##*:}"
             if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then

@@ -172,7 +172,7 @@ export const FICHE_POITIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de Buxerolles ou de Chasseneuil-du-Poitou peut-elle réserver ?",
-      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre, et la réservation leur est ouverte au même titre. 15 personnes au plus suivent la formation. Le lieu et la date se décident lors du Diagnostic IA gratuit de 45 minutes.",
+      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre, et la réservation leur est ouverte au même titre. 15 personnes au plus suivent la formation. Le lieu et la date se décident lors du premier échange gratuit.",
     },
     {
       q: "Travaillez-vous avec le campus du Futuroscope ?",
