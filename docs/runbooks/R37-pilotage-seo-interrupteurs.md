@@ -58,6 +58,8 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 
 **ESCALADE (H8) — `EXPLORATION_SONDEUR_ROBOTS_ENABLED`** : interrupteur du sondeur des robots (worker, tâche quotidienne 07 h 47, mesure + alerte ; journal Caddy `EXPLORATION_CADDY_LOG` facultatif). Il n'est PAS encore posable par `coolify-drapeau.yml` (workflow : hors périmètre de la PR H8). À faire par Will ou une session autorisée : ajouter la clé à la liste fermée et à la garde « worker » du workflow, PUIS remettre la ligne dans le tableau ci-dessus (le test `pilotage-seo-drapeaux-r37-complet` l'exige). D'ici là : poser la variable à la main dans Coolify (worker).
 
+**ESCALADE (O9-r) — `SEO_AMELIORATIONS_ENABLED`** : interrupteur du **site** (bloc « Rapports Améliorations » de l'onglet Google ; lecture de la base seulement, aucun appel à Google). Il n'est PAS encore posable par `coolify-drapeau.yml` : même marche à suivre que ci-dessus, avec la garde « site ». D'ici là : poser la variable à la main dans Coolify (site). Fiche : `R39-rapports-ameliorations-search-console.md`.
+
 Les trois du haut (`CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OPPORTUNITES`)
 et `MAJ_ARTICLES_ACTIVE` étaient déjà dans le workflow ; ils sont rappelés pour avoir la liste
 complète au même endroit.

@@ -30,6 +30,8 @@ import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
+import { Ameliorations } from "./Ameliorations";
+import type { AmeliorationsEcran } from "@/server/seo-pilotage/ameliorations/rapports";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { MotifsGoogle } from "./MotifsGoogle";
@@ -520,6 +522,8 @@ interface Props {
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** O9-r : rapports « Améliorations » ; absent ou éteint : rien à l'écran. */
+  readonly ameliorations?: AmeliorationsEcran | null | undefined;
   /** K5 : motifs d'exclusion par jour (onglet Google) ; `null` = indisponible. */
   readonly motifs?: VueMotifs | null | undefined;
   /** K10 : corrections d'indexation proposées (onglet Équipe) ; `null` = indisponible. */
@@ -606,6 +610,7 @@ export function PilotageV2({
   decisions = null,
   majArticles = null,
   indexation = null,
+  ameliorations = { etat: "eteint" },
   motifs = null,
   corrections = null,
   sitemaps = null,
@@ -765,6 +770,7 @@ export function PilotageV2({
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            <Ameliorations donnees={ameliorations} />
             <MotifsGoogle donnees={motifs} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
             <ImportGsc autorise={prospectsAutorise} />
