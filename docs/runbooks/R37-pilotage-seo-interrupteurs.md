@@ -58,6 +58,8 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 
 **ESCALADE (H8) — `EXPLORATION_SONDEUR_ROBOTS_ENABLED`** : interrupteur du sondeur des robots (worker, tâche quotidienne 07 h 47, mesure + alerte ; journal Caddy `EXPLORATION_CADDY_LOG` facultatif). Il n'est PAS encore posable par `coolify-drapeau.yml` (workflow : hors périmètre de la PR H8). À faire par Will ou une session autorisée : ajouter la clé à la liste fermée et à la garde « worker » du workflow, PUIS remettre la ligne dans le tableau ci-dessus (le test `pilotage-seo-drapeaux-r37-complet` l'exige). D'ici là : poser la variable à la main dans Coolify (worker).
 
+**ESCALADE (O9-r) — `SEO_AMELIORATIONS_ENABLED`** : interrupteur du **site** (bloc « Rapports Améliorations » de l'onglet Google ; lecture de la base seulement, aucun appel à Google). Il n'est PAS encore posable par `coolify-drapeau.yml` : même marche à suivre que ci-dessus, avec la garde « site ». D'ici là : poser la variable à la main dans Coolify (site). Fiche : `R39-rapports-ameliorations-search-console.md`.
+
 Les trois du haut (`CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OPPORTUNITES`)
 et `MAJ_ARTICLES_ACTIVE` étaient déjà dans le workflow ; ils sont rappelés pour avoir la liste
 complète au même endroit.
@@ -110,6 +112,13 @@ ligne « fait » apparaît avant de passer au suivant.
    semaines de mesures propres : `CONTENT_PILOTAGE_ALERTES` (e-mail),
    `INDEXATION_CANONIQUE_ALERT_ENABLED` (Telegram), `CONTROLE_PUBLICATION_ENABLED` (Telegram), `SOURCES_SITE_INDEXNOW_ENABLED` (IndexNow).
 
+## Données horaires (`GSC_HORAIRE_ENABLED`, worker) : pas encore posable par le workflow
+
+Toutes les 3 h, Search Console heure par heure (3 derniers jours, partielles comprises), montrée
+dans « Santé » avec les mises en ligne (`SEO_JOURNAL_DEPLOIEMENTS_ENABLED` pour les repères).
+Éteint par défaut. Il n'est pas encore dans la liste de `coolify-drapeau.yml` (ajout à faire,
+avec sa garde de cible « worker ») : d'ici là, il ne se pose qu'à la main dans Coolify.
+
 ## Cohérence du plan (`SEO_COHERENCE_PLAN_ENABLED`) : à savoir au premier allumage
 
 - **Premier contrôle** : aucun contrôle précédent n'existe, donc toutes les incohérences sont « nouvelles ».
@@ -154,6 +163,16 @@ Procédure (Coolify, application du site, portée RUN, par Will ou une session a
 variable avec la **même valeur** que le secret GitHub correspondant, puis redémarrer le conteneur. Valeur
 absente, nulle ou invalide : la console n'affiche ni pourcentage ni alerte. Ne jamais écrire les montants
 dans le dépôt (public).
+
+## Disjoncteur de l'équipe SEO (P-autonomie-10)
+
+Armé par défaut, sans rien poser. Il arrête l'équipe (aucun passage, aucune dépense, pilotage comme en
+`observation`) après deux modifications nuisibles en 31 jours, un retour arrière raté, une dépense au-delà
+d'un plafond, ou un registre illisible. Une alerte Telegram part au déclenchement. Rien ne repart seul.
+
+Réarmer (Will seulement) : dans Coolify, poser `SEO_EQUIPE_DISJONCTEUR_REARME_LE` à la date et l'heure UTC du
+moment (ex. `2027-01-15T09:00:00Z`) sur le site **et** le worker, puis redémarrer. Date invalide ou future :
+ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient aussitôt.
 
 ## Contrôle automatique
 

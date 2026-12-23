@@ -2,7 +2,7 @@
  * Le Coaching IA, corps v2027 : composant SERVEUR, aucun JavaScript client (aucun « use client » ici ni en dessous).
  * Rendu seulement si `pageNouvelle("coaching", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * La carte de France est le composant existant du site (`CarteHub`), alimenté par la source unique
+ * La carte de France est le composant existant du site (`CarteFranceUnique`), alimenté par la source unique
  * `lireCarteCollaborateurs()` : membres publiés seulement, jamais un prénom ni une ville écrits ici.
  * CSS : `public/refonte/pages/coaching.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  * Au téléphone : cartes qui défilent (scroll-snap, CSS seul), FAQ à trois questions puis « Plus de questions ».
@@ -11,8 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
-import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -23,6 +22,7 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { getIndexableRegions } from "@/content/regions";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
+import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import { BarreAppelPouce } from "./BarreAppelPouce";
 import {
@@ -140,6 +140,7 @@ function QuestionFaq({ q, ouverte = false }: { q: QuestionCoaching; ouverte?: bo
 export async function CorpsCoaching2027() {
   const fichesGalerie = await fichesGaleriePourService(["un-a-un"]);
   const { fiches } = await lireCarteCollaborateurs();
+  const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
   const autres = FAQ_VISIBLES.slice(FAQ_VISIBLES_D_EMBLEE);
 
@@ -353,21 +354,22 @@ export async function CorpsCoaching2027() {
               </ul>
             </nav>
           </div>
-          {fiches.length > 0 ? (
-            <div className="cch-carte">
-              <HubShell>
-                <CarteHub
-                  fiches={fiches}
-                  taille="vignette"
-                  avecListe={false}
-                  jsonLd={false}
-                  idListe="carte-coaching"
-                  outreMer={false}
-                  appelHref="/fr/appel?depuis=coaching-carte"
-                />
-              </HubShell>
-            </div>
-          ) : null}
+          {/* La carte de référence, au même format qu'à l'accueil ; sans fiche publiée, les villes et le siège.
+              Sans outre-mer : choix propre à cette page (la PR 3913). */}
+          <div className="cch-carte">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique
+                usage="collaborateurs"
+                fiches={fiches}
+                miniFiches={miniFiches}
+                sansListes
+                hrefListe="/fr/equipe"
+                sansOutreMer
+              />
+            ) : (
+              <CarteFranceUnique usage="reference" sansListes sansOutreMer />
+            )}
+          </div>
         </div>
       </Section>
 

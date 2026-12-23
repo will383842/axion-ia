@@ -169,9 +169,9 @@ export const REFONTE = {
     "apporteur-commissions": "nouvelle",
     "apporteur-video": "nouvelle",
     "apporteur-video-merci": "nouvelle",
-    // Livres : pages 2027 prêtes, laissées éteintes.
-    livres: "ancienne",
-    "livre-fiche": "ancienne",
+    // Livres : allumées ensemble au lot 9 (le hub lie chaque fiche).
+    livres: "nouvelle",
+    "livre-fiche": "nouvelle",
     departement: "nouvelle",
   },
 } as const;
