@@ -91,9 +91,9 @@ test.describe("console des collaborateurs", () => {
       publishedAt: null,
     });
 
-    // Brouillon : ni page publique, ni ligne dans la liste.
+    // Brouillon, jamais en ligne : 404 (ni page publique, ni ligne dans la liste).
     const publique = await request.get(`/fr/equipe/${fiche.slug}`, { maxRedirects: 0 });
-    expect(publique.status()).toBe(307);
+    expect(publique.status()).toBe(404);
     expect(await (await request.get("/fr/equipe")).text()).not.toContain(prenom);
 
     // Sans accord, pas de mise en ligne ; un accord coché sans note de preuve n'est pas enregistré.

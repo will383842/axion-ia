@@ -222,12 +222,12 @@ test.describe("hubs par type automatiques", () => {
       "Absent (renvoi vers le contact)",
     );
 
-    // Aucune fiche : 307 vers le formulaire d'Axion-IA.com (l'interrupteur est lu avec un cache de 30 s).
+    // Aucune fiche, adresse jamais en ligne : 404 (l'interrupteur est lu avec un cache de 30 s).
     await expect
       .poll(async () => (await request.get(`/fr/equipe/${HUB}`, { maxRedirects: 0 })).status(), {
         timeout: 60_000,
       })
-      .toBe(307);
+      .toBe(404);
 
     // ── 2. Une fiche indexable : aperçu `noindex`, hors plan, hors llms, sans lien ───────────
     await semerFiche(FICHE_A, "Anne");
