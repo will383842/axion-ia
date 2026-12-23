@@ -120,7 +120,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec la sous-traitance industrielle autour du site Renault Sport / Alpine ?",
-            a: "Oui. Viry-Châtillon abrite le département moteurs de l'écurie F1 (Renault Sport depuis 1987, Alpine F1 Team aujourd'hui) et le parc industriel du Président Kennedy, qui irriguent une sous-traitance de précision. Pour ces PME et ETI, nous développons des portails clients, des extranets fournisseurs et des SaaS métier avec recherche sémantique sur documentation technique et plans, hébergés en UE et conformes RGPD.",
+            a: "Oui. Viry-Châtillon abrite le département moteurs de l'écurie F1 (Renault Sport depuis 1987, Alpine F1 Team aujourd'hui) et le parc industriel du Président Kennedy, qui irriguent une sous-traitance de précision. Pour ces PME, nous développons des portails clients, des extranets fournisseurs et des SaaS métier avec recherche sémantique sur documentation technique et plans, hébergés en UE et conformes RGPD.",
           },
           {
             q: "Pouvez-vous créer une plateforme de réservation pour les activités des Lacs de l'Essonne ?",
@@ -206,7 +206,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the industrial subcontracting around the Renault Sport / Alpine site?",
-            a: "Yes. Viry-Châtillon hosts the F1 team's engine department (Renault Sport since 1987, now Alpine F1 Team) and the parc industriel du Président Kennedy, which feed precision subcontracting. For these SMEs and mid-caps, we build client portals, supplier extranets and business SaaS with semantic search over technical documentation and drawings, EU-hosted and GDPR-compliant.",
+            a: "Yes. Viry-Châtillon hosts the F1 team's engine department (Renault Sport since 1987, now Alpine F1 Team) and the parc industriel du Président Kennedy, which feed precision subcontracting. For these SMEs, we build client portals, supplier extranets and business SaaS with semantic search over technical documentation and drawings, EU-hosted and GDPR-compliant.",
           },
           {
             q: "Can you create a booking platform for the Lacs de l'Essonne activities?",

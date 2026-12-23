@@ -10,9 +10,9 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   pitchEn:
     "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Les ETI sont accompagnées de manière plus ponctuelle. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
   seoHook: "TPE PME tertiaire & reconversion industrielle",
   ecosystemFr:
     "Le tissu économique d'Ivry-sur-Seine est en pleine reconversion : après une longue tradition industrielle, la ville mise sur le projet Ivry Confluences (145 ha, mixte logement-bureaux-commerces) pour attirer un nouveau tissu de TPE-PME tertiaires, services, ESS et économie créative. Le bassin local reste dense en commerces de proximité, ateliers, agences et prestataires B2B. Les sociétés présentes ou voisines (Fnac Darty, E.Leclerc) côtoient un tissu majoritaire de petites structures, qui constituent notre cible principale.",
@@ -240,7 +240,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Ivry-sur-Seine ?",
-      a: "Priorité aux TPE et PME du commerce de détail, des services aux entreprises, de la construction, du numérique et de la logistique, qui dominent le bassin d'Ivry et de la ZAC Ivry Confluences. Les ETI sont accompagnées de manière plus ponctuelle.",
+      a: "Priorité aux TPE et PME du commerce de détail, des services aux entreprises, de la construction, du numérique et de la logistique, qui dominent le bassin d'Ivry et de la ZAC Ivry Confluences.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Ivry-sur-Seine ?",

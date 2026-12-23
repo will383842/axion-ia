@@ -9,9 +9,9 @@ export const AIGUES_MORTES_COPY: VilleCopy = {
   pitchEn:
     "Aigues-Mortes (30), cité médiévale fortifiée au cœur de la Camargue gardoise, haut lieu touristique et patrimonial. Tissu TPE/PME tourisme, hôtellerie-restauration, salins du Midi, viticulture sable, commerces artisanaux et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune de la Camargue gardoise.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aigues-Mortes (30). Nous accompagnons les TPE, PME et ETI locales : acteurs touristiques, hôteliers-restaurateurs, viticulteurs des sables, commerçants artisanaux et professions libérales de la Camargue gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aigues-Mortes (30). Nous accompagnons les TPE et PME locales : acteurs touristiques, hôteliers-restaurateurs, viticulteurs des sables, commerçants artisanaux et professions libérales de la Camargue gardoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aigues-Mortes (30). Nous accompagnons les TPE, PME et ETI locales : acteurs touristiques, hôteliers-restaurateurs, viticulteurs des sables, commerçants artisanaux et professions libérales de la Camargue gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Aigues-Mortes (30). Nous accompagnons les TPE et PME locales : acteurs touristiques, hôteliers-restaurateurs, viticulteurs des sables, commerçants artisanaux et professions libérales de la Camargue gardoise. Audit sur place sur mesure.",
   seoHook: "TPE & PME Gard",
   ecosystemFr:
     "Aigues-Mortes (~8 700 hab) est une cité médiévale fortifiée emblématique de la Camargue gardoise. Tourisme patrimonial majeur (remparts, Tour de Constance), salins du Midi, viticulture des sables (vin des sables), hôtellerie-restauration, commerces artisanaux et agritourisme camarguais.",

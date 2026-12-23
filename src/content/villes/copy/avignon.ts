@@ -59,7 +59,7 @@ export const AVIGNON_COPY: VilleCopy = {
           "Le Festival d'Avignon impose une saisonnalité forte : le In réunit environ 130 000 spectateurs et le Off environ 1 780 spectacles répartis sur 248 lieux (chiffres 60e édition). Nous formons vos équipes aux usages utiles pendant ce pic de juillet — réponses multilingues, gestion des réservations et de la billetterie, suivi des demandes.",
           "La filière agroalimentaire provençale d'Agroparc, première zone d'activité du Vaucluse (~600 établissements, ~6 500 emplois) avec INRAE, Givaudan France Naturals et McCormick France, demande un vocabulaire précis : traçabilité, contrôle qualité, recherche documentaire. Nos sessions ajustent les exemples à ce contexte.",
           "Le format collectif d'une journée convient aux structures avignonnaises de quelques personnes à plusieurs dizaines de collaborateurs, par groupes de 2 à 15 personnes : hôtels, compagnies, cabinets, commerces et PME de terroir.",
-          "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions d'entreprises et ETI du Vaucluse.",
+          "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions d'entreprises du Vaucluse.",
           "Nous intervenons en présentiel à Avignon et dans tout le Vaucluse.",
         ],
         methodology: [
@@ -151,7 +151,7 @@ export const AVIGNON_COPY: VilleCopy = {
           "Le Festival d'Avignon impose une saisonnalité forte : le In réunit environ 130 000 spectateurs et le Off environ 1 780 spectacles répartis sur 248 lieux (chiffres 60e édition). Nous formons vos équipes aux usages utiles pendant ce pic de juillet — réponses multilingues, gestion des réservations et de la billetterie, suivi des demandes.",
           "La filière agroalimentaire provençale d'Agroparc, première zone d'activité du Vaucluse (~600 établissements, ~6 500 emplois) avec INRAE, Givaudan France Naturals et McCormick France, demande un vocabulaire précis : traçabilité, contrôle qualité, recherche documentaire. Nos sessions ajustent les exemples à ce contexte.",
           "Le format collectif d'une journée convient aux structures avignonnaises de quelques personnes à plusieurs dizaines de collaborateurs, par groupes de 2 à 15 personnes : hôtels, compagnies, cabinets, commerces et PME de terroir.",
-          "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions d'entreprises et ETI du Vaucluse.",
+          "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions d'entreprises du Vaucluse.",
           "Nous intervenons en présentiel à Avignon et dans tout le Vaucluse.",
         ],
         methodology: [

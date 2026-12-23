@@ -12,6 +12,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import { altScene, sceneDuDecor } from "@/lib/cas-concrets/decors";
 import { AUTEUR_CAS, cheminImageExemple } from "@/lib/cas-concrets/enrichi";
 import { FACETTES_GAIN, NOM_GAIN } from "@/lib/cas-concrets/facettes";
@@ -48,9 +49,35 @@ export interface DonneesPageCas {
    * `cas` porte alors déjà ses textes réécrits (`avecTextesReecrits`).
    */
   enrichi?: CasEnrichi | null | undefined;
+  /** Situation OUVERTE qui cite ce cas (adresse et titre seulement), ou rien. */
+  situation?: LienSituation | null | undefined;
+}
+
+/** Ce qu'une page reçoit d'une situation : jamais son contenu. */
+export interface LienSituation {
+  slug: string;
+  titre: string;
 }
 
 type Enrichi = CasEnrichi | null | undefined;
+
+/**
+ * « Axion-IA.com » d'un seul tenant à l'écran (le trait d'union offrait une coupure). Le mot entier, élision et
+ * ponctuation comprises, passe dans un `<span>` insécable : aucun caractère n'est ajouté, ni ici ni dans les données.
+ */
+function marque(texte: string): ReactNode {
+  const morceaux = texte.split(/(\S*Axion-IA\.com\S*)/);
+  if (morceaux.length === 1) return texte;
+  return morceaux.map((m, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="cc-marque">
+        {m}
+      </span>
+    ) : (
+      m
+    ),
+  );
+}
 
 /**
  * Titre d'une bande. Avec un contenu enrichi, les liens et l'appel ne sont pas des H2 (modèle § 1) : même dessin,
@@ -118,7 +145,7 @@ const TRACES: Readonly<Record<Gain, string>> = {
     "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2-5 5-5s5 2 5 5M17 8v6M14 11l3 3 3-3",
   chiffre_d_affaires: "M4 19V9M10 19V5M16 19v-7M3 19h18M19 4l2 2-2 2",
   productivite: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6",
-  rentabilite: "M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3",
+  rentabilite: "M18 6a7.5 7.5 0 1 0 0 12M4 10h10M4 14h10",
 };
 
 export function PictoGain({ gain }: { gain: Gain }) {
@@ -202,6 +229,7 @@ export function EnBref({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi })
         {enrichi ? (
           <>
             <p className="cc-bref-t" data-en-bref>
+              {/* Texte nu : un test existant refuse toute balise ici, la marque y reste donc sécable. */}
               {enrichi.reponse_directe}
             </p>
             <p className="cc-def" data-definition>
@@ -211,7 +239,7 @@ export function EnBref({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi })
           </>
         ) : (
           <p className="cc-bref-t" data-en-bref>
-            {cas.resume_court} {SUITE_EN_BREF}
+            {marque(cas.resume_court)} {marque(SUITE_EN_BREF)}
           </p>
         )}
       </div>
@@ -243,7 +271,7 @@ export function BlocGain({
       <div className="cc-gain-g">
         <div className="cc-gain-t">
           <Titre niveau={2} id="cc-t-gain" texte={enrichi?.intertitres.gain ?? SECTIONS.gain} />
-          <p className="cc-fort">{cas.ce_que_ca_change}</p>
+          <p className="cc-fort">{marque(cas.ce_que_ca_change)}</p>
           {enrichi ? null : (
             <Pastilles valeurs={pastillesResultat(cas.resultat)} classe="cc-pastilles--res" />
           )}
@@ -313,7 +341,7 @@ export function BlocSituation({
           />
           <p className="cc-vecu">
             <span className="cc-vecu-e">{LIBELLES.avant}</span>
-            {cas.situation_depart}
+            {marque(cas.situation_depart)}
           </p>
         </div>
         {enrichi ? (
@@ -491,7 +519,7 @@ export function BlocMoyen({
             texte={enrichi?.intertitres.moyen ?? SECTIONS.moyen}
             large
           />
-          <p className="cc-texte">{cas.moyen}</p>
+          <p className="cc-texte">{marque(cas.moyen)}</p>
         </div>
         <div className="cc-etapes-b">
           <h3 className="cc-etapes-h">{LIBELLES.etapes}</h3>
@@ -501,7 +529,7 @@ export function BlocMoyen({
                 <span className="cc-num" aria-hidden="true">
                   {i + 1}
                 </span>
-                <p>{e}</p>
+                <p>{marque(e)}</p>
               </li>
             ))}
           </ol>
@@ -515,7 +543,7 @@ function CarteMain({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi }) {
   return (
     <div className="cc-main">
       <Titre niveau={2} id="cc-t-main" texte={enrichi?.intertitres.validation ?? SECTIONS.main} />
-      <p className="cc-texte">{cas.validation_humaine}</p>
+      <p className="cc-texte">{marque(cas.validation_humaine)}</p>
     </div>
   );
 }
@@ -526,7 +554,7 @@ function CarteFormation({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi }
   return (
     <div className="cc-forma">
       <Titre niveau={enrichi ? 3 : 2} id="cc-t-formation" texte={SECTIONS.formation} />
-      <p className="cc-texte">{cas.formation_associee}</p>
+      <p className="cc-texte">{marque(cas.formation_associee)}</p>
       <Link className="cc-lien" href={OFFRES.formation.href} prefetch={false}>
         {OFFRES.formation.nom}
       </Link>
@@ -689,11 +717,13 @@ export function BlocProches({
   cas,
   enrichi,
   proches,
+  situation,
   fond,
 }: {
   cas: CasConcret;
   enrichi?: Enrichi;
   proches: DonneesPageCas["proches"];
+  situation?: DonneesPageCas["situation"];
   fond?: FondSection | undefined;
 }) {
   const gain = FACETTES_GAIN.find((g) => g.cle === cas.gain_principal);
@@ -719,6 +749,11 @@ export function BlocProches({
         <GrilleCartes cartes={proches} />
       ) : null}
       <p className="cc-suite">
+        {situation ? (
+          <Link className="cc-lien" href={`/fr${cheminSituation(situation.slug)}`} prefetch={false}>
+            {`${HUB.situations.titre}\u00a0: ${situation.titre}`}
+          </Link>
+        ) : null}
         <Link
           className="cc-lien"
           href={`/fr${adresseListe({ gain: cas.gain_principal })}`}
@@ -757,7 +792,7 @@ export function BlocAppel({
         <div className="cc-appel">
           <div className="cc-appel-t">
             <TitreBande libelle={Boolean(enrichi)} id="cc-t-appel" texte={SECTIONS.appel} />
-            <p className="cc-texte">{enrichi ? APPEL_FINAL.devis : APPEL_FINAL.texte}</p>
+            <p className="cc-texte">{marque(enrichi ? APPEL_FINAL.devis : APPEL_FINAL.texte)}</p>
             <Link className="p27-btn cc-btn-clair" href={APPEL.href} prefetch={false}>
               {APPEL.libelle}
             </Link>
@@ -789,16 +824,17 @@ export function BlocAppel({
           {enrichi ? (
             <p className="cc-signature" data-auteur>
               <Link href={AUTEUR_CAS.href} prefetch={false}>
-                {AUTEUR_CAS.ligne}
+                {/* Un seul enfant : le lien est en `inline-flex`, qui mangerait l'espace avant la marque. */}
+                <span>{marque(AUTEUR_CAS.ligne)}</span>
               </Link>
             </p>
           ) : (
             <>
               <MentionExemple pied />
               <p>
-                {APPEL_FINAL.lieu}{" "}
+                {marque(APPEL_FINAL.lieu)}{" "}
                 <Link href={PIED.qui.href} prefetch={false}>
-                  {PIED.qui.libelle}
+                  <span>{marque(PIED.qui.libelle)}</span>
                 </Link>
               </p>
             </>
