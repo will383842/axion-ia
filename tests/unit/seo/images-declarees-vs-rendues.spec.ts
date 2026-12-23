@@ -81,32 +81,13 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
     });
   }
 
-  it("🔴 une image servant de BRANCHE DE REPLI n'est pas une déclaration morte", () => {
-    // Piège rencontré en posant ce lot : `home-hero-equipe.avif` n'apparaît
-    // dans aucun `<img>` de la page en production, et j'allais donc la retirer
-    // comme les autres. Or `entreprise/page.tsx:549` s'en sert comme repli du
-    // héro (`) : heroImage ? (`) : la retirer aurait privé ce repli d'image le
-    // jour où la branche principale tombe.
-    //
-    // Le critère n'est donc PAS « rendue à l'instant t » mais « la page a-t-elle
-    // un consommateur pour ce slot ». Cette assertion fige la leçon.
-    const form = imagesDe("/formations/entreprise");
-    const hero = form.find((i) => i.slot === "hero");
-    expect(
-      hero?.src,
-      "le slot `hero` a disparu du manifeste alors que la page le consomme en " +
-        'repli : `images.find((i) => i.slot === "hero")` rendrait `undefined`.',
-    ).toBe("/illustrations/home-hero-equipe.avif");
-
-    const page = readFileSync(
-      path.join(process.cwd(), "src/app/[locale]/formations/entreprise/page.tsx"),
-      "utf8",
-    );
-    expect(
-      page.includes('i.slot === "hero"'),
-      "la page ne consomme plus le slot `hero` : la déclaration devient morte " +
-        "et doit alors être retirée du manifeste.",
-    ).toBe(true);
+  it("`home-hero-equipe` (ancien slogan écrit dans l'image) n'est annoncée nulle part", () => {
+    // IMAGES-126 : aucune page servie ne l'affiche. L'accueil rend la version 2027 et
+    // `/formations/entreprise` est redirigée vers `/formations` (next.config.ts).
+    const pages = PAGE_IMAGES_MANIFEST.filter((p) =>
+      p.images.some((i) => i.src.includes("home-hero-equipe")),
+    ).map((p) => p.path);
+    expect(pages).toEqual([]);
   });
 
   it("les images réellement rendues sont conservées", () => {

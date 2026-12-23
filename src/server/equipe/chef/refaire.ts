@@ -17,6 +17,7 @@ import {
 import { reprendreSections } from "@/server/content-gen/pages-collaborateurs/examen/reprendre";
 import { construireDossierPage } from "@/server/equipe/examen/dossier";
 import { CODES_PAR_SECTION_MAX, SECTIONS_PAR_REPRISE_MAX } from "@/server/equipe/examen/bornes";
+import { avancerDateFiche } from "@/server/equipe/textes/ecrire";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
 export interface ResultatRefaire {
@@ -116,9 +117,12 @@ export async function refaireSections(
   });
   if (r.propositions.length > 0) {
     // La page n'est pas publique : les textes repris deviennent ceux que l'examen suivant lit.
-    await db.teamMemberTexte.updateMany({
-      where: { id: { in: [...r.propositions] }, memberId: e.memberId, statut: "proposition" },
-      data: { statut: "en_vigueur" },
+    await db.$transaction(async (tx) => {
+      const maj = await tx.teamMemberTexte.updateMany({
+        where: { id: { in: [...r.propositions] }, memberId: e.memberId, statut: "proposition" },
+        data: { statut: "en_vigueur" },
+      });
+      if (maj.count > 0) await avancerDateFiche(tx, e.memberId);
     });
   }
   return { retenues: Object.keys(r.retenues).length, plafond: r.plafond, coutUsd: r.coutUsd };

@@ -24,11 +24,18 @@ export async function refusActif(apporteurId: string): Promise<{ depuis: Date } 
 /** Le refus devient actif (ou le redevient) à l'instant. */
 export async function enregistrerRefus(apporteurId: string, source: "espace"): Promise<void> {
   const maintenant = new Date();
-  await prisma.teamPageRefus.upsert({
-    where: { apporteurId },
-    create: { apporteurId, refuseAt: maintenant, annuleAt: null, source },
-    update: { refuseAt: maintenant, annuleAt: null, source },
-  });
+  // La version de la fiche avance avec le refus : une mise en ligne en cours au même instant le voit et s'arrête.
+  await prisma.$transaction([
+    prisma.teamPageRefus.upsert({
+      where: { apporteurId },
+      create: { apporteurId, refuseAt: maintenant, annuleAt: null, source },
+      update: { refuseAt: maintenant, annuleAt: null, source },
+    }),
+    prisma.teamMember.updateMany({
+      where: { apporteurReseauId: apporteurId },
+      data: { updatedAt: maintenant },
+    }),
+  ]);
 }
 
 /** La personne change d'avis : le refus n'est plus actif. La ligne reste (preuve du « non »). */

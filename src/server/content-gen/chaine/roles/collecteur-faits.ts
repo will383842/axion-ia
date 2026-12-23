@@ -30,18 +30,13 @@ import {
   type CompteurCout,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
+import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import { normaliserUrl } from "./sortie-structuree";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import { nombresDe } from "./nombres";
 import { MARQUE_DESACCORD } from "../desaccord";
 
-/** Seuls ces domaines peuvent porter un « texte de référence » exempté de la règle des 3 ans. */
-export const DOMAINES_TEXTE_REFERENCE = [
-  "legifrance.gouv.fr",
-  "eur-lex.europa.eu",
-  "journal-officiel.gouv.fr",
-  "service-public.fr",
-];
+export { DOMAINES_TEXTE_REFERENCE };
 
 /** Plafond de recherches de la phase de collecte (relevé de 4 à 8, conception § 3 R3). */
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
