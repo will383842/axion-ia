@@ -33,7 +33,15 @@ import type {
   RepereCarte,
 } from "./types";
 
-export type PropsUsage =
+/** Commun à tous les usages. */
+interface OptionsUsage {
+  /** Retire le panneau outre-mer (encarts et autres territoires), sans rien changer d'autre à la carte. */
+  sansOutreMer?: boolean;
+}
+
+export type PropsUsage = OptionsUsage & PropsParUsage;
+
+type PropsParUsage =
   | { usage: "regions"; sansListes?: boolean }
   /** Carte sans personne : les villes et régions où Axion-IA.com intervient (repli de l'accueil, jamais un bloc vide). */
   | { usage: "reference"; sansListes?: boolean }
@@ -49,6 +57,8 @@ export type PropsUsage =
       sansListes?: boolean;
       /** Avec `sansListes` : la page qui porte la liste par ville (cible des liens « +N »). Sans effet sinon. */
       hrefListe?: string;
+      /** Identifiant du titre visible qui nomme la carte (`aria-labelledby` de la figure). */
+      idTitre?: string;
     };
 
 export const estUsage = (p: unknown): p is PropsUsage =>
@@ -276,6 +286,7 @@ function collaborateurs(
   miniFiches: boolean,
   idCarte: string,
   pageListes: string | undefined,
+  { sansOutreMer = false, idTitre }: OptionsUsage & { idTitre?: string | undefined },
 ): PropsCarteGenerique {
   // MÊME calcul que le hub : positions, groupes (deux personnes au même endroit), `estPlacable`, outre-mer.
   const d = preparerCarte(fiches, [], { avecDirigeant: false });
@@ -337,9 +348,9 @@ function collaborateurs(
     points: pointsOM(t.code, "d"),
     centres: { c3: ((i % 3) + 0.5) * (100 / 3), c5: ((i % 5) + 0.5) * 20 },
   }));
-  const collectivites = COLLECTIVITES_OUTRE_MER.filter((c) =>
-    d.amas.some((a) => a.outreMer === c.code),
-  );
+  const collectivites = sansOutreMer
+    ? []
+    : COLLECTIVITES_OUTRE_MER.filter((c) => d.amas.some((a) => a.outreMer === c.code));
   // Légende : une ligne par rôle présent (forme + couleur du rôle), les rôles créés en console, le siège.
   const nombre = (r: (typeof ROLES_ORDRE)[number]) =>
     placees.filter((f) => !f.roleOuvert && ROLE_DE[f.categorie] === r).length;
@@ -423,7 +434,11 @@ function collaborateurs(
     compteurs,
     feuille: FEUILLE_POINTS,
     outreMer: encarts,
-    attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
+    attributs: {
+      "data-carte-regions": "",
+      "data-carte-personnes": "",
+      ...(idTitre ? { "aria-labelledby": idTitre } : {}),
+    },
     listes: [
       { libelle: "Régions", items },
       { libelle: "Collaborateurs présents", items: personnes },
@@ -433,6 +448,11 @@ function collaborateurs(
 }
 
 export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGenerique {
+  const props = proprietesParUsage(p, idCarte);
+  return p.sansOutreMer ? { ...props, outreMer: [] } : props;
+}
+
+function proprietesParUsage(p: PropsUsage, idCarte: string): PropsCarteGenerique {
   const sansListes = p.sansListes ?? false;
   if (p.usage === "regions") return { ...regions(idCarte), sansListes };
   if (p.usage === "reference") return { ...reference(), sansListes };
@@ -444,6 +464,7 @@ export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGen
     idCarte,
     // Sans listes ici, une ancre locale ne mènerait nulle part : les liens visent la page qui les porte.
     sansListes ? p.hrefListe : undefined,
+    p,
   );
   return { ...props, sansListes };
 }

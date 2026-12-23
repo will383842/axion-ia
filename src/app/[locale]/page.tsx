@@ -622,7 +622,7 @@ export default async function Home({ params }: HomeProps) {
 
           <div
             id="france"
-            className={`${styles.panneauFrance} mt-16 grid items-center gap-10 lg:grid-cols-[1fr_480px] lg:gap-16`}
+            className={`${styles.panneauFrance} mt-16 grid grid-cols-[minmax(0,1fr)] gap-10`}
           >
             <div>
               <h2 className={H2}>{france.titre}</h2>
@@ -649,6 +649,7 @@ export default async function Home({ params }: HomeProps) {
                 ))}
               </ul>
             </div>
+            {/* Charte : le panneau prend toute la largeur, sous le texte, jamais dans une colonne à côté. */}
             <CarteFranceUnique usage="reference" sansListes />
           </div>
         </Container>

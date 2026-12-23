@@ -1,15 +1,17 @@
 /**
  * La carte de France est LA MÊME sur toutes les pages (décision du dirigeant) : mesurée à l'écran sur les deux pages
- * qui ne suivaient pas, à 390 px (doigt) et à 1440 px (souris).
- *  1. la carte est visible : dessin d'au moins 280 px de large sur mobile, 480 px sur PC ;
+ * qui ne suivaient pas et sur la page de démonstration, à 320 et 390 px (doigt) et à 1440 px (souris).
+ *  1. la carte est visible : dessin d'au moins 240 px de large à 320 px, 280 px à 390 px, 480 px sur PC ;
  *  2. aucun texte de la carte sous 12 px à l'écran ;
  *  3. rien ne déborde en largeur, noms de régions les plus longs compris ;
  *  4. sur mobile, chaque cible de la carte fait au moins 44 px ;
- *  5. le zoom de la carte de référence arrive.
+ *  5. le zoom de la carte de référence arrive ;
+ *  6. les noms affichés ne se recouvrent pas, deux à deux, avant comme après l'arrivée du zoom.
  *
  * `/fr/devenir-commercial-ia` ne porte la carte que si l'interrupteur `equipe.page_rejoindre` est allumé (page en
- * ISR : un test ne peut pas l'allumer, cf. `equipe-rejoindre.spec.ts`). Éteint, le MÊME composant (`CarteRegions`)
- * est mesuré sur la page de démonstration, avec des fiches fictives : la mesure a toujours lieu.
+ * ISR : un test ne peut pas l'allumer, cf. `equipe-rejoindre.spec.ts`). Éteint, ce test est SAUTÉ, raison affichée.
+ * La carte par région et celle des personnes ont leurs propres tests sur la page de démonstration (fiches fictives),
+ * qui ne se présentent jamais comme une mesure de la vraie page.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -17,6 +19,7 @@ const DEMO = "/fr/design/carte";
 const REGIONS_METROPOLE = 13;
 
 const ECRANS = [
+  { largeur: 320, hauteur: 640, mobile: true, min: 240 },
   { largeur: 390, hauteur: 844, mobile: true, min: 280 },
   { largeur: 1440, hauteur: 900, mobile: false, min: 480 },
 ] as const;
@@ -55,7 +58,8 @@ async function mesurer(carte: Locator) {
       cibles: cibles.length,
       ciblesTropPetites: cibles.flatMap((e) => {
         const r = e.getBoundingClientRect();
-        return r.width < 44 || r.height < 44
+        // 0,05 px : le reste de calcul du moteur sous une transformation (43,99997), pas une cible plus petite.
+        return r.width < 43.95 || r.height < 43.95
           ? [
               `${e.getAttribute("aria-label") ?? e.textContent} (${r.width.toFixed(1)} × ${r.height.toFixed(1)})`,
             ]
@@ -65,19 +69,89 @@ async function mesurer(carte: Locator) {
   });
 }
 
-/** Contrôle commun aux deux pages. Rend la carte, îlot de zoom arrivé. */
-async function controler(page: Page, carte: Locator, ecran: (typeof ECRANS)[number]) {
+/** Contrôle commun à toutes les cartes. Rend la main une fois l'îlot de zoom arrivé. */
+async function controler(
+  page: Page,
+  carte: Locator,
+  ecran: (typeof ECRANS)[number],
+  ciblesMin = 6,
+) {
   await expect(carte).toBeVisible();
   await carte.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - 84));
   await expect(carte.locator('[data-action="plus"]')).toBeVisible({ timeout: 20_000 });
   const m = await mesurer(carte);
   expect(m.dessin).toBeGreaterThanOrEqual(ecran.min);
   expect(m.petits, "textes sous 12 px").toEqual([]);
-  expect(m.cibles).toBeGreaterThan(5);
+  expect(m.cibles).toBeGreaterThanOrEqual(ciblesMin);
   if (ecran.mobile) expect(m.ciblesTropPetites, "cibles sous 44 px").toEqual([]);
   // Comparé à la largeur demandée, pas à `innerWidth` : un navigateur mobile élargit sa vue au contenu qui déborde.
   const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(largeur).toBeLessThanOrEqual(ecran.largeur);
+}
+
+/** Noms affichés sur le dessin (points `.vl`, repères `[data-nom]`) et paires de boîtes qui se recouvrent. */
+async function mesurerNoms(carte: Locator) {
+  return carte.evaluate((figure) => {
+    const noms = [...figure.querySelectorAll("[data-calque] :is(.vl, [data-nom])")].flatMap((e) => {
+      const affiche = e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      const r = e.getBoundingClientRect();
+      return affiche && r.width > 0 ? [{ nom: e.textContent ?? "", r }] : [];
+    });
+    const recouvrements = noms.flatMap((a, i) =>
+      noms.slice(i + 1).flatMap((b) => {
+        const l = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        // Un demi-pixel : l'arrondi du moteur, jamais un recouvrement visible.
+        return l > 0.5 && h > 0.5
+          ? [`${a.nom} / ${b.nom} (${l.toFixed(1)} × ${h.toFixed(1)})`]
+          : [];
+      }),
+    );
+    return { nombre: noms.length, recouvrements };
+  });
+}
+
+/** Zoom arrivé : au moins `min` noms affichés, aucun n'en recouvre un autre (attente : fondus de 0,2 s terminés). */
+async function nomsSansRecouvrement(carte: Locator, min = 1) {
+  await expect(carte.locator("[data-zoom-pret]")).toHaveCount(1);
+  await expect(async () => {
+    const { nombre, recouvrements } = await mesurerNoms(carte);
+    expect(nombre, "noms affichés").toBeGreaterThanOrEqual(min);
+    expect(recouvrements, "noms qui se recouvrent").toEqual([]);
+  }).toPass({ timeout: 5_000 });
+}
+
+/** Carte par région : une cible par région, légende, outre-mer, petite fiche entière dans l'écran. */
+async function controlerRegions(page: Page, carte: Locator, ecran: (typeof ECRANS)[number]) {
+  await controler(page, carte, ecran);
+  // Sur mobile, la vue d'ensemble ne nomme pas les régions (carte trop étroite) : elles le sont dès le zoom ×2. Chaque
+  // palier est mesuré, puis la vue d'ensemble revient.
+  await nomsSansRecouvrement(carte, ecran.mobile ? 0 : 5);
+  for (const niveau of [2, 4]) {
+    await carte.locator('[data-action="plus"]').click();
+    await expect(carte.locator(`.cfu-scene[data-niveau="${niveau}"]`)).toHaveCount(1);
+    await nomsSansRecouvrement(carte, 2);
+  }
+  await carte.locator('[data-action="recentrer"]').click();
+  await expect(carte.locator('.cfu-scene[data-niveau="1"]')).toHaveCount(1);
+  const legende = carte.getByRole("list", { name: "Légende de la carte" });
+  await expect(legende.getByText("Déjà présent")).toBeVisible();
+  await expect(legende.getByText("Place libre")).toBeVisible();
+  await expect(carte.getByRole("list", { name: "Outre-mer" })).toBeVisible();
+  await expect(carte.locator('.pt[data-role="region"]')).toHaveCount(REGIONS_METROPOLE);
+
+  const region = carte.locator('.pt[data-point="auvergne-rhone-alpes"]');
+  const fiche = region.locator(".fiche");
+  await expect(fiche).toBeHidden();
+  // Au clavier comme au doigt, chaque région ouvre sa petite fiche, entière dans l'écran.
+  const doigt = await page.evaluate(() => matchMedia("(hover: none)").matches);
+  if (doigt) await region.locator("label").tap();
+  else await region.locator("a.souris").focus();
+  await expect(fiche).toBeVisible();
+  await expect(fiche.getByRole("link", { name: /Voir la page de la région/ })).toBeVisible();
+  const boite = (await fiche.boundingBox())!;
+  expect(boite.x).toBeGreaterThanOrEqual(0);
+  expect(boite.x + boite.width).toBeLessThanOrEqual(ecran.largeur);
 }
 
 for (const ecran of ECRANS) {
@@ -87,44 +161,72 @@ for (const ecran of ECRANS) {
       hasTouch: ecran.mobile,
     });
 
-    test("/fr/un-a-un : carte de référence visible, lisible, sans débordement", async ({
+    test("/fr/un-a-un : carte de référence visible, lisible, sans débordement ni outre-mer", async ({
       page,
     }) => {
       await aller(page, "/fr/un-a-un");
-      await controler(page, page.locator("#partout [data-carte-france-unique]"), ecran);
+      const carte = page.locator("#partout [data-carte-france-unique]");
+      // Sans fiche publiée ni outre-mer, il ne reste à toucher que les trois commandes du zoom.
+      await controler(page, carte, ecran, 3);
+      await nomsSansRecouvrement(carte);
+      await expect(carte.getByRole("list", { name: "Outre-mer" })).toHaveCount(0);
     });
 
     test("/fr/devenir-commercial-ia : une cible par région, légende, outre-mer et zoom", async ({
       page,
     }) => {
       await aller(page, "/fr/devenir-commercial-ia");
-      if ((await page.locator("[data-page-rejoindre]").count()) === 0) {
-        test.info().annotations.push({
-          type: "interrupteur",
-          description: `equipe.page_rejoindre éteint : CarteRegions mesurée sur ${DEMO}`,
-        });
-        await aller(page, DEMO);
-      }
-      const carte = page.locator("[data-carte-presence]");
-      await controler(page, carte, ecran);
-      const legende = carte.getByRole("list", { name: "Légende de la carte" });
-      await expect(legende.getByText("Déjà présent")).toBeVisible();
-      await expect(legende.getByText("Place libre")).toBeVisible();
-      await expect(carte.getByRole("list", { name: "Outre-mer" })).toBeVisible();
-      await expect(carte.locator('.pt[data-role="region"]')).toHaveCount(REGIONS_METROPOLE);
+      test.skip(
+        (await page.locator("[data-page-rejoindre]").count()) === 0,
+        "equipe.page_rejoindre éteint : la vraie page n'est pas servie, rien n'est mesuré ici",
+      );
+      await controlerRegions(page, page.locator("[data-carte-presence]"), ecran);
+    });
 
-      const region = carte.locator('.pt[data-point="auvergne-rhone-alpes"]');
-      const fiche = region.locator(".fiche");
-      await expect(fiche).toBeHidden();
-      // Au clavier comme au doigt, chaque région ouvre sa petite fiche, entière dans l'écran.
-      const doigt = await page.evaluate(() => matchMedia("(hover: none)").matches);
-      if (doigt) await region.locator("label").tap();
-      else await region.locator("a.souris").focus();
-      await expect(fiche).toBeVisible();
-      await expect(fiche.getByRole("link", { name: /Voir la page de la région/ })).toBeVisible();
-      const boite = (await fiche.boundingBox())!;
-      expect(boite.x).toBeGreaterThanOrEqual(0);
-      expect(boite.x + boite.width).toBeLessThanOrEqual(ecran.largeur);
+    test("démonstration, carte par région : cibles, noms, légende et zoom", async ({ page }) => {
+      await aller(page, DEMO);
+      await controlerRegions(page, page.locator('[data-demo="apporteurs"] figure'), ecran);
+    });
+
+    // Le composant et l'usage de la section d'accueil `EquipePartoutEnFrance`, avec un profil dense.
+    test("démonstration, carte des personnes : cibles de 44 px, noms sans recouvrement", async ({
+      page,
+    }) => {
+      await aller(page, DEMO);
+      const carte = page.locator('[data-demo="personnes"] figure');
+      await controler(page, carte, ecran);
+      await nomsSansRecouvrement(carte);
+      const points = await carte.locator(".pt[data-point] .dot").evaluateAll((els) =>
+        els
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+          .map((r) => [Math.round(r.width), Math.round(r.height)]),
+      );
+      expect(points.length).toBeGreaterThan(5);
+      for (const p of points) expect(p).toEqual([44, 44]);
+    });
+  });
+}
+
+// 768 px compris : avant le masquage, « Île-de-France » et « Grand Est » s'y recouvraient (de 500 à 1024 px).
+for (const largeur of [320, 390, 768, 1440]) {
+  test.describe(`avant l'arrivée du zoom, à ${largeur} px`, () => {
+    test.use({ viewport: { width: largeur, height: 900 }, javaScriptEnabled: false });
+
+    test("démonstration, carte par région : aucun nom n'en recouvre un autre, les liens restent nommés", async ({
+      page,
+    }) => {
+      await page.goto(DEMO, { waitUntil: "domcontentloaded" });
+      const carte = page.locator('[data-demo="apporteurs"] figure');
+      await expect(carte.locator("[data-calque]")).toBeVisible();
+      await expect(carte.locator("[data-zoom-pret]")).toHaveCount(0);
+      expect((await mesurerNoms(carte)).recouvrements).toEqual([]);
+      const nom = /^Auvergne-Rhône-Alpes : /;
+      const point = carte.locator('.pt[data-point="auvergne-rhone-alpes"]');
+      // À la souris le lien, au doigt le bouton radio de la petite fiche : l'un des deux porte toujours le nom lu.
+      await expect(
+        point.getByRole("link", { name: nom }).or(point.getByRole("radio", { name: nom })),
+      ).toHaveCount(1);
     });
   });
 }

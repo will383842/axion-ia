@@ -15,6 +15,8 @@
  * Écran étroit et tactile : la petite fiche ouverte passe en feuille au bas de l'écran (`:popover-open`, posé par
  * l'îlot) ; la couche supérieure du navigateur l'affranchit des transformations de la carte.
  * Un nom long près du bord, même invisible, n'élargit jamais la page : la scène coupe en largeur (`overflow-x:clip`).
+ * Avant l'arrivée de l'îlot, les noms qui pourraient se recouvrir (personnes d'un groupe `.ly`, régions) ne sont pas
+ * affichés ; ils sont `aria-hidden`, le nom lu est celui du lien : rien ne change pour un lecteur d'écran.
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
 export const CSS_SCENE = `
@@ -75,7 +77,7 @@ export const CSS_SCENE = `
 .cfu-nom[data-vu]{opacity:1}
 .cfu-scene[data-zoom-pret] .cfu-calque .vl{display:block;opacity:0;transition:opacity .2s}
 .cfu-scene[data-zoom-pret] .cfu-calque .vl[data-vu],.cfu-scene[data-zoom-pret] .cfu-calque .pt:is(:hover,:focus-within) .vl{opacity:1}
-.cfu-scene:not([data-zoom-pret]) .cfu-calque .pt.ly .vl{display:none}
+.cfu-scene:not([data-zoom-pret]) .cfu-calque .pt:is(.ly,[data-role=region]) .vl{display:none}
 .cfu-scene:not([data-zoom-pret]) .cfu-calque .pt.siege .vl{display:block}
 .cfu-past{position:absolute;inset:0;pointer-events:none}
 .cfu-pastille{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--color-mocha-fg);background:var(--color-ink);color:var(--color-paper);font-weight:800;font-size:1rem;line-height:1;font-family:inherit;text-decoration:none;cursor:pointer;pointer-events:auto;box-shadow:0 8px 16px -6px color-mix(in srgb,var(--color-ink) 70%,transparent)}

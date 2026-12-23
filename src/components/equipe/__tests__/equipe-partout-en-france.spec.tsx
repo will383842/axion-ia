@@ -13,7 +13,6 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 import { CSS_SCENE } from "@/components/carte-france/scene-css";
-import { CSS_CARTE_PERSONNES } from "../hub-maquette/carte-personnes-css";
 import { EquipePartoutEnFrance } from "../EquipePartoutEnFrance";
 
 const fiche = (p: Partial<FichePublique> & { slug: string }): FichePublique => ({
@@ -110,7 +109,21 @@ describe("EquipePartoutEnFrance", () => {
       "/fr/equipe/bruno",
       "/fr/equipe/chloe",
     ]);
-    expect(CSS_CARTE_PERSONNES).toMatch(/\.cpers \.dot,[^}]*width:44px;height:44px/);
+    // Taille CALCULÉE sur chaque lien rendu, feuilles de la carte appliquées ; la taille à l'écran, zoom compris, et
+    // le non-chevauchement des noms sont mesurés dans `tests/e2e/carte-partout-la-meme.spec.ts`.
+    for (const a of liens) {
+      const { width, height } = getComputedStyle(a);
+      expect([width, height], a.getAttribute("href")!).toEqual(["44px", "44px"]);
+    }
+  });
+
+  it("la carte est nommée par le titre h2 de la section", () => {
+    const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[1]![1]} />);
+    const id = container
+      .querySelector("figure[data-carte-france-unique]")!
+      .getAttribute("aria-labelledby");
+    expect(id).toBeTruthy();
+    expect(container.querySelector("h2")!.id).toBe(id);
   });
 
   it("200 personnes : un point chacune, aucune photo, aucun plantage", () => {

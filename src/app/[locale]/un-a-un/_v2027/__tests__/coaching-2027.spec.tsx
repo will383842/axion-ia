@@ -13,7 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
-import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
+import { sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -91,10 +91,9 @@ describe("rendu du corps", () => {
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni interdit propre", async () => {
     const html = await rendu();
-    const complet = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
-    expect(sansPrixEnDur(trouverInterdits(complet))).toEqual([]);
-    // Ce que la page écrit elle-même ; la carte de référence, elle, montre l'outre-mer comme partout.
-    const t = texteDe(horsCarte(html)).replace(/\s+/g, " ");
+    // TOUTE la page, carte comprise : seul le libellé du siège, dans la légende, est admis.
+    const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
+    expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/Grenoble/);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
@@ -208,9 +207,12 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/data-carte-france-unique/g)).toHaveLength(1);
     expect(html).toContain("data-carte-reference");
-    expect(html).toContain('aria-label="Outre-mer"');
+    expect(html).not.toContain('aria-label="Outre-mer"');
     const src = lire("Corps.tsx");
     expect(src).toContain('usage="collaborateurs"');
+    // Avec ou sans fiche publiée : les deux cartes de la page sont sans outre-mer.
+    expect(src.match(/<CarteFranceUnique\b/g)).toHaveLength(2);
+    expect(src.match(/^\s+sansOutreMer$|\ssansOutreMer \/>/gm)).toHaveLength(2);
     // La vignette du hub mesurait 0 × 0 px à 1440 px : elle ne revient pas ici.
     expect(src).not.toContain("CarteHub");
   });

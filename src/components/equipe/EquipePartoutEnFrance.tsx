@@ -59,7 +59,7 @@ export function EquipePartoutEnFrance({
             </p>
           ) : null}
         </div>
-        <CarteFranceUnique usage="collaborateurs" fiches={fiches} />
+        <CarteFranceUnique usage="collaborateurs" fiches={fiches} idTitre={ID_TITRE} />
         <p className="mt-8 text-center">
           <Link
             href="/equipe"

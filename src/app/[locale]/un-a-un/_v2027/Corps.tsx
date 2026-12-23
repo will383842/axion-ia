@@ -354,7 +354,8 @@ export async function CorpsCoaching2027() {
               </ul>
             </nav>
           </div>
-          {/* La carte de référence, au même format qu'à l'accueil ; sans fiche publiée, les villes et le siège. */}
+          {/* La carte de référence, au même format qu'à l'accueil ; sans fiche publiée, les villes et le siège.
+              Sans outre-mer : choix propre à cette page (la PR 3913). */}
           <div className="cch-carte">
             {fiches.length > 0 ? (
               <CarteFranceUnique
@@ -363,9 +364,10 @@ export async function CorpsCoaching2027() {
                 miniFiches={miniFiches}
                 sansListes
                 hrefListe="/fr/equipe"
+                sansOutreMer
               />
             ) : (
-              <CarteFranceUnique usage="reference" sansListes />
+              <CarteFranceUnique usage="reference" sansListes sansOutreMer />
             )}
           </div>
         </div>
