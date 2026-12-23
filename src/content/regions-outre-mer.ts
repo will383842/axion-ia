@@ -27,8 +27,12 @@ export const DONNEES_OUTRE_MER: Readonly<Record<string, DonneesOutreMer>> = {
   guadeloupe: {
     faits: [
       {
-        texte: "La Guadeloupe est passée de 8 178 créations d’entreprises en 2024 à 9 147 en 2025.",
+        texte: "La Guadeloupe a enregistré 9 147 créations d’entreprises en 2025.",
         ...SECTEURS,
+      },
+      {
+        texte: "Sur un an, ces créations ont progressé de 12 %.",
+        ...EVOLUTION,
       },
       {
         texte:
