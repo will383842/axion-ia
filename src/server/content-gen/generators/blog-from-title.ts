@@ -58,6 +58,7 @@ import { logStep } from "../shared/generation-log";
 import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import { consigneAngle } from "../brand/positionnement";
 import {
   avecConsigneContenuUtile,
@@ -127,8 +128,8 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
 - Le TITRE est fourni par l'utilisateur : reproduis-le EXACTEMENT dans le champ "title" (aucune modification).
-- 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
-- INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement.
+- Ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce que le lecteur peut faire concrètement.
 - 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (uniquement contact@axion-ia.com). ${EXCEPTION_EXEMPLE_HEURES}
 ${REGLE_TITRES_PROMPT}
 - Exception : le "title" est IMPOSÉ par l'utilisateur. Reproduis-le EXACTEMENT, sans le modifier ni le tronquer : il prime sur la longueur du H1 ci-dessus ; seul le metaTitle est rédigé.
@@ -148,7 +149,7 @@ ${REGLE_TITRES_PROMPT}
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article de blog FR à partir d'un plan déjà validé. Règles absolues :
 - GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS). Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé). ${EXCEPTION_EXEMPLE_HEURES}
-- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement. 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement). ${EXCEPTION_EXEMPLE_HEURES}
+- INTERDIT : section purement définitionnelle. L'angle est TOUJOURS ce que le lecteur peut faire concrètement. 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement). ${EXCEPTION_EXEMPLE_HEURES}
 - LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${REGLE_PARAGRAPHES_GEO}). Corps total visé : **900 à 1300 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
 - Le keyword principal apparaît naturellement, sans répétition forcée (voir aussi la règle du H2 unique).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
@@ -240,9 +241,11 @@ export const blogFromTitleGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      avecConsigneContenuUtile(
-        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_title"),
-        "plan",
+      avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "blog_from_title"),
+          "plan",
+        ),
       ) + getIntentPromptAddendum(input.targetSearchIntent);
     const modeleTitre = estModeleTitre(input.modeleTitre) ? input.modeleTitre : null;
     const formePlan = modeleTitre ? consigneFormePlan(modeleTitre) : "";
@@ -370,14 +373,16 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}${equipeEditorialeActiv
     let parsed: BlogFromTitleParsed | null = null;
     let prevFeedback = "";
     const expandSystem =
-      avecConsigneContenuUtile(
-        applySystemPromptOverride(
-          SYSTEM_PROMPT_EXPAND,
-          input.templateOverride,
-          "blog_from_title",
-          "section",
+      avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          applySystemPromptOverride(
+            SYSTEM_PROMPT_EXPAND,
+            input.templateOverride,
+            "blog_from_title",
+            "section",
+          ),
+          "corps",
         ),
-        "corps",
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {

@@ -195,7 +195,9 @@ describe("textes", () => {
 
   it("page QR : l'adresse demandée ne peut rien injecter dans le document", () => {
     const html = htmlQrInactif(`"></script><img src=x onerror=alert(1)>`);
-    expect(html).not.toContain("<img");
+    // Une seule image : le logo. Celle de l'adresse piégée n'entre jamais.
+    expect(html.match(/<img\b/g)).toHaveLength(1);
+    expect(html).not.toContain("<img src=x");
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 
