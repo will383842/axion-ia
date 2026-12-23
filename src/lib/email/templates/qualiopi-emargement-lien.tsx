@@ -33,6 +33,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
@@ -45,6 +46,8 @@ export const HEURES_VALIDITE_LIEN = 48;
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   /** Date de début, déjà formatée en toutes lettres (ex. « 16 août 2026 »). */
   dateDebutFormation: string;
@@ -97,7 +100,7 @@ export function QualiopiEmargementLienEmail({
           {p.dateDebutFormation}.
         </Text>
         <Text style={emailStyles.paragraphStyle}>
-          Hello {p.stagiairePrenomNom} — keep this link to yourself: it carries{" "}
+          {salutation({ prenom: p.prenom }, "en")} keep this link to yourself: it carries{" "}
           <strong>your</strong> signature. You will sign one half-day at a time, from your own
           phone. The link stays valid until 48 hours after the end of the session.
         </Text>
@@ -127,8 +130,8 @@ export function QualiopiEmargementLienEmail({
         {p.dateDebutFormation}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — vous signerez une demi-journée à la fois, depuis votre
-        téléphone, au fil de la formation. Gardez ce lien pour vous : il porte{" "}
+        {salutation({ prenom: p.prenom }, "fr")} vous signerez une demi-journée à la fois, depuis
+        votre téléphone, au fil de la formation. Gardez ce lien pour vous : il porte{" "}
         <strong>votre</strong> signature, et une signature attribuée à quelqu&apos;un d&apos;autre
         rendrait la feuille inexacte.
       </Text>
