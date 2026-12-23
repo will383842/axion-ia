@@ -162,7 +162,9 @@ describe("prestation × ville v2027 : rendu", () => {
   it("la barre d'appel mobile existe ; l'appel final est un lien nu vers /fr/appel", () => {
     for (const { html } of pages.slice(0, 5)) {
       expect(html).toContain('class="pv-barre"');
-      expect(html).toMatch(/href="\/fr\/appel\?depuis=/);
+      expect(html).toContain('href="/fr/appel"');
+      expect(html).not.toMatch(/\/appel\?depuis=/);
+      expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=pv-");
     }
   });
 });
