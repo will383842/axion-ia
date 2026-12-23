@@ -40,7 +40,11 @@ test.describe("@tunnel-apporteur parcours public", () => {
     // Williams (11/11/2026) : la commission s'affiche, « à titre indicatif » (interrupteur
     // `COMMISSIONS_PUBLIQUES_AFFICHEES` allumé).
     await expect(page.getByText("500", { exact: false }).first()).toBeVisible();
-    await expect(page.getByText("à titre indicatif", { exact: false }).first()).toBeVisible();
+    // La page 2027 porte le texte en deux variantes (mobile `.lap-m`, PC `.lap-d`) : on vise celle
+    // qui est AFFICHÉE à cette taille d’écran, pas la première du HTML.
+    await expect(
+      page.getByText("à titre indicatif", { exact: false }).locator("visible=true").first(),
+    ).toBeVisible();
     // Seule la Journée IA (1 490 € HT) peut porter un montant au public. On lit le contenu
     // PROPRE à la page (`<main>`) : l'en-tête, le pied et les messages globaux sont communs à
     // tout le site et verrouillés par la garde de bout en bout `tests/e2e/prix-publics.spec.ts`.

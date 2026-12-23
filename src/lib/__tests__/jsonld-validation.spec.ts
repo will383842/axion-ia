@@ -208,7 +208,31 @@ describe("jsonld-validation (gate schema CI)", () => {
         authorSlug: "invite",
         authorName: "Autre Personne",
       }) as { author: { "@id"?: string } };
-      expect(articleAutre.author).not.toHaveProperty("@id");
+      // P-ia-13 : l'auteur non-fondateur reçoit son PROPRE `@id`, jamais celui du fondateur.
+      expect(articleAutre.author["@id"]).toMatch(/\/fr\/equipe\/invite#person$/);
+      const articleAutreEn = buildArticleJsonLdGenerique({
+        locale: "en",
+        path: "/blog/invite",
+        headline: "A title",
+        description: "A description.",
+        datePublished: "2026-08-17",
+        authorSlug: "invite",
+        authorName: "Autre Personne",
+      }) as { author: { "@id"?: string } };
+      // Un seul identifiant par personne : le même en FR et en EN.
+      expect(articleAutreEn.author["@id"]).toBe(articleAutre.author["@id"]);
+      expect(articleAutre.author["@id"]).not.toBe(FOUNDER_PERSON_ID);
+      // Un nom libre n'est pas une fiche équipe : aucun `@id` inventé.
+      const nomLibre = buildArticleJsonLdGenerique({
+        locale: "fr",
+        path: "/blog/libre",
+        headline: "Un titre",
+        description: "Une description.",
+        datePublished: "2026-08-17",
+        authorSlug: "autre personne",
+        authorName: "Autre Personne",
+      }) as { author: { "@id"?: string } };
+      expect(nomLibre.author).not.toHaveProperty("@id");
     });
 
     it("le fondateur porte ses 3 profils sociaux ; un autre auteur n'en reçoit aucun par défaut", () => {

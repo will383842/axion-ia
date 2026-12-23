@@ -31,6 +31,18 @@
     { "gabarit": "faq-thematique", "chemin": "/fr/faq/par-thematique/general" },
     { "gabarit": "faq-fiche", "chemin": "/fr/faq/comment-commencer" },
     { "gabarit": "presse", "chemin": "/fr/presse" },
-    { "gabarit": "comparatif-fiche", "chemin": "/fr/comparaisons/fine-tuning-vs-rag" }
+    { "gabarit": "comparatif-fiche", "chemin": "/fr/comparaisons/fine-tuning-vs-rag" },
+    {
+      "gabarit": "blog-article",
+      "depuis": "/fr/blog",
+      "motif": "^/fr/blog/(?!categorie/|secteur/|service/|tag/|taille/|auteur/|page/|apercu-gabarit|feed\\.xml)[^/]+$",
+      "rang": "premier"
+    },
+    { "gabarit": "region", "chemin": "/fr/implantations/auvergne-rhone-alpes" },
+    { "gabarit": "departement", "chemin": "/fr/implantations/auvergne-rhone-alpes/departement/69" },
+    { "gabarit": "ville", "chemin": "/fr/implantations/auvergne-rhone-alpes/lyon" },
+    { "gabarit": "equipe", "chemin": "/fr/equipe" },
+    { "gabarit": "equipe-fiche", "chemin": "/fr/equipe/williams" },
+    { "gabarit": "contact", "chemin": "/fr/contact" }
   ]
 }

@@ -49,6 +49,8 @@ interface Props {
   total: number;
   page: number;
   totalPages: number;
+  /** Encadré placé sous le titre (ouverture automatique des vagues). */
+  panneau?: React.ReactNode;
 }
 
 export function CaseStudiesV2({
@@ -58,6 +60,7 @@ export function CaseStudiesV2({
   total,
   page,
   totalPages,
+  panneau,
 }: Props): React.ReactElement {
   const columns: ReadonlyArray<AdminTableColumn<CaseStudyRow>> = [
     {
@@ -101,6 +104,8 @@ export function CaseStudiesV2({
           </Link>
         }
       />
+
+      {panneau}
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <form className="admin-filters">

@@ -16,6 +16,8 @@
 import Image from "next/image";
 import { VslVideo } from "@/components/lp/VslVideo";
 import { CarteVideo, libelleDuree } from "@/components/videos/CarteVideo";
+import { FilAriane } from "@/components/videos/ListesVideos";
+import { filVideos } from "@/lib/videos/fil-ariane";
 import { ChapitresVideoDiffere } from "@/components/videos/ChapitresVideoDiffere";
 import type { VideoPubliee } from "@/server/videos/lecture";
 import { lienAffiche } from "@/server/videos/liens";
@@ -54,6 +56,7 @@ export function PageVideo({
     : [];
   return (
     <article className="mx-auto w-full max-w-4xl px-4 py-8 md:py-12">
+      <FilAriane fil={filVideos({ niveau: "video", slug: video.slug, titre: video.titre })} />
       <h1 className="text-fg text-3xl font-bold tracking-tight md:text-4xl">
         {fiche?.h1 ?? video.titre}
       </h1>
