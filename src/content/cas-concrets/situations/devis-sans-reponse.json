@@ -82,19 +82,19 @@
   ],
   "exemple": {
     "intertitre": "Décider qui rappeler en premier",
-    "entree": "Une menuiserie fictive a cinq offres sans retour. Elle traite d'abord celles qui expirent dans les dix jours, de la plus grosse à la plus petite, puis les autres de la même façon.",
+    "entree": "Une menuiserie fictive a cinq offres sans retour. Elle les classe par date de fin, la plus proche en premier, quel que soit le montant.",
     "tableau": {
       "titre": "Exemple fictif : cinq offres ouvertes classées par ordre de rappel",
       "colonnes": ["Ordre de rappel", "Offre", "Montant", "Jours avant expiration"],
       "lignes": [
-        ["1", "Devis C", "6 000 €", "5"],
-        ["2", "Devis E", "4 000 €", "8"],
-        ["3", "Devis D", "1 000 €", "3"],
-        ["4", "Devis B", "9 000 €", "40"],
-        ["5", "Devis A", "2 000 €", "25"]
+        ["1", "Devis D", "1 000 €", "3"],
+        ["2", "Devis C", "6 000 €", "5"],
+        ["3", "Devis E", "4 000 €", "8"],
+        ["4", "Devis A", "2 000 €", "25"],
+        ["5", "Devis B", "9 000 €", "40"]
       ]
     },
-    "lecture": "Les trois offres proches de leur fin totalisent 11 000 € sur les 22 000 € en attente. Le devis B est le plus gros, mais il peut attendre son tour. Le devis D expire dans trois jours : appelez aussi ce client lundi."
+    "lecture": "Les trois offres proches de leur fin totalisent 11 000 € sur les 22 000 € en attente. Le devis D est le plus petit, mais il expire dans trois jours : appelez ce client en premier. Le devis B, le plus gros, peut attendre son tour."
   },
   "premier_pas": "Lundi, reprenez vos devis des trois derniers mois. Sur une feuille, inscrivez ceux qui n'ont reçu ni accord ni refus. Ajoutez le montant et la date de fin de chacun.\n\nEntourez les trois plus urgents et appelez ces clients avant midi. Posez une question ouverte, puis écoutez. Notez à côté de chaque nom la réponse et la prochaine date.\n\nLe lundi suivant, reprenez la même feuille. Barrez les offres closes, ajoutez les nouvelles et fixez les appels de la semaine.",
   "limites": [
@@ -119,7 +119,7 @@
     },
     {
       "question": "Que peut faire l'IA pour suivre mes devis envoyés ?",
-      "reponse": "L'IA peut lister les devis sans retour, signaler ceux qui expirent bientôt et préparer un message pour chacun. Vous le modifiez ou vous l'envoyez tel quel. Un rappel simple peut partir seul pour les offres que vous choisissez. Pour un client sensible ou un gros montant, préférez un appel de votre part."
+      "reponse": "L'IA peut lister les devis sans retour, signaler ceux qui expirent bientôt et préparer un message pour chacun. Vous le modifiez ou vous l'envoyez tel quel. Pour les rappels simples, vous validez la liste des envois en une fois. Pour un client sensible ou un gros montant, préférez un appel de votre part."
     },
     {
       "question": "Faut-il baisser son prix quand le client ne répond pas ?",
@@ -131,13 +131,12 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de cinq offres ouvertes classées par ordre de rappel ; le devis C vient en premier.",
-    "legende": "Exemple type : rappeler d'abord les offres proches de leur fin.",
+    "alt": "Tableau fictif de trois offres ouvertes avec les jours restants ; le devis D, trois jours, vient en premier.",
+    "legende": "Exemple type : rappeler d'abord les offres dont la fin approche.",
     "lignes": [
-      ["Devis C", "6 000 €"],
-      ["Devis E", "4 000 €"],
-      ["Devis D", "1 000 €"],
-      ["Devis B", "9 000 €"]
+      ["Devis D", "3 jours"],
+      ["Devis C", "5 jours"],
+      ["Devis E", "8 jours"]
     ],
     "decisive": 0
   },

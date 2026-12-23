@@ -165,36 +165,37 @@ function Exemple({ s }: { s: Situation }) {
           <figcaption>{s.image.legende}</figcaption>
         </figure>
         <div className="cc-demo-tab cs-ex-tab">
-          {/* Le tableau défile dans son cadre : il n'élargit jamais la page. `tabIndex` : défilement au clavier. */}
-          <div className="cs-defile" role="region" aria-labelledby="cs-legende" tabIndex={0}>
-            <table id="cs-tableau" className="cs-tab">
-              <caption id="cs-legende">{t.titre}</caption>
-              <thead>
-                <tr>
-                  {t.colonnes.map((c) => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {t.lignes.map((ligne, i) => (
-                  <tr key={`${i}-${ligne[0]}`}>
-                    {ligne.map((v, j) =>
-                      j === 0 ? (
-                        <th key={j} scope="row">
-                          {v}
-                        </th>
-                      ) : (
-                        <td key={j}>{v}</td>
-                      ),
-                    )}
-                  </tr>
+          {/* Mêmes classes que les pages de cas : sur téléphone, une fiche par ligne (`data-col` nomme la colonne) ;
+              les rôles ARIA gardent le tableau lisible par un lecteur d'écran. */}
+          <table id="cs-tableau" className="cc-tab cs-tab" role="table">
+            <caption>{t.titre}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                {t.colonnes.map((c) => (
+                  <th key={c} scope="col" role="columnheader">
+                    {c}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {t.lignes.map((ligne, i) => (
+                <tr key={`${i}-${ligne[0]}`} role="row">
+                  {ligne.map((v, j) =>
+                    j === 0 ? (
+                      <th key={j} scope="row" role="rowheader">
+                        {v}
+                      </th>
+                    ) : (
+                      <td key={j} role="cell" data-col={t.colonnes[j]}>
+                        {v}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <p className="cc-demo-lecture">{s.exemple.lecture}</p>
         </div>
       </div>
