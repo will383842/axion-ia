@@ -18,6 +18,7 @@ import {
   chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
+  chargerAmeliorationsSeo,
   chargerMotifsSeo,
   chargerCorrectionsIndexation,
   chargerPilotageSeo,
@@ -125,6 +126,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const ameliorations =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerAmeliorationsSeo().catch(() => null)
+      : undefined;
   const calendrier =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
@@ -209,6 +214,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
+      ameliorations={ameliorations}
       motifs={motifs}
       corrections={corrections}
       sitemaps={sitemaps}

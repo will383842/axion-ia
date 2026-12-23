@@ -21,6 +21,10 @@ import {
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
 import {
+  lireAmeliorations,
+  type AmeliorationsEcran,
+} from "@/server/seo-pilotage/ameliorations/rapports";
+import {
   lireBingSemaines,
   lireIndexNowJours,
   lireRobotsIa,
@@ -112,6 +116,12 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   await requireAdmin();
   const { redis } = await import("@/lib/redis");
   return lireIndexation({ prisma, redis });
+}
+
+/** Onglet « Google » : rapports « Améliorations » (O9-r), éteint par défaut. */
+export async function chargerAmeliorationsSeo(): Promise<AmeliorationsEcran> {
+  await requireAdmin();
+  return lireAmeliorations({ prisma });
 }
 
 /** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
