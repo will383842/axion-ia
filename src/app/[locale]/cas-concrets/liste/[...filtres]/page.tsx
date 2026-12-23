@@ -15,7 +15,7 @@ interface Props {
   params: Promise<{ locale: string; filtres: string[] }>;
 }
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -42,11 +42,12 @@ export default async function ListeCasConcretsPage({ params }: Props) {
   setRequestLocale(locale);
   const lu = lireSegments(filtres);
   if (!lu) notFound();
-  const [{ donneesHub }, { HubCasConcrets }] = await Promise.all([
+  const [{ donneesHub }, { HubCasConcrets }, { etatEffectif }] = await Promise.all([
     import("../../_v2027/donnees"),
     import("../../_v2027/Hub"),
+    import("@/lib/cas-concrets/etat-effectif"),
   ]);
-  const donnees = donneesHub(lu.filtres, lu.page);
+  const donnees = donneesHub(lu.filtres, lu.page, await etatEffectif());
   if (!donnees) notFound();
   return <HubCasConcrets {...donnees} />;
 }
