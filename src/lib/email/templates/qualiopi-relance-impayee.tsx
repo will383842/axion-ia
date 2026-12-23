@@ -41,6 +41,8 @@ import type { Locale } from "../../../../prisma/generated/client";
 type Ton = "rappel" | "ferme" | "mise_en_demeure" | "avant_contentieux";
 
 interface Payload {
+  /** Nom imprimé sur la facture (`destinataireNom`). */
+  nomSurFacture?: string;
   destinataireNom: string;
   numeroFacture: string;
   /** Reste dû NET, déjà formaté. JAMAIS le TTC total d'une facture entamée. */
@@ -117,6 +119,11 @@ export function QualiopiRelanceImpayeeEmail({
   const estSolde = p.soldePartiel === true;
   const ton = tonDe(p);
   const intitule = estSolde ? "le solde de la facture" : "la facture";
+  // Le débiteur, tel qu'imprimé sur la facture. Clé facultative : absente des
+  // e-mails déjà en file, la phrase reste alors celle d'avant. La virgule qui
+  // suit, dans chaque phrase, referme l'incise.
+  const nomSurFacture = typeof p.nomSurFacture === "string" ? p.nomSurFacture.trim() : "";
+  const auNomDe = nomSurFacture ? `, établie au nom de ${nomSurFacture}` : "";
   // Le corps de ce gabarit n'existe qu'en français.
   const bonjour = salutationDeCharge(payload, "fr");
 
@@ -136,18 +143,19 @@ export function QualiopiRelanceImpayeeEmail({
     >
       {ton === "rappel" && (
         <Text style={emailStyles.paragraphStyle}>
-          {bonjour} sauf erreur de notre part, {intitule} <strong>{p.numeroFacture}</strong>,
-          d&apos;un montant de <strong>{p.montantDu}</strong>, demeure en attente de règlement. Son
-          échéance était fixée au {p.dateEcheance}, soit il y a {p.joursRetard} jours.
+          {bonjour} sauf erreur de notre part, {intitule} <strong>{p.numeroFacture}</strong>
+          {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, demeure en attente de
+          règlement. Son échéance était fixée au {p.dateEcheance}, soit il y a {p.joursRetard}{" "}
+          jours.
         </Text>
       )}
 
       {ton === "ferme" && (
         <Text style={emailStyles.paragraphStyle}>
-          {bonjour} malgré nos précédents messages, {intitule} <strong>{p.numeroFacture}</strong>,
-          d&apos;un montant de <strong>{p.montantDu}</strong>, reste impayée. Son échéance était
-          fixée au {p.dateEcheance}, soit un retard de {p.joursRetard} jours. Nous vous remercions
-          de procéder au règlement sans délai.
+          {bonjour} malgré nos précédents messages, {intitule} <strong>{p.numeroFacture}</strong>
+          {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, reste impayée. Son
+          échéance était fixée au {p.dateEcheance}, soit un retard de {p.joursRetard} jours. Nous
+          vous remercions de procéder au règlement sans délai.
         </Text>
       )}
 
@@ -155,8 +163,9 @@ export function QualiopiRelanceImpayeeEmail({
         <>
           <Text style={emailStyles.paragraphStyle}>
             {bonjour} par la présente, nous vous mettons en demeure de régler {intitule}{" "}
-            <strong>{p.numeroFacture}</strong>, d&apos;un montant de <strong>{p.montantDu}</strong>,
-            échue depuis le {p.dateEcheance}, soit {p.joursRetard} jours de retard.
+            <strong>{p.numeroFacture}</strong>
+            {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, échue depuis le{" "}
+            {p.dateEcheance}, soit {p.joursRetard} jours de retard.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
             Le règlement doit nous parvenir sous huit jours à compter de la réception de ce message.
@@ -170,9 +179,10 @@ export function QualiopiRelanceImpayeeEmail({
         <>
           <Text style={emailStyles.paragraphStyle}>
             {intitule.charAt(0).toUpperCase() + intitule.slice(1)}{" "}
-            <strong>{p.numeroFacture}</strong>, d&apos;un montant de <strong>{p.montantDu}</strong>,
-            demeure impayée {p.joursRetard} jours après son échéance du {p.dateEcheance}, malgré nos
-            relances et notre mise en demeure.
+            <strong>{p.numeroFacture}</strong>
+            {auNomDe}, d&apos;un montant de <strong>{p.montantDu}</strong>, demeure impayée{" "}
+            {p.joursRetard} jours après son échéance du {p.dateEcheance}, malgré nos relances et
+            notre mise en demeure.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
             À défaut de règlement ou d&apos;un accord écrit sur un échéancier dans les huit jours,

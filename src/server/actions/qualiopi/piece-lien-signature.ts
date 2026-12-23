@@ -53,6 +53,7 @@ import {
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
 import { revoquerTokensDocument } from "@/server/qualiopi/documents/signature/token-document";
 import { enqueueEmail } from "@/server/queue/queues";
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import {
   envoyer as envoyerFormateur,
   texteValide,
@@ -195,7 +196,15 @@ export async function envoyerLienSignatureParEmailAction(
       sessionId: true,
       trainerId: true,
       session: { select: { titreSession: true } },
-      client: { select: { raisonSociale: true } },
+      client: {
+        select: {
+          raisonSociale: true,
+          contactEmail: true,
+          contactCivilite: true,
+          contactPrenom: true,
+          contactNomFamille: true,
+        },
+      },
     },
   });
   if (piece === null) return { error: "Pièce introuvable." };
@@ -282,6 +291,13 @@ export async function envoyerLienSignatureParEmailAction(
     };
   }
 
+  // Lot S6 — on ne salue le contact de la fiche que s'il est le signataire visé.
+  const contactFiche = piece.client?.contactEmail?.trim().toLowerCase();
+  const salueContact =
+    partie === "client" &&
+    !!contactFiche &&
+    resolution.identite.email.toLowerCase() === contactFiche;
+
   let garePourValidation = false;
   try {
     const res = await enqueueEmail(
@@ -291,6 +307,9 @@ export async function envoyerLienSignatureParEmailAction(
       {
         signataireNom: resolution.identite.nom,
         clientNom: piece.client?.raisonSociale ?? "",
+        ...(salueContact && piece.client
+          ? cleSalutation({ ...piece.client, clientNom: piece.client.raisonSociale })
+          : {}),
         numero: piece.numero,
         titreFormation: piece.session?.titreSession ?? "",
         signatureUrl: emis.data.url,

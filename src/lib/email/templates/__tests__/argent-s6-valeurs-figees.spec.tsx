@@ -67,8 +67,12 @@ const GABARITS = [
 const VALEURS =
   /\d[\d \u00a0\u202f]*(?:,\d{2})?[ \u00a0\u202f]?(?:€(?: TTC| HT)?|%)|AXI-[A-Z]+-\d{4}-\d{3}|S-\d{4}-\d{2}|\b\d{2}\/\d{2}\/\d{4}\b|\b\d+ jours\b|bk-777/g;
 
-async function figer(gabarit: (typeof GABARITS)[number], extra: Record<string, unknown> = {}) {
-  const r = await renderEmailTemplate(gabarit, "fr", { ...CHARGE, ...extra });
+async function figer(
+  gabarit: (typeof GABARITS)[number],
+  extra: Record<string, unknown> = {},
+  locale: "fr" | "en" = "fr",
+) {
+  const r = await renderEmailTemplate(gabarit, locale, { ...CHARGE, ...extra });
   const texte = r.text.replace(/\s+/g, " ");
   return {
     objet: r.subject,
@@ -86,5 +90,26 @@ describe("S6 — montants, numéros, échéances et liens figés", () => {
 
   it.each(["ferme", "mise_en_demeure", "avant_contentieux"])("relance — ton %s", async (ton) => {
     expect(await figer("qualiopi-relance-impayee", { ton, soldePartiel: true })).toMatchSnapshot();
+  });
+
+  // Le corps de la relance n'existe qu'en français : on fige quand même ce que
+  // rend la langue `en` (objet et valeurs).
+  it.each(GABARITS)("%s — en anglais", async (gabarit) => {
+    expect(await figer(gabarit, {}, "en")).toMatchSnapshot();
+  });
+
+  it.each(["fr", "en"] as const)("avoir (`estAvoir`), %s", async (locale) => {
+    expect(await figer("facture-envoi", { estAvoir: true }, locale)).toMatchSnapshot();
+  });
+
+  it.each([
+    ["avec ancienneté", {}],
+    ["sans ancienneté", { joursRetard: undefined }],
+  ])("relance — pré-en-tête %s", async (_cas, extra) => {
+    const r = await renderEmailTemplate("qualiopi-relance-impayee", "fr", { ...CHARGE, ...extra });
+    // Le pré-en-tête est le bloc masqué en tête du HTML ; son bourrage invisible est retiré.
+    const preEnTete = />([^<>]*reste dû[^<>]*)</.exec(r.html)?.[1];
+    expect(preEnTete).toBeDefined();
+    expect(preEnTete).toMatchSnapshot();
   });
 });
