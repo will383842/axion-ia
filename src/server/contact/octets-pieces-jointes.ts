@@ -11,6 +11,8 @@
  * frontière est tenue par un test (`le-formulaire-nimporte-pas-lanalyse`).
  */
 
+import { inflateRawSync } from "node:zlib";
+
 import {
   EXTENSIONS_MACROS,
   FORMATS_PIECE_JOINTE,
@@ -228,7 +230,116 @@ export function nomsRepertoireZip(repertoire: Uint8Array): string[] | null {
   return noms.length > 0 ? noms : null;
 }
 
+// ---- ODT : ce qui cache une macro, ou empêche de la voir (F7-S2) -------------
+
+/** Un segment entier `basic` ou `scripts`, à la racine ou dans un sous-document. */
 const MACRO_ODF = /(^|\/)(basic|scripts)\//;
+/** Module ou bibliothèque Basic, quel que soit son dossier. */
+const MODULE_BASIC = /\.(xba|xlb|bas)[ .]*$/;
+/**
+ * Archive dans l'archive, document à macros ou programme embarqué : leur contenu
+ * ne se lit pas dans le répertoire. En doute, refusé.
+ */
+const EMBARQUE_OPAQUE =
+  /\.(zip|jar|class|7z|rar|gz|tar|odt|ott|ods|ots|odp|otp|odg|odm|odb|doc|dot|docm|dotm|xls|xlsm|xltm|xlsb|ppt|pptm|potm|ppsm|exe|dll|vbs|js|jse|py|bsh|sh|bat|cmd|ps1|lnk|hta)[ .]*$/;
+/** Taille décompressée ANNONCÉE au plus (le fichier lui-même pèse 25 Mo au plus). */
+export const TAILLE_MAX_DECOMPRESSEE_ODT = 300 * 1024 * 1024;
+/** Manifeste lu au plus, une fois décompressé. */
+const TAILLE_MAX_MANIFESTE = 1024 * 1024;
+/** Fin du fichier gardée pour relire répertoire central et manifeste. */
+const TAILLE_QUEUE_ODT = TAILLE_MAX_REPERTOIRE_ZIP + 1024 * 1024;
+
+/** Ce que le NOM d'une entrée d'un ODT suffit à refuser. */
+function motifNomOdt(nomEntree: string): MotifRefus | null {
+  const n = nomEntree.toLowerCase();
+  // `\` ou caractère de contrôle : chaque lecteur découpe le chemin à sa façon.
+  if (n.includes("\\") || /[\u0000-\u001f]/.test(n)) return "contenu";
+  if (MACRO_ODF.test(n) || MODULE_BASIC.test(n)) return "macros";
+  if (n === "encrypted-package" || EMBARQUE_OPAQUE.test(n)) return "contenu";
+  return null;
+}
+
+/**
+ * Le répertoire central relu en entier : archive chiffrée, tailles démesurées,
+ * données cachées avant ou après, manifeste qui annonce un chiffrement ou des
+ * macros. `queue` = les derniers octets du fichier, `taille` = sa taille réelle.
+ */
+function motifStructureOdt(queue: Uint8Array, taille: number): MotifRefus | null {
+  const decalage = taille - queue.length;
+  let eocd = queue.length - 22;
+  while (eocd >= 0 && u32(queue, eocd) !== 0x06054b50) eocd--;
+  // Rien après l'enregistrement de fin, hors son commentaire déclaré.
+  if (eocd < 0 || eocd + 22 + u16(queue, eocd + 20) !== queue.length) return "contenu";
+  const nombre = u16(queue, eocd + 10);
+  const tailleRepertoire = u32(queue, eocd + 12);
+  const debutRepertoire = u32(queue, eocd + 16);
+  // Le répertoire finit exactement là où l'enregistrement de fin commence
+  // (écarte aussi ZIP64, dont un ODT de 25 Mo n'a pas besoin).
+  if (debutRepertoire + tailleRepertoire !== decalage + eocd) return "contenu";
+  let i = debutRepertoire - decalage;
+  if (i < 0) return "contenu";
+  let lues = 0;
+  let decompresse = 0;
+  let manifeste: { methode: number; comprime: number; local: number } | null = null;
+  while (i + 46 <= eocd) {
+    if (u32(queue, i) !== 0x02014b50) return "contenu";
+    if ((u16(queue, i + 8) & 0x1) !== 0) return "contenu"; // entrée chiffrée
+    const lNom = u16(queue, i + 28);
+    const lExtra = u16(queue, i + 30);
+    const lComm = u16(queue, i + 32);
+    const nom = new TextDecoder("utf-8").decode(queue.subarray(i + 46, i + 46 + lNom));
+    decompresse += u32(queue, i + 24);
+    // Champ « nom Unicode » : un second nom, que certains lecteurs préfèrent.
+    for (let j = i + 46 + lNom; j + 4 <= i + 46 + lNom + lExtra; j += 4 + u16(queue, j + 2)) {
+      if (u16(queue, j) === 0x7075) return "contenu";
+    }
+    if (nom.toLowerCase() === "meta-inf/manifest.xml") {
+      if (manifeste) return "contenu";
+      manifeste = {
+        methode: u16(queue, i + 10),
+        comprime: u32(queue, i + 20),
+        local: u32(queue, i + 42),
+      };
+    }
+    lues++;
+    i += 46 + lNom + lExtra + lComm;
+  }
+  if (i !== eocd || lues !== nombre) return "contenu";
+  if (decompresse > TAILLE_MAX_DECOMPRESSEE_ODT) return "contenu";
+  return manifeste ? motifManifeste(queue, manifeste, decalage) : null;
+}
+
+/** Un mot de passe ODF ne pose pas le drapeau ZIP : seul le manifeste le dit. */
+function motifManifeste(
+  queue: Uint8Array,
+  m: { methode: number; comprime: number; local: number },
+  decalage: number,
+): MotifRefus | null {
+  const local = m.local - decalage;
+  if (local < 0 || local + 30 > queue.length || u32(queue, local) !== 0x04034b50) return "contenu";
+  const debut = local + 30 + u16(queue, local + 26) + u16(queue, local + 28);
+  if (debut + m.comprime > queue.length) return "contenu";
+  const brut = queue.subarray(debut, debut + m.comprime);
+  let texte: string;
+  try {
+    if (m.methode === 0 && brut.length <= TAILLE_MAX_MANIFESTE) {
+      texte = new TextDecoder("utf-8").decode(brut);
+    } else if (m.methode === 8) {
+      texte = inflateRawSync(brut, { maxOutputLength: TAILLE_MAX_MANIFESTE }).toString("utf8");
+    } else {
+      return "contenu";
+    }
+  } catch {
+    return "contenu";
+  }
+  // UTF-16 ou entités : le texte ne se cherche plus tel quel. En doute, refusé.
+  if (texte.includes("\u0000") || texte.includes("&#") || texte.includes("<!ENTITY")) {
+    return "contenu";
+  }
+  if (/encryption-data|encrypted-key/i.test(texte)) return "contenu";
+  if (/full-path\s*=\s*["']([^"']*\/)?(basic|scripts)\//i.test(texte)) return "macros";
+  return null;
+}
 
 /**
  * Lecture 2c — la liste des entrées dit-elle le format annoncé, et sans
@@ -242,11 +353,10 @@ export function analyserRepertoirePieceJointe(
   if (!noms) return refus("contenu", nom);
   const bas = noms.map((n) => n.toLowerCase());
   if (format === "odt") {
-    // Un segment entier `basic` ou `scripts`, à la racine OU dans un sous-document
-    // (`Object 1/Basic/…`) ; `pictures/basic-chart.png` ou `mybasic/x` restent acceptés.
-    if (bas.some((n) => MACRO_ODF.test(n))) {
-      return refus("macros", nom);
-    }
+    // `Object 1/Basic/…` est refusé ; `pictures/basic-chart.png` ou `mybasic/x` restent acceptés.
+    const motifs = noms.map(motifNomOdt);
+    if (motifs.includes("macros")) return refus("macros", nom);
+    if (motifs.includes("contenu")) return refus("contenu", nom);
   } else if (format === "docx" || format === "xlsx" || format === "pptx") {
     const dossier = format === "docx" ? "word/" : format === "xlsx" ? "xl/" : "ppt/";
     if (!bas.includes("[content_types].xml") || !bas.some((n) => n.startsWith(dossier))) {
@@ -262,14 +372,18 @@ export function analyserRepertoirePieceJointe(
 // ---- Lecture 3 : le flux complet --------------------------------------------
 
 /**
- * Ce qui ne se voit qu'en lisant TOUT le fichier, morceau par morceau, sans le
- * garder : les macros d'un Office ancien (flux `_VBA_PROJECT`, n'importe où),
- * un caractère de contrôle au milieu d'un texte. Le recouvrement entre deux
- * morceaux garde un motif coupé en deux.
+ * Ce qui ne se voit qu'en lisant TOUT le fichier, morceau par morceau : les
+ * macros d'un Office ancien (flux `_VBA_PROJECT`, n'importe où), un caractère de
+ * contrôle au milieu d'un texte, les entrées cachées d'un ODT. Le recouvrement
+ * entre deux morceaux garde un motif coupé en deux. Seule la FIN d'un ODT est
+ * gardée en mémoire (répertoire central et manifeste, 5 Mo au plus).
  */
 export class ScruteurPieceJointe {
   private queue = new Uint8Array(0);
   private motif: MotifRefus | null = null;
+  private derniers: Uint8Array[] = [];
+  private octetsGardes = 0;
+  private total = 0;
 
   constructor(private readonly format: FormatPieceJointe) {}
 
@@ -286,10 +400,51 @@ export class ScruteurPieceJointe {
       if (indexDe(vue, VBA_OLE) >= 0) this.motif = "macros";
       this.queue = vue.slice(Math.max(0, vue.length - (VBA_OLE.length - 1)));
     }
+    if (this.format === "odt") {
+      this.garderLaFin(morceau);
+      this.chercherEntreesLocales(morceau);
+    }
+  }
+
+  private garderLaFin(morceau: Uint8Array): void {
+    this.total += morceau.length;
+    this.derniers.push(morceau.slice());
+    this.octetsGardes += morceau.length;
+    while (this.octetsGardes - this.derniers[0]!.length >= TAILLE_QUEUE_ODT) {
+      this.octetsGardes -= this.derniers.shift()!.length;
+    }
+  }
+
+  /**
+   * Les en-têtes LOCAUX : une entrée absente du répertoire central (ou nommée
+   * autrement) réapparaît quand un logiciel « répare » l'archive.
+   */
+  private chercherEntreesLocales(morceau: Uint8Array): void {
+    const vue = new Uint8Array(this.queue.length + morceau.length);
+    vue.set(this.queue, 0);
+    vue.set(morceau, this.queue.length);
+    let i = vue.indexOf(0x50);
+    let reste = Math.max(0, vue.length - 3);
+    for (; i >= 0; i = vue.indexOf(0x50, i + 1)) {
+      if (i + 4 > vue.length) break;
+      if (u32(vue, i) !== 0x04034b50) continue;
+      const fin = i + 30 > vue.length ? Infinity : i + 30 + u16(vue, i + 26);
+      if (fin > vue.length) {
+        reste = i; // en-tête à cheval sur deux morceaux : repris au suivant
+        break;
+      }
+      const nom = new TextDecoder("utf-8").decode(vue.subarray(i + 30, fin));
+      this.motif ??= motifNomOdt(nom);
+    }
+    this.queue = vue.slice(Math.min(reste, vue.length));
   }
 
   verdict(nom: string): ResultatAnalyse {
     if (this.motif) return refus(this.motif, nom);
+    if (this.format === "odt") {
+      const motif = motifStructureOdt(Buffer.concat(this.derniers), this.total);
+      if (motif) return refus(motif, nom);
+    }
     return { ok: true, format: this.format, mime: FORMATS_PIECE_JOINTE[this.format].mime };
   }
 }
