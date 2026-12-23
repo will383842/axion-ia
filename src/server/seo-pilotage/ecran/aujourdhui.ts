@@ -125,8 +125,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
   {
     cle: "sondes",
     libelle: "Contrôles techniques du site",
-    cadence: "chaque mardi",
-    quotidienne: false,
+    cadence: "chaque jour",
+    quotidienne: true,
   },
   {
     cle: "liens",
@@ -226,6 +226,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "bing-releve-jour",
+    libelle: "Relevé Bing quotidien",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "etalonnage-marque",
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
@@ -277,6 +283,30 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cle: "entite",
     libelle: "Mêmes faits sur l'entreprise partout (registre, JSON-LD, llms, Wikidata)",
     cadence: "le 1er de chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "sources-trafic",
+    libelle: "Visites venues des autres moteurs et des IA",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "offres-google",
+    libelle: "Retraits des offres expirées auprès de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-google",
+    libelle: "Incidents signalés par la recherche Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-docs-google",
+    libelle: "Nouveautés de la documentation Google à relire",
+    cadence: "chaque mois",
     quotidienne: false,
   },
 ];

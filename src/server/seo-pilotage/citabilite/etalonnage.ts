@@ -23,11 +23,26 @@ export interface EtalonnageCritere {
   readonly verdict: VerdictCritere;
 }
 
+/** Nombre de mois de suite « sans effet » avant de proposer le retrait d'un critère. */
+export const MOIS_SANS_EFFET = 3;
+
+export interface VerdictMois {
+  /** `AAAA-MM`. */
+  readonly mois: string;
+  readonly verdict: VerdictCritere;
+}
+
 export interface Etalonnage {
   readonly etat: "insuffisant" | "calcule";
   readonly pages: number;
   readonly pagesCitees: number;
   readonly criteres: readonly EtalonnageCritere[];
+  /** Verdicts mensuels par critère, du plus ancien au plus récent (3 gardés). */
+  readonly historique?: Readonly<Record<string, readonly VerdictMois[]>>;
+  /** Critères « sans effet » 3 mois de suite : à proposer au retrait, jamais retirés ici. */
+  readonly proposesAuRetrait?: readonly IdCritere[];
+  /** Phrase toute faite pour le rapport mensuel. */
+  readonly phraseRapport?: string;
 }
 
 export interface PageEtalonnee {
@@ -92,4 +107,59 @@ export function etalonner(
     ),
   );
   return { ...base, etat: "calcule", criteres };
+}
+
+const rangDuMois = (m: string): number => Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7));
+
+function aProposer(h: readonly VerdictMois[]): boolean {
+  const d = h.slice(-MOIS_SANS_EFFET);
+  return (
+    d.length === MOIS_SANS_EFFET &&
+    d.every(
+      (v, i) =>
+        v.verdict === "sans_effet" &&
+        (i === 0 || rangDuMois(v.mois) - rangDuMois(d[i - 1]!.mois) === 1),
+    )
+  );
+}
+
+/** Phrase du rapport mensuel (critères proposés au retrait, ou pourquoi il n'y a pas de conclusion). */
+export function phraseRapport(e: Etalonnage): string {
+  if (e.etat === "insuffisant") {
+    return `Étalonnage de la citabilité : indéterminé (moins de ${N_MIN_PAGES} pages citées ou non citées ; ${e.pagesCitees} citée(s) sur ${e.pages}).`;
+  }
+  const p = e.proposesAuRetrait ?? [];
+  const recul = Math.max(0, ...Object.values(e.historique ?? {}).map((h) => h.length));
+  if (p.length === 0 && recul < MOIS_SANS_EFFET) {
+    return "Étalonnage de la citabilité : pas encore 3 mois de recul, aucune conclusion sur les critères sans effet.";
+  }
+  return p.length === 0
+    ? "Étalonnage de la citabilité : aucun critère sans effet sur 3 mois."
+    : `Étalonnage de la citabilité : sans effet depuis 3 mois : ${p.join(", ")} (retrait proposé, décision de Will).`;
+}
+
+/**
+ * Ajoute le mois courant à l'historique du bloc précédent. Le même mois recalculé remplace son verdict ;
+ * un calcul sans données n'écrit rien dans l'historique (il n'efface jamais).
+ */
+export function historiser(
+  courant: Etalonnage,
+  precedent: Etalonnage | undefined,
+  mois: string,
+): Etalonnage {
+  const historique: Record<string, readonly VerdictMois[]> = {};
+  for (const [id, h] of Object.entries(precedent?.historique ?? {})) {
+    if (Array.isArray(h)) historique[id] = h;
+  }
+  for (const c of courant.criteres) {
+    historique[c.id] = [
+      ...(historique[c.id] ?? []).filter((v) => v.mois !== mois),
+      { mois, verdict: c.verdict },
+    ].slice(-MOIS_SANS_EFFET);
+  }
+  const proposesAuRetrait = (Object.keys(POINTS) as IdCritere[]).filter((id) =>
+    aProposer(historique[id] ?? []),
+  );
+  const bloc = { ...courant, historique, proposesAuRetrait };
+  return { ...bloc, phraseRapport: phraseRapport(bloc) };
 }

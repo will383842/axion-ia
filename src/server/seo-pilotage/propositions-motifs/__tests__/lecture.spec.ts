@@ -42,3 +42,39 @@ describe("lireCorrections", () => {
     expect(await lireCorrections(prisma)).toBeNull();
   });
 });
+
+describe("lireCorrections : adresses retirées du plan (K10-auto)", () => {
+  const retiree = {
+    id: "9",
+    cible: "retirer_du_plan:/fr/vieux",
+    priorite: 4,
+    details: det({ action: "retirer_du_plan", chemin: "/fr/vieux" }),
+  };
+  const prisma = () =>
+    ({
+      contentGenConfig: {
+        findUnique: async () => ({
+          value: {
+            retraits: [{ chemin: "/fr/vieux", cible: retiree.cible, le: "2026-12-01T00:00:00Z" }],
+          },
+        }),
+      },
+      seoOpportunite: {
+        findFirst: async () => ({ semaine: new Date("2026-12-14") }),
+        findMany: async (a: { where: { etat: string; semaine?: Date; cible?: unknown } }) =>
+          a.where.etat === "ouverte" && a.where.cible ? [retiree, { ...retiree, id: "8" }] : [],
+      },
+      seoUrlConnue: { findMany: async () => [] },
+    }) as never;
+
+  it("listée depuis la liste des retraits, quel que soit l'état de la proposition", async () => {
+    const r = await lireCorrections(prisma(), { SEO_CORRECTIONS_AUTO_ENABLED: "true" });
+    expect(r?.retirees).toEqual([{ chemin: "/fr/vieux", le: "2026-12-01T00:00:00Z" }]);
+  });
+
+  it("interrupteur éteint : écran inchangé", async () => {
+    const r = await lireCorrections(prisma(), {});
+    expect(r?.ouvertes).toEqual([]);
+    expect(r?.retirees).toEqual([]);
+  });
+});

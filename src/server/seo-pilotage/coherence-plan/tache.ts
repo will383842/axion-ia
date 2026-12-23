@@ -154,7 +154,11 @@ interface Obtenu {
   readonly html: string;
 }
 
-async function obtenir(f: typeof fetch, url: string, methode: "GET" | "HEAD"): Promise<Obtenu> {
+export async function obtenir(
+  f: typeof fetch,
+  url: string,
+  methode: "GET" | "HEAD",
+): Promise<Obtenu> {
   try {
     const r = await f(url, {
       method: methode,

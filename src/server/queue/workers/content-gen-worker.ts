@@ -104,6 +104,7 @@ import {
   separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
+import { barriereActualitePartPropre } from "@/server/content-gen/quality/actualite-part-propre";
 import {
   barriereImageHero,
   controlerImageHero,
@@ -239,6 +240,7 @@ import {
   alertBatchFail,
   alertKbNotReady,
   alertNewReview,
+  alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
@@ -2567,6 +2569,19 @@ async function processJobInterne(
       ...porteBarriere,
     });
     barrieresRelecture.push(...barrieresEquipe);
+
+    // G2-4 — actualité trop proche de sa source (`ACTUALITES_PART_PROPRE_ENABLED`, ÉTEINT par
+    // défaut) : relecture et alerte, jamais de publication automatique.
+    const barriereCopie = barriereActualitePartPropre({
+      contentType,
+      bodyHtml: output.bodyHtml,
+      source: rssItemSummary,
+      env: process.env,
+    });
+    if (barriereCopie) {
+      barrieresRelecture.push(barriereCopie);
+      void alertActualiteRecopiee(contentGenJobId, barriereCopie.libelle).catch(() => undefined);
+    }
 
     // Lot 6 (16/12/2026) — contrôle RÉEL de la hero et de l'og:image : existence, type, dimensions,
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc

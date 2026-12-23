@@ -21,17 +21,36 @@ export const jourFr = (iso: string): string =>
 const BOUTON =
   "rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-sm text-[color:var(--color-admin-accent)]";
 
-function Decision({ l }: { readonly l: PropositionEcran }) {
+const ID_OBSERVATION = "propositions-observation";
+
+function Decision({
+  l,
+  observation,
+}: {
+  readonly l: PropositionEcran;
+  readonly observation: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-start gap-2">
-      <ConfirmerAction
-        libelle="Valider"
-        question="Publier ce texte sur le site maintenant ?"
-        confirmer="Oui, publier sur le site"
-        action={validerPropositionSeo}
-        champs={{ modificationId: l.id }}
-        plein
-      />
+      {observation ? (
+        <button
+          type="button"
+          disabled
+          aria-describedby={ID_OBSERVATION}
+          className="min-h-11 cursor-not-allowed rounded border border-[color:var(--color-admin-border)] px-3 py-1 text-sm"
+        >
+          Valider
+        </button>
+      ) : (
+        <ConfirmerAction
+          libelle="Valider"
+          question="Publier ce texte sur le site maintenant ?"
+          confirmer="Oui, publier sur le site"
+          action={validerPropositionSeo}
+          champs={{ modificationId: l.id }}
+          plein
+        />
+      )}
       <form action={refuserPropositionSeo}>
         <input type="hidden" name="modificationId" value={l.id} />
         <button type="submit" className={`${BOUTON} min-h-11`}>
@@ -42,7 +61,14 @@ function Decision({ l }: { readonly l: PropositionEcran }) {
   );
 }
 
-export function Propositions({ lignes }: { readonly lignes: PropositionEcran[] | null }) {
+export function Propositions({
+  lignes,
+  observation = false,
+}: {
+  readonly lignes: PropositionEcran[] | null;
+  /** Mode observation : le serveur refuse toute publication, le bouton le dit avant le clic. */
+  readonly observation?: boolean;
+}) {
   if (lignes === null) {
     return (
       <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
@@ -68,7 +94,7 @@ export function Propositions({ lignes }: { readonly lignes: PropositionEcran[] |
     {
       key: "actions",
       header: "Décision",
-      cell: (l) => <Decision l={l} />,
+      cell: (l) => <Decision l={l} observation={observation} />,
     },
   ];
   return (
@@ -77,6 +103,12 @@ export function Propositions({ lignes }: { readonly lignes: PropositionEcran[] |
         « Valider » demande une confirmation, puis publie le texte proposé sur le site. « Refuser »
         ne change rien. Une proposition non traitée expire au bout de 14 jours.
       </p>
+      {observation ? (
+        <p id={ID_OBSERVATION} className="text-sm font-semibold">
+          Mode observation : « Valider » est inactif, rien ne peut être publié sur le site. Il
+          s&apos;activera quand le mode « proposition » sera actif.
+        </p>
+      ) : null}
       <div className="hidden md:block">
         <AdminTable
           columns={colonnes}
@@ -95,7 +127,7 @@ export function Propositions({ lignes }: { readonly lignes: PropositionEcran[] |
             <p className="break-words">Texte actuel : {l.ancien || "—"}</p>
             <p className="font-semibold break-words">Texte proposé : {l.propose || "—"}</p>
             <p className="break-words">Pourquoi : {l.raison ?? "—"}</p>
-            <Decision l={l} />
+            <Decision l={l} observation={observation} />
           </li>
         ))}
       </ul>

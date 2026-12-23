@@ -15,6 +15,7 @@
  * @see axionia/_AUDIT/PROMPT-IMAGE-BANK-AUDIT-AUTOPILOT-2026.md §2.6 + §6
  */
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd, proprietesLicence, type SourceLicence } from "./image-seo.service";
 import { versionedImageUrl } from "../utils/paths";
@@ -101,7 +102,7 @@ function buildOrganization(args: { wikidataQid?: string; inLanguage: string }): 
     sameAs,
     // Aligné sur le nœud `#organization` du layout (`seo.ts`) : même `@id`, donc
     // mêmes faits (audit SEO 2026-11-11). Avant : 2024 ici, 2026 là-bas.
-    foundingDate: "2026",
+    ...(sansDateDeCreation() ? {} : { foundingDate: "2026" }),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",

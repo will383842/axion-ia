@@ -8,6 +8,7 @@
 // FILTRE APPLIQUÉ : seeds hors-positionnement exclus (certifications formation, outils tiers)
 
 import type { KeywordSeed } from "./types";
+import { lotsAllumes } from "./seeds-a-amorcer";
 
 import { KW_AUDIT_G1 } from "./g1-audit";
 import { KW_INTERVENTIONS_G2 } from "./g2-interventions";
@@ -208,6 +209,8 @@ export const ALL_KEYWORD_SEEDS: KeywordSeed[] = [
   ...KW_SITES_SAAS_CLUSTERS.filter(isClean),
   // 2026-06-02 — un-à-un (coaching 1-to-1) : extension sur routes réelles
   ...KW_UN_A_UN_V2.filter(isClean),
+  // SUJ-S2 et S5 : vides tant que leurs interrupteurs sont éteints.
+  ...lotsAllumes(process.env),
 ];
 
 // ─── Filtres utiles pour le Content Engine ───────────────────────────────────
