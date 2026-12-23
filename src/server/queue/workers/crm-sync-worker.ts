@@ -29,6 +29,7 @@ import { alertCrmSync, CRM_SYNC_BACKLOG_THRESHOLD } from "@/server/crm-sync/aler
 import { isCrmSyncEnabled } from "@/server/crm-sync/config";
 import { balayerDossiersClients } from "@/server/crm-sync/dossier-client";
 import { emitOutboxRow } from "@/server/crm-sync/emit";
+import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
 import { runCrmSyncReconciliation } from "@/server/crm-sync/reconcile";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
@@ -43,8 +44,10 @@ export const CRM_SYNC_QUEUE_NAME = "crm-sync";
  * qui ont changé (synchro automatique console → CRM). Un ANCIEN worker qui
  * recevrait ce type (fenêtre app/worker) le traite comme un balayage de
  * l'outbox : sans `outboxId`, il tombe dans la branche `sweep`. Inoffensif.
+ *
+ * `reseau` (V2-24) : la photo des apporteurs contresignés. Même repli pour un ancien worker.
  */
-export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers";
+export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers" | "reseau";
 
 export interface CrmSyncJobData {
   readonly type?: CrmSyncJobType;
@@ -138,6 +141,19 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
     if (res.emis > 0 || res.erreurs > 0) {
       console.warn(
         `[crm-sync] dossiers clients : ${res.emis} émis, ${res.erreurs} erreur(s) sur ${res.lus} relus`,
+      );
+    }
+    return;
+  }
+
+  if (job.data.type === "reseau") {
+    const res = await balayerReseauApporteurs(new Date());
+    // Compteurs et codes seulement.
+    if (res.envoyes > 0 || res.anomalies > 0 || res.arret !== null) {
+      console.warn(
+        `[crm-reseau] ${res.acquittes} acquitté(s) sur ${res.envoyes} envoi(s), ` +
+          `${res.ignores} ignoré(s), ${res.refus} refus, ${res.anomalies} anomalie(s), ` +
+          `arrêt ${res.arret ?? "aucun"}`,
       );
     }
     return;
