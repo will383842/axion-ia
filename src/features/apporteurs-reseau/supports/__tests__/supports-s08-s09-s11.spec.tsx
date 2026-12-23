@@ -151,7 +151,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
     ]);
     expect(MAQUETTE_DIRIGEANTS.pastilles).toEqual([
       "Sur site, à distance ou mixte",
-      "Un seul interlocuteur",
+      "Une équipe avec vous",
       "Vos dossiers restent chez vous",
     ]);
     expect(f.hero.surtitre).toMatch(/^Sur devis/);
