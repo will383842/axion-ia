@@ -4,6 +4,8 @@
  * cache, habillé en 2027 et `noindex` ; un QR actif redirige comme avant (302, adresse et paramètres intacts, un scan
  * compté). La vraie clé du registre est lue : aucun faux interrupteur, sauf pour le retour à l'ancienne page.
  */
+import { existsSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findUnique, update } = vi.hoisted(() => ({ findUnique: vi.fn(), update: vi.fn() }));
@@ -42,6 +44,20 @@ describe("QR inconnu ou inactif", () => {
     expect(html).toContain('href="/fr"');
     expect(html).not.toContain("utm_source");
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("le logo officiel de l'en-tête, en haut de page, mène à l'accueil et porte un texte alternatif", async () => {
+    findUnique.mockResolvedValue(null);
+    const html = await (await demander("affiche-1")).text();
+    expect(html).toMatch(
+      /<header class="lp-tete">.*?<a class="lp-logo" href="\/fr"><img src="\/images\/axion-ia-logo-vectoriel-couleur\.svg" alt="Axion-IA\.com, accueil" width="104" height="44"\/><\/a>.*?<\/header><main>/,
+    );
+    expect(existsSync("public/images/axion-ia-logo-vectoriel-couleur.svg")).toBe(true);
+    const { PageQrInactif } = await import("./_v2027/PageQrInactif");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    expect(renderToStaticMarkup(PageQrInactif())).toContain(
+      '<a class="lp-logo" href="/fr"><img src="/images/axion-ia-logo-vectoriel-couleur.svg" alt="Axion-IA.com, accueil" width="104" height="44"/></a>',
+    );
   });
 });
 
