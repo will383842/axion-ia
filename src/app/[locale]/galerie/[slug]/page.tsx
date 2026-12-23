@@ -15,6 +15,7 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstFaiteParIa, MENTION_IMAGE_IA } from "@/content/galerie/images-ia";
 import {
   consigneDroitsReserves,
   estSousDroitsReserves,
@@ -373,6 +374,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const ratioStr = image.width && image.height ? calcRatio(image.width, image.height) : "—";
 
   const isFr = locale === "fr";
+  // Origine dite seulement quand elle est prouvée ; sinon rien (jamais « photo réelle »).
+  const faiteParIa = imageEstFaiteParIa(tr.slug) || imageEstFaiteParIa(image.slug);
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
   const pageTitle = titreAffiche(tr.title, image);
 
@@ -503,6 +506,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       { nom: "Crédit", valeur: creditHolder },
       ...(image.photographerName ? [{ nom: "Photographe", valeur: image.photographerName }] : []),
       ...(image.geoPlacename ? [{ nom: "Lieu", valeur: image.geoPlacename }] : []),
+      ...(faiteParIa ? [{ nom: "Origine", valeur: MENTION_IMAGE_IA.fr }] : []),
     ];
     const liens = [
       ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
@@ -975,6 +979,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 <DetailRow label="Orientation" value={orientation} />
                 <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
                 <DetailRow label="Ratio" value={ratioStr} />
+                {faiteParIa && (
+                  <DetailRow
+                    label={isFr ? "Origine" : "Origin"}
+                    value={isFr ? MENTION_IMAGE_IA.fr : MENTION_IMAGE_IA.en}
+                  />
+                )}
                 {reservee && !logo && (
                   <DetailRow label={isFr ? "Licence" : "License"} value={licenseLabel} />
                 )}

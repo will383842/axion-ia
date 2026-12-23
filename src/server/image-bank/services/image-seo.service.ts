@@ -32,6 +32,7 @@ import type { SeoScoreBreakdown } from "../types";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { titreAffiche } from "../utils/titre-affiche";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstFaiteParIa, SOURCE_NUMERIQUE_IA } from "@/content/galerie/images-ia";
 import {
   estPhotoFondateur,
   estSousDroitsReserves,
@@ -325,8 +326,11 @@ export class ImageSeoService {
       schema.additionalProperty = additionalProperty;
     }
 
-    // Règle de fer : aucune mention du procédé de création (ni isBasedOn, ni
-    // digitalSourceType). Le créateur est l'Organization, sauf portrait du fondateur.
+    // Procédé de création : dit SEULEMENT quand la preuve existe (liste fermée `images-ia`), jamais
+    // d'après la base. Jamais d'`isBasedOn`. Le créateur reste inchangé.
+    if (imageEstFaiteParIa(translation.slug) || imageEstFaiteParIa(image.slug)) {
+      schema.digitalSourceType = SOURCE_NUMERIQUE_IA;
+    }
 
     return schema;
   }
