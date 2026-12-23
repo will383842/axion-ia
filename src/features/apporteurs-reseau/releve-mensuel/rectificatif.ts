@@ -82,9 +82,9 @@ function refusAttentesPerdues(
   const manquantes = avant.length - apres.length;
   let constat: string;
   if (manquantes === 1) {
-    constat = "1 ligne en attente à cette date ne l'est plus (annulée ou facturée depuis).";
+    constat = "1 ligne en attente à cette date ne l'est plus (annulée depuis).";
   } else if (manquantes > 1) {
-    constat = `${manquantes} lignes en attente à cette date ne le sont plus (annulées ou facturées depuis).`;
+    constat = `${manquantes} lignes en attente à cette date ne le sont plus (annulées depuis).`;
   } else if (total(apres) < total(avant)) {
     constat = `Le montant en attente à cette date a baissé depuis (de ${euros(total(avant))} à ${euros(total(apres))} HT).`;
   } else {

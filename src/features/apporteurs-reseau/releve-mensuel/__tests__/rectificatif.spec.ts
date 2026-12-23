@@ -283,13 +283,13 @@ describe("mois que l'historique ne permet plus de recalculer : refus avant toute
       "une ligne de moins",
       [2_000, 3_000],
       [5_000],
-      "1 ligne en attente à cette date ne l'est plus (annulée ou facturée depuis).",
+      "1 ligne en attente à cette date ne l'est plus (annulée depuis).",
     ],
     [
       "deux lignes de moins",
       [1_000, 2_000, 3_000],
       [3_000],
-      "2 lignes en attente à cette date ne le sont plus (annulées ou facturées depuis).",
+      "2 lignes en attente à cette date ne le sont plus (annulées depuis).",
     ],
     [
       "total plus faible",
