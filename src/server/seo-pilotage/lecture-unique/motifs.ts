@@ -79,7 +79,8 @@ export async function lireMotifs(o: {
   let lignes: Array<{ date: Date; source: string; motif: string; nombre: number }>;
   try {
     lignes = await o.prisma.seoMotifJour.findMany({
-      where: { date: { gte: depuis }, famille: "" },
+      // Les compteurs du relevé Bing quotidien ne sont pas des motifs d'exclusion.
+      where: { date: { gte: depuis }, famille: "", source: { not: "bing_releve" } },
       orderBy: [{ date: "asc" }, { motif: "asc" }],
       select: { date: true, source: true, motif: true, nombre: true },
     });

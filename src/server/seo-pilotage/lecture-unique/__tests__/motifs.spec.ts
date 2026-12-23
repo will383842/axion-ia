@@ -80,3 +80,21 @@ describe("lireJournalMotifs", () => {
     expect(await lireJournalMotifs(prismaDe([], "n'importe quoi"))).toBeNull();
   });
 });
+
+describe("lireMotifs et le relevé Bing quotidien", () => {
+  it("les compteurs Bing sont exclus de la lecture", async () => {
+    let where: unknown;
+    await lireMotifs({
+      prisma: {
+        seoMotifJour: {
+          findMany: async (a: { where: unknown }) => {
+            where = a.where;
+            return [];
+          },
+        },
+      } as never,
+      maintenant: NOW,
+    });
+    expect(where).toMatchObject({ source: { not: "bing_releve" } });
+  });
+});
