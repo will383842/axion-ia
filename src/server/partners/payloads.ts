@@ -532,11 +532,28 @@ function remiseCompenseeParUneAutreLigne(lignes: ReadonlyArray<LigneDevisEveneme
 
 /**
  * Une ligne à montant négatif (la saisie la refuse, la colonne `Json` non) : le moteur la déduit du
- * HT de la commande, un calcul ligne à ligne ne le peut pas. La bloquer seule laisserait aux autres
- * lignes un montant trop haut : tout le devis part « à qualifier », quelle que soit l'activité.
+ * HT de la commande, un calcul ligne à ligne ne le peut pas ; et le contrat v3 refuse un HT de ligne
+ * sous zéro. La retirer seule laisserait des lignes dont la somme dépasse le total du devis : le
+ * devis part donc en UNE ligne, à la somme de toutes, « à qualifier », quelle que soit l'activité.
  */
 function porteUneLigneNegative(lignes: ReadonlyArray<LigneDevisEvenement>): boolean {
   return lignes.some((l) => l.montantHtCents < 0);
+}
+
+function regrouperAQualifier(
+  lignes: ReadonlyArray<LigneDevisEvenement>,
+  activite: ActiviteFacturation | null,
+): LigneDevisEvenement {
+  return {
+    designation: `Ensemble des ${lignes.length} lignes du devis, montants négatifs déduits`,
+    activite,
+    jours: null,
+    montantHtCents: lignes.reduce((somme, l) => somme + l.montantHtCents, 0),
+    offreCode: null,
+    prixReferenceHtCents: null,
+    commissionId: null,
+    commission: bloquee(null),
+  };
 }
 
 export function payloadDevisSigne({
@@ -571,13 +588,12 @@ export function payloadDevisSigne({
   }
 
   const activite = devis.activite as ActiviteFacturation | null;
-  const lignes = devis.lignes.map((brute, i) =>
+  const lues = devis.lignes.map((brute, i) =>
     ligneDevis(brute, i, activite, devis.journeeIa, prixPublics, dureesOffres),
   );
+  const lignes = porteUneLigneNegative(lues) ? [regrouperAQualifier(lues, activite)] : lues;
   // Une ligne ne peut pas remplir les deux conditions à la fois : il en faut bien deux.
-  const aQualifier =
-    porteUneLigneNegative(lignes) ||
-    (activite === "formation" && remiseCompenseeParUneAutreLigne(lignes));
+  const aQualifier = activite === "formation" && remiseCompenseeParUneAutreLigne(lignes);
 
   return verifieLaFrontiere("devis.signe", {
     devisId: devis.id,

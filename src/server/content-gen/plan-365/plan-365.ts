@@ -230,7 +230,7 @@ export function tacheDuSujet(s: SujetPlan365): string | null {
   return null;
 }
 
-/** Page publiée qui n'est pas un article du blog : FAQ, terme du glossaire, guide. */
+/** Page du site qui n'est pas un article du blog : FAQ, terme du glossaire, guide, cas concret. */
 export interface AutrePagePubliee {
   readonly titre: string;
   /**
@@ -241,7 +241,7 @@ export interface AutrePagePubliee {
   readonly slug: string;
   /** Slug réel de la page, pour le détail seulement ; jamais lu par la détection. */
   readonly slugReel?: string;
-  readonly genre: "faq" | "glossaire" | "guide";
+  readonly genre: "faq" | "glossaire" | "guide" | "cas_concret";
 }
 
 export function preControleSujet(

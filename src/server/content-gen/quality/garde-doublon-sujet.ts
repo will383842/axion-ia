@@ -33,13 +33,13 @@ export interface ContenuExistant {
   readonly slug: string;
   readonly source: "publie" | "en_file";
   /**
-   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide) :
-   * ne change que la phrase du détail ; le code reste `doublon_publie`.
+   * Nature de la page quand ce n'est pas un article du blog (FAQ, terme du glossaire, guide,
+   * page de cas concrets) : ne change que la phrase du détail ; le code reste `doublon_publie`.
    */
-  readonly genre?: "faq" | "glossaire" | "guide";
+  readonly genre?: "faq" | "glossaire" | "guide" | "cas_concret";
   /**
-   * Slug réel d'une page dont `slug` est volontairement vide (FAQ) : AFFICHAGE seulement, jamais lu
-   * par les règles 2 et 3 (le slug d'une FAQ contient les mots d'une question quelconque).
+   * Slug réel d'une page dont `slug` est volontairement vide (FAQ, cas concret) : AFFICHAGE
+   * seulement, jamais lu par les règles 2 et 3 (le slug d'une FAQ contient les mots d'une question quelconque).
    */
   readonly slugReel?: string;
 }
@@ -122,6 +122,17 @@ function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
   return commun / (a.size + b.size - commun);
 }
 
+/**
+ * Faux si l'écart de longueur interdit à lui seul d'atteindre `SEUIL_TITRE_PROCHE` (la distance vaut
+ * au moins cet écart) : même résultat, sans le calcul, sur un corpus de plusieurs centaines de pages.
+ */
+function peutEtreProche(a: string, b: string): boolean {
+  const la = a.toLowerCase().trim().length;
+  const lb = b.toLowerCase().trim().length;
+  const max = Math.max(la, lb);
+  return max === 0 || 1 - Math.abs(la - lb) / max >= SEUIL_TITRE_PROCHE;
+}
+
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
 /** Premier doublon trouvé dans `corpus`, ou `null`. Ne lève jamais. */
@@ -147,10 +158,16 @@ export function detecterDoublonSujet(
             ? "terme du glossaire publié"
             : e.genre === "guide"
               ? "guide publié"
-              : "article publié";
+              : e.genre === "cas_concret"
+                ? "page de cas concrets, en ligne ou prévue"
+                : "article publié";
 
-    const sim = levenshteinSimilarity(sujet.titre, e.titre);
-    if (sim >= SEUIL_TITRE_PROCHE || normaliserSujet(e.titre) === titreNorm) {
+    const identique = normaliserSujet(e.titre) === titreNorm;
+    const sim =
+      identique || peutEtreProche(sujet.titre, e.titre)
+        ? levenshteinSimilarity(sujet.titre, e.titre)
+        : 0;
+    if (sim >= SEUIL_TITRE_PROCHE || identique) {
       return {
         code,
         regle: "titre_proche",
@@ -196,7 +213,7 @@ export type PageCitee = { readonly genre: "article" | "faq"; readonly slug: stri
 /** Page citée par le doublon : seulement un article ou une FAQ publiés, avec un slug. */
 export function pageCiteeDe(d: DoublonDetecte): PageCitee | null {
   if (d.avec.source !== "publie") return null;
-  if (d.avec.genre === "glossaire" || d.avec.genre === "guide") return null;
+  if (d.avec.genre !== undefined && d.avec.genre !== "faq") return null;
   if (d.avec.genre === "faq") {
     return d.avec.slugReel ? { genre: "faq", slug: d.avec.slugReel } : null;
   }

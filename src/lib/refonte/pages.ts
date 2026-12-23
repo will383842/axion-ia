@@ -34,7 +34,7 @@ export const REFONTE = {
     "sites-web-gabarit": "nouvelle",
     "formations-metiers": "nouvelle",
     "formations-secteurs": "nouvelle",
-    interventions: "ancienne",
+    interventions: "nouvelle",
     "interventions-demande": "nouvelle",
     tarifs: "nouvelle",
     "a-propos": "nouvelle",
@@ -76,7 +76,7 @@ export const REFONTE = {
     "aide-article": "nouvelle",
     "plan-du-site": "nouvelle",
     erreur: "nouvelle",
-    actualites: "ancienne",
+    actualites: "nouvelle",
     actualite: "ancienne",
     connaissances: "ancienne",
     landing: "ancienne",
@@ -85,6 +85,9 @@ export const REFONTE = {
     // l'autre éteinte donnerait des liens internes en 404 (test : tests/unit/refonte/cas-usage-sitemap-plan.spec.ts).
     "cas-usage-hub": "nouvelle",
     "cas-usage": "nouvelle",
+    // Cas concrets 2027 (hub, vues filtrées, pages de cas). Seuls les cas d'une vague publiée sont publics
+    // (`src/lib/cas-concrets/vagues-config.ts`).
+    "cas-concrets": "nouvelle",
     // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
     avis: "nouvelle",
     "avis-fiche": "nouvelle",
@@ -109,8 +112,11 @@ export const REFONTE = {
     corrections: "nouvelle",
     accessibilite: "nouvelle",
     "sous-processeurs": "nouvelle",
-    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
-    "landing-annonce": "ancienne",
+    // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
+    retrouvez: "nouvelle",
+    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR ; portes des espaces
+    // formateur et apporteur (éteintes) :
+    "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
     "porte-formateur": "ancienne",

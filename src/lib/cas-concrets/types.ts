@@ -104,7 +104,13 @@ export const schemaCas = z
   })
   .strict();
 
-export type CasConcret = z.infer<typeof schemaCas>;
+export type CasConcret = z.infer<typeof schemaCas> & {
+  /**
+   * Secteurs d'origine, posés par `avecTextesReecrits` quand `secteurs` est réécrit. Les facettes (filtres, cas
+   * proches) se calculent sur eux ; `secteurs` ne sert alors qu'à l'affichage. Le schéma refuse ce champ au catalogue.
+   */
+  secteurs_catalogue?: string[] | undefined;
+};
 
 export const schemaRedirection = z
   .object({
@@ -172,6 +178,9 @@ const TEXTES_REECRITS = {
   etapes: z.array(texte).min(1),
   validation_humaine: texte,
   formation_associee: texte,
+  ligne_des_comptes: texte,
+  secteurs: z.array(texte).min(1),
+  tache: texte,
 };
 
 export const schemaEnrichi = z
