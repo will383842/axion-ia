@@ -246,7 +246,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
         description={
           isFr
             ? "Prix fixé sur devis écrit, après un échange, avant de démarrer. Délai précisé au devis. Formation incluse. Maintenance optionnelle."
-            : "Written quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. Maintenance is optional."
+            : "Written quote before kick-off. Timing set in the quote. Training included. Maintenance is optional."
         }
         cta={
           <Cta href="/contact" size="lg">

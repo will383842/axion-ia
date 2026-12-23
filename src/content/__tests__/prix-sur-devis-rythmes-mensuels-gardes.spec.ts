@@ -33,17 +33,6 @@ const FICHIERS: Record<string, readonly string[]> = {
   [FAQ]: [
     // Rythme de maintenance (pas un prix).
     "par mois de maintenance",
-    // Abonnements du client à des outils du marché : pas une offre d'Axion-IA.com.
-    "Un abonnement à un assistant",
-    "pas de l’abonnement à un outil",
-    "les abonnements aux modèles",
-    "les abonnements aux outils IA",
-    "l’abonnement d’un collaborateur",
-    "le niveau d’abonnement",
-    "Un abonnement ne rend pas l’usage conforme",
-    "abonnement professionnel",
-    "Un abonnement souscrit pour toute l’entreprise",
-    "Un abonnement sans référent",
   ],
   [POUR]: [
     // Charges du client, repérées dans ses comptes.

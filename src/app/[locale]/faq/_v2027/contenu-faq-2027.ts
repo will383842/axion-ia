@@ -1387,7 +1387,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "maintenance imposée après la livraison",
+        legende: "maintenance imposée",
       },
     ],
     etapes: [],
