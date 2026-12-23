@@ -375,7 +375,7 @@ export async function runSeoPilotageJob(
       const journal = b.arret === "fini" ? console.log : console.warn;
       journal(
         `[seo-pilotage-worker] inspection (${mode}) : ${b.inspectees} page(s) inspectée(s), ` +
-          `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
+          `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
       return { issue: "fait", tache };
     }
@@ -806,7 +806,7 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
-          `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
+          `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), ${b.enrichisEchecs} archive(s) enrichie(s) en échec, arrêt ${b.arret}`,
       );
       return { issue: "fait", tache };
     }

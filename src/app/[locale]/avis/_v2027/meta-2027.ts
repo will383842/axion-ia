@@ -27,6 +27,13 @@ export const TITRE_MAX = 60;
 export const DESCRIPTION_MAX = 150;
 const MARQUE = " · Axion-IA.com";
 
+/**
+ * Fin de texte à retirer après une coupe : ponctuation et mots-outils, jamais un sigle (« IA », « BTP », « PME »).
+ * Un seul séparateur par tour : une longue suite de points ne ralentit pas la recherche.
+ */
+const FIN_EN_SUSPENS =
+  /(?:[\s,;:.·«(-](?:[Àà]|[Dd]e|[Dd]u|[Dd]es|[Ee]t|[Ee]n|[Ll]e|[Ll]a|[Ll]es|[Uu]n|[Uu]ne)?)+$/u;
+
 /** Coupe au dernier mot entier, points de suspension compris dans la limite. */
 export function couper(texte: string, max: number): string {
   const t = texte.replace(/\s+/g, " ").trim();
@@ -34,8 +41,8 @@ export function couper(texte: string, max: number): string {
   const debut = t.slice(0, max - 1);
   const espace = debut.lastIndexOf(" ");
   const net = espace > max / 2 ? debut.slice(0, espace) : debut;
-  // Ni ponctuation ni petit mot en suspens (« grâce à… » devient « grâce… »).
-  return `${net.replace(/(?:[\s,;:.·«(-]+[\p{L}’']{0,3})+$/u, "")}…`;
+  // Ni ponctuation ni mot-outil en suspens (« grâce à… » devient « grâce… »).
+  return `${net.replace(FIN_EN_SUSPENS, "")}…`;
 }
 
 /** Premier titre qui tient en 60 signes ; sinon le dernier, coupé, avec la marque. Les choix sont donnés SANS marque. */

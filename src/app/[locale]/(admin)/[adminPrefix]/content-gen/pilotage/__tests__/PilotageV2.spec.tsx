@@ -384,3 +384,52 @@ describe("RELECTURE-407 (3) : « Valider » suit le mode du pilotage", () => {
     expect(equipe("proposition")).toContain("Oui, publier sur le site");
   });
 });
+
+describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
+  const avec = (enrichisInspection: Parameters<typeof PilotageV2>[0]["enrichisInspection"]) =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={base}
+        adminPrefix="admin"
+        onglet="google"
+        enrichisInspection={enrichisInspection}
+      />,
+    );
+  it("section absente sans interrupteur ; affichée sans l'archive des apparences", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+    const html = avec({
+      jours: [
+        {
+          jour: "2026-12-02",
+          chemins: 7,
+          types: { FAQ: { pages: 3, elements: 5, valides: 4, erreurs: 1, avertissements: 0 } },
+        },
+      ],
+    });
+    expect(html).toContain("sec-enrichis");
+    expect(html).toContain("FAQ");
+    expect(html).toContain("7 pages");
+    expect(html).toContain("02/12/2026");
+  });
+  it("illisible : « Indisponible », pas un zéro ; série vide : état vide", () => {
+    expect(avec(null)).toContain("Indisponible");
+    expect(avec({ jours: [] })).toContain("Pas encore de relevé");
+  });
+  it("un type tombé à 0 reste affiché à 0, en tête", () => {
+    const t = (pages: number) => ({
+      pages,
+      elements: pages,
+      valides: pages,
+      erreurs: 0,
+      avertissements: 0,
+    });
+    const html = avec({
+      jours: [
+        { jour: "2026-12-01", chemins: 7, types: { FAQ: t(2), Offres: t(5) } },
+        { jour: "2026-12-02", chemins: 7, types: { FAQ: t(2) } },
+      ],
+    });
+    expect(html).toContain("Offres : éléments valides");
+    expect(html.indexOf("Offres")).toBeLessThan(html.indexOf("FAQ"));
+  });
+});

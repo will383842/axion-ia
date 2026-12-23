@@ -20,6 +20,13 @@
  * refonte/glossaire (20 tests, ~99 s) passe de la tranche 2 à la tranche 4,
  * refonte/guide-ia (8 tests, ~40 s) à la tranche 5.
  *
+ * RECALAGE (2026-12-23) sur les runs 51414463851, 51412786328, 51412135236 et 51410996781 : étape
+ * « Playwright suite » (« Running N tests » → « N passed »), moyenne : T1 622 s, T2 295 s, T3 645 s,
+ * T4 414 s, T5 865 s. La T5 était tenue par trois parcours qui se suivent sous le même verrou Redis ;
+ * 27 et 31 passent en T2, `17-console-` en T4, `visite-ui` (un seul long test, joué en dernier) en T5.
+ * Les charges des groupes DÉPLACÉS sont ESTIMÉES (le détail par fichier n'est pas dans les journaux),
+ * à confirmer au premier run.
+ *
  * Sources PLUS ANCIENNES des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
  *  - durée des anciens jobs « Gate B · tranche N (6 en tout) » : `gh run view` / API jobs, runs de
@@ -46,54 +53,51 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 207 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 230 },
   {
-    nom: "apporteurs-ui/17-",
-    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 413,
-  },
-  {
-    nom: "apporteurs-ui/12-, 15-, 16-, 18-",
+    nom: "apporteurs-ui/12-, 15-, 16-, 17- hors console, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
-    secondes: 337,
+    secondes: 300,
   },
   {
-    nom: "refonte/[a-g] hors glossaire et guide-ia (189 tests)",
+    nom: "apporteurs-ui/17-console-*",
+    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
+    secondes: 95,
+  },
+  {
+    nom: "refonte/[a-g] hors glossaire et guide-ia",
     fichier: "refonte/audit.spec.ts",
-    secondes: 919,
+    secondes: 295,
   },
-  {
-    nom: "refonte/guide-ia (8 tests)",
-    fichier: "refonte/guide-ia.spec.ts",
-    secondes: 40,
-  },
-  {
-    nom: "refonte/glossaire (20 tests)",
-    fichier: "refonte/glossaire-ressources.spec.ts",
-    secondes: 99,
-  },
-  { nom: "refonte/ hors [a-g] (146 tests)", fichier: "refonte/presse.spec.ts", secondes: 590 },
+  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 20 },
+  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 40 },
+  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 230 },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
     fichier: "flows/admin-auth.spec.ts",
-    secondes: 353,
+    secondes: 240,
   },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 296 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 145 },
   {
-    nom: "apporteurs-ui/ sauf 12/15/16/17/18 et 20 à 39",
+    nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
     fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 205,
+    secondes: 120,
   },
   {
-    // MESURÉ (2026-12-22) : toute la tranche 5. Trois parcours s'y suivent sous le même verrou Redis.
-    nom: "apporteurs-ui/20- à 39- (tranche 5)",
+    nom: "apporteurs-ui/27- et 31- (même verrou)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 884,
+    secondes: 135,
   },
   {
-    nom: "score-ia-pme, smoke, sprint-a, visibilite, visite-ui",
-    fichier: "smoke.spec.ts",
-    secondes: 337,
+    nom: "apporteurs-ui/20- à 39- sauf 27 et 31",
+    fichier: "apporteurs-ui/29-parcours-appel-complets.spec.ts",
+    secondes: 480,
+  },
+  { nom: "score-ia-pme, smoke, sprint-a, visibilite", fichier: "smoke.spec.ts", secondes: 120 },
+  {
+    nom: "visite-ui (en parallèle des parcours sous verrou)",
+    fichier: "visite-ui-console-apporteurs.spec.ts",
+    secondes: 30,
   },
 ];
 
