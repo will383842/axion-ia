@@ -85,3 +85,7 @@ d284716b94739f1f8f372e356bfcbda85c7a7e72:.gitleaksignore:generic-api-key:74
 # Plan 365 (jours déplacés) : FAUX POSITIF, nom d'une constante importée (clé de réglage en base, aucune clé réelle). Commit d'avant fusion ramené par l'historique de la branche.
 a7cc3317e32148ff4261d5b6b9c6b1b4957b9907:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:23
 a7cc3317e32148ff4261d5b6b9c6b1b4957b9907:src/server/content-gen/plan-365/jours-deplaces-io.ts:generic-api-key:43
+#
+# PR #4621 : FAUX POSITIF. Valeur d'essai inventée, posée par vi.stubEnv dans un test unitaire (aucun secret
+# réel) ; remplacée depuis, mais le commit d'origine reste analysé.
+6e2953dbe7e8a8aba5f5b9299f193ec242b19090:src/server/qualiopi/recueil/__tests__/salutation-recueil.spec.ts:generic-api-key:21

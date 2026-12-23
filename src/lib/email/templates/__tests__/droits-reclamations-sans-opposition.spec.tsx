@@ -11,7 +11,7 @@ import { renderEmailTemplate } from "../index";
 const GABARITS = ["rgpd-demande-recue", "reclamation-accuse", "reclamation-reponse"] as const;
 
 beforeAll(() => {
-  process.env["AUTH_SECRET"] = "secret-de-test-suffisamment-long-0123456789";
+  process.env["AUTH_SECRET"] = "secret-de-test-assez-long-pour-l-exemple";
   process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
 });
 

@@ -18,7 +18,7 @@ const SESSION = "22222222-2222-4222-8222-222222222222";
 beforeEach(() => {
   enqueueEmail.mockClear();
   vi.stubEnv("PII_ENCRYPTION_KEY", CLE_DE_TEST);
-  vi.stubEnv("AUTH_SECRET", "secret-de-test-0123456789");
+  vi.stubEnv("AUTH_SECRET", "secret-de-test");
 });
 
 const monde = () =>
