@@ -73,13 +73,13 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   {estSousLicenceLibre({ ...img, slug: t.slug, slugCanonique: img.slug }) && (
-                    <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="bg-mocha text-mocha-fg absolute right-2 bottom-2 rounded px-2 py-0.5 text-base font-semibold md:text-sm">
                       CC BY 4.0
                     </span>
                   )}
                 </figure>
                 <div className="p-3">
-                  <p className="text-fg line-clamp-2 text-xs leading-snug font-semibold">
+                  <p className="text-fg line-clamp-2 text-base leading-snug font-semibold md:text-sm">
                     {t.title}
                   </p>
                 </div>
