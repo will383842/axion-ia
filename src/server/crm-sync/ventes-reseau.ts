@@ -15,13 +15,14 @@ import {
   type FactureDeCommande,
 } from "@/features/apporteurs-reseau/commandes";
 import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
-import { horsGesteCommercial } from "@/features/apporteurs-reseau/geste-commercial";
+import { gesteCommercialDisponible } from "@/features/apporteurs-reseau/geste-commercial";
 import { lirePaiementsIntegrauxParFacture } from "@/features/apporteurs-reseau/paiement-integral";
 import { ACTIVITE_PRIME_CHALLENGE } from "@/features/apporteurs-reseau/prime-challenge";
 import { PREFIXE_PALIER_REPRISE } from "@/features/apporteurs-reseau/resiliation";
 import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 
 /** Au plus dix ans de jours par apporteur. */
 export const JOURS_MAX = 3660;
@@ -32,6 +33,8 @@ export type AnomalieVentes =
   | "apporteur_inconnu"
   | "paiement_sans_date"
   | "lecture_incomplete"
+  | "adresse_illisible"
+  | "devis_incoherent"
   | "trop_de_jours"
   | "montant_hors_bornes"
   | "jour_en_double";
@@ -87,19 +90,42 @@ const SELECT_FACTURE = {
 
 type Facture = FactureDeCommande & { paidAt: Date | null };
 
-function departementDe(adresse: string | null): string | null {
+// Les deux seules listes lues sur la fiche apporteur (figées par la garde du dossier client).
+const SELECT_IDENTITE_VENTES = { id: true, adresse: true } as const;
+const SELECT_FILLEUL_VENTES = { parrainId: true } as const;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** `illisible` n'est pas « sans département » : l'appelant en fait une anomalie. */
+function departementDe(adresse: string | null): { departement: string | null } | "illisible" {
+  if (!adresse) return { departement: null };
   try {
-    return departementDepuisAdresse(decryptPii(adresse));
+    const claire = decryptPii(adresse);
+    if (claire === PII_DECRYPT_PLACEHOLDER) return "illisible";
+    return { departement: departementDepuisAdresse(claire) };
   } catch {
     // Jamais journalisé : le message pourrait porter la valeur.
-    return null;
+    return "illisible";
   }
 }
 
+function grouper<T>(lignes: readonly T[], cle: (l: T) => string): Map<string, T[]> {
+  const groupes = new Map<string, T[]>();
+  for (const l of lignes) {
+    const k = cle(l);
+    const groupe = groupes.get(k);
+    if (groupe) groupe.push(l);
+    else groupes.set(k, [l]);
+  }
+  return groupes;
+}
+
 async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
+  // Sans la colonne, les gestes commerciaux ne peuvent pas être écartés : rien ne sort.
+  if (!(await gesteCommercialDisponible())) throw new Error("geste_commercial indisponible");
   const apporteurs = await prisma.apporteurReseau.findMany({
     where: { id: { in: ids } },
-    select: { id: true, adresse: true },
+    select: SELECT_IDENTITE_VENTES,
   });
   const filleuls = await prisma.apporteurReseau.findMany({
     where: {
@@ -107,7 +133,7 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
       statut: { in: ["signe", "resilie"] },
       signeParSocieteAt: { not: null },
     },
-    select: { parrainId: true },
+    select: SELECT_FILLEUL_VENTES,
   });
   // Mêmes filtres que `lireJournees` (challenge-constat.ts), sans celui de la « Journée IA ».
   const commissions = await prisma.commissionApporteur.findMany({
@@ -127,12 +153,26 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
   );
 
   const cles = [...new Set(reelles.map((c) => c.factureId))];
+  // Les factures d'ESSAI sont écartées, comme dans le passage quotidien.
   const facturesCles: Facture[] = cles.length
     ? await prisma.factureFormation.findMany({
-        where: { id: { in: cles } },
+        where: { ...FACTURE_HORS_ESSAI, id: { in: cles } },
         select: SELECT_FACTURE,
       })
     : [];
+  const factureCle = new Map(facturesCles.map((f) => [f.id, f]));
+  // Écartée parce que d'essai (la commande est ignorée) ou introuvable (anomalie) ?
+  const absentes = cles.filter((id) => !factureCle.has(id));
+  const essais = new Set(
+    absentes.length
+      ? (
+          await prisma.factureFormation.findMany({
+            where: { id: { in: absentes } },
+            select: { id: true },
+          })
+        ).map((f) => f.id)
+      : [],
+  );
   const devisIds = [...new Set(facturesCles.map((f) => f.devisId).filter((d): d is string => !!d))];
   const devis = devisIds.length
     ? await prisma.devis.findMany({
@@ -142,7 +182,7 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
     : [];
   const duDevis: Facture[] = devisIds.length
     ? await prisma.factureFormation.findMany({
-        where: { devisId: { in: devisIds } },
+        where: { ...FACTURE_HORS_ESSAI, devisId: { in: devisIds } },
         select: SELECT_FACTURE,
       })
     : [];
@@ -159,16 +199,17 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
   // Les avoirs ne portent pas `devisId` : lus par `avoirDeId`, gestes commerciaux écartés.
   const avoirs: Facture[] = idsMembres.length
     ? await prisma.factureFormation.findMany({
-        where: { avoirDeId: { in: idsMembres }, ...(await horsGesteCommercial()) },
+        where: { avoirDeId: { in: idsMembres }, gesteCommercial: false },
         select: SELECT_FACTURE,
       })
     : [];
   // Lecture stricte : une requête échouée lève, jamais « pas payé ».
-  const paiements = await lirePaiementsIntegrauxParFacture(cles);
+  const paiements = await lirePaiementsIntegrauxParFacture([...factureCle.keys()]);
 
   const totauxDevis = new Map(devis.map((d) => [d.id, d.montantTotalHtCents]));
-  const factureCle = new Map(facturesCles.map((f) => [f.id, f]));
   const connus = new Map(apporteurs.map((a) => [a.id, a]));
+  const commissionsPar = grouper(reelles, (c) => c.apporteurId);
+  const filleulsPar = grouper(filleuls, (f) => f.parrainId ?? "");
   const resultats = new Map<string, ResultatVentes>();
 
   for (const id of ids) {
@@ -180,7 +221,8 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
     const parJour = new Map<string, VenteDuJour>();
     const vues = new Set<string>();
     let anomalie: AnomalieVentes | null = null;
-    for (const c of reelles.filter((r) => r.apporteurId === id)) {
+    for (const c of commissionsPar.get(id) ?? []) {
+      if (essais.has(c.factureId)) continue;
       const f = factureCle.get(c.factureId);
       if (!f || !paiements.has(c.factureId) || (f.devisId && !totauxDevis.has(f.devisId))) {
         anomalie = "lecture_incomplete";
@@ -192,10 +234,17 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
       const membres = membresParCommande.get(cle) ?? [];
       const total = f.devisId ? totauxDevis.get(f.devisId) : undefined;
       const etat = etatDeLaCommande(membres, avoirs, total);
-      const facture = membres.reduce((s, m) => s + m.montantHtCents, 0);
-      // `facture < base` : un acompte payé seul, solde pas encore facturé, n'est pas une vente
-      // (même règle que `commandesSoldees`).
-      if (etat.netCibleCents <= 0 || etat.enAttente || facture < etat.baseCents) continue;
+      // Devis à zéro ou négatif mais facturé : incohérent, jamais un saut muet.
+      if (total !== undefined && total <= 0 && membres.some((m) => m.montantHtCents > 0)) {
+        anomalie = "devis_incoherent";
+        break;
+      }
+      // Seul le facturé PAYÉ couvre la base : un solde non facturé, ou émis puis éteint par un
+      // avoir, ne fait pas une vente. Une facture éteinte puis refaite et payée en fait une.
+      const paye = membres
+        .filter((m) => m.statut === "payee")
+        .reduce((s, m) => s + m.montantHtCents, 0);
+      if (etat.netCibleCents <= 0 || etat.enAttente || paye < etat.baseCents) continue;
       const jour = jourDeLaVente(paiements, c.factureId);
       // `lirePaiementsIntegrauxParFacture` ignore les dates absentes : contrôlé ici, facture par facture.
       if (!jour || membres.some((m) => m.statut === "payee" && !m.paidAt)) {
@@ -209,13 +258,14 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
     }
     const ventes = [...parJour.values()].sort((a, b) => a.jour.localeCompare(b.jour));
     anomalie ??= validerVentes(ventes);
+    const lieu = departementDe(apporteur.adresse);
     resultats.set(
       id,
-      anomalie
-        ? { anomalie }
+      anomalie || lieu === "illisible"
+        ? { anomalie: anomalie ?? "adresse_illisible" }
         : {
-            departement: departementDe(apporteur.adresse),
-            cooptations: filleuls.filter((x) => x.parrainId === id).length,
+            departement: lieu.departement,
+            cooptations: filleulsPar.get(id)?.length ?? 0,
             ventes,
           },
     );
@@ -227,16 +277,25 @@ async function lire(ids: string[]): Promise<Map<string, ResultatVentes>> {
 export async function calculerVentesReseau(
   apporteurIds: readonly string[],
 ): Promise<Map<string, ResultatVentes>> {
-  const ids = [...new Set(apporteurIds)];
-  if (ids.length === 0) return new Map();
+  const demandes = [...new Set(apporteurIds)];
+  // Un identifiant qui n'est pas un UUID ferait échouer la requête de tous : jamais envoyé.
+  const ids = [...new Set(demandes.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+  const rendre = (lus: ReadonlyMap<string, ResultatVentes>) =>
+    new Map<string, ResultatVentes>(
+      demandes.map((id) => [
+        id,
+        lus.get(id.toLowerCase()) ?? { anomalie: "apporteur_inconnu" as const },
+      ]),
+    );
+  if (ids.length === 0) return rendre(new Map());
   try {
-    return await lire(ids);
+    return rendre(await lire(ids));
   } catch (e) {
     // Code seulement : le message d'une erreur de base peut porter des données.
     const code = (e as { code?: unknown } | null)?.code;
     console.error(
       `[crm-ventes] lecture échouée : ${typeof code === "string" ? code.slice(0, 32) : "erreur_interne"}`,
     );
-    return new Map(ids.map((id) => [id, { anomalie: "lecture_incomplete" }]));
+    return rendre(new Map(ids.map((id) => [id, { anomalie: "lecture_incomplete" }])));
   }
 }

@@ -1,8 +1,9 @@
 // CRM10 partie 1 : calcul des ventes par apporteur. Aucune donnée réelle.
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
   type Ligne = Record<string, unknown>;
@@ -13,6 +14,7 @@ const h = vi.hoisted(() => {
     devis: [] as Ligne[],
     appels: [] as { table: string; where: Ligne }[],
     erreur: null as unknown,
+    sansColonneGeste: false,
   };
 
   function vrai(v: unknown, filtre: unknown): boolean {
@@ -22,19 +24,28 @@ const h = vi.hoisted(() => {
     if ("not" in f) return v !== f["not"];
     if ("in" in f) return (f["in"] as unknown[]).includes(v);
     if ("notIn" in f) return !(f["notIn"] as unknown[]).includes(v);
+    if ("contains" in f) return String(v).includes(f["contains"] as string);
+    // Relation absente : ne correspond pas.
+    if ("is" in f) return v !== null && correspond(v as Ligne, f["is"] as Ligne);
     return false;
   }
   const correspond = (l: Ligne, where: Ligne): boolean =>
     Object.entries(where).every(([cle, filtre]) =>
       cle === "OR"
         ? (filtre as Ligne[]).some((w) => correspond(l, w))
-        : vrai(l[cle] ?? null, filtre),
+        : cle === "NOT"
+          ? !(filtre as Ligne[]).some((w) => correspond(l, w))
+          : vrai(l[cle] ?? null, filtre),
     );
   // La doublure respecte `select` : une colonne non demandée ne sort pas.
   const table = (nom: "apporteurs" | "commissions" | "factures" | "devis") => ({
     findMany: async (args: { where?: Ligne; select?: Ligne } = {}) => {
       etat.appels.push({ table: nom, where: args.where ?? {} });
       if (etat.erreur) throw etat.erreur;
+      // Comme Postgres : un identifiant qui n'est pas un UUID fait échouer toute la requête.
+      const demandes = (args.where?.["id"] as { in?: string[] } | undefined)?.in ?? [];
+      if (nom === "apporteurs" && demandes.some((d) => !/^[0-9a-f-]{36}$/i.test(d)))
+        throw new Error("uuid invalide");
       return etat[nom]
         .filter((l) => correspond(l, args.where ?? {}))
         .map((l) =>
@@ -49,7 +60,10 @@ const h = vi.hoisted(() => {
     commissionApporteur: table("commissions"),
     factureFormation: table("factures"),
     devis: table("devis"),
-    $queryRaw: async () => [],
+    $queryRaw: async () => {
+      if (etat.sansColonneGeste) throw new Error("colonne absente");
+      return [];
+    },
   };
   return { etat, prisma };
 });
@@ -58,6 +72,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 
 import { recompterPrime } from "@/features/apporteurs-reseau/challenge-constat";
 import { oublierGesteCommercialDisponible } from "@/features/apporteurs-reseau/geste-commercial";
+import { encryptPii } from "@/lib/pii-crypto";
 
 import {
   CA_MAX_CENTIMES_PAR_JOUR,
@@ -68,7 +83,9 @@ import {
   type ResultatVentes,
 } from "../ventes-reseau";
 
-const A = "apporteur-a";
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const A = uuid(1);
+const B = uuid(2);
 
 function apporteur(id: string, extra: Record<string, unknown> = {}) {
   h.etat.apporteurs.push({
@@ -140,6 +157,7 @@ beforeEach(() => {
   for (const t of ["apporteurs", "commissions", "factures", "devis", "appels"] as const)
     h.etat[t].length = 0;
   h.etat.erreur = null;
+  h.etat.sansColonneGeste = false;
   oublierGesteCommercialDisponible();
   apporteur(A);
 });
@@ -243,16 +261,16 @@ describe("ventes réseau : anomalies, jamais un zéro silencieux", () => {
   });
 
   it("une anomalie ne rend aucune donnée, et n'atteint pas les autres apporteurs", async () => {
-    apporteur("b");
+    apporteur(B);
     facture("f1", { paidAt: null });
     facture("f2");
     facture("f3");
     commission("f1");
     commission("f2");
-    commission("f3", { apporteurId: "b" });
-    const r = await calculerVentesReseau([A, "b"]);
+    commission("f3", { apporteurId: B });
+    const r = await calculerVentesReseau([A, B]);
     expect(r.get(A)).toEqual({ anomalie: "paiement_sans_date" });
-    expect(r.get("b")).toMatchObject({ ventes: [{ nombre: 1 }] });
+    expect(r.get(B)).toMatchObject({ ventes: [{ nombre: 1 }] });
   });
 
   it("facture de commission introuvable : lecture incomplète", async () => {
@@ -274,7 +292,7 @@ describe("ventes réseau : anomalies, jamais un zéro silencieux", () => {
   });
 
   it("apporteur inconnu", async () => {
-    expect(await un("inconnu")).toEqual({ anomalie: "apporteur_inconnu" });
+    expect(await un(uuid(99))).toEqual({ anomalie: "apporteur_inconnu" });
   });
 
   it("montant hors bornes", async () => {
@@ -306,10 +324,10 @@ describe("ventes réseau : anomalies, jamais un zéro silencieux", () => {
 
 describe("ventes réseau : département, cooptations, confidentialité", () => {
   it("cooptations : filleuls contresignés, signés ou résiliés", async () => {
-    apporteur("s", { parrainId: A });
-    apporteur("r", { parrainId: A, statut: "resilie" });
-    apporteur("x", { parrainId: A, statut: "a_verifier" });
-    apporteur("n", { parrainId: A, signeParSocieteAt: null });
+    apporteur(uuid(20), { parrainId: A });
+    apporteur(uuid(21), { parrainId: A, statut: "resilie" });
+    apporteur(uuid(22), { parrainId: A, statut: "a_verifier" });
+    apporteur(uuid(23), { parrainId: A, signeParSocieteAt: null });
     expect(await un()).toEqual({ departement: null, cooptations: 2, ventes: [] });
   });
 
@@ -361,6 +379,161 @@ describe("ventes réseau : département, cooptations, confidentialité", () => {
       return h.etat.appels.length;
     };
     expect(await compter(20)).toBe(await compter(1));
+  });
+});
+
+describe("ventes réseau : adresse chiffrée", () => {
+  const avant = process.env["PII_ENCRYPTION_KEY"];
+  const cle = () => randomBytes(32).toString("hex");
+
+  function chiffrerAdresse() {
+    process.env["PII_ENCRYPTION_KEY"] = cle();
+    const chiffree = encryptPii("12 rue Sentinelle, 74000 Annecy");
+    expect(chiffree).toMatch(/^enc:v1:/);
+    h.etat.apporteurs[0]!["adresse"] = chiffree;
+    h.etat.apporteurs[0]!["iban"] = "FR76SENTINELLEIBAN";
+    return chiffree;
+  }
+
+  afterEach(() => {
+    if (avant === undefined) delete process.env["PII_ENCRYPTION_KEY"];
+    else process.env["PII_ENCRYPTION_KEY"] = avant;
+    vi.restoreAllMocks();
+  });
+
+  it("déchiffrée : le bon département", async () => {
+    chiffrerAdresse();
+    expect(await un()).toEqual({ departement: "74", cooptations: 0, ventes: [] });
+  });
+
+  it.each([
+    ["autre clé", () => void (process.env["PII_ENCRYPTION_KEY"] = cle())],
+    ["clé absente", () => void delete process.env["PII_ENCRYPTION_KEY"]],
+  ])("illisible (%s) : anomalie, ni adresse ni IBAN nulle part", async (_c, casser) => {
+    const chiffree = chiffrerAdresse();
+    casser();
+    const journal = (["error", "warn", "log", "info"] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    const r = await un();
+    expect(r).toEqual({ anomalie: "adresse_illisible" });
+    const texte = JSON.stringify([r, journal.map((j) => j.mock.calls)]);
+    for (const interdit of ["Sentinelle", "SENTINELLE", "Annecy", "74000", chiffree])
+      expect(texte).not.toContain(interdit);
+  });
+
+  it("adresse sans code postal : département null, sans anomalie", async () => {
+    h.etat.apporteurs[0]!["adresse"] = "rue sans code";
+    expect(await un()).toMatchObject({ departement: null });
+  });
+});
+
+describe("ventes réseau : cas limites", () => {
+  it("colonne du geste commercial absente : rien, aucun filtre ne tombe en silence", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    h.etat.sansColonneGeste = true;
+    facture("f1");
+    avoir("av", "f1", 25_000, { gesteCommercial: true });
+    commission("f1");
+    expect(await un()).toEqual({ anomalie: "lecture_incomplete" });
+    vi.restoreAllMocks();
+  });
+
+  it("acompte payé, solde émis puis éteint par avoir : pas une vente", async () => {
+    devis("d1", 100_000);
+    facture("acompte", { devisId: "d1", montantHtCents: 30_000 });
+    facture("solde", { devisId: "d1", montantHtCents: 70_000, statut: "emise", paidAt: null });
+    avoir("av", "solde", 70_000);
+    commission("acompte");
+    expect(await ventesDe()).toEqual([]);
+  });
+
+  it("facture éteinte par avoir puis refaite et payée : une vente", async () => {
+    devis("d1", 100_000);
+    facture("ancienne", { devisId: "d1", statut: "emise", paidAt: null });
+    avoir("av", "ancienne", 100_000);
+    facture("refaite", { devisId: "d1" });
+    commission("refaite");
+    expect(await ventesDe()).toEqual([{ jour: "2026-03-10", nombre: 1, ca_centimes: 100_000 }]);
+  });
+
+  it("devis inférieur au facturé payé : plafonné au devis", async () => {
+    devis("d1", 80_000);
+    facture("f1", { devisId: "d1" });
+    commission("f1");
+    expect((await ventesDe())[0]!.ca_centimes).toBe(80_000);
+  });
+
+  it("acompte payé après le solde : jour de l'acompte", async () => {
+    devis("d1", 100_000);
+    facture("acompte", {
+      devisId: "d1",
+      montantHtCents: 30_000,
+      paidAt: new Date("2026-05-20T10:00:00Z"),
+    });
+    facture("solde", { devisId: "d1", montantHtCents: 70_000 });
+    commission("solde");
+    expect((await ventesDe())[0]!.jour).toBe("2026-05-20");
+  });
+
+  it.each([0, -1])("devis à %i avec du facturé : anomalie", async (total) => {
+    devis("d1", total);
+    facture("f1", { devisId: "d1" });
+    commission("f1");
+    expect(await un()).toEqual({ anomalie: "devis_incoherent" });
+  });
+
+  it.each([
+    ["numéro d'essai", { numero: "F-ESSAI-1" }],
+    ["session d'essai", { session: { estTestInterne: true } }],
+    ["inscription d'essai", { enrollment: { estTestInterne: true } }],
+  ])("facture d'essai (%s) : ignorée, sans anomalie", async (_c, marque) => {
+    facture("essai", marque);
+    facture("reelle", { session: { estTestInterne: false }, montantHtCents: 5_000 });
+    commission("essai");
+    commission("reelle");
+    expect(await ventesDe()).toEqual([{ jour: "2026-03-10", nombre: 1, ca_centimes: 5_000 }]);
+  });
+
+  it("solde d'essai sur un devis réel : il ne solde rien", async () => {
+    devis("d1", 100_000);
+    facture("acompte", { devisId: "d1", montantHtCents: 30_000 });
+    facture("solde", { devisId: "d1", montantHtCents: 70_000, numero: "F-ESSAI-2" });
+    commission("acompte");
+    expect(await ventesDe()).toEqual([]);
+  });
+
+  it("identifiant qui n'est pas un UUID : inconnu, les autres calculés", async () => {
+    facture("f1");
+    commission("f1");
+    const r = await calculerVentesReseau(["pas-un-uuid", A]);
+    expect(r.get("pas-un-uuid")).toEqual({ anomalie: "apporteur_inconnu" });
+    expect(r.get(A)).toMatchObject({ ventes: [{ nombre: 1 }] });
+    expect([...(await calculerVentesReseau(["x"])).values()]).toEqual([
+      { anomalie: "apporteur_inconnu" },
+    ]);
+  });
+
+  it("deux parrains dans le même appel : chacun ses filleuls", async () => {
+    apporteur(B);
+    apporteur(uuid(10), { parrainId: A });
+    apporteur(uuid(11), { parrainId: B });
+    apporteur(uuid(12), { parrainId: B });
+    const r = await calculerVentesReseau([A, B]);
+    expect(r.get(A)).toMatchObject({ cooptations: 1 });
+    expect(r.get(B)).toMatchObject({ cooptations: 2 });
+  });
+
+  it("deux apporteurs sur une commande : une vente chacun", async () => {
+    apporteur(B);
+    devis("d1", 100_000);
+    facture("acompte", { devisId: "d1", montantHtCents: 30_000 });
+    facture("solde", { devisId: "d1", montantHtCents: 70_000 });
+    commission("acompte");
+    commission("solde", { apporteurId: B });
+    const r = await calculerVentesReseau([A, B]);
+    for (const id of [A, B])
+      expect(r.get(id)).toMatchObject({ ventes: [{ nombre: 1, ca_centimes: 100_000 }] });
   });
 });
 

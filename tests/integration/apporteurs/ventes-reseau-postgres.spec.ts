@@ -46,6 +46,7 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
   const libre = randomUUID();
   const avoirSolde = randomUUID();
   const avoirLibre = randomUUID();
+  const essai = randomUUID();
   const suffixe = randomUUID().slice(0, 8);
 
   beforeAll(async () => {
@@ -120,7 +121,12 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
     await facture(autre, 120_000, { devisId: devisAutre, paidAt: "2026-07-15T08:00:00Z" });
     await facture(libre, 50_000, { paidAt: "2026-08-01T08:00:00Z" });
     await facture(avoirLibre, -10_000, { avoirDeId: libre });
-    for (const factureId of [solde, autre, libre]) {
+    await facture(essai, 70_000, { paidAt: "2026-09-01T08:00:00Z" });
+    await prisma.factureFormation.update({
+      where: { id: essai },
+      data: { numero: `FAC-ESSAI-${suffixe}` },
+    });
+    for (const factureId of [solde, autre, libre, essai]) {
       await prisma.commissionApporteur.create({
         data: { apporteurId, factureId, activite: "formation", factureHtCents: 1, statut: "due" },
       });
@@ -132,7 +138,7 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId } });
     await prisma.factureFormation.deleteMany({ where: { id: { in: [avoirSolde, avoirLibre] } } });
     await prisma.factureFormation.deleteMany({
-      where: { id: { in: [acompte, solde, autre, libre] } },
+      where: { id: { in: [acompte, solde, autre, libre, essai] } },
     });
     await prisma.devis.deleteMany({ where: { id: { in: [devisIa, devisAutre] } } });
     await prisma.client.deleteMany({ where: { id: clientId } });
@@ -142,7 +148,9 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
   });
 
   it("rend les commandes payées, nettes des avoirs, au jour de Paris", async () => {
-    expect((await calculer([apporteurId])).get(apporteurId)).toEqual({
+    const resultats = await calculer([apporteurId, "pas-un-uuid"]);
+    expect(resultats.get("pas-un-uuid")).toEqual({ anomalie: "apporteur_inconnu" });
+    expect(resultats.get(apporteurId)).toEqual({
       departement: "38",
       cooptations: 1,
       ventes: [
@@ -168,7 +176,7 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
 
     // La commande du constat, seule : on écarte les autres commissions.
     await prisma.commissionApporteur.updateMany({
-      where: { apporteurId, factureId: { in: [autre, libre] } },
+      where: { apporteurId, factureId: { in: [autre, libre, essai] } },
       data: { statut: "annulee" },
     });
     const pieces = await prisma.factureFormation.findMany({
