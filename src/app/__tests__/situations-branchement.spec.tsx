@@ -20,6 +20,12 @@ vi.mock("@/lib/cas-concrets/situations-config", async (original) => ({
   },
 }));
 vi.mock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => true }));
+// L'état effectif (base) : la publication étant simulée, seul l'interrupteur compte.
+const ETAT = vi.hoisted(() => ({ allume: true, vagues: [] }));
+vi.mock("@/lib/cas-concrets/etat-effectif", () => ({
+  etatEffectif: async () => ETAT,
+  etatEffectifOuPlancher: async () => ETAT,
+}));
 vi.mock("@/lib/cas-concrets/publication", () => ({
   casPublies: () => h.publies,
   datesDuCas: () => ({ publication: "2027-01-12", modification: "2027-01-12" }),
@@ -87,9 +93,17 @@ const ADRESSE = /\/fr\/cas-concrets\/situations\/([a-z0-9-]+)/g;
 const adresses = (texte: string) => [...texte.matchAll(ADRESSE)].map((m) => m[1]!);
 const connues = () => toutesLesSituations().map((s) => s.slug);
 
-const hub = (filtres = {}) => renderToStaticMarkup(<HubCasConcrets {...donneesHub(filtres, 1)!} />);
+const hub = (filtres = {}) =>
+  renderToStaticMarkup(<HubCasConcrets {...donneesHub(filtres, 1, ETAT)!} />);
 const pageCas = (id: string) =>
-  renderToStaticMarkup(<PageCas {...donneesPageCas(tousLesCas().find((c) => c.id === id)!)} />);
+  renderToStaticMarkup(
+    <PageCas
+      {...donneesPageCas(
+        tousLesCas().find((c) => c.id === id)!,
+        ETAT,
+      )}
+    />,
+  );
 
 /** Un cas cité par une situation, pour chacun des cinq gabarits (un par gain). */
 const CITES = GAINS.map((g) =>
@@ -158,13 +172,13 @@ describe("plans du site", () => {
     )?.[1];
 
   it("éteint : aucune situation au plan, date de la dernière vague à l'index", async () => {
-    expect(adresses(await planDesCas().text())).toEqual([]);
+    expect(adresses(await (await planDesCas()).text())).toEqual([]);
     expect(await lastmodIndex()).toBe("2026-01-05T00:00:00.000Z");
   });
 
   it("allumé : chaque situation ouverte au plan, et l'index prend la date la plus récente", async () => {
     h.situations = true;
-    const xml = await planDesCas().text();
+    const xml = await (await planDesCas()).text();
     expect(adresses(xml).length).toBeGreaterThan(0);
     for (const s of situationsOuvertes())
       expect(xml).toContain(`<loc>${urlSituation(s.slug)}</loc>`);
