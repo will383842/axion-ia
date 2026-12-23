@@ -295,6 +295,10 @@ describe("AU27 A5 : écritures qui ne sont pas des téléphones (données fictiv
     "9h00-12h00",
     "9.00 12.00 / 14.00 18.00",
     "9.00 12.30 13.45 18.15",
+    "ouvert 08.00-12.00 (35 h)",
+    "08.30-12.30 / 8.30-12.00",
+    "08.30-12.30 14 h 30",
+    "08.30-12.30 67 places",
   ])("« %s » : rien", (texte) => {
     expect(contientEmailOuTelephone([texte])).toBe(false);
     expect(codesDeTextes([], [texte], null)).not.toContain("siren");
@@ -305,6 +309,10 @@ describe("AU27 A5 : écritures qui ne sont pas des téléphones (données fictiv
     "06.12-23.45.67",
     "06.12-23.45 67",
     "06.12-23.45/67",
+    "06.12-23.45 - 67",
+    "06.12-23.45 67.",
+    "06.12-23.45 6 7",
+    "06.12-23.45 (6)7",
     "0033 6 12 34 56 78",
     "00 33 6 12 34 56 78",
     "+33 612 345 678 clients bienvenus",

@@ -71,10 +71,11 @@ const PERIODE_MOIS =
   /(?<![\d./-])(?:0?[1-9]|1[0-2])-(?:19|20)\d{2} - (?:(?:0?[1-9]|1[0-2])-)?(?:19|20)\d{2}(?![./-]?\d)/g;
 /**
  * « 08.30-12.30 » : une plage horaire, jamais suivie ni précédée d'un autre groupe de chiffres collé, ni suivie
- * d'une paire de chiffres isolée qui complèterait un numéro (« 06.12-23.45 67 »).
+ * de deux chiffres qui complèteraient un numéro (« 06.12-23.45 67 »), sauf s'ils sont suivis de ce qu'ils
+ * comptent (« 35 h », « 67 places ») ou commencent une autre heure.
  */
 const HORAIRES =
-  /(?<!\d[ .:-]?)(?:[01]?\d|2[0-3])[.:h][0-5]\d ?- ?(?:[01]?\d|2[0-3])[.:h][0-5]\d(?![.:h-]?\d)(?![ /()_·•]*\d\d(?![.:h\d]))/g;
+  /(?<!\d[ .:-]?)(?:[01]?\d|2[0-3])[.:h][0-5]\d ?- ?(?:[01]?\d|2[0-3])[.:h][0-5]\d(?![.:h-]?\d)(?![ ./()_·•-]*\d[ ./()_·•-]*\d(?![.:h]?\d)(?! ?(?:h|heures?|min|minutes?|places?|personnes?|jours?|ans|€|euros?|%)(?!\p{L})))/gu;
 /** « +10 000 - 15 000 » : deux nombres ronds en milliers forment une fourchette. */
 const FOURCHETTE = /(?<=\d[ .]000) - (?=\d{1,3}[ .]000(?!\d))/g;
 /** « 0041 79… » : indicatif écrit avec « 00 », suivi d'un séparateur. Jamais les minutes d'une heure (« 9.00 »). */

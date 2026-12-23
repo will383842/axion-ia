@@ -147,12 +147,12 @@ export async function preparerRefusNouveau(
   memberId: string,
   db: BaseDossier,
 ): Promise<() => Promise<string | null>> {
-  const cle = (p: { champ: string; texte: string }) => JSON.stringify([p.champ, p.texte]);
-  const dejaLa = new Set((await textesPrives(memberId, db))?.map(cle));
+  // Le texte seul : un champ renommé ne fait pas un texte nouveau.
+  const dejaLa = new Set((await textesPrives(memberId, db))?.map((p) => p.texte));
   return async () => {
     const apres = await textesPrives(memberId, db);
     if (!apres) return MESSAGE_CONTROLE_IMPOSSIBLE;
-    const nouveau = apres.find((p) => !dejaLa.has(cle(p)));
+    const nouveau = apres.find((p) => !dejaLa.has(p.texte));
     return nouveau ? messageDonneePrivee(nouveau.champ) : null;
   };
 }
