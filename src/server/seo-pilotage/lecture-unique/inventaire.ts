@@ -11,6 +11,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { estEcart } from "../inventaire/conformite";
+import { lireEcartPlan, type EcartPlan } from "../inventaire/ecart-plan";
 
 export interface LigneFamilleInventaire {
   readonly famille: string;
@@ -35,9 +36,12 @@ export interface VueInventaire {
   readonly ecartsIndexables: number | null;
   /** Dernier passage de l'inventaire (jour, `AAAA-MM-JJ`) ; `null` = inconnu. */
   readonly majLe: string | null;
+  /** P-sitemap-6 ; absent tant que rien n'a été relevé (interrupteur éteint par défaut). */
+  readonly ecartPlan?: EcartPlan;
 }
 
-export type LecteurInventaire = Pick<PrismaClient, "seoUrlConnue">;
+export type LecteurInventaire = Pick<PrismaClient, "seoUrlConnue"> &
+  Partial<Pick<PrismaClient, "contentGenConfig">>;
 
 export async function lireInventaire(prisma: LecteurInventaire): Promise<VueInventaire | null> {
   try {
@@ -82,7 +86,11 @@ export async function lireInventaire(prisma: LecteurInventaire): Promise<VueInve
     );
     const derniere =
       dates.length === 0 ? null : new Date(Math.max(...dates.map((d) => d.getTime())));
+    const ecartPlan = prisma.contentGenConfig
+      ? await lireEcartPlan({ contentGenConfig: prisma.contentGenConfig })
+      : null;
     return {
+      ...(ecartPlan ? { ecartPlan } : {}),
       total,
       suivies,
       parFamille: [...familles.entries()]
