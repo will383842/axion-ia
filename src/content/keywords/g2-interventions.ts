@@ -2,7 +2,7 @@
  * Keyword Seeds — MODE G PHASE 2
  * Module : interventions-formations
  * Cibles : tpe | pme | eti | ecole-privee | organisme-formation
- * Généré le 2026-05-20 par le Keyword Strategist Axion-IA
+ * Généré le 2026-05-20 par le Keyword Strategist Axion-IA.com
  *
  * ~15 seeds × 5 cibles = 75 seeds.
  * Distribution : D1 transactionnel (3-4) · D2 bénéfice (3-4) · D3 informationnel (3-4) · D4 AEO (3-4)
@@ -1438,7 +1438,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-presentiel-vs-ligne",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "D4 AEO · argument différenciateur Axion-IA · schema.org FAQPage",
+    note: "D4 AEO · argument différenciateur Axion-IA.com · schema.org FAQPage",
   },
 
   {
@@ -1501,7 +1501,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/interventions-formations/",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "Longue traîne transactionnel · compétence phare des formations Axion-IA",
+    note: "Longue traîne transactionnel · compétence phare des formations Axion-IA.com",
   },
 
   {
@@ -1533,7 +1533,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/blog/certifications-ia-professionnelles-france-2026",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "D3 informationnel · trafic SEO long-term · passerelle vers formation Axion-IA",
+    note: "D3 informationnel · trafic SEO long-term · passerelle vers formation Axion-IA.com",
   },
 
   {

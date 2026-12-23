@@ -630,7 +630,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           "Le tissu PME des Bouches-du-Rhône génère des besoins très spécifiques en coaching IA : automatisation de la gestion documentaire portuaire, assistance à la négociation commerciale export, optimisation des process de soins, structuration de la veille concurrentielle maritime.",
           "Sessions en présentiel possibles dans vos bureaux à Euroméditerranée, Joliette, Château-Gombert, Luminy, Parc Chanot ou tout quartier d'affaires marseillais. Visio pour les créneaux qui ne nécessitent pas de démo sur vos infrastructures.",
           "Rythme adapté à l'agenda d'un dirigeant marseillais : sessions courtes denses (demi-journée) ou longues de fond (journée pleine) selon votre disponibilité et votre priorité du moment.",
-          "Zéro recyclage générique : chaque session est préparée à partir de votre fiche contexte (secteur, outils, cas business prioritaires). Vous n'écoutez pas un cours — vous travaillez sur vos vrais dossiers avec un expert IA.",
+          "Zéro recyclage générique : chaque session est préparée à partir de votre fiche contexte (secteur, outils, cas business prioritaires). Vous n'écoutez pas un cours — vous travaillez sur vos propres dossiers avec un expert IA.",
           "Ce que vous apprenez est votre propriété pleine et entière : les outils installés sur votre poste, les prompts construits ensemble, la méthode appliquée à vos données maritimes ou santé — tout reste entre vos mains après la dernière session, sans contrat récurrent imposé.",
         ],
         methodology: [

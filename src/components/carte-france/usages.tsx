@@ -171,11 +171,8 @@ function presenceParRegion(
           },
         ],
   );
+  // Les places libres seulement : jamais le nombre de personnes de l'équipe.
   const compteurs: CompteurCarte[] = [
-    ...(gens.length > 0
-      ? [{ libelle: gens.length > 1 ? "personnes" : "personne", valeur: gens.length }]
-      : []),
-    // Deux compteurs au plus : « places libres » tient en entier, même à 320 px.
     { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
   ];
   return {
@@ -363,9 +360,10 @@ function collaborateurs(
     ? []
     : COLLECTIVITES_OUTRE_MER.filter((c) => d.amas.some((a) => a.outreMer === c.code));
   // Légende : une ligne par rôle présent (forme + couleur du rôle), les rôles créés en console, le siège.
-  const nombre = (r: (typeof ROLES_ORDRE)[number]) =>
-    placees.filter((f) => !f.roleOuvert && ROLE_DE[f.categorie] === r).length;
-  const rolesPresents = ROLES_ORDRE.filter((r) => nombre(r) > 0);
+  // Jamais le nombre de personnes d'un rôle.
+  const rolesPresents = ROLES_ORDRE.filter((r) =>
+    placees.some((f) => !f.roleOuvert && ROLE_DE[f.categorie] === r),
+  );
   const ouverts = rolesOuvertsDe(placees);
   const legende = (
     <ul
@@ -375,17 +373,13 @@ function collaborateurs(
       {rolesPresents.map((r) => (
         <li key={r} className={`flex items-center gap-3 c-${r}`}>
           <Marque role={r} enLigne />
-          <span className="text-[var(--color-mocha-fg)]">
-            {LIBELLE_ROLE_PLURIEL[r]} ({nombre(r)})
-          </span>
+          <span className="text-[var(--color-mocha-fg)]">{LIBELLE_ROLE_PLURIEL[r]}</span>
         </li>
       ))}
       {ouverts.map((r) => (
         <li key={r.slug} className="flex items-center gap-3" style={{ color: r.couleur }}>
           <Marque role={ROLE_DE_FORME[r.forme]} enLigne />
-          <span className="text-[var(--color-mocha-fg)]">
-            {r.libellePluriel} ({r.nombre})
-          </span>
+          <span className="text-[var(--color-mocha-fg)]">{r.libellePluriel}</span>
         </li>
       ))}
       <li className="c-dir flex items-center gap-3">
@@ -414,16 +408,9 @@ function collaborateurs(
       ) : null}
     </>
   );
-  // Les chiffres à côté de la carte : personnes et rôles. Jamais un nombre de régions, qui ferait croire à une zone limitée.
-  const nbRoles = new Set(
-    placees.map((f) => (f.roleOuvert ? `ouvert:${f.roleOuvert.slug}` : ROLE_DE[f.categorie])),
-  ).size;
-  const compteurs: CompteurCarte[] = [
-    { libelle: d.total > 1 ? "personnes" : "personne", valeur: d.total },
-    { libelle: nbRoles > 1 ? "rôles" : "rôle", valeur: nbRoles },
-  ];
+  // Aucun compteur, et un titre sans nombre : le site ne dit jamais combien de personnes compte l'équipe.
   return {
-    titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, qui ${d.total > 1 ? "interviennent" : "intervient"} dans toute la France`,
+    titre: "Carte de France : l'équipe d'Axion-IA.com intervient dans toute la France",
     reperes: [],
     couche: (
       <PointsMetropole
@@ -439,7 +426,6 @@ function collaborateurs(
     ),
     zoom: pointsZoomDe(d),
     pageListes,
-    compteurs,
     feuille: FEUILLE_POINTS,
     outreMer: encarts,
     attributs: {

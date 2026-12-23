@@ -259,6 +259,12 @@ une seule fois tant qu'il reste le même. Une adresse d'icône qui change est se
 Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
 migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
 
+## Départements sans contenu en `noindex` : éteint
+
+`DEPARTEMENTS_VIDES_NOINDEX_ENABLED` (application du site) reste **éteint**, par décision du dirigeant du
+23/12. **Son allumage demande un nouvel ordre de sa part** : aucune session ne le pose de sa propre
+initiative. Avant un allumage, lire le compte des départements qui sortiraient de l'index.
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque
@@ -317,7 +323,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `SEO_IMPORT_GSC_ENABLED`                | `false` sur le site. Le dépôt d'export est fermé ; les lignes déjà importées restent.                                                                                                                 |
 | `SEO_INSPECTION_HORS_LISTE_ENABLED`     | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
 | `SEO_INVENTAIRE_ENABLED`                | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
-| `SEO_JOURNAL_DEPLOIEMENTS_ENABLED`      | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
+| `SEO_JOURNAL_DEPLOIEMENTS_ENABLED`      | `false` sur le site. Les mises en ligne ne sont plus notées en base ; les lignes écrites restent, la mise en ligne ne change pas.                                                                     |
 | `SEO_MOTIFS_ALERTE_ENABLED`             | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
 | `SEO_MOTIFS_JOUR_ENABLED`               | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
 | `SEO_PROPOSITIONS_MOTIFS_ENABLED`       | `false`. Plus de nouvelle proposition ; les lignes ouvertes restent à valider ou à écarter à la main.                                                                                                 |
@@ -360,7 +366,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `GOOGLE_INDEXING_API_ENABLED`           | `false` sur les deux. Plus aucun envoi ; ce qui est déjà parti ne se rappelle pas.                                                                                                                    |
 | `SEO_PLANS_CORRECTION_AUTO_ENABLED`     | `false` sur les deux. Plus aucun retrait, et les adresses retirées reviennent au plan.                                                                                                                |
 | `ROBOTS_NOINDEX_LISIBLE_ENABLED`        | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
-| `BING_QUOTA_GARDE_ENABLED`              | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
+| `BING_QUOTA_GARDE_ENABLED`              | `false` sur les deux, ET la variable du dépôt GitHub de même nom (ping après mise en ligne). Les envois ne sont plus retenus par le quota.                                                            |
 | `SUJETS_MOTCLE_PAR_TYPE_ENABLED`        | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
 | `SUJETS_MOTS_CLES_PROBLEMES_ENABLED`    | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
 | `SUJETS_VILLES_ORGANISATIONS_ENABLED`   | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |

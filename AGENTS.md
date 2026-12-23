@@ -168,6 +168,7 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - **🔵 2026-12-13 (CI complète ≈ 22 min, 37 le 10/12).** Gate A couverture en 4 morceaux ; Gate B = un build puis 4 tranches Playwright découpées PAR CHEMIN.
 - **Gate 0 · forme** (#3639) : Prettier + ESLint sur les fichiers de la PR. Forme rouge ⇒ le run est annulé en 2-3 min ; ne rend jamais un contexte exigé vert. Avant de passer « prête » : `prettier --write` avec la version du dépôt (3.9.6).
 - Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
+- **🔵 2026-12-22 / 23** : Gate A couverture en **5 morceaux**, Gate B en **5 tranches**. La liste des fichiers d'un morceau n'est plus passée en ligne de commande (limite système de 131 072 octets) : elle s'écrit dans un fichier que `vitest.config.ts` lit (`LISTE_FICHIERS_DE_TEST`, un chemin par ligne ; liste vide ou fichier absent = échec). Verrouillé par `tests/unit/ci/liste-des-tests-par-fichier.spec.ts`.
 
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 
@@ -302,7 +303,7 @@ code serveur, 29 fichiers, aucune route nouvelle.
 
 - **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors run dont le job `deploy` du site est terminé), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
 - **Aucune fusion perdue** : le job `relance` (dès que le job `deploy` du site est terminé ; le worker n'est plus attendu depuis le 2026-12-16 : la construction du passage N+1 chevauche le worker N, et les jobs `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` avec `queue: max`, jamais deux POST en même temps) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
-- **Version en ligne illisible** (`/fr` puis `/api/healthz`, 3 tours) : `push` et `relance` ÉCHOUENT au lieu de sauter la garde « une seule migration » ; le passage planifié est sauté. Déblocage : lancement manuel (sur demande de Will).
+- **Version en ligne illisible** (`/fr` puis `/api/healthz`, 3 tours) : `push` et `relance` ÉCHOUENT au lieu de sauter la garde « une seule migration » ; le passage planifié est sauté. Ce refus ne condamne pas le commit : le passage planifié suivant le rejoue dès que le site répond. Déblocage immédiat (site vraiment en panne) : lancement manuel (sur demande de Will).
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
 - **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté, alerte Telegram). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Une migration par lot. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
 

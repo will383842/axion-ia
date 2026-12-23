@@ -13,6 +13,8 @@
  * Verrouillé par `__tests__/villes-sans-promesses-non-prouvees.spec.ts`.
  */
 
+import { accentuer } from "./accents-villes";
+
 type Regle = readonly [RegExp, string | ((...args: string[]) => string)];
 
 /** Aucun client n'est publié : réponse déjà en service sur les grandes villes. */
@@ -33,6 +35,25 @@ const appliquer = (texte: string, regles: ReadonlyArray<Regle>): string =>
     (t, [motif, par]) => (typeof par === "string" ? t.replace(motif, par) : t.replace(motif, par)),
     texte,
   );
+
+/** Variantes de la phrase qui remplace « un seul interlocuteur » (évite les doublons entre villes). */
+const SUIVI = [
+  "L'équipe d'Axion-IA.com suit votre dossier, du premier échange à la mise en place.",
+  "Du premier échange à la mise en place, l'équipe d'Axion-IA.com suit votre dossier.",
+  "Votre dossier est suivi par l'équipe d'Axion-IA.com, du premier échange à la mise en place.",
+  "Du premier échange à la mise en place, votre dossier reste suivi par l'équipe d'Axion-IA.com.",
+] as const;
+
+/** Variante choisie d'après le texte entier (dernier argument d'un remplacement) : stable. */
+function suivi(args: ReadonlyArray<string>): string {
+  const texte = String(args[args.length - 1]);
+  let h = 0;
+  for (let i = 0; i < texte.length; i += 1) h = (h * 31 + texte.charCodeAt(i)) >>> 0;
+  return SUIVI[h % SUIVI.length]!;
+}
+
+/** Fin de la phrase en cours ; un point collé à la suite (« Axion-IA.com ») ne la coupe pas. */
+const RESTE_DE_PHRASE = String.raw`(?:[^.!?]|[.!?](?!\s|$))*[.!?]`;
 
 // ─── Reformulations sûres (la phrase garde son sens) ─────────────────────────
 
@@ -151,17 +172,89 @@ const REFORMULATIONS: ReadonlyArray<Regle> = [
   ],
   [/\bc['’]est notre spécialité[^.!?]*/gu, "c'est un besoin que nous pouvons traiter"],
   [/(besoin que nous pouvons traiter), où [^.!?]*/gu, "$1"],
-  // Interlocuteur.
-  [/\bassurés par un seul interlocuteur\b/gu, "assurés par notre équipe"],
-  [/,? sous un seul interlocuteur(?: senior)?(?![\p{L}])/gu, ""],
-  [/\bUn seul interlocuteur senior, des\b/gu, "Des"],
-  [/\bUn seul interlocuteur,? du\b/gu, "Notre équipe suit le projet, du"],
-  [/\bUn seul interlocuteur pour le site et l['’]IA\b/gu, "Le site et l'IA sont menés ensemble"],
-  [/\bVous avez un seul interlocuteur pour\b/gu, "Notre équipe assure"],
-  [/,? avec un (?:seul )?interlocuteur(?: unique| référent)* pour la mission/gu, ""],
-  [/,? avec un interlocuteur unique et\b/gu, ", avec"],
-  [/ et avec un seul interlocuteur référent/gu, ""],
-  [/(?:\s*[:—,]\s*)un seul interlocuteur(?: senior| référent)?(?![\p{L}])/giu, ""],
+  // Interlocuteur unique (idée retirée) : l'équipe suit le dossier.
+  // Accroches : la mention tombe, la phrase sur l'équipe suit.
+  [
+    / : un dirigeant, un interlocuteur(?: senior)?, des décisions tenables\./gu,
+    (...a) => `. ${suivi(a)}`,
+  ],
+  [
+    /\b[Uu]n dirigeant, un interlocuteur(?: senior)?, des décisions tenables\./gu,
+    (...a) => suivi(a),
+  ],
+  [
+    /\bUn (?:seul )?interlocuteur senior(?: unique)?, des livrables sobres([^.!?]*\.)/gu,
+    (...a) => `Des livrables sobres${a[1]} ${suivi(a)}`,
+  ],
+  [
+    /À (\p{Lu}[\p{L}-]*) comme ailleurs, un même interlocuteur pilote l['’]ensemble du projet\./gu,
+    "À $1 comme ailleurs, l'équipe d'Axion-IA.com suit votre dossier, du premier échange à la mise en place.",
+  ],
+  [
+    /,? (?:— même prestataire, un seul interlocuteur|: un seul interlocuteur du design au déploiement)\./gu,
+    (...a) => `. ${suivi(a)}`,
+  ],
+  [
+    /, en français et avec un seul interlocuteur référent\./gu,
+    (...a) => `, en français. ${suivi(a)}`,
+  ],
+  [
+    /,? avec un (?:seul )?interlocuteur(?: unique| référent)* pour la mission\./gu,
+    (...a) => `. ${suivi(a)}`,
+  ],
+  [
+    new RegExp(String.raw`,? avec un interlocuteur unique et (${RESTE_DE_PHRASE})`, "gu"),
+    (...a) => `, avec ${a[1]} ${suivi(a)}`,
+  ],
+  [
+    new RegExp(
+      String.raw`,? sous un seul interlocuteur(?: senior)?(?![\p{L}])(${RESTE_DE_PHRASE})`,
+      "gu",
+    ),
+    (...a) => `${a[1]} ${suivi(a)}`,
+  ],
+  [/\bassurés par un seul interlocuteur\b/gu, "assurés par l'équipe d'Axion-IA.com"],
+  [
+    /, un seul interlocuteur du design à la mise en production\./gu,
+    ", l'équipe d'Axion-IA.com suit votre dossier du design à la mise en production.",
+  ],
+  [
+    /\bUn (?:seul|même) interlocuteur,? (du design|de la maquette)\b/gu,
+    "L'équipe d'Axion-IA.com suit votre dossier $1",
+  ],
+  [/, pas de couture entre une agence design/gu, ", sans couture entre une agence design"],
+  [
+    /\bUn seul interlocuteur pour le site et l['’]IA\b/gu,
+    "L'équipe d'Axion-IA.com suit ensemble le site et l'IA",
+  ],
+  [/\bVous avez un seul interlocuteur pour\b/gu, "L'équipe d'Axion-IA.com suit votre dossier pour"],
+  [
+    /, avec un référent unique sur 3 à 6 mois\./gu,
+    ", avec le suivi de l'équipe d'Axion-IA.com sur 3 à 6 mois.",
+  ],
+  // Ce que l'entreprise « maîtrise » ou « connaît » : on dit ce qu'elle fait.
+  [/\b([Nn])ous maîtrisons les (contraintes)\b/gu, "$1ous tenons compte des $2"],
+  [/\b([Nn])ous maîtrisons l['’]UX\/UI\b/gu, "$1ous couvrons l'UX/UI"],
+  [/\bsecteurs que nous maîtrisons\b/gu, "secteurs que nous pouvons accompagner"],
+  [/\b(spécifiques) que nous maîtrisons\b/gu, "$1 que nous prenons en compte"],
+  [/\bque nous maîtrisons\b/gu, "que nous pouvons traiter"],
+  [/\b([Nn])os consultants connaissent les processus\b/gu, "$1ous partons des processus"],
+  [/\b([Nn])os consultants connaissent les deux\b/gu, "$1ous tenons compte des deux"],
+  [
+    /\b([Nn])os consultants connaissent le vocabulaire et les contraintes\b/gu,
+    "$1ous tenons compte du vocabulaire et des contraintes",
+  ],
+  [/(les contraintes d['’]accès et) les environnements\b/gu, "$1 des environnements"],
+  [
+    /\b([Nn])os consultants connaissent les (contraintes|spécificités)\b/gu,
+    "$1ous tenons compte des $2",
+  ],
+  // Niveau d'expérience non prouvé.
+  [/: un expert senior se déplace\b/gu, ": notre équipe se déplace"],
+  [/\b[Uu]n expert senior (se déplace|intervient)\b/gu, "Notre équipe $1"],
+  [/\bNos experts seniors se déplacent\b/gu, "Notre équipe se déplace"],
+  [/\bNos experts seniors démarrent\b/gu, "Notre équipe démarre"],
+  [/\bde nos experts seniors\b/gu, "de notre équipe"],
   // Comptes d'entreprises sans source.
   [
     / — \d[\d \u00a0\u202f]* créations d['’]EI sur les \d[\d \u00a0\u202f]* établissements ouverts en \d{4}/gu,
@@ -332,6 +425,18 @@ function sansDelaiChiffre(phrase: string): string {
   return sans !== phrase && /généralement\.$|^Premier rendez-vous\.$/u.test(sans) ? DATE : sans;
 }
 
+/** « en quelques semaines » : délai non prouvé. Comparé à « des mois », la phrase entière change. */
+function sansQuelquesSemaines(phrase: string): string {
+  if (!/en quelques semaines/iu.test(phrase) || /\?\s*$/u.test(phrase)) return phrase;
+  if (/en quelques semaines[^.!?]*(?<![\p{L}])(?:mois|année)(?![\p{L}])/iu.test(phrase))
+    return DELAI;
+  return phrase
+    .replace(/,? en quelques semaines,?(?: et)? (?=sans )/giu, ", ")
+    .replace(/— en quelques semaines,/giu, "—")
+    .replace(/,? en quelques semaines(?![\p{L}])/giu, "")
+    .replace(/ —, /gu, " — ");
+}
+
 // ─── Tarifs « publics » d'offres sur devis ───────────────────────────────────
 
 const PROMESSE_TARIF = new RegExp(
@@ -427,11 +532,12 @@ function sansGarantie(phrase: string): string {
 
 /** Pré-filtre : la quasi-totalité des chaînes n'a rien à nettoyer. */
 const A_EXAMINER =
-  /architectes|tarif|prix publics|grille|devis opaque|jeu de devis|12\s?(?:-|à)\s?24|contractuel|garanti|24\s?(?:-|–|à)\s?48|sous \d|interlocuteur|régulièrement|terrain|pôle|majorité|part (?:importante|significative)|grand nombre|nos clients|nous (?:y|avons|connaissons|accompagnons)|que nous|déploiements|cas que|établissements|entreprises|(?<![\p{L}])(?:nos|notre)(?![\p{L}])|récent|rodé|fréquent|lesquel|travaillons avec|jours ouvr|semaine|sous (?:deux|quelques)|(?:24|48|72) ?h|délai|praticiens|gains typiques|\bROI\b|Axion IA|axion-ia\.fr/iu;
+  /architectes|tarif|prix publics|grille|devis opaque|jeu de devis|12\s?(?:-|à)\s?24|contractuel|garanti|24\s?(?:-|–|à)\s?48|sous \d|interlocuteur|référent unique|maîtrisons|consultants connaissent|experts? seniors?|quelques semaines|régulièrement|terrain|pôle|majorité|part (?:importante|significative)|grand nombre|nos clients|nous (?:y|avons|connaissons|accompagnons)|que nous|déploiements|cas que|établissements|entreprises|(?<![\p{L}])(?:nos|notre)(?![\p{L}])|récent|rodé|fréquent|lesquel|travaillons avec|jours ouvr|semaine|sous (?:deux|quelques)|(?:24|48|72) ?h|délai|praticiens|gains typiques|\bROI\b|Axion IA|axion-ia\.fr/iu;
 
 const DECOUPE_PHRASES = /(?<=[.!?])(?<!\b\p{Lu}\.)\s+(?=[\p{Lu}\p{N}«"(])/u;
 
-export function nettoyerTexteVille(texte: string): string {
+export function nettoyerTexteVille(brut: string): string {
+  const texte = accentuer(brut);
   if (!A_EXAMINER.test(texte)) return texte;
   const reformule = sansComptes(appliquer(texte, REFORMULATIONS));
   const phrases: string[] = [];
@@ -443,7 +549,7 @@ export function nettoyerTexteVille(texte: string): string {
     }
     const p = TERRAIN_COMPLET.test(phrase)
       ? "Nous intervenons partout en France, dans vos locaux."
-      : sansGarantie(sansDelaiChiffre(sansDelai(sansTarifsPublics(phrase))));
+      : sansGarantie(sansQuelquesSemaines(sansDelaiChiffre(sansDelai(sansTarifsPublics(phrase)))));
     if (p && !phrases.includes(p)) phrases.push(p);
     else retirees += 1;
   }

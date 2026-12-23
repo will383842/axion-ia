@@ -173,6 +173,16 @@ jobs:
           echecs_push=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=push&status=completed&head_sha=${SHA}&per_page=100" \
             --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
           echecs=$(( ${echecs:-0} + ${echecs_push:-0} ))
+          # Un refus « version en ligne illisible » n'est pas un échec du commit : il est rejouable dès que
+          # le site répond, sinon une panne passagère laisserait un commit sain hors ligne. Illisible = compté.
+          if [ "${echecs}" -gt 0 ]; then
+            for id in $(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?status=completed&head_sha=${SHA}&per_page=100" \
+              --jq '.workflow_runs[] | select(.event=="push" or .event=="schedule") | select(.conclusion=="failure") | .id' 2>/dev/null || true); do
+              rejouable=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
+                --jq '[.jobs[].steps[]? | select(.name=="Refus rejouable (version en ligne illisible)") | select(.conclusion=="success")] | length' 2>/dev/null || echo "0")
+              [ "${rejouable}" != "1" ] || echecs=$((echecs - 1))
+            done
+          fi
           case "${echecs}" in
             0|"") ;;
             *)
@@ -220,6 +230,7 @@ jobs:
             echo "::error::Version en ligne illisible (/fr et /api/healthz) : la garde « une seule migration » ne peut pas être évaluée, mise en ligne refusée."
             echo "::error::Vérifier que le site répond, puis lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
             alerter_blocage "version en ligne illisible" "version illisible"
+            echo "refus=illisible" >> "$GITHUB_OUTPUT"
             echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
           fi
           # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
@@ -250,6 +261,12 @@ jobs:
             fi
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
+
+      # Marqueur lu par les passages suivants (plus haut) : NE PAS renommer sans changer sa lecture.
+      - name: Refus rejouable (version en ligne illisible)
+        if: ${{ failure() && steps.creneau.outputs.refus == 'illisible' }}
+        run: |
+          echo "Refus sans rapport avec le commit : le prochain passage planifié le rejouera si le site répond."
 
   # ───────────────────────────────────────────────────────────────────────
   # Build image Docker sur GitHub Actions + push GHCR.

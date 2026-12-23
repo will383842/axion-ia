@@ -84,7 +84,9 @@ beforeAll(() => {
   // La prod sert $PROD ; après un POST, elle sert la cible.
   faux(
     "curl",
-    `case "$*" in
+    // Comme le vrai curl, lire l'entrée de `--config -` : sinon `printf | curl` meurt parfois (SIGPIPE).
+    `case "$*" in *"--config -"*) cat > /dev/null ;; esac
+case "$*" in
   *-sI*) if grep -q "deploy" "$JOURNAL" && grep -q -- "-X POST" "$JOURNAL"; then echo "x-axion-build-sha: $CIBLE"; else echo "x-axion-build-sha: $PROD"; fi ;;
   *) echo '{}' ;;
 esac`,

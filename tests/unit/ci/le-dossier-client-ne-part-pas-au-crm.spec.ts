@@ -52,6 +52,10 @@ const COLONNES_DE_CONTENU = /\b(donnees|texte|reponse|reponses|notes|html|destin
  * automatiquement, sans IBAN ni commission). La fiche `ApporteurReseau` est annotée dossier-client :
  * UN fichier peut la lire, en `findMany` seulement, avec la seule liste fermée `SELECT_APPORTEUR`
  * (identifiant, statut, dates, forme juridique ; figée par `instantane-apporteur.spec.ts`).
+ *
+ * V2-27b : pour suspendre au CRM une personne qui a demandé l'effacement, ce fichier lit AUSSI
+ * l'empreinte de son adresse, sous deux formes exactes (`LECTURES_DES_EMPREINTES`), une fois
+ * chacune. L'empreinte sert à retrouver la demande ; elle ne part jamais.
  */
 const FICHIER_DU_RESEAU_APPORTEURS = "src/server/crm-sync/reseau-apporteur.ts";
 
@@ -66,8 +70,16 @@ function listeFermeeImportee(source: string): boolean {
   return importee.test(source) && !redeclaree.test(source);
 }
 
+/** Formes entières : une colonne, un filtre ou un appel de plus, et la lecture est refusée. */
+const LECTURES_DES_EMPREINTES = [
+  /\.apporteurReseau\.findMany\(\{\s*where: \{ id: \{ in: ids \} \},\s*select: \{ id: true, emailHash: true \},\s*\}\)/,
+  /\.apporteurChangementEmail\.findMany\(\{\s*where: \{ apporteurId: \{ in: ids \}, statut: "confirmee" \},\s*select: \{ apporteurId: true, ancienEmailHash: true \},\s*\}\)/,
+];
+
 /** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
-function horsExceptionReseau(source: string): string[] {
+function horsExceptionReseau(texte: string): string[] {
+  // Motifs sans drapeau `g` : chaque forme n'est admise qu'UNE fois.
+  const source = LECTURES_DES_EMPREINTES.reduce((s, forme) => s.replace(forme, ";"), texte);
   const lectures = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map(
     (m) => m[0],
   );
@@ -139,6 +151,24 @@ describe("le dossier client ne part pas au CRM", () => {
       "prisma.apporteurReseau.findMany({ where: {} })",
       "prisma.apporteurReseau.findMany({ select: { iban: true }, })",
       "prisma.apporteurReseau.findMany({ include: { pieces: true }, select: SELECT_APPORTEUR, })",
+    ])
+      expect(horsExceptionReseau(faute), faute).not.toEqual([]);
+  });
+
+  it("l'exception du réseau apporteurs : l'empreinte d'adresse, sous deux formes exactes", () => {
+    const fiche =
+      "prisma.apporteurReseau.findMany({ where: { id: { in: ids } }, select: { id: true, emailHash: true }, })";
+    const changement =
+      'prisma.apporteurChangementEmail.findMany({ where: { apporteurId: { in: ids }, statut: "confirmee" }, select: { apporteurId: true, ancienEmailHash: true }, })';
+    expect(horsExceptionReseau(`${fiche};${changement}`)).toEqual([]);
+    // Contre-témoins : lue deux fois, colonne de plus, autre verbe, filtre retiré.
+    for (const faute of [
+      `${fiche};${fiche}`,
+      `${changement};${changement}`,
+      fiche.replace("emailHash: true", "emailHash: true, iban: true"),
+      fiche.replace("findMany", "findFirst"),
+      changement.replace("ancienEmailHash: true", "ancienEmailHash: true, ancienEmail: true"),
+      changement.replace(', statut: "confirmee"', ""),
     ])
       expect(horsExceptionReseau(faute), faute).not.toEqual([]);
   });
