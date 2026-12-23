@@ -39,9 +39,45 @@ const RE_VERBE_DE_PRIX = / (?:coûte|est à|est facturée?|passe à)(?![\p{L}])/
 /** Débuts qui ne nomment pas un tiers : pronoms, déterminants, adverbes, noms de nos offres. */
 const PAS_UN_NOM =
   /^(?:ça|cela|ceci|ce|cet|cette|ces|c'est|celui.*|celle.*|ceux.*|il|elle|ils|elles|on|je|tu|vous|le|la|les|l['’].*|un|une|des|du|de|mon|ma|mes|ton|ta|tes|son|sa|ses|votre|vos|leur|leurs|chaque|chacune?|tout|toute|tous|toutes|rien|et|mais|donc|alors|puis|ensuite|sinon|enfin|maintenant|désormais|aujourd['’]hui|demain|total|prix|tarif|devis|offre|audits?|formations?|automatisations?|mise|accompagnement|prestations?|journée|atelier)$/iu;
+// AUD-L2e : noms relevés dans `content/pricing.ts`, `booking-catalog.ts`, `interventions-taxonomy.ts`,
+// `offre.ts` et `bras-droit-ia.ts`. Les formations « Claude … » et « IA … » sont écrites en entier :
+// « Claude » ou « IA » seuls désignent aussi des outils de tiers.
+const NOMS_DE_NOS_OFFRES = [
+  "audits?",
+  "diagnostics?",
+  "formations?",
+  "prestations?",
+  "accompagnements?",
+  "journ[ée]es?",
+  "ateliers?",
+  "conf[ée]rences?",
+  "s[ée]minaires?",
+  "interventions?",
+  "coaching",
+  "1-to-1",
+  "dirigeants?",
+  "collaborateurs?",
+  "cibl[ée]",
+  "impl[ée]mentations?",
+  "int[ée]grations?",
+  "automatisations?",
+  "maintenance",
+  "codage",
+  "d[ée]veloppement web",
+  "sites? web",
+  "bras droit",
+  "vision ia",
+  "pilote ia",
+  "mission (?:pme|multi-sites)",
+  "grand programme",
+  "ia (?:custom|express|fondamentaux|commercial|transformation|int[ée]gration)",
+  "claude (?:d[ée]couverte|cr[ée]ateur|architecte)",
+];
 /** Une phrase qui parle aussi d'une de nos offres reste jugée. */
-const RE_NOS_OFFRES =
-  /(?<![\p{L}])(?:audits?|formations?|prestations?|accompagnements?|journées?|ateliers?)(?![\p{L}])/iu;
+const RE_NOS_OFFRES = new RegExp(
+  `(?<![\\p{L}])(?:${NOMS_DE_NOS_OFFRES.join("|")})(?![\\p{L}])`,
+  "iu",
+);
 
 function prixDUnTiersEnSujet(phrase: string): boolean {
   const verbe = RE_VERBE_DE_PRIX.exec(phrase);

@@ -90,3 +90,65 @@ describe("transcription sans ponctuation : découpée avant d'être jugée", () 
     expect(regles(t)).toContain("prix_non_officiel");
   });
 });
+
+describe("transcription : le nom d'une de nos offres n'est pas un tiers (AUD-L2e)", () => {
+  it("Coaching IA coûte 300 euros est jugé comme notre offre", () => {
+    expect(regles("Coaching IA coûte 300 euros.")).toContain("prix_non_officiel");
+  });
+
+  it.each([
+    "Coaching",
+    "Diagnostic IA",
+    "Journee IA",
+    "Intervention 1-to-1",
+    "Interventions",
+    "Conférence",
+    "Conference IA",
+    "Séminaire IA",
+    "Seminaire",
+    "Maintenance",
+    "Implémentation IA",
+    "Implementation",
+    "Intégration IA",
+    "Integration",
+    "Bras Droit IA",
+    "Vision IA",
+    "Pilote IA",
+    "Mission PME",
+    "Mission Multi-sites",
+    "Grand Programme",
+    "IA Custom",
+    "Sites Web",
+    "Codage",
+    "Développement Web",
+    "Developpement Web",
+    "Dirigeant",
+    "Collaborateur",
+    "Ciblé Solo",
+    "Cible Standard",
+    "IA Express",
+    "IA Fondamentaux",
+    "IA Commercial",
+    "IA Transformation",
+    "IA Intégration Métier",
+    "Claude Découverte",
+    "Claude Decouverte",
+    "Claude Créateur",
+    "Claude Createur",
+    "Claude Architecte",
+  ])("notre offre reste jugée : %s", (nom) => {
+    expect(regles(`${nom} coûte 333 euros.`)).toContain("prix_non_officiel");
+  });
+
+  it.each([
+    "ChatGPT Plus coûte 20 dollars par mois.",
+    "ChatGPT Plus coûte 23 euros par mois.",
+    "Microsoft Copilot coûte 30 dollars.",
+    "Microsoft Copilot coûte 30 euros.",
+    "Copilot Studio coûte 190 euros par mois.",
+    "Claude Pro est à 18 euros par mois.",
+    "Mistral IA coûte 15 euros par mois.",
+  ])("un vrai tiers reste un tiers : %s", (p) => {
+    expect(regles(p)).not.toContain("prix_non_officiel");
+  });
+});
