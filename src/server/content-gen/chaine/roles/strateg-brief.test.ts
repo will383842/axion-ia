@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { briefSchema } from "../../equipe/brief";
 import { CONSIGNE_EXEMPLES_RECENTS } from "./exemples-recents";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
-import { SYSTEM_COLLECTEUR, schemaSortieCollecteur } from "./collecteur-faits";
+import {
+  DOMAINES_TEXTE_REFERENCE,
+  SYSTEM_COLLECTEUR,
+  schemaSortieCollecteur,
+} from "./collecteur-faits";
 import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
 import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
@@ -2133,6 +2137,13 @@ describe("AUD-L33b : pages concurrentes insuffisantes (avertissement, jamais un 
       page("https://www.axion-ia.com/fr/y"),
     ]);
     expect(r).toBe("concurrents_insuffisants (lues : 3 ; vues : 3 ; attendu : 5)");
+  });
+
+  it("aucun domaine de texte de référence du collecteur ne compte comme concurrent", async () => {
+    const refs = DOMAINES_TEXTE_REFERENCE.map((d) => page(`https://${d}/x`));
+    expect(await avertissementDe([...sources, ...refs])).toBe(
+      "concurrents_insuffisants (lues : 3 ; vues : 3 ; attendu : 5)",
+    );
   });
 
   it("le prompt demande une lacune par page concurrente lue", () => {

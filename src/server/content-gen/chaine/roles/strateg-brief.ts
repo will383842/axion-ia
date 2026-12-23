@@ -33,7 +33,6 @@ import {
   retirerLiensHorsListe,
 } from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
-import { DOMAINES_TEXTE_REFERENCE } from "./collecteur-faits";
 import {
   CONSIGNE_DONNEES,
   PlafondAtteintError,
@@ -80,6 +79,11 @@ const PAGES_CONCURRENTES_ATTENDUES = 5;
 /** Refus « apport insuffisant » sans relance : pages lues et longueur de raison minimales. */
 const APPORT_PAGES_LUES_MIN = 3;
 const APPORT_RAISON_MIN_CARACTERES = 40;
+/**
+ * Domaines de texte de référence hors « .gouv.fr ». Recopiés de `DOMAINES_TEXTE_REFERENCE` (collecteur)
+ * sans l'importer : des tests simulent ce module entier. Un test garde les deux listes d'accord.
+ */
+const REFERENCES_HORS_GOUV = ["eur-lex.europa.eu", "service-public.fr"];
 /** Liens internes attendus par la porte qualité (critère B13). */
 const LIENS_INTERNES_ATTENDUS = 3;
 
@@ -1144,7 +1148,7 @@ function compterConcurrents(urls: ReadonlyArray<string>, e: EntreeStrateg): numb
     ...hotesDepuisUrl(e.urlSite),
     ...(e.hotesSite ?? []),
   ]);
-  const exclus = ["gouv.fr", ...DOMAINES_TEXTE_REFERENCE];
+  const exclus = ["gouv.fr", ...REFERENCES_HORS_GOUV];
   const gardees = urls.filter((url) => {
     let hote: string;
     try {
