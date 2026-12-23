@@ -60,14 +60,26 @@
     "title": ["74eceb8459c5a64d", "2d20bae3de237db6"],
     "alt": ["a9ed931f583b8abd", "f193aabf297365df", "8679c68f59da8631"],
     "caption": ["4c272f916d409314", "50f5e5cc9854c63d"],
-    "description": ["fb7681051a453e08", "eb1e4632e33ccc87", "0b77186a75c0a6e2", "1a976af400bda796"],
+    "description": [
+      "fb7681051a453e08",
+      "eb1e4632e33ccc87",
+      "0b77186a75c0a6e2",
+      "1a976af400bda796",
+      "d8e2279f2d1084e6"
+    ],
     "aiSummary": ["8f9aa284207bf3eb", "290f7acd8c8341ff"],
     "metaTitle": ["74eceb8459c5a64d", "24a36d853e7b93f7"],
     "metaDescription": ["04310c1e11c2c11b", "8772a26cab5d2f77", "be13d444921a6367"],
     "ogTitle": ["8bb3e39c9dbb96ea", "fdeaec5507949925"],
     "ogDescription": ["ea93dd67f53fde96", "8c6bee3fdd7873a0"],
     "embedTitle": ["74eceb8459c5a64d", "78faf2341bd55c9c"],
-    "faq": ["74234e98afe7498f", "c6610aca221365d2", "579abf7a6100b0cf", "6b2fc8b4b0f7c6ab"]
+    "faq": [
+      "74234e98afe7498f",
+      "c6610aca221365d2",
+      "579abf7a6100b0cf",
+      "6b2fc8b4b0f7c6ab",
+      "a81d6a4b83e0c2c8"
+    ]
   },
   "axion-ia-formation-intelligence-artificielle-equipes": {
     "keywordsPrimary": ["f9049dcda7b0da14"],
@@ -295,7 +307,7 @@
     "title": ["c532a3d75b8550df", "6dd2856db0b8c2d4", "c49abe005c82a165"],
     "alt": ["28393776b117cb28", "fd45dc67a52463bd", "3d887c2409655436", "7ee1833e29fbae64"],
     "caption": ["68aa8102ca225716", "84da978eaa9e1124"],
-    "description": ["272834945a042caf", "ce849b0095717756", "b634e548f2b93e48"],
+    "description": ["272834945a042caf", "ce849b0095717756", "b634e548f2b93e48", "fe261d98b51149b0"],
     "aiSummary": ["a47664f171e0e314", "e8239f55ad1f3d63", "3d55e5d3da0a6f87"],
     "metaTitle": ["8029461f02f3ff17", "b17bcdc401f28f99", "64c1d5960f0e9c20"],
     "metaDescription": [
@@ -307,7 +319,7 @@
     "ogTitle": ["3b651f6142371fac", "482dc227024e9eec", "75bb750a98d9dae8"],
     "ogDescription": ["c82017c128fbb819", "68185da96e01d0af", "1dbf7a7d3d49171e"],
     "embedTitle": ["c532a3d75b8550df", "fc1d6d4d6a452e80"],
-    "faq": ["74234e98afe7498f", "0c4430404ebd5dbc", "d1c6bc91704255f1"]
+    "faq": ["74234e98afe7498f", "0c4430404ebd5dbc", "d1c6bc91704255f1", "dd87c46af85d3297"]
   },
   "axion-ia-bras-droit-ia-assistant-banniere": {
     "keywordsPrimary": ["4f5230a78d9b786f", "745e42ef3cca70d1"],
@@ -366,7 +378,7 @@
     "alt": ["eaebbc5a8054be31", "fe2756ce967c0492", "2b6a2ef5e5de916c", "1485eabbe934154e"],
     "caption": ["7c3011b15efe6dc3", "6dd2b2f881a9a6da"],
     "description": ["d31c401fb7fe07a4", "85192604eb4a6268", "b4c181a1dcecb6fc"],
-    "aiSummary": ["039fe75e9d7d5851", "9ca6a26f9919db91", "9fb4da3e0616b00d"],
+    "aiSummary": ["039fe75e9d7d5851", "9ca6a26f9919db91", "9fb4da3e0616b00d", "331070256bcd38e1"],
     "metaTitle": ["7cd36ae5fbf4be38", "e3acdd6c214e462c"],
     "metaDescription": [
       "5159c19b813c7185",
@@ -500,7 +512,7 @@
     "title": ["ed7180997fc98b9b", "06acb28b4344c1d1"],
     "alt": ["0b4518c18c3e972b"],
     "caption": ["281665ec3068a36c"],
-    "description": ["7b3c2b7577b0b92c", "af883db203c22b9f"],
+    "description": ["7b3c2b7577b0b92c", "af883db203c22b9f", "94d9ac7e932ff223"],
     "aiSummary": ["665a37b726fb614e", "fcc65e1ba7fc9061"],
     "metaTitle": ["022f84fa0d212dba"],
     "metaDescription": ["a9feb56be3aeea06", "d5bdb713edbd2d3e"],
@@ -686,7 +698,7 @@
     "metaDescription": ["58ee4736ebb14aa8"],
     "ogTitle": ["40cd368995351e20"],
     "ogDescription": ["284d4269cd706e38"],
-    "embedTitle": ["1fbb036ce93a575b"],
+    "embedTitle": ["1fbb036ce93a575b", "fce0ffb299714eb7"],
     "faq": ["d845f58f579be6c6"]
   },
   "axion-ia-entreprise-change-de-dimension-ia-carre": {
@@ -725,7 +737,7 @@
     "title": ["fd6ab58a05ae4007"],
     "alt": ["b351d63217ac66f5"],
     "caption": ["dc1d8ae797541aea"],
-    "description": ["99f696448d199d36", "116318e5c1ff819e"],
+    "description": ["99f696448d199d36", "116318e5c1ff819e", "a282abe15ebbc0c6"],
     "aiSummary": ["090f777a9b769055"],
     "metaTitle": ["fc4ba79e4322ffe1"],
     "metaDescription": ["769b17593d199d82"],
@@ -773,10 +785,10 @@
     "description": ["e1cc4a5ffeb78ab0", "d2c9425e10a586fd"],
     "aiSummary": ["135f64230153d9fd"],
     "metaTitle": ["0c42f4452e94f96e"],
-    "metaDescription": ["b0a83bd5989346d6"],
-    "ogTitle": ["7e754da25b1ed881"],
+    "metaDescription": ["b0a83bd5989346d6", "425fbab8e5420680"],
+    "ogTitle": ["7e754da25b1ed881", "e4fbc0a336fd4f8c"],
     "ogDescription": ["68e90470242d6b81"],
-    "embedTitle": ["2d9fde0e4dcc9880"],
+    "embedTitle": ["2d9fde0e4dcc9880", "b01f75ed6f595241"],
     "faq": ["880a68c284f2eb66", "c5f0693e9c664e9a"]
   },
   "axion-ia-plus-de-clients-moins-de-charges-ia-carre": {
@@ -785,7 +797,7 @@
     "title": ["2a26c70a9a512990"],
     "alt": ["75235d6715e32a71"],
     "caption": ["eff888ac6e77d47f"],
-    "description": ["1c02c6ff51d38091", "a9dafba9f889f3c6"],
+    "description": ["1c02c6ff51d38091", "a9dafba9f889f3c6", "580f71ea715dce8d"],
     "aiSummary": ["ce9ea4ebdba1d3b2"],
     "metaTitle": ["1d7ae4b1d8f16846"],
     "metaDescription": ["0d3d88016788e15d", "600c6a99bbc36f18"],
@@ -800,7 +812,7 @@
     "title": ["0f62955991e6f407"],
     "alt": ["a6ad4a5d5cf07486", "564adc95d019e006"],
     "caption": ["4a69fb0ce526d456"],
-    "description": ["c66c8a99dab5de3d", "ba565c074dfd8f3b"],
+    "description": ["c66c8a99dab5de3d", "ba565c074dfd8f3b", "a8c41c427ba93a31"],
     "aiSummary": ["8e93779a80384290"],
     "metaTitle": ["ba29c304b8f9606f"],
     "metaDescription": ["7d67b59a621e5ba1"],
@@ -830,14 +842,14 @@
     "title": ["d09b9bd1701050e8"],
     "alt": ["663ff9efb797ca09"],
     "caption": ["35c368b2de3f173b"],
-    "description": ["d4b9b2e73850e824", "e3df3ae18e21af58"],
+    "description": ["d4b9b2e73850e824", "e3df3ae18e21af58", "8cc09585965d0ca8"],
     "aiSummary": ["e03cf6dd213b76d4"],
     "metaTitle": ["2f7255351171cad2"],
     "metaDescription": ["2e2aebe0516c3c72"],
     "ogTitle": ["f466f873b0f79aa2"],
     "ogDescription": ["039ebcdcd2a6cb77"],
     "embedTitle": ["ec3ce6a287e0c6cb"],
-    "faq": ["8c5340601fc7414e", "34b41546bdd59311"]
+    "faq": ["8c5340601fc7414e", "34b41546bdd59311", "7056bb1733bb25ba"]
   },
   "axion-ia-architecte-ia-2027-structure-durable-carre": {
     "keywordsPrimary": ["cc8d78060f734a0b"],
@@ -935,7 +947,7 @@
     "title": ["948935498890ddb5"],
     "alt": ["1bff316c19bcaf2c"],
     "caption": ["98c0a8b35ace00ec"],
-    "description": ["3d6e72cd40884f07", "c141fb8adea371fc"],
+    "description": ["3d6e72cd40884f07", "c141fb8adea371fc", "93b1ad1e7298ddeb"],
     "aiSummary": ["bdca6097518f0ab4"],
     "metaTitle": ["8adf4261ddb991ac"],
     "metaDescription": ["fff0a3fcf0099a97"],
@@ -1038,9 +1050,9 @@
     "keywordsPrimary": ["c9adfe3307079d6e"],
     "keywordsSecondary": ["da322835f62178da"],
     "title": ["a85f7df1d984b637"],
-    "alt": ["a2180a588658aea4"],
-    "caption": ["f9acf881f29fa0ac"],
-    "description": ["8d11778d78e5e836"],
+    "alt": ["a2180a588658aea4", "39c595764fbc2e0a"],
+    "caption": ["f9acf881f29fa0ac", "aa78014447d0b8bd"],
+    "description": ["8d11778d78e5e836", "1990be6bc2440e24"],
     "aiSummary": ["1ddc022d18caebea"],
     "metaTitle": ["614a57270e1006a9"],
     "metaDescription": ["4dbcc5bb6d08c740"],

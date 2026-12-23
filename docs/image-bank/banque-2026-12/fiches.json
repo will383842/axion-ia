@@ -157,7 +157,7 @@
       "title": "Maîtrise des coûts : l'IA sur les tâches répétitives",
       "alt": "Trois arches en escalier : piles de pièces, graphique en barres à flèche montante, pièce portant le signe euro et une pousse",
       "caption": "Pièces, graphique et pousse sur trois arches en escalier : l'image évoque des coûts mieux tenus.",
-      "description": "Votre gérant ou votre directeur financier sait-il où se logent vos dépenses de fonctionnement ? Trois arches montent en escalier vers un soleil dont les rayons dépassent à peine. La première contient deux piles de pièces. La deuxième montre un graphique en barres surmonté d'une flèche montante. La troisième porte une pièce marquée du symbole euro, d'où sort une pousse. Une ligne pointillée relie les trois arches. L'ensemble évoque des coûts mieux tenus. L'idée : confier à l'IA des tâches répétitives bien choisies. Prenons le directeur financier d'une PME : chaque mois, ses équipes ressaisissent des factures et rapprochent des relevés à la main. Repérer ces tâches répétitives est la première étape pour en confier une partie à l'IA.",
+      "description": "Votre gérant ou votre directeur financier sait-il où se logent vos dépenses de fonctionnement ? Trois arches montent en escalier vers un soleil à demi caché. La première contient deux piles de pièces. La deuxième montre un graphique en barres surmonté d'une flèche montante. La troisième porte des piles de pièces, dont une marquée du symbole euro, et une pousse au sommet. Une ligne pointillée relie les trois arches. L'ensemble évoque des coûts mieux tenus. L'idée : confier à l'IA des tâches répétitives bien choisies. Prenons le directeur financier d'une PME : chaque mois, ses équipes ressaisissent des factures et rapprochent des relevés à la main. Repérer ces tâches répétitives est la première étape pour en confier une partie à l'IA.",
       "aiSummary": "Pour maîtriser ses coûts, une entreprise peut confier des tâches répétitives à l'IA, avec l'accompagnement d'Axion-IA.com.",
       "metaTitle": "Maîtriser ses coûts avec l'IA, étape par étape",
       "metaDescription": "Trois arches en escalier, des pièces et une pousse : confier des tâches répétitives bien choisies à l'IA pour mieux suivre vos charges de fonctionnement.",
@@ -178,7 +178,7 @@
         },
         {
           "question": "Que montrent les trois arches de l'image ?",
-          "reponse": "Des piles de pièces, un graphique en barres avec flèche montante, puis une pièce marquée euro d'où sort une pousse."
+          "reponse": "Des piles de pièces, un graphique en barres avec flèche montante, puis des pièces, dont une marquée euro, et une pousse au sommet."
         },
         {
           "question": "Quelles tâches faut-il confier à l'IA en premier ?",
@@ -883,7 +883,7 @@
       "title": "Bâtiment : alléger la paperasse de fin de journée",
       "alt": "Carré sur fond prune : en haut une maison brique et un devis cacheté d'or ; en dessous « Bâtiment », le titre et le logo",
       "caption": "Format carré bâtiment : la carte illustrée en haut, le titre et le logo en bas.",
-      "description": "Votre entreprise du bâtiment perd-elle ses soirées dans la gestion des documents ? Le haut du cadre est une carte ivoire aux coins arrondis. Une maison brique à cheminée y côtoie un devis cacheté d'or. Dessous, sur fond prune et mocha, se lisent l'étiquette jaune « Bâtiment ». Viennent le titre « Du chantier au devis » puis le sous-titre. En bas, l'adresse du site à gauche et le logo à droite. Pensé pour une publication ou une vignette, il résume une idée. L'IA aide à préparer les papiers, le temps revient au terrain. Prenons une petite entreprise de maçonnerie : en fin de semaine, le dirigeant classe des bons de livraison et prépare ses factures. L'IA aide à trier et à rédiger, et il valide chaque pièce.",
+      "description": "Votre entreprise du bâtiment perd-elle ses soirées dans la gestion des documents ? Le haut du cadre est une carte ivoire aux coins arrondis. Une maison brique à cheminée y côtoie un devis cacheté d'or. Dessous, sur fond prune et mocha, se lit l'étiquette jaune « Bâtiment ». Viennent le titre « Du chantier au devis » puis le sous-titre. En bas, l'adresse du site à gauche et le logo à droite. Pensé pour une publication ou une vignette, il résume une idée. L'IA aide à préparer les papiers, le temps revient au terrain. Prenons une petite entreprise de maçonnerie : en fin de semaine, le dirigeant classe des bons de livraison et prépare ses factures. L'IA aide à trier et à rédiger, et il valide chaque pièce.",
       "aiSummary": "Dans une petite entreprise du bâtiment, l'IA aide à trier et à rédiger les papiers. Axion-IA.com la met en place, le dirigeant valide.",
       "metaTitle": "Bâtiment : moins de paperasse après le chantier",
       "metaDescription": "Bons de livraison, factures, devis : dans une petite entreprise du bâtiment, l'IA prépare les papiers de fin de journée et le dirigeant les valide.",
@@ -908,7 +908,7 @@
         },
         {
           "question": "Quels éléments du carré se retiennent en un coup d'œil ?",
-          "reponse": "La maison brique, la feuille cachetée et le titre « Du chantier au devis ». Le mot « devis » est en italique brique."
+          "reponse": "La maison brique, la feuille cachetée et le titre « Du chantier au devis ». Le mot « devis » est en italique orangé."
         },
         {
           "question": "Une petite équipe de maçons peut-elle y trouver un intérêt ?",
@@ -1069,7 +1069,7 @@
       "alt": "Carré : cases cochées en brique reliées à des disques beiges en haut ; en dessous, « Conseil en IA », le titre et le logo",
       "caption": "Publication carrée : cases cochées en haut, message du conseil en IA en dessous.",
       "description": "Un responsable d'équipe peut-il choisir un outil d'IA sans avoir listé ses tâches ? Dans ce format carré, la carte ivoire occupe le haut. Sa colonne de cases cochées en brique puis vides, reliées à des disques beiges, est coupée par le bord. En dessous, sur fond prune et mocha, on lit l'étiquette « Conseil en IA », le titre et le sous-titre. Le logo Axion-IA.com ferme la composition. Pensé pour une publication ou une vignette, il rappelle que le conseil d'Axion-IA.com part de votre quotidien. Prenons la directrice d'une agence de communication : ses équipes testent plusieurs outils sans avoir dit à quoi ils servent. En dressant d'abord la liste des tâches, elle voit lesquels répondent à un besoin réel.",
-      "aiSummary": "Pour choisir des outils d'IA, Axion-IA.com recommande de dresser d'abord la liste des tâches. Les outils se regardent seulement après.",
+      "aiSummary": "Pour choisir des outils d'IA, Axion-IA.com recommande de dresser d'abord la liste des tâches. Le choix des outils vient ensuite.",
       "metaTitle": "Outils IA : la liste des tâches avant le choix",
       "metaDescription": "Votre équipe teste des outils d'IA sans savoir à quoi ils servent ? Axion-IA.com dresse d'abord la liste de vos tâches, puis regarde les outils.",
       "ogTitle": "Avant l'outil d'IA, la liste de vos tâches",
