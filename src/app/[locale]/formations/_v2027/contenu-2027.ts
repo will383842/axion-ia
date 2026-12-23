@@ -239,7 +239,7 @@ export const SURCOUCHE_FICHES: Readonly<
       },
     ],
     enBref: `Axion-IA.com forme vos équipes RH à l’IA, de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance : rédiger une offre d’emploi, présynthétiser des candidatures sans classement ni score, répondre plus vite. L’IA prépare, l’humain décide. Sur devis.`,
-    appui: "Offres, candidatures, réponses : plus vite, sur vos vrais dossiers.",
+    appui: "Offres, candidatures, réponses : plus vite, sur vos propres dossiers.",
     icones: ["crayon", "dossier", "courrier", "contrat", "equipe", "bouclier"],
     situations: [
       {
