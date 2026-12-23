@@ -213,7 +213,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "b1b83c0e51ad2ffabc730c45f9d14a892d24f3fd78a7a57454678c01a25af7bb",
+      "60be6511df5ea583f985ec8fd21c47f31d5d487221305b499c09f9abd3cac773",
     );
   });
 });

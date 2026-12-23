@@ -41,10 +41,6 @@ const EXCEPTIONS: ReadonlyArray<{ couple: readonly [string, string]; motif: stri
     motif: "N99 : préparer une assemblée générale ; C209 : rédiger son procès-verbal",
   },
   {
-    couple: ["C495", "C109"],
-    motif: "C495 : l'IA dans une ETI ; C109 : catalogue de solutions PME et ETI",
-  },
-  {
     couple: ["C748", "C452"],
     motif:
       "C748 : tâches où l'IA aide une association ; C452 : baromètre de données numériques des associations",
