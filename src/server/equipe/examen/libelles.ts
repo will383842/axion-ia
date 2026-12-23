@@ -33,7 +33,9 @@ export const PHRASES_RAISONS = {
   refus_page: "La personne a dit ne pas souhaiter de page.",
   retrait_effacement: "Un retrait ou un effacement est demandé.",
   siren: "Un numéro SIREN ou SIRET apparaît dans la page.",
-  coordonnee: "Une coordonnée (e-mail ou téléphone) apparaît dans la page.",
+  // Les examens d'avant « lien_reseau » portent ce code pour un simple lien : la phrase vaut pour les deux.
+  coordonnee:
+    "Une coordonnée apparaît dans la page : e-mail ou téléphone (sur un ancien examen, ce peut être un lien, LinkedIn, Instagram ou Facebook).",
   lien_reseau: "Un lien, ou le nom de LinkedIn, Instagram ou Facebook, apparaît dans la page.",
   mot_interdit: "Un mot interdit par la charte apparaît dans la page.",
   mention_ia: "Une mention sur la façon dont le texte a été écrit apparaît dans la page.",

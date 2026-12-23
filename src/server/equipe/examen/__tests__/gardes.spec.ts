@@ -9,7 +9,7 @@ import {
   type CodeGarde,
   type EtatGardes,
 } from "../gardes";
-import { CODES_RAISONS } from "../libelles";
+import { CODES_RAISONS, phraseDeRaison } from "../libelles";
 
 const D = new Date("2026-12-01T10:00:00Z");
 const APRES = new Date("2026-12-02T10:00:00Z");
@@ -330,4 +330,13 @@ describe("AU27 A6 : écritures désormais bloquées (données fictives)", () => 
       expect(performance.now() - debut).toBeLessThan(1000);
     },
   );
+});
+
+describe("AU27 A7 : la phrase du code « coordonnee » vaut pour un ancien et un nouvel examen", () => {
+  it("cite l'e-mail, le téléphone et le lien ou réseau des anciens examens", () => {
+    const phrase = phraseDeRaison("coordonnee")!;
+    expect(phrase).toContain("e-mail ou téléphone");
+    expect(phrase).toContain("ancien examen");
+    expect(phrase).toContain("un lien, LinkedIn, Instagram ou Facebook");
+  });
 });
