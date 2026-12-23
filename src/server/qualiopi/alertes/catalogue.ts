@@ -1955,6 +1955,14 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par `retenirSiNecessaire` (`server/email/suppression.ts`) à l'instant de l'envoi, jamais par `evaluerAlertes`. Corriger l'adresse ne renvoie pas le message retenu : l'alerte doit rester ouverte jusqu'à ce que quelqu'un ait réémis l'envoi depuis son écran d'origine.",
     guichet: "administratif",
   },
+  devis_relance_retenue_lien: {
+    niveau: "important",
+    titre: "Relance de devis retenue : le nouveau lien de signature n'a pas été remis",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par le worker d'e-mails au départ (`server/qualiopi/devis/alerte-relance-retenue.ts`), jamais par `evaluerAlertes`. Elle reste ouverte jusqu'à ce que quelqu'un ait vérifié le devis et renvoyé un lien si besoin.",
+    guichet: "administratif",
+  },
   email_retenu_desabonne: {
     niveau: "important",
     titre: "Envoi marketing retenu : la personne s'est désabonnée",

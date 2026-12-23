@@ -545,4 +545,19 @@ describe("renvoi (devis-envoi) : validité dépassée", () => {
     expect(h.nbJetons.v).toBe(0);
     expect(h.appelsEnqueue).toHaveLength(0);
   });
+
+  it("une relance approuvée après l'échéance : aucun lien, et un conseil qui peut être suivi", async () => {
+    for (const avecMarqueur of [true, false]) {
+      const id = garerRelance(
+        `00000000-0000-4000-8000-0000000000b${Number(avecMarqueur)}`,
+        avecMarqueur,
+      );
+      devisVivant()["dateValidite"] = new Date(Date.now() - 3_600_000);
+      const r = await approuverEmailAction({ id });
+      expect("error" in r && r.error).toMatch(/prolongez-la, puis préparez un nouvel e-mail/);
+      expect("error" in r && r.error).not.toMatch(/refusez/i);
+    }
+    expect(h.nbJetons.v).toBe(0);
+    expect(h.appelsEnqueue).toHaveLength(0);
+  });
 });

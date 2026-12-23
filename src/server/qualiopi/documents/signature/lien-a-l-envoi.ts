@@ -37,7 +37,10 @@ import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales";
 import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
-import { motifRelanceDevisSansObjet } from "@/server/qualiopi/devis/relance-devis-sans-objet";
+import {
+  MOTIF_RELANCE_DEVIS_PERIME,
+  motifRelanceDevisSansObjet,
+} from "@/server/qualiopi/devis/relance-devis-sans-objet";
 import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
 import { messageDelaiClientRelanceRefusee } from "@/server/qualiopi/devis/email-devis-en-attente";
 import {
@@ -297,7 +300,7 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
   if (marqueur === null) {
     if (estRelanceDevis) {
       const motif = await motifRelanceDevisSansObjet(prisma, ligne.entityId, new Date());
-      if (motif !== null) return refus(motif);
+      if (motif !== null) return refus(motifALApprobation(motif));
       const delai = await motifDelaiClient(prisma, ligne.entityId);
       if (delai !== null) return refus(delai);
       // Mêmes contrôles qu'avec un marqueur : adresse du contact et PDF joint encore actuels.
@@ -327,6 +330,14 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
   return marqueur.nature === "devis-premier-envoi"
     ? premierEnvoi({ ligne, payload, acteur, enfiler, marqueur, sonder })
     : renvoi({ ligne, payload, acteur, enfiler, marqueur, sonder });
+}
+
+/**
+ * À l'approbation, la ligne passe « refusé » : « prolongez-la d'abord ou refusez cette relance » serait
+ * impossible à suivre. Les autres motifs du module sont repris tels quels.
+ */
+function motifALApprobation(motif: string): string {
+  return motif === MOTIF_RELANCE_DEVIS_PERIME ? MSG_RENVOI_PERIME : motif;
 }
 
 /** Le client a demandé un délai encore en cours : la relance est refusée, avec la date. */
@@ -776,7 +787,7 @@ async function renvoi<R extends VerdictEnfilage>(a: {
         // propre → refus avec le motif du module, AVANT tout jeton et tout envoi.)
         if (ligne.template === GABARIT_RELANCE_DEVIS) {
           const motif = await motifRelanceDevisSansObjet(tx, marqueur.devisId, new Date());
-          if (motif !== null) return refus(motif);
+          if (motif !== null) return refus(motifALApprobation(motif));
           const delai = await motifDelaiClient(tx, marqueur.devisId);
           if (delai !== null) return refus(delai);
         }

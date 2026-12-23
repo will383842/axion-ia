@@ -61,6 +61,7 @@ import {
 // Le registre des relectures au départ (CAMP-1) : base, déchiffrement, règles pures
 // seulement — même garde de graphe que `verdict-envoi`.
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-relance-retenue";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
 import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
@@ -389,6 +390,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
             ) {
               await signalerRetenueRebondAuDepart(to, template);
             }
+            await signalerRelanceDevisRetenue({ ...job.data, template, jobId: job.id });
             if (job.id) {
               await marquerAnnule(job.id, trace);
             } else {
