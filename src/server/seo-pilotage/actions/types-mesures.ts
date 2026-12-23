@@ -1,0 +1,27 @@
+/**
+ * Types de cible suivis par la mesure d'effets (lot 28). Module PUR.
+ *
+ * Seul l'`article` est ANNULABLE : son texte vit en base, un retour arrière sait le restaurer.
+ * Les autres types vivent dans le code (ou sont rendus depuis lui) : ils sont mesurés, puis une
+ * perte confirmée est marquée « à revenir » et signalée. Jamais d'annulation.
+ */
+export const TYPES_MESURES = [
+  "article",
+  "page_statique",
+  "faq",
+  "connaissance",
+  "glossaire",
+  "ville",
+  "offre_emploi",
+] as const;
+export type TypeMesure = (typeof TYPES_MESURES)[number];
+
+export const TYPES_ANNULABLES: ReadonlyArray<string> = ["article"];
+
+export const estMesure = (type: string): boolean =>
+  (TYPES_MESURES as ReadonlyArray<string>).includes(type);
+export const estAnnulable = (type: string): boolean => TYPES_ANNULABLES.includes(type);
+
+/** Sans passage du robot à J+21 après la mise en ligne : « non_reexploree » (jamais « neutre »). */
+export const NON_REEXPLOREE = "non_reexploree";
+export const JOURS_ATTENTE_REEXPLORATION = 21;

@@ -18,14 +18,14 @@ import type { VilleCopy } from "./types";
 
 export const TOULON_COPY: VilleCopy = {
   pitchFr:
-    "Toulon concentre 14 921 établissements actifs, le 1er port militaire d'Europe (Marine nationale), Naval Group, Thales Underwater Systems et le Pôle Mer Méditerranée à vocation mondiale. Axion-IA intervient sur site auprès des TPE du centre-ville comme des ETI et grandes entreprises de défense maritime qui structurent leurs cas IA opérationnels.",
+    "Toulon concentre 14 921 établissements actifs, le 1er port militaire d'Europe (Marine nationale), Naval Group, Thales Underwater Systems et le Pôle Mer Méditerranée à vocation mondiale. Axion-IA.com intervient sur site auprès des TPE du centre-ville comme des PME de défense maritime qui structurent leurs cas IA opérationnels.",
   pitchEn:
-    "Toulon hosts 14,921 active businesses, France's premier military port (Marine nationale), Naval Group, Thales Underwater Systems and the world-class Pôle Mer Méditerranée cluster. Axion-IA delivers on site for micro-businesses in the city centre as well as mid-caps and large maritime-defence firms structuring their operational AI use cases.",
+    "Toulon hosts 14,921 active businesses, France's premier military port (Marine nationale), Naval Group, Thales Underwater Systems and the world-class Pôle Mer Méditerranée cluster. Axion-IA.com delivers on site for micro-businesses in the city centre as well as maritime-defence SMEs structuring their operational AI use cases.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Toulon : nous identifions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, calibrés pour les TPE du Var comme pour les grands donneurs d'ordres de la défense maritime.",
-      en: "Operational AI audit in Toulon: we identify what can be automated in your organisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Var micro-businesses as well as large maritime-defence primes.",
+      fr: "Audit IA opérationnel à Toulon : nous identifions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour les TPE du Var comme pour les grands donneurs d'ordres de la défense maritime.",
+      en: "Operational AI audit in Toulon: we identify what can be automated in your organisation and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Var micro-businesses as well as large maritime-defence primes.",
     },
     interventions: {
       fr: "Interventions IA à Toulon : sessions sur site d'une à plusieurs journées. Vos équipes repartent avec des outils IA installés et configurés pour leur travail réel.",
@@ -40,15 +40,15 @@ export const TOULON_COPY: VilleCopy = {
       en: "Individual 1-to-1 AI coaching in Toulon: personalised support for executives and managers who want to build AI skills at their own pace — grounded in your real challenges, Naval Group, Var SMEs, Toulon Var Technologie, UTLN.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI toulonnaises — site vitrine premium pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Toulon SMEs and mid-caps — premium showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises toulonnaises — site vitrine pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Toulon SMEs — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toulon (83) sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises de l'agglomération toulonnaise — défense maritime (Naval Group, Thales), économie maritime (Pôle Mer Méditerranée), tourisme & hôtellerie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Toulon (83) dans vos locaux. Nous accompagnons les entreprises de l'agglomération toulonnaise — défense maritime, économie maritime (Pôle Mer Méditerranée), tourisme & hôtellerie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is an senior AI experts consultancy that delivers on site in Toulon (83). We support micro-businesses, SMEs, mid-caps and large enterprises across the Toulon agglomeration — maritime defence (Naval Group, Thales), maritime economy (Pôle Mer Méditerranée), tourism & hospitality, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that delivers on site in Toulon (83). We support micro-businesses and SMEs across the Toulon agglomeration — maritime defence, maritime economy (Pôle Mer Méditerranée), tourism & hospitality, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no lock-in, your teams stay in control.",
 
   seoHook: "défense maritime & activités scientifiques,",
   topSectorsNaf: [
@@ -74,14 +74,14 @@ export const TOULON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Toulon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE du centre-ville et de La Garde, PME de services aux entreprises, ETI industrielles de La Seyne-sur-Mer, jusqu'aux grands comptes de la défense maritime. Le tissu économique toulonnais est singulier en France — défense, mer, numérique embarqué — et nos audits en tiennent compte dans chaque diagnostic.",
+        hero: "L'audit IA Axion-IA.com à Toulon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. L'audit, établi sur devis, concerne aussi bien les TPE du centre-ville et de La Garde que les PME de services ou industrielles de La Seyne-sur-Mer, les associations et les collectivités. Le tissu économique toulonnais est singulier en France — défense, mer, numérique embarqué — et nos audits en tiennent compte dans chaque diagnostic.",
         whyHere: [
-          "Nos consultants se déplacent dans toute l'agglomération TPM (Toulon Provence Méditerranée) et dans les communes du Var (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). Nous intervenons partout en France, sur place ou à distance.",
+          "Nos consultants se déplacent dans toute l'agglomération TPM (Toulon Provence Méditerranée) et dans les communes du Var (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). Nous intervenons partout en France, dans vos locaux.",
           "Le tissu industriel toulonnais est unique en France : Naval Group, Thales Underwater Systems, CNIM, Marine nationale — nous maîtrisons les contraintes spécifiques de confidentialité, souveraineté des données et processus métier de la défense maritime.",
           "Le Pôle Mer Méditerranée (siège à Toulon) regroupe des PME et ETI d'ingénierie navale, de nautisme, d'énergies marines et de robotique sous-marine — autant de cas d'usage IA à fort potentiel d'automatisation.",
           "L'écosystème numérique toulonnais monte en puissance : French Tech Toulon Var, TVT Innovation, ISEN Méditerranée (IA/cybersécurité), LIS-CNRS (laboratoire IA de l'UTLN) — nos audits profitent de ce vivier de compétences locales.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer. Aucun supplément géographique par rapport aux autres villes françaises.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.",
+          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -113,13 +113,13 @@ export const TOULON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, cabinets et petits commerces toulonnais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME de services aux entreprises, agences, bureaux d'études, structures nautisme/tourisme de quelques dizaines à 249 collaborateurs.",
           },
@@ -127,7 +127,7 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Audit Stratégique ETI",
             detail:
-              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants Naval Group) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
+              "Pour les ETI industrielles (Pôle Mer, CNIM, sous-traitants navals) souhaitant cadrer une trajectoire IA pluriannuelle avec gouvernance.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -138,8 +138,8 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Toulon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Toulon ?",
+            a: "Elle n'est pas la même pour un bureau d'études naval, un hôtel ou une entreprise de construction. Ce sont votre activité et le nombre de processus à étudier qui la déterminent, ainsi que vos éventuelles contraintes de confidentialité. Nous calons cette durée avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Pouvez-vous auditer des entreprises soumises à des contraintes de confidentialité défense ?",
@@ -147,11 +147,11 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-            a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
+            a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer), PME de services aux entreprises, commerce et tourisme, bureaux d'études et cabinets de conseil du Var. Tout secteur B2B est éligible à un audit.",
           },
           {
             q: "Quel ROI puis-je attendre en tant que PME toulonnaise ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement des équivalents temps plein gagnés sur les workflows automatisés (lecture de devis techniques, comptes-rendus, qualification de prospects, traitement emails). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Nous ne chiffrons rien à l'aveugle. L'audit examine vos tâches courantes, comme la lecture de devis techniques, les comptes-rendus, la qualification de prospects ou le traitement des emails. Le livrable indique ensuite lesquelles automatiser, le gain estimé pour chacune et celles qui méritent de passer en premier dans votre entreprise.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -166,14 +166,14 @@ export const TOULON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Pour les secteurs sensibles (défense, maritime industrielle), possibilité de déploiement IA sur infra souveraine chez vous. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: city-centre micro-businesses, professional services SMEs, industrial mid-caps from La Seyne-sur-Mer, through to large maritime-defence accounts. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
+        hero: "Axion-IA.com's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The audit, drawn up on quote, is for city-centre micro-businesses as well as services and industrial SMEs in La Seyne-sur-Mer, associations and local authorities. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
         whyHere: [
-          "Our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and the Var communes (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). We work anywhere in France, on site or remotely.",
+          "Our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and the Var communes (La Seyne-sur-Mer, La Garde, Hyères, Six-Fours-les-Plages, Ollioules). We work anywhere in France, at your premises.",
           "Toulon's industrial fabric is unique in France: Naval Group, Thales Underwater Systems, CNIM, Marine nationale — we understand the specific confidentiality, data sovereignty and business-process constraints of maritime defence.",
           "Pôle Mer Méditerranée (headquartered in Toulon) brings together SMEs and mid-caps in naval engineering, boating, marine energy and underwater robotics — all with high AI automation potential.",
           "Toulon's digital ecosystem is growing fast: French Tech Toulon Var, TVT Innovation, ISEN Méditerranée (AI/cybersecurity), LIS-CNRS (UTLN AI lab) — our audits tap into this local talent pool.",
-          "No opaque quote game: public pricing, you know exactly what you pay before signing. No geographical surcharge vs other French cities.",
-          "You stay in control: your action plan is executable with any vendor or in-house — no Axion-IA lock-in.",
+          "No opaque quote game: public pricing, you know exactly what you pay before signing.",
+          "You stay in control: your action plan is executable with any vendor or in-house — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -205,13 +205,13 @@ export const TOULON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Toulon independents, tradespeople, practices and small retail up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for professional services SMEs, agencies, engineering offices, boating/tourism structures from a few dozen to 249 staff.",
           },
@@ -230,8 +230,8 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Toulon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Toulon?",
+            a: "It is not the same for a naval design office, a hotel or a construction company. Your activity and the number of processes to study determine it, along with any confidentiality constraints you have. We agree on this duration with you at the initial framing brief, before starting.",
           },
           {
             q: "Can you audit companies subject to defence confidentiality constraints?",
@@ -243,7 +243,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect as a Toulon SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents FTEs saved on automated workflows (reading technical quotes, meeting minutes, prospect qualification, email processing). The deliverable details exact figures for your case.",
+            a: "We do not put figures on anything blindly. The audit examines your everyday tasks, such as reading technical quotes, meeting minutes, prospect qualification or email processing. The deliverable then shows which ones to automate, the estimated gain for each and which deserve to go first in your company.",
           },
           {
             q: "How does the final read-out work?",
@@ -260,13 +260,13 @@ export const TOULON_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Toulon se déclinent en formats sur site d'une à plusieurs journées. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une PME de services, une ETI du nautisme ou une équipe d'ingénieurs dans la défense maritime.",
+        hero: "Les interventions IA Axion-IA.com à Toulon se déclinent en formats sur site d'une à plusieurs journées. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une PME de services, une PME du nautisme ou une équipe d'ingénieurs dans la défense maritime.",
         whyHere: [
           "Toulon et l'agglomération TPM (La Seyne-sur-Mer, La Garde, La Valette-du-Var, Hyères, Six-Fours) sont couverts en présentiel par nos consultants.",
           "Nous adaptons le contenu et les démos à votre secteur spécifique : ingénierie navale, économie maritime, tourisme côte d'Azur, commerce, services aux entreprises, cybersécurité.",
           "Le format collectif (1 journée) est calibré pour les structures toulonnaises de quelques personnes à une centaine de collaborateurs — cabinets, agences, PME industrielles, organismes de formation.",
           "Le format Conférence convient aux plénières d'entreprise (salles de conférence agglomération TPM, espaces Chalucet, sites industriels Naval Group / Thales).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI et grands comptes toulonnais.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME toulonnaises.",
           "Vocabulaire ajusté à votre domaine : défense & souveraineté, maritime & nautisme, tourisme, BTP, services. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -324,7 +324,7 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Toulon ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Toulon ?",
             a: "Selon le format : le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -337,7 +337,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -345,20 +345,20 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur et aux spécificités toulonnaises, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Toulon come in on-site formats from one to several days. Your teams don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether you're a services SME, a boating industry mid-cap or a maritime-defence engineering team.",
+        hero: "Axion-IA.com's AI sessions in Toulon come in on-site formats from one to several days. Your teams don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether you're a services SME, a boating industry SME or a maritime-defence engineering team.",
         whyHere: [
           "Toulon and the TPM agglomeration (La Seyne-sur-Mer, La Garde, La Valette-du-Var, Hyères, Six-Fours) are covered in person by our consultants.",
           "We adapt content and demos to your specific sector: naval engineering, maritime economy, Côte d'Azur tourism, trade, professional services, cybersecurity.",
           "The one-day format is calibrated for Toulon structures from a few people to about a hundred staff — practices, agencies, industrial SMEs, training organisations.",
           "The Talk format suits corporate plenaries (TPM agglomeration conference rooms, Chalucet spaces, Naval Group / Thales industrial sites).",
-          "The Executives format enables in-camera framing for mid-cap and large Toulon account executive committees.",
+          "The Executives format enables in-camera framing for Toulon SME executive committees.",
           "Vocabulary adjusted to your domain: defence & sovereignty, maritime & boating, tourism, construction, services. No recycled generic session.",
         ],
         methodology: [
@@ -416,7 +416,7 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Toulon take?",
+            q: "How long does an Axion-IA.com session in Toulon take?",
             a: "By format: the one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format programme, the rhythm is defined together at framing.",
           },
           {
@@ -429,7 +429,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -437,7 +437,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -446,14 +446,14 @@ export const TOULON_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Toulon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, kick-off obligatoire à Toulon. Nous maîtrisons les contraintes de souveraineté des données et de confidentialité spécifiques à l'écosystème toulonnais (défense maritime, ingénierie navale, économie mer).",
+        hero: "L'implémentation IA Axion-IA.com à Toulon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, kick-off obligatoire à Toulon. Nous maîtrisons les contraintes de souveraineté des données et de confidentialité spécifiques à l'écosystème toulonnais (défense maritime, ingénierie navale, économie mer).",
         whyHere: [
           "Toulon concentre des cas d'usage IA à fort potentiel dans la défense maritime et l'ingénierie navale : lecture automatique de cahiers des charges techniques, qualification de prospects B2B, comptes-rendus de réunions techniques, classification documentaire.",
           "Le kick-off se passe systématiquement en présentiel à Toulon dans vos locaux : alignement des équipes, accès aux données, validation des intégrations (CRM, ERP, PLM, outils de gestion navale).",
           "Itérations à distance ensuite, avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Pour les structures de la défense ou du maritime sensible, déploiement possible sur infra on-premise ou cloud souverain UE — aucune donnée ne quitte votre périmètre.",
           "Formation incluse pour vos collaborateurs clés : ils deviennent les ambassadeurs IA internes, autonomes à la fin de mission.",
-          "Cas typiques toulonnais : sous-traitants Pôle Mer (qualification de leads, génération d'offres), PME tourisme & hôtellerie (gestion des demandes, copy multilingue), ETI BTP (analyse de CCTP, suivi de chantier).",
+          "Cas typiques toulonnais : sous-traitants Pôle Mer (qualification de leads, génération d'offres), PME tourisme & hôtellerie (gestion des demandes, copy multilingue), PME BTP (analyse de CCTP, suivi de chantier).",
         ],
         methodology: [
           {
@@ -500,13 +500,13 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes toulonnais : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie, infra souveraine si requis.",
+              "Programmes annuels pour grands comptes toulonnais : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie, infra souveraine si requis.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Toulon ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard s'étale sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Toulon ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard s'étale sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Pouvez-vous déployer une IA sur notre infra interne pour des raisons de souveraineté ?",
@@ -514,7 +514,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions toulonnaises. SOW signé avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions toulonnaises. SOW signé avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -533,14 +533,14 @@ export const TOULON_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Pour les secteurs sensibles (défense, maritime industrielle), déploiement possible sur infra souveraine chez vous. Aucun lock-in technologique : vos modèles, vos données, votre runbook.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Toulon brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, mandatory Toulon kick-off. We understand the data sovereignty and confidentiality constraints specific to the Toulon ecosystem (maritime defence, naval engineering, maritime economy).",
+        hero: "Axion-IA.com's AI implementation in Toulon brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, mandatory Toulon kick-off. We understand the data sovereignty and confidentiality constraints specific to the Toulon ecosystem (maritime defence, naval engineering, maritime economy).",
         whyHere: [
           "Toulon concentrates high-potential AI use cases in maritime defence and naval engineering: automated reading of technical specifications, B2B prospect qualification, meeting minutes, document classification.",
           "Kick-off always happens in person in Toulon at your offices: team alignment, data access, integration validation (CRM, ERP, PLM, naval management tools).",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee.",
           "For defence or sensitive maritime structures, deployment possible on on-premise or EU sovereign cloud infra — no data leaves your perimeter.",
           "Training included for your key staff: they become internal AI ambassadors, autonomous at mission end.",
-          "Typical Toulon cases: Pôle Mer sub-contractors (lead qualification, proposal generation), tourism & hospitality SMEs (request handling, multilingual copy), construction mid-caps (CCTP analysis, site monitoring).",
+          "Typical Toulon cases: Pôle Mer sub-contractors (lead qualification, proposal generation), tourism & hospitality SMEs (request handling, multilingual copy), construction SMEs (CCTP analysis, site monitoring).",
         ],
         methodology: [
           {
@@ -587,13 +587,13 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Toulon large accounts: cascaded use cases, centralised AI governance, dedicated Axion-IA team in retainer mode, sovereign infra if required.",
+              "Annual programs for Toulon large accounts: cascaded use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode, sovereign infra if required.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Toulon take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Toulon take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Can you deploy AI on our internal infra for sovereignty reasons?",
@@ -622,7 +622,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Toulon est un accompagnement individuel conçu pour les dirigeants, cadres et managers du Var qui veulent maîtriser l'IA à leur rythme, en partant de leur réalité métier concrète. Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels — que vous soyez à la tête d'une PME du centre-ville, cadre dans l'écosystème Naval Group / DCNS, responsable R&D à Toulon Var Technologie ou enseignant-chercheur à l'UTLN. Tarif d'entrée à {{price:intervention-dirigeants|flat}}.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Toulon est un accompagnement individuel conçu pour les dirigeants, cadres et managers du Var qui veulent maîtriser l'IA à leur rythme, en partant de leur réalité métier concrète. Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels — que vous soyez à la tête d'une PME du centre-ville, cadre dans l'écosystème Naval Group / DCNS, responsable R&D à Toulon Var Technologie ou enseignant-chercheur à l'UTLN. Tarif d'entrée à {{price:intervention-dirigeants|flat}}.",
         whyHere: [
           "Toulon concentre des profils de dirigeants et cadres à très haute valeur : ingénieurs de la défense maritime, managers de PME du Var, responsables innovation des pôles technologiques — autant de personnes pour qui l'IA représente un levier stratégique individuel immédiat.",
           "L'écosystème Naval Group / DCNS et ses sous-traitants génère des milliers de cadres techniques et de managers de projet qui ont tout à gagner à intégrer l'IA dans leur pratique quotidienne (rédaction de spécifications, comptes-rendus, analyse documentaire, gestion de projet).",
@@ -635,7 +635,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis sous 48h.",
+              "Un premier échange (à distance ou en présentiel à Toulon) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur métier (naval, maritime, services, tourisme, BTP) et les cas d'usage sur lesquels vous voulez progresser. Programme personnalisé remis ensuite.",
           },
           {
             step: "Séances sur mesure",
@@ -686,7 +686,7 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA à Toulon ?",
+            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA.com à Toulon ?",
             a: "À tout dirigeant, cadre ou manager du Var souhaitant monter en compétence IA de façon personnalisée : ingénieurs de la défense maritime, responsables PME, porteurs de projets TVT, enseignants-chercheurs UTLN, managers de services. Tout profil B2B est éligible, quel que soit le niveau de départ.",
           },
           {
@@ -707,14 +707,14 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Puis-je solliciter un coaching pour plusieurs membres de mon équipe ?",
-            a: "Oui. Plusieurs séances individuelles coordonnées pour les membres d'un même CODIR ou équipe de direction (ETI, PME, grands comptes Toulon) permettent d'aligner la vision IA au niveau managérial. Tarif dégressif à partir de 3 bénéficiaires, sur devis.",
+            a: "Oui. Plusieurs séances individuelles coordonnées pour les membres d'un même CODIR ou équipe de direction (PME toulonnaises) permettent d'aligner la vision IA au niveau managérial. Tarif dégressif à partir de 3 bénéficiaires, sur devis.",
           },
         ],
         guarantees:
-          "Entretien de positionnement inclus. Programme remis avant tout engagement financier. Séances facturées au forfait, pas à l'heure — vous savez exactement ce que vous payez. Aucun lock-in : les outils et méthodes appris sont utilisables en autonomie totale sans dépendance à Axion-IA.",
+          "Entretien de positionnement inclus. Programme remis avant tout engagement financier. Séances facturées au forfait, pas à l'heure — vous savez exactement ce que vous payez. Aucun lock-in : les outils et méthodes appris sont utilisables en autonomie totale sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Toulon is an individual accompaniment designed for Var executives, managers and senior professionals who want to master AI at their own pace, starting from their concrete business reality. No group, no generic programme: each session is built around your real challenges — whether you lead a city-centre SME, work within the Naval Group / DCNS ecosystem, manage R&D at Toulon Var Technologie or research at UTLN. Entry price from {{price:intervention-dirigeants|compact}} excl. VAT.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Toulon is an individual accompaniment designed for Var executives, managers and senior professionals who want to master AI at their own pace, starting from their concrete business reality. No group, no generic programme: each session is built around your real challenges — whether you lead a city-centre SME, work within the Naval Group / DCNS ecosystem, manage R&D at Toulon Var Technologie or research at UTLN. Entry price from {{price:intervention-dirigeants|compact}} excl. VAT.",
         whyHere: [
           "Toulon concentrates high-value executive and managerial profiles: maritime defence engineers, Var SME managers, innovation leads at technology clusters — people for whom AI represents an immediate individual strategic lever.",
           "The Naval Group / DCNS ecosystem and its sub-contractors generates thousands of technical managers and project managers who stand to gain directly from integrating AI into their daily practice (spec writing, meeting minutes, document analysis, project management).",
@@ -727,7 +727,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Positioning interview",
             detail:
-              "A first exchange (45 min remote or in person in Toulon) to map your current AI level, priority objectives, business sector (naval, maritime, services, tourism, construction) and the use cases you want to progress on. Personalised programme delivered within 48h.",
+              "A first exchange (45 min remote or in person in Toulon) to map your current AI level, priority objectives, business sector (naval, maritime, services, tourism, construction) and the use cases you want to progress on. Personalised programme handed over afterwards.",
           },
           {
             step: "Tailored sessions",
@@ -778,7 +778,7 @@ export const TOULON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Who is Axion-IA's 1-to-1 AI coaching in Toulon for?",
+            q: "Who is Axion-IA.com's 1-to-1 AI coaching in Toulon for?",
             a: "For any executive, manager or senior professional in the Var wanting personalised AI upskilling: maritime defence engineers, SME managers, TVT project leads, UTLN researchers, service managers. Any B2B profile is eligible, regardless of starting level.",
           },
           {
@@ -799,18 +799,18 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Can I request coaching for several members of my team?",
-            a: "Yes. Several coordinated individual sessions for members of the same executive committee or management team (mid-cap, SME, Toulon large accounts) align AI vision at managerial level. Decreasing rate from 3 beneficiaries onwards, on quote.",
+            a: "Yes. Several coordinated individual sessions for members of the same executive committee or management team (Toulon SMEs) align AI vision at managerial level. Decreasing rate from 3 beneficiaries onwards, on quote.",
           },
         ],
         guarantees:
-          "Positioning interview included. Programme delivered before any financial commitment. Sessions invoiced at a flat rate, not by the hour — you know exactly what you pay. Travel expenses detailed and validated with you before each in-person session. No lock-in: tools and methods learned are usable in full autonomy without Axion-IA dependency.",
+          "Positioning interview included. Programme delivered before any financial commitment. Sessions invoiced at a flat rate, not by the hour — you know exactly what you pay. No lock-in: tools and methods learned are usable in full autonomy without Axion-IA.com dependency.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Toulon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Toulon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS toulonnais : défense & naval (Naval Group, Thales Underwater, Marine nationale), Pôle Mer Méditerranée, PME et ETI de la défense maritime, tourisme varois.",
+          "Projets web & SaaS toulonnais : défense & naval (Naval Group, Thales Underwater, Marine nationale), Pôle Mer Méditerranée, PME de la défense maritime, tourisme varois.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Secteur défense : confidentialité contractuelle stricte, hébergement UE souverain, code et données chez vous — adapté aux exigences du 1er port militaire d'Europe.",
@@ -865,7 +865,7 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -894,9 +894,9 @@ export const TOULON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région toulonnaise ou repris en interne.",
       },
       en: {
-        hero: "In Toulon, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Toulon kick-off, remote iterations.",
+        hero: "In Toulon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Toulon kick-off, remote iterations.",
         whyHere: [
-          "Toulon web & SaaS projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs and mid-caps, Var tourism.",
+          "Toulon web & SaaS projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs, Var tourism.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Defence sector: strict contractual confidentiality, sovereign EU hosting, code and data with you — fit for the requirements of Europe's leading military port.",
@@ -951,7 +951,7 @@ export const TOULON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -985,15 +985,15 @@ export const TOULON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Toulon ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise). Aucun supplément géographique : le tarif est identique partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
     },
     {
-      q: "Axion-IA peut-il intervenir auprès des entreprises de défense maritime à Toulon ?",
+      q: "Axion-IA.com peut-il intervenir auprès des entreprises de défense maritime à Toulon ?",
       a: "Oui. Nous maîtrisons les contraintes spécifiques de confidentialité et de souveraineté des données propres à la défense maritime et à l'ingénierie navale. accord de confidentialité renforcé, déploiement IA possible sur infra on-premise ou cloud souverain UE, aucune donnée sensible extraite vers nos serveurs.",
     },
     {
       q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
-      a: "Défense maritime et ingénierie navale (sous-traitants Naval Group, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
+      a: "Défense maritime et ingénierie navale (sous-traitants navals, Thales, acteurs Pôle Mer Méditerranée), PME de services aux entreprises, tourisme et hôtellerie Côte d'Azur, commerce, BTP et cybersécurité. Tout secteur B2B avec 14 921 établissements actifs dans l'agglomération est éligible.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans toute l'agglomération TPM ?",
@@ -1001,7 +1001,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des cas clients dans le Var ?",
-      a: "Oui. Nos références dans le Var et la région PACA couvrent des ETI d'ingénierie maritime, des PME de services aux entreprises et des structures de l'économie touristique. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par ville d'intervention.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Toulon ?",

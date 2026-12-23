@@ -33,6 +33,12 @@ import {
   mentionCompleteDocument,
 } from "@/server/qualiopi/documents/signature/mentions-document";
 import {
+  CONTACT_PAR_DEFAUT,
+  MENTION_VERSION_DEVIS,
+  estSignatureClientDevis,
+  mentionCompleteDevisV1,
+} from "@/server/qualiopi/documents/signature/mentions-devis";
+import {
   apercuChoixAction,
   demanderCodeDevisAction,
   demanderCodeSignatureAction,
@@ -49,6 +55,8 @@ import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { lienTelechargement } from "@/lib/content-disposition";
 import { prisma } from "@/lib/prisma";
 import { estEmailSimple } from "@/lib/email-simple";
+import { pageNouvelle } from "@/lib/refonte/choix";
+type Ecrans2027 = typeof import("../../_v2027/Ecrans");
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -95,10 +103,13 @@ function Message({
   detail,
   contact,
   pdfHref,
+  nouveau = null,
 }: {
   titre: string;
   detail: string;
   contact?: Contact | undefined;
+  /** Refonte 2027 : présentation du nouvel écran (mêmes textes, mêmes liens). */
+  nouveau?: Ecrans2027 | null;
   /** Lien gardé par le jeton vers l'exemplaire de CETTE pièce (écran « déjà signé »). */
   pdfHref?: string | undefined;
 }) {
@@ -106,6 +117,30 @@ function Message({
   // Pas de lien `mailto:` pour une adresse qui n'a pas une forme simple (injection de paramètres).
   const email = estEmailSimple(emailBrut) ? emailBrut : "";
   const telephone = contact?.telephone.trim() ?? "";
+  if (nouveau) {
+    return (
+      <nouveau.MessageSigner2027
+        titre={titre}
+        detail={detail}
+        pdf={
+          pdfHref !== undefined ? (
+            <a className="btn s" href={pdfHref} target="_blank" rel="noopener noreferrer">
+              Revoir le document que vous avez signé (PDF)
+            </a>
+          ) : undefined
+        }
+        contact={
+          email !== "" || telephone !== "" ? (
+            <p className="micro">
+              {email !== "" ? <a href={`mailto:${email}`}>{email}</a> : null}
+              {email !== "" && telephone !== "" ? " · " : ""}
+              {telephone !== "" ? <a href={hrefTel(telephone)}>{telephone}</a> : null}
+            </p>
+          ) : undefined
+        }
+      />
+    );
+  }
   return (
     <div className="mx-auto w-full max-w-md px-4 py-16">
       <h1 className="text-fg text-lg font-semibold">{titre}</h1>
@@ -145,6 +180,10 @@ function Message({
 
 export default async function SignerDevisPage({ params }: PageProps) {
   const { locale, token } = await params;
+  // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée). Lue une fois, pour tous les écrans.
+  const nouveau = (await pageNouvelle("portail", "fr"))
+    ? await import("../../_v2027/Ecrans")
+    : null;
 
   // Le stub du build SSG ne couvre pas les chemins DB de cette page : early-exit
   // obligatoire (contrat ADR 0026).
@@ -186,14 +225,14 @@ export default async function SignerDevisPage({ params }: PageProps) {
       const statutDevis = await statutDevisDuLien(token);
       if (statutDevis === "refuse" || statutDevis === "expire") {
         const m = MESSAGES_DEVIS_REFUSE_EXPIRE[statutDevis];
-        return <Message titre={m.titre} detail={m.detail} contact={contact} />;
+        return <Message nouveau={nouveau} titre={m.titre} detail={m.detail} contact={contact} />;
       }
     }
     const m = messages[verif.raison] ?? {
       titre: "Lien invalide",
       detail: "Ce lien ne permet pas d'accéder à un devis à signer.",
     };
-    return <Message titre={m.titre} detail={m.detail} contact={contact} />;
+    return <Message nouveau={nouveau} titre={m.titre} detail={m.detail} contact={contact} />;
   }
 
   const identite = identiteLue ?? (await getOrganismeIdentite());
@@ -261,6 +300,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
   if (piece.annuleeAt !== null) {
     return (
       <Message
+        nouveau={nouveau}
         contact={contact}
         titre="Cette pièce a été annulée"
         detail={`${majusculeInitiale(circuit.libelleDefini)} ${await numeroAffiche()} ne fait plus foi et ne peut plus être ${circuit.genre === "masculin" ? "signé" : "signée"}. ${identite.raisonSociale} vous adressera la version qui ${circuit.genre === "masculin" ? "le" : "la"} remplace.`}
@@ -277,6 +317,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
   if (dejaSignee > 0) {
     return (
       <Message
+        nouveau={nouveau}
         contact={contact}
         pdfHref={piece.pdfUrl != null && piece.pdfUrl !== "" ? pdfHref : undefined}
         titre="Vous avez déjà signé cette pièce"
@@ -316,7 +357,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
         },
       };
       const m = messages[devis.statutBloquant]!;
-      return <Message titre={m.titre} detail={m.detail} contact={contact} />;
+      return <Message nouveau={nouveau} titre={m.titre} detail={m.detail} contact={contact} />;
     }
   }
 
@@ -334,15 +375,17 @@ export default async function SignerDevisPage({ params }: PageProps) {
       if (!(await formulesActives(undefined, { clientId: lie.clientId }))) {
         return (
           <Message
+            nouveau={nouveau}
             contact={contact}
             titre="Ce devis n'est pas disponible pour le moment"
-            detail="Contactez votre interlocuteur chez Axion-IA : ce devis ne peut pas encore être signé en ligne."
+            detail="Contactez votre interlocuteur chez Axion-IA.com : ce devis ne peut pas encore être signé en ligne."
           />
         );
       }
       if (!devisSignableParFormules(lie, new Date())) {
         return (
           <Message
+            nouveau={nouveau}
             contact={contact}
             titre="Ce devis a dépassé sa date de validité"
             detail={`Le devis ${lie.numero} ne peut plus être signé. Contactez votre interlocuteur pour en recevoir un nouveau.`}
@@ -353,9 +396,10 @@ export default async function SignerDevisPage({ params }: PageProps) {
       if (!offre.success || sha256Offre(offre.data) !== lie.offreSha256) {
         return (
           <Message
+            nouveau={nouveau}
             contact={contact}
             titre="Ce devis ne peut pas être affiché"
-            detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+            detail="Contactez votre interlocuteur chez Axion-IA.com pour en recevoir une version à jour."
           />
         );
       }
@@ -368,9 +412,10 @@ export default async function SignerDevisPage({ params }: PageProps) {
   if (devis !== null && devis.chiffrageIndisponible && offreAffichee === null) {
     return (
       <Message
+        nouveau={nouveau}
         contact={contact}
         titre="Ce devis ne peut pas être affiché"
-        detail="Contactez votre interlocuteur chez Axion-IA pour en recevoir une version à jour."
+        detail="Contactez votre interlocuteur chez Axion-IA.com pour en recevoir une version à jour."
       />
     );
   }
@@ -402,21 +447,34 @@ export default async function SignerDevisPage({ params }: PageProps) {
   // Devis À FORMULES : signature « simple renforcée » (lot 4 bis) — code reçu par e-mail + déclaration.
   const renforcee = offreAffichee !== null && verif.partie === "client";
 
-  const mentions = mentionCompleteDocument(
-    verif.partie,
-    {
-      pieceLibelle: circuit.libelle,
-      // Un devis se désigne par SON numéro (AXI-DEV), celui que le client connaît ; le n° de
-      // pièce (AXI-DOC) reste affiché à part par le formulaire.
-      pieceNumero: devis?.numero ?? piece.numero,
-      organisme: identite.raisonSociale,
-    },
-    circuit.canal === "maison",
-    avecCode || renforcee,
-    MENTION_VERSION_DOCUMENT,
-  );
+  // Signature du CLIENT sur un DEVIS : mentions propres au devis (`devis-v1`). Toute autre pièce
+  // garde les mentions `MENTION_VERSION_DOCUMENT`, inchangées.
+  const clientDevis = estSignatureClientDevis(piece.type, verif.partie);
+  const emailContact = (identite.email ?? "").trim();
+  const mentions = clientDevis
+    ? mentionCompleteDevisV1(
+        {
+          numeroDevis: devis?.numero ?? piece.numero,
+          prestataire: identite.raisonSociale,
+          contact: estEmailSimple(emailContact) ? emailContact : CONTACT_PAR_DEFAUT,
+        },
+        avecCode || renforcee,
+      )
+    : mentionCompleteDocument(
+        verif.partie,
+        {
+          pieceLibelle: circuit.libelle,
+          // Un devis se désigne par SON numéro (AXI-DEV), celui que le client connaît ; le n° de
+          // pièce (AXI-DOC) reste affiché à part par le formulaire.
+          pieceNumero: devis?.numero ?? piece.numero,
+          organisme: identite.raisonSociale,
+        },
+        circuit.canal === "maison",
+        avecCode || renforcee,
+        MENTION_VERSION_DOCUMENT,
+      );
 
-  return (
+  const formulaire = (
     <PieceSignatureForm
       token={token}
       numero={piece.numero}
@@ -449,7 +507,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
       // texte ne change, donc aucune version de mention à incrémenter.
       mentions={mentions}
       // Version de la mention AFFICHÉE : le formulaire la poste, le serveur refuse si elle a changé.
-      mentionVersion={MENTION_VERSION_DOCUMENT}
+      mentionVersion={clientDevis ? MENTION_VERSION_DEVIS : MENTION_VERSION_DOCUMENT}
       // CGV à lire et accepter avant de signer un DEVIS (case séparée, version scellée).
       {...(piece.type === "devis"
         ? {
@@ -471,4 +529,5 @@ export default async function SignerDevisPage({ params }: PageProps) {
         : {})}
     />
   );
+  return nouveau ? <nouveau.PieceASigner2027>{formulaire}</nouveau.PieceASigner2027> : formulaire;
 }

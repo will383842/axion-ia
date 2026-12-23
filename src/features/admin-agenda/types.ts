@@ -91,6 +91,12 @@ export interface AgendaItem {
    * les rôles, comme `format` : le type n'est pas une donnée personnelle.
    */
   readonly typeRendezVous: TypeRendezVous | null;
+  /**
+   * « Contrat envoyé le JJ/MM » d'un échange apporteur rattaché (`lireContratEnvoyeLe`).
+   * Rempli par lot, seulement pour un rôle qui voit les appels : le lien d'un rendez-vous à
+   * un apporteur est une donnée de prospect.
+   */
+  readonly contratEnvoyeLe?: Date | null;
 }
 
 /**

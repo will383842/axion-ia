@@ -30,7 +30,17 @@ function enLigne(texte: string): ReactNode[] {
   return out;
 }
 
-export function ContratLisible({ texte }: { texte: string }) {
+export function ContratLisible({
+  texte,
+  tableauxAuClavier = false,
+}: {
+  texte: string;
+  /**
+   * Avenant n° 2 : chaque tableau est une région défilante atteignable au clavier et nommée (règle axe
+   * `scrollable-region-focusable`). Absent : le rendu d'avant, octet pour octet.
+   */
+  tableauxAuClavier?: boolean;
+}) {
   const blocs: ReactNode[] = [];
   let n = 0;
   for (const brut of texte.split(/\n{2,}/)) {
@@ -63,7 +73,21 @@ export function ContratLisible({ texte }: { texte: string }) {
           .map((c) => c.trim());
       const [entete, ...corps] = lignes;
       blocs.push(
-        <div key={n++} className="my-3 overflow-x-auto">
+        <div
+          key={n++}
+          {...(tableauxAuClavier
+            ? {
+                tabIndex: 0,
+                role: "region",
+                "aria-label": "Tableau du contrat, défilement horizontal",
+              }
+            : {})}
+          className={
+            tableauxAuClavier
+              ? "focus-visible:outline-terracotta my-3 overflow-x-auto focus-visible:outline-2"
+              : "my-3 overflow-x-auto"
+          }
+        >
           <table className="border-border w-full border text-[14px]">
             {entete ? (
               <thead className="bg-terracotta-soft">

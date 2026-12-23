@@ -15,26 +15,26 @@
 //   - ~95 % Axion-IA-centric (commercial, ce qu'on fait, pourquoi nous)
 //   - ~5 % data INSEE bouclier anti-doorway HCU 2024 (population, secteurs,
 //     communes limitrophes, code INSEE)
-//   - Visiteur lit Axion-IA, Google voit data unique → page indexable sans
+//   - Visiteur lit Axion-IA.com, Google voit data unique → page indexable sans
 //     pénalité doorway.
 
 import type { VilleCopy } from "./types";
 
 export const PARIS_COPY: VilleCopy = {
   pitchFr:
-    "Paris concentre 215 000 entreprises actives toutes tailles confondues, l'écosystème IA français (Mistral, Hugging Face, Station F) et le tissu B2B le plus dense du pays. Axion-IA y intervient sur site, des indépendants parisiens aux directions IA des grandes entreprises de La Défense.",
+    "Paris concentre 215 000 entreprises actives toutes tailles confondues, l'écosystème IA français (Mistral, Hugging Face, Station F) et le tissu B2B le plus dense du pays. Axion-IA.com peut y intervenir sur site, des indépendants parisiens aux PME de La Défense.",
   pitchEn:
-    "Paris hosts 215,000 active businesses of every size, the French AI ecosystem (Mistral, Hugging Face, Station F) and the densest B2B fabric in the country. Axion-IA delivers on site, from independent Paris professionals to large-enterprise AI leadership at La Défense.",
+    "Paris hosts 215,000 active businesses of every size, the French AI ecosystem (Mistral, Hugging Face, Station F) and the densest B2B fabric in the country. Axion-IA.com delivers on site, from independent Paris professionals to SMEs at La Défense.",
 
   seoHook: "finance, conseil & deeptech",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille et votre ambition.",
-      en: "Operational AI audit in Paris: we identify what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size and ambition.",
+      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Paris: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
-      fr: "Interventions IA à Paris : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, configurés pour leur métier — finance, conseil, tech, médias, luxe ou tourisme premium.",
+      fr: "Interventions IA à Paris : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, configurés pour leur métier — finance, conseil, tech, médias, luxe ou tourisme.",
       en: "AI sessions in Paris: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
@@ -46,15 +46,15 @@ export const PARIS_COPY: VilleCopy = {
       en: "Individual AI coaching in Paris: 1-to-1 sessions on site at your Paris office or by video. Executives, managers and entrepreneurs across all 20 arrondissements and La Défense who want to build AI competence at their own pace, on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour ETI franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour ETI franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paris (75) sur site dans les 20 arrondissements et la première couronne. Nous accompagnons les TPE, PME, ETI et grandes entreprises parisiennes (La Défense, 8e, 16e) ainsi que les startups du Sentier et de Station F sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack après notre mission — aucun verrou technologique ni dépendance contractuelle.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Paris (75) dans vos locaux, dans les 20 arrondissements et la première couronne. Nous accompagnons les entreprises parisiennes (La Défense, 8e, 16e) ainsi que les startups du Sentier et de Station F sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack après notre mission — aucun verrou technologique ni dépendance contractuelle.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Paris (75) on site across all 20 arrondissements and the inner suburbs. We support Paris micro-businesses, SMEs, mid-caps and large enterprises (La Défense, 8th, 16th) along with Sentier and Station F startups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Paris (75) at your premises across all 20 arrondissements and the inner suburbs. We support Paris micro-businesses and SMEs (La Défense, 8th, 16th) along with Sentier and Station F startups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Banque & Finance",
@@ -62,7 +62,7 @@ export const PARIS_COPY: VilleCopy = {
     "Tech & Édition logicielle",
     "Édition, Médias & Communication",
     "Mode & Luxe",
-    "Tourisme & Hôtellerie premium",
+    "Tourisme & Hôtellerie",
   ],
 
   // Distance / accès — purement informatif, pas de mention « frais inclus ».
@@ -72,9 +72,9 @@ export const PARIS_COPY: VilleCopy = {
     "Montparnasse, Gare du Nord, Gare de Lyon and Saint-Lazare stations in central Paris. Roissy-Charles-de-Gaulle, Orly. Métro 14 lines + RER A/B/C/D/E to reach your offices across every arrondissement and the inner suburbs.",
 
   ecosystemFr:
-    "Tissu B2B le plus dense de France toutes tailles confondues — micro-entreprises et indépendants (215 000 actives intra-muros), PME et ETI (cabinets d'expertise, scale-ups, conseil), sièges grandes entreprises (La Défense, 8e, 16e), pôle deep-tech (Station F, Quai d'Innovation, écoles d'ingénieurs). L'écosystème IA français y est concentré : Mistral AI, Hugging Face, Owkin, Photoroom, Dust.",
+    "Tissu B2B le plus dense de France toutes tailles confondues — micro-entreprises et indépendants (215 000 actives intra-muros), PME (cabinets d'expertise, scale-ups, conseil), sièges grandes entreprises (La Défense, 8e, 16e), pôle deep-tech (Station F, Quai d'Innovation, écoles d'ingénieurs). L'écosystème IA français y est concentré : Mistral AI, Hugging Face, Owkin, Photoroom, Dust.",
   ecosystemEn:
-    "Densest B2B fabric in France across every company size — micro-businesses and independents (215,000 active within Paris), SMEs and mid-caps (expertise firms, scale-ups, consulting), large-enterprise HQs (La Défense, 8th, 16th districts), deep-tech hub (Station F, Quai d'Innovation, engineering schools). The French AI ecosystem clusters here: Mistral AI, Hugging Face, Owkin, Photoroom, Dust.",
+    "Densest B2B fabric in France across every company size — micro-businesses and independents (215,000 active within Paris), SMEs (expertise firms, scale-ups, consulting), large-enterprise HQs (La Défense, 8th, 16th districts), deep-tech hub (Station F, Quai d'Innovation, engineering schools). The French AI ecosystem clusters here: Mistral AI, Hugging Face, Owkin, Photoroom, Dust.",
 
   // === SERVICES LONG-FORM PARIS — refonte 14.10.2 (aérée, accessible) ===
   // Aucun prix en dur (vient de pricing.ts via le rendu page),
@@ -82,11 +82,11 @@ export const PARIS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE indépendantes parisiennes aux sièges des grandes entreprises de La Défense.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit IA est établi sur devis, pour les TPE et PME parisiennes comme pour les associations et les collectivités.",
         whyHere: [
           "Paris est notre premier pôle d'intervention : la majorité de nos audits y sont déclenchés.",
-          "Tissu B2B parisien sur-représenté chez nos clients : cabinets d'expertise comptable, family offices, asset managers, conseil 8e/9e/16e, scale-ups Sentier-République, maisons de mode Marais.",
-          "Nous intervenons dans les 20 arrondissements ainsi que dans la première couronne, sur place ou à distance.",
+          "Tissu B2B parisien dense : cabinets d'expertise comptable, family offices, asset managers, conseil 8e/9e/16e, scale-ups Sentier-République, maisons de mode Marais.",
+          "Nous intervenons dans les 20 arrondissements ainsi que dans la première couronne, dans vos locaux.",
           "Restitutions toujours en présentiel : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
@@ -123,13 +123,13 @@ export const PARIS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets parisiens jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour cabinets d'expertise, scale-ups Sentier, agences digital de quelques dizaines à 250 collaborateurs.",
           },
@@ -148,12 +148,12 @@ export const PARIS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Paris ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Paris ?",
+            a: "Elle dépend de votre activité et du nombre de processus à étudier : une agence de communication et un hôtel n'ont pas les mêmes tâches à passer en revue. Nous fixons cette durée ensemble avant de commencer, lors d'un premier échange gratuit, et vous la retrouvez dans votre devis.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit chez une PME parisienne ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente l'équivalent de plusieurs équivalents temps plein gagnés sur les workflows automatisés (lecture factures, comptes-rendus, qualification leads). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Nous ne donnons pas de chiffre avant d'avoir vu votre travail. Le livrable liste les tâches à automatiser chez vous (lecture de factures, comptes-rendus, qualification de leads, par exemple), le gain estimé pour chacune et l'ordre des priorités. Vous savez ainsi par quoi commencer, et pourquoi.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
@@ -173,10 +173,10 @@ export const PARIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est exécutable par vos équipes en interne ou par tout prestataire de votre choix — pas de verrou Axion-IA, pas de prestation continue obligatoire.",
+          "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est exécutable par vos équipes en interne ou par tout prestataire de votre choix — pas de verrou Axion-IA.com, pas de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Paris micro-businesses to large-enterprise La Défense HQs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. The AI audit is priced on quote, for Paris micro-businesses and SMEs as well as associations and local authorities.",
         whyHere: [
           "Paris is our top engagement hub: most of our audits originate there.",
           "Paris B2B fabric over-represented in our cases: accounting firms, family offices, asset managers, 8th/9th/16th consulting, Sentier-République scale-ups, Marais fashion houses.",
@@ -215,12 +215,12 @@ export const PARIS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail: "Suited to Paris freelancers, micro-firms and practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for accounting firms, Sentier scale-ups, digital agencies from a few dozen to 250 staff.",
           },
@@ -238,12 +238,12 @@ export const PARIS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Paris?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Paris?",
+            a: "It depends on your activity and on how many processes need reviewing: a communications agency and a hotel do not have the same tasks to go through. We set the duration together before starting, during a free first conversation, and you will find it in your quote.",
           },
           {
             q: "What ROI can I expect for a Paris SME?",
-            a: "On SME Strategic audits, identified 12-month ROI represents the equivalent of several FTEs saved on automated workflows (invoice reading, meeting minutes, lead qualification). The deliverable details exact figures for your case.",
+            a: "We give no figure before seeing how you work. The deliverable lists the tasks to automate at your company (invoice reading, meeting minutes or lead qualification, for example), the estimated gain for each one and the order of priorities. You then know where to start, and why.",
           },
           {
             q: "Does my data stay confidential during the audit?",
@@ -268,7 +268,7 @@ export const PARIS_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Paris se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — finance 9e/8e, cabinet conseil 16e, tech Sentier, scale-up Station F ou direction ETI La Défense.",
+        hero: "Les interventions IA Axion-IA.com à Paris se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — finance 9e/8e, cabinet conseil 16e, tech Sentier, scale-up Station F ou direction de PME à La Défense.",
         whyHere: [
           "Paris est notre premier terrain d'intervention : nous y déroulons une part importante de nos sessions chaque mois.",
           "Tous les arrondissements couverts en présentiel ainsi que la première couronne (Levallois, Boulogne, Issy, Neuilly, Saint-Denis, Vincennes, Montreuil).",
@@ -332,7 +332,7 @@ export const PARIS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Paris ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Paris ?",
             a: "Cela dépend du format choisi. Le format collectif se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -341,7 +341,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Vous gardez le contrôle complet des comptes IA installés — pas de licence Axion-IA, pas de dépendance technique.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Vous gardez le contrôle complet des comptes IA installés — pas de licence Axion-IA.com, pas de dépendance technique.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur ?",
@@ -353,14 +353,14 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Paris come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
+        hero: "Axion-IA.com's AI sessions in Paris come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
         whyHere: [
           "Paris is our top engagement ground: a significant share of our sessions take place there each month.",
           "All arrondissements covered in person plus the inner suburbs (Levallois, Boulogne, Issy, Neuilly, Saint-Denis, Vincennes, Montreuil).",
@@ -423,7 +423,7 @@ export const PARIS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Paris take?",
+            q: "How long does an Axion-IA.com session in Paris take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -432,7 +432,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our sector?",
@@ -444,7 +444,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -453,9 +453,9 @@ export const PARIS_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Paris met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Paris.",
+        hero: "L'implémentation IA Axion-IA.com à Paris met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Paris.",
         whyHere: [
-          "Paris concentre une part importante de nos missions d'implémentation, principalement sur les directions IA des grands groupes et les scale-ups en croissance.",
+          "Paris concentre une part importante des missions d'implémentation, principalement sur les PME et les scale-ups en croissance.",
           "Le kick-off se passe systématiquement en présentiel à Paris dans vos locaux : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/email.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Paris : passation de pouvoir, formation des équipes installées sur leur poste, documentation runbook remise.",
@@ -507,24 +507,24 @@ export const PARIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes parisiens : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes parisiens : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Paris ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Paris ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions parisiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions parisiennes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel chez nous ou chez tout prestataire francilien — vous restez libre de votre choix.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
@@ -540,9 +540,9 @@ export const PARIS_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Votre runbook, vos modèles, vos données : tout reste chez vous, transférable à tout prestataire externe ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Paris brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Paris kick-off.",
+        hero: "Axion-IA.com's AI implementation in Paris brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Paris kick-off.",
         whyHere: [
-          "Paris hosts a significant share of our implementation missions, mostly with large-group AI leadership and growing scale-ups.",
+          "Paris hosts a significant share of our implementation missions, mostly with SMEs and growing scale-ups.",
           "Kick-off always happens in person in Paris at your offices: team alignment, data access, CRM/ERP/email integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee.",
           "Final acceptance always in person in Paris: handover, training of installed teams, runbook documentation delivered.",
@@ -594,13 +594,13 @@ export const PARIS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Paris large accounts: cascaded use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Paris large accounts: cascaded use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Paris take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Paris take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -611,7 +611,7 @@ export const PARIS_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, DPO on request.",
           },
           {
@@ -629,9 +629,9 @@ export const PARIS_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement 1-to-1 Axion-IA à Paris est conçu pour les dirigeants, managers et entrepreneurs qui veulent progresser sur l'IA à leur propre rythme, sur leurs vrais cas business — pas sur des exercices génériques. Sessions sur site dans vos bureaux (Station F, PME 8e/9e, ETI La Défense, startups Sentier) ou en visio selon vos contraintes. Pas de contrat récurrent imposé, pas de suite logicielle propriétaire, zéro jargon — résultats applicables le lendemain.",
+        hero: "L'accompagnement 1-to-1 Axion-IA.com à Paris est conçu pour les dirigeants, managers et entrepreneurs qui veulent progresser sur l'IA à leur propre rythme, sur leurs vrais cas business — pas sur des exercices génériques. Sessions sur site dans vos bureaux (Station F, PME 8e/9e, PME La Défense, startups Sentier) ou en visio selon vos contraintes. Pas de contrat récurrent imposé, pas de suite logicielle propriétaire, zéro jargon — résultats applicables le lendemain.",
         whyHere: [
-          "Paris est l'épicentre décisionnel français : dirigeants de PME du 8e, DG de startups du Sentier, CEOs d'ETI à La Défense — tous nos profils 1-to-1 y sont surreprésentés.",
+          "Paris est l'épicentre décisionnel français : dirigeants de PME du 8e, DG de startups du Sentier, CEOs de PME à La Défense — tous nos profils 1-to-1 y sont surreprésentés.",
           "Tissu B2B parisien multi-sectoriel sans équivalent : chaque session est calibrée sur votre secteur réel (finance, conseil, tech, mode, retail) et vos propres données.",
           "Déplacements intra-muros ou visio selon votre agenda : nos consultants se rendent directement dans vos bureaux, sans que vous ayez à vous déplacer.",
           "Liberté totale de stack après les sessions : ChatGPT, Claude, Mistral, Notion AI — vos choix, votre rythme, sans contrat récurrent ni suite logicielle propriétaire imposée.",
@@ -716,9 +716,9 @@ export const PARIS_COPY: VilleCopy = {
           "Engagement séance par séance : vous interrompez le programme quand vous voulez sans pénalité contractuelle. Confidentialité stricte dès le démarrage, documents jamais exportés hors de vos systèmes sans accord explicite.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Paris is designed for executives, managers and entrepreneurs who want to progress on AI at their own pace, on their real business cases — not on generic exercises. Sessions on site at your Paris offices (Station F, 8th/9th SMEs, La Défense mid-caps, Sentier startups) or by video depending on your schedule. No lock-in, no jargon, results applicable the next day.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Paris is designed for executives, managers and entrepreneurs who want to progress on AI at their own pace, on their real business cases — not on generic exercises. Sessions on site at your Paris offices (Station F, 8th/9th SMEs, La Défense SMEs, Sentier startups) or by video depending on your schedule. No lock-in, no jargon, results applicable the next day.",
         whyHere: [
-          "Paris is France's decision-making epicentre: 8th-arrondissement SME executives, Sentier startup CEOs, La Défense mid-cap leaders — all our 1-to-1 profiles are over-represented there.",
+          "Paris is France's decision-making epicentre: 8th-arrondissement SME executives, Sentier startup CEOs, La Défense SME leaders — all our 1-to-1 profiles are over-represented there.",
           "Unmatched multi-sector Paris B2B fabric: every session is calibrated to your real sector (finance, consulting, tech, fashion, retail) and your own data.",
           "Intra-city travel or video depending on your schedule: our consultants come directly to your offices, no commute required on your side.",
           "No lock-in of any kind: no imposed software suite, no compulsory recurring contract — you advance at the pace you decide.",
@@ -805,12 +805,12 @@ export const PARIS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Paris des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Paris des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
         whyHere: [
           "Projets web & SaaS parisiens : éditeurs de logiciel, scale-ups du Sentier, conseil 8e/9e, e-commerce et mode du Marais.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "De la TPE qui greffe un chatbot à l'ETI qui refond sa plateforme métier : on s'adapte à votre échelle.",
+          "De la TPE qui greffe un chatbot à la PME qui refond sa plateforme métier : on s'adapte à votre échelle.",
         ],
         methodology: [
           {
@@ -862,7 +862,7 @@ export const PARIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -891,12 +891,12 @@ export const PARIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité du projet) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
       },
       en: {
-        hero: "In Paris, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Paris kick-off, remote iterations.",
+        hero: "In Paris, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Paris kick-off, remote iterations.",
         whyHere: [
           "Paris web & SaaS projects: software vendors, Sentier scale-ups, 8th/9th consulting, Marais e-commerce and fashion.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "From a micro-business grafting a chatbot to a mid-cap rebuilding its business platform: we adapt to your scale.",
+          "From a micro-business grafting a chatbot to an SME rebuilding its business platform: we adapt to your scale.",
         ],
         methodology: [
           {
@@ -948,7 +948,7 @@ export const PARIS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -982,11 +982,11 @@ export const PARIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Paris ?",
-      a: "Quatre paliers tarifaires publics couvrent toutes les configurations parisiennes — Sur place pour les TPE indépendantes du 9e ou du Sentier, Ciblé pour les PME du 8e/16e, Stratégique PME pour les cabinets de conseil et finance, Stratégique ETI pour les ETI de La Défense. Tarifs identiques en intra-muros et en première couronne — aucune majoration spécifique à l'Île-de-France.",
+      a: "Deux paliers tarifaires publics couvrent toutes les configurations parisiennes — audit ciblé (un service) pour les TPE indépendantes du 9e ou du Sentier et les PME du 8e/16e, audit stratégique (plusieurs services) pour les cabinets de conseil et finance et les PME de La Défense.",
     },
     {
       q: "Avez-vous des cas clients à Paris ?",
-      a: "Oui. Plusieurs cas concrets dans nos références sont basés à Paris ou en proche couronne : cabinet comptable Boulogne-Billancourt, ETI conseil 9e arrondissement, scale-up SaaS Sentier. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par ville d'intervention.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Paris ?",
@@ -998,7 +998,7 @@ export const PARIS_COPY: VilleCopy = {
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Paris ?",
-      a: "Pour les structures parisiennes en cycle court (PME du Sentier, scale-ups Station F), le démarrage suit le brief de cadrage initial sous quelques semaines en général. Pour les missions ETI à La Défense ou multi-sites, le calendrier intègre votre fenêtre d'achat et la disponibilité de votre comité de pilotage. La date contractuelle est fixée à la signature et tenue.",
+      a: "Pour les structures parisiennes en cycle court (PME du Sentier, scale-ups Station F), le démarrage suit le brief de cadrage initial sous quelques semaines en général. Pour les missions PME à La Défense ou multi-sites, le calendrier intègre votre fenêtre d'achat et la disponibilité de votre comité de pilotage. La date contractuelle est fixée à la signature et tenue.",
     },
     {
       q: "Travaillez-vous avec les startups parisiennes (Station F, French Tech) ?",

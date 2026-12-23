@@ -6,6 +6,7 @@
 // sans signature (`apporteur: null`, `societe: null`) ; le contrat contresigné part par
 // e-mail. Rendu à la demande, jamais au build (`lireDossierParLien` refuse la base factice).
 
+import { peutLireSesPieces } from "@/features/apporteurs-reseau/acces-pieces";
 import { NextResponse } from "next/server";
 
 import { getClientIp } from "@/lib/client-ip";
@@ -16,6 +17,7 @@ import { rendreContratPdf, texteDuContrat } from "@/features/apporteurs-reseau/c
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage, valeursDuContrat } from "@/features/apporteurs-reseau/signature";
 import { lireContratPdf } from "@/features/apporteurs-reseau/verification";
+import { lireVersionASigner } from "@/features/apporteurs-reseau/version-a-signer-lecture";
 
 export const dynamic = "force-dynamic";
 
@@ -51,10 +53,13 @@ export async function GET(
 
   const dossier = await lireDossierParLien(id, jeton);
   // Mode restreint (retiré du réseau, 2026-10-07) : ni contrat ni dossier par ce lien.
-  if (!dossier || dossier.restreint) return introuvable();
+  // PR K : un résilié (payé ou non) relit son contrat signé ; le restreint « retiré » non.
+  if (!dossier) return introuvable();
+  const lectureDesPieces = peutLireSesPieces(dossier);
+  if (dossier.restreint && !lectureDesPieces) return introuvable();
 
   // Contrat signé des deux parties : l'apporteur peut le retélécharger depuis son lien.
-  if (etatDeLaPage(dossier.statut) === "signe") {
+  if (lectureDesPieces) {
     const signe = dossier.aContratSigne ? await lireContratPdf(dossier.id, "signe") : null;
     if (!signe) return introuvable();
     return new NextResponse(new Uint8Array(signe), {
@@ -71,8 +76,14 @@ export async function GET(
   }
   if (etatDeLaPage(dossier.statut) !== "modifiable") return introuvable();
 
+  // La version que la page fait signer (même fonction que la signature) ; éteint, comme avant.
+  const choix = await lireVersionASigner(dossier.id);
+  const valeurs = valeursDuContrat(dossier, new Date());
   const pdf = await rendreContratPdf({
-    texte: texteDuContrat(valeursDuContrat(dossier, new Date())),
+    ...(choix.gabarit ? { version: choix.version } : {}),
+    texte: choix.gabarit
+      ? texteDuContrat(valeurs, choix.version, choix.gabarit)
+      : texteDuContrat(valeurs),
     apporteur: null,
     societe: null,
   });

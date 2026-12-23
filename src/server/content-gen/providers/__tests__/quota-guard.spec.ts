@@ -8,7 +8,7 @@
  * échec pour une cause purement administrative.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const persistMock = vi.fn();
 const readDirectMock = vi.fn();
@@ -175,5 +175,189 @@ describe("clearProviderFailureStreak", () => {
     await clearProviderFailureStreak("openai");
 
     expect(persistMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("anthropic : critique seulement si CONTENT_GEN_BLOG_CLAUDE vaut true (lu à l'exécution)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("interrupteur éteint : une panne Anthropic ne compte pas, même toutesEpuisees", async () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "");
+    mockState({ consecutive: 0 });
+    expect(
+      await recordPermanentProviderFailure("anthropic", "quota_exhausted", "tout", {
+        toutesEpuisees: true,
+      }),
+    ).toBe(false);
+    expect(persistMock).not.toHaveBeenCalled();
+    await clearProviderFailureStreak("anthropic");
+    expect(readDirectMock).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur à « true » : compte, et la valeur est relue à chaque appel", async () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    mockState({ consecutive: 0 });
+    await recordPermanentProviderFailure("anthropic", "quota_exhausted", "tout", {
+      toutesEpuisees: true,
+    });
+    expect(persistMock).toHaveBeenCalled();
+
+    vi.clearAllMocks();
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "false");
+    await recordPermanentProviderFailure("anthropic", "quota_exhausted", "tout", {
+      toutesEpuisees: true,
+    });
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("anthropic : rotation de clés, seule « toutesEpuisees » compte", () => {
+  beforeEach(() => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("une seule clé épuisée (sans drapeau, ou drapeau faux) ne compte JAMAIS, même au seuil", async () => {
+    mockState({ consecutive: QUOTA_HALT_THRESHOLD - 1 });
+
+    expect(await recordPermanentProviderFailure("anthropic", "quota_exhausted", "une clé")).toBe(
+      false,
+    );
+    expect(
+      await recordPermanentProviderFailure("anthropic", "quota_exhausted", "une clé", {
+        toutesEpuisees: false,
+      }),
+    ).toBe(false);
+    expect(
+      await recordPermanentProviderFailure("anthropic", "auth_failed", "une clé", {
+        toutesEpuisees: false,
+      }),
+    ).toBe(false);
+
+    expect(persistMock).not.toHaveBeenCalled();
+    expect(killSwitchWrites()).toHaveLength(0);
+    expect(alertMock).not.toHaveBeenCalled();
+  });
+
+  it("toutesEpuisees : compte, et coupe au seuil", async () => {
+    mockState({ consecutive: 0 });
+    expect(
+      await recordPermanentProviderFailure("anthropic", "quota_exhausted", "tout", {
+        toutesEpuisees: true,
+      }),
+    ).toBe(false);
+    const comptes = (persistMock.mock.calls as unknown[][]).find(
+      (c) => c[0] === "provider_quota_guard",
+    );
+    expect(Object.keys(comptes?.[1] as object)).toContain("anthropic");
+
+    vi.clearAllMocks();
+    persistMock.mockResolvedValue(undefined);
+    readDirectMock.mockImplementation(async (key: string) =>
+      key === "kill_switch"
+        ? { active: false }
+        : {
+            anthropic: {
+              consecutive: QUOTA_HALT_THRESHOLD - 1,
+              code: "quota_exhausted",
+              firstAt: "x",
+              lastAt: "x",
+              lastMessage: "",
+            },
+          },
+    );
+    expect(
+      await recordPermanentProviderFailure("anthropic", "auth_failed", "toutes refusées", {
+        toutesEpuisees: true,
+      }),
+    ).toBe(true);
+    expect(killSwitchWrites()).toHaveLength(1);
+  });
+
+  it("un code transitoire ne compte pas, même avec le drapeau", async () => {
+    mockState({ consecutive: 0 });
+    expect(
+      await recordPermanentProviderFailure("anthropic", "rate_limited", "429", {
+        toutesEpuisees: true,
+      }),
+    ).toBe(false);
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+
+  it("OpenAI n'est plus critique quand le blog passe par Claude (interrupteur allumé)", async () => {
+    mockState({ consecutive: QUOTA_HALT_THRESHOLD - 1 });
+    expect(await recordPermanentProviderFailure("openai", "quota_exhausted", "x")).toBe(false);
+    expect(killSwitchWrites()).toHaveLength(0);
+  });
+});
+
+describe("openai : critique seulement s'il sert réellement à produire (CONTENT_GEN_BLOG_CLAUDE)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("interrupteur Claude allumé : un quota OpenAI épuisé n'arrête RIEN (ni compteur, ni kill switch)", async () => {
+    // Incident du 07/10 : un quota OpenAI à zéro a posé le coupe-circuit global et bloqué
+    // toute publication pendant des semaines, alors que la rédaction passe par Claude.
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    mockState({ consecutive: QUOTA_HALT_THRESHOLD - 1 });
+
+    expect(await recordPermanentProviderFailure("openai", "quota_exhausted", "no credits")).toBe(
+      false,
+    );
+    expect(await recordPermanentProviderFailure("openai", "auth_failed", "clé absente")).toBe(
+      false,
+    );
+    expect(persistMock).not.toHaveBeenCalled();
+    expect(killSwitchWrites()).toHaveLength(0);
+    expect(alertMock).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur Claude allumé : un appel OpenAI réussi ne touche pas au compteur", async () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    mockState({ consecutive: 2 });
+    await clearProviderFailureStreak("openai");
+    expect(readDirectMock).not.toHaveBeenCalled();
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur éteint ou autre valeur que « true » : OpenAI reste critique", async () => {
+    mockState({ consecutive: QUOTA_HALT_THRESHOLD - 1 });
+    for (const v of ["", "false", "TRUE", "1"]) {
+      vi.clearAllMocks();
+      persistMock.mockResolvedValue(undefined);
+      alertMock.mockResolvedValue(undefined);
+      mockState({ consecutive: QUOTA_HALT_THRESHOLD - 1 });
+      vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", v);
+      expect(await recordPermanentProviderFailure("openai", "quota_exhausted", "x")).toBe(true);
+    }
+  });
+
+  it("interrupteur allumé : Claude toutes clés épuisées arrête toujours (inchangé)", async () => {
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    mockState({ consecutive: 0 });
+    readDirectMock.mockImplementation(async (key: string) =>
+      key === "kill_switch"
+        ? { active: false }
+        : {
+            anthropic: {
+              consecutive: QUOTA_HALT_THRESHOLD - 1,
+              code: "quota_exhausted",
+              firstAt: "x",
+              lastAt: "x",
+              lastMessage: "",
+            },
+          },
+    );
+    expect(
+      await recordPermanentProviderFailure("anthropic", "quota_exhausted", "tout", {
+        toutesEpuisees: true,
+      }),
+    ).toBe(true);
+    expect(killSwitchWrites()).toHaveLength(1);
   });
 });

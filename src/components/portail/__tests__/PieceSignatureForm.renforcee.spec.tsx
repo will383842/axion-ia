@@ -189,6 +189,7 @@ describe("signature renforcée — l'écran", () => {
     fireEvent.click(bouton());
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/pas valide/));
     expect(signerAction).toHaveBeenCalledTimes(1);
-    expect(bouton().disabled).toBe(false);
+    // L'alerte s'affiche avant la fin de la transition : le bouton repasse à « Signer devis » juste après.
+    await waitFor(() => expect(bouton().disabled).toBe(false));
   });
 });

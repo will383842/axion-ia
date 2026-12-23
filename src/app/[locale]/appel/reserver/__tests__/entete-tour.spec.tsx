@@ -15,6 +15,11 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"] } }));
 vi.mock("../actions", () => ({ soumettreLaReservation: vi.fn() }));
+// Refonte 2027 : interrupteur éteint dans ce test (l'aperçu admin lit la session, hors sujet ici).
+vi.mock("@/lib/refonte/choix", () => ({
+  pageNouvelle: async () => false,
+  avecApercu: (_id: string, meta: unknown) => meta,
+}));
 vi.mock("@/server/calendly/alertes-reservation", () => ({ signalerRepliPermanent: vi.fn() }));
 vi.mock("@/server/calendly/availability", () => ({
   resoudreEventTypePourReservation: vi.fn(async () => ({ dureeMinutes: 30, questions: [] })),
@@ -28,6 +33,7 @@ vi.mock("@/server/calendly/formulaire-reservation", async (importOriginal) => ({
   creneauExploitable: () => true,
 }));
 vi.mock("@/server/calendly/choix-rendez-vous", () => ({
+  PARAMS_SUIVI_CALENDLY: ["utm_source", "utm_medium", "utm_campaign", "utm_content"],
   PARAM_DEPUIS: "depuis",
   PARAM_RDV: "rdv",
   avecUtmContent: (url: string) => url,

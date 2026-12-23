@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LATTES_COPY: VilleCopy = {
   pitchFr:
-    "Lattes (34), commune de 17 351 habitants dans l'agglomération de Montpellier sud, entre ville et lagune. Son économie repose sur un tissu de TPE et PME du commerce (zone Boirargues), de la restauration, des services aux entreprises, de la santé, du sport et des activités liées à la zone lagunaire. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lattes (34), commune de 17 351 habitants dans l'agglomération de Montpellier sud, entre ville et lagune. Son économie repose sur un tissu de TPE et PME du commerce (zone Boirargues), de la restauration, des services aux entreprises, de la santé, du sport et des activités liées à la zone lagunaire. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Lattes (34), commune de 17 351 habitants dans l'agglomération de Montpellier sud, entre ville et lagune. Son économie repose sur un tissu de TPE et PME du commerce (zone Boirargues), de la restauration, des services aux entreprises, de la santé, du sport et des activités liées à la zone lagunaire. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lattes (34), commune de 17 351 habitants dans l'agglomération de Montpellier sud, entre ville et lagune. Son économie repose sur un tissu de TPE et PME du commerce (zone Boirargues), de la restauration, des services aux entreprises, de la santé, du sport et des activités liées à la zone lagunaire. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lattes (34). Nous accompagnons TPE et PME de l'agglo Montpellier sud : enseignes commerciales, restaurateurs, prestataires de services, professions libérales et entreprises de la zone Boirargues. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lattes (34). Nous accompagnons TPE et PME de l'agglo Montpellier sud : enseignes commerciales, restaurateurs, prestataires de services, professions libérales et entreprises de la zone Boirargues. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lattes (34). Nous accompagnons TPE et PME de l'agglo Montpellier sud : enseignes commerciales, restaurateurs, prestataires de services, professions libérales et entreprises de la zone Boirargues. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lattes (34). Nous accompagnons TPE et PME de l'agglo Montpellier sud : enseignes commerciales, restaurateurs, prestataires de services, professions libérales et entreprises de la zone Boirargues. Audit sur place sur mesure.",
   ecosystemFr:
     "Lattes est une commune de la première couronne sud de Montpellier, entre urbanisme dynamique et lagune du Méjean. Son économie repose sur la zone commerciale de Boirargues (grande distribution, enseignes nationales), la restauration, les services aux entreprises, les professions libérales, la santé et le sport. Site archéologique de Lattara (musée Henri Prades). Tramway T3 vers Montpellier.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LATTES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lattes près de Montpellier ?",
-      a: "Oui, Axion-IA intervient à Lattes et dans toute l'agglomération de Montpellier. Consultants accessibles via la gare TGV Montpellier-Saint-Roch (15 min) et l'aéroport Montpellier-Méditerranée (10 min). Tramway T3 direct.",
+      q: "Axion-IA.com intervient-il à Lattes près de Montpellier ?",
+      a: "Oui, Axion-IA.com intervient à Lattes et dans toute l'agglomération de Montpellier. Tramway T3 direct.",
     },
     {
       q: "Tarifs audit IA à Lattes  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const LATTES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Lattes ?",
-      a: "Nos consultants interviennent sur site à Lattes et dans l'agglo Montpellier. Déplacement direct dans votre entreprise. Tramway T3 direct, gare TGV Montpellier à 15 min, aéroport Montpellier-Méditerranée à 10 min.",
+      a: "Nos consultants interviennent sur site à Lattes et dans l'agglo Montpellier. Déplacement direct dans votre entreprise.",
     },
   ],
 };

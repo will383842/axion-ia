@@ -1,5 +1,7 @@
 # Système de design de la console d'administration
 
+> **Charte (2026-12-05)** : [`docs/charte/CHARTE-AXION-IA-COM.md`](charte/CHARTE-AXION-IA-COM.md) fait foi pour les couleurs et le nom « Axion-IA.com » ; ce document en est la déclinaison sobre pour la console (§ 13.8 de la charte).
+
 > Mesuré le **2026-09-06** sur `main`. Les chiffres de ce document sont vérifiables
 > par les commandes données en annexe — s'ils ne tombent plus juste, c'est le
 > document qu'il faut corriger, pas la commande.

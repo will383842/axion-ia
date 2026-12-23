@@ -12,6 +12,7 @@ import {
   writeAnalyticsConsent,
 } from "../CookieConsent";
 import { Clarity } from "../Clarity";
+import { HeadManagerContext } from "next/dist/client/../shared/lib/head-manager-context.shared-runtime";
 
 vi.mock("next-intl", () => ({ useLocale: () => "fr" }));
 // Le chemin courant, pilotable par test : null = hors App Router, comme avant.
@@ -22,7 +23,7 @@ vi.mock("@/i18n/navigation", () => ({
     <a href={href}>{children}</a>
   ),
 }));
-vi.mock("@/env", () => ({ env: { NEXT_PUBLIC_CLARITY_PROJECT_ID: "test-project" } }));
+// Clarity lit `process.env.NEXT_PUBLIC_*` directement (plus de `@/env` : zod hors du socle client).
 vi.mock("next/script", () => ({
   default: ({ id }: { id: string }) => <script data-testid={id} />,
 }));
@@ -42,12 +43,14 @@ function readCookieRaw(): string | null {
 const banner = () => screen.queryByRole("dialog");
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_CLARITY_PROJECT_ID", "test-project");
   window.localStorage.clear();
   clearCookie();
   __resetConsentSnapshotForTests();
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -79,6 +82,17 @@ describe("<CookieConsent> — rendu SSR et vie avant l'hydratation (lot LCP 2026
     expect(html).toContain('id="cookie-consent-banner"');
     expect(html).toContain("<script>");
     expect(html).toContain(ANALYTICS_CONSENT_KEY);
+  });
+
+  it("🔴 sur la console (CSP stricte), le script en ligne porte le nonce de la requête", () => {
+    // Sans nonce, Chromium refuse ce script à chaque page de la console (erreur CSP en
+    // console, bandeau mort avant hydratation). Le nonce vient du contexte de Next.
+    const html = renderToString(
+      <HeadManagerContext.Provider value={{ nonce: "NONCE-DE-TEST" } as never}>
+        <CookieConsent />
+      </HeadManagerContext.Provider>,
+    );
+    expect(html).toMatch(/<script nonce="NONCE-DE-TEST"[^>]*>/);
   });
 
   it("🔴 « Accepter » AVANT l'hydratation persiste (localStorage + cookie) et ferme le bandeau", () => {
@@ -440,15 +454,43 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
     expect(versLaRoute()).toEqual([
-      { url: ROUTE, corps: { utm_source: "linkedin", utm_campaign: "tour", utm_term: "ia" } },
+      {
+        url: ROUTE,
+        corps: { utm_source: "linkedin", utm_campaign: "tour", utm_term: "ia", pa: "/fr/appel" },
+      },
     ]);
   });
 
-  it("« Accepter » sans utm_* dans l'adresse n'appelle pas la route", async () => {
-    adresse("/fr/a-propos");
+  it("« Accepter » sans utm_* : n'envoie que la page d'arrivée (pa), jamais la requête de l'adresse", async () => {
+    adresse("/fr/a-propos?q=secret");
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(versLaRoute()).toEqual([{ url: ROUTE, corps: { pa: "/fr/a-propos" } }]);
+  });
+
+  it("rh : l'HÔTE du référent seul, jamais son adresse entière", async () => {
+    adresse("/fr/a-propos");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "https://www.google.com/search?q=mon-nom#x",
+    });
+    try {
+      render(<CookieConsent />);
+      await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+      expect(versLaRoute()).toEqual([
+        { url: ROUTE, corps: { pa: "/fr/a-propos", rh: "www.google.com" } },
+      ]);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).referrer;
+    }
+  });
+
+  it("refus : aucun champ n'est envoyé (ni pa ni rh), seulement l'effacement", async () => {
+    adresse("/fr/a-propos");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Refuser" }).click());
     expect(versLaRoute()).toHaveLength(0);
+    expect(appels.filter((a) => a.methode === "DELETE").every((a) => a.corps === null)).toBe(true);
   });
 
   it("AVANT l'hydratation, le script en ligne envoie après « Accepter », efface après « Refuser »", () => {
@@ -463,7 +505,9 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     clearCookie();
     hote = monterAvantHydratation();
     (hote.querySelector('[data-consent="accepted"]') as HTMLButtonElement).click();
-    expect(versLaRoute()).toEqual([{ url: ROUTE, corps: { utm_source: "google" } }]);
+    expect(versLaRoute()).toEqual([
+      { url: ROUTE, corps: { utm_source: "google", pa: "/fr/appel" } },
+    ]);
   });
 
   it("script en ligne puis React sur le même clic : un seul envoi", () => {
@@ -475,8 +519,61 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     expect(versLaRoute()).toHaveLength(1);
   });
 
-  it("le bandeau annonce la mesure de la provenance des campagnes", () => {
+  it("le bandeau annonce la mesure de votre provenance (page, canal, campagne)", () => {
     render(<CookieConsent />);
-    expect(banner()?.textContent).toMatch(/mesure de la provenance des campagnes/);
+    const texte = banner()?.textContent ?? "";
+    expect(texte).toMatch(/mesure de votre provenance \(page, canal, campagne\)/);
+    // C7d : sans Meta, le premier niveau d'information nomme toujours l'éditeur et le transfert.
+    expect(texte).toMatch(/Microsoft Clarity/);
+    expect(texte).toMatch(/UE → États-Unis/);
+  });
+});
+
+describe("<CookieConsent> — « Personnaliser » : choix par finalité", () => {
+  it("🛑 cases « Mesure » et « Provenance » décochées par défaut ; Valider sans rien toucher = refus, aucun envoi", async () => {
+    const f = vi.fn(async (..._args: unknown[]) => new Response(null));
+    vi.stubGlobal("fetch", f);
+    window.history.replaceState({}, "", "/fr?utm_source=x");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
+    expect((screen.getByLabelText(/Mesure/) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText(/Provenance/) as HTMLInputElement).checked).toBe(false);
+    await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
+    expect(readAnalyticsConsent()).toBe("declined");
+    expect(
+      f.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "POST"),
+    ).toHaveLength(0);
+    vi.unstubAllGlobals();
+  });
+
+  it("mesure acceptée, provenance refusée : accepté, aucun envoi, refus mémorisé, cookie de provenance effacé", async () => {
+    const f = vi.fn(async (..._args: unknown[]) => new Response(null));
+    vi.stubGlobal("fetch", f);
+    window.history.replaceState({}, "", "/fr?utm_source=x");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
+    await act(async () => screen.getByLabelText(/Mesure/).click());
+    await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBe("1");
+    const methodes = f.mock.calls.map(([, init]) => (init as RequestInit | undefined)?.method);
+    expect(methodes).not.toContain("POST");
+    expect(methodes).toContain("DELETE");
+    vi.unstubAllGlobals();
+  });
+
+  it("« Accepter » et « Refuser » restent inchangés", async () => {
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBeNull();
+  });
+
+  it("🛑 un « Accepter » global efface le refus de provenance mémorisé", async () => {
+    window.localStorage.setItem("axion-cookie-provenance-refusee-v1", "1");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBeNull();
   });
 });

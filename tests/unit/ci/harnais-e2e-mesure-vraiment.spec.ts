@@ -67,10 +67,13 @@ function indexDe(bloc: string[], motif: RegExp): number {
 
 const CI = lignesEffectives(".github/workflows/ci.yml");
 const GATE_B = blocDuJob(CI, "gate-b");
+// 2026-12-10 (audit débit C1) : le build vit dans « Gate B · build » ; les tranches le restaurent.
+const GATE_B_BUILD = blocDuJob(CI, "gate-b-build");
 
 // Ancres SYNTAXIQUES — une clé `uses:` / `run:`, jamais une chaîne nue.
 const ETAPE_BUILD = /^\s+run:\s+pnpm exec next build\b/;
 const ETAPE_DESTRUCTRICE = /^\s+uses:\s+andresz1\/size-limit-action@/;
+const RESTAURATION_ZSTD = /^\s+tar -I zstd -xf next-build\.tar\.zst\s*$/;
 const ETAPE_PLAYWRIGHT = /^\s+run:\s+pnpm test:e2e\b/;
 // `ETAPE_LIGHTHOUSE` a été retirée avec le step qu'elle repérait
 // (`pnpm lhci:autorun`, sorti de gate-b le 2026-08-24 — il mesurait le runner).
@@ -118,11 +121,24 @@ describe("harnais E2E de Gate B — il doit mesurer quelque chose", () => {
   });
 
   it("assère l'existence de `.next/BUILD_ID` entre le build et Playwright", () => {
-    const build = indexDe(GATE_B, ETAPE_BUILD);
+    // Dans « Gate B · build » : la garde suit le build.
+    const build = indexDe(GATE_B_BUILD, ETAPE_BUILD);
+    const assertionBuild = indexDe(GATE_B_BUILD, ASSERTION_BUILD_ID);
+    expect(build, "l'étape `Build` a disparu de gate-b-build").toBeGreaterThanOrEqual(0);
+    expect(
+      assertionBuild,
+      "« Gate B · build » ne vérifie plus que `.next/BUILD_ID` existe avant d'archiver.",
+    ).toBeGreaterThan(build);
+
+    // Dans chaque tranche : la restauration, puis la garde, AVANT la suite qu'elle protège.
+    const restaure = indexDe(GATE_B, RESTAURATION_ZSTD);
     const assertion = indexDe(GATE_B, ASSERTION_BUILD_ID);
     const playwright = indexDe(GATE_B, ETAPE_PLAYWRIGHT);
-
-    expect(build, "l'étape `Build` a disparu de gate-b").toBeGreaterThanOrEqual(0);
+    expect(restaure, "la restauration de `.next` a disparu des tranches").toBeGreaterThanOrEqual(0);
+    expect(
+      indexDe(GATE_B, ETAPE_BUILD),
+      "une tranche refait `next build` : le build unique n'a plus de sens",
+    ).toBe(-1);
     expect(
       assertion,
       "Aucune étape ne vérifie que `.next/BUILD_ID` existe encore. Sans elle, la " +
@@ -130,7 +146,9 @@ describe("harnais E2E de Gate B — il doit mesurer quelque chose", () => {
         "loin, sous la forme de 209 tests rouges qu'on attribue alors à des bugs d'UI.",
     ).toBeGreaterThanOrEqual(0);
 
-    expect(assertion, "la garde doit venir APRÈS le build").toBeGreaterThan(build);
+    expect(assertion, "la garde doit venir APRÈS la restauration du build").toBeGreaterThan(
+      restaure,
+    );
     expect(assertion, "la garde doit venir AVANT la suite qu'elle protège").toBeLessThan(
       playwright,
     );

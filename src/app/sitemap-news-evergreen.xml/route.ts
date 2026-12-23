@@ -12,8 +12,9 @@
 // long-tail) couvrant les actus `tier_1_indexable` publiées dans les ~90 derniers
 // jours. Il prolonge la fenêtre de découverte bien au-delà des 48h de Google News
 // sans jamais dupliquer/contredire le sitemap-news (namespaces + finalités
-// distincts). Passé 90 jours, l'actu reste LIVE + indexable (pas de noindex) ;
-// elle n'est simplement plus annoncée ici (crawl-budget concentré sur le récent).
+// distincts). Passé 90 jours, le worker archive l'actu (tier-3) et la page rend
+// une « pierre tombale » en 200 + `noindex, nofollow` : elle n'est plus annoncée ici non
+// plus (crawl-budget concentré sur le récent).
 //
 // Route Handler XML brut (la convention Next 16 `MetadataRoute.Sitemap` reste
 // utilisable ici, mais on reste homogène avec les autres sub-sitemaps custom DB-
@@ -28,7 +29,13 @@
 // Fail-soft + stub-safe (ADR 0026) : `<urlset>` vide valide si DB absente / build
 // stub (le garde `stub.invalid` retourne [] avant même le call Prisma).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 
@@ -37,7 +44,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
 // Fenêtre evergreen : ~90 jours (bien au-delà des 48h Google News). Au-delà,
-// l'actu reste indexable mais sort de ce sitemap (crawl-budget concentré).
+// l'actu est archivée (page « retirée » en noindex) et sort de ce sitemap.
 const EVERGREEN_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
 
 // Cap défensif (best-practice ≤ 1000 URLs/sub-sitemap, cohérent avec les autres
@@ -46,8 +53,7 @@ const MAX_URLS = 1000;
 
 interface Row {
   publishedAt: Date | null;
-  updatedAt: Date;
-  translations: Array<{ slug: string }>;
+  translations: Array<{ slug: string; updatedAt: Date }>;
 }
 
 async function fetchRecentNews(): Promise<Row[]> {
@@ -63,15 +69,16 @@ async function fetchRecentNews(): Promise<Row[]> {
       },
       select: {
         publishedAt: true,
-        updatedAt: true,
-        translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+        translations: { where: { locale: "fr" }, select: { slug: true, updatedAt: true }, take: 1 },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) / hoquet DB — fail-soft XML vide valide.
-    return [];
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
+    // et l'index (qui appelle la même fonction) répond 503 lui aussi.
+    throw new SitemapDbIndisponibleError("news-evergreen");
   }
 }
 
@@ -89,15 +96,24 @@ export async function listEvergreenNewsEntries(): Promise<Array<{ loc: string; l
     const t = row.translations[0];
     if (!t?.slug) continue;
     const loc = escapeXml(`${SITE_URL}/fr/actualites/${t.slug}`);
-    // lastmod = updatedAt (fraîcheur réelle), fallback publishedAt.
-    const lastmod = (row.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
+    // lastmod = updatedAt de la traduction (même date que la page et son JSON-LD), fallback publishedAt.
+    const lastmod = (t.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
     entries.push({ loc, lastmod });
   }
   return entries;
 }
 
-export async function GET(): Promise<Response> {
-  const entries = await listEvergreenNewsEntries();
+export async function GET(req?: Request): Promise<Response> {
+  let entries: Awaited<ReturnType<typeof listEvergreenNewsEntries>>;
+  try {
+    entries = await listEvergreenNewsEntries();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-news-evergreen] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
   const urlBlocks = entries.map(
     ({ loc, lastmod }) =>
       `  <url>
@@ -114,10 +130,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

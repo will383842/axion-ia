@@ -108,7 +108,10 @@ export function PreavisSousTraitantsEmail({
         visioconférence Google Meet, le son peut être enregistré. Il est transcrit, et un compte
         rendu est rédigé, par <strong>OpenAI, LLC</strong> (États-Unis, clauses contractuelles
         types), sous-traitant déjà listé sur notre{" "}
-        <Link href={URL_SOUS_PROCESSEURS} style={{ color: emailStyles.COLORS.accent }}>
+        <Link
+          href={URL_SOUS_PROCESSEURS}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
           page des sous-traitants
         </Link>
         .

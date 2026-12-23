@@ -22,37 +22,37 @@ import type { VilleCopy } from "./types";
 
 export const LIMOGES_COPY: VilleCopy = {
   pitchFr:
-    "Limoges réunit le siège mondial de Legrand (CAC 40), la capitale mondiale de la porcelaine (Bernardaud, Haviland, Royal Limoges — IGP protégée), ESTER Technopole et l'université ENSIL-ENSCI. Axion-IA y intervient sur site, des TPE limougeaudes aux grands groupes industriels et à la direction IA de Legrand.",
+    "Limoges réunit le siège mondial de Legrand (CAC 40), la capitale mondiale de la porcelaine (Bernardaud, Haviland, Royal Limoges — IGP protégée), ESTER Technopole et l'université ENSIL-ENSCI. Axion-IA.com peut y intervenir sur site, des TPE limougeaudes aux PME industrielles.",
   pitchEn:
-    "Limoges hosts the global HQ of Legrand (CAC 40), the world capital of porcelain (Bernardaud, Haviland, Royal Limoges — protected GI), ESTER Technopole and ENSIL-ENSCI engineering school. Axion-IA delivers on site, from Limoges micro-businesses to large industrial groups and Legrand AI leadership.",
+    "Limoges hosts the global HQ of Legrand (CAC 40), the world capital of porcelain (Bernardaud, Haviland, Royal Limoges — protected GI), ESTER Technopole and ENSIL-ENSCI engineering school. Axion-IA.com delivers on site, from Limoges micro-businesses to industrial SMEs.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Limoges : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Du Sur place adapté aux TPE artisanales au Stratégique ETI pour les grandes directions de Legrand ou les manufactures de porcelaine.",
-      en: "Operational AI audit in Limoges: we map what can be automated at your company and quantify the ROI. From Sur place suited to artisan micro-firms to Mid-cap Strategic for large Legrand divisions or porcelain manufacturers.",
+      fr: "Audit IA opérationnel à Limoges : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux, audit ciblé (un service) ou audit stratégique (plusieurs services), des TPE artisanales aux manufactures de porcelaine.",
+      en: "Operational AI audit in Limoges: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from artisan micro-firms to porcelain manufacturers.",
     },
     interventions: {
       fr: "Interventions IA à Limoges : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
       en: "AI sessions in Limoges: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Limoges : on déploie l'IA dans vos outils existants (CRM, ERP, MES, systèmes de production) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Limoges: we deploy AI into your existing tools (CRM, ERP, MES, production systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Limoges : on déploie l'IA dans vos outils existants (CRM, ERP, MES, systèmes de production) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Limoges: we deploy AI into your existing tools (CRM, ERP, MES, production systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel IA à Limoges : coaching 1-to-1 sur mesure pour dirigeants, cadres et experts (manufactures, industrie électrique, céramique technique, conseil). Progressez à votre rythme, sur vos vrais enjeux.",
       en: "Individual AI coaching in Limoges: bespoke 1-to-1 for executives, managers and experts (manufacturers, electrical industry, technical ceramics, consulting). Progress at your pace, on your real challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI de la Haute-Vienne — site vitrine premium pour manufactures de porcelaine IGP (Bernardaud, Haviland, Royal Limoges) et négoce, espace client B2B pour fournisseurs industrie électrique (Legrand) et céramique technique, dashboard métier connecté à votre CRM/ERP/MES. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Haute-Vienne SMEs and mid-caps — premium showcase site for GI porcelain manufacturers (Bernardaud, Haviland, Royal Limoges) and traders, B2B client portal for electrical industry (Legrand) and technical ceramics suppliers, business dashboard connected to your CRM/ERP/MES. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME de la Haute-Vienne — site vitrine pour manufactures de porcelaine IGP et négoce, espace client B2B pour fournisseurs industrie électrique (Legrand) et céramique technique, dashboard métier connecté à votre CRM/ERP/MES. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Haute-Vienne SMEs — showcase site for GI porcelain manufacturers (Bernardaud, Haviland, Royal Limoges) and traders, B2B client portal for electrical industry (Legrand) and technical ceramics suppliers, business dashboard connected to your CRM/ERP/MES. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limoges (87) sur site — centre-ville, ESTER Technopole, zones industrielles et communes du bassin (Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne). Nous accompagnons les TPE, PME, ETI et grandes entreprises limougeaudes (industrie électrique, porcelaine, céramique, agroalimentaire, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Limoges (87) dans vos locaux — centre-ville, ESTER Technopole, zones industrielles et communes du bassin (Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne). Nous accompagnons les entreprises limougeaudes (industrie électrique, porcelaine, céramique, agroalimentaire, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Limoges (87) on site — city centre, ESTER Technopole, industrial zones and basin communes (Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne). We support Limoges micro-businesses, SMEs, mid-caps and large enterprises (electrical industry, porcelain, ceramics, agri-food, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Limoges (87) at your premises — city centre, ESTER Technopole, industrial zones and basin communes (Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne). We support Limoges micro-businesses and SMEs (electrical industry, porcelain, ceramics, agri-food, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "porcelaine, cuir & santé",
 
@@ -78,11 +78,11 @@ export const LIMOGES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Limoges ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise). Aucun supplément géographique : le tarif est identique à Limoges et partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
     },
     {
       q: "Avez-vous des cas clients à Limoges ou en Haute-Vienne ?",
-      a: "Oui. Nos références incluent des entreprises industrielles, des PME de services et des manufactures artisanales du bassin limougeaud. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par secteur.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Limoges pour une mission IA ?",
@@ -90,11 +90,11 @@ export const LIMOGES_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes du bassin (Couzeix, Panazol, Isle, Condat-sur-Vienne) ?",
-      a: "Oui. Le bassin limougeaud entier est notre zone d'intervention : Couzeix, Panazol, Le Palais-sur-Vienne, Isle, Condat-sur-Vienne, Aixe-sur-Vienne et les autres communes environnantes. Aucun supplément de zone.",
+      a: "Oui. Le bassin limougeaud entier est notre zone d'intervention : Couzeix, Panazol, Le Palais-sur-Vienne, Isle, Condat-sur-Vienne, Aixe-sur-Vienne et les autres communes environnantes.",
     },
     {
       q: "Travaillez-vous avec les entreprises du pôle ESTER Technopole ?",
-      a: "Oui. Nous accompagnons les TPE, PME et ETI implantées à ESTER Technopole — céramique technique, électronique, sciences du vivant — ainsi que les startups de la French Tech Limoges souhaitant passer du POC IA à un déploiement opérationnel.",
+      a: "Oui. Nous accompagnons les entreprises implantées à ESTER Technopole — céramique technique, électronique, sciences du vivant — ainsi que les startups de la French Tech Limoges souhaitant passer du POC IA à un déploiement opérationnel.",
     },
     {
       q: "Pouvez-vous accompagner une manufacture de porcelaine ou un artisan céramiste ?",
@@ -107,20 +107,20 @@ export const LIMOGES_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise limougeaude et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales de la porcelaine aux directions IA du siège Legrand en passant par les PME d'ESTER Technopole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise limougeaude et chiffre le retour sur investissement à 12-24 mois. L'audit s'obtient sur devis, que l'on soit une TPE artisanale de la porcelaine, une PME d'ESTER Technopole, une association ou une collectivité limougeaude.",
         whyHere: [
           "Limoges concentre un écosystème industriel rare en France : siège mondial Legrand (CAC 40), capitale mondiale de la porcelaine IGP, pôle céramique technique ESTER — des cas d'usage IA opérationnels spécifiques que nos consultants maîtrisent.",
-          "Tissu B2B sectorisé sur-représenté chez nos clients : industrie électrique et domotique (Legrand et sous-traitants), manufactures porcelaine (Bernardaud, Haviland, Royal Limoges), céramique technique (ESTER), agroalimentaire (Madrange, filières Limousin).",
+          "Tissu B2B sectorisé dense : industrie électrique et domotique (Legrand et sous-traitants), manufactures porcelaine (Bernardaud, Haviland, Royal Limoges), céramique technique (ESTER), agroalimentaire (Madrange, filières Limousin).",
           "Nos consultants se déplacent sur l'ensemble du bassin limougeaud : centre-ville, ESTER Technopole, zones industrielles Magré et Romanet, Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction ou vos responsables de manufacture, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI industrielles limougeaudes avec des workflows complexes (Legrand, Texelis, manufactures porcelaine).",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les entreprises industrielles limougeaudes avec des workflows complexes (Legrand, Texelis, manufactures porcelaine).",
           },
           {
             step: "Kick-off sur site",
@@ -146,13 +146,13 @@ export const LIMOGES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans céramistes, manufactures familiales et petits cabinets limougeauds jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME d'ESTER Technopole, éditeurs logiciels (3iL), entreprises de services et manufactures de porcelaine de quelques dizaines à 250 collaborateurs.",
           },
@@ -171,12 +171,12 @@ export const LIMOGES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Limoges ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Limoges ?",
+            a: "Un atelier de porcelaine, un fabricant de matériel électrique et un éleveur sous label n'ont pas les mêmes tâches à faire analyser. La durée suit donc votre activité et le nombre de processus retenus. Nous la calons avec vous dès le brief de cadrage initial, avant que l'audit ne commence.",
           },
           {
-            q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle à Limoges ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi de production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle à Limoges ?",
+            a: "Il faut d'abord regarder comment vous travaillez : contrôle des pièces, suivi de production, réponses aux appels d'offres, factures fournisseurs. Le livrable réunit ensuite les tâches à automatiser, une estimation du gain pour chacune et un ordre des priorités. Avant cette étape, nous n'annonçons aucun retour sur investissement.",
           },
           {
             q: "Mes données industrielles ou de manufacture restent-elles confidentielles ?",
@@ -188,7 +188,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi pour les sous-traitants de Legrand ou des manufactures de porcelaine ?",
-            a: "Oui. Nous accompagnons toutes les tailles, des sous-traitants TPE aux ETI de la filière électrique et céramique. L'audit est calibré selon votre taille et votre secteur, avec des cas d'usage ancrés dans la réalité limougeaude.",
+            a: "Oui. Nous accompagnons toutes les tailles, des sous-traitants TPE aux PME de la filière électrique et céramique. L'audit est calibré selon votre taille et votre secteur, avec des cas d'usage ancrés dans la réalité limougeaude.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -199,20 +199,20 @@ export const LIMOGES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Limoges business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from artisan porcelain micro-firms to large Legrand AI divisions and ESTER Technopole SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Limoges business and quantifies the 12-24 month return on investment. The audit is available on quote, whether you are an artisan porcelain micro-firm, an ESTER Technopole SME, an association or a Limoges local authority.",
         whyHere: [
           "Limoges hosts a rare industrial ecosystem in France: Legrand global HQ (CAC 40), world capital of protected GI porcelain, ESTER technical ceramics hub — specific operational AI use cases our consultants master.",
           "Limoges B2B fabric over-represented in our cases: electrical and smart-building industry (Legrand and sub-contractors), porcelain manufacturers (Bernardaud, Haviland, Royal Limoges), technical ceramics (ESTER), agri-food (Madrange, Limousin supply chains).",
           "Our consultants travel across the full Limoges basin: city centre, ESTER Technopole, Magré and Romanet industrial zones, Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne.",
           "Read-outs always in person: ideation workshops at your Limoges offices, deliverable walk-through with your leadership or manufacture managers, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Limoges industrial mid-caps with complex workflows (Legrand, Texelis, porcelain manufacturers).",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Limoges industrial companies with complex workflows (Legrand, Texelis, porcelain manufacturers).",
           },
           {
             step: "On-site kick-off",
@@ -238,13 +238,13 @@ export const LIMOGES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Limoges freelancers, artisan ceramicists, family manufacturers and small practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for ESTER Technopole SMEs, software publishers (3iL), service firms and porcelain manufacturers from a few dozen to 250 staff.",
           },
@@ -263,12 +263,12 @@ export const LIMOGES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Limoges?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Limoges?",
+            a: "A porcelain workshop, an electrical equipment maker and a quality-label livestock farmer do not have the same tasks to analyse. The duration therefore follows your activity and the number of processes selected. We agree on it with you at the initial framing brief, before the audit starts.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Limoges?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Limoges?",
+            a: "We first need to look at how you work: quality reports, production tracking, tender responses, supplier invoices. The deliverable then brings together the tasks to automate, an estimate of the gain for each and an order of priorities. Before that stage, we announce no return on investment.",
           },
           {
             q: "Does my industrial or manufacturing data stay confidential?",
@@ -280,7 +280,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Do you cover Legrand sub-contractors or porcelain manufacturers?",
-            a: "Yes. We support all sizes, from sub-contractor micro-firms to mid-caps in the electrical and ceramics supply chain. The audit is calibrated to your size and sector, with use cases grounded in Limoges industrial reality.",
+            a: "Yes. We support all sizes, from sub-contractor micro-firms to SMEs in the electrical and ceramics supply chain. The audit is calibrated to your size and sector, with use cases grounded in Limoges industrial reality.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -294,13 +294,13 @@ export const LIMOGES_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Limoges se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en usine, en manufacture, au bureau ou en clientèle.",
+        hero: "Les interventions IA Axion-IA.com à Limoges se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en usine, en manufacture, au bureau ou en clientèle.",
         whyHere: [
           "Limoges est un terrain d'intervention singulier : industrie électrique Legrand, manufactures de porcelaine, céramique technique ESTER et PME de services constituent des publics avec des attentes très concrètes en matière d'outils IA opérationnels.",
           "Tous les sites et communes du bassin couverts en présentiel : centre-ville, ESTER Technopole, zones industrielles Magré et Romanet, Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne.",
           "Le format collectif (1 journée) est calibré pour les structures limougeaudes de quelques personnes à une centaine de collaborateurs, en particulier les PME technologiques d'ESTER et les manufactures de porcelaine familiales.",
           "Le format Conférence convient aux plénières d'entreprise limogeaudes (salles Legrand, amphithéâtres Université de Limoges, espaces ESTER).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des directions de Legrand.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des directions de Legrand.",
           "Vocabulaire ajusté à votre secteur dominant : industrie électrique, porcelaine/céramique, agroalimentaire, santé/recherche, numérique. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -358,7 +358,7 @@ export const LIMOGES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Limoges ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Limoges ?",
             a: "Cela dépend du format choisi. Le format collectif se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -367,7 +367,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur porcelaine ou industrie électrique ?",
@@ -379,20 +379,20 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur limougeaud — industrie électrique, porcelaine, agroalimentaire, numérique, santé — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Limoges come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on the factory floor, in the porcelain workshop, at the office or with clients.",
+        hero: "Axion-IA.com's AI sessions in Limoges come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on the factory floor, in the porcelain workshop, at the office or with clients.",
         whyHere: [
           "Limoges is a unique engagement ground: Legrand electrical industry, porcelain manufacturers, ESTER technical ceramics and services SMEs form audiences with very concrete expectations around operational AI tools.",
           "All sites and basin communes covered in person: city centre, ESTER Technopole, Magré and Romanet industrial zones, Couzeix, Panazol, Isle, Condat-sur-Vienne, Aixe-sur-Vienne.",
           "The one-day format is calibrated for Limoges structures from a few people to about a hundred staff, particularly ESTER technology SMEs and family porcelain manufacturers.",
           "The Talk format suits Limoges corporate plenaries (Legrand rooms, Université de Limoges amphitheatres, ESTER spaces).",
-          "The Executives format enables in-camera framing for industrial mid-cap executive committees and Legrand directorates.",
+          "The Executives format enables in-camera framing for industrial SME executive committees and Legrand directorates.",
           "Vocabulary adjusted to your dominant sector: electrical industry, porcelain/ceramics, agri-food, health/research, digital. No recycled generic session.",
         ],
         methodology: [
@@ -450,7 +450,7 @@ export const LIMOGES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Limoges take?",
+            q: "How long does an Axion-IA.com session in Limoges take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -459,7 +459,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the porcelain or electrical industry sector?",
@@ -471,7 +471,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -481,14 +481,14 @@ export const LIMOGES_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Limoges met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux limougeauds — centre-ville, ESTER Technopole, zones industrielles ou commune du bassin.",
+        hero: "L'implémentation IA Axion-IA.com à Limoges met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux limougeauds — centre-ville, ESTER Technopole, zones industrielles ou commune du bassin.",
         whyHere: [
-          "Limoges concentre une part de nos missions d'implémentation dans l'industrie électrique (Legrand et sous-traitants), la céramique technique (ESTER), les manufactures de porcelaine (Bernardaud, Haviland, Royal Limoges), l'agroalimentaire (Madrange) et les services numériques (3iL).",
+          "Limoges concentre une part des missions d'implémentation dans l'industrie électrique (Legrand et sous-traitants), la céramique technique (ESTER), les manufactures de porcelaine (Bernardaud, Haviland, Royal Limoges), l'agroalimentaire (Madrange) et les services numériques (3iL).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux limougeauds : alignement des équipes, accès aux données de production, validation des intégrations CRM/ERP/MES.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Limoges : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier de manufacture.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques limougeauds : ETI industrielles (automatisation rapports qualité, surveillance production Texelis, sous-traitants Legrand), manufactures porcelaine (génération catalogues, gestion clientèle internationale), PME d'ESTER (agents support, copilotes R&D), agroalimentaire (documentation réglementaire, contrôle qualité Madrange).",
+          "Cas typiques limougeauds : entreprises industrielles (automatisation rapports qualité, surveillance production Texelis, sous-traitants Legrand), manufactures porcelaine (génération catalogues, gestion clientèle internationale), PME d'ESTER (agents support, copilotes R&D), agroalimentaire (documentation réglementaire, contrôle qualité Madrange).",
         ],
         methodology: [
           {
@@ -535,17 +535,17 @@ export const LIMOGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes limougeauds : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie. Pertinent pour les directions Legrand.",
+              "Programmes annuels pour grands comptes limougeauds : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie. Pertinent pour les directions Legrand.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Limoges ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Limoges ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions limogeaudes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions limogeaudes. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -568,14 +568,14 @@ export const LIMOGES_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Limoges brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Limoges premises — city centre, ESTER Technopole, industrial zones or a basin commune.",
+        hero: "Axion-IA.com's AI implementation in Limoges brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Limoges premises — city centre, ESTER Technopole, industrial zones or a basin commune.",
         whyHere: [
           "Limoges hosts a share of our implementation missions in electrical industry (Legrand and sub-contractors), technical ceramics (ESTER), porcelain manufacturers (Bernardaud, Haviland, Royal Limoges), agri-food (Madrange) and digital services (3iL).",
           "Kick-off always happens in person at your Limoges premises: team alignment, access to production data, CRM/ERP/MES integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Limoges: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or manufacture workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Limoges cases: industrial mid-caps (quality report automation, Texelis production monitoring, Legrand sub-contractors), porcelain manufacturers (catalogue generation, international client management), ESTER SMEs (support agents, R&D copilots), agri-food (regulatory documentation, Madrange quality control).",
+          "Typical Limoges cases: industrial companies (quality report automation, Texelis production monitoring, Legrand sub-contractors), porcelain manufacturers (catalogue generation, international client management), ESTER SMEs (support agents, R&D copilots), agri-food (regulatory documentation, Madrange quality control).",
         ],
         methodology: [
           {
@@ -622,13 +622,13 @@ export const LIMOGES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Limoges large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode. Relevant for Legrand directorates.",
+              "Annual programs for Limoges large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode. Relevant for Legrand directorates.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Limoges take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Limoges take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -658,7 +658,7 @@ export const LIMOGES_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA à Limoges accompagne les dirigeants, cadres et experts en face-à-face sur leurs enjeux IA personnels. Format confidentiel et sur mesure — adapté aux managers de manufactures, cadres dirigeants de Legrand, responsables R&D d'ESTER ou entrepreneurs de la French Tech Limoges.",
+        hero: "Le coaching IA individuel Axion-IA.com à Limoges accompagne les dirigeants, cadres et experts en face-à-face sur leurs enjeux IA personnels. Format confidentiel et sur mesure — adapté aux managers de manufactures, cadres dirigeants de Legrand, responsables R&D d'ESTER ou entrepreneurs de la French Tech Limoges.",
         whyHere: [
           "Limoges réunit des profils de dirigeants atypiques — responsables de grandes manufactures patrimoniales, directeurs de filiales CAC 40, ingénieurs-chercheurs CNRS, entrepreneurs deeptech — pour lesquels un accompagnement individuel sur mesure est plus pertinent qu'une session collective.",
           "Le format 1-to-1 permet d'aborder des enjeux confidentiels : stratégie IA de manufacture, transformation digitale d'une filière patrimoniale (porcelaine), positionnement concurrentiel dans la filière électrique.",
@@ -738,7 +738,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             q: "Peut-on combiner coaching individuel et intervention collective pour mon équipe ?",
-            a: "Oui. Certains de nos clients limougeauds combinent une ou deux séances de coaching dirigeant pour cadrer la stratégie, puis une intervention collective pour déployer sur les équipes. Les deux formats sont compatibles et complémentaires.",
+            a: "Oui. Certains des dirigeants limougeauds combinent une ou deux séances de coaching dirigeant pour cadrer la stratégie, puis une intervention collective pour déployer sur les équipes. Les deux formats sont compatibles et complémentaires.",
           },
           {
             q: "Vos séances de coaching sont-elles éligibles aux fonds de formation ?",
@@ -749,7 +749,7 @@ export const LIMOGES_COPY: VilleCopy = {
           "Confidentialité totale garantie. Contenu 100 % sur mesure pour votre contexte limougeaud — aucun module générique recyclé. Aucun engagement de durée minimale imposé.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Limoges supports executives, managers and experts one-on-one on their personal AI challenges. Confidential and bespoke format — tailored to manufacture managers, Legrand executives, ESTER R&D managers or French Tech Limoges entrepreneurs.",
+        hero: "Axion-IA.com's individual AI coaching in Limoges supports executives, managers and experts one-on-one on their personal AI challenges. Confidential and bespoke format — tailored to manufacture managers, Legrand executives, ESTER R&D managers or French Tech Limoges entrepreneurs.",
         whyHere: [
           "Limoges brings together atypical executive profiles — managers of heritage manufacturers, CAC 40 subsidiary directors, CNRS researchers, deeptech entrepreneurs — for whom individual bespoke coaching is more relevant than a group session.",
           "The 1-to-1 format allows addressing confidential challenges: manufacture AI strategy, digital transformation of a heritage industry (porcelain), competitive positioning in the electrical supply chain.",
@@ -842,12 +842,12 @@ export const LIMOGES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Limoges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Limoges, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Limoges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Limoges, itérations à distance.",
         whyHere: [
           "Projets web & SaaS limougeauds : industrie électrique (siège mondial Legrand), porcelaine & arts de la table (Bernardaud, Haviland — IGP), ESTER Technopole, PME du Limousin.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Porcelaine & arts de la table : e-commerce premium multilingue, configurateur, storytelling de marque — un levier fort pour les maisons limougeaudes à l'export.",
+          "Porcelaine & arts de la table : e-commerce multilingue, configurateur, storytelling de marque — un levier fort pour les maisons limougeaudes à l'export.",
         ],
         methodology: [
           {
@@ -893,13 +893,13 @@ export const LIMOGES_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Plateforme SaaS / e-commerce IA-native",
             detail:
-              "Plateforme e-commerce premium, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
+              "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -908,8 +908,8 @@ export const LIMOGES_COPY: VilleCopy = {
             a: "Oui. On conçoit l'expérience complète à Limoges — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les arts de la table.",
           },
           {
-            q: "Vous gérez l'e-commerce premium et l'export multilingue ?",
-            a: "Oui : e-commerce premium multilingue, configurateur, recommandation, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour la porcelaine de Limoges à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
+            q: "Vous gérez l'e-commerce et l'export multilingue ?",
+            a: "Oui : e-commerce multilingue, configurateur, recommandation, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour la porcelaine de Limoges à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -928,12 +928,12 @@ export const LIMOGES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région limougeaude ou repris en interne.",
       },
       en: {
-        hero: "In Limoges, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Limoges kick-off, remote iterations.",
+        hero: "In Limoges, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Limoges kick-off, remote iterations.",
         whyHere: [
           "Limoges web & SaaS projects: electrical industry (Legrand world HQ), porcelain & tableware (Bernardaud, Haviland — PGI), ESTER Technopole, Limousin SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Porcelain & tableware: premium multilingual e-commerce, configurator, brand storytelling — a strong lever for Limoges houses at export.",
+          "Porcelain & tableware: multilingual e-commerce, configurator, brand storytelling — a strong lever for Limoges houses at export.",
         ],
         methodology: [
           {
@@ -979,13 +979,13 @@ export const LIMOGES_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS / e-commerce platform",
             detail:
-              "Premium e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
+              "e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -994,8 +994,8 @@ export const LIMOGES_COPY: VilleCopy = {
             a: "Yes. We design the full experience in Limoges — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for tableware.",
           },
           {
-            q: "Do you handle premium e-commerce and multilingual export?",
-            a: "Yes: premium multilingual e-commerce, configurator, recommendation, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Limoges porcelain internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
+            q: "Do you handle e-commerce and multilingual export?",
+            a: "Yes: multilingual e-commerce, configurator, recommendation, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Limoges porcelain internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",

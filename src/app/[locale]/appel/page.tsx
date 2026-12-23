@@ -3,12 +3,24 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import {
+  hotesDuSite,
+  pageOrigineDepuisReferer,
+  suiviOrigineActif,
+} from "@/server/calendly/page-origine";
 import { routing } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
+import { ROUTES } from "@/lib/routes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { buildProductMetadata, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildProductMetadata,
+  buildServiceJsonLd,
+  SITE_URL,
+} from "@/lib/seo";
 import { CalendlyInlineWidget } from "@/components/booking/CalendlyInlineWidget";
 import { reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
 import { CalendlyEventCapture } from "@/components/booking/CalendlyEventCapture";
@@ -41,6 +53,10 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
+import { partageCarte } from "@/lib/images/cartes";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -106,15 +122,25 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const choixDemande = lireChoixRendezVous((await searchParams)[PARAM_RDV]);
   if (choixDemande && !estUnChoixPublic(choixDemande)) {
     return {
-      title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA` },
+      title: { absolute: `${configDuChoix(choixDemande).nom} · réservation · Axion-IA.com` },
       robots: { index: false, follow: false },
     };
+  }
+  // Refonte 2027 : même adresse, même canonique ; porte 2 (`?rdv=demande-diagnostic`) en noindex, canonique /appel.
+  if (
+    isFr &&
+    (!choixDemande || estUnChoixPublic(choixDemande)) &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { metaAppel2027 } = await import("./_v2027/meta-2027");
+    const { porteDemandee } = await import("./_v2027/rendre");
+    return avecApercu("appel", await metaAppel2027(porteDemandee((await searchParams)[PARAM_RDV])));
   }
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
   const titleStr = isFr
-    ? "Réserver un appel · votre projet IA · Axion-IA"
-    : "Book a call · your AI project · Axion-IA";
+    ? "Un premier échange gratuit : par où commencer · Axion-IA.com"
+    : "Book a call · your AI project · Axion-IA.com";
   return {
     ...(await buildProductMetadata({
       locale,
@@ -132,16 +158,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       // retirée en même temps que ce raccourcissement — le cliquet exige que le
       // chiffre reste exact, il rougit donc si l'un bouge sans l'autre.
       description: isFr
-        ? "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA."
-        : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
+        ? "Vous ne savez plus par où commencer avec l’IA ? Un premier échange gratuit, en visio ou au téléphone : vous repartez avec des pistes concrètes."
+        : "A free first call, by video or phone: we take stock of your AI project with the Axion-IA.com team.",
       alternates: { fr: "/appel", en: "/book-a-call" },
-      // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
-      // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
-      // large. La carte générique `/api/og` y devenait illisible ; celle-ci est
-      // calibrée pour rester lisible à cette taille. Dimensions MESURÉES.
-      ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
-      ogImageWidth: 1200,
-      ogImageHeight: 628,
+      // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
+      ...partageCarte("diagnostic-ia", SITE_URL),
     })),
     title: { absolute: titleStr },
   };
@@ -162,6 +183,13 @@ export default async function AppelPage({ params, searchParams }: Props) {
   // Les UTM d'ARRIVÉE (L5a) : lus une fois, bornés, puis recopiés par chaque
   // lien du parcours — sans quoi le premier clic effaçait l'attribution.
   const suivi = lireSuiviArrivee(sp);
+  // C12 : première page du parcours, l'article d'où vient le visiteur se lit côté serveur dans le
+  // `Referer`, puis voyage avec les autres paramètres de suivi (jamais en `utm_content`). Éteint
+  // par défaut : sans le drapeau, le `Referer` n'est même pas lu.
+  if (!suivi.po && suiviOrigineActif()) {
+    const po = pageOrigineDepuisReferer((await headers()).get("referer"), hotesDuSite(SITE_URL));
+    if (po) suivi.po = po;
+  }
   // Échange apporteur ouvert depuis l'e-mail « C'est noté » (`?j=<jeton>`) : le
   // jeton, s'il est VALIDE, est recopié dans chaque créneau pour que le formulaire
   // de réservation reconnaisse la personne (comme la page merci). Faux, expiré ou
@@ -196,6 +224,19 @@ export default async function AppelPage({ params, searchParams }: Props) {
   // Un type privé n'a ni description structurée ni fil d'Ariane de référencement.
   const referencable = !choix || estUnChoixPublic(choix);
 
+  // Refonte 2027 : le nouveau corps (deux portes, créneaux, FAQ) remplace SEUL le bloc ci-dessous, pour les rendez-vous
+  // publics. Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) ne changent pas.
+  if (isFr && referencable && (await pageNouvelle("appel", locale))) {
+    const { porteDemandee, rendreAppel2027 } = await import("./_v2027/rendre");
+    return rendreAppel2027({
+      locale,
+      porte: porteDemandee(sp[PARAM_RDV]),
+      resolu,
+      depuis,
+      suivi,
+    });
+  }
+
   // Sprint Notif Infra 2026-05-26 / fix P1-5 — extraction UTM côté Server.
   const trackingContext: {
     pageUrl: string;
@@ -218,30 +259,19 @@ export default async function AppelPage({ params, searchParams }: Props) {
   const jsonLd = buildServiceJsonLd({
     locale: locale as "fr" | "en",
     path: "/appel",
-    name: isFr ? "Diagnostic IA · Axion-IA" : "Diagnostic IA · Axion-IA",
+    name: isFr ? "Un premier échange gratuit · Axion-IA.com" : "A free first call · Axion-IA.com",
     description: isFr
-      ? "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
-      : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
+      ? "Un premier échange gratuit, en visioconférence Google Meet ou au téléphone, avec un collaborateur d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching."
+      : "A free first call, by Google Meet video or phone, with the Axion-IA.com team: we take stock of your need — audit, training, integration and automation, coaching.",
   });
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: isFr ? "Accueil" : "Home",
-        item: `${SITE_URL}/${locale}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: isFr ? "Réserver un appel" : "Réserver un appel",
-        item: `${SITE_URL}/${locale}/appel`,
-      },
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
+    locale: locale as "fr" | "en",
+    items: [
+      { name: isFr ? "Accueil" : "Home", href: "/" },
+      { name: "Réserver un appel", href: "/appel" },
     ],
-  } as const;
+  });
 
   return (
     <>
@@ -374,22 +404,32 @@ function ChoixDuRendezVous({
   return (
     <section aria-labelledby="appel-hero-h1" className="bg-canvas pt-6 pb-12 sm:pt-10 sm:pb-16">
       <Container>
-        <div className="mx-auto max-w-3xl text-center">
+        {/* CLS : hauteurs réservées sous 640 px (rem, mesurées sur le build de production, valeur la plus haute entre police web et replis), pour que le bouton du Diagnostic ne bouge pas à l'échange de police. */}
+        <div className="mx-auto min-h-[14.25rem] max-w-3xl text-center min-[360px]:min-h-[12.2rem] min-[390px]:min-h-[11.3rem] sm:min-h-0">
           <p className="text-terracotta mb-2 inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase sm:text-xs">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            Visio ou téléphone · sans engagement
+            Visio ou téléphone · gratuit
           </p>
           <h1
             id="appel-hero-h1"
             className="text-fg text-[clamp(1.625rem,4vw,2.5rem)] leading-tight font-semibold tracking-tight"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Réservez votre rendez-vous gratuit
+            Un premier échange gratuit pour savoir par où commencer
           </h1>
+          <p className="text-fg-soft mt-3 text-[15px]">
+            {locale === "fr" ? "Juste une question ? " : "Just a question? "}
+            <Link
+              href={{ pathname: ROUTES.contact, query: { depuis: "appel" } }}
+              className="text-terracotta-deep plausible-event-name=Appel+question inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+            >
+              {locale === "fr" ? "Écrivez-nous" : "Write to us"}
+            </Link>
+          </p>
         </div>
 
         <ul className="mx-auto mt-6 max-w-xl sm:mt-8">
-          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex flex-col rounded-3xl border-2 p-5 shadow-xl sm:p-7">
+          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex min-h-[46.4rem] flex-col rounded-3xl border-2 p-5 shadow-xl min-[360px]:min-h-[44.5rem] min-[390px]:min-h-[38.7rem] sm:min-h-0 sm:p-7">
             <span
               className="bg-terracotta text-mocha-fg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
               aria-hidden="true"
@@ -400,17 +440,18 @@ function ChoixDuRendezVous({
               className="text-fg mt-4 text-2xl font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Diagnostic IA
+              Un premier échange gratuit
             </h2>
             <p className="text-terracotta-deep mt-1 text-sm font-semibold">
-              Gratuit · 45 minutes · Sans engagement
+              Gratuit · En visio ou au téléphone
             </p>
             <p className="text-fg mt-4 text-base font-medium">
-              Vous ne savez pas par où commencer, ou vous savez déjà ce que vous voulez : on fait le
-              point ensemble.
+              Un premier échange gratuit, en visio ou au téléphone, avec un collaborateur
+              d’Axion-IA.com.
             </p>
             <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
-              Quelques questions sur votre activité, et vous repartez avec des pistes concrètes.
+              Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
+              pistes concrètes pour savoir par où commencer. Vous décidez ensuite de la suite.
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Sujets possibles">
               {["Audit", "Formation", "Intégration et automatisation", "Coaching"].map((sujet) => (
@@ -426,9 +467,9 @@ function ChoixDuRendezVous({
               <a
                 href={lienDuChoix(locale, "diagnostic", depuis, suivi)}
                 data-cta="appel_choix_diagnostic"
-                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
+                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none max-[429px]:min-h-[3.8125rem]`}
               >
-                Réserver mon Diagnostic IA
+                Réserver un appel
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -555,7 +596,7 @@ function Calendrier({
                 <div className="ring-paper relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2">
                   <Image
                     src="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
-                    alt="Consultant IA Axion-IA"
+                    alt="Williams Jullin, fondateur d'Axion-IA.com, en veste beige et chemise blanche, devant un feuillage vert"
                     fill
                     sizes="56px"
                     className="object-cover"
@@ -567,7 +608,7 @@ function Calendrier({
                     className="text-fg leading-tight font-semibold"
                     style={{ fontFamily: "var(--font-serif)" }}
                   >
-                    L&apos;équipe Axion-IA
+                    L&apos;équipe Axion-IA.com
                   </p>
                   <p className="text-fg-soft mt-0.5 text-xs">Consultants IA</p>
                 </div>
@@ -657,6 +698,8 @@ function Calendrier({
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES.appel} />
     </>
   );
 }

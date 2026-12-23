@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESSARTS_EN_BOCAGE_COPY: VilleCopy = {
   pitchFr:
-    "Essarts-en-Bocage (85), commune nouvelle du bocage vendéen, rassemble plus de 6 800 habitants. Née de la fusion de plusieurs communes, entre La Roche-sur-Yon et Les Herbiers. Tissu de TPE artisanales, PME industrielles, agriculture, commerces et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Essarts-en-Bocage (85), commune nouvelle du bocage vendéen, rassemble plus de 6 800 habitants. Née de la fusion de plusieurs communes, entre La Roche-sur-Yon et Les Herbiers. Tissu de TPE artisanales, PME industrielles, agriculture, commerces et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Essarts-en-Bocage (85), commune nouvelle du bocage vendéen, rassemble plus de 6 800 habitants. Née de la fusion de plusieurs communes, entre La Roche-sur-Yon et Les Herbiers. Tissu de TPE artisanales, PME industrielles, agriculture, commerces et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Essarts-en-Bocage (85), commune nouvelle du bocage vendéen, rassemble plus de 6 800 habitants. Née de la fusion de plusieurs communes, entre La Roche-sur-Yon et Les Herbiers. Tissu de TPE artisanales, PME industrielles, agriculture, commerces et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essarts-en-Bocage (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles du bocage, exploitations agricoles, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essarts-en-Bocage (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles du bocage, exploitations agricoles, professions libérales et services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essarts-en-Bocage (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles du bocage, exploitations agricoles, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essarts-en-Bocage (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles du bocage, exploitations agricoles, professions libérales et services de proximité.",
   seoHook: "agriculture élevage & industrielles zones",
   ecosystemFr:
     "Essarts-en-Bocage est une commune nouvelle du bocage vendéen (fusion 2016), entre La Roche-sur-Yon (20 min) et Les Herbiers (25 min). Zones d'activités industrielles, agriculture (élevage, cultures), artisanat BTP, commerces. Axe D160 La Roche / Les Herbiers.",
@@ -48,8 +48,8 @@ export const ESSARTS_EN_BOCAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Essarts-en-Bocage et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA intervient à Essarts-en-Bocage et dans tout le bocage vendéen. La Roche-sur-Yon à 20 min, Les Herbiers à 25 min. Déplacements sur site couverts.",
+      q: "Axion-IA.com intervient-il à Essarts-en-Bocage et dans le bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Essarts-en-Bocage et dans tout le bocage vendéen. Déplacements sur site couverts.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles d'Essarts-en-Bocage ?",
@@ -61,11 +61,11 @@ export const ESSARTS_EN_BOCAGE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Essarts-en-Bocage  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE et PME) et la complexité de vos processus métier.",
     },
     {
       q: "Comment se déroule une mission IA à Essarts-en-Bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
     },
   ],
 };

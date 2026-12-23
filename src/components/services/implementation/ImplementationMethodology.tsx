@@ -1,7 +1,7 @@
 /**
  * ImplementationMethodology — « Notre méthodologie » : intro rassurante (façon
  * AuditProcessFlow, « avant de coder, on comprend ») + 4 étapes via le composant
- * partagé ProcessSteps. Écriture propre à Axion-IA, SANS durée ni taille
+ * partagé ProcessSteps. Écriture propre à Axion-IA.com, SANS durée ni taille
  * d'équipe (anti-plagiat, et le déroulé dépend du projet).
  *
  * Server Component pur, zéro JS. Aucun prix. FR canonique — EN = miroir
@@ -45,7 +45,7 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "suivi",
           title: "Évolution",
           description:
-            "La mission s'arrête à la livraison. Ensuite, vous faites évoluer à la demande — sans abonnement ni maintenance imposée.",
+            "La mission s'arrête à la livraison. Ensuite, vous faites évoluer à la demande, sur devis, après un échange — sans maintenance imposée.",
         },
       ]
     : [
@@ -71,7 +71,7 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "suivi",
           title: "Evolution",
           description:
-            "The engagement ends at delivery. Then you evolve on demand — no subscription, no imposed maintenance.",
+            "The engagement ends at delivery. Then you evolve on demand, by written quote, after a conversation — no imposed maintenance.",
         },
       ];
 

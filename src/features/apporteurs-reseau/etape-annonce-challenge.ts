@@ -1,0 +1,369 @@
+/**
+ * Challenges d'apporteurs — l'ÉTAPE du worker qui envoie l'annonce d'un challenge (fiche A3).
+ *
+ * Appelée par le passage quotidien (worker), hors de Next : aucun import qui tire le module réservé au serveur. ÉTEINTE tant que
+ * `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` ne vaut pas exactement « true ». Le site DÉCIDE (colonne
+ * `annonce_decision`), le worker ENVOIE : seul un challenge publié dont la décision est `a_envoyer` est
+ * lu. Une décision vide (tout challenge d'avant la fonction) n'envoie jamais rien.
+ *
+ * Une seule fois par personne, trois barrières : la ligne `challenges_annonces`, la clé du journal
+ * d'e-mails, la vague fermée (`envoyee`). Aucune relance : aucune branche ne renvoie à une personne déjà
+ * traitée. Ce fichier est l'UNIQUE émetteur du gabarit.
+ */
+import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+
+import { alerteInterne } from "./alerte-interne";
+import { estDossierEssaiParIdentite } from "./dossier-essai";
+import {
+  annonceDansSaFenetre,
+  jourAnnonce,
+  jourParisDe,
+  phrasesDeLEncart,
+  type ProduitChallenge,
+} from "./challenge-regles";
+import { formulesInterdites } from "./challenge-textes-interdits";
+import { dejaEnvoye } from "./commissions";
+import { envoyer } from "./envois";
+import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
+import { urlDossier } from "./jeton";
+import { idsRetires } from "./retrait";
+
+/** Destinataires traités par passage (le plafond du site est de 40 e-mails par heure, voir l'étalement). */
+export const PLAFOND_ANNONCES_PAR_PASSAGE = 30;
+/** Écart entre deux envois : 30 par heure, 10 restent pour le reste du site. */
+export const ECART_ENTRE_ENVOIS_MS = 120_000;
+
+const GABARIT = "apporteur-challenge-annonce";
+
+const codePrisma = (err: unknown): unknown =>
+  err && typeof err === "object" ? (err as { code?: unknown }).code : undefined;
+/** Table (P2021) ou colonne (P2022) absente : la migration n'est pas encore passée. */
+const migrationAbsente = (err: unknown): boolean =>
+  codePrisma(err) === "P2021" || codePrisma(err) === "P2022";
+
+const jourDe = (d: Date | string): string =>
+  typeof d === "string" ? d : d.toISOString().slice(0, 10);
+
+export interface ChallengeAAnnoncer {
+  id: string;
+  titre: string;
+  debutLe: Date | string;
+  finLe: Date | string;
+  paiementJusquAu?: Date | string | null;
+  produit: string;
+  seuil: number;
+  primeHtCents: number;
+  annonceDecideeAt: Date | null;
+}
+
+interface Destinataire {
+  id: string;
+  prenom: string;
+  email: string;
+  versionLien: number;
+}
+
+function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: string } {
+  return phrasesDeLEncart({
+    produit: c.produit as ProduitChallenge,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    debutLe: jourDe(c.debutLe),
+    finLe: jourDe(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? jourDe(c.paiementJusquAu) : null,
+  });
+}
+
+/**
+ * Les personnes à qui l'annonce est due (plan § 3.2), triées par identifiant, SANS celles qui ont déjà une
+ * ligne pour ce challenge. Contrat en cours, signé avant le jour d'annonce, non retiré, fiche non effacée,
+ * entreprise non fermée ni introuvable, pas le dossier d'essai.
+ */
+async function destinatairesDe(
+  c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
+  illisibles: string[] = [],
+): Promise<Destinataire[]> {
+  const jour = jourAnnonce({ debutLe: jourDe(c.debutLe), annonceDecideeAt: c.annonceDecideeAt });
+  const lus = (await prisma.apporteurReseau.findMany({
+    where: { statut: "signe", signeParSocieteAt: { not: null }, resilieAt: null, effaceLe: null },
+    orderBy: { id: "asc" },
+    select: {
+      id: true,
+      statut: true,
+      prenom: true,
+      nom: true,
+      email: true,
+      noteInterne: true,
+      siren: true,
+      signeParSocieteAt: true,
+      resilieAt: true,
+      effaceLe: true,
+      versionLien: true,
+    },
+  })) as Array<{
+    id: string;
+    statut: string;
+    prenom: string;
+    nom: string;
+    email: string;
+    noteInterne: string | null;
+    siren: string | null;
+    signeParSocieteAt: Date | null;
+    resilieAt: Date | null;
+    effaceLe: Date | null;
+    versionLien: number;
+  }>;
+  const retires = await idsRetires();
+  let exclus = new Set<string>();
+  try {
+    const registre = await prisma.apporteurControleRegistre.findMany({
+      where: { apporteurId: { in: lus.map((a) => a.id) }, etat: { not: "active" } },
+      select: { apporteurId: true, etat: true },
+    });
+    exclus = new Set(registre.filter((r) => r.etat !== "active").map((r) => r.apporteurId));
+  } catch (err) {
+    // Jamais contrôlée : la table peut manquer ; aucune ligne = l'entreprise reçoit l'annonce.
+    if (!migrationAbsente(err)) throw err;
+  }
+  const traites = new Set(
+    (
+      await prisma.challengeAnnonce.findMany({
+        where: { challengeId: c.id },
+        select: { apporteurId: true },
+      })
+    ).map((l) => l.apporteurId),
+  );
+  // Déchiffre une seule fois : renvoie les valeurs en clair, ou null si la fiche est illisible.
+  const lire = (a: {
+    id: string;
+    prenom: string;
+    nom: string;
+    email: string;
+  }): { prenom: string | null; nom: string | null; email: string | null } | null => {
+    try {
+      return { prenom: decryptPii(a.prenom), nom: decryptPii(a.nom), email: decryptPii(a.email) };
+    } catch {
+      illisibles.push(a.id);
+      return null;
+    }
+  };
+  const retenus: Destinataire[] = [];
+  for (const a of lus) {
+    if (
+      traites.has(a.id) ||
+      a.statut !== "signe" ||
+      a.signeParSocieteAt === null ||
+      jourParisDe(a.signeParSocieteAt) >= jour ||
+      a.resilieAt !== null ||
+      a.effaceLe !== null ||
+      retires.has(a.id) ||
+      exclus.has(a.id)
+    )
+      continue;
+    const clair = lire(a);
+    if (!clair) continue;
+    if (
+      estDossierEssaiParIdentite({
+        siren: a.siren,
+        nomClair: clair.nom,
+        emailClair: clair.email,
+        noteInterne: a.noteInterne,
+      })
+    )
+      continue;
+    retenus.push({
+      id: a.id,
+      prenom: clair.prenom ?? "",
+      email: clair.email ?? "",
+      versionLien: a.versionLien,
+    });
+  }
+  return retenus;
+}
+
+/** Combien de personnes recevraient l'annonce de ce challenge maintenant (pour la fiche de la console, A5). */
+export async function compterDestinataires(
+  c: ChallengeAAnnoncer,
+  maintenant: Date,
+): Promise<number> {
+  return (await destinatairesDe({ ...c, annonceDecideeAt: c.annonceDecideeAt ?? maintenant }))
+    .length;
+}
+
+const ISSUE: Record<string, string> = {
+  envoye: "envoye",
+  "en-validation": "en_validation",
+  retenu: "retenu",
+  "fiche-retiree": "fiche_retiree",
+};
+
+async function ecrireLigne(challengeId: string, apporteurId: string, issue: string): Promise<void> {
+  try {
+    await prisma.challengeAnnonce.create({ data: { challengeId, apporteurId, issue } });
+  } catch (err) {
+    // Clé déjà posée (passage concurrent) : la personne est traitée, rien d'autre à faire.
+    if (codePrisma(err) !== "P2002") throw err;
+  }
+}
+
+export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
+  if (!challengesAnnonceActifs()) return;
+  let challenges: Array<ChallengeAAnnoncer & { statut: string; reglement: string }>;
+  try {
+    challenges = (await prisma.challengeApporteur.findMany({
+      where: { statut: "publie", annonceDecision: "a_envoyer" },
+      orderBy: { id: "asc" },
+    })) as unknown as typeof challenges;
+  } catch (err) {
+    if (migrationAbsente(err)) return;
+    throw err;
+  }
+  const aujourdhui = jourParisDe(maintenant);
+  for (const c of challenges) {
+    const decideeAt = c.annonceDecideeAt;
+    if (!decideeAt) continue;
+    const debutLe = jourDe(c.debutLe);
+    const jour = jourAnnonce({ debutLe, annonceDecideeAt: decideeAt });
+    if (aujourdhui < jour) continue;
+    // Une vague ENTAMÉE (au moins une ligne) perd la grâce des trois jours : elle continue, 30 par passage
+    // quotidien, jusqu'à ce que tout le monde soit servi. Mais la borne de fin du challenge reste absolue.
+    const dejaEntamee =
+      (
+        await prisma.challengeAnnonce.findMany({
+          where: { challengeId: c.id },
+          select: { apporteurId: true },
+          take: 1,
+        })
+      ).length > 0;
+    const finLe = jourDe(c.finLe);
+    if (dejaEntamee && aujourdhui > finLe) {
+      // Challenge terminé en cours de vague : rien n'est plus envoyé, la vague est fermée.
+      const restants = (await destinatairesDe({ ...c, annonceDecideeAt: decideeAt })).length;
+      const r = await prisma.challengeApporteur.updateMany({
+        where: { id: c.id, annonceDecision: "a_envoyer" },
+        data: { annonceDecision: "envoyee", annonceTermineeAt: maintenant },
+      });
+      if (r.count > 0 && restants > 0)
+        await alerteInterne({
+          jobId: `challenge-annonce-terminee-${c.id}-${aujourdhui}`,
+          code: "challenge_annonce_terminee_non_servie",
+          titre: "Annonce d'un challenge : challenge terminé en cours d'envoi",
+          message: `${restants} personnes non informées, challenge terminé.`,
+          cibleType: "ChallengeApporteur",
+          cibleId: c.id,
+          maintenant,
+        });
+      continue;
+    }
+    if (
+      !dejaEntamee &&
+      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui)
+    ) {
+      const r = await prisma.challengeApporteur.updateMany({
+        where: { id: c.id, annonceDecision: "a_envoyer" },
+        data: { annonceDecision: "expiree" },
+      });
+      if (r.count > 0)
+        await alerteInterne({
+          jobId: `challenge-annonce-expiree-${c.id}`,
+          code: "challenge_annonce_expiree",
+          titre: "Annonce d'un challenge expirée",
+          message:
+            "L'annonce n'est pas partie dans sa fenêtre (le jour d'annonce et les trois jours suivants). Rien n'a été envoyé. Un envoi tardif en masse redevient un geste humain.",
+          cibleType: "ChallengeApporteur",
+          cibleId: c.id,
+          maintenant,
+        });
+      continue;
+    }
+    const regle = regleDe(c);
+    if (
+      [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
+    ) {
+      await alerteInterne({
+        jobId: `challenge-annonce-texte-refuse-${c.id}`,
+        code: "challenge_annonce_texte_refuse",
+        titre: "Annonce d'un challenge retenue : texte refusé",
+        message:
+          "Le titre ou la règle contient une formule de pression ou interdite. Aucun e-mail n'est parti pour ce challenge.",
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+      continue;
+    }
+
+    const illisibles: string[] = [];
+    const aTraiter = await destinatairesDe({ ...c, annonceDecideeAt: decideeAt }, illisibles);
+    if (illisibles.length > 0)
+      await alerteInterne({
+        jobId: `challenge-annonce-illisibles-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_fiche_illisible",
+        titre: "Annonce d'un challenge : fiche illisible exclue",
+        message: `${illisibles.length} fiche(s) au chiffrement illisible ont été exclues de l'annonce. À vérifier dans la console ; aucune donnée n'est journalisée.`,
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+    const lot = aTraiter.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
+    if (aTraiter.length > lot.length)
+      await alerteInterne({
+        jobId: `challenge-annonce-plafond-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_plafond",
+        titre: "Annonce d'un challenge : suite au prochain passage",
+        message: `Plus de ${PLAFOND_ANNONCES_PAR_PASSAGE} personnes à informer : le reste part au passage suivant, une seule fois par personne.`,
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+
+    const compteurs: Record<string, number> = {};
+    let indisponibles = 0;
+    let envoyes = 0;
+    for (const a of lot) {
+      const jobId = `apporteur-challenge-annonce-${c.id}-${a.id}`;
+      let issue: string;
+      if (await dejaEnvoye(jobId)) {
+        issue = "deja_au_journal";
+      } else {
+        const lien = urlDossier(a.id, a.versionLien);
+        const resultat = await envoyer({
+          gabarit: GABARIT,
+          destinataire: a.email,
+          entityType: "ApporteurReseau",
+          entityId: a.id,
+          jobId,
+          delaiMs: envoyes * ECART_ENTRE_ENVOIS_MS,
+          payload: {
+            prenom: a.prenom,
+            titre: c.titre,
+            regle: regle.principale,
+            rassurance: regle.rassurance,
+            gabaritRepli: "apporteur-lien-espace",
+            ...(lien ? { lien } : {}),
+            origine: "console",
+          },
+        });
+        if (resultat === "indisponible") {
+          indisponibles += 1;
+          continue;
+        }
+        issue = ISSUE[resultat] ?? "envoye";
+        envoyes += 1;
+      }
+      await ecrireLigne(c.id, a.id, issue);
+      compteurs[issue] = (compteurs[issue] ?? 0) + 1;
+    }
+
+    if (aTraiter.length === lot.length && indisponibles === 0)
+      await prisma.challengeApporteur.updateMany({
+        where: { id: c.id, annonceDecision: "a_envoyer" },
+        data: { annonceDecision: "envoyee", annonceTermineeAt: maintenant },
+      });
+    // Identifiant du challenge et compteurs seulement : jamais d'adresse ni de prénom.
+    console.warn(
+      `[reseau-apporteurs] annonce du challenge ${c.id} : ${JSON.stringify(compteurs)}, indisponibles ${indisponibles}`,
+    );
+  }
+}

@@ -64,7 +64,7 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                 <figure className="bg-bg relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={imgSrc}
-                    alt={t.alt ?? t.title ?? "Visuel Axion-IA"}
+                    alt={t.alt ?? t.title ?? "Visuel Axion-IA.com"}
                     fill
                     quality={80}
                     sizes="288px"
@@ -73,7 +73,7 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                     loading={idx < 3 ? "eager" : "lazy"}
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-white">
                     CC BY 4.0
                   </span>
                 </figure>

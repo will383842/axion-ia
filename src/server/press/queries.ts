@@ -8,6 +8,7 @@
 //   - Les shapes exportées miroitent EXACTEMENT celles attendues par les
 //     composants `PressReleases.tsx` / `PressKit.tsx`.
 
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/i18n/routing";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
@@ -18,6 +19,8 @@ import type {
   PressReleaseAudience,
   Prisma,
 } from "../../../prisma/generated/client";
+import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 // ─────────────────────────────────────────────────────────────────
 // Shapes publiques (consommées par les composants UI).
@@ -146,6 +149,9 @@ export async function getPublishedPressReleases(
     for (const row of rows) {
       const t = row.translations[0];
       if (!t) continue; // pas de traduction dans cette locale → skip
+      // Communiqué retiré : ni carte, ni lien interne (l'adresse redirige vers la salle de presse).
+      if (communiqueRetire({ slug: t.slug, title: t.title, dek: t.dek ?? "", body: t.body ?? "" }))
+        continue;
       mapped.push({
         slug: t.slug,
         publishedAt: (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10),
@@ -210,7 +216,7 @@ export async function getAllPublishedPressReleaseSlugs(locale: Locale): Promise<
       },
       select: { slug: true },
     });
-    return rows.map((r) => r.slug);
+    return rows.map((r) => r.slug).filter((slug) => !SLUGS_RETIRES.has(slug));
   } catch {
     return [];
   }
@@ -304,17 +310,19 @@ export async function getPressGalleryImages(
   limit = 8,
 ): Promise<PressGalleryImage[]> {
   try {
-    return await prisma.imageAsset.findMany({
+    const visuels = await prisma.imageAsset.findMany({
       where: {
         deletedAt: null,
         isActive: true,
         publishedAt: { not: null },
         translations: { some: { languageCode: locale, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
       take: limit,
       include: { translations: { where: { languageCode: locale }, take: 1 } },
     });
+    return visuelsSansPrix(visuels);
   } catch {
     return [];
   }

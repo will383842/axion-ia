@@ -29,6 +29,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -42,15 +43,20 @@ const CORRECTIONS_EMAIL = "corrections@axion-ia.com";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("corrections", locale)) {
+    const { metaCorrections2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("corrections", await metaCorrections2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: "/corrections",
     title: isFr
-      ? "Corrections & signalement d'erreur — Axion-IA"
-      : "Corrections & error reporting — Axion-IA",
+      ? "Corrections et signalement d’erreur"
+      : "Corrections & error reporting — Axion-IA.com",
     description: isFr
-      ? "Comment signaler une erreur factuelle, un chiffre obsolète ou un lien cassé sur axion-ia.com. Engagement 48 h ouvrées. Email dédié corrections@axion-ia.com."
+      ? "Une erreur, un chiffre dépassé ou un lien cassé sur axion-ia.com ? Voici comment le signaler à Axion-IA.com et comment la correction est traitée."
       : "How to flag a factual error, outdated figure, or broken link on axion-ia.com. 48-business-hour commitment. Dedicated email corrections@axion-ia.com.",
     alternates: { fr: "/corrections", en: "/corrections" },
   });
@@ -60,16 +66,21 @@ export default async function CorrectionsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("corrections", locale)) {
+    const { CorpsCorrections2027 } = await import("./_v2027/Corps");
+    return <CorpsCorrections2027 />;
+  }
   const isFr = locale === "fr";
 
   // isPartOf #website + publisher #organization : défauts de la factory.
   const webPageJsonLd = buildWebPageJsonLd({
     locale: locale as Locale,
     path: "/corrections",
-    name: isFr ? "Corrections — Axion-IA" : "Corrections — Axion-IA",
+    name: isFr ? "Corrections — Axion-IA.com" : "Corrections — Axion-IA.com",
     description: isFr
-      ? "Page corrections publique d'Axion-IA — process de signalement et engagement délai."
-      : "Axion-IA public corrections page — flagging process and time commitment.",
+      ? "Page corrections publique d'Axion-IA.com — process de signalement et engagement délai."
+      : "Axion-IA.com public corrections page — flagging process and time commitment.",
     inLanguage: isFr ? "fr-FR" : "en-US",
     datePublished: "2026-05-18",
     dateModified: LAST_REVIEWED,

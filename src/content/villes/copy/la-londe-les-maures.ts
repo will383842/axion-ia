@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_LONDE_LES_MAURES_COPY: VilleCopy = {
   pitchFr:
-    "La Londe-les-Maures (83, Var), station balnéaire entre Hyères et Bormes-les-Mimosas au cœur du vignoble Côtes de Provence La Londe, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA opère sur l'ensemble des activités professionnelles locales du littoral des Maures.",
+    "La Londe-les-Maures (83, Var), station balnéaire entre Hyères et Bormes-les-Mimosas au cœur du vignoble Côtes de Provence La Londe, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du littoral des Maures.",
   pitchEn:
-    "La Londe-les-Maures (83, Var), station balnéaire entre Hyères et Bormes-les-Mimosas au cœur du vignoble Côtes de Provence La Londe, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA opère sur l'ensemble des activités professionnelles locales du littoral des Maures.",
+    "La Londe-les-Maures (83, Var), station balnéaire entre Hyères et Bormes-les-Mimosas au cœur du vignoble Côtes de Provence La Londe, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du littoral des Maures.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Londe-les-Maures (83). Nous accompagnons TPE viticoles, PME hôtellerie-restauration, commerces et professions libérales du littoral des Maures. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Londe-les-Maures (83). Nous accompagnons TPE viticoles, PME hôtellerie-restauration, commerces et professions libérales du littoral des Maures. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Londe-les-Maures (83). Nous accompagnons TPE viticoles, PME hôtellerie-restauration, commerces et professions libérales du littoral des Maures. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Londe-les-Maures (83). Nous accompagnons TPE viticoles, PME hôtellerie-restauration, commerces et professions libérales du littoral des Maures. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "viticulture côtes & hôtellerie restauration",
   ecosystemFr:
     "La Londe-les-Maures est une station balnéaire du littoral des Maures, au cœur du vignoble Côtes de Provence La Londe (28 domaines). Tissu de TPE viticoles, PME hôtellerie-restauration, commerces touristiques, professions libérales, activités nautiques (port Miramar), plages (Argentière, Tamaris) et liaisons îles d'Hyères.",
@@ -46,12 +46,12 @@ export const LA_LONDE_LES_MAURES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Londe-les-Maures et sur le littoral des Maures ?",
-      a: "Oui, Axion-IA intervient à La Londe-les-Maures et sur tout le littoral des Maures (Hyères, Bormes-les-Mimosas, Le Lavandou, Cavalaire-sur-Mer). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à La Londe-les-Maures et sur le littoral des Maures ?",
+      a: "Oui, Axion-IA.com intervient à La Londe-les-Maures et sur tout le littoral des Maures (Hyères, Bormes-les-Mimosas, Le Lavandou, Cavalaire-sur-Mer). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Combien coûte un audit IA à La Londe-les-Maures  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME hôtellerie varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME hôtellerie varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles et l'œnotourisme à La Londe-les-Maures ?",
@@ -63,7 +63,7 @@ export const LA_LONDE_LES_MAURES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à La Londe-les-Maures ?",
-      a: "Intervention sous 5 jours ouvrés. Aéroport Toulon-Hyères à 20 min, Gare TGV Toulon à 40 min (Paris 3h50). Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
     },
   ],
 };

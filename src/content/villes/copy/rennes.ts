@@ -28,14 +28,14 @@ import type { VilleCopy } from "./types";
 
 export const RENNES_COPY: VilleCopy = {
   pitchFr:
-    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA y intervient sur site, des TPE du centre historique aux ETI high-tech de Rennes Atalante.",
+    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux PME high-tech de Rennes Atalante.",
   pitchEn:
-    "Rennes hosts 8,400 active businesses, France's top public AI hub outside Île-de-France (IRISA + Inria, 1,400 researchers), the French Tech Rennes Saint-Malo label, and an industry undergoing deep transformation (Stellantis → Safran, agri-food). Axion-IA delivers on site, from Rennes city-centre micro-businesses to Rennes Atalante high-tech mid-caps.",
+    "Rennes hosts 8,400 active businesses, France's top public AI hub outside Île-de-France (IRISA + Inria, 1,400 researchers), the French Tech Rennes Saint-Malo label, and an industry undergoing deep transformation (Stellantis → Safran, agri-food). Axion-IA.com delivers on site, from Rennes city-centre micro-businesses to Rennes Atalante high-tech SMEs.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Rennes : nous identifions vos cas d'usage réels dans le numérique (Atalante), l'agroalimentaire (Valorial, SPACE) ou l'industrie (Stellantis, Safran) et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Rennes: we identify your real use cases across digital (Atalante), agri-food (Valorial, SPACE) or industry (Stellantis, Safran) and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel à Rennes : nous identifions vos cas d'usage réels dans le numérique (Atalante), l'agroalimentaire (Valorial, SPACE) ou l'industrie (Stellantis, Safran) et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Rennes: we identify your real use cases across digital (Atalante), agri-food (Valorial, SPACE) or industry (Stellantis, Safran) and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Rennes : formats sur site d'une à plusieurs journées dans vos locaux (Atalante Beaulieu, ViaSilva, centre-ville, La Janais). Vos collaborateurs repartent autonomes sur les outils IA installés sur leur poste.",
@@ -50,15 +50,15 @@ export const RENNES_COPY: VilleCopy = {
       en: "Individual AI coaching in Rennes: 1-to-1 support rooted in your reality — digital, agri-food, industry or telecoms. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI rennaises — site vitrine premium pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel (La Janais, Valorial). Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Rennes SMEs/mid-caps — premium showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Rennes SMEs — showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rennes (35) sur site — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les TPE, PME, ETI et grandes entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rennes (35) dans vos locaux — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Rennes (35) on site — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses, SMEs, mid-caps and large enterprises in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Rennes (35) at your premises — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses and SMEs in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, agroalimentaire & cyber",
 
@@ -88,13 +88,13 @@ export const RENNES_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Rennes cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI du numérique installées sur Rennes Atalante Beaulieu. Nos consultants interviennent directement dans vos locaux — centre historique, technopoles, zones La Janais et ViaSilva.",
+        hero: "L'audit IA Axion-IA.com à Rennes cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Établi sur devis, l'audit s'adresse aux TPE du centre-ville, aux PME du numérique installées sur Rennes Atalante Beaulieu, aux associations et aux collectivités. Nos consultants interviennent directement dans vos locaux — centre historique, technopoles, zones La Janais et ViaSilva.",
         whyHere: [
           "Nous intervenons régulièrement à Rennes pour les structures du numérique (Atalante), de l'agroalimentaire (Valorial, CFIA), de l'industrie (Stellantis, Safran) et des services tertiaires (banque, conseil, santé).",
           "Tissu économique rennais dense et contrasté : TPE du centre historique, PME en croissance à ViaSilva, ETI numériques à Atalante Beaulieu, sites GE comme Canon CRF et Orange Innovation à Cesson-Sévigné.",
           "Présence forte de l'écosystème French Tech Rennes Saint-Malo : scale-ups deep-tech et IA nées de l'IRISA et de l'Inria, souvent en phase de passage du POC à la production.",
           "Restitutions toujours en présentiel à Rennes : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun devis opaque : tarifs publics affichés, vous savez exactement ce que vous engagez avant de signer. Même grille tarifaire qu'à Paris ou Lyon.",
+          "Aucun devis opaque : tarifs publics affichés, vous savez exactement ce que vous engagez avant de signer. Axion IA intervient partout en France, dans vos locaux.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire rennais ou en interne après notre audit.",
         ],
         methodology: [
@@ -127,13 +127,13 @@ export const RENNES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Pour indépendants, micro-entreprises et cabinets rennais ou bas-bretons du centre-ville jusqu'à quelques collaborateurs.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME numériques (Atalante ViaSilva), entreprises agroalimentaires (filière Valorial) ou cabinets de quelques dizaines à 249 collaborateurs.",
           },
@@ -152,8 +152,8 @@ export const RENNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Rennes ?",
-            a: "La durée varie selon le niveau : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé avec vous dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Rennes ?",
+            a: "Pour un éditeur de logiciels, il s'agira peut-être du support et de la documentation ; pour une PME agroalimentaire, des commandes et de la qualité. Selon l'activité et le nombre de processus à étudier, l'audit est plus ou moins long. Sa durée est calée avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Mes données industrielles ou agroalimentaires restent-elles confidentielles ?",
@@ -161,7 +161,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre pour une PME numérique à Rennes Atalante ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement l'équivalent de plusieurs équivalents temps plein économisés sur les workflows automatisés (génération de documentation technique, qualification de leads, revue de code, rédaction d'offres). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans une PME numérique, l'audit s'intéresse à la documentation technique, à la qualification de leads, à la revue de code ou à la rédaction d'offres. Le livrable retient les tâches à automatiser, avance pour chacune un gain estimé à partir de vos pratiques et les ordonne par priorité. Pas de chiffre annoncé avant.",
           },
           {
             q: "Comment se déroule la restitution finale à Rennes ?",
@@ -169,7 +169,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi sur les communes du bassin rennais (Cesson-Sévigné, Bruz, La Janais) ?",
-            a: "Oui. Nous couvrons l'ensemble du bassin rennais : Atalante Beaulieu et ViaSilva (Cesson-Sévigné), Ker-Lann (Bruz / ENSAI), Pôle d'Excellence Industrielle La Janais (Chartres-de-Bretagne), Saint-Grégoire et Pacé. Distance parcourue dans les faits de 0 à 15 km du centre-ville.",
+            a: "Oui. Axion IA intervient partout en France, dans vos locaux. Nous couvrons l'ensemble du bassin rennais : Atalante Beaulieu et ViaSilva (Cesson-Sévigné), Ker-Lann (Bruz / ENSAI), Pôle d'Excellence Industrielle La Janais (Chartres-de-Bretagne), Saint-Grégoire et Pacé.",
           },
           {
             q: "Avez-vous de l'expérience dans l'écosystème French Tech Rennes ?",
@@ -180,13 +180,13 @@ export const RENNES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire rennais ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Rennes maps what can be automated at your organization and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Rennes city-centre micro-businesses to Rennes Atalante Beaulieu digital mid-caps. Our consultants intervene directly at your premises — historic centre, technopoles, La Janais and ViaSilva zones.",
+        hero: "Axion-IA.com's AI audit in Rennes maps what can be automated at your organization and quantifies the 12-24 month return on investment. Drawn up on quote, the audit is for Rennes city-centre micro-businesses, digital SMEs at Rennes Atalante Beaulieu, associations and local authorities. Our consultants intervene directly at your premises — historic centre, technopoles, La Janais and ViaSilva zones.",
         whyHere: [
           "We work regularly in Rennes for digital (Atalante), agri-food (Valorial, CFIA), industrial (Stellantis, Safran) and business services (banking, consulting, health) organizations.",
           "Dense and varied Rennes economic fabric: city-centre micro-businesses, growing SMEs at ViaSilva, digital mid-caps at Atalante Beaulieu, major GE sites such as Canon CRF and Orange Innovation in Cesson-Sévigné.",
           "Strong French Tech Rennes Saint-Malo ecosystem presence: deep-tech and AI scale-ups born from IRISA and Inria, often transitioning from POC to production.",
           "Read-outs always in person in Rennes: ideation workshops at your offices, deliverable walk-through with your leadership, action plan handed over face to face.",
-          "No opaque quote game: public pricing, you know exactly what you commit to before signing. Same rate card as Paris or Lyon.",
+          "No opaque quote game: public pricing, you know exactly what you commit to before signing. Axion-IA.com works at your premises anywhere in France.",
           "You keep control: your action plan is executable with any Rennes-based vendor or in-house after our audit.",
         ],
         methodology: [
@@ -219,13 +219,13 @@ export const RENNES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "For freelancers, micro-firms and Rennes or Brittany city-centre practices up to a few staff.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs (Atalante ViaSilva), agri-food companies (Valorial sector) or practices from a few dozen to 249 staff.",
           },
@@ -244,8 +244,8 @@ export const RENNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Rennes?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Rennes?",
+            a: "For a software publisher it may be support and documentation; for an agri-food SME, orders and quality. Depending on the activity and the number of processes to study, the audit is longer or shorter. Its duration is agreed with you at the initial framing brief, before starting.",
           },
           {
             q: "Does my industrial or agri-food data stay confidential?",
@@ -253,7 +253,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect for a digital SME at Rennes Atalante?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents the equivalent of several FTEs saved on automated workflows (technical documentation generation, lead qualification, code review, proposal writing). The deliverable details exact figures for your case.",
+            a: "In a digital SME, the audit looks at technical documentation, lead qualification, code review or proposal writing. The deliverable selects the tasks to automate, puts forward for each an estimated gain based on your practices and orders them by priority. No figure is announced before that.",
           },
           {
             q: "How does the final read-out work in Rennes?",
@@ -275,7 +275,7 @@ export const RENNES_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Rennes se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur activité réelle — numérique, agroalimentaire, industrie ou services.",
+        hero: "Les interventions IA Axion-IA.com à Rennes se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur activité réelle — numérique, agroalimentaire, industrie ou services.",
         whyHere: [
           "Rennes couvre un tissu diversifié que nous animons régulièrement : ingénieurs Atalante, équipes industrielles La Janais, commerciaux Crédit Mutuel Arkéa, chercheurs Canon CRF, agronomes Valorial.",
           "Tous les sites du bassin rennais sont couverts en présentiel : Atalante Beaulieu et ViaSilva (Cesson-Sévigné), Ker-Lann (Bruz), La Janais (Chartres-de-Bretagne), centre historique et enceinte universitaire.",
@@ -339,7 +339,7 @@ export const RENNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Rennes ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Rennes ?",
             a: "Selon le format : le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats (CODIR + cascade équipes), le rythme est défini ensemble en cadrage.",
           },
           {
@@ -348,11 +348,11 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Les outils IA installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vos équipes gardent la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vos équipes gardent la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur rennais spécifique ?",
-            a: "Oui systématiquement. Nous distinguons les sessions numérique / IA (Atalante, scale-ups), industrie (La Janais, Safran), agroalimentaire (Valorial, SPACE) et banque / assurance (Crédit Mutuel Arkéa). Chaque brief de cadrage en amont produit une session dédiée, jamais générique.",
+            a: "Oui systématiquement. Nous distinguons les sessions numérique / IA (Atalante, scale-ups), industrie (La Janais, Safran), agroalimentaire (Valorial, SPACE) et banque / assurance (banque-assurance). Chaque brief de cadrage en amont produit une session dédiée, jamais générique.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -360,14 +360,14 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur (numérique, agroalimentaire, industrie, banque), aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Rennes come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real activity — digital, agri-food, industry or services.",
+        hero: "Axion-IA.com's AI sessions in Rennes come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real activity — digital, agri-food, industry or services.",
         whyHere: [
           "Rennes covers a diverse fabric we regularly animate: Atalante engineers, La Janais industrial teams, Crédit Mutuel Arkéa commercial staff, Canon CRF researchers, Valorial agronomists.",
           "All Rennes basin sites covered in person: Atalante Beaulieu and ViaSilva (Cesson-Sévigné), Ker-Lann (Bruz), La Janais (Chartres-de-Bretagne), historic centre and university precinct.",
@@ -431,7 +431,7 @@ export const RENNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Rennes take?",
+            q: "How long does an Axion-IA.com session in Rennes take?",
             a: "By format: the one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program (exec committee + cascade teams), the cadence is defined together at framing.",
           },
           {
@@ -440,11 +440,11 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Do the AI tools installed remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, your teams stay in control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, your teams stay in control.",
           },
           {
             q: "Can you adapt content to our specific Rennes sector?",
-            a: "Yes systematically. We distinguish digital / AI sessions (Atalante, scale-ups), industry (La Janais, Safran), agri-food (Valorial, SPACE) and banking / insurance (Crédit Mutuel Arkéa). Each upstream framing brief produces a dedicated session, never generic.",
+            a: "Yes systematically. We distinguish digital / AI sessions (Atalante, scale-ups), industry (La Janais, Safran), agri-food (Valorial, SPACE) and banking / insurance (banque-assurance). Each upstream framing brief produces a dedicated session, never generic.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -452,7 +452,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -462,7 +462,7 @@ export const RENNES_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Rennes met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance avec un kick-off obligatoire dans vos locaux rennais — Atalante, ViaSilva, La Janais ou centre-ville.",
+        hero: "L'implémentation IA Axion-IA.com à Rennes met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance avec un kick-off obligatoire dans vos locaux rennais — Atalante, ViaSilva, La Janais ou centre-ville.",
         whyHere: [
           "Rennes concentre des cas d'usage IA variés que nous déployons régulièrement : traitement de données agronomiques (Inrae + Valorial), automatisation documentaire (Canon CRF), qualification de leads (scale-ups French Tech), optimisation production (La Janais).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux rennais : alignement des équipes, accès aux données, validation des intégrations CRM / ERP / SI industriel.",
@@ -516,17 +516,17 @@ export const RENNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise (5 000+)",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes rennais (Orange Innovation, Canon CRF, Stellantis / Safran) : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes rennais (Orange Innovation, Canon CRF, Stellantis / Safran) : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Rennes ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Rennes ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions rennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions rennaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -549,7 +549,7 @@ export const RENNES_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Rennes brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode with a mandatory kick-off at your Rennes offices — Atalante, ViaSilva, La Janais or city centre.",
+        hero: "Axion-IA.com's AI implementation in Rennes brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode with a mandatory kick-off at your Rennes offices — Atalante, ViaSilva, La Janais or city centre.",
         whyHere: [
           "Rennes concentrates varied AI use cases we regularly deploy: agronomic data processing (Inrae + Valorial), document automation (Canon CRF), lead qualification (French Tech scale-ups), production optimization (La Janais).",
           "Kick-off always happens in person at your Rennes offices: team alignment, data access, CRM / ERP / industrial IS integration validation.",
@@ -603,13 +603,13 @@ export const RENNES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise (5,000+)",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Rennes large accounts (Orange Innovation, Canon CRF, Stellantis / Safran): cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Rennes large accounts (Orange Innovation, Canon CRF, Stellantis / Safran): cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Rennes take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Rennes take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -639,7 +639,7 @@ export const RENNES_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Rennes est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux ingénieurs, managers et dirigeants des secteurs numérique, agroalimentaire, industrie et télécoms du bassin rennais.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Rennes est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux ingénieurs, managers et dirigeants des secteurs numérique, agroalimentaire, industrie et télécoms du bassin rennais.",
         whyHere: [
           "Rennes concentre des profils très spécialisés — développeur ou chef de projet à Atalante, directrice qualité chez Valorial, responsable de produit dans une scale-up French Tech — qui ont besoin d'un coaching ancré dans leurs contraintes sectorielles précises, pas d'un cours généraliste.",
           "L'écosystème IRISA/Inria produit des profils deep-tech qui veulent maîtriser les intégrations avancées (fine-tuning, RAG, agents) : le 1-to-1 adapte le niveau de complexité séance par séance.",
@@ -672,7 +672,7 @@ export const RENNES_COPY: VilleCopy = {
           {
             step: "Bilan + feuille de route autonomie",
             detail:
-              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.",
+              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.com.",
           },
         ],
         pricing: [
@@ -708,7 +708,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Combien de séances faut-il pour être autonome sur l'IA à Rennes ?",
-            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un développeur Atalante atteint une autonomie avancée en quelques séances. Un manager ETI cherchant à maîtriser des workflows industriels complexes aura un programme plus étendu. Le plan est cadré à la première séance.",
+            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un développeur Atalante atteint une autonomie avancée en quelques séances. Un manager de PME cherchant à maîtriser des workflows industriels complexes aura un programme plus étendu. Le plan est cadré à la première séance.",
           },
           {
             q: "Le coaching peut-il se tenir dans mes locaux rennais ?",
@@ -731,7 +731,7 @@ export const RENNES_COPY: VilleCopy = {
           "Pas de lock-in : aucun engagement de durée imposé. Confidentialité stricte sans accord de confidentialité requis — vos données restent dans votre environnement. Conformité RGPD et secteur (IFS Food, ISO 27001 sur demande).",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Rennes is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to engineers, managers and executives in digital, agri-food, industry and telecoms across the Rennes basin.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Rennes is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to engineers, managers and executives in digital, agri-food, industry and telecoms across the Rennes basin.",
         whyHere: [
           "Rennes brings together highly specialised profiles — a developer or project manager at Atalante, a quality director at Valorial, a product manager at a French Tech scale-up — who need coaching rooted in their precise sector constraints, not a generic course.",
           "The IRISA/Inria ecosystem produces deep-tech profiles seeking to master advanced integrations (fine-tuning, RAG, agents): 1-to-1 adapts the complexity level session by session.",
@@ -764,7 +764,7 @@ export const RENNES_COPY: VilleCopy = {
           {
             step: "Debrief + autonomy roadmap",
             detail:
-              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.",
+              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -800,7 +800,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "How many sessions are needed to become AI-autonomous in Rennes?",
-            a: "It depends on your starting level and objectives. An Atalante developer reaches advanced autonomy in a few sessions. A mid-cap manager seeking to master complex industrial workflows will have a longer programme. The plan is framed in the first session.",
+            a: "It depends on your starting level and objectives. An Atalante developer reaches advanced autonomy in a few sessions. A company manager seeking to master complex industrial workflows will have a longer programme. The plan is framed in the first session.",
           },
           {
             q: "Can coaching sessions be held at my Rennes premises?",
@@ -825,7 +825,7 @@ export const RENNES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Rennes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rennes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rennes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rennes, itérations à distance.",
         whyHere: [
           "Projets web & SaaS rennais : 1er pôle public IA hors Île-de-France (IRISA, Inria), héritage numérique & telecom (Orange Innovation), agroalimentaire (Valorial), industrie, scale-ups French Tech Rennes Saint-Malo.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -882,7 +882,7 @@ export const RENNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -911,7 +911,7 @@ export const RENNES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région rennaise ou repris en interne.",
       },
       en: {
-        hero: "In Rennes, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Rennes kick-off, remote iterations.",
+        hero: "In Rennes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Rennes kick-off, remote iterations.",
         whyHere: [
           "Rennes web & SaaS projects: France's leading public AI hub outside Île-de-France (IRISA, Inria), digital & telecom heritage (Orange Innovation), agri-food (Valorial), industry, French Tech Rennes Saint-Malo scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -968,7 +968,7 @@ export const RENNES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1002,7 +1002,7 @@ export const RENNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Rennes ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous de l'expérience dans l'écosystème numérique de Rennes Atalante ?",
@@ -1021,8 +1021,8 @@ export const RENNES_COPY: VilleCopy = {
       a: "Nous calons une date de démarrage avec vous lors du brief de cadrage initial. Le délai dépend de votre besoin (urgence, complexité, taille de la mission). Une fois l'engagement signé, nous respectons le calendrier contractuel.",
     },
     {
-      q: "Travaillez-vous avec les grands groupes implantés à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
-      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D (Canon CRF, Orange Innovation Cesson-Sévigné), fonctions support et commerciales (Crédit Mutuel Arkéa). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
+      q: "Travaillez-vous avec les entreprises implantées à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
+      a: "Oui. Nous accompagnons des entités d'entreprises implantées dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (banque-assurance). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
     },
   ],
 };

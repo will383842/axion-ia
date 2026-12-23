@@ -119,25 +119,20 @@ describe("Meta et Plausible suivent le canal réel (29/09)", () => {
     expect(leadCompteChezMeta("indeed")).toBe(false);
   });
 
-  it("Facebook : page merci AVEC l'identifiant (pixel Lead), landing facebook", () => {
-    expect(suiteDuPremierContact(ID, "facebook")).toEqual({
-      merci: `/apporteur-affaires/merci?c=${ID}`,
-      landing: "facebook",
-      source: "facebook",
-    });
+  it("la suite d'un premier contact est la réservation de la visio, jamais la page merci supprimée", () => {
+    for (const source of ["facebook", "linkedin", undefined]) {
+      const suite = suiteDuPremierContact(ID, source);
+      expect(suite.merci).toBe("/appel/apporteur");
+      expect(suite.merci).not.toContain("merci");
+    }
   });
 
-  it("LinkedIn : page merci SANS identifiant (aucun Lead Meta), landing linkedin", () => {
-    expect(suiteDuPremierContact(ID, "linkedin")).toEqual({
-      merci: "/apporteur-affaires/merci",
+  it("la source et le libellé Plausible suivent le canal ; repli facebook sans source", () => {
+    expect(suiteDuPremierContact(ID, "linkedin")).toMatchObject({
       landing: "linkedin",
       source: "linkedin",
     });
-  });
-
-  it("un serveur plus ancien qui ne rend pas la source : repli facebook, comme avant", () => {
-    expect(suiteDuPremierContact(ID, undefined)).toEqual({
-      merci: `/apporteur-affaires/merci?c=${ID}`,
+    expect(suiteDuPremierContact(ID, undefined)).toMatchObject({
       landing: "facebook",
       source: "facebook",
     });

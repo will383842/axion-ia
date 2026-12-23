@@ -158,7 +158,7 @@ export const CONFIDENCE_SPREAD: Readonly<Record<TaskConfidence, number>> = {
  */
 export type TaskEffort = 1 | 2 | 3 | 4 | 5;
 
-/** Levier Axion-IA qui adresse la tâche. Alimente la feuille de route. */
+/** Levier Axion-IA.com qui adresse la tâche. Alimente la feuille de route. */
 export type TaskLever = "formation" | "un_a_un" | "audit" | "implementation" | "site";
 
 export interface AutomatableTask {

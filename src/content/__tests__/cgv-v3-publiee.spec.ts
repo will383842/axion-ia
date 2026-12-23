@@ -40,14 +40,14 @@ describe("CGV v3 publiées : variante normale (environnement non défini)", () =
     expect(texteComplet(cg.fr)).not.toMatch(INTERDIT_MOTS_FONDATEUR);
   });
 
-  it("l'article 47.7 fige les valeurs validées : 90 jours, 0 euro", async () => {
+  it("l'article 47.7 fige les valeurs validées : 60 jours, prix HT de la journée", async () => {
     const { getLegal } = await import("@/content/legal");
     const t = texteComplet(getLegal("conditions-generales").fr as Page);
     expect(t).toContain(
-      "(délai : valeur fixée au devis ; à défaut : 90 jours) suivant la remise du rapport",
+      "(délai : valeur fixée au devis ; à défaut : 60 jours) suivant le jour de la journée",
     );
     expect(t).toContain(
-      "(montant déduit : valeur fixée au devis ; à défaut : 0 euro) du prix de la journée est déduit",
+      "(montant déduit : valeur fixée au devis ; à défaut : le prix HT de la journée) est déduit",
     );
   });
 
@@ -60,7 +60,9 @@ describe("CGV v3 publiées : variante normale (environnement non défini)", () =
   it("le texte FR est la v3 : professionnels seulement, 60 articles, annexes", async () => {
     const { getLegal } = await import("@/content/legal");
     const fr = getLegal("conditions-generales").fr as Page;
-    expect(texteComplet(fr)).toContain("Axion-IA contracte exclusivement avec des professionnels");
+    expect(texteComplet(fr)).toContain(
+      "Axion-IA contracte avec des professionnels, des associations",
+    );
     const articles = fr.sections.filter((s) => /Article \d+\. /.test(s.title));
     expect(articles).toHaveLength(60);
     articles.forEach((s, i) => {
@@ -86,7 +88,9 @@ describe("CGV v3 publiées : variante certifiée", () => {
     expect(corps(48)).toContain(
       "à ses conseils, à son expert-comptable, à ses financeurs ou à un acquéreur",
     );
-    expect(corps(49)).toContain("commandée et payée par une entreprise, ou financée par un tiers");
+    expect(corps(49)).toContain(
+      "commandée et payée par une entreprise, une association, une organisation ou une collectivité, ou financée par un tiers",
+    );
     expect(corps(49)).toContain(
       "elle ne vaut ni certification ni attestation de conformité à une réglementation",
     );

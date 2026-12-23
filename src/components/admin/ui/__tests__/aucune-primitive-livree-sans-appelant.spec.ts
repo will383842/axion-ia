@@ -80,6 +80,7 @@ const ZONES = [
  * PR séparées sur des fichiers pris par un autre chantier. Chaque PR d'écran
  * RETIRE son entrée d'ici (le troisième test le réclame dès qu'elle est câblée).
  */
+/** 2026-12-07 — `AdminFeu` est câblée par l'onglet Santé (SanteFeux, lot C5) : entrée retirée. */
 const SANS_APPELANT_CONNUES: readonly string[] = [];
 
 /** Tous les fichiers `.tsx` de production sous une zone. */

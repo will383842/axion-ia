@@ -48,7 +48,7 @@ function ton(jours: number | null): "success" | "warning" | "destructive" {
 
 export function ApporteursEnAttenteSection({ adminPrefix, apporteurs }: Props): React.ReactElement {
   const base = `/fr/${adminPrefix}`;
-  const { personnes, plusAncienJours } = apporteurs;
+  const { personnes, plusAncienJours, dossiersAVerifier } = apporteurs;
 
   return (
     <AdminCard className="mb-[var(--space-admin-6)]">
@@ -86,6 +86,16 @@ export function ApporteursEnAttenteSection({ adminPrefix, apporteurs }: Props): 
           ) : null}
         </div>
       )}
+      {dossiersAVerifier > 0 ? (
+        <p className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+          {dossiersAVerifier === 1
+            ? "1 dossier d'apporteur est à vérifier."
+            : `${dossiersAVerifier} dossiers d'apporteurs sont à vérifier.`}{" "}
+          <Link href={`${base}/apporteurs?onglet=a_verifier`} className="underline">
+            Les vérifier
+          </Link>
+        </p>
+      ) : null}
     </AdminCard>
   );
 }

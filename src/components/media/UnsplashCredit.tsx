@@ -12,8 +12,11 @@ interface Props {
 export function UnsplashCredit({ photographerName, photographerUrl, className }: Props) {
   if (!photographerName) return null;
 
+  // L'URL stockée porte déjà ses UTM (provider Unsplash) : ne les ajouter que si absents (audit P9).
   const photographerHref = photographerUrl
-    ? `${photographerUrl}?utm_source=axion-ia&utm_medium=referral`
+    ? photographerUrl.includes("utm_source=")
+      ? photographerUrl
+      : `${photographerUrl}${photographerUrl.includes("?") ? "&" : "?"}utm_source=axion-ia&utm_medium=referral`
     : `https://unsplash.com/?utm_source=axion-ia&utm_medium=referral`;
 
   return (
@@ -41,4 +44,21 @@ export function UnsplashCredit({ photographerName, photographerUrl, className }:
       </a>
     </p>
   );
+}
+
+/**
+ * Crédit en TEXTE SIMPLE, sans lien : pour une carte déjà cliquable (un lien dans un lien est
+ * invalide). Même formulation que `UnsplashCredit` : « Photo : Nom sur Unsplash ». Les liens du
+ * crédit complet sont portés par la page de l'article (en-tête et corps).
+ */
+export function UnsplashCreditTexte({
+  photographerName,
+  className,
+}: {
+  photographerName: string | null | undefined;
+  className?: string;
+}) {
+  const nom = (photographerName ?? "").trim();
+  if (!nom) return null;
+  return <p className={className}>Photo : {nom} sur Unsplash</p>;
 }

@@ -1,0 +1,110 @@
+{
+  "id": "AA-50",
+  "requete_principale": "dossier d'une facture impayée",
+  "titre_question": "Rassembler le dossier d'une facture impayée avec l'IA ?",
+  "meta_description": "Rassembler le dossier d'une facture impayée avec l'IA : pièces datées, manque signalé. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut ranger par date le dossier d'une facture impayée : commande, livraison, factures, rappels et échanges. Axion-IA.com met en place ce rangement avec les TPE et les PME ; vous relisez le dossier et le transmettez au professionnel de votre choix.",
+  "definition": "Le dossier d'une facture impayée réunit dans l'ordre des dates les documents liés à une vente non réglée : commande, livraison, factures, rappels envoyés et échanges.",
+  "intertitres": {
+    "gain": "Des pièces classées avant de demander conseil",
+    "demonstration": "Un dossier où il manque une pièce",
+    "situation": "Des papiers éparpillés qui retardent la décision",
+    "moyen": "Des boîtes mail au dossier daté",
+    "conditions": "Ce que le rangement ne sait pas",
+    "validation": "À qui confier la suite du dossier ?",
+    "questions": "Vos questions sur les pièces à réunir"
+  },
+  "forme": "document",
+  "role_ia": "L'IA retrouve dans vos fichiers les documents d'un même client, les classe par date et signale la pièce attendue mais absente.",
+  "demonstration": {
+    "entree": [
+      "Société cliente fictive « Menuiserie Lune », facture impayée.",
+      "Dans la messagerie : commande du 3 mars, rappel envoyé le 24 avril, courriel du client du 28 avril. Dans la facturation : facture du 18 mars.",
+      "Liste choisie par vous : commande, bon de livraison, facture, rappel, échanges."
+    ],
+    "traitement": [
+      "Les documents trouvés sont rangés du plus ancien au plus récent.",
+      "Une pièce de votre liste sans document est marquée « Manquante »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de la société Menuiserie Lune",
+      "colonnes": ["Pièce", "Date", "Source", "État"],
+      "lignes": [
+        ["Commande", "3 mars", "Messagerie", "Trouvée"],
+        ["Bon de livraison", "inconnue", "Aucune", "Manquante"],
+        ["Facture", "18 mars", "Facturation", "Trouvée"],
+        ["Rappel envoyé", "24 avril", "Messagerie", "Trouvée"],
+        ["Courriel client", "28 avril", "Messagerie", "Trouvée"]
+      ]
+    },
+    "lecture": "Quatre pièces sont rangées par date et le bon de livraison manque. Vous le cherchez auprès du livreur avant de transmettre le dossier au professionnel choisi."
+  },
+  "prerequis": [
+    "Vos factures et commandes accessibles en fichiers ou en photos.",
+    "Les messages échangés avec le client, réunis dans vos boîtes.",
+    "Une liste des pièces attendues, choisie par votre entreprise."
+  ],
+  "limites": [
+    "Un document resté sur papier et jamais photographié n'apparaît pas dans le dossier préparé.",
+    "Deux clients aux noms proches peuvent mélanger des pièces : relisez chaque ligne avant de transmettre.",
+    "Le rangement ne dit rien de la force du dossier ni de la suite à lui donner."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une pièce manque au dossier ?",
+      "reponse": "Quand une pièce manque au dossier, cherchez d'abord auprès de la personne qui l'a eue en main : livreur, atelier ou commercial. Si elle reste introuvable, laissez la ligne marquée comme manquante et signalez-le au professionnel à qui vous confiez la suite."
+    },
+    {
+      "question": "Les appels téléphoniques peuvent-ils entrer dans le dossier ?",
+      "reponse": "Les appels téléphoniques entrent dans le dossier si quelqu'un les a notés. Écrivez après chaque appel la date, la personne jointe et ce qui a été dit. La note rejoint alors la liste à sa date, à côté des messages et des factures."
+    },
+    {
+      "question": "Faut-il attendre un impayé pour ranger les pièces ?",
+      "reponse": "Non, ranger les pièces au fil des ventes évite une recherche pénible plus tard. Déposez chaque bon de livraison dès son retour, avec le nom du client. Le dossier d'un client qui ne paie pas se compose alors à partir de documents déjà réunis."
+    },
+    {
+      "question": "Peut-on préparer le dossier de plusieurs clients ?",
+      "reponse": "Oui, le dossier de plusieurs clients peut être préparé, un par un, avec la même liste de pièces. Commencez par la société dont la somme vous préoccupe le plus. Chaque dossier montre ses propres manques, ce qui aide à répartir les recherches."
+    },
+    {
+      "question": "À qui envoyer le dossier une fois rangé ?",
+      "reponse": "Une fois rangé, le dossier va au professionnel de votre choix, qui conduit la suite. Vous décidez du moment et de la personne. Joignez une courte note qui résume la vente et signale la pièce encore recherchée, pour éviter des allers-retours."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des cinq pièces d'un dossier fictif ; la livraison, manquante, est mise en couleur.",
+    "legende": "Données fictives : le bon de livraison manque au dossier.",
+    "lignes": [
+      ["Commande", "Trouvée"],
+      ["Livraison", "Manquante"],
+      ["Facture", "Trouvée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le dossier d'une facture impayée rangé avant de demander conseil",
+    "resume_court": "Commande, factures, rappels et échanges d'une société cliente rangés par date, avec les pièces manquantes signalées.",
+    "ce_que_ca_change": "Vous voyez d'un coup d'œil ce que vous avez et ce qui manque. Le professionnel choisi reçoit des documents rangés au lieu d'une pile de messages.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Une société cliente ne règle pas sa facture, malgré vos rappels. Vous songez à demander conseil, mais la commande est dans un mail, le bon de livraison dans un carton et les échanges chez trois personnes. La décision attend.",
+    "moyen": "Vos messages, commandes et factures sont fouillés à partir du nom du client. Les documents trouvés sont datés et rangés, puis comparés à votre liste de pièces attendues. Chaque document manquant est affiché pour que quelqu'un de l'équipe le cherche.",
+    "etapes": [
+      "Vous choisissez les pièces attendues",
+      "Le rangement est réglé avec vous",
+      "Vous cherchez les pièces manquantes",
+      "Vous transmettez le dossier rangé"
+    ],
+    "validation_humaine": "Vous relisez le dossier et vous le transmettez au professionnel de votre choix, qui conduit la suite.",
+    "formation_associee": "Votre équipe apprend à déposer chaque document au bon endroit."
+  },
+  "a_verifier_droit": null
+}

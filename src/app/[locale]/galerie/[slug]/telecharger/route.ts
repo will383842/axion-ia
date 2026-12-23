@@ -20,11 +20,18 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
+import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { imageWatermarkService } from "@/server/image-bank/services/image-watermark.service";
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { imageEstUnLogo } from "@/content/galerie/classement";
+import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_SEC = 60;
@@ -71,15 +78,19 @@ export async function GET(
     );
   }
 
-  const image = await prisma.imageAsset.findFirst({
-    where: {
-      translations: { some: { slug, languageCode: locale } },
-      deletedAt: null,
-      publishedAt: { not: null },
-      isActive: true,
-    },
-    include: { translations: { where: { languageCode: locale }, take: 1 } },
-  });
+  // G9-3 : un slug renommé est aussi cherché sous son ancien nom.
+  const { ligne: image, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAsset.findFirst({
+      where: {
+        translations: { some: { slug: slugLu, languageCode: locale } },
+        deletedAt: null,
+        publishedAt: { not: null },
+        isActive: true,
+        AND: [SANS_IMAGES_RETIREES],
+      },
+      include: { translations: { where: { languageCode: locale }, take: 1 } },
+    }),
+  );
 
   if (!image) {
     return NextResponse.json({ error: "Image not found" }, { status: 404 });
@@ -124,6 +135,10 @@ export async function GET(
     outputBuffer = await imageWatermarkService.apply(buffer, {
       position: "bottom-right",
       opacity: 0.65,
+      // Logo : le filigrane ne doit pas annoncer une licence libre.
+      ...(imageEstUnLogo({ slug, module: image.module }) || estSousDroitsReserves(image)
+        ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
+        : {}),
     });
   }
 
@@ -133,7 +148,30 @@ export async function GET(
 
   if (format === "jpeg" || format === "jpg") {
     const sharp = (await import("sharp")).default;
-    outputBuffer = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+    let jpeg = sharp(buffer).jpeg({ quality: 92 });
+    // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
+    // conversion les efface et le fichier circule sans mention ni licence.
+    {
+      const reserve = estSousDroitsReserves(image);
+      const xmpSource = (await sharp(buffer).metadata()).xmp;
+      const titulaire = resolveCreditHolder(image.copyrightHolder);
+      const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+      const licence = (image.licenseType ?? DEFAULT_LICENSE_TYPE)
+        .toUpperCase()
+        .replace("CC-BY-4.0", "CC BY 4.0");
+      const xmp = xmpSource
+        ? xmpSource.toString("utf8")
+        : xmpBanque({
+            creditText: titulaire,
+            copyrightNotice: reserve
+              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr")
+              : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
+            ...(reserve ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
+            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+          });
+      jpeg = jpeg.withXmp(xmp);
+    }
+    outputBuffer = await jpeg.toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
   }
@@ -172,7 +210,8 @@ export async function GET(
   );
 
   const t = image.translations[0];
-  const filename = `${t?.slug ?? image.id}-${variant}.${fileExtension}`;
+  const nomFichier = filet ? slug : (t?.slug ?? image.id);
+  const filename = `${nomFichier}-${variant}.${fileExtension}`;
 
   return new NextResponse(new Uint8Array(outputBuffer), {
     status: 200,

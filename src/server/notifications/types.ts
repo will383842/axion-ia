@@ -28,6 +28,12 @@ export interface DetailsDemandeClient {
   timingWeeks?: string;
   /** Page d'où la demande est partie. */
   pageUrl?: string;
+  /** La personne a coché « Je préfère être rappelé(e) » : l'équipe doit la rappeler. */
+  rappelSouhaite?: boolean;
+  /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
+  pageDe?: string;
+  /** Vrai seulement si la copie interne complète a été mise en file : le doublon générique se tait. */
+  copieInterneMise?: boolean;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -265,6 +271,20 @@ export type NotificationEvent =
         /** Début du commentaire (aperçu). */
         excerpt?: string;
         locale: "fr" | "en";
+      };
+    }
+  | {
+      // Avis d'un collaborateur (chantier « Avis », L5). Table et file de modération séparées des
+      // avis clients. Aucune donnée de contact : prénom + initiale seulement.
+      category: "COLLABORATOR_REVIEW_SUBMITTED";
+      payload: {
+        reviewId: string;
+        /** Identité publique : prénom + initiale (ex. "Sami M."). */
+        authorName: string;
+        rating: number;
+        hasPhoto: boolean;
+        /** Début du commentaire (aperçu). */
+        excerpt?: string;
       };
     }
   | {
@@ -524,6 +544,13 @@ export type NotificationEvent =
         canceledBy?: string;
         /** `invitee` ou `host` (`cancellation.canceler_type`). */
         cancelerType?: string;
+        /**
+         * Annulé par la page du site (lien de la personne). Calendly affiche alors
+         * « hôte », car l'appel part avec notre jeton, et refuse tout motif.
+         */
+        annuleDepuisLeSite?: boolean;
+        /** Annulé d'office par le site : adresse interdite de réservation. */
+        annuleCarInterdit?: boolean;
         inviteePhone?: string;
         typeRendezVous?: string;
         // Ajoutés le 2026-08-09 : une annulation qui ne dit ni QUI ni QUAND
@@ -701,6 +728,11 @@ export type NotificationEvent =
       };
     }
   | {
+      /** P-mesure-5 : alerte GRAVE du pilotage SEO (clé stable, texte fixe : aucune donnée personnelle). */
+      category: "SEO_ALERTE_GRAVE";
+      payload: { cle: string; titre: string; quoi: string; action: string; lien?: string };
+    }
+  | {
       category: "BACKUP_SUCCESS" | "BACKUP_FAILED";
       payload: { type: string; size?: number; error?: string };
     }
@@ -763,7 +795,61 @@ export type NotificationEvent =
         /** Échéance des 72 h (ISO 8601). */
         echeance: string;
       };
+    }
+  // === Réponse écrite à la main qui n'est pas arrivée (lot L4b, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni adresse, ni nom, ni objet, ni extrait.
+  // Seuls un identifiant de demande (pour le lien console), un libellé de catalogue (« Audit IA »),
+  // la nature du problème et deux dates. Le détail se lit dans la console.
+  | {
+      category: "REPONSE_NON_REMISE";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        nature: NatureReponseNonRemise;
+        /** Date d'envoi de la réponse (ISO 8601). */
+        envoyeeLe?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+      };
+    }
+  // === Pièce à contresigner : le client vient de signer (devis par lien, etc.) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE (ADR 0010) : `texte` est composé par l'appelant de libellé,
+  // numéros de pièce/devis, code de partie et parties restantes — jamais de nom ni d'adresse.
+  | {
+      category: "PIECE_A_CONTRESIGNER";
+      payload: { texte: string };
+    }
+  // === Réponse reçue d'une personne qui a écrit par le site (lot L5c, 2026-12) ===
+  //
+  // 🔴 AUCUNE DONNÉE PERSONNELLE DANS CE PAYLOAD : ni nom, ni initiale, ni adresse, ni objet, ni
+  // extrait. Un identifiant de demande (lien console), un libellé de catalogue (« Audit IA »),
+  // l'état commercial (Prospect / Client) et deux dates. Le message se lit dans la console.
+  | {
+      category: "CONTACT_REPLIED";
+      payload: {
+        submissionId: string;
+        /** Libellé de catalogue du type de demande (jamais un champ saisi). */
+        typeDemande?: string;
+        /** Date de réception de la demande (ISO 8601). */
+        recueLe?: string;
+        /** Date de réception de la réponse (ISO 8601). */
+        receivedAt: string;
+        /** Option d'appel en cours : heure (ISO 8601) avant laquelle on ne rappelle pas le client. */
+        pasRappelerAvant?: string;
+        /** Prospect tant qu'aucun devis n'est accepté. */
+        etat: "prospect" | "client";
+      };
     };
+
+/**
+ * Pourquoi une réponse n'est pas arrivée. `retardee` : plusieurs rebonds mous espacés de plus de
+ * 24 h (boîte pleine qui dure).
+ */
+export type NatureReponseNonRemise =
+  "adresse-inexistante" | "refusee" | "indesirable" | "echec" | "incertain" | "retardee";
 
 /**
  * Le moment de l'alerte : la déclaration, puis les rappels tant que la décision

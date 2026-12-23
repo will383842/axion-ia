@@ -7,7 +7,7 @@
  *
  * Doctrine :
  * - RSC pure (zero client JS) — toute interaction passe par <Link> Next.
- * - Pas de dep externe. Markup tailwind aligné design system Axion-IA.
+ * - Pas de dep externe. Markup tailwind aligné design system Axion-IA.com.
  * - Variants visuels distincts (articles / cities / cases) mais API unifiée.
  * - Silence si items vide (anti-doorway HCU 2024).
  */
@@ -32,6 +32,11 @@ export interface SuggestedItem {
   readonly publishedAt?: string | undefined;
   readonly readingTime?: string | undefined;
   readonly imageUrl?: string | undefined;
+  /** F148 (D3) : alt, crédit et rubrique PROPRES à l'article lié (photo ou illustration de sa rubrique). */
+  readonly imageAlt?: string | undefined;
+  readonly photographerName?: string | undefined;
+  readonly photographerUrl?: string | undefined;
+  readonly categorySlug?: string | undefined;
 }
 
 export type SuggestedVariant = "articles" | "cities" | "cases";
@@ -46,6 +51,8 @@ export interface SuggestedContentProps {
   readonly tone?: SectionTone;
   /** Émet JSON-LD ItemList AEO (V-14 gap audit 2026-05-22). */
   readonly emitJsonLd?: boolean;
+  /** `@id` de l'`ItemList` (gabarits v2) ; absent : nœud inchangé. */
+  readonly jsonLdId?: string;
   /** Tracking analytics data-cta-tracking. */
   readonly tracking?: string;
   /** dataset-* additionnels pour analytics tracking. */
@@ -79,6 +86,7 @@ export function SuggestedContent({
   description,
   tone = "sand",
   emitJsonLd = false,
+  jsonLdId,
   tracking,
   trackingData,
 }: SuggestedContentProps) {
@@ -93,7 +101,14 @@ export function SuggestedContent({
 
   return (
     <>
-      {emitJsonLd ? <JsonLd data={buildItemListJsonLd(items, title)} /> : null}
+      {emitJsonLd ? (
+        <JsonLd
+          data={{
+            ...buildItemListJsonLd(items, title),
+            ...(jsonLdId ? { "@id": jsonLdId } : {}),
+          }}
+        />
+      ) : null}
       <Section
         // 2026-09-02 — bloc de fin d'article (les 4 pages qui l'utilisent sont
         // des articles) : rythme compact, pas celui d'une section de page.
@@ -106,7 +121,11 @@ export function SuggestedContent({
       >
         <Container>
           {variant === "articles" ? (
-            <ul className="xs:grid-cols-2 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <ul
+              // Bloc tournant (change à chaque publication) : exclu de l'empreinte du texte principal (V2-6).
+              data-seo-volatil="true"
+              className="xs:grid-cols-2 grid grid-cols-1 gap-5 md:grid-cols-3"
+            >
               {items.map((item) => (
                 <li key={item.href}>
                   <ArticleCard
@@ -117,6 +136,10 @@ export function SuggestedContent({
                     readingTime={item.readingTime ?? ""}
                     compact
                     {...(item.imageUrl ? { imageUrl: item.imageUrl } : {})}
+                    {...(item.imageAlt ? { imageAlt: item.imageAlt } : {})}
+                    {...(item.photographerName ? { photographerName: item.photographerName } : {})}
+                    {...(item.photographerUrl ? { photographerUrl: item.photographerUrl } : {})}
+                    {...(item.categorySlug ? { categorySlug: item.categorySlug } : {})}
                   />
                 </li>
               ))}

@@ -75,7 +75,7 @@ function fichiers(dossier: string): string[] {
 const EXCEPTIONS = new Set<string>([
   "src/components/admin/ui/LecteurEmail.tsx",
   "src/components/admin/visio/CompteRenduVisio.tsx",
-  `${A}/analytics/_v2/AnalyticsV2.tsx`,
+  `${A}/content-gen/pilotage/_v2/AudienceSite.tsx`,
   `${A}/connaissances/[id]/apercu/_v2/ConnaissancesApercuV2.tsx`,
   // Dossier du générateur de contenu : nom coupé en deux, la garde d'isolation
   // des zones refuse le nom entier hors de ses zones dédiées.
@@ -148,9 +148,16 @@ describe("aucun <iframe d'e-mail hors du lecteur commun", () => {
     for (const e of EXCEPTIONS) expect(() => lire(e), `exception périmée : ${e}`).not.toThrow();
   });
 
-  it("le lecteur lui-même est isolé : sandbox vide, jamais allow-same-origin", () => {
+  it("le lecteur lui-même est isolé : sandbox vide par défaut, jamais allow-same-origin", () => {
     const s = code(lire(LECTEUR));
-    expect(s).toContain('sandbox=""');
+    // Vide par défaut ; seul l'aperçu avant envoi (`liensOuvrables`) ouvre les liens en
+    // nouvel onglet : `allow-popups` (+ sortie du bac à sable), et RIEN d'autre.
+    expect(s).toContain(
+      'sandbox={liensOuvrables ? "allow-popups allow-popups-to-escape-sandbox" : ""}',
+    );
+    expect(
+      s.match(/allow-[a-z-]+/g)?.filter((x) => !/^allow-popups(-to-escape-sandbox)?$/.test(x)),
+    ).toEqual([]);
     expect(s).toContain('referrerPolicy="no-referrer"');
     expect(s).not.toContain("allow-same-origin");
     expect(s).not.toContain("allow-scripts");

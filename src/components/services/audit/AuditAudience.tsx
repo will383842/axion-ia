@@ -9,7 +9,7 @@
  * « Pré-réserver » :
  *   - Les 3 cartes : « Réserver un appel » (/appel) + « Nous écrire » (/contact).
  *   - Les 3 : « Plus d'infos sur le déroulement » → page détail du tier
- *     (/journee-ia, /audit/strategique-pme, /audit/strategique-eti).
+ *     (/journee-ia, /audit/strategique-pme).
  *
  * Server Component pur, zéro JS. Prix via SSOT (jamais en dur). FR canonique —
  * EN = miroir (locale 301→FR, règle Will 2026-05-16).
@@ -52,7 +52,7 @@ const CARDS: ReadonlyArray<AudienceCard> = [
     titleFr: "La Journée IA : par où commencer",
     titleEn: "The AI Day: where to start",
     bodyFr:
-      "Nous venons chez vous, nous chiffrons avec vos équipes le temps perdu sur les tâches qui reviennent, et nous les formons sur leurs propres dossiers.",
+      "Nous venons chez vous, nous repérons avec vos équipes le temps perdu sur les tâches qui reviennent, et nous les formons sur leurs propres dossiers.",
     bodyEn:
       "We come to your company, work out with your teams the time lost on recurring tasks, and train them on their own files.",
     metaFr: `${TARIF_JOURNEE} HT · 1 journée dans votre entreprise`,
@@ -77,7 +77,7 @@ const CARDS: ReadonlyArray<AudienceCard> = [
   {
     segment: "ETI",
     sizeFr: "PME multi-sites",
-    sizeEn: "Mid-caps & large enterprises",
+    sizeEn: "Multi-site organisations",
     titleFr: "Gouvernance et impact à grande échelle",
     titleEn: "Governance and impact at scale",
     bodyFr:
@@ -86,7 +86,8 @@ const CARDS: ReadonlyArray<AudienceCard> = [
       "You steer multi-site challenges. We map everything, prioritise by ROI, and frame AI governance (AI Act, GDPR, change management).",
     metaFr: "Sur devis",
     metaEn: "On quote",
-    detailHref: "/audit/strategique-eti",
+    // Page de niveau retirée le 22/12 (301 vers /audit) : la carte mène à l'audit stratégique.
+    detailHref: "/audit/strategique-pme",
   },
 ];
 
@@ -123,7 +124,7 @@ function CardCtas({ card, isFr }: { card: AudienceCard; isFr: boolean }): ReactN
       {/* Plus d'infos sur le déroulement → page détail du tier (les 3 cartes) */}
       <Link
         href={card.detailHref as never}
-        className="text-fg-muted hover:text-terracotta-deep mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium underline-offset-2 hover:underline"
+        className="text-fg-muted hover:text-terracotta-deep mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium underline-offset-2 hover:underline"
       >
         {isFr ? (card.detailLabelFr ?? "Plus d'infos sur le déroulement") : "More on how it works"}
         <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -142,7 +143,7 @@ export function AuditAudience({ isFr }: { isFr: boolean }): ReactNode {
       description={
         isFr
           ? "De l'artisan à la PME multi-sites, nous calibrons la profondeur de l'audit à votre taille et à vos enjeux."
-          : "From sole trader to mid-cap, we calibrate the audit depth to your size and challenges."
+          : "From sole trader to multi-site organisation, we calibrate the audit depth to your size and challenges."
       }
     >
       <div className="grid gap-6 md:grid-cols-3">

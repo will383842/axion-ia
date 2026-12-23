@@ -52,6 +52,8 @@ import {
   buildWebPageJsonLd,
   SITE_URL,
 } from "@/lib/seo";
+import { imageObjectCarte, partageCarte } from "@/lib/images/cartes";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -63,6 +65,11 @@ const ANCRE_FORMULAIRE = "recevoir";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("guide-ia", locale)) {
+    const { metaGuideIa2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("guide-ia", await metaGuideIa2027());
+  }
   const t = textesPageGuide(locale as LocalePageGuide);
   return buildProductMetadata({
     locale,
@@ -70,13 +77,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t.meta.title,
     description: t.meta.description,
     alternates: { fr: "/guide-ia", en: "/ai-guide" },
-    // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
-    // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
-    // large. La carte générique `/api/og` y devenait illisible ; celle-ci est
-    // calibrée pour rester lisible à cette taille. Dimensions MESURÉES.
-    ogImage: `${SITE_URL}/og/pages/guide-ia-2026-gratuit.png`,
-    ogImageWidth: 1200,
-    ogImageHeight: 628,
+    // Image de partage : carte « offre » du système d'images (guide en objet encre devant un
+    // soleil, cachet Guide PDF), `/api/og/images/guide-ia`. Alt et dimensions viennent de la carte.
+    ...partageCarte("guide-ia", SITE_URL),
   });
 }
 
@@ -109,6 +112,11 @@ export default async function AiGuidePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("guide-ia", locale)) {
+    const { CorpsGuideIa2027 } = await import("./_v2027/Corps");
+    return <CorpsGuideIa2027 />;
+  }
   const loc = locale as Locale;
   const lp: LocalePageGuide = loc === "en" ? "en" : "fr";
   const t = textesPageGuide(lp);
@@ -127,7 +135,7 @@ export default async function AiGuidePage({ params }: Props) {
     description: t.meta.description,
     inLanguage: "fr",
     url: `${SITE_URL}/${locale}/guide-ia`,
-    image: `${SITE_URL}${COUVERTURE_GUIDE.src}`,
+    image: [`${SITE_URL}${COUVERTURE_GUIDE.src}`, imageObjectCarte("guide-ia", SITE_URL)],
     publisher: { "@id": `${SITE_URL}/#organization` },
     author: { "@id": `${SITE_URL}/#organization` },
     datePublished: "2026-09",
@@ -137,7 +145,7 @@ export default async function AiGuidePage({ params }: Props) {
     encodingFormat: "application/pdf",
     audience: {
       "@type": "BusinessAudience",
-      audienceType: "Dirigeants et responsables de PME, d'ETI et de grands groupes",
+      audienceType: "Dirigeants et responsables de TPE, de PME, d'associations et de collectivités",
     },
     associatedMedia: {
       "@type": "MediaObject",

@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Scale, Wallet, ShieldCheck, Zap } from "lucide-react";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -14,7 +15,8 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { getComparison, getAllComparisonSlugs, type ComparisonI18n } from "@/content/comparaisons";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
 
 interface Props {
@@ -35,13 +37,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const c = getComparison(slug);
   if (!c) return {};
+  if (await pageNouvelle("comparatif-fiche", locale)) {
+    return avecApercu(
+      "comparatif-fiche",
+      await (await import("./_v2027/meta-2027")).metaFiche2027(slug),
+    );
+  }
   const copy = c[locale as Locale];
   const directAnswer = c.directAnswer?.[locale as Locale];
   return buildProductMetadata({
     locale,
     path: `/comparaisons/${slug}`,
-    title: `${copy.title} · Axion-IA`,
-    description: directAnswer ?? copy.excerpt,
+    title: locale === "fr" && c.titreMeta ? c.titreMeta : `${copy.title} · Axion-IA.com`,
+    description:
+      locale === "fr" && c.descriptionMeta ? c.descriptionMeta : (directAnswer ?? copy.excerpt),
   });
 }
 
@@ -51,6 +60,10 @@ export default async function ComparisonPage({ params }: Props) {
   const c = getComparison(slug);
   if (!c) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("comparatif-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("./_v2027/Corps");
+    return <CorpsFiche2027 slug={slug} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const copy = c[loc];
@@ -58,7 +71,12 @@ export default async function ComparisonPage({ params }: Props) {
 
   // Refonte templates 2026-06-22 — date de fraîcheur (fallback date éditoriale).
   const updatedAt = c.updatedAt ?? "2026-06-22";
-  const directAnswer = c.directAnswer ? pick(c.directAnswer) : copy.excerpt;
+  const directAnswer =
+    isFr && c.reponseDirecte
+      ? c.reponseDirecte
+      : c.directAnswer
+        ? pick(c.directAnswer)
+        : copy.excerpt;
   const optionAName = c.optionA ? pick(c.optionA) : "Option A";
   const optionBName = c.optionB ? pick(c.optionB) : "Option B";
   const criteria = c.criteria ?? [];
@@ -68,7 +86,7 @@ export default async function ComparisonPage({ params }: Props) {
     answer: pick(f.answer),
   }));
 
-  // JSON-LD Article enrichi (vs l'ancien minimal sans auteur) : auteur Manon par
+  // JSON-LD Article enrichi (vs l'ancien minimal sans auteur) : auteur Williams Jullin par
   // @id (Person co-émis), dateModified réelle, Speakable pointant la réponse
   // directe. BreadcrumbList émis par <Breadcrumbs>, FAQPage par <ArticleFaq>.
   const articleJsonLd = {
@@ -80,14 +98,14 @@ export default async function ComparisonPage({ params }: Props) {
     url: `${SITE_URL}/${locale}/comparaisons/${slug}`,
     datePublished: updatedAt,
     dateModified: updatedAt,
-    author: { "@id": `${SITE_URL}/${locale}/equipe/manon#person` },
+    author: { "@id": FOUNDER_PERSON_ID },
     publisher: { "@id": `${SITE_URL}/#organization` },
     speakable: {
       "@type": "SpeakableSpecification",
       cssSelector: ["[data-answer]"],
     },
   } as const;
-  const personJsonLd = await getManonPersonJsonLd();
+  const personJsonLd = buildPersonWilliamsJsonLd(locale);
 
   const breadcrumbItems = [
     { href: "/comparaisons", label: isFr ? "Comparaisons" : "Comparisons" },
@@ -247,8 +265,8 @@ export default async function ComparisonPage({ params }: Props) {
         title={isFr ? "Besoin d'arbitrer pour votre cas ?" : "Need to arbitrate for your case?"}
         description={
           isFr
-            ? "L'audit IA Axion-IA livre une recommandation chiffrée en 5 jours."
-            : "The Axion-IA AI audit delivers a costed recommendation in 5 days."
+            ? "L'audit IA Axion-IA.com livre une recommandation chiffrée."
+            : "The Axion-IA.com AI audit delivers a costed recommendation."
         }
         cta={
           <Cta href="/audit" size="lg">

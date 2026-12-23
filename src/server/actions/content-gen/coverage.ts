@@ -23,10 +23,12 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
+import { refusEditeur, type ResultatAction } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
   TERMINAL_CAMPAIGN_STATUSES,
@@ -56,7 +58,7 @@ const ServiceSectorSchema = z.enum([
   "un_a_un",
   "sites_web_augmentes",
 ]);
-const CoverageScopeSchema = z.enum(["national", "region", "departement", "ville"]);
+const CoverageScopeSchema = z.enum(["national", "region", "departement", "ville", "multi"]);
 const SlugStringSchema = z.string().min(1).max(120);
 const DepartmentCodeSchema = z.string().min(2).max(5);
 const PercentRecordSchema = z.record(z.string(), z.number().min(0).max(100));
@@ -134,6 +136,10 @@ export interface CampaignRow {
   readonly endDate: Date | null;
   readonly recurringSchedule: string | null;
   readonly completedReason: string | null;
+  /** Mode de villes (`global_queue` | `custom_subset`) : sert au libellé du périmètre. */
+  readonly villeScopeMode: string;
+  readonly nbVillesChoisies: number;
+  readonly nbVillesAncrees: number;
 }
 
 export interface CampaignDetail extends CampaignRow {
@@ -276,6 +282,9 @@ function toRow(r: {
   endDate: Date | null;
   recurringSchedule: string | null;
   completedReason: string | null;
+  villeScopeMode: string;
+  customVilleSlugs: ReadonlyArray<string>;
+  anchorVilleSlugs: ReadonlyArray<string>;
 }): CampaignRow {
   return {
     id: r.id,
@@ -299,6 +308,9 @@ function toRow(r: {
     endDate: r.endDate,
     recurringSchedule: r.recurringSchedule,
     completedReason: r.completedReason,
+    villeScopeMode: r.villeScopeMode,
+    nbVillesChoisies: r.customVilleSlugs.length,
+    nbVillesAncrees: r.anchorVilleSlugs.length,
   };
 }
 
@@ -392,6 +404,10 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
       } catch {
         throw new Error("invalid_cron_expression");
       }
+      // Cron valide, mais aucun worker ne traite la récurrence : on refuse plutôt que d'accepter en silence.
+      throw new Error(
+        "La récurrence des campagnes n'est pas disponible : aucun traitement ne la prend en charge. Créez la campagne sans récurrence ; l'orchestrateur la fait avancer.",
+      );
     }
     const now = new Date();
     let effectiveStartDate: Date | null = input.startDate ?? null;
@@ -468,36 +484,72 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
   }
 }
 
-export async function launchCampaign(id: string): Promise<void> {
+/** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
+export type StatutAfficheLancement = "draft" | "scheduled";
+
+/**
+ * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
+ * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
+ * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
+ * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
+ * ici est risqué : `launchCampaign` est appelée DEPUIS la transaction qui détient déjà ce verrou
+ * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
+ * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
+ */
+export async function launchCampaign(
+  id: string,
+  statutAffiche: StatutAfficheLancement,
+): Promise<void> {
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
     CoverageCampaignIdSchema.parse(id);
+    if (statutAffiche !== "draft" && statutAffiche !== "scheduled") {
+      throw new Error("campaign_changed");
+    }
     const campaign = await prisma.coverageCampaign.findUnique({
       where: { id },
-      select: { recurringSchedule: true },
+      select: { recurringSchedule: true, status: true, startDate: true },
     });
-    await prisma.coverageCampaign.update({
-      where: { id },
-      data: { status: "running", startedAt: new Date() },
+    // Une campagne programmée ne démarre que si l'écran la montrait programmée : un second clic
+    // depuis un écran resté sur « brouillon » ne la démarre pas. Une campagne annulée, terminée
+    // ou en cours n'est jamais relancée ici.
+    if (!campaign || campaign.status !== statutAffiche) {
+      throw new Error("campaign_changed");
+    }
+    // Brouillon à date de début future : programmée. Déjà programmée : « Démarrer maintenant »
+    // la démarre tout de suite. Sans date (ou date passée) : départ immédiat, comme avant.
+    const programmer =
+      campaign.status === "draft" &&
+      campaign.startDate != null &&
+      campaign.startDate.getTime() > Date.now();
+    const statutEcrit = programmer ? "scheduled" : "running";
+    // Écriture gardée sur le statut lu : si la campagne a changé entre-temps, 0 ligne.
+    const ecrit = await prisma.coverageCampaign.updateMany({
+      where: { id, status: campaign.status },
+      data: programmer ? { status: "scheduled" } : { status: "running", startedAt: new Date() },
     });
+    if (ecrit.count === 0) throw new Error("campaign_changed");
 
-    // Sprint Campaign Controls — si campagne récurrente, enregistrer le repeatable job BullMQ
-    if (campaign?.recurringSchedule) {
+    // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
+    // (l'orchestrateur fait déjà avancer les campagnes en cours). On retire seulement un
+    // ancien répétable éventuel, posé avant ce correctif, pour qu'il ne tourne plus à vide.
+    if (campaign.recurringSchedule) {
       const queue = getContentGenQueue();
       if (queue) {
         try {
-          await queue.add(
+          await queue.removeRepeatable(
             `campaign-${id}-recurring`,
-            { campaignId: id, trigger: "recurring-tick" },
             {
-              repeat: { pattern: campaign.recurringSchedule, tz: "Europe/Paris" },
-              jobId: `campaign-${id}-recurring`,
+              pattern: campaign.recurringSchedule,
+              tz: "Europe/Paris",
             },
+            // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+            `campaign-${id}-recurring`,
           );
         } catch (err) {
           console.warn(
-            `[launchCampaign] failed to register repeatable job for campaign ${id}:`,
+            `[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`,
             err,
           );
         }
@@ -511,7 +563,7 @@ export async function launchCampaign(id: string): Promise<void> {
       action: "content-gen.campaign.launch",
       targetType: "CoverageCampaign",
       targetId: id,
-      changes: { recurringSchedule: campaign?.recurringSchedule ?? null },
+      changes: { recurringSchedule: campaign.recurringSchedule ?? null, statut: statutEcrit },
     });
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
@@ -519,19 +571,37 @@ export async function launchCampaign(id: string): Promise<void> {
   }
 }
 
-export async function pauseCampaign(id: string): Promise<void> {
+export async function pauseCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   // Sprint Campaign Controls — récupérer recurringSchedule avant l'update pour cleanup BullMQ repeatable
   const campaignBeforePause = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { recurringSchedule: true },
+    select: { recurringSchedule: true, status: true },
   });
-  await prisma.coverageCampaign.update({
-    where: { id },
+  if (!campaignBeforePause) return { ok: false, message: "Cette campagne n'existe plus." };
+  // Seule une campagne en cours peut être mise en pause (pas une campagne annulée ou terminée).
+  if (campaignBeforePause.status !== "running") {
+    return {
+      ok: false,
+      message:
+        "Cette campagne n'est pas en cours : elle ne peut pas être mise en pause. Rechargez la page.",
+    };
+  }
+  // Gardé sur le statut lu : une campagne changée entre-temps (annulée, terminée, déjà en pause)
+  // n'est pas écrasée, et rien n'est purgé de la file.
+  const miseEnPause = await prisma.coverageCampaign.updateMany({
+    where: { id, status: campaignBeforePause.status },
     data: { status: "paused", pausedAt: new Date() },
   });
+  if (miseEnPause.count === 0) {
+    return {
+      ok: false,
+      message:
+        "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été mis en pause.",
+    };
+  }
 
   // B.2 P0-10 — purge BullMQ jobs en attente pour cette campagne.
   // Même pattern que cancelCampaign : seuls les jobs `queued` en DB ont un
@@ -577,10 +647,15 @@ export async function pauseCampaign(id: string): Promise<void> {
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaignBeforePause.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaignBeforePause.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[pauseCampaign] failed to remove repeatable job for campaign ${id}:`, err);
       }
@@ -599,9 +674,19 @@ export async function pauseCampaign(id: string): Promise<void> {
       removedRecurring: Boolean(campaignBeforePause?.recurringSchedule),
     },
   });
+  return { ok: true };
 }
 
-export async function resumeCampaign(id: string): Promise<void> {
+/**
+ * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
+ * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
+ * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
+ * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
+ * ici est risqué : `launchCampaign` (même cas pour la reprise) est appelée DEPUIS la transaction qui détient déjà ce verrou
+ * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
+ * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
+ */
+export async function resumeCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
@@ -609,9 +694,36 @@ export async function resumeCampaign(id: string): Promise<void> {
   // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { pausedAt: true },
+    select: { pausedAt: true, startDate: true, startedAt: true, status: true },
   });
-  if (campaign?.pausedAt) {
+  if (!campaign) return { ok: false, message: "Cette campagne n'existe plus." };
+  // Seule une campagne en pause peut être reprise (pas une campagne annulée ou terminée).
+  if (campaign.status !== "paused") {
+    return {
+      ok: false,
+      message:
+        "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.",
+    };
+  }
+  // Date de début encore à venir ET campagne jamais démarrée : la reprise reprogramme.
+  // Une campagne déjà démarrée (startedAt) reprend toujours : sa date de début est derrière elle.
+  const reprogrammer =
+    campaign?.startDate != null &&
+    campaign.startDate.getTime() > Date.now() &&
+    campaign.startedAt == null;
+  // Gardé sur le statut lu : une campagne annulée ou déjà reprise entre-temps n'est pas relancée.
+  const reprise = await prisma.coverageCampaign.updateMany({
+    where: { id, status: "paused" },
+    data: { status: reprogrammer ? "scheduled" : "running", pausedAt: null },
+  });
+  if (reprise.count === 0) {
+    return {
+      ok: false,
+      message:
+        "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été repris.",
+    };
+  }
+  if (campaign.pausedAt) {
     // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
     // l'historique `campaign_pause_history` passe désormais par le chokepoint
     // `writeContentGenConfig` qui empile rate-limit (60/min/admin/key) + audit
@@ -646,17 +758,15 @@ export async function resumeCampaign(id: string): Promise<void> {
       // resume de la campagne (priorité métier : reprendre la prod).
     }
   }
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { status: "running", pausedAt: null },
-  });
   revalidatePath(adminBase());
   await logActivity({
     session,
     action: "content-gen.campaign.resume",
     targetType: "CoverageCampaign",
     targetId: id,
+    changes: { statut: reprogrammer ? "scheduled" : "running" },
   });
+  return { ok: true };
 }
 
 /**
@@ -672,8 +782,12 @@ export type CancelCampaignMode = "running_only" | "all";
 export interface CancelCampaignResult {
   readonly campaignId: string;
   readonly mode: CancelCampaignMode;
+  /** Nombre de jobs RÉELLEMENT annulés (ceux qui avaient changé entre-temps ne comptent pas). */
   readonly cancelledJobs: number;
   readonly removedBullJobs: number;
+  /** Refus (campagne introuvable, déjà terminée ou archivée, changée entre-temps) : `false` + message. */
+  readonly ok?: false;
+  readonly message?: string;
 }
 
 export async function cancelCampaign(
@@ -685,11 +799,37 @@ export async function cancelCampaign(
   CoverageCampaignIdSchema.parse(id);
   CancelCampaignModeSchema.parse(mode);
 
-  // 1. Flippe la campagne en cancelled + completedAt (terminal).
-  await prisma.coverageCampaign.update({
+  const refus = (message: string): CancelCampaignResult => ({
+    campaignId: id,
+    mode,
+    cancelledJobs: 0,
+    removedBullJobs: 0,
+    ok: false,
+    message,
+  });
+
+  // 1. Flippe la campagne en cancelled + completedAt (terminal) — seulement si elle est encore
+  // dans le statut lu : une campagne déjà terminée (terminée, échouée, annulée) ou archivée n'est
+  // pas repassée en `cancelled`, et une campagne changée entre-temps n'est pas écrasée.
+  const avant = await prisma.coverageCampaign.findUnique({
     where: { id },
+    select: { status: true, archivedAt: true },
+  });
+  if (!avant) return refus("Cette campagne n'existe plus.");
+  if (avant.archivedAt !== null || TERMINAL_CAMPAIGN_STATUSES.includes(avant.status)) {
+    return refus(
+      "Cette campagne est déjà terminée ou archivée : elle ne peut plus être annulée. Rechargez la page.",
+    );
+  }
+  const arretee = await prisma.coverageCampaign.updateMany({
+    where: { id, status: avant.status },
     data: { status: "cancelled", completedAt: new Date() },
   });
+  if (arretee.count === 0) {
+    return refus(
+      "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été annulé.",
+    );
+  }
 
   // 2. Identifie les jobs à cancel selon le mode. `running_only` reste safe par
   // défaut (préserve les contenus déjà générés en attente de review). `all`
@@ -708,15 +848,24 @@ export async function cancelCampaign(
     take: 5000, // cap raisonnable
   });
 
+  // Écriture gardée : seuls les jobs encore dans un statut annulable sont écrasés (un article
+  // publié entre la lecture et ici reste publié) ; le compteur rendu est le nombre réellement annulé.
+  let cancelledJobs = 0;
   if (jobsToCancel.length > 0) {
-    await prisma.contentGenJob.updateMany({
-      where: { id: { in: jobsToCancel.map((j) => j.id) } },
+    const { count } = await prisma.contentGenJob.updateMany({
+      where: {
+        id: { in: jobsToCancel.map((j) => j.id) },
+        status: { in: statusesToCancel as never },
+      },
       data: {
         status: "cancelled",
         errorMessage: `Campagne ${id} annulée (mode=${mode})`,
         completedAt: new Date(),
       },
     });
+    cancelledJobs = count;
+    // Les fiches `needs_edits` de ces jobs reviennent à la relecture (approved/rejected inchangées).
+    if (count > 0) await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
   }
 
   // 3. Purge les BullMQ jobs waiting/delayed correspondants (best-effort).
@@ -755,14 +904,14 @@ export async function cancelCampaign(
     targetId: id,
     changes: {
       mode,
-      cancelledJobs: jobsToCancel.length,
+      cancelledJobs,
       removedBullJobs,
     },
   });
   return {
     campaignId: id,
     mode,
-    cancelledJobs: jobsToCancel.length,
+    cancelledJobs,
     removedBullJobs,
   };
 }
@@ -1021,8 +1170,12 @@ export async function unarchiveCampaign(id: string): Promise<void> {
  * FK ContentGenJob.campaignId (onDelete par défaut = Restrict) : plus aucun job
  * ne référence la campagne au moment du delete. Transaction atomique.
  */
-export async function deleteCampaignPermanently(id: string): Promise<{ detachedJobs: number }> {
+export async function deleteCampaignPermanently(
+  id: string,
+): Promise<{ ok: true; detachedJobs: number } | { ok: false; message: string }> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   CoverageCampaignIdSchema.parse(id);
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
@@ -1037,10 +1190,15 @@ export async function deleteCampaignPermanently(id: string): Promise<{ detachedJ
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaign.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaign.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[deleteCampaignPermanently] removeRepeatable failed for ${id}:`, err);
       }
@@ -1054,5 +1212,5 @@ export async function deleteCampaignPermanently(id: string): Promise<{ detachedJ
     targetId: id,
     changes: { detachedJobs: detach.count, soc2: "CAMPAIGN_HARD_DELETE" },
   });
-  return { detachedJobs: detach.count };
+  return { ok: true, detachedJobs: detach.count };
 }

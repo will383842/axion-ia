@@ -28,6 +28,8 @@ import { ListeFaq, faqPrincipale } from "@/components/recrutement/landings/faq";
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -35,7 +37,7 @@ const PATH = "/apporteur-affaires-independant-formation-ia-entreprise";
 const DOSSIER = "/devenir-commercial-ia/candidature";
 const LANDING_MESURE = "apporteur-independant";
 
-const TITRE = "Apporteur d'affaires indépendant · la Journée IA · Axion-IA";
+const TITRE = "Apporteur d'affaires · la Journée IA · Axion-IA.com";
 const DESCRIPTION =
   "Apporteur d'affaires indépendant : présentez la Journée IA à des dirigeants que vous connaissez, nous faisons le reste. Sans CV, sans frais d'entrée.";
 
@@ -46,6 +48,11 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : métadonnées de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { metaAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/meta-2027");
+    return avecApercu("landing-annonce", await metaAnnexeApporteurs2027("independant"));
+  }
   return {
     ...(await buildProductMetadata({
       locale,
@@ -66,6 +73,12 @@ export default async function ApporteurAffairesPage({ params }: Props) {
   // Aucune certification affirmée ici : lecture du drapeau pour le registre des surfaces.
   void isQualiopiCertificationObtenue();
 
+  // Refonte 2027 : nouveau corps derrière la clé des landings d'annonce (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("landing-annonce", locale)) {
+    const { PageAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/PageAnnexe");
+    return PageAnnexeApporteurs2027({ locale, annexe: "independant", Mesure: LandingViewTracker });
+  }
+
   const p = chiffresApporteurs();
 
   return (
@@ -73,6 +86,7 @@ export default async function ApporteurAffairesPage({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE}>
         <SectionsPrincipale p={p} faq={<ListeFaq items={faqPrincipale(p)} />} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
       <CreditsPhotos />
 
       <StickyMobileCta

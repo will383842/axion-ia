@@ -1,0 +1,255 @@
+// Lot 6 (refonte console apporteurs) — rendu de la page des commissions et du journal.
+// Garde-fous : jamais de lien vers une route qui répondrait 403 (DAS2, PDF d'autofacture) pour un
+// rôle sans le droit « facturer » ; cartes et onglets sans doublon ; ligne gelée sans `opacity` ;
+// aucun ton bleu ; date « réalisée le » au jour de Paris.
+
+import { anneeDas2Permise } from "@/features/apporteurs-reseau/annees-das2";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  role: "super_admin" as string,
+  ongletLu: [] as string[],
+  gel: false,
+  examen: [] as unknown[],
+}));
+
+vi.mock("@/server/auth/garde-page", () => ({
+  gardePage: async () => ({ autorise: true, role: h.role }),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/features/apporteurs-reseau/actions-commissions", () => {
+  const f = async () => undefined;
+  return {
+    ajusterCommissionAction: f,
+    annulerRealisationAction: f,
+    classerActiviteAction: f,
+    constaterNonCommissionneAction: f,
+    leverSuspensionAction: f,
+    marquerHorsGrilleAction: f,
+    marquerRealiseeAction: f,
+    suspendreCommissionAction: f,
+    ouvrirRibAVirerAction: f,
+    qualifierCommissionAction: f,
+    marquerVerseAction: f,
+  };
+});
+vi.mock("@/features/apporteurs-reseau/actions-commission-test", () => ({
+  creerCommissionTestAction: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/commission-test", () => ({
+  lireApporteursSignes: async () => [{ id: "a1", libelle: "Alice Martin" }],
+}));
+vi.mock("@/features/apporteurs-reseau/actions-etablissement", () => ({
+  deciderAttributionAction: async () => undefined,
+}));
+vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
+  lireCommandesAAttribuer: async () => [
+    {
+      factureId: "f1",
+      denomination: "Société Test",
+      numero: "F-1",
+      montantHtCents: 100_000,
+      siret: null,
+      creeAt: new Date(),
+      candidats: [],
+    },
+  ],
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-changement-iban", () => ({
+  changementIbanActif: () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
+  enrichirVirements: async () =>
+    new Map([["AXI-APP-1", { gel: h.gel ? gelFixe() : null, compteFin4: "1234" }]]),
+}));
+function gelFixe() {
+  return {
+    demandeeAt: new Date("2026-12-01"),
+    plusProcheEcheance: new Date("2026-12-30"),
+    rouge: false,
+  };
+}
+vi.mock("@/features/apporteurs-reseau/facturation", () => ({
+  PREFIXE_MOTIF_SOLDE_NEGATIF: "solde négatif",
+  lireVirementsAFaire: async () => [
+    {
+      apporteurId: "a1",
+      apporteur: "Alice Martin",
+      numero: "AXI-APP-1",
+      totalCents: 50_000,
+      lignes: 1,
+      emissionAt: new Date("2026-11-20"),
+      paiementIntegralAt: new Date("2026-11-18"),
+    },
+  ],
+}));
+vi.mock("@/features/apporteurs-reseau/commissions", () => ({
+  COMMISSIONS_PAR_PAGE: 20,
+  compterCommissions: async () => ({
+    a_qualifier: 1,
+    due: 1,
+    en_attente_vigilance: 0,
+    versee: 3,
+    reprise: 2,
+    annulee: 0,
+    retenue: 0,
+  }),
+  lireCommissions: async (statut: string) => {
+    h.ongletLu.push(statut);
+    return [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        statut,
+        apporteur: "Alice Martin",
+        apporteurId: "a1",
+        entreprise: "Société Test",
+        activite: "formation",
+        montantCents: 50_000,
+        factureNumero: "F-1",
+        factureHtCents: 150_000,
+        parrainage: true,
+        palier: null,
+        autofactureNumero: "AXI-APP-1",
+        autofactureAttenteMotif: null,
+        autofactureAttenteDepuis: null,
+        avoirNumero: null,
+        emissionAt: new Date("2026-11-20"),
+        paiementIntegralAt: new Date("2026-11-18"),
+        encaisseeAt: new Date("2026-11-18"),
+        prestationRealiseeAt: new Date("2026-11-19"),
+        prestationRealiseePar: null,
+        litigeDepuis: null,
+        litigeMotif: null,
+      },
+    ];
+  },
+}));
+
+vi.mock("@/features/apporteurs-reseau/versements-en-examen", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/versements-en-examen")>()),
+  lireVersementsEnExamen: async () => h.examen,
+}));
+
+import PageCommissions from "../page";
+
+async function rendre(role: string, statut = "due") {
+  h.role = role;
+  const el = await PageCommissions({
+    params: Promise.resolve({ adminPrefix: "admin-x" }),
+    searchParams: Promise.resolve({ statut }),
+  });
+  return renderToStaticMarkup(el);
+}
+
+beforeEach(() => {
+  h.ongletLu.length = 0;
+  h.gel = false;
+  h.examen = [];
+});
+
+describe("page des commissions", () => {
+  it("rôle secretaire : aucun lien vers /export ni /autofacture, mais le numéro reste lisible", async () => {
+    const html = await rendre("secretaire");
+    expect(html).not.toMatch(/href="[^"]*\/export/);
+    expect(html).not.toMatch(/href="[^"]*\/autofacture/);
+    expect(html).toContain("AXI-APP-1");
+    expect(html).not.toContain("Ouvrir le RIB");
+  });
+
+  it("rôle super_admin : exports DAS2 et PDF d'autofacture présents", async () => {
+    const html = await rendre("super_admin");
+    expect(html).toMatch(/href="[^"]*\/commissions\/export\?annee=\d{4}"/);
+    // Jamais un lien vers une année que la route d'export refuse (« Année invalide. »).
+    for (const m of html.matchAll(/export\?annee=(\d{4})/g)) {
+      expect(anneeDas2Permise(Number(m[1]))).toBe(true);
+    }
+    expect(html).toMatch(/href="[^"]*\/autofacture\?numero=AXI-APP-1"/);
+    expect(html).toContain("Ouvrir le RIB à virer");
+    expect(html).toContain("Virement fait");
+  });
+
+  it("un virement entièrement en attente d'examen est listé DANS « Virements à faire », même avec des commandes à attribuer", async () => {
+    h.examen = [
+      {
+        numero: "AXI-APP-9",
+        apporteurId: "a9",
+        apporteur: "Bruno Exemple",
+        lignes: 1,
+        demandeIds: ["d1"],
+        limiteLe: new Date("2030-02-09T12:00:00Z"),
+        limiteProche: false,
+      },
+    ];
+    const html = await rendre("super_admin");
+    const attribuer = html.indexOf("Commandes à attribuer (1)");
+    const virements = html.indexOf("Virements à faire (");
+    const nom = html.indexOf("Bruno Exemple");
+    expect(attribuer).toBeGreaterThan(-1);
+    expect(virements).toBeGreaterThan(attribuer);
+    expect(nom).toBeGreaterThan(virements);
+    expect(html).toContain("Voir la demande");
+  });
+
+  it("le journal est atteignable pour tous les rôles", async () => {
+    for (const role of ["secretaire", "super_admin"]) {
+      expect(await rendre(role)).toContain("/apporteurs/commissions/journal");
+    }
+  });
+
+  it("quatre cartes (un statut chacune) et trois onglets, sans doublon", async () => {
+    const html = await rendre("super_admin");
+    for (const lien of ["a_qualifier", "due", "en_attente_vigilance", "versee"]) {
+      expect(html.match(new RegExp(`href="[^"]*\\?statut=${lien}"`, "g"))).toHaveLength(1);
+    }
+    for (const lien of ["reprise", "annulee", "retenue"]) {
+      expect(html.match(new RegExp(`href="[^"]*\\?statut=${lien}"`, "g"))).toHaveLength(1);
+    }
+  });
+
+  it("les sections d'argent portent un compteur et la teinte terracotta", async () => {
+    const html = await rendre("super_admin");
+    expect(html).toContain("Commandes à attribuer (1)");
+    expect(html).toMatch(/Virements à faire \(1 · /);
+    expect(html.match(/admin-bloc--terracotta/g)).toHaveLength(2);
+  });
+
+  it("ligne gelée : badge « Gelée », aucune opacity, aucun ton bleu ni info", async () => {
+    h.gel = true;
+    const html = await rendre("super_admin");
+    expect(html).toContain("Gelée");
+    expect(html).not.toMatch(/opacity/);
+    expect(html).not.toMatch(/blue-|sky-|indigo-|admin-info-soft/i); // hex-ok: aucune couleur en dur ici
+  });
+
+  it("« Parrainage » n'est plus un badge info", async () => {
+    const html = await rendre("super_admin");
+    expect(html).toContain("Parrainage");
+    expect(html).not.toMatch(/admin-info-soft/);
+  });
+
+  it("lecture seule (due, déjà réalisée, parrainage) : pas de bouton d'argent pour un secretaire", async () => {
+    const html = await rendre("secretaire");
+    expect(html).not.toContain("Annuler la réalisation");
+    expect(html).not.toContain("Suspendre la commission");
+  });
+
+  it("commission de test 1 € : cachée interrupteur éteint, visible super_admin interrupteur allumé, jamais pour un admin", async () => {
+    delete process.env.APPORTEUR_COMMISSION_TEST_ENABLED;
+    expect(await rendre("super_admin")).not.toContain("Créer la commission de test 1 €");
+    process.env.APPORTEUR_COMMISSION_TEST_ENABLED = "true";
+    try {
+      const html = await rendre("super_admin");
+      expect(html).toContain("Créer la commission de test 1 €");
+      expect(html).toContain("Alice Martin");
+      expect(await rendre("admin")).not.toContain("Créer la commission de test 1 €");
+    } finally {
+      delete process.env.APPORTEUR_COMMISSION_TEST_ENABLED;
+    }
+  });
+
+  it("un statut inconnu retombe sur l'onglet par défaut", async () => {
+    await rendre("super_admin", "n-importe-quoi");
+    expect(h.ongletLu).toEqual(["a_qualifier"]);
+  });
+});

@@ -15,12 +15,8 @@ import {
   getBlogPostsByAuthor,
   getBlogAuthorLabel,
 } from "@/content/transversal";
-import {
-  buildProductMetadata,
-  buildPersonJsonLd,
-  buildBreadcrumbJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { buildProductMetadata, buildPersonJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -40,14 +36,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const author = getBlogAuthorLabel(slug);
   if (!author) return {};
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "auteur",
+        chemin: `/blog/auteur/${slug}`,
+        nom: author,
+        posts: getBlogPostsByAuthor(slug),
+        alternates: { fr: `/blog/auteur/${slug}` },
+      }),
+    );
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: `/blog/auteur/${slug}`,
-    title: isFr ? `Articles de ${author} · Axion-IA` : `Articles by ${author} · Axion-IA`,
+    title: isFr ? `Articles de ${author} · Axion-IA.com` : `Articles by ${author} · Axion-IA.com`,
     description: isFr
-      ? `Articles publiés par ${author} sur le blog Axion-IA.`
-      : `Articles by ${author} on the Axion-IA blog.`,
+      ? `Articles publiés par ${author} sur le blog Axion-IA.com.`
+      : `Articles by ${author} on the Axion-IA.com blog.`,
   });
 }
 
@@ -69,6 +78,18 @@ export default async function BlogAuthorPage({ params }: Props) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const posts = getBlogPostsByAuthor(slug);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="auteur"
+        nom={author}
+        chemin={`/blog/auteur/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+      />
+    );
+  }
 
   // ProfilePage Schema + Person enrichi — E-E-A-T 2026 signal fort (audit
   // perfection 2026-05-12). Le Person via factory centralisée porte jobTitle,
@@ -114,7 +135,7 @@ export default async function BlogAuthorPage({ params }: Props) {
             {[
               { icon: FileText, label: `${posts.length} ${isFr ? "articles" : "articles"}` },
               { icon: BookOpenCheck, label: isFr ? "Méthodologie testée" : "Field-tested method" },
-              { icon: Briefcase, label: "Axion-IA" },
+              { icon: Briefcase, label: "Axion-IA.com" },
               { icon: Clock, label: isFr ? "Lecture 6-12 min" : "6-12 min read" },
             ].map((pill) => {
               const Icon = pill.icon;
@@ -135,7 +156,7 @@ export default async function BlogAuthorPage({ params }: Props) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Cta>
             <Cta href="/a-propos" variant="outline" size="lg">
-              {isFr ? "À propos d'Axion-IA" : "About Axion-IA"}
+              {isFr ? "À propos d'Axion-IA.com" : "About Axion-IA.com"}
             </Cta>
           </div>
         </Container>
@@ -157,16 +178,6 @@ export default async function BlogAuthorPage({ params }: Props) {
           </ul>
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: author, href: `/blog/auteur/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-auteur"
-      />
       <JsonLd data={profileJsonLd} />
     </>
   );

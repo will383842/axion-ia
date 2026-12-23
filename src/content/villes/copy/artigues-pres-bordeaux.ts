@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARTIGUES_PRES_BORDEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Artigues-près-Bordeaux (33), commune de l'est de Bordeaux Métropole, combine zones d'activités commerciales et tertiaires, artisanat BTP et tissu résidentiel en croissance. Axion-IA y travaille avec les organisations du territoire : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
+    "Artigues-près-Bordeaux (33), commune de l'est de Bordeaux Métropole, combine zones d'activités commerciales et tertiaires, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com y travaille avec les organisations du territoire : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
   pitchEn:
-    "Artigues-près-Bordeaux (33), commune de l'est de Bordeaux Métropole, combine zones d'activités commerciales et tertiaires, artisanat BTP et tissu résidentiel en croissance. Axion-IA y travaille avec les organisations du territoire : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
+    "Artigues-près-Bordeaux (33), commune de l'est de Bordeaux Métropole, combine zones d'activités commerciales et tertiaires, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com y travaille avec les organisations du territoire : PME tertiaires, TPE artisans, commerces, professions libérales et entreprises de services.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Artigues-près-Bordeaux (33). Nous accompagnons TPE et PME de l'est bordelais : PME tertiaires et commerciales, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Artigues-près-Bordeaux (33). Nous accompagnons TPE et PME de l'est bordelais : PME tertiaires et commerciales, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Artigues-près-Bordeaux (33). Nous accompagnons TPE et PME de l'est bordelais : PME tertiaires et commerciales, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Artigues-près-Bordeaux (33). Nous accompagnons TPE et PME de l'est bordelais : PME tertiaires et commerciales, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "tertiaires services & commerce",
   ecosystemFr:
     "Artigues-près-Bordeaux est une commune dynamique de l'est de Bordeaux Métropole. Zones d'activités commerciales (enseignes, services), tissu PME tertiaires, artisanat BTP en croissance résidentielle et professions libérales. Accès rocade A630 et A89 vers Périgueux.",
@@ -48,8 +48,8 @@ export const ARTIGUES_PRES_BORDEAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Artigues-près-Bordeaux ?",
-      a: "Oui, Axion-IA intervient à Artigues-près-Bordeaux et dans tout l'est bordelais (Tresses, Fargues-Saint-Hilaire, Floirac, Cenon).",
+      q: "Axion-IA.com intervient-il à Artigues-près-Bordeaux ?",
+      a: "Oui, Axion-IA.com intervient à Artigues-près-Bordeaux et dans tout l'est bordelais (Tresses, Fargues-Saint-Hilaire, Floirac, Cenon).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Artigues-près-Bordeaux  ?",
@@ -65,7 +65,7 @@ export const ARTIGUES_PRES_BORDEAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Artigues-près-Bordeaux ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, sur place ou à distance. Livrables documentés, tarifs publics.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés, tarifs publics.",
     },
   ],
 };

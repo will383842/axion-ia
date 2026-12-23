@@ -11,6 +11,14 @@ export function fabriqueActive(env: Env = process.env): boolean {
   return env.GUIDES_RESEAU_FABRIQUE_ENABLED === "true";
 }
 
+/**
+ * Format « livre » (corps v2) : ÉTEINT PAR DÉFAUT, vrai seulement si `GUIDES_FORMAT_LIVRE_ENABLED` vaut exactement
+ * `"true"`. Éteint : un corps v2 est refusé (422), le format v1 marche comme avant. Lu à l'exécution.
+ */
+export function formatLivreActif(env: Env = process.env): boolean {
+  return env.GUIDES_FORMAT_LIVRE_ENABLED === "true";
+}
+
 const LONGUEUR_MIN_SECRET = 32;
 
 function valeur(env: Env, cle: string): string | null {

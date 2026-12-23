@@ -78,7 +78,7 @@ export function QuestionnaireAvantAuditConfirmationEmail({
       <Text style={emailStyles.paragraphStyle}>
         À très bientôt,
         <br />
-        Williams Jullin, Axion-IA
+        Williams Jullin, Axion-IA.com
       </Text>
     </EmailLayout>
   );

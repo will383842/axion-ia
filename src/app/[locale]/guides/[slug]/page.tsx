@@ -6,33 +6,42 @@
  *   templateVariant matchant guide OU slug commençant par `guide-`).
  * - JSON-LD HowTo si steps structurées extraites du body (Batch 3.C livrera
  *   le pipeline 2-step qui produira des steps fiables) ; sinon fallback
- *   Article JSON-LD pour rester indexable + author Manon canonical.
+ *   Article JSON-LD pour rester indexable + auteur Williams Jullin.
  * - Anti-doorway HCU : meta robots dérivé de `Article.indexationTier`.
  * - ISR Next 16 : revalidate=3600 + dynamicParams=true (nouveaux guides
  *   rendus on-demand au premier hit puis cachés 1h).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import Image from "next/image";
 import { findRedirectFromHistory } from "@/lib/knowledge/slug-history";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
-import { buildProductMetadata, buildBreadcrumbJsonLd, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, SITE_URL, titreGuideAvecLibelle } from "@/lib/seo";
 import { buildArticleJsonLd, buildHowToJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { loadGuideForView } from "@/server/content-gen/guides/loader";
 import { loadPeopleAlsoAsk, loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
@@ -41,16 +50,26 @@ import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewslet
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
-import { findRelatedArticles } from "@/server/content-gen/links/related-articles";
+import {
+  findRelatedArticles,
+  segmentForArticleType,
+} from "@/server/content-gen/links/related-articles";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
-import { ArticleSources } from "@/components/content-gen/ArticleSources";
+import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
+import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { termesPourTexte } from "@/content/maillage-glossaire";
+import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 
 // ISR pure : `force-dynamic` annule silencieusement `revalidate`. Retiré
 // pour rétablir le cache ISR (audit Web Vitals 2026-05-15).
@@ -70,19 +89,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/guides/${slug}`,
-    title: `${guide.title} · Guide Axion-IA`,
+    title: titreGuideAvecLibelle(guide.title),
     description: guide.excerpt || `Guide pratique : ${guide.title}.`,
     ogType: "article", // VIS-05/SEO-05
   });
 
   // Anti-doorway HCU : robots dérivé du tier (Sprint 14.10 pattern).
-  if (guide.tier === "tier_2_noindex_follow") {
-    return { ...meta, robots: { index: false, follow: true } };
-  }
-  if (guide.tier === "tier_3_noindex_nofollow") {
-    return { ...meta, robots: { index: false, follow: false } };
-  }
-  return meta;
+  const robotsTier =
+    guide.tier === "tier_2_noindex_follow"
+      ? { ...meta, robots: { index: false, follow: true } }
+      : guide.tier === "tier_3_noindex_nofollow"
+        ? { ...meta, robots: { index: false, follow: false } }
+        : meta;
+  // Version v2027 : mêmes métadonnées (title, description, tier) ; en aperçu seulement, jamais indexée.
+  return (await pageNouvelle("guide", locale)) ? avecApercu("guide", robotsTier) : robotsTier;
 }
 
 export default async function GuidePiliersPage({ params }: Props) {
@@ -100,14 +120,33 @@ export default async function GuidePiliersPage({ params }: Props) {
     if (hit?.currentPath) {
       permanentRedirect(hit.currentPath);
     }
+    // S1 (404) : un ancien slug d'ARTICLE devenu guide n'est que dans `ArticleSlugHistory`.
+    const ancien = await findArticleSlugRedirect(slug, locale as "fr" | "en");
+    if (ancien && !(ancien.section === "guides" && ancien.newSlug === slug)) {
+      permanentRedirect(`/${locale}/${ancien.section}/${ancien.newSlug}`);
+    }
     notFound();
   }
   setRequestLocale(locale);
+  if (await pageNouvelle("guide", locale)) {
+    const { CorpsGuide2027 } = await import("./_v2027/Corps");
+    return <CorpsGuide2027 guide={guide} slug={slug} />;
+  }
 
   // JSON-LD : HowTo si steps fiables (≥ 2 extraites), sinon Article fallback.
   // Méta-cert 2026-05-15 AGENT 20 P0 — le fallback Article passe désormais par
-  // `buildArticleJsonLd` factory pour injecter creator + disambiguatingDescription
+  // `buildArticleJsonLd` factory pour injecter auteur + disambiguatingDescription
   // + usageInfo + speakable (AI Act EU art. 50 machine-readable).
+  // F131 — image, alt et crédit photo : même calcul que le blog.
+  const imageGuide = champsImageJsonLd({
+    src: guide.featuredImage,
+    alt: guide.featuredImageAlt,
+    titre: guide.title,
+    locale: "fr",
+    photographerName: guide.photographerName,
+    photographerUrl: guide.photographerUrl,
+    siteUrl: SITE_URL,
+  });
   const jsonLd = guide.hasStructuredSteps
     ? buildHowToJsonLd({
         name: guide.title,
@@ -118,6 +157,8 @@ export default async function GuidePiliersPage({ params }: Props) {
         updatedAt: guide.updatedAt,
         totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
+        auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       })
     : buildArticleJsonLd({
         title: guide.title,
@@ -127,13 +168,13 @@ export default async function GuidePiliersPage({ params }: Props) {
         publishedAt: guide.publishedAt,
         updatedAt: guide.updatedAt,
         urlSegment: "guides",
+        auteur: auteurArticleJsonLd(),
+        ...(imageGuide ?? {}),
       });
 
-  // VIS-05 — co-émet le nœud Person Manon (résout l'author @id du HowTo/Article).
-  const personJsonLd = await getManonPersonJsonLd();
-  // Chantier templates 2026-06-21 — byline enrichie (photo/rôle/LinkedIn depuis
-  // AuthorProfile). emitJsonLd={false} : le Person riche est personJsonLd ci-dessus.
-  const manonByline = await getManonByline();
+  // 02/12/2026 — décision de Williams : les guides sont signés par lui. Le JSON-LD porte le
+  // Person complet (`auteur`) ; la byline visible n'émet pas de second Person (emitJsonLd={false}).
+  const byline = bylineAuteurArticle("fr");
   // Refonte 2026-06-22 — People Also Ask aussi sur /guides (parité maillage avec
   // /blog) : vraies questions issues des FAQ d'autres articles publiés.
   const peopleAlsoAsk = await loadPeopleAlsoAsk(slug, locale as Locale);
@@ -159,7 +200,11 @@ export default async function GuidePiliersPage({ params }: Props) {
     /<(?:p|h[1-6]|ul|ol|li|a|strong|em|blockquote|table|thead|tbody|tr|td|th|div|br|img|figure|figcaption|pre|code|hr)\b/i.test(
       guide.body,
     )
-      ? sanitizeContentGenHtml(guide.body)
+      ? // Audit B (2026-11-26) — un seul bloc « Sources » (cf. blog/[slug]).
+        unSeulBlocSources(
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(guide.body)), guide.title),
+          aDesSourcesAffichables(guide.citations),
+        )
       : null;
 
   // Lot 9 audit blog 2026-10-24 : les liens internes des corps persistés sont
@@ -182,29 +227,97 @@ export default async function GuidePiliersPage({ params }: Props) {
     : [];
   const pageUrl = `${SITE_URL}/fr/guides/${slug}`;
 
+  // Gabarits v2 (PR M-GU1) : habillage de la page derrière l'interrupteur BLOG_GABARITS_V2,
+  // éteint par défaut. Insertion unique : tout le calcul ci-dessus est conservé, le JSON-LD
+  // et les metadata restent ceux de la V1. Import dynamique : le JavaScript du gabarit n'est
+  // exécuté que derrière la garde ; en revanche webpack rattache sa feuille de style à la
+  // route même interrupteur coupé (CSS bornée à [data-gabarit]).
+  if (gabaritsV2Actifs()) {
+    const { GabaritGuidePilier } =
+      await import("@/components/article-v2/gabarits/GabaritGuidePilier");
+    const { decouperTitre } = await import("@/components/article-v2/decouper-titre");
+    const titreParts = decouperTitre(guide.title);
+    const dateLisible = (d: Date) =>
+      d.toLocaleDateString("fr-FR", {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    const liees = await findRelatedArticles({
+      currentSlug: slug,
+      currentTitle: guide.title,
+      locale: "fr",
+      limit: 4,
+    });
+    return (
+      <GabaritGuidePilier
+        locale="fr"
+        lienMarkdown={paliersIndexable(guide.tier)}
+        slug={slug}
+        titreComplet={guide.title}
+        titre={{ lead: titreParts.lead, em: titreParts.em }}
+        tldr={guide.excerpt || null}
+        publieLe={{
+          iso: guide.publishedAt.toISOString(),
+          lisible: dateLisible(guide.publishedAt),
+        }}
+        misAJourLe={
+          guide.updatedAt.toISOString().slice(0, 10) > guide.publishedAt.toISOString().slice(0, 10)
+            ? { iso: guide.updatedAt.toISOString(), lisible: dateLisible(guide.updatedAt) }
+            : null
+        }
+        dateMiseAJourIso={guide.updatedAt.toISOString().slice(0, 10)}
+        etapes={guide.hasStructuredSteps ? guide.steps : []}
+        html={guideBodyHtmlPrefixe}
+        paragraphes={paragraphs}
+        tocItems={tocItems}
+        photo={{
+          src: guide.featuredImage,
+          alt: guide.featuredImageAlt,
+          photographerName: guide.photographerName,
+          photographerUrl: guide.photographerUrl,
+        }}
+        pointCle={guide.keyTakeaway}
+        expertQuote={guide.expertQuote}
+        faqItems={guide.faqItems}
+        citations={guide.citations}
+        pageUrl={pageUrl}
+        filAriane={breadcrumbItems}
+        bylineAuteur={byline}
+        questionsAssociees={peopleAlsoAsk}
+        suggestions={liees.map((r) => ({
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+          title: r.title,
+          excerpt: r.excerpt,
+          publishedAt: r.publishedAt,
+          readingTime: r.readingTime,
+          ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+        }))}
+        precedentSuivant={{ prev: adjacent.prev, next: adjacent.next }}
+        termesLies={termesPourTexte(`${guide.title}\n${guide.body}`)}
+        jsonLd={[jsonLd]}
+      />
+    );
+  }
+
   return (
     <>
       {/* Refonte templates 2026-06-22 — barre de progression de lecture (CSS, 0 JS). */}
       <div className="reading-progress" aria-hidden="true" />
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion (parité /blog). */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/guides/${slug}`}
-        title={`${guide.title} (markdown)`}
-      />
+      {paliersIndexable(guide.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/guides/${slug}`}
+          title={`${guide.title} (markdown)`}
+        />
+      ) : null}
 
       <JsonLd data={jsonLd} />
-      {/* AEO/GEO 2026 — BreadcrumbList (chaîne d'attribution Claude/Perplexity/SGE). */}
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: locale as Locale,
-          items: breadcrumbItems.map((b) => ({ name: b.label, href: b.href })),
-        })}
-        scriptId="jsonld-breadcrumb-guide"
-      />
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {/* BreadcrumbList : émis une seule fois, par <Breadcrumbs> ci-dessous (avec « Accueil »). */}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
@@ -245,14 +358,24 @@ export default async function GuidePiliersPage({ params }: Props) {
 
               {/* Chantier templates 2026-06-21 — héros Unsplash (avant : aucune
               image sur /guides). LCP priority, ratio 16/9 réservé (CLS=0). */}
-              {guide.featuredImage ? (
+              {guide.featuredImage &&
+              (!estUrlPhotoUnsplash(guide.featuredImage) ||
+                photoAffichable(guide.featuredImage, {
+                  nom: guide.photographerName,
+                  url: guide.photographerUrl,
+                })) ? (
                 <div className="mt-8">
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg">
                     <Image
-                      src={guide.featuredImage}
+                      src={
+                        estUrlPhotoUnsplash(guide.featuredImage)
+                          ? urlUnsplashLargeur(guide.featuredImage, 1200)
+                          : guide.featuredImage
+                      }
                       alt={guide.featuredImageAlt ?? guide.title}
                       fill
                       priority
+                      unoptimized={estUrlPhotoUnsplash(guide.featuredImage)}
                       sizes="(max-width: 768px) 100vw, 768px"
                       className="object-cover"
                     />
@@ -300,11 +423,11 @@ export default async function GuidePiliersPage({ params }: Props) {
 
               {/* AuthorByline déplacée EN BAS (parité /blog). */}
               <AuthorByline
-                authorName="Manon"
-                authorSlug="manon"
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorName={byline.nom}
+                authorSlug={byline.slug}
+                authorLinkedinUrl={byline.linkedinUrl}
+                authorAvatarUrl={byline.avatarUrl}
+                authorBio={byline.bio}
                 publishedAt={guide.publishedAt ? new Date(guide.publishedAt) : null}
                 lastReviewedAt={guide.updatedAt ? new Date(guide.updatedAt) : null}
                 emitJsonLd={false}
@@ -373,7 +496,7 @@ export default async function GuidePiliersPage({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/blog/${r.slug}`,
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -392,9 +515,13 @@ export default async function GuidePiliersPage({ params }: Props) {
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
 
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
+
+      {locale === "fr" ? <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" /> : null}
+
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"
-        description="Axion-IA accompagne les TPE, PME et ETI sur l'audit, l'intervention et l'implémentation IA."
+        description="Axion-IA.com accompagne les TPE, PME, associations et collectivités sur l'audit, l'intervention et l'implémentation IA."
         cta={
           <Cta href="/audit" size="lg">
             Demander un audit

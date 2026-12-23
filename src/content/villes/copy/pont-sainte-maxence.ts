@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_SAINTE_MAXENCE_COPY: VilleCopy = {
   pitchFr:
-    "Pont-Sainte-Maxence (60), commune des bords de l'Oise en lisière de la forêt d'Halatte, au carrefour entre Senlis, Creil et Compiègne. Tissu TPE/PME commerce, artisanat, BTP, logistique fluviale et routière, services et industries légères. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Pont-Sainte-Maxence (60), commune des bords de l'Oise en lisière de la forêt d'Halatte, au carrefour entre Senlis, Creil et Compiègne. Tissu TPE/PME commerce, artisanat, BTP, logistique fluviale et routière, services et industries légères. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Pont-Sainte-Maxence (60), commune des bords de l'Oise en lisière de la forêt d'Halatte, au carrefour entre Senlis, Creil et Compiègne. Tissu TPE/PME commerce, artisanat, BTP, logistique fluviale et routière, services et industries légères. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Pont-Sainte-Maxence (60), commune des bords de l'Oise en lisière de la forêt d'Halatte, au carrefour entre Senlis, Creil et Compiègne. Tissu TPE/PME commerce, artisanat, BTP, logistique fluviale et routière, services et industries légères. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Sainte-Maxence (60). Nous accompagnons tous types d'activités : TPE/PME du commerce, artisans BTP, entreprises de logistique fluviale et routière, industries légères et professions de services du bassin Oise–Halatte. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Sainte-Maxence (60). Nous accompagnons tous types d'activités : TPE/PME du commerce, artisans BTP, entreprises de logistique fluviale et routière, industries légères et professions de services du bassin Oise–Halatte. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Sainte-Maxence (60). Nous accompagnons tous types d'activités : TPE/PME du commerce, artisans BTP, entreprises de logistique fluviale et routière, industries légères et professions de services du bassin Oise–Halatte. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Sainte-Maxence (60). Nous accompagnons tous types d'activités : TPE/PME du commerce, artisans BTP, entreprises de logistique fluviale et routière, industries légères et professions de services du bassin Oise–Halatte. Audit sur place sur mesure.",
   ecosystemFr:
     "Pont-Sainte-Maxence est une commune des bords de l'Oise en lisière de la forêt d'Halatte, à mi-chemin entre Senlis, Creil et Compiègne. Économie diversifiée : commerce, artisanat, BTP, logistique fluviale (port sur l'Oise) et routière (RN17), industries légères, services. Position de carrefour attractif pour les entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PONT_SAINTE_MAXENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-Sainte-Maxence ?",
-      a: "Oui, Axion-IA intervient à Pont-Sainte-Maxence et dans le bassin Senlis–Creil–Compiègne. Consultants via gare SNCF Pont-Sainte-Maxence ou autoroute A1. Senlis et Creil à 10 min.",
+      q: "Axion-IA.com intervient-il à Pont-Sainte-Maxence ?",
+      a: "Oui, Axion-IA.com intervient à Pont-Sainte-Maxence et dans le bassin Senlis–Creil–Compiègne.",
     },
     {
       q: "Quels tarifs pour un audit IA à Pont-Sainte-Maxence ?",
@@ -61,10 +61,10 @@ export const PONT_SAINTE_MAXENCE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Pont-Sainte-Maxence ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés à Pont-Sainte-Maxence. Senlis à 10 min, Creil à 10 min, Paris à 45 min via TER.",
+      a: "Nous intervenons généralement sous 5 jours ouvrés à Pont-Sainte-Maxence.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Pont-Sainte-Maxence ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Pont-Sainte-Maxence ?",
       a: "Toutes nos solutions IA respectent le RGPD. Audit de conformité inclus dans chaque mission, protection des données personnelles garantie pour les entreprises pontimaxentiennes.",
     },
   ],

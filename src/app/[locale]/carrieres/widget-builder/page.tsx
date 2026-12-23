@@ -16,6 +16,11 @@ import { Cta } from "@/components/marketing/Cta";
 import { SITE_URL } from "@/lib/seo";
 import { CAREER_WIDGET_CITIES } from "@/lib/careers/city-widget";
 import { WidgetBuilder } from "@/components/careers/WidgetBuilder";
+import { pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_WIDGET_BUILDER = "carrieres-widget-builder" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -29,11 +34,11 @@ export async function generateMetadata({
   const isFr = locale === "fr";
   return {
     title: isFr
-      ? "Intégrer nos offres d'emploi · widget Axion-IA"
-      : "Embed our job openings · Axion-IA widget",
+      ? "Intégrer nos offres d'emploi · widget Axion-IA.com"
+      : "Embed our job openings · Axion-IA.com widget",
     description: isFr
-      ? "Générez le code d'intégration des offres d'emploi Axion-IA pour votre site : iframe ou script auto-redimensionné, aux couleurs du site."
-      : "Generate the embed code for Axion-IA job openings on your site: iframe or auto-resizing script.",
+      ? "Générez le code d'intégration des offres d'emploi Axion-IA.com pour votre site : iframe ou script auto-redimensionné, aux couleurs du site."
+      : "Generate the embed code for Axion-IA.com job openings on your site: iframe or auto-resizing script.",
     // Outil interne (pas de valeur SEO, contenu dynamique) → noindex.
     robots: { index: false, follow: true },
   };
@@ -49,6 +54,16 @@ export default async function WidgetBuilderPage({
   setRequestLocale(locale);
   const loc = locale as Locale;
   const isFr = loc === "fr";
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « carrieres-widget-builder » ; même configurateur, mêmes props.
+  if (await pageNouvelle(CLE_WIDGET_BUILDER, locale)) {
+    const { CorpsWidgetBuilder2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsWidgetBuilder2027>
+        <WidgetBuilder locale={loc} baseUrl={SITE_URL} cities={CAREER_WIDGET_CITIES} />
+      </CorpsWidgetBuilder2027>
+    );
+  }
 
   const steps = isFr
     ? [

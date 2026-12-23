@@ -7,13 +7,13 @@
  *
  * Garde-fous (mêmes principes que `barometer-insight`) :
  * - Le modèle ne cite QUE les chiffres du bloc « DONNÉES VÉRIFIÉES » ; aucune
- *   invention de statistique ; attribution « Observatoire Axion-IA 2026 ».
+ *   invention de statistique ; attribution « Observatoire Axion-IA.com 2026 ».
  * - Refus de générer s'il n'existe AUCUNE réponse RÉELLE (hors fixture seed).
  * - Plafond de coût (`BUDGET_CAP_USD`).
  * - FR uniquement (EN désactivé sur la plateforme).
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../../prisma/generated/client";
 import { generate as routerGenerate } from "../content-gen/providers/provider-router";
@@ -45,7 +45,7 @@ export interface BarometerAnalysisPayload {
   readonly segments: ReadonlyArray<AnalysisSegmentComment>;
   /** Points clés à retenir (puces courtes). */
   readonly takeaways: ReadonlyArray<string>;
-  /** Recommandations opérationnelles pour dirigeants TPE/PME/ETI. */
+  /** Recommandations opérationnelles pour dirigeants de TPE et de PME. */
   readonly recommendations: ReadonlyArray<string>;
 }
 
@@ -120,14 +120,14 @@ function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   addSegments("region", s.segments?.region);
 
   return [
-    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA 2026 (NE PAS MODIFIER, n'utiliser QUE ces chiffres) ===",
+    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA.com 2026 (NE PAS MODIFIER, n'utiliser QUE ces chiffres) ===",
     ...lines,
     `Attribution obligatoire : « ${STUDY_ATTRIBUTION} ».`,
     "=== FIN DONNÉES VÉRIFIÉES ===",
   ].join("\n");
 }
 
-const SYSTEM_PROMPT = `Tu es Manon, analyste IA chez Axion-IA. Tu rédiges la SYNTHÈSE d'analyse de « ${STUDY_NAME_FR} » pour des dirigeants de TPE/PME/ETI françaises.
+const SYSTEM_PROMPT = `Tu es Manon, analyste IA chez Axion-IA.com. Tu rédiges la SYNTHÈSE d'analyse de « ${STUDY_NAME_FR} » pour des dirigeants de TPE et de PME françaises.
 Règles absolues :
 - Tu n'utilises QUE les chiffres du bloc « DONNÉES VÉRIFIÉES ». AUCUNE invention de pourcentage, d'effectif ou de fait. Si un angle n'est pas chiffré, reste qualitatif.
 - Ton professionnel, factuel, utile et concis. Pas de superlatifs creux. Français.
@@ -197,7 +197,7 @@ export async function generateAndPersistAnalysis(
 
     if (res.costUsd > BUDGET_CAP_USD) {
       // Continue quand même (1 seul call), mais trace l'anomalie de coût.
-      Sentry.captureMessage("observatoire analysis cost over cap", {
+      capturerMessage("observatoire analysis cost over cap", {
         level: "warning",
         tags: { area: "observatoire" },
         extra: { costUsd: res.costUsd },
@@ -253,7 +253,7 @@ export async function generateAndPersistAnalysis(
 
     return { ok: true, regenerated: true, basedOnTotal: snapshot.totalResponses };
   } catch (e) {
-    Sentry.captureException(e, {
+    capturerException(e, {
       tags: { area: "observatoire", action: "generateAndPersistAnalysis" },
     });
     return { ok: false, reason: "exception" };

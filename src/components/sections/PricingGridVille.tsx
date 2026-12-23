@@ -130,7 +130,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
             <p className="text-fg-soft mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
               {PRIX_PUBLICS_AFFICHES
                 ? `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les prix de départ par service à ${villeNameFr}. Le devis précis se construit ensemble, après diagnostic.`
-                : `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les cinq services proposés à ${villeNameFr} : le devis se construit ensemble, après un premier échange, sous 48 h ouvrées.`}
+                : `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les cinq services proposés à ${villeNameFr} : le devis se construit ensemble, après un premier échange.`}
             </p>
           </div>
         </FadeInOnView>
@@ -227,7 +227,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
               <Link href="/contact" className="text-terracotta font-semibold hover:underline">
                 Parlons-en
               </Link>{" "}
-              — un consultant senior Axion-IA vous recontacte personnellement, sans engagement.
+              — un consultant senior Axion-IA.com vous recontacte personnellement, sans engagement.
             </>
           ) : (
             <>
@@ -235,7 +235,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
               <Link href="/contact" className="text-terracotta font-semibold hover:underline">
                 Parlons-en
               </Link>{" "}
-              — un consultant senior Axion-IA vous recontacte personnellement, sans engagement.
+              — un consultant senior Axion-IA.com vous recontacte personnellement, sans engagement.
             </>
           )}
         </p>

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HORBOURG_WIHR_COPY: VilleCopy = {
   pitchFr:
-    "Horbourg-Wihr (68), commune située à l'est de Colmar dans le vignoble alsacien et la Collectivité européenne d'Alsace. Tissu TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Horbourg-Wihr (68), commune située à l'est de Colmar dans le vignoble alsacien et la Collectivité européenne d'Alsace. Tissu TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Horbourg-Wihr (68), commune située à l'est de Colmar dans le vignoble alsacien et la Collectivité européenne d'Alsace. Tissu TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Horbourg-Wihr (68), commune située à l'est de Colmar dans le vignoble alsacien et la Collectivité européenne d'Alsace. Tissu TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Horbourg-Wihr (68). Nous accompagnons tous types d'activités : TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Horbourg-Wihr (68). Nous accompagnons tous types d'activités : TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Horbourg-Wihr (68). Nous accompagnons tous types d'activités : TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Horbourg-Wihr (68). Nous accompagnons tous types d'activités : TPE viticulture et artisanat, PME services et industrie légère, commerçants, professions libérales, restaurateurs et indépendants de l'agglomération colmarienne. Audit sur place sur mesure.",
   seoHook: "viticulture caves & tourisme restauration",
   ecosystemFr:
     "Horbourg-Wihr est une commune située à l'est de Colmar, dans le vignoble alsacien et l'agglomération colmarienne. Son tissu économique mêle TPE viticulture et caves indépendantes, PME services et industrie légère, artisans, commerces de proximité, restaurateurs et professions libérales. Proximité directe avec Colmar, Andolsheim, Bischwihr et la route des vins d'Alsace.",
@@ -48,8 +48,8 @@ export const HORBOURG_WIHR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Horbourg-Wihr dans le Haut-Rhin ?",
-      a: "Oui, Axion-IA intervient à Horbourg-Wihr et dans toute l'agglomération colmarienne (Colmar, Andolsheim, Wintzenheim, Ingersheim, Turckheim). Nos consultants se déplacent sur site ou en visio, A35 et D415 directes.",
+      q: "Axion-IA.com intervient-il à Horbourg-Wihr dans le Haut-Rhin ?",
+      a: "Oui, Axion-IA.com intervient à Horbourg-Wihr et dans toute l'agglomération colmarienne (Colmar, Andolsheim, Wintzenheim, Ingersheim, Turckheim). Nos consultants interviennent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Horbourg-Wihr ?",

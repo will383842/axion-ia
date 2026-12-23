@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Container } from "@/components/layout/Container";
 import { cn } from "@/lib/utils";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 
 interface CtaBlockProps {
   eyebrow?: string;
@@ -112,7 +113,7 @@ export function CtaBlock({
               titleClasses[tone],
             )}
           >
-            {title}
+            {marqueInsecable(title)}
             {titleEm ? (
               <>
                 {/* Espace TEXTUELLE, pas seulement visuelle — même correctif que
@@ -125,11 +126,11 @@ export function CtaBlock({
                   className={cn("italic", emClasses[tone])}
                   style={{ fontFamily: "var(--font-serif)", fontWeight: 500 }}
                 >
-                  {titleEm}
+                  {marqueInsecable(titleEm)}
                 </span>
               </>
             ) : null}
-            {titleTail}
+            {marqueInsecable(titleTail)}
           </h2>
           {description ? (
             <p

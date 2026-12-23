@@ -25,15 +25,30 @@
  *
  * Le worker ne dépend QUE de ce module pour la hero ; il n'appelle plus
  * `assignHeroImage` directement.
+ *
+ * 🔄 F122 (19/12/2026) — décision de la direction : les NOUVEAUX articles reprennent des photos
+ * Unsplash (elle remplace la règle v3.4 « fin des photos Unsplash »). Photos ACTIVES par défaut ;
+ * `HERO_PHOTOS_LEGACY=false` les coupe. Échec, clé absente ou aucune photo pertinente = `null` :
+ * la page affiche l'illustration de sa rubrique, jamais de blocage, jamais de photo hors sujet
+ * (plus de requête générique de dernier recours).
  */
 
 import { assignHeroImage, type AssignHeroImageInput } from "./assign-hero-image";
-import { unsplashProvider, type UnsplashSelectedPhoto } from "../providers/unsplash";
+import {
+  findQualityUnsplashPhoto,
+  unsplashProvider,
+  type UnsplashSelectedPhoto,
+} from "../providers/unsplash";
+import { buildTopic, imageQualityEnabled } from "./photo-quality";
+import { heroPhotosActif } from "./interrupteur-photos";
+import { loadUsedPhotoKeys, makePhotoGate } from "./used-photos";
 
 export interface SelectHeroImageInput extends AssignHeroImageInput {
   /** Pour la traçabilité cost/audit du provider Unsplash. */
   readonly jobId: string;
   readonly contentType: string;
+  /** Simulation : ne réserve aucune photo (aperçu du rattrapage). */
+  readonly dryRun?: boolean;
 }
 
 export interface SelectedHero {
@@ -72,14 +87,6 @@ function buildUnsplashQuery(input: SelectHeroImageInput): string | null {
     .trim();
   return cleaned.length > 0 ? cleaned : kw;
 }
-
-/**
- * Requête générique de dernier recours. Unsplash renvoie toujours des photos
- * pertinentes pour ce thème → garantit qu'un article a (quasi) TOUJOURS une
- * illustration, même quand le mot-clé spécifique ne matche rien (Will 2026-06-24,
- * « tous les articles doivent avoir une photo Unsplash »).
- */
-const GENERIC_FALLBACK_QUERY = "artificial intelligence business";
 
 /**
  * Réduit une requête à ses 2 premiers tokens significatifs. Les requêtes trop
@@ -132,11 +139,75 @@ async function tryUnsplash(
  * Sélectionne la hero : Unsplash d'abord (cascade de requêtes), image-bank en
  * fallback opt-in, null sinon.
  *
- * Cascade Unsplash (Will 2026-06-24) : requête spécifique → thème court (2 tokens)
- * → requête générique. Garantit qu'un article a quasi toujours une photo (le
- * mot-clé brut échouait sur ~1 article/lot, ex. titre avec nom de région).
+ * Cascade Unsplash : requête spécifique → thème court (2 tokens). Rien de
+ * pertinent → null (F122 : l'illustration de rubrique prend le relais).
  */
+/**
+ * Règles qualité (CONTENT_IMAGES_QUALITE actif) : cascade spécifique → court,
+ * chaque étape = 1 recherche de 20 résultats, photo jamais déjà utilisée (autre
+ * article ou corps), pertinente et de bonne taille. Rien de pertinent → null
+ * (illustration de rubrique), JAMAIS de photo hors sujet.
+ */
+async function selectHeroQuality(input: SelectHeroImageInput): Promise<SelectedHero | null> {
+  if (!process.env.UNSPLASH_ACCESS_KEY) return null;
+  const base = buildUnsplashQuery(input);
+  const raw: string[] = [];
+  if (base) {
+    raw.push(base);
+    const broad = broadenQuery(base);
+    if (broad) raw.push(broad);
+  }
+
+  let accept: (url: string) => Promise<boolean>;
+  try {
+    accept = makePhotoGate(await loadUsedPhotoKeys(), { reserve: input.dryRun !== true });
+  } catch {
+    return null; // mémoire des doublons illisible → image en attente plutôt qu'un doublon
+  }
+
+  const tried = new Set<string>();
+  for (const r of raw) {
+    const { query, terms } = buildTopic(r);
+    if (!query || tried.has(query)) continue;
+    tried.add(query);
+    try {
+      const photo = await findQualityUnsplashPhoto({ jobId: input.jobId, query, terms, accept });
+      if (photo?.hotlinkUrl && photo.attribution?.photographer) {
+        return {
+          source: "unsplash",
+          url: photo.hotlinkUrl,
+          alt: photo.alt || query,
+          assetId: null,
+          photographerName: photo.attribution.photographer,
+          photographerUrl: photo.attribution.photographerUrl,
+        };
+      }
+    } catch {
+      // provider désactivé / rate-limit / réseau → requête suivante.
+    }
+  }
+  return null;
+}
+
+export { heroPhotosActif };
+
 export async function selectHeroImage(input: SelectHeroImageInput): Promise<SelectedHero | null> {
+  if (!heroPhotosActif()) return null;
+  // Jamais bloquant : toute erreur (réseau, quota, mémoire des doublons) = pas de photo.
+  try {
+    return await choisirHero(input);
+  } catch {
+    return null;
+  }
+}
+
+async function choisirHero(input: SelectHeroImageInput): Promise<SelectedHero | null> {
+  if (imageQualityEnabled()) {
+    const quality = await selectHeroQuality(input);
+    if (quality) return quality;
+    // Unsplash uniquement : pas de repli image-bank sauf opt-in explicite (inchangé).
+    return bankFallback(input);
+  }
   const base = buildUnsplashQuery(input);
   const candidates: string[] = [];
   if (base) {
@@ -144,7 +215,6 @@ export async function selectHeroImage(input: SelectHeroImageInput): Promise<Sele
     const broad = broadenQuery(base);
     if (broad) candidates.push(broad);
   }
-  candidates.push(GENERIC_FALLBACK_QUERY);
 
   const tried = new Set<string>();
   for (const query of candidates) {
@@ -160,6 +230,10 @@ export async function selectHeroImage(input: SelectHeroImageInput): Promise<Sele
   // `hero_image_pending` (assignation manuelle) et la page rend simplement sans
   // image (pas de régression). Le fallback image-bank reste réactivable sans
   // redéploiement via `HERO_IMAGE_BANK_FALLBACK=true` (réversibilité).
+  return bankFallback(input);
+}
+
+async function bankFallback(input: SelectHeroImageInput): Promise<SelectedHero | null> {
   if (process.env.HERO_IMAGE_BANK_FALLBACK !== "true") return null;
 
   const bank = await assignHeroImage(input);
@@ -188,4 +262,4 @@ function normalizeBankPath(filePath: string): string {
 }
 
 /** Test-only — expose les helpers internes pour les specs. */
-export const __testInternals = { buildUnsplashQuery, broadenQuery, GENERIC_FALLBACK_QUERY };
+export const __testInternals = { buildUnsplashQuery, broadenQuery };

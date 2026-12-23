@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -54,11 +55,14 @@ function dateLisible(iso: string): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("glossaire", locale)) {
+    return avecApercu("glossaire", await (await import("./_v2027/meta-2027")).metaGlossaire2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/glossaire",
-    title: `Glossaire de l'IA en entreprise : ${NB_TERMES} termes expliqués simplement · Axion-IA`,
-    description: `Le vocabulaire de l'IA en entreprise défini en clair : agent IA, RAG, MCP, AI Act, GEO… ${NB_TERMES} termes avec des exemples de PME françaises.`,
+    title: `Glossaire de l’IA en entreprise : ${NB_TERMES} termes · Axion-IA.com`,
+    description: `Un mot d’IA vous échappe ? Sa définition simple, un exemple en entreprise et ses limites. ${NB_TERMES} termes, de l’agent IA à l’AI Act, expliqués sans jargon.`,
     alternates: { fr: "/glossaire", en: "/glossary" },
   });
 }
@@ -67,6 +71,10 @@ export default async function GlossaryPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("glossaire", locale)) {
+    const { CorpsGlossaire2027 } = await import("./_v2027/Corps");
+    return <CorpsGlossaire2027 />;
+  }
 
   const urlHub = `${SITE_URL}/${locale}/glossaire`;
   const termes = ALL_GLOSSARY_TERMS_EXTENDED;
@@ -80,7 +88,7 @@ export default async function GlossaryPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
     "@id": `${urlHub}#glossaire`,
-    name: "Glossaire de l'IA en entreprise · Axion-IA",
+    name: "Glossaire de l'IA en entreprise · Axion-IA.com",
     description:
       "Le vocabulaire de l'intelligence artificielle en entreprise, défini en clair, avec des exemples de PME françaises.",
     inLanguage: "fr",
@@ -111,11 +119,11 @@ export default async function GlossaryPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow="Glossaire"
-        title="Le vocabulaire de l'IA en entreprise,"
+        title="Glossaire de l’IA en entreprise : le vocabulaire,"
         titleEm="expliqué simplement"
         description={
           <span data-aeo="glossary-intro">
-            {`${NB_TERMES} termes pour parler d'IA sans jargon : chaque fiche donne une définition claire, explique comment ça marche, montre un exemple dans une PME française et rappelle les limites.`}
+            {`Ce glossaire explique le vocabulaire de l’IA en entreprise en mots simples. Chaque fiche donne une définition claire, explique comment ça marche, montre un exemple concret en entreprise et rappelle les limites. Vous y trouvez ${NB_TERMES} termes, de l’agent IA à l’AI Act, pour parler d’IA sans jargon.`}
           </span>
         }
       >
@@ -140,7 +148,7 @@ export default async function GlossaryPage({ params }: Props) {
           </nav>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Cta href="/journee-ia" size="lg">
-              Découvrir La Journée IA
+              Voir la Journée IA
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Cta>
             <Cta href="/guide-ia" variant="outline" size="lg">

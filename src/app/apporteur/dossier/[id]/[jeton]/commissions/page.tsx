@@ -12,7 +12,8 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
   DATE_PUBLICATION_GRILLE,
   depuisLeDeLaLigne,
@@ -23,11 +24,13 @@ import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { VueGrilleV10 } from "../_v10/VueGrilleV10";
+import { EspaceCadre } from "../EspaceCadre";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Grille de référence des commissions — Axion-IA" },
+  title: { absolute: "Grille de référence des commissions — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -47,7 +50,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   // d'exemple de l'aperçu, lien invalide ou périmé, fiche retirée) : le message sobre, sans aucun
   // chiffre et sans 404 brutal (décision de Will, 09/10).
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint) {
     return (
       <Coquille>
@@ -60,9 +63,22 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
     );
   }
   const grille = grilleDeReference();
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint ; les autres
+  // branches gardent la coquille, qui porte alors le titre de la page.
+  const sousContrat = !dossier.restreint && dossier.statut === "signe";
 
-  return (
-    <Coquille titre="Grille de référence des commissions">
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueGrilleV10
+        dossier={dossier}
+        contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+        sousContrat={sousContrat}
+      />
+    );
+
+  const contenu = (
+    <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
         Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre
         contrat gardent la commission qui y figure.
@@ -75,7 +91,11 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
 
       <div className="mt-6 grid gap-8">
         {grille.map((t) => (
-          <section key={t.cle} aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}>
+          <section
+            key={t.cle}
+            className="min-w-0"
+            aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}
+          >
             <h2
               id={`grille-${t.cle.replace(/\s/g, "-")}`}
               className="font-serif text-[22px] font-medium"
@@ -83,7 +103,12 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
               {t.titre}
             </h2>
             <p className="text-fg-soft mt-1 text-[14px]">{t.regle}</p>
-            <div className="border-border bg-paper mt-3 overflow-x-auto rounded-2xl border">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}
+              className="border-border bg-paper focus-visible:outline-terracotta mt-3 overflow-x-auto rounded-2xl border focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            >
               <table className="w-full text-left text-[14px]">
                 <thead className="bg-sand text-fg">
                   <tr>
@@ -128,11 +153,26 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
       </div>
 
       <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </>
+  );
+
+  return sousContrat ? (
+    <EspaceCadre
+      actif="documents"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre="Grille de référence des commissions"
+    >
+      {contenu}
+    </EspaceCadre>
+  ) : (
+    <Coquille titre="Grille de référence des commissions">{contenu}</Coquille>
   );
 }

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
   pitchFr:
-    "Six-Fours-les-Plages (83), 37 109 habitants, 7ᵉ ville du Var, station balnéaire de la Métropole Toulon Provence Méditerranée. Façade méditerranéenne (Cap Sicié, Cap Nègre, îles des Embiez et du Gaou), limitrophe d'Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer. Tissu TPE commerce et restauration littoral, PME services et BTP résidentiel, viticulture AOC Côtes-de-Provence. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne TPE saisonnières, PME services et artisans avec des solutions IA codées sur mesure.",
+    "Six-Fours-les-Plages (83), 37 109 habitants, 7ᵉ ville du Var, station balnéaire de la Métropole Toulon Provence Méditerranée. Façade méditerranéenne (Cap Sicié, Cap Nègre, îles des Embiez et du Gaou), limitrophe d'Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer. Tissu TPE commerce et restauration littoral, PME services et BTP résidentiel, viticulture AOC Côtes-de-Provence. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne TPE saisonnières, PME services et artisans avec des solutions IA codées sur mesure.",
   pitchEn:
-    "Six-Fours-les-Plages (83), 37 109 habitants, 7ᵉ ville du Var, station balnéaire de la Métropole Toulon Provence Méditerranée. Façade méditerranéenne (Cap Sicié, Cap Nègre, îles des Embiez et du Gaou), limitrophe d'Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer. Tissu TPE commerce et restauration littoral, PME services et BTP résidentiel, viticulture AOC Côtes-de-Provence. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne TPE saisonnières, PME services et artisans avec des solutions IA codées sur mesure.",
+    "Six-Fours-les-Plages (83), 37 109 habitants, 7ᵉ ville du Var, station balnéaire de la Métropole Toulon Provence Méditerranée. Façade méditerranéenne (Cap Sicié, Cap Nègre, îles des Embiez et du Gaou), limitrophe d'Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer. Tissu TPE commerce et restauration littoral, PME services et BTP résidentiel, viticulture AOC Côtes-de-Provence. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne TPE saisonnières, PME services et artisans avec des solutions IA codées sur mesure.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Six-Fours-les-Plages (83) pour accompagner TPE commerce et restauration littoral, PME services, artisans BTP et professions libérales du bassin toulonnais ouest. Présence sur Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer limitrophes, ainsi que Bandol et Toulon à proximité. Prestations adaptées à la saisonnalité touristique (forte affluence été, gestion équipes variables). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Six-Fours-les-Plages (83) pour accompagner TPE commerce et restauration littoral, PME services, artisans BTP et professions libérales du bassin toulonnais ouest. Présence sur Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer limitrophes, ainsi que Bandol et Toulon à proximité. Prestations adaptées à la saisonnalité touristique (forte affluence été, gestion équipes variables). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Six-Fours-les-Plages (83) pour accompagner TPE commerce et restauration littoral, PME services, artisans BTP et professions libérales du bassin toulonnais ouest. Présence sur Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer limitrophes, ainsi que Bandol et Toulon à proximité. Prestations adaptées à la saisonnalité touristique (forte affluence été, gestion équipes variables). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Six-Fours-les-Plages (83) pour accompagner TPE commerce et restauration littoral, PME services, artisans BTP et professions libérales du bassin toulonnais ouest. Présence sur Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer limitrophes, ainsi que Bandol et Toulon à proximité. Prestations adaptées à la saisonnalité touristique (forte affluence été, gestion équipes variables). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   seoHook: "TPE balnéaires, restauration & artisanat littoral",
   ecosystemFr:
     "Six-Fours-les-Plages s'étend sur 26,58 km² (1 396 hab/km²) le long du littoral méditerranéen varois, intégrée à la Métropole Toulon Provence Méditerranée. Trois communes limitrophes : Ollioules (vallée du Reppe), Sanary-sur-Mer et La Seyne-sur-Mer. Patrimoine naturel marquant : Cap Sicié, Cap Nègre (basalte volcanique), îles des Embiez et du Gaou, chapelle Notre-Dame-du-Mai (357 m), collégiale Saint-Pierre, fort XIXᵉ. Tissu économique : TPE commerce et restauration saisonnière, PME services et BTP résidentiel, viticulture AOC Côtes-de-Provence, tourisme balnéaire. Accès A50.",
@@ -49,7 +49,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Six-Fours-les-Plages compte 747 créations d'établissements en 2024, un noyau IT bien réel au Parc d'Activités des Playes (Sopra Steria I2S, conseil en systèmes et logiciels, NAF 62.02A, 225 avenue de l'Europe) et une économie littorale très saisonnière : location nautique et plaisance des ports de La Coudoulière, du Brusc et du Gaou, restauration de bord de mer, hôtellerie, navettes vers les îles des Embiez. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes — réservation et e-commerce saisonniers d'un côté, applicatifs métier B2B des Playes et de La Millonne de l'autre. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Six-Fours-les-Plages compte 747 créations d'établissements en 2024, un noyau IT bien réel au Parc d'Activités des Playes (Sopra Steria I2S, conseil en systèmes et logiciels, NAF 62.02A, 225 avenue de l'Europe) et une économie littorale très saisonnière : location nautique et plaisance des ports de La Coudoulière, du Brusc et du Gaou, restauration de bord de mer, hôtellerie, navettes vers les îles des Embiez. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes — réservation et e-commerce saisonniers d'un côté, applicatifs métier B2B des Playes et de La Millonne de l'autre. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Double tissu à servir : un noyau numérique/tertiaire au Parc d'Activités des Playes (Sopra Steria I2S et autres prestataires IT) et une économie balnéaire de TPE — bases nautiques de La Coudoulière (445 places), Le Brusc, Le Gaou, restaurants et hôtels du littoral — qui ont besoin de réservation en ligne et d'e-commerce taillés pour la saison.",
           "Saisonnalité extrême du Var littoral : un site Six-Fours doit absorber le pic juillet-août (réservations, paiements, multilingue) sans casser hors-saison. Nous concevons des plateformes qui montent en charge l'été puis basculent en mode léger, plutôt qu'un site générique calibré pour une fréquentation constante.",
@@ -80,7 +80,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & transfert",
             detail:
-              "Tests d'acceptation sur vos vrais volumes, optimisation des performances (essentielle pour le pic de trafic estival), mise en ligne puis remise du code, de la documentation et des accès. Vos équipes gardent la main ; pas de verrou Axion-IA.",
+              "Tests d'acceptation sur vos vrais volumes, optimisation des performances (essentielle pour le pic de trafic estival), mise en ligne puis remise du code, de la documentation et des accès. Vos équipes gardent la main ; pas de verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -106,7 +106,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour structures multi-établissements (réseaux de loueurs, distribution, groupes touristiques des Embiez) : socle commun, gouvernance des données, déploiement progressif et équipe Axion-IA dédiée en régie.",
+              "Pour structures multi-établissements (réseaux de loueurs, distribution, groupes touristiques des Embiez) : socle commun, gouvernance des données, déploiement progressif et équipe Axion-IA.com dédiée en régie.",
           },
         ],
         faq: [
@@ -132,10 +132,10 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis établi à partir de 24-48 h selon la complexité, sur scope clair. Code livré et documenté, propriété client : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire du Pôle de Toulon Ouest, sans verrou Axion-IA. Hébergement en Union européenne par défaut, conformité RGPD dès la conception. Sites pensés pour la réalité saisonnière du littoral six-fournais — montée en charge maîtrisée l'été, sobriété hors saison — et non recyclés d'un modèle générique.",
+          "Devis établi à partir de 24-48 h selon la complexité, sur scope clair. Code livré et documenté, propriété client : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire du Pôle de Toulon Ouest, sans verrou Axion-IA.com. Hébergement en Union européenne par défaut, conformité RGPD dès la conception. Sites pensés pour la réalité saisonnière du littoral six-fournais — montée en charge maîtrisée l'été, sobriété hors saison — et non recyclés d'un modèle générique.",
       },
       en: {
-        hero: "Six-Fours-les-Plages recorded 747 new business registrations in 2024, hosts a genuine IT cluster at the Parc d'Activités des Playes (Sopra Steria I2S, IT systems and software consulting, NAF 62.02A, 225 avenue de l'Europe) and runs a highly seasonal coastal economy: boat rental and yachting at the marinas of La Coudoulière, Le Brusc and Le Gaou, seafront dining, hospitality, and shuttles to the Embiez islands. Axion-IA builds AI-augmented websites and SaaS platforms here for both worlds — seasonal booking and e-commerce on one side, B2B business applications for Les Playes and La Millonne on the other. Custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
+        hero: "Six-Fours-les-Plages recorded 747 new business registrations in 2024, hosts a genuine IT cluster at the Parc d'Activités des Playes (Sopra Steria I2S, IT systems and software consulting, NAF 62.02A, 225 avenue de l'Europe) and runs a highly seasonal coastal economy: boat rental and yachting at the marinas of La Coudoulière, Le Brusc and Le Gaou, seafront dining, hospitality, and shuttles to the Embiez islands. Axion-IA.com builds AI-augmented websites and SaaS platforms here for both worlds — seasonal booking and e-commerce on one side, B2B business applications for Les Playes and La Millonne on the other. Custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
         whyHere: [
           "A dual fabric to serve: a digital/tertiary core at the Parc d'Activités des Playes (Sopra Steria I2S and other IT providers) and a seaside micro-business economy — the nautical bases of La Coudoulière (445 berths), Le Brusc, Le Gaou, seafront restaurants and hotels — that need online booking and e-commerce built for the season.",
           "Extreme Var coastal seasonality: a Six-Fours site must absorb the July-August peak (bookings, payments, multilingual) without breaking off-season. We design platforms that scale up in summer then switch to a lightweight mode, rather than a generic site sized for constant traffic.",
@@ -166,7 +166,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live & handover",
             detail:
-              "Acceptance testing on your real volumes, performance tuning (essential for the summer traffic peak), go-live, then handover of code, documentation and access. Your teams stay in control; no Axion-IA lock-in.",
+              "Acceptance testing on your real volumes, performance tuning (essential for the summer traffic peak), go-live, then handover of code, documentation and access. Your teams stay in control; no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -192,7 +192,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For multi-establishment structures (rental networks, distribution, Embiez tourism groups): shared foundation, data governance, phased rollout and a dedicated Axion-IA team in retainer mode.",
+              "For multi-establishment structures (rental networks, distribution, Embiez tourism groups): shared foundation, data governance, phased rollout and a dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
@@ -218,19 +218,19 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity, on a clear scope. Code delivered and documented, client-owned: you can bring maintenance in-house or entrust it to any Pôle de Toulon Ouest provider, with no Axion-IA lock-in. EU hosting by default, GDPR compliance from design. Sites built for the real seasonality of the Six-Fours coast — controlled summer scaling, off-season sobriety — and not recycled from a generic template.",
+          "Quote issued from 24-48 h depending on complexity, on a clear scope. Code delivered and documented, client-owned: you can bring maintenance in-house or entrust it to any Pôle de Toulon Ouest provider, with no Axion-IA.com lock-in. EU hosting by default, GDPR compliance from design. Sites built for the real seasonality of the Six-Fours coast — controlled summer scaling, off-season sobriety — and not recycled from a generic template.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Six-Fours-les-Plages ?",
-      a: "Oui, Axion-IA intervient à Six-Fours-les-Plages et dans tout le bassin toulonnais ouest. Nous nous déplaçons aussi à Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer (communes limitrophes), Bandol, Toulon et le reste de la Métropole Toulon Provence Méditerranée.",
+      q: "Axion-IA.com intervient-il à Six-Fours-les-Plages ?",
+      a: "Oui, Axion-IA.com intervient à Six-Fours-les-Plages et dans tout le bassin toulonnais ouest. Nous nous déplaçons aussi à Ollioules, Sanary-sur-Mer et La Seyne-sur-Mer (communes limitrophes), Bandol, Toulon et le reste de la Métropole Toulon Provence Méditerranée.",
     },
     {
-      q: "Quels sont les tarifs Axion-IA à Six-Fours-les-Plages ?",
-      a: "Tarifs publics identiques partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, formation collective sur site à {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Pas de devis opaque, pas de surcoût géographique sur le Var littoral.",
+      q: "Quels sont les tarifs Axion-IA.com à Six-Fours-les-Plages ?",
+      a: "Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, formation collective sur site à {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Pas de devis opaque.",
     },
     {
       q: "Quels délais d'intervention sur Six-Fours-les-Plages ?",
@@ -241,11 +241,11 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
       a: "Oui, c'est même un cœur de cible à Six-Fours-les-Plages. Cas typiques : chatbot client multilingue été, automatisation planning équipes saisonnières, gestion stocks dynamique, classification avis Google/TripAdvisor, marketing local automatisé.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Six-Fours-les-Plages ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Six-Fours-les-Plages ?",
       a: "Oui. Toutes nos interventions à Six-Fours-les-Plages sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel. Important pour les commerces qui collectent des données clients (fidélité, réservation, paiement) en saison touristique.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne à Six-Fours-les-Plages ?",
+      q: "Quels secteurs Axion-IA.com accompagne à Six-Fours-les-Plages ?",
       a: "Cœur de cible : TPE commerce balnéaire et restauration, artisans BTP (rénovation résidentielle, second œuvre), PME services, professions libérales, exploitants viticoles AOC Côtes-de-Provence et acteurs du tourisme local.",
     },
   ],

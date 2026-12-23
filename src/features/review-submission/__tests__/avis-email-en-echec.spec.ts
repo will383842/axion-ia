@@ -35,7 +35,10 @@ function formulaire(): FormData {
   f.set("lastName", "Durand");
   f.set("email", "visiteur@example.com");
   f.set("rating", "5");
-  f.set("comment", "Très bon accompagnement. ".repeat(10));
+  f.set("offre", "audit");
+  f.set("experienceMois", "3");
+  f.set("experienceAnnee", String(new Date().getFullYear()));
+  f.set("comment", "Très bon accompagnement, vraiment utile. ".repeat(3));
   f.set("consent", "true");
   f.set("locale", "fr");
   return f;
@@ -50,7 +53,7 @@ describe("submitReviewAction — échec de l'envoi du remerciement (L5i)", () =>
   it("chemin normal : ok, un seul enfilage, Sentry muet", async () => {
     m.enqueueEmail.mockResolvedValue(undefined);
     const r = await submitReviewAction({ ok: false, error: "" }, formulaire());
-    expect(r).toEqual({ ok: true, reviewId: "avis-1" });
+    expect(r).toMatchObject({ ok: true, reviewId: "avis-1" });
     expect(m.enqueueEmail).toHaveBeenCalledTimes(1);
     expect(m.captureException).not.toHaveBeenCalled();
   });
@@ -59,7 +62,7 @@ describe("submitReviewAction — échec de l'envoi du remerciement (L5i)", () =>
     const panne = new Error("redis indisponible");
     m.enqueueEmail.mockRejectedValue(panne);
     const r = await submitReviewAction({ ok: false, error: "" }, formulaire());
-    expect(r).toEqual({ ok: true, reviewId: "avis-1" });
+    expect(r).toMatchObject({ ok: true, reviewId: "avis-1" });
     expect(m.captureException).toHaveBeenCalledWith(panne, expect.anything());
     expect(m.create).toHaveBeenCalledTimes(1);
   });

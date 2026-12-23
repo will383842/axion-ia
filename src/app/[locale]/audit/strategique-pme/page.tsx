@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -30,15 +31,20 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { metaAuditNiveau2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("audit-niveau", await metaAuditNiveau2027("strategique-pme"));
+  }
   const c = AUDIT_DETAIL_CONFIGS[TIER];
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: isFr ? "/audit/strategique-pme" : "/audit/strategic-pme",
     title: isFr
-      ? `Audit Stratégique PME · sur devis · Axion-IA`
-      : `SME Strategic AI audit · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? `Audit stratégique IA : décidez sur chiffres · Axion-IA.com`
+      : `SME Strategic AI audit · on request · Axion-IA.com`,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-pme", en: "/audit/strategic-pme" },
   });
 }
@@ -47,6 +53,12 @@ export default async function AuditStrategiquePmePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { CorpsAuditNiveau2027 } = await import("../_v2027/CorpsNiveau");
+    return <CorpsAuditNiveau2027 cle="strategique-pme" />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -63,8 +75,10 @@ export default async function AuditStrategiquePmePage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path,
-    name: isFr ? "Audit Stratégique PME · Axion-IA" : "SME Strategic AI audit · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+    name: isFr
+      ? "Audit stratégique IA PME : décidez sur chiffres"
+      : "SME Strategic AI audit · Axion-IA.com",
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-pme")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/strategique-pme") } }

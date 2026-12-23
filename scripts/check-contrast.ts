@@ -88,6 +88,7 @@ const palette = {
   // connectés). Le terracotta de marque n'y donne que 2,61:1.
   terracottaOnMocha: "#eb8560",
   sage: "#5e6c54",
+  ochreDeep: "#7d4a0a",
   // Compat v1 (legacy bg-accent-* tokens still emitted by Badge etc.)
   accentOrange: "#ff6b00",
   accentPurple: "#7a3dff",
@@ -103,6 +104,26 @@ const pairs: Pair[] = [
   { fg: palette.fgMuted, bg: palette.bg, label: "fg-muted on bg" },
   { fg: palette.primary, bg: palette.bg, label: "primary on bg" },
   { fg: palette.terracotta, bg: palette.bg, label: "terracotta on bg" },
+  // Héros d'article terracotta (gabarits d'articles S2) : le point le plus clair du dégradé
+  // est le terracotta plein ; tout décor qui passe sous du texte est plus foncé.
+  { fg: palette.paper, bg: palette.terracotta, label: "héros : papier (H1) on terracotta" },
+  { fg: palette.mochaFg, bg: palette.terracotta, label: "héros : ivoire (texte) on terracotta" },
+  {
+    fg: palette.terracottaSoft,
+    bg: palette.terracotta,
+    label: "héros : terracotta-soft (fin du titre) on terracotta",
+  },
+  { fg: palette.sand, bg: palette.terracotta, label: "héros : sable (méta) on terracotta" },
+  {
+    fg: palette.terracottaDeep,
+    bg: palette.paper,
+    label: "héros : pastille pleine, terracotta-deep on papier",
+  },
+  {
+    fg: palette.mochaFg,
+    bg: palette.terracottaDeep,
+    label: "héros : pastille contour, ivoire on terracotta-deep",
+  },
   // Text on paper (white)
   { fg: palette.fg, bg: palette.paper, label: "fg on paper" },
   { fg: palette.fgSoft, bg: palette.paper, label: "fg-soft on paper" },
@@ -110,6 +131,10 @@ const pairs: Pair[] = [
   { fg: palette.primary, bg: palette.paper, label: "primary on paper" },
   { fg: palette.terracotta, bg: palette.paper, label: "terracotta on paper" },
   { fg: palette.sage, bg: palette.paper, label: "sage on paper" },
+  // Tableau du Comparatif : « Oui » (sage) et « Partiel » (ocre) sur les lignes paper et ivoire
+  { fg: palette.sage, bg: palette.bg, label: "sage on bg (comparatif, Oui)" },
+  { fg: palette.ochreDeep, bg: palette.paper, label: "ochre-deep on paper (comparatif, Partiel)" },
+  { fg: palette.ochreDeep, bg: palette.bg, label: "ochre-deep on bg (comparatif, Partiel)" },
   // Text on sand (intermissions)
   { fg: palette.fg, bg: palette.sand, label: "fg on sand" },
   { fg: palette.fgSoft, bg: palette.sand, label: "fg-soft on sand" },
@@ -287,6 +312,7 @@ const MIRROR_TO_CSS: Record<keyof typeof palette, string> = {
   terracottaDeep: "terracotta-deep",
   terracottaOnMocha: "terracotta-on-mocha",
   sage: "sage",
+  ochreDeep: "ochre-deep",
   accentOrange: "accent-orange",
   accentPurple: "accent-purple",
   accentGreen: "accent-green",

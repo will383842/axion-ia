@@ -29,7 +29,7 @@ import {
   TYPES_CONVENTION,
 } from "@/server/qualiopi/recueil/constantes";
 import { garderEnvoiConvention } from "@/server/qualiopi/recueil/garde-convention";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
@@ -501,7 +501,7 @@ export async function emettreLienSignature(
     };
   } catch (err) {
     if (err instanceof TokenDocumentError) return { error: err.message };
-    Sentry.captureException(err, { tags: { action: "emettreLienSignatureAction" } });
+    capturerException(err, { tags: { action: "emettreLienSignatureAction" } });
     return { error: "Le lien n'a pas pu être émis." };
   }
 }
@@ -604,7 +604,7 @@ export async function emettreLienSignatureSystem(
     return { data: { url: publicUrl(`/fr/portail/signer/${token}`).toString() } };
   } catch (err) {
     if (err instanceof TokenDocumentError) return { error: err.message };
-    Sentry.captureException(err, { tags: { action: "emettreLienSignatureSystem" } });
+    capturerException(err, { tags: { action: "emettreLienSignatureSystem" } });
     return { error: "Le lien n'a pas pu être émis." };
   }
 }

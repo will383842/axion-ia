@@ -10,20 +10,24 @@
  *  - AI Act : uniquement les formulations sûres de l'état du droit au 18/11/2026 ;
  *  - une page qui pose une de ces questions l'IMPORTE (`faqItems`) au lieu de la recopier.
  *
- * Décisions de Williams du 18/11/2026 reprises ici : l'audit convient aux entreprises de 2 à 250 salariés, la formation de l'après-midi va jusqu'à 15 personnes
- * (correction du 20/11/2026) ; audit le matin (2 à 4 h selon l'entreprise), formation de 4 h l'après-midi ;
- * garantie gardée (« Si la Journée IA n'identifie pas des gains d'au moins 3 fois son prix, elle
- * est remboursée », distincte d'une « garantie de résultat », qu'on ne donne pas) ; les {{PRIX}}
+ * Décisions de Williams du 18/11/2026 reprises ici : la formation de l'après-midi va jusqu'à 15 personnes
+ * (correction du 20/11/2026) ; audit le matin (2 à 4 h selon la structuration de l’entreprise), formation de 4 h l'après-midi ;
+ * remboursement gardé, règle de l'affiche du 10/12/2026 (si les gains identifiés n'atteignent pas le seuil fixe
+ * de `journee-ia-commun.ts`, la journée est remboursée ; distincte d'une promesse de résultat, qu'on ne donne pas) ; les {{PRIX}}
  * sont déduits d'un devis d'automatisation ou de mise en place signé dans les 60 jours suivant
  * la Journée IA, jamais d'une formation.
  *
  * Volontairement absent : l'audit approfondi (durée non décidée) et le nom du fondateur.
  */
-import { remplacerJetons } from "./journee-ia-commun";
+import { remplacerJetons, seuilGarantieEur } from "./journee-ia-commun";
+import { formatAmount } from "./pricing";
+
+/** Seuil de remboursement (gains identifiés par an, € HT), lu dans la règle unique, jamais tapé. */
+const SEUIL = formatAmount(seuilGarantieEur(), "fr");
 
 /** Phrase unique sur l'audit approfondi : importée par la page /prix-audit-ia pour ne jamais diverger. */
 export const PHRASE_AUDIT_APPROFONDI =
-  "Un audit plus approfondi, au-delà de la Journée IA, se chiffre sur devis après un premier échange gratuit de 45 minutes.";
+  "Un audit plus approfondi, au-delà de la Journée IA, se chiffre sur devis après un premier échange gratuit.";
 
 export interface QuestionReference {
   readonly id: string;
@@ -42,15 +46,14 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-commencer",
     question: "Par où commencer avec l’IA dans une PME ?",
     reponse:
-      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA cartographie l’entreprise service par service, chiffre vos plus gros gains en heures et en euros, puis retient 3 à 5 priorités. Le premier pas est gratuit : un Diagnostic IA de 45 minutes, en visio ou par téléphone, avant de décider de la Journée IA.",
+      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA.com cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
     sujet: "PME",
     source: "src/app/[locale]/_accueil/contenu.ts (faq-commencer)",
   },
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse:
-      "La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi 3 à 5 priorités écrites le soir, puis le rapport chiffré et le plan d’action sous 3 jours ouvrés. Si la Journée IA n’identifie pas des gains d’au moins 3 fois son prix, elle est remboursée.",
+    reponse: `La Journée IA d’Axion-IA.com coûte {{PRIX}}, prix unique. L’audit du matin dure de 2 à 4 h selon la structuration de l’entreprise ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
@@ -81,8 +84,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-audit-contenu": {
     id: "ref-audit-contenu",
     question: "Que contient un audit IA pour une PME ?",
-    reponse:
-      "Un audit IA en PME cartographie l’entreprise service par service, repère les tâches répétitives et chiffre chacune en heures et en euros. Il les classe par rentabilité et par rapidité de mise en place, retient 3 à 5 priorités écrites, puis se prolonge par un rapport chiffré avec un plan d’action sur 90 jours, remis sous 3 jours ouvrés dans le cadre de la Journée IA.",
+    reponse: `Un audit IA en PME cartographie l’entreprise service par service, repère les tâches répétitives, les classe par rentabilité et retient 3 à 5 priorités. Le rapport chiffre ensuite chacune en heures et en euros, avec un plan d’action sur 90 jours, dans le cadre de la Journée IA.`,
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts (DESCRIPTION_SERVICE_JOURNEE_IA, RAPPORT_COMPLET)",
   },
@@ -105,7 +107,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-audit-vs-formation",
     question: "Audit IA ou formation IA : par quoi commencer ?",
     reponse:
-      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi, avec 3 à 5 priorités écrites le soir.",
+      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA.com fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi, avec 3 à 5 priorités.",
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts (DESCRIPTION_SERVICE_JOURNEE_IA)",
   },
@@ -113,7 +115,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-automatisation-prix",
     question: "Combien coûte une automatisation IA pour une PME ?",
     reponse:
-      "Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place signé dans les 60 jours suivant la Journée IA, jamais d’une formation. Premier pas gratuit : un Diagnostic IA de 45 minutes.",
+      "Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place signé dans les 60 jours suivant la Journée IA, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.",
     sujet: "automatisation IA",
     source: "src/content/implementation-fr-overrides.ts",
   },
@@ -121,7 +123,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-automatiser-premier",
     question: "Quelles tâches automatiser en premier dans une PME ?",
     reponse:
-      "Dans une PME, les premières tâches à automatiser avec l’IA sont celles qui reviennent souvent, suivent des règles claires et prennent un temps mesurable : devis, relances, comptes rendus, tri des e-mails. Commencez par un ou deux flux seulement, relisez les résultats, puis étendez. La Journée IA chiffre ces tâches en heures et en euros et les classe par rentabilité.",
+      "Dans une PME, les premières tâches à automatiser avec l’IA sont celles qui reviennent souvent, suivent des règles claires et prennent un temps mesurable : devis, relances, comptes rendus, tri des e-mails. Commencez par un ou deux flux seulement, relisez les résultats, puis étendez. La Journée IA les repère et les classe par rentabilité ; le rapport les chiffre en heures et en euros.",
     sujet: "automatiser",
     source: "src/app/[locale]/_accueil/contenu.ts, src/content/implementation-fr-overrides.ts",
   },
@@ -137,7 +139,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-coaching",
     question: "Qu’est-ce qu’un coaching IA individuel pour un dirigeant ?",
     reponse:
-      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France métropolitaine, sur devis écrit après un premier échange gratuit.",
+      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA.com, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
     sujet: "coaching IA",
     source: "src/app/[locale]/un-a-un/page.tsx",
   },
@@ -153,7 +155,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-remplacer",
     question: "L’IA va-t-elle remplacer mes salariés ?",
     reponse:
-      "Non, l’IA n’a pas vocation à remplacer vos salariés : avec Axion-IA, elle retire des tâches répétitives, et la personne garde la main pour valider chaque résultat. Le temps gagné sert aux clients, aux relances et aux dossiers qui demandent du jugement. L’audit mesure ce temps tâche par tâche, avec vous, pour décider ensemble de ce qui vaut la peine d’être préparé par l’IA.",
+      "Non, l’IA n’a pas vocation à remplacer vos salariés : avec Axion-IA.com, elle retire des tâches répétitives, et la personne garde la main pour valider chaque résultat. Le temps gagné sert aux clients, aux relances et aux dossiers qui demandent du jugement. L’audit mesure ce temps tâche par tâche, avec vous, pour décider ensemble de ce qui vaut la peine d’être préparé par l’IA.",
     sujet: "salariés",
     source: "pack-journee-ia-2026-11-10 (GEO-024)",
   },
@@ -161,17 +163,17 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-donnees",
     question: "Nos données sont-elles protégées quand on utilise l’IA ?",
     reponse:
-      "Vos données restent sous votre contrôle quand vous utilisez l’IA avec Axion-IA : rien de confidentiel ne part sans votre accord. Pendant la formation, nous écrivons avec vos équipes des règles d’usage : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données clients. Pour les mises en place, l’hébergement se fait dans l’UE par défaut.",
+      "Vos données restent sous votre contrôle quand vous utilisez l’IA avec Axion-IA.com : rien de confidentiel ne part sans votre accord. Pendant la formation, nous écrivons avec vos équipes des règles d’usage : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données clients. Pour les mises en place, l’hébergement se fait dans l’UE par défaut.",
     sujet: "données",
     source:
       "src/app/[locale]/journee-ia/contenu.ts (faq-donnees), src/content/implementation-fr-overrides.ts",
   },
   "ref-partout-france": {
     id: "ref-partout-france",
-    question: "Axion-IA intervient-il partout en France ?",
+    question: "Axion-IA.com intervient-il partout en France ?",
     reponse:
-      "Axion-IA intervient partout en France métropolitaine, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le Diagnostic IA de 45 minutes se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
-    sujet: "Axion-IA",
+      "Axion-IA.com intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
+    sujet: "Axion-IA.com",
     source: "src/content/offre.ts",
   },
 };

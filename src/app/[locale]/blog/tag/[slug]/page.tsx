@@ -10,12 +10,8 @@ import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getAllBlogTagSlugs, getBlogPostsByTag } from "@/content/transversal";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -31,12 +27,27 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "tag",
+        chemin: `/blog/tag/${slug}`,
+        nom: `#${slug}`,
+        posts: getBlogPostsByTag(slug),
+        alternates: { fr: `/blog/tag/${slug}` },
+      }),
+    );
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: `/blog/tag/${slug}`,
-    title: isFr ? `Tag #${slug} · Axion-IA` : `Tag #${slug} · Axion-IA`,
-    description: isFr ? `Articles Axion-IA tagués #${slug}.` : `Axion-IA articles tagged #${slug}.`,
+    title: isFr ? `Tag #${slug} · Axion-IA.com` : `Tag #${slug} · Axion-IA.com`,
+    description: isFr
+      ? `Articles Axion-IA.com tagués #${slug}.`
+      : `Axion-IA.com articles tagged #${slug}.`,
   });
 }
 
@@ -46,14 +57,26 @@ export default async function BlogTagPage({ params }: Props) {
   const posts = getBlogPostsByTag(slug);
   if (posts.length === 0) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="tag"
+        nom={`#${slug}`}
+        chemin={`/blog/tag/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+      />
+    );
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/tag/${slug}`,
-    name: `#${slug} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `#${slug} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,
@@ -103,16 +126,6 @@ export default async function BlogTagPage({ params }: Props) {
           </ul>
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: `#${slug}`, href: `/blog/tag/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-tag"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

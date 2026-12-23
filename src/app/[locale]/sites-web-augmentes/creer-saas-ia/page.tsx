@@ -6,6 +6,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { SitesWebLandingPage } from "@/components/services/sites-web/SitesWebLandingPage";
 import { getSitesWeb } from "@/content/sites-web";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 
@@ -22,21 +23,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const c = getSitesWeb(SLUG);
   const isFr = locale === "fr";
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: isFr ? c.pathFr : c.pathEn,
-    title: isFr ? "Créer un SaaS IA sur mesure · Axion-IA" : "Build a bespoke AI SaaS · Axion-IA",
+    title: isFr
+      ? "Créer une plateforme en ligne avec l’IA · Axion-IA.com"
+      : "Build a bespoke AI SaaS · Axion-IA.com",
     description: isFr
-      ? "On conçoit et développe votre SaaS IA sur mesure, pensé autour de l'IA dès le départ, livré par jalons testables. Code et propriété à vous, hébergé en UE."
+      ? "Vous avez une idée de produit où l’IA est centrale ? Nous la construisons avec vous par étapes, et vous testez chaque étape avant de passer à la suivante."
       : "We design and build your bespoke AI SaaS, built around AI from day one, delivered by testable milestones. Code and ownership yours, EU-hosted.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
+  // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.
+  return (await pageNouvelle("sites-web-gabarit", locale))
+    ? avecApercu("sites-web-gabarit", meta)
+    : meta;
 }
 
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("sites-web-gabarit", locale)) {
+    const { CorpsGabarit2027 } = await import("../_v2027/Corps");
+    return (
+      <>
+        <CorpsGabarit2027 slug={SLUG} />
+        <TermesGlossaireLies locale={locale} termes={termesPourOffre("sites-web", SLUG)} />
+      </>
+    );
+  }
   return (
     <>
       <SitesWebLandingPage slug={SLUG} locale={locale as Locale} />

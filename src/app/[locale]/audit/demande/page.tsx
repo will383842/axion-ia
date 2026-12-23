@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -19,14 +20,22 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit-demande", locale)) {
+    const { metaAuditDemande2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("audit-demande", await metaAuditDemande2027());
+  }
   return buildProductMetadata({
     locale,
     path: "/audit/demande",
-    title: locale === "fr" ? "Demander un audit IA · Axion-IA" : "Request an AI audit · Axion-IA",
+    title:
+      locale === "fr"
+        ? "Demander un audit IA : 6 questions · Axion-IA.com"
+        : "Request an AI audit · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Formulaire pour demander un audit IA Axion-IA — niveau (Flash / Ciblé / Stratégique PME / ETI), taille, secteur, lieu, périmètre. Devis personnalisé à partir de 24-48 h ouvrées selon la complexité."
-        : "Form to request an Axion-IA AI audit — level (Flash / Targeted / Strategic SMB / mid-cap), size, sector, location, scope. Personalised quote from 24-48 business hours depending on complexity.",
+        ? "Demandez un audit IA personnalisé : 6 questions sur votre entreprise. Un collaborateur d’Axion-IA.com vous répond avec un devis. Sans relance ni engagement."
+        : "Form to request an Axion-IA.com AI audit — level (Targeted / Strategic), size, sector, location, scope. Personalised quote in 24-48 business hours, by scope.",
     alternates: { fr: "/audit/demande", en: "/audit/request" },
   });
 }
@@ -35,6 +44,12 @@ export default async function AuditRequest({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit-demande", locale)) {
+    const { CorpsAuditDemande2027 } = await import("./_v2027/Corps");
+    return <CorpsAuditDemande2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -42,7 +57,7 @@ export default async function AuditRequest({ params }: Props) {
   // est ajouté automatiquement par le composant.
   void loc; // loc reserved for future locale-specific helpers
   const breadcrumbItems = [
-    { href: "/audit", label: isFr ? "Audit & optimisation" : "Audit & optimization" },
+    { href: "/audit", label: isFr ? "Audit IA" : "Audit & optimization" },
     { href: "/audit/demande", label: isFr ? "Demande" : "Request" },
   ];
 
@@ -54,7 +69,9 @@ export default async function AuditRequest({ params }: Props) {
     },
     {
       icon: Building2,
-      label: isFr ? "PME → grands groupes" : "SME → large groups",
+      label: isFr
+        ? "TPE, PME, associations, collectivités"
+        : "Small businesses, non-profits, local authorities",
     },
     {
       icon: Clock,
@@ -93,7 +110,7 @@ export default async function AuditRequest({ params }: Props) {
           </h1>
           <p className="text-fg-soft mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
             {isFr
-              ? "6 questions pour cadrer votre projet. Devis personnalisé à partir de 24-48 h ouvrées selon la complexité · PME → grands groupes · France & international."
+              ? "Ce formulaire permet de demander un audit IA personnalisé. Vous répondez à 6 questions sur votre entreprise : taille, secteur, lieu, périmètre. Un collaborateur d’Axion-IA.com vous répond avec un devis écrit, sans relance ni engagement. Le point de départ habituel reste la Journée IA, dans vos locaux."
               : "6 questions to frame your project. Personalised quote from 24-48 business hours depending on complexity · Small → enterprise · France & worldwide."}
           </p>
 

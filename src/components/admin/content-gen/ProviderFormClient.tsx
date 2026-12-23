@@ -4,6 +4,11 @@
 
 import { useState, useTransition } from "react";
 import type { updatePlafondsBlogClaude } from "@/server/actions/content-gen/providers";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import {
+  BORNE_JOUR_USD,
+  BORNE_MOIS_USD,
+} from "@/server/content-gen/providers/blog-claude-plafonds";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
 
 interface ProviderRow {
@@ -26,8 +31,8 @@ interface ProviderRow {
 
 interface Props {
   row: ProviderRow;
-  saveAction: (formData: FormData) => Promise<void>;
-  resetSpendAction: (formData: FormData) => Promise<void>;
+  saveAction: (formData: FormData) => Promise<ResultatAction | void>;
+  resetSpendAction: (formData: FormData) => Promise<ResultatAction | void>;
   saveBlogAction?: (formData: FormData) => ReturnType<typeof updatePlafondsBlogClaude>;
 }
 
@@ -98,7 +103,8 @@ export function ProviderFormClient({
     setSaveError(null);
     startSaveTransition(async () => {
       try {
-        await saveAction(fd);
+        const r = await saveAction(fd);
+        if (r && !r.ok) setSaveError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&
@@ -135,11 +141,20 @@ export function ProviderFormClient({
 
   function handleReset(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Confirmation chiffrée : l'opération remet à zéro la métrique qui gouverne le plafond.
+    if (
+      !window.confirm(
+        `Remettre à 0 la dépense du mois de « ${row.provider} » (actuellement ${formatUsdFr(spent)}) ? Le plafond repart de zéro : cette action est tracée et irréversible.`,
+      )
+    ) {
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     setResetError(null);
     startResetTransition(async () => {
       try {
-        await resetSpendAction(fd);
+        const r = await resetSpendAction(fd);
+        if (r && !r.ok) setResetError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&
@@ -188,7 +203,7 @@ export function ProviderFormClient({
           </div>
           <div className="admin-field">
             <label htmlFor={`cap-${row.id}`} className="admin-label">
-              Plafond mensuel du fournisseur (USD), partagé blog, Qualiopi et chatbot
+              Plafond mensuel du fournisseur (USD), partagé contenu via Claude, Qualiopi et chatbot
             </label>
             <input
               id={`cap-${row.id}`}
@@ -240,7 +255,7 @@ export function ProviderFormClient({
       </form>
       {row.provider === "anthropic" && saveBlogAction && (
         <form onSubmit={handleSaveBlog} className="mt-[var(--space-admin-4)]">
-          <h3 className="admin-h2">Plafonds du blog Claude</h3>
+          <h3 className="admin-h2">Contenu via Claude : plafonds</h3>
           <div className="admin-filters-grid">
             <div className="admin-field">
               <label htmlFor={`blog-jour-${row.id}`} className="admin-label">
@@ -251,7 +266,7 @@ export function ProviderFormClient({
                 name="jour"
                 type="number"
                 min="0.01"
-                max="20"
+                max={BORNE_JOUR_USD}
                 step="0.01"
                 defaultValue={row.blogClaude?.jour ?? ""}
                 className="admin-input"
@@ -260,14 +275,14 @@ export function ProviderFormClient({
             </div>
             <div className="admin-field">
               <label htmlFor={`blog-mois-${row.id}`} className="admin-label">
-                Plafond mensuel du blog (USD)
+                Plafond mensuel du contenu via Claude (USD)
               </label>
               <input
                 id={`blog-mois-${row.id}`}
                 name="mois"
                 type="number"
                 min="0.01"
-                max="300"
+                max={BORNE_MOIS_USD}
                 step="0.01"
                 defaultValue={row.blogClaude?.mois ?? ""}
                 className="admin-input"
@@ -316,7 +331,7 @@ export function ProviderFormClient({
           )}
           {blogOk && (
             <p role="status" className="admin-meta-small mt-[var(--space-admin-3)]">
-              Plafonds du blog enregistrés.
+              Plafonds du contenu via Claude enregistrés.
             </p>
           )}
           <div className="admin-filters-actions">
@@ -326,7 +341,7 @@ export function ProviderFormClient({
               disabled={isBlogPending}
               aria-busy={isBlogPending}
             >
-              {isBlogPending ? "Enregistrement…" : "Enregistrer les plafonds du blog"}
+              {isBlogPending ? "Enregistrement…" : "Enregistrer les plafonds du contenu via Claude"}
             </button>
           </div>
         </form>

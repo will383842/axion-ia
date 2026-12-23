@@ -12,7 +12,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { FinancingBadges } from "@/components/qualiopi/FinancingBadges";
 import { isQualiopiPublicDisclosureEnabled } from "@/server/qualiopi/config/flag";
-import { CLIENT_SECTORS, getClientSector } from "@/content/sectors";
+import { getClientSector } from "@/content/sectors";
 import { SERVICE_DEFS, getServiceDef } from "@/content/knowledge/services";
 import {
   getObjectionFaq,
@@ -20,12 +20,8 @@ import {
   type Secteur,
   type Verticale,
 } from "@/server/content-gen/kb/sector-pain-matrix";
-import {
-  buildProductMetadata,
-  buildServiceJsonLd,
-  buildBreadcrumbJsonLd,
-  buildFaqJsonLd,
-} from "@/lib/seo";
+import { buildProductMetadata, buildServiceJsonLd, buildFaqJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 // ============================================================================
 // Croisé /secteurs/[secteur]/[activite] — Phase 3 (2026-06-21). 50 pages =
@@ -42,14 +38,11 @@ interface Props {
   params: Promise<{ locale: string; secteur: string; activite: string }>;
 }
 
+// 2026-12-02 : ces 50 pages sont en 301 vers le pilier (next.config.ts). Plus aucune
+// pré-génération : la route reste en place pour un retour arrière (rétablir la boucle
+// secteurs × SERVICE_DEFS et retirer la règle de redirection).
 export function generateStaticParams(): Array<{ secteur: string; activite: string }> {
-  const out: Array<{ secteur: string; activite: string }> = [];
-  for (const sector of CLIENT_SECTORS) {
-    for (const svc of SERVICE_DEFS) {
-      out.push({ secteur: sector.slug, activite: svc.slug });
-    }
-  }
-  return out;
+  return [];
 }
 
 function resolve(secteur: string, activite: string) {
@@ -61,15 +54,29 @@ function resolve(secteur: string, activite: string) {
   return { sector, service, verticale, pain };
 }
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("secteur-activite", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur, activite } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const r = resolve(secteur, activite);
   if (!r) return {};
+  // Refonte 2027 : gabarit `noindex, follow`, seulement si la clé vaut « nouvelle » ou en aperçu admin.
+  if (await nouvelle2027(locale)) {
+    const { metaActivite } = await import("../../_v2027/meta-2027");
+    return avecApercu("secteur-activite", await metaActivite(r.sector.slug));
+  }
   const isFr = locale === "fr";
   const title = isFr
-    ? `${r.service.labelFr} pour ${r.sector.labelFr} · Axion-IA`
-    : `${r.service.labelFr} for ${r.sector.labelFr} · Axion-IA`;
+    ? `${r.service.labelFr} pour ${r.sector.labelFr} · Axion-IA.com`
+    : `${r.service.labelFr} for ${r.sector.labelFr} · Axion-IA.com`;
   const base = await buildProductMetadata({
     locale,
     path: `/secteurs/${r.sector.slug}/${r.service.slug}`,
@@ -97,6 +104,11 @@ export default async function SecteurActivite({ params }: Props) {
 
   const r = resolve(secteur, activite);
   if (!r) notFound();
+  // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsActivite2027 } = await import("../../_v2027/CorpsActivite");
+    return <CorpsActivite2027 secteur={r.sector.slug} activite={r.service.slug} />;
+  }
   const { sector, service, pain, verticale } = r;
 
   // Le financement OPCO / France Travail ne concerne QUE les prestations de
@@ -112,16 +124,6 @@ export default async function SecteurActivite({ params }: Props) {
     { href: `/secteurs/${sector.slug}`, label: sector.labelFr },
     { href: `/secteurs/${sector.slug}/${service.slug}`, label: service.labelFr },
   ];
-
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-      { name: sector.labelFr, href: `/secteurs/${sector.slug}` },
-      { name: service.labelFr, href: `/secteurs/${sector.slug}/${service.slug}` },
-    ],
-  });
 
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
@@ -253,6 +255,7 @@ export default async function SecteurActivite({ params }: Props) {
       <Section tone="canvas" titleAs="h2" title={isFr ? "Aller plus loin" : "Go further"}>
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >
@@ -301,7 +304,6 @@ export default async function SecteurActivite({ params }: Props) {
         threshold={500}
       />
 
-      <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} scriptId="jsonld-secteur-activite-faq" /> : null}
     </>

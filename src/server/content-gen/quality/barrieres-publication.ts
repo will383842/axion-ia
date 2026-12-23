@@ -21,13 +21,20 @@
 
 import {
   detecterInterditsSurface,
-  type InterditSurface,
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
+import { evaluerTexteABlanc, messageRetenue } from "../porte-qualite/a-blanc";
+import type { EntreeLien } from "../porte-qualite/preparer-sortie";
+import type { ReglagesPorte } from "../porte-qualite/reglages";
 import type { GeneratorOutput } from "../generators/types";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
-import { surfaceDepuisSortie, type SortiePourSurface } from "./doctrine-surface";
+import {
+  fautesFormulesRefusees,
+  surfaceDepuisSortie,
+  type SortiePourSurface,
+} from "./doctrine-surface";
 import { evaluateSoft404 } from "./soft-404-gate";
+import { controlerLisibiliteV2 } from "./lisibilite-v2";
 import { detecterTutoiement } from "./vouvoiement";
 
 /** Plancher de mots des articles longs : en dessous, relecture humaine. */
@@ -60,12 +67,20 @@ export const TYPES_SANS_FAIT_DE_BASE: ReadonlySet<string> = new Set([
 
 export type CodeBarriere =
   | "section-indisponible"
+  | "sortie-tronquee"
   | "h2-hors-plan"
   | "soft-404"
   | "aucun-fait-de-base"
   | "accroche-trop-proche"
   | "moins-de-850-mots"
-  | "fidelite-kb";
+  | "fidelite-kb"
+  | "fidelite-llm"
+  | "fact-check-claude"
+  | "journee-ia"
+  | "equipe-editoriale"
+  | "lisibilite-v2"
+  | "image-hero"
+  | "porte-qualite";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -77,8 +92,16 @@ export interface BarriereRelecture {
 
 export type SortiePourBarrieres = Pick<
   GeneratorOutput,
-  "directAnswer" | "bodyHtml" | "faq" | "wordCount" | "kbEntryIds" | "plannedH2Count"
->;
+  | "directAnswer"
+  | "bodyHtml"
+  | "faq"
+  | "wordCount"
+  | "kbEntryIds"
+  | "plannedH2Count"
+  | "sortieTronquee"
+> &
+  // Lus seulement par la barrière « porte-qualite » : optionnels, les autres appelants n'en fournissent pas.
+  Partial<Pick<GeneratorOutput, "title" | "metaTitle" | "metaDescription">>;
 
 export interface EntreeBarrieres {
   readonly contentType: string;
@@ -87,6 +110,14 @@ export interface EntreeBarrieres {
   readonly corpus: ReadonlyMap<string, string>;
   /** Le job est ancré sur une ville (cas local), ce qui abaisse le seuil soft-404. */
   readonly ancreVille: boolean;
+  /** Porte qualité allumée (`CONTENT_PORTE_QUALITE === "true"`) et ses réglages. Absent = pas de contrôle. */
+  readonly porte?: {
+    readonly reglages: ReglagesPorte;
+    readonly entreeJob: Record<string, unknown> | null;
+    readonly catalogue: ReadonlyArray<EntreeLien>;
+    readonly maintenant: Date;
+    readonly env: Readonly<Record<string, string | undefined>>;
+  };
 }
 
 /** Nombre de `<h2>` ouvrants dans un HTML. */
@@ -94,11 +125,54 @@ export function compterH2(html: string): number {
   return (html.match(/<h2\b/gi) ?? []).length;
 }
 
-/** Liste les barrières franchies ; tableau vide = rien à signaler. */
+/**
+ * C44 lot 2 : barrières de FORME. Elles préviennent (journal, notes) mais ne retiennent jamais un
+ * article. Toute autre barrière reste bloquante : sortie tronquée, section indisponible, soft-404, aucun
+ * fait de base, porte qualité, fidélité aux fiches, fact-check Claude (FOND (c)), Journée IA (politique
+ * du propriétaire), équipe éditoriale.
+ */
+export const CODES_BARRIERE_AVERTISSEMENT: ReadonlySet<CodeBarriere> = new Set<CodeBarriere>([
+  "moins-de-850-mots",
+  "h2-hors-plan",
+  "accroche-trop-proche",
+  "lisibilite-v2",
+  "image-hero",
+]);
+
+export interface BarrieresSeparees {
+  readonly bloquantes: BarriereRelecture[];
+  readonly avertissements: BarriereRelecture[];
+}
+
+/** Sépare une liste de barrières en bloquantes (FOND) et avertissements (FORME). */
+export function separerBarrieres(liste: ReadonlyArray<BarriereRelecture>): BarrieresSeparees {
+  const bloquantes: BarriereRelecture[] = [];
+  const avertissements: BarriereRelecture[] = [];
+  for (const b of liste)
+    (CODES_BARRIERE_AVERTISSEMENT.has(b.code) ? avertissements : bloquantes).push(b);
+  return { bloquantes, avertissements };
+}
+
+/** Deux listes : `bloquantes` retiennent l'article, `avertissements` sont seulement notés. */
+export function evaluerBarrieres(entree: EntreeBarrieres): BarrieresSeparees {
+  return separerBarrieres(evaluerBarrieresRelecture(entree));
+}
+
+/** Liste TOUTES les barrières franchies (bloquantes et avertissements) ; vide = rien à signaler. */
 export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRelecture[] {
   const { contentType, output, corpus } = entree;
   const html = output.bodyHtml ?? "";
   const barrieres: BarriereRelecture[] = [];
+
+  // Lot CG-L23 : une sortie du modèle coupée par la limite de jetons, restée
+  // coupée après les relances, n'est jamais publiée toute seule.
+  if (output.sortieTronquee === true) {
+    barrieres.push({
+      code: "sortie-tronquee",
+      libelle:
+        "Texte coupé par la limite de longueur du modèle, même après relance (contenu possiblement incomplet)",
+    });
+  }
 
   if (/section\s+indisponible/i.test(html)) {
     barrieres.push({
@@ -133,6 +207,24 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
       libelle: `Texte trop court pour une page utile (${output.wordCount} mots, seuil ${soft404.threshold})`,
       detail: { mots: output.wordCount, seuil: soft404.threshold },
     });
+  }
+
+  // Porte qualité jouée À BLANC sur le texte final : un défaut que le worker de publication
+  // retiendrait de toute façon est annoncé à la génération, avec sa cause. Actualités seulement
+  // dans ce lot ; les autres types : à décider par Will. N'écrit rien.
+  if (entree.porte && contentType === "blog_from_rss") {
+    const { echecs } = evaluerTexteABlanc({
+      contentType,
+      sortie: output as unknown as Record<string, unknown>,
+      ...entree.porte,
+    });
+    if (echecs.length > 0) {
+      barrieres.push({
+        code: "porte-qualite",
+        libelle: messageRetenue(echecs),
+        detail: { ids: echecs.map((e) => e.id) },
+      });
+    }
   }
 
   // Décision Will « tout indexable » : ce plancher n'envoie qu'en RELECTURE.
@@ -170,6 +262,17 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
         slug_proche: accroche.slugProche,
         source: accroche.source,
       },
+    });
+  }
+
+  // Lisibilité V2 (CONTENU_LISIBILITE_V2) : texte pénible à lire → relecture, jamais refus.
+  // Interrupteur éteint : liste vide, aucune barrière neuve.
+  const lisibilite = controlerLisibiliteV2(html, process.env, contentType);
+  if (lisibilite.length > 0) {
+    barrieres.push({
+      code: "lisibilite-v2",
+      libelle: `Texte difficile à lire : ${lisibilite.map((p) => p.message).join(" ; ")}`,
+      detail: { problemes: lisibilite.map((p) => p.code) },
     });
   }
 
@@ -250,12 +353,25 @@ export function sortieDepuisJson(raw: Record<string, unknown>): SortiePourSurfac
 export function controlerSurfacePublication(
   raw: Record<string, unknown>,
   opts: OptionsInterdits,
-): InterditSurface[] {
-  return detecterInterditsSurface(surfaceDepuisSortie(sortieDepuisJson(raw)), opts);
+): FauteSurface[] {
+  const sortie = sortieDepuisJson(raw);
+  const formules: FauteSurface[] = fautesFormulesRefusees(sortie).map((f) => ({
+    code: f.code,
+    champ: f.champ ?? "",
+    extrait: f.extrait ?? "",
+  }));
+  return [...detecterInterditsSurface(surfaceDepuisSortie(sortie), opts), ...formules];
+}
+
+/** Faute de surface : un interdit de doctrine ou une formule refusée (`formule-refusee:…`). */
+export interface FauteSurface {
+  readonly code: string;
+  readonly champ: string;
+  readonly extrait: string;
 }
 
 /** « code@champ, code@champ » : forme courte pour le journal et le message d'erreur. */
-export function resumerViolations(violations: ReadonlyArray<InterditSurface>): string {
+export function resumerViolations(violations: ReadonlyArray<FauteSurface>): string {
   return violations.map((v) => `${v.code}@${v.champ}`).join(", ");
 }
 

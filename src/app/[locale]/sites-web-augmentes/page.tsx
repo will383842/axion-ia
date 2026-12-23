@@ -41,7 +41,8 @@ import { SitesWebLandingLinks } from "@/components/services/sites-web/SitesWebLa
 import { SitesWebMethodology } from "@/components/services/sites-web/SitesWebMethodology";
 import { SitesWebContactBand } from "@/components/services/sites-web/SitesWebContactBand";
 import { SitesWebRealisations } from "@/components/services/sites-web/SitesWebRealisations";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { SitesWebWhyChooseUs } from "@/components/services/sites-web/SitesWebWhyChooseUs";
 import { SitesWebStackAdaptee } from "@/components/services/sites-web/SitesWebStackAdaptee";
 import { SitesWebWhyNow } from "@/components/services/sites-web/SitesWebWhyNow";
@@ -60,6 +61,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { ServiceJourneyBand } from "@/components/services/ServiceJourneyBand";
 
@@ -74,15 +76,20 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("sites-web", locale)) {
+    const { metaHub2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("sites-web", await metaHub2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: "/sites-web-augmentes",
     title: isFr
-      ? "Chatbot et assistant IA pour votre site · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
-      ? "Un assistant IA sur votre site, qui répond à vos clients depuis vos contenus. Recherche intelligente, agents IA, site actuel ou neuf. Hébergement en Europe."
+      ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
     alternates: { fr: "/sites-web-augmentes", en: "/sites-web-augmentes" },
   });
@@ -92,6 +99,12 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("sites-web", locale)) {
+    const { CorpsHub2027 } = await import("./_v2027/Corps");
+    const { carteHubSites } = await import("./_v2027/CarteHubSites");
+    return <CorpsHub2027 carte={await carteHubSites()} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -106,10 +119,10 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Sites web & plateformes SaaS augmentés par l'IA · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
-      ? "Intégration de l'intelligence artificielle dans les sites web et plateformes SaaS existants, ou conception de plateformes IA-natives sur mesure : chatbot RAG, search sémantique, agents autonomes, automatisations métier, génération éditoriale, personnalisation. Toute stack moderne, hébergement UE."
+      ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "Integration of artificial intelligence into existing websites and SaaS platforms, or design of bespoke AI-native platforms: RAG chatbot, semantic search, autonomous agents, business automations, editorial generation, personalisation. Any modern stack, EU hosting.",
     serviceType: isFr
       ? "Sites web & plateformes SaaS augmentés IA"
@@ -121,8 +134,8 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Services d'augmentation IA pour sites web & plateformes SaaS — Axion-IA"
-      : "AI augmentation services for websites & SaaS platforms — Axion-IA",
+      ? "Services d'augmentation IA pour sites web & plateformes SaaS — Axion-IA.com"
+      : "AI augmentation services for websites & SaaS platforms — Axion-IA.com",
     items: [
       {
         position: 1,
@@ -155,7 +168,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
           : "Editorial generation & personalisation",
         url: `${SITE_URL}/${loc}/sites-web-augmentes`,
         description: isFr
-          ? "Pipeline de génération conforme HCU 2024 + AI Act, personnalisation temps réel."
+          ? "Génération de contenus et personnalisation des messages en temps réel."
           : "HCU 2024 + AI Act compliant generation pipeline, real-time personalisation.",
       },
       {
@@ -181,10 +194,10 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Sites web & plateformes SaaS augmentés par l'IA · Axion-IA"
-      : "AI-augmented websites & SaaS platforms · Axion-IA",
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
+      : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
-      ? "Un site, tout le monde en a un. Nous, on le rend intelligent. Chatbot RAG, search sémantique, agents IA — sur votre existant ou conçu de A à Z. Hébergement UE, vos données."
+      ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
       : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
     speakable: true,
     ...(buildPrimaryImageOfPage("/sites-web-augmentes")
@@ -240,7 +253,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
       <SitesWebRealisations isFr={isFr} />
 
       {/* AVIS CLIENTS — 6 portraits + note 5 étoiles */}
-      <ServiceReviewsSection serviceLine="sites_web_augmentes" />
+      <BlocAvis portee={PORTEES["sites-web-augmentes"]} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="sites-web-ia" />

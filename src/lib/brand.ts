@@ -14,6 +14,12 @@ import { env } from "@/env";
 // worker, sur un trajet qui ne charge pas la validation Zod des secrets.
 // Déplacer le littéral plutôt que le recopier — cf. `identite-legale-ssot.ts`.
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import {
+  SLOGAN_AXION_COURT,
+  SLOGAN_AXION_COURT_EN,
+  SLOGAN_AXION_LONG,
+  SLOGAN_AXION_LONG_EN,
+} from "@/lib/marque/slogan";
 
 export const BRAND = {
   /** Nom canonique customer-facing (logo, header, JSON-LD `name`, OG, titles). */
@@ -32,14 +38,14 @@ export const BRAND = {
   legalName: IDENTITE_LEGALE.legalName,
   /** Noms alternatifs Knowledge Graph / Wikidata — disambiguation vs axionai.fr. */
   alternateName: ["AxionIA", "Axion IA", "axion-ia.com"] as const,
-  /** Tagline courte FR — sous-titre, JSON-LD `description`, OG. */
-  taglineFr: "cabinet IA opérationnel",
-  /** Tagline courte EN. */
-  taglineEn: "operational AI consultancy",
-  /** Slogan long FR — hero principal, meta descriptions, pitch commercial. */
-  sloganFr: "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
+  /** Slogan court FR, lu dans `@/lib/marque/slogan` (jamais écrit ici). */
+  taglineFr: SLOGAN_AXION_COURT,
+  /** Slogan court EN. */
+  taglineEn: SLOGAN_AXION_COURT_EN,
+  /** Slogan long FR, lu dans `@/lib/marque/slogan` : JSON-LD `slogan`, manifeste. */
+  sloganFr: SLOGAN_AXION_LONG,
   /** Slogan long EN. */
-  sloganEn: "The end-to-end AI partner for SMEs: we cost it, we train, we implement.",
+  sloganEn: SLOGAN_AXION_LONG_EN,
   /** URL canonique du site (déduite de env, jamais hardcodée). */
   url: env.NEXT_PUBLIC_SITE_URL,
   /**
@@ -94,6 +100,10 @@ export const CONTACT_PUBLIC = {
  * (qui dérive son identité d'ici). Les copies visibles i18n
  * (`messages/*.json` → `home.founder*`) restent gérées en traduction.
  */
+const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/williamsjullin/";
+const FOUNDER_INSTAGRAM = "https://www.instagram.com/williamsjullin/";
+const FOUNDER_TIKTOK = "https://www.tiktok.com/@williamsjullin";
+
 export const FOUNDER = {
   /** Nom complet canonique — entité Person (JSON-LD, /equipe/williams, sameAs). */
   fullName: "Williams Jullin",
@@ -102,20 +112,29 @@ export const FOUNDER = {
   /** Slug de la page d'autorité d'entité (`/equipe/williams`). */
   slug: "williams",
   /** Fonction FR — jobTitle JSON-LD. */
-  jobTitleFr: "Fondateur & CEO d'Axion-IA",
+  jobTitleFr: "Fondateur & CEO d'Axion-IA.com",
   /** Fonction EN. */
-  jobTitleEn: "Founder & CEO of Axion-IA",
+  jobTitleEn: "Founder & CEO of Axion-IA.com",
   /** Variante courte « · » pour les sous-titres de carte. */
-  roleLineFr: "Fondateur & CEO · Axion-IA",
-  roleLineEn: "Founder & CEO · Axion-IA",
+  roleLineFr: "Fondateur & CEO · Axion-IA.com",
+  roleLineEn: "Founder & CEO · Axion-IA.com",
   /** Profil LinkedIn réel — `sameAs` (vérification d'entité, pas de link juice). */
-  linkedin: "https://www.linkedin.com/in/williamsjullin/",
+  linkedin: FOUNDER_LINKEDIN,
+  /** Profil Instagram réel — `sameAs`. */
+  instagram: FOUNDER_INSTAGRAM,
+  /** Profil TikTok réel — `sameAs`. */
+  tiktok: FOUNDER_TIKTOK,
+  /**
+   * Profils sociaux du fondateur, SOURCE UNIQUE du `sameAs` de tout nœud Person du
+   * fondateur (organisation, page d'autorité, auteur d'article). Ordre stable.
+   */
+  profilsSociaux: [FOUNDER_LINKEDIN, FOUNDER_INSTAGRAM, FOUNDER_TIKTOK] as readonly string[],
   /** Domaines d'expertise — `knowsAbout` JSON-LD (page d'entité). */
   knowsAbout: [
     "Stratégie IA en entreprise",
     "Direction et création d'entreprise",
     "Audit et implémentation IA",
-    "Transformation digitale des TPE et PME",
+    "Mise en place de l’IA dans les TPE et PME",
     "Conduite du changement",
   ] as const,
   /**

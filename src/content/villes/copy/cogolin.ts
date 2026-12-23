@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const COGOLIN_COPY: VilleCopy = {
   pitchFr:
-    "Cogolin (83, Var), porte du Golfe de Saint-Tropez et capitale historique de la fabrication de tapis et de pipes en bruyère, accueille TPE artisanales, PME du nautisme, commerces, hôtellerie, restauration et professions libérales. Axion-IA collabore avec toutes les structures locales du Golfe de Saint-Tropez.",
+    "Cogolin (83, Var), porte du Golfe de Saint-Tropez et capitale historique de la fabrication de tapis et de pipes en bruyère, accueille TPE artisanales, PME du nautisme, commerces, hôtellerie, restauration et professions libérales. Axion-IA.com collabore avec toutes les structures locales du Golfe de Saint-Tropez.",
   pitchEn:
-    "Cogolin (83, Var), porte du Golfe de Saint-Tropez et capitale historique de la fabrication de tapis et de pipes en bruyère, accueille TPE artisanales, PME du nautisme, commerces, hôtellerie, restauration et professions libérales. Axion-IA collabore avec toutes les structures locales du Golfe de Saint-Tropez.",
+    "Cogolin (83, Var), porte du Golfe de Saint-Tropez et capitale historique de la fabrication de tapis et de pipes en bruyère, accueille TPE artisanales, PME du nautisme, commerces, hôtellerie, restauration et professions libérales. Axion-IA.com collabore avec toutes les structures locales du Golfe de Saint-Tropez.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cogolin (83). Nous accompagnons TPE artisanales, PME nautisme, commerces et hôtellerie-restauration du Golfe de Saint-Tropez. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cogolin (83). Nous accompagnons TPE artisanales, PME nautisme, commerces et hôtellerie-restauration du Golfe de Saint-Tropez. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cogolin (83). Nous accompagnons TPE artisanales, PME nautisme, commerces et hôtellerie-restauration du Golfe de Saint-Tropez. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cogolin (83). Nous accompagnons TPE artisanales, PME nautisme, commerces et hôtellerie-restauration du Golfe de Saint-Tropez. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "hôtellerie restauration & nautisme plaisance",
   ecosystemFr:
     "Cogolin est une commune de l'aire du Golfe de Saint-Tropez, célèbre pour ses manufactures historiques de tapis et de pipes en bruyère. Tissu de TPE artisanales d'art, PME du nautisme (port des Marines de Cogolin), hôtellerie-restauration, commerces, professions libérales et viticulture (Côtes de Provence).",
@@ -46,12 +46,12 @@ export const COGOLIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cogolin et dans le Golfe de Saint-Tropez ?",
-      a: "Oui, Axion-IA intervient à Cogolin et dans tout le Golfe de Saint-Tropez (Saint-Tropez, Sainte-Maxime, Grimaud, Gassin, Ramatuelle). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Cogolin et dans le Golfe de Saint-Tropez ?",
+      a: "Oui, Axion-IA.com intervient à Cogolin et dans tout le Golfe de Saint-Tropez (Saint-Tropez, Sainte-Maxime, Grimaud, Gassin, Ramatuelle). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Cogolin  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE artisanales et PME nautisme. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE artisanales et PME nautisme. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous l'hôtellerie et le nautisme à Cogolin ?",
@@ -63,7 +63,7 @@ export const COGOLIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Cogolin ?",
-      a: "Intervention sous 5 jours ouvrés. Gare TGV Saint-Raphaël à 35 min, aéroport Toulon-Hyères à 50 min, Nice à 1h30. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants interviennent sur site.",
     },
   ],
 };

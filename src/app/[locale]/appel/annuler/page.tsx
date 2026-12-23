@@ -35,6 +35,7 @@ import { notFound } from "next/navigation";
 import { CalendarX, CalendarOff, Clock, AlertTriangle } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
 import { TeteDeParcours, SortiesDeParcours } from "@/components/booking/parcours-ui";
@@ -44,14 +45,21 @@ import {
   lireLeLien,
   CHAMP_JETON,
   CHAMP_LOCALE_ANNULATION,
+  lienDuGeste,
 } from "@/server/calendly/liens-rendez-vous";
 import { canalDuRendezVous } from "@/server/calendly/canal";
+import {
+  adresseDeReprise,
+  routePriveeDuSegment,
+  routePriveeDuType,
+  PARAM_PARCOURS,
+} from "@/server/calendly/sortie-rendez-vous";
 import { annulerDepuisLeLien } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Annuler votre rendez-vous · Axion-IA" },
+  title: { absolute: "Annuler votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -91,10 +99,32 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
   // Après l'action, on revient ici sans jeton : le geste est accompli, il n'y a
   // plus rien à autoriser. Reposter le jeton dans l'URL de retour l'exposerait
   // dans l'historique pour rien.
-  if (fait || deja) return <Accompli locale={locale} deja={deja} />;
+  // Le parcours d'origine (`?rdv=apporteur`) : un segment de liste blanche, rien de personnel.
+  // Refonte 2027 : même logique, autre habillage (`_v2027/EcransAnnuler.tsx`). L'ancien rendu suit, inchangé.
+  const v27 = await pageNouvelle("appel-annuler", locale);
+  if (v27 && (fait || deja)) {
+    const { EcranAnnulerAccompli } = await import("../_v2027/EcransAnnuler");
+    return (
+      <EcranAnnulerAccompli
+        deja={deja}
+        hrefReprise={adresseDeReprise(routePriveeDuSegment(sp[PARAM_PARCOURS]))}
+      />
+    );
+  }
+  if (fait || deja) {
+    return (
+      <Accompli locale={locale} deja={deja} route={routePriveeDuSegment(sp[PARAM_PARCOURS])} />
+    );
+  }
 
   const lecture = await lireLeLien(jeton, "cancel");
-  if (!lecture.ok) return <LienRefuse locale={locale} raison={lecture.raison} />;
+  if (!lecture.ok) {
+    if (v27) {
+      const { EcranAnnulerRefuse } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerRefuse raison={lecture.raison} />;
+    }
+    return <LienRefuse locale={locale} raison={lecture.raison} />;
+  }
 
   const rdv = await prisma.calendlyEvent.findUnique({
     where: { id: lecture.rendezVousId },
@@ -105,19 +135,64 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
       location: true,
       rawPayload: true,
       eventTypeName: true,
+      typeRendezVous: true,
     },
   });
 
   // Un jeton valide dont la ligne a disparu : effacement RGPD, purge, ou
   // identifiant d'un autre environnement. On ne dit pas « lien invalide », qui
   // serait faux — le lien est bon, c'est le rendez-vous qui n'existe plus.
-  if (!rdv) return <Introuvable locale={locale} />;
+  if (!rdv) {
+    if (v27) {
+      const { EcranAnnulerIntrouvable } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerIntrouvable />;
+    }
+    return <Introuvable locale={locale} />;
+  }
 
   // Déjà annulé côté Calendly, découvert par le cron : on l'affiche comme un
   // fait accompli plutôt que de proposer un bouton qui ne ferait rien.
-  if (rdv.status === "canceled") return <Accompli locale={locale} deja />;
+  const route = routePriveeDuType(rdv.typeRendezVous);
+  if (rdv.status === "canceled") {
+    if (v27) {
+      const { EcranAnnulerAccompli } = await import("../_v2027/EcransAnnuler");
+      return <EcranAnnulerAccompli deja hrefReprise={adresseDeReprise(route)} />;
+    }
+    return <Accompli locale={locale} deja route={route} />;
+  }
+
+  // Un rendez-vous à lien privé (apporteur…) se déplace par SON lien de report,
+  // comme dans l'e-mail ; un client garde la réservation publique, inchangée.
+  const lienDeplacer =
+    route && rdv.startTime
+      ? await lienDuGeste({
+          rendezVousId: rdv.id,
+          debut: rdv.startTime,
+          locale,
+          geste: "reschedule",
+        })
+      : null;
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
+
+  if (v27) {
+    const { EcranAnnulerConfirmer } = await import("../_v2027/EcransAnnuler");
+    return (
+      <EcranAnnulerConfirmer
+        debut={rdv.startTime}
+        format={
+          format === "visio" || format === "telephone" || format === "sur_place" ? format : null
+        }
+        libelleAutre={rdv.eventTypeName ?? undefined}
+        lieu={rdv.location?.trim() || undefined}
+        echec={echec}
+        jeton={jeton}
+        locale={locale}
+        lienDeplacer={lienDeplacer}
+        hrefReprise={adresseDeReprise(route)}
+      />
+    );
+  }
 
   return (
     <div className="bg-canvas min-h-screen pt-8 pb-20 sm:pt-14">
@@ -179,9 +254,21 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
             </button>
             <p className="text-fg-soft text-center text-[13px]">
               Vous préférez le déplacer&nbsp;?{" "}
-              <Link href="/appel" className="text-terracotta-deep underline underline-offset-2">
-                Choisir un autre créneau
-              </Link>
+              {lienDeplacer ? (
+                <a
+                  href={lienDeplacer}
+                  className="text-terracotta-deep underline underline-offset-2"
+                >
+                  Choisir un autre créneau
+                </a>
+              ) : (
+                <Link
+                  href={adresseDeReprise(route)}
+                  className="text-terracotta-deep underline underline-offset-2"
+                >
+                  Choisir un autre créneau
+                </Link>
+              )}
             </p>
           </form>
         </div>
@@ -200,7 +287,15 @@ function Cadre({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Accompli({ locale, deja }: { locale: string; deja: boolean }) {
+function Accompli({
+  locale,
+  deja,
+  route,
+}: {
+  locale: string;
+  deja: boolean;
+  route: string | null;
+}) {
   return (
     <Cadre>
       <RemonterAuMessage />
@@ -218,7 +313,7 @@ function Accompli({ locale, deja }: { locale: string; deja: boolean }) {
         }
       />
       <SortiesDeParcours
-        principale={{ href: "/appel", label: "Reprendre un rendez-vous" }}
+        principale={{ href: adresseDeReprise(route), label: "Reprendre un rendez-vous" }}
         secondaire={{ href: "/", label: "Retour à l'accueil" }}
       />
       <span hidden>{locale}</span>

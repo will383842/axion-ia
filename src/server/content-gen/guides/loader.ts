@@ -16,8 +16,11 @@
  * Search Console avec des "guides" qui sont en fait des landing pages).
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
 
 export interface GuideStep {
@@ -33,6 +36,7 @@ export interface GuideArticleView {
   readonly body: string;
   readonly publishedAt: Date;
   readonly updatedAt: Date;
+  /** Tier servi par la page : règle unique page ↔ plan (`@/lib/seo/indexabilite-article`). */
   readonly tier: "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
   readonly steps: ReadonlyArray<GuideStep>;
   readonly hasStructuredSteps: boolean;
@@ -78,7 +82,7 @@ function isGuideArticle(templateVariant: string | null, slug: string): boolean {
  * Chaque étape capture le titre + le texte qui suit jusqu'au prochain marqueur.
  * Retourne tableau vide si aucun pattern matché (fallback Article JSON-LD).
  */
-function parseStepsFromBody(body: string): ReadonlyArray<GuideStep> {
+export function parseStepsFromBody(body: string): ReadonlyArray<GuideStep> {
   if (!body || body.length < 50) return [];
 
   // Pattern 1+2 : "Étape N" / "Step N"
@@ -149,7 +153,7 @@ export async function loadGuideForView(
     return null;
   }
 
-  const body = translation.body || translation.bodyText || "";
+  const body = sansDocumentsInternes(translation.body || translation.bodyText || "");
   const steps = parseStepsFromBody(body);
 
   // Chantier templates 2026-06-21 — sources citées (visibles + nofollow).
@@ -163,11 +167,17 @@ export async function loadGuideForView(
   return {
     slug: translation.slug,
     title: translation.title,
-    excerpt: translation.metaDescription ?? "",
+    excerpt: sansDocumentsInternes(translation.metaDescription ?? ""),
     body,
     publishedAt: translation.article.publishedAt ?? translation.article.createdAt,
     updatedAt: translation.updatedAt,
-    tier: translation.article.indexationTier,
+    tier: tierEffectifArticle({
+      indexationTier: translation.article.indexationTier,
+      isNews: translation.article.isNews,
+      qualityScore: translation.article.qualityScore,
+      plagiarismScore: translation.article.plagiarismScore,
+      publishedAt: translation.article.publishedAt,
+    }),
     steps,
     hasStructuredSteps: steps.length >= 2,
     readingTimeMinutes: estimateReadingTime(body),
@@ -179,17 +189,19 @@ export async function loadGuideForView(
     })),
     // Chantier templates 2026-06-21 — héros Unsplash (avant : aucune image).
     featuredImage: translation.article.featuredImage ?? null,
-    featuredImageAlt: translation.article.featuredImageAltFr ?? null,
+    featuredImageAlt: altFrOuNull(translation.article.featuredImageAltFr, translation.title),
     photographerName: translation.article.featuredImagePhotographerName ?? null,
     photographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
     // Chantier templates 2026-06-21 — point clé + citation expert (si remplis).
-    keyTakeaway: translation.article.keyTakeaway ?? null,
+    keyTakeaway: translation.article.keyTakeaway
+      ? sansDocumentsInternes(translation.article.keyTakeaway)
+      : null,
     expertQuote:
       translation.article.expertQuoteName && translation.article.expertQuoteText
         ? {
             name: translation.article.expertQuoteName,
             title: translation.article.expertQuoteTitle ?? null,
-            text: translation.article.expertQuoteText,
+            text: sansDocumentsInternes(translation.article.expertQuoteText),
           }
         : null,
   };
@@ -206,6 +218,9 @@ export interface GuideSummaryView {
   /** Miniature héros Unsplash (Article.featuredImage) — carte du hub /guides. */
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
+  /** Crédit Unsplash de la miniature (F122) : sans nom, la carte montre l'illustration. */
+  readonly photographerName: string | null;
+  readonly photographerUrl: string | null;
 }
 
 /**
@@ -251,12 +266,14 @@ export async function loadGuidesIndexForView(
       views.push({
         slug: t.slug,
         title: t.title,
-        excerpt: t.metaDescription ?? "",
+        excerpt: sansDocumentsInternes(t.metaDescription ?? ""),
         publishedAt: a.publishedAt ?? a.createdAt,
         updatedAt: t.updatedAt,
         readingTimeMinutes: estimateReadingTime(bodyForReadingTime),
         featuredImage: a.featuredImage ?? null,
-        featuredImageAlt: a.featuredImageAltFr ?? null,
+        featuredImageAlt: altFrOuNull(a.featuredImageAltFr, t.title),
+        photographerName: a.featuredImagePhotographerName ?? null,
+        photographerUrl: a.featuredImagePhotographerUrl ?? null,
       });
     }
     return views;

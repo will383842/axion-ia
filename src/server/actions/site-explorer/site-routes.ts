@@ -63,10 +63,6 @@ export interface SiteRouteListItem {
   qualityStatus: SiteRouteQuality;
   gscIndexationRequested: boolean;
   gscIndexationRequestedAt: Date | null;
-  gscClicks: number | null;
-  gscImpressions: number | null;
-  gscCtr: number | null;
-  gscPosition: number | null;
   removedAt: Date | null;
   _count?: { anomalies: number };
 }
@@ -112,8 +108,6 @@ export interface SiteRouteStats {
   noindexCount: number;
   gscRequestedCount: number;
   /** Totaux trafic GSC agrégés sur les URLs ayant des données. */
-  gscClicksTotal: number;
-  gscImpressionsTotal: number;
   removedCount: number;
   anomaliesHigh: number;
   anomaliesTotal: number;
@@ -174,10 +168,6 @@ export async function listSiteRoutes(filters: SiteRouteFilters = {}): Promise<{
         qualityStatus: true,
         gscIndexationRequested: true,
         gscIndexationRequestedAt: true,
-        gscClicks: true,
-        gscImpressions: true,
-        gscCtr: true,
-        gscPosition: true,
         removedAt: true,
         _count: { select: { anomalies: { where: { resolvedAt: null } } } },
       },
@@ -250,10 +240,6 @@ export async function getSiteRouteDetail(id: string): Promise<SiteRouteDetail | 
     qualityStatus: route.qualityStatus,
     gscIndexationRequested: route.gscIndexationRequested,
     gscIndexationRequestedAt: route.gscIndexationRequestedAt,
-    gscClicks: route.gscClicks,
-    gscImpressions: route.gscImpressions,
-    gscCtr: route.gscCtr,
-    gscPosition: route.gscPosition,
     gscDataAt: route.gscDataAt,
     adminNotes: route.adminNotes,
     reviewedAt: route.reviewedAt,
@@ -294,7 +280,6 @@ export async function getSiteRouteStats(): Promise<SiteRouteStats> {
     noindexCount,
     gscRequestedCount,
     removedCount,
-    gscAgg,
     anomaliesHigh,
     anomaliesTotal,
     lastRoute,
@@ -308,10 +293,6 @@ export async function getSiteRouteStats(): Promise<SiteRouteStats> {
     prisma.siteRoute.count({ where: { ...live, isIndexable: false } }),
     prisma.siteRoute.count({ where: { ...live, gscIndexationRequested: true } }),
     prisma.siteRoute.count({ where: { visibility: "public", removedAt: { not: null } } }),
-    prisma.siteRoute.aggregate({
-      where: { ...live, gscDataAt: { not: null } },
-      _sum: { gscClicks: true, gscImpressions: true },
-    }),
     prisma.siteRouteAnomaly.count({ where: { severity: "high", resolvedAt: null } }),
     prisma.siteRouteAnomaly.count({ where: { resolvedAt: null } }),
     prisma.siteRoute.findFirst({
@@ -342,8 +323,6 @@ export async function getSiteRouteStats(): Promise<SiteRouteStats> {
     indexableCount,
     noindexCount,
     gscRequestedCount,
-    gscClicksTotal: gscAgg._sum.gscClicks ?? 0,
-    gscImpressionsTotal: gscAgg._sum.gscImpressions ?? 0,
     removedCount,
     anomaliesHigh,
     anomaliesTotal,

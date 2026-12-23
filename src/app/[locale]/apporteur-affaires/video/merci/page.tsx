@@ -76,6 +76,7 @@ import {
 } from "@/features/commercial-application/identite-reservation-vsl";
 import { verifierJeton } from "@/features/commercial-application/jeton-lead";
 import { ligneDejaConnue } from "@/features/commercial-application/deja-connu-vsl";
+import { pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   return {
-    title: { absolute: `${VSL_MERCI.title} — Axion-IA` },
+    title: { absolute: `${VSL_MERCI.title} — Axion-IA.com` },
     description: VSL_MERCI.description,
     robots: { index: false, follow: false },
   };
@@ -154,6 +155,30 @@ export default async function Page({ params, searchParams }: Props) {
   const resolu = reservationDirecteActive() ? await resoudreChoix(CHOIX) : null;
 
   const kit = liensKitApporteur("fr");
+
+  // Refonte 2027 (présentation seule) : nouveau corps si la clé « apporteur-video-merci » vaut « nouvelle », ou en
+  // aperçu admin. Il ne reçoit que les valeurs calculées ci-dessus ; métadonnées inchangées. L'ancien rendu suit.
+  if (await pageACreerNouvelle("apporteur-video-merci", locale)) {
+    const { CorpsMerci2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsMerci2027
+        locale={locale}
+        dejaConnue={dejaConnue}
+        hrefCreneau={lienDuCalendrier(locale, CHOIX, DEPUIS_MERCI_VSL, suivi)}
+        catalogueUrl={kit.catalogueUrl}
+        calendrier={
+          resolu
+            ? {
+                url: resolu.url,
+                utmContent: utmContentDuChoix(CHOIX, DEPUIS_MERCI_VSL),
+                parametres,
+                suivi,
+              }
+            : null
+        }
+      />
+    );
+  }
 
   return (
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">

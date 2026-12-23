@@ -13,16 +13,18 @@ import {
   type ApercuReponse,
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
+import { appelSurEtat } from "@/features/apporteurs-reseau/appel-sur";
 
 import { EditeurTexte } from "../fiche/ApercuEmail";
+import { useConfirmation } from "./ConfirmationReponse";
 
 type Reponse = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
 
 const LIBELLE: Record<Reponse, string> = {
-  bien_recu: "✅ Bien reçu",
-  deja_connue: "🔁 Déjà connue",
-  pas_disponible: "⛔ Pas disponible",
-  hors_champ: "🚫 Hors champ",
+  bien_recu: "Bien reçu",
+  deja_connue: "Déjà connue",
+  pas_disponible: "Pas disponible",
+  hors_champ: "Hors champ",
 };
 
 const CHOIX =
@@ -35,10 +37,14 @@ const REPOS =
 export function ReponsePresentation({
   id,
   nomFamilleSuggere,
+  entreprise,
 }: {
   id: string;
   nomFamilleSuggere: string;
+  /** Nom de l'entreprise, repris dans la confirmation affichée au niveau de la page. */
+  entreprise?: string | undefined;
 }) {
+  const confirmation = useConfirmation();
   const [choix, setChoix] = useState<Reponse | null>(null);
   const [civilite, setCivilite] = useState("");
   const [nomFamille, setNomFamille] = useState(nomFamilleSuggere);
@@ -55,42 +61,60 @@ export function ReponsePresentation({
     setRetour(null);
   }
 
+  /** Affiche l'aperçu rendu ; une coupure garde l'aperçu déjà à l'écran, avec le texte en cours. */
+  async function preparer(
+    suite: { textes?: Record<string, string> },
+    reponse: Reponse,
+  ): Promise<void> {
+    setRetour(null);
+    const r = await appelSurEtat(() =>
+      apercuReponseAction({ id, reponse, civilite, nomFamille, ...suite }),
+    );
+    if ("coupure" in r) {
+      setRetour({ etat: "erreur", message: r.message });
+      setApercu((a) => (a?.etat === "apercu" ? a : null));
+      return;
+    }
+    if (r.etat === "apercu" && suite.textes) setTextes(suite.textes);
+    setApercu(r);
+  }
+
   function actualiser(gabarit: string, t: string | null): void {
     if (!choix) return;
     const suivants = { ...textes };
     if (t === null) delete suivants[gabarit];
     else suivants[gabarit] = t;
-    lancer(async () => {
-      const r = await apercuReponseAction({
-        id,
-        reponse: choix,
-        civilite,
-        nomFamille,
-        textes: suivants,
-      });
-      if (r.etat === "apercu") setTextes(suivants);
-      setApercu(r);
-    });
+    lancer(() => preparer({ textes: suivants }, choix));
   }
 
   function voir(): void {
     if (!choix) return;
-    lancer(async () =>
-      setApercu(await apercuReponseAction({ id, reponse: choix, civilite, nomFamille })),
-    );
+    lancer(() => preparer({}, choix));
   }
 
   function envoyer(): void {
     if (!choix) return;
     lancer(async () => {
-      setRetour(
-        await repondreAction({ id, reponse: choix, civilite, nomFamille, textes, confirmer: true }),
+      setRetour(null);
+      const r = await appelSurEtat(() =>
+        repondreAction({ id, reponse: choix, civilite, nomFamille, textes, confirmer: true }),
       );
+      // Coupure : l'aperçu et le texte réécrit restent à l'écran.
+      if ("coupure" in r) {
+        setRetour({ etat: "erreur", message: r.message });
+        return;
+      }
+      // La carte peut déjà avoir quitté la liste : le message part dans la zone de la page.
+      if (r.etat === "ok")
+        confirmation?.annoncer(entreprise ? `${entreprise} : ${r.message}` : r.message);
+      setRetour(r);
       setApercu(null);
     });
   }
 
   if (retour?.etat === "ok") {
+    // Avec la zone de la page, la carte n'affiche plus rien (pas de doublon).
+    if (confirmation) return null;
     return (
       <p role="status" className="text-[color:var(--color-admin-success)]">
         {retour.message}
@@ -174,7 +198,7 @@ export function ReponsePresentation({
               key={e.destinataire + e.sujet}
               className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
             >
-              <LecteurEmail apercu={e.apercu} titre={`Aperçu : ${e.sujet}`} liensInertes />
+              <LecteurEmail apercu={e.apercu} titre={`Aperçu : ${e.sujet}`} liensOuvrables />
               {e.gabarit && e.texteDefaut !== undefined ? (
                 <EditeurTexte
                   key={e.gabarit}

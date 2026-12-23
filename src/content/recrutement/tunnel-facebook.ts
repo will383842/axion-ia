@@ -37,8 +37,9 @@ export const HERO = {
 } as const;
 
 export const FORMULAIRE = {
-  titre: "Recevez la Journée IA en une page",
-  sousTitre: "La fiche à transmettre et la phrase à dire. Aucun engagement : vous décidez après.",
+  titre: "Recevez nos formations et prestations",
+  sousTitre:
+    "Ce que vous pourrez recommander, puis votre dossier de 3 minutes. Aucun engagement : vous décidez après.",
   points: [
     "Nous vous répondons par e-mail et répondons à vos questions.",
     "Vous complétez ensuite un dossier de 3 minutes, sans CV.",
@@ -52,7 +53,7 @@ export const FORMULAIRE = {
   // le texte doit dire vrai). v3 (2026-10-07) : plus de durée promise — aucun
   // dossier n'est supprimé automatiquement (décision de Will).
   consent:
-    "J'accepte qu'Axion-IA m'écrive au sujet du réseau d'apporteurs d'affaires. Données conservées pour garder la trace de nos échanges, jamais vendues ni cédées.",
+    "J'accepte qu'Axion-IA.com m'écrive au sujet du réseau d'apporteurs d'affaires. Données conservées pour garder la trace de nos échanges, jamais vendues ni cédées.",
   bouton: "Recevoir le kit",
   // JUR-T44b : le document de présentation est retiré jusqu'à sa réécriture (JUR-T45).
   micro: "Un e-mail tout de suite, avec le catalogue de nos prestations.",
@@ -80,5 +81,5 @@ export const MERCI = {
 } as const;
 
 export const PIED = {
-  ligne: "Axion-IA · organisme de formation IA pour les entreprises",
+  ligne: "Axion-IA.com · organisme de formation IA pour les entreprises",
 } as const;

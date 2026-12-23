@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Orens-de-Gameville (31), commune résidentielle de l'est toulousain avec près de 15 000 habitants. Tissu TPE artisans, PME de services, professions libérales, commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune de la couronne est de Toulouse.",
+    "Saint-Orens-de-Gameville (31), commune résidentielle de l'est toulousain avec près de 15 000 habitants. Tissu TPE artisans, PME de services, professions libérales, commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne est de Toulouse.",
   pitchEn:
-    "Saint-Orens-de-Gameville (31), commune résidentielle de l'est toulousain avec près de 15 000 habitants. Tissu TPE artisans, PME de services, professions libérales, commerces de proximité. Axion-IA opère pour toutes les structures économiques de la commune de la couronne est de Toulouse.",
+    "Saint-Orens-de-Gameville (31), commune résidentielle de l'est toulousain avec près de 15 000 habitants. Tissu TPE artisans, PME de services, professions libérales, commerces de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune de la couronne est de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Orens-de-Gameville (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'est toulousain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Orens-de-Gameville (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'est toulousain. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Orens-de-Gameville (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'est toulousain. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Orens-de-Gameville (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'est toulousain. Audit sur place sur mesure.",
   seoHook: "professions libérales & artisanat",
   ecosystemFr:
     "Saint-Orens-de-Gameville est une commune résidentielle de l'est de Toulouse avec un tissu économique diversifié. TPE artisans BTP, PME de services, cabinets de professions libérales, commerces de proximité, zone d'activités En Jacca. Cadre de vie prisé entre ville et campagne.",
@@ -48,8 +48,8 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Orens-de-Gameville ?",
-      a: "Oui, Axion-IA intervient à Saint-Orens-de-Gameville et dans toute la couronne est de Toulouse (Balma, Labège, Escalquens). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Orens-de-Gameville ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Orens-de-Gameville et dans toute la couronne est de Toulouse (Balma, Labège, Escalquens). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Orens ?",
@@ -61,7 +61,7 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention IA à Saint-Orens ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
+      a: "Nous intervenons partout en France. Intervention 1 journée minimum, atelier pratique dans vos locaux. Vos collaborateurs gèrent ensuite la stack en autonomie.",
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Orens ?",

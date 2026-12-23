@@ -48,13 +48,66 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
   // Cf. RETIRED_PATTERNS ci-dessous pour la désactivation de la ligne en base.
   {
     pattern: "studio",
-    reason: "Naming brand — utiliser 'cabinet IA opérationnel'",
+    reason: "Naming brand — utiliser « Axion-IA.com »",
     severity: "warn",
   },
   {
     pattern: "atelier",
-    reason: "Naming brand — utiliser 'cabinet IA opérationnel'",
+    reason: "Naming brand — utiliser « Axion-IA.com »",
     severity: "warn",
+  },
+
+  // ===== BLOCK — Formules interdites S4 §4.1 (SEO V0, filet du code) =====
+  {
+    pattern: "France métropolitaine",
+    reason:
+      "Axion-IA intervient partout en France (S4 §4.1) : « métropolitaine » fait croire à une couverture partielle",
+    severity: "block",
+  },
+  {
+    pattern: "appel de cadrage",
+    reason: "Mot interdit : on dit « premier échange gratuit » (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "en personne",
+    reason: "Formule interdite : Axion-IA fait intervenir ses collaborateurs (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "son équipe",
+    reason: "Formule interdite : on dit « ses collaborateurs » (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "1 900",
+    reason: "Prix barré interdit (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "7 450",
+    reason: "Montant interdit (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "Journée IA en visio",
+    reason: "La Journée IA se passe dans les locaux du client, jamais à distance (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "réservez en ligne",
+    reason: "Le parcours commence par un contact humain (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "payez en ligne",
+    reason: "Le parcours commence par un contact humain (S4 §4.1)",
+    severity: "block",
+  },
+  {
+    pattern: "aucun gain garanti",
+    reason: "Contredit la garantie de la Journée IA (S4 §4.1)",
+    severity: "block",
   },
 
   // ===== BLOCK — Phrases-hype interdites doctrine § 21 (Pass B P1-1) =====
@@ -78,7 +131,7 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
   { pattern: "game changer", reason: "Marketing-hype anglicisme", severity: "warn" },
   {
     pattern: "ADN",
-    reason: "Métaphore creuse interdite (cabinet IA opérationnel = ROI, pas ADN)",
+    reason: "Métaphore creuse interdite (Axion-IA.com = ROI, pas ADN)",
     severity: "warn",
   },
   { pattern: "écosystème", reason: "Buzzword sur-utilisé", severity: "warn" },
@@ -165,6 +218,8 @@ const RETIRED_PATTERNS: ReadonlyArray<string> = [
   "formation",
   "formateur",
   "former",
+  // Retiré du corpus : la règle `mention-ia` du contrôle doctrinal couvre déjà cette mention.
+  "générée par IA",
 ];
 
 export async function seedBannedPhrases(prisma: PrismaClient): Promise<number> {

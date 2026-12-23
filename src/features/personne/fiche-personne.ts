@@ -37,7 +37,8 @@
 // `admin-job-applications/reads.ts`.
 
 import { prisma } from "@/lib/prisma";
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, isDecryptedEmailUsable, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
+import { normaliserAdresses } from "@/features/admin-emails/emails-de-la-personne";
 import { estApporteur as estDetailsApporteur } from "@/lib/commercial-application/est-apporteur";
 
 /** Les deux mondes, tenus séparés jusque dans le type. */
@@ -64,6 +65,43 @@ export interface FichePersonne {
   compte: Record<MondeTrace, number>;
   /** Vrai si la personne existe des DEUX côtés : le cas qui justifie la fiche. */
   desDeuxCotes: boolean;
+  /**
+   * TOUTES les adresses connues de la personne, déchiffrées et normalisées.
+   *
+   * 🔑 C'est par ADRESSE que se relit son journal d'e-mails (`EmailLog.recipient`
+   * est en clair, `citext`) — et pas par entité : l'e-mail « apporteur-issue-retenu »
+   * part sur la clé de sa candidature, pas sur celle de son dossier. Les colonnes
+   * d'identité, elles, sont chiffrées à IV aléatoire : il faut donc les DÉCHIFFRER
+   * avant de bâtir la liste, sans quoi la comparaison ne rendrait jamais rien et la
+   * fiche paraîtrait simplement muette.
+   *
+   * Une personne peut en avoir plusieurs, et elles restent toutes vivantes : le
+   * tunnel a enregistré `Submission.contactEmail`, puis le dossier a pris
+   * `JobApplication.email` ; un changement d'adresse en cours de route laisse les
+   * deux. N'en garder qu'une reproduirait le défaut d'origine — un écran qui dit
+   * « 0 » alors que le courrier est parti.
+   *
+   * Liste VIDE quand aucune adresse n'est relisible : l'appelant ne doit alors
+   * rien interroger, surtout pas le journal entier.
+   *
+   * ⚠️ Bornée aux traces que cette fiche lit (50 par monde, les plus récentes) :
+   * une adresse abandonnée au-delà de cette fenêtre n'y est pas. C'est la limite
+   * de l'écran, pas un choix de lecture — et elle est dite ici plutôt que de
+   * laisser croire à une exhaustivité qu'aucune requête ne peut tenir.
+   */
+  adresses: string[];
+  /**
+   * Les DEMANDES ordinaires de la personne (formulaire de contact, devis…), de la plus récente à la
+   * plus ancienne : celles dont le fil d'échanges se lit (lot L6). Jamais un dossier apporteur : la
+   * fiche apporteur a son propre écran et le fil n'y est pas monté.
+   */
+  submissionIds: string[];
+  /** Le téléphone de sa demande ordinaire la plus récente (à ne montrer qu'à qui voit les coordonnées). */
+  telephone: string | null;
+  /** La fiche client liée à sa demande la plus récente (`Submission.ficheClientId`). */
+  ficheClientId: string | null;
+  /** L'adresse de sa demande ordinaire la plus récente, déchiffrée : sert à retrouver sa fiche client. */
+  adresseDemande: string | null;
 }
 
 function dechiffrer(v: string | null | undefined): string | null {
@@ -74,6 +112,29 @@ function dechiffrer(v: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** Le premier numéro lisible, déchiffré ; le texte « clé manquante » est écarté. */
+function premierNumeroLisible(valeurs: Array<string | null | undefined>): string | null {
+  for (const v of valeurs) {
+    const clair = dechiffrer(v);
+    if (clair !== null && clair !== PII_DECRYPT_PLACEHOLDER) return clair;
+  }
+  return null;
+}
+
+/**
+ * Une adresse relue — et REJETÉE si ce n'en est pas une.
+ *
+ * ⚠️ `decryptPii` ne lève pas quand la clé manque : il rend
+ * `PII_DECRYPT_PLACEHOLDER`, « [encrypted — key missing] ». Sans ce filtre, ce
+ * texte entrerait dans la liste des adresses : il s'afficherait comme si c'était
+ * celle de la personne, et partirait dans un `recipient IN (…)` qui ne peut rien
+ * trouver. Une adresse qu'on ne sait pas relire est une adresse qu'on n'a pas.
+ */
+function adresseDechiffree(v: string | null | undefined): string | null {
+  const clair = dechiffrer(v);
+  return clair !== null && isDecryptedEmailUsable(clair) ? clair : null;
 }
 
 /**
@@ -91,13 +152,28 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
     traces: [],
     compte: { apporteur: 0, emploi: 0, autre: 0 },
     desDeuxCotes: false,
+    adresses: [],
+    submissionIds: [],
+    telephone: null,
+    ficheClientId: null,
+    adresseDemande: null,
   };
   if (!empreinte || !/^[0-9a-f]{64}$/i.test(empreinte)) return vide;
 
   const [submissions, candidatures, participations] = await Promise.all([
     prisma.submission.findMany({
       where: { contactEmailHash: empreinte },
-      select: { id: true, type: true, details: true, submittedAt: true, contactName: true },
+      select: {
+        id: true,
+        type: true,
+        details: true,
+        submittedAt: true,
+        contactName: true,
+        contactPhone: true,
+        ficheClientId: true,
+        // CHIFFRÉE (`encryptPii`) : lue ici pour être déchiffrée, jamais comparée.
+        contactEmail: true,
+      },
       orderBy: { submittedAt: "desc" },
       take: 50,
     }),
@@ -110,6 +186,8 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
         firstName: true,
         lastName: true,
         offerTitleSnap: true,
+        // CHIFFRÉE elle aussi (IV aléatoire) — même raison.
+        email: true,
       },
       orderBy: { submittedAt: "desc" },
       take: 50,
@@ -132,6 +210,7 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
       : [];
 
   const traces: TracePersonne[] = [];
+  const demandes: typeof submissions = [];
   let nom: string | null = null;
 
   for (const s of submissions) {
@@ -157,6 +236,7 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
     // prédicat UNIQUE (2026-09-19), celui de la liste et de la fiche.
     const estApporteur = estDetailsApporteur(d);
     nom ??= dechiffrer(s.contactName);
+    if (!estApporteur) demandes.push(s);
     traces.push({
       id: s.id,
       monde: estApporteur ? "apporteur" : "autre",
@@ -165,7 +245,7 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
       intitule: estApporteur
         ? d?.etape === "premier-contact"
           ? "Premier contact apporteur"
-          : "Dossier apporteur"
+          : "Candidature apporteur"
         : "Message reçu",
       detail: d?.origine ?? null,
       quand: s.submittedAt,
@@ -205,11 +285,30 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
   const compte: Record<MondeTrace, number> = { apporteur: 0, emploi: 0, autre: 0 };
   for (const t of traces) compte[t.monde] += 1;
 
+  // Les adresses de la personne : celles de ses messages reçus, puis celles de
+  // ses candidatures à une offre. Les rendez-vous n'en portent aucune (seule
+  // leur empreinte est enregistrée) : il n'y a rien de plus à lire de ce côté.
+  // `normaliserAdresses` (le SSOT) met en minuscules, dédoublonne et écarte les
+  // vides — sans lui, deux écritures de la même adresse feraient deux adresses.
+  const adresses = normaliserAdresses([
+    ...submissions.map((s) => adresseDechiffree(s.contactEmail)),
+    ...candidatures.map((c) => adresseDechiffree(c.email)),
+  ]);
+
   return {
     empreinte,
     nom,
     traces,
     compte,
     desDeuxCotes: compte.apporteur > 0 && compte.emploi > 0,
+    adresses,
+    submissionIds: demandes.map((s) => s.id),
+    // Chiffré en base (`encryptPii`) : relu ici, jamais rendu tel quel. Le texte de remplacement
+    // « clé manquante » n'est pas un numéro : il est écarté, et on passe à la demande suivante.
+    telephone: premierNumeroLisible(demandes.map((s) => s.contactPhone)),
+    ficheClientId: demandes[0]?.ficheClientId ?? null,
+    // De la plus récente à la plus ancienne (`submittedAt desc`) : la première adresse lisible.
+    adresseDemande:
+      demandes.map((s) => adresseDechiffree(s.contactEmail)).find((a) => a !== null) ?? null,
   };
 }

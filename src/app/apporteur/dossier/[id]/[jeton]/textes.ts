@@ -2,13 +2,18 @@
 // seul endroit. Vouvoiement, phrases courtes, aucun numéro de téléphone, aucun délai
 // promis. « e‑mail » porte un trait d'union INSÉCABLE (U+2011).
 
+import {
+  PHRASE_ESPACE_OUVERT,
+  phraseFinDeContrat,
+} from "@/features/apporteurs-reseau/preavis-textes";
+
 export const ADRESSE_CONTACT = "contact@axion-ia.com";
 
-export const ETAPES = ["Vous", "Votre activité", "Vos documents", "Votre contrat"] as const;
+export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"] as const;
 
 export const TEXTES = {
-  marque: "Axion-IA",
-  surtitre: "Votre contrat d'apporteur",
+  marque: "Axion-IA.com",
+  surtitre: "Votre espace apporteur",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
   etapeNsur4: (n: number) => `Étape ${n} sur 4`,
   duree: "Environ 10 minutes · vous pouvez reprendre plus tard",
@@ -47,6 +52,8 @@ export const TEXTES = {
   numeroTva: "Numéro de TVA",
   iban: "IBAN (pour vos commissions)",
   ibanEnregistre: (masque: string) => `Enregistré : ${masque}`,
+  ibanAide:
+    "Le RIB sert uniquement à vous verser vos commissions. Vous le trouvez dans l'application de votre banque.",
   ibanRemplacer: "Laissez vide pour garder celui-ci.",
   ibanInvalide:
     "Cet IBAN n'est pas valide, ou n'est pas celui d'un compte de la zone SEPA (Europe), où nous versons les commissions : vérifiez-le.",
@@ -86,6 +93,7 @@ export const TEXTES = {
   // Étape 4
   contratTitre: "Votre contrat, rempli",
   telecharger: "Télécharger en PDF",
+  versionContrat: (v: string) => `Version ${v}`,
   apercuDe: (piece: string) => `Aperçu : ${piece}`,
   voirLePdf: "Voir le fichier envoyé (PDF)",
   caseCertifie: "Je certifie que :",
@@ -105,13 +113,32 @@ export const TEXTES = {
   recuPastille: "Dossier reçu",
   recuTitre: "Dossier reçu, en cours de vérification",
   recuLigne: "Vous recevrez votre contrat contresigné par e‑mail.",
+  // Pièces demandées par e-mail à un dossier « à vérifier » (pièce à retransmettre, justificatif d'immatriculation).
+  piecesDemandeesTitre: "Documents que nous vous demandons",
+  piecesDemandeesLigne: "Déposez-les ici : vous n'avez rien à signer de nouveau.",
+  // Registre public muet : le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) remplace ce que nous n'avons pas pu lire nous-mêmes.
+  kbisTitre: "Ajoutez votre justificatif d'immatriculation",
+  kbisLigne: "Avec ce justificatif, nous pouvons finaliser votre dossier.",
+  kbisAide:
+    "Kbis (greffe), extrait RNE (data.inpi.fr) ou avis de situation SIRENE (annuaire-entreprises.data.gouv.fr). Pour une société, envoyez un Kbis ou un extrait RNE ; l'avis SIRENE suffit pour une entreprise individuelle. PDF, photo ou scan lisible.",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",
   signeLigneVigilance: "Déposez ici les attestations que nous vous demandons.",
+  // IMP-24 : « Fin du contrat : le 31/12/2026 (préavis de 30 jours). L'espace reste ouvert jusqu'à cette date. »
+  finDeContratLigne: (dernierJourCourt: string, preavis: boolean) =>
+    `${phraseFinDeContrat(dernierJourCourt, preavis)}${preavis ? ` ${PHRASE_ESPACE_OUVERT}` : ""} Jusqu'à cette date, vous pouvez continuer à nous présenter des entreprises.`,
   telechargerSigne: "Télécharger mon contrat signé (PDF)",
   connexionPerdue: "Connexion perdue : vos réponses sont conservées sur cet écran, réessayez.",
   etapeAnnonce: (n: number, nom: string) => `Étape ${n} sur 4 : ${nom}`,
+  // Écran juste après la signature (2026-11-27) : trois points simples.
+  ensuiteTitre: "Et ensuite ?",
+  ensuite: [
+    "Axion-IA.com contresigne votre contrat, vous recevez un e-mail.",
+    "Vous retrouvez tous vos documents dans « Mes documents ».",
+    "Vous pouvez présenter vos premières entreprises.",
+  ],
+  mesDocuments: "Mes documents",
   fermer: "Vous pouvez fermer cette page.",
   // Lien invalide
   // Le lien d'exemple de l'aperçu de la console (2026-10-07) : Will a cliqué le
@@ -130,6 +157,9 @@ export const TEXTES = {
   invalideLigne: "Écrivez-nous : nous vous renvoyons le bon.",
   nousEcrire: "Nous écrire",
   trop: "Trop d'essais depuis cette connexion. Réessayez dans quelques minutes.",
+  // Limiteur en panne : la personne n'a fait aucun essai de trop, on ne le lui reproche pas.
+  panne:
+    "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.",
   erreurTitre: "Un souci est survenu",
   erreurLigne:
     "Votre saisie enregistrée est conservée. Réessayez dans quelques minutes, ou écrivez à",

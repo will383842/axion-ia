@@ -15,7 +15,7 @@ interface QualityLoopConfig {
 
 interface Props {
   cfg: QualityLoopConfig;
-  saveAction: (formData: FormData) => Promise<void>;
+  saveAction: (formData: FormData) => Promise<{ ok: true } | { ok: false; message: string } | void>;
 }
 
 export function QualityLoopFormClient({ cfg, saveAction }: Props): React.ReactElement {
@@ -28,7 +28,8 @@ export function QualityLoopFormClient({ cfg, saveAction }: Props): React.ReactEl
     setError(null);
     startTransition(async () => {
       try {
-        await saveAction(fd);
+        const r = await saveAction(fd);
+        if (r && !r.ok) setError(r.message);
       } catch (err: unknown) {
         if (
           err != null &&

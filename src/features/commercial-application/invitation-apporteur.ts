@@ -35,7 +35,7 @@
 // Ce module n'est PAS `"use server"` : c'est de la logique serveur appelée par
 // deux actions, pas une action exposée au navigateur.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -286,7 +286,7 @@ export async function envoyerInvitationApporteur(input: {
     email = decryptPii(ligne.contactEmail);
     nom = decryptPii(ligne.contactName);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "envoyerInvitationApporteur", step: "pii" } });
+    capturerException(err, { tags: { action: "envoyerInvitationApporteur", step: "pii" } });
   }
   // Une fiche effacée (art. 17) porte une adresse synthétique : lui écrire
   // ferait rebondir un message au nom d'une personne qui a demandé l'oubli.
@@ -352,7 +352,7 @@ export async function envoyerInvitationApporteur(input: {
       }
     }
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "historique" },
     });
     return {
@@ -433,7 +433,7 @@ export async function envoyerInvitationApporteur(input: {
       "Envoi annulé : une invitation à l'échange a été envoyée depuis la console.",
     );
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "annuler-relances" },
     });
   }
@@ -452,7 +452,7 @@ export async function envoyerInvitationApporteur(input: {
       data: { status: "processed", needsAttention: false },
     });
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "ranger-la-fiche" },
     });
   }
@@ -485,7 +485,7 @@ async function journaliser(
       },
     });
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "journal" },
     });
   }
@@ -508,7 +508,7 @@ export async function lireInvitationsDeLaPersonne(
     const lignes = await lignesDeLaPersonne(submissionId, ligne?.contactEmailHash ?? null);
     return await invitationsDesLignes(lignes.map((l) => l.id));
   } catch (err) {
-    Sentry.captureException(err, { tags: { lecture: "invitations-apporteur" } });
+    capturerException(err, { tags: { lecture: "invitations-apporteur" } });
     return [];
   }
 }
@@ -566,6 +566,7 @@ export async function lireSuiviInvitationListe(
     prisma.calendlyEvent.findMany({
       where: { linkedSubmissionId: { in: toutes } },
       select: {
+        id: true,
         linkedSubmissionId: true,
         eventTypeName: true,
         status: true,
@@ -583,7 +584,7 @@ export async function lireSuiviInvitationListe(
         select: { submissionId: true, receivedAt: true },
       })
       .catch((err: unknown) => {
-        Sentry.captureException(err, { tags: { lecture: "reponses-entrantes-liste" } });
+        capturerException(err, { tags: { lecture: "reponses-entrantes-liste" } });
         return [] as Array<{ submissionId: string; receivedAt: Date }>;
       }),
   ]);
@@ -608,6 +609,8 @@ export async function lireSuiviInvitationListe(
   const echangePar = new Map<string, "reserve" | "annule">();
   const echangesPar = new Map<string, EchangeAvecPoint[]>();
   const echangeLePar = new Map<string, Date>();
+  // L'échange sur lequel « Retenu » est noté (le plus récemment), pour le bouton « Envoyer le contrat ».
+  const echangeRetenuPar = new Map<string, { id: string; le: Date }>();
   for (const ev of evenements) {
     if (!estAppelApporteur(ev.eventTypeName)) continue;
     const p = ev.linkedSubmissionId ? personneDe.get(ev.linkedSubmissionId) : undefined;
@@ -618,6 +621,12 @@ export async function lireSuiviInvitationListe(
     ]);
     // Un échange non annulé l'emporte sur un échange annulé (reprise d'un créneau).
     if (ev.status !== "canceled") {
+      if (ev.suivi?.decision === "retenu") {
+        const avantRetenu = echangeRetenuPar.get(p);
+        if (!avantRetenu || ev.suivi.renseigneLe > avantRetenu.le) {
+          echangeRetenuPar.set(p, { id: ev.id, le: ev.suivi.renseigneLe });
+        }
+      }
       echangePar.set(p, "reserve");
       // 2026-10-07 — le DERNIER échange non annulé dit « réservé » ou « fait ».
       const avant = echangeLePar.get(p);
@@ -648,6 +657,9 @@ export async function lireSuiviInvitationListe(
       ...(echangeLePar.has(p) ? { echangeLe: echangeLePar.get(p)! } : {}),
       reponse: reponsePar.get(p) ?? null,
       ...(decision ? { decision } : {}),
+      ...(decision?.type === "retenu" && echangeRetenuPar.has(p)
+        ? { echangeRetenuId: echangeRetenuPar.get(p)!.id }
+        : {}),
     });
   }
   return resultat;

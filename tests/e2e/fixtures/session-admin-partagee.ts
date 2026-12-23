@@ -33,7 +33,7 @@
 // un message qui accuse la connexion alors que rien n'est cassé dans le produit.
 //
 // 🔑 CE PLAFOND A DÉJÀ ÉTÉ FRANCHI DEUX FOIS, ET RUSTINÉ DEUX FOIS DANS LA SPEC
-// QUI SE TROUVAIT LÀ (`a11y-admin.spec.ts`, puis `console-editoriale.spec.ts`,
+// QUI SE TROUVAIT LÀ (`a11y-admin.spec.ts`, puis l'ancienne spec de la console éditoriale (retirée),
 // chacune avec son propre cache local). Une rustine par fichier ne tient pas :
 // le coût croît avec la couverture, et c'est la spec VOISINE qui rougit, jamais
 // celle qui dépense. On hisse donc le cache dans le fixture lui-même — le seul
@@ -50,7 +50,7 @@
 //
 // Parce que des specs EXIGENT d'être déconnectées, et qu'elles vivent dans les
 // mêmes fichiers que des specs connectées :
-// `console-editoriale.spec.ts` — « le tableau de bord renvoie vers le login » ;
+// l'ancienne spec de la console éditoriale (retirée) — « le tableau de bord renvoie vers le login » ;
 // `flows/admin-routes.spec.ts` — « non-auth /admin/reservations → redirect ».
 // Un `storageState` posé sur le projet les authentifierait en silence : elles
 // resteraient VERTES en n'assertant plus rien. Le cache n'agit donc que dans
@@ -89,7 +89,12 @@ function cheminDuCache(email: string, prefixe: string): string {
   return join(tmpdir(), "axion-e2e-session", `${cle}.json`);
 }
 
-const AGE_MAX_MS = 20 * 60 * 1000;
+// 60 min, pas 20 : la borne doit dépasser la plus longue suite (étape « Playwright suite » : 28 min).
+// À 20 min, la session posée par `chauffe-serveur` périmait EN COURS de suite : les quatre workers
+// retombaient ensemble sur le formulaire, où un code TOTP ne se rejoue pas (anti-rejeu), et les
+// `beforeEach` expiraient à 90 s (run 51026564508, tranche 7 : session posée à 10:52:11, premier
+// `CredentialsSignin` à 11:12:25). Un fichier périmé reste écarté par la vérification de `loginAsAdmin`.
+const AGE_MAX_MS = 60 * 60 * 1000;
 
 export function lireSessionPartagee(email: string, prefixe: string): CookieSession | null {
   const chemin = cheminDuCache(email, prefixe);

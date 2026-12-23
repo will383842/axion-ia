@@ -8,6 +8,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { buildProductMetadata } from "@/lib/seo";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 // Page de confirmation de l'OPPOSITION à la conservation en vivier (lot L4).
 //
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/vivier-opposition",
-    title: "Conservation de votre candidature · Axion-IA",
+    title: "Conservation de votre candidature · Axion-IA.com",
     description:
-      "Confirmation de votre opposition à la conservation de votre candidature dans le vivier Axion-IA.",
+      "Confirmation de votre opposition à la conservation de votre candidature dans le vivier Axion-IA.com.",
     alternates: { fr: "/vivier-opposition", en: "/vivier-opposition" },
   });
   return { ...meta, robots: { index: false, follow: false } };
@@ -85,6 +86,12 @@ export default async function VivierOppositionPage({ params, searchParams }: Pro
   const ok = status === "ok";
   const dejaOppose = already === "1";
   const ko = echec(reason);
+
+  // Refonte 2027 : nouvelle présentation derrière la clé « vivier-opposition » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("vivier-opposition", locale)) {
+    const { Vivier2027 } = await import("./_v2027/Vivier2027");
+    return <Vivier2027 ok={ok} dejaOppose={dejaOppose} echec={ko} />;
+  }
 
   return (
     <>

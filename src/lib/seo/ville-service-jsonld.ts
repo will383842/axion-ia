@@ -1,5 +1,5 @@
 /**
- * Centralized JSON-LD graph factory — pages ville × service Axion-IA.
+ * Centralized JSON-LD graph factory — pages ville × service Axion-IA.com.
  * Phase C 2026-05-20 — SEO/AEO/GEO perfection maximale France.
  *
  * Source unique de vérité pour TOUT le structured data émis sur :
@@ -36,6 +36,8 @@ import {
 } from "@/lib/seo";
 import { idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 import { JOURNEE_IA_SERVICE_ID, buildJourneeIaServiceJsonLd } from "@/lib/seo/journee-ia-service";
+import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
+import { FORMULE_TARIF_OUTRE_MER, estOutreMer } from "@/content/villes/journee-ia-locale";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -138,8 +140,8 @@ export function buildVilleServiceJsonLdGraph(
       locale,
       path,
       name: isFr
-        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA`
-        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA`,
+        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA.com`
+        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA.com`,
       description: hero,
       serviceType: serviceNameEn,
       ...(typeof priceEur === "number" ? { priceEur } : {}),
@@ -162,7 +164,7 @@ export function buildVilleServiceJsonLdGraph(
   // ── 2. (retiré le 2026-11-11) LocalBusiness / ProfessionalService ──────────
   // Le nœud déclarait une `PostalAddress` dont la localité était la ville servie et un
   // `sameAs` vers la page Wikipédia/Wikidata DE LA VILLE : une fausse implantation par
-  // ville. Axion-IA n'a pas de bureau dans chaque commune ; la zone servie est portée
+  // ville. Axion-IA.com n'a pas de bureau dans chaque commune ; la zone servie est portée
   // par `Service.areaServed` (ci-dessus), et l'entreprise par `#organization` (layout).
 
   // ── 3. BreadcrumbList ──────────────────────────────────────────────────────
@@ -217,8 +219,8 @@ export function buildVilleServiceJsonLdGraph(
         locale,
         path,
         name: isFr
-          ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA`
-          : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA`,
+          ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA.com`
+          : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA.com`,
         description: (directAnswer ?? hero).slice(0, 200),
         totalTime: SERVICE_DURATION[service],
         ...(typeof priceEur === "number"
@@ -253,8 +255,8 @@ export function buildVilleServiceJsonLdGraph(
       locale,
       path,
       name: isFr
-        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA`
-        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA`,
+        ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA.com`
+        : `${serviceNameEn} in ${ville.nameFr} · Axion-IA.com`,
       // abstract = cible extraction position 0 / AI Overviews (< 160 chars answer-ready)
       abstract: abstractText,
       // alternativeHeadline = signal requête courte ("audit IA Lyon", "IA Lyon")
@@ -315,7 +317,7 @@ export function buildVilleServiceJsonLdGraph(
 //      précisé : la ville (nœud `City`, `sameAs` Wikidata DANS ce nœud) ou la région ;
 //   2. `BreadcrumbList` ;
 //   3. `WebPage`, `about` → le Service.
-// Aucun `LocalBusiness`, aucune adresse, aucun `Review`/`AggregateRating` : Axion-IA
+// Aucun `LocalBusiness`, aucune adresse, aucun `Review`/`AggregateRating` : Axion-IA.com
 // n'a pas de bureau dans chaque ville, elle vient dans les locaux de l'entreprise.
 
 const LOCALE_FR = "fr" as const;
@@ -342,9 +344,17 @@ interface PageLocaleInput {
 function noeudsPageLocale(
   input: PageLocaleInput,
   areaServed: Record<string, unknown>,
+  sansPrix = false,
 ): ReadonlyArray<Record<string, unknown>> {
   const url = `${SITE_URL}/${LOCALE_FR}${input.path}`;
-  const service = { ...buildJourneeIaServiceJsonLd(), areaServed };
+  const service: Record<string, unknown> = { ...buildJourneeIaServiceJsonLd(), areaServed };
+  if (sansPrix) {
+    // Outre-mer (décision D1 a, 17/12/2026) : ni `Offer` chiffrée ni montant dans la description.
+    delete service["offers"];
+    service["description"] = remplacerJetons(
+      DESCRIPTION_SERVICE_JOURNEE_IA.replace("{{PRIX}}.", FORMULE_TARIF_OUTRE_MER),
+    );
+  }
   const breadcrumb = buildBreadcrumbJsonLd({ locale: LOCALE_FR, items: input.filAriane });
   const webPage = buildWebPageJsonLd({
     locale: LOCALE_FR,
@@ -364,7 +374,7 @@ function noeudsPageLocale(
 
 export interface JourneeIaVilleJsonLdInput extends PageLocaleInput {
   readonly ville: { readonly nameFr: string };
-  readonly region: { readonly nameFr: string };
+  readonly region: { readonly nameFr: string; readonly slug: string };
   /** URL Wikidata de la commune (placée dans le nœud `City`). */
   readonly wikidataUrl: string;
 }
@@ -386,18 +396,22 @@ export function buildJourneeIaVilleJsonLd(
 }
 
 export interface JourneeIaRegionJsonLdInput extends PageLocaleInput {
-  readonly region: { readonly nameFr: string };
+  readonly region: { readonly nameFr: string; readonly slug: string };
 }
 
 /** Service (Journée IA, `areaServed` = la région) + BreadcrumbList + WebPage. */
 export function buildJourneeIaRegionJsonLd(
   input: JourneeIaRegionJsonLdInput,
 ): ReadonlyArray<Record<string, unknown>> {
-  return noeudsPageLocale(input, {
-    "@type": "AdministrativeArea",
-    name: input.region.nameFr,
-    containedInPlace: { "@type": "Country", name: "France" },
-  });
+  return noeudsPageLocale(
+    input,
+    {
+      "@type": "AdministrativeArea",
+      name: input.region.nameFr,
+      containedInPlace: { "@type": "Country", name: "France" },
+    },
+    estOutreMer(input.region.slug),
+  );
 }
 
 /** Le hub `/fr/implantations` : Service (France) + BreadcrumbList + WebPage. */

@@ -119,6 +119,25 @@ async function triggerDownload(loc) {
   }
 }
 
+// V8 : les textes alt français (altFr) sont écrits à la main et validés ; le
+// script ne doit JAMAIS les effacer. On relit ceux du fichier existant et on
+// les réécrit tels quels (un slot sans texte existant reçoit une chaîne vide,
+// que le test meta-v8-alt-images refuse tant qu'un texte n'est pas rédigé).
+const PHOTOS_FILE = join(ROOT, "src/content/formations/catalog-v2-photos.ts");
+function loadExistingAltFr() {
+  const map = new Map();
+  let txt = "";
+  try {
+    txt = readFileSync(PHOTOS_FILE, "utf8");
+  } catch {
+    return map;
+  }
+  const re = /"([a-z0-9-]+)":\s*\{[^}]*?altFr:\s*("(?:[^"\\]|\\.)*")/g;
+  for (const m of txt.matchAll(re)) map.set(m[1], JSON.parse(m[2]));
+  return map;
+}
+const EXISTING_ALT_FR = loadExistingAltFr();
+
 const used = new Set();
 const credits = [];
 for (const s of SLOTS) {
@@ -149,6 +168,7 @@ for (const s of SLOTS) {
     photographer,
     photographerUrl: photo.user.links.html,
     alt: photo.alt_description || photo.description || s.query,
+    altFr: EXISTING_ALT_FR.get(s.slot) ?? "",
   });
   console.log(`  → ${photo.id} by ${photographer} (${photo.likes} likes) → ${s.slot}/card.avif`);
 }
@@ -166,8 +186,10 @@ const header = `/**
 export interface FormationCardPhoto {
   /** Chemin public local (AVIF 1280×800). */
   src: string;
-  /** Alt FR descriptif (base SEO — enrichi côté rendu par le titre). */
+  /** Alt anglais du photographe (Unsplash) : crédit seulement, jamais servi. */
   alt: string;
+  /** Alt FR : description de ce qu'on voit sur l'image (≤ 125 caractères), servi tel quel. */
+  altFr: string;
   credit: { name: string; url: string };
 }
 
@@ -176,12 +198,8 @@ export const FORMATION_CARD_PHOTOS: Readonly<Record<string, FormationCardPhoto>>
 const rows = credits
   .map(
     (c) =>
-      `  "${c.slot}": {\n    src: "/illustrations/formations/fiches/${c.slot}/card.avif",\n    alt: ${JSON.stringify(c.alt)},\n    credit: { name: ${JSON.stringify(c.photographer)}, url: ${JSON.stringify(c.photographerUrl)} },\n  },`,
+      `  "${c.slot}": {\n    src: "/illustrations/formations/fiches/${c.slot}/card.avif",\n    alt: ${JSON.stringify(c.alt)},\n    altFr: ${JSON.stringify(c.altFr)},\n    credit: { name: ${JSON.stringify(c.photographer)}, url: ${JSON.stringify(c.photographerUrl)} },\n  },`,
   )
   .join("\n");
-writeFileSync(
-  join(ROOT, "src/content/formations/catalog-v2-photos.ts"),
-  `${header}${rows}\n};\n`,
-  "utf8",
-);
+writeFileSync(PHOTOS_FILE, `${header}${rows}\n};\n`, "utf8");
 console.log(`\n✓ ${credits.length} photos + SSOT crédits catalog-v2-photos.ts`);

@@ -5,6 +5,8 @@
 // « par métier » (9) et « par secteur d'activité » (8). Le séminaire est
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
+import { partageCarte } from "@/lib/images/cartes";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -48,7 +50,8 @@ import {
   getFormationImageCredit,
 } from "@/content/formations/catalog-v2-facts";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { formatMontantPublic } from "@/content/pricing";
 import {
   buildProductMetadata,
@@ -93,28 +96,30 @@ const TIGHT_X = "lg:px-6 xl:px-10";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("formations", locale)) {
+    return avecApercu(
+      "formations",
+      await (await import("./_v2027/meta-2027")).metaFormations2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
-  // Claim Qualiopi/OPCO gaté Phase B — il fuyait en SERP alors que tout le reste
-  // de la page est gaté (purge du flag 2026-07-14). ISR 1h le réinjecte au flip.
-  // Audit F13 (2026-07-25) : ce drapeau gate une AFFIRMATION de certification,
-  // pas la visibilité de la page. Il exige donc la certification réelle.
-  const qualiopiSerp = isQualiopiCertificationObtenue()
-    ? "certifié Qualiopi, finançables OPCO"
-    : "générales, par métier ou par secteur";
+  // Méta-description sans mention Qualiopi/OPCO (V2a, 2026-12-04) : la
+  // certification reste gatée dans le corps de la page (`ofPublicHero`).
   return buildProductMetadata({
     locale,
     path: "/formations",
     // Titre court (≤ 60 car) pour éviter la troncature SERP + servir de label
     // sitelink net (audit sitelinks 2026-07-06). TPE/PME/ETI restent dans la
-    // description. Finit par « · Axion-IA » (bypass template).
+    // description. Finit par « · Axion-IA.com » (bypass template).
     title:
       loc === "fr"
-        ? "Formation IA en entreprise : former vos équipes · Axion-IA"
-        : "On-site corporate AI training · Axion-IA",
+        ? "Formation IA en entreprise, sur vos outils · Axion-IA.com"
+        : "On-site corporate AI training · Axion-IA.com",
     description:
       loc === "fr"
-        ? `Formations IA pour vos équipes, sur site ou à distance : ${qualiopiSerp}. Prix par groupe (${EFFECTIF_PLAGE_FR}), sur devis.`
+        ? "Vos équipes repartent avec des usages concrets de l’IA, travaillés sur leurs tâches et outils. Formations sur site ou à distance, prix par groupe, sur devis."
         : `Corporate AI training on site: general offers plus role-specific and industry-specific programmes, priced per group (${EFFECTIF_PLAGE_EN}). Practical use cases for your teams.`,
+    ...partageCarte("formations-ia", SITE_URL),
   });
 }
 
@@ -127,6 +132,10 @@ export default async function FormationsHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("formations", locale)) {
+    const { CorpsFormations2027 } = await import("./_v2027/CorpsHub");
+    return <CorpsFormations2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -174,7 +183,7 @@ export default async function FormationsHub({ params }: Props) {
 
   // JSON-LD ImageObject @graph — construit DEPUIS le manifeste (6 ImageObject :
   // 4 photos grille + 1 quadriptyque `representativeOfPage` + 1 portrait Williams),
-  // license CC BY 4.0, creator/copyrightHolder Axion-IA `#organization`.
+  // license CC BY 4.0, creator/copyrightHolder Axion-IA.com `#organization`.
   const photosImageObjectJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/formations" });
 
   // Les 4 cartes « offres générales » du hub (Will 2026-07-19 : les 2 formats
@@ -245,8 +254,8 @@ export default async function FormationsHub({ params }: Props) {
     locale: loc,
     path: "/formations",
     name: isFr
-      ? "Formations IA équipe · générales, métiers, secteurs · Axion-IA"
-      : "Team AI trainings · general, role and industry offers · Axion-IA",
+      ? "Formations IA · générales, métiers, secteurs · Axion-IA.com"
+      : "Team AI trainings · general, role, industry · Axion-IA.com",
     description: isFr
       ? `Formations IA opérationnelles pour vos équipes (2 à 15 personnes) : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité. Prix par groupe, sur devis.`
       : `Operational AI trainings for your teams (2-15 people): general offers plus ${metiers.length} role-specific and ${secteurs.length} industry-specific programmes, priced per group.`,
@@ -264,8 +273,8 @@ export default async function FormationsHub({ params }: Props) {
       ? "Formations IA en entreprise — générales, par métier, par secteur"
       : "Corporate AI trainings — general, by role, by industry",
     description: isFr
-      ? `Hub des formations IA opérationnelles Axion-IA : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité, séminaire entreprise et formule mensuelle. Prix par groupe (2 à 15 pers.), sur devis.`
-      : "Hub of Axion-IA operational AI trainings: general offers, role-specific and industry-specific programmes, company seminar and recurring monthly formula. Priced per group (2-15 people).",
+      ? `Hub des formations IA opérationnelles Axion-IA.com : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité, séminaire entreprise et formule mensuelle. Prix par groupe (2 à 15 pers.), sur devis.`
+      : "Hub of Axion-IA.com operational AI trainings: general offers, role-specific and industry-specific programmes, company seminar and recurring monthly formula. Priced per group (2-15 people).",
     speakable: true,
     ...(buildPrimaryImageOfPage("/formations")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/formations") } }
@@ -285,8 +294,8 @@ export default async function FormationsHub({ params }: Props) {
       courseMode: [...getFormationCourseModes(f)],
       duration: formationDureeIso(f.duree),
       audienceType: isFr
-        ? "Décideurs, managers, équipes opérationnelles PME ETI grands groupes TPE (B2B)"
-        : "Decision-makers, managers, operational teams SME mid-cap large enterprise (B2B)",
+        ? "Décideurs, managers, équipes opérationnelles TPE PME (B2B)"
+        : "Decision-makers, managers, operational teams very small and small-to-medium businesses (B2B)",
       about: "IA opérationnelle (ChatGPT, Claude, Gemini, méthode AXION)",
     }),
   );
@@ -295,7 +304,7 @@ export default async function FormationsHub({ params }: Props) {
   // « Comment réserver » : 3 étapes (réserver → préparation → intervention).
   // Permet aux LLMs (Perplexity, Claude.ai, Google AI Overviews) de citer
   // le process complet pour requêtes « comment se passe une formation IA
-  // Axion-IA ».
+  // Axion-IA.com ».
   const howToReserverJsonLd = buildHowToJsonLd({
     locale: loc,
     path: "/formations",
@@ -332,7 +341,7 @@ export default async function FormationsHub({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/formations",
-    name: isFr ? "Catalogue des formations IA Axion-IA" : "Axion-IA AI training catalogue",
+    name: isFr ? "Catalogue des formations IA Axion-IA.com" : "Axion-IA.com AI training catalogue",
     items: [...generales, ...metiers, ...secteurs].map((f, idx) => ({
       position: idx + 1,
       name: f.titreFr,
@@ -354,9 +363,7 @@ export default async function FormationsHub({ params }: Props) {
       <ServiceHero
         eyebrow={isFr ? "Module 1 · Formations équipe" : "Module 1 · Team trainings"}
         title={isFr ? "Formation IA en entreprise :" : "Boost your teams' productivity"}
-        titleEm={
-          isFr ? "vos équipes formées sur leurs propres tâches" : "with high-impact trainings"
-        }
+        titleEm={isFr ? "vos équipes formées sur leurs vrais outils" : "with high-impact trainings"}
         description={
           // ⚠️ « 100 % clients satisfaits » a été RETIRÉ des quatre variantes le
           // 2026-08-12 (décision Will). C'était une statistique invérifiable,
@@ -370,7 +377,7 @@ export default async function FormationsHub({ params }: Props) {
           isFr
             ? ofPublicHero
               ? "Certifié Qualiopi · jusqu'à 100 % finançable OPCO · prix par groupe, sur devis."
-              : "100 % pratique, sur vos propres outils et cas d'usage · prix par groupe, sur devis."
+              : `Nous formons vos équipes à l’IA sur leurs vraies tâches et leurs propres outils, sur site ou à distance, ${EFFECTIF_PLAGE_FR}. Générales, par métier ou par secteur : chaque formation est pratique, et vos équipes repartent avec des usages concrets. Le prix est par groupe, sur devis.`
             : ofPublicHero
               ? "Qualiopi-certified · up to 100% OPCO-fundable · priced per group, on quote."
               : "100% hands-on, on your own tools and use cases · priced per group, on quote."
@@ -381,9 +388,9 @@ export default async function FormationsHub({ params }: Props) {
           // CTA — wording aligné sur FormationsLesPlus (offre réelle existante).
           <>
             <Cta
-              href="/appel?depuis=page-formation"
+              href="/appel"
               size="lg"
-              className="bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
+              className="plausible-event-name=Appel+clic plausible-event-depuis=page-formation bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
               track="collectives-hero-book-call"
             >
               {isFr ? "Réserver un appel" : "Book a call"}
@@ -398,16 +405,6 @@ export default async function FormationsHub({ params }: Props) {
             >
               {isFr ? "Nous écrire" : "Email us"}
             </Cta>
-            <p className="text-fg-soft w-full basis-full text-[13.5px] leading-relaxed">
-              <span className="text-fg font-semibold">
-                {isFr
-                  ? "Visibilité offerte à votre entreprise :"
-                  : "Free visibility for your company:"}
-              </span>{" "}
-              {isFr
-                ? "podcast avec le dirigeant · interviews de participants · page web dédiée sur axion-ia.com"
-                : "executive podcast · participant interviews · dedicated page on axion-ia.com"}
-            </p>
           </>
         }
         customVisual={
@@ -736,8 +733,8 @@ export default async function FormationsHub({ params }: Props) {
         titleEm={isFr ? "mensuelle" : "monthly"}
         description={
           isFr
-            ? "Pour les TPE, PME, ETI et grands groupes, un formateur IA expert intervient chez vous régulièrement, sur 6, 12 ou 24 mois. Cas d'usage concrets travaillés à chaque session, automatisations métier déployées progressivement, échanges continus entre les journées de formation pour ne jamais vous laisser seul."
-            : "For SMEs, mid-caps and large companies, an expert AI trainer comes on site regularly, over 6, 12 or 24 months. Practical use cases worked on at each session, business automations rolled out progressively, continuous exchanges between training days so you're never left alone."
+            ? "Pour les entreprises, associations et collectivités, un formateur IA expert intervient chez vous régulièrement, sur 6, 12 ou 24 mois. Cas d'usage concrets travaillés à chaque session, automatisations métier déployées progressivement, échanges continus entre les journées de formation pour ne jamais vous laisser seul."
+            : "For businesses, non-profits and public bodies of every size, an expert AI trainer comes on site regularly, over 6, 12 or 24 months. Practical use cases worked on at each session, business automations rolled out progressively, continuous exchanges between training days so you're never left alone."
         }
         contentClassName={TIGHT_X}
       >
@@ -751,19 +748,19 @@ export default async function FormationsHub({ params }: Props) {
                 {
                   src: "/illustrations/formations/salle-formation-ia-entreprise-sur-site.avif",
                   alt: isFr
-                    ? "Salle de formation IA en entreprise, animée sur site par un formateur expert"
+                    ? "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables"
                     : "AI training room on the company's premises, led on site by an expert trainer",
                 },
                 {
                   src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
                   alt: isFr
-                    ? "Équipe en atelier pratique pendant une formation IA sur ses propres cas d'usage"
+                    ? "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran"
                     : "Team in a hands-on workshop during AI training on their own use cases",
                 },
                 {
                   src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
                   alt: isFr
-                    ? "Bilan de formation IA — équipe désormais autonome sur ses nouveaux réflexes"
+                    ? "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé"
                     : "AI training review — team now autonomous with its new reflexes",
                 },
               ].map((img, i) => (
@@ -871,8 +868,8 @@ export default async function FormationsHub({ params }: Props) {
                 </h3>
                 <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
                   {isFr
-                    ? "1 journée de formation IA tous les 2 mois, sur 6 ou 12 mois — le rythme idéal pour les TPE et équipes chargées qui veulent progresser sans saturer leur agenda."
-                    : "1 day of AI training every 2 months, over 6 or 12 months — the ideal pace for small businesses and busy teams that want to progress without saturating their schedule."}
+                    ? "1 journée de formation IA tous les 2 mois, sur 6 ou 12 mois — le rythme idéal pour les équipes chargées qui veulent progresser sans saturer leur agenda."
+                    : "1 day of AI training every 2 months, over 6 or 12 months — the ideal pace for busy teams that want to progress without saturating their schedule."}
                 </p>
 
                 <ul className="mt-6 space-y-3">
@@ -954,7 +951,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Adapté à toutes les tailles",
-                      d: "Programme calibré pour TPE (2-8 pers.), PME (9-50 pers.), ETI (50-250 pers.) ou grandes entreprises (déploiement multi-sites).",
+                      d: "Programme calibré pour votre structure : TPE, PME, association ou collectivité, mono-site ou multi-sites.",
                     },
                     {
                       t: "Assistants IA",
@@ -980,7 +977,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Fits all company sizes",
-                      d: "Programme calibrated for small businesses (2-8 ppl), SMEs (9-50 ppl), mid-caps (50-250 ppl) or large enterprises (multi-site).",
+                      d: "Programme calibrated for your organisation: small business, SME, association or local authority, single or multi-site.",
                     },
                     {
                       t: "Business automations",
@@ -1126,8 +1123,8 @@ export default async function FormationsHub({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-7 text-lg leading-relaxed">
                 {isFr
-                  ? "Williams, fondateur d'Axion-IA, intervient souvent durant les formations, ou un formateur de son équipe — dédié à votre entreprise, qui adapte la formation à votre métier, votre stack et vos enjeux."
-                  : "Williams, founder of Axion-IA, often delivers the trainings himself, or a trainer from his team — dedicated to your business, who adapts the training to your work, your stack and your stakes."}
+                  ? "Un collaborateur d’Axion-IA.com, dédié à votre entreprise, adapte la formation à votre métier, vos outils et vos enjeux."
+                  : "An Axion-IA.com team member, dedicated to your business, adapts the training to your work, your tools and your stakes."}
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
@@ -1150,7 +1147,9 @@ export default async function FormationsHub({ params }: Props) {
                   href="/a-propos"
                   className="text-terracotta hover:text-terracotta-deep inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
                 >
-                  {isFr ? "Découvrir l'approche Axion-IA" : "Discover the Axion-IA approach"}
+                  {isFr
+                    ? "Découvrir l'approche Axion-IA.com"
+                    : "Discover the Axion-IA.com approach"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </p>
@@ -1164,8 +1163,8 @@ export default async function FormationsHub({ params }: Props) {
                     src="/illustrations/william-fondateur-formateur-ia-axion-ia.png"
                     alt={
                       isFr
-                        ? "Williams, fondateur Axion-IA et formateur IA — portrait posé devant olivier, ambiance méditerranée. Forme les équipes des TPE, PME, ETI et grands groupes français avec une équipe de formateurs experts dédiés."
-                        : "Williams, Axion-IA founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers."
+                        ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
+                        : "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French small-business and SME teams with a dedicated team of expert trainers."
                     }
                     width={800}
                     height={1000}
@@ -1180,8 +1179,8 @@ export default async function FormationsHub({ params }: Props) {
                   <p className="text-fg text-lg font-semibold">Williams</p>
                   <p className="text-fg-muted text-sm">
                     {isFr
-                      ? "Fondateur & formateur IA · Axion-IA"
-                      : "Founder & AI trainer · Axion-IA"}
+                      ? "Fondateur & formateur IA · Axion-IA.com"
+                      : "Founder & AI trainer · Axion-IA.com"}
                   </p>
                 </div>
               </div>
@@ -1200,8 +1199,8 @@ export default async function FormationsHub({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "métropolitaine + francophone à l'international (1 sem. min.)",
-                  labelEn: "metropolitan + French-speaking abroad (1 week min.)",
+                  labelFr: "partout en France",
+                  labelEn: "anywhere in France",
                 },
                 {
                   number: isFr ? "4 h à 2 jours" : "4 h to 2 days",
@@ -1248,7 +1247,7 @@ export default async function FormationsHub({ params }: Props) {
                   className="text-fg text-2xl font-semibold tracking-tight"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "45 minutes, sans engagement" : "45 minutes, no commitment"}
+                  {isFr ? "Un échange gratuit et sans engagement" : "A free call, no commitment"}
                 </h2>
                 <p className="text-fg-soft mt-2 text-sm leading-relaxed">
                   {isFr ? "Scannez le QR code ou rendez-vous sur :" : "Scan the QR code or go to:"}
@@ -1376,8 +1375,8 @@ export default async function FormationsHub({ params }: Props) {
           src="/illustrations/formation-claude-team-quadriptyque.png"
           alt={
             isFr
-              ? "Séquence formation IA Axion-IA en entreprise : présentation au tableau, démo écran Claude, équipe collaborative en atelier pratique, salle de formation sur site avec formateur IA expert."
-              : "Axion-IA corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer."
+              ? "Quatre scènes de formation en entreprise : présentation à l'écran, démonstration sur portable, travail en groupe"
+              : "Axion-IA.com corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer."
           }
           width={2400}
           height={800}
@@ -1446,13 +1445,12 @@ export default async function FormationsHub({ params }: Props) {
                       question:
                         "Vos formations IA sont-elles disponibles à Paris et en Île-de-France ?",
                       answer:
-                        "Oui. Paris et l'Île-de-France sont notre premier terrain d'intervention. Toutes les formations du catalogue (générales, par métier, par secteur) sont accessibles dans les arrondissements parisiens et la première couronne (La Défense, Issy, Boulogne, Levallois, Neuilly). Mêmes conditions tarifaires qu'en région.",
+                        "Oui, comme partout en France. Toutes les formations du catalogue (générales, par métier, par secteur) sont accessibles à Paris et en Île-de-France. Mêmes conditions tarifaires qu'en région.",
                     },
                     {
                       id: "couverture-france",
-                      question: "Intervenez-vous dans toute la France métropolitaine ?",
-                      answer:
-                        "Oui. 12 régions métropolitaines couvertes, plus de 2 100 communes éligibles. Nos formateurs IA experts sont mobiles : Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes, Rouen, Dijon, Orléans, Ajaccio. Aucun surcoût géographique sur le tarif formation.",
+                      question: "Intervenez-vous partout en France ?",
+                      answer: "Oui, partout en France.",
                     },
                     {
                       id: "couverture-formation-vs-organisme",
@@ -1460,12 +1458,6 @@ export default async function FormationsHub({ params }: Props) {
                         "En quoi vos formations diffèrent d'un organisme de formation classique ?",
                       answer:
                         "Un programme standardisé et transversal, mais jamais théorique : la méthode AXION est démontrée en direct, puis chacun l'applique à ses propres tâches récurrentes pendant les exercices. Vos collaborateurs apprennent à maîtriser ChatGPT, Claude et Gemini et à créer leurs assistants. Méthode de prompting installée durablement.",
-                    },
-                    {
-                      id: "couverture-international",
-                      question: "Intervenez-vous à l'international ou seulement en France ?",
-                      answer:
-                        "France métropolitaine systématiquement. À l'international, nous intervenons dans les sociétés francophones (Belgique, Suisse, Luxembourg, Québec, Maghreb francophone, etc.) sur des missions d'une semaine minimum — pour garantir un transfert d'autonomie complet à votre équipe. Devis sur mesure.",
                     },
                     {
                       // ⚠️ Cette réponse promettait « on rembourse intégralement » si
@@ -1487,7 +1479,7 @@ export default async function FormationsHub({ params }: Props) {
                       id: "remboursement",
                       question: "Garantie de résultat ?",
                       answer:
-                        "Non, et personne de sérieux ne peut en donner une : nos conditions générales posent une obligation de moyens, et les gains évoqués restent indicatifs — ils dépendent de vos outils, de vos données et de ce que vos équipes appliquent ensuite. Ce que nous engageons figure au devis : le programme, la durée, le nombre de participants et les supports remis. En cas d'imprévu de votre côté, la session est reportable une fois sans frais ; annulée à plus de 15 jours ouvrés, les acomptes versés vous sont intégralement remboursés.",
+                        "Non, et personne de sérieux ne peut en donner une : nos conditions générales posent une obligation de moyens, et les gains évoqués restent indicatifs — ils dépendent de vos outils, de vos données et de ce que vos équipes appliquent ensuite. Ce que nous engageons figure au devis : le programme, la durée, le nombre de participants et les supports remis. En cas d'imprévu de votre côté, la session est reportable une fois sans frais ; l'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure).",
                     },
                   ]
                 : [
@@ -1526,13 +1518,12 @@ export default async function FormationsHub({ params }: Props) {
                       id: "coverage-paris",
                       question: "Are your AI trainings available in Paris and Greater Paris?",
                       answer:
-                        "Yes. Paris and Greater Paris are our top engagement ground. Every training in the catalogue (general, role-specific, industry-specific) is accessible in Paris arrondissements and inner suburbs (La Défense, Issy, Boulogne, Levallois, Neuilly). Same pricing as in the regions.",
+                        "Yes, like everywhere in France. Every training in the catalogue (general, role-specific, industry-specific) is accessible in Paris and Greater Paris. Same pricing as in the regions.",
                     },
                     {
                       id: "coverage-france",
-                      question: "Do you cover all metropolitan France?",
-                      answer:
-                        "Yes. 12 metropolitan regions covered, 2,100+ eligible communes. Our expert AI trainers are mobile: Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes, Rouen, Dijon, Orléans, Ajaccio. No geographic surcharge on the training rate.",
+                      question: "Do you work anywhere in France?",
+                      answer: "Yes, anywhere in France.",
                     },
                     {
                       id: "coverage-formation-vs-organisme",
@@ -1542,12 +1533,6 @@ export default async function FormationsHub({ params }: Props) {
                         "Each format includes a pedagogical dimension on your real documents and real business cases (vs theoretical scenarios of classic organizations). Your staff learn to master ChatGPT, Claude, Mistral, AI agents and automations by working directly on their recurring tasks. Prompting methodology installed durably.",
                     },
                     {
-                      id: "coverage-international",
-                      question: "Do you intervene internationally or only in France?",
-                      answer:
-                        "Metropolitan France systematically. Internationally, we intervene in French-speaking organisations (Belgium, Switzerland, Luxembourg, Quebec, French-speaking Maghreb, etc.) on missions of one week minimum — to make travel cost-effective and guarantee a complete autonomy transfer to your team. Custom quote including travel and accommodation costs.",
-                    },
-                    {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire
                       // détaillé sur l'entrée `remboursement` du bloc FR. Le site est
                       // servi en français uniquement, mais laisser ici la promesse
@@ -1555,7 +1540,7 @@ export default async function FormationsHub({ params }: Props) {
                       id: "guarantee",
                       question: "Guarantee?",
                       answer:
-                        "No, and no serious provider can give one: our terms set an obligation of means, and any gains mentioned are indicative — they depend on your tools, your data and what your teams apply afterwards. What we do commit to is written in the quote: the programme, the duration, the number of participants and the materials handed over. If something unexpected comes up on your side, the session can be postponed once at no cost; cancelled more than 15 working days ahead, any deposit paid is refunded in full.",
+                        "No, and no serious provider can give one: our terms set an obligation of means, and any gains mentioned are indicative — they depend on your tools, your data and what your teams apply afterwards. What we do commit to is written in the quote: the programme, the duration, the number of participants and the materials handed over. If something unexpected comes up on your side, the session can be postponed once at no cost; the deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side).",
                     },
                   ]
             }
@@ -1565,7 +1550,7 @@ export default async function FormationsHub({ params }: Props) {
 
       {/* AVIS CLIENTS RÉELS — DB, hide-if-empty, stub-safe (jamais d'avis
           fabriqué). Même section que les autres pages service. */}
-      <ServiceReviewsSection serviceLine="interventions_formations" />
+      <BlocAvis portee={PORTEES.formations} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="formations-ia" />

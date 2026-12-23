@@ -2,7 +2,7 @@
 //
 // Ordre de Williams du 08/11/2026 : plus aucun montant au public, sauf la Journée IA
 // (1 490 € HT). Pour toute autre offre, le chatbot et les contenus générés disent « sur
-// devis, parlons-en lors du rendez-vous gratuit de 45 minutes ».
+// devis, parlons-en lors d'un premier échange gratuit et sans engagement ».
 //
 // La garde centrale (`src/content/__tests__/prix-publics-masques.spec.ts`) verrouille
 // l'interrupteur et les jetons `{{price:…}}`. Celle-ci verrouille ce qui passe AUTOUR :
@@ -58,7 +58,7 @@ const tenant: ResolvedTenant = {
 
 /** La consigne que le chatbot et les rédacteurs doivent recevoir. */
 function porteLaConsigneSurDevis(prompt: string): boolean {
-  return /sur devis/i.test(prompt) && /rendez-vous gratuit de 45 minutes/i.test(prompt);
+  return /sur devis/i.test(prompt) && /premier échange gratuit et sans engagement/i.test(prompt);
 }
 
 describe("R7 — chatbot : prompt système", () => {
@@ -79,7 +79,7 @@ describe("R7 — chatbot : prompt système", () => {
       expect(prompt.match(JETON_AUTRE_OFFRE) ?? []).toEqual([]);
     });
 
-    it(`${nom} : impose « sur devis » et le rendez-vous gratuit de 45 minutes`, () => {
+    it(`${nom} : impose « sur devis » et le premier échange gratuit et sans engagement`, () => {
       expect(porteLaConsigneSurDevis(prompt)).toBe(true);
     });
   }

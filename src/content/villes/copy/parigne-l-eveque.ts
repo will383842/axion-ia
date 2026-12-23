@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
   pitchFr:
-    "Parigné-l'Évêque (72), commune sarthoise au sud du Mans, compte plus de 5 300 habitants. Environnement semi-rural attractif en périphérie de Le Mans Métropole, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles. Axion-IA y travaille avec les organisations du territoire.",
+    "Parigné-l'Évêque (72), commune sarthoise au sud du Mans, compte plus de 5 300 habitants. Environnement semi-rural attractif en périphérie de Le Mans Métropole, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Parigné-l'Évêque (72), commune sarthoise au sud du Mans, compte plus de 5 300 habitants. Environnement semi-rural attractif en périphérie de Le Mans Métropole, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles. Axion-IA y travaille avec les organisations du territoire.",
+    "Parigné-l'Évêque (72), commune sarthoise au sud du Mans, compte plus de 5 300 habitants. Environnement semi-rural attractif en périphérie de Le Mans Métropole, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parigné-l'Évêque (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles sud Le Mans, exploitations agricoles, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parigné-l'Évêque (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles sud Le Mans, exploitations agricoles, professions libérales et services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parigné-l'Évêque (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles sud Le Mans, exploitations agricoles, professions libérales et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Parigné-l'Évêque (72). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles sud Le Mans, exploitations agricoles, professions libérales et services de proximité.",
   seoHook: "massif bercé",
   ecosystemFr:
     "Parigné-l'Évêque est une commune périurbaine au sud de Le Mans Métropole (Sarthe). Cadre semi-rural avec zones d'activités, artisanat, agriculture et commerces. Accès rapide au pôle économique manceau (15 min). Forêt de Bercé à proximité, tourisme vert.",
@@ -48,8 +48,8 @@ export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Parigné-l'Évêque et au sud du Mans ?",
-      a: "Oui, Axion-IA intervient à Parigné-l'Évêque et dans tout le sud de Le Mans Métropole. Le Mans centre est à 15 min. Déplacements sur site inclus dans le périmètre agglo.",
+      q: "Axion-IA.com intervient-il à Parigné-l'Évêque et au sud du Mans ?",
+      a: "Oui, Axion-IA.com intervient à Parigné-l'Évêque et dans tout le sud de Le Mans Métropole.",
     },
     {
       q: "Quels services IA pour les TPE et PME de Parigné-l'Évêque ?",
@@ -61,11 +61,11 @@ export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Parigné-l'Évêque  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE et PME) et la complexité de vos processus métier.",
     },
     {
       q: "Comment se déroule une mission IA à Parigné-l'Évêque ?",
-      a: "Nos consultants interviennent depuis Le Mans (15 min). Déplacement sur site dans vos locaux professionnels, atelier ou exploitation. Gare TGV Le Mans à 20 min, Paris en 55 min TGV.",
+      a: "Nous intervenons partout en France. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation.",
     },
   ],
 };

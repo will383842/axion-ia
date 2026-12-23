@@ -1,9 +1,13 @@
+import { marqueInsecable } from "@/components/ui/marque-insecable";
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, Target, TrendingUp, ShieldCheck, Quote, Clock, Sparkles } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
@@ -14,6 +18,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { SectorHeroMedia } from "@/components/secteurs/SectorVisuals";
 import { CLIENT_SECTORS, getClientSector, type ClientSectorSlug } from "@/content/sectors";
+import { SECTEURS_SEO } from "@/content/sectors-seo";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import { SERVICE_DEFS } from "@/content/knowledge/services";
 import { cn } from "@/lib/utils";
@@ -31,12 +36,14 @@ import {
   buildProductMetadata,
   buildServiceJsonLd,
   buildItemListJsonLd,
-  buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
 } from "@/lib/seo";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { porteeSecteur } from "@/lib/reviews/portees";
 // Mapping slug SERVICE_DEFS (KB) → id de service SSOT (icône + couleur d'accent).
 const SECTOR_SVC_TO_SERVICE_ID: Record<string, ServiceId> = {
   audit: "audit",
@@ -56,7 +63,7 @@ const SSOT_SERVICE_ORDER: Record<ServiceId, number> = {
 
 // ============================================================================
 // Pilier /secteurs/[secteur] — refonte visuelle (2026-07-03). Déroule les 5
-// activités Axion-IA pour CE secteur, chacune contextualisée par la pain-matrix
+// activités Axion-IA.com pour CE secteur, chacune contextualisée par la pain-matrix
 // (douleur, bénéfice chiffré, avant/après, lexique métier). Contenu UNIQUE par
 // combo secteur×activité (hand-authored 50/50) → anti-doorway HCU.
 //
@@ -78,22 +85,38 @@ export function generateStaticParams(): Array<{ secteur: string }> {
   return CLIENT_SECTORS.map((s) => ({ secteur: s.slug }));
 }
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("secteur", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const sector = getClientSector(secteur);
   if (!sector) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaSecteur } = await import("../_v2027/meta-2027");
+    return avecApercu("secteur", await metaSecteur(sector.slug));
+  }
   const isFr = locale === "fr";
   const title = isFr
-    ? `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`
-    : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA`;
+    ? (SECTEURS_SEO[sector.slug]?.titreMeta ??
+      `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA.com`)
+    : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA.com`;
   return {
     ...(await buildProductMetadata({
       locale,
       path: `/secteurs/${sector.slug}`,
       title,
       description: isFr
-        ? `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`
+        ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
+          `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`)
         : `Artificial intelligence for ${sector.fullFr}: audit, training, implementation, 1-to-1 support and AI-augmented websites. Concrete use cases, quantified benefits and a sector roadmap.`,
     })),
     title: { absolute: title },
@@ -109,6 +132,11 @@ export default async function SecteurPilier({ params }: Props) {
 
   const sector = getClientSector(secteur);
   if (!sector) notFound();
+  // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsSecteur2027 } = await import("../_v2027/CorpsSecteur");
+    return <CorpsSecteur2027 slug={sector.slug} />;
+  }
   const slug = sector.slug as ClientSectorSlug;
 
   // Les 5 activités contextualisées par la pain-matrix pour ce secteur.
@@ -141,23 +169,16 @@ export default async function SecteurPilier({ params }: Props) {
     { href: `/secteurs/${sector.slug}`, label: sector.labelFr },
   ];
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-      { name: sector.labelFr, href: `/secteurs/${sector.slug}` },
-    ],
-  });
-
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
     path: `/secteurs/${sector.slug}`,
     name: isFr
-      ? `Intelligence artificielle pour ${sector.labelFr}`
+      ? (SECTEURS_SEO[sector.slug]?.titreMeta?.replace(/ · Axion-IA\.com$/, "") ??
+        `Intelligence artificielle pour ${sector.labelFr}`)
       : `Artificial intelligence for ${sector.labelFr}`,
     description: isFr
-      ? `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`
+      ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
+        `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`)
       : `AI solutions for ${sector.fullFr}: audit, training, implementation, 1-to-1, AI-augmented websites.`,
     serviceType: `AI consulting for ${sector.labelFr}`,
   });
@@ -169,7 +190,9 @@ export default async function SecteurPilier({ params }: Props) {
     items: activities.map((a, idx) => ({
       position: idx + 1,
       name: `${a.svc.labelFr} · ${sector.labelFr}`,
-      url: `${SITE_URL}/${loc}/secteurs/${sector.slug}/${a.svc.slug}`,
+      // Les croisées /secteurs/<secteur>/<prestation> sont en 301 vers ce pilier (2026-12-02) :
+      // l'ItemList pointe la page de la prestation.
+      url: `${SITE_URL}/${loc}${a.svc.pageHref}`,
       description: a.pain!.benefitMeasured,
     })),
   });
@@ -213,8 +236,9 @@ export default async function SecteurPilier({ params }: Props) {
 
   return (
     <>
-      <Container className="border-border border-b py-3">
+      <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
+        <DateMiseAJour iso={dateRoute(`/secteurs/${sector.slug}`)} locale={locale} />
       </Container>
 
       {/* HÉRO illustré — emblème sectoriel à droite du h1 */}
@@ -224,13 +248,15 @@ export default async function SecteurPilier({ params }: Props) {
         eyebrow={`${sector.emoji} ${isFr ? "Secteur" : "Sector"} · ${sector.labelFr}`}
         title={
           isFr
-            ? `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`
+            ? (SECTEURS_SEO[sector.slug]?.h1 ??
+              `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`)
             : `AI for ${sector.labelFr}, without jargon or empty promises.`
         }
         description={
           isFr
-            ? `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`
-            : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA saves you time and money — each with a concrete, quantified gain.`
+            ? (SECTEURS_SEO[sector.slug]?.reponseDirecte ??
+              `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA.com vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`)
+            : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA.com saves you time and money — each with a concrete, quantified gain.`
         }
         media={
           heroImage ? (
@@ -247,6 +273,7 @@ export default async function SecteurPilier({ params }: Props) {
       >
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >
@@ -326,15 +353,6 @@ export default async function SecteurPilier({ params }: Props) {
                 </div>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <Link
-                    href={`/${loc}/secteurs/${sector.slug}/${svc.slug}`}
-                    className={cn(
-                      "text-sm font-semibold underline-offset-4 hover:underline",
-                      a.text,
-                    )}
-                  >
-                    {isFr ? "Voir le cas d'usage →" : "See the use case →"}
-                  </Link>
-                  <Link
                     href={`/${loc}${svc.pageHref}`}
                     className="text-fg-soft text-sm underline-offset-4 hover:underline"
                   >
@@ -370,7 +388,7 @@ export default async function SecteurPilier({ params }: Props) {
             <div className="border-terracotta/30 bg-halo-warm rounded-2xl border p-6">
               <p className="text-terracotta mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {isFr ? "Avec Axion-IA" : "With Axion-IA"}
+                {isFr ? "Avec Axion-IA.com" : "With Axion-IA.com"}
               </p>
               <p className="text-fg leading-relaxed">{flagship.pain!.afterScenario}</p>
             </div>
@@ -426,15 +444,16 @@ export default async function SecteurPilier({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed">
                 {isFr
-                  ? `Avec Williams et son équipe, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
-                  : `With Williams and his team, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
+                  ? `Avec Williams, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
+                  : `With Williams, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
               </p>
               <p className="mt-6">
                 <Link
+                  prefetch={false}
                   href={`/${loc}/appel`}
                   className="text-terracotta hover:text-terracotta-deep inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
                 >
-                  {isFr ? "Réserver un Diagnostic IA" : "Book a scoping call"}
+                  {isFr ? "Réserver un échange" : "Book a scoping call"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </p>
@@ -458,7 +477,7 @@ export default async function SecteurPilier({ params }: Props) {
                   <div className="mt-4 text-center">
                     <p className="text-fg text-lg font-semibold">{FOUNDER.displayName}</p>
                     <p className="text-fg-muted text-sm">
-                      {isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn}
+                      {marqueInsecable(isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn)}
                     </p>
                   </div>
                 </div>
@@ -467,6 +486,9 @@ export default async function SecteurPilier({ params }: Props) {
           </div>
         </Container>
       </section>
+
+      {/* Infographies reçues pour ce secteur — après « Qui vous accompagne », avant la FAQ. */}
+      <InfographiesDeLaPage chemin={`/fr/secteurs/${secteur}`} locale={loc} />
 
       {/* OBJECTIONS — FAQ sectorielle (Speakable via data-faq-q/a) */}
       {faqItems.length > 0 ? (
@@ -498,12 +520,13 @@ export default async function SecteurPilier({ params }: Props) {
         title={isFr ? "Par où commencer ?" : "Where to start?"}
         description={
           isFr
-            ? "Le plus simple : un Diagnostic IA de 45 minutes. On regarde votre contexte, on identifie le gisement de temps le plus rapide à récupérer, et on vous dit honnêtement par quelle activité commencer."
+            ? "Le plus simple : un échange gratuit et sans engagement. On regarde votre contexte, on identifie le gisement de temps le plus rapide à récupérer, et on vous dit honnêtement par quelle activité commencer."
             : "The simplest: a scoping call. We look at your context, identify the fastest time saving, and honestly tell you which activity to start with."
         }
       >
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >
@@ -518,6 +541,8 @@ export default async function SecteurPilier({ params }: Props) {
         </div>
       </Section>
 
+      <BlocAvis portee={porteeSecteur(sector.slug)} />
+
       <StickyMobileCta
         href="/appel"
         label={isFr ? "Réserver un appel" : "Book a call"}
@@ -525,7 +550,6 @@ export default async function SecteurPilier({ params }: Props) {
         threshold={500}
       />
 
-      <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
       {sectorImagesJsonLd ? <JsonLd data={sectorImagesJsonLd} /> : null}
       <JsonLd data={itemListJsonLd} scriptId="jsonld-secteur-itemlist" />

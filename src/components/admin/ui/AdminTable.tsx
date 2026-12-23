@@ -16,6 +16,8 @@ export interface AdminTableColumn<T> {
   /** Identifiant unique de la colonne (utilisé pour aria-sort + sort URL). */
   key: string;
   header: string;
+  /** L'en-tête se lit au lecteur d'écran seulement (colonne de cases à cocher). */
+  headerSrOnly?: boolean;
   /** Rendu de la cellule pour une ligne donnée. */
   cell: (row: T) => React.ReactNode;
   /** Active le tri (consumer doit gérer le sort via searchParams). */
@@ -144,7 +146,7 @@ export function AdminTable<T>({
                     col.hiddenBelow ? HIDDEN_CLASS[col.hiddenBelow] : "",
                   )}
                 >
-                  {col.header}
+                  {col.headerSrOnly ? <span className="sr-only">{col.header}</span> : col.header}
                 </th>
               );
             })}

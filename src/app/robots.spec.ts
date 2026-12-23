@@ -93,6 +93,11 @@ describe("robots.txt — canaux d'ingestion publiés", () => {
   it("conserve /api/og — son oubli casse TOUS les aperçus sociaux", () => {
     expect(permissions("*")).toContain("/api/og");
     expect(permissions("*")).toContain("/api/avis/photo");
+    expect(permissions("*")).toContain("/api/equipe/photo/");
+  });
+
+  it("n'ouvre pas tout /api/equipe", () => {
+    expect(permissions("*")).not.toContain("/api/equipe/");
   });
 
   it("conserve /_next/image et /_next/static", () => {
@@ -215,5 +220,86 @@ describe("robots.txt — piège à robots /appel (548 580 requêtes IA en 7 jour
     ]) {
       expect(autorise(url), `${url} doit rester crawlable`).toBe(true);
     }
+  });
+});
+
+describe("robots.txt — H1 : requêtes ?_rsc= (bloquant)", () => {
+  it("laisse /fr/appel et ses variantes ?depuis= explorables (maillage vers la conversion)", () => {
+    for (const url of ["/fr/appel", "/fr/appel?depuis=pied", "/fr/appel?depuis=entete"]) {
+      expect(autorise(url), `${url} doit rester autorisée`).toBe(true);
+    }
+  });
+
+  it("interdit les requêtes ?_rsc= et &_rsc=", () => {
+    for (const url of ["/fr?_rsc=x", "/fr/blog?_rsc=x", "/fr/x?a=1&_rsc=y"]) {
+      expect(autorise(url), `${url} doit être interdit`).toBe(false);
+    }
+  });
+
+  it("n'interdit aucune page du plan du site (échantillon représentatif)", () => {
+    for (const url of [
+      "/fr",
+      "/fr/",
+      "/fr/a-propos",
+      "/fr/formations",
+      "/fr/blog",
+      "/fr/blog/un-article",
+      "/fr/actualites",
+      "/fr/guides",
+      "/fr/cas-concrets",
+      "/fr/centre-aide",
+      "/fr/faq",
+      "/fr/ressources",
+      "/fr/galerie",
+      "/fr/implantations",
+      "/fr/implantations/guadeloupe",
+      "/fr/observatoire-ia",
+      "/fr/appel",
+      "/fr/appel/formateur",
+      "/fr/contact",
+      "/fr/mentions-legales",
+      "/en/about",
+      "/llms.txt",
+      "/sitemap-index.xml",
+      "/api/markdown/blog/un-article",
+    ]) {
+      expect(autorise(url), `${url} doit rester autorisée`).toBe(true);
+    }
+  });
+});
+
+describe("robots.txt — images d'épingle (/image-bank/)", () => {
+  const CHEMIN =
+    "/image-bank/3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b/ia-btp-chiffrage-chantier-md.webp";
+
+  // Un `Disallow` ferme ce chemin s'il en est un préfixe, ou s'il porte un joker qui le couvre.
+  function ferme(motif: string): boolean {
+    if (motif === "") return false;
+    const re = new RegExp("^" + motif.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*"));
+    return re.test(CHEMIN);
+  }
+
+  it("le groupe * n'interdit pas /image-bank/ (Google Images)", () => {
+    expect(interdictions("*").filter(ferme)).toEqual([]);
+  });
+  it("aucun robot d'IA n'a de règle propre qui le ferme : ils héritent de *", () => {
+    for (const agent of AGENTS_IA) {
+      expect(
+        REGLES.find((r) => r.userAgent === agent),
+        agent,
+      ).toBeUndefined();
+    }
+    expect(interdictions("*").some(ferme)).toBe(false);
+  });
+  it("ni Googlebot-Image ni un autre robot d'image nommé n'est bloqué", () => {
+    expect(AGENTS_BLOQUES.some((a) => a.toLowerCase().includes("image"))).toBe(false);
+    for (const a of agentsNommes()) {
+      if (/image/i.test(a)) expect(interdictions(a).filter(ferme), a).toEqual([]);
+    }
+  });
+  it("le témoin détecte une fermeture (garde du test)", () => {
+    expect(ferme("/image-bank/")).toBe(true);
+    expect(ferme("/*/image-bank")).toBe(false);
+    expect(ferme("/api/")).toBe(false);
   });
 });

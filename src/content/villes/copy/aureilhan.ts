@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUREILHAN_COPY: VilleCopy = {
   pitchFr:
-    "Aureilhan (65), commune de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zone commerciale et industrielle dynamique, accès Pyrénées. Tissu PME industrielles, TPE artisans, commerces zone commerciale, restauration, professions libérales et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aureilhan (65), commune de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zone commerciale et industrielle dynamique, accès Pyrénées. Tissu PME industrielles, TPE artisans, commerces zone commerciale, restauration, professions libérales et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Aureilhan (65), commune de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zone commerciale et industrielle dynamique, accès Pyrénées. Tissu PME industrielles, TPE artisans, commerces zone commerciale, restauration, professions libérales et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aureilhan (65), commune de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zone commerciale et industrielle dynamique, accès Pyrénées. Tissu PME industrielles, TPE artisans, commerces zone commerciale, restauration, professions libérales et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aureilhan (65). Nous accompagnons tous types d'activités : PME industrielles et logistiques, TPE artisans, enseignes de la zone commerciale, restaurateurs, indépendants, professions libérales et services de l'agglomération tarbaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aureilhan (65). Nous accompagnons tous types d'activités : PME industrielles et logistiques, TPE artisans, enseignes de la zone commerciale, restaurateurs, indépendants, professions libérales et services de l'agglomération tarbaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aureilhan (65). Nous accompagnons tous types d'activités : PME industrielles et logistiques, TPE artisans, enseignes de la zone commerciale, restaurateurs, indépendants, professions libérales et services de l'agglomération tarbaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aureilhan (65). Nous accompagnons tous types d'activités : PME industrielles et logistiques, TPE artisans, enseignes de la zone commerciale, restaurateurs, indépendants, professions libérales et services de l'agglomération tarbaise.",
   seoHook: "industrie mécanique & commerce zone",
   ecosystemFr:
     "Aureilhan est une commune de l'agglomération de Tarbes, caractérisée par une zone commerciale et industrielle dynamique. Bassin d'emploi diversifié : PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, enseignes commerciales, restauration, professions libérales. Porte d'entrée vers les stations pyrénéennes.",
@@ -48,8 +48,8 @@ export const AUREILHAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aureilhan et agglomération Tarbes ?",
-      a: "Oui, Axion-IA intervient à Aureilhan et toute l'agglomération de Tarbes (Séméac, Bordères-sur-l'Échez, Laloubère, Ibos, Odos). Couverture étendue au bassin tarbais et piémont pyrénéen.",
+      q: "Axion-IA.com intervient-il à Aureilhan et agglomération Tarbes ?",
+      a: "Oui, Axion-IA.com intervient à Aureilhan et toute l'agglomération de Tarbes (Séméac, Bordères-sur-l'Échez, Laloubère, Ibos, Odos). Couverture étendue au bassin tarbais et piémont pyrénéen.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et logistiques ?",
@@ -65,7 +65,7 @@ export const AUREILHAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Aureilhan ?",
-      a: "Aureilhan est à 5 min de Tarbes centre et 15 min de l'aéroport Tarbes-Lourdes. Gare SNCF Tarbes à 8 min. Nos consultants interviennent sur site.",
+      a: "Nos consultants interviennent sur site.",
     },
   ],
 };

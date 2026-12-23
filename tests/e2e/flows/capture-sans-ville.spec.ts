@@ -26,23 +26,12 @@ test.describe("@capture le mini formulaire du tunnel", () => {
   // Sous `next dev`, la route se compile au premier appel.
   test.setTimeout(240_000);
 
-  test("demande TROIS champs, et pas la ville", async ({ page }) => {
+  test("la landing ne rend plus aucun formulaire court (fiche L5)", async ({ page }) => {
     await page.goto("/fr/apporteur-affaires", { timeout: 180_000 });
-
-    // Les trois champs porteurs : sans eux, on ne peut ni rappeler ni écrire.
-    for (const champ of ["prenom", "telephone", "email"]) {
-      await expect(page.locator(`[name="${champ}"]`), `champ ${champ}`).toBeVisible();
+    for (const champ of ["prenom", "telephone", "email", "ville", "consent"]) {
+      await expect(page.locator(`[name="${champ}"]`), `champ ${champ}`).toHaveCount(0);
     }
-    // Et le consentement, sans lequel aucune preuve d'opt-in n'existe.
-    await expect(page.locator('[name="consent"]')).toBeVisible();
-
-    // ⛔ La ville N'EST PLUS demandée ici. La page promet « ta ville n'a aucune
-    // importance » ; l'exiger à l'écran la contredisait, et chaque champ de
-    // l'étape de capture se paie en abandons — là où la perte est TOTALE.
-    await expect(
-      page.locator('[name="ville"]'),
-      "la ville ne doit pas être demandée à la capture : elle est demandée au DOSSIER",
-    ).toHaveCount(0);
+    await expect(page.locator('a[href^="/fr/appel/apporteur"]').first()).toBeVisible();
   });
 
   test("la page continue de promettre que la ville n'a pas d'importance", async ({ page }) => {
@@ -51,21 +40,6 @@ test.describe("@capture le mini formulaire du tunnel", () => {
     await page.goto("/fr/apporteur-affaires", { timeout: 180_000 });
     const html = (await page.content()).toLowerCase();
     expect(html).toContain("partout en france");
-  });
-
-  test("la soumission part sans ville et mène à la page merci", async ({ page }) => {
-    // 🔑 L'assertion qui compte vraiment : retirer un champ du RENDU ne sert à
-    // rien si le SCHÉMA serveur l'exige encore — le formulaire refuserait sans
-    // rien afficher, et l'abandon serait total et silencieux.
-    const email = `recette-sans-ville-${Date.now()}@exemple-test.invalid`;
-    await page.goto("/fr/apporteur-affaires", { timeout: 180_000 });
-    await page.locator('[name="prenom"]').fill("Recette");
-    await page.locator('[name="email"]').fill(email);
-    await page.locator('[name="telephone"]').fill("0612345678");
-    await page.locator('[name="consent"]').check();
-    await page.locator('[data-cta="facebook-lead-submit"]').click();
-
-    await page.waitForURL(/\/apporteur-affaires\/merci/, { timeout: 120_000 });
   });
 });
 

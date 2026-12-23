@@ -88,6 +88,7 @@
 
 import { CALENDLY_API_BASE } from "./api";
 import { canalDuRendezVous } from "./canal";
+import { lireInterdiction } from "./emails-bloques";
 
 /**
  * Le format demandé, tel que la page le propose.
@@ -171,6 +172,8 @@ export type ResultatReservation =
     }
   /** Ni jeton ni configuration : le module est inerte, comme le reste. */
   | { readonly ok: false; readonly raison: "non_configure" }
+  /** Adresse interdite de réservation : aucun appel Calendly n'a été fait. */
+  | { readonly ok: false; readonly raison: "email_bloque" }
   /**
    * 🔴 LE JETON N'A PAS LE DROIT D'ÉCRIRE.
    *
@@ -211,6 +214,14 @@ export interface DemandeReservation {
   readonly reponses?: ReadonlyArray<{ question: string; reponse: string; position: number }>;
   /** Invités supplémentaires — Calendly en accepte dix au plus. */
   readonly invites?: readonly string[];
+  /**
+   * Champs du contrat du formulaire (16/12/2026). VALIDÉS, portés par la demande et ÉCRITS après la
+   * réservation (`demande-ecriture.ts`, table `rendez_vous_demandes`, chiffrés). Ils ne partent pas
+   * chez Calendly : l'event-type n'a pas de question correspondante.
+   */
+  readonly entreprise?: string;
+  readonly unMot?: string;
+  readonly porte?: "rendez-vous" | "demande-diagnostic";
   readonly utmSource?: string | null;
   readonly utmMedium?: string | null;
   readonly utmCampaign?: string | null;
@@ -394,6 +405,10 @@ export function lieuConforme(format: FormatDemande, lieuRendu: unknown): boolean
  * pouvoir répondre à chacune sans avoir à intercepter.
  */
 export async function reserverCreneau(d: DemandeReservation): Promise<ResultatReservation> {
+  // Une seule porte pour tous les chemins de création (formulaire, report) :
+  // une adresse interdite ne produit AUCUN appel Calendly.
+  if ((await lireInterdiction(d.email)).interdit) return { ok: false, raison: "email_bloque" };
+
   const token = process.env.CALENDLY_API_TOKEN?.trim();
   if (!token) return { ok: false, raison: "non_configure" };
 

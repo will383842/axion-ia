@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const POITIERS_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Poitiers — services, tertiaire, assurance, numérique et tourisme dans le sillage du Futuroscope et de l'une des plus anciennes universités de France. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les entreprises de Poitiers — services, tertiaire, assurance, numérique et tourisme dans le sillage du Futuroscope et de l'une des plus anciennes universités de France. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Poitiers — services, tertiaire, assurance, numérique et tourisme dans le sillage du Futuroscope et de l'une des plus anciennes universités de France. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les entreprises de Poitiers — services, tertiaire, assurance, numérique et tourisme dans le sillage du Futuroscope et de l'une des plus anciennes universités de France. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Poitiers, ville universitaire de la Vienne marquée par le Futuroscope, son patrimoine roman et un fort pôle tertiaire et d'assurance (MAAF, MACIF à proximité). Nous nous déplaçons sur site auprès des entreprises de services, du numérique et du tourisme pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui accompagne en priorité les TPE puis les PME de Poitiers, ville universitaire de la Vienne marquée par le Futuroscope, son patrimoine roman et un fort pôle tertiaire et d'assurance (MAAF, MACIF à proximité). Nous nous déplaçons sur site auprès des entreprises de services, du numérique et du tourisme pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni dépendance à un éditeur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Poitiers, ville universitaire de la Vienne marquée par le Futuroscope, son patrimoine roman et un fort pôle tertiaire et d'assurance (MAAF, MACIF à proximité). Nous nous déplaçons sur site auprès des entreprises de services, du numérique et du tourisme pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui accompagne en priorité les TPE puis les PME de Poitiers, ville universitaire de la Vienne marquée par le Futuroscope, son patrimoine roman et un fort pôle tertiaire et d'assurance (MAAF, MACIF à proximité). Nous nous déplaçons sur site auprès des entreprises de services, du numérique et du tourisme pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni dépendance à un éditeur.",
   seoHook: "assurance, numérique & tourisme",
   ecosystemFr:
-    "Poitiers conjugue une université parmi les plus anciennes de France, un riche patrimoine roman et la locomotive touristique du Futuroscope, qui irrigue tout un écosystème de loisirs et de numérique. La ville est un pôle tertiaire reconnu, au cœur d'un bassin d'assurances et de mutuelles (MAAF, MACIF à proximité immédiate) qui structure l'emploi de services. Pour ces TPE et PME de services, de tourisme et de numérique, l'IA bien dosée allège la relation client, la gestion de dossiers et la production de contenu sans alourdir des organisations agiles.",
+    "Poitiers conjugue une université parmi les plus anciennes de France, un riche patrimoine roman et la locomotive touristique du Futuroscope, qui irrigue tout un écosystème de loisirs et de numérique. La ville est un pôle tertiaire reconnu, au cœur d'un bassin d'assurances et de mutuelles (MAAF, MACIF à proximité immédiate) qui structure l'emploi de services. Pour ces entreprises de services, de tourisme et de numérique, l'IA bien dosée allège la relation client, la gestion de dossiers et la production de contenu sans alourdir des organisations agiles.",
   ecosystemEn:
-    "Poitiers conjugue une université parmi les plus anciennes de France, un riche patrimoine roman et la locomotive touristique du Futuroscope, qui irrigue tout un écosystème de loisirs et de numérique. La ville est un pôle tertiaire reconnu, au cœur d'un bassin d'assurances et de mutuelles (MAAF, MACIF à proximité immédiate) qui structure l'emploi de services. Pour ces TPE et PME de services, de tourisme et de numérique, l'IA bien dosée allège la relation client, la gestion de dossiers et la production de contenu sans alourdir des organisations agiles.",
+    "Poitiers conjugue une université parmi les plus anciennes de France, un riche patrimoine roman et la locomotive touristique du Futuroscope, qui irrigue tout un écosystème de loisirs et de numérique. La ville est un pôle tertiaire reconnu, au cœur d'un bassin d'assurances et de mutuelles (MAAF, MACIF à proximité immédiate) qui structure l'emploi de services. Pour ces entreprises de services, de tourisme et de numérique, l'IA bien dosée allège la relation client, la gestion de dossiers et la production de contenu sans alourdir des organisations agiles.",
   distancesFr:
     "Poitiers est reliée par sa gare LGV au cœur de ville, qui place Paris à environ 1h20 et Bordeaux à 1h. L'autoroute A10 traverse le département et l'aéroport de Poitiers-Biard dessert quelques liaisons régionales. Le Futuroscope, au nord de la ville, concentre un pôle d'activités numériques et touristiques. Nos experts se déplacent sur site dans toute la Vienne.",
   distancesEn:
@@ -34,16 +34,16 @@ export const POITIERS_COPY: VilleCopy = {
       en: "Auditer à Poitiers les processus d'une PME de services, d'assurance ou du numérique — cartographie des tâches automatisables et feuille de route IA priorisée par retour réel.",
     },
     interventions: {
-      fr: "Intervenir sur site à Poitiers pour automatiser la gestion de dossiers, la relation client et la production de contenu des TPE/PME, sans alourdir le quotidien des équipes.",
-      en: "Intervenir sur site à Poitiers pour automatiser la gestion de dossiers, la relation client et la production de contenu des TPE/PME, sans alourdir le quotidien des équipes.",
+      fr: "Intervenir sur site à Poitiers pour automatiser la gestion de dossiers, la relation client et la production de contenu des entreprises, sans alourdir le quotidien des équipes.",
+      en: "Intervenir sur site à Poitiers pour automatiser la gestion de dossiers, la relation client et la production de contenu des entreprises, sans alourdir le quotidien des équipes.",
     },
     implementation: {
       fr: "Implémenter à Poitiers des outils IA durables et documentés — assistants de traitement de dossiers et de support client conçus pour rester maîtrisés en interne après notre départ.",
       en: "Implémenter à Poitiers des outils IA durables et documentés — assistants de traitement de dossiers et de support client conçus pour rester maîtrisés en interne après notre départ.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME poitevines pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME poitevines pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      fr: "Accompagner en un-à-un les dirigeants d'entreprises poitevines pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      en: "Accompagner en un-à-un les dirigeants d'entreprises poitevines pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
     },
     sitesWeb: {
       fr: "Concevoir à Poitiers un site ou une plateforme web augmentée par l'IA pour une PME de services ou du tourisme — réservation, support client et contenu enrichis intelligemment.",
@@ -53,7 +53,7 @@ export const POITIERS_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Poitiers se déroulent sur site, dans vos locaux du centre roman, du Téléport au Futuroscope ou d'une commune de la Vienne. Le principe est simple : vos collaborateurs ne repartent pas avec un classeur de slides, mais avec des outils IA installés et configurés sur leur poste, prêts pour leur travail réel dès le lendemain matin. Nous calibrons chaque session sur votre métier — assurance, services tertiaires, numérique, tourisme, relation client externalisée — et sur vos vrais documents. Les formats vont de la Formation 4 heures à la formation de deux jours, en passant par un cadrage Dirigeant en huis-clos pour les comités de direction poitevins.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Poitiers se déroulent sur site, dans vos locaux du centre roman, du Téléport au Futuroscope ou d'une commune de la Vienne. Le principe est simple : vos collaborateurs ne repartent pas avec un classeur de slides, mais avec des outils IA installés et configurés sur leur poste, prêts pour leur travail réel dès le lendemain matin. Nous calibrons chaque session sur votre métier — assurance, services tertiaires, numérique, tourisme, relation client externalisée — et sur vos vrais documents. Les formats vont de la Formation 4 heures à la formation de deux jours, en passant par un cadrage Dirigeant en huis-clos pour les comités de direction poitevins.",
         whyHere: [
           "Poitiers concentre la première filière française de relation client externalisée sur le Téléport du Futuroscope (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) : des sessions calibrées sur la rédaction de réponses, la qualification de demandes et la synthèse de dossiers parlent directement à ces équipes.",
           "Le bassin d'assurance et de mutuelles (MAAF, MACIF à proximité immédiate) et le fort pôle tertiaire de la Vienne génèrent un quotidien de gestion de dossiers, de courriers et de comptes rendus où l'IA bien dosée fait gagner du temps sans bouleverser l'organisation.",
@@ -117,7 +117,7 @@ export const POITIERS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Poitiers ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Poitiers ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée. Les formations générale, par métier ou par secteur se déroulent sur une ou deux journées consécutives, et le format Dirigeant sur une journée. Pour un programme multi-formats, le rythme est défini ensemble lors du cadrage.",
           },
           {
@@ -126,7 +126,7 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des assistants IA grand public choisis selon le profil de chacun. Aucun enfermement chez Axion-IA : vous gardez la main sur vos comptes, vos données et vos paramètres après notre départ.",
+            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des assistants IA grand public choisis selon le profil de chacun. Aucun enfermement chez Axion-IA.com : vous gardez la main sur vos comptes, vos données et vos paramètres après notre départ.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur, par exemple l'assurance ou la relation client ?",
@@ -137,15 +137,15 @@ export const POITIERS_COPY: VilleCopy = {
             a: "Nos interventions sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation. La Formation 4 heures est affichée à {{price:intervention-4h|flat}} ; les autres formats sont chiffrés selon la durée et l'effectif.",
           },
           {
-            q: "Vous déplacez-vous dans toute la Vienne ?",
-            a: "Oui. Nos consultants interviennent sur site à Poitiers, au Téléport et au parc du Futuroscope, à Saint-Benoît et dans l'ensemble des communes de la Vienne, accessibles par l'A10. La formation se tient dans vos locaux, sur vos postes, dans votre environnement de travail réel.",
+            q: "Intervenez-vous dans toute la Vienne ?",
+            a: "Oui. Nos consultants interviennent sur site à Poitiers, au Téléport et au parc du Futuroscope, à Saint-Benoît et dans l'ensemble des communes de la Vienne. La formation se tient dans vos locaux, sur vos postes, dans votre environnement de travail réel.",
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. Les outils sont opérationnels le soir même. Tarifs publics — Formation 4 heures à {{price:intervention-4h|flat}}, autres formats sur devis HT selon durée et effectif — sans abonnement caché ni dépendance à un éditeur. Vocabulaire et démos ajustés à votre secteur poitevin, jamais une session générique recyclée.",
+          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. Les outils sont opérationnels le soir même. Tarifs publics — Formation 4 heures à {{price:intervention-4h|flat}}, autres formats sur devis HT selon durée et effectif — sans frais cachés ni dépendance à un éditeur. Vocabulaire et démos ajustés à votre secteur poitevin, jamais une session générique recyclée.",
       },
       en: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Poitiers se déroulent sur site, dans vos locaux du centre roman, du Téléport au Futuroscope ou d'une commune de la Vienne. Le principe est simple : vos collaborateurs ne repartent pas avec un classeur de slides, mais avec des outils IA installés et configurés sur leur poste, prêts pour leur travail réel dès le lendemain matin. Nous calibrons chaque session sur votre métier — assurance, services tertiaires, numérique, tourisme, relation client externalisée — et sur vos vrais documents. Les formats vont de la Formation 4 heures à la formation de deux jours, en passant par un cadrage Dirigeant en huis-clos pour les comités de direction poitevins.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Poitiers se déroulent sur site, dans vos locaux du centre roman, du Téléport au Futuroscope ou d'une commune de la Vienne. Le principe est simple : vos collaborateurs ne repartent pas avec un classeur de slides, mais avec des outils IA installés et configurés sur leur poste, prêts pour leur travail réel dès le lendemain matin. Nous calibrons chaque session sur votre métier — assurance, services tertiaires, numérique, tourisme, relation client externalisée — et sur vos vrais documents. Les formats vont de la Formation 4 heures à la formation de deux jours, en passant par un cadrage Dirigeant en huis-clos pour les comités de direction poitevins.",
         whyHere: [
           "Poitiers concentre la première filière française de relation client externalisée sur le Téléport du Futuroscope (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) : des sessions calibrées sur la rédaction de réponses, la qualification de demandes et la synthèse de dossiers parlent directement à ces équipes.",
           "Le bassin d'assurance et de mutuelles (MAAF, MACIF à proximité immédiate) et le fort pôle tertiaire de la Vienne génèrent un quotidien de gestion de dossiers, de courriers et de comptes rendus où l'IA bien dosée fait gagner du temps sans bouleverser l'organisation.",
@@ -209,7 +209,7 @@ export const POITIERS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Poitiers ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Poitiers ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée. Les formations générale, par métier ou par secteur se déroulent sur une ou deux journées consécutives, et le format Dirigeant sur une journée. Pour un programme multi-formats, le rythme est défini ensemble lors du cadrage.",
           },
           {
@@ -218,7 +218,7 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des assistants IA grand public choisis selon le profil de chacun. Aucun enfermement chez Axion-IA : vous gardez la main sur vos comptes, vos données et vos paramètres après notre départ.",
+            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des assistants IA grand public choisis selon le profil de chacun. Aucun enfermement chez Axion-IA.com : vous gardez la main sur vos comptes, vos données et vos paramètres après notre départ.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur, par exemple l'assurance ou la relation client ?",
@@ -229,17 +229,17 @@ export const POITIERS_COPY: VilleCopy = {
             a: "Nos interventions sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation. La Formation 4 heures est affichée à {{price:intervention-4h|flat}} ; les autres formats sont chiffrés selon la durée et l'effectif.",
           },
           {
-            q: "Vous déplacez-vous dans toute la Vienne ?",
-            a: "Oui. Nos consultants interviennent sur site à Poitiers, au Téléport et au parc du Futuroscope, à Saint-Benoît et dans l'ensemble des communes de la Vienne, accessibles par l'A10. La formation se tient dans vos locaux, sur vos postes, dans votre environnement de travail réel.",
+            q: "Intervenez-vous dans toute la Vienne ?",
+            a: "Oui. Nos consultants interviennent sur site à Poitiers, au Téléport et au parc du Futuroscope, à Saint-Benoît et dans l'ensemble des communes de la Vienne. La formation se tient dans vos locaux, sur vos postes, dans votre environnement de travail réel.",
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. Les outils sont opérationnels le soir même. Tarifs publics — Formation 4 heures à {{price:intervention-4h|flat}}, autres formats sur devis HT selon durée et effectif — sans abonnement caché ni dépendance à un éditeur. Vocabulaire et démos ajustés à votre secteur poitevin, jamais une session générique recyclée.",
+          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. Les outils sont opérationnels le soir même. Tarifs publics — Formation 4 heures à {{price:intervention-4h|flat}}, autres formats sur devis HT selon durée et effectif — sans frais cachés ni dépendance à un éditeur. Vocabulaire et démos ajustés à votre secteur poitevin, jamais une session générique recyclée.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "À Poitiers, le web augmenté par l'IA a un terrain naturel : le Technopôle du Futuroscope concentre la première filière française de relation client externalisée (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) sur les bâtiments @ du Téléport, aux côtés d'Eurofins Cerep en bioanalyse, de l'éditeur de jeux Libellud, de Novamex/L'Arbre Vert et d'un CHU de près de 7 500 personnes. Axion-IA conçoit pour ces acteurs des sites et plateformes SaaS IA-native — chatbots RAG branchés sur vos bases de connaissance, déflexion de tickets, search sémantique, portails de réservation et d'edtech — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "À Poitiers, le web augmenté par l'IA a un terrain naturel : le Technopôle du Futuroscope concentre la première filière française de relation client externalisée (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) sur les bâtiments @ du Téléport, aux côtés d'Eurofins Cerep en bioanalyse, de l'éditeur de jeux Libellud, de Novamex/L'Arbre Vert et d'un CHU de près de 7 500 personnes. Axion-IA.com conçoit pour ces acteurs des sites et plateformes SaaS IA-native — chatbots RAG branchés sur vos bases de connaissance, déflexion de tickets, search sémantique, portails de réservation et d'edtech — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Poitiers est la capitale française des centres de contact : sur le Futuroscope, Armatis, Arvato, CCA International, Carglass, Chronopost et Groupama gèrent des millions d'interactions par an. Nous augmentons ces parcours web et SaaS par l'IA — chatbots RAG, suggestion de réponse agent, qualification automatique, FAQ dynamiques — pour déflechir les volumes simples sans casser la qualité de service.",
           "L'économie locale est tournée vers le tourisme et l'edtech : dans le sillage du parc du Futuroscope et de l'écosystème EdTech de la Technopole Grand Poitiers (projet Dem'UP, Université de Poitiers, CHU), nous bâtissons des plateformes de réservation, de billetterie et d'apprentissage en ligne où l'IA personnalise les recommandations et la recherche.",
@@ -318,14 +318,14 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai avez-vous un devis et comment êtes-vous hébergés ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes sont hébergés dans l'Union européenne, conformes au RGPD, avec un code et une stack qui restent votre propriété — pas de verrou éditeur ni d'abonnement caché.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes sont hébergés dans l'Union européenne, conformes au RGPD, avec un code et une stack qui restent votre propriété — pas de verrou éditeur ni de frais cachés.",
           },
         ],
         guarantees:
-          "Axion-IA livre des sites et plateformes SaaS dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis à partir de 24 à 48 h selon la complexité, tarifs publics sans abonnement caché ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
+          "Axion-IA.com livre des sites et plateformes SaaS dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis à partir de 24 à 48 h selon la complexité, tarifs publics sans frais cachés ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
       },
       en: {
-        hero: "In Poitiers, AI-augmented web has a natural home: the Futuroscope Technopole concentrates France's leading outsourced customer-relations industry (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) in the Téléport's \"@\" buildings, alongside Eurofins Cerep in bioanalysis, board-game publisher Libellud, Novamex/L'Arbre Vert and a university hospital of nearly 7,500 staff. Axion-IA builds AI-native sites and SaaS platforms for these players — RAG chatbots wired to your knowledge bases, ticket deflection, semantic search, booking and edtech portals — with code you control, EU/GDPR hosting, no vendor lock-in.",
+        hero: "In Poitiers, AI-augmented web has a natural home: the Futuroscope Technopole concentrates France's leading outsourced customer-relations industry (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) in the Téléport's \"@\" buildings, alongside Eurofins Cerep in bioanalysis, board-game publisher Libellud, Novamex/L'Arbre Vert and a university hospital of nearly 7,500 staff. Axion-IA.com builds AI-native sites and SaaS platforms for these players — RAG chatbots wired to your knowledge bases, ticket deflection, semantic search, booking and edtech portals — with code you control, EU/GDPR hosting, no vendor lock-in.",
         whyHere: [
           "Poitiers is France's contact-center capital: at the Futuroscope, Armatis, Arvato, CCA International, Carglass, Chronopost and Groupama handle millions of interactions a year. We augment these web and SaaS journeys with AI — RAG chatbots, agent reply suggestion, automatic qualification, dynamic FAQs — to deflect simple volume without breaking service quality.",
           "The local economy leans toward tourism and edtech: in the wake of the Futuroscope park and the Technopole Grand Poitiers EdTech ecosystem (Dem'UP project, University of Poitiers, CHU), we build booking, ticketing and e-learning platforms where AI personalizes recommendations and search.",
@@ -404,18 +404,18 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote, and where are you hosted?",
-            a: "A quote is delivered from 24 to 48 hours depending on project complexity. All our sites and platforms are hosted in the European Union, GDPR-compliant, with code and a stack that remain your property — no vendor lock-in or hidden subscription.",
+            a: "A quote is delivered from 24 to 48 hours depending on project complexity. All our sites and platforms are hosted in the European Union, GDPR-compliant, with code and a stack that remain your property — no vendor lock-in or hidden fees.",
           },
         ],
         guarantees:
-          "Axion-IA delivers sites and SaaS platforms you fully control: custom code, prompts and AI architecture are yours, taken over in-house or by any Nouvelle-Aquitaine integrator. EU hosting, GDPR-compliant by default, DPO on request. Quote delivered from 24 to 48 hours depending on complexity, public pricing with no hidden subscription or single-vendor dependency. We travel on site in Poitiers, at the Futuroscope and across the Vienne.",
+          "Axion-IA.com delivers sites and SaaS platforms you fully control: custom code, prompts and AI architecture are yours, taken over in-house or by any Nouvelle-Aquitaine integrator. EU hosting, GDPR-compliant by default, DPO on request. Quote delivered from 24 to 48 hours depending on complexity, public pricing with no hidden fees or single-vendor dependency. We travel on site in Poitiers, at the Futuroscope and across the Vienne.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il sur site à Poitiers ?",
+      q: "Intervenez-vous à Poitiers ?",
       a: "Oui. Nos experts IA seniors interviennent directement dans vos locaux à Poitiers et dans toute la Vienne, jusqu'au pôle du Futuroscope, pour observer vos processus réels avant toute recommandation.",
     },
     {
@@ -428,7 +428,7 @@ export const POITIERS_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs à l'avance ?",
-      a: "Oui. Axion-IA publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Poitiers avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni frais cachés. Vous connaissez le coût d'un audit ou d'une intervention à Poitiers avant de vous engager.",
     },
     {
       q: "Mes données sont-elles protégées et conformes au RGPD ?",

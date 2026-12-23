@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { partageCarte } from "@/lib/images/cartes";
+
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -17,7 +20,8 @@ import { AuditContactBand } from "@/components/services/audit/AuditContactBand";
 import { AuditAudience } from "@/components/services/audit/AuditAudience";
 import { AuditWhyChooseUs } from "@/components/services/audit/AuditWhyChooseUs";
 import { AuditRealisations } from "@/components/services/audit/AuditRealisations";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { AuditBenefits } from "@/components/services/audit/AuditBenefits";
 import { AuditProcessFlow } from "@/components/services/audit/AuditProcessFlow";
 import { ClientLogosMarqueeBand } from "@/components/services/audit/ClientLogosMarqueeBand";
@@ -58,11 +62,16 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit", locale)) {
+    const { metaAuditHub2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("audit", await metaAuditHub2027());
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const titleStr =
     loc === "fr"
-      ? "Audit IA PME et entreprise, plan d'action chiffré · Axion-IA"
-      : "Enterprise AI audit · costed action plan · Axion-IA";
+      ? "Audit IA PME : où gagner du temps avec l’IA · Axion-IA.com"
+      : "Enterprise AI audit · costed action plan · Axion-IA.com";
   return {
     ...(await buildProductMetadata({
       locale,
@@ -70,8 +79,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: titleStr,
       description:
         loc === "fr"
-          ? "Audit IA de votre PME ou entreprise : où l'IA vous fait gagner du temps, par quoi commencer, à quel coût. Point de départ : la Journée IA, partout en France."
+          ? "Audit IA de votre PME : où l’IA vous fait gagner du temps, par quoi commencer, à quel coût. Le point de départ : la Journée IA, dans vos locaux."
           : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
+      ...partageCarte("audit-ia", SITE_URL),
     })),
     title: { absolute: titleStr },
   };
@@ -81,6 +91,12 @@ export default async function AuditHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit", locale)) {
+    const { CorpsAuditHub2027 } = await import("./_v2027/Corps");
+    return <CorpsAuditHub2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -91,24 +107,26 @@ export default async function AuditHub({ params }: Props) {
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
     path: "/audit",
-    name: isFr ? "Audit IA en entreprise · Axion-IA" : "Enterprise AI audit · Axion-IA",
+    name: isFr ? "Audit IA en entreprise · Axion-IA.com" : "Enterprise AI audit · Axion-IA.com",
     description: isFr
-      ? "Audit IA en entreprise, partout en France. Point de départ recommandé : La Journée IA, dans vos locaux (audit de 2 à 4 h le matin, 4 h de formation l'après-midi, rapport complet sous 3 jours ouvrés). Au-delà, l'audit approfondi est un autre cadrage, sur devis écrit : cartographie détaillée, gains chiffrés, feuille de route."
-      : "The rigorous, complete and meticulous enterprise AI audit. 4 levels by company size (small business, SME, mid-cap, large enterprise). Detailed mapping, quantified ROI, actionable roadmap. Across France.",
+      ? `Audit IA en entreprise, partout en France. Point de départ recommandé : La Journée IA, dans vos locaux (audit le matin, 4 h de formation l'après-midi, rapport complet). Au-delà, l'audit approfondi est un autre cadrage, sur devis écrit : cartographie détaillée, gains chiffrés, feuille de route.`
+      : "The rigorous, complete and meticulous enterprise AI audit. 2 levels: targeted (one department) and strategic (several departments). Detailed mapping, quantified ROI, actionable roadmap. Across France.",
     serviceType: "AI audit",
   });
 
   // HowTo JSON-LD — Sprint AEO Phase 3 2026-05-28 (Will). Process en 3
-  // étapes pour réserver et dérouler un audit IA Axion-IA. Permet citation
+  // étapes pour réserver et dérouler un audit IA Axion-IA.com. Permet citation
   // par Perplexity / Claude.ai / Google AI Overviews sur requêtes « comment
   // faire un audit IA », « comment se passe un audit IA ».
   const auditHowToJsonLd = buildHowToJsonLd({
     locale: loc,
     path: "/audit",
-    name: isFr ? "Comment réserver un audit IA Axion-IA" : "How to book an Axion-IA AI audit",
+    name: isFr
+      ? "Comment réserver un audit IA Axion-IA.com"
+      : "How to book an Axion-IA.com AI audit",
     description: isFr
-      ? "3 étapes pour cadrer votre audit IA avec Axion-IA : du premier contact à La Journée IA, ou à un audit approfondi sur devis écrit."
-      : "3 steps to scope and run your strategic AI audit with Axion-IA — from first contact to final read-out with 6-12 month roadmap.",
+      ? "3 étapes pour cadrer votre audit IA avec Axion-IA.com : du premier contact à La Journée IA, ou à un audit approfondi sur devis écrit."
+      : "3 steps to scope and run your strategic AI audit with Axion-IA.com — from first contact to final read-out with 6-12 month roadmap.",
     steps: [
       {
         name: isFr ? "Décrivez votre contexte" : "Describe your context",
@@ -119,13 +137,13 @@ export default async function AuditHub({ params }: Props) {
       {
         name: isFr ? "Niveau d'audit calibré" : "Calibrated audit tier",
         text: isFr
-          ? "Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet sous 3 jours ouvrés. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit sous 48 h ouvrées."
-          : "We recommend the optimal AI audit tier based on your size: On-site audit (small business), Targeted (SME), Strategic SME or Strategic mid-cap. Transparent quote from 24-48 business hours depending on complexity.",
+          ? `Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit sous 48 h ouvrées.`
+          : "We recommend the right AI audit level for your scope: Targeted (one department) or Strategic (several departments). Transparent quote from 24-48 business hours depending on complexity.",
       },
       {
         name: isFr ? "Kick-off et restitution" : "Kick-off and read-out",
         text: isFr
-          ? "La Journée IA se déroule en une journée dans vos locaux, rapport complet sous 3 jours ouvrés. Un audit approfondi, lui, se conduit sur 2 à 6 semaines selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre."
+          ? `La Journée IA se déroule en une journée dans vos locaux, suivie de votre rapport complet. Un audit approfondi, lui, se conduit sur 2 à 6 semaines selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre.`
           : "Audit conducted over 2 to 6 weeks depending on chosen tier. Final read-out with AI mapping, quantified ROI per priority use case, and 6-12 month implementation roadmap.",
       },
     ],
@@ -139,11 +157,11 @@ export default async function AuditHub({ params }: Props) {
   const auditImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/audit" });
 
   // CollectionPage — porteur VALIDE du `speakable` (h1/h2 + réponses) + `primaryImageOfPage`.
-  // /audit est un hub 4 niveaux → CollectionPage.
+  // /audit est un hub des niveaux d'audit → CollectionPage.
   const auditPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: "/audit",
-    name: isFr ? "Audit IA en entreprise · Axion-IA" : "Enterprise AI audit · Axion-IA",
+    name: isFr ? "Audit IA en entreprise · Axion-IA.com" : "Enterprise AI audit · Axion-IA.com",
     description: isFr
       ? "Audit IA en entreprise partout en France : nous cartographions où l'IA vous fait gagner du temps et de l'argent. Point de départ recommandé : La Journée IA."
       : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
@@ -153,12 +171,12 @@ export default async function AuditHub({ params }: Props) {
       : {}),
   });
 
-  // ItemList JSON-LD — 4 tiers d'audit. AEO 2026 : LLMs énumèrent les niveaux
-  // d'audit quand quelqu'un demande « quels audits IA propose Axion-IA ? ».
+  // ItemList JSON-LD — niveaux d'audit. AEO 2026 : LLMs énumèrent les niveaux
+  // d'audit quand quelqu'un demande « quels audits IA propose Axion-IA.com ? ».
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/audit",
-    name: isFr ? "Niveaux d'audit IA Axion-IA" : "Axion-IA AI audit levels",
+    name: isFr ? "Niveaux d'audit IA Axion-IA.com" : "Axion-IA.com AI audit levels",
     items: AUDIT_TIERS_META.map((tier, idx) => ({
       position: idx + 1,
       name: isFr ? tier.labelFr : tier.labelEn,
@@ -202,7 +220,7 @@ export default async function AuditHub({ params }: Props) {
       <ServiceJourneyBand currentId="audit" isFr={isFr} />
 
       {/* POURQUOI UN AUDIT — « L'IA, tout le monde en parle. Nous, on la rend
-          rentable. » Contraste visuel (foncer ❌ vs méthode Axion-IA ✅) +
+          rentable. » Contraste visuel (foncer ❌ vs méthode Axion-IA.com ✅) +
           posture spécialiste de toute la chaîne IA. */}
       <AuditWhyAudit isFr={isFr} />
 
@@ -239,7 +257,7 @@ export default async function AuditHub({ params }: Props) {
 
       {/* AVIS CLIENTS — preuve sociale (5 étoiles + avatar), réaliste sans
           inventer de marque (prénom + initiale + fonction). (Will 2026-05-31) */}
-      <ServiceReviewsSection serviceLine="audits" />
+      <BlocAvis portee={PORTEES.audit} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="audit-ia" />

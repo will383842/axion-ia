@@ -1,0 +1,281 @@
+/**
+ * Tâche hebdomadaire « controle-images » (lot 30). MESURE et ALERTE seulement.
+ *
+ * Aucune métadonnée n'est écrite, rien dans `src/server/image-bank/**`. La seule écriture est
+ * l'instantané `ContentGenConfig` clé `seo:images` (aucune migration).
+ *
+ * ÉTEINTE PAR DÉFAUT : sans `CONTROLE_IMAGES_ENABLED="true"` exact, elle saute AVANT toute lecture
+ * de base et tout appel réseau. Source absente (sitemap illisible) = « indisponible » : on garde
+ * l'instantané précédent, on n'écrit jamais un zéro.
+ *
+ * Pagination : au plus `PAGES_PAR_PASSAGE` pages lues par passage, reprise au `curseur` stocké ;
+ * l'agrégat porte sur toutes les pages relevées (les passages précédents sont conservés).
+ *
+ * Journaux : des NOMBRES seulement, jamais une requête ni une URL.
+ */
+import type { PrismaClient } from "../../../../prisma/generated/client";
+
+import { HOTE_SITE, TAILLE_HTML_MAX } from "../citabilite/score";
+import {
+  analyserPage,
+  cheminDe,
+  extraireSitemapImages,
+  PLANS_IMAGES_SERVIS,
+  plansImagesDeIndex,
+  type DefautPage,
+} from "./analyse";
+import { agreger, releverChemin, type AgregatImages, type ReleveChemin } from "./agregat";
+import { typePageDepuisChemin } from "../donnees/types-page";
+
+export const CLE_CONFIG_IMAGES = "seo:images";
+export const SITEMAP_IMAGES_FR = `https://${HOTE_SITE}/sitemaps/images-fr.xml`;
+export const SITEMAP_INDEX_IMAGES = `https://${HOTE_SITE}/sitemap-index.xml`;
+export const PAGES_PAR_PASSAGE = 150;
+/** Plafond de pages gardées dans l'instantané. */
+export const PAGES_MAX = 1500;
+const TIMEOUT_MS = 10_000;
+const PAUSE_MS = 250;
+const TAILLE_XML_MAX = 5_000_000;
+
+export interface InstantaneImages {
+  readonly calculeLe: string;
+  readonly curseur: number;
+  readonly totalPages: number;
+  readonly releves: readonly ReleveChemin[];
+  readonly agregat: AgregatImages;
+}
+
+export type IssueImages =
+  | { readonly issue: "saute"; readonly motif: string }
+  | {
+      readonly issue: "fait";
+      readonly pages: number;
+      readonly images: number;
+      readonly echecs: number;
+      readonly alertes: number;
+      /** Plans d'images lus ce passage. */
+      readonly plans: number;
+    };
+
+export interface DepsImages {
+  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig">;
+  readonly lireTexte?: (url: string) => Promise<string | null>;
+  /** Code HTTP d'une URL (HEAD), `null` si injoignable. */
+  readonly statut?: (url: string) => Promise<number | null>;
+  readonly maintenant?: () => Date;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly attendre?: (ms: number) => Promise<void>;
+}
+
+export function controleImagesActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["CONTROLE_IMAGES_ENABLED"] === "true";
+}
+
+async function lireTextePublic(url: string): Promise<string | null> {
+  try {
+    const r = await fetch(url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "user-agent": "AxionIA-ControleImages/1.0" },
+    });
+    if (r.status !== 200) return null;
+    const t = await r.text();
+    return t.length > TAILLE_XML_MAX ? null : t;
+  } catch {
+    return null;
+  }
+}
+
+async function statutPublic(url: string): Promise<number | null> {
+  try {
+    const r = await fetch(url, {
+      method: "HEAD",
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "user-agent": "AxionIA-ControleImages/1.0" },
+    });
+    return r.status;
+  } catch {
+    return null;
+  }
+}
+
+function urlOg(og: string): string | null {
+  if (og.startsWith("/") && !og.startsWith("//")) return `https://${HOTE_SITE}${og}`;
+  try {
+    const u = new URL(og);
+    if (u.protocol !== "https:") return null;
+    return u.hostname === HOTE_SITE || u.hostname.endsWith(`.${HOTE_SITE}`) ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function tacheControleImages(deps: DepsImages): Promise<IssueImages> {
+  if (!controleImagesActif(deps.env ?? process.env)) {
+    return { issue: "saute", motif: "controle_images_eteint" };
+  }
+  const { prisma } = deps;
+  const lire = deps.lireTexte ?? lireTextePublic;
+  const statut = deps.statut ?? statutPublic;
+  const attendre = deps.attendre ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
+  const maintenant = (deps.maintenant ?? (() => new Date()))();
+
+  // TOUS les plans d'images : ceux de l'index, plus ceux que le site sert (même hors index).
+  const index = await lire(SITEMAP_INDEX_IMAGES);
+  // Index illisible : on saute sans rien écrire ni avancer le curseur.
+  if (index === null) return { issue: "saute", motif: "sitemap_images_indisponible" };
+  const cheminsIndex = plansImagesDeIndex(index);
+  const urlsPlans = [
+    ...new Set([...PLANS_IMAGES_SERVIS, ...cheminsIndex].map((c) => `https://${HOTE_SITE}${c}`)),
+  ];
+  const urlsIndex = new Set(cheminsIndex.map((c) => `https://${HOTE_SITE}${c}`));
+  const locsParChemin = new Map<string, string[]>();
+  const dansSitemap: string[] = [];
+  let plansLus = 0;
+  for (const u of urlsPlans) {
+    const xml = await lire(u);
+    if (xml === null) {
+      // Un plan annoncé par l'index mais illisible : on saute (les relevés précédents restent).
+      if (urlsIndex.has(u)) return { issue: "saute", motif: "plan_index_illisible" };
+      continue;
+    }
+    plansLus += 1;
+    for (const p of extraireSitemapImages(xml)) dansSitemap.push(p.chemin);
+    for (const bloc of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+      const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/.exec(bloc[1] ?? "")?.[1];
+      const c = loc ? cheminDe(loc) : null;
+      if (!c) continue;
+      const l = (bloc[1] ?? "").matchAll(/<image:loc>\s*([^<]+?)\s*<\/image:loc>/g);
+      locsParChemin.set(c, [...(locsParChemin.get(c) ?? []), ...[...l].map((m) => m[1] ?? "")]);
+    }
+  }
+  if (plansLus === 0) return { issue: "saute", motif: "sitemap_images_indisponible" };
+
+  const routes = await prisma.siteRoute.findMany({
+    where: {
+      isIndexable: true,
+      status: "live",
+      visibility: "public",
+      removedAt: null,
+      pathRendered: { startsWith: "/fr" },
+    },
+    select: { pathRendered: true },
+    orderBy: { gscImpressions: { sort: "desc", nulls: "last" } },
+    take: PAGES_MAX,
+  });
+  const chemins = [
+    ...new Set([
+      ...dansSitemap,
+      ...routes
+        .map((r) => r.pathRendered)
+        .filter((p): p is string => typeof p === "string" && p.startsWith("/")),
+    ]),
+  ]
+    .filter((c) => c === (cheminDe(c) ?? "") && /^\/fr(?:\/|$)/.test(c))
+    .sort()
+    .slice(0, PAGES_MAX);
+  if (chemins.length === 0) return { issue: "saute", motif: "aucune_page" };
+
+  const precedent = await lireInstantane(prisma);
+  let curseur = precedent && precedent.curseur < chemins.length ? precedent.curseur : 0;
+  const tranche = chemins.slice(curseur, curseur + PAGES_PAR_PASSAGE);
+  const nouveaux = new Map<string, ReleveChemin>();
+  const statutsOg = new Map<string, boolean>();
+  let echecs = 0;
+
+  for (const chemin of tranche) {
+    const html = await lire(`https://${HOTE_SITE}${chemin}`);
+    if (html === null) {
+      echecs += 1;
+    } else {
+      const a = analyserPage(html.slice(0, TAILLE_HTML_MAX), {
+        chemin,
+        locsDuPlan: locsParChemin.get(chemin) ?? [],
+      });
+      const defautsPage: DefautPage[] = [];
+      if (a.locsAbsentes > 0) defautsPage.push("image_loc_absente_du_html");
+      if (a.ogDiffereJsonLd) defautsPage.push("og_image_differente_jsonld");
+      if (a.ogImage === null) defautsPage.push("og_image_absente");
+      else {
+        const u = urlOg(a.ogImage);
+        if (u !== null) {
+          let ok = statutsOg.get(u);
+          if (ok === undefined) {
+            ok = (await statut(u)) === 200;
+            statutsOg.set(u, ok);
+          }
+          if (!ok) defautsPage.push("og_image_inaccessible");
+        }
+      }
+      nouveaux.set(chemin, releverChemin(chemin, a.images, defautsPage));
+    }
+    await attendre(PAUSE_MS);
+  }
+  if (nouveaux.size === 0) return { issue: "saute", motif: "aucune_page_lue" };
+  curseur += tranche.length;
+  if (curseur >= chemins.length) curseur = 0;
+
+  const vivants = new Set(chemins);
+  const fusion = new Map<string, ReleveChemin>();
+  for (const r of precedent?.releves ?? []) {
+    if (vivants.has(r.chemin)) fusion.set(r.chemin, { ...r, type: typePageDepuisChemin(r.chemin) });
+  }
+  for (const [c, r] of nouveaux) fusion.set(c, r);
+  const releves = [...fusion.values()];
+  const agregat = agreger(releves);
+
+  const valeur: InstantaneImages = {
+    calculeLe: maintenant.toISOString(),
+    curseur,
+    totalPages: chemins.length,
+    releves,
+    agregat,
+  };
+  const json = JSON.parse(JSON.stringify(valeur)) as object;
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_CONFIG_IMAGES },
+    update: { value: json },
+    create: {
+      key: CLE_CONFIG_IMAGES,
+      value: json,
+      description:
+        "Contrôle des métadonnées des images (lot 30, relevé hebdomadaire, lecture seule)",
+    },
+  });
+  return {
+    issue: "fait",
+    pages: nouveaux.size,
+    images: [...nouveaux.values()].reduce((s, r) => s + r.images, 0),
+    echecs,
+    alertes: agregat.typesEnAlerte.length,
+    plans: plansLus,
+  };
+}
+
+/** Lecture tolérante : toute valeur illisible rend `null` (jamais un zéro). */
+export async function lireInstantane(
+  prisma: Pick<PrismaClient, "contentGenConfig">,
+): Promise<InstantaneImages | null> {
+  const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_IMAGES } });
+  const v = ligne?.value;
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  if (!Array.isArray(o["releves"]) || typeof o["curseur"] !== "number") return null;
+  const releves = (o["releves"] as unknown[]).filter(
+    (r): r is ReleveChemin =>
+      typeof r === "object" &&
+      r !== null &&
+      typeof (r as { chemin?: unknown }).chemin === "string" &&
+      typeof (r as { images?: unknown }).images === "number",
+  );
+  return {
+    calculeLe: typeof o["calculeLe"] === "string" ? o["calculeLe"] : "",
+    curseur: o["curseur"],
+    totalPages: typeof o["totalPages"] === "number" ? o["totalPages"] : releves.length,
+    releves,
+    agregat: agreger(releves),
+  };
+}

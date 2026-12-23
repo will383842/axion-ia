@@ -2,7 +2,7 @@
  * L'invitation à l'échange dit d'où vient l'adresse — art. 14 RGPD
  * (2026-09-19).
  *
- * Une personne recommandée par un tiers n'a jamais écrit à Axion-IA : le
+ * Une personne recommandée par un tiers n'a jamais écrit à Axion-IA.com : le
  * premier message qu'elle reçoit doit lui dire comment on a eu son adresse, qui
  * traite ses données, pourquoi, combien de temps, et quels sont ses droits —
  * dont la réclamation auprès de la CNIL. Il ne peut donc pas commencer par

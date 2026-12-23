@@ -25,7 +25,7 @@ export interface ExtractedClaim {
 }
 
 const MAX_SENTENCE_CHARS = 280;
-const MAX_CLAIMS_PER_ARTICLE = 30;
+export const MAX_CLAIMS_PER_ARTICLE = 30;
 
 const PATTERN_PERCENT = /\b\d{1,3}(?:[,.]\d{1,2})?\s*%/g;
 // Exporté pour réutilisation par le price-gate SSOT (quality/price-gate.ts).
@@ -45,13 +45,62 @@ export function splitSentences(text: string): ReadonlyArray<string> {
     .filter((s) => s.length > 0);
 }
 
+/**
+ * Section bibliographique posée par la PLATEFORME (`appendSourcesSection`) : titres de sources et
+ * « consulté le jj/mm/aaaa », jamais des affirmations. Reconnue par sa structure EXACTE (id, titre,
+ * liste de liens générés, rien d'autre) et non par un simple titre « Sources » : un rédacteur ne
+ * peut pas y cacher un fait. Tout ce qui est hors de cette liste de liens reste vérifié.
+ */
+const SECTION_SOURCES_PLATEFORME =
+  /<section id="sources-axion"><h2>Sources<\/h2><ul>((?:<li><a href="[^"<>]*" target="_blank" rel="noopener noreferrer">[^<>]*<\/a><\/li>)+)<\/ul><\/section>/g;
+const LIBELLE_LIEN = /<a [^>]*>([^<>]*)<\/a>/g;
+const SUFFIXE_CONSULTE = /\(consulté le [^)]*\)/gi;
+
+/** Un libellé de lien qui porte lui-même une affirmation chiffrée ou attribuée n'est pas une référence. */
+function libelleContientUneAffirmation(libelle: string): boolean {
+  const nu = libelle.replace(SUFFIXE_CONSULTE, " ");
+  return [
+    PATTERN_PERCENT,
+    PATTERN_AMOUNT_EUR,
+    PATTERN_RATIO,
+    PATTERN_ATTRIBUTION,
+    PATTERN_STAT_YEAR,
+  ].some((re) => new RegExp(re.source, re.flags).test(nu));
+}
+
+export function retirerSectionSourcesPlateforme(texte: string): string {
+  return texte.replace(SECTION_SOURCES_PLATEFORME, (section, liste: string) => {
+    for (const m of liste.matchAll(LIBELLE_LIEN)) {
+      // Le libellé vient parfois d'un rédacteur : s'il contient un fait, TOUT reste vérifié.
+      if (libelleContientUneAffirmation(m[1] ?? "")) return section;
+    }
+    return " ";
+  });
+}
+
+/** Borne de sécurité de l'extraction COMPLÈTE (pas un plafond de vérification). */
+export const MAX_CLAIMS_EXTRACTION_COMPLETE = 500;
+
+/**
+ * Extraction SANS le plafond de 30 : sert à savoir combien d'affirmations un texte porte
+ * réellement, pour les vérifier par lots (`decisionFactCheckClaude`) et pour que les gardes de
+ * publication ne tiennent jamais un texte tronqué pour un texte entièrement vérifié.
+ */
+export function extractClaimsComplet(body: string): ReadonlyArray<ExtractedClaim> {
+  return extraire(body, MAX_CLAIMS_EXTRACTION_COMPLETE);
+}
+
 export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
-  const sentences = splitSentences(body);
+  return extraire(body, MAX_CLAIMS_PER_ARTICLE);
+}
+
+function extraire(body: string, plafond: number): ReadonlyArray<ExtractedClaim> {
+  const sentences = splitSentences(retirerSectionSourcesPlateforme(body));
   const claims: ExtractedClaim[] = [];
   const seen = new Set<string>();
 
   for (const fullSentence of sentences) {
-    if (claims.length >= MAX_CLAIMS_PER_ARTICLE) break;
+    if (claims.length >= plafond) break;
     const sentence =
       fullSentence.length > MAX_SENTENCE_CHARS
         ? `${fullSentence.slice(0, MAX_SENTENCE_CHARS)}…`
@@ -68,7 +117,7 @@ export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
     for (const { kind, pattern } of checks) {
       const matches = sentence.matchAll(pattern);
       for (const m of matches) {
-        if (claims.length >= MAX_CLAIMS_PER_ARTICLE) break;
+        if (claims.length >= plafond) break;
         const key = `${kind}::${m[0]}::${sentence.slice(0, 50)}`;
         if (seen.has(key)) continue;
         seen.add(key);

@@ -10,6 +10,7 @@
 // `scripts/check-anti-hex.sh` y verrait une couleur hex codée en dur.
 
 import Link from "next/link";
+import { BoutonDeconnexion } from "./BoutonDeconnexion";
 import {
   Server,
   Bell,
@@ -37,6 +38,7 @@ import {
   Palette,
   Image as ImageIcon,
   Pin,
+  Rocket,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
@@ -55,6 +57,7 @@ import { FormateursSection } from "./pilotage/FormateursSection";
 import { FinancierSection } from "./pilotage/FinancierSection";
 import { PipelineSection } from "./pilotage/PipelineSection";
 import { libelleRole } from "./pilotage/format";
+import { ADMIN_ENTREE_GENERATEUR } from "@/lib/admin-nav";
 import { peutEcrire } from "@/server/auth/habilitations";
 
 /**
@@ -127,6 +130,8 @@ interface DashboardV2Props {
   guideLettre: TuileGuideLettre;
   /** Disque du VPS et dernier nettoyage du cache des pages (2026-10-23). */
   etatServeur: EtatServeur;
+  /** Avis en attente de modération (C12 : visibles sur le tableau de bord). */
+  avisAValider?: { clients: number; collaborateurs: number };
   activityRows: ReadonlyArray<{
     id: string;
     icone: ActivityIconKey;
@@ -142,6 +147,7 @@ export function DashboardV2({
   dashboard,
   guideLettre,
   etatServeur,
+  avisAValider,
   activityRows,
 }: DashboardV2Props): React.ReactElement {
   const base = `/fr/${adminPrefix}`;
@@ -197,14 +203,23 @@ export function DashboardV2({
                 Faire un devis
               </Link>
             ) : null}
-            <form action={logoutAction}>
-              <button type="submit" className="admin-button-ghost">
-                Déconnexion
-              </button>
-            </form>
+            <BoutonDeconnexion logoutAction={logoutAction} />
           </>
         }
       />
+
+      {/* Accès bien visible au générateur de contenus (demande de Will, 2026-12-20). */}
+      <Link
+        href={`${base}${ADMIN_ENTREE_GENERATEUR.href}`}
+        className="mb-6 flex items-center gap-4 rounded-xl bg-[color:var(--color-terracotta)] px-5 py-4 text-white transition-colors hover:bg-[color:var(--color-terracotta-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-terracotta-deep)]"
+      >
+        <Rocket className="h-6 w-6 shrink-0" aria-hidden />
+        <span className="flex-1">
+          <span className="block text-base font-semibold">{ADMIN_ENTREE_GENERATEUR.label}</span>
+          <span className="block text-sm">Créer, relire et publier les articles du site</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+      </Link>
 
       {/* 1 — Sélecteur de période + tuiles de pilotage. */}
       <EnTetePilotage
@@ -225,6 +240,23 @@ export function DashboardV2({
 
       {/* 2 ter — Lettre et guide (lot L3). Une tuile, pas une alerte. */}
       <GuideLettreSection adminPrefix={adminPrefix} tuile={guideLettre} />
+
+      {/* 2 ter bis — Avis à valider (C12) : une tuile, qui descend à zéro. */}
+      {avisAValider && avisAValider.clients + avisAValider.collaborateurs > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-6)]">
+          <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold text-[color:var(--color-admin-fg)]">
+            Avis à valider
+          </h2>
+          <p className="flex flex-wrap gap-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]">
+            <Link href={`${base}/avis`} className="admin-button-ghost">
+              Avis clients : {avisAValider.clients}
+            </Link>
+            <Link href={`${base}/avis/collaborateurs`} className="admin-button-ghost">
+              Avis collaborateurs : {avisAValider.collaborateurs}
+            </Link>
+          </p>
+        </AdminCard>
+      ) : null}
 
       {/* 2 quater — État du serveur : disque du VPS (incident du 10/10). */}
       <EtatServeurSection etat={etatServeur} />

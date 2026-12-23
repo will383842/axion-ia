@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOLLIES_TOUCAS_COPY: VilleCopy = {
   pitchFr:
-    "Solliès-Toucas (83), commune de la vallée du Gapeau au nord de Toulon, est reconnue pour la figue de Solliès AOP et son agriculture provençale. Tissu de TPE arboriculteurs, maraîchers, artisans, commerçants et PME services et BTP du bassin toulonnais. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Solliès-Toucas (83), commune de la vallée du Gapeau au nord de Toulon, est reconnue pour la figue de Solliès AOP et son agriculture provençale. Tissu de TPE arboriculteurs, maraîchers, artisans, commerçants et PME services et BTP du bassin toulonnais. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Solliès-Toucas (83), commune de la vallée du Gapeau au nord de Toulon, est reconnue pour la figue de Solliès AOP et son agriculture provençale. Tissu de TPE arboriculteurs, maraîchers, artisans, commerçants et PME services et BTP du bassin toulonnais. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Solliès-Toucas (83), commune de la vallée du Gapeau au nord de Toulon, est reconnue pour la figue de Solliès AOP et son agriculture provençale. Tissu de TPE arboriculteurs, maraîchers, artisans, commerçants et PME services et BTP du bassin toulonnais. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Toucas (83). Nous accompagnons TPE arboriculteurs, maraîchers, artisans et PME des services, du commerce et du BTP de la vallée du Gapeau. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Toucas (83). Nous accompagnons TPE arboriculteurs, maraîchers, artisans et PME des services, du commerce et du BTP de la vallée du Gapeau. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Toucas (83). Nous accompagnons TPE arboriculteurs, maraîchers, artisans et PME des services, du commerce et du BTP de la vallée du Gapeau. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Solliès-Toucas (83). Nous accompagnons TPE arboriculteurs, maraîchers, artisans et PME des services, du commerce et du BTP de la vallée du Gapeau. Audit sur place sur mesure.",
   seoHook: "arboriculture figue & maraîchage agriculture",
   ecosystemFr:
     "Solliès-Toucas est ancrée dans la vallée du Gapeau, capitale française de la figue (AOP Figue de Solliès). Économie agricole forte : arboriculture, maraîchage, viticulture. Bassin résidentiel de l'aire toulonnaise avec un tissu de TPE artisans, commerces de proximité et PME services et BTP de la périphérie nord de Toulon.",
@@ -48,8 +48,8 @@ export const SOLLIES_TOUCAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Solliès-Toucas et dans la vallée du Gapeau ?",
-      a: "Oui, Axion-IA intervient à Solliès-Toucas et dans toute la vallée du Gapeau (Solliès-Pont, Solliès-Ville, Belgentier, Méounes-lès-Montrieux). Proximité immédiate du bassin toulonnais.",
+      q: "Axion-IA.com intervient-il à Solliès-Toucas et dans la vallée du Gapeau ?",
+      a: "Oui, Axion-IA.com intervient à Solliès-Toucas et dans toute la vallée du Gapeau (Solliès-Pont, Solliès-Ville, Belgentier, Méounes-lès-Montrieux). Proximité immédiate du bassin toulonnais.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une exploitation arboricole AOP ?",

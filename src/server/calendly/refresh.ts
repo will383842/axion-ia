@@ -27,7 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { enrichCalendlyEvent } from "./enrich";
 import type { OptionsNotifier } from "@/server/notifications/mode-envoi";
-import { rattraperFichesRendezVousApporteur } from "./fiche-rendez-vous-apporteur";
+import { LOT_RATTRAPAGE_PAR_PASSAGE, rattraperFichesApporteur } from "./assurer-fiche-apporteur";
 import { isCalendlyApiConfigured } from "./api";
 
 /**
@@ -127,7 +127,13 @@ export async function refreshUpcomingCalendlyEvents(
         // jamais recopié : si quelqu'un change le placeholder là-bas, ce filtre
         // le suit. `enrich` ne réécrit pas un champ déjà rempli (`setIfEmpty`
         // n'écrit que sur `null`), donc le marqueur survit à tout passage.
-        NOT: { inviteeName: ERASED_PLACEHOLDER },
+        //
+        // 🔴 Écrit `OR [null, différent de…]` et PAS `NOT: { inviteeName: … }` : ce `NOT` écarte
+        // aussi les lignes dont le nom est NULL (mesuré sur Postgres : 1 ligne sans le NOT, 0
+        // avec). Or une réservation créée pendant un hoquet de l'API Calendly n'a ni nom ni
+        // e-mail : c'est précisément la ligne que ce sondage doit enrichir. Écartée, elle ne
+        // l'était jamais, et la personne ne recevait ni confirmation ni rappel.
+        AND: [{ OR: [{ inviteeName: null }, { inviteeName: { not: ERASED_PLACEHOLDER } }] }],
       },
       // Les plus proches d'abord : c'est là que l'information a le plus de valeur.
       orderBy: [{ startTime: "asc" }, { capturedAt: "desc" }],
@@ -161,7 +167,7 @@ export async function refreshUpcomingCalendlyEvents(
   // hors de la fenêtre ci-dessus — reçoivent leur fiche candidat. Idempotent, sans
   // e-mail ; un échec ne fait jamais échouer le sondage.
   try {
-    await rattraperFichesRendezVousApporteur();
+    await rattraperFichesApporteur({ lot: LOT_RATTRAPAGE_PAR_PASSAGE });
   } catch (e) {
     // Sans donnée personnelle : seul le message de l'erreur.
     console.error(

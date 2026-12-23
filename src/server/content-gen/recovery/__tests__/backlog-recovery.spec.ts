@@ -14,18 +14,26 @@ const findManyMock = vi.fn();
 const countMock = vi.fn();
 const updateMock = vi.fn();
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
     contentGenJob: {
       findMany: (args: unknown) => findManyMock(args),
       count: (args: unknown) => countMock(args),
+      // Relecture de l'annulation (relance sans statut fourni) : un job échoué, pas annulé.
+      findUnique: async (a: { select?: { status?: boolean } }) =>
+        a.select?.status ? { status: "failed", errorMessage: null, inputPayload: {} } : null,
       update: (args: unknown) => updateMock(args),
+      updateMany: (args: unknown) => updateMock(args),
     },
-  },
-}));
+    reviewQueue: { updateMany: async () => ({ count: 0 }) },
+  };
+  prisma["$transaction"] = async (fn: (tx: unknown) => unknown) => fn(prisma);
+  return { prisma };
+});
 
 import {
   DEFAULT_RECOVERY_SETTINGS,
+  sweepStuckJobs,
   drainFailedJobs,
   requeueContentGenJob,
   sweepStrandedQualityJobs,
@@ -64,7 +72,7 @@ function failedJob(overrides: Partial<Record<string, unknown>> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  updateMock.mockResolvedValue({});
+  updateMock.mockResolvedValue({ count: 1 });
   countMock.mockResolvedValue(0);
 });
 
@@ -102,10 +110,12 @@ describe("requeueContentGenJob", () => {
     await requeueContentGenJob(queue, failedJob());
 
     const arg = updateMock.mock.calls[0]?.[0] as {
-      where: { id: string };
+      where: { id: string; status: { notIn: string[] } };
       data: Record<string, unknown>;
     };
-    expect(arg.where).toEqual({ id: "job-1" });
+    expect(arg.where.id).toBe("job-1");
+    // Écriture gardée : un job annulé ou publié entre la lecture et ici n est jamais réveillé.
+    expect(arg.where.status.notIn).toEqual(expect.arrayContaining(["cancelled", "published"]));
     expect(arg.data.status).toBe("queued");
     expect(arg.data.retryCount).toEqual({ increment: 1 });
     expect(arg.data.errorMessage).toBeNull();
@@ -219,5 +229,89 @@ describe("sweepStrandedQualityJobs", () => {
 
     expect(outcome.requeued).toBe(0);
     expect(addMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("sweepStrandedQualityJobs — R2 : pas de seconde régénération", () => {
+  it("la régénération déjà dans content-gen (reportée) empêche de repasser le juge", async () => {
+    const { queue, addMock } = makeQueue(null);
+    const genQueue = {
+      getJob: vi.fn().mockResolvedValue({ id: "content-gen-improve-1-job-9" }),
+    } as never;
+    findManyMock.mockResolvedValue([
+      { id: "job-9", qualityScore: 72, qualityImprovementAttempts: 1 },
+    ]);
+
+    const outcome = await sweepStrandedQualityJobs(queue, DEFAULT_RECOVERY_SETTINGS, genQueue);
+
+    expect(outcome.requeued).toBe(0);
+    expect(addMock).not.toHaveBeenCalled();
+    expect((genQueue as { getJob: ReturnType<typeof vi.fn> }).getJob).toHaveBeenCalledWith(
+      "content-gen-improve-1-job-9",
+    );
+  });
+
+  it("sans régénération en file, le balayage réinjecte comme avant", async () => {
+    const { queue, addMock } = makeQueue(null);
+    const genQueue = { getJob: vi.fn().mockResolvedValue(null) } as never;
+    findManyMock.mockResolvedValue([
+      { id: "job-9", qualityScore: 72, qualityImprovementAttempts: 1 },
+    ]);
+    const outcome = await sweepStrandedQualityJobs(queue, DEFAULT_RECOVERY_SETTINGS, genQueue);
+    expect(outcome.requeued).toBe(1);
+    expect(addMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("drainFailedJobs — sujets du plan 365", () => {
+  it("le drain générique exclut les jobs plan365: (reprise propre, prioritaire et visible)", async () => {
+    const { queue } = makeQueue(null);
+    findManyMock.mockResolvedValue([]);
+    await drainFailedJobs(queue, DEFAULT_RECOVERY_SETTINGS);
+    const where = (findManyMock.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    expect(where.NOT).toEqual({ idempotencyKey: { startsWith: "plan365:v1:" } });
+  });
+});
+
+describe("sweepStuckJobs — sujets du plan 365", () => {
+  it("un job du plan figé n'est JAMAIS remis en file ici : il passe failed « interrompu » pour la reprise du plan", async () => {
+    const { queue, addMock } = makeQueue(null);
+    findManyMock.mockResolvedValue([
+      {
+        id: "p1",
+        contentType: "blog_from_title",
+        targetSearchIntent: "informational",
+        inputPayload: {},
+        retryCount: 5,
+        status: "queued",
+        idempotencyKey: "plan365:v1:C002",
+      },
+    ]);
+    updateMock.mockResolvedValue({ count: 1 });
+    const r = await sweepStuckJobs(queue, DEFAULT_RECOVERY_SETTINGS, 9);
+    expect(addMock).not.toHaveBeenCalled();
+    expect(r.closed).toBe(1);
+    const data = (updateMock.mock.calls.at(-1)![0] as { data: Record<string, unknown> }).data;
+    expect(data.status).toBe("failed");
+    expect(String(data.errorMessage)).toMatch(/^Interrompu \(job figé\) : /);
+  });
+
+  it("un job du plan encore en vol dans BullMQ n'est pas touché", async () => {
+    const { queue } = makeQueue("active");
+    findManyMock.mockResolvedValue([
+      {
+        id: "p1",
+        contentType: "blog_from_title",
+        targetSearchIntent: "informational",
+        inputPayload: {},
+        retryCount: 0,
+        status: "running",
+        idempotencyKey: "plan365:v1:C002",
+      },
+    ]);
+    updateMock.mockClear();
+    const r = await sweepStuckJobs(queue, DEFAULT_RECOVERY_SETTINGS, 9);
+    expect(r.closed).toBe(0);
+    expect(updateMock).not.toHaveBeenCalled();
   });
 });

@@ -24,12 +24,15 @@ import {
   type IndexingLifecycleEvent,
 } from "@/server/content-gen/indexing/enqueue";
 import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
+import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
 // Note : audit indexation 2026-05-15 P0-5 — `recordArticleSlugChange` helper
 // existe (slug-history.ts) pour les callers qui n'ont pas accès à une tx
 // Prisma (futur admin-case-studies/admin-help). Ici on utilise directement
 // `tx.articleSlugHistory.create` dans la transaction `updateArticle` ci-dessous
 // pour atomicité avec l'update slug.
 import { requireAdmin } from "./_auth";
+import { purgerArticleRetire } from "./article-purge";
+import { refusEditeur, type ResultatAction } from "./_roles";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 const ArticleIdSchema = z.string().min(1).max(64);
@@ -174,16 +177,49 @@ export interface UpdateArticleInput {
   readonly metaDescription?: string;
 }
 
-export async function updateArticle(input: UpdateArticleInput): Promise<void> {
+/** Codes d'erreur de `updateArticle` → phrase française (Next masque le texte d'une erreur levée). */
+const MESSAGES_ARTICLE: Record<string, string> = {
+  title_length: "Le titre doit faire entre 3 et 255 caractères.",
+  body_too_short: "Le corps est trop court (50 caractères minimum).",
+  meta_title_length: "Le titre SEO est trop long (70 caractères maximum).",
+  meta_description_length: "La description SEO est trop longue (160 caractères maximum).",
+  article_not_found: "Cet article n'existe plus.",
+  translation_fr_not_found: "La version française de cet article est introuvable.",
+};
+
+export async function updateArticle(input: UpdateArticleInput): Promise<ResultatAction> {
   const session = await requireAdmin();
-  // Sprint Final P1-3 — Zod runtime validation (structurel) avant les checks métier.
-  UpdateArticleInputSchema.parse(input);
-  if (input.title.length < 3 || input.title.length > 255) throw new Error("title_length");
-  if (input.body.length < 50) throw new Error("body_too_short");
-  if (input.metaTitle && input.metaTitle.length > 70) throw new Error("meta_title_length");
+  // Sprint Final P1-3 — Zod runtime validation (structurel) AVANT les checks métier :
+  // une entrée mal formée (titre absent, corps non texte) ne doit pas faire lever `.length`.
+  const verdict = UpdateArticleInputSchema.safeParse(input);
+  if (!verdict.success) {
+    // Les longueurs gardent leur phrase précise ; tout autre défaut reste générique.
+    const champ = verdict.error.issues[0]?.path[0];
+    const precis =
+      champ === "title"
+        ? MESSAGES_ARTICLE.title_length
+        : champ === "body" && verdict.error.issues[0]?.code === "too_small"
+          ? MESSAGES_ARTICLE.body_too_short
+          : champ === "metaTitle"
+            ? MESSAGES_ARTICLE.meta_title_length
+            : champ === "metaDescription"
+              ? MESSAGES_ARTICLE.meta_description_length
+              : undefined;
+    return {
+      ok: false,
+      message: precis ?? "Valeurs invalides : vérifiez les champs de l'article.",
+    };
+  }
+  if (input.title.length < 3 || input.title.length > 255) {
+    return { ok: false, message: MESSAGES_ARTICLE.title_length! };
+  }
+  if (input.body.length < 50) return { ok: false, message: MESSAGES_ARTICLE.body_too_short! };
+  if (input.metaTitle && input.metaTitle.length > 70) {
+    return { ok: false, message: MESSAGES_ARTICLE.meta_title_length! };
+  }
   try {
     if (input.metaDescription && input.metaDescription.length > 160)
-      throw new Error("meta_description_length");
+      return { ok: false, message: MESSAGES_ARTICLE.meta_description_length! };
 
     // Sanitize HTML pour éviter XSS persisté (même règle que content-publish-worker).
     const cleanBody = sanitizeContentGenHtml(input.body);
@@ -195,6 +231,27 @@ export async function updateArticle(input: UpdateArticleInput): Promise<void> {
     if (!article) throw new Error("article_not_found");
     const t = article.translations[0];
     if (!t) throw new Error("translation_fr_not_found");
+
+    // Q15 : édition manuelle = porte en avertissement (un humain assume), B01 et B03 bloquants.
+    // Drapeau éteint : « inerte », aucun accès base. Le verdict (mode « maj ») reste visible
+    // en console ; une erreur de la porte refuse l'écriture (aucun chemin sans verdict).
+    const porte = await controlerMiseAJourPorte(
+      {
+        articleId: input.articleId,
+        contentType: article.isNews ? "blog_from_rss" : "blog_article",
+        titre: input.title,
+        metaDescription: input.metaDescription ?? null,
+        corpsHtml: cleanBody,
+        datePublished: article.publishedAt?.toISOString() ?? null,
+        dateModified: null,
+        corpsDejaPublie: t.body,
+        miseAJourDeLaPageProprietaire: true,
+      },
+      "manuel",
+    );
+    if (porte.action === "retenir") {
+      throw new Error(`porte_qualite: ${porte.raison}`);
+    }
 
     const newSlug = input.slug && input.slug.length > 0 ? input.slug : t.slug;
     const slugChanged = newSlug !== t.slug;
@@ -231,6 +288,8 @@ export async function updateArticle(input: UpdateArticleInput): Promise<void> {
     // Revalidate paths impactés + IndexNow ping si tier-1 indexable
     revalidatePath(`/fr/blog/${t.slug}`);
     if (slugChanged) revalidatePath(`/fr/blog/${newSlug}`);
+    if (slugChanged)
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-rename");
     if (article.isNews) {
       revalidatePath(`/fr/actualites/${t.slug}`);
       if (slugChanged) revalidatePath(`/fr/actualites/${newSlug}`);
@@ -269,17 +328,36 @@ export async function updateArticle(input: UpdateArticleInput): Promise<void> {
         bodyLen: cleanBody.length,
       },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateArticle" } });
+    if (e instanceof Error) {
+      const connu = MESSAGES_ARTICLE[e.message];
+      if (connu) return { ok: false, message: connu };
+      if (e.message.startsWith("porte_qualite:")) {
+        return {
+          ok: false,
+          message: `Enregistrement refusé par la porte qualité :${e.message.slice("porte_qualite:".length)}`,
+        };
+      }
+    }
     throw e;
   }
 }
+
+/** Refus métier des gestes sur une publication : renvoyés, jamais levés (Next masque le texte). */
+const MESSAGES_GESTE = {
+  introuvable: "Cet article n'existe plus.",
+  deja_hors_google: "Cet article n'est pas visible sur Google : rien à retirer.",
+  pas_archive: "Cet article n'est pas archivé : il n'y a rien à remettre en ligne.",
+  pas_en_ligne: "Cet article n'est pas en ligne : il n'y a rien à dépublier.",
+} as const;
 
 // ============================================================
 // Demote tier-1 → tier-2 (P0-10 D2)
 // ============================================================
 
-export async function demoteArticle(articleId: string): Promise<void> {
+export async function demoteArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -288,9 +366,9 @@ export async function demoteArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
     if (article.indexationTier !== "tier_1_indexable") {
-      throw new Error("article_not_tier_1");
+      return { ok: false, message: MESSAGES_GESTE.deja_hors_google };
     }
 
     await prisma.article.update({
@@ -307,6 +385,7 @@ export async function demoteArticle(articleId: string): Promise<void> {
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-demote");
       // Audit indexation 2026-05-15 P0-6 — demote tier-1 → tier-2 = page sort du
       // sitemap indexable. Signal Google `URL_DELETED` pour désindexation rapide
       // (~24h vs ~6 mois en attente naturelle).
@@ -320,6 +399,7 @@ export async function demoteArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "tier_1→tier_2" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "demoteArticle" } });
     throw e;
@@ -330,7 +410,7 @@ export async function demoteArticle(articleId: string): Promise<void> {
 // Archive manuel (P0-11 D5)
 // ============================================================
 
-export async function archiveArticle(articleId: string): Promise<void> {
+export async function archiveArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -339,8 +419,8 @@ export async function archiveArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status === "archived") return; // idempotent
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status === "archived") return { ok: true }; // idempotent
 
     await prisma.article.update({
       where: { id: articleId },
@@ -356,6 +436,7 @@ export async function archiveArticle(articleId: string): Promise<void> {
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-archive");
       // Audit indexation 2026-05-15 P0-6 — archive → URL retirée du sitemap +
       // status=archived → 410 Gone côté route handler. Signal Google `URL_DELETED`.
       await pingIndexing(article.id, t.slug, article.isNews, "delete");
@@ -368,6 +449,7 @@ export async function archiveArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "published→archived+tier_3" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "archiveArticle" } });
     throw e;
@@ -378,7 +460,7 @@ export async function archiveArticle(articleId: string): Promise<void> {
 // Restore archived (P1-9 R5)
 // ============================================================
 
-export async function unarchiveArticle(articleId: string): Promise<void> {
+export async function unarchiveArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -387,18 +469,48 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status !== "archived") throw new Error("article_not_archived");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status !== "archived") {
+      return { ok: false, message: MESSAGES_GESTE.pas_archive };
+    }
 
-    await prisma.article.update({
-      where: { id: articleId },
+    const t = article.translations[0];
+
+    // Q15 : le désarchivage remet le contenu en ligne. Même porte manuelle que l'édition :
+    // B01 (doctrine) et B03 (faits canoniques) bloquent, le reste est un avertissement.
+    if (t) {
+      const porte = await controlerMiseAJourPorte(
+        {
+          articleId,
+          contentType: article.isNews ? "blog_from_rss" : "blog_article",
+          titre: t.title,
+          metaDescription: t.metaDescription,
+          corpsHtml: t.body,
+          datePublished: article.publishedAt?.toISOString() ?? null,
+          dateModified: null,
+          corpsDejaPublie: t.body,
+          miseAJourDeLaPageProprietaire: true,
+        },
+        "manuel",
+      );
+      if (porte.action === "retenir") {
+        // Refus de la porte : renvoyé avec sa raison, aucune écriture (pas de contournement).
+        return {
+          ok: false,
+          message: `Remise en ligne refusée par la porte qualité : ${porte.raison}`,
+        };
+      }
+    }
+
+    // Gardé sur « archivé » : deux clics ou un article remis en ligne entre-temps ne sont pas écrasés.
+    const remis = await prisma.article.updateMany({
+      where: { id: articleId, status: "archived" },
       data: {
         status: "published",
         indexationTier: "tier_2_noindex_follow", // restore en tier-2 par sécurité
       },
     });
-
-    const t = article.translations[0];
+    if (remis.count === 0) return { ok: false, message: MESSAGES_GESTE.pas_archive };
     if (t) {
       revalidatePath(`/fr/blog/${t.slug}`);
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
@@ -413,6 +525,7 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "archived→published+tier_2" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "unarchiveArticle" } });
     throw e;
@@ -423,14 +536,21 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
 // Suppression définitive (P0/D6 — destructif, double-confirm UI)
 // ============================================================
 
-export async function deleteArticle(articleId: string, confirmation: string): Promise<void> {
+export async function deleteArticle(
+  articleId: string,
+  confirmation: string,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
-  DeleteArticleConfirmationSchema.parse(confirmation);
+  if (!DeleteArticleConfirmationSchema.safeParse(confirmation).success) {
+    return { ok: false, message: "Saisissez SUPPRIMER pour confirmer la suppression." };
+  }
   // Anti-clic accidentel : impose une chaîne de confirmation côté UI.
   if (confirmation !== "SUPPRIMER" && confirmation !== "DELETE") {
-    throw new Error("confirmation_required");
+    return { ok: false, message: "Saisissez SUPPRIMER pour confirmer la suppression." };
   }
 
   try {
@@ -438,7 +558,7 @@ export async function deleteArticle(articleId: string, confirmation: string): Pr
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
+    if (!article) return { ok: false, message: "Cet article n'existe plus." };
 
     // Cascade Prisma : ArticleTranslation supprimée (onDelete: Cascade).
     // FAQ.parentArticleId → SetNull (préserve les Q/R post-process).
@@ -452,6 +572,7 @@ export async function deleteArticle(articleId: string, confirmation: string): Pr
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-delete");
       // Audit indexation 2026-05-15 P0-6 — delete = disparition définitive. Signal
       // Google `URL_DELETED` pour désindexation rapide (la table DB est purgée,
       // la page renvoie 404 ; les pages archived renvoient 410, cf. P0-7).
@@ -465,6 +586,7 @@ export async function deleteArticle(articleId: string, confirmation: string): Pr
       targetId: articleId,
       changes: { destructive: true, isNews: article.isNews },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "deleteArticle" } });
     throw e;
@@ -483,7 +605,7 @@ export async function deleteArticle(articleId: string, confirmation: string): Pr
  * Pour conserver l'historique de publication, on garde `publishedAt`
  * inchangé (sert d'audit trail) mais `status='draft'` + `tier_3`.
  */
-export async function rollbackArticle(articleId: string): Promise<void> {
+export async function rollbackArticle(articleId: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   ArticleIdSchema.parse(articleId);
@@ -492,8 +614,10 @@ export async function rollbackArticle(articleId: string): Promise<void> {
       where: { id: articleId },
       include: { translations: { where: { locale: "fr" }, take: 1 } },
     });
-    if (!article) throw new Error("article_not_found");
-    if (article.status !== "published") throw new Error("article_not_published");
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    if (article.status !== "published") {
+      return { ok: false, message: MESSAGES_GESTE.pas_en_ligne };
+    }
 
     await prisma.article.update({
       where: { id: articleId },
@@ -510,6 +634,7 @@ export async function rollbackArticle(articleId: string): Promise<void> {
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-rollback");
       // Audit indexation 2026-05-15 P0-6 — rollback published→draft+tier_3 = page
       // sort du sitemap indexable. Signal Google `URL_DELETED`.
       await pingIndexing(article.id, t.slug, article.isNews, "delete");
@@ -522,6 +647,7 @@ export async function rollbackArticle(articleId: string): Promise<void> {
       targetId: articleId,
       changes: { transition: "published→draft+tier_3" },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "rollbackArticle" } });
     throw e;

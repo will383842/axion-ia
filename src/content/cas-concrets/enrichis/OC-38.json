@@ -1,0 +1,120 @@
+{
+  "id": "OC-38",
+  "requete_principale": "préremplir un dossier administratif",
+  "titre_question": "Peut-on préremplir un dossier administratif avec l'IA ?",
+  "meta_description": "Préremplir un dossier administratif avec l'IA : la fiche de l'entreprise remplit les champs et signale les pièces à revoir. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préremplir un dossier administratif avec la fiche d'identité de votre entreprise, joindre les pièces courantes et signaler ce qui manque. Axion-IA.com met en place cette fiche avec les TPE et les PME ; vous vérifiez, complétez et envoyez vous-même.",
+  "definition": "Préremplir un dossier administratif, c'est reporter dans ses champs les informations déjà connues de l'entreprise, avant qu'une personne les vérifie et complète le reste.",
+  "intertitres": {
+    "gain": "Moins de recopie avant la date limite",
+    "demonstration": "Une fiche, un dossier, deux points ouverts",
+    "situation": "Les mêmes renseignements, encore et encore",
+    "moyen": "De la fiche aux cases du dossier",
+    "conditions": "Les cas qui restent à la main",
+    "validation": "Qui relit le dossier avant le dépôt ?",
+    "questions": "Vos questions sur les dossiers préremplis"
+  },
+  "forme": "document",
+  "role_ia": "L'IA place les informations de la fiche dans les bons champs, joint les pièces encore à jour et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Dossier d'aide à déposer avant le 15 juillet, préparé le 2.",
+      "Fiche : Atelier Exemple, 8 rue des Tilleuls, 6 salariés.",
+      "Pièces : attestation d'assurance valable jusqu'au 30 juin, relevé bancaire.",
+      "Aucune description du projet enregistrée."
+    ],
+    "traitement": [
+      "Un champ connu est repris de la fiche.",
+      "Une pièce dépassée n'est pas jointe.",
+      "Une information absente reste vide et signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier d'aide prérempli depuis la fiche entreprise",
+      "colonnes": ["Champ du dossier", "Contenu", "État"],
+      "lignes": [
+        ["Raison sociale", "Atelier Exemple", "Rempli"],
+        ["Adresse", "8 rue des Tilleuls", "Rempli"],
+        ["Attestation d'assurance", "Terminée le 30 juin", "À renouveler"],
+        ["Relevé bancaire", "Fichier de la fiche", "Joint, à vérifier"],
+        ["Description du projet", "Vide", "À compléter"]
+      ]
+    },
+    "lecture": "Deux points bloquent encore l'envoi : une attestation à jour et la description du projet. Vous les ajoutez, contrôlez les coordonnées bancaires, puis déposez le dossier."
+  },
+  "prerequis": [
+    "Une fiche d'identité de l'entreprise relue et tenue à jour.",
+    "Les pièces courantes rangées avec leur date de fin de validité.",
+    "Les formulaires dans un format lisible, fichier ou page en ligne.",
+    "Une personne désignée pour tenir la fiche et relire."
+  ],
+  "limites": [
+    "Une erreur dans la fiche se répète dans tous les dossiers tant que personne ne la corrige.",
+    "Certains sites en ligne refusent le remplissage automatique : les valeurs sont alors copiées une par une.",
+    "Les textes propres à un projet, son budget et ses objectifs restent à écrire par vous."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les coordonnées bancaires sont-elles protégées dans la fiche ?",
+      "reponse": "Les coordonnées bancaires sont mieux protégées quand la fiche n'est ouverte qu'aux personnes que vous désignez. Choisissez un outil qui limite les accès et garde la trace des modifications. Avant chaque envoi, comparez le relevé joint avec celui de votre banque et vérifiez l'adresse du destinataire."
+    },
+    {
+      "question": "Peut-on préremplir un formulaire en ligne avec la fiche de l'entreprise ?",
+      "reponse": "Un formulaire en ligne peut être rempli à partir de la fiche, mais la méthode dépend du site. Quand le remplissage direct ne fonctionne pas, les valeurs sont présentées dans l'ordre des cases, à copier. Vous relisez ensuite la page complète avant de valider le dépôt."
+    },
+    {
+      "question": "Qui tient la fiche de l'entreprise à jour ?",
+      "reponse": "Une personne désignée tient la fiche de l'entreprise à jour : adresse, effectif, contacts, coordonnées bancaires et pièces. Elle la corrige à chaque changement et remplace les documents proches de leur fin. Prévoyez aussi un remplaçant, pour ne pas découvrir une pièce périmée la veille d'un dépôt."
+    },
+    {
+      "question": "Que se passe-t-il quand le formulaire demande une information inconnue ?",
+      "reponse": "Une information inconnue de la fiche reste vide et elle est signalée dans la liste des points à compléter. L'IA ne doit pas la deviner. Vous la saisissez dans le dossier, puis vous décidez de l'ajouter à la fiche si d'autres formulaires risquent de la demander."
+    },
+    {
+      "question": "Les réponses d'un ancien dossier peuvent-elles resservir ?",
+      "reponse": "Les réponses d'un ancien dossier peuvent resservir comme brouillon, après relecture. Une présentation de l'entreprise change peu, alors qu'un budget ou un calendrier devient vite faux. Gardez les textes stables dans la fiche, avec leur date, et réécrivez ce qui dépend de la nouvelle demande."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "Selon Bpifrance Le Lab et Rexecode (février 2025), parmi les dirigeants de TPE et PME jugeant une démarche administrative compliquée, 74 sur 100 disent devoir y consacrer de leur temps.",
+    "valeur": "74 %",
+    "periode": "février 2025",
+    "source": "Bpifrance Le Lab et Rexecode",
+    "titre": "Trésorerie, investissement et croissance des PME / TPE, baromètre trimestriel, février 2025",
+    "url": "https://rexecode.fr/media/documents/indicateurs-coe-rexecode/barometre-tresorerie-investissement-croissance-des-pme/barometre-trimestriel-tresorerie-investissement-croissance-des-pme-fevrier-2025",
+    "publie_le": "2025-02-26",
+    "consulte_le": "2026-12-22",
+    "extrait": "La complexité des démarches administratives est coûteuse en temps, en particulier pour le dirigeant de l’entreprise. 74 % d’entre eux doivent mobiliser de leur temps"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Dossier fictif en trois lignes ; l'attestation d'assurance à renouveler est mise en couleur.",
+    "legende": "Données fictives : une attestation est à renouveler.",
+    "lignes": [
+      ["Raison sociale", "Rempli"],
+      ["Attestation", "À renouveler"],
+      ["Projet", "À compléter"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La fiche de votre entreprise remplit les cases qui reviennent",
+    "resume_court": "Une fiche à jour de votre entreprise remplit les formulaires, joint les pièces courantes et signale les points à compléter.",
+    "ce_que_ca_change": "Vous passez à la relecture avec les renseignements habituels déjà placés. Les pièces à renouveler et les cases vides se voient avant le dernier jour, quand il reste possible de les régler.",
+    "situation_depart": "Une association répond à un appel à projets, un artisan s'inscrit sur une plateforme, un cabinet ouvre un compte partenaire. Chaque dossier redemande nom, adresse, immatriculation, banque. On recopie la veille, un chiffre glisse, et le dossier revient à corriger.",
+    "moyen": "La fiche réunit vos renseignements stables et vos pièces, avec leur date de fin. Pour chaque nouveau dossier, les cases sont rapprochées de la fiche, puis une liste montre ce qui reste ouvert.",
+    "etapes": [
+      "Vous complétez et relisez la fiche de l'entreprise",
+      "La fiche est reliée à vos formulaires avec vous",
+      "La personne vérifie et complète chaque dossier",
+      "Le responsable relit avant l'envoi"
+    ],
+    "validation_humaine": "Une personne relit chaque dossier avant l'envoi et contrôle les coordonnées bancaires.",
+    "formation_associee": "Votre équipe apprend à remplir un dossier et à contrôler les pièces."
+  }
+}

@@ -28,6 +28,7 @@
  */
 
 import { redis } from "@/lib/redis";
+import { normaliserRequete } from "../strategie/carte-requetes";
 
 const KEYWORD_LOCK_PREFIX = "keyword-lock:";
 const DEFAULT_TTL_SEC = 1800; // 30 min — couvre gen + judge + improve + publish
@@ -48,8 +49,15 @@ export const KEYWORD_LOCK_TTL_SEC = DEFAULT_TTL_SEC;
  * échappée pour éviter tout caractère invisible dans la regex source.
  */
 function normalize(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  // R2 — même normalisation que la carte des requêtes (ordre, mots vides, pluriel ignorés),
+  // à l'acquisition ET à la libération : une variante vise la même clé. Repli sur l'ancienne
+  // forme si rien ne reste (terme fait de mots vides), pour ne jamais produire une clé vide.
+  return normaliserRequete(s) || s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 }
+
+/** Compare-et-supprime atomique : ne supprime la clé que si elle porte le jeton du propriétaire. */
+const SCRIPT_RELACHER_SI_PROPRIETAIRE =
+  'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end';
 
 /** Détection runtime du Redis stub (build SSG). */
 function isStubRedis(): boolean {
@@ -140,18 +148,27 @@ export async function acquireKeywordLock(
  * auto-release après 30 min.
  *
  * @param keyword - Keyword brut (sera normalisé). Doit matcher acquireKeywordLock.
+ * @param owner   - Jeton de propriété (le `contentGenJobId`). Fourni : ne relâche que si le
+ *                  lock porte ce jeton ; sans jeton, comportement historique (DEL).
  *
  * Cas particuliers :
  *  - keyword vide / null-ish → no-op
  *  - Redis stub (build SSG) → no-op
  *  - Erreur Redis → log silencieux (lock auto-release via TTL de toute façon)
  */
-export async function releaseKeywordLock(keyword: string): Promise<void> {
+export async function releaseKeywordLock(keyword: string, owner?: string): Promise<void> {
   if (!keyword || typeof keyword !== "string") return;
   if (isStubRedis()) return;
 
   const key = `${KEYWORD_LOCK_PREFIX}${normalize(keyword)}`;
   try {
+    if (owner) {
+      // Avec jeton : on ne supprime que si la clé porte encore NOTRE jeton (script atomique).
+      // Lock expiré puis repris par un autre job, ou panne Redis (le catch ne relâche rien) :
+      // le lock d'autrui n'est jamais supprimé.
+      await redis.eval(SCRIPT_RELACHER_SI_PROPRIETAIRE, 1, key, owner);
+      return;
+    }
     await redis.del(key);
   } catch (err) {
     if (process.env.NODE_ENV !== "production") {

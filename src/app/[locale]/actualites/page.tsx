@@ -18,6 +18,8 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, Rss, Newspaper, ShieldCheck, CalendarClock } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -29,6 +31,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 
 export const revalidate = 3600;
 
@@ -53,12 +56,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
+  if (await pageNouvelle("actualites", locale)) {
+    return avecApercu(
+      "actualites",
+      await (await import("./_v2027/meta-2027")).metaActualites2027(),
+    );
+  }
   const base = await buildProductMetadata({
     locale,
     path: "/actualites",
-    title: "Actualités IA · Veille opérationnelle · Axion-IA",
+    title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA.com",
     description:
-      "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI : Search Console, sorties produits Anthropic/Mistral/OpenAI, retours terrain.",
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de TPE ou de PME, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
     alternates: { fr: "/actualites", en: "/actualites" },
     // SEO news 2026 — autodiscovery du flux RSS de la section (Feedly/Apple News/
     // navigateurs) via <link rel="alternate" type="application/rss+xml">.
@@ -87,6 +96,8 @@ interface NewsItem {
   readingTime: number | null;
   featuredImage: string | null;
   featuredImageAlt: string | null;
+  photographerName: string | null;
+  photographerUrl: string | null;
   newsCategory: string | null;
 }
 
@@ -105,6 +116,8 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         readingTime: true,
         featuredImage: true,
         featuredImageAltFr: true,
+        featuredImagePhotographerName: true,
+        featuredImagePhotographerUrl: true,
         newsCategory: true,
         translations: {
           where: { locale: "fr" },
@@ -120,11 +133,13 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt == null ? null : sansDocumentsInternes(t.excerpt),
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           featuredImage: r.featuredImage,
-          featuredImageAlt: r.featuredImageAltFr,
+          featuredImageAlt: altFrOuNull(r.featuredImageAltFr, t.title),
+          photographerName: r.featuredImagePhotographerName ?? null,
+          photographerUrl: r.featuredImagePhotographerUrl ?? null,
           newsCategory: r.newsCategory,
         };
       })
@@ -154,6 +169,10 @@ export default async function ActualitesHub({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("actualites", locale)) {
+    const { CorpsActualites2027 } = await import("./_v2027/Corps");
+    return <CorpsActualites2027 />;
+  }
 
   const items = await fetchPublishedNews();
 
@@ -165,7 +184,7 @@ export default async function ActualitesHub({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/fr/actualites#itemlist`,
-    name: "Actualités IA Axion-IA · veille hebdomadaire",
+    name: "Actualités IA Axion-IA.com · veille hebdomadaire",
     itemListElement: items.slice(0, 12).map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -178,14 +197,15 @@ export default async function ActualitesHub({ params }: Props) {
     locale: "fr",
     path: "/actualites",
     id: `${SITE_URL}/fr/actualites#collection`,
-    name: "Actualités IA — Axion-IA",
+    name: "Actualités IA — Axion-IA.com",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
-    description: "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI.",
+    description:
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de TPE ou de PME, expliquées sans jargon.",
     // Résumé answer-ready (schema.org `abstract`, 40-60 mots) — excerptable par
     // Perplexity / Claude / AI Overviews (parité hub /blog, audit AEO 2026-07-03).
     abstract:
-      "Les Actualités IA d'Axion-IA proposent une veille hebdomadaire sur l'IA opérationnelle : sorties produits, mises à jour Search Console et décisions techniques qui changent les arbitrages des dirigeants de TPE, PME et ETI. Chaque brève cite sa source primaire — pas de hype, uniquement ce qui impacte vos décisions cette semaine.",
+      "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE ou de PME : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
     speakable: true,
     mainEntity: { "@id": `${SITE_URL}/fr/actualites#itemlist` },
     hasPart: items.slice(0, 12).map((item) => ({
@@ -204,7 +224,7 @@ export default async function ActualitesHub({ params }: Props) {
     {
       question: "À quelle fréquence les actualités IA sont-elles publiées ?",
       answer:
-        "En continu : le pipeline traite chaque jour les actualités IA marquantes des flux de référence, dans la limite du volume éditorial quotidien. La veille reste fraîche, sans hype.",
+        "Nous publions une sélection de quelques actualités utiles aux dirigeants, chaque semaine au plus. Nous ne promettons pas un nombre fixe : seules les nouvelles qui comptent pour votre activité sont retenues.",
     },
     {
       question: "Ces actualités sont-elles sourcées et fiables ?",
@@ -214,10 +234,10 @@ export default async function ActualitesHub({ params }: Props) {
     {
       question: "Pour qui est conçue cette veille IA ?",
       answer:
-        "Pour les dirigeants de PME et d'ETI : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
+        "Pour les dirigeants de TPE et de PME : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
     },
     {
-      question: "Comment suivre les actualités IA d'Axion-IA ?",
+      question: "Comment suivre les actualités IA d'Axion-IA.com ?",
       answer:
         "Via cette page, mise à jour en continu, ou en vous abonnant au flux RSS de la section (axion-ia.com/fr/actualites/feed.xml) depuis votre lecteur (Feedly, Apple News…).",
     },
@@ -262,9 +282,10 @@ export default async function ActualitesHub({ params }: Props) {
               data-answer
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Veille hebdomadaire sur les sorties produits, mises à jour Search Console et décisions
-              techniques qui impactent l&apos;IA opérationnelle des PME et ETI. Pas de hype —
-              uniquement ce qui change vos arbitrages cette semaine.
+              Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les
+              décisions d’un dirigeant de TPE ou de PME : nouveaux outils, évolutions des grands
+              acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte
+              pour votre entreprise.
             </p>
 
             {items.length > 0 ? (
@@ -322,6 +343,10 @@ export default async function ActualitesHub({ params }: Props) {
                       compact
                       {...(item.featuredImage ? { imageUrl: item.featuredImage } : {})}
                       {...(item.featuredImageAlt ? { imageAlt: item.featuredImageAlt } : {})}
+                      {...(item.photographerName
+                        ? { photographerName: item.photographerName }
+                        : {})}
+                      {...(item.photographerUrl ? { photographerUrl: item.photographerUrl } : {})}
                       {...(publishedStr ? { publishedAt: publishedStr } : {})}
                       {...(readingStr ? { readingTime: readingStr } : {})}
                     />

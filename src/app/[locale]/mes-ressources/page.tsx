@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { listClientResources } from "@/lib/knowledge/client-surface";
 import { getKbTypeMeta } from "@/content/knowledge/types";
 import { auth } from "@/auth";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -23,7 +24,7 @@ interface Props {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mes ressources · Axion-IA",
+  title: "Mes ressources · Axion-IA.com",
   robots: { index: false, follow: false },
 };
 
@@ -48,6 +49,24 @@ export default async function MesRessourcesPage({ params }: Props) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const resources = await listClientResources(loc);
+  // Refonte 2027 : habillage de la maquette « espace client » (éteint = page actuelle, inchangée).
+  if (await pageNouvelle("espace-ressources", "fr")) {
+    const { MesRessources2027 } = await import("./_v2027/MesRessources");
+    return (
+      <MesRessources2027
+        personne={session.user.email ?? session.user.name ?? null}
+        ressources={resources.map((r) => ({
+          entryId: r.entryId,
+          titre: r.title,
+          extrait: r.excerpt ?? null,
+          type: r.type,
+          audience: r.audience,
+          href: `/${locale}${r.url}`,
+          typeLibelle: getKbTypeMeta(r.type as never).labelFr,
+        }))}
+      />
+    );
+  }
   const breadcrumbItems = [
     { href: "/mes-ressources", label: isFr ? "Mes ressources" : "My resources" },
   ];
@@ -64,8 +83,8 @@ export default async function MesRessourcesPage({ params }: Props) {
         titleEm={isFr ? "ressources" : "resources"}
         description={
           isFr
-            ? `${resources.length} ressources réservées aux clients Axion-IA.`
-            : `${resources.length} Axion-IA client resources.`
+            ? `${resources.length} ressources réservées aux clients Axion-IA.com.`
+            : `${resources.length} Axion-IA.com client resources.`
         }
       >
         <Container className="max-w-3xl">

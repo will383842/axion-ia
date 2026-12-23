@@ -39,10 +39,18 @@
  * - Fail-open : toute erreur est journalisée sans interrompre le tick.
  */
 
+import { estJobEssaiClaude } from "../essai-claude";
 import type { Queue } from "bullmq";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { resolveReenqueueAction, type BullJobState } from "../queue/reenqueue-policy";
 import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
+import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
+import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
+import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
+import { effacerBrouillon } from "../queue/effacer-brouillon";
+import { motifAnnulationHumain } from "../quality/demande-humaine";
+import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -220,6 +228,54 @@ export function computeRecoveryRoom(input: {
 }
 
 const MS_PER_MINUTE = 60_000;
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+
+/**
+ * Âge maximal (en jours, d'après `createdAt`) d'un échec repris AUTOMATIQUEMENT
+ * par `drainFailedJobs`. Au-delà, le sujet est périmé : les très vieux échecs
+ * (articles de juillet) étaient relancés chaque jour puis refusés à nouveau par
+ * le contrôle qualité — dépense inutile et alerte « Taux de rejet ».
+ *
+ * Ne concerne que la reprise automatique : la relance À LA MAIN depuis la
+ * console (`requeueContentGenJob`) reste possible quel que soit l'âge, et la
+ * reprise propre au plan 365 (`plan-365/reprise.ts`) ne change pas. Les vieux
+ * jobs ne sont ni supprimés ni changés de statut.
+ */
+export const AGE_MAX_REPRISE_AUTO_JOURS = 30;
+
+/**
+ * Retire la régénération de la boucle qualité (`content-gen-improve-<n>-<id>`, n = passes déjà
+ * comptées : la boucle écrit n = tentatives + 1 en base au moment d'enfiler) restée dans la file
+ * `content-gen`. Annulation et relance l'ignoraient : une régénération reportée repartait après.
+ * Sans effet si l'entrée est absente ou active ; ne lève jamais.
+ */
+export async function retirerRegenerationQualite(queue: Queue, jobId: string): Promise<void> {
+  try {
+    const ligne = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { qualityImprovementAttempts: true },
+    });
+    if (!ligne) return;
+    const entree = await queue.getJob(
+      `content-gen-improve-${ligne.qualityImprovementAttempts}-${jobId}`,
+    );
+    if (!entree) return;
+    if ((await entree.getState()) === "active") return;
+    await entree.remove();
+  } catch {
+    // Entrée prise ou retirée entre-temps : rien à défaire.
+  }
+}
+
+/** Levée dans la transaction de relance : le job n'a pas été réveillé, la fiche reste inchangée. */
+class RelanceRefusee extends Error {}
+
+/** Levée dans la transaction de relance : la fiche n'a pas pu être remise en attente. */
+class FicheNonRemiseEnAttente extends Error {
+  constructor(cause: unknown) {
+    super("fiche non remise en attente", { cause });
+  }
+}
 
 /**
  * Remet un ContentGenJob en file d'attente sans jamais dupliquer un job vivant.
@@ -239,8 +295,21 @@ export async function requeueContentGenJob(
     readonly targetSearchIntent: string;
     readonly inputPayload: unknown;
     readonly retryCount: number;
+    /**
+     * Statut lu par l'appelant. S'il est fourni, la remise en file n'a lieu que si le job l'a
+     * encore ; sinon, elle refuse tout job devenu annulé, publié ou en relecture entre-temps.
+     */
+    readonly status?: string;
   },
+  /**
+   * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
+   * toute reprise automatique garde le brouillon déjà payé.
+   */
+  options: { readonly effacerBrouillon?: boolean } = {},
 ): Promise<boolean> {
+  // Un brouillon d'essai (script essai-blog-claude-brouillon) ne se rejoue JAMAIS : le worker
+  // le régénérerait via OpenAI puis le publierait seul. Point commun de tous les rejeux.
+  if (estJobEssaiClaude({ inputPayload: job.inputPayload })) return false;
   const jobId = `gen-${job.id}`;
   const existing = await queue.getJob(jobId);
   const state = existing ? ((await existing.getState()) as BullJobState) : null;
@@ -251,19 +320,114 @@ export async function requeueContentGenJob(
     await existing.remove();
   }
 
+  // Après la garde « en vol » (rien n'est touché si le job tourne), avant le statut `queued`.
+  if (options.effacerBrouillon === true) await effacerBrouillon(prisma, job.id);
+
+  await retirerRegenerationQualite(queue, job.id);
+
+  // Annulé PAR UN HUMAIN puis relancé : même sans fiche, le texte régénéré ne doit jamais partir
+  // seul. La marque est posée dans le MÊME updateMany que le passage à `queued`. Lecture en échec
+  // = annulation humaine ; payload illisible = on ne l'écrase pas, on renonce à la relance.
+  let payloadRelance: unknown = job.inputPayload;
+  let marquer = false;
+  try {
+    // Statut fourni et autre que `cancelled` : aucune annulation à relire.
+    const ligne =
+      job.status !== undefined && job.status !== "cancelled"
+        ? null
+        : await prisma.contentGenJob.findUnique({
+            where: { id: job.id },
+            select: { status: true, errorMessage: true, inputPayload: true },
+          });
+    if (ligne?.status === "cancelled" && motifAnnulationHumain(ligne.errorMessage)) {
+      const p = ligne.inputPayload;
+      if (p === null || typeof p !== "object" || Array.isArray(p)) return false;
+      payloadRelance = { ...(p as Record<string, unknown>), relectureHumaineExigee: true };
+      marquer = true;
+    }
+  } catch (err) {
+    console.warn(
+      `[backlog-recovery] annulation non relue, relance abandonnée job=${job.id}:`,
+      err instanceof Error ? err.message : err,
+    );
+    return false;
+  }
+
+  // Sans article, la fiche porte l'ANCIEN texte et une publication différée pourrait encore la
+  // publier pendant la régénération : elle repasse `pending` (reviewedBy et reviewedAt à null).
+  // Doit précéder `queued`, dans la MÊME transaction que le job : si le job n'est pas réveillé
+  // (count 0), tout est annulé et la décision humaine n'est jamais perdue.
+  //  - job `cancelled` : fiche approuvée, promue (ou refusée) ;
+  //  - job `failed` : seulement la fiche décidée par un humain (reviewedBy non nul) et approuvée ou
+  //    promue. Une fiche auto-approuvée (reviewedBy null) reste : l'article normal dont la
+  //    publication a échoué doit pouvoir partir.
+  // La condition porte sur le statut du job relu DANS la transaction, comme l'écriture du job.
+  const ficheDuJobAnnule: Prisma.ReviewQueueWhereInput = {
+    status: { in: ["approved", "promoted_t1", "rejected"] },
+    job: { status: "cancelled", outputBlogPostId: null },
+  };
+  const ficheDuJobEchoue: Prisma.ReviewQueueWhereInput = {
+    status: { in: ["approved", "promoted_t1"] },
+    reviewedBy: { not: null },
+    job: { status: "failed", outputBlogPostId: null },
+  };
+  const conditionFiche: Prisma.ReviewQueueWhereInput | null =
+    job.status === "cancelled"
+      ? ficheDuJobAnnule
+      : job.status === "failed"
+        ? ficheDuJobEchoue
+        : job.status === undefined
+          ? { OR: [ficheDuJobAnnule, ficheDuJobEchoue] }
+          : null;
+
   // Le statut DB passe à `queued` AVANT le `add` : si le `add` échoue, le job
   // reste visible comme en attente et le tick suivant le reprendra (plutôt qu'un
   // job enfilé que la base croirait encore en échec).
-  await prisma.contentGenJob.update({
-    where: { id: job.id },
-    data: {
-      status: "queued",
-      retryCount: { increment: 1 },
-      errorMessage: null,
-      startedAt: null,
-      completedAt: null,
-    },
-  });
+  // Écriture conditionnée : un job annulé, publié ou passé en relecture entre la lecture et ici
+  // n'est jamais réveillé (rien n'est enfilé).
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (conditionFiche) {
+        try {
+          await tx.reviewQueue.updateMany({
+            where: { jobId: job.id, ...conditionFiche },
+            data: { status: "pending", reviewedBy: null, reviewedAt: null },
+          });
+        } catch (err) {
+          throw new FicheNonRemiseEnAttente(err);
+        }
+      }
+      const { count } = await tx.contentGenJob.updateMany({
+        where: {
+          id: job.id,
+          status:
+            job.status !== undefined
+              ? (job.status as never)
+              : { notIn: [...STATUTS_JAMAIS_REVEILLES] },
+        },
+        data: {
+          status: "queued",
+          retryCount: { increment: 1 },
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          ...(marquer ? { inputPayload: payloadRelance as never } : {}),
+        },
+      });
+      // Annule aussi la modification de la fiche : le job n'a pas été relancé.
+      if (count === 0) throw new RelanceRefusee();
+    });
+  } catch (err) {
+    if (err instanceof RelanceRefusee) return false;
+    if (err instanceof FicheNonRemiseEnAttente) {
+      console.warn(
+        `[backlog-recovery] fiche non remise en attente, relance abandonnée job=${job.id}:`,
+        err.cause instanceof Error ? err.cause.message : err.cause,
+      );
+      return false;
+    }
+    throw err;
+  }
 
   await queue.add(
     "generate",
@@ -271,7 +435,7 @@ export async function requeueContentGenJob(
       contentGenJobId: job.id,
       contentType: job.contentType,
       targetSearchIntent: job.targetSearchIntent,
-      inputPayload: job.inputPayload,
+      inputPayload: payloadRelance,
     },
     { jobId },
   );
@@ -343,7 +507,18 @@ export async function drainFailedJobs(
   // La page suivante commence donc à `scanned - requeued`.
   const PAGE_SIZE = Math.max(budget * 6, 100);
   const MAX_SCAN_PER_TICK = 600;
-  const candidatesWhere = { status: "failed", retryCount: { lt: settings.maxRetries } } as const;
+  // Les sujets du plan 365 ont leur PROPRE reprise (plan-365/reprise.ts) : prioritaire, bornée par
+  // la place du jour, et visible en console quand elle abandonne. Le drain générique les ignore
+  // pour ne pas doubler cette reprise ni contourner la cadence du plan.
+  // Date limite calculée UNE fois par passage, hors de la boucle de pagination :
+  // une borne qui glisserait entre deux pages fausserait l'offset `scanned - requeued`.
+  const creeApres = new Date(Date.now() - AGE_MAX_REPRISE_AUTO_JOURS * MS_PER_DAY);
+  const candidatesWhere = {
+    status: "failed",
+    retryCount: { lt: settings.maxRetries },
+    createdAt: { gte: creeApres },
+    NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+  } as const;
   const candidatesSelect = {
     id: true,
     contentType: true,
@@ -351,6 +526,7 @@ export async function drainFailedJobs(
     inputPayload: true,
     retryCount: true,
     errorMessage: true,
+    status: true,
   } as const;
 
   let requeued = 0;
@@ -488,21 +664,49 @@ export async function closeStuckJob(
   queue: Queue,
   jobId: string,
   closure: StuckClosure,
+  /** Statut lu par l'appelant : l'écriture n'a lieu que s'il est encore celui-là. */
+  statutLu?: string,
 ): Promise<boolean> {
   const existing = await queue.getJob(`gen-${jobId}`);
   const state = existing ? ((await existing.getState()) as BullJobState) : null;
   if (resolveReenqueueAction(state) === "skip-in-flight") return false;
 
-  await prisma.contentGenJob.update({
-    where: { id: jobId },
+  // Écriture conditionnée : un job publié, annulé ou terminé entre la lecture et ici n'est jamais
+  // écrasé. `costUsd` n'est pas touché : le coût déjà dépensé reste en base.
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: {
+      id: jobId,
+      status: statutLu !== undefined ? (statutLu as never) : { in: [...STATUTS_FIGES] },
+    },
     data: {
       status: closure.status,
       errorMessage: closure.reason,
       completedAt: new Date(),
     },
   });
-  return true;
+  // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job clos.
+  if (count > 0) await rendreFicheSansEchec(jobId);
+  return count > 0;
 }
+
+/** Statuts d'un job « figé » (sans exécutant) : les seuls qu'une clôture sans statut lu peut écrire. */
+const STATUTS_FIGES = [
+  "queued",
+  "running",
+  "generating_text",
+  "generating_image",
+  "running_qa",
+  "quality_improving",
+] as const;
+
+/** Statuts qu'une remise en file sans statut lu ne réveille JAMAIS (terminés, publiés, annulés). */
+const STATUTS_JAMAIS_REVEILLES = [
+  "cancelled",
+  "published",
+  "publishing",
+  "approved",
+  "needs_review",
+] as const;
 
 /**
  * Remet en circulation les jobs figés dans un état non terminal.
@@ -581,6 +785,8 @@ export async function sweepStuckJobs(
       inputPayload: true,
       retryCount: true,
       status: true,
+      idempotencyKey: true,
+      createdBy: true,
     },
   });
 
@@ -588,6 +794,65 @@ export async function sweepStuckJobs(
   let skipped = 0;
   let closed = 0;
   for (const job of stuck) {
+    // -1. Dépôt manuel (article rédigé hors de l'application) : un texte humain n'est JAMAIS régénéré
+    //     ni clos « figé ». `running_qa` = la chaîne le relit (tâche `chaine-relecture-<id>`) : tant
+    //     que cette tâche est vivante, il est en vol ; sinon il part en relecture humaine (fiche).
+    if (job.createdBy === "depot-manuel") {
+      try {
+        const tache = await queue.getJob(idTacheRelecture(job.id));
+        const etat = tache ? await tache.getState() : null;
+        if (
+          etat === "waiting" ||
+          etat === "active" ||
+          etat === "delayed" ||
+          etat === "prioritized"
+        ) {
+          skipped++;
+        } else if (
+          job.status === "running_qa" &&
+          (await replierEnRelectureHumaine(job.id, "chaine_relecture_figee"))
+        ) {
+          closed++;
+        } else {
+          skipped++;
+        }
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[backlog-recovery] dépôt figé non traité job=${job.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      continue;
+    }
+
+    // 0. Sujet du plan 365 : jamais remis en file ici (ce serait hors du compteur des 5 par jour
+    //    et sans contrôle du budget, avec le plafond d'essais générique). On le passe en `failed`
+    //    avec un motif que la reprise DU PLAN reconnaît : elle le reprend sous le verrou du jour
+    //    et le budget, avec ses 6 essais. Clore ne dépense rien : indépendant du budget partagé.
+    if ((job.idempotencyKey ?? "").startsWith(PREFIXE_CLE_PLAN_365)) {
+      try {
+        const ok = await closeStuckJob(
+          queue,
+          job.id,
+          {
+            status: "failed",
+            reason: `${PREFIXE_INTERROMPU_FIGE}resté ${job.status} sans exécutant`,
+          },
+          job.status,
+        );
+        if (ok) closed++;
+        else skipped++;
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[backlog-recovery] job du plan 365 figé non repris job=${job.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      continue;
+    }
+
     // 1. Irrécupérable → état terminal. Volontairement AVANT le contrôle de
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre
@@ -595,7 +860,7 @@ export async function sweepStuckJobs(
     const closure = resolveStuckClosure(job, settings);
     if (closure) {
       try {
-        if (await closeStuckJob(queue, job.id, closure)) {
+        if (await closeStuckJob(queue, job.id, closure, job.status)) {
           closed++;
           console.warn(
             `[backlog-recovery] job figé clos id=${job.id} (était ${job.status}) → ` +
@@ -662,6 +927,7 @@ export async function sweepStuckJobs(
 export async function sweepStrandedQualityJobs(
   improverQueue: Queue,
   settings: BacklogRecoverySettings,
+  genQueue?: Queue,
 ): Promise<RecoveryOutcome> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
@@ -677,6 +943,19 @@ export async function sweepStrandedQualityJobs(
   for (const job of stranded) {
     const jobId = `quality-${job.id}-a${job.qualityImprovementAttempts}`;
     try {
+      // R2 — la régénération de la boucle qualité porte une AUTRE clé que la passe
+      // du juge (`content-gen-improve-<n>-<id>`, n = tentatives déjà incrémentées).
+      // Si elle est déjà dans `content-gen` (reportée au lendemain : plafond du
+      // jour, coupe-circuit), repasser le juge la doublerait et la repaierait.
+      if (genQueue) {
+        const regen = await genQueue.getJob(
+          `content-gen-improve-${job.qualityImprovementAttempts}-${job.id}`,
+        );
+        if (regen) {
+          skipped++;
+          continue;
+        }
+      }
       const existing = await improverQueue.getJob(jobId);
       const state = existing ? ((await existing.getState()) as BullJobState) : null;
       const action = resolveReenqueueAction(state);
@@ -706,4 +985,66 @@ export async function sweepStrandedQualityJobs(
     console.warn(`[backlog-recovery] ${requeued} job(s) figé(s) en boucle qualité réinjecté(s)`);
   }
   return { requeued, skipped, closed: 0 };
+}
+
+/** Sortie relisible : un titre et un corps, hors état de chaîne. */
+export function estUnArticle(sortie: unknown): boolean {
+  if (!sortie || typeof sortie !== "object" || "chaine" in sortie) return false;
+  const s = sortie as { title?: unknown; bodyHtml?: unknown };
+  return typeof s.title === "string" && typeof s.bodyHtml === "string" && s.bodyHtml !== "";
+}
+
+/**
+ * Balayage « `needs_review` ou `approved` sans fiche de relecture » (audit complétude, constat 7).
+ *
+ * Un job peut passer en `needs_review` (ou `approved`, auto-publication) puis perdre son worker
+ * (mise en ligne, coupure de base) avant la création de la `ReviewQueue` : la console lit la file
+ * de relecture, l'article payé n'y apparaît jamais et rien ne le retrouve. On crée la fiche
+ * manquante : `pending` pour `needs_review`, `approved` pour `approved` (le rattrapage des fiches
+ * approuvées la publie). L'unicité sur `jobId` rend l'opération idempotente (`skipDuplicates`).
+ * Seul un VRAI article (titre et corps) reçoit une fiche : la chaîne met ses jobs
+ * `en_attente` / `a_trancher` en `needs_review` sans fiche, exprès.
+ * Fenêtre : jobs de plus de `delaiMinutes` (laisse finir un worker vivant) et de moins de 30 jours.
+ */
+export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Promise<number> {
+  const avant = new Date(Date.now() - delaiMinutes * MS_PER_MINUTE);
+  const depuis = new Date(Date.now() - 30 * 24 * 60 * MS_PER_MINUTE);
+  const candidats = await prisma.contentGenJob.findMany({
+    where: {
+      status: { in: ["needs_review", "approved"] },
+      reviewQueue: { is: null },
+      updatedAt: { lt: avant, gte: depuis },
+    },
+    orderBy: { updatedAt: "asc" },
+    take: max * 4,
+    select: {
+      id: true,
+      status: true,
+      outputJsonRaw: true,
+      idempotencyKey: true,
+      inputPayload: true,
+    },
+  });
+  const orphelins = candidats
+    .filter((job) => estUnArticle(job.outputJsonRaw) && !estJobEssaiClaude(job))
+    .slice(0, max);
+  if (orphelins.length === 0) return 0;
+  const maintenant = new Date();
+  const r = await prisma.reviewQueue.createMany({
+    data: orphelins.map((j) =>
+      j.status === "approved"
+        ? {
+            jobId: j.id,
+            status: "approved" as const,
+            reviewedAt: maintenant,
+            reviewNotes: "[balayage] fiche recréée pour un job approuvé sans fiche",
+          }
+        : { jobId: j.id, status: "pending" as const },
+    ),
+    skipDuplicates: true,
+  });
+  if (r.count > 0) {
+    console.warn(`[backlog-recovery] ${r.count} fiche(s) de relecture manquante(s) recréée(s)`);
+  }
+  return r.count;
 }

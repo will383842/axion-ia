@@ -153,6 +153,12 @@ describe("resolveOffreDevisNoteFr", () => {
     expect(note).toContain("EN SUS");
   });
 
+  it("Journée IA : déplacement compris, aucune ligne de frais (CGV art. 47.5)", () => {
+    const note = resolveOffreDevisNoteFr(legacy("journee-ia"));
+    expect(note).toContain("déplacement compris");
+    expect(note).not.toContain("EN SUS");
+  });
+
   it("aucun prix ferme : la note le dit sans confondre les trois causes", () => {
     const note = resolveOffreDevisNoteFr(legacy("codage-web"));
     expect(note).toContain("Aucun prix ferme");

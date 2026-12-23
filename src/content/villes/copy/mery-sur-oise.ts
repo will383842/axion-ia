@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MERY_SUR_OISE_COPY: VilleCopy = {
   pitchFr:
-    "Méry-sur-Oise (95), commune résidentielle des bords de l'Oise dans le Val-d'Oise, bénéficie de la proximité de Pontoise et de l'agglomération de Cergy-Pontoise. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires tertiaires. Axion-IA collabore avec toutes les structures locales.",
+    "Méry-sur-Oise (95), commune résidentielle des bords de l'Oise dans le Val-d'Oise, bénéficie de la proximité de Pontoise et de l'agglomération de Cergy-Pontoise. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires tertiaires. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Méry-sur-Oise (95), commune résidentielle des bords de l'Oise dans le Val-d'Oise, bénéficie de la proximité de Pontoise et de l'agglomération de Cergy-Pontoise. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires tertiaires. Axion-IA collabore avec toutes les structures locales.",
+    "Méry-sur-Oise (95), commune résidentielle des bords de l'Oise dans le Val-d'Oise, bénéficie de la proximité de Pontoise et de l'agglomération de Cergy-Pontoise. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires tertiaires. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méry-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants de proximité, PME de services, professions libérales et prestataires de l'axe Pontoise-Auvers-sur-Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méry-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants de proximité, PME de services, professions libérales et prestataires de l'axe Pontoise-Auvers-sur-Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méry-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants de proximité, PME de services, professions libérales et prestataires de l'axe Pontoise-Auvers-sur-Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méry-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants de proximité, PME de services, professions libérales et prestataires de l'axe Pontoise-Auvers-sur-Oise. Audit sur place sur mesure.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Méry-sur-Oise est une commune résidentielle des bords de l'Oise, à proximité immédiate de Pontoise et de l'agglomération Cergy-Pontoise. Économie de TPE artisanales, commerces de proximité, PME tertiaires et professions libérales. Usine d'eau potable Veolia (traitement membranaire). Cadre de vie prisé entre Oise et forêt de Montmorency.",
@@ -48,8 +48,8 @@ export const MERY_SUR_OISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Méry-sur-Oise et ses environs ?",
-      a: "Oui, Axion-IA intervient à Méry-sur-Oise et dans tout le secteur Pontoise-Auvers-sur-Oise (Pontoise, Auvers-sur-Oise, Butry-sur-Oise, L'Isle-Adam). Paris Gare du Nord à 40 min en Transilien H.",
+      q: "Axion-IA.com intervient-il à Méry-sur-Oise et ses environs ?",
+      a: "Oui, Axion-IA.com intervient à Méry-sur-Oise et dans tout le secteur Pontoise-Auvers-sur-Oise (Pontoise, Auvers-sur-Oise, Butry-sur-Oise, L'Isle-Adam).",
     },
     {
       q: "Accompagnez-vous les TPE artisans de Méry-sur-Oise ?",

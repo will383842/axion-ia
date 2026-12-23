@@ -6,11 +6,15 @@
 // et donne une porte d'entrée « par fonction d'entreprise » complémentaire de
 // l'entrée « par brique techno ».
 
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
@@ -29,18 +33,22 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    const { metaIndex2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-index", await metaIndex2027("fonction"));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   return buildProductMetadata({
     locale,
     path: locale === "fr" ? "/implementation/par-fonction" : "/implementation/by-function",
     title:
       locale === "fr"
-        ? "Automatisation IA par fonction d'entreprise · Axion-IA"
-        : "AI automation by business function · Axion-IA",
+        ? "Automatisation IA : RH, ventes et clients · Axion-IA.com"
+        : "AI automation by business function · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Automatisations IA par fonction : service client, ventes & prospection, marketing, opérations, finance, RH… Ce que l'on installe chez vous, en forfait fixe, sans abonnement."
-        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price, no subscription.",
+        ? "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit."
+        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price.",
     alternates: {
       fr: "/implementation/par-fonction",
       en: "/implementation/by-function",
@@ -50,6 +58,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationByFunctionPage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    setRequestLocale(locale);
+    const { CorpsParFonction2027 } = await import("./_v2027/Corps");
+    return <CorpsParFonction2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -69,8 +82,8 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/implementation/par-fonction" : "/implementation/by-function",
     name: isFr
-      ? "Automatisations IA Axion-IA · par fonction d'entreprise"
-      : "Axion-IA AI automations · by business function",
+      ? "Automatisations IA Axion-IA.com · par fonction d'entreprise"
+      : "Axion-IA.com AI automations · by business function",
     items: AUTOMATISATIONS.map((cat, idx) => {
       const c = cat[loc];
       return {
@@ -85,19 +98,20 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
     <>
       <JsonLd data={itemListJsonLd} />
 
-      <Container className="border-border border-b py-3">
+      <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
+        <DateMiseAJour iso={dateRoute("/implementation/par-fonction")} locale={locale} />
       </Container>
 
       <Section
         titleAs="h1"
         eyebrow={isFr ? "Module 3 · Par fonction métier" : "Module 3 · By business function"}
-        title={isFr ? "Automatisez par" : "Automate by"}
-        titleEm={isFr ? "fonction d'entreprise" : "business function"}
+        title={isFr ? "Automatisation IA par fonction :" : "Automate by"}
+        titleEm={isFr ? "choisissez la vôtre" : "business function"}
         description={
           isFr
-            ? "Vous raisonnez en métiers (service client, ventes, marketing, opérations…) ? Voici, fonction par fonction, ce que l'on installe chez vous — en forfait fixe, sans abonnement."
-            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price, no subscription."
+            ? "Chaque fonction de l’entreprise a ses tâches qui se répètent. Cette page présente, fonction par fonction, ce que nous installons avec l’IA : service client, ventes et prospection, marketing, administratif, ressources humaines, pilotage des données, métiers de production, communication interne. Choisissez la vôtre, ou décrivez-nous votre besoin : nous vous orientons."
+            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price."
         }
       />
 
@@ -118,6 +132,9 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
           })}
         </ul>
       </Section>
+
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin="/fr/implementation/par-fonction" locale={loc} />
 
       <CtaBlock
         title={isFr ? "Vous ne savez pas par où commencer ?" : "Not sure where to start?"}

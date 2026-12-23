@@ -34,7 +34,12 @@ vi.mock("@/lib/pii-crypto", () => ({
 
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
-import { listEntreesRecentes, findClientByEmail } from "./entrees";
+import {
+  listEntreesRecentes,
+  findClientByEmail,
+  findClientById,
+  fichesDeLAdresse,
+} from "./entrees";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fixtures
@@ -234,5 +239,46 @@ describe("findClientByEmail", () => {
   it("stub/DB down → null", async () => {
     mockClientFindMany.mockRejectedValue(new Error("stub.invalid"));
     await expect(findClientByEmail("x@y.fr")).resolves.toBeNull();
+  });
+});
+
+describe("état commercial rendu (lot L1a, lecture seule)", () => {
+  it("rend le statut de la fiche et ne le déguise jamais en « client »", async () => {
+    mockCalendlyFindMany.mockResolvedValue([]);
+    mockSubmissionFindMany.mockResolvedValue([subRow()]);
+    mockClientFindMany.mockResolvedValue([
+      {
+        id: "cli-9",
+        numero: "AXI-CLI-009",
+        raisonSociale: "Atelier Test",
+        statut: "prospect",
+        contactEmail: "bob@acme.fr",
+      },
+    ]);
+    const rows = await listEntreesRecentes();
+    expect(rows[0]?.clientExistant?.statut).toBe("prospect");
+    const select = mockClientFindMany.mock.calls.at(-1)?.[0]?.select;
+    expect(select.statut).toBe(true);
+  });
+
+  it("findClientById lit une fiche (jamais d'écriture) et rend null si la base répond mal", async () => {
+    mockClientFindFirst.mockResolvedValueOnce({
+      id: "cli-1",
+      numero: "AXI-CLI-001",
+      raisonSociale: "Atelier Test",
+      statut: "devis_envoye",
+    });
+    expect((await findClientById("cli-1"))?.statut).toBe("devis_envoye");
+    mockClientFindFirst.mockRejectedValueOnce(new Error("base absente"));
+    expect(await findClientById("cli-1")).toBeNull();
+  });
+
+  it("fichesDeLAdresse rend toutes les fiches (plusieurs = à trancher) et [] sans adresse", async () => {
+    mockClientFindMany.mockResolvedValueOnce([
+      { id: "a", numero: "N1", raisonSociale: "A", statut: "prospect" },
+      { id: "b", numero: "N2", raisonSociale: "B", statut: "client_actif" },
+    ]);
+    expect(await fichesDeLAdresse("bob@acme.fr")).toHaveLength(2);
+    expect(await fichesDeLAdresse("pas-une-adresse")).toEqual([]);
   });
 });

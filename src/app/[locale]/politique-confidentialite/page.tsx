@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getLegal } from "@/content/legal";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -21,21 +22,23 @@ const SLUG = "politique-confidentialite" as const;
 // #guide-reseaux-sociaux). 27 septembre 2026 : section « Organisateurs
 // d'événements professionnels » (information art. 14, ancre stable
 // #organisateurs-evenements). 20 novembre 2026 : section « Observatoire de l'IA et Score IA TPE-PME »
-// (ancre #observatoire-ia, V2-10 PR-4). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
-const LAST_UPDATED_ISO = "2026-11-20";
+// (ancre #observatoire-ia, V2-10 PR-4). 5 décembre 2026 : section « Réseau d'apporteurs d'affaires », historique de connexion (PR 2954 et 2986). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
+const LAST_UPDATED_ISO = "2026-12-05";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const p = getLegal(SLUG);
   const c = p[locale];
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: locale === "fr" ? p.pathFr : p.pathEn,
     title: c.metaSeo.title,
     description: c.metaSeo.description,
     alternates: { fr: p.pathFr, en: p.pathEn },
   });
+  // Refonte 2027 : mêmes métadonnées (URL, titre, description inchangés) ; noindex seulement en aperçu admin.
+  return (await pageNouvelle("legal", locale)) ? avecApercu("legal", meta) : meta;
 }
 
 export default async function PolitiqueConfidentialite({ params }: Props) {
@@ -49,6 +52,32 @@ export default async function PolitiqueConfidentialite({ params }: Props) {
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
   const breadcrumbItems = [{ href: isFr ? p.pathFr : p.pathEn, label: copy.title }];
+  // Refonte 2027 : nouveau corps (serveur seulement), MÊMES données que l'ancien gabarit. L'ancien code suit, inchangé.
+  if (await pageNouvelle("legal", locale)) {
+    const { CorpsLegal2027 } = await import("../mentions-legales/_v2027/CorpsLegal");
+    return (
+      <CorpsLegal2027
+        isFr={isFr}
+        locale={loc}
+        canonicalPath={isFr ? p.pathFr : p.pathEn}
+        title={copy.title}
+        {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
+        intro={copy.intro}
+        sections={copy.sections}
+        lastUpdated={isFr ? "5 décembre 2026" : "December 5, 2026"}
+        lastUpdatedIso={LAST_UPDATED_ISO}
+        relatedLinks={[
+          { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },
+          {
+            href: "/preferences-cookies",
+            label: isFr ? "Préférences cookies" : "Cookie preferences",
+          },
+          { href: "/transparence", label: isFr ? "Transparence IA" : "AI transparency" },
+          { href: "/contact", label: isFr ? "Contact" : "Contact" },
+        ]}
+      />
+    );
+  }
   return (
     <>
       <Container className="border-border border-b py-3">
@@ -62,7 +91,7 @@ export default async function PolitiqueConfidentialite({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "20 novembre 2026" : "November 20, 2026"}
+        lastUpdated={isFr ? "5 décembre 2026" : "December 5, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },

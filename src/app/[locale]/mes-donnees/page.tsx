@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/mes-donnees",
-    title: locale === "fr" ? "Mes données RGPD · Axion-IA" : "My GDPR data · Axion-IA",
+    title: locale === "fr" ? "Mes données RGPD · Axion-IA.com" : "My GDPR data · Axion-IA.com",
     description:
       locale === "fr"
         ? "Exercer vos droits RGPD : accès, rectification, effacement, portabilité, opposition."
@@ -61,6 +62,12 @@ export default async function MyDataPage({ params }: Props) {
         ["Right to restriction", "Freeze processing during verification."],
       ];
 
+  // Refonte 2027 : nouvelle présentation derrière la clé « mes-donnees » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("mes-donnees", locale)) {
+    const { MesDonnees2027 } = await import("./_v2027/MesDonnees2027");
+    return <MesDonnees2027 />;
+  }
+
   return (
     <>
       <Container className="border-border border-b py-3">
@@ -73,8 +80,8 @@ export default async function MyDataPage({ params }: Props) {
         titleEm={isFr ? "RGPD" : "GDPR data"}
         description={
           isFr
-            ? "Axion-IA traite vos données conformément au RGPD UE 2016/679. Voici comment exercer vos droits."
-            : "Axion-IA processes your data in accordance with EU GDPR 2016/679. Here's how to exercise your rights."
+            ? "Axion-IA.com traite vos données conformément au RGPD UE 2016/679. Voici comment exercer vos droits."
+            : "Axion-IA.com processes your data in accordance with EU GDPR 2016/679. Here's how to exercise your rights."
         }
       />
       <Section>

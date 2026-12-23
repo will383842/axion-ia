@@ -35,7 +35,7 @@
 //   const ok = await checkRateLimit(`funnel:${ip}`, { limit: 5, windowSec: 900 });
 //   if (!ok.allowed) throw new Error("too many attempts");
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { redis } from "./redis";
 
 /** Conduite a tenir quand Redis est indisponible. */
@@ -72,6 +72,20 @@ export interface RateLimitResult {
 }
 
 /**
+ * L'erreur a signaler si la reponse du pipeline n'est pas exploitable, sinon `null`.
+ *
+ * Une seule commande en erreur suffit : limiteur en panne, la conduite declaree s'applique.
+ */
+function panneDuPipeline(
+  results: ReadonlyArray<readonly [error: Error | null, result: unknown]> | null,
+): Error | null {
+  if (!results) return new Error("rate-limit: pipeline sans resultat");
+  const enErreur = results.find(([erreur]) => erreur);
+  // ⚠️ Le NOM seul : l'erreur d'origine peut porter la commande, donc la cle complete.
+  return enErreur ? new Error(`rate-limit: commande en erreur (${enErreur[0]?.name})`) : null;
+}
+
+/**
  * CONSULTE un compteur sans y ajouter de tentative.
  *
  * ── 🔴 Pourquoi cette fonction existe (2026-09-06) ───────────────────────────
@@ -105,9 +119,8 @@ export async function consulterRateLimit(
     pipe.zcard(key);
     const results = await pipe.exec();
 
-    if (!results) {
-      return surPanne(new Error("rate-limit: pipeline sans resultat"), key, now, config, windowMs);
-    }
+    const panne = panneDuPipeline(results);
+    if (!results || panne) return surPanne(panne, key, now, config, windowMs);
     const count = (results[1]?.[1] as number | undefined) ?? 0;
     return {
       // 🔑 `<` et non `<=` : la tentative en cours n'est PAS encore comptee.
@@ -141,10 +154,11 @@ export async function enregistrerTentative(key: string, config: RateLimitConfig)
     pipe.zremrangebyscore(key, 0, now - windowMs);
     pipe.zadd(key, now, member);
     pipe.pexpire(key, windowMs);
-    await pipe.exec();
+    const panne = panneDuPipeline(await pipe.exec());
+    if (panne) throw panne;
   } catch (err) {
     // Meme signalement que les verdicts : un compteur aveugle doit etre datable.
-    Sentry.captureException(err, {
+    capturerException(err, {
       level: "error",
       tags: { service: "enregistrerTentative" },
       extra: { clePrefixe: key.split(":").slice(0, 2).join(":") },
@@ -169,11 +183,8 @@ export async function checkRateLimit(
     pipe.pexpire(key, windowMs);
     const results = await pipe.exec();
 
-    if (!results) {
-      // Pipeline sans resultat : Redis a repondu, mais pas exploitablement.
-      // Meme traitement qu'une panne — c'en est une.
-      return surPanne(new Error("rate-limit: pipeline sans resultat"), key, now, config, windowMs);
-    }
+    const panne = panneDuPipeline(results);
+    if (!results || panne) return surPanne(panne, key, now, config, windowMs);
     const countResult = results[2];
     const count = (countResult?.[1] as number | undefined) ?? 0;
     const allowed = count <= config.limit;
@@ -205,7 +216,7 @@ function surPanne(
   // 🔴 Signale TOUJOURS, quelle que soit la conduite. C'etait le pire du
   // constat : les compteurs s'ouvraient en silence, donc la fenetre
   // d'exposition n'etait meme pas datable apres coup.
-  Sentry.captureException(err, {
+  capturerException(err, {
     level: conduite === "refuser" ? "error" : "warning",
     tags: { service: "checkRateLimit", conduite },
     // ⚠️ Le prefixe SEUL : la cle complete porte une IP ou une adresse

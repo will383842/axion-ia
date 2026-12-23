@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEZE_COPY: VilleCopy = {
   pitchFr:
-    "Mèze (34), commune de 12 669 habitants sur les rives de l'étang de Thau dans l'Hérault. Son économie repose sur un tissu de TPE et PME de la conchyliculture (huîtres, moules), de la pêche, de la restauration, du tourisme nautique, du commerce de centre-ville et de la viticulture. Axion-IA couvre les activités professionnelles du bassin.",
+    "Mèze (34), commune de 12 669 habitants sur les rives de l'étang de Thau dans l'Hérault. Son économie repose sur un tissu de TPE et PME de la conchyliculture (huîtres, moules), de la pêche, de la restauration, du tourisme nautique, du commerce de centre-ville et de la viticulture. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Mèze (34), commune de 12 669 habitants sur les rives de l'étang de Thau dans l'Hérault. Son économie repose sur un tissu de TPE et PME de la conchyliculture (huîtres, moules), de la pêche, de la restauration, du tourisme nautique, du commerce de centre-ville et de la viticulture. Axion-IA couvre les activités professionnelles du bassin.",
+    "Mèze (34), commune de 12 669 habitants sur les rives de l'étang de Thau dans l'Hérault. Son économie repose sur un tissu de TPE et PME de la conchyliculture (huîtres, moules), de la pêche, de la restauration, du tourisme nautique, du commerce de centre-ville et de la viticulture. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mèze (34). Nous accompagnons TPE et PME du bassin de Thau : conchyliculteurs, restaurateurs, commerçants, viticulteurs et professionnels du tourisme nautique. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mèze (34). Nous accompagnons TPE et PME du bassin de Thau : conchyliculteurs, restaurateurs, commerçants, viticulteurs et professionnels du tourisme nautique. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mèze (34). Nous accompagnons TPE et PME du bassin de Thau : conchyliculteurs, restaurateurs, commerçants, viticulteurs et professionnels du tourisme nautique. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mèze (34). Nous accompagnons TPE et PME du bassin de Thau : conchyliculteurs, restaurateurs, commerçants, viticulteurs et professionnels du tourisme nautique. Audit sur place sur mesure.",
   ecosystemFr:
     "Mèze est un port conchylicole majeur sur l'étang de Thau, entre Sète et Montpellier. Son économie s'appuie sur la conchyliculture (huîtres de Bouzigues, moules), la pêche, la restauration de produits de la mer, le tourisme nautique et balnéaire, la viticulture (muscat de Frontignan proche), le commerce de centre-ville et l'artisanat. Port de plaisance et criée.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MEZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mèze sur l'étang de Thau ?",
-      a: "Oui, Axion-IA intervient à Mèze et dans tout le bassin de Thau (Bouzigues, Marseillan, Sète). Consultants accessibles via la gare TGV Montpellier-Saint-Roch (35 min) et l'aéroport Montpellier-Méditerranée (25 min).",
+      q: "Axion-IA.com intervient-il à Mèze sur l'étang de Thau ?",
+      a: "Oui, Axion-IA.com intervient à Mèze et dans tout le bassin de Thau (Bouzigues, Marseillan, Sète).",
     },
     {
       q: "Tarifs audit IA à Mèze  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const MEZE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Mèze ?",
-      a: "Nos consultants interviennent sur site à Mèze et dans le bassin de Thau. Déplacement direct dans votre exploitation ou entreprise. Sète à 15 min, Montpellier à 30 min, aéroport à 25 min.",
+      a: "Nos consultants interviennent sur site à Mèze et dans le bassin de Thau. Déplacement direct dans votre exploitation ou entreprise.",
     },
   ],
 };

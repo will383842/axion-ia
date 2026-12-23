@@ -43,6 +43,7 @@ export const ID_TRAME_ECHANGE_APPORTEUR = "trame-echange-apporteur";
 // « Appels réservés » du groupe `contacts`, désormais organisé par CANAL
 // D'ENTRÉE (appel / message / candidature / podcast) plutôt que par table.
 export type AdminNavGroup =
+  | "visibilite"
   | "clients"
   | "main"
   | "contacts"
@@ -199,6 +200,10 @@ export interface AdminNavItem {
 //    position. Aucune page supprimée, aucune URL changée : seuls les groupes,
 //    leur ordre et les libellés du MENU bougent (les titres de page restent).
 export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
+  // Créé en C1 (centralisation « Visibilité ») : l'écran unique qui dit comment le site se comporte
+  // dans Google, Bing et les IA. Premier niveau, visible en mode Simple ; il remplace « Pilotage SEO & IA »
+  // (Génération > Réglages, avancé, donc caché en mode Simple) et « Statistiques & SEO » (Technique).
+  visibilite: "Visibilité",
   // Créé le 2026-10-25 (demande de Will) : la fiche client est le point d'entrée
   // de tout le reste (rendez-vous, e-mails, questionnaire, prestations). Elle
   // vivait dans « Formations & prestations », comme si un client n'existait que
@@ -372,15 +377,15 @@ export const IMAGE_BANK_POLE_ORDER: ReadonlyArray<ImageBankPole> = [
 // `main` (« Planification ») n'est plus rendu en pôles depuis le 2026-09-28 :
 // son unique pôle « Vue d'ensemble » ajoutait un en-tête — et un clic — devant
 // sept entrées, sous un nom que portaient déjà quatre autres écrans.
+// F155 (2026-12-20) : `content_gen` n'a plus d'entrée de menu (un seul lien « Console
+// contenus », groupe `content`) ; il n'est donc plus rendu en pôles.
 export const GROUP_POLE_ORDER: Partial<Record<AdminNavGroup, ReadonlyArray<string>>> = {
-  content_gen: CONTENT_GEN_POLE_ORDER,
   qualiopi: QUALIOPI_POLE_ORDER,
   "documents-interventions": DOCUMENTS_POLE_ORDER,
   "image-bank": IMAGE_BANK_POLE_ORDER,
 };
 
 export const GROUP_POLE_LABELS: Partial<Record<AdminNavGroup, Readonly<Record<string, string>>>> = {
-  content_gen: CONTENT_GEN_POLE_LABELS,
   qualiopi: QUALIOPI_POLE_LABELS,
   "documents-interventions": DOCUMENTS_POLE_LABELS,
   "image-bank": IMAGE_BANK_POLE_LABELS,
@@ -392,6 +397,7 @@ export const GROUP_POLE_LABELS: Partial<Record<AdminNavGroup, Readonly<Record<st
 // génération, tunnels), puis ce qu'on consulte rarement, et la technique en
 // dernier.
 export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
+  "visibilite",
   "clients",
   "contacts",
   "apporteurs",
@@ -402,7 +408,6 @@ export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
   "finances",
   "imprimes",
   "content",
-  "content_gen",
   "tunnels",
   "main",
   "presse",
@@ -434,7 +439,6 @@ export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
  * réciproque de la garde les reconnaît sans exception à écrire.
  */
 export const ADMIN_LIENS_EPINGLES = {
-  consoleEditoriale: "/console-editoriale",
   agenda: "/agenda",
   // Épinglé sous l'agenda à la demande de Will (2026-09-27) : les prochains
   // appels et leur bouton de visio, à portée de pouce sur téléphone.
@@ -444,6 +448,32 @@ export const ADMIN_LIENS_EPINGLES = {
   // AUSSI une entrée dans `buildAdminNav` (drapeau `epingle`), pour rester
   // dans la palette ⌘K et le fil d'Ariane.
   aTraiter: "/contacts/a-traiter",
+  // « Commandes » (2026-12-14) : la liste des commandes de Claude Code, rangée avec les
+  // outils de travail du bloc « Studio ». Page INTERNE (pas d'`external`), donc rendue
+  // par un `Link` de la barre, juste après « Calendrier éditorial ».
+  commandes: "/commandes",
+} as const;
+
+/** L'entrée épinglée en tête du menu (hors groupes) : libellé et icône lucide du rendu. */
+export const ADMIN_ENTREE_GENERATEUR = {
+  // Épinglée tout en haut du menu (demande de Will, 2026-12-20). Même cible que l'ancienne entrée
+  // « Console contenus ». Hors `ADMIN_LIENS_EPINGLES` à dessein : la page vit dans le groupe de
+  // routes `(console-contenus)`, pas sous `(admin)` (la garde la vérifie à part).
+  href: "/contenus",
+  label: "Générateur de contenus",
+  icon: "Rocket",
+} as const;
+
+/**
+ * Liens ABSOLUS vers le Studio (AX-1, 2026-12). Constante distincte de
+ * `ADMIN_LIENS_EPINGLES` : celle-ci alimente la garde de routes (chemins
+ * relatifs) et une URL absolue la casserait. Aucun identifiant ici : ce dépôt
+ * est PUBLIC, la session est celle du navigateur.
+ */
+export const ADMIN_LIENS_STUDIO = {
+  studio: "https://studio.axion-ia.com",
+  usine: "https://studio.axion-ia.com/usine",
+  calendrier: "https://studio.axion-ia.com/calendrier",
 } as const;
 
 /** Les chemins épinglés, sous la forme que consomme la garde réciproque. */
@@ -471,9 +501,19 @@ export function buildAdminNav(
     };
     /** Lot D (M9) — « Virements à faire », derrière `formateurs.virements_a_faire`. */
     readonly virementsAFaire?: boolean;
+    /**
+     * Lot DS-20 — groupe « Apporteurs d'affaires » en sept entrées. Absent = la barre d'avant,
+     * caractère pour caractère. Posé par le layout seulement quand `APPORTEUR_CONSOLE_V10_ENABLED`
+     * est allumé (cf. `entreesApporteursV10`) ; la palette ⌘K reçoit la même valeur (IMP-17) et
+     * trouve toujours toutes les anciennes pages : celles sorties du rail gardent leur ligne.
+     */
+    readonly apporteursV10?: EntreesApporteursNav | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
-  const items = buildAdminNavSocle(adminPrefix);
+  const socle = buildAdminNavSocle(adminPrefix);
+  const items = options.apporteursV10
+    ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
+    : socle;
   if (!options.formateursFreelance) return items;
   const plus = options.entreesFormateurs ?? {};
   const entree = (chemin: string, label: string, icon: string): AdminNavItem => ({
@@ -508,6 +548,68 @@ export function buildAdminNav(
   ];
 }
 
+/** Les trois entrées du groupe qui suivent chacune leur interrupteur (lot DS-20). */
+export interface EntreesApporteursNav {
+  readonly pilotage: boolean;
+  readonly retours: boolean;
+  readonly challenges: boolean;
+}
+
+/**
+ * Lot DS-20 — le groupe « Apporteurs d'affaires » en sept entrées, dans l'ordre : À traiter (IMP-17), Pilotage (éteint, sa page n'existe pas),
+ * Candidats, Apporteurs, Entreprises présentées, Argent, Retours, Challenges et primes.
+ *
+ * Aucune adresse ne change. Les écrans qui ne sont plus une entrée du rail (Relevés mensuels,
+ * Provenance des annonces, Liens de campagne, Trame d'échange) gardent leur ligne, rattachée par
+ * `parent` : absente du rail, présente dans ⌘K et le fil d'Ariane (comme les autres écrans masqués).
+ * « Challenges et primes » n'a AUCUNE ligne tant que son interrupteur est éteint.
+ */
+function apporteursEnSeptEntrees(
+  socle: ReadonlyArray<AdminNavItem>,
+  adminPrefix: string,
+  o: EntreesApporteursNav,
+): ReadonlyArray<AdminNavItem> {
+  const base = `/fr/${adminPrefix}`;
+  const H = {
+    aTraiter: `${base}/apporteurs/a-traiter`,
+    pilotage: `${base}/apporteurs/pilotage`,
+    candidats: `${base}/contacts/commercial`,
+    apporteurs: `${base}/apporteurs`,
+    entreprises: `${base}/apporteurs/entreprises`,
+    argent: `${base}/apporteurs/commissions`,
+    releves: `${base}/apporteurs/releves`,
+    retours: `${base}/apporteurs/retours`,
+    challenges: `${base}/apporteurs/challenges`,
+  } as const;
+  const ancien = (href: string) => socle.find((i) => i.group === "apporteurs" && i.href === href);
+  const entree = (href: string, label: string, icon: string): AdminNavItem => ({
+    href,
+    label,
+    icon,
+    group: "apporteurs",
+    navLevel: 0,
+  });
+  // Lot IMP-17 : « À traiter » ouvre le rail (page `apporteurs/a-traiter`, pastille = total des files).
+  const nouveau: AdminNavItem[] = [entree(H.aTraiter, "À traiter", "ClipboardList")];
+  if (o.pilotage) nouveau.push(entree(H.pilotage, "Pilotage", "Gauge"));
+  nouveau.push(
+    { ...(ancien(H.candidats) ?? entree(H.candidats, "", "UserSearch")), label: "Candidats" },
+    ancien(H.apporteurs) ?? entree(H.apporteurs, "Apporteurs", "Handshake"),
+    ancien(H.entreprises) ?? entree(H.entreprises, "Entreprises présentées", "Building2"),
+    { ...(ancien(H.argent) ?? entree(H.argent, "", "Coins")), label: "Argent" },
+  );
+  if (o.retours) nouveau.push(entree(H.retours, "Retours", "Inbox"));
+  if (o.challenges) nouveau.push(entree(H.challenges, "Challenges et primes", "Trophy"));
+  const dansLeRail = new Set(nouveau.map((i) => i.href));
+  // Ce qui sort du rail : rattaché à l'entrée qui le contient (Relevés → Argent, le reste → Candidats).
+  const rattaches = socle
+    .filter((i) => i.group === "apporteurs" && !dansLeRail.has(i.href) && i.href !== H.challenges)
+    .map((i) => ({ ...i, parent: i.href === H.releves ? H.argent : H.candidats }));
+  const premier = socle.findIndex((i) => i.group === "apporteurs");
+  const sans = socle.filter((i) => i.group !== "apporteurs");
+  return [...sans.slice(0, premier), ...nouveau, ...rattaches, ...sans.slice(premier)];
+}
+
 /**
  * L'ordre des groupes à rendre : `ADMIN_NAV_GROUP_ORDER`, plus « Formateurs
  * freelance » juste après « Recrutement salariés » quand le menu le porte.
@@ -527,6 +629,27 @@ export function ordreDesGroupesNav(
 function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
   const base = `/fr/${adminPrefix}`;
   return [
+    // ── Visibilité (C1) — entrée de 1er niveau, SANS `tier` : visible en mode Simple. La route reste
+    //    `content-gen/pilotage` ; les anciens écrans `analytics`, `keyword-tracking` et
+    //    `keyword-strategy` y redirigent (308, lot C3).
+    {
+      href: `${base}/content-gen/pilotage`,
+      label: "Visibilité",
+      icon: "Radar",
+      group: "visibilite",
+    },
+    {
+      href: `${base}/backlinks`,
+      label: "Backlinks",
+      icon: "Link2",
+      group: "visibilite",
+    },
+    {
+      href: `${base}/presence`,
+      label: "Présence du jour",
+      icon: "MessagesSquare",
+      group: "visibilite",
+    },
     // ── main (« Activité quotidienne ») — 3 pôles (refonte UX 2026-07-08) ───
     // ▸ VUE D'ENSEMBLE (ex-« Agenda & réservations »)
     //   Les pôles « agenda » (Calendrier/Réservations/Options 48h) et
@@ -757,6 +880,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "contacts",
       navLevel: 0,
     },
+    {
+      href: `${base}/contacts/appels/interdits`,
+      label: "Adresses interdites",
+      icon: "Ban",
+      group: "contacts",
+      navLevel: 1,
+      parent: `${base}/contacts/appels`,
+    },
     // 🔴 2026-09-23 — « APPORTEURS » N'EST PAS UNE CATÉGORIE DE COURRIER.
     //    Elle était indentée sous « Messages », entre « Conférences » et
     //    « Podcast », comme si recevoir la candidature d'un apporteur était de
@@ -803,6 +934,21 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/apporteurs/commissions`,
       label: "Commissions apporteurs",
       icon: "Coins",
+      group: "apporteurs",
+      navLevel: 0,
+    },
+    {
+      href: `${base}/apporteurs/releves`,
+      label: "Relevés mensuels",
+      icon: "FileText",
+      group: "apporteurs",
+      navLevel: 0,
+    },
+    // Challenges (invitation libre : jamais un objectif imposé). Écran éteint par interrupteur.
+    {
+      href: `${base}/apporteurs/challenges`,
+      label: "Challenges apporteurs",
+      icon: "Trophy",
       group: "apporteurs",
       navLevel: 0,
     },
@@ -895,6 +1041,20 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "Handshake",
       group: "tunnels",
     },
+    // Fiches publiques de l'équipe (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs`,
+      label: "Collaborateurs",
+      icon: "Users",
+      group: "content",
+    },
+    // Demandes laissées sur les pages des collaborateurs : file de rappel (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs/demandes`,
+      label: "Demandes reçues",
+      icon: "PhoneCall",
+      group: "content",
+    },
     // ── contenu ──────────────────────────────────────────────────────────
     {
       href: `${base}/connaissances`,
@@ -902,343 +1062,86 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "BookOpenText",
       group: "content",
     },
-    // ── Génération de contenu (refonte UX 2026-06-16 — DECISION-IA.md §1-§3) ──
-    //   Taxonomie « tâche » en 6 pôles (subGroup) ordonnés par fréquence,
-    //   toggle Simple/Avancé (tier). Libellés FR clairs (§3 renommage).
-    //   Zéro capacité perdue : routes mortes/fusionnées retirées de la nav
-    //   mais conservées via redirections (Étape E) ; items avancés restent
-    //   accessibles via toggle + command palette.
-    //
-    // ▸ LANCER (quotidien) — point d'entrée unique = wizard /campaigns/new
+    // ── Console contenus (F155) : entrée ÉPINGLÉE en tête de menu, voir `ADMIN_ENTREE_GENERATEUR`.
+    // Questionnaire du Baromètre 2027 : état de la collecte et export réservé à l'administrateur.
     {
-      href: `${base}/content-gen/campaigns/new`,
-      label: "Nouvelle campagne",
-      icon: "CirclePlus",
-      group: "content_gen",
-      subGroup: "lancer",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/coverage/presets`,
-      label: "Campagnes pré-réglées",
-      icon: "WandSparkles",
-      group: "content_gen",
-      subGroup: "lancer",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/orchestrator/adhoc`,
-      label: "Générer une seule page",
-      icon: "Zap",
-      group: "content_gen",
-      subGroup: "lancer",
+      href: `${base}/barometre-questionnaire`,
+      label: "Questionnaire Baromètre 2027",
+      icon: "ClipboardCheck",
+      group: "content",
       tier: "advanced",
     },
     {
-      // Séparation Actualités (2026-07-01) — centre de contrôle des news RSS
-      // (volume/jour + fraîcheur) dans le pôle Lancer. Les news sont publiées
-      // séparément du blog, sur /actualites.
-      href: `${base}/content-gen/news`,
-      label: "Actualités (news RSS)",
-      icon: "Rss",
-      group: "content_gen",
-      subGroup: "lancer",
-      tier: "simple",
-    },
-    {
-      // Masqué de la sidebar (page de setup one-shot) mais conservée : accessible
-      // par URL directe + command palette, et le breadcrumb résout toujours le
-      // libellé. `parent` défini ⇒ exclu du rendu sidebar (cf. AdminSidebarNav
-      // filtre `it.parent == null`).
-      href: `${base}/content-gen/onboarding`,
-      label: "Premiers pas",
-      icon: "Rocket",
-      group: "content_gen",
-      subGroup: "lancer",
-      tier: "simple",
-      parent: `${base}/content-gen`,
-    },
-    // ▾ SUIVRE (quotidien)
-    {
-      href: `${base}/content-gen`,
-      label: "Génération — tableau de bord",
-      icon: "LayoutDashboard",
-      group: "content_gen",
-      subGroup: "suivre",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/coverage`,
-      label: "Campagnes",
-      icon: "FolderKanban",
-      group: "content_gen",
-      subGroup: "suivre",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/jobs`,
-      label: "Générations en cours",
-      icon: "Workflow",
-      group: "content_gen",
-      subGroup: "suivre",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/observatoire`,
-      label: "Observatoire IA 2026",
-      icon: "Telescope",
-      group: "content_gen",
-      subGroup: "suivre",
-      tier: "advanced",
-    },
-    // NB — « Pilotage » (/orchestrator) et « File d'attente » (/queue) NE sont
-    // PAS des entrées de nav : ce sont des doublons fusionnés (DECISION-IA §2).
-    //   • /orchestrator → 308 → /content-gen : ses KPIs vivent déjà dans le
-    //     Tableau de bord (getOrchestratorStats) ; un 2e item « Pilotage »
-    //     mènerait à la même page → on l'a retiré pour ne pas recréer de doublon.
-    //   • /queue → 308 → /jobs?view=queue : la file temps réel est affichée sur
-    //     le Tableau de bord (carte « Queue temps réel ») et le détail dans /jobs.
-    // Les redirections (Étape E) préservent les bookmarks → zéro capacité perdue.
-    // ▸ PUBLIER (quotidien)
-    {
-      href: `${base}/content-gen/review-queue`,
-      label: "À valider",
-      icon: "CircleCheck",
-      group: "content_gen",
-      subGroup: "publier",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/publications`,
-      label: "Contenus publiés",
-      icon: "Send",
-      group: "content_gen",
-      subGroup: "publier",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/publications-status`,
-      label: "Suivi des publications (kanban)",
-      icon: "SquareKanban",
-      group: "content_gen",
-      subGroup: "publier",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/hero-images`,
-      label: "Photos hero Unsplash",
-      icon: "Image",
-      group: "content_gen",
-      subGroup: "publier",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/citations-backfill`,
-      label: "Backfill citations (Sources)",
-      icon: "Quote",
-      group: "content_gen",
-      subGroup: "publier",
-      tier: "advanced",
-    },
-    // ▸ VILLES (occasionnel)
-    // Refonte phase 2 (2026-08-01, audit UX) : 7 entrées → 3 visibles. Quatre
-    // pages répondaient à « où en est la production par ville ? » sur le même
-    // groupBy de ContentGenJob (axes différents) ; elles restent accessibles
-    // via le bandeau d'onglets de « Couverture des villes » (VillesTabsNav)
-    // et par ⌘K (masquées par `parent`, motif boîte de réception).
-    {
-      href: `${base}/content-gen/coverage-map`,
-      label: "Couverture des villes",
-      icon: "Map",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "simple",
-    },
-    {
-      href: `${base}/content-gen/cities-order`,
-      label: "File de génération (prochaine vague)",
-      icon: "ListOrdered",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "simple",
-    },
-    {
-      // Quasi-homonyme de cities-coverage (pluriel) : mesure l'ENTRÉE (la
-      // matière première vérifiable des 39 villes pilote), pas la production.
-      href: `${base}/content-gen/city-coverage`,
-      label: "Matière première villes (39 pilotes)",
-      icon: "Ruler",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/cities-coverage`,
-      label: "Couverture — par palier de population",
-      icon: "Building2",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "simple",
-      parent: `${base}/content-gen/coverage-map`,
-    },
-    {
-      href: `${base}/content-gen/city-equity`,
-      label: "Couverture — par type de contenu",
-      icon: "Scale",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "advanced",
-      parent: `${base}/content-gen/coverage-map`,
-    },
-    {
-      href: `${base}/content-gen/geo`,
-      label: "Couverture — production par région",
-      icon: "Globe",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "advanced",
-      parent: `${base}/content-gen/coverage-map`,
-    },
-    {
-      href: `${base}/content-gen/geo/coverage-table`,
-      label: "Couverture — croisé ville × secteur",
-      icon: "Table",
-      group: "content_gen",
-      subGroup: "villes",
-      tier: "advanced",
-      parent: `${base}/content-gen/coverage-map`,
-    },
-    // ▾ QUALITÉ & COÛTS (occasionnel — pôle entièrement avancé)
-    {
-      href: `${base}/content-gen/quality`,
-      label: "Qualité du contenu",
-      icon: "ChartLine",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/costs`,
-      label: "Coûts",
-      icon: "Coins",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/similarity-monitor`,
-      label: "Détection de doublons",
-      icon: "Copy",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-      // Masqué de la sidebar tant que la page est un placeholder (Sprint 4 non
-      // livré). `parent` exclut du rendu sidebar mais conserve la route + la
-      // résolution breadcrumbs + l'accès via la palette (Ctrl+K). Retirer
-      // `parent` quand la page affiche des données réelles.
-      parent: `${base}/content-gen`,
-    },
-    {
-      href: `${base}/content-gen/audit-blog`,
-      label: "Audit de l'existant du blog",
-      icon: "ScanSearch",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/brand-voice-drift`,
-      label: "Dérive du ton éditorial",
-      icon: "AudioLines",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/embeddings`,
-      label: "Suivi des vecteurs de similarité",
-      icon: "Network",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/external-links`,
-      label: "Liens externes",
-      icon: "ExternalLink",
-      group: "content_gen",
-      subGroup: "qualite",
-      tier: "advanced",
-    },
-    // « Base de connaissances (consultation) » retirée le 2026-08-01 (audit UX,
-    // phase 2) : doublon de « Connaissances » (Contenu) — la route redirige en
-    // 308 vers /connaissances?status=published.
-    // ▾ RÉGLAGES (rare / setup — pôle entièrement avancé)
-    {
-      href: `${base}/content-gen/settings`,
-      label: "Réglages génération",
-      icon: "Settings2",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/rss`,
-      label: "Sources RSS (actualités)",
-      icon: "Antenna",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/templates`,
-      label: "Instructions IA (prompts)",
-      icon: "ClipboardList",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/keyword-tracking`,
-      label: "Suivi des positions",
-      icon: "Target",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-      // Masqué de la sidebar tant que la page est un placeholder (sync GSC/SerpAPI
-      // non câblé, Sprint 12.5). Voir note `parent` sur « Détection de doublons ».
-      parent: `${base}/content-gen`,
-    },
-    {
-      href: `${base}/content-gen/landing-variants`,
-      label: "Variantes de landing",
-      icon: "FlaskConical",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/author/manon`,
-      label: "Profil de l'auteur (Manon)",
-      icon: "UserPen",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    // Demande de Williams du 20/11/2026 : un onglet qui ouvre la console de
-    // l'usine à contenu (le Studio) dans un nouvel onglet du navigateur.
-    // Aucun identifiant ici : ce dépôt est PUBLIC, la session est celle du navigateur.
-    {
-      href: "https://studio.axion-ia.com",
-      label: "Usine à contenu (Studio)",
-      icon: "ExternalLink",
+      href: ADMIN_LIENS_STUDIO.studio,
+      label: "Studio",
+      icon: "Clapperboard",
       group: "content",
       external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.usine,
+      label: "Usine à contenu",
+      icon: "Factory",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.calendrier,
+      label: "Calendrier éditorial",
+      icon: "CalendarRange",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
+    {
+      href: `${base}/commandes`,
+      label: "Commandes",
+      icon: "WandSparkles",
+      group: "content",
+      epingle: true,
     },
     { href: `${base}/blog`, label: "Blog", icon: "PenLine", group: "content" },
     { href: `${base}/categories`, label: "Catégories", icon: "Tag", group: "content" },
     { href: `${base}/case-studies`, label: "Cas concrets", icon: "Trophy", group: "content" },
     { href: `${base}/avis`, label: "Avis clients", icon: "Star", group: "content" },
+    {
+      href: `${base}/avis/collaborateurs`,
+      label: "Avis collaborateurs",
+      icon: "Quote",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/demandes/clients`,
+      label: "Demandes d'avis clients",
+      icon: "MailCheck",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/demandes/collaborateurs`,
+      label: "Demandes d'avis collaborateurs",
+      icon: "Send",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/sans-demande`,
+      label: "Prestations sans demande d'avis",
+      icon: "ClipboardList",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/reglages`,
+      label: "Réglages des avis",
+      icon: "Settings2",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/effacement`,
+      label: "Effacer les avis d'une personne",
+      icon: "ShieldCheck",
+      group: "content",
+    },
     { href: `${base}/faq`, label: "FAQ", icon: "HelpCircle", group: "content" },
     { href: `${base}/help`, label: "Centre d'aide", icon: "LifeBuoy", group: "content" },
     // ── Formation / Qualiopi (back-office OF) ──────────────────────────────
@@ -1546,6 +1449,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/qualiopi/financements`,
       label: "Alertes financement (sessions)",
       icon: "Siren",
+      group: "finances",
+    },
+    // Garantie Journée IA (CGV 47.10) : suivi des échéances de remboursement (PR 2/3, 2026-11-25).
+    {
+      href: `${base}/garanties-journee-ia`,
+      label: "Garantie Journée IA (remboursements)",
+      icon: "ShieldCheck",
       group: "finances",
     },
     // 🔴 2026-09-23 — DÉPLACÉ EN QUEUE DU GROUPE (cf. le commentaire en tête
@@ -1978,7 +1888,6 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     { href: `${base}/chatbot/reglages`, label: "Réglages", icon: "Settings", group: "chatbot" },
     // ── Technique (ex-« Ops & monitoring » + « Système », 2026-09-28) ───
-    { href: `${base}/analytics`, label: "Statistiques & SEO", icon: "BarChart3", group: "ops" },
     { href: `${base}/web-vitals`, label: "Vitesse du site", icon: "Activity", group: "ops" },
     // ── e-mails ──────────────────────────────────────────────────────────
     // Les 44 gabarits, avec leur rendu reel, leur declencheur et leur
@@ -1987,6 +1896,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/emails/gabarits`,
       label: "Gabarits",
       icon: "Mail",
+      group: "emails",
+    },
+    // Planche 2027 (lot E0) : tous les gabarits dans le châssis 2027, avec des données fictives.
+    {
+      href: `${base}/emails/planche-2027`,
+      label: "Planche 2027",
+      icon: "Images",
       group: "emails",
     },
     // Journal des e-mails reellement partis (2026-08-13). Deplacee de « ops »

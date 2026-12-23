@@ -45,10 +45,6 @@ function makeRoute(over: Partial<SiteRouteListItem> = {}): SiteRouteListItem {
     qualityStatus: "unset",
     gscIndexationRequested: false,
     gscIndexationRequestedAt: null,
-    gscClicks: 12,
-    gscImpressions: 340,
-    gscCtr: 0.035,
-    gscPosition: 8.2,
     removedAt: null,
     _count: { anomalies: 0 },
     ...over,
@@ -103,8 +99,6 @@ describe("SiteExplorerStats — rendu", () => {
           indexableCount: 1885,
           noindexCount: 1244,
           gscRequestedCount: 42,
-          gscClicksTotal: 1234,
-          gscImpressionsTotal: 56789,
           removedCount: 3,
           anomaliesHigh: 0,
           anomaliesTotal: 0,
@@ -118,5 +112,30 @@ describe("SiteExplorerStats — rendu", () => {
     expect(screen.getByText("1 885")).toBeInTheDocument();
     // Chip catégorie villes
     expect(screen.getByText("Villes")).toBeInTheDocument();
+  });
+
+  it("n'affiche plus de clics ni d'affichages d'échantillon : un lien vers l'onglet Google", () => {
+    const { container } = render(
+      <SiteExplorerStats
+        stats={{
+          total: 1,
+          byType: {},
+          byStatus: {},
+          byCategory: {},
+          byQuality: {},
+          indexableCount: 1,
+          noindexCount: 0,
+          gscRequestedCount: 0,
+          removedCount: 0,
+          anomaliesHigh: 0,
+          anomaliesTotal: 0,
+          lastScanAt: null,
+        }}
+      />,
+    );
+    expect(screen.queryByText(/Clics GSC/)).toBeNull();
+    expect(screen.queryByText(/Impressions GSC/)).toBeNull();
+    const lien = container.querySelector('a[href$="content-gen/pilotage?onglet=google"]');
+    expect(lien).not.toBeNull();
   });
 });

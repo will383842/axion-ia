@@ -63,6 +63,15 @@ export const QR_CATEGORIES = [
     description:
       "Tout ce qui ne relève pas du catalogue imprimé — au premier chef les deux QR de la carte de visite : « Enregistrer mon contact » (vc) et WhatsApp (wa).",
   },
+  {
+    value: "cartes-visite-apporteurs",
+    label: "Cartes de visite apporteurs",
+    route: "cartes-apporteurs",
+    icon: "Contact",
+    catalogue: false,
+    description:
+      "Les QR imprimés sur les cartes de visite des apporteurs (adresse /c/…) : où ils mènent aujourd'hui, et un bouton pour en désactiver un.",
+  },
 ] as const;
 
 export type QrCategory = (typeof QR_CATEGORIES)[number]["value"];

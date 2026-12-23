@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PIAN_MEDOC_COPY: VilleCopy = {
   pitchFr:
-    "Le Pian-Médoc (33), commune résidentielle entre Bordeaux Métropole nord et le Médoc viticole, combine vignoble AOC Haut-Médoc, artisanat BTP, commerces de proximité et professions libérales. Axion-IA accompagne tout le tissu professionnel local de l'entrée du Médoc.",
+    "Le Pian-Médoc (33), commune résidentielle entre Bordeaux Métropole nord et le Médoc viticole, combine vignoble AOC Haut-Médoc, artisanat BTP, commerces de proximité et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local de l'entrée du Médoc.",
   pitchEn:
-    "Le Pian-Médoc (33), commune résidentielle entre Bordeaux Métropole nord et le Médoc viticole, combine vignoble AOC Haut-Médoc, artisanat BTP, commerces de proximité et professions libérales. Axion-IA accompagne tout le tissu professionnel local de l'entrée du Médoc.",
+    "Le Pian-Médoc (33), commune résidentielle entre Bordeaux Métropole nord et le Médoc viticole, combine vignoble AOC Haut-Médoc, artisanat BTP, commerces de proximité et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local de l'entrée du Médoc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pian-Médoc (33). Nous accompagnons TPE et PME de l'entrée du Médoc : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pian-Médoc (33). Nous accompagnons TPE et PME de l'entrée du Médoc : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pian-Médoc (33). Nous accompagnons TPE et PME de l'entrée du Médoc : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pian-Médoc (33). Nous accompagnons TPE et PME de l'entrée du Médoc : vignerons, artisans BTP, commerçants, professions libérales et PME de services. Audit sur place sur mesure.",
   seoHook: "viticulture haut-médoc & services",
   ecosystemFr:
     "Le Pian-Médoc se situe à l'entrée du Médoc viticole. Vignoble AOC Haut-Médoc, tissu TPE artisanat BTP (croissance résidentielle), commerces de proximité et professions libérales. Accès rocade A630 et route du Médoc D1215.",
@@ -48,8 +48,8 @@ export const LE_PIAN_MEDOC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pian-Médoc ?",
-      a: "Oui, Axion-IA intervient au Pian-Médoc et dans tout le nord Bordeaux-Médoc (Le Taillan-Médoc, Parempuyre, Saint-Aubin-de-Médoc, Ludon-Médoc). Depuis Bordeaux centre (25 min).",
+      q: "Axion-IA.com intervient-il au Pian-Médoc ?",
+      a: "Oui, Axion-IA.com intervient au Pian-Médoc et dans tout le nord Bordeaux-Médoc (Le Taillan-Médoc, Parempuyre, Saint-Aubin-de-Médoc, Ludon-Médoc).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Pian-Médoc ?",
@@ -65,7 +65,7 @@ export const LE_PIAN_MEDOC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Pian-Médoc ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Depuis Bordeaux centre (25 min). Livrables documentés, tarifs publics.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Livrables documentés, tarifs publics.",
     },
   ],
 };

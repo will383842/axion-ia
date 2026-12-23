@@ -1,7 +1,9 @@
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, ShieldCheck, Building2, Calendar, Globe2, Check, X } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -19,6 +21,7 @@ import { ABOUT_TIMELINE, ABOUT_TEAM } from "@/content/transversal";
 import { ABOUT_PHOTO_CREDITS } from "@/content/a-propos/about-photos";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { Link } from "@/i18n/navigation";
 import {
   buildProductMetadata,
   buildPersonJsonLd,
@@ -38,26 +41,37 @@ import { faqItems } from "@/content/questions-reference";
 // dès le passage du flag, sans retoucher le code). Doctrine financement respectée.
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
+const TITRE_FR = "Qui est Axion-IA.com ? Start-up française de l’IA";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("a-propos", locale)) {
+    const { metaAPropos2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("a-propos", await metaAPropos2027());
+  }
+  const meta = await buildProductMetadata({
     locale,
     path: "/a-propos",
-    title:
-      locale === "fr"
-        ? "À propos · cabinet IA opérationnel · Axion-IA"
-        : "About · operational AI consultancy · Axion-IA",
+    title: locale === "fr" ? TITRE_FR : "About · French AI start-up · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Axion-IA, cabinet IA opérationnel pour les PME, partout en France : mission, équipe, valeurs, hébergement UE et réponse humaine."
-        : "Axion-IA — operational AI consultancy for companies. Mission, team, values, timeline.",
+        ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses équipes aident les entreprises à passer à l’IA avec un plan clair, partout en France.`
+        : "Axion-IA.com is a French start-up for AI in business. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
+  // Titre ABSOLU en FR : « Axion IA » (sans tiret) ne déclenche pas la détection de marque de
+  // `buildProductMetadata`, et le gabarit racine ajouterait « · Axion-IA.com » une seconde fois.
+  return locale === "fr" ? { ...meta, title: { absolute: TITRE_FR } } : meta;
 }
 
 // ISR — la page consomme le layout partagé (bandeau + JSON-LD Qualiopi gated
@@ -69,6 +83,11 @@ export default async function About({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("a-propos", locale)) {
+    const { CorpsAPropos2027 } = await import("./_v2027/Corps");
+    return <CorpsAPropos2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -85,7 +104,7 @@ export default async function About({ params }: Props) {
   // LocalBusiness root — 1 SEULE émission propre sur le site, sur /a-propos
   // (Sprint Correctif P1-2 2026-05-23 — audit E2E passe 2 runtime + décision Will).
   //
-  // Axion-IA = entreprise qui intervient partout en France (Service Area
+  // Axion-IA.com = entreprise qui intervient partout en France (Service Area
   // Business pattern). Décision Williams du 2026-11-08 (audit harmonie n°19) :
   // aucune adresse de siège dans les données structurées publiques — pays
   // seulement ; l'adresse complète reste dans les mentions légales, les CGV,
@@ -99,11 +118,11 @@ export default async function About({ params }: Props) {
     locale: loc,
     path: "/a-propos",
     name: isFr
-      ? "Axion-IA — Cabinet IA opérationnel B2B (interventions partout en France)"
-      : "Axion-IA — Operational B2B AI consultancy (serving all of France)",
+      ? "Axion-IA.com, start-up française de l’IA en entreprise"
+      : "Axion-IA.com, a French start-up for AI in business",
     description: isFr
-      ? "Axion-IA est un cabinet IA opérationnel qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE : audits, formations, implémentations, coaching 1-to-1 et sites web augmentés."
-      : "Axion-IA is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
+      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
+      : "Axion-IA.com is a French start-up for AI in business, serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
   });
@@ -111,7 +130,7 @@ export default async function About({ params }: Props) {
   // AboutPage JSON-LD — wrapper sémantique de la page « À propos ». Relie la
   // page au #website (isPartOf) et à l'entité canonique #organization (about /
   // mainEntity) pour consolider le knowledge graph (Google + AI Overviews
-  // rattachent la page d'autorité à l'entité Axion-IA). dateModified = signal
+  // rattachent la page d'autorité à l'entité Axion-IA.com). dateModified = signal
   // de fraîcheur AEO 2026.
   const aboutPageUrl = `${SITE_URL}/${loc}/a-propos`;
   const aboutPageJsonLd = {
@@ -120,10 +139,10 @@ export default async function About({ params }: Props) {
     "@id": aboutPageUrl,
     url: aboutPageUrl,
     inLanguage: loc,
-    name: isFr ? "À propos d'Axion-IA" : "About Axion-IA",
+    name: isFr ? "À propos d'Axion-IA.com" : "About Axion-IA.com",
     description: isFr
-      ? "Axion-IA, cabinet IA opérationnel intervenant partout en France, dont Paris et l'Île-de-France : mission, équipe, valeurs E-E-A-T et méthode."
-      : "Axion-IA, an operational AI consultancy serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
+      ? `Axion-IA.com, start-up française de l’IA en entreprise, fondée par ${FOUNDER.fullName} : mission, collaborateurs, méthode et engagements.`
+      : "Axion-IA.com, a French start-up for AI in business, serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
     dateModified: dateRoute("/a-propos"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#organization` },
@@ -133,7 +152,7 @@ export default async function About({ params }: Props) {
     speakable: buildSpeakableSpecification(),
   } as const;
 
-  // FAQ AEO / PAA — Q/R factuelles citables sur l'entité Axion-IA (définition,
+  // FAQ AEO / PAA — Q/R factuelles citables sur l'entité Axion-IA.com (définition,
   // siège, ancienneté, fondateur, périmètre, délai, prix, contact). Ciblent les
   // « People Also Ask » de marque + les AI Overviews. FaqBlock émet automatiquement
   // le FAQPage JSON-LD via FaqAccordion. Prix/fondateur dérivés des SSOT (jamais
@@ -148,41 +167,41 @@ export default async function About({ params }: Props) {
     ? [
         {
           id: "definition",
-          question: "Qu'est-ce qu'Axion-IA ?",
+          question: "Qu'est-ce qu'Axion-IA.com ?",
           answer: DESCRIPTION_ENTITE_FR,
         },
         {
           id: "siege",
-          question: "Où intervient Axion-IA ?",
+          question: "Où intervient Axion-IA.com ?",
           answer:
-            "Axion-IA est un cabinet IA opérationnel français qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA.com est un spécialiste français de l'IA opérationnelle, qui intervient partout en France ; en français ou en anglais — notamment à Paris et en Île-de-France — auprès des entreprises, associations et collectivités. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
-          question: "Axion-IA intervient-il à Paris et en Île-de-France ?",
+          question: "Axion-IA.com intervient-il à Paris et en Île-de-France ?",
           answer:
-            "Oui. Paris et l'Île-de-France sont le premier terrain d'intervention d'Axion-IA : audits, formations et implémentations y sont assurés dans les arrondissements parisiens et la première couronne, aux mêmes conditions tarifaires qu'en région. Les interventions sont menées partout en France.",
+            "Oui. Paris et l'Île-de-France sont le premier terrain d'intervention d'Axion-IA.com : audits, formations et implémentations y sont assurés dans les arrondissements parisiens et la première couronne, aux mêmes conditions tarifaires qu'en région. Les interventions sont menées partout en France.",
         },
         {
           id: "depuis-quand",
-          question: "Depuis quand Axion-IA existe-t-il ?",
+          question: "Depuis quand Axion-IA.com existe-t-il ?",
           answer:
-            "Axion-IA a été fondé en 2026. Le cabinet a été créé en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
+            "Axion-IA.com a été fondé en 2026. La société a été créée en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
         },
         {
           id: "fondateur",
-          question: "Qui est le fondateur d'Axion-IA ?",
-          answer: `Axion-IA a été fondé par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
+          question: "Qui est le fondateur d'Axion-IA.com ?",
+          answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, son fondateur et CEO. Son parcours et son domaine d'expertise — l'IA opérationnelle pour l'entreprise — sont détaillés sur sa fiche fondateur dédiée.`,
         },
         {
           id: "perimetre",
-          question: "Quel est le périmètre d'intervention d'Axion-IA ?",
+          question: "Quel est le périmètre d'intervention d'Axion-IA.com ?",
           answer:
-            "Axion-IA couvre les interventions IA, les audits, les implémentations en production, le coaching 1-à-1 et les sites web augmentés. Les données sont hébergées dans l'Union européenne (Hetzner Frankfurt).",
+            "Axion-IA.com couvre les interventions IA, les audits, les implémentations en production, le coaching 1-à-1 et les sites web augmentés. Les données sont hébergées dans l'Union européenne (Hetzner Frankfurt).",
         },
         {
           id: "delai-reponse",
-          question: "Qui répond aux demandes envoyées à Axion-IA ?",
+          question: "Qui répond aux demandes envoyées à Axion-IA.com ?",
           answer:
             "Chaque demande de devis ou de contact est lue et traitée par un membre de notre équipe, jamais par un robot, sans engagement.",
         },
@@ -193,9 +212,9 @@ export default async function About({ params }: Props) {
         })),
         {
           id: "contact",
-          question: "Comment contacter Axion-IA ?",
+          question: "Comment contacter Axion-IA.com ?",
           answer:
-            "Le plus simple est de passer par la page Contact : un formulaire unique couvre les devis, audits, formations, implémentations, 1-à-1 et partenariats, avec une réponse humaine. Vous pouvez aussi réserver directement un Diagnostic IA de 45 minutes.",
+            "Le plus simple est de passer par la page Contact : un formulaire unique couvre les devis, audits, formations, implémentations, 1-à-1 et partenariats, avec une réponse humaine. Vous pouvez aussi réserver directement un échange gratuit et sans engagement, en visio ou par téléphone.",
         },
         // Q/R Qualiopi / financement — émises UNIQUEMENT en Phase B (flag OF).
         // Doctrine financement : jamais de CPF, jamais « 100 % / gratuit »,
@@ -205,16 +224,16 @@ export default async function About({ params }: Props) {
           ? [
               {
                 id: "qualiopi",
-                question: "Axion-IA est-il un organisme de formation certifié Qualiopi ?",
+                question: "Axion-IA.com est-il un organisme de formation certifié Qualiopi ?",
                 answer:
-                  "Oui. Axion-IA est un organisme de formation certifié Qualiopi au titre des actions de formation. Cette certification atteste de la qualité du processus de formation et conditionne l'accès aux financements publics et mutualisés (OPCO, France Travail).",
+                  "Oui. Axion-IA.com est un organisme de formation certifié Qualiopi au titre des actions de formation. Cette certification atteste de la qualité du processus de formation et conditionne l'accès aux financements publics et mutualisés (OPCO, France Travail).",
               },
               {
                 id: "financement",
                 question:
-                  "Les formations IA d'Axion-IA sont-elles finançables (OPCO, France Travail) ?",
+                  "Les formations IA d'Axion-IA.com sont-elles finançables (OPCO, France Travail) ?",
                 answer:
-                  "Selon votre situation, une formation IA peut être prise en charge, en tout ou partie, par votre OPCO (salariés) ou par France Travail (demandeurs d'emploi). Axion-IA étudie votre éligibilité et monte le dossier avec vous, partout en France. Le versement dépend de l'accord de l'organisme financeur.",
+                  "Selon votre situation, une formation IA peut être prise en charge, en tout ou partie, par votre OPCO (salariés) ou par France Travail (demandeurs d'emploi). Axion-IA.com étudie votre éligibilité et monte le dossier avec vous, partout en France. Le versement dépend de l'accord de l'organisme financeur.",
               },
             ]
           : []),
@@ -222,42 +241,42 @@ export default async function About({ params }: Props) {
     : [
         {
           id: "definition",
-          question: "What is Axion-IA?",
+          question: "What is Axion-IA.com?",
           answer:
-            "Axion-IA is an operational artificial-intelligence consultancy based in France. It supports small and medium-sized businesses on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
+            "Axion-IA.com is a French start-up for AI in business. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
         },
         {
           id: "siege",
-          question: "Where does Axion-IA operate?",
+          question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA is a French operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French start-up for AI in business, serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",
-          question: "Does Axion-IA operate in Paris and the Île-de-France region?",
+          question: "Does Axion-IA.com operate in Paris and the Île-de-France region?",
           answer:
-            "Yes. Paris and Greater Paris are Axion-IA's primary engagement ground: audits, training and implementations are delivered in the Paris arrondissements and inner suburbs, on the same pricing terms as the rest of the country. Engagements are run across France.",
+            "Yes. Paris and Greater Paris are Axion-IA.com's primary engagement ground: audits, training and implementations are delivered in the Paris arrondissements and inner suburbs, on the same pricing terms as the rest of the country. Engagements are run across France.",
         },
         {
           id: "depuis-quand",
-          question: "How long has Axion-IA existed?",
+          question: "How long has Axion-IA.com existed?",
           answer:
-            "Axion-IA was founded in 2026. The consultancy was created in France for legal stability and proximity to French and European companies.",
+            "Axion-IA.com was founded in 2026. The consultancy was created in France for legal stability and proximity to French and European companies.",
         },
         {
           id: "fondateur",
-          question: "Who founded Axion-IA?",
-          answer: `Axion-IA was founded by ${FOUNDER.fullName}, its founder and CEO. His background and area of expertise — operational AI for businesses — are detailed on his dedicated founder page.`,
+          question: "Who founded Axion-IA.com?",
+          answer: `Axion-IA.com was founded by ${FOUNDER.fullName}, its founder and CEO. His background and area of expertise — operational AI for businesses — are detailed on his dedicated founder page.`,
         },
         {
           id: "perimetre",
-          question: "What is Axion-IA's scope of work?",
+          question: "What is Axion-IA.com's scope of work?",
           answer:
-            "Axion-IA covers AI sessions, audits, production implementations, 1-to-1 coaching and AI-augmented websites. Data is hosted in the European Union (Hetzner Frankfurt).",
+            "Axion-IA.com covers AI sessions, audits, production implementations, 1-to-1 coaching and AI-augmented websites. Data is hosted in the European Union (Hetzner Frankfurt).",
         },
         {
           id: "delai-reponse",
-          question: "Who answers requests sent to Axion-IA?",
+          question: "Who answers requests sent to Axion-IA.com?",
           answer:
             "Every quote or contact request is read and handled by a member of our team, never by a bot, with no commitment.",
         },
@@ -269,7 +288,7 @@ export default async function About({ params }: Props) {
         },
         {
           id: "contact",
-          question: "How do I contact Axion-IA?",
+          question: "How do I contact Axion-IA.com?",
           answer:
             "The simplest way is the Contact page: a single form covers quotes, audits, training, implementations, 1-to-1 and partnerships, with a human reply. You can also book a discovery call directly.",
         },
@@ -280,15 +299,15 @@ export default async function About({ params }: Props) {
           ? [
               {
                 id: "qualiopi",
-                question: "Is Axion-IA a Qualiopi-certified training provider?",
+                question: "Is Axion-IA.com a Qualiopi-certified training provider?",
                 answer:
-                  "Yes. Axion-IA is a Qualiopi-certified training provider for training actions. This certification attests to the quality of the training process and is a prerequisite for access to public and pooled funding (OPCO, France Travail).",
+                  "Yes. Axion-IA.com is a Qualiopi-certified training provider for training actions. This certification attests to the quality of the training process and is a prerequisite for access to public and pooled funding (OPCO, France Travail).",
               },
               {
                 id: "financement",
-                question: "Can Axion-IA's AI trainings be funded (OPCO, France Travail)?",
+                question: "Can Axion-IA.com's AI trainings be funded (OPCO, France Travail)?",
                 answer:
-                  "Depending on your situation, an AI training may be covered, in whole or in part, by your OPCO (for employees) or by France Travail (for jobseekers). Axion-IA reviews your eligibility and builds the file with you, across France. Payment depends on the funding body's approval.",
+                  "Depending on your situation, an AI training may be covered, in whole or in part, by your OPCO (for employees) or by France Travail (for jobseekers). Axion-IA.com reviews your eligibility and builds the file with you, across France. Payment depends on the funding body's approval.",
               },
             ]
           : []),
@@ -296,8 +315,9 @@ export default async function About({ params }: Props) {
 
   return (
     <>
-      <Container className="border-border border-b py-3">
+      <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
+        <DateMiseAJour iso={dateRoute("/a-propos")} locale={locale} />
       </Container>
 
       {/* HERO 2-col custom — texte à gauche, AboutHeroSchema à droite */}
@@ -314,23 +334,26 @@ export default async function About({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Cabinet IA " : "Operational AI "}
+                {marqueInsecable(isFr ? "Axion-IA.com, start-up française " : "Operational AI ")}
                 <span
                   className="text-terracotta italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "opérationnel" : "consultancy"}
+                  {isFr ? "de l’IA en entreprise" : "consultancy"}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "De l'IA qui passe en production et génère un ROI mesurable — pas une démo de plus. On identifie vos cas d'usage, on les prouve sur vos données réelles, puis on les déploie dans vos process. Hébergement UE, méthode documentée, livrables actionnables."
+                  ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA avec un vrai plan. Le point de départ est souvent la Journée IA : ils viennent dans vos locaux, regardent comment vous travaillez, puis chiffrent vos gains dans un rapport. Partout en France.`
                   : "AI that reaches production and delivers measurable ROI — not one more demo. We identify your use cases, prove them on your real data, then deploy them inside your processes. EU hosting, documented method, actionable deliverables."}
               </p>
               {/* Pills réassurance */}
               <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5">
                 {[
-                  { icon: Building2, label: isFr ? "Axion-IA · Europe" : "Axion-IA · Europe" },
+                  {
+                    icon: Building2,
+                    label: isFr ? "Axion-IA.com · Europe" : "Axion-IA.com · Europe",
+                  },
                   { icon: ShieldCheck, label: isFr ? "Hébergement UE" : "EU hosting" },
                   { icon: Calendar, label: isFr ? "Fondé 2026" : "Founded 2026" },
                   { icon: Globe2, label: isFr ? "FR · EN · UE" : "FR · EN · EU" },
@@ -367,17 +390,17 @@ export default async function About({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma : doctrine Axion-IA en 3 piliers — opérationnel d'abord, ROI mesurable, souveraineté UE."
-                  : "Diagram: Axion-IA doctrine in 3 pillars — operational first, measurable ROI, EU sovereignty."
+                  ? "Schéma : doctrine Axion-IA.com en 3 piliers — opérationnel d'abord, ROI mesurable, souveraineté UE."
+                  : "Diagram: Axion-IA.com doctrine in 3 pillars — operational first, measurable ROI, EU sovereignty."
               }
             />
           </div>
         </Container>
       </section>
 
-      {/* Pourquoi Axion-IA — comparaison visuelle « promesses du marché » vs
-         « méthode Axion-IA ». Casse le pavé de texte en 2 colonnes contrastées. */}
-      <Section eyebrow={isFr ? "Pourquoi Axion-IA" : "Why Axion-IA"} tone="paper">
+      {/* Pourquoi Axion-IA.com — comparaison visuelle « promesses du marché » vs
+         « méthode Axion-IA.com ». Casse le pavé de texte en 2 colonnes contrastées. */}
+      <Section eyebrow={isFr ? "Pourquoi Axion-IA.com" : "Why Axion-IA.com"} tone="paper">
         <Container className="max-w-5xl">
           <p className="text-fg mx-auto max-w-3xl text-center text-2xl leading-snug font-medium tracking-tight sm:text-3xl">
             {isFr ? (
@@ -437,10 +460,10 @@ export default async function About({ params }: Props) {
               </ul>
             </div>
 
-            {/* Colonne « ce qu'Axion-IA fait » — accent terracotta, Check */}
+            {/* Colonne « ce qu'Axion-IA.com fait » — accent terracotta, Check */}
             <div className="border-terracotta/40 bg-paper shadow-card rounded-2xl border-2 p-7 sm:p-8">
               <p className="text-terracotta text-[12px] font-semibold tracking-[0.16em] uppercase">
-                {isFr ? "La méthode Axion-IA" : "The Axion-IA method"}
+                {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}
               </p>
               <ul className="mt-6 space-y-5" role="list">
                 {(isFr
@@ -471,8 +494,8 @@ export default async function About({ params }: Props) {
 
           <p className="text-fg-soft mx-auto mt-10 max-w-3xl text-center text-base leading-relaxed">
             {isFr
-              ? "Cabinet IA opérationnel, ça veut dire une chose : on travaille dans vos process, pas à côté. Notre siège est en France, choisi pour la stabilité juridique et la proximité avec les entreprises françaises et européennes."
-              : "Operational AI consultancy means one thing: we work inside your processes, not next to them. Our head office is in France, chosen for legal stability and proximity to French and European companies."}
+              ? "Être opérationnel, ça veut dire une chose : on travaille dans vos process, pas à côté. Notre siège est en France, choisi pour la stabilité juridique et la proximité avec les entreprises françaises et européennes."
+              : "Being operational means one thing: we work inside your processes, not next to them. Our head office is in France, chosen for legal stability and proximity to French and European companies."}
           </p>
         </Container>
       </Section>
@@ -486,7 +509,7 @@ export default async function About({ params }: Props) {
                 figure: "2026",
                 label: isFr ? "Fondée 2026" : "Founded 2026",
                 detail: isFr
-                  ? "Cabinet IA français fondé en 2026."
+                  ? "Spécialiste français de l'IA, fondé en 2026."
                   : "French AI consultancy founded in 2026.",
               },
               {
@@ -505,7 +528,7 @@ export default async function About({ params }: Props) {
               },
             ].map((stat) => (
               <div
-                key={stat.figure}
+                key={stat.label}
                 className="border-border bg-paper shadow-subtle rounded-2xl border p-6"
               >
                 <p
@@ -542,12 +565,13 @@ export default async function About({ params }: Props) {
             name: m[loc].name,
             role: m[loc].role,
             bio: m[loc].bio,
-            // Photo réelle du fondateur sur la carte Will. Manon = persona
-            // éditoriale IA (transparence AI Act art. 50) → aucun portrait
-            // humain, avatar initiale conservé pour ne pas induire en erreur.
+            // Photo réelle du fondateur sur la carte Will.
             ...(m.id === "will"
               ? {
                   photoUrl: "/illustrations/home-founder-william.avif",
+                  photoAlt: isFr
+                    ? `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`
+                    : `Portrait of ${FOUNDER.fullName}, founder of Axion-IA.com`,
                   // La fiche d'entité du fondateur n'est servie qu'en FR
                   // (`/equipe/[slug]` → `notFound()` hors FR) : pas de lien en EN,
                   // plutôt qu'un lien vers une page qui n'existe pas.
@@ -561,7 +585,22 @@ export default async function About({ params }: Props) {
               : {}),
           }))}
         />
+        {isFr ? (
+          <Container className="max-w-5xl">
+            <p className="mt-8 text-base">
+              <Link
+                href="/equipe"
+                className="text-terracotta font-semibold underline underline-offset-4"
+              >
+                Toute l’équipe d’Axion-IA.com, fondée par {FOUNDER.fullName}
+              </Link>
+            </p>
+          </Container>
+        ) : null}
       </Section>
+
+      {/* Infographies reçues pour cette page — après la carte de Williams (section « Équipe »). */}
+      <InfographiesDeLaPage chemin="/fr/a-propos" locale={loc} />
 
       <Section eyebrow={isFr ? "Valeurs" : "Values"}>
         <Container className="max-w-5xl">
@@ -592,13 +631,13 @@ export default async function About({ params }: Props) {
                 filenameTarget="public/illustrations/a-propos/valeurs.avif"
                 caption={
                   isFr
-                    ? "La précision opérationnelle d'Axion-IA."
-                    : "Axion-IA's operational precision."
+                    ? "La précision opérationnelle d'Axion-IA.com."
+                    : "Axion-IA.com's operational precision."
                 }
                 alt={
                   isFr
-                    ? "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA."
-                    : "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision."
+                    ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
+                    : "A maker at work, headphones on, sketching a diagram — Axion-IA.com's operational precision."
                 }
               />
               <UnsplashCredit
@@ -607,6 +646,18 @@ export default async function About({ params }: Props) {
               />
             </div>
           </div>
+          <p className="text-fg-soft mt-10 text-base leading-relaxed">
+            {isFr
+              ? "Axion-IA.com compte aussi des collaboratrices et collaborateurs qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
+              : "Axion-IA.com also counts team members who introduce the AI Day to business owners they know. "}
+            <Link
+              href={"/devenir-commercial-ia" as never}
+              className="text-terracotta font-semibold underline underline-offset-4"
+            >
+              {isFr ? "Rejoindre l'équipe d'Axion-IA.com" : "Join the Axion-IA.com team"}
+            </Link>
+            .
+          </p>
         </Container>
       </Section>
 
@@ -639,12 +690,12 @@ export default async function About({ params }: Props) {
               filenameTarget="public/illustrations/a-propos/closing.avif"
               caption={
                 isFr
-                  ? "Un cabinet IA opérationnel en activité."
-                  : "An operational AI consultancy at work."
+                  ? "Une équipe réunie autour d'un ordinateur portable, au travail."
+                  : "A team gathered around a laptop, at work."
               }
               alt={
                 isFr
-                  ? "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité."
+                  ? "Plusieurs collègues penchés ensemble sur un ordinateur portable dans un bureau lumineux, l'air détendu"
                   : "A team gathered around laptops in a bright office — an operational AI consultancy at work."
               }
             />
@@ -656,12 +707,12 @@ export default async function About({ params }: Props) {
         </Container>
       </Section>
 
-      {/* FAQ AEO — entité Axion-IA (siège, ancienneté, périmètre) + FAQPage
+      {/* FAQ AEO — entité Axion-IA.com (siège, ancienneté, périmètre) + FAQPage
          JSON-LD auto via FaqAccordion.
 
-         `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite Manon,
-         la persona éditoriale IA. Ces réponses parlent du siège, de
-         l'ancienneté et du périmètre du cabinet, signées par son fondateur —
+         `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite la persona
+         éditoriale par défaut. Ces réponses parlent du siège, de
+         l'ancienneté et du périmètre de l'entreprise, signées par son fondateur —
          les attribuer à une persona générée détruit exactement le signal
          E-E-A-T que la page « À propos » existe pour poser. */}
       <FaqBlock
@@ -669,14 +720,16 @@ export default async function About({ params }: Props) {
         faqAuthorId={FOUNDER_PERSON_ID}
         eyebrow="FAQ"
         title={isFr ? "Questions sur" : "Questions about"}
-        titleEm="Axion-IA"
+        titleEm="Axion-IA.com"
         description={
           isFr
-            ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur le cabinet."
+            ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur Axion-IA.com."
             : "Head office, history, scope, response time — the essentials about the consultancy."
         }
         items={aboutFaq}
       />
+
+      <BlocAvis portee={PORTEES["a-propos"]} />
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}

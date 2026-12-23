@@ -13,7 +13,18 @@ import type { ToolContext } from "@/server/chatbot/tools/rechercher-offres";
 
 export const QualifierProspectInputSchema = z
   .object({
-    type_structure: z.enum(["tpe", "pme", "eti", "ecole", "association", "autre"]).optional(),
+    type_structure: z
+      .enum([
+        "tpe",
+        "pme",
+        "eti",
+        "grand_groupe",
+        "administration",
+        "ecole",
+        "association",
+        "autre",
+      ])
+      .optional(),
     secteur: z.string().min(1).max(120).optional(),
     besoin: z.string().min(1).max(500).optional(),
     maturite_ia: z.enum(["debutant", "intermediaire", "avance"]).optional(),

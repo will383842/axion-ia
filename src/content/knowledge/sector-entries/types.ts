@@ -1,7 +1,7 @@
 /**
  * Knowledge Base — Entries sectorielles statiques (Sprint S+5 Phase B3 2026-05-20).
  *
- * Ces fichiers TS sont la MATIÈRE éditoriale de la KB Axion-IA, séparée
+ * Ces fichiers TS sont la MATIÈRE éditoriale de la KB Axion-IA.com, séparée
  * de la couche Prisma (état runtime). ContentGen les consomme via RAG pour
  * composer landing pages et guides par ville × secteur × verticale.
  *

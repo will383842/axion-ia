@@ -1,0 +1,42 @@
+{
+  "title": "Moins de papiers pour votre équipe : se former à l'IA",
+  "alt": "Logo Axion-IA noir et orange à gauche, citation en lettres noires et orange à droite, guillemet et filet orange",
+  "caption": "Une citation sur la place de l'humain face à l'IA, mise en page avec sobriété sur fond crème.",
+  "description": "Vous aimeriez que votre équipe passe moins de soirées dans les papiers, et se sente à sa place dans le changement ? L'image montre, sur fond crème, le logo Axion-IA en noir, avec « IA » et « .com » en orange. À droite, un guillemet orange ouvre une phrase en grandes lettres noires, puis orange. Deux lignes en petites capitales la suivent. Un filet orange vertical sépare les deux côtés. Ce texte est écrit sur l'image. Prenons l'exemple d'une structure d'aide à domicile. Les plannings des intervenants et les comptes rendus de visite grignotent les soirées. Et quand on parle d'IA, certains salariés craignent d'être mis de côté. Le but : alléger ces papiers, pour garder plus de temps auprès des personnes aidées. Nos formations (/fr/formations) se tiennent dans vos locaux, sur vos vrais dossiers. Chacun apprend à se servir d'un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier. Chaque participant reçoit une attestation. Rien de technique à préparer. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia).",
+  "aiSummary": "Pour alléger les papiers de votre équipe, Axion-IA propose des formations à l'IA dans vos locaux, sur vos vrais dossiers. Chaque participant reçoit une attestation, et il n'y a rien de technique à préparer.",
+  "metaTitle": "Former votre équipe à l'IA sur ses vrais dossiers",
+  "metaDescription": "Moins de soirées dans les papiers ? Ce visuel Axion-IA montre une citation noire et orange sur fond crème. Formez votre équipe à l'IA sur ses vrais dossiers.",
+  "ogTitle": "Votre équipe formée à l'IA, sur ses propres dossiers",
+  "ogDescription": "Des formations dans vos locaux, pour passer moins de temps sur les papiers et garder du temps pour les personnes aidées.",
+  "embedTitle": "Axion-IA : une citation sur l'humain et l'IA",
+  "keywordsPrimary": "formation IA équipe",
+  "keywordsSecondary": [
+    "formation IA PME",
+    "former ses salariés à l'IA",
+    "aide à domicile et IA",
+    "attestation de formation IA",
+    "Axion-IA"
+  ],
+  "liens": ["/fr/formations", "/fr/contact", "/fr/journee-ia"],
+  "faq": [
+    {
+      "question": "Mon équipe se méfie de l'IA : par où commencer ?",
+      "reponse": "On commence par une journée, la Journée IA, dans vos locaux. Le matin, nous faisons le point avec vous sur vos priorités. L'après-midi, vos salariés essaient sur leurs propres dossiers et posent leurs questions."
+    },
+    {
+      "question": "Que font mes salariés pendant la formation ?",
+      "reponse": "Ils travaillent sur leurs vrais dossiers : plannings, comptes rendus, réponses aux familles. Un assistant prépare un brouillon ; la personne relit, corrige et décide de l'envoyer. Chaque participant reçoit une attestation."
+    },
+    {
+      "question": "Faut-il préparer quelque chose avant ?",
+      "reponse": "Rien de technique. Gardez simplement sous la main quelques dossiers du quotidien. Nous venons dans vos locaux."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "la crainte que l'IA mette votre équipe de côté",
+    "secteur": "services à la personne",
+    "processus": ["planning", "paperasse-facturation"],
+    "offre": "formations"
+  }
+}

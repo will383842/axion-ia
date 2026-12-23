@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MERU_COPY: VilleCopy = {
   pitchFr:
-    "Méru (60), chef-lieu du Pays de Thelle dans l'Oise, ville au riche héritage artisanal (nacre et tabletterie). Tissu TPE/PME artisanat, commerce de proximité, BTP, services, agriculture et logistique sur l'axe Paris–Beauvais. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Méru (60), chef-lieu du Pays de Thelle dans l'Oise, ville au riche héritage artisanal (nacre et tabletterie). Tissu TPE/PME artisanat, commerce de proximité, BTP, services, agriculture et logistique sur l'axe Paris–Beauvais. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Méru (60), chef-lieu du Pays de Thelle dans l'Oise, ville au riche héritage artisanal (nacre et tabletterie). Tissu TPE/PME artisanat, commerce de proximité, BTP, services, agriculture et logistique sur l'axe Paris–Beauvais. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Méru (60), chef-lieu du Pays de Thelle dans l'Oise, ville au riche héritage artisanal (nacre et tabletterie). Tissu TPE/PME artisanat, commerce de proximité, BTP, services, agriculture et logistique sur l'axe Paris–Beauvais. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méru (60). Nous accompagnons tous types d'activités : TPE/PME artisanales et commerciales, entreprises BTP, exploitations agricoles, acteurs de la logistique et professions de services du Pays de Thelle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méru (60). Nous accompagnons tous types d'activités : TPE/PME artisanales et commerciales, entreprises BTP, exploitations agricoles, acteurs de la logistique et professions de services du Pays de Thelle. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méru (60). Nous accompagnons tous types d'activités : TPE/PME artisanales et commerciales, entreprises BTP, exploitations agricoles, acteurs de la logistique et professions de services du Pays de Thelle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méru (60). Nous accompagnons tous types d'activités : TPE/PME artisanales et commerciales, entreprises BTP, exploitations agricoles, acteurs de la logistique et professions de services du Pays de Thelle. Audit sur place sur mesure.",
   ecosystemFr:
     "Méru est le chef-lieu du Pays de Thelle, entre Beauvais et la vallée de l'Oise. Héritage artisanal exceptionnel (capitale historique de la nacre et de la tabletterie, musée dédié). Tissu TPE/PME diversifié : artisanat, commerces de centre-ville, BTP, agriculture, logistique sur l'axe RN1 Paris–Beauvais, services aux entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MERU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Méru ?",
-      a: "Oui, Axion-IA intervient à Méru et dans tout le Pays de Thelle (Bornel, Esches, Chambly). Consultants via TER Persan-Beaumont ou RN1. Beauvais à 20 min, Paris à 50 min.",
+      q: "Axion-IA.com intervient-il à Méru ?",
+      a: "Oui, Axion-IA.com intervient à Méru et dans tout le Pays de Thelle (Bornel, Esches, Chambly).",
     },
     {
       q: "Quels tarifs pour un audit IA à Méru ?",
@@ -61,10 +61,10 @@ export const MERU_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Méru ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés à Méru. Déplacements sur site inclus pour les entreprises de toute la communauté de communes du Pays de Thelle.",
+      a: "Nous intervenons généralement sous 5 jours ouvrés à Méru.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Méru ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Méru ?",
       a: "Toutes nos solutions IA respectent le RGPD. Audit de conformité inclus dans chaque mission, protection des données personnelles garantie pour les entreprises méruisiennes.",
     },
   ],

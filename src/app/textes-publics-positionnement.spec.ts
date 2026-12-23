@@ -26,13 +26,20 @@ vi.mock("@/lib/seo", async (importOriginal) => {
 import { GET as getLlms } from "./llms.txt/route";
 import { GET as getLlmsFull } from "./llms-full.txt/route";
 import { BRAND, FOUNDER } from "@/lib/brand";
+import { SLOGAN_AXION_LONG, SLOGAN_AXION_LONG_EN } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
-import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
+import {
+  DESCRIPTION_ENTITE_FR,
+  DESCRIPTION_SERVICE_JOURNEE_IA,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
-import { WILLIAMS_LEAD, WILLIAMS_IDENTITE, WILLIAMS_PREUVES } from "@/content/equipe/williams";
+import {
+  WILLIAMS_LEAD,
+  WILLIAMS_IDENTITE,
+  WILLIAMS_CHIFFRES_CLES,
+} from "@/content/equipe/williams";
 
-const POSITIONNEMENT =
-  "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.";
 const ROOT = path.resolve(__dirname, "../..");
 const lire = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 
@@ -94,34 +101,48 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
       expect(tout).not.toMatch(/qualiopi|certifi|finançable/i);
       expect(tout).not.toMatch(/Grenoble/i);
     },
+    30_000,
   );
 
   it.each([
     ["llms.txt", getLlms],
     ["llms-full.txt", getLlmsFull],
-  ] as const)("%s : porte le message principal", async (_n, get) => {
-    expect(await (await get()).text()).toContain(POSITIONNEMENT);
-  });
+  ] as const)(
+    "%s : porte le message principal",
+    async (_n, get) => {
+      // Depuis la refonte du 20/11/2026, le message principal des deux fichiers est la présentation
+      // officielle (`DESCRIPTION_ENTITE_FR`), en citation juste sous le titre. Le slogan des données
+      // structurées (`SLOGAN_AXION_LONG`) reste verrouillé plus bas, sur le nœud Organization.
+      const corps = await (await get()).text();
+      expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
+      expect(DESCRIPTION_ENTITE_FR).toMatch(
+        /^Axion-IA\.com est une entreprise française qui aide les entreprises, associations et collectivités/,
+      );
+    },
+    30_000,
+  );
 
   it.each([
     ["llms.txt", getLlms],
     ["llms-full.txt", getLlmsFull],
-  ] as const)("%s : nomme La Journée IA, avec lien et prix", async (_n, get) => {
-    const corps = await (await get()).text();
-    expect(corps).toContain("La Journée IA");
-    expect(corps).toContain("https://axion-ia.com/fr/journee-ia");
-    expect(corps).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
-    // Test de divergence : la description publiée aux moteurs est celle du module commun
-    // (audit GEO 2026-11-11 : `DESCRIPTION_SERVICE_JOURNEE_IA`, qui porte les 2 à 4 h d'audit).
-    expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
-  });
+  ] as const)(
+    "%s : nomme La Journée IA, avec lien et prix",
+    async (_n, get) => {
+      const corps = await (await get()).text();
+      expect(corps).toContain("La Journée IA");
+      expect(corps).toContain("https://axion-ia.com/fr/journee-ia");
+      expect(corps).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+      // Test de divergence : la description publiée aux moteurs est celle du module commun
+      // (audit GEO 2026-11-11 : `DESCRIPTION_SERVICE_JOURNEE_IA`, qui porte les 2 à 4 h d'audit).
+      expect(corps).toContain(remplacerJetons(DESCRIPTION_SERVICE_JOURNEE_IA));
+    },
+    30_000,
+  );
 
-  it("llms.txt : la ligne du Tour France IA reste celle de main (chantier séparé)", async () => {
+  it("llms.txt : la ligne du Tour France IA est retirée (13/12/2026)", async () => {
     const corps = await (await getLlms()).text();
-    const ligne = corps.split("\n").find((l) => l.startsWith("- [Tour France IA]")) ?? "";
-    expect(ligne).toMatch(/de la TPE à l'ETI/);
-    expect(ligne).toMatch(/visio de 30 minutes/);
-  });
+    expect(corps).not.toContain("- [Tour France IA]");
+  }, 30_000);
 
   it("les sources des deux routes ne lisent plus aucun drapeau de certification", () => {
     for (const rel of ["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"]) {
@@ -133,9 +154,9 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
 });
 
 describe("slogan des données structurées (décision n°13)", () => {
-  it("le slogan est le positionnement, en FR et en EN", () => {
-    expect(BRAND.sloganFr).toBe(POSITIONNEMENT);
-    expect(BRAND.sloganEn).toMatch(/end-to-end AI partner for SMEs/);
+  it("le slogan est le slogan long de la source unique, en FR et en EN", () => {
+    expect(BRAND.sloganFr).toBe(SLOGAN_AXION_LONG);
+    expect(BRAND.sloganEn).toBe(SLOGAN_AXION_LONG_EN);
     expect(`${BRAND.sloganFr} ${BRAND.sloganEn}`).not.toMatch(
       /idée à l.impact|idea to impact|Un seul partenaire/i,
     );
@@ -174,7 +195,7 @@ describe("textes publics : plus de siège à Grenoble, plus d'ETI (décisions n�
     "src/app/[locale]/contact/page.tsx",
     "src/app/[locale]/charte-editoriale/page.tsx",
     "src/content/equipe/williams.ts",
-    "src/components/sections/FounderProfile.tsx",
+    "src/components/equipe/ProfilCollaborateur.tsx",
     "src/lib/seo/williams-person.ts",
   ];
 
@@ -189,7 +210,7 @@ describe("textes publics : plus de siège à Grenoble, plus d'ETI (décisions n�
     const textes = [
       WILLIAMS_LEAD,
       ...WILLIAMS_IDENTITE.map((l) => `${l.terme} ${l.valeur}`),
-      ...WILLIAMS_PREUVES.map((p) => `${p.chiffre} ${p.libelle}`),
+      ...WILLIAMS_CHIFFRES_CLES.map((p) => `${p.valeur} ${p.libelle}`),
     ].join("\n");
     expect(textes).not.toMatch(/siège|Grenoble|ETI|grands groupes/i);
     expect(WILLIAMS_IDENTITE.map((l) => l.terme)).not.toContain("Siège");
@@ -346,7 +367,7 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
   it("transparence, bandeau IA et blog : aucune promesse de relecture humaine systématique ou de fact-check avant publication", () => {
     const t = page("src/app/[locale]/transparence/page.tsx");
     expect(t).not.toMatch(/contenus sensibles/);
-    expect(t).not.toMatch(/supervised by the Axion-IA team before publication/);
+    expect(t).not.toMatch(/supervised by the Axion-IA.com team before publication/);
     expect(t).not.toMatch(/^\s*"Yes\. Every AI-assisted content piece/m);
     const d = page("src/components/marketing/AiContentDisclaimer.tsx");
     expect(d).not.toMatch(/checked before publication \(fact-checking/);
@@ -354,11 +375,13 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
     const h = page(
       ["src", "server", "content" + "-gen", "lib", "category-hub-content.ts"].join("/"),
     );
-    expect(h).not.toMatch(/produits et relus par l'équipe Axion-IA, dont Manon et Williams/);
+    expect(h).not.toMatch(/produits et relus par l'équipe Axion-IA.com, dont Manon et Williams/);
   });
 
   it("mineurs : point final EN en a-propos, regex sansVille supprimé, commentaires seo.ts", () => {
-    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(/based in France\. It supports/);
+    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(
+      /French start-up for AI in business\. It supports/,
+    );
     expect(lire("src/app/llms-full.txt/route.ts")).not.toMatch(/sansVille/);
     const seo = lire("src/lib/seo.ts");
     expect(seo).not.toMatch(/siège[^\n]{0,20}Grenoble|address Grenoble réelle|Grenoble réel\)/);

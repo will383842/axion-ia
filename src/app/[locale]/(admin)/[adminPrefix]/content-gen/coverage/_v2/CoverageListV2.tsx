@@ -3,6 +3,8 @@
 // terminées/annulées sont masquées, retrouvables via l'onglet « Archivées ») +
 // pagination 25/page pour la scalabilité.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
+import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import { Pause, Play, PlayCircle, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import {
@@ -38,19 +40,11 @@ import type {
   CoverageStatus,
   ServiceSector,
 } from "../../../../../../../../prisma/generated/client";
-
-// La colonne « Scope » affichait la valeur brute : national / region /
-// ville / multi.
-const PERIMETRE_LABELS: Record<string, string> = {
-  national: "National",
-  region: "Une région",
-  ville: "Une ville",
-  multi: "Plusieurs zones",
-};
+import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
-  scheduled: "Planifiée",
+  scheduled: "Programmée",
   queued: "En file",
   running: "En cours",
   paused: "En pause",
@@ -97,47 +91,89 @@ interface Props {
 
 async function pauseRow(id: string) {
   "use server";
-  await pauseCampaign(id);
+  try {
+    return await pauseCampaign(id);
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function resumeRow(id: string) {
   "use server";
-  await resumeCampaign(id);
+  try {
+    return await resumeCampaign(id);
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
-async function launchRow(id: string) {
+async function launchRow(id: string, statutAffiche: "draft" | "scheduled") {
   "use server";
-  await launchCampaign(id);
+  try {
+    await launchCampaign(id, statutAffiche);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function archiveRow(id: string) {
   "use server";
-  await archiveCampaign(id);
+  try {
+    await archiveCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function unarchiveRow(id: string) {
   "use server";
-  await unarchiveCampaign(id);
+  try {
+    await unarchiveCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function deleteRow(id: string) {
   "use server";
-  await deleteCampaignPermanently(id);
+  try {
+    return await deleteCampaignPermanently(id);
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
+}
+
+/**
+ * Lecture des filtres de l'adresse : une valeur inconnue (statut, secteur, page)
+ * est IGNORÉE (la liste s'affiche sans ce filtre) au lieu de faire échouer
+ * la validation côté serveur.
+ */
+export function lireFiltresCoverage(sp: Record<string, string | undefined>): {
+  readonly status: CoverageStatus | undefined;
+  readonly sector: ServiceSector | undefined;
+  readonly page: number;
+} {
+  const status = STATUSES.find((s) => s === sp["status"]);
+  const sector = SERVICE_SECTORS.find((s) => s === sp["serviceSector"]);
+  const brute = sp["page"] ?? "";
+  const page = /^\d{1,5}$/.test(brute) && Number(brute) >= 1 ? Number(brute) : 1;
+  return { status, sector, page };
 }
 
 export async function CoverageListV2({
   adminPrefix,
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
-  const status = (sp["status"] as CoverageStatus | undefined) || undefined;
-  const sector = (sp["serviceSector"] as ServiceSector | undefined) || undefined;
+  const { status, sector, page: requestedPage } = lireFiltresCoverage(sp);
   const view = parseCampaignListView(sp["view"]);
-  const requestedPage = Number.parseInt(sp["page"] ?? "1", 10);
   const { rows, total, page, pageSize } = await listCampaigns({
     view,
     ...(status ? { status } : {}),
     ...(sector ? { serviceSector: sector } : {}),
-    page: Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1,
+    page: requestedPage,
   });
   const base = `/fr/${adminPrefix}/content-gen/coverage`;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -184,7 +220,7 @@ export async function CoverageListV2({
           <span className="admin-meta">—</span>
         ),
     },
-    { key: "scope", header: "Périmètre", cell: (r) => PERIMETRE_LABELS[r.scope] ?? r.scope },
+    { key: "scope", header: "Périmètre", cell: (r) => perimetreCampagneAvecVillesLabelFr(r) },
     { key: "target", header: "Cible", cell: (r) => r.totalTargetCount },
     { key: "status", header: "Statut", cell: (r) => STATUS_LABELS_FR[r.status] ?? r.status },
     {
@@ -244,12 +280,7 @@ export async function CoverageListV2({
               <label htmlFor="status" className="admin-label">
                 Statut (exact)
               </label>
-              <select
-                id="status"
-                name="status"
-                defaultValue={sp["status"] ?? ""}
-                className="admin-input"
-              >
+              <select id="status" name="status" defaultValue={status ?? ""} className="admin-input">
                 <option value="">Tous</option>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -265,7 +296,7 @@ export async function CoverageListV2({
               <select
                 id="serviceSector"
                 name="serviceSector"
-                defaultValue={sp["serviceSector"] ?? ""}
+                defaultValue={sector ?? ""}
                 className="admin-input"
               >
                 <option value="">Tous</option>
@@ -288,7 +319,17 @@ export async function CoverageListV2({
         </form>
       </AdminCard>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && total > 0 ? (
+        <AdminEmptyState
+          title="Cette page n'existe pas."
+          description={`Il y a ${total} campagne${total > 1 ? "s" : ""} sur ${totalPages} page${totalPages > 1 ? "s" : ""} seulement.`}
+          primaryAction={
+            <Link href={buildUrl({ page: 1 })} className="admin-button-secondary">
+              Revenir à la page 1
+            </Link>
+          }
+        />
+      ) : rows.length === 0 ? (
         <AdminEmptyState
           title={
             view === "archived"
@@ -314,7 +355,7 @@ export async function CoverageListV2({
                 {r.archivedAt ? (
                   <>
                     {/* Campagne archivée → réactiver (désarchiver) ou supprimer. */}
-                    <form action={unarchiveRow.bind(null, r.id)} className="inline">
+                    <FormulaireAction action={unarchiveRow.bind(null, r.id)} className="inline">
                       <button
                         type="submit"
                         title="Réactiver (désarchiver)"
@@ -323,8 +364,8 @@ export async function CoverageListV2({
                       >
                         <ArchiveRestore size={16} />
                       </button>
-                    </form>
-                    <form action={deleteRow.bind(null, r.id)} className="inline">
+                    </FormulaireAction>
+                    <FormulaireAction action={deleteRow.bind(null, r.id)} className="inline">
                       <ConfirmSubmitButton
                         confirmMessage={`Supprimer DÉFINITIVEMENT la campagne « ${r.name} » ? Cette action est irréversible (la campagne ne pourra plus être réactivée). Ses jobs et articles publiés sont conservés.`}
                         title="Supprimer définitivement"
@@ -333,12 +374,12 @@ export async function CoverageListV2({
                       >
                         <Trash2 size={16} />
                       </ConfirmSubmitButton>
-                    </form>
+                    </FormulaireAction>
                   </>
                 ) : (
                   <>
                     {r.status === "running" ? (
-                      <form action={pauseRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction action={pauseRow.bind(null, r.id)} className="inline">
                         <button
                           type="submit"
                           title="Mettre en pause"
@@ -347,9 +388,9 @@ export async function CoverageListV2({
                         >
                           <Pause size={16} />
                         </button>
-                      </form>
+                      </FormulaireAction>
                     ) : r.status === "paused" ? (
-                      <form action={resumeRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction action={resumeRow.bind(null, r.id)} className="inline">
                         <button
                           type="submit"
                           title="Reprendre"
@@ -358,9 +399,12 @@ export async function CoverageListV2({
                         >
                           <Play size={16} />
                         </button>
-                      </form>
-                    ) : r.status === "draft" || r.status === "scheduled" ? (
-                      <form action={launchRow.bind(null, r.id)} className="inline">
+                      </FormulaireAction>
+                    ) : r.status === "draft" ? (
+                      <FormulaireAction
+                        action={launchRow.bind(null, r.id, "draft")}
+                        className="inline"
+                      >
                         <button
                           type="submit"
                           title="Lancer la campagne"
@@ -369,10 +413,24 @@ export async function CoverageListV2({
                         >
                           <PlayCircle size={16} />
                         </button>
-                      </form>
+                      </FormulaireAction>
+                    ) : r.status === "scheduled" ? (
+                      <FormulaireAction
+                        action={launchRow.bind(null, r.id, "scheduled")}
+                        className="inline"
+                      >
+                        <ConfirmSubmitButton
+                          confirmMessage={`Démarrer « ${r.name} » maintenant, sans attendre sa date de début ?`}
+                          title="Démarrer maintenant, sans attendre la date de début"
+                          ariaLabel="Démarrer cette campagne maintenant"
+                          className="admin-button-ghost"
+                        >
+                          <PlayCircle size={16} /> Démarrer maintenant
+                        </ConfirmSubmitButton>
+                      </FormulaireAction>
                     ) : null}
                     {/* Archiver : masque la campagne de la vue par défaut (réversible). */}
-                    <form action={archiveRow.bind(null, r.id)} className="inline">
+                    <FormulaireAction action={archiveRow.bind(null, r.id)} className="inline">
                       <button
                         type="submit"
                         title="Archiver (masquer, réversible)"
@@ -381,8 +439,8 @@ export async function CoverageListV2({
                       >
                         <Archive size={16} />
                       </button>
-                    </form>
-                    <form action={deleteRow.bind(null, r.id)} className="inline">
+                    </FormulaireAction>
+                    <FormulaireAction action={deleteRow.bind(null, r.id)} className="inline">
                       <ConfirmSubmitButton
                         confirmMessage={`Supprimer DÉFINITIVEMENT la campagne « ${r.name} » ? Cette action est irréversible (la campagne ne pourra plus être réactivée). Ses jobs et articles publiés sont conservés. Pour la masquer temporairement, préférez « Archiver ».`}
                         title="Supprimer définitivement"
@@ -391,7 +449,7 @@ export async function CoverageListV2({
                       >
                         <Trash2 size={16} />
                       </ConfirmSubmitButton>
-                    </form>
+                    </FormulaireAction>
                   </>
                 )}
               </div>

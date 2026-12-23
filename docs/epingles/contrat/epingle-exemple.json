@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "type": "epingle",
+  "visuelId": "vis_exemple0001",
+  "index": 0,
+  "chemin": "/fr/secteurs/btp_immobilier",
+  "lienZernio": "https://axion-ia.com/fr/secteurs/btp_immobilier?utm_source=pinterest",
+  "image": {
+    "url": "https://studio.axion-ia.com/api/medias-publics/jeton-exemple/image.png",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "largeur": 1000,
+    "hauteur": 1500,
+    "mime": "image/png",
+    "taille": 412345
+  },
+  "source": { "genre": "maison", "photographe": null, "urlPhoto": null, "licence": null },
+  "personne": "aucune",
+  "texteAlternatif": "Infographie verticale en cinq étapes qui montre comment un artisan du bâtiment automatise le chiffrage de ses chantiers avec l'intelligence artificielle.",
+  "legende": "Chiffrer un chantier en cinq étapes",
+  "texteInfographie": "Étape 1 : décrire le chantier. Étape 2 : relever les métrés. Étape 3 : choisir les matériaux. Étape 4 : générer le devis. Étape 5 : relire et envoyer.",
+  "titre": "Chiffrer un chantier en cinq étapes",
+  "nomFichier": "ia-btp-chiffrage-chantier",
+  "creeLe": "2026-12-02T10:00:00Z"
+}

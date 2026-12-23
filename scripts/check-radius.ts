@@ -40,7 +40,39 @@ for (const root of ROOTS) {
     // noindex, hors budget Web Vitals). Ces rayons admin (pills 999px, cmdk
     // 12px, cartes 12px…) vivaient dans globals.css (déjà sauté) avant l'Étape 1
     // d'unification (juin 2026) ; on préserve l'exemption après relocalisation.
-    if (file.endsWith("globals.css") || file.endsWith("admin.css")) continue;
+    // fiche-v4-css.ts : feuille de la fiche collaborateur, copie fidèle des maquettes v4 validées
+    // (arches, pilules, ronds, cartes à grands rayons) ; la charte Axion-IA.com (§ formes) et la
+    // décision de Will du 08/12/2026 priment sur le cap de Design.md §5, qui ne vise que le site historique.
+    // fiche-v4-ajouts-css.ts : ajouts à la même feuille (tampon, tuiles, carte du département, barre mobile).
+    // fiche-williams-css.ts : compléments de la même feuille pour la page de Williams (maquette v10b).
+    if (
+      file.endsWith("globals.css") ||
+      file.endsWith("admin.css") ||
+      file.endsWith("fiche-v4-css.ts") ||
+      file.endsWith("fiche-v4-ajouts-css.ts") ||
+      file.endsWith("fiche-williams-css.ts")
+    )
+      continue;
+    // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
+    // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
+    // En-tête et pied v2027 : rayons des maquettes validées par Williams (décision de Will du 08/12/2026).
+    if (file.endsWith("nav-2027.css")) continue;
+    if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
+    // Points et petites fiches de la carte de personnes hors du hub : mêmes arrondis que ceux du hub (CARTE-1).
+    if (file.endsWith("carte-personnes-css.ts")) continue;
+    // Carte de France de référence (charte, B11 bis) : le fichier RESTE contrôlé. Seuls deux rayons y sont permis
+    // au-delà de 8 px : 24px (le panneau, le `rounded-3xl` du panneau d'avant) et 999px (pilules des noms, de
+    // l'indicateur de niveau et du voile). Tout autre rayon de plus de 8 px y est refusé comme ailleurs.
+    const rayonsPermis: ReadonlySet<string> = file
+      .split(path.sep)
+      .join("/")
+      .endsWith("carte-france/scene-css.ts")
+      ? new Set(["24px", "999px"])
+      : new Set();
+    // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
+    // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la
+    // silhouette d'un appareil ; la charte Axion-IA.com (cartes 24 à 56 px) prime sur Design.md §5.
+    if (file.split(path.sep).join("/").endsWith("ma-page/apercu/page.tsx")) continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {
@@ -50,7 +82,8 @@ for (const root of ROOTS) {
           const value = parseFloat(m[1] ?? "0");
           const unit = m[2] ?? "px";
           const limit = unit === "px" ? PX_LIMIT : REM_LIMIT;
-          if (value > limit) offenders.push({ file, line: idx + 1, match: m[0] });
+          if (value > limit && !rayonsPermis.has(`${value}${unit}`))
+            offenders.push({ file, line: idx + 1, match: m[0] });
         }
       };
       checkOne(new RegExp(ARB_RX.source, ARB_RX.flags));

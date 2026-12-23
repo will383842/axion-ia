@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ZACHARIE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Zacharie (83), commune au pied du massif de la Sainte-Baume dans la vallée de l'Huveaune, est un bassin résidentiel à l'est marseillais. Tissu de TPE artisans, BTP, commerçants, restaurateurs et PME services, agriculture et industrie de la périphérie est de Marseille. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Zacharie (83), commune au pied du massif de la Sainte-Baume dans la vallée de l'Huveaune, est un bassin résidentiel à l'est marseillais. Tissu de TPE artisans, BTP, commerçants, restaurateurs et PME services, agriculture et industrie de la périphérie est de Marseille. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Saint-Zacharie (83), commune au pied du massif de la Sainte-Baume dans la vallée de l'Huveaune, est un bassin résidentiel à l'est marseillais. Tissu de TPE artisans, BTP, commerçants, restaurateurs et PME services, agriculture et industrie de la périphérie est de Marseille. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Saint-Zacharie (83), commune au pied du massif de la Sainte-Baume dans la vallée de l'Huveaune, est un bassin résidentiel à l'est marseillais. Tissu de TPE artisans, BTP, commerçants, restaurateurs et PME services, agriculture et industrie de la périphérie est de Marseille. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Zacharie (83). Nous accompagnons TPE artisans, BTP, commerçants, restaurateurs et PME des services, de l'agriculture et de l'industrie de la vallée de l'Huveaune et de la périphérie est marseillaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Zacharie (83). Nous accompagnons TPE artisans, BTP, commerçants, restaurateurs et PME des services, de l'agriculture et de l'industrie de la vallée de l'Huveaune et de la périphérie est marseillaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Zacharie (83). Nous accompagnons TPE artisans, BTP, commerçants, restaurateurs et PME des services, de l'agriculture et de l'industrie de la vallée de l'Huveaune et de la périphérie est marseillaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Zacharie (83). Nous accompagnons TPE artisans, BTP, commerçants, restaurateurs et PME des services, de l'agriculture et de l'industrie de la vallée de l'Huveaune et de la périphérie est marseillaise. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce proximité",
   ecosystemFr:
     "Saint-Zacharie est ancrée dans la vallée de l'Huveaune au pied du massif classé de la Sainte-Baume, à la frontière entre Var et Bouches-du-Rhône. Bassin résidentiel de l'aire marseillaise est, économie locale tirée par l'artisanat, le BTP, le commerce de proximité, l'agriculture (oléiculture, viticulture) et les services aux habitants.",
@@ -48,8 +48,8 @@ export const SAINT_ZACHARIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Zacharie et à l'est marseillais ?",
-      a: "Oui, Axion-IA intervient à Saint-Zacharie et dans toute la vallée de l'Huveaune et l'est marseillais (Auriol, Roquevaire, Aubagne, Gémenos, Saint-Maximin-la-Sainte-Baume). Proximité massif de la Sainte-Baume.",
+      q: "Axion-IA.com intervient-il à Saint-Zacharie et à l'est marseillais ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Zacharie et dans toute la vallée de l'Huveaune et l'est marseillais (Auriol, Roquevaire, Aubagne, Gémenos, Saint-Maximin-la-Sainte-Baume). Proximité massif de la Sainte-Baume.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE artisan ou BTP zacharien ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FOSSES_COPY: VilleCopy = {
   pitchFr:
-    "Fosses (95), commune résidentielle du nord du Val-d'Oise, fait partie de la communauté d'agglomération Roissy Pays de France. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires liés au bassin d'emploi Roissy. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Fosses (95), commune résidentielle du nord du Val-d'Oise, fait partie de la communauté d'agglomération Roissy Pays de France. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires liés au bassin d'emploi Roissy. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Fosses (95), commune résidentielle du nord du Val-d'Oise, fait partie de la communauté d'agglomération Roissy Pays de France. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires liés au bassin d'emploi Roissy. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Fosses (95), commune résidentielle du nord du Val-d'Oise, fait partie de la communauté d'agglomération Roissy Pays de France. Tissu de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires liés au bassin d'emploi Roissy. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fosses (95). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, PME de services, professions libérales et prestataires du bassin Roissy Pays de France. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fosses (95). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, PME de services, professions libérales et prestataires du bassin Roissy Pays de France. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fosses (95). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, PME de services, professions libérales et prestataires du bassin Roissy Pays de France. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fosses (95). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, PME de services, professions libérales et prestataires du bassin Roissy Pays de France. Audit sur place sur mesure.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Fosses est une commune résidentielle du nord Val-d'Oise intégrée à la communauté d'agglomération Roissy Pays de France. Économie locale de TPE artisanales BTP, commerces de proximité, PME tertiaires et professions libérales. Bassin d'emploi lié à la plateforme aéroportuaire Roissy-CDG et aux zones d'activités du nord francilien.",
@@ -48,8 +48,8 @@ export const FOSSES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fosses et dans le nord Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Fosses et dans tout le nord du Val-d'Oise (Survilliers, Louvres, Goussainville, Luzarches). Paris Gare du Nord à 35 min en RER D via Survilliers-Fosses.",
+      q: "Axion-IA.com intervient-il à Fosses et dans le nord Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Fosses et dans tout le nord du Val-d'Oise (Survilliers, Louvres, Goussainville, Luzarches).",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP de Fosses ?",

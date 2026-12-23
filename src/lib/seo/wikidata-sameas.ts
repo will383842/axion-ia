@@ -3,34 +3,37 @@
  *
  * Renforce le signal d'autorité Person/Organization en ajoutant des liens
  * `sameAs` vers Wikidata + sources externes croisées. Permet à Google
- * Knowledge Panel + AI Overviews + Perplexity de relier l'entité Axion-IA
+ * Knowledge Panel + AI Overviews + Perplexity de relier l'entité Axion-IA.com
  * (et la persona Manon) à une identité unique cross-platform.
  *
  * Pattern : on lit les Q-numbers Wikidata depuis env vars Coolify :
  *   - WIKIDATA_QNUMBER_AXIONIA  = QXXXXXXX (org)
  *   - WIKIDATA_QNUMBER_MANON    = QYYYYYYY (persona)
  *
- * Fallback safe (cf. brief Session 8 ⚠️ Phase 10) : si env vars absents,
- * `sameAs` retourne array vide non-bloquant. Aucune erreur build/runtime.
+ * Org Axion-IA : le Q-number par défaut vient du SSOT (`identite-legale-ssot.ts`),
+ * la variable d'environnement le surcharge. Manon : env var seule, sinon vide. Aucune erreur build/runtime.
  *
  * Usage côté JSON-LD :
  *   const sameAs = buildOrganizationSameAs();
  *   const orgSchema = { ..., ...(sameAs.length > 0 ? { sameAs } : {}) };
  */
 
+import { WIKIDATA_QNUMBER_AXIONIA_DEFAUT } from "@/lib/identite-legale-ssot";
+
 const WIKIDATA_BASE_URL = "https://www.wikidata.org/wiki";
 
 /**
- * Construit le tableau `sameAs` pour le schema Organization Axion-IA.
+ * Construit le tableau `sameAs` pour le schema Organization Axion-IA.com.
  * Inclut Wikidata si Q-number configuré + sources externes statiques
  * (LinkedIn, GitHub, etc.) qui peuvent être ajoutées en dur ici.
  */
 export function buildOrganizationSameAs(): ReadonlyArray<string> {
   const sameAs: string[] = [];
-  const qNumber = process.env.WIKIDATA_QNUMBER_AXIONIA;
-  if (qNumber && /^Q\d+$/.test(qNumber)) {
-    sameAs.push(`${WIKIDATA_BASE_URL}/${qNumber}`);
-  }
+  // La variable d'environnement surcharge la constante du SSOT ; si elle est
+  // absente ou invalide (build GitHub Actions), on retombe sur la constante.
+  const fromEnv = process.env.WIKIDATA_QNUMBER_AXIONIA;
+  const qNumber = fromEnv && /^Q\d+$/.test(fromEnv) ? fromEnv : WIKIDATA_QNUMBER_AXIONIA_DEFAUT;
+  sameAs.push(`${WIKIDATA_BASE_URL}/${qNumber}`);
   // Sources externes statiques — ajouter ici quand les profils existent
   // (LinkedIn entreprise, GitHub org, etc.). Pour l'instant : Wikidata only.
   return sameAs;
@@ -70,7 +73,7 @@ export function getWikidataConfigStatus(): {
   readonly axioniaQNumber: string | null;
   readonly manonQNumber: string | null;
 } {
-  const axioniaQ = process.env.WIKIDATA_QNUMBER_AXIONIA ?? null;
+  const axioniaQ = process.env.WIKIDATA_QNUMBER_AXIONIA ?? WIKIDATA_QNUMBER_AXIONIA_DEFAUT;
   const manonQ = process.env.WIKIDATA_QNUMBER_MANON ?? null;
   return {
     axioniaConfigured: !!axioniaQ && /^Q\d+$/.test(axioniaQ),

@@ -192,8 +192,16 @@ export function ActivityLogsV2({
     {
       key: "targetId",
       header: "ID cible",
-      cell: (l) =>
-        l.targetId ? <code className="admin-meta-small">{l.targetId.slice(0, 8)}…</code> : "—",
+      cell: (l) => {
+        const brut =
+          l.targetId ??
+          (typeof l.changes === "object" &&
+          l.changes !== null &&
+          typeof (l.changes as { cibleId?: unknown }).cibleId === "string"
+            ? (l.changes as { cibleId: string }).cibleId
+            : null);
+        return brut ? <code className="admin-meta-small">{brut.slice(0, 8)}…</code> : "—";
+      },
     },
     {
       key: "ip",

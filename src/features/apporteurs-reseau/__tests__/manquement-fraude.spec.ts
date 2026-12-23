@@ -31,10 +31,16 @@ const etat = vi.hoisted(() => ({
   r2Panne: false,
   appelsR2: 0,
   pdfEchoue: false,
+  piecesIllisibles: false,
+  neeDUneAcceptation: false,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: vi.fn(async () => etat.neeDUneAcceptation),
+}));
 vi.mock("@/lib/destinataires-internes", () => ({
   destinataireAlertesInternes: () => "alertes@exemple.fr",
 }));
@@ -134,6 +140,15 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     commissionApporteur,
+    // Table des pièces figées présente (#2464, point 15 : son absence refuse l'avoir).
+    pieceAutofactureApporteur: {
+      findFirst: vi.fn(async () => {
+        if (etat.piecesIllisibles) throw new Error("table des pièces illisible");
+        return null;
+      }),
+      findMany: vi.fn(async () => []),
+      createMany: vi.fn(async () => ({ count: 0 })),
+    },
     apporteurReseau: {
       findUnique: vi.fn(async (a: { where: { id: string } }) => ({
         prenom: a.where.id === "APP2" ? "Paul" : "Claire",
@@ -173,6 +188,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { constaterManquement, regenererAvoirsSansPiece } from "../manquement";
+import { oublierPiecesFigeesDisponible } from "../tva-pieces";
 
 const MAINTENANT = new Date("2026-10-08T09:00:00Z");
 const FAITS = "L'entreprise a versé une rétrocession à l'apporteur, non déclarée (art. 8.4).";
@@ -215,9 +231,26 @@ beforeEach(() => {
   etat.r2Panne = false;
   etat.appelsR2 = 0;
   etat.pdfEchoue = false;
+  etat.piecesIllisibles = false;
+  etat.neeDUneAcceptation = false;
+  oublierPiecesFigeesDisponible();
 });
 
 describe("manquement ou fraude (art. 4.5 bis)", () => {
+  it("T3 (c) : aucun constat 3.7 sur une réservation née de l'acceptation d'une offre (vaut échange, avenant [X].3)", async () => {
+    etat.neeDUneAcceptation = true;
+    etat.lignes = [ligne("c1", "due")];
+    const r = await constater();
+    expect(r).toEqual({
+      ok: false,
+      message: "Demande faite depuis la page : vaut échange (avenant [X].3).",
+    });
+    // Rien ne bouge : ni statut, ni commission, ni journal, ni e-mail.
+    expect(etat.lignes[0]!.statut).toBe("due");
+    expect(etat.journal).toHaveLength(0);
+    expect(etat.envoyes).toHaveLength(0);
+  });
+
   it("les faits sont obligatoires : sans eux, rien ne bouge", async () => {
     etat.lignes = [ligne("c1", "due")];
     expect(await constater("court")).toMatchObject({ ok: false });
@@ -240,6 +273,15 @@ describe("manquement ou fraude (art. 4.5 bis)", () => {
     expect([st("a"), st("pa")]).toEqual(["annulee", "annulee"]);
     expect([st("b"), st("pb")]).toEqual(["retenue", "retenue"]);
     expect(etat.reprises.map((x) => x["commissionId"])).toEqual(["v", "pv"]);
+  });
+
+  it("#2464 pt 15 : table des pièces figées ILLISIBLE → l'avoir est refusé, la ligne reste « due », aucun avoir non figé (rougit sans le code de manquement.ts)", async () => {
+    etat.piecesIllisibles = true;
+    etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
+    await constater();
+    expect(etat.lignes).toHaveLength(1);
+    expect(etat.lignes[0]!.statut).toBe("due");
+    expect(etat.lignes.some((l) => l.statut === "reprise" || l.avoirNumero !== null)).toBe(false);
   });
 
   it("retenue : un AVOIR soldé, rattaché à l'autofacture, neutralise la ligne (jamais déduit ailleurs)", async () => {

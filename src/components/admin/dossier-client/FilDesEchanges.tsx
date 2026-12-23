@@ -1,6 +1,10 @@
 // Fil unique des échanges d'une fiche client (lot 1, PR-3, 25/10/2026).
 // Composant SERVEUR, lecture seule, sans JavaScript. Objet seulement : jamais le corps d'un
-// e-mail ni l'adresse du destinataire (la copie complète s'ouvre d'un clic, derrière la console).
+// e-mail (la copie complète s'ouvre d'un clic, derrière la console).
+//
+// L'adresse du destinataire (décision de Will, 30/11/2026) n'est là que si l'appelant l'a
+// DEMANDÉE à la lecture (`avecAdresse`) — c'est-à-dire pour un administrateur seulement. Ce
+// composant ne juge aucun rôle : il affiche ce qu'on lui donne, et rien d'autre.
 
 import Link from "next/link";
 
@@ -92,13 +96,22 @@ export function FilDesEchanges({
               <AdminBadge tone="outline">
                 {e.canal === "telegram" ? "Message Telegram" : GENRE[e.genre]}
               </AdminBadge>
-              {e.lien !== null && e.genre !== "email" ? (
-                <Link href={e.lien} className="admin-link">
-                  {e.titre}
-                </Link>
-              ) : (
-                <span>{e.titre}</span>
-              )}
+              <span className="flex min-w-0 flex-col">
+                {e.lien !== null && e.genre !== "email" ? (
+                  <Link href={e.lien} className="admin-link">
+                    {e.titre}
+                  </Link>
+                ) : (
+                  <span>{e.titre}</span>
+                )}
+                {/* L'adresse du destinataire, en petit sous l'objet — administrateurs seulement
+                    (elle n'est présente que si la lecture a été autorisée à la demander). */}
+                {e.destinataire !== undefined ? (
+                  <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                    {e.destinataire}
+                  </span>
+                ) : null}
+              </span>
               {destinataires !== undefined ? (
                 destinataires[e.cle] != null ? (
                   <span className="text-[color:var(--color-admin-fg-muted)]">

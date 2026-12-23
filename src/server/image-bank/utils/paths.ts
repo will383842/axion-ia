@@ -3,6 +3,9 @@
 // Helpers de manipulation des chemins/URLs d'image. Centralise les transformations
 // `image-lg.webp` ↔ `image-md.webp` ↔ AVIF répétées dans 3+ services.
 
+import os from "node:os";
+import path from "node:path";
+
 import {
   DOWNLOAD_SEGMENT,
   GALLERY_SEGMENT,
@@ -43,6 +46,88 @@ export function absoluteUrl(siteUrl: string, path: string): string {
   return `${siteUrl}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
+// ─── Verrou de contenu dans l'URL (D3 Will) ──────────────────────────────────
+//
+// Décision D3 : une image peut être servie avec un cache d'UN AN en `immutable`
+// À CONDITION que son adresse change quand son contenu change. Sans empreinte,
+// l'adresse est stable : un cache long y figerait l'ancienne image.
+//
+// L'empreinte est donc portée par l'URL (`?v=…`) et dérivée de données DÉJÀ en
+// base, sans migration : `ImageAsset.fileHash` (SHA-256 de l'original, présent
+// pour tout upload admin) ou, à défaut, `updatedAt` (images seedées). Les deux
+// changent avec le contenu ; `fileHash` est simplement plus précis.
+
+/**
+ * Marqueur posé par la réception dans le dossier d'une image d'ÉPINGLE. Il évite une requête en
+ * base pour toutes les autres images : sans marqueur, la route `/image-bank` reste sur disque.
+ */
+export const MARQUEUR_EPINGLE = ".epingle";
+
+/** Cache long : UNIQUEMENT pour une URL qui porte une empreinte de contenu. */
+export const IMAGE_CACHE_IMMUTABLE = "public, max-age=31536000, immutable";
+
+/** Cache court : anciennes URLs sans empreinte, dont l'adresse ne change pas. */
+export const IMAGE_CACHE_COURT = "public, max-age=3600";
+
+/** Champs suffisants pour dériver une empreinte stable (déjà chargés en base). */
+export type ImageVersionSource = {
+  fileHash?: string | null;
+  updatedAt?: Date | string | null;
+};
+
+/**
+ * Empreinte courte et stable d'une image.
+ *
+ * `fileHash` est un SHA-256 : on en garde 12 caractères (48 bits), largement
+ * assez pour distinguer deux contenus, assez court pour rester lisible.
+ * Repli sur `updatedAt` en base 36 quand l'image n'a pas de hash (seed).
+ * Renvoie `null` si aucune source fiable n'est disponible : l'appelant produit
+ * alors l'URL nue, servie en cache court.
+ */
+export function imageVersionFor(image: ImageVersionSource): string | null {
+  const hash = image.fileHash?.trim();
+  if (hash) return hash.slice(0, 12).toLowerCase();
+
+  if (image.updatedAt) {
+    const date = image.updatedAt instanceof Date ? image.updatedAt : new Date(image.updatedAt);
+    const ms = date.getTime();
+    if (Number.isFinite(ms)) return ms.toString(36);
+  }
+  return null;
+}
+
+/** Ajoute `?v=<empreinte>` à une URL (respecte une query existante). */
+export function withImageVersion(url: string, version: string | null): string {
+  if (!version) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
+}
+
+/** URL absolue d'un fichier image, verrouillée par l'empreinte de l'image. */
+export function versionedImageUrl(
+  siteUrl: string,
+  filePath: string,
+  image: ImageVersionSource,
+): string {
+  return withImageVersion(absoluteUrl(siteUrl, filePath), imageVersionFor(image));
+}
+
+/**
+ * `Cache-Control` de la réponse qui sert un fichier image.
+ *
+ * La décision dépend de la PRÉSENCE d'une empreinte `v` dans l'URL, jamais de
+ * l'hôte ni du fichier : une adresse versionnée peut être immuable (son contenu
+ * ne changera pas sans nouvelle adresse), une adresse nue doit rester courte.
+ */
+export function imageCacheControl(url: string | URL): string {
+  let searchParams: URLSearchParams;
+  try {
+    searchParams = (typeof url === "string" ? new URL(url, "http://localhost") : url).searchParams;
+  } catch {
+    return IMAGE_CACHE_COURT;
+  }
+  return searchParams.get("v")?.trim() ? IMAGE_CACHE_IMMUTABLE : IMAGE_CACHE_COURT;
+}
+
 /** Page URL absolue d'une image (détail). */
 export function pageUrlFor(siteUrl: string, locale: ImageBankLocale, slug: string): string {
   return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/${slug}`;
@@ -53,9 +138,15 @@ export function downloadUrlFor(siteUrl: string, locale: ImageBankLocale, slug: s
   return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/${slug}/${DOWNLOAD_SEGMENT[locale]}`;
 }
 
-/** URL absolue de la galerie index. */
+/**
+ * URL absolue de la galerie index.
+ *
+ * G0 — PAS de barre finale : `/fr/galerie/` répond 308 vers `/fr/galerie`.
+ * Un plan du site (ou un canonical/JSON-LD) doit déclarer l'URL finale servie
+ * en 200, jamais la redirection.
+ */
 export function galleryIndexUrlFor(siteUrl: string, locale: ImageBankLocale): string {
-  return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/`;
+  return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}`;
 }
 
 /**
@@ -110,6 +201,37 @@ export function getStorageBasePath(): string {
     return process.env.IMAGE_BANK_STORAGE_PATH?.trim() || "/var/data/image-bank";
   }
   return `public${STORAGE_URL_PREFIX}`;
+}
+
+/**
+ * Dossier technique de l'import en masse, sous la racine de stockage.
+ *
+ * La route d'import (conteneur app) y dépose le fichier reçu ; le worker
+ * (autre conteneur) le lit puis le supprime. Les deux ne partagent pas
+ * `os.tmpdir()` : en production le dossier vit donc sur le volume commun.
+ * Il n'est jamais servi : la route `/image-bank/[id]/[file]` n'accepte qu'un uuid.
+ */
+export const MARQUEUR_IMPORT_TMP = ".import-tmp";
+
+/** Production : `<racine>/.import-tmp` ; sinon `os.tmpdir()/axion-image-bank`. */
+export function getImportTmpDir(): string {
+  if (process.env.NODE_ENV === "production") {
+    return path.posix.join(getStorageBasePath(), MARQUEUR_IMPORT_TMP);
+  }
+  return path.join(os.tmpdir(), "axion-image-bank");
+}
+
+/**
+ * Vrai si `chemin` est un fichier situé directement dans le dossier d'import.
+ * Refuse tout segment `..` (avant normalisation), le dossier lui-même et un
+ * chemin relatif : le worker ne lit ni ne supprime rien d'autre.
+ */
+export function cheminImportTmpAutorise(chemin: string): boolean {
+  if (!chemin || !path.isAbsolute(chemin)) return false;
+  if (chemin.split(/[\\/]/).includes("..")) return false;
+  const dossier = path.resolve(getImportTmpDir());
+  const cible = path.resolve(chemin);
+  return path.dirname(cible) === dossier;
 }
 
 /**

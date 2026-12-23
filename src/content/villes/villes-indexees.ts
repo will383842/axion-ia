@@ -1,23 +1,25 @@
 // SOURCE UNIQUE de vérité : villes dont la page /fr/implantations/<région>/<ville>
 // est INDEXÉE par les moteurs (décision de la direction, 18/11/2026).
 //
-// Pages locales indexées au total : 59 = 1 hub France + 18 régions + 40 villes.
+// Pages locales indexées au total : 72 = 1 hub France + 18 régions + 53 villes (quatre villes ajoutées le
+// 2026-12-03 : leur fiche passe la porte de qualité avec au moins 250 mots propres).
 // Toutes les autres pages ville et toutes les pages service × ville
 // (`*/par-ville/<ville>`) restent EN LIGNE, en `noindex, follow`, hors sitemaps :
 // aucune suppression, aucun changement d'URL.
 //
-// RÈGLE DE LA LISTE : communes de 100 000 habitants ou plus (recensement INSEE
-// porté par `data/*.ts`). Une ville plus petite n'entre qu'avec une preuve écrite
-// d'intervention et l'accord de la direction. Pas d'Ajaccio : la page Corse suffit.
+// RÈGLE DE LA LISTE : commune de toute taille dont la fiche locale passe la porte
+// de qualité (`villePasseLaPorte`, `qualite-indexation.ts`) ; Grenoble à part.
+// Les communes de 100 000 habitants ou plus (recensement INSEE porté par
+// `data/*.ts`) restent toutes dans la liste. Pas d'Ajaccio : la page Corse suffit.
 //
 // Cette liste est lue par `isVilleIndexable()` (core.ts), donc par : le meta
 // robots des pages ville, les sitemaps villes et images, l'outil site-explorer et,
 // via `src/generated/indexable-villes.ts` (régénéré par
 // `pnpm tsx scripts/gen-indexable-villes.ts`), l'en-tête Edge X-Robots-Tag.
 //
-// RÈGLE DE COMMUNICATION : la page de Grenoble existe et reste visible, mais la
-// ville n'est jamais citée sur la page France, les pages régions hors
-// Auvergne-Rhône-Alpes, les pages des autres villes ni les listes « nos villes ».
+// RÈGLE DE COMMUNICATION : Grenoble est le siège d'Axion-IA.com et n'est jamais
+// cachée. Chaque texte parle aussi de toute la France : la page de Grenoble existe
+// et reste visible, mais Grenoble n'est pas mise en avant au détriment des autres villes.
 //
 // Retour arrière : revert de ce fichier (et du fichier généré).
 // Edge-safe : littéral pur, aucun import.
@@ -29,11 +31,18 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "boulogne-billancourt",
   "montreuil",
   "argenteuil",
+  "asnieres-sur-seine",
+  "aubervilliers",
+  "aulnay-sous-bois",
+  "colombes",
+  "courbevoie",
   // Provence-Alpes-Côte d'Azur
   "marseille",
   "nice",
+  "cannes",
   "toulon",
   "aix-en-provence",
+  "avignon",
   // Auvergne-Rhône-Alpes
   "lyon",
   "saint-etienne",
@@ -41,6 +50,9 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "grenoble",
   "clermont-ferrand",
   "annecy",
+  "romans-sur-isere",
+  "saint-chamond",
+  "montelimar",
   // Occitanie
   "toulouse",
   "montpellier",
@@ -59,9 +71,12 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   // Nouvelle-Aquitaine
   "bordeaux",
   "limoges",
+  "poitiers",
   // Hauts-de-France
   "lille",
   "amiens",
+  "dunkerque",
+  "tourcoing",
   // Bretagne
   "rennes",
   "brest",

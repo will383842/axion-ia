@@ -15,28 +15,39 @@
 // Spec Google Image Sitemap 1.1 :
 //   https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
 //   - `<image:loc>` URL absolue de l'image (obligatoire)
-//   - `<image:title>` (recommandé)
-//   - `<image:caption>` (recommandé)
-//   - `<image:geo_location>` (optionnel)
-//   - `<image:license>` (recommandé — active le badge « Licensable » Google Images)
+//   - title, caption, geo_location et license : dépréciés par Google (2022), volontairement absents.
 //   - Cap 1 000 images / URL parent, 50 000 URLs / sitemap, 50 MB / fichier non-compressé.
 //
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
-import { absoluteUrl, pageUrlFor } from "@/server/image-bank/utils/paths";
+import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import {
+  dateLaPlusRecente,
+  vuesIndexablesDatees,
+  type ImageDeVue,
+} from "@/lib/galerie/vues-indexables";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -61,17 +72,20 @@ export const revalidate = 3600;
 
 interface ImageRow {
   filePath: string;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
+  fileHash: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
+    description: string | null;
+    aiSummary: string | null;
   }>;
 }
 
@@ -91,6 +105,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {
@@ -100,27 +115,95 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
+            description: true,
+            aiSummary: true,
           },
         },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : 503 côté route.
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-fr");
   }
 }
 
-export async function GET(): Promise<Response> {
-  const rows = await fetchPublishedImages();
+/** `image:loc` déjà portées par `sitemap-images-services.xml` (manifeste statique, `/illustrations/…`). */
+function imagesDuPlanDesServices(): Set<string> {
+  const loc = new Set<string>();
+  for (const page of PAGE_IMAGES_MANIFEST)
+    for (const i of page.images) loc.add(`${SITE_URL}${i.src}`);
+  return loc;
+}
+
+/**
+ * Lot S-4 — images d'épingle posées sur des pages (plan § 4.2). Un `<url>` par page, avec
+ * exactement les images qu'elle affiche. Vide tant que l'interrupteur est éteint.
+ */
+async function blocsEpingles(): Promise<string[]> {
+  const lignes = await lireEpinglesPourSitemap();
+  if (lignes.length === 0) return [];
+  const entrees = entreesEpinglesSitemap(lignes, { dejaDeclarees: imagesDuPlanDesServices() });
+  return entrees.map(
+    (e) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}${e.chemin}`)}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+${e.images
+  .map(
+    (i) => `    <image:image>
+      <image:loc>${escapeXml(i.loc)}</image:loc>
+      <image:title>${escapeXml(i.title)}</image:title>
+      <image:caption>${escapeXml(i.caption)}</image:caption>
+      <image:license>${escapeXml(i.license)}</image:license>
+    </image:image>`,
+  )
+  .join("\n")}
+  </url>`,
+  );
+}
+
+export async function GET(req?: Request): Promise<Response> {
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-fr] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
+
+  // Images retenues (même règle que la page `/galerie/[slug]`) : base de tous les `lastmod`.
+  const retenues: Array<{ row: ImageRow; tr: ImageRow["translations"][number]; date: Date }> = [];
+  for (const image of rows) {
+    const langTr = image.translations.find((t) => t.languageCode === LANG);
+    if (!langTr) continue;
+    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
+    retenues.push({
+      row: image,
+      tr: langTr,
+      date: image.updatedAt ?? image.publishedAt ?? image.createdAt,
+    });
+  }
+  const pourVues: ImageDeVue[] = retenues.map((r) => ({
+    slug: r.tr.slug,
+    module: r.row.module,
+    targetCity: r.row.targetCity,
+    geoPlacename: r.row.geoPlacename,
+    date: r.date,
+  }));
 
   const urlBlocks: string[] = [];
 
   // Index galerie (page liste)
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}/`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}/`;
+  // Sans barre finale : `/fr/galerie/` répondait 308 vers `/fr/galerie`, et un
+  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
   const indexAlternates = [
     `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[LANG]}" href="${indexUrl}" />`,
     // A-04 : alternate EN émis seulement si EN réactivé (sinon fuite vers 301).
@@ -131,22 +214,31 @@ export async function GET(): Promise<Response> {
       : []),
     `<xhtml:link rel="alternate" hreflang="x-default" href="${indexUrl}" />`,
   ];
+  // Hub : `lastmod` = image la plus récente ; sans image (base absente au build), pas de date inventée.
+  const dateHub = dateLaPlusRecente(pourVues);
   urlBlocks.push(
     `  <url>
-    <loc>${indexUrl}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <loc>${indexUrl}</loc>${dateHub ? `\n    <lastmod>${dateHub.toISOString()}</lastmod>` : ""}
     ${indexAlternates.join("\n    ")}
   </url>`,
   );
 
-  for (const image of rows) {
-    const langTr = image.translations.find((t) => t.languageCode === LANG);
-    if (!langTr) continue;
+  // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : seulement celles qui ont
+  // au moins une image, chacune datée de son image la plus récente.
+  for (const vue of vuesIndexablesDatees(pourVues)) {
+    urlBlocks.push(
+      `  <url>
+    <loc>${indexUrl}${vue.chemin.replace(/&/g, "&amp;")}</loc>
+    <lastmod>${vue.lastmod.toISOString()}</lastmod>
+  </url>`,
+    );
+  }
 
+  for (const { row: image, tr: langTr, date } of retenues) {
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
-    const imageUrl = absoluteUrl(SITE_URL, image.filePath);
-    const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
+    // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
+    const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
+    const lastmod = date.toISOString();
 
     // Hreflang alternates pour toutes les translations publiées de cette image
     const hreflang: string[] = [];
@@ -165,28 +257,19 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
     <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,
     );
   }
+
+  urlBlocks.push(...(await blocsEpingles()));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
@@ -198,11 +281,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }

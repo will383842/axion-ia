@@ -115,19 +115,37 @@ const EMPREINTES: Readonly<
     version: 6,
   },
   convention: {
-    // v8 — 19/11/2026 : clause financeur (§ 5), clause 5 bis et ligne Qualiopi imprimées seulement
+    // v9 — 25/11/2026 : § 3, paragraphe de la garantie de remboursement de la Journée IA
+    // (`TEXTE_GARANTIE_JOURNEE_IA`, CGV 47.10), imprimé seulement si `data.journeeIa === true` ;
+    // v8 archivée.
+    // (v8 — 19/11/2026 : clause financeur (§ 5), clause 5 bis et ligne Qualiopi imprimées seulement
     // si la certification est obtenue à la génération (`data.certificationObtenue`), texte des
     // clauses inchangé et gardé ; v7 archivée.
     // (v7 — 18/11/2026 : refonte au style de la charte 2027 (`charte/v1`), texte inchangé.
     // v6 — 16/10/2026 : mention handicap, L15, NC12. v5 — 04/10/2026 : clause de condition suspensive OPCO.)
-    sha: "fd6947a62fc4ce0131d35f5f2a5eefcd1973b2a7434f448fedb96806599d651f",
-    version: 8,
+    // v10 — 26/11/2026 : l'acompte versé reste acquis en cas d'annulation, sans condition de délai
+    // (§ 4) ; dédit formation facturé à part, ni imputable ni pris en charge par un OPCO ; v9 archivée.
+    // (v9 — 25/11/2026 : paragraphe de la garantie Journée IA, § 3.)
+    // v11 — 26/11/2026 : la personne morale non professionnelle perd aussi l'acompte (§ 4), avec
+    // clause réciproque (acompte rendu + indemnité égale si l'organisme annule hors force majeure) ;
+    // v10 archivée.
+    // v12 — 26/11/2026 : l'organisme REPORTE au lieu d'annuler (2 dates sous 3 mois, sans frais,
+    // acompte reporté ; CGV 46.4) ; v11 archivée.
+    // v13 — 11/12/2026 : le paragraphe Journée IA (`TEXTE_GARANTIE_JOURNEE_IA`, constante vivante)
+    // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
+    // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
+    sha: "ff4ae3be526a35f5360e37178656d29914ac5f8fd07050ceac3e4e099e4c3205",
+    version: 13,
   },
   convention_tripartite: {
     // v7 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v6 archivée.
     // (v6 — 16/10/2026 : même mention handicap, mot pour mot.)
-    sha: "23672fe072fb72fd852b3ae940423389d5acc9dfcacbe5646f6f535f2bebd956",
-    version: 7,
+    // v8 — 26/11/2026 : même règle de l'acompte acquis (§ 4), mot pour mot ; v7 archivée.
+    // v9 — 26/11/2026 : même règle de l'acompte et même clause réciproque (§ 4), mot pour mot ;
+    // v8 archivée.
+    // v10 — 26/11/2026 : même règle de report sans frais (§ 4), mot pour mot ; v9 archivée.
+    sha: "8c1f63fab6ba031dd249a8837d34f927844c80c733b94c35687464a36408d15f",
+    version: 10,
   },
   contrat_formation: {
     // v3 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v2 archivée.
@@ -349,6 +367,32 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "convention.v6.tsx": "ecfd0277704317e97b34c135203f42f246f7fa932d4bb9887c7e9bb3a2bc5218",
   // 19/11/2026 : copie conforme du gabarit courant du 18/11, mention figée.
   "convention.v7.tsx": "73047fbf99819d59ed81b2a7523e1c960b51c80921a085d14a24983b8cd2bf1c",
+  // 25/11/2026 : copie conforme du gabarit courant du 19/11, mention figée.
+  "convention.v8.tsx": "6f5bccb9116ff3846249fba85bc95369ab8b1f236c4bf650262a5bc8e159c86c",
+  // 26/11/2026 : copies conformes des gabarits courants d'avant la règle de l'acompte acquis
+  // (mention légale figée dans le fichier).
+  // ⚠️ 11/12/2026 — SEULE mise à jour assumée de v9, v10 et v11 (relecture #3576, C1) : ces trois
+  // archives importaient la constante VIVANTE `TEXTE_GARANTIE_JOURNEE_IA`, donc n'étaient figées
+  // qu'en apparence ; la réécrire (règle des 10 000 €) aurait réécrit les conventions Journée IA
+  // déjà signées. Elles lisent désormais `garantie-journee-ia-figee.ts` (ancien paragraphe en toutes
+  // lettres) : le texte IMPRIMÉ redevient, mot pour mot, celui qui a été signé. Preuve par le rendu :
+  // `__tests__/convention-garantie-journee-ia.spec.tsx`. Anciennes empreintes : v9 4bd0a3df…,
+  // v10 58b6650e…, v11 5bddc282….
+  "convention.v9.tsx": "f1bcfadd21cc19a0b6104c58c04594d40aca2d35491fdc0b024908efc414fbaf",
+  // 26/11/2026 : copies conformes des gabarits courants d'avant la réciprocité non-professionnel
+  // (mention légale figée dans le fichier).
+  "convention.v10.tsx": "2753a43e970dccc48417693627e4ec730c2085c265210f6194cf524e6338e5f2",
+  // 26/11/2026 : copies conformes des gabarits courants d'avant le report à l'initiative d'Axion-IA.
+  "convention.v11.tsx": "b8889e845b56b2c2c6bd4077ab1288b7e4550676b8c61456a2be18b70c2e1d44",
+  // 11/12/2026 : copie conforme du gabarit courant d'avant la règle des 10 000 € (v13), mention
+  // légale et paragraphe Journée IA figés.
+  "convention.v12.tsx": "4e82712ade135a59758787ca63229afe20ce6dfc40ac067c19067571b2a06b7e",
+  "convention-tripartite.v9.tsx":
+    "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
+  "convention-tripartite.v8.tsx":
+    "d972d3180bbcea219ae21c3aebb3398486a333e185c02eea2d621a5d06445081",
+  "convention-tripartite.v7.tsx":
+    "1c9a167628836c062e5af9a11cf1f52998325b65682ece4efe6fe231bbc11ac5",
   "convention-tripartite.v6.tsx":
     "e994a458883987781d2b3b4b4d2d2c00dc782ee8248fe75d6846b4544f4a7660",
   "contrat-formation.v2.tsx": "50a48f4ac853f805ab112d463ae15a2a61c5548eb02231db18aee78b420b3fa3",
@@ -364,6 +408,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "certificat-realisation.v1.tsx":
     "e6db1484b612ac9cf972b6e6f47e3552bcfd621d3ae3b13f7a73b7ea1ad5a107",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
+  // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.
+  "garantie-journee-ia-figee.ts":
+    "614bf844b89c03ede367edc652f0bcb0a85740a1101565399f37f9fe123454f8",
 };
 
 describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
@@ -396,9 +443,14 @@ describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
     const inscritsFormation = Object.values(GABARITS_ARCHIVES_FORMATION).flatMap((parVersion) =>
       Object.values(parVersion).map((a) => a.fichier),
     );
-    expect([...inscrits, ...inscritsFormation, "mentions-figees.ts"].sort()).toEqual(
-      Object.keys(EMPREINTES_ARCHIVES).sort(),
-    );
+    expect(
+      [
+        ...inscrits,
+        ...inscritsFormation,
+        "mentions-figees.ts",
+        "garantie-journee-ia-figee.ts",
+      ].sort(),
+    ).toEqual(Object.keys(EMPREINTES_ARCHIVES).sort());
   });
 
   it("🔴 aucun fichier archivé n'a changé", () => {

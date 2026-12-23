@@ -69,7 +69,7 @@ export const NIMES_ECONOMIC_DATA: VilleEconomicData = {
     aeroportPrincipal: {
       nom: "Aéroport de Nîmes-Alès-Camargue-Cévennes (FNI, commune de Garons)",
       distanceKm: 10,
-      source: "https://www.nimes-aeroport.fr/",
+      source: "https://www.nimes-metropole.fr/les-grands-projets/aeroport-horizon-2030",
     },
     metroOuTram: {
       // Nîmes n'a ni métro ni tramway — BHNS (bus à haut niveau de service
@@ -295,7 +295,7 @@ export const NIMES_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Annuaire EPV non extrait à la commune en V1 — champ vide pour
   // respecter zéro invention. À compléter Phase 2 du sprint via le

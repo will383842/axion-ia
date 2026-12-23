@@ -8,6 +8,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
@@ -26,11 +27,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, secteur } = await params;
   if (!hasLocale(routing.locales, locale) || !isClientSectorSlug(secteur)) return {};
   const label = clientSectorLabel(secteur);
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    return avecApercu(
+      "avis-facette",
+      await metaFacette2027({
+        path: `/avis/secteur/${secteur}`,
+        title: `Avis clients Axion-IA.com — secteur ${label}`,
+        description: `Retours d'expérience de clients Axion-IA.com dans le secteur ${label}.`,
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/avis/secteur/${secteur}`,
-    title: `Avis clients Axion-IA — secteur ${label}`,
-    description: `Retours d'expérience de clients Axion-IA dans le secteur ${label}.`,
+    title: `Avis clients Axion-IA.com — secteur ${label}`,
+    description: `Retours d'expérience de clients Axion-IA.com dans le secteur ${label}.`,
     alternates: { fr: `/avis/secteur/${secteur}`, en: `/avis/secteur/${secteur}` },
   });
 }
@@ -55,26 +67,43 @@ export default async function AvisSecteurFacetPage({ params }: Props) {
 
   const label = clientSectorLabel(secteur);
 
+  if (await pageNouvelle("avis-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    return (
+      <CorpsFacette2027
+        genre="secteur"
+        repere={label}
+        etiquette="Avis par secteur"
+        titre={{ avant: "Avis clients du secteur ", accent: label }}
+        intro={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
+        nom={label}
+        chemin={`/avis/secteur/${secteur}`}
+        avis={reviews.items}
+        total={reviews.total}
+      />
+    );
+  }
+
   return (
     <>
       <JsonLd
         data={buildCollectionPageJsonLd({
           locale,
           path: `/avis/secteur/${secteur}`,
-          name: `Avis clients Axion-IA — secteur ${label}`,
-          description: `Avis clients d'Axion-IA dans le secteur ${label}.`,
+          name: `Avis clients Axion-IA.com — secteur ${label}`,
+          description: `Avis clients d'Axion-IA.com dans le secteur ${label}.`,
         })}
       />
       <FacetReviewsPage
         eyebrow="Avis par secteur"
         title="Avis clients —"
         titleEm={label}
-        description={`Ce que disent les clients d'Axion-IA dans le secteur ${label}.`}
-        answerQuestion={`Axion-IA a-t-il de bons avis dans le secteur ${label} ?`}
+        description={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
+        answerQuestion={`Axion-IA.com a-t-il de bons avis dans le secteur ${label} ?`}
         answerText={
           agg
-            ? `Dans le secteur ${label}, Axion-IA obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
-            : `Retrouvez les avis des clients d'Axion-IA dans le secteur ${label}.`
+            ? `Dans le secteur ${label}, Axion-IA.com obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
+            : `Retrouvez les avis des clients d'Axion-IA.com dans le secteur ${label}.`
         }
         breadcrumbLabel={label}
         breadcrumbHref={`/avis/secteur/${secteur}`}

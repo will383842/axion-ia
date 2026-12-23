@@ -11,6 +11,8 @@ interface TeamMember {
   bio?: string;
   /** Optional photo URL. If absent, a neutral placeholder fills the avatar. */
   photoUrl?: string;
+  /** Texte alternatif du portrait ; à défaut, le nom du membre. */
+  photoAlt?: string;
   /**
    * Fiche dédiée du membre, si elle existe. Rend un lien sous la bio.
    *
@@ -40,7 +42,7 @@ export function TeamGrid({ members, className }: TeamGridProps) {
             {member.photoUrl ? (
               <Image
                 src={member.photoUrl}
-                alt={member.name}
+                alt={member.photoAlt ?? member.name}
                 width={80}
                 height={80}
                 sizes="80px"

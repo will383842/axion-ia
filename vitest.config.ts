@@ -1,5 +1,14 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+
+// Fichiers des dossiers « serveur » qui GARDENT jsdom (ils touchent window/document/DOM,
+// importent du .tsx, React, testing-library…). Liste générée par grep, fichier par fichier ;
+// en cas de doute un fichier reste ici. Un NOUVEAU test de ces dossiers tourne en `node` :
+// s'il a besoin du DOM, ajouter `// @vitest-environment jsdom` en tête du fichier.
+const fichiersJsdom: string[] = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "./vitest.environnement-jsdom.json"), "utf8"),
+);
 
 export default defineConfig({
   test: {
@@ -23,6 +32,10 @@ export default defineConfig({
     // tournent en parallèle sur les 3 forks permis. En local le hook pre-push reste séquentiel (mémoire
     // du PC). Si les 7 tests de workers de mai ressortent : corriger ces tests ou remettre `false`.
     fileParallelism: process.env.GITHUB_ACTIONS === "true",
+    // En CI, un import() à froid d'un gros module serveur dépasse parfois 5 s quand le runner est
+    // chargé (5007 ms et 5150 ms constatés) et bloque des PR sans rapport. 20 s en CI seulement ;
+    // le défaut de 5 s reste en local.
+    testTimeout: process.env.GITHUB_ACTIONS === "true" ? 20_000 : 5_000,
     // Le pool dimensionne encore ses forks sur le nombre de cœurs (CPU - 1),
     // alors que `fileParallelism: false` n'en fait travailler qu'un à la fois.
     // Sur une machine 12 cœurs / 16 Go, jusqu'à onze forks jsdom inactifs
@@ -31,8 +44,22 @@ export default defineConfig({
     // le hook pre-push sans dire pourquoi (constaté trois fois le 2026-08-15).
     // Les fichiers étant déjà sérialisés, plafonner ne coûte rien en durée, et
     // les runners CI (2-4 cœurs) sont en dessous du plafond : inchangé pour eux.
-    poolOptions: { forks: { maxForks: 3 } },
+    // 2026-12-13 (accélération CI, L5a) : 4 forks sur le runner GitHub (4 vCPU) au lieu de 3 ;
+    // le PC de Will reste plafonné à 3 (mémoire). Preuve à lire sur 3 runs : le morceau Vitest le
+    // plus lent baisse d'environ 8 %. Si « ChildProcess.onUnexpectedExit » apparaît : revenir à 3.
+    poolOptions: { forks: { maxForks: process.env.GITHUB_ACTIONS === "true" ? 4 : 3 } },
     environment: "jsdom",
+    // Lot CI-V : `node` (sans le coût d'amorçage de jsdom) pour les tests serveur/CI/scripts/seeds
+    // qui ne touchent pas au DOM. Premier motif qui correspond gagne : les exceptions jsdom d'abord.
+    // (Vitest 2.1.x : `environmentMatchGlobs`, déprécié en 3.x au profit de `projects`.)
+    environmentMatchGlobs: [
+      ...fichiersJsdom.map((f): [string, "jsdom"] => [f, "jsdom"]),
+      ["tests/unit/server/**", "node"],
+      ["tests/unit/ci/**", "node"],
+      ["src/server/**", "node"],
+      ["scripts/**", "node"],
+      ["prisma/seeds/**", "node"],
+    ],
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: [
@@ -58,6 +85,8 @@ export default defineConfig({
       // ci-dessus, et le même piège : la garde qui vérifie que ce seed ne peut
       // écrire que dans son propre périmètre serait un fichier mort sans elle.
       "prisma/seeds/recrutement/**/*.spec.ts",
+      // Scripts de sécurité (rotation de la clé PII, #2464 P) : sans cette ligne leurs tests seraient des fichiers morts.
+      "scripts/securite/**/*.spec.ts",
     ],
     exclude: ["node_modules", ".next", "tests/e2e/**", "tests/integration/**"],
     coverage: {

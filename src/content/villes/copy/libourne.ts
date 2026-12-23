@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LIBOURNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Libourne auprès des PME et ETI du Libournais, et accompagne aussi les grands groupes selon leurs besoins. Sous-préfecture de Gironde (25 036 habitants en 2023) située au confluent de la Dordogne et de l'Isle, Libourne s'appuie sur la viticulture des AOC Saint-Émilion, Pomerol et Fronsac, le commerce portuaire historique, une garnison militaire active et le centre hospitalier Robert-Boulin. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
+    "Axion-IA.com intervient à Libourne auprès des PME du Libournais. Sous-préfecture de Gironde (25 036 habitants en 2023) située au confluent de la Dordogne et de l'Isle, Libourne s'appuie sur la viticulture des AOC Saint-Émilion, Pomerol et Fronsac, le commerce portuaire historique, une garnison militaire active et le centre hospitalier Robert-Boulin. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
   pitchEn:
-    "Axion-IA intervient à Libourne auprès des PME et ETI du Libournais, et accompagne aussi les grands groupes selon leurs besoins. Sous-préfecture de Gironde (25 036 habitants en 2023) située au confluent de la Dordogne et de l'Isle, Libourne s'appuie sur la viticulture des AOC Saint-Émilion, Pomerol et Fronsac, le commerce portuaire historique, une garnison militaire active et le centre hospitalier Robert-Boulin. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
+    "Axion-IA.com intervient à Libourne auprès des PME du Libournais. Sous-préfecture de Gironde (25 036 habitants en 2023) située au confluent de la Dordogne et de l'Isle, Libourne s'appuie sur la viticulture des AOC Saint-Émilion, Pomerol et Fronsac, le commerce portuaire historique, une garnison militaire active et le centre hospitalier Robert-Boulin. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
   directAnswerFr:
-    "Axion-IA cible en priorité les PME et ETI libournaises, et accompagne aussi les grands groupes selon leurs besoins. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
+    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
   directAnswerEn:
-    "Axion-IA cible en priorité les PME et ETI libournaises, et accompagne aussi les grands groupes selon leurs besoins. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
+    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
   seoHook: "viticulture AOC & commerce libournais",
   ecosystemFr:
     "Le tissu économique libournais s'organise autour des AOC viticoles voisines (Saint-Émilion, Pomerol, Fronsac), du port historique sur la Dordogne, du centre hospitalier Robert-Boulin et de la garnison militaire (régiments et école de santé des armées). Le secrétariat du Père Noël, basé à Libourne depuis 1962, gère chaque année les courriers adressés à La Poste. Le réseau de bus Calibus, gratuit depuis 2010, structure la mobilité urbaine.",
@@ -33,31 +33,31 @@ export const LIBOURNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Libourne pour identifier vos chantiers prioritaires — adapté aux domaines viticoles du Libournais (Saint-Émilion, Pomerol, Fronsac), aux PME et ETI commerciales et aux structures de santé. Livrable : 3 axes actionnables chiffrés. Détail complet sur la sous-page /audits.",
-      en: "Audit IA à Libourne pour identifier vos chantiers prioritaires — adapté aux domaines viticoles du Libournais (Saint-Émilion, Pomerol, Fronsac), aux PME et ETI commerciales et aux structures de santé. Livrable : 3 axes actionnables chiffrés. Détail complet sur la sous-page /audits.",
+      fr: "Audit IA à Libourne pour identifier vos chantiers prioritaires — adapté aux domaines viticoles du Libournais (Saint-Émilion, Pomerol, Fronsac), aux PME commerciales et aux structures de santé. Livrable : 3 axes actionnables chiffrés. Détail complet sur la sous-page /audits.",
+      en: "Audit IA à Libourne pour identifier vos chantiers prioritaires — adapté aux domaines viticoles du Libournais (Saint-Émilion, Pomerol, Fronsac), aux PME commerciales et aux structures de santé. Livrable : 3 axes actionnables chiffrés. Détail complet sur la sous-page /audits.",
     },
     interventions: {
-      fr: "Interventions collectives à Libourne pour équipes opérationnelles et managers — PME et ETI viticoles, commerces et hôtellerie-restauration du centre-ville. Détail complet sur la sous-page /interventions.",
-      en: "Interventions collectives à Libourne pour équipes opérationnelles et managers — PME et ETI viticoles, commerces et hôtellerie-restauration du centre-ville. Détail complet sur la sous-page /interventions.",
+      fr: "Interventions collectives à Libourne pour équipes opérationnelles et managers — PME viticoles, commerces et hôtellerie-restauration du centre-ville. Détail complet sur la sous-page /interventions.",
+      en: "Interventions collectives à Libourne pour équipes opérationnelles et managers — PME viticoles, commerces et hôtellerie-restauration du centre-ville. Détail complet sur la sous-page /interventions.",
     },
     implementation: {
       fr: "Déploiement d'outils IA sur mesure (RAG documentaire, automatisation, agents) chez vos équipes à Libourne — code custom intégré dans votre SI, sans dépendance éditeur. Détail complet sur la sous-page /implementations.",
       en: "Déploiement d'outils IA sur mesure (RAG documentaire, automatisation, agents) chez vos équipes à Libourne — code custom intégré dans votre SI, sans dépendance éditeur. Détail complet sur la sous-page /implementations.",
     },
     unAUn: {
-      fr: "Accompagnement individuel dirigeants de PME et d'ETI à Libourne : cadrage stratégique IA, feuille de route, arbitrages make-or-buy. Format intensif sur site. À partir de {{price:intervention-dirigeants|flat}} — détail sur la sous-page /un-a-un.",
-      en: "Accompagnement individuel dirigeants de PME et d'ETI à Libourne : cadrage stratégique IA, feuille de route, arbitrages make-or-buy. Format intensif sur site. À partir de {{price:intervention-dirigeants|flat}} — détail sur la sous-page /un-a-un.",
+      fr: "Accompagnement individuel dirigeants de PME à Libourne : cadrage stratégique IA, feuille de route, arbitrages make-or-buy. Format intensif sur site. À partir de {{price:intervention-dirigeants|flat}} — détail sur la sous-page /un-a-un.",
+      en: "Accompagnement individuel dirigeants de PME à Libourne : cadrage stratégique IA, feuille de route, arbitrages make-or-buy. Format intensif sur site. À partir de {{price:intervention-dirigeants|flat}} — détail sur la sous-page /un-a-un.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
         whyHere: [
           "Vignobles d'appellation tout autour (Saint-Émilion, Pomerol, Fronsac) : on construit des boutiques de vente directe au domaine, des fiches techniques multilingues générées par IA et des espaces acheteurs B2B avec relance automatisée, calibrés pour la clientèle internationale du négoce qui achète en primeurs comme en livrable. Recherche sémantique sur vos millésimes incluse.",
           "Cœur marchand de la bastille et commerces du centre desservis par le réseau gratuit Calibus : nos vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots ancrés sur vos contenus rapprochent boutiques et clients locaux, avec click-and-collect, gestion de stock et UX mobile-first pour les achats sur smartphone en rue piétonne.",
           "Pôle santé du centre hospitalier Robert-Boulin, cabinets associés et école de santé des armées : portails patients, prise de contact en ligne, formulaires accessibles et recherche sémantique documentaire, conçus avec une exigence RGPD stricte propre aux données de santé et un hébergement certifié en UE. Aucune donnée patient hors Europe.",
-          "Carrefour ferroviaire et routier — gare sur la ligne Paris-Bordeaux en plein centre, A89 vers Bordeaux à ~31 km, aéroport de Mérignac à ~45 km — et zones d'activités gérées par La Cali (Communauté d'Agglomération du Libournais) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse pour les PME et ETI logistiques, viticoles et industrielles du Libournais.",
+          "Carrefour ferroviaire et routier — gare sur la ligne Paris-Bordeaux en plein centre, A89 vers Bordeaux à ~31 km, aéroport de Mérignac à ~45 km — et zones d'activités gérées par La Cali (Communauté d'Agglomération du Libournais) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse pour les PME logistiques, viticoles et industrielles du Libournais.",
         ],
         methodology: [
           {
@@ -103,7 +103,7 @@ export const LIBOURNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs girondins et les groupes du négoce des vins de Bordeaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs girondins et les groupes du négoce des vins de Bordeaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -121,7 +121,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les commerces et l'hôtellerie-restauration du centre-ville ?",
-            a: "Oui. Pour le cœur marchand de la bastille, les commerces desservis par le réseau gratuit Calibus et l'hôtellerie-restauration libournaise, on déploie des vitrines e-commerce avec click-and-collect, réservation en ligne, gestion de stock et chatbot d'accueil multilingue. UX pensée pour l'achat au smartphone en rue piétonne, et SEO local pour capter les visiteurs de Saint-Émilion de passage.",
+            a: "Oui. Pour le cœur marchand de la bastille, les commerces du réseau gratuit Calibus et l'hôtellerie-restauration libournaise, on déploie des vitrines e-commerce avec click-and-collect, réservation en ligne, gestion de stock et chatbot d'accueil multilingue. UX pensée pour l'achat au smartphone en rue piétonne, et SEO local pour capter les visiteurs de Saint-Émilion de passage.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -132,12 +132,12 @@ export const LIBOURNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine campagne de primeurs, de vendanges ou de fêtes. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé. Outil transférable à tout prestataire de la région bordelaise ou repris en interne par vos équipes du Libournais.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
         whyHere: [
           "Vignobles d'appellation tout autour (Saint-Émilion, Pomerol, Fronsac) : on construit des boutiques de vente directe au domaine, des fiches techniques multilingues générées par IA et des espaces acheteurs B2B avec relance automatisée, calibrés pour la clientèle internationale du négoce qui achète en primeurs comme en livrable. Recherche sémantique sur vos millésimes incluse.",
           "Cœur marchand de la bastille et commerces du centre desservis par le réseau gratuit Calibus : nos vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots ancrés sur vos contenus rapprochent boutiques et clients locaux, avec click-and-collect, gestion de stock et UX mobile-first pour les achats sur smartphone en rue piétonne.",
           "Pôle santé du centre hospitalier Robert-Boulin, cabinets associés et école de santé des armées : portails patients, prise de contact en ligne, formulaires accessibles et recherche sémantique documentaire, conçus avec une exigence RGPD stricte propre aux données de santé et un hébergement certifié en UE. Aucune donnée patient hors Europe.",
-          "Carrefour ferroviaire et routier — gare sur la ligne Paris-Bordeaux en plein centre, A89 vers Bordeaux à ~31 km, aéroport de Mérignac à ~45 km — et zones d'activités gérées par La Cali (Communauté d'Agglomération du Libournais) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse pour les PME et ETI logistiques, viticoles et industrielles du Libournais.",
+          "Carrefour ferroviaire et routier — gare sur la ligne Paris-Bordeaux en plein centre, A89 vers Bordeaux à ~31 km, aéroport de Mérignac à ~45 km — et zones d'activités gérées par La Cali (Communauté d'Agglomération du Libournais) : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse pour les PME logistiques, viticoles et industrielles du Libournais.",
         ],
         methodology: [
           {
@@ -183,7 +183,7 @@ export const LIBOURNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs girondins et les groupes du négoce des vins de Bordeaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs girondins et les groupes du négoce des vins de Bordeaux : refonte de plateformes, design system, gouvernance data, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -201,7 +201,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les commerces et l'hôtellerie-restauration du centre-ville ?",
-            a: "Oui. Pour le cœur marchand de la bastille, les commerces desservis par le réseau gratuit Calibus et l'hôtellerie-restauration libournaise, on déploie des vitrines e-commerce avec click-and-collect, réservation en ligne, gestion de stock et chatbot d'accueil multilingue. UX pensée pour l'achat au smartphone en rue piétonne, et SEO local pour capter les visiteurs de Saint-Émilion de passage.",
+            a: "Oui. Pour le cœur marchand de la bastille, les commerces du réseau gratuit Calibus et l'hôtellerie-restauration libournaise, on déploie des vitrines e-commerce avec click-and-collect, réservation en ligne, gestion de stock et chatbot d'accueil multilingue. UX pensée pour l'achat au smartphone en rue piétonne, et SEO local pour capter les visiteurs de Saint-Émilion de passage.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -216,11 +216,11 @@ export const LIBOURNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il physiquement à Libourne pour les audits et interventions ?",
-      a: "Oui. L'équipe Axion-IA se déplace sur site à Libourne et dans les communes du Libournais : Saint-Émilion, Pomerol, Fronsac, Arveyres, Génissac, Saint-Denis-de-Pile et Coutras. Les sessions peuvent aussi se tenir en format hybride. Un défraiement transport est appliqué hors Île-de-France selon les modalités précisées au devis.",
+      q: "Intervenez-vous à Libourne pour les audits et interventions ?",
+      a: "Oui. Nous intervenons à Libourne et dans les communes du Libournais : Saint-Émilion, Pomerol, Fronsac, Arveyres, Génissac, Saint-Denis-de-Pile et Coutras. Les sessions peuvent aussi se tenir en format hybride.",
     },
     {
-      q: "Quels sont les tarifs pour une intervention IA d'une PME et ETI libournaise ?",
+      q: "Quels sont les tarifs pour une intervention IA d'une PME libournaise ?",
       a: "Une intervention collective démarre à {{price:intervention-4h|flat}} pour une équipe de 2 à 15 personnes. Un accompagnement dirigeant 1-to-1 démarre à {{price:intervention-dirigeants|flat}}. L'audit complet est cadré sur mesure selon le périmètre. Tarifs publics consultables sur axion-ia.fr.",
     },
     {
@@ -228,15 +228,15 @@ export const LIBOURNE_COPY: VilleCopy = {
       a: "Pour une PME (1-10 salariés), un premier outil IA peut être déployé en 3 à 5 semaines après l'audit initial. Pour une PME, comptez 6 à 10 semaines selon l'intégration SI. Le périmètre est cadré dès l'audit pour éviter tout dérapage de scope.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Libourne ?",
-      a: "Axion-IA travaille exclusivement avec des architectures conformes RGPD : hébergement sur serveurs européens, aucune donnée transmise à des modèles tiers sans accord explicite. Pour les structures de santé du centre hospitalier Robert-Boulin ou les domaines viticoles traitant des données clients, nous appliquons les exigences sectorielles dès l'audit.",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Libourne ?",
+      a: "Axion-IA.com travaille exclusivement avec des architectures conformes RGPD : hébergement sur serveurs européens, aucune donnée transmise à des modèles tiers sans accord explicite. Pour les structures de santé du centre hospitalier Robert-Boulin ou les domaines viticoles traitant des données clients, nous appliquons les exigences sectorielles dès l'audit.",
     },
     {
-      q: "Quels secteurs économiques locaux Axion-IA cible-t-il à Libourne ?",
-      a: "Compte tenu du tissu libournais, nos missions concernent surtout la viticulture des AOC Saint-Émilion, Pomerol et Fronsac (gestion des chais, traçabilité, relation acheteurs), le commerce de détail du centre-ville, la santé (cabinets liés au centre hospitalier Robert-Boulin), l'hôtellerie-restauration et la logistique. Toute PME et ETI hors de ces filières peut nous solliciter.",
+      q: "Quels secteurs économiques locaux Axion-IA.com cible-t-il à Libourne ?",
+      a: "Compte tenu du tissu libournais, nos missions concernent surtout la viticulture des AOC Saint-Émilion, Pomerol et Fronsac (gestion des chais, traçabilité, relation acheteurs), le commerce de détail du centre-ville, la santé (cabinets liés au centre hospitalier Robert-Boulin), l'hôtellerie-restauration et la logistique. Toute PME hors de ces filières peut nous solliciter.",
     },
     {
-      q: "Axion-IA peut-il accompagner les domaines viticoles du Libournais sur des usages IA spécifiques ?",
+      q: "Axion-IA.com peut-il accompagner les domaines viticoles du Libournais sur des usages IA spécifiques ?",
       a: "Oui. Pour les domaines de Saint-Émilion, Pomerol ou Fronsac, nous travaillons sur des cas d'usage concrets : automatisation de la relance acheteurs, génération assistée de fiches techniques multilingues, classification d'avis clients, traitement de mails commerciaux. Toujours en code custom RGPD, sans no-code.",
     },
   ],

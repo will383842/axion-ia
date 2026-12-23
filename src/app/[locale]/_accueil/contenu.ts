@@ -11,73 +11,73 @@
 // `EXEMPLE_TYPE`.
 //
 // Les trois libellés de bouton « Je réserve un appel », « Réserver un appel » et
-// « Échanger 45 min — sans engagement » ne sont PAS ici : ils restent écrits dans
+// « Échanger, sans engagement » ne sont PAS ici : ils restent écrits dans
 // `page.tsx`, parce que `chaque-porte-dit-d-ou-l-on-vient.spec.ts` les y cherche.
 
 import {
+  CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   EXEMPLE_TYPE,
   EN_BREF_ACCUEIL,
   GARANTIE_PHRASE,
   MENTION_DECLARATION_OF,
+  seuilGarantieEur,
 } from "@/content/journee-ia-commun";
-import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
+import { formatAmount } from "@/content/pricing";
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
+import { MICRO_TEXTE_RDV, PREMIER_CONTACT } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 
 /** Titre de la page : porte la marque, donc rendu tel quel (`title.absolute`). */
-export const TITRE = "Axion-IA · Audit et formation IA pour PME et TPE";
+export const TITRE = "Axion-IA.com : l’IA concrète pour votre entreprise";
 
 /** Meta description (le prix est un jeton ; ≤ `META_DESCRIPTION_MAX` une fois résolue). */
 export const DESCRIPTION_META =
-  "Par où commencer avec l’IA ? En une journée chez vous, partout en France : vos plus gros gains chiffrés, vos équipes formées. {{PRIX}}.";
+  "Transformez votre entreprise avec l’IA, de l’artisan à la PME : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
-export const OG_EYEBROW = "Partenaire IA des PME et TPE";
+export const OG_EYEBROW = "La Journée IA, dans vos locaux";
 
 /** Texte alternatif de la carte d'aperçu : ce qu'elle montre réellement. */
 export const OG_IMAGE_ALT = `${TITRE} · ${OG_EYEBROW}`;
 
-/** Coupure de la garantie : ce qui précède reste en texte courant, ce qui suit passe en gras. */
-const COUPURE_GARANTIE = "nous vous remboursons";
+/** Coupure de la règle de remboursement : ce qui précède reste en texte courant, ce qui suit passe en gras. */
+const COUPURE_GARANTIE = "la journée vous est remboursée";
 const POINT_DE_COUPURE = GARANTIE_PHRASE.indexOf(COUPURE_GARANTIE);
 if (POINT_DE_COUPURE < 0) {
-  throw new Error("GARANTIE_PHRASE ne contient plus « nous vous remboursons ».");
+  throw new Error("La règle de remboursement ne contient plus « la journée vous est remboursée ».");
 }
-
-/** Texte alternatif d'une tuile secteur : le même que celui du manifeste d'images (`page-images.ts`). */
-const ALT = (libelle: string) =>
-  `Illustration du secteur « ${libelle} », l'un des secteurs d'activité accompagnés par Axion-IA.`;
 
 export const CONTENU = {
   heros: {
-    surtitre: "Pour les PME et les TPE, partout en France",
+    surtitre: `Pour les ${CIBLE_PUBLIQUE}, partout en France`,
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
-    titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
-    titreEm: "Nous, si.",
+    // Accroche décidée par Williams le 22/12/2026 (la même que l'accueil v2027, `_v2027/Corps.tsx`).
+    titrePartie1: "Plus de rentabilité, moins de charges.",
+    titreEm: "Mettez l’IA au travail chez vous.",
     titrePartie2: "",
-    sousTitre:
-      "Commencez par la Journée IA, chez vous. Le matin, nous cartographions votre entreprise, faisons le point ensemble sur vos priorités et chiffrons vos plus gros gains le jour même, en heures et en euros\u202f: ceux qui rapportent le plus et se mettent en place le plus vite. L’après-midi, nous formons vos équipes.",
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
 
   deuxFacons: {
-    titre: "Deux façons de commencer avec l’IA dans votre PME",
+    titre: "Deux façons de commencer avec l’IA dans votre organisation",
     chapeauDebut: "Une journée chez vous",
     chapeauMilieu: ", ou ",
-    chapeauFin: "45 minutes au téléphone",
+    chapeauFin: "un échange en visio ou par téléphone",
     blocJournee: {
       surtitre: "Dans votre entreprise · partout en France",
       titre: "La Journée IA : audit et formation IA chez vous",
       accroche:
-        "En une journée, vous savez par où commencer, chiffres à l’appui, et vos équipes sont formées.",
+        "En une journée, vous savez par où commencer, vos priorités classées, et vos équipes sont formées.",
       tuiles: [
         {
-          repere: "Le matin · 2 à 4 h d’audit",
+          repere: "Le matin · l’audit",
           texte:
-            "Votre entreprise cartographiée service par service, le point fait ensemble sur vos priorités : les 3 à 5 tâches au meilleur retour sur investissement et les plus rapides à mettre en place, découvertes le jour même et chiffrées en heures et en euros.",
+            "De 2 à 4 h selon la structuration de l’entreprise. Votre entreprise est cartographiée service par service et nous faisons le point ensemble sur vos priorités : les 3 à 5 tâches au meilleur retour sur investissement et les plus rapides à mettre en place, repérées et classées par priorité pendant la journée, puis chiffrées en heures et en euros dans le rapport.",
         },
         {
           repere: "L’après-midi · 4 h de formation",
@@ -85,9 +85,8 @@ export const CONTENU = {
             "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
         },
         {
-          repere: "Le soir même · vos priorités",
-          texte:
-            "Vos priorités écrites avant notre départ ; rapport complet et plan d’action sur 90 jours sous 3 jours ouvrés.",
+          repere: "Le rapport détaillé · vos priorités",
+          texte: `Vos priorités sont écrites dans le rapport détaillé, avec le plan d’action sur 90 jours.`,
         },
       ],
       lignes: [
@@ -99,7 +98,7 @@ export const CONTENU = {
       prix: "{{PRIX}}",
       prixUnite: "la journée",
       prixCadre: "Sans remise. Devis écrit, rien à payer en ligne.",
-      garantieTitre: "Garantie écrite « 3 fois le prix ».",
+      garantieTitre: `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
       garantieDebut: GARANTIE_PHRASE.slice(0, POINT_DE_COUPURE),
       garantieEngagement: GARANTIE_PHRASE.slice(POINT_DE_COUPURE),
       condition: CONDITION_GARANTIE,
@@ -110,8 +109,8 @@ export const CONTENU = {
     },
     blocAppel: {
       surtitre: "Pas encore sûr ? Une question ?",
-      titre: "Diagnostic IA gratuit de 45 minutes",
-      accroche: "Diagnostic IA gratuit : 45 minutes, en visio ou par téléphone.",
+      titre: "Un échange gratuit et facultatif",
+      accroche: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
       repartezAvec: "Vous repartez avec",
       repartez: [
         { fort: "une première tâche chiffrée", fin: " ;" },
@@ -126,16 +125,16 @@ export const CONTENU = {
   },
 
   enBref: {
-    titre: "Axion-IA en bref",
+    titre: "Axion-IA.com en bref",
     texte: EN_BREF_ACCUEIL,
     lienJournee: "Audit et formation IA en une journée : la Journée IA",
-    lienDiagnostic: "Réserver le diagnostic gratuit",
+    lienDiagnostic: "Réserver le diagnostic gratuit et facultatif",
   },
 
   miseEnPlace: {
     titre: "Des implémentations IA sur mesure",
     chapeau:
-      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. L’IA prépare, vous validez. Sur devis écrit, au forfait, si vous le décidez.",
+      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
     etiquette: "Exemple type",
     cartes: [
       {
@@ -168,11 +167,11 @@ export const CONTENU = {
     titre: "On ne promet pas l’excellence. On la livre.",
     texte:
       "Nous partons de ce que vivent un dirigeant et ses équipes quand le temps manque, dans votre métier. Tout est écrit avant de commencer : le déroulé, ce que vous recevez, le prix.",
-    citation:
-      "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
-    signature: "Williams Jullin, fondateur d’Axion-IA",
+    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. ${GARANTIE_PHRASE}\u202f»`,
+    signature: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Voir le parcours de Williams Jullin",
-    altPortrait: "Portrait de Williams Jullin, fondateur d’Axion-IA",
+    altPortrait:
+      "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
@@ -201,7 +200,7 @@ export const CONTENU = {
     },
     {
       titre: "Rien ne part sans votre accord.",
-      texte: "L’IA prépare, vous validez avant chaque envoi chez un client.",
+      texte: "Vous validez ce que l’IA a préparé avant chaque envoi chez un client.",
       slot: "why-02-cinq-metiers",
     },
     {
@@ -212,8 +211,8 @@ export const CONTENU = {
   ],
 
   pmeTpe: {
-    titre: "Nous accompagnons les PME et les TPE dans l’IA",
-    chapeau: `Axion-IA aide les PME et les TPE françaises, ${EFFECTIF_CIBLE}, à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, chiffrer ses plus gros gains et former les équipes, puis la mise en place.`,
+    titre: `Nous accompagnons les ${CIBLE_PUBLIQUE} dans l’IA`,
+    chapeau: `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
     tpe: {
       titre: "TPE",
       accroche: "Le dirigeant fait tout, souvent le soir.",
@@ -223,39 +222,43 @@ export const CONTENU = {
       titre: "PME",
       accroche: "Plusieurs services, des équipes qui utilisent déjà l’IA chacune de leur côté.",
       detail:
-        "Nous chiffrons service par service et formons vos équipes sur leurs propres dossiers.",
+        "Nous cartographions service par service, chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
     },
     lienFormations: "La formation IA en entreprise, sur vos propres tâches",
-    lienAudit: "L’audit IA pour PME et TPE",
+    lienAudit: "L’audit IA pour votre organisation",
   },
 
   secteurs: {
-    titre: "Axion-IA intervient dans tous les secteurs d’activité",
+    titre: "Axion-IA.com intervient dans tous les secteurs d’activité",
     chapeau:
       "Chaque entreprise a ses propres problématiques. Nous partons des vôtres : ce qui prend du temps à vos équipes, ce qui vous coûte, ce qui bloque. Et nous parlons votre métier, avec vos mots et vos exemples.",
     // `slug` = clé de `SECTOR_PHOTO_CREDITS` (le fichier est `/illustrations/secteurs/<slug>.avif`).
     tuiles: [
-      { libelle: "BTP et artisans", slug: "artisanat_services", alt: ALT("BTP et artisans") },
+      {
+        libelle: "BTP et artisans",
+        slug: "artisanat_services",
+        alt: altSecteur("artisanat_services"),
+      },
       {
         libelle: "Industrie et logistique",
         slug: "industrie_logistique",
-        alt: ALT("Industrie et logistique"),
+        alt: altSecteur("industrie_logistique"),
       },
-      { libelle: "Commerce", slug: "commerce_retail", alt: ALT("Commerce") },
+      { libelle: "Commerce", slug: "commerce_retail", alt: altSecteur("commerce_retail") },
       {
         libelle: "Santé et médico-social",
         slug: "sante_medecine",
-        alt: ALT("Santé et médico-social"),
+        alt: altSecteur("sante_medecine"),
       },
       {
         libelle: "Cabinets comptables et juridiques",
         slug: "juridique",
-        alt: ALT("Cabinets comptables et juridiques"),
+        alt: altSecteur("juridique"),
       },
       {
         libelle: "Hôtellerie et restauration",
         slug: "restauration_hotellerie",
-        alt: ALT("Hôtellerie et restauration"),
+        alt: altSecteur("restauration_hotellerie"),
       },
     ],
     aussiDebut: "Aussi :",
@@ -271,15 +274,14 @@ export const CONTENU = {
   },
 
   france: {
-    titre: "Axion-IA disponible partout en France",
+    titre: "Axion-IA.com disponible partout en France",
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA intervient partout en France métropolitaine et en Corse",
   },
 
   faq: {
-    titre: "Questions fréquentes sur l’IA en PME",
+    titre: "Questions fréquentes sur l’IA en entreprise",
     chapeau: "Ce que les dirigeants nous demandent avant de se lancer.",
     questions: [
       {
@@ -301,7 +303,7 @@ export const CONTENU = {
         id: "faq-devis-relances",
         question: "Peut-on automatiser les devis et les relances avec l’IA ?",
         reponse:
-          "Oui, on peut automatiser les devis et les relances avec l’IA. Elle prépare le devis à partir de vos modèles et de vos notes ; les relances partent à la date que vous avez validée, et vous relisez avant chaque envoi. La Journée IA commence par chiffrer, chez vous, le temps réellement passé sur ces tâches, pour savoir si cela vaut la peine.",
+          "Oui, on peut automatiser les devis et les relances avec l’IA. Elle prépare le devis à partir de vos modèles et de vos notes ; les relances partent à la date que vous avez validée, et vous relisez avant chaque envoi. La Journée IA commence par repérer, chez vous, le temps réellement passé sur ces tâches, pour savoir si cela vaut la peine.",
       },
       {
         id: "faq-chatgpt",
@@ -328,13 +330,15 @@ export const CONTENU = {
       guide: "Le guide gratuit pour bien démarrer avec l’IA",
       tarifs: "Tarifs",
       faq: "Toutes les questions",
+      derniersArticles: "Derniers articles du blog",
+      blog: "Tous les articles du blog",
     },
   },
 
   rendezVous: {
-    titre: "Commençons par 45 minutes, gratuitement.",
+    titre: "Commençons par un échange, gratuitement.",
     texte:
-      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. En 45 minutes, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, chez vous. Chaque semaine sans rien changer, ces heures repartent.",
+      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. Lors de cet échange, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, chez vous. Chaque semaine sans rien changer, ces heures repartent.",
     reassurance: MICRO_TEXTE_RDV,
     ecrireDebut: "Vous préférez écrire ?",
     ecrireLien: "Nous écrire",

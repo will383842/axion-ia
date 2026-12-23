@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -19,8 +20,15 @@ import { MediaCoverage } from "@/components/sections/MediaCoverage";
 import { PressContact } from "@/components/sections/PressContact";
 import { PressWhatsReallyHappening } from "@/components/sections/PressWhatsReallyHappening";
 import { PressSpokesperson } from "@/components/sections/PressSpokesperson";
+import { PressKitMedia } from "@/components/sections/PressKitMedia";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
-import { PRESS_PITCH, PRESS_FACTS, PRESS_FAQ, PRESS_SPOKESPERSONS } from "@/content/press";
+import {
+  PRESS_PITCH,
+  PRESS_FACTS,
+  PRESS_FAQ,
+  PRESS_KIT_MEDIA,
+  PRESS_SPOKESPERSONS,
+} from "@/content/press";
 // Salle de presse 2026-06-22 — communiqués + kit média lus depuis la DB
 // (fallback fixtures si DB vide / build stub). Édités via la console admin.
 import {
@@ -31,6 +39,11 @@ import {
 // Couverture médias — retombées presse externes gérées depuis la console admin
 // (section masquée tant qu'il n'y a aucune entrée publiée).
 import { getPublishedMediaCoverage } from "@/server/press/media-coverage-queries";
+import {
+  MENTION_PHOTOS_PRESSE,
+  MENTION_PHOTOS_PRESSE_EN,
+  PHOTOS_PRESSE_FONDATEUR,
+} from "@/content/presse-photos-fondateur";
 import { PressImageCarousel } from "@/components/sections/PressImageCarousel";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
@@ -38,9 +51,11 @@ import {
   buildFaqSpeakableJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
+  urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { Link } from "@/i18n/navigation";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { readLatestSnapshot } from "@/server/observatoire/snapshot";
 import { resolveLegalIdentity } from "@/lib/legal-identity";
 import {
@@ -60,6 +75,10 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("presse", locale)) {
+    const { metaPresse2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("presse", await metaPresse2027());
+  }
   const t = await getTranslations({ locale, namespace: "press" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -79,6 +98,11 @@ export default async function PressePage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("presse", locale)) {
+    const { CorpsPresse2027 } = await import("./_v2027/Corps");
+    const { lireFiltres } = await import("./_v2027/SectionsPlus");
+    return <CorpsPresse2027 filtres={lireFiltres((await searchParams) ?? {})} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const t = await getTranslations({ locale: loc, namespace: "press" });
@@ -159,7 +183,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     ...legalFacts,
   ];
 
-  // Porte-parole interview-ready — fondateur Axion-IA. Bio + citation attribuée
+  // Porte-parole interview-ready — fondateur Axion-IA.com. Bio + citation attribuée
   // copy-paste (cf. PressSpokesperson). Photo réelle dans /public.
   const founder = PRESS_SPOKESPERSONS[0]!;
   const spokesperson = {
@@ -277,7 +301,7 @@ export default async function PressePage({ params, searchParams }: Props) {
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
               },
-              image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
+              image: urlCarteParDefaut(`/presse/${r.slug}`),
             },
           })),
         }
@@ -286,8 +310,8 @@ export default async function PressePage({ params, searchParams }: Props) {
   const faqJsonLd = buildFaqSpeakableJsonLd({ items: faqItems });
 
   // Person (porte-parole) — expose le fondateur comme source interviewable pour
-  // Google / AI Overviews sur « interview fondateur cabinet IA », « porte-parole
-  // Axion-IA ». Rattaché à l'Organization via worksFor @id.
+  // Google / AI Overviews sur « interview fondateur start-up IA », « porte-parole
+  // Axion-IA.com ». Rattaché à l'Organization via worksFor @id.
   // Audit GEO 2026-11-11 : même entité que le reste du site — `@id` canonique
   // (`FOUNDER_PERSON_ID`, …/fr/equipe/williams#person) et nom complet, au lieu d'un
   // `…/#founder` « Williams » qui fabriquait une seconde personne aux yeux des moteurs.
@@ -312,7 +336,7 @@ export default async function PressePage({ params, searchParams }: Props) {
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
   // équipe + portrait fondateur pour exposition Google Images + AI Overviews
-  // sur requêtes « presse Axion-IA », « interview fondateur cabinet IA »,
+  // sur requêtes « presse Axion-IA.com », « interview fondateur start-up IA »,
   // « press kit IA opérationnelle France ».
   const pressImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/presse" });
 
@@ -441,14 +465,15 @@ export default async function PressePage({ params, searchParams }: Props) {
           photo={{
             src: "/illustrations/home-founder-william.avif",
             alt: isFr
-              ? "Portrait de Williams, fondateur d'Axion-IA, disponible pour interviews presse FR + EN."
-              : "Portrait of Williams, Axion-IA founder, available for FR + EN press interviews.",
+              ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
+              : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
             width: 800,
             height: 1000,
           }}
           photoDownloadUrl="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
           labels={{
-            quoteLabel: isFr ? "Citation à citer" : "Quote to cite",
+            bioLabel: isFr ? "Biographie courte" : "Short biography",
+            quoteLabel: isFr ? "Citation proposée" : "Suggested quote",
             copyQuote: isFr ? "Copier la citation" : "Copy quote",
             copied: isFr ? "Copié !" : "Copied!",
             languagesLabel: isFr ? "Langues d'interview" : "Interview languages",
@@ -460,6 +485,37 @@ export default async function PressePage({ params, searchParams }: Props) {
               : "High-resolution portrait — free for editorial press use.",
           }}
         />
+        <ul
+          className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label={isFr ? "Autres photos du fondateur" : "More founder photos"}
+        >
+          {PHOTOS_PRESSE_FONDATEUR.map((ph) => (
+            <li key={ph.src} className="flex flex-col gap-3">
+              <figure className="m-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ph.src}
+                  width={ph.largeur}
+                  height={ph.hauteur}
+                  alt={ph.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 text-sm">{ph.legende}</figcaption>
+              </figure>
+              <Button asChild variant="outline">
+                <a href={ph.telechargement} download>
+                  <Download aria-hidden="true" className="size-4" />
+                  {isFr ? "Télécharger la photo" : "Download photo"}
+                </a>
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm">{isFr ? MENTION_PHOTOS_PRESSE : MENTION_PHOTOS_PRESSE_EN}.</p>
+        {isFr ? <PressKitMedia textes={PRESS_KIT_MEDIA} /> : null}
+        {isFr ? <LiensFichesFondateur /> : null}
       </Section>
 
       {/* QUE SE PASSE-T-IL VRAIMENT — section pont (ton sobre), ancres internes */}
@@ -474,19 +530,19 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressWhatsReallyHappening intro={t("whatsReallyIntro")} links={whatsReallyLinks} />
       </Section>
 
-      {/* STATISTIQUES IA — étude indépendante Axion-IA. Honnête : aucun chiffre
+      {/* STATISTIQUES IA — étude indépendante Axion-IA.com. Honnête : aucun chiffre
           fabriqué (ni « 30 secteurs / 13 régions » présentés comme des
           résultats). On n'affiche des KPI que si l'enquête a un échantillon
           réel ; sinon, cadrage sobre + lien vers l'étude. (Will 2026-06-23) */}
       <Section
         id="observatoire"
         tone="sand"
-        eyebrow={isFr ? "Étude indépendante" : "Independent study"}
+        eyebrow={isFr ? "Étude Axion-IA.com" : "Axion-IA.com study"}
         title={tObs("press.sectionTitle")}
         description={
           isFr
-            ? "Axion-IA mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
-            : "Axion-IA runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
+            ? "Axion-IA.com mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
+            : "Axion-IA.com runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
         }
       >
         {obsHasData ? (
@@ -604,7 +660,7 @@ export default async function PressePage({ params, searchParams }: Props) {
       <Section
         id="presse-form"
         tone="paper"
-        eyebrow={isFr ? "Contactez la rédaction Axion-IA" : "Contact Axion-IA newsroom"}
+        eyebrow={isFr ? "Contactez la rédaction Axion-IA.com" : "Contact Axion-IA.com newsroom"}
         title={isFr ? "Envoyer une" : "Send a"}
         titleEm={isFr ? "demande presse" : "press request"}
         description={
@@ -712,8 +768,8 @@ export default async function PressePage({ params, searchParams }: Props) {
                   previewUrl:
                     "/images/axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe.webp",
                   previewAlt: isFr
-                    ? "Équipe Axion-IA — cabinet IA opérationnel France"
-                    : "Axion-IA team — operational AI consultancy France",
+                    ? "Illustration Axion-IA.com — start-up française d'IA appliquée à l'entreprise"
+                    : "Axion-IA.com illustration — French applied AI start-up",
                 },
                 {
                   id: "cas-concrets",

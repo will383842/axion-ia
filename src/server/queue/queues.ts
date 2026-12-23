@@ -10,7 +10,52 @@ import { poserChargeurEnfileurEmail } from "@/server/notifications/enfileur-emai
 import { randomUUID } from "node:crypto";
 import { redactEmail } from "@/lib/pii-redaction";
 import { Queue } from "bullmq";
+import {
+  FUSEAU_SEO_PILOTAGE,
+  PATTERN_SEO_CITABILITE,
+  PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_EXPLORATION_DOSSIERS,
+  PATTERN_SEO_STATS_EXPLORATION_GSC,
+  PATTERN_SEO_SONDEUR_ROBOTS,
+  PATTERN_SEO_SOURCES_SITE,
+  PATTERN_SEO_ALERTES,
+  PATTERN_SEO_COHERENCE_PLAN,
+  PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_INSPECTION_HORS_LISTE,
+  PATTERN_SEO_MOTIFS_JOUR,
+  PATTERN_SEO_PROPOSITIONS_MOTIFS,
+  PATTERN_SEO_INVENTAIRE,
+  PATTERN_SEO_JSONLD_VALIDATEUR,
+  PATTERN_SEO_PROPOSITIONS_MAJ,
+  PATTERN_SEO_LIENS,
+  PATTERN_SEO_CONTROLE_IMAGES,
+  PATTERN_SEO_MESURE_EFFETS,
+  PATTERN_SEO_META_STATIQUES,
+  PATTERN_SEO_GSC_TYPES,
+  PATTERN_SEO_GSC_HORAIRE,
+  PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_APPARENCES_QUOTIDIEN,
+  PATTERN_SEO_ETALONNAGE_MARQUE,
+  PATTERN_SEO_HOTE,
+  PATTERN_SEO_TENDANCES,
+  PATTERN_SEO_OPPORTUNITES,
+  PATTERN_SEO_PROPOSITIONS,
+  PATTERN_SEO_SONDES,
+  PATTERN_CHAINE_ANALYSE,
+  PATTERN_CHAINE_SUIVI,
+  PATTERN_PORTE_COHORTES,
+  PATTERN_SEO_INGESTION,
+  PATTERN_SEO_INSPECTION,
+  PATTERN_SEO_ROBOTS_IA,
+  PATTERN_SEO_PANEL_GEO,
+  PATTERN_SEO_BING_RELEVE,
+  PATTERN_SEO_PURGE,
+  PATTERN_SEO_RECALCUL,
+  PATTERN_SEO_RATTRAPAGE,
+} from "@/server/seo-pilotage/planification";
+import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { getBullConnection, isBullmqDisabled } from "./connection";
+import { EQUIPE_TEXTES_QUEUE_NAME } from "./types";
 import { resoudreMode, garerPourValidation } from "@/server/email/outbox-service";
 import { verdictAvantEnvoi, signalerRetenue, type MotifRetenue } from "@/server/email/suppression";
 import { estSollicitationSoumiseAOpposition } from "@/server/email/verdict-envoi";
@@ -48,6 +93,12 @@ import type {
   ApporteurCronJobType,
   AlertesClientsCronJobData,
   VisioBalayageJobData,
+  AvisJobData,
+  EquipeTextesJobData,
+  SeoPilotageJobData,
+  ChaineAnalyseJobData,
+  ChaineSuiviJobData,
+  PorteCohortesJobData,
   OpcoSiroImportJobData,
   VisioJobData,
   VisioJobName,
@@ -70,6 +121,8 @@ import type {
   DocumentsAutoJobData,
   DocumentsAutoJobType,
 } from "./workers/qualiopi-documents-worker";
+import type { FileReecritureCasJobData } from "@/server/content-gen/quality/file-reecriture-cas-worker";
+import type { FileMajArticlesJobData } from "@/server/content-gen/quality/file-maj-articles-worker";
 
 const connection = getBullConnection();
 
@@ -246,6 +299,29 @@ export const PATTERN_RELANCES_INVITATION = "0 8 * * *";
 export const PATTERN_REPONSES_ENTRANTES = "*/15 * * * *";
 
 /**
+ * Relevé du dossier « Envoyés » de Zoho (2026-12) : toutes les 15 minutes, décalé de :00 (relevé
+ * des apporteurs) et de :07 (relevé des candidats) — jamais deux lectures de la même boîte à la
+ * même minute.
+ */
+export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
+/**
+ * Relevé des réponses des CONTACTS du site (lot L5b, 2026-12) : toutes les 15 minutes, décalé de :00
+ * (apporteurs), :04 (envoyés) et :07 (candidats) — jamais deux lectures de la même boîte à la même minute.
+ */
+export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
+/**
+ * Lot L4e : sonde de livraison, une fois par jour. 06:17 UTC envoie le message de contrôle ; 06:27,
+ * 06:37 et 06:52 le cherchent dans la boîte (le dernier passage conclut « non reçu »). Hors des
+ * minutes des autres relevés Zoho (:00, :04, :07 et leurs pas de 15 minutes). Posée MÊME
+ * interrupteur éteint : le passage sort alors sans appel réseau.
+ */
+export const PATTERN_SONDE_LIVRAISON = "17,27,37,52 6 * * *";
+/** DEM-1c : reprise des demandes à l'échéance de la fenêtre de rappel (toutes les 5 minutes). */
+export const PATTERN_DEMANDES_REPRISE = "*/5 * * * *";
+/** E7b : relances de l'entreprise après une demande d'une page (jours ouvrés, 8 h UTC). */
+export const PATTERN_DEMANDES_PAGES = "0 8 * * 1-5";
+
+/**
  * Cadence de l'invitation automatique (2026-09-28) : toutes les 5 minutes. Une
  * candidature est invitée 15 minutes après sa réception, donc entre 15 et
  * 20 minutes (`features/commercial-application/invitation-auto.ts`).
@@ -263,11 +339,18 @@ export const PATTERN_RESEAU_QUOTIDIEN = "0 7 * * *";
 /**
  * 2026-10-06 — FACTURATION des commissions : TOUTES LES HEURES, à la minute 10 (UTC), hors de
  * l'heure ronde déjà chargée. Une commission est due dès que le client a payé à 100 % ; l'apporteur
- * reçoit son autofacture dans l'heure (objectif de virement : deux jours ouvrés). N'exécute que les
+ * reçoit son autofacture dans l'heure (contrat 5.1 ; objectif de virement : deux jours ouvrés). Récapitulatif
+ * mensuel d'information : voir `releve-mensuel/` (il ne remplace pas l'autofacture). N'exécute que les
  * étapes « commissions » et « autofacturation » (`passerFacturationApporteurs`), idempotentes ;
  * le quotidien garde tout le reste.
  */
 export const PATTERN_RESEAU_FACTURATION = "10 * * * *";
+/**
+ * 2026-11-27 — relevé mensuel des apporteurs : tous les jours à 9 h 30, heure de Paris. Le passage
+ * ne fait quelque chose qu'à partir du 1ᵉʳ jour ouvré du mois ; les jours suivants sont le
+ * rattrapage. Il PRÉPARE, il n'envoie JAMAIS d'e-mail à un apporteur (décision du dirigeant).
+ */
+export const PATTERN_RELEVE_MENSUEL = "30 9 * * *";
 
 /**
  * 2026-11-15 — récap quotidien des demandes de clients (`alertes-clients/recap.ts`).
@@ -309,6 +392,151 @@ export const visioBalayageQueue: Queue<VisioBalayageJobData> | null = connection
       },
     })
   : null;
+
+/**
+ * Suivi des résultats de la chaîne éditoriale (C12) — file `chaine-suivi`, une tâche par jour.
+ * Cron posé TOUJOURS ; l'interrupteur `CONTENT_CHAINE_SUIVI` est lu par le worker (éteint : rien).
+ */
+export const chaineSuiviQueue: Queue<ChaineSuiviJobData> | null = connection
+  ? new Queue<ChaineSuiviJobData>("chaine-suivi", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Porte qualité — cohortes (Q12) — file `content-cohortes`, une tâche par semaine.
+ * Cron posé TOUJOURS ; l'interrupteur `CONTENT_PORTE_COHORTES` est lu par le worker (éteint :
+ * aucune lecture ni écriture).
+ */
+export const contentCohortesQueue: Queue<PorteCohortesJobData> | null = connection
+  ? new Queue<PorteCohortesJobData>("content-cohortes", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Réécriture des articles « cas » (démarches concrètes) — file `cas-reecriture`, une tâche par
+ * jour. Cron posé TOUJOURS ; l'interrupteur `CAS_REECRITURE_ACTIVE` est lu par le worker (éteint :
+ * aucun accès base, Redis ou Claude). Le quota « une réécriture par jour » vit dans le module pur
+ * `file-reecriture-cas.ts`, jamais ici.
+ */
+export const casReecritureQueue: Queue<FileReecritureCasJobData> | null = connection
+  ? new Queue<FileReecritureCasJobData>("cas-reecriture", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Pages des collaborateurs — file `equipe-textes` (amélioration des textes ; similarité en V1b).
+ * Aucun cron : une tâche par demande. `attempts: 1` : une boucle d'erreurs coûterait de l'argent.
+ */
+export const equipeTextesQueue: Queue<EquipeTextesJobData> | null = connection
+  ? new Queue<EquipeTextesJobData>(EQUIPE_TEXTES_QUEUE_NAME, {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 200 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 200 },
+      },
+    })
+  : null;
+
+/** 9 h 37 à PARIS : après l'ingestion SEO (06 h 37) et le suivi éditorial (08 h 17). */
+export const PATTERN_REECRITURE_CAS = "37 9 * * *";
+
+/**
+ * Mise à jour ciblée d'articles publiés — file `maj-articles`, une tâche par jour. Cron posé
+ * TOUJOURS ; l'interrupteur `MAJ_ARTICLES_ACTIVE` est lu par le worker (éteint : aucun accès
+ * base, Redis ou Claude). Rythme et quota vivent dans le module pur `file-maj-articles.ts`.
+ */
+export const majArticlesQueue: Queue<FileMajArticlesJobData> | null = connection
+  ? new Queue<FileMajArticlesJobData>("maj-articles", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** 10 h 07 à PARIS : après la réécriture des cas (09 h 37), pour ne pas se chevaucher. */
+export const PATTERN_MAJ_ARTICLES = "7 10 * * *";
+
+/**
+ * Analyse hebdomadaire de la chaîne éditoriale (C15) — file `chaine-analyse`, une tâche par
+ * semaine. Cron posé TOUJOURS ; l'interrupteur de la chaîne (`CONTENT_CHAINE_EDITORIALE`) est lu
+ * par le worker : éteint, la tâche sort sans lire la base ni appeler de modèle.
+ */
+export const chaineAnalyseQueue: Queue<ChaineAnalyseJobData> | null = connection
+  ? new Queue<ChaineAnalyseJobData>("chaine-analyse", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 7 * 24 * 3600, count: 50 },
+        removeOnFail: { age: 30 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Pilotage SEO (P4) — file `seo-pilotage` : collecte Search Console, rattrapage de l'historique,
+ * purge. `attempts: 1` : un passage raté est repris au créneau suivant (l'état vit en base).
+ * Les crons sont posés TOUJOURS ; l'interrupteur `CONTENT_PILOTAGE_SEO` est lu par le worker.
+ */
+export const seoPilotageQueue: Queue<SeoPilotageJobData> | null = connection
+  ? new Queue<SeoPilotageJobData>("seo-pilotage", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Chantier « Avis » (L8) — file `avis` : balayage QUOTIDIEN des invitations d'avis
+ * (`server/reviews/balayage-invitations.ts`). `connection` est nulle si `BULLMQ_DISABLED`. `attempts: 1` :
+ * un passage raté est repris le lendemain, l'état vit en base. Le balayage lit lui-même les interrupteurs
+ * `avis.demandes.*` (éteints par défaut) : producteur branché ≠ e-mail envoyé.
+ */
+export const avisQueue: Queue<AvisJobData> | null = connection
+  ? new Queue<AvisJobData>(AVIS_QUEUE_NAME, {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 7 * 24 * 3600, count: 50 },
+        removeOnFail: { age: 30 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** Cadence du balayage des invitations d'avis : tous les jours à 9 h, heure de Paris. */
+export const PATTERN_BALAYAGE_AVIS = "0 9 * * *";
 
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
@@ -658,7 +886,7 @@ export const siteRouteGscQueue: Queue<SiteRouteGscJobData> | null = connection
   : null;
 
 /**
- * Méta-cert 2026-05-15 AGENT 19 — health monitoring multi-check (cron hourly).
+ * Méta-cert 2026-05-15 AGENT 19 — health monitoring multi-check (cron hourly ; veille indexation : cron hebdomadaire dédié, P18).
  * Câble les helpers Telegram ready-to-call non-câblés :
  *  - `alertQueueStuck` (BullMQ waiting count stable > 30 min)
  *  - `alertSoft404Detected` (link-checker tier-1 HEAD samples)
@@ -948,12 +1176,13 @@ async function signalerCorbeilleIndisponible(template: EmailJobName, to: string)
       niveau: "critique",
       titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",
       message:
-        `« ${template} » vers ${to} devait passer par la corbeille de validation, et la base n'a pas ` +
+        `« ${template} » vers ${redactEmail(to)} devait passer par la corbeille de validation, et la base n'a pas ` +
         `pu l'y écrire. Il n'a été ni envoyé, ni gardé : le renvoyer depuis son écran d'origine une ` +
         `fois Postgres rétabli. Tant que cette alerte est ouverte, aucun devis, convention ou facture ` +
         `n'est parti sans relecture — c'est voulu.`,
+      // `cible_id` est un UUID : pas de clé texte ici (elle est dans le message et metadata).
       cibleType: "EmailOutbox",
-      cibleId: `${template}:${to}`,
+      metadata: { template, destinataire: redactEmail(to) },
     });
   } catch (e) {
     console.error(
@@ -1107,7 +1336,12 @@ export async function enqueueEmail(
     entityType?: string;
     entityId?: string;
     /** PJ (clé R2, jamais de binaire dans Redis) — Hub facturation. */
-    attachments?: Array<{ filename: string; r2Key: string; contentType?: string }>;
+    attachments?: Array<{
+      filename: string;
+      r2Key: string;
+      contentType?: string;
+      facultative?: boolean;
+    }>;
     /**
      * Client concerné — sert au réglage d'automatisation PAR CLIENT (F60).
      * Sans lui, seules les règles globales s'appliquent.
@@ -1252,7 +1486,7 @@ export async function enqueueEmail(
         return { enqueued: false, garePourValidation: true, outboxId };
       }
       console.error(
-        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${to} : ` +
+        `[bullmq] corbeille de validation INDISPONIBLE pour ${template} → ${redactEmail(to)} : ` +
           `l'email n'est PAS parti (il devait être relu). Vérifier Postgres, puis ré-émettre depuis l'écran d'origine.`,
       );
       await signalerCorbeilleIndisponible(template, to);
@@ -1458,6 +1692,25 @@ export async function enqueueEmail(
   }
 
   return { enqueued: true };
+}
+
+/**
+ * Retire de la file e-mail un job ÉCHOUÉ portant `jobId`, pour qu'un ré-envoi sous la même clé
+ * soit réellement ajouté (BullMQ ignore sans rien dire un `add` sous un identifiant existant, et
+ * un job en échec reste 30 jours). Ne touche jamais un job en attente, actif, différé ou terminé.
+ * Ne lève pas : en cas de doute, rien n'est retiré.
+ */
+export async function retirerJobEmailEchoue(jobId: string): Promise<boolean> {
+  try {
+    if (!emailsQueue) return false;
+    const job = await emailsQueue.getJob(jobId);
+    if (!job) return false;
+    if ((await job.getState()) !== "failed") return false;
+    await job.remove();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Le hub de notifications n'importe pas ce module (garde graphe-worker) : il y trouve l'enfileur
@@ -1695,7 +1948,12 @@ export async function bootRepeatableJobs(): Promise<void> {
   // deux passages le même jour ne doubleraient pas un rappel (jobId
   // déterministe), mais personne ne saurait plus lequel fait foi.
   if (apporteurCronsQueue) {
-    const programme = [
+    const programme: Array<{
+      type: ApporteurCronJobType;
+      pattern: string;
+      jobId: string;
+      tz?: string;
+    }> = [
       // 2026-10-26 (ordre de Will) : le passage quotidien des rappels J+3 / J+7 est
       // RETIRÉ du programme — la purge ci-dessous l'ôte de la file au démarrage du
       // worker. Plus aucun rappel d'invitation ne part, même après une mise en ligne.
@@ -1703,6 +1961,38 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "reponses-entrantes" as const,
         pattern: PATTERN_REPONSES_ENTRANTES,
         jobId: "apporteur-reponses-entrantes-cron",
+      },
+      // 2026-12 : posée MÊME interrupteur éteint — le passage se tait alors sans appel réseau.
+      // La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "emails-zoho-envoyes" as const,
+        pattern: PATTERN_EMAILS_ZOHO_ENVOYES,
+        jobId: "apporteur-emails-zoho-envoyes-cron",
+      },
+      // Lot L5b : posée MÊME interrupteur éteint — le passage se tait alors, sans appel réseau ni lecture
+      // de base. La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "contacts-reponses-entrantes" as const,
+        pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
+        jobId: "apporteur-contacts-reponses-entrantes-cron",
+      },
+      // L4e : posée MÊME interrupteur éteint (`SONDE_LIVRAISON_ENABLED`) — rien n'est envoyé ni lu.
+      {
+        type: "sonde-livraison" as const,
+        pattern: PATTERN_SONDE_LIVRAISON,
+        jobId: "apporteur-sonde-livraison-cron",
+      },
+      // DEM-1c : posée MÊME interrupteur éteint — le passage sort alors sans écrire.
+      {
+        type: "demandes-reprise" as const,
+        pattern: PATTERN_DEMANDES_REPRISE,
+        jobId: "apporteur-demandes-reprise-cron",
+      },
+      // E7b : posée MÊME interrupteur éteint — le passage sort alors sans lire la base.
+      {
+        type: "demandes-pages" as const,
+        pattern: PATTERN_DEMANDES_PAGES,
+        jobId: "apporteur-demandes-pages-cron",
       },
       {
         type: "invitation-auto" as const,
@@ -1719,6 +2009,12 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_RESEAU_FACTURATION,
         jobId: "apporteur-reseau-facturation-cron",
       },
+      {
+        type: "releve-mensuel" as const,
+        pattern: PATTERN_RELEVE_MENSUEL,
+        jobId: "apporteur-releve-mensuel-cron",
+        tz: "Europe/Paris",
+      },
     ];
     const wanted = new Set(programme.map((s) => `${s.type}|${s.pattern}`));
     for (const existing of await apporteurCronsQueue.getRepeatableJobs()) {
@@ -1729,11 +2025,11 @@ export async function bootRepeatableJobs(): Promise<void> {
         );
       }
     }
-    for (const { type, pattern, jobId } of programme) {
+    for (const { type, pattern, jobId, tz } of programme) {
       await apporteurCronsQueue.add(
         type,
         { type, tick: new Date().toISOString() },
-        { repeat: { pattern }, jobId },
+        { repeat: { pattern, ...(tz ? { tz } : {}) }, jobId },
       );
     }
   }
@@ -1751,6 +2047,259 @@ export async function bootRepeatableJobs(): Promise<void> {
       "balayage",
       { tick: new Date().toISOString() },
       { repeat: { pattern: PATTERN_BALAYAGE_VISIO }, jobId: "visio-balayage-cron" },
+    );
+  }
+
+  // ── Chantier « Avis » (L8) — balayage quotidien des invitations, 9 h Paris ──
+  // Purge EXHAUSTIVE d'abord (un seul répétable, cadence à jour), puis ajout. Interrupteurs
+  // `avis.demandes.*` éteints par défaut : le passage sort sans rien lire ni envoyer.
+  if (avisQueue) {
+    for (const existing of await avisQueue.getRepeatableJobs()) {
+      await avisQueue.removeRepeatableByKey(existing.key);
+    }
+    await avisQueue.add(
+      AVIS_INVITATIONS_JOB_NAME,
+      { tache: AVIS_INVITATIONS_JOB_NAME },
+      {
+        repeat: { pattern: PATTERN_BALAYAGE_AVIS, tz: "Europe/Paris" },
+        jobId: "avis-invitations-cron",
+      },
+    );
+  }
+
+  // ── Pilotage SEO (P4) — collecte, rattrapage, purge ──────────────────────
+  // Purge EXHAUSTIVE d'abord (cadences à jour), ajout TOUJOURS : l'interrupteur
+  // `CONTENT_PILOTAGE_SEO` est lu par le worker, qui sort sans rien faire s'il est éteint.
+  if (seoPilotageQueue) {
+    for (const existing of await seoPilotageQueue.getRepeatableJobs()) {
+      await seoPilotageQueue.removeRepeatableByKey(existing.key);
+    }
+    const programmeSeo = [
+      { tache: "ingestion-gsc", pattern: PATTERN_SEO_INGESTION, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "rattrapage-gsc", pattern: PATTERN_SEO_RATTRAPAGE, tz: undefined },
+      { tache: "inspection", pattern: PATTERN_SEO_INSPECTION, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "purge", pattern: PATTERN_SEO_PURGE, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "robots-ia", pattern: PATTERN_SEO_ROBOTS_IA, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "recalcul", pattern: PATTERN_SEO_RECALCUL, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "panel-geo", pattern: PATTERN_SEO_PANEL_GEO, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "bing-releve", pattern: PATTERN_SEO_BING_RELEVE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 1 SEO-GSC : les trois noms d'un coup. `propositions` et `mesure-effets` sautent
+      // « non branché » tant qu'un lot suivant n'injecte pas son module dans le worker.
+      { tache: "opportunites", pattern: PATTERN_SEO_OPPORTUNITES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "propositions", pattern: PATTERN_SEO_PROPOSITIONS, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "mesure-effets", pattern: PATTERN_SEO_MESURE_EFFETS, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 9 : à la FIN (un ancien worker ignore le nom). Éteinte par `CITABILITE_ENABLED`.
+      { tache: "citabilite", pattern: PATTERN_SEO_CITABILITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 23 : à la FIN (un ancien worker ignore le nom).
+      { tache: "meta-statiques", pattern: PATTERN_SEO_META_STATIQUES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 16 : à la fin.
+      { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 26 : à la fin, éteinte par `EXPLORATION_DOSSIERS_ENABLED`.
+      {
+        tache: "exploration-dossiers",
+        pattern: PATTERN_SEO_EXPLORATION_DOSSIERS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
+      { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 24 : à la FIN (un ancien worker ignore les noms). Éteintes par défaut.
+      { tache: "ingestion-gsc-types", pattern: PATTERN_SEO_GSC_TYPES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "apparences-gsc", pattern: PATTERN_SEO_APPARENCES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 25 : à la FIN (un ancien worker ignore le nom). Éteinte par `HOTE_ENABLED`.
+      { tache: "hote", pattern: PATTERN_SEO_HOTE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 30 : à la FIN (un ancien worker ignore le nom). Éteinte par `CONTROLE_IMAGES_ENABLED`.
+      { tache: "controle-images", pattern: PATTERN_SEO_CONTROLE_IMAGES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 31 : à la FIN (un ancien worker ignore le nom).
+      { tache: "sources-site", pattern: PATTERN_SEO_SOURCES_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 22 : à la FIN (un ancien worker ignore le nom). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`.
+      { tache: "propositions-maj", pattern: PATTERN_SEO_PROPOSITIONS_MAJ, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 29 : à la FIN (un ancien worker ignore le nom). Éteinte par `TENDANCES_INDEXATION_ENABLED`.
+      {
+        tache: "tendances-indexation",
+        pattern: PATTERN_SEO_TENDANCES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // H12 : à la FIN, avant les alertes qui la lisent. Éteinte par `EXPLORATION_STATS_GSC_ENABLED`.
+      {
+        tache: "stats-exploration-gsc",
+        pattern: PATTERN_SEO_STATS_EXPLORATION_GSC,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // H8 : à la FIN, avant les alertes qui la lisent. Éteint par `EXPLORATION_SONDEUR_ROBOTS_ENABLED`.
+      {
+        tache: "sondeur-robots",
+        pattern: PATTERN_SEO_SONDEUR_ROBOTS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.
+      { tache: "alertes", pattern: PATTERN_SEO_ALERTES, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-1 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_COHERENCE_PLAN_ENABLED`.
+      { tache: "coherence-plan", pattern: PATTERN_SEO_COHERENCE_PLAN, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_BATTEMENT_ENABLED`.
+      { tache: "battement", pattern: PATTERN_SEO_BATTEMENT, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-4 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_INVENTAIRE_ENABLED`.
+      { tache: "inventaire-urls", pattern: PATTERN_SEO_INVENTAIRE, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-4 b : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
+      {
+        tache: "inspection-hors-liste",
+        pattern: PATTERN_SEO_INSPECTION_HORS_LISTE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-dc-1 : à la FIN (un ancien worker ignore le nom). Éteint par `JSONLD_VALIDATEUR_ENABLED`.
+      {
+        tache: "jsonld-validateur",
+        pattern: PATTERN_SEO_JSONLD_VALIDATEUR,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
+      {
+        tache: "etalonnage-marque",
+        pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // V2-3 (K5) : à la FIN (un ancien worker ignore le nom). Éteints par `SEO_MOTIFS_JOUR_ENABLED`.
+      { tache: "motifs-jour", pattern: PATTERN_SEO_MOTIFS_JOUR, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-8 (K10) : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PROPOSITIONS_MOTIFS_ENABLED`.
+      {
+        tache: "propositions-motifs",
+        pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-gsc-4 : à la FIN (un ancien worker ignore le nom). Éteinte par `GSC_HORAIRE_ENABLED`.
+      { tache: "gsc-horaire", pattern: PATTERN_SEO_GSC_HORAIRE, tz: FUSEAU_SEO_PILOTAGE },
+    ] as const;
+    for (const { tache, pattern, tz } of programmeSeo) {
+      // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.
+      const motif =
+        tache === "apparences-gsc" && process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
+          ? PATTERN_SEO_APPARENCES_QUOTIDIEN
+          : pattern;
+      await seoPilotageQueue.add(
+        tache,
+        { tache, tick: new Date().toISOString() },
+        {
+          repeat: tz ? { pattern: motif, tz } : { pattern: motif },
+          jobId: `seo-pilotage-${tache}-cron`,
+        },
+      );
+    }
+  }
+
+  // ── Chaîne éditoriale C12 — suivi des résultats (08 h 17 à Paris, après l'ingestion de 06 h 37).
+  if (chaineSuiviQueue) {
+    for (const existing of await chaineSuiviQueue.getRepeatableJobs()) {
+      await chaineSuiviQueue.removeRepeatableByKey(existing.key);
+    }
+    await chaineSuiviQueue.add(
+      "suivi-resultats",
+      { tache: "suivi-resultats", tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_CHAINE_SUIVI, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "chaine-suivi-suivi-resultats-cron",
+      },
+    );
+  }
+
+  // ── Porte qualité Q12 — instantané hebdomadaire des cohortes (lundi 08 h 47 à Paris,
+  // après le suivi de 08 h 17). Le drapeau est lu par le worker, qui sort sans rien faire.
+  if (contentCohortesQueue) {
+    for (const existing of await contentCohortesQueue.getRepeatableJobs()) {
+      await contentCohortesQueue.removeRepeatableByKey(existing.key);
+    }
+    await contentCohortesQueue.add(
+      "instantane",
+      { tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_PORTE_COHORTES, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "content-cohortes-instantane-cron",
+      },
+    );
+  }
+
+  // ── Réécriture des articles « cas » (démarches concrètes) — une tâche par jour, 09 h 37 Paris.
+  // Purge exhaustive d'abord (un seul répétable, cadence à jour). Le drapeau
+  // `CAS_REECRITURE_ACTIVE` est lu par le worker, qui sort sans rien lire quand il est éteint ;
+  // le quota « une réécriture par jour » est tenu par le module pur, pas par cette planification.
+  if (casReecritureQueue) {
+    for (const existing of await casReecritureQueue.getRepeatableJobs()) {
+      await casReecritureQueue.removeRepeatableByKey(existing.key);
+    }
+    await casReecritureQueue.add(
+      "reecriture-quotidienne",
+      { tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_REECRITURE_CAS, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "cas-reecriture-quotidienne-cron",
+      },
+    );
+  }
+
+  // ── Mise à jour ciblée d'articles publiés — une tâche par jour, 10 h 07 Paris. Drapeau
+  // `MAJ_ARTICLES_ACTIVE` lu par le worker (éteint : rien n'est lu).
+  if (majArticlesQueue) {
+    for (const existing of await majArticlesQueue.getRepeatableJobs()) {
+      await majArticlesQueue.removeRepeatableByKey(existing.key);
+    }
+    // Un seul instant pour les deux ajouts ci-dessous : le tick du cron et la date UTC
+    // qui sert de clé d'idempotence à l'amorçage ne peuvent pas tomber de part et
+    // d'autre de minuit.
+    const maintenant = new Date();
+    const tick = maintenant.toISOString();
+    await majArticlesQueue.add(
+      "maj-articles-quotidienne",
+      { tick },
+      {
+        repeat: { pattern: PATTERN_MAJ_ARTICLES, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "maj-articles-quotidienne-cron",
+      },
+    );
+
+    // ── Amorçage : un premier passage TOUT DE SUITE après la mise en ligne, sans attendre
+    // le cron de 10 h 07. Sans lui, un déploiement à 11 h laisse la file muette jusqu'au
+    // lendemain matin — une journée entière d'attente pour le correctif qu'on vient de
+    // mettre en ligne.
+    //
+    // Le jobId porte la DATE UTC du jour, et c'est lui seul qui rend l'ajout idempotent :
+    // BullMQ ignore un `add` dont le jobId existe déjà (en attente, actif, ou terminé tant
+    // qu'il n'a pas été purgé — `removeOnComplete.count` le garde). Plusieurs redémarrages
+    // le même jour donnent donc le MÊME identifiant, donc UN seul passage. Le lendemain la
+    // date change : nouvel amorçage, un par jour au plus.
+    //
+    // Ce passage ne coûte rien tant que `MAJ_ARTICLES_ACTIVE` n'est pas exactement "true" :
+    // le worker sort avant toute lecture base, Redis ou Claude (cf. `runMajArticlesJob`).
+    // Le rythme, le quota et le plafond ne bougent pas — c'est le même passage que le cron,
+    // simplement plus tôt.
+    //
+    // INTERRUPTEUR ÉTEINT : pas d'amorçage. Un passage qui sort en « desactive » consommerait quand
+    // même le jobId du jour (`removeOnComplete`) : allumé plus tard dans la journée, l'amorçage
+    // serait ignoré. Le cron de 10 h 07 reste posé dans tous les cas.
+    if (process.env["MAJ_ARTICLES_ACTIVE"] === "true") {
+      await majArticlesQueue.add(
+        "maj-articles-amorcage",
+        { tick },
+        {
+          jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
+          attempts: 1,
+          removeOnComplete: { count: 50 },
+          removeOnFail: { count: 100 },
+        },
+      );
+    }
+  }
+
+  // ── Chaîne éditoriale C15 — analyse hebdomadaire (lundi 09 h 17 à Paris) ──
+  if (chaineAnalyseQueue) {
+    for (const existing of await chaineAnalyseQueue.getRepeatableJobs()) {
+      await chaineAnalyseQueue.removeRepeatableByKey(existing.key);
+    }
+    await chaineAnalyseQueue.add(
+      "chaine-analyse-hebdo",
+      { tache: "chaine-analyse-hebdo", tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_CHAINE_ANALYSE, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "chaine-analyse-hebdo-cron",
+      },
     );
   }
 
@@ -1932,7 +2481,8 @@ export async function bootRepeatableJobs(): Promise<void> {
   }
 
   // Méta-cert 2026-05-15 AGENT 19 — content-monitoring hourly @ xx:15.
-  // Câble alertQueueStuck + alertSoft404Detected + alertIndexationStagnant.
+  // Câble alertQueueStuck + alertSoft404Detected (+ anomalies). La veille indexation est
+  // hebdomadaire (P18, cron ci-dessous).
   if (contentMonitoringQueue) {
     await contentMonitoringQueue.removeRepeatable(
       "tick",
@@ -1943,6 +2493,21 @@ export async function bootRepeatableJobs(): Promise<void> {
       "tick",
       { trigger: "cron-hourly-xx15", tick: new Date().toISOString() },
       { repeat: { pattern: "15 * * * *" }, jobId: "content-monitoring-cron" },
+    );
+    // P18 — veille « indexation stagnante » : une fois par semaine (lundi 08:40 UTC), plus
+    // dans le tick horaire. Même file, déclencheur distinct.
+    await contentMonitoringQueue.removeRepeatable(
+      "tick",
+      { pattern: "40 8 * * 1" },
+      "content-monitoring-indexation-hebdo-cron",
+    );
+    await contentMonitoringQueue.add(
+      "tick",
+      { trigger: "cron-weekly-indexation", tick: new Date().toISOString() },
+      {
+        repeat: { pattern: "40 8 * * 1" },
+        jobId: "content-monitoring-indexation-hebdo-cron",
+      },
     );
   }
 

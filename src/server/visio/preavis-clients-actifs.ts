@@ -98,7 +98,7 @@ export async function clientsDeLaRencontre(
 
   if (empreintes.size > 0) {
     const adresses = await db.clientContactAdresse.findMany({
-      where: { emailHash: { in: [...empreintes] } },
+      where: { emailHash: { in: [...empreintes] }, effaceLe: null },
       select: { contactId: true },
     });
     for (const a of adresses) contacts.add(a.contactId);

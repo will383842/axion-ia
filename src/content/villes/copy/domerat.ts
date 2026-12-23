@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const DOMERAT_COPY: VilleCopy = {
   pitchFr:
-    "Domérat (03), commune de l'Allier collée à l'ouest de Montluçon, vit au rythme de l'agglomération montluçonnaise et de son héritage métallurgique en Bourbonnais. Le tissu local mêle TPE artisanales du BTP, ateliers de mécanique et de plasturgie sous-traitants, commerces de proximité et petites PME tertiaires. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME doméraciennes pour transformer des tâches répétitives en automatisations fiables, sans jargon ni promesse hors-sol.",
+    "Domérat (03), commune de l'Allier collée à l'ouest de Montluçon, vit au rythme de l'agglomération montluçonnaise et de son héritage métallurgique en Bourbonnais. Le tissu local mêle TPE artisanales du BTP, ateliers de mécanique et de plasturgie sous-traitants, commerces de proximité et petites PME tertiaires. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME doméraciennes pour transformer des tâches répétitives en automatisations fiables, sans jargon ni promesse hors-sol.",
   pitchEn:
-    "Domérat (03), commune de l'Allier collée à l'ouest de Montluçon, vit au rythme de l'agglomération montluçonnaise et de son héritage métallurgique en Bourbonnais. Le tissu local mêle TPE artisanales du BTP, ateliers de mécanique et de plasturgie sous-traitants, commerces de proximité et petites PME tertiaires. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME doméraciennes pour transformer des tâches répétitives en automatisations fiables, sans jargon ni promesse hors-sol.",
+    "Domérat (03), commune de l'Allier collée à l'ouest de Montluçon, vit au rythme de l'agglomération montluçonnaise et de son héritage métallurgique en Bourbonnais. Le tissu local mêle TPE artisanales du BTP, ateliers de mécanique et de plasturgie sous-traitants, commerces de proximité et petites PME tertiaires. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME doméraciennes pour transformer des tâches répétitives en automatisations fiables, sans jargon ni promesse hors-sol.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domérat et dans toute l'agglomération de Montluçon (03, Allier). Nous accompagnons en priorité les TPE artisanales et commerçantes, puis les PME industrielles sous-traitantes héritières de la métallurgie locale, ainsi que les services tertiaires. Notre approche : diagnostiquer les irritants concrets, déployer des automatisations utiles et former vos équipes pour qu'elles restent autonomes. Les grandes ETI restent un cas marginal dans notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domérat et dans toute l'agglomération de Montluçon (03, Allier). Nous accompagnons en priorité les TPE artisanales et commerçantes, puis les PME industrielles sous-traitantes héritières de la métallurgie locale, ainsi que les services tertiaires. Notre approche : diagnostiquer les irritants concrets, déployer des automatisations utiles et former vos équipes pour qu'elles restent autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domérat et dans toute l'agglomération de Montluçon (03, Allier). Nous accompagnons en priorité les TPE artisanales et commerçantes, puis les PME industrielles sous-traitantes héritières de la métallurgie locale, ainsi que les services tertiaires. Notre approche : diagnostiquer les irritants concrets, déployer des automatisations utiles et former vos équipes pour qu'elles restent autonomes. Les grandes ETI restent un cas marginal dans notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Domérat et dans toute l'agglomération de Montluçon (03, Allier). Nous accompagnons en priorité les TPE artisanales et commerçantes, puis les PME industrielles sous-traitantes héritières de la métallurgie locale, ainsi que les services tertiaires. Notre approche : diagnostiquer les irritants concrets, déployer des automatisations utiles et former vos équipes pour qu'elles restent autonomes.",
   seoHook: "industrie & artisanat Bourbonnais",
   ecosystemFr:
     "Domérat forme avec Montluçon, Désertines et Huriel le cœur de l'agglomération montluçonnaise, second pôle de l'Allier après Vichy. L'économie locale repose sur l'héritage métallurgique et mécanique du bassin (sous-traitance automobile, plasturgie, usinage), un artisanat BTP dense et un commerce de proximité actif autour de la zone des Hauts-de-Buffon. Les TPE et petites PME y dominent, souvent dirigées par des indépendants qui pilotent eux-mêmes devis, planning et relation client. C'est précisément ce profil que l'IA appliquée peut soulager au quotidien.",
   ecosystemEn:
     "Domérat forme avec Montluçon, Désertines et Huriel le cœur de l'agglomération montluçonnaise, second pôle de l'Allier après Vichy. L'économie locale repose sur l'héritage métallurgique et mécanique du bassin (sous-traitance automobile, plasturgie, usinage), un artisanat BTP dense et un commerce de proximité actif autour de la zone des Hauts-de-Buffon. Les TPE et petites PME y dominent, souvent dirigées par des indépendants qui pilotent eux-mêmes devis, planning et relation client. C'est précisément ce profil que l'IA appliquée peut soulager au quotidien.",
   distancesFr:
-    "Montluçon centre à 5 min en voiture, gare de Montluçon-Ville à 10 min. Clermont-Ferrand et son aéroport à 1h15. Moulins, préfecture de l'Allier, à 1h15. Vichy à 1h. Lyon à 2h30 via l'A89. Nous intervenons partout en France, sur place ou à distance.",
+    "Montluçon centre à 5 min en voiture, gare de Montluçon-Ville à 10 min. Clermont-Ferrand et son aéroport à 1h15. Moulins, préfecture de l'Allier, à 1h15. Vichy à 1h. Lyon à 2h30 via l'A89. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Montluçon centre à 5 min en voiture, gare de Montluçon-Ville à 10 min. Clermont-Ferrand et son aéroport à 1h15. Moulins, préfecture de l'Allier, à 1h15. Vichy à 1h. Lyon à 2h30 via l'A89. Nous intervenons partout en France, sur place ou à distance.",
+    "Montluçon centre à 5 min en voiture, gare de Montluçon-Ville à 10 min. Clermont-Ferrand et son aéroport à 1h15. Moulins, préfecture de l'Allier, à 1h15. Vichy à 1h. Lyon à 2h30 via l'A89. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Sous-traitance mécanique et métallurgie (héritage Montluçon)",
     "Plasturgie et injection plastique",
@@ -52,8 +52,8 @@ export const DOMERAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Domérat et dans l'agglomération de Montluçon ?",
-      a: "Oui. Nous couvrons Domérat et toute l'agglomération montluçonnaise (Montluçon à 5 min, Désertines, Huriel, Prémilhat). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Domérat et dans l'agglomération de Montluçon ?",
+      a: "Oui. Nous intervenons à Domérat et dans toute l'agglomération montluçonnaise (Montluçon, Désertines, Huriel, Prémilhat), dans vos locaux.",
     },
     {
       q: "Accompagnez-vous les TPE artisanales et les commerces de Domérat ?",

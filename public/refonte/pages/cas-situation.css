@@ -1,0 +1,498 @@
+/*
+ * Pages de SITUATION des cas concrets : feuille de la page, posée APRÈS `cas-concret.css` (cartes, mention, tableau,
+ * appel). Toutes les règles sont sous `.p27`. Aucun hex, aucun rgba : jetons de globals.css (charte v3.6).
+ * Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; dessins à dimensions réservées (CLS 0) ; aucun JavaScript.
+ */
+:where(.p27.cs) :where(p, ul, ol, figure) {
+  margin: 0;
+}
+.p27 .cs-texte,
+.p27 .cs-pas-p {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .cs-texte p {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+/* Premier écran */
+.p27.cs .cs-hero {
+  background:
+    radial-gradient(circle at 94% 4%, color-mix(in srgb, var(--color-pep-safran) 34%, transparent), transparent 46%),
+    var(--color-sand);
+}
+.p27 .cs-hero-g {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-1);
+}
+.p27 .cs-hero-g > * {
+  min-width: 0;
+}
+.p27.cs .cs-hero .p27-h--1 {
+  max-width: 17ch;
+  font-size: clamp(1.9rem, 1.05rem + 3.4vw, 3.9rem);
+}
+.p27 .cs-reponse {
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.p27.cs .cs-hero .cs-reponse {
+  margin-top: var(--s-2);
+}
+.p27.cs .cs-hero .cc-exemple {
+  margin-top: var(--s-3);
+}
+.p27 .cs-visuel {
+  position: relative;
+  width: min(100%, 360px);
+  margin-inline: auto;
+  padding-bottom: 72px;
+}
+.p27 .cs-visuel-s {
+  aspect-ratio: 4 / 3;
+  border: 6px solid var(--color-paper);
+  border-radius: 28px 28px 28px 110px;
+}
+.p27 .cs-papier {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  width: 84%;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 16px;
+  background: var(--color-paper);
+  box-shadow: 8px 8px 0 var(--color-terracotta);
+  transform: rotate(-2deg);
+}
+.p27 .cs-papier-h {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--color-fg-soft);
+}
+.p27 .cs-papier-l {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.p27 .cs-papier-l b {
+  text-align: right;
+}
+.p27 .cs-papier-l--on {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-weight: 800;
+}
+@media (max-width: 767px) {
+  .p27.cs .cs-hero .cc-exemple {
+    transform: none;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cs-hero-g {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .p27 .cs-visuel {
+    width: min(100%, 540px);
+    padding-bottom: 84px;
+  }
+  .p27 .cs-papier {
+    gap: 4px;
+    padding: 18px 20px 22px;
+  }
+  .p27 .cs-papier-l {
+    padding: 6px 12px;
+    font-size: 1.125rem;
+  }
+}
+
+/* Définition et vécu */
+.p27 .cs-vecu {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .cs-def {
+  align-self: start;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+@media (min-width: 900px) {
+  .p27 .cs-vecu {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--s-8);
+  }
+  .p27 .cs-def {
+    padding: var(--s-4);
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* Signes à repérer */
+.p27 .cs-signaux {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cs-signaux li {
+  position: relative;
+  padding: var(--s-2) var(--s-2) var(--s-2) 3.75rem;
+  border: 1px solid var(--color-border-on-mocha);
+  border-radius: 18px;
+  background: var(--color-mocha-soft);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.p27 .cs-signaux li::before {
+  content: "";
+  position: absolute;
+  left: 1.15rem;
+  top: 1.1rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 6px solid var(--color-pep-safran);
+  background: var(--color-terracotta);
+}
+@media (min-width: 700px) {
+  .p27 .cs-signaux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cs-signaux {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27 .cs-signaux li {
+    grid-column: span 2;
+    padding-block: var(--s-3);
+  }
+  .p27 .cs-signaux li::before {
+    top: 1.6rem;
+  }
+  /* Cinq signes : la seconde rangée en porte deux, plus larges. */
+  .p27 .cs-signaux li:nth-child(4):nth-last-child(2),
+  .p27 .cs-signaux li:nth-child(5):last-child {
+    grid-column: span 3;
+  }
+}
+
+/* Le chemin : les étapes, en liens */
+.p27 .cs-chemin {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cs-chemin a {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: var(--s-2);
+  height: 100%;
+  min-height: 64px;
+  padding: 0.5rem var(--s-2) 0.5rem 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.p27 .cs-chemin a:hover {
+  border-color: var(--color-terracotta);
+}
+@media (min-width: 700px) {
+  .p27 .cs-chemin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cs-chemin {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Une étape */
+.p27.cs [id^="etape-"] {
+  scroll-margin-top: 72px;
+}
+.p27 .cs-etape {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.p27 .cs-etape-n {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cs-etape-n span {
+  font-size: clamp(4rem, 3rem + 4vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27.cs .cs-etape .p27-h--2 {
+  margin-block: var(--s-1) var(--s-2);
+  max-width: 20ch;
+  font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem);
+  line-height: 1.1;
+}
+.p27 .cs-cartes {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cs-cartes > li {
+  display: grid;
+  min-width: 0;
+}
+/* La carte est couchée : le dessin à gauche, la phrase propre à cette situation à droite. */
+.p27.cs .cs-cartes .cc-carte {
+  grid-template-rows: none;
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+.p27.cs .cs-cartes .cc-carte-s {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  /* Le dessin garde ses proportions : le mur et le sol se prolongent au-dessus et au-dessous. */
+  background: linear-gradient(
+    var(--cc-fond) 50%,
+    color-mix(in srgb, var(--color-terracotta) 22%, var(--cc-fond)) 50%
+  );
+}
+.p27.cs .cs-cartes .cc-carte-t {
+  padding: var(--s-2);
+}
+.p27.cs .cs-cartes .cc-carte-h {
+  font-size: 1.1875rem;
+}
+.p27.cs .cs-cartes .cc-carte-r {
+  color: var(--color-fg);
+}
+@media (min-width: 700px) {
+  .p27.cs .cs-cartes .cc-carte {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .p27.cs .cs-cartes .cc-carte-t {
+    padding: var(--s-3);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .cs-etape {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: var(--s-8);
+  }
+  .p27 .cs-etape-t {
+    position: sticky;
+    top: 104px;
+  }
+}
+
+/* Exemple fictif */
+.p27 .cs-ex {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.p27.cs .cs-ex .p27-h--2 {
+  font-size: clamp(1.7rem, 1rem + 2.4vw, 3rem);
+}
+/* Le tableau prend les styles des pages de cas (`.cc-tab`, dont la fiche par ligne sur téléphone). */
+.p27 .cs-tab {
+  line-height: 1.4;
+}
+@media (max-width: 699px) {
+  /* Une case vide (ligne de total) ne montre pas un nom de colonne seul ; elle reste dans le tableau lu à voix haute. */
+  .p27 .cs-tab tbody td:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 900px) {
+  .p27 .cs-ex {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+  }
+  .p27 .cs-ex .cc-demo-img {
+    grid-row: 1;
+  }
+  .p27 .cs-ex-tab {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Premier pas */
+.p27 .cs-pas-p p {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+@media (min-width: 900px) {
+  .p27 .cs-pas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: var(--s-6);
+  }
+}
+
+/* Limites */
+.p27 .cs-limites {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cs-limites li {
+  padding: var(--s-3);
+  border-top: 8px solid var(--color-terracotta);
+  border-radius: 18px;
+  background: var(--color-terracotta-soft);
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .p27 .cs-limites {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Chiffres publics */
+.p27 .cs-chiffres {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .cs-chiffre {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-left: 8px solid var(--color-pep-safran);
+  border-radius: 18px;
+  background: var(--color-mocha-soft);
+}
+.p27 .cs-chiffre > p {
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.p27 .cs-chiffre figcaption {
+  font-size: var(--fs-small);
+}
+.p27 .cs-chiffre figcaption span {
+  display: block;
+}
+.p27 .cs-chiffre figcaption span::first-letter {
+  text-transform: uppercase;
+}
+.p27 .cs-chiffre a {
+  display: block;
+  padding-block: 10px;
+  font-weight: 700;
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27.cs .p27-sec--mocha :focus-visible,
+.p27.cs .p27-sec--brique :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+@media (min-width: 900px) {
+  .p27 .cs-chiffres {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+}
+
+/* Situations voisines */
+.p27 .cs-voisines {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cs-voisines a {
+  display: flex;
+  align-items: end;
+  height: 100%;
+  min-height: 88px;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.p27 .cs-voisines li:nth-child(2) a {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .cs-voisines li:nth-child(3) a {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .cs-voisines a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (min-width: 768px) {
+  .p27 .cs-voisines {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .p27 .cs-voisines a {
+    min-height: 160px;
+  }
+}
+
+/* Signature et appel final */
+.p27.cs .cs-signature {
+  border-top: 1px solid var(--color-border);
+}
+.p27 .cs-appel {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.p27.cs .cs-appel .p27-h {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .p27.cs .cs-appel .p27-btn {
+    width: 100%;
+  }
+}

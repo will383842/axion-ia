@@ -49,7 +49,7 @@ describe("candidateFamilyForOffer", () => {
   });
 
   it("garde les autres familles inchangées", () => {
-    expect(candidateFamilyForOffer("business-developer-ia", "commercial")).toBe(
+    expect(candidateFamilyForOffer("responsable-reseau-commercial", "commercial")).toBe(
       "candidat_commercial",
     );
     expect(candidateFamilyForOffer("developpeur-web", "developpement")).toBe("candidat_tech");

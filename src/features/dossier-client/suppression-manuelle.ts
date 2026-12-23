@@ -199,6 +199,8 @@ export async function emailsManuelsParEmpreinte(
   exclure: { readonly clientId?: string; readonly contactIds: readonly string[] },
 ): Promise<number> {
   if (contactIds.length === 0) return 0;
+  // Chemin de l'effacement : NON filtré sur `effaceLe` à dessein (plan 39-4) — l'empreinte d'une
+  // adresse neutralisée identifie encore les e-mails manuels à protéger ou à purger.
   const adresses = await tx.clientContactAdresse.findMany({
     where: { contactId: { in: [...contactIds] } },
     select: { emailHash: true },
@@ -377,7 +379,9 @@ async function partiesClient(tx: Tx, cid: string, p: Parties): Promise<void> {
   const [adresses, refuses] = await Promise.all([
     p.contactIds.length === 0
       ? 0
-      : tx.clientContactAdresse.count({ where: { contactId: { in: p.contactIds } } }),
+      : // Aperçu de la suppression : compte TOUT ce que le `deleteMany` emportera, lignes
+        // neutralisées comprises (plan 39-4, chemin de l'effacement).
+        tx.clientContactAdresse.count({ where: { contactId: { in: p.contactIds } } }),
     tx.emailOutbox.findMany({ where: { clientId: cid, statut: "refuse" }, select: { id: true } }),
   ]);
   p.outboxRefuseIds.push(...refuses.map((x) => x.id));

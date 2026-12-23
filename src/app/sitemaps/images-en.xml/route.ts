@@ -4,19 +4,25 @@
 // 99 % identique à `sitemap-images-fr.xml/route.ts` mais LANG = "en".
 // Voir doc complète dans ce fichier-là.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { escapeXml } from "@/lib/xml";
-import { absoluteUrl, pageUrlFor } from "@/server/image-bank/utils/paths";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LANG = "en" as const;
 const OTHER_LANG = "fr" as const;
@@ -30,7 +36,7 @@ export const revalidate = 3600;
 // /en/gallery/ qui sont 301 vers /fr/galerie/ (gap audit V-11 P1-2 résolu).
 const EN_LOCALE_ENABLED = process.env["EN_LOCALE_ENABLED"] === "true";
 
-function emptySitemapResponse(): Response {
+function emptySitemapResponse(req?: Request): Response {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -39,29 +45,30 @@ function emptySitemapResponse(): Response {
 >
 </urlset>
 `;
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-      "X-Sitemap-Disabled-Reason": "en-locale-disabled",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
+    "X-Sitemap-Disabled-Reason": "en-locale-disabled",
   });
 }
 
 interface ImageRow {
   filePath: string;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
+  fileHash: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
+    description: string | null;
+    aiSummary: string | null;
   }>;
 }
 
@@ -79,6 +86,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {
@@ -88,28 +96,42 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
+            description: true,
+            aiSummary: true,
           },
         },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : 503 côté route.
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-en");
   }
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   if (!EN_LOCALE_ENABLED) {
-    return emptySitemapResponse();
+    return emptySitemapResponse(req);
   }
-  const rows = await fetchPublishedImages();
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-en] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
 
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}/`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}/`;
+  // Sans barre finale : `/en/gallery/` répond 308 vers `/en/gallery`, et un
+  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
   urlBlocks.push(
     `  <url>
     <loc>${indexUrl}</loc>
@@ -124,9 +146,12 @@ export async function GET(): Promise<Response> {
   for (const image of rows) {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
+    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
-    const imageUrl = absoluteUrl(SITE_URL, image.filePath);
+    // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
+    const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
     const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
 
     const hreflang: string[] = [];
@@ -142,11 +167,6 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
@@ -155,10 +175,6 @@ export async function GET(): Promise<Response> {
     <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,
@@ -175,11 +191,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }

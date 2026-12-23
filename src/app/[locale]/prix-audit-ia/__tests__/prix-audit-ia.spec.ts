@@ -52,7 +52,7 @@ describe("contenu /prix-audit-ia", () => {
     expect(reponse).toMatch(/Journée IA/);
     expect(reponse).toMatch(/audit/);
     expect(reponse).toMatch(/formation/);
-    expect(reponse).toMatch(/3 jours ouvrés/);
+    expect(reponse).not.toMatch(/jours ouvrés/);
     expect(page.indexOf("REPONSE_DIRECTE")).toBeLessThan(page.indexOf("h-compris"));
   });
 
@@ -81,8 +81,8 @@ describe("contenu /prix-audit-ia", () => {
     expect(TEXTES.surDevis.automatisation.texte).toMatch(/forfait est fixé avant de commencer/);
   });
 
-  it("le bouton principal dit « Réserver un Diagnostic IA »", () => {
-    expect(TEXTES.cta).toBe("Réserver un Diagnostic IA");
+  it("le bouton principal dit « Réserver un échange » (jamais « Diagnostic IA » en public)", () => {
+    expect(TEXTES.cta).toBe("Réserver un échange");
   });
 
   it("compte de 5 à 7 questions, liens internes et bouton vers le Diagnostic IA", () => {
@@ -142,8 +142,8 @@ describe("sitemap et llms", () => {
     expect(sitemap).not.toMatch(/"\/prix-audit-ia"/); // non exclue
   });
 
-  it("figure dans llms.txt", () => {
-    const src = readFileSync(path.join(process.cwd(), "src/app/llms.txt/route.ts"), "utf8");
-    expect(src).toContain("/fr/prix-audit-ia");
-  });
+  it("figure dans llms.txt (fichier servi)", async () => {
+    const { GET } = await import("@/app/llms.txt/route");
+    expect(await (await GET()).text()).toMatch(/\/fr\/prix-audit-ia(?![\w/-])/);
+  }, 30_000);
 });

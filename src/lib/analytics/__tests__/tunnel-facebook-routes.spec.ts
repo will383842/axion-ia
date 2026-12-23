@@ -1,7 +1,7 @@
 /**
  * Routes du tunnel apporteurs — la seule liste que lisent `MetaPixel`, la
  * bannière et la page merci. Trois invariants :
- *   1. `/apporteur-affaires` et `/apporteur-affaires/merci` en font partie,
+ *   1. `/apporteur-affaires` et `/apporteur-affaires/video` en font partie,
  *      dans les deux locales ;
  *   2. l'ANCIENNE URL `/facebook` n'en fait PLUS partie — elle est redirigée
  *      (301) et ne rend aucune page, donc rien n'a à s'y charger. Ce cas est
@@ -12,10 +12,7 @@
 import { describe, it, expect } from "vitest";
 import { isRouteTunnelFacebook } from "../tunnel-facebook-routes";
 import { isRouteSansScriptsTiers } from "../ad-landing-routes";
-import {
-  TUNNEL_FACEBOOK_PATH,
-  TUNNEL_FACEBOOK_MERCI_PATH,
-} from "@/lib/commercial-application/lead-apporteur";
+import { TUNNEL_FACEBOOK_PATH } from "@/lib/commercial-application/lead-apporteur";
 
 describe("isRouteTunnelFacebook", () => {
   // 2026-10-07 (relecture de a1) : une liste FERMÉE, plus un préfixe. La grille de référence
@@ -30,10 +27,9 @@ describe("isRouteTunnelFacebook", () => {
     }
   });
 
-  it("les quatre pages du tunnel, et elles seules (barre finale tolérée)", () => {
+  it("les trois pages du tunnel, et elles seules (barre finale tolérée)", () => {
     for (const p of [
       "/fr/apporteur-affaires",
-      "/fr/apporteur-affaires/merci",
       "/fr/apporteur-affaires/video",
       "/fr/apporteur-affaires/video/merci",
       "/fr/apporteur-affaires/video/",
@@ -42,13 +38,12 @@ describe("isRouteTunnelFacebook", () => {
     }
   });
 
-  it("reconnaît la landing et la page merci, avec préfixe de langue", () => {
-    for (const p of [
-      "/fr/apporteur-affaires",
-      "/fr/apporteur-affaires/merci",
-      "/en/apporteur-affaires",
-      "/apporteur-affaires",
-    ]) {
+  it("la page merci supprimée (L5) ne charge plus le pixel", () => {
+    expect(isRouteTunnelFacebook("/fr/apporteur-affaires/merci")).toBe(false);
+  });
+
+  it("reconnaît la landing, avec préfixe de langue", () => {
+    for (const p of ["/fr/apporteur-affaires", "/en/apporteur-affaires", "/apporteur-affaires"]) {
       expect(isRouteTunnelFacebook(p), p).toBe(true);
     }
   });
@@ -58,7 +53,6 @@ describe("isRouteTunnelFacebook", () => {
     // (ou pire, se charge sur une route qui n'est plus la landing). Ce test lie
     // les deux fichiers : il rougit AVANT la mise en ligne.
     expect(isRouteTunnelFacebook(`/fr${TUNNEL_FACEBOOK_PATH}`)).toBe(true);
-    expect(isRouteTunnelFacebook(`/fr${TUNNEL_FACEBOOK_MERCI_PATH}`)).toBe(true);
   });
 
   it("ne reconnaît PLUS l'ancienne URL /facebook — elle est redirigée, pas rendue", () => {

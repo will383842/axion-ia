@@ -25,6 +25,7 @@
  */
 
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { sansDocumentsInternes } from "./sans-documents-internes";
 
 /** Résout les tokens puis recolle la prose (« commence à À partir de … »). */
 const renderPrice = (s: string, locale: "fr" | "en"): string =>
@@ -67,6 +68,14 @@ export interface ParseFaqOptions {
   readonly locale?: "fr" | "en";
 }
 
+function premiereChaine(o: Record<string, unknown>, cles: ReadonlyArray<string>): string | null {
+  for (const c of cles) {
+    const v = o[c];
+    if (typeof v === "string" && v.trim().length > 0) return v;
+  }
+  return null;
+}
+
 export function parseFaqItems(raw: unknown, opts: ParseFaqOptions = {}): ReadonlyArray<FaqItem> {
   const locale = opts.locale ?? "fr";
   // Tolère les générateurs qui enveloppent la FAQ dans un objet audit-trail :
@@ -76,8 +85,15 @@ export function parseFaqItems(raw: unknown, opts: ParseFaqOptions = {}): Readonl
   // autres générateurs persistent déjà un tableau plat → inchangés.
   let list: unknown = raw;
   if (list && typeof list === "object" && !Array.isArray(list)) {
-    const inner = (list as Record<string, unknown>).faq;
-    if (Array.isArray(inner)) list = inner;
+    const rec = list as Record<string, unknown>;
+    // Audit 2026-12 — autres enveloppes rencontrées (`faq`, `items`, `faqs`,
+    // `questions`, `faqItems`, schema.org `mainEntity`).
+    for (const cle of ["faq", "items", "faqs", "questions", "faqItems", "mainEntity"]) {
+      if (Array.isArray(rec[cle])) {
+        list = rec[cle];
+        break;
+      }
+    }
   }
   if (!Array.isArray(list)) return [];
   const out: FaqItem[] = [];
@@ -85,14 +101,22 @@ export function parseFaqItems(raw: unknown, opts: ParseFaqOptions = {}): Readonl
   for (const entry of list) {
     if (!entry || typeof entry !== "object") continue;
     const o = entry as Record<string, unknown>;
-    const q = typeof o.question === "string" ? o.question : typeof o.q === "string" ? o.q : null;
-    const a = typeof o.answer === "string" ? o.answer : typeof o.a === "string" ? o.a : null;
+    const q = premiereChaine(o, ["question", "q", "Q", "name", "titre", "title"]);
+    const accepted = o.acceptedAnswer;
+    const a =
+      premiereChaine(o, ["answer", "a", "A", "reponse", "réponse", "text", "contenu", "content"]) ??
+      (accepted && typeof accepted === "object"
+        ? premiereChaine(accepted as Record<string, unknown>, ["text", "answer"])
+        : null);
     if (q && a && q.trim().length > 0 && a.trim().length > 0) {
       // Résolution AVANT la validation stricte : sinon un token légitime mais
       // non encore résolu ferait échouer `FAQ_PLACEHOLDER_RE` (qui rejette
       // `{{`/`}}`) et supprimerait silencieusement une FAQ parfaitement valide.
-      const question = renderPrice(q.trim(), locale);
-      const answer = renderPrice(a.trim(), locale);
+      // Sortie publique (FAQ affichée ET JSON-LD FAQPage) : aucun document interne cité.
+      // Le gate `strict` juge le texte tel qu'écrit, sans ce retrait.
+      const nettoyer = opts.strict ? (t: string) => t : sansDocumentsInternes;
+      const question = nettoyer(renderPrice(q.trim(), locale));
+      const answer = nettoyer(renderPrice(a.trim(), locale));
       if (opts.strict) {
         if (!validateFaqItem(question, answer).ok) continue;
         // Anti-doublon : deux réponses identiques (normalisées) = FAQ gonflée.

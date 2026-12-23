@@ -10,6 +10,7 @@ import {
 } from "@/content/cartographie-date";
 import { DEROULE_JOURNEE_IA, RAPPORT_COMPLET, remplacerJetons } from "@/content/journee-ia-commun";
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { CONTENU as ACCUEIL } from "../_accueil/contenu";
 import { CONTENU as JOURNEE } from "../journee-ia/contenu";
 
@@ -17,16 +18,16 @@ export const PATH = "/cartographie";
 
 export { DATE_MISE_A_JOUR_CARTOGRAPHIE };
 
-export const TITRE = "Cartographie de l’entreprise pour l’IA · Axion-IA";
+export const TITRE = "Cartographie IA de l’entreprise, sur place · Axion-IA.com";
 
 /** Définition en une phrase : première ligne de la page, de la meta description et de l'extrait. */
 export const DEFINITION = DEFINITION_CARTOGRAPHIE;
 
 export const DESCRIPTION_META =
-  "La cartographie de l’entreprise, c’est le matin de la Journée IA : votre entreprise passée en revue service par service, vos gains chiffrés en heures et en euros.";
+  "La cartographie IA passe votre entreprise en revue service par service, dans vos locaux, et repère vos gains. Le rapport les chiffre en heures et en euros.";
 
 export const OG_IMAGE_ALT =
-  "La cartographie de l’entreprise d’Axion-IA : service par service, gains chiffrés en heures et en euros";
+  "La cartographie de l’entreprise d’Axion-IA.com : service par service, gains classés par priorité";
 
 /** « Par vos tâches, pas par un outil », tel que la FAQ de l'accueil le dit. */
 const REPONSE_COMMENCER =
@@ -40,7 +41,7 @@ const HEURES_MATIN = JOURNEE.deroule.etapes[1].jalons[0].moment;
 export const TEXTES = {
   filAriane: "Cartographie de l’entreprise",
   surtitre: "Le matin de la Journée IA",
-  h1: "La cartographie de l’entreprise",
+  h1: "Cartographie IA de l’entreprise : service par service",
   principe: "Par vos tâches, pas par un outil.",
   pourQui: {
     titre: "Pour qui",
@@ -56,7 +57,7 @@ export const TEXTES = {
         texte: "La cartographie, service par service. " + MATIN,
       },
       { moment: "17 h 30", texte: `${PRIORITES}.` },
-      { moment: "Sous 3 jours ouvrés", texte: "Le rapport complet." },
+      { moment: "Ensuite", texte: "Le rapport complet." },
     ],
   },
   recu: {
@@ -76,9 +77,9 @@ export const TEXTES = {
   liens: {
     titre: "Pour aller plus loin",
     journee: "La Journée IA : audit et formation IA chez vous",
-    diagnostic: "Premier pas gratuit : un diagnostic IA de 45 minutes",
+    diagnostic: "Premier pas gratuit : un échange, sans engagement",
   },
-  cta: "Réserver un appel gratuit de 45 minutes",
+  cta: "Réserver un échange gratuit",
   miseAJour: "Mis à jour le",
 } as const;
 
@@ -107,11 +108,11 @@ export const FAQ = [
     id: "faq-outil",
     question: "Faut-il choisir un outil avant ?",
     reponse:
-      "Non. Par vos tâches, pas par un outil : la cartographie part de ce que chaque service fait au quotidien, puis chiffre en heures et en euros les tâches qui reviennent. La mise en place vient ensuite.",
+      "Non. Par vos tâches, pas par un outil : la cartographie part de ce que chaque service fait au quotidien, puis repère et classe les tâches qui reviennent ; le rapport les chiffre en heures et en euros. La mise en place vient ensuite.",
   },
   {
     id: "faq-gratuit",
     question: "Y a-t-il un premier pas gratuit ?",
-    reponse: "Oui : un diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
+    reponse: `Oui : ${PREMIER_CONTACT}.`,
   },
 ] as const;

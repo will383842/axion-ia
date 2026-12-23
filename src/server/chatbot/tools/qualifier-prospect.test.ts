@@ -30,6 +30,12 @@ describe("T-13 qualifier_prospect", () => {
     expect(() => QualifierProspectInputSchema.parse({ type_structure: "startup" })).toThrow();
   });
 
+  it("accepte les grands groupes et les administrations", () => {
+    for (const t of ["grand_groupe", "administration"]) {
+      expect(() => QualifierProspectInputSchema.parse({ type_structure: t })).not.toThrow();
+    }
+  });
+
   it("accepte un profil partiel (tous champs optionnels)", () => {
     expect(() => QualifierProspectInputSchema.parse({ secteur: "industrie" })).not.toThrow();
     expect(() => QualifierProspectInputSchema.parse({})).not.toThrow();

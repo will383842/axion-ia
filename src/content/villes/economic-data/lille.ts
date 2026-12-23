@@ -1,4 +1,4 @@
-// Lille (59350) — data économique enrichie sourcée V3 multi-taille.
+// Lille (59350) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°10.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -21,7 +21,7 @@
 //   - lafrenchtech.com (Lille labellisée Capitale French Tech avril 2019)
 //   - CCI Grand Lille Hauts-de-France
 //
-// Note B2B Axion-IA : Lille = capitale retail/e-commerce France (Auchan,
+// Note B2B Axion-IA.com : Lille = capitale retail/e-commerce France (Auchan,
 // Decathlon, La Redoute, Boulanger, Kiabi), hub cloud (OVH Roubaix), hub
 // ferroviaire international (Eurostar Londres + Thalys Bruxelles/Amsterdam),
 // 3e quartier d'affaires France après La Défense et Lyon Part-Dieu.
@@ -304,7 +304,7 @@ export const LILLE_ECONOMIC_DATA: VilleEconomicData = {
   // Champ honnêtement vide pour respecter zéro invention.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV à compléter Phase 2 du sprint (extraction CSV
   // data.economie.gouv.fr/explore/dataset/entreprises-du-patrimoine-vivant-epv).

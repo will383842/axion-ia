@@ -14,7 +14,7 @@
 // personne a consenti à l'étude d'une candidature à un poste, pas au réseau).
 // 🔴 Aucune donnée personnelle en clair dans les journaux.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { SubmissionSource, SubmissionType } from "../../../prisma/generated/client";
@@ -105,7 +105,7 @@ export async function creerFicheApporteurDepuisCandidature(input: {
     email = decryptPii(candidature.email).trim();
     telephone = candidature.phone ? decryptPii(candidature.phone).trim() : "";
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "creerFicheApporteurDepuisCandidature", step: "pii" },
     });
     return { ok: false, erreur: "illisible" };
@@ -185,7 +185,7 @@ export async function creerFicheApporteurDepuisCandidature(input: {
     });
     return { ok: true, submissionId: submission.id };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "creerFicheApporteurDepuisCandidature" } });
+    capturerException(err, { tags: { action: "creerFicheApporteurDepuisCandidature" } });
     return { ok: false, erreur: "echec" };
   }
 }

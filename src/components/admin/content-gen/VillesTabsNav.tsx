@@ -5,7 +5,7 @@
  * Quatre pages mesurent la couverture de la production par ville sur le même
  * corpus ContentGenJob, chacune sous un axe différent (carte/départements,
  * palier de population, type de contenu, région, secteur). La sidebar n'expose
- * plus que « Couverture des villes » (coverage-map) ; ce bandeau, posé en tête
+ * plus que « Couverture géographique · villes » (coverage-map) ; ce bandeau, posé en tête
  * des cinq pages, matérialise la famille et permet de passer d'un axe à
  * l'autre sans repasser par la nav.
  *

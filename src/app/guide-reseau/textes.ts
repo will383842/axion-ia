@@ -4,7 +4,7 @@
 import { TEXTE_CASE_PAGE_GUIDE, TEXTE_CASE_PAGE_GUIDE_INFOS } from "@/content/guides-reseau";
 
 export const TEXTES_PAGE_GUIDE = {
-  marque: "Axion-IA",
+  marque: "Axion-IA.com",
   titre: "Recevoir le guide",
   intro:
     "Dites-nous où l'envoyer : votre prénom et votre adresse e-mail suffisent. Le guide arrive dans votre boîte en quelques minutes.",

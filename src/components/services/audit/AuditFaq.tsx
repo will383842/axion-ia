@@ -9,6 +9,8 @@
  * (cf. `buildFaqJsonLd`).
  */
 
+import { PREMIER_CONTACT } from "@/content/offre";
+
 import type { ReactNode } from "react";
 import { Section } from "@/components/layout/Section";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
@@ -37,15 +39,14 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
   return [
     {
       id: "duree-reservation",
-      question: "Comment démarre un audit IA avec Axion-IA ?",
-      answer:
-        "Un audit IA avec Axion-IA démarre par un rendez-vous de cadrage gratuit de 45 minutes, en visio ou par téléphone. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous 3 jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.",
+      question: "Comment démarre un audit IA avec Axion-IA.com ?",
+      answer: `Un audit IA avec Axion-IA.com démarre par ${PREMIER_CONTACT}. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet. Pour un audit plus approfondi, vous recevez d'abord un devis écrit.`,
     },
     {
       id: "remote-onsite",
       question: "Un audit IA se fait-il à distance ou sur site ?",
       answer:
-        "Un audit IA peut se faire à distance ou sur site, selon votre besoin. À distance : visio sécurisée, entretiens et analyse de données. Sur site : observation directe du travail et ateliers métier avec les équipes concernées. La Journée IA, elle, se déroule dans vos locaux, partout en France métropolitaine, pour voir les tâches là où elles se font.",
+        "Un audit IA peut se faire à distance ou sur site, selon votre besoin. À distance : visio sécurisée, entretiens et analyse de données. Sur site : observation directe du travail et ateliers métier avec les équipes concernées. La Journée IA, elle, se déroule dans vos locaux, partout en France, pour voir les tâches là où elles se font.",
     },
     {
       id: "data",
@@ -57,19 +58,18 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
       id: "after",
       question: "Que se passe-t-il après un audit IA ?",
       answer:
-        "Après un audit IA, vous repartez avec un plan d'action chiffré et priorisé par phases. Vous déployez ensuite à votre rythme, avec vos équipes ou avec Axion-IA grâce au module Implémentation, sur devis écrit.",
+        "Après un audit IA, vous repartez avec un plan d'action chiffré et priorisé par phases. Vous déployez ensuite à votre rythme, avec vos équipes ou avec Axion-IA.com grâce au module Implémentation, sur devis écrit.",
     },
     {
       id: "eu-jurisdiction",
-      question: "Axion-IA peut-elle facturer en France ?",
+      question: "Axion-IA.com peut-elle facturer en France ?",
       answer:
-        "Oui, Axion-IA facture en France : c'est une société française (SAS). Les devis et les factures sont établis hors taxes, la TVA au taux en vigueur s'ajoutant. Les données sont hébergées dans l'Union européenne, dans le respect du RGPD. Vous recevez un devis écrit avant tout démarrage, et rien ne se paie en ligne.",
+        "Oui, Axion-IA.com facture en France : c'est une société française (SAS). Les devis et les factures sont établis hors taxes, la TVA au taux en vigueur s'ajoutant. Les données sont hébergées dans l'Union européenne, dans le respect du RGPD. Vous recevez un devis écrit avant tout démarrage, et rien ne se paie en ligne.",
     },
     {
       id: "starting-point",
       question: "Que faire si je ne sais pas par où commencer avec l'IA ?",
-      answer:
-        "Si vous ne savez pas par où commencer avec l'IA, commencez par La Journée IA : l'audit du matin chiffre vos priorités, la formation de l'après-midi met vos équipes au travail, et le rapport complet arrive sous 3 jours ouvrés. Le module Implémentation peut ensuite prendre le relais, sur devis écrit.",
+      answer: `Si vous ne savez pas par où commencer avec l'IA, commencez par La Journée IA : l'audit du matin repère et classe vos priorités, la formation de l'après-midi met vos équipes au travail, et vous recevez ensuite le rapport complet. Le module Implémentation peut ensuite prendre le relais, sur devis écrit.`,
     },
     ...faqItems(["ref-audit-contenu", "ref-audit-prix", "ref-audit-vs-info"]).map(
       ({ id, question, answer }) => ({
@@ -112,9 +112,9 @@ function buildEnFaqs(): ReadonlyArray<AuditFaqItem> {
     },
     {
       id: "eu-jurisdiction",
-      question: "Can Axion-IA invoice in France?",
+      question: "Can Axion-IA.com invoice in France?",
       answer:
-        "Yes. Axion-IA is a French company (SAS). Quotes and invoices are issued excluding VAT, data is hosted in the EU, and GDPR applies.",
+        "Yes. Axion-IA.com is a French company (SAS). Quotes and invoices are issued excluding VAT, data is hosted in the EU, and GDPR applies.",
     },
     {
       id: "starting-point",

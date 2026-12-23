@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CASTELLET_COPY: VilleCopy = {
   pitchFr:
-    "Le Castellet (83), village perché du sud-Var, est mondialement reconnu pour le circuit Paul Ricard (sports mécaniques) et son vignoble AOC Bandol. Tissu de TPE viticulteurs Bandol, restaurateurs, hôteliers, artisans et PME tourisme, sports mécaniques et services. Axion-IA y intervient pour tous types d'activités.",
+    "Le Castellet (83), village perché du sud-Var, est mondialement reconnu pour le circuit Paul Ricard (sports mécaniques) et son vignoble AOC Bandol. Tissu de TPE viticulteurs Bandol, restaurateurs, hôteliers, artisans et PME tourisme, sports mécaniques et services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Le Castellet (83), village perché du sud-Var, est mondialement reconnu pour le circuit Paul Ricard (sports mécaniques) et son vignoble AOC Bandol. Tissu de TPE viticulteurs Bandol, restaurateurs, hôteliers, artisans et PME tourisme, sports mécaniques et services. Axion-IA y intervient pour tous types d'activités.",
+    "Le Castellet (83), village perché du sud-Var, est mondialement reconnu pour le circuit Paul Ricard (sports mécaniques) et son vignoble AOC Bandol. Tissu de TPE viticulteurs Bandol, restaurateurs, hôteliers, artisans et PME tourisme, sports mécaniques et services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Castellet (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, artisans et PME du tourisme, des sports mécaniques et des services du sud-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Castellet (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, artisans et PME du tourisme, des sports mécaniques et des services du sud-Var. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Castellet (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, artisans et PME du tourisme, des sports mécaniques et des services du sud-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Castellet (83). Nous accompagnons TPE viticulteurs AOC Bandol, restaurateurs, hôteliers, artisans et PME du tourisme, des sports mécaniques et des services du sud-Var. Audit sur place sur mesure.",
   seoHook: "viticulture bandol & sports mécaniques",
   ecosystemFr:
     "Le Castellet est un village perché provençal du sud-Var, célèbre pour son circuit Paul Ricard (sports mécaniques, événements internationaux F1, Grand Prix) et son vignoble AOC Bandol prestigieux. Tourisme premium, viticulture renommée, hôtellerie haut de gamme, restauration. Tissu de TPE/PME tourisme, viticulture et services aux événements.",
@@ -48,8 +48,8 @@ export const LE_CASTELLET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Castellet et dans le sud-Var ?",
-      a: "Oui, Axion-IA intervient au Castellet et dans tout le sud-Var (Bandol, Sanary-sur-Mer, La Cadière-d'Azur, Saint-Cyr-sur-Mer, Le Beausset, Évenos). Proximité immédiate du circuit Paul Ricard et du vignoble AOC Bandol.",
+      q: "Axion-IA.com intervient-il au Castellet et dans le sud-Var ?",
+      a: "Oui, Axion-IA.com intervient au Castellet et dans tout le sud-Var (Bandol, Sanary-sur-Mer, La Cadière-d'Azur, Saint-Cyr-sur-Mer, Le Beausset, Évenos). Proximité immédiate du circuit Paul Ricard et du vignoble AOC Bandol.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole AOC Bandol ?",

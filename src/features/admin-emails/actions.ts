@@ -16,7 +16,12 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { logQualiopiActivity, requireAdminWrite } from "@/server/actions/qualiopi/_guards";
+import {
+  logQualiopiActivity,
+  requireAdminPublish,
+  requireAdminWrite,
+} from "@/server/actions/qualiopi/_guards";
+import { leverBlocageAdresse } from "@/server/email/rebond-dur";
 import { emailsQueue } from "@/server/queue/queues";
 import { verdictAvantEnvoi, type MotifRetenue } from "@/server/email/suppression";
 import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS } from "./query";
@@ -380,4 +385,48 @@ export async function renvoyerEchecsEnLotFormulaire(
       ? `${base}?renvoi=lot&n=${r.renvoyes}&d=${r.destinataires}&ko=${r.irrecuperables}&ret=${r.retenus}`
       : `${base}?renvoi=erreur&motif=${encodeURIComponent(r.error.slice(0, 200))}`,
   );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lever le blocage d'une adresse en rebond dur
+// ─────────────────────────────────────────────────────────────────────────────
+
+const schemaLevee = z.object({ adresse: z.string().trim().email().max(320) });
+
+export type ResultatLevee = { ok: true; levees: number } | { ok: false; error: string };
+
+/**
+ * « Lever le blocage » : l'adresse est correcte malgré le rebond (rejet de politique, boîte pleine
+ * classée 5xx…). Ses lignes « bounced / hard » passent à « hard_leve », avec qui et quand.
+ * Réservée aux rôles d'administration (`admin`, `super_admin`) ; aucune donnée supprimée.
+ */
+export async function leverBlocageAdresseAction(input: {
+  adresse: string;
+}): Promise<ResultatLevee> {
+  const session = await requireAdminPublish();
+  const parsed = schemaLevee.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Adresse invalide." };
+  const levees = await leverBlocageAdresse({
+    adresse: parsed.data.adresse,
+    parUserId: session.userId,
+  });
+  await logQualiopiActivity({
+    action: "email.blocage_adresse.leve",
+    targetType: "EmailLog",
+    targetId: null,
+    changes: { lignes: levees },
+    session,
+  });
+  revalidatePath("/", "layout");
+  return { ok: true, levees };
+}
+
+/** Formulaire de la pastille : lève, puis revient à la page d'origine. */
+export async function leverBlocageAdresseFormulaire(formData: FormData): Promise<void> {
+  const adresse = String(formData.get("adresse") ?? "");
+  const retour = String(formData.get("retour") ?? "");
+  const r = await leverBlocageAdresseAction({ adresse });
+  // Retour borné à un chemin relatif du site (jamais une URL externe).
+  const base = /^\/[A-Za-z0-9/_\-[\]()]*$/.test(retour) && !retour.startsWith("//") ? retour : "/";
+  redirect(`${base}?blocage=${r.ok ? "leve" : "erreur"}`);
 }

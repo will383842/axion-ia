@@ -6,6 +6,7 @@
  * Cf. _AUDIT/PROMPT-CONTENT-GENERATOR-MASTER-2026.md § 6.
  */
 
+import type { VersionPrecedente } from "../correction/versions";
 import type {
   CompanySize,
   ContentType,
@@ -14,6 +15,7 @@ import type {
   SearchIntent,
 } from "../../../../prisma/generated/client";
 import type { UnsplashSelectedPhoto } from "../providers/unsplash";
+import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import type { QualityProfile } from "../profiles/quality-profile-table";
 
 export interface GeneratorBaseInput {
@@ -22,11 +24,20 @@ export interface GeneratorBaseInput {
   readonly targetSearchIntent: SearchIntent;
   readonly targetAudienceSize?: CompanySize;
   readonly targetAudienceOrganisation?: OrganisationType;
+  /** F145 — modèle du titre (Plan 365) : décide de la forme imposée au plan et au corps. */
+  readonly modeleTitre?: string;
   readonly anchorVilleSlug?: string;
   readonly anchorDepartementCode?: string;
   readonly anchorRegionSlug?: string;
   /** PH3b — Secteur INDUSTRIE (pain-matrix), injecté par une campagne pilote. */
   readonly targetSecteur?: string;
+  /** Identifiant d'un public de `kb/publics.ts` (guide de conviction seulement). */
+  readonly targetPublic?: string;
+  /** Contenus récents du même secteur (guide de conviction seulement). */
+  readonly contenusRecentsSecteur?: ReadonlyArray<{
+    readonly titre: string;
+    readonly tache?: string;
+  }>;
   /** PH3b — Verticale (ServiceSector) pour la pain-matrix + le benefit-judge. */
   readonly vertical?: string;
   readonly primaryKeyword?: string;
@@ -42,6 +53,17 @@ export interface GeneratorBaseInput {
    */
   readonly improvementFeedback?: string;
   /**
+   * F132 — Titre et metaTitle de l'article réécrit, lus dans la sortie précédente. Renseignés par le
+   * worker seulement en réécriture ; le plan garde le titre actuel sauf si la consigne le change.
+   */
+  readonly ancienTitre?: string;
+  readonly ancienMetaTitle?: string;
+  /**
+   * Dossier de preuves de la phase A du vérificateur (équipe éditoriale, PR 6). Facultatif :
+   * absent = pas de dossier. Lu seulement quand `CONTENT_EQUIPE_EDITORIALE` vaut « true ».
+   */
+  readonly dossierPreuves?: DossierPreuves;
+  /**
    * Métadonnées de l'item RSS source (blog_from_rss uniquement).
    * Injectées dans le prompt pour forcer la citation + le ton actualité.
    */
@@ -49,6 +71,8 @@ export interface GeneratorBaseInput {
   readonly rssItemTitle?: string;
   readonly rssItemSummary?: string;
   readonly rssItemLink?: string;
+  /** Date de publication de l'item RSS (ISO), lue de `inputPayload.rssPubDate` : aucun champ en base. */
+  readonly rssItemPublishedAt?: string;
   /**
    * Override de template DB (console /content-gen/templates) résolu par le
    * worker via `resolveTemplateOverride(contentType)`. Si présent, son
@@ -153,6 +177,27 @@ export interface GeneratorOutput {
    * tranche perdue). Optionnel : absent = pas de plan connu, pas de contrôle.
    */
   readonly plannedH2Count?: number;
+  /**
+   * Lot CG-L23 — vrai quand une sortie du modèle est restée COUPÉE par la limite
+   * de jetons après les relances de `shared/relance-sortie.ts`. Le worker envoie
+   * alors la fiche en relecture humaine (barrière `sortie-tronquee`), jamais en
+   * publication automatique. Absent = aucune coupure.
+   */
+  readonly sortieTronquee?: boolean;
+  /**
+   * Actualité générée sans lien de la page source (`rssItemLink` absent) : aucune source réelle à
+   * citer. Le worker de publication la compte « 0 source » pour la porte de complétude.
+   */
+  readonly sourceActualiteAbsente?: boolean;
+  /** F135 — Textes d'avant une demande de modifications, le plus récent en premier. */
+  readonly versionsPrecedentes?: ReadonlyArray<VersionPrecedente>;
+  /** F135 — URL retirées à la demande d'un relecteur : jamais réinjectées ensuite. */
+  readonly sourcesRetirees?: ReadonlyArray<string>;
+  /** F135 — Bilan de la dernière correction ciblée demandée par un relecteur. */
+  readonly correctionHumaine?: {
+    readonly pointsNonTraites: ReadonlyArray<string>;
+    readonly appliques: number;
+  };
 }
 
 export interface Generator<TInput extends GeneratorBaseInput = GeneratorBaseInput> {

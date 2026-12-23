@@ -14,6 +14,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { confirmerPresentation } from "./presentations";
 import type { EtatAction } from "./actions-presentations";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,7 +45,9 @@ export async function confirmerAttributionMaintenantAction(
     revalidatePath(adminPath("fr", "apporteurs/entreprises"));
     return { etat: "ok", message: "Attribution confirmée : elle est définitive." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "confirmer-attribution-maintenant" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "confirmer-attribution-maintenant" },
+    });
     return { etat: "erreur", message: "La confirmation a échoué. Réessayez dans un instant." };
   }
 }

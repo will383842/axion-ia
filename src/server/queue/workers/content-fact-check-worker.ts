@@ -20,6 +20,7 @@
  */
 
 import { Worker, type Job } from "bullmq";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { prisma } from "@/lib/prisma";
 import { generate as routerGenerate } from "@/server/content-gen/providers/provider-router";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
@@ -34,13 +35,19 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // erreur DB transitoire ne doit pas « dé-geler » silencieusement un arrêt
 // d'urgence (l'ancien read retombait sur {active:false} en cas d'erreur).
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
+import { controlerTexteHorsArticle } from "@/server/content-gen/porte-qualite";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import {
+  factCheckClaudeActif,
+  factCheckClaudePasse,
+} from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 
 const QUEUE_NAME = "content-fact-check";
 
 const CORRECTION_SYSTEM_PROMPT = `Tu es un correcteur factuel. On te donne le corps HTML d'un article et une liste de phrases contenant des CHIFFRES vérifiés FAUX. Ta tâche :
-- Corrige UNIQUEMENT ces chiffres faux : remplace par une donnée exacte et plausible, OU reformule la phrase SANS le chiffre.
+- Corrige UNIQUEMENT ces chiffres faux : SUPPRIME la phrase ou reformule-la SANS aucun chiffre. N'écris JAMAIS un chiffre neuf, même plausible : seule une valeur présente dans une source citée peut apparaître.
 - Ne réintroduis AUCUNE des valeurs signalées comme fausses.
 - Ne change RIEN d'autre : conserve la structure HTML, les titres, les liens, le ton, le reste du texte à l'identique.
 - Réponds UNIQUEMENT avec le corps HTML complet corrigé, sans commentaire ni balise de code.`;
@@ -123,6 +130,10 @@ export async function correctRefutedClaimsInPlace(args: {
   }
 }
 
+function perplexityCleDisponible(): boolean {
+  return (process.env["PERPLEXITY_API_KEY"] ?? "").trim() !== "";
+}
+
 export interface FactCheckJobPayload {
   readonly articleId: string;
   readonly contentGenJobId: string;
@@ -176,8 +187,36 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
   // Fix 2026-08-15 (C8) — lecture fail-SAFE : état illisible = switch ACTIF.
   const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
-    console.log(`[fact-check] kill switch active, skip article ${articleId}`);
-    return;
+    console.log(`[fact-check] kill switch active, report article ${articleId}`);
+    // Constat 4 : report 15 min (un `return` terminait le job sans vérification).
+    return reporterPourCoupeCircuit(job);
+  }
+
+  // PR 5 — type vérifié AVANT publication par Claude (preuve `factCheckClaudePasse` écrite
+  // par le worker de génération) : ni Perplexity ni correction OpenAI ici. Sans preuve (job
+  // généré avant l'allumage), le contrôle d'avant s'applique, mais la publication, elle,
+  // est refusée par le worker de publication. Drapeau éteint
+  // (défaut) : `factCheckClaudeActif` rend faux, le code d'avant s'exécute à l'identique.
+  // (Lecture en base SEULEMENT drapeau allumé : éteint, aucune requête de plus.)
+  if (process.env["CONTENT_GEN_FACTCHECK_CLAUDE"] === "true") {
+    // Pas de `.catch` : base illisible = le job échoue et BullMQ le rejoue ; jamais de
+    // repli silencieux vers Perplexity.
+    const jobPourType = await prisma.contentGenJob.findUnique({
+      where: { id: contentGenJobId },
+      select: { contentType: true, outputJsonRaw: true },
+    });
+    // Saut SEULEMENT sur preuve (marqueur écrit par le worker de génération). Sans preuve
+    // (job généré avant l'allumage), le contrôle d'avant s'applique : jamais « non vérifié ».
+    if (
+      jobPourType &&
+      factCheckClaudeActif(jobPourType.contentType) &&
+      factCheckClaudePasse(jobPourType.outputJsonRaw)
+    ) {
+      console.log(
+        `[fact-check] article ${articleId} : vérifié avant publication par Claude, Perplexity/OpenAI non appelés`,
+      );
+      return;
+    }
   }
 
   const article = await prisma.article.findUnique({
@@ -210,6 +249,19 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
     return;
   }
 
+  // Clé Perplexity absente : aucun appel réseau, aucune erreur levée (donc aucune relance).
+  // Le contenu n'est JAMAIS marqué vérifié (`factCheckScore` reste null, aucune ligne
+  // `FactCheckClaim`). Ce worker tourne APRÈS publication : le job est déjà `published` et
+  // l'article reste en ligne ; on ne touche donc ni à son statut ni à aucun autre champ, sinon
+  // badge d'échecs, rapport hebdo, anti-redite par secteur et mesures le verraient « bloqué ».
+  // Seul le journal garde la trace.
+  if (!perplexityCleDisponible()) {
+    console.warn(
+      `[fact-check] article=${articleId} : ${claims.length} claim(s) NON vérifié(s), clé Perplexity absente → aucun appel, aucune relance, statut du job inchangé`,
+    );
+    return;
+  }
+
   let verdicts: ReadonlyArray<ClaimVerdict>;
   try {
     const response = await perplexityProvider.generate({
@@ -228,8 +280,9 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
       `[fact-check] perplexity failed for article ${articleId}:`,
       err instanceof Error ? err.message : String(err),
     );
-    // Soft-fail : on garde factCheckScore null (verra Sprint suivant)
-    return;
+    // Constat 4 : on relance l'erreur (BullMQ réessaie) au lieu de terminer le
+    // job sans vérification ; `factCheckScore` reste null tant qu'aucun essai ne passe.
+    throw err;
   }
 
   const score = computeFactCheckScore(verdicts);
@@ -291,11 +344,24 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
     const refutedSentences = claims
       .filter((_, i) => verdicts[i]?.status === "refuted")
       .map((c) => c.sentence);
-    const correctedHtml = await correctRefutedClaimsInPlace({
+    const correctedBrut = await correctRefutedClaimsInPlace({
       jobId: contentGenJobId,
       bodyHtml: translation.body,
       refutedSentences,
     });
+    // Offre « Journée IA » : un texte réécrit par le LLM qui en parle n'est jamais mis en
+    // ligne sans relecture ; l'article reste inchangé et signalé (branche « échec » ci-dessous).
+    // Porte qualité, chemin 6 (§ 11) : B01 et B03 sur le texte réécrit, sinon la réécriture est
+    // refusée (l'article reste inchangé). Drapeau CONTENT_PORTE_QUALITE éteint : inerte.
+    const correctedHtml =
+      correctedBrut &&
+      (exigeRelectureHumaine({ output: { bodyHtml: correctedBrut } }) ||
+        controlerTexteHorsArticle(
+          { contentType: "fact_check_rewrite", titre: "", corpsHtml: correctedBrut },
+          process.env,
+        ).refuse)
+        ? null
+        : correctedBrut;
     const listPath = article.isNews ? "/fr/actualites" : "/fr/blog";
     if (correctedHtml) {
       const correctedText = correctedHtml

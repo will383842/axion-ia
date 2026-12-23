@@ -19,16 +19,16 @@ import type { VilleCopy } from "./types";
 
 export const TOULOUSE_COPY: VilleCopy = {
   pitchFr:
-    "Toulouse regroupe 19 600 entreprises actives, capitale européenne de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA) et quatrième ville de France en termes d'emploi high-tech. Axion-IA y intervient sur site, des TPE locales aux ETI et grandes entreprises des pôles Aerospace Valley et Labège-Innopole.",
+    "Toulouse regroupe 19 600 entreprises actives, capitale européenne de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA) et quatrième ville de France en termes d'emploi high-tech. Axion-IA.com peut y intervenir sur site, des TPE locales aux PME des pôles Aerospace Valley et Labège-Innopole.",
   pitchEn:
-    "Toulouse hosts 19,600 active businesses, Europe's aerospace capital (Airbus, CNES, Thales Alenia Space, ONERA) and France's fourth city for high-tech employment. Axion-IA delivers on site, from local micro-businesses to mid-caps and large enterprises in the Aerospace Valley and Labège-Innopole hubs.",
+    "Toulouse hosts 19,600 active businesses, Europe's aerospace capital (Airbus, CNES, Thales Alenia Space, ONERA) and France's fourth city for high-tech employment. Axion-IA.com delivers on site, from local micro-businesses to SMEs in the Aerospace Valley and Labège-Innopole hubs.",
 
   seoHook: "aérospatial, deeptech & agro",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Toulouse : nous identifions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, calibrés pour les structures aérospatiales, IT et agroalimentaires toulousaines.",
-      en: "Operational AI audit in Toulouse: we identify what can be automated in your organisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Toulouse aerospace, IT and agri-food companies.",
+      fr: "Audit IA opérationnel à Toulouse : nous identifions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour les structures aérospatiales, IT et agroalimentaires toulousaines.",
+      en: "Operational AI audit in Toulouse: we identify what can be automated in your organisation and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Toulouse aerospace, IT and agri-food companies.",
     },
     interventions: {
       fr: "Interventions IA à Toulouse : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste, configurés pour leur métier — aéronautique sous-traitance Blagnac, IoT Labège, agro-industriel ou tech Toulouse centre.",
@@ -39,19 +39,19 @@ export const TOULOUSE_COPY: VilleCopy = {
       en: "AI implementation in Toulouse: we deploy AI into your existing tools (PLM, ERP, email, technical documentation) with contractually-costed ROI. Your teams stay in control, no dependency created.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Toulouse : accompagnement individuel pour dirigeants et ingénieurs de l'Aerospace Valley, cadres French Tech Toulouse et responsables des ETI toulousaines. Sessions sur site (Blagnac, Labège, Toulouse centre) ou à distance. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
-      en: "1-to-1 AI coaching in Toulouse: individual coaching for Aerospace Valley executives and engineers, French Tech Toulouse managers and Toulouse mid-cap leaders. On-site sessions (Blagnac, Labège, Toulouse centre) or remote. Price on request.",
+      fr: "Coaching IA 1-to-1 à Toulouse : accompagnement individuel pour dirigeants et ingénieurs de l'Aerospace Valley, cadres French Tech Toulouse et responsables des PME toulousaines. Sessions sur site (Blagnac, Labège, Toulouse centre) ou à distance. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+      en: "1-to-1 AI coaching in Toulouse: individual coaching for Aerospace Valley executives and engineers, French Tech Toulouse managers and Toulouse SME leaders. On-site sessions (Blagnac, Labège, Toulouse centre) or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour ETI aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour ETI aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toulouse (31) sur site dans la ville rose et le bassin toulousain (Blagnac, Colomiers, Labège, Tournefeuille). Nous accompagnons les TPE, PME, ETI et grandes entreprises toulousaines — acteurs de l'aérospatiale, du numérique, de l'agroalimentaire — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack (modèles, PLM aéronautique, intégrations IoT Valley) après notre mission — sans verrou éditeur ni dépendance contractuelle continue.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Toulouse (31) dans vos locaux, dans la ville rose et le bassin toulousain (Blagnac, Colomiers, Labège, Tournefeuille). Nous accompagnons les entreprises toulousaines — acteurs de l'aérospatiale, du numérique, de l'agroalimentaire — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Vos équipes restent maîtres de la stack (modèles, PLM aéronautique, intégrations IoT Valley) après notre mission — sans verrou éditeur ni dépendance contractuelle continue.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Toulouse (31) on site across the city and the greater Toulouse basin (Blagnac, Colomiers, Labège, Tournefeuille). We support Toulouse micro-businesses, SMEs, mid-caps and large enterprises — aerospace, digital, agri-food players — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Toulouse (31) at your premises across the city and the greater Toulouse basin (Blagnac, Colomiers, Labège, Tournefeuille). We support Toulouse micro-businesses and SMEs — aerospace, digital, agri-food players — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Aérospatiale & Défense",
@@ -75,7 +75,7 @@ export const TOULOUSE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE toulousaines aux divisions des grands groupes aérospatiaux du bassin.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Nous établissons un devis pour chaque audit : TPE toulousaines, PME de la filière aérospatiale, du numérique ou de l'agroalimentaire, associations et collectivités du bassin.",
         whyHere: [
           "Toulouse est la capitale européenne de l'aérospatiale : nos consultants connaissent les processus PLM, documentation technique et cycles de conformité qui caractérisent les acteurs de l'Aerospace Valley.",
           "Tissu numérique dense — French Tech Toulouse, IoT Valley à Labège, startups ESA BIC Sud France : nous auditons aussi bien les scale-ups IA émergentes que les sous-traitants Tier 1 et Tier 2 de la chaîne aéronautique.",
@@ -114,13 +114,13 @@ export const TOULOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, bureaux d'études, PME sous-traitantes ou agences IT toulousaines jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME du numérique (French Tech Toulouse), sous-traitants aéronautiques Tier 2/3, sociétés de services informatiques de quelques dizaines à 250 collaborateurs.",
           },
@@ -139,8 +139,8 @@ export const TOULOUSE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Toulouse ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Toulouse ?",
+            a: "Documentation technique d'un sous-traitant aéronautique, support client d'un éditeur, commandes d'un producteur agroalimentaire : l'audit prend plus ou moins de temps selon votre activité et le nombre de processus à étudier. Nous calons avec vous cette durée dès le brief de cadrage, avant de commencer, et vous la validez.",
           },
           {
             q: "Gérez-vous les contraintes de confidentialité de l'industrie aérospatiale ?",
@@ -148,7 +148,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre pour une PME aéronautique toulousaine ?",
-            a: "Sur les audits Stratégique PME aéronautiques, le ROI identifié à 12 mois porte principalement sur la documentation technique (génération de rapports, traçabilité), la gestion des non-conformités et la veille fournisseurs. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans l'aéronautique, l'audit regarde surtout la documentation technique (génération de rapports, traçabilité), la gestion des non-conformités et la veille fournisseurs. Le livrable dit quelles tâches automatiser dans votre entreprise, quel gain estimé attendre de chacune et dans quel ordre les traiter. Les chiffres viennent de votre activité, jamais d'une moyenne.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -167,7 +167,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, option infra locale pour données sensibles aérospatiales. Le plan d'action remis est portable — exécutable par tout intégrateur de l'Aerospace Valley ou par vos équipes en interne, sans contrat de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Toulouse micro-businesses to large aerospace group divisions in the greater basin.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your organisation and quantifies the 12-24 month return on investment. We draw up a quote for each audit: Toulouse micro-businesses, SMEs in aerospace, digital or agri-food, associations and local authorities in the greater basin.",
         whyHere: [
           "Toulouse is the European aerospace capital: our consultants understand PLM processes, technical documentation and compliance cycles specific to Aerospace Valley players.",
           "Dense digital fabric — French Tech Toulouse, IoT Valley at Labège, ESA BIC Sud France startups: we audit emerging AI scale-ups as well as Tier 1 and Tier 2 aerospace sub-contractors.",
@@ -206,13 +206,13 @@ export const TOULOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Toulouse freelancers, engineering offices, small sub-contractors or IT agencies up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for French Tech Toulouse digital SMEs, Tier 2/3 aerospace sub-contractors, IT services companies from a few dozen to 250 staff.",
           },
@@ -231,8 +231,8 @@ export const TOULOUSE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Toulouse?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Toulouse?",
+            a: "Technical documentation at an aerospace sub-contractor, customer support at a software publisher, orders at an agri-food producer: the audit takes more or less time depending on your activity and the number of processes to study. We agree on this duration with you at the framing brief, before starting.",
           },
           {
             q: "Do you handle aerospace industry confidentiality constraints?",
@@ -240,7 +240,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect for a Toulouse aerospace SME?",
-            a: "On aerospace SME Strategic audits, identified 12-month ROI mainly targets technical documentation (report generation, traceability), non-conformance management and supplier monitoring. The deliverable details exact figures for your case.",
+            a: "In aerospace, the audit looks mainly at technical documentation (report generation, traceability), non-conformance management and supplier monitoring. The deliverable says which tasks to automate in your company, what estimated gain to expect from each and in what order to handle them. The figures come from your activity, never from an average.",
           },
           {
             q: "How does the final read-out work?",
@@ -262,11 +262,11 @@ export const TOULOUSE_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Toulouse se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en bureau d'études aéronautique Blagnac, sur ligne d'assemblage, en laboratoire agro ou en bureau IoT Labège.",
+        hero: "Les interventions IA Axion-IA.com à Toulouse se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en bureau d'études aéronautique Blagnac, sur ligne d'assemblage, en laboratoire agro ou en bureau IoT Labège.",
         whyHere: [
-          "Toulouse est un pôle d'intervention prioritaire pour Axion-IA : industrie aérospatiale, numérique et agroalimentaire génèrent des besoins spécifiques que nos sessions adressent directement.",
+          "Toulouse est un pôle d'intervention prioritaire pour Axion-IA.com : industrie aérospatiale, numérique et agroalimentaire génèrent des besoins spécifiques que nos sessions adressent directement.",
           "Toute la métropole couverte en présentiel — Toulouse intra-muros, Blagnac (Airbus), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — ainsi que les sites industriels de banlieue.",
-          "Le format collectif (1 journée) est calibré pour les TPE et PME de quelques personnes à une centaine de collaborateurs.",
+          "Le format collectif (1 journée) est calibré pour les entreprises de quelques personnes à une centaine de collaborateurs.",
           "Le format Conférence convient aux grandes plénières (amphithéâtres ISAE-SUPAERO, TBS Education, auditoriums d'entreprise Aerospace Valley).",
           "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction ou les équipes managériales de l'industrie.",
           "Vocabulaire ajusté à votre secteur : documentation aérospatiale, gestion de projet agilité/cascade, analyse de données capteurs IoT, processus qualité, agro-logistique. Pas de session générique recyclée.",
@@ -326,7 +326,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Toulouse ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Toulouse ?",
             a: "Cela dépend du format choisi. Le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -347,16 +347,16 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur — aérospatial, numérique, agroalimentaire, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Toulouse come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
+        hero: "Axion-IA.com's AI sessions in Toulouse come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
         whyHere: [
-          "Toulouse is a priority engagement hub for Axion-IA: aerospace, digital and agri-food industries generate specific needs our sessions address directly.",
+          "Toulouse is a priority engagement hub for Axion-IA.com: aerospace, digital and agri-food industries generate specific needs our sessions address directly.",
           "The entire metro covered in person — Toulouse proper, Blagnac (Airbus), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — as well as suburban industrial sites.",
           "The one-day format is calibrated for structures from a few people to about a hundred staff.",
           "The Talk format suits large plenaries (ISAE-SUPAERO, TBS Education amphitheatres, Aerospace Valley company auditoriums).",
@@ -418,7 +418,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Toulouse take?",
+            q: "How long does an Axion-IA.com session in Toulouse take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -427,7 +427,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our aerospace or IoT sector?",
@@ -439,7 +439,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -449,9 +449,9 @@ export const TOULOUSE_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Toulouse met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Toulouse ou dans le bassin.",
+        hero: "L'implémentation IA Axion-IA.com à Toulouse met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Toulouse ou dans le bassin.",
         whyHere: [
-          "Toulouse concentre certaines de nos missions d'implémentation les plus techniques, notamment dans les domaines de la documentation aérospatiale, de l'analyse de données capteurs et de la gestion de conformité.",
+          "Toulouse concentre certaines des missions d'implémentation les plus techniques, notamment dans les domaines de la documentation aérospatiale, de l'analyse de données capteurs et de la gestion de conformité.",
           "Le kick-off se passe systématiquement en présentiel à Toulouse ou dans le bassin (Blagnac, Labège) dans vos locaux : alignement des équipes, accès aux données, validation des intégrations PLM/ERP/email.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou chef de programme.",
           "Recette finale toujours en présentiel à Toulouse : passation de pouvoir, formation des équipes, documentation runbook remise.",
@@ -503,24 +503,24 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pour grands groupes toulousains : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA sur plusieurs sites du bassin.",
+              "Programmes pour grands groupes toulousains : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com sur plusieurs sites du bassin.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Toulouse ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Toulouse ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions toulousaines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions toulousaines. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel chez nous ou chez tout intégrateur de l'écosystème Aerospace Valley / IoT Valley — vous restez libre du choix.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, option local pur pour données sensibles aérospatiales.",
           },
           {
@@ -536,7 +536,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent intégralement chez vous, transférables à tout intégrateur Aerospace Valley / IoT Valley ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Toulouse brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Toulouse or the greater basin.",
+        hero: "Axion-IA.com's AI implementation in Toulouse brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Toulouse or the greater basin.",
         whyHere: [
           "Toulouse hosts some of our most technically demanding implementation missions, particularly in aerospace documentation, sensor data analysis and compliance management.",
           "Kick-off always happens in person in Toulouse or the basin (Blagnac, Labège) at your offices: team alignment, data access, PLM/ERP/email integration validation.",
@@ -590,13 +590,13 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Programs for Toulouse large groups: cascaded use cases, centralised AI governance, dedicated Axion-IA team across multiple basin sites.",
+              "Programs for Toulouse large groups: cascaded use cases, centralised AI governance, dedicated Axion-IA.com team across multiple basin sites.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Toulouse take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Toulouse take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -607,7 +607,7 @@ export const TOULOUSE_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, pure local option for sensitive aerospace data.",
           },
           {
@@ -625,7 +625,7 @@ export const TOULOUSE_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Toulouse s'adresse aux dirigeants, ingénieurs et managers de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA), aux cadres des PME et ETI de l'Aerospace Valley, aux responsables des scale-ups French Tech Toulouse et aux dirigeants du tissu industriel toulousain. Pas de programme collectif : chaque séance part de vos vrais dossiers, vos vraies décisions, votre réalité métier. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Toulouse s'adresse aux dirigeants, ingénieurs et managers de l'aérospatiale (Airbus, CNES, Thales Alenia Space, ONERA), aux cadres des PME de l'Aerospace Valley, aux responsables des scale-ups French Tech Toulouse et aux dirigeants du tissu industriel toulousain. Pas de programme collectif : chaque séance part de vos vrais dossiers, vos vraies décisions, votre réalité métier. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
         whyHere: [
           "Toulouse concentre une densité exceptionnelle d'ingénieurs et de managers techniques dans l'aérospatiale (Airbus, CNES, Thales Alenia Space, ATR, ONERA) qui ont besoin d'intégrer l'IA dans leur pratique sans passer par une formation collective inadaptée à leur niveau.",
           "L'écosystème French Tech Toulouse et IoT Valley à Labège-Innopole génère des dirigeants de scale-ups et des fondateurs techniques pour qui une montée en compétence IA rapide et personnalisée est souvent plus pertinente qu'un programme de groupe.",
@@ -638,7 +638,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un premier échange (45 min à distance ou sur site à Toulouse) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (aérospatiale, IoT, agroalimentaire, services) et vos cas d'usage cibles. Pour les profils aérospatiaux, nous précisons en amont les contraintes de confidentialité applicables.",
+              "Un premier échange (à distance ou sur site à Toulouse) pour cartographier votre niveau IA actuel, vos objectifs prioritaires, votre secteur (aérospatiale, IoT, agroalimentaire, services) et vos cas d'usage cibles. Pour les profils aérospatiaux, nous précisons en amont les contraintes de confidentialité applicables.",
           },
           {
             step: "Séances sur mesure dans votre contexte",
@@ -684,13 +684,13 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Parcours grands comptes — sur devis",
             detail:
-              "Pour directeurs de divisions et cadres de direction des grands groupes toulousains (Airbus, Thales Alenia Space, Continental, CNES). Format confidentiel haut niveau, agenda adapté aux contraintes de direction opérationnelle. Frais en sus.",
+              "Pour directeurs de divisions et cadres de direction des grands groupes toulousains (Airbus, Thales Alenia Space, Continental, CNES). Format confidentiel haut niveau, agenda adapté aux contraintes de direction opérationnelle.",
           },
         ],
         faq: [
           {
-            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA à Toulouse ?",
-            a: "À tout dirigeant, ingénieur ou manager du bassin toulousain souhaitant monter en compétence IA de façon personnalisée : cadres aérospatiaux (Airbus, CNES, Thales, ATR), fondateurs French Tech Toulouse, responsables de PME sous-traitantes, directeurs d'ETI IT ou agro. Tout profil B2B est éligible, quel que soit le niveau de départ.",
+            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA.com à Toulouse ?",
+            a: "À tout dirigeant, ingénieur ou manager du bassin toulousain souhaitant monter en compétence IA de façon personnalisée : cadres aérospatiaux (Airbus, CNES, Thales, ATR), fondateurs French Tech Toulouse, responsables de PME sous-traitantes, directeurs de PME IT ou agro. Tout profil B2B est éligible, quel que soit le niveau de départ.",
           },
           {
             q: "Le coaching 1-to-1 est-il adapté aux contraintes de confidentialité aérospatiale (ITAR/EAR) ?",
@@ -710,20 +710,20 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Puis-je solliciter un coaching pour plusieurs membres de mon équipe dirigeante ?",
-            a: "Oui. Plusieurs séances individuelles coordonnées pour les membres d'un même CODIR ou équipe de direction (ETI Aerospace Valley, division Airbus) permettent d'aligner la vision IA au niveau managérial. Tarif dégressif à partir de 3 bénéficiaires, sur devis.",
+            a: "Oui. Plusieurs séances individuelles coordonnées pour les membres d'un même CODIR ou équipe de direction (PME Aerospace Valley, division Airbus) permettent d'aligner la vision IA au niveau managérial. Tarif dégressif à partir de 3 bénéficiaires, sur devis.",
           },
         ],
         guarantees:
           "Entretien de positionnement inclus sans engagement. Séances facturées au forfait, pas à l'heure — vous savez exactement ce que vous payez. Confidentialité stricte dès le démarrage, aucune référence publiée sans accord écrit — particulièrement strict pour les dirigeants Airbus, CNES et ONERA exposés à des contraintes ITAR ou défense. Les compétences acquises sont utilisables en autonomie totale, sans contrat récurrent ni licence à renouveler.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Toulouse is for executives, engineers and managers in aerospace (Airbus, CNES, Thales Alenia Space, ONERA), Aerospace Valley SMEs and mid-caps, French Tech Toulouse scale-up leaders and Toulouse industrial firms. No group programme: each session starts from your real files, your real decisions, your actual business reality. Price on request.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Toulouse is for executives, engineers and managers in aerospace (Airbus, CNES, Thales Alenia Space, ONERA), Aerospace Valley SMEs, French Tech Toulouse scale-up leaders and Toulouse industrial firms. No group programme: each session starts from your real files, your real decisions, your actual business reality. Price on request.",
         whyHere: [
           "Toulouse concentrates an exceptional density of aerospace engineers and technical managers (Airbus, CNES, Thales Alenia Space, ATR, ONERA) who need to integrate AI into their practice without going through group training unsuited to their level.",
           "The French Tech Toulouse and IoT Valley at Labège-Innopole ecosystem generates scale-up founders and technical leaders for whom fast, personalised AI upskilling is often more relevant than a group programme.",
           "ISAE-SUPAERO, ENAC, TBS Education, Toulouse INP train high-calibre profiles who, once in post, seek to deepen their AI practice autonomously — 1-to-1 coaching is the ideal format.",
           "Tier 1 and Tier 2 aerospace chain managers (Airbus, ATR sub-contractors) have specific ITAR/EAR and DPSD confidentiality constraints that we understand — sessions adapted for sensitive profiles.",
-          "Accessible across the Toulouse basin: Toulouse centre, Blagnac (Airbus, ATR), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — on-site or remote per your agenda.",
+          "Accessible across the Toulouse basin: Toulouse centre, Blagnac (Airbus, ATR), Colomiers, Labège-Innopole (IoT Valley), Tournefeuille, Muret — at your premises per your agenda.",
           "No group dynamics: you progress on your real technical and managerial questions, without adapting to a collective level that is not yours.",
         ],
         methodology: [
@@ -776,13 +776,13 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Large accounts programme — on quote",
             detail:
-              "For division directors and senior executives at Toulouse large groups (Airbus, Thales Alenia Space, Continental, CNES). Confidential senior format, schedule adapted to operational leadership constraints. Expenses billed separately.",
+              "For division directors and senior executives at Toulouse large groups (Airbus, Thales Alenia Space, Continental, CNES). Confidential senior format, schedule adapted to operational leadership constraints.",
           },
         ],
         faq: [
           {
-            q: "Who is Axion-IA's 1-to-1 AI coaching in Toulouse for?",
-            a: "For any executive, engineer or manager in the Toulouse basin wanting personalised AI upskilling: aerospace managers (Airbus, CNES, Thales, ATR), French Tech Toulouse founders, sub-contractor SME leaders, IT or agri mid-cap directors. Any B2B profile is eligible, regardless of starting level.",
+            q: "Who is Axion-IA.com's 1-to-1 AI coaching in Toulouse for?",
+            a: "For any executive, engineer or manager in the Toulouse basin wanting personalised AI upskilling: aerospace managers (Airbus, CNES, Thales, ATR), French Tech Toulouse founders, sub-contractor SME leaders, IT or agri SME directors. Any B2B profile is eligible, regardless of starting level.",
           },
           {
             q: "Is 1-to-1 coaching suited to aerospace confidentiality constraints (ITAR/EAR)?",
@@ -802,7 +802,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Can I request coaching for several members of my leadership team?",
-            a: "Yes. Several coordinated individual sessions for members of the same executive committee (Aerospace Valley mid-cap, Airbus division) align AI vision at managerial level. Decreasing rate from 3 beneficiaries onwards, on quote.",
+            a: "Yes. Several coordinated individual sessions for members of the same executive committee (Aerospace Valley SME, Airbus division) align AI vision at managerial level. Decreasing rate from 3 beneficiaries onwards, on quote.",
           },
         ],
         guarantees:
@@ -811,7 +811,7 @@ export const TOULOUSE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Toulouse des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulouse, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Toulouse des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulouse, itérations à distance.",
         whyHere: [
           "Projets web & SaaS toulousains : aérospatial & défense (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, scale-ups French Tech, services Labège-Innopole.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -868,7 +868,7 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -897,7 +897,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région toulousaine ou repris en interne.",
       },
       en: {
-        hero: "In Toulouse, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Toulouse kick-off, remote iterations.",
+        hero: "In Toulouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Toulouse kick-off, remote iterations.",
         whyHere: [
           "Toulouse web & SaaS projects: aerospace & defence (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, French Tech scale-ups, Labège-Innopole services.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -954,7 +954,7 @@ export const TOULOUSE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -988,11 +988,11 @@ export const TOULOUSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Toulouse ?",
-      a: "Quatre paliers tarifaires publics couvrent toutes les configurations toulousaines — Sur place pour les TPE de la ville rose ou bureaux d'études indépendants, Ciblé pour les PME sous-traitantes Aerospace Valley et services Toulouse centre, Stratégique PME pour les scale-ups French Tech Toulouse et acteurs agro-industriels, Stratégique ETI pour les opérateurs Aerospace Valley (Airbus, ATR, Thales) et grandes filiales Blagnac/Colomiers. La grille appliquée à Toulouse est strictement identique à celle de Paris ou Lyon — aucune pondération Occitanie.",
+      a: "Deux paliers tarifaires publics couvrent toutes les configurations toulousaines — audit ciblé (un service) pour les TPE de la ville rose ou bureaux d'études indépendants et les PME sous-traitantes Aerospace Valley et services Toulouse centre, audit stratégique (plusieurs services) pour les scale-ups French Tech Toulouse et acteurs agro-industriels et les opérateurs Aerospace Valley (Airbus, ATR, Thales) et grandes filiales Blagnac/Colomiers. La grille appliquée à Toulouse est strictement identique à celle de Paris ou Lyon — aucune pondération Occitanie.",
     },
     {
       q: "Avez-vous des références dans l'industrie aérospatiale toulousaine ?",
-      a: "Oui. Plusieurs de nos missions toulousaines concernent des acteurs de la chaîne aéronautique et du spatial — sous-traitants Tier 2, PME équipementières, startups IoT industriel. Les cas concrets sont consultables dans la rubrique dédiée, filtrables par secteur.",
+      a: "Oui. Plusieurs des missions toulousaines concernent des acteurs de la chaîne aéronautique et du spatial — sous-traitants Tier 2, PME équipementières, startups IoT industriel.",
     },
     {
       q: "Quels secteurs sont prioritaires à Toulouse ?",

@@ -10,13 +10,34 @@
 
 "use server";
 
+import { QUALITY_LOOP_DEFAUTS } from "@/server/content-gen/quality/reglages-boucle-defauts";
+import { ACTUALITES_MAX_PAR_SEMAINE_DEFAUT } from "@/server/content-gen/rss/utilite-dirigeant";
 import * as Sentry from "@sentry/nextjs";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ContentType } from "../../../../prisma/generated/client";
 import { requireAdmin } from "./_auth";
+import {
+  MESSAGE_VALEURS_INVALIDES,
+  messageReglage,
+  refusEditeur,
+  type ResultatAction,
+} from "./_roles";
 import { readContentGenConfig, writeContentGenConfig } from "./_settings";
+import {
+  BORNES,
+  BUDGET_JOUR_USD_DEFAUT,
+  CLE_BUDGET_JOUR_USD,
+  CLE_PLAFOND_GENERATION,
+  CLE_PLAFOND_PUBLICATION,
+  GENERATION_JOUR_DEFAUT,
+  appliqueBudget,
+  appliqueGeneration,
+  appliquePublication,
+  nombrePositif,
+} from "../../content-gen/plafonds-console";
+import { CLE_PLAFOND_SECURITE } from "../../content-gen/porte-qualite/plafond-securite";
 import { CONTENT_TYPES_ALL } from "./policies-constants";
 import {
   resolveIntentDistribution,
@@ -64,6 +85,8 @@ const ContentPoliciesSchema = z
     // 2026-06-14 — Cap journalier de news RSS (0-200). Le worker content-rss-fetch
     // n'enqueue plus au-delà de ce nombre de blog_from_rss par jour (UTC).
     rssMaxPerDay: z.number().int().min(0).max(200),
+    // R1 (2026-12-19) — actualités par semaine (7 jours glissants), 0 à 7, défaut 2. 0 = pause.
+    rssMaxPerWeek: z.number().int().min(0).max(7),
     // Fenêtre de fraîcheur (jours) : une news datée plus vieille est abandonnée
     // (jamais générée en news périmée). Sélection = la plus récente d'abord.
     rssMaxAgeDays: z.number().int().min(1).max(30),
@@ -72,6 +95,11 @@ const ContentPoliciesSchema = z
     // aux `blog_from_rss`. true = news auto-publiées tier_1 dès score ≥
     // rssAutoPublishMinScore ; false = news → review queue (modération humaine).
     newsAutoPublish: z.boolean(),
+    // C2 (2026-11) — autorisation de publier SANS relecture (retour arrière). Optionnelle :
+    // absent = non autorisé. Les deux interrupteurs ci-dessus n'agissent que si elle vaut true.
+    publicationSansRelectureAutorisee: z.boolean().optional(),
+    // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = allumée.
+    publicationAutoBlog: z.boolean().optional(),
   })
   .strict();
 const LlmsTxtSchema = z.string().max(50_000);
@@ -144,9 +172,12 @@ export async function getBatchSettings(): Promise<BatchSettings> {
   };
 }
 
-export async function updateBatchSettings(input: BatchSettings): Promise<void> {
+export async function updateBatchSettings(input: BatchSettings): Promise<ResultatAction> {
   const session = await requireAdmin();
-  BatchSettingsSchema.parse(input);
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  if (!BatchSettingsSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.workersConcurrency < 1 || input.workersConcurrency > 20)
       throw new Error("concurrency_range");
@@ -163,8 +194,11 @@ export async function updateBatchSettings(input: BatchSettings): Promise<void> {
 
     await writeContentGenConfig("batches", input, session.userId, "Réglages batches & workers");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/batches`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateBatchSettings" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -179,10 +213,13 @@ export async function getMaxPublishPerDay(): Promise<number> {
   return readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 30);
 }
 
-export async function updateMaxPublishPerDay(value: number): Promise<void> {
+export async function updateMaxPublishPerDay(value: number): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
-  MaxPublishPerDaySchema.parse(value);
+  if (!MaxPublishPerDaySchema.safeParse(value).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (!Number.isInteger(value) || value < 1 || value > 1000) {
       throw new Error("max_publish_range");
@@ -194,8 +231,137 @@ export async function updateMaxPublishPerDay(value: number): Promise<void> {
       `Cap articles/jour mis à jour : ${value}`,
     );
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/batches`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateMaxPublishPerDay" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
+    throw e;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Volume et budget du jour (écran /settings/policies) — sans variable d'environnement
+// ────────────────────────────────────────────────────────────────────
+
+export interface LigneVolumeBudget {
+  /** Valeur saisie en console ; `null` = rien de saisi (repli habituel). */
+  readonly saisie: number | null;
+  /** Valeur réellement appliquée ; `null` = montée en charge automatique (publication). */
+  readonly appliquee: number | null;
+  /** Qui bride, en français. */
+  readonly brideur: string;
+}
+
+export interface VolumeBudget {
+  readonly generation: LigneVolumeBudget;
+  readonly publication: LigneVolumeBudget;
+  readonly budgetUsd: LigneVolumeBudget;
+  readonly valeurDefaut: { readonly generation: number; readonly budgetUsd: number };
+}
+
+export async function getVolumeBudget(): Promise<VolumeBudget> {
+  await requireAdmin();
+  const [gen, pub, bud, porte, politiques] = await Promise.all([
+    readContentGenConfig<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_PUBLICATION, null),
+    readContentGenConfig<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_SECURITE, null),
+    readContentGenConfig<Partial<ContentPolicies>>("policies", {}),
+  ]);
+  const entrees = {
+    genereBase: gen,
+    publieBase: pub,
+    budgetBase: bud,
+    porteBase: porte,
+    politiques,
+    env: process.env,
+  };
+  const genSaisie = nombrePositif(
+    typeof gen === "object" && gen !== null ? (gen as { maxPerDay?: unknown }).maxPerDay : gen,
+  );
+  const ligne = (
+    saisie: number | null,
+    r: { valeur: number | null; brideur: string },
+  ): LigneVolumeBudget => ({ saisie, appliquee: r.valeur, brideur: r.brideur });
+  return {
+    generation: ligne(genSaisie, appliqueGeneration(entrees)),
+    publication: ligne(nombrePositif(pub), appliquePublication(entrees)),
+    budgetUsd: ligne(nombrePositif(bud), appliqueBudget(entrees)),
+    valeurDefaut: { generation: GENERATION_JOUR_DEFAUT, budgetUsd: BUDGET_JOUR_USD_DEFAUT },
+  };
+}
+
+/** `null` = champ vide (on revient au repli) ; `undefined` = ne pas toucher. */
+export interface SaisieVolumeBudget {
+  readonly generation: number | null;
+  readonly publication: number | null;
+  readonly budgetUsd: number | null;
+}
+
+const entierBorne = (b: { min: number; max: number }) =>
+  z.number().int().min(b.min).max(b.max).nullable();
+const SaisieVolumeBudgetSchema = z
+  .object({
+    generation: entierBorne(BORNES.generation),
+    publication: entierBorne(BORNES.publication),
+    budgetUsd: z.number().min(BORNES.budgetUsd.min).max(BORNES.budgetUsd.max).nullable(),
+  })
+  .strict();
+
+export async function updateVolumeBudget(input: SaisieVolumeBudget): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  const parse = SaisieVolumeBudgetSchema.safeParse(input);
+  if (!parse.success) {
+    return {
+      ok: false,
+      message:
+        "Valeurs invalides : articles et publications par jour = entier de 1 à 1000 ; budget = de 1 à 1000 $ ; laissez vide pour revenir au réglage habituel.",
+    };
+  }
+  try {
+    const avant = await getVolumeBudget();
+    // On n'écrit que ce qui change : rien de saisi = aucune ligne créée, aucun comportement modifié.
+    // « Vider » écrit 0, que chaque lecteur traite déjà comme « non réglé ».
+    const v = parse.data;
+    if ((v.generation ?? null) !== avant.generation.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_GENERATION,
+        { maxPerDay: v.generation ?? 0 },
+        session.userId,
+        v.generation === null
+          ? "Articles générés par jour : retour au réglage habituel"
+          : `Articles générés par jour : ${v.generation}`,
+      );
+    }
+    if ((v.publication ?? null) !== avant.publication.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_PUBLICATION,
+        v.publication ?? 0,
+        session.userId,
+        v.publication === null
+          ? "Publications par jour : retour au réglage habituel"
+          : `Publications par jour : ${v.publication}`,
+      );
+    }
+    if ((v.budgetUsd ?? null) !== avant.budgetUsd.saisie) {
+      await writeContentGenConfig(
+        CLE_BUDGET_JOUR_USD,
+        v.budgetUsd ?? 0,
+        session.userId,
+        v.budgetUsd === null
+          ? "Budget du générateur par jour : retour au réglage habituel"
+          : `Budget du générateur par jour : ${v.budgetUsd} $`,
+      );
+    }
+    revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
+    return { ok: true };
+  } catch (e) {
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "updateVolumeBudget" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -215,6 +381,8 @@ export interface ContentPolicies {
   readonly factoryAutoPromoteTier1MinScore: number;
   /** Cap journalier de news RSS générées (jobs blog_from_rss / jour, UTC). */
   readonly rssMaxPerDay: number;
+  /** Actualités RSS max sur 7 jours glissants (0 à 7, défaut 2 ; 0 = pause). Au plus 1 par jour. */
+  readonly rssMaxPerWeek: number;
   /** Fenêtre de fraîcheur news RSS (jours) : au-delà, la news est abandonnée. */
   readonly rssMaxAgeDays: number;
   /**
@@ -225,6 +393,14 @@ export interface ContentPolicies {
    * plus les news).
    */
   readonly newsAutoPublish: boolean;
+  /**
+   * C2 (2026-11, « arrêter la publication faible ») — retour arrière. Sans `true`, aucun
+   * contenu généré ne se publie sans relecture humaine, même si les deux interrupteurs
+   * d'auto-publication sont cochés (config enregistrée avant C2). Défaut : false.
+   */
+  readonly publicationSansRelectureAutorisee?: boolean;
+  /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = allumée, `false` la coupe. */
+  readonly publicationAutoBlog?: boolean;
 }
 
 const POLICIES_DEFAULTS: ContentPolicies = {
@@ -232,8 +408,10 @@ const POLICIES_DEFAULTS: ContentPolicies = {
   plagiarismJaccardInternal: 0.3,
   plagiarismJaccardRss: 0.1,
   tier3RetentionDays: 90,
-  // 2026-06-14 (décision Will) — full auto + tout indexable par défaut.
-  factoryAutoPublishAllBlogTypes: true,
+  // C2 (2026-11, décision Will : qualité avant volume) — plus d'auto-publication par défaut.
+  // Les deux interrupteurs passent à faux ; `publicationSansRelectureAutorisee` (absent = faux)
+  // couvre aussi les configs déjà enregistrées avec « true ». Retour arrière : console.
+  factoryAutoPublishAllBlogTypes: false,
   factoryAutoPromoteTier1MinScore: 0,
   // 2026-06-14 — Cap news RSS/jour + fenêtre fraîcheur (défaut 3 j).
   // 2026-07-04 (Will) — défaut abaissé 20 → 5 : le volume de news RSS/jour visé est
@@ -241,10 +419,12 @@ const POLICIES_DEFAULTS: ContentPolicies = {
   // persistée ; la valeur effective en prod est celle stockée (réglable dans la page
   // admin « Actualités / News RSS » /content-gen/news, champ « max/jour »).
   rssMaxPerDay: 5,
+  rssMaxPerWeek: ACTUALITES_MAX_PAR_SEMAINE_DEFAUT,
   rssMaxAgeDays: 3,
   // 2026-07-01 — Auto-publication des news activée par défaut (aligné sur la
   // stratégie « veille IA → Google News »). Réversible depuis la page Actualités.
-  newsAutoPublish: true,
+  newsAutoPublish: false,
+  publicationSansRelectureAutorisee: false,
 };
 
 export async function getPolicies(): Promise<ContentPolicies> {
@@ -258,10 +438,13 @@ export async function getPolicies(): Promise<ContentPolicies> {
   return { ...POLICIES_DEFAULTS, ...stored };
 }
 
-export async function updatePolicies(input: ContentPolicies): Promise<void> {
+export async function updatePolicies(input: ContentPolicies): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  ContentPoliciesSchema.parse(input);
+  if (!ContentPoliciesSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.rssAutoPublishMinScore < 0 || input.rssAutoPublishMinScore > 100)
       throw new Error("score_range");
@@ -273,8 +456,11 @@ export async function updatePolicies(input: ContentPolicies): Promise<void> {
       throw new Error("retention_range");
     await writeContentGenConfig("policies", input, session.userId, "Policies content-gen");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updatePolicies" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -283,9 +469,9 @@ export async function updatePolicies(input: ContentPolicies): Promise<void> {
 // /settings/llms-txt
 // ────────────────────────────────────────────────────────────────────
 
-const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
+const LLMS_TXT_DEFAULT = `# Axion-IA.com, start-up française de l'IA en entreprise
 
-> Cabinet IA opérationnel français pour TPE, PME, ETI et grands comptes.
+> Start-up française de l'IA en entreprise, pour les TPE et les PME.
 > Auteur principal : Manon (IA disclosed, doctrine éditoriale v2.1).
 > Périmètre : audit IA, intervention, implémentation, conseil stratégique.
 
@@ -297,6 +483,10 @@ const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
 - /fr/methodologie — méthodologie 5 étapes
 `;
 
+/**
+ * @deprecated Texte jamais servi publiquement ; l'écran est en lecture seule depuis le 04/12/2026.
+ * La clé « llms_txt » reste en base (aucune donnée supprimée).
+ */
 export async function getLlmsTxt(): Promise<string> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
   // La route publique /llms.txt ne passe pas par ici (vérifié par grep : seuls
@@ -305,17 +495,28 @@ export async function getLlmsTxt(): Promise<string> {
   return readContentGenConfig<string>("llms_txt", LLMS_TXT_DEFAULT);
 }
 
-export async function updateLlmsTxt(content: string): Promise<void> {
+/**
+ * @deprecated Texte jamais servi publiquement ; l'écran est en lecture seule depuis le 04/12/2026.
+ * Plus aucun appelant : conservée sans suppression de données.
+ */
+export async function updateLlmsTxt(content: string): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
-  LlmsTxtSchema.parse(content);
-  if (content.length > 50_000) throw new Error("llms_txt_too_long");
+  if (!LlmsTxtSchema.safeParse(content).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
+  if (content.length > 50_000)
+    return { ok: false, message: messageReglage(new Error("llms_txt_too_long"))! };
   try {
     await writeContentGenConfig("llms_txt", content, session.userId, "llms.txt édité admin");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/llms-txt`);
     revalidatePath("/llms.txt");
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateLlmsTxt" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -332,13 +533,8 @@ export interface QualityLoopSettings {
   readonly monthlyBudgetCapUsd: number;
 }
 
-const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = {
-  enabled: true,
-  minScoreThreshold: 60, // D-P5-2 Sprint P5 follow-up : 60/100 conforme décision Will
-  targetScore: 80,
-  maxAttemptsAuto: 2,
-  monthlyBudgetCapUsd: 100,
-};
+// Défauts PARTAGÉS avec le worker de boucle et les actions de relecture (75/85).
+const QUALITY_LOOP_DEFAULTS: QualityLoopSettings = QUALITY_LOOP_DEFAUTS;
 
 export async function getQualityLoop(): Promise<QualityLoopSettings> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
@@ -346,10 +542,13 @@ export async function getQualityLoop(): Promise<QualityLoopSettings> {
   return readContentGenConfig<QualityLoopSettings>("quality_loop", QUALITY_LOOP_DEFAULTS);
 }
 
-export async function updateQualityLoop(input: QualityLoopSettings): Promise<void> {
+export async function updateQualityLoop(input: QualityLoopSettings): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  QualityLoopSettingsSchema.parse(input);
+  if (!QualityLoopSettingsSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.minScoreThreshold < 0 || input.minScoreThreshold > 100)
       throw new Error("min_score_range");
@@ -362,8 +561,11 @@ export async function updateQualityLoop(input: QualityLoopSettings): Promise<voi
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/quality-loop`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateQualityLoop" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -390,10 +592,13 @@ export async function getQaPolicies(): Promise<QaPolicies> {
   return readContentGenConfig<QaPolicies>("qa_policies", QA_DEFAULTS);
 }
 
-export async function updateQaPolicies(input: QaPolicies): Promise<void> {
+export async function updateQaPolicies(input: QaPolicies): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  QaPoliciesSchema.parse(input);
+  if (!QaPoliciesSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.minWordsPerAnswer < 10 || input.minWordsPerAnswer > 500)
       throw new Error("min_words_range");
@@ -402,8 +607,11 @@ export async function updateQaPolicies(input: QaPolicies): Promise<void> {
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/qa-policies`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateQaPolicies" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -452,10 +660,13 @@ export async function getSearchIntentDistribution(): Promise<SearchIntentDistrib
 
 export async function updateSearchIntentDistribution(
   input: SearchIntentDistribution,
-): Promise<void> {
+): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant check somme=100.
-  SearchIntentDistributionSchema.parse(input);
+  if (!SearchIntentDistributionSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     const sum =
       input.informational +
@@ -473,10 +684,13 @@ export async function updateSearchIntentDistribution(
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/search-intent-distribution`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, {
       tags: { area: "content-gen", action: "updateSearchIntentDistribution" },
     });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }

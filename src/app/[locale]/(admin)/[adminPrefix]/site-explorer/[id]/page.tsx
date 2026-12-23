@@ -1,6 +1,7 @@
 // Site Explorer — Détail route — Sprint Site Explorer Admin 2026-05-22.
 
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { redirect, notFound } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Circle, TriangleAlert, XCircle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -236,13 +237,14 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
               }
             />
             <Row
-              label="Trafic GSC (28j)"
+              label="Clics et affichages"
               value={
-                route.gscImpressions === null
-                  ? "—"
-                  : `${route.gscClicks ?? 0} clics · ${route.gscImpressions} impressions${
-                      route.gscPosition != null ? ` · pos. ${route.gscPosition.toFixed(1)}` : ""
-                    }`
+                <a
+                  href={adminPath("fr", "content-gen/pilotage?onglet=google")}
+                  className="underline"
+                >
+                  voir dans l&apos;onglet Google
+                </a>
               }
             />
             <Row
@@ -393,7 +395,7 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
 
 // ─── Composants auxiliaires ────────────────────────────────────────────────────
 
-function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Row({ label, value, mono }: { label: string; value: ReactNode; mono?: boolean }) {
   return (
     <div className="flex gap-2">
       <dt className="w-32 shrink-0 text-[color:var(--color-admin-fg-muted)]">{label}</dt>

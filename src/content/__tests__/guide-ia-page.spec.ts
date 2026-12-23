@@ -49,9 +49,10 @@ describe("ordres de marque, sur tous les textes de la page", () => {
     });
   }
 
-  it("fr : l'appel est de 45 minutes, en visio, gratuit et sans engagement", () => {
+  it("fr : le premier échange est en visio, gratuit et sans engagement, sans durée annoncée", () => {
     const { appel } = textesPageGuide("fr").suite;
-    expect(appel.texte).toContain("45 minutes");
+    expect(appel.texte).not.toMatch(/\d+\s*(minutes|min)\b|Diagnostic IA/);
+    expect(appel.texte).toContain("premier échange");
     expect(appel.texte).toContain("en visio");
     // B5 (Will, 28/09) : « Discutons » en Google Meet seulement.
     expect(appel.texte).not.toContain("téléphone");
@@ -178,7 +179,7 @@ describe("un seul nom pour le guide", () => {
   it("pied de page et llms.txt disent « Guide IA entreprise »", () => {
     expect(NOM_GUIDE.fr).toBe("Guide IA entreprise");
     expect(lire("src/components/nav/Footer.tsx")).toContain('"Guide IA entreprise"');
-    expect(lire("src/app/llms.txt/route.ts")).toContain("[Guide IA entreprise 2026]");
+    expect(lire("src/app/_llms/llms-txt-court.ts")).toContain("[Guide IA entreprise 2026]");
     for (const f of ["src/components/nav/Footer.tsx", "src/components/nav/Header.tsx"]) {
       expect(lire(f)).not.toMatch(/Guide IA opérationnelle|Guide de l'IA/);
     }

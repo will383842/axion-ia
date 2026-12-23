@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 266" width="520" height="266" role="img" aria-labelledby="t d">
+<title id="t">Schéma : trois tâches préparées par l’IA, à valider par vous</title>
+<desc id="d">Une liste de trois tâches (e-mails triés, appels d’offres repérés, chiffres à jour), chacune marquée « À valider ».</desc>
+<style>text{font-family:Manrope,"Segoe UI",system-ui,sans-serif}</style>
+<rect x="1" y="1" width="518" height="264" rx="28" fill="#fff" stroke="#e6dcc4" stroke-width="2"/>
+<text x="26" y="46" font-size="22" font-weight="800" fill="#1a1815">L’IA prépare</text>
+<text x="494" y="46" font-size="15" font-weight="700" fill="#5a4f44" text-anchor="end">Illustration</text>
+<g font-size="16" font-weight="700" fill="#1a1815">
+<g transform="translate(22 66)"><rect width="476" height="52" rx="16" fill="#faf8f3" stroke="#e5ddc8"/><circle cx="30" cy="26" r="19" fill="#f5e3d8"/><path d="M20 19h20v14H20zM20 19l10 8 10-8" fill="none" stroke="#b23f16" stroke-width="2.2" stroke-linejoin="round"/><text x="62" y="32">Vos e-mails, triés</text><rect x="368" y="12" width="94" height="28" rx="14" fill="#f5e3d8"/><text x="415" y="32" font-size="15" font-weight="800" fill="#b23f16" text-anchor="middle">À valider</text></g>
+<g transform="translate(22 128)"><rect width="476" height="52" rx="16" fill="#faf8f3" stroke="#e5ddc8"/><circle cx="30" cy="26" r="19" fill="#f5e3d8"/><circle cx="28" cy="24" r="6.5" fill="none" stroke="#b23f16" stroke-width="2.2"/><path d="M33 29l6 6" stroke="#b23f16" stroke-width="2.4" stroke-linecap="round"/><text x="62" y="32">Les appels d’offres repérés</text><rect x="368" y="12" width="94" height="28" rx="14" fill="#f5e3d8"/><text x="415" y="32" font-size="15" font-weight="800" fill="#b23f16" text-anchor="middle">À valider</text></g>
+<g transform="translate(22 190)"><rect width="476" height="52" rx="16" fill="#faf8f3" stroke="#e5ddc8"/><circle cx="30" cy="26" r="19" fill="#f5e3d8"/><path d="M20 18v16h20" fill="none" stroke="#b23f16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 29l5-6 4 3 6-8" fill="none" stroke="#b23f16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="32">Vos chiffres, à jour</text><rect x="368" y="12" width="94" height="28" rx="14" fill="#f5e3d8"/><text x="415" y="32" font-size="15" font-weight="800" fill="#b23f16" text-anchor="middle">À valider</text></g>
+</g>
+</svg>

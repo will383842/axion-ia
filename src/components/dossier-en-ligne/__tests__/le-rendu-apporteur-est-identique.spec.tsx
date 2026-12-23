@@ -3,7 +3,12 @@
 // les rendus de référence ont été figés sur `main` avant l'extraction.
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+// `useParams` vide : hors d'un espace personnel, la coquille ne rend pas le lien « Besoin
+// d'aide ? » — le rendu de référence reste donc identique (le lien a son test : `aide.spec.tsx`).
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+  useParams: () => ({}),
+}));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/actions", () => ({ deposerPieceAction: vi.fn() }));
 vi.mock("@/app/apporteur/dossier/retrouver/actions", () => ({ demanderLienEspace: vi.fn() }));
 
@@ -25,8 +30,27 @@ function rendusALaDateDesReferences() {
   }
 }
 
+// Le bloc des liens légaux de l'espace (ajouté après les références) : présent une fois sur la coquille
+// AVEC titre, absent ailleurs ; retiré avant la comparaison pour que tout le RESTE reste comparé octet
+// pour octet. Son contenu est verrouillé par `_communs/__tests__/liens-legaux-sans-fuite.spec.tsx`.
+const BLOC_LIENS_LEGAUX = /<div data-liens-legaux=""[^>]*>.*?<\/a><\/div>/gs;
+const AVEC_LIENS_LEGAUX = new Set(["coquilleAvecTitre"]);
+
+function sansLiensLegaux(cas: string, html: string): string {
+  const attendus = AVEC_LIENS_LEGAUX.has(cas) ? 1 : 0;
+  const trouves = html.match(BLOC_LIENS_LEGAUX) ?? [];
+  if (trouves.length !== attendus)
+    throw new Error(`${cas} : ${trouves.length} bloc(s) de liens légaux, ${attendus} attendu(s)`);
+  return html.replace(BLOC_LIENS_LEGAUX, "");
+}
+
 describe("rendu apporteur identique, octet pour octet", () => {
-  const actuels = rendusALaDateDesReferences();
+  const actuels = Object.fromEntries(
+    Object.entries(rendusALaDateDesReferences()).map(([cas, html]) => [
+      cas,
+      sansLiensLegaux(cas, html),
+    ]),
+  );
   it("les mêmes cas sont figés", () => {
     expect(Object.keys(actuels).sort()).toEqual(Object.keys(REFERENCE).sort());
   });

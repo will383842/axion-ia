@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ACHICOURT_COPY: VilleCopy = {
   pitchFr:
-    "Achicourt (62), commune de l'agglomération d'Arras dans le Pas-de-Calais, accueille TPE artisanales, PME de services, professions libérales et zones commerciales péri-urbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'Arrageois.",
+    "Achicourt (62), commune de l'agglomération d'Arras dans le Pas-de-Calais, accueille TPE artisanales, PME de services, professions libérales et zones commerciales péri-urbaines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'Arrageois.",
   pitchEn:
-    "Achicourt (62), commune de l'agglomération d'Arras dans le Pas-de-Calais, accueille TPE artisanales, PME de services, professions libérales et zones commerciales péri-urbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'Arrageois.",
+    "Achicourt (62), commune de l'agglomération d'Arras dans le Pas-de-Calais, accueille TPE artisanales, PME de services, professions libérales et zones commerciales péri-urbaines. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'Arrageois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achicourt (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales de l'agglomération arrageoise. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achicourt (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales de l'agglomération arrageoise. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achicourt (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales de l'agglomération arrageoise. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achicourt (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales de l'agglomération arrageoise. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Achicourt est une commune résidentielle et commerciale de l'agglomération d'Arras, préfecture du Pas-de-Calais. Zones commerciales péri-urbaines, TPE artisanales, PME de services, professions libérales et activités tertiaires. Bénéficie du dynamisme administratif et universitaire d'Arras.",
@@ -48,12 +48,12 @@ export const ACHICOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Achicourt et dans l'Arrageois ?",
-      a: "Oui, Axion-IA intervient à Achicourt et dans toute l'agglomération arrageoise (Arras, Beaurains, Saint-Nicolas, Dainville). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Achicourt et dans l'Arrageois ?",
+      a: "Oui, Axion-IA.com intervient à Achicourt et dans toute l'agglomération arrageoise (Arras, Beaurains, Saint-Nicolas, Dainville). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Tarifs audit IA à Achicourt  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME arrageoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME arrageoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les PME de services à Achicourt ?",
@@ -65,7 +65,7 @@ export const ACHICOURT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Achicourt ?",
-      a: "Intervention sous 5 jours ouvrés. Gare d'Arras (TGV 50 min Paris), Lille à 45 min A1. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
     },
   ],
 };

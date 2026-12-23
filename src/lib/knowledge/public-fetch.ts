@@ -16,7 +16,10 @@
  * directement.
  */
 
+import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansSourceInterne } from "./sans-source-interne";
 import type { Prisma } from "../../../prisma/generated/client";
 
 const FR_LOCALE = "fr" as const;
@@ -81,7 +84,7 @@ export async function fetchPublicKbList(
         return {
           slug: t.slug,
           title: t.title,
-          excerpt: t.excerpt,
+          excerpt: t.excerpt === null ? null : sansDocumentsInternes(t.excerpt),
           type: String(row.type),
           publishedAt: row.publishedAt,
           readingTime: t.readingTime,
@@ -127,7 +130,8 @@ interface PublicKbDetail {
 
 /**
  * Fetch detail KB par slug FR. Renvoie `null` si introuvable OU si l'entry
- * ne respecte pas le triple filtre public (drafts, team, etc).
+ * ne respecte pas le triple filtre public (drafts, team, etc). Lève
+ * `LectureBaseIndisponibleError` si la base est en panne (jamais `null`).
  */
 export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetail | null> {
   const now = new Date();
@@ -158,8 +162,10 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
     return {
       slug: translation.slug,
       title: translation.title,
-      excerpt: translation.excerpt,
-      body: translation.body,
+      // Le chiffre-clé affiche la source lue dans le résumé : même filtre que le corps.
+      excerpt: translation.excerpt === null ? null : sansDocumentsInternes(translation.excerpt),
+      // F119 : pas de source interne affichée (ni dans Sources, ni dans le JSON-LD, ni en markdown).
+      body: sansDocumentsInternes(sansSourceInterne(translation.body)),
       type: String(translation.entry.type),
       publishedAt: translation.entry.publishedAt,
       updatedAt: translation.updatedAt,
@@ -168,7 +174,10 @@ export async function fetchPublicKbBySlug(slugFr: string): Promise<PublicKbDetai
       metaTitle: translation.metaTitle,
       metaDescription: translation.metaDescription,
     };
-  } catch {
-    return null;
+  } catch (err) {
+    // Panne ≠ absent : un `null` ici deviendrait un 404 + noindex mis en cache.
+    // On lève, la page rend un 5xx non caché et l'ISR garde la dernière bonne version.
+    console.error("[kb] lecture indisponible", slugFr, err);
+    throw new LectureBaseIndisponibleError("kb", err);
   }
 }

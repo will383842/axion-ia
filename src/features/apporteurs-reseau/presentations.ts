@@ -20,12 +20,33 @@
 
 import "server-only";
 
+import { emettreSansContexte } from "@/lib/observability/emettre-sans-contexte";
+import { assurerCodeReservation } from "./code-reservation-base";
+import { lienReservationActif } from "./interrupteur-lien-reservation";
+import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
+import {
+  avecRelanceSerialisation,
+  ConflitSerialisationError,
+  MESSAGE_CONFLIT_SERIALISATION,
+  OPTIONS_SERIALIZABLE,
+} from "./serialisation";
+
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import type { StatutPresentation } from "../../../prisma/generated/client";
+import { recouperApporteur } from "@/server/equipe/demandes/recoupement-apporteur";
+import type { Prisma, StatutPresentation } from "../../../prisma/generated/client";
+import {
+  apresDateCroissante,
+  apresDateDecroissante,
+  cleDecroissante,
+  demanderPageConsole,
+  secretCurseurConsole,
+} from "@/lib/admin/curseur-console";
+import { construirePage, type PageCurseur, type RequetePage } from "@/lib/admin/liste-curseur";
 
 import { lireEtablissementParSiret } from "./annuaire";
+import { constaterRegistre, enregistrerConstat, type EtatRegistre } from "./registre-presentation";
 import {
   enregistrerEtablissement,
   lireEtablissements,
@@ -34,138 +55,125 @@ import {
   siretValide,
   type Etablissement,
 } from "./etablissement-presentation";
-import {
-  apercu,
-  avecTexteLibre,
-  envoyer,
-  type ApercuRendu,
-  type EnvoiApporteur,
-  type GabaritApporteur,
-  type ResultatEnvoi,
-} from "./envois";
+import { apercu, type ApercuRendu } from "./apercu-envoi";
+import { signalerErreurReseau } from "./signaler";
+import { envoyer } from "./envois";
 import { idsPriseDeContactRebondie } from "./rebonds";
-import { ajouterMois, finDeProtection } from "./regles";
+import {
+  contactPosterieurAuTerme,
+  jourParis,
+  presentationOccupe,
+  termeLePlusTardif,
+  termePourNouveauContact,
+  versReservationProvisoire,
+} from "./regle-attribution";
+import { finDeProtection } from "./regles";
+import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
+import { finReservation, optionsFenetre, regleDe, type FenetrePage } from "./regle-attribution";
+import {
+  enregistrerReservation,
+  lireReservations,
+  suitLaRegleRendezVous,
+  tableAbsente,
+} from "./reservation-presentation";
+import {
+  type CoordonneesPresentation,
+  type OrigineAdresse,
+  enregistrerCoordonnees,
+  lireCoordonnees,
+} from "./coordonnees-presentation";
+import {
+  type AdresseDecoupee,
+  composerAdresse,
+  decouperAdresseRegistre,
+} from "./declaration-champs";
+import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
+import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import {
+  apresClotureAutreDeclaration,
+  ClotureAppelPerdue,
+  cloreDemandesPourAutreDeclaration,
+  MESSAGE_CLOTURE_PERDUE,
+  estDuTitulaire,
+  lireDemandesAppelOuvertes,
+  MESSAGE_DEMANDE_EN_COURS,
+} from "./cloture-autre-declaration";
+import {
+  perimetreOccupeParPresentation,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
+
+// Déplacés dans `reponse-presentation.ts` (module sans `server-only`, atteint par le worker).
+export {
+  appliquerReponse,
+  ATTENTE_PAYLOAD,
+  chargerDonneesEnvoi,
+  construireEnvoisReponse,
+  dateGabarit,
+  dateLongue,
+  dejaAttribueeAUnAutre,
+  existeDeclarationPlusAncienne,
+  MESSAGE_DECLARATION_PLUS_ANCIENNE,
+  MESSAGE_DEJA_ATTRIBUEE,
+  MESSAGE_EN_REPOS,
+  MESSAGE_FENETRE_PREMIER_RANG,
+  MESSAGE_PRISE_EN_CHARGE_SOCIETE,
+  refusBienRecu,
+} from "./reponse-presentation";
+export type { Civilite, OptionsReponse } from "./reponse-presentation";
+import {
+  ATTENTE_PAYLOAD,
+  chargerDonneesEnvoi,
+  construireEnvoisReponse,
+  refusBienRecu,
+  type OptionsReponse,
+} from "./reponse-presentation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
-export type Signalement =
-  | {
-      type: "deja_presentee";
-      apporteur: string;
-      statut: "reservee" | "confirmee";
-      jusquAu: Date | null;
-    }
-  | { type: "facture_recente"; nombre: number }
-  | { type: "devis_recent"; nombre: number }
-  | { type: "devis_signe_non_facture"; nombre: number };
+export {
+  devisSigneNonFacture,
+  lireSignalements,
+  nomComplet,
+  signalementDejaConnue,
+} from "./signalements-presentation";
+export type { Signalement } from "./signalements-presentation";
+import { nomComplet, type Signalement } from "./signalements-presentation";
 
-/** Un devis signé est-il entièrement facturé ? (factures hors avoirs, brouillons et annulées) */
-export function devisSigneNonFacture(d: {
-  montantTotalHtCents: number;
-  facturesHtCents: readonly number[];
-}): boolean {
-  const facture = d.facturesHtCents.reduce((s, x) => s + x, 0);
-  return facture < d.montantTotalHtCents;
+// `presentationOccupe` vit dans `regle-attribution.ts` (module pur, atteint par le worker) ; ré-exporté ici.
+export { presentationOccupe };
+
+/** E9b : « — postérieur à la transmission du JJ/MM : inopposable (avenant …) », heure de Paris. */
+function suffixePosterieur(d: Date | undefined): string {
+  if (!d) return "";
+  const jj = d.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Europe/Paris",
+  });
+  return ` — postérieur à la transmission du ${jj} : inopposable (avenant Demandes reçues par votre page)`;
 }
 
-/** Une présentation occupe-t-elle encore le SIREN à cette date ? */
-export function presentationOccupe(
-  p: { statut: StatutPresentation; protegeeJusquAt: Date | null },
-  maintenant: Date,
-): boolean {
-  if (p.statut === "reservee") return true;
-  if (p.statut === "confirmee")
-    return !p.protegeeJusquAt || p.protegeeJusquAt.getTime() >= maintenant.getTime();
-  return false;
+/** « Demande reçue le 12 décembre 2026 à 9 h 30 », heure de Paris. */
+export function demandeRecueLe(d: Date): string {
+  const o: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d))
+    o[p.type] = p.value;
+  const heure = `${Number(o["hour"])} h${o["minute"] === "00" ? "" : ` ${o["minute"]}`}`;
+  return `Demande reçue le ${dateCourte(d)} à ${heure}`;
 }
 
-const STATUTS_FACTURE_EMISE = ["emise", "partiellement_payee", "en_retard", "payee"] as const;
-
-/** Ce que la console signale avant que Williams réponde. `saufId` : la présentation elle-même. */
-export async function lireSignalements(
-  siren: string,
-  maintenant: Date,
-  saufId?: string,
-  /** Contrat 2.6 : l'établissement visé ; absent = toute l'entreprise (comportement d'avant). */
-  etablissement: Etablissement = { siret: null, entreprise: false, exclus: [] },
-): Promise<Signalement[]> {
-  const out: Signalement[] = [];
-  const [presentations, tousClients] = await Promise.all([
-    prisma.presentationEntreprise.findMany({
-      where: {
-        siren,
-        statut: { in: ["reservee", "confirmee"] },
-        ...(saufId ? { id: { not: saufId } } : {}),
-      },
-      select: {
-        id: true,
-        statut: true,
-        protegeeJusquAt: true,
-        apporteur: { select: { prenom: true, nom: true } },
-      },
-    }),
-    prisma.client.findMany({ where: { siren }, select: { id: true, siret: true } }),
-  ]);
-  const etabs = await lireEtablissements(presentations.map((p) => p.id));
-  // Art. 3.3 (2.6) : l'antériorité se juge par établissement. Une fiche client SANS SIRET compte
-  // (on ne sait pas quel établissement elle désigne) : l'indication reste prudente.
-  const clients =
-    etablissement.siret && !etablissement.entreprise
-      ? tousClients.filter((c) => !c.siret || c.siret.replace(/\s+/g, "") === etablissement.siret)
-      : tousClients;
-  for (const p of presentations) {
-    if (!presentationOccupe(p, maintenant)) continue;
-    if (!memePerimetre(etablissement, etabs.get(p.id)!)) continue;
-    out.push({
-      type: "deja_presentee",
-      apporteur: nomComplet(p.apporteur.prenom, p.apporteur.nom),
-      statut: p.statut as "reservee" | "confirmee",
-      jusquAu: p.protegeeJusquAt,
-    });
-  }
-  const clientId = { in: clients.map((c) => c.id) };
-  if (clients.length === 0) return out;
-  const [factures, devisRecents, devisSignes] = await Promise.all([
-    prisma.factureFormation.count({
-      where: {
-        clientId,
-        avoirDeId: null,
-        statut: { in: [...STATUTS_FACTURE_EMISE] },
-        emiseAt: { gte: ajouterMois(maintenant, -24) },
-      },
-    }),
-    prisma.devis.count({
-      where: {
-        clientId,
-        statut: { not: "brouillon" },
-        OR: [
-          { sentAt: { gte: ajouterMois(maintenant, -6) } },
-          { sentAt: null, createdAt: { gte: ajouterMois(maintenant, -6) } },
-        ],
-      },
-    }),
-    prisma.devis.findMany({
-      where: { clientId, acceptedAt: { not: null } },
-      select: {
-        montantTotalHtCents: true,
-        facturesFormation: {
-          where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
-          select: { montantHtCents: true },
-        },
-      },
-    }),
-  ]);
-  if (factures > 0) out.push({ type: "facture_recente", nombre: factures });
-  if (devisRecents > 0) out.push({ type: "devis_recent", nombre: devisRecents });
-  const nonFactures = devisSignes.filter((d) =>
-    devisSigneNonFacture({
-      montantTotalHtCents: d.montantTotalHtCents,
-      facturesHtCents: d.facturesFormation.map((f) => f.montantHtCents),
-    }),
-  ).length;
-  if (nonFactures > 0) out.push({ type: "devis_signe_non_facture", nombre: nonFactures });
-  return out;
+/** Réception `appel_v4` : l'élément est postérieur, l'équipe juge (jamais « déjà connue » d'office). */
+function suffixeReception(d: Date): string {
+  return ` — postérieur à la demande, à juger. ${demandeRecueLe(d)}`;
 }
 
 export function libelleSignalement(s: Signalement): string {
@@ -175,35 +183,28 @@ export function libelleSignalement(s: Signalement): string {
         ? `Déjà présentée par ${s.apporteur} (en attente de réponse)`
         : `Déjà présentée par ${s.apporteur}, protégée${s.jusquAu ? ` jusqu'au ${dateCourte(s.jusquAu)}` : ""}`;
     case "facture_recente":
-      return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois`;
+      if (s.demandeRecueLe)
+        return `${s.nombre} facture(s) émise(s)${suffixeReception(s.demandeRecueLe)}`;
+      return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois${suffixePosterieur(s.posterieureA)}`;
     case "devis_recent":
-      return `${s.nombre} devis émis ces 6 derniers mois`;
+      if (s.demandeRecueLe) return `${s.nombre} devis émis${suffixeReception(s.demandeRecueLe)}`;
+      return `${s.nombre} devis émis ces 6 derniers mois${suffixePosterieur(s.posterieurA)}`;
     case "devis_signe_non_facture":
+      if (s.demandeRecueLe)
+        return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
+    case "deja_cliente":
+      return "Déjà cliente : à examiner avant de valider";
   }
 }
 
 // ── Formats ──────────────────────────────────────────────────────────────
-
-export function nomComplet(prenomChiffre: string, nomChiffre: string): string {
-  return [decryptPii(prenomChiffre), decryptPii(nomChiffre)].filter(Boolean).join(" ").trim();
-}
 
 export function dateCourte(d: Date): string {
   return d.toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "Europe/Paris",
-  });
-}
-
-/** « lundi 5 octobre », en heure de Paris (format attendu par les gabarits). */
-export function dateGabarit(d: Date): string {
-  return d.toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
     timeZone: "Europe/Paris",
   });
 }
@@ -230,14 +231,251 @@ export interface SaisiePresentation {
   dateEchange: string | null;
   /** IGNORÉ depuis le 2026-10-07 : la déclaration est horodatée par le serveur (art. 3.4). */
   recueAt?: Date;
+  /**
+   * Prénom, nom de famille et adresse (formulaire de l'apporteur, 2026-12-10). Écrits dans la table
+   * `presentation_coordonnees`, DANS la transaction. Absent (saisie console) : rien n'est écrit.
+   */
+  coordonnees?: CoordonneesPresentation;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Adresse comparée sans majuscules, accents, ponctuation ni espaces multiples. */
+const normaliserAdresse = (a: string): string =>
+  a
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/**
+ * D'où vient l'adresse saisie, établi par le SERVEUR en la comparant à celle lue au registre :
+ * `registre` si identique, `modifiee` si le registre en donne une autre, `saisie` s'il n'en donne pas.
+ */
+export function origineAdresseServeur(
+  saisie: string,
+  registre: AdresseDecoupee | null,
+): OrigineAdresse {
+  if (!registre) return "saisie";
+  const lue = composerAdresse(registre.rue, registre.codePostal, registre.ville);
+  return normaliserAdresse(lue) === normaliserAdresse(saisie) ? "registre" : "modifiee";
+}
+
+/**
+ * L'avenant 2.8 ENREGISTRÉ de l'apporteur, ou `null` (absent, non enregistré, table pas encore
+ * migrée sur ce conteneur : fenêtre app/worker). Lu pour `regleDe` : à sa date d'effet, la 2.8
+ * s'applique aux nouvelles déclarations (art. 13.5).
+ */
+async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
+  try {
+    // Même filtre et mêmes champs que `lireAvenantEnregistre` (`avenant/depot.ts`) : la
+    // date d'effet et l'empreinte du contrat 2.8 se lisent au même endroit, sans divergence.
+    const lignes = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId, statut: "enregistre" },
+      orderBy: { enregistreAt: "asc" },
+      select: {
+        statut: true,
+        enregistreAt: true,
+        versionCible: true,
+        texteAvenant: true,
+        texteContratSha256: true,
+      },
+    });
+    return lignes.length > 0 ? lignes : null;
+  } catch (err) {
+    if (tableAbsente(err)) return null;
+    throw err;
+  }
+}
+
+/** Pourquoi une déclaration est refusée avant d'être écrite (les messages s'adressent à l'apporteur). */
+export type MotifRefusApporteur =
+  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur" | "demande_en_cours";
+
+export const MESSAGE_DOUBLON_CONSOLE =
+  "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
+export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact.";
+/** Console : l'équipe sait lequel des deux refus s'est produit (l'apporteur, lui, ne reçoit que le message neutre). */
+export const MESSAGE_EQUIPE_COORDONNEES_APPORTEUR =
+  "Refusée : l'e-mail ou le téléphone de la personne est celui de l'apporteur lui-même.";
+export const MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR =
+  "Refusée : cette entreprise est celle de l'apporteur (SIREN de sa fiche, ou un autre de ses établissements).";
+/**
+ * Refus NEUTRE (coordonnées de l'apporteur ou entreprise de l'apporteur) : il ne dit pas lequel des deux, et il
+ * n'invite pas à retaper : il renvoie vers Axion-IA.com (recette lot 2, D6).
+ */
+export const MESSAGE_COORDONNEES_APPORTEUR =
+  "Nous ne pouvons pas enregistrer cette déclaration telle quelle. Inutile de la retaper : écrivez-nous à contact@axion-ia.com (Axion-IA.com), nous la regarderons avec vous.";
+
+const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/**
+ * Art. 3.4 bis : le message à l'apporteur. Il ne dit rien d'un autre apporteur (art. 3.5) : seule sa
+ * propre présentation précédente y figure.
+ */
+export function messageApresTerme(terme: Date): string {
+  const d = FORMAT_JOUR.format(terme);
+  return `Vous avez déjà présenté cette entreprise jusqu'au ${d}. Pour la présenter à nouveau, indiquez un nouveau contact avec elle, daté après le ${d}.`;
+}
+
+/** « AAAA-MM-JJ » : un jour qui existe au calendrier et qui n'est pas après aujourd'hui (Paris). */
+export function jourValide(jour: string, maintenant: Date): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return false;
+  const d = new Date(`${jour}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== jour) return false;
+  return jour <= jourParis(maintenant);
+}
+
+/** L'e-mail ou le téléphone de la personne présentée est celui de l'apporteur lui-même. */
+export function estCoordonneeDeLApporteur(
+  s: { personneEmail: string; personneTelephone: string | null },
+  apporteur: { emailHash: string | null; telephone: string | null },
+): boolean {
+  // Par empreinte (HMAC normalisé, comme l'index de recherche) : pas de déchiffrement de l'e-mail.
+  return (
+    recouperApporteur({
+      apporteur: {
+        emailHash: apporteur.emailHash,
+        telephone: decryptPii(apporteur.telephone),
+        siren: null,
+      },
+      presentee: {
+        emailHash: hashEmailForLookup(s.personneEmail),
+        telephone: s.personneTelephone,
+        siren: null,
+      },
+    }).certain.length > 0
+  );
+}
+
+/**
+ * Même SIREN que l'entreprise de l'apporteur (SIREN lu côté serveur sur sa fiche, jamais dans le formulaire).
+ * Le refus est un cas attendu, pas une panne : trace interne de niveau info, code seul, aucun numéro,
+ * aucune donnée de personne, et jamais une erreur Sentry. La décision est calculée hors de toute trace :
+ * une panne de la trace ne lève jamais le refus. La trace est émise dans un scope isolé qui retire la
+ * requête et l'utilisateur de l'événement (saisie de rattrapage de la console comprise).
+ *
+ * Choix assumé, ouvert en cas de panne : si le calcul du recoupement lui-même lève, la déclaration PASSE
+ * (rien n'est refusé sur une panne) et l'erreur est remontée à l'équipe (captureException, sans donnée de
+ * personne). Figé par un test : il rougit si ce `return false` devient `return true`.
+ */
+export function estEntrepriseDeLApporteur(
+  apporteur: { siren: string | null },
+  siret: string,
+): boolean {
+  let refus = false;
+  try {
+    const r = recouperApporteur({
+      apporteur: { emailHash: null, telephone: null, siren: apporteur.siren },
+      presentee: { emailHash: null, telephone: null, siren: siret },
+    });
+    refus = r.certain.includes("meme-siren");
+  } catch (e) {
+    emettreSansContexte((sentry) =>
+      sentry.captureException(e, { tags: { coherence_demande: "panne-recoupement" } }),
+    );
+    return false;
+  }
+  if (refus) {
+    emettreSansContexte((sentry) =>
+      sentry.captureMessage("coherence meme-siren", {
+        level: "info",
+        tags: { coherence_demande: "meme-siren" },
+      }),
+    );
+  }
+  return refus;
+}
+
+/**
+ * Contrôles qui doivent voir l'état de l'apporteur APRÈS le verrou par SIREN : doublon (réservation ou
+ * protection de CET apporteur encore en cours, même périmètre) puis art. 3.4 bis (nouveau contact daté
+ * après le terme de sa précédente présentation, règle du rendez-vous seulement). `null` : rien à refuser.
+ * Les `terminee` ne comptent pas dans le doublon (les 30 jours de repos ne bloquent que les AUTRES) ;
+ * elles ne servent qu'à fixer le terme.
+ */
+async function refusSousVerrou(e: {
+  tx: Pick<
+    typeof prisma,
+    "presentationEntreprise" | "presentationEtablissement" | "presentationReservation"
+  >;
+  apporteurId: string;
+  siren: string;
+  moi: Etablissement;
+  dateEchange: string | null;
+  suitRegleRendezVous: boolean;
+  maintenant: Date;
+}): Promise<{ refus: string; motif: MotifRefusApporteur } | null> {
+  const siennes = await e.tx.presentationEntreprise.findMany({
+    where: {
+      apporteurId: e.apporteurId,
+      siren: e.siren,
+      statut: { in: ["reservee", "confirmee", "terminee"] },
+    },
+    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
+  });
+  if (siennes.length === 0) return null;
+  const ids = siennes.map((p) => p.id);
+  const etabs = await lireEtablissements(ids, e.tx);
+  const reservations = await lireReservations(ids, e.tx);
+  const dansLePerimetre = siennes.filter((p) => memePerimetre(e.moi, etabs.get(p.id)!));
+  if (
+    dansLePerimetre.some(
+      (p) =>
+        p.statut !== "terminee" &&
+        presentationOccupe(
+          p,
+          e.maintenant,
+          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
+        ),
+    )
+  )
+    return { refus: MESSAGE_DOUBLON_CONSOLE, motif: "doublon" };
+  // Apporteur 2.6 sans avenant : sa règle n'a pas ce texte, comportement inchangé.
+  if (!e.suitRegleRendezVous) return null;
+  const terme = termeLePlusTardif(
+    dansLePerimetre.map((p) => {
+      const ligne = reservations.get(p.id);
+      return termePourNouveauContact(p, suitLaRegleRendezVous(ligne) ? ligne : null, e.maintenant);
+    }),
+  );
+  if (!terme) return null;
+  const jour = e.dateEchange && jourValide(e.dateEchange, e.maintenant) ? e.dateEchange : null;
+  if (!jour) return { refus: MESSAGE_DATE_NOUVEAU_CONTACT, motif: "date_nouveau_contact" };
+  if (!contactPosterieurAuTerme(jour, terme))
+    return { refus: messageApresTerme(terme), motif: "apres_terme" };
+  return null;
+}
+
 export async function creerPresentation(
   s: SaisiePresentation,
-  maintenant: Date = new Date(),
-): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  maintenantImpose?: Date,
+  options: { refuserSiFerme?: boolean; fenetrePage?: FenetrePage | null } = {},
+): Promise<
+  | {
+      ok: true;
+      id: string;
+      ville: string | null;
+      etatRegistre: EtatRegistre;
+      /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
+      attente?: "en_attente" | "file_complete";
+    }
+  | {
+      ok: false;
+      message: string;
+      /** Console seulement : le motif précis d'un refus neutre (jamais rendu à l'apporteur ni à l'entreprise). */
+      messageEquipe?: string;
+      etatRegistre?: EtatRegistre;
+      refus?: MotifRefusApporteur;
+    }
+> {
+  const maintenant = maintenantImpose ?? new Date();
   const siret = s.siret.replace(/\s+/g, "");
   if (!siretValide(siret))
     return { ok: false, message: "Numéro SIRET invalide : vérifiez les 14 chiffres." };
@@ -252,68 +490,227 @@ export async function creerPresentation(
   const recueAt = maintenant;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: s.apporteurId },
-    select: { statut: true, signatureApporteur: true },
+    select: {
+      statut: true,
+      signatureApporteur: true,
+      emailHash: true,
+      telephone: true,
+      siren: true,
+    },
   });
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
   }
-  // Doublon (relecture de a1, 2026-10-08) : même contrôle que le formulaire de l'apporteur
-  // (`declarerEntreprise`). Une entreprise que CET apporteur a déjà présentée et qui occupe encore
-  // son SIREN (réservée, ou protégée et non échue) n'est pas enregistrée une seconde fois — la
-  // saisie console ne doit pas ouvrir une seconde réservation de 30 jours.
-  const siennes = await prisma.presentationEntreprise.findMany({
-    where: { apporteurId: s.apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true, statut: true, protegeeJusquAt: true },
-  });
+  // Avenant 2.8 enregistré : une déclaration reçue à partir de sa date d'effet suit la 2.8.
+  const avenant = await avenantEnregistreDe(s.apporteurId);
   // Contrat 2.6 : par établissement — un AUTRE établissement de la même entreprise se déclare.
-  const etabs = await lireEtablissements(siennes.map((p) => p.id));
   // Relecture de a1 (art. 13) : un apporteur au contrat signé AVANT la 2.6 garde l'entreprise
   // entière — la règle d'établissement ne lui est pas opposable sans avenant.
   const entiere = signeAvant26(apporteur.signatureApporteur);
   const moi: Etablissement = { siret, entreprise: entiere, exclus: [] };
-  if (
-    siennes.some((p) => presentationOccupe(p, maintenant) && memePerimetre(moi, etabs.get(p.id)!))
-  ) {
+  // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
+  // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
+  if (estCoordonneeDeLApporteur(s, apporteur)) {
     return {
       ok: false,
-      message: "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.",
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_COORDONNEES_APPORTEUR,
+      refus: "coordonnees_apporteur",
     };
   }
-  let denomination = s.denomination.trim();
-  if (!denomination) {
-    const r = await lireEtablissementParSiret(siret);
-    denomination = r.ok ? (r.entreprise.denomination ?? "") : "";
+  // Même sortie, même message neutre : l'entreprise présentée est celle de l'apporteur (SIREN de sa fiche,
+  // SIRET d'un autre établissement compris). Avant toute écriture et toute lecture du registre.
+  if (estEntrepriseDeLApporteur(apporteur, siret)) {
+    return {
+      ok: false,
+      message: MESSAGE_COORDONNEES_APPORTEUR,
+      messageEquipe: MESSAGE_EQUIPE_ENTREPRISE_APPORTEUR,
+      refus: "coordonnees_apporteur",
+    };
   }
+  // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
+  let nomRegistre = "";
+  let adresseRegistre: AdresseDecoupee | null = null;
+  const constat = await constaterRegistre(siret, async (x) => {
+    const r = await lireEtablissementParSiret(x);
+    if (r.ok) {
+      nomRegistre = r.entreprise.denomination ?? "";
+      adresseRegistre = decouperAdresseRegistre(
+        r.entreprise.adresse,
+        r.entreprise.codePostal,
+        r.entreprise.ville,
+      );
+    }
+    return r;
+  });
+  // L'origine de l'adresse est CALCULÉE ICI, jamais crue : la valeur envoyée par le navigateur est ignorée.
+  const coordonnees = s.coordonnees
+    ? {
+        ...s.coordonnees,
+        origine: origineAdresseServeur(s.coordonnees.adresse, adresseRegistre),
+      }
+    : undefined;
+  if (options.refuserSiFerme && constat.etat === "fermee")
+    return {
+      ok: false,
+      etatRegistre: "fermee",
+      message:
+        "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel",
+    };
+  let denomination = s.denomination.trim();
+  if (!denomination) denomination = nomRegistre;
   if (!denomination)
     return { ok: false, message: "Indiquez le nom de l'entreprise (registre muet)." };
   const dateEchange =
-    s.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(s.dateEchange)
+    s.dateEchange && jourValide(s.dateEchange, maintenant)
       ? new Date(`${s.dateEchange}T00:00:00Z`)
       : null;
-  const cree = await prisma.$transaction(async (tx) => {
-    const c = await tx.presentationEntreprise.create({
-      data: {
+  const regle = regleDe(
+    apporteur.signatureApporteur,
+    validationParRendezVousActive(),
+    avenant,
+    recueAt,
+    { reservationSuffit: reservationSuffitActive() },
+  );
+  const cree = await avecRelanceSerialisation(() =>
+    prisma.$transaction(async (tx) => {
+      // Même verrou advisory par SIREN que `prendreEnCharge` : il sérialise les écrivains (une prise en
+      // charge de la Société et une saisie d'apporteur sur le même SIREN passent l'une après l'autre).
+      // La détection du conflit lecture/écriture vient de Serializable des deux côtés (l'instantané est
+      // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
+      // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Heure du jugement des demandes d'appel (offres et options échues ou non) : prise ICI, dans la fonction relancée,
+      // jamais avant la transaction (un rejeu après conflit juge à l'heure du rejeu). Heure imposée (tests) : gardée.
+      const jugeAt = maintenantImpose ?? new Date();
+      // Contrôles de l'apporteur lui-même, SOUS le verrou : deux envois simultanés de la même
+      // déclaration sont départagés par la sérialisation (Serializable + verrou) : celui qui lit un état
+      // périmé échoue en P2034 et est REJOUÉ, et voit alors le premier. Ce n'est pas le verrou seul qui
+      // le fait voir.
+      const refus = await refusSousVerrou({
+        tx,
         apporteurId: s.apporteurId,
         siren,
-        denomination: denomination.slice(0, 250),
-        personneNom: encryptPii(s.personneNom.trim()),
-        personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
-        personneEmail: encryptPii(s.personneEmail.trim()),
-        // Empreinte de recherche : export et effacement RGPD de la personne présentée.
-        personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
-        personneTelephone: s.personneTelephone?.trim()
-          ? encryptPii(s.personneTelephone.trim())
-          : null,
-        besoin: s.besoin?.trim() || null,
-        dateEchange,
+        moi,
+        dateEchange: s.dateEchange,
+        suitRegleRendezVous: regle !== null,
+        maintenant: jugeAt,
+      });
+      if (refus) return { refus: refus.refus, motif: refus.motif };
+      // Régime « appel_v4 » : une proposition ou une option ouverte sur le périmètre refuse son TITULAIRE (il est renvoyé
+      // à sa demande). Un AUTRE apporteur déclare normalement ; si sa déclaration réserve l'entreprise, la demande du
+      // titulaire est close plus bas, dans cette transaction et sous ce verrou. On ne nomme personne.
+      const demandesAppel = await lireDemandesAppelOuvertes(tx, {
+        siren,
+        siret: moi.entreprise ? null : siret,
+        maintenant: jugeAt,
+      });
+      if (demandesAppel.some((d) => d.bloquante && estDuTitulaire(d, s.apporteurId)))
+        return { refus: MESSAGE_DEMANDE_EN_COURS, motif: "demande_en_cours" };
+      // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
+      // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
+      // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
+      // « Bien reçu »), et aucun e-mail ne révèle l'occupant. Contrôle refait APRÈS le verrou.
+      const priseEnCharge = await priseEnChargeSocieteOccupe(
+        { siren, siret, entreprise: entiere },
         recueAt,
-      },
-      select: { id: true },
-    });
-    await enregistrerEtablissement(c.id, siret, entiere, tx);
-    return c;
+        tx as unknown as DbSociete,
+        optionsFenetre(options.fenetrePage, recueAt),
+      );
+      const c = await tx.presentationEntreprise.create({
+        data: {
+          apporteurId: s.apporteurId,
+          siren,
+          ...(priseEnCharge ? { statut: "deja_connue" as const } : {}),
+          denomination: denomination.slice(0, 250),
+          personneNom: encryptPii(s.personneNom.trim()),
+          personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
+          personneEmail: encryptPii(s.personneEmail.trim()),
+          // Empreinte de recherche : export et effacement RGPD de la personne présentée.
+          personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
+          personneTelephone: s.personneTelephone?.trim()
+            ? encryptPii(s.personneTelephone.trim())
+            : null,
+          besoin: s.besoin?.trim() || null,
+          dateEchange,
+          recueAt,
+        },
+        select: { id: true },
+      });
+      await enregistrerEtablissement(c.id, siret, entiere, tx);
+      // Écriture dans la même transaction : si elle échoue, la déclaration n'est pas créée à moitié.
+      if (coordonnees) await enregistrerCoordonnees(c.id, coordonnees, tx);
+      if (priseEnCharge) {
+        // « file_complete » (deux déclarations déjà en file) : la déclaration reste écartée, SANS ligne
+        // de file ; l'appelant le sait et ne dit pas « conservée ».
+        return { ...c, attente: await mettreEnAttente(tx, c.id, recueAt) };
+      }
+      // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
+      // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
+      // vers l'ancienne règle.
+      if (regle !== null) await enregistrerReservation(c.id, finReservation(recueAt), tx, regle);
+      // `appel_v4` : la déclaration d'un autre RÉSERVE-t-elle l'entreprise ? Oui si aucune présentation d'un autre
+      // apporteur ne retient le périmètre à la réception et si aucun premier rang de file d'attente d'un autre n'a ses
+      // quinze jours. Alors les demandes ouvertes d'un autre titulaire sont closes, dans cette transaction.
+      const aClore = demandesAppel.filter((d) => !estDuTitulaire(d, s.apporteurId));
+      if (aClore.length === 0) return c;
+      const perimetre = { siren, siret, entreprise: entiere };
+      const reserve =
+        !(await perimetreOccupeParPresentation(
+          tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+          perimetre,
+          jugeAt,
+          {
+            saufApporteurId: s.apporteurId,
+          },
+        )) &&
+        !(await fenetreOuverteParUnAutre(
+          { siren, apporteurId: s.apporteurId },
+          moi,
+          jugeAt,
+          tx as never,
+        ));
+      if (!reserve) return c;
+      const closes = await cloreDemandesPourAutreDeclaration(tx, {
+        ouvertes: aClore,
+        apporteurId: s.apporteurId,
+        recueAt,
+      });
+      return { ...c, closes };
+    }, OPTIONS_SERIALIZABLE),
+  ).catch((e: unknown) => {
+    if (e instanceof ConflitSerialisationError) return "conflit" as const;
+    // Une clôture d'une autre demande n'a pas pris : la transaction est annulée, rien n'est écrit.
+    if (e instanceof ClotureAppelPerdue) return "cloture_perdue" as const;
+    throw e;
   });
-  return { ok: true, id: cree.id };
+  if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
+  if (cree === "cloture_perdue") return { ok: false, message: MESSAGE_CLOTURE_PERDUE };
+  if ("motif" in cree) {
+    const r = cree as unknown as { refus: string; motif: MotifRefusApporteur };
+    return { ok: false, message: r.refus, refus: r.motif };
+  }
+  // Ne lève jamais : la présentation est déjà écrite.
+  await enregistrerConstat(cree.id, constat, maintenant);
+  // `appel_v4` : demandes d'autres titulaires closes par cette déclaration. Trace après la transaction, jamais
+  // bloquante ; l'espace du titulaire dit « Cette demande n'est plus disponible. », sans nom ni cause.
+  if ("closes" in cree && cree.closes && cree.closes.length > 0)
+    await apresClotureAutreDeclaration(cree.closes);
+  // Lien de réservation personnel : code posé APRÈS la création, hors transaction et hors verrou (aucune règle de
+  // déclaration n'en dépend). Éteint : rien. Colonne absente ou toute erreur : la déclaration reste créée.
+  if (lienReservationActif() && !("attente" in cree && cree.attente)) {
+    await assurerCodeReservation(cree.id).catch(() => null);
+  }
+  // Art. 3.5 : déclaration née écartée sur une entreprise prise en charge par la Société : l'apporteur
+  // est informé que l'entreprise n'est pas disponible (sans dire qui l'occupe). Fail-soft.
+  if ("attente" in cree && cree.attente) await repondreEntrepriseDejaPrise(cree.id, cree.attente);
+  return {
+    ok: true,
+    id: cree.id,
+    ville: constat.ville,
+    etatRegistre: constat.etat,
+    ...("attente" in cree && cree.attente ? { attente: cree.attente } : {}),
+  };
 }
 
 // ── Lecture pour la console ──────────────────────────────────────────────
@@ -330,6 +727,12 @@ export interface PresentationVue {
   personneFonction: string | null;
   personneEmail: string;
   personneTelephone: string | null;
+  /** Déclarations d'après le 2026-12-10 : prénom et nom de famille séparés ; sinon `null` (jamais découpé). */
+  personnePrenom: string | null;
+  personneNomFamille: string | null;
+  /** Adresse de l'établissement et son origine (registre | modifiee | saisie) ; `null` pour une déclaration d'avant. */
+  adresse: string | null;
+  adresseOrigine: string | null;
   besoin: string | null;
   dateEchange: Date | null;
   recueAt: Date;
@@ -355,6 +758,10 @@ export function estATraiter(p: {
   return p.statut === "reservee" && p.contactEnvoyeAt === null;
 }
 
+type LignePresentation = Prisma.PresentationEntrepriseGetPayload<{
+  include: { apporteur: { select: { prenom: true; nom: true } } };
+}>;
+
 function filtreOnglet(onglet: OngletPresentations) {
   switch (onglet) {
     case "a-traiter":
@@ -371,17 +778,48 @@ function filtreOnglet(onglet: OngletPresentations) {
   }
 }
 
-export async function lirePresentations(onglet: OngletPresentations): Promise<PresentationVue[]> {
-  const lignes = await prisma.presentationEntreprise.findMany({
-    where: filtreOnglet(onglet),
-    orderBy: { recueAt: onglet === "a-traiter" ? "asc" : "desc" },
-    take: 300,
+/**
+ * Une page de présentations (IMP-20a) : curseur sur `(recueAt, id)`, au plus 100 lignes, et la page dit
+ * s'il y a une suite. Fin du plafond silencieux de 300 lignes.
+ * « À traiter » : plus ancienne d'abord ; les autres onglets : plus récente d'abord.
+ */
+export async function lirePresentationsPage(
+  onglet: OngletPresentations,
+  requete: RequetePage,
+): Promise<PageCurseur<PresentationVue>> {
+  const croissant = onglet === "a-traiter";
+  const apres = croissant
+    ? apresDateCroissante("recueAt", requete.apres)
+    : apresDateDecroissante("recueAt", requete.apres);
+  const filtre = filtreOnglet(onglet);
+  const lues = await prisma.presentationEntreprise.findMany({
+    where: apres ? { AND: [filtre, { OR: apres }] } : filtre,
+    orderBy: [{ recueAt: croissant ? "asc" : "desc" }, { id: "asc" }],
+    take: requete.take,
     include: { apporteur: { select: { prenom: true, nom: true } } },
   });
+  const secret = secretCurseurConsole();
+  const page = construirePage(
+    lues,
+    requete,
+    (l) => (croissant ? { cle: l.recueAt.getTime(), id: l.id } : cleDecroissante(l.recueAt, l.id)),
+    secret,
+  );
+  return { ...page, lignes: await vuesPresentations(page.lignes) };
+}
+
+/** Compatibilité : la première page seulement. */
+export async function lirePresentations(onglet: OngletPresentations): Promise<PresentationVue[]> {
+  const { requete } = demanderPageConsole(undefined);
+  return (await lirePresentationsPage(onglet, requete)).lignes;
+}
+
+async function vuesPresentations(lignes: LignePresentation[]): Promise<PresentationVue[]> {
   const rebonds = await idsPriseDeContactRebondie(
     lignes.filter((p) => p.statut === "reservee" && p.contactEnvoyeAt).map((p) => p.id),
   );
   const etabs = await lireEtablissements(lignes.map((p) => p.id));
+  const coordonnees = await lireCoordonnees(lignes.map((p) => p.id));
   return lignes.map((p) => ({
     id: p.id,
     apporteurId: p.apporteurId,
@@ -392,6 +830,10 @@ export async function lirePresentations(onglet: OngletPresentations): Promise<Pr
     personneFonction: p.personneFonction,
     personneEmail: decryptPii(p.personneEmail) ?? "",
     personneTelephone: decryptPii(p.personneTelephone),
+    personnePrenom: coordonnees.get(p.id)?.prenom ?? null,
+    personneNomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+    adresse: coordonnees.get(p.id)?.adresse ?? null,
+    adresseOrigine: coordonnees.get(p.id)?.origine ?? null,
     besoin: p.besoin,
     dateEchange: p.dateEchange,
     recueAt: p.recueAt,
@@ -431,238 +873,14 @@ export async function lireApporteursSignes(): Promise<Array<{ id: string; nom: s
 
 // ── Les trois réponses ───────────────────────────────────────────────────
 
-export type ReponsePresentation = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
+export type { ReponsePresentation } from "./reponse-presentation";
+import type { ReponsePresentation } from "./reponse-presentation";
 export const REPONSES: readonly ReponsePresentation[] = [
   "bien_recu",
   "deja_connue",
   "pas_disponible",
   "hors_champ",
 ];
-
-export const MESSAGE_DEJA_ATTRIBUEE =
-  "Cette entreprise est déjà attribuée à un autre apporteur : aucune seconde prise de contact ne part. Répondez « Pas disponible » à cet apporteur.";
-
-/**
- * Cette entreprise est-elle déjà attribuée à UN AUTRE apporteur ? Oui si, pour le même SIREN,
- * une autre présentation a déjà reçu « Bien reçu » (prise de contact partie) et court encore
- * (réservée ou confirmée). Une seconde prise de contact nommerait un autre apporteur.
- */
-export function dejaAttribueeAUnAutre(
-  autres: ReadonlyArray<{
-    apporteurId: string;
-    statut: StatutPresentation;
-    contactEnvoyeAt: Date | null;
-  }>,
-  apporteurId: string,
-): boolean {
-  return autres.some(
-    (a) =>
-      a.apporteurId !== apporteurId &&
-      a.contactEnvoyeAt !== null &&
-      (a.statut === "reservee" || a.statut === "confirmee"),
-  );
-}
-
-export const MESSAGE_DECLARATION_PLUS_ANCIENNE =
-  "Une déclaration plus ancienne existe encore pour ce SIREN, déposée par un autre apporteur : elle passe en premier (contrat art. 3.5). Traitez d'abord la plus ancienne ; cette entreprise ne peut pas être contactée sur celle-ci tant que l'autre court.";
-
-/**
- * Une déclaration PLUS ANCIENNE (`recueAt`) du même SIREN, d'un autre apporteur, occupe-t-elle
- * encore le SIREN ? Si oui, « Bien reçu » sur la plus récente est refusé (art. 3.5 : la
- * déclaration la plus ancienne est prioritaire). Pur.
- */
-export function existeDeclarationPlusAncienne(
-  autres: ReadonlyArray<{
-    apporteurId: string;
-    statut: StatutPresentation;
-    protegeeJusquAt?: Date | null;
-    recueAt?: Date | null;
-  }>,
-  moi: { apporteurId: string; recueAt: Date },
-  maintenant: Date,
-): boolean {
-  return autres.some(
-    (a) =>
-      a.apporteurId !== moi.apporteurId &&
-      !!a.recueAt &&
-      a.recueAt.getTime() < moi.recueAt.getTime() &&
-      presentationOccupe(
-        { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt ?? null },
-        maintenant,
-      ),
-  );
-}
-
-/**
- * Le refus éventuel de « Bien reçu » (message), ou `null`. Lu dans `db` : appelé DANS la
- * transaction qui prend la ligne, pour que deux clics simultanés (sur deux apporteurs du même
- * SIREN) ne passent pas tous les deux.
- */
-async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise">,
-  presentationId: string,
-  maintenant: Date,
-): Promise<string | null> {
-  const p = await db.presentationEntreprise.findUnique({
-    where: { id: presentationId },
-    select: { siren: true, apporteurId: true, recueAt: true },
-  });
-  if (!p) return null;
-  const tous = await db.presentationEntreprise.findMany({
-    where: {
-      siren: p.siren,
-      id: { not: presentationId },
-      apporteurId: { not: p.apporteurId },
-      statut: { in: ["reservee", "confirmee"] },
-    },
-    select: {
-      id: true,
-      apporteurId: true,
-      statut: true,
-      contactEnvoyeAt: true,
-      recueAt: true,
-      protegeeJusquAt: true,
-    },
-    take: 20,
-  });
-  // Contrat 2.6 : seuls comptent ceux qui visent le même périmètre (même établissement, ou
-  // toute l'entreprise) ; un autre établissement de la même entreprise ne bloque rien.
-  const etabs = await lireEtablissements([presentationId, ...tous.map((a) => a.id)]);
-  const autres = tous.filter((a) => memePerimetre(etabs.get(presentationId)!, etabs.get(a.id)!));
-  if (dejaAttribueeAUnAutre(autres, p.apporteurId)) return MESSAGE_DEJA_ATTRIBUEE;
-  if (
-    existeDeclarationPlusAncienne(
-      autres,
-      { apporteurId: p.apporteurId, recueAt: p.recueAt },
-      maintenant,
-    )
-  )
-    return MESSAGE_DECLARATION_PLUS_ANCIENNE;
-  return null;
-}
-
-export type Civilite = "" | "Monsieur" | "Madame";
-
-export interface OptionsReponse {
-  /** Prise de contact de l'entreprise : « Bonjour Madame Durand » (vide → prénom). */
-  civilite: Civilite;
-  nomFamille: string;
-  /** Textes réécrits par Will, par gabarit (déjà validés). Absent = texte par défaut. */
-  textes?: Partial<Record<GabaritApporteur, string>>;
-}
-
-interface DonneesEnvoi {
-  presentation: {
-    id: string;
-    denomination: string;
-    recueAt: Date;
-    personneNom: string;
-    personneEmail: string;
-  };
-  apporteur: { id: string; prenom: string; nom: string; email: string };
-}
-
-const MOTIF_PAR_REPONSE = {
-  deja_connue: "deja-connue",
-  pas_disponible: "pas-disponible",
-  hors_champ: "hors-champ",
-} as const;
-
-/** Les e-mails d'une réponse, dans l'ordre d'envoi. Pur. */
-export function construireEnvoisReponse(
-  d: DonneesEnvoi,
-  reponse: ReponsePresentation,
-  o: OptionsReponse,
-): EnvoiApporteur[] {
-  const nomApporteur = `${d.apporteur.prenom} ${d.apporteur.nom}`.trim();
-  const commun = {
-    entityType: "PresentationEntreprise" as const,
-    entityId: d.presentation.id,
-  };
-  const versApporteur = {
-    destinataire: d.apporteur.email,
-    ...commun,
-  };
-  const datePresentation = dateGabarit(d.presentation.recueAt);
-  if (reponse === "bien_recu") {
-    return [
-      {
-        gabarit: "entreprise-prise-de-contact-apporteur",
-        destinataire: d.presentation.personneEmail,
-        payload: avecTexteLibre(
-          {
-            ...(o.civilite && o.nomFamille.trim()
-              ? { civilite: o.civilite, nomFamille: o.nomFamille.trim() }
-              : {}),
-            contactName: d.presentation.personneNom,
-            nomApporteur,
-            entreprise: d.presentation.denomination,
-          },
-          o.textes?.["entreprise-prise-de-contact-apporteur"],
-        ),
-        ...commun,
-        jobId: `entreprise-contact-apporteur-${d.presentation.id}`,
-      },
-      {
-        gabarit: "apporteur-presentation-recue",
-        payload: avecTexteLibre(
-          {
-            contactName: nomApporteur,
-            entreprise: d.presentation.denomination,
-            datePresentation,
-            personnePresentee: d.presentation.personneNom,
-          },
-          o.textes?.["apporteur-presentation-recue"],
-        ),
-        ...versApporteur,
-        jobId: `apporteur-presentation-recue-${d.presentation.id}`,
-      },
-    ];
-  }
-  return [
-    {
-      gabarit: "apporteur-presentation-refusee",
-      payload: avecTexteLibre(
-        {
-          contactName: nomApporteur,
-          entreprise: d.presentation.denomination,
-          datePresentation,
-          motif: MOTIF_PAR_REPONSE[reponse],
-        },
-        o.textes?.["apporteur-presentation-refusee"],
-      ),
-      ...versApporteur,
-      jobId: `apporteur-presentation-refusee-${d.presentation.id}`,
-    },
-  ];
-}
-
-async function chargerDonneesEnvoi(
-  id: string,
-): Promise<(DonneesEnvoi & { statut: StatutPresentation; contactEnvoyeAt: Date | null }) | null> {
-  const p = await prisma.presentationEntreprise.findUnique({
-    where: { id },
-    include: { apporteur: { select: { id: true, prenom: true, nom: true, email: true } } },
-  });
-  if (!p) return null;
-  return {
-    statut: p.statut,
-    contactEnvoyeAt: p.contactEnvoyeAt,
-    presentation: {
-      id: p.id,
-      denomination: p.denomination,
-      recueAt: p.recueAt,
-      personneNom: decryptPii(p.personneNom) ?? "",
-      personneEmail: decryptPii(p.personneEmail) ?? "",
-    },
-    apporteur: {
-      id: p.apporteur.id,
-      prenom: decryptPii(p.apporteur.prenom) ?? "",
-      nom: decryptPii(p.apporteur.nom) ?? "",
-      email: decryptPii(p.apporteur.email) ?? "",
-    },
-  };
-}
 
 export async function apercuReponse(
   id: string,
@@ -680,92 +898,30 @@ export async function apercuReponse(
   return { ok: true, emails };
 }
 
-const PARTI: ReadonlySet<ResultatEnvoi> = new Set(["envoye", "en-validation"]);
-
-export async function appliquerReponse(
+/**
+ * « Pas disponible » écrit tout de suite à l'apporteur dont la déclaration tombe sur une entreprise déjà
+ * prise en charge par la Société : la ligne naît écartée (`deja_connue`) et n'attend donc aucune réponse
+ * à la main dans « À traiter ». Même e-mail que « Pas disponible » (motif neutre, jamais l'occupant),
+ * même clé d'idempotence : jamais deux fois. Ne lève pas : la déclaration est déjà écrite.
+ */
+async function repondreEntrepriseDejaPrise(
   id: string,
-  reponse: ReponsePresentation,
-  o: OptionsReponse,
-  maintenant: Date = new Date(),
-): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
-  const d = await chargerDonneesEnvoi(id);
-  if (!d) return { ok: false, message: "Présentation introuvable." };
-  if (!d.presentation.personneEmail && reponse === "bien_recu") {
-    return { ok: false, message: "La personne présentée n'a pas d'adresse e-mail lisible." };
-  }
-  const envois = construireEnvoisReponse(d, reponse, o);
-  // 🔑 La ligne est « prise » AVANT tout envoi, par une écriture conditionnelle :
-  // deux clics (ou deux onglets) ne répondent jamais deux fois.
-  const prendre = (db: Pick<typeof prisma, "presentationEntreprise">) =>
-    db.presentationEntreprise.updateMany({
-      where: { id, statut: "reservee", contactEnvoyeAt: null },
-      data:
-        reponse === "bien_recu"
-          ? { contactEnvoyeAt: maintenant }
-          : {
-              // « Pas disponible » : la présentation est refusée (déjà attribuée ou connue).
-              statut: reponse === "hors_champ" ? "hors_champ" : "deja_connue",
-            },
+  attente: "en_attente" | "file_complete",
+): Promise<void> {
+  try {
+    const d = await chargerDonneesEnvoi(id);
+    if (!d) return;
+    const premier = construireEnvoisReponse(d, "pas_disponible", {
+      civilite: "",
+      nomFamille: "",
+    })[0]!;
+    await envoyer({
+      ...premier,
+      payload: { ...premier.payload, attente: ATTENTE_PAYLOAD[attente] },
     });
-  let prise: { count: number };
-  if (reponse === "bien_recu") {
-    // Vérification (déjà attribuée / déclaration plus ancienne) ET prise de la ligne dans une
-    // même transaction sérialisable : deux « Bien reçu » simultanés sur un même SIREN ne passent
-    // pas tous les deux (l'un échoue et rend la main).
-    try {
-      const r = await prisma.$transaction(
-        async (tx) => {
-          const refus = await refusBienRecu(tx, id, maintenant);
-          if (refus) return { refus } as const;
-          return { prise: await prendre(tx) } as const;
-        },
-        { isolationLevel: "Serializable", timeout: 15_000 },
-      );
-      if ("refus" in r) return { ok: false, message: r.refus };
-      prise = r.prise;
-    } catch (err) {
-      if ((err as { code?: unknown } | null)?.code === "P2034")
-        return {
-          ok: false,
-          message: "Une autre réponse est en cours sur ce SIREN : réessayez dans un instant.",
-        };
-      throw err;
-    }
-  } else {
-    prise = await prendre(prisma);
+  } catch (err) {
+    signalerErreurReseau("réponse « pas disponible » (entreprise déjà prise en charge)", err);
   }
-  if (prise.count !== 1)
-    return { ok: false, message: "Cette présentation a déjà reçu une réponse." };
-
-  if (reponse === "bien_recu") {
-    const [versEntreprise, versApporteur] = envois as [EnvoiApporteur, EnvoiApporteur];
-    const r1 = await envoyer(versEntreprise);
-    if (!PARTI.has(r1)) {
-      // Sans prise de contact, le délai de 30 jours ne court pas : on rend la main.
-      await prisma.presentationEntreprise.update({
-        where: { id },
-        data: { contactEnvoyeAt: null },
-      });
-      return {
-        ok: false,
-        message: `Le message à l'entreprise n'est pas parti (${r1}). Réessayez plus tard.`,
-      };
-    }
-    const r2 = await envoyer(versApporteur);
-    return {
-      ok: true,
-      message: PARTI.has(r2)
-        ? "Entreprise contactée, apporteur prévenu."
-        : `Entreprise contactée, mais l'accusé à l'apporteur n'est pas parti (${r2}).`,
-    };
-  }
-  const r = await envoyer(envois[0]!);
-  return {
-    ok: true,
-    message: PARTI.has(r)
-      ? "Réponse envoyée à l'apporteur."
-      : `Statut enregistré, mais l'e-mail n'est pas parti (${r}).`,
-  };
 }
 
 // ── Actions manuelles ────────────────────────────────────────────────────
@@ -787,6 +943,13 @@ export async function confirmerPresentation(
     select: { recueAt: true },
   });
   if (!p) return { ok: false, message: "Présentation introuvable." };
+  const ligne = (await lireReservations([id])).get(id);
+  if (suitLaRegleRendezVous(ligne))
+    return {
+      ok: false,
+      message:
+        "Cette présentation suit la règle par rendez-vous : elle se valide par un rendez-vous tenu ou une commande signée.",
+    };
   if (confirmeeAt.getTime() < p.recueAt.getTime() - 86_400_000) {
     return { ok: false, message: "La réponse ne peut pas précéder la présentation." };
   }
@@ -815,13 +978,16 @@ export async function confirmerPresentation(
 export async function dementirPresentation(
   id: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
+  // Verdict G1 : une réservation née de l'acceptation d'une offre vaut échange, elle ne peut pas être démentie.
+  if (await presentationNeeDUneAcceptation(id)) return { ok: false, message: MESSAGE_VAUT_ECHANGE };
   const r = await prisma.presentationEntreprise.updateMany({
     where: { id, statut: { in: ["reservee", "confirmee"] } },
     data: { statut: "dementie" },
   });
-  return r.count === 1
-    ? { ok: true }
-    : { ok: false, message: "Cette présentation n'est plus en cours." };
+  if (r.count !== 1) return { ok: false, message: "Cette présentation n'est plus en cours." };
+  // Facultatif, éteint par défaut (APPORTEURS_EMAIL_REFUS) ; ne lève jamais.
+  await annoncerRefus(id, "dementie");
+  return { ok: true };
 }
 
 export async function noterPresentation(id: string, note: string): Promise<void> {

@@ -42,11 +42,13 @@
 // hypothèses réutilise `FaqAccordion`, qui est en `<details>/<summary>` pur :
 // zéro octet ajouté au First Load JS.
 
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, Clock, ListChecks, Route, ShieldCheck } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -66,6 +68,17 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { ROI_PHOTO_CREDITS } from "@/content/roi/roi-photos";
 import {
+  ELEMENTS_EXEMPLE,
+  ETAPES_CALCUL,
+  EXEMPLE,
+  FAQ_CALCUL,
+  OUBLIS,
+  REGLES_CALCUL,
+  coutsAnnuels,
+  euros,
+  lignesScenarios,
+} from "@/content/roi/calcul-complet";
+import {
   buildProductMetadata,
   buildFaqSpeakableJsonLd,
   buildWebPageJsonLd,
@@ -75,6 +88,8 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { getPageImages } from "@/lib/seo/page-images";
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -83,18 +98,21 @@ interface Props {
 
 const PATH = "/roi";
 
-/** Date de dernière révision éditoriale du modèle — alimente `dateModified`. */
-const MODEL_REVISED_AT = "2026-08-12T00:00:00.000Z";
+/**
+ * Date de dernière révision du modèle — alimente `dateModified` et la date affichée.
+ * Même source que le `<lastmod>` du sitemap (`dateRoute`) : les deux ne peuvent plus diverger.
+ */
+const MODEL_REVISED_AT = dateRoute(PATH);
 
 export const revalidate = 3600;
 
 function metaFor(isFr: boolean) {
   return {
     title: isFr
-      ? "Simulateur de gains IA · le rapport que votre entreprise peut récupérer · Axion-IA"
-      : "AI gains simulator · what your company can recover · Axion-IA",
+      ? "Quelles tâches automatiser d’abord ? Gratuit · Axion-IA.com"
+      : "AI gains simulator · what you can recover · Axion-IA.com",
     description: isFr
-      ? "Répondez à une dizaine de questions sur vos volumes réels et recevez un rapport nominatif : les premières tâches à automatiser, le temps et l'argent récupérables, la feuille de route à 30 jours, 3 mois et 6 mois. Gratuit, sans inscription."
+      ? "Quelles tâches automatiser en premier ? Une dizaine de questions sur vos volumes réels, un rapport gratuit sans inscription, avec feuille de route."
       : "Answer a dozen questions about your real volumes and get a tailored report: the first tasks to automate, the time and money you can recover, and a roadmap at 30 days, 3 months and 6 months. Free, no sign-up.",
   };
 }
@@ -102,6 +120,11 @@ function metaFor(isFr: boolean) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("simulateur", locale)) {
+    const { metaSimulateur2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("simulateur", await metaSimulateur2027());
+  }
   const { title, description } = metaFor(locale === "fr");
   return buildProductMetadata({ locale, path: PATH, title, description });
 }
@@ -110,6 +133,11 @@ export default async function RoiPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("simulateur", locale)) {
+    const { CorpsSimulateur2027 } = await import("./_v2027/Corps");
+    return <CorpsSimulateur2027 searchParams={searchParams} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const meta = metaFor(isFr);
@@ -143,7 +171,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
       icon: ListChecks,
       label: isFr ? "Vos premières tâches à automatiser" : "Your first tasks to automate",
     },
-    { icon: Clock, label: isFr ? "Temps et argent récupérables" : "Time and money recoverable" },
+    { icon: Clock, label: isFr ? "Temps et argent estimés" : "Time and money recoverable" },
     {
       icon: Route,
       label: isFr ? "Feuille de route 30 j / 3 mois / 6 mois" : "Roadmap 30 d / 3 mo / 6 mo",
@@ -268,7 +296,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
           id: "chiffres-exacts",
           question: "Les chiffres du simulateur sont-ils des chiffres réels ?",
           answer:
-            "Ce sont des ordres de grandeur produits par un modèle d'estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour un chiffrage sur vos process réels, avec mesure avant et après, c'est l'objet de l'audit Axion-IA.",
+            "Ce sont des ordres de grandeur produits par un modèle d'estimation dont toutes les hypothèses sont publiées, et dont chaque tâche affiche sa propre justification. Ils ne constituent ni un engagement de résultat, ni un devis, ni un audit. Pour un chiffrage sur vos process réels, avec mesure avant et après, c'est l'objet de l'audit Axion-IA.com.",
         },
         {
           id: "pourquoi-tranches",
@@ -312,7 +340,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
           id: "chiffres-exacts",
           question: "Are the simulator's figures real measurements?",
           answer:
-            "They are orders of magnitude produced by an estimation model whose assumptions are all published, and where each task shows its own reasoning. They are neither a performance guarantee, nor a quote, nor an audit. For figures grounded in your actual processes, with before and after measurement, that is what the Axion-IA audit is for.",
+            "They are orders of magnitude produced by an estimation model whose assumptions are all published, and where each task shows its own reasoning. They are neither a performance guarantee, nor a quote, nor an audit. For figures grounded in your actual processes, with before and after measurement, that is what the Axion-IA.com audit is for.",
         },
         {
           id: "pourquoi-tranches",
@@ -361,7 +389,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     provider: { "@id": `${SITE_URL}/#organization` },
     description: isFr
-      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent récupérables avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
+      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent estimés avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
       : "Builds a diagnostic from a company's real volumes and produces a tailored report: first tasks to automate ranked by gain against effort, time and money recoverable with a range, roadmap at 30 days, 3 months and 6 months, and stated limits.",
     featureList: isFr
       ? [
@@ -417,8 +445,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
       <JsonLd data={buildFaqSpeakableJsonLd({ items: faqItems, dateModified: MODEL_REVISED_AT })} />
 
       <div className="bg-halo-warm">
-        <Container className="pt-6">
+        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6">
           <Breadcrumbs items={breadcrumbItems} />
+          <DateMiseAJour iso={MODEL_REVISED_AT} locale={locale} />
         </Container>
       </div>
 
@@ -517,6 +546,17 @@ export default async function RoiPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
+          {isFr ? (
+            <p className="text-mocha-fg/75 mt-6 text-sm leading-relaxed">
+              Vous avez une tâche et un devis ?{" "}
+              <a
+                href="#calcul-complet"
+                className="text-terracotta-on-mocha font-medium underline underline-offset-4"
+              >
+                Faites le calcul complet.
+              </a>
+            </p>
+          ) : null}
         </Container>
       </section>
       {/* ── PHOTO REPRÉSENTATIVE + RENVOI VERS L'AUDIT ───────────────────
@@ -610,8 +650,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
             </ul>
             <p className="text-fg mt-5 text-[15px] leading-relaxed" data-speakable data-answer>
               {isFr
-                ? "Pour un chiffrage réel, il faut mesurer vos process avant et après. C'est l'objet de l'audit Axion-IA : relevé des tâches, mesure du temps passé, plan d'implémentation chiffré."
-                : "For real figures, your processes must be measured before and after. That is what the Axion-IA audit does: a task inventory, a measurement of time spent, a costed implementation plan."}
+                ? "Pour un chiffrage réel, il faut mesurer vos process avant et après. C'est l'objet de l'audit Axion-IA.com : relevé des tâches, mesure du temps passé, plan d'implémentation chiffré."
+                : "For real figures, your processes must be measured before and after. That is what the Axion-IA.com audit does: a task inventory, a measurement of time spent, a costed implementation plan."}
             </p>
             <Cta href="/audit" variant="primary" size="md" className="mt-4" track="roi-metho-audit">
               {isFr ? "Découvrir l'audit" : "Discover the audit"}
@@ -630,6 +670,199 @@ export default async function RoiPage({ params, searchParams }: Props) {
           </div>
         </div>
       </Section>
+
+      {/* ── LE CALCUL COMPLET (TRA-016, ancre stable #calcul-complet) ──────
+          L'outil ci-dessus classe des tâches et chiffre des gains ; il ne compte
+          aucun coût d'outil, de relecture ni de mise en place. Cette section
+          pose le calcul qui les compte. Français seulement : rien n'est traduit.
+          Tous les chiffres sont un EXEMPLE FICTIF étiqueté ; ils viennent de
+          `content/roi/calcul-complet.ts`, calculés, jamais tapés à la main. */}
+      {isFr ? (
+        <Section
+          id="calcul-complet"
+          className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+          eyebrow="Rentabilité"
+          title="Le calcul complet :"
+          titleEm="gains moins coûts"
+        >
+          <div className="max-w-3xl">
+            <p className="text-fg text-[17px] leading-relaxed" data-speakable data-answer>
+              Un projet IA est rentable si le temps libéré, valorisé au coût horaire réel, dépasse
+              sur un an l&apos;abonnement, la relecture et l&apos;entretien, et rembourse la mise en
+              place dans un délai que vous acceptez. Calculez trois scénarios : bas, central et
+              haut. Si le scénario bas ne rembourse pas la mise en place dans le délai que vous
+              acceptez, testez avant d&apos;investir.
+            </p>
+
+            <ol role="list" className="mt-6 flex flex-col gap-2.5">
+              {ETAPES_CALCUL.map((etape, i) => (
+                <li key={etape} className="text-fg-soft flex items-start gap-3 text-[15px]">
+                  <span
+                    aria-hidden="true"
+                    className="bg-terracotta/10 text-terracotta mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{etape}</span>
+                </li>
+              ))}
+            </ol>
+            <ul role="list" className="mt-5 flex flex-col gap-1.5">
+              {REGLES_CALCUL.map((regle) => (
+                <li
+                  key={regle}
+                  className="text-fg-muted flex items-start gap-2.5 text-[14px] leading-relaxed"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="text-terracotta mt-2 h-1 w-1 shrink-0 rounded-full bg-current"
+                  />
+                  {regle}
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Exemple fictif : ressaisie des bons de commande
+            </h3>
+            <p className="border-terracotta/30 bg-paper text-fg-soft mt-3 rounded-xl border px-4 py-3 text-[14px] leading-relaxed">
+              Exemple fictif, chiffres inventés. Coût horaire {euros(EXEMPLE.coutHoraire)},{" "}
+              {EXEMPLE.semaines} semaines, abonnement {euros(EXEMPLE.abonnementAn)} par an,
+              relecture {EXEMPLE.relectureHeuresSemaine} h par semaine, entretien{" "}
+              {euros(EXEMPLE.entretienAn)} par an, soit {euros(coutsAnnuels())} de coûts annuels.
+              Mise en place : {euros(EXEMPLE.miseEnPlace)} HT, un montant inventé qui n&apos;est pas
+              un prix Axion-IA.com (pour un prix réel : sur devis).
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left text-[14px]">
+                <caption className="sr-only">
+                  Exemple fictif : trois scénarios de gain pour la ressaisie des bons de commande
+                </caption>
+                <thead>
+                  <tr className="border-border text-fg-muted border-b text-[12px] tracking-wide uppercase">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Scénario
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Temps gagné brut / semaine
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Valeur annuelle
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Net annuel après coûts
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Retour de la mise en place
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lignesScenarios().map((l) => (
+                    <tr key={l.nom} className="border-border border-b align-top">
+                      <th scope="row" className="text-fg py-3 pr-4 font-semibold">
+                        {l.nom}
+                      </th>
+                      <td className="text-fg-soft py-3 pr-4">{l.heures} h</td>
+                      <td className="text-fg-soft py-3 pr-4">{euros(l.valeurAnnuelle)}</td>
+                      <td className="text-fg-soft py-3 pr-4">{euros(l.netAnnuel)}</td>
+                      <td className="text-fg-soft py-3">{l.retour}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-fg-muted mt-3 text-[14px] leading-relaxed">
+              L&apos;écart entre le bas et le haut dit qu&apos;il faut d&apos;abord mesurer le temps
+              réel sur quelques semaines. Ces délais sont des calculs sur des chiffres inventés, pas
+              une promesse.
+            </p>
+            <ul role="list" className="mt-4 grid gap-1.5 sm:grid-cols-2">
+              {ELEMENTS_EXEMPLE.map((e) => (
+                <li key={e.label} className="text-fg-soft text-[14px] leading-relaxed">
+                  <strong className="text-fg font-semibold">{e.label}</strong> : {e.texte}
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Gains identifiés et rentabilité : deux calculs
+            </h3>
+            <ul role="list" className="mt-3 flex flex-col gap-2.5">
+              <li className="text-fg-soft text-[15px] leading-relaxed">
+                <strong className="text-fg font-semibold">Total des gains identifiés</strong> (le
+                rapport de la Journée IA) : heures gagnées × {EXEMPLE.semaines} semaines × coût
+                horaire, plus les dépenses et les erreurs évitées, moins les abonnements. La mise en
+                place n&apos;est pas retirée.
+              </li>
+              <li className="text-fg-soft text-[15px] leading-relaxed">
+                <strong className="text-fg font-semibold">Rentabilité</strong> (cette section) :
+                retire aussi la relecture et l&apos;entretien, puis compare à la mise en place.
+              </li>
+            </ul>
+            <p className="text-fg mt-3 text-[15px] leading-relaxed">
+              Le premier calcul dit ce que la tâche vous coûte ; le second dit si la payer vaut la
+              peine.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Ce qu&apos;on oublie souvent
+            </h3>
+            <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
+              À ajouter aux coûts : {OUBLIS.join(" ; ")}.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Après la mise en place : mesurer
+            </h3>
+            <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
+              Une fois l&apos;outil en service, relevez les mêmes deux chiffres, le temps passé et
+              les corrections, sur la même période : c&apos;est ce qui remplace l&apos;estimation.
+              Voir la section « Passez de l&apos;estimation à la mesure » plus bas.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Questions sur le calcul
+            </h3>
+            <FaqAccordion items={[...FAQ_CALCUL]} emitJsonLd={false} className="mt-1" />
+
+            <p className="text-fg-muted mt-6 text-[14px] leading-relaxed">
+              Pour aller plus loin :{" "}
+              <Link
+                href={"/faq/roi-mesurer" as never}
+                className="text-terracotta underline underline-offset-4"
+              >
+                Comment mesurer le ROI d&apos;un projet IA ?
+              </Link>{" "}
+              ·{" "}
+              <Link
+                href={"/faq/cout-projet-ia-pme" as never}
+                className="text-terracotta underline underline-offset-4"
+              >
+                Combien coûte un projet IA pour une PME ?
+              </Link>
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Cta
+                href="/implementation"
+                variant="primary"
+                size="md"
+                track="roi-calcul-complet-devis"
+              >
+                Demander un devis de mise en place
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Cta>
+              <Cta href="/appel" variant="outline" size="md" track="roi-calcul-complet-appel">
+                Réserver un appel
+              </Cta>
+            </div>
+            <p className="text-fg-muted mt-2 text-[13px]">
+              Le devis, quand votre scénario bas rembourse la mise en place dans le délai que vous
+              acceptez ; sinon, un appel pour tester d&apos;abord.
+            </p>
+          </div>
+        </Section>
+      ) : null}
 
       {/* ── BANDEAU ──────────────────────────────────────────────────────── */}
       {bannerImage ? (
@@ -745,6 +978,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
         </details>
       </Section>
 
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin="/fr/roi" locale={loc} />
+
       {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
       <CtaBlock
         tone="mocha"
@@ -753,8 +989,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
         titleEm={isFr ? "à la mesure" : "to a measurement"}
         description={
           isFr
-            ? "L'audit Axion-IA relève vos tâches réelles, mesure le temps qu'elles coûtent et livre un plan d'implémentation chiffré. Ce n'est plus une hypothèse : c'est votre entreprise."
-            : "The Axion-IA audit inventories your actual tasks, measures the time they cost and delivers a costed implementation plan. No longer an assumption: your company."
+            ? "L'audit Axion-IA.com relève vos tâches réelles, mesure le temps qu'elles coûtent et livre un plan d'implémentation chiffré. Ce n'est plus une hypothèse : c'est votre entreprise."
+            : "The Axion-IA.com audit inventories your actual tasks, measures the time they cost and delivers a costed implementation plan. No longer an assumption: your company."
         }
         cta={
           <>

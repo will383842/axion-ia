@@ -37,8 +37,15 @@ vi.mock("@/server/crm-sync", () => ({
 }));
 
 const rattacherMock = vi.fn();
-vi.mock("../rattachement-apporteur", () => ({
-  rattacherEchangeApporteur: (...args: unknown[]) => rattacherMock(...args),
+vi.mock("../assurer-fiche-apporteur", () => ({
+  // Ancienne forme du mock (`rattache` / `motif`) traduite vers `IssueAssurer`.
+  assurerFicheApporteur: async (eventId: string, o: { confirme?: { email: string } }) => {
+    const r = (await rattacherMock({ id: eventId, inviteeEmail: o.confirme?.email ?? "" })) as
+      { rattache?: boolean; submissionId?: string } | undefined;
+    return r?.rattache
+      ? { etat: "rattache", submissionId: r.submissionId, critere: "email" }
+      : { etat: "ignore", motif: "adresse_non_confirmee" };
+  },
 }));
 
 import { enrichCalendlyEvent } from "../enrich";
@@ -651,8 +658,8 @@ describe("🔴 le rattachement automatique ne croit QUE l'API", () => {
     await enrichCalendlyEvent("evt_1");
 
     // Le sélecteur de la console reste là : un admin rattache à la main, et ce
-    // rattachement-là a un auteur.
-    expect(rattacherMock.mock.calls[0]?.[0]).toMatchObject({ inviteeEmail: "" });
+    // rattachement-là a un auteur. Sans adresse confirmée, la fonction commune n'est PAS appelée.
+    expect(rattacherMock).not.toHaveBeenCalled();
   });
 
   it("TÉMOIN — une réservation normale se rattache toujours", async () => {

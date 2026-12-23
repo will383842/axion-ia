@@ -3,6 +3,9 @@ import { SITE_URL } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 
+// Nom public complet (charte § 0) : « Axion-IA.com », jamais « Axion-IA » seul.
+const NOM_PUBLIC = `${BRAND.name}.com`;
+
 // Web App Manifest — `app/manifest.ts` Next 16 file convention.
 // Permet à un visiteur d'ajouter axion-ia.com comme raccourci sur son
 // écran d'accueil mobile / desktop (PWA install). Doctrine v3 Editorial
@@ -13,8 +16,8 @@ import { ROUTES } from "@/lib/routes";
 // pointe sur la home racine, le routing locale prend le relais).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BRAND.name} — ${BRAND.taglineFr.charAt(0).toUpperCase()}${BRAND.taglineFr.slice(1)}`,
-    short_name: BRAND.name,
+    name: `${NOM_PUBLIC} — ${BRAND.taglineFr.charAt(0).toUpperCase()}${BRAND.taglineFr.slice(1)}`,
+    short_name: NOM_PUBLIC,
     // Audit GEO 2026-11-11 : même positionnement que llms.txt et les données structurées.
     description: BRAND.sloganFr,
     start_url: ROUTES.home,
@@ -22,7 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#faf8f3", // hex-ok: W3C Web App Manifest spec requires hex literals (no CSS vars at PWA install time)
-    theme_color: "#c24a1b", // hex-ok: idem — color matches --color-terracotta
+    theme_color: "#14100e", // hex-ok: idem — encre de la charte (fond de l'icône d'appli sur Android)
     lang: "fr",
     dir: "ltr",
     categories: ["business", "productivity", "education"],
@@ -37,8 +40,10 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/apple-icon.png",
-        sizes: "180x180",
+        // 512 : exigé par Chrome pour l'installation (écran de lancement).
+        // Dérivé de `icon.png` (fichier officiel), cf. test de non-régression.
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
@@ -46,7 +51,7 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/apple-icon.png",
         sizes: "180x180",
         type: "image/png",
-        purpose: "maskable",
+        purpose: "any",
       },
       {
         // Tailles CONCRÈTES (et non `sizes: "any"`) : `any` est réservé aux

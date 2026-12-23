@@ -2,7 +2,8 @@
  * applySystemPromptOverride : le prompt modèle remplace celui du code,
  * mais reçoit le bloc de positionnement une seule fois.
  */
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { MARQUEUR_GUIDE_CONVICTION } from "../brand/guide-conviction";
 import { applySystemPromptOverride } from "../template-resolver";
 import { MARQUEUR_POSITIONNEMENT } from "../brand/positionnement";
 
@@ -38,5 +39,22 @@ describe("applySystemPromptOverride et positionnement", () => {
 
   it("sans override, renvoie le prompt code inchangé", () => {
     expect(applySystemPromptOverride("prompt code", undefined, "blog_article")).toBe("prompt code");
+  });
+});
+
+describe("applySystemPromptOverride et guide de conviction", () => {
+  const override = { templateId: "tpl-c", systemPrompt: "Rédige un article factuel." };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("allumé : marqueur présent une fois", () => {
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", "true");
+    const out = applySystemPromptOverride("code", override, "blog_article");
+    expect(out.split(MARQUEUR_GUIDE_CONVICTION).length - 1).toBe(1);
+  });
+
+  it("éteint : marqueur absent", () => {
+    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", "");
+    const out = applySystemPromptOverride("code", override, "blog_article");
+    expect(out).not.toContain(MARQUEUR_GUIDE_CONVICTION);
   });
 });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PAMIERS_COPY: VilleCopy = {
   pitchFr:
-    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
+    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
   pitchEn:
-    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
+    "Pamiers (09), sous-préfecture de l'Ariège et plus grande ville du département, est un pôle économique de la plaine ariégeoise en bord de rivière Ariège. Tissu TPE artisans, PME agroalimentaire et métallurgie, commerces centre-ville, agriculture plaine. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin pamiséen.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pamiers (09), sous-préfecture de l'Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et métallurgie, commerçants, agriculteurs et professions libérales du premier bassin économique ariégeois. Audit sur place sur mesure.",
   seoHook: "bassin pamiséen",
   ecosystemFr:
     "Pamiers est la plus grande ville et la sous-préfecture de l'Ariège, en plaine au bord de la rivière Ariège. Pôle économique départemental avec métallurgie (fonderie, acier spéciaux historiques), agroalimentaire, agriculture plaine (grandes cultures, élevage), commerce centre-ville dynamique, services aux entreprises. Zone industrielle et artisanale active.",
@@ -48,8 +48,8 @@ export const PAMIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pamiers et en Ariège ?",
-      a: "Oui, Axion-IA intervient à Pamiers et dans tout le département de l'Ariège (Foix, Saint-Girons, Lavelanet, Mirepoix). Pamiers est le premier bassin économique ariégeois, accessible depuis Toulouse (1h A66).",
+      q: "Axion-IA.com intervient-il à Pamiers et en Ariège ?",
+      a: "Oui, Axion-IA.com intervient à Pamiers et dans tout le département de l'Ariège (Foix, Saint-Girons, Lavelanet, Mirepoix).",
     },
     {
       q: "Quels secteurs accompagnez-vous à Pamiers ?",
@@ -64,8 +64,8 @@ export const PAMIERS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME métallurgie et fonderie du bassin pamiséen sur des cas IA industriels concrets : contrôle qualité visuel, prédiction maintenance, optimisation process de production, classification documents techniques.",
     },
     {
-      q: "Pamiers est-elle accessible pour vos consultants ?",
-      a: "Oui, Pamiers est desservie par la gare SNCF (ligne Toulouse-Latour-de-Carol) et l'autoroute A66 (1h depuis Toulouse). Nos consultants interviennent sur site, format atelier pratique dans vos locaux.",
+      q: "Quel délai pour recevoir un devis à Pamiers ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

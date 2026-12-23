@@ -22,6 +22,7 @@ import { Container } from "@/components/layout/Container";
 import { SimulatorFlow } from "@/components/roi/v2/SimulatorFlow";
 import { decodeAnswers, REPORT_QUERY_PARAM, ROI_QUERY_PARAM } from "@/lib/roi/encode";
 import { AUTOMATABLE_TASKS } from "@/content/roi/model/tasks";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -36,12 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = locale === "fr";
   return {
     // `{ absolute }` : le titre porte DÉJÀ la marque, et le layout racine
-    // applique `title.template = "%s · Axion-IA"` — sans ce bypass le SERP
-    // affichait « … · Axion-IA · Axion-IA » (GEO-057).
+    // applique `title.template = "%s · Axion-IA.com"` — sans ce bypass le SERP
+    // affichait « … · Axion-IA.com · Axion-IA.com » (GEO-057).
     title: {
       absolute: isFr
-        ? "Quelles tâches automatiser en premier ? · Axion-IA"
-        : "Which tasks to automate first? · Axion-IA",
+        ? "Quelles tâches automatiser en premier ? · Axion-IA.com"
+        : "Which tasks to automate first? · Axion-IA.com",
     },
     description: isFr
       ? "Dix questions, un rapport nominatif : vos premières tâches à automatiser, le temps et l'argent récupérables, la feuille de route."
@@ -62,6 +63,11 @@ export default async function SimulateurFunnelPage({ params, searchParams }: Pro
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("simulateur-tunnel", locale)) {
+    const { CorpsTunnel2027 } = await import("./_v2027/CorpsTunnel");
+    return <CorpsTunnel2027 searchParams={searchParams} />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 

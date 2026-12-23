@@ -18,9 +18,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
@@ -34,6 +36,8 @@ import {
   GLOSSARY_OFFERS,
   GLOSSARY_UPDATED_ISO,
   getGlossaryTermBySlug,
+  glossaryMetaDescription,
+  glossaryMetaTitle,
   getRelatedGlossaryTerms,
   isGlossaryTermIndexable,
   listGlossaryTermSlugs,
@@ -67,14 +71,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const term = getGlossaryTermBySlug(slug);
   if (!term) return {};
+  if (await pageNouvelle("glossaire-fiche", locale)) {
+    return avecApercu(
+      "glossaire-fiche",
+      await (await import("./_v2027/meta-2027")).metaFiche2027(slug),
+    );
+  }
 
-  const description =
-    term.definition.length > 160 ? `${term.definition.slice(0, 157).trim()}…` : term.definition;
+  const description = glossaryMetaDescription(slug, term.definition);
 
   const meta = await buildProductMetadata({
     locale,
     path: `/glossaire/${slug}`,
-    title: `${term.term} : définition simple et exemple · Axion-IA`,
+    title: glossaryMetaTitle(term.term),
     description,
     alternates: { fr: `/glossaire/${slug}`, en: `/glossary/${slug}` },
   });
@@ -95,6 +104,10 @@ export default async function GlossaryTermPage({ params }: Props) {
   const term = getGlossaryTermBySlug(slug);
   if (!term) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("glossaire-fiche", locale)) {
+    const { CorpsFiche2027 } = await import("./_v2027/Corps");
+    return <CorpsFiche2027 slug={slug} />;
+  }
 
   const related = getRelatedGlossaryTerms(slug, 5);
   const offre = GLOSSARY_OFFERS[term.offre];
@@ -118,7 +131,7 @@ export default async function GlossaryTermPage({ params }: Props) {
     inDefinedTermSet: {
       "@type": "DefinedTermSet",
       "@id": `${urlHub}#glossaire`,
-      name: "Glossaire de l'IA en entreprise · Axion-IA",
+      name: "Glossaire de l'IA en entreprise · Axion-IA.com",
       url: urlHub,
     },
     url: urlTerme,
@@ -142,7 +155,9 @@ export default async function GlossaryTermPage({ params }: Props) {
 
   return (
     <>
-      <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
+      {isGlossaryTermIndexable(slug) ? (
+        <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
@@ -274,6 +289,8 @@ export default async function GlossaryTermPage({ params }: Props) {
           </div>
         </Container>
       </Section>
+
+      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale={locale} />
 
       <JsonLd data={definedTermJsonLd} />
     </>

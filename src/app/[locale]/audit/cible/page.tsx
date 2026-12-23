@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -31,15 +32,20 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { metaAuditNiveau2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("audit-niveau", await metaAuditNiveau2027("cible"));
+  }
   const c = AUDIT_DETAIL_CONFIGS[TIER];
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
     path: isFr ? "/audit/cible" : "/audit/targeted",
     title: isFr
-      ? `Audit IA Ciblé · 1 département · sur devis · Axion-IA`
-      : `Targeted AI audit · 1 department · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? `Audit IA d’un service : plan chiffré en main · Axion-IA.com`
+      : `Targeted AI audit · 1 department · on request · Axion-IA.com`,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/cible", en: "/audit/targeted" },
   });
 }
@@ -48,6 +54,12 @@ export default async function AuditCiblePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("audit-niveau", locale)) {
+    const { CorpsAuditNiveau2027 } = await import("../_v2027/CorpsNiveau");
+    return <CorpsAuditNiveau2027 cle="cible" />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -62,9 +74,9 @@ export default async function AuditCiblePage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA Ciblé · 1 département · Axion-IA"
-      : "Targeted AI audit · 1 department · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? "Audit IA d’un service : un plan chiffré en main"
+      : "Targeted AI audit · 1 department · Axion-IA.com",
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/cible")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/cible") } }

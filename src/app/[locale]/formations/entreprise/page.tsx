@@ -81,6 +81,8 @@ import {
 import { getPageImages } from "@/lib/seo/page-images";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -109,11 +111,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : " Qualiopi-certified, OPCO-fundable."
     : "";
   const title = isFr
-    ? `Formations IA en entreprise — nos ${total} formations sur mesure | Axion-IA`
-    : `Corporate AI training — our ${total} tailored trainings | Axion-IA`;
+    ? `Formations IA en entreprise — nos ${total} formations sur mesure | Axion-IA.com`
+    : `Corporate AI training — our ${total} tailored trainings | Axion-IA.com`;
   const description = isFr
-    ? `Le catalogue complet des formations IA en entreprise Axion-IA : ${total} formations opérationnelles — offres générales, par métier, par secteur d'activité — partout en France.${finBit} Prix par groupe (2 à 15 pers.), sur devis.`
-    : `The full catalogue of Axion-IA corporate AI trainings: ${total} operational trainings — general, role-specific, industry-specific — across France.${finBit} Priced per group (2-15 people), on quote.`;
+    ? `Le catalogue complet des formations IA en entreprise Axion-IA.com : ${total} formations opérationnelles — offres générales, par métier, par secteur d'activité — partout en France.${finBit} Prix par groupe (2 à 15 pers.), sur devis.`
+    : `The full catalogue of Axion-IA.com corporate AI trainings: ${total} operational trainings — general, role-specific, industry-specific — across France.${finBit} Priced per group (2-15 people), on quote.`;
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
     title: { absolute: title },
@@ -152,8 +154,8 @@ export default async function FormationsEntreprise({ params }: Props) {
     path: PATH,
     name: isFr ? "Toutes nos formations IA en entreprise" : "All our corporate AI trainings",
     description: isFr
-      ? `Catalogue complet des ${total} formations IA en entreprise Axion-IA, sur site ou à distance partout en France — offres générales, par métier, par secteur, prix par groupe sur devis (jamais par personne).`
-      : `Full catalogue of the ${total} Axion-IA corporate AI trainings, on site or remote across France — general, role and industry offers, priced per group on quote (never per person).`,
+      ? `Catalogue complet des ${total} formations IA en entreprise Axion-IA.com, sur site ou à distance partout en France — offres générales, par métier, par secteur, prix par groupe sur devis (jamais par personne).`
+      : `Full catalogue of the ${total} Axion-IA.com corporate AI trainings, on site or remote across France — general, role and industry offers, priced per group on quote (never per person).`,
     speakable: true,
     ...(primaryImage ? { extra: { primaryImageOfPage: primaryImage } } : {}),
   });
@@ -188,8 +190,8 @@ export default async function FormationsEntreprise({ params }: Props) {
     locale: loc,
     path: PATH,
     name: isFr
-      ? "Formations IA en entreprise · sur site · Axion-IA"
-      : "Corporate AI training · on site · Axion-IA",
+      ? "Formations IA en entreprise · sur site · Axion-IA.com"
+      : "Corporate AI training · on site · Axion-IA.com",
     description: isFr
       ? `${total} formations IA opérationnelles pour vos équipes, animées dans vos locaux partout en France — prix par groupe (2 à 15 participants) sur devis, jamais par personne.`
       : `${total} operational AI trainings for your teams, delivered on site across France — priced per group (2-15 people) on quote, never per person.`,
@@ -244,7 +246,7 @@ export default async function FormationsEntreprise({ params }: Props) {
     },
     {
       icon: CalendarClock,
-      title: isFr ? "Échange de 45 min" : "45-min call",
+      title: isFr ? "Premier échange gratuit" : "Free first call",
       body: isFr
         ? `Vos objectifs, vos équipes, votre date${ofPublic ? ", votre OPCO" : ""}.`
         : `Your goals, teams and date${ofPublic ? ", your OPCO" : ""}.`,
@@ -289,14 +291,11 @@ export default async function FormationsEntreprise({ params }: Props) {
       body: isFr ? "Sur votre site, ou à distance." : "At your site, or remotely.",
     },
     {
-      icon: Mic,
-      title: isFr ? "Interviews & podcast" : "Interviews & podcast",
-      body: isFr ? "On valorise vos participants." : "We spotlight your participants.",
-    },
-    {
       icon: Globe,
-      title: isFr ? "Votre page + backlink" : "Your page + backlink",
-      body: isFr ? "Page dédiée + lien dofollow." : "Dedicated page + dofollow link.",
+      title: isFr ? "Votre présentation sur Axion-IA.com" : "Your presentation on Axion-IA.com",
+      body: isFr
+        ? "Avec un lien vers votre site (accord écrit)."
+        : "With a link to your website (written agreement).",
     },
   ];
 
@@ -310,8 +309,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       ? "Comment réserver votre formation IA en entreprise"
       : "How to book your corporate AI training",
     description: isFr
-      ? "De la prise de contact à la visibilité offerte : les 7 étapes pour réserver et organiser votre formation IA en entreprise, dossier de financement OPCO inclus."
-      : "From first contact to the free visibility bonus: the 7 steps to book and organise your corporate AI training, OPCO funding file included.",
+      ? "De la prise de contact à la présentation de votre entreprise : les 7 étapes pour réserver et organiser votre formation IA en entreprise."
+      : "From first contact to the presentation of your company: the 7 steps to book and organise your corporate AI training, OPCO funding file included.",
     steps: reserveSteps.map((s) => ({ name: s.title, text: s.body })),
   });
 
@@ -360,8 +359,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       icon: MapPin,
       title: isFr ? "Sur site, partout en France" : "On site, across France",
       body: isFr
-        ? "Le formateur se déplace dans vos locaux, de la PME au grand groupe."
-        : "The trainer comes to your premises, from micro-business to large accounts.",
+        ? "Le formateur se déplace dans vos locaux, de la TPE à la PME."
+        : "The trainer comes to your premises, from micro-business to SMEs.",
     },
     {
       icon: Users,
@@ -431,8 +430,8 @@ export default async function FormationsEntreprise({ params }: Props) {
         ? "Qu'est-ce qu'une formation IA en entreprise ?"
         : "What is a corporate AI training?",
       answer: isFr
-        ? `Une formation IA en entreprise est une session courte (de 4 heures à 2 jours) qui apprend à vos équipes à utiliser l'intelligence artificielle (ChatGPT, Claude, Gemini) sur leurs tâches réelles. Chez Axion-IA, elle a lieu dans vos locaux ou à distance${ofPublic ? ", est certifiée Qualiopi et finançable OPCO" : ""}, avec un prix par groupe établi sur devis (2 à 15 participants, jamais par personne).`
-        : `A corporate AI training is a short session (4 hours to 2 days) that teaches your teams to use artificial intelligence (ChatGPT, Claude, Gemini) on their real tasks. At Axion-IA it takes place on site or remotely${ofPublic ? ", is Qualiopi-certified and OPCO-fundable" : ""}, priced per group on quote (2-15 people, never per person).`,
+        ? `Une formation IA en entreprise est une session courte (de 4 heures à 2 jours) qui apprend à vos équipes à utiliser l'intelligence artificielle (ChatGPT, Claude, Gemini) sur leurs tâches réelles. Chez Axion-IA.com, elle a lieu dans vos locaux ou à distance${ofPublic ? ", est certifiée Qualiopi et finançable OPCO" : ""}, avec un prix par groupe établi sur devis (2 à 15 participants, jamais par personne).`
+        : `A corporate AI training is a short session (4 hours to 2 days) that teaches your teams to use artificial intelligence (ChatGPT, Claude, Gemini) on their real tasks. At Axion-IA.com it takes place on site or remotely${ofPublic ? ", is Qualiopi-certified and OPCO-fundable" : ""}, priced per group on quote (2-15 people, never per person).`,
     },
     {
       id: "combien-coute",
@@ -458,19 +457,19 @@ export default async function FormationsEntreprise({ params }: Props) {
             id: "qualiopi",
             question: isFr ? "Êtes-vous certifié Qualiopi ?" : "Are you Qualiopi-certified?",
             answer: isFr
-              ? "Oui, Axion-IA est un organisme de formation certifié Qualiopi. C'est la condition d'accès aux financements mutualisés (OPCO) et publics (France Travail : AIF, POEI)."
-              : "Yes, Axion-IA is a Qualiopi-certified training provider. It is the condition for accessing mutualised (OPCO) and public (France Travail: AIF, POEI) funding.",
+              ? "Oui, Axion-IA.com est un organisme de formation certifié Qualiopi. C'est la condition d'accès aux financements mutualisés (OPCO) et publics (France Travail : AIF, POEI)."
+              : "Yes, Axion-IA.com is a Qualiopi-certified training provider. It is the condition for accessing mutualised (OPCO) and public (France Travail: AIF, POEI) funding.",
           },
         ]
       : []),
     {
       id: "visibilite",
       question: isFr
-        ? "Qu'est-ce que la visibilité offerte après la formation ?"
-        : "What is the free visibility after the training?",
+        ? "Votre entreprise est-elle présentée sur Axion-IA.com après la formation ?"
+        : "Is your company presented on Axion-IA.com after the training?",
       answer: isFr
-        ? "En plus de la montée en compétence, nous mettons votre entreprise en avant : podcast du dirigeant ou d'un collaborateur, interviews des participants, une page dédiée à votre entreprise et votre secteur sur axion-ia.com avec un lien dofollow vers votre site, et un relais LinkedIn. Un vrai coup de projecteur, local ou national."
-        : "Beyond upskilling, we spotlight your company: an executive or employee podcast, participant interviews, a dedicated page about your company and sector on axion-ia.com with a dofollow link to your site, and a LinkedIn share. Real exposure, local or national.",
+        ? "Oui : votre entreprise est présentée sur Axion-IA.com, avec un lien vers votre site, après accord écrit de votre part."
+        : "Yes: your company is presented on Axion-IA.com, with a link to your website, after your written agreement.",
     },
     {
       id: "sur-site",
@@ -553,8 +552,8 @@ export default async function FormationsEntreprise({ params }: Props) {
         titleEm={isFr ? "en entreprise" : "training"}
         description={
           isFr
-            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la PME au grand groupe, tous secteurs, tous métiers.`
-            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to large accounts, every sector, every role.`
+            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la TPE à la PME, tous secteurs, tous métiers.`
+            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to SMEs, every sector, every role.`
         }
         media={
           // Phase B : visuel héro = logo Qualiopi officiel (mention incluse) sur
@@ -567,8 +566,8 @@ export default async function FormationsEntreprise({ params }: Props) {
                 src="/qualiopi/axion-ia-qualiopi.png"
                 alt={
                   isFr
-                    ? "Organisme de formation certifié Qualiopi — Axion-IA (catégorie : actions de formation)"
-                    : "Qualiopi-certified training provider — Axion-IA (category: training actions)"
+                    ? "Organisme de formation certifié Qualiopi — Axion-IA.com (catégorie : actions de formation)"
+                    : "Qualiopi-certified training provider — Axion-IA.com (category: training actions)"
                 }
                 width={480}
                 height={320}
@@ -700,7 +699,7 @@ export default async function FormationsEntreprise({ params }: Props) {
 
       {/* ── RÉASSURANCE : atouts + chiffres (léger, sans boîtes) ─────────── */}
       <Section
-        eyebrow={isFr ? "Pourquoi Axion-IA" : "Why Axion-IA"}
+        eyebrow={isFr ? "Pourquoi Axion-IA.com" : "Why Axion-IA.com"}
         title={isFr ? "Des formations IA" : "AI training"}
         titleEm={isFr ? "pensées pour l'entreprise" : "built for companies"}
       >
@@ -754,8 +753,8 @@ export default async function FormationsEntreprise({ params }: Props) {
           </h2>
           <p className="text-fg-soft mt-4 text-lg leading-relaxed md:hidden">
             {isFr
-              ? "De la prise de contact au coup de projecteur sur votre entreprise : on s'occupe de tout, y compris du dossier de financement."
-              : "From first contact to the spotlight on your company: we handle everything, including the funding file."}
+              ? "De la prise de contact à la présentation de votre entreprise sur Axion-IA.com : on s'occupe de tout."
+              : "From first contact to the presentation of your company on Axion-IA.com: we handle everything, including the funding file."}
           </p>
         </header>
 
@@ -861,7 +860,7 @@ export default async function FormationsEntreprise({ params }: Props) {
         </Section>
       ) : null}
 
-      {/* ── LES PLUS (léger : 3 avantages + infographie visibilité) ──────── */}
+      {/* ── LES PLUS (léger : 3 avantages) ──────── */}
       <FormationsLesPlus isFr={isFr} ofPublic={ofPublic} />
 
       {/* ── SECTEURS + MÉTIERS ───────────────────────────────────────────── */}
@@ -972,6 +971,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       </Section>
 
       {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
+      <BlocAvis portee={PORTEES["formations-entreprise"]} />
+
       <CtaBlock
         tone="mocha"
         eyebrow={isFr ? "Prêt à démarrer ?" : "Ready to start?"}

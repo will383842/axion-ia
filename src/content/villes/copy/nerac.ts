@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NERAC_COPY: VilleCopy = {
   pitchFr:
-    "Nérac (47), sous-préfecture du Lot-et-Garonne, est une cité historique du pays d'Albret célèbre pour son château Henri IV et ses bords de Baïse. Ville de 6 992 habitants, son économie repose sur un tissu de TPE commerçants et artisans, PME agroalimentaires et viticoles, tourisme patrimonial, professions libérales et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Nérac (47), sous-préfecture du Lot-et-Garonne, est une cité historique du pays d'Albret célèbre pour son château Henri IV et ses bords de Baïse. Ville de 6 992 habitants, son économie repose sur un tissu de TPE commerçants et artisans, PME agroalimentaires et viticoles, tourisme patrimonial, professions libérales et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Nérac (47), sous-préfecture du Lot-et-Garonne, est une cité historique du pays d'Albret célèbre pour son château Henri IV et ses bords de Baïse. Ville de 6 992 habitants, son économie repose sur un tissu de TPE commerçants et artisans, PME agroalimentaires et viticoles, tourisme patrimonial, professions libérales et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Nérac (47), sous-préfecture du Lot-et-Garonne, est une cité historique du pays d'Albret célèbre pour son château Henri IV et ses bords de Baïse. Ville de 6 992 habitants, son économie repose sur un tissu de TPE commerçants et artisans, PME agroalimentaires et viticoles, tourisme patrimonial, professions libérales et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nérac (47). Nous accompagnons TPE et PME du pays d'Albret : acteurs du tourisme patrimonial, viticulteurs, entreprises agroalimentaires, commerçants, artisans et professions libérales du Néracais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nérac (47). Nous accompagnons TPE et PME du pays d'Albret : acteurs du tourisme patrimonial, viticulteurs, entreprises agroalimentaires, commerçants, artisans et professions libérales du Néracais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nérac (47). Nous accompagnons TPE et PME du pays d'Albret : acteurs du tourisme patrimonial, viticulteurs, entreprises agroalimentaires, commerçants, artisans et professions libérales du Néracais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nérac (47). Nous accompagnons TPE et PME du pays d'Albret : acteurs du tourisme patrimonial, viticulteurs, entreprises agroalimentaires, commerçants, artisans et professions libérales du Néracais. Audit sur place sur mesure.",
   ecosystemFr:
     "Nérac est la sous-préfecture sud du Lot-et-Garonne, cité historique du pays d'Albret au bord de la Baïse. Le château de Nérac fut la résidence de Henri IV. Son économie s'appuie sur le tourisme patrimonial (château, jardins de la Garenne, vieille ville), la viticulture (AOC Buzet à proximité), l'agroalimentaire (armagnac, foie gras, pruneaux), le commerce de centre-ville, l'artisanat et les professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const NERAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nérac et dans le pays d'Albret ?",
-      a: "Oui, Axion-IA intervient à Nérac et dans tout le pays d'Albret (Lavardac, Barbaste, Mézin, Francescas). Consultants accessibles via Agen (gare TGV Paris-Agen, 30 min de Nérac).",
+      q: "Axion-IA.com intervient-il à Nérac et dans le pays d'Albret ?",
+      a: "Oui, Axion-IA.com intervient à Nérac et dans tout le pays d'Albret (Lavardac, Barbaste, Mézin, Francescas).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Nérac  ?",
@@ -65,7 +65,7 @@ export const NERAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Nérac ?",
-      a: "Nos consultants interviennent sur site à Nérac et dans le Néracais. Déplacement direct sur votre domaine, hôtel ou bureau. Accès via Agen (30 min D656), aéroport Agen-La Garenne à 35 min.",
+      a: "Nos consultants interviennent sur site à Nérac et dans le Néracais. Déplacement direct sur votre domaine, hôtel ou bureau.",
     },
   ],
 };

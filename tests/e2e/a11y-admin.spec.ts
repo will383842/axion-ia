@@ -122,7 +122,6 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/2fa/setup`, label: "/2fa/setup" },
   { path: `/fr/${ADMIN_PREFIX}/activity-logs`, label: "/activity-logs" },
   { path: `/fr/${ADMIN_PREFIX}/alerts`, label: "/alerts" },
-  { path: `/fr/${ADMIN_PREFIX}/analytics`, label: "/analytics" },
   { path: `/fr/${ADMIN_PREFIX}/annonces`, label: "/annonces" },
   { path: `/fr/${ADMIN_PREFIX}/annonces/liens`, label: "/annonces/liens" },
   { path: `/fr/${ADMIN_PREFIX}/avis`, label: "/avis" },
@@ -146,38 +145,6 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/coaching/seances`, label: "/coaching/seances" },
   { path: `/fr/${ADMIN_PREFIX}/connaissances`, label: "/connaissances" },
   { path: `/fr/${ADMIN_PREFIX}/connaissances/nouvelle`, label: "/connaissances/nouvelle" },
-  { path: `/fr/${ADMIN_PREFIX}/console-editoriale`, label: "/console-editoriale" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/achat-media`,
-    label: "console-editoriale · achat-media",
-  },
-  { path: `/fr/${ADMIN_PREFIX}/console-editoriale/analyse`, label: "/console-editoriale/analyse" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/calendrier`,
-    label: "console-editoriale · calendrier",
-  },
-  { path: `/fr/${ADMIN_PREFIX}/console-editoriale/equipe`, label: "/console-editoriale/equipe" },
-  { path: `/fr/${ADMIN_PREFIX}/console-editoriale/idees`, label: "/console-editoriale/idees" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/mediatheque`,
-    label: "console-editoriale · mediatheque",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/publications`,
-    label: "console-editoriale · publications",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/publications/nouvelle`,
-    label: "console-editoriale · publications · nouvelle",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/recherche`,
-    label: "console-editoriale · recherche",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/console-editoriale/reglages`,
-    label: "console-editoriale · reglages",
-  },
   { path: `/fr/${ADMIN_PREFIX}/contacts/appels`, label: "/contacts/appels" },
   { path: `/fr/${ADMIN_PREFIX}/contacts/autres`, label: "/contacts/autres" },
   { path: `/fr/${ADMIN_PREFIX}/contacts/calendly`, label: "/contacts/calendly" },
@@ -242,14 +209,14 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images`, label: "/content-gen/hero-images" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/jobs`, label: "/content-gen/jobs" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly`, label: "/content-gen/kb-readonly" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/keyword-strategy`,
-    label: "content-gen · keyword-strategy",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/keyword-tracking`,
-    label: "content-gen · keyword-tracking",
-  },
+  // Les anciens écrans analytics, keyword-strategy et keyword-tracking redirigent (308) vers
+  // l'écran « Visibilité » : on mesure l'arrivée, onglet par onglet.
+  ...["sante", "prospects", "google", "exploration", "ia-bing", "equipe", "depenses"].map(
+    (onglet) => ({
+      path: `/fr/${ADMIN_PREFIX}/content-gen/pilotage?onglet=${onglet}`,
+      label: `content-gen · pilotage · ${onglet}`,
+    }),
+  ),
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/landing-variants`,
     label: "content-gen · landing-variants",
@@ -534,7 +501,7 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
     // premier de son worker. Le piège n'a donc pas disparu : il est devenu
     // INTERMITTENT, et dépend de l'ordre des tests. C'est pire qu'un rouge franc.
     //
-    // `console-editoriale.spec.ts` porte déjà ce remède, et sa raison écrite.
+    // `a11y-admin-mesure.spec.ts` porte le même remède, et sa raison écrite.
     test.setTimeout(300_000);
 
     contextePartage = await browser.newContext({ baseURL: urlDeBase() });

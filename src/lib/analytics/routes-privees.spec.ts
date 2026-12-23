@@ -71,3 +71,20 @@ describe("urlSansMesureDePerformance (Score IA TPE-PME)", () => {
     expect(urlSansMesureDePerformance("")).toBe(false);
   });
 });
+
+describe("urlPorteUnSecret : liens à jeton de l'équipe (A2)", () => {
+  const J = "Abcdefghijklmnopqrstuvwxyz0123456789_-ABCDE"; // 43 caractères base64url
+
+  it("est vrai pour le questionnaire et le retrait, avec ou sans locale", () => {
+    expect(J).toHaveLength(43);
+    expect(urlPorteUnSecret(`/fr/equipe/questionnaire/${J}`)).toBe(true);
+    expect(urlPorteUnSecret(`/equipe/retrait/${J}`)).toBe(true);
+    expect(urlPorteUnSecret(`/fr/equipe/retrait/${J}?x=1`)).toBe(true);
+  });
+
+  it("reste faux pour les pages publiques de l'équipe", () => {
+    expect(urlPorteUnSecret("/fr/equipe")).toBe(false);
+    expect(urlPorteUnSecret("/fr/equipe/camille-lyon")).toBe(false);
+    expect(urlPorteUnSecret("/fr/equipe/questionnaires-utiles")).toBe(false);
+  });
+});

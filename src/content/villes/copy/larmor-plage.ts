@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LARMOR_PLAGE_COPY: VilleCopy = {
   pitchFr:
-    "Larmor-Plage (56), station balnéaire de l'agglomération de Lorient en Morbihan, allie tourisme côtier et tissu économique diversifié. TPE hôtelières, commerces de proximité, PME nautiques, artisans BTP, professions libérales et services. Axion-IA opère pour toutes les structures économiques de la commune du littoral lorientais.",
+    "Larmor-Plage (56), station balnéaire de l'agglomération de Lorient en Morbihan, allie tourisme côtier et tissu économique diversifié. TPE hôtelières, commerces de proximité, PME nautiques, artisans BTP, professions libérales et services. Axion-IA.com opère pour toutes les structures économiques de la commune du littoral lorientais.",
   pitchEn:
-    "Larmor-Plage (56), station balnéaire de l'agglomération de Lorient en Morbihan, allie tourisme côtier et tissu économique diversifié. TPE hôtelières, commerces de proximité, PME nautiques, artisans BTP, professions libérales et services. Axion-IA opère pour toutes les structures économiques de la commune du littoral lorientais.",
+    "Larmor-Plage (56), station balnéaire de l'agglomération de Lorient en Morbihan, allie tourisme côtier et tissu économique diversifié. TPE hôtelières, commerces de proximité, PME nautiques, artisans BTP, professions libérales et services. Axion-IA.com opère pour toutes les structures économiques de la commune du littoral lorientais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Larmor-Plage (56). Nous accompagnons tous types d'activités : TPE hôtelières et restauration balnéaire, commerces du centre-bourg, PME nautiques et ostréicoles, artisans BTP, professions libérales, indépendants et services aux entreprises de Lorient Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Larmor-Plage (56). Nous accompagnons tous types d'activités : TPE hôtelières et restauration balnéaire, commerces du centre-bourg, PME nautiques et ostréicoles, artisans BTP, professions libérales, indépendants et services aux entreprises de Lorient Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Larmor-Plage (56). Nous accompagnons tous types d'activités : TPE hôtelières et restauration balnéaire, commerces du centre-bourg, PME nautiques et ostréicoles, artisans BTP, professions libérales, indépendants et services aux entreprises de Lorient Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Larmor-Plage (56). Nous accompagnons tous types d'activités : TPE hôtelières et restauration balnéaire, commerces du centre-bourg, PME nautiques et ostréicoles, artisans BTP, professions libérales, indépendants et services aux entreprises de Lorient Agglomération.",
   seoHook: "hébergement touristique & commerce proximité",
   ecosystemFr:
     "Larmor-Plage est membre de Lorient Agglomération (25 communes). Station balnéaire prisée (Fort Bloqué, plages), la commune accueille un tissu de TPE tourisme et restauration, commerces de proximité, artisans BTP rénovation littorale, PME nautiques et services. Lorient centre à 5 km, accès direct RN165 vers Vannes et Quimper.",
@@ -30,8 +30,8 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Larmor-Plage : ateliers adaptés aux équipes hôtelières, commerces saisonniers et PME nautiques. Vos collaborateurs repartent autonomes sur les outils IA du quotidien.",
@@ -48,12 +48,12 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Larmor-Plage et Lorient Agglomération ?",
-      a: "Oui, Axion-IA intervient à Larmor-Plage et toute Lorient Agglomération (Lorient, Lanester, Ploemeur, Hennebont, Guidel). Nos consultants se déplacent directement sur votre site, commerce ou établissement balnéaire.",
+      q: "Axion-IA.com intervient-il à Larmor-Plage et Lorient Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Larmor-Plage et toute Lorient Agglomération (Lorient, Lanester, Ploemeur, Hennebont, Guidel). Nos consultants se déplacent directement sur votre site, commerce ou établissement balnéaire.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Larmor-Plage  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les TPE et PME de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré sous 10 jours ouvrés.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les TPE et PME de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré.",
     },
     {
       q: "Accompagnez-vous les TPE du tourisme à Larmor-Plage ?",
@@ -64,8 +64,8 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
       a: "Absolument. Les petits commerces et artisans de Larmor-Plage bénéficient d'outils IA accessibles : chatbots service client, automatisation comptabilité et facturation, gestion stocks prédictive, marketing local automatisé. L'Audit sur place {{price:audit-flash|flat}} identifie les gains rapides.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Larmor-Plage ?",
-      a: "Nos consultants se déplacent depuis Lorient (5 km) ou Vannes (55 min). Mission type : audit sur place demi-journée, restitution sous 10 jours, puis intervention ou implémentation sur devis.",
+      q: "Comment se déroule une mission Axion-IA.com à Larmor-Plage ?",
+      a: "Nous intervenons partout en France, dans vos locaux. Mission type : audit sur place demi-journée, puis intervention ou implémentation sur devis.",
     },
   ],
 };

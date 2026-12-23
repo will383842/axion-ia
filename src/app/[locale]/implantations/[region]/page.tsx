@@ -2,7 +2,7 @@
  * Page région — La Journée IA en {Région} (refonte SEO/GEO du 2026-11-11).
  *
  * Une seule offre, La Journée IA : plus de grille « 5 services », plus de `LocalBusiness`
- * avec une adresse dans le chef-lieu (Axion-IA n'a pas de bureau dans chaque région).
+ * avec une adresse dans le chef-lieu (Axion-IA.com n'a pas de bureau dans chaque région).
  * JSON-LD en ligne (Service Journée IA localisé + BreadcrumbList + WebPage + FAQPage).
  * Chaque ville de la région reste atteignable depuis la liste par département.
  */
@@ -13,6 +13,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { routing } from "@/i18n/routing";
 import { fmtPopulation } from "@/lib/intl";
 import { Container } from "@/components/layout/Container";
@@ -23,10 +24,12 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 
 import { REGIONS, getRegion } from "@/content/regions";
 import { getVillesByRegion } from "@/content/villes";
+import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
 import {
   aVille,
   CHEMIN_JOURNEE_IA,
@@ -39,9 +42,11 @@ import {
   h1Region,
   lienRendezVous,
   nomDepartement,
+  paragrapheHeroRegion,
   paragrapheRegion,
   titreRegion,
 } from "@/content/villes/journee-ia-locale";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { buildProductMetadata } from "@/lib/seo";
 import { buildJourneeIaRegionJsonLd } from "@/lib/seo/ville-service-jsonld";
 
@@ -60,11 +65,25 @@ export const dynamicParams = true;
 /** Nombre de villes principales mises en avant (les autres restent dans la liste complète). */
 const NB_VILLES_PRINCIPALES = 12;
 
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle("region", locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, region: regionSlug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const region = getRegion(regionSlug);
   if (!region) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await nouvelle2027(locale)) {
+    const { metaRegion } = await import("../_v2027/meta-2027");
+    return avecApercu("region", await metaRegion(region.slug));
+  }
   const meta = await buildProductMetadata({
     locale,
     path: `/implantations/${region.slug}`,
@@ -87,11 +106,16 @@ export default async function RegionPage({ params }: Props) {
   const region = getRegion(regionSlug);
   if (!region) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé.
+  if (await nouvelle2027(locale)) {
+    const { CorpsRegion2027 } = await import("../_v2027/CorpsRegion");
+    return <CorpsRegion2027 slug={region.slug} />;
+  }
 
   const villes = getVillesByRegion(region.slug);
   const parPopulation = [...villes].sort((a, b) => b.population - a.population);
-  // Villes principales : les plus peuplées qui ont une page rédigée (indexable à terme).
-  const principales = parPopulation.filter((v) => !!v.copy).slice(0, NB_VILLES_PRINCIPALES);
+  // Villes principales : les plus peuplées dont la page est INDEXÉE (S6-1) — jamais une page noindex.
+  const principales = villesPrincipalesIndexees(villes, NB_VILLES_PRINCIPALES);
   const departements = new Set(villes.map((v) => v.departementLabel ?? v.departement));
   const [ancre1, ancre2] = ancresJourneeIa(region.slug);
   const path = `/implantations/${region.slug}`;
@@ -161,7 +185,7 @@ export default async function RegionPage({ params }: Props) {
               {h1Region(region)}
             </h1>
             <p className="text-fg-soft mt-6 text-lg leading-relaxed sm:text-xl">
-              {`Une journée chez vous, ${enRegion(region)}, comme partout en France : le matin, nous chiffrons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers.`}
+              {paragrapheHeroRegion(region)}
             </p>
             <div className="text-fg-muted mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
               <span className="inline-flex items-center gap-2">
@@ -184,7 +208,7 @@ export default async function RegionPage({ params }: Props) {
                 track="region_cta_diagnostic"
                 data-source-region={region.slug}
               >
-                Réserver le Diagnostic IA
+                Réserver un premier échange gratuit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Cta>
               <Cta
@@ -317,6 +341,34 @@ export default async function RegionPage({ params }: Props) {
         </Section>
       ) : null}
 
+      {/* G5 : chaque département de la région a sa page de collaborateurs (toujours publique). */}
+      <Section
+        eyebrow="Collaborateurs par département"
+        title="Les collaborateurs"
+        titleEm={enRegion(region)}
+        tone="paper"
+      >
+        <ul className="flex flex-wrap gap-2">
+          {region.departements.map((c) => (
+            <li key={c}>
+              <Link
+                href={{
+                  pathname: "/implantations/[region]/departement/[code]",
+                  params: { region: region.slug, code: c.toLowerCase() },
+                }}
+                data-cta-tracking="region_departement"
+                className="bg-sand text-fg hover:text-terracotta focus-visible:ring-terracotta inline-flex rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {nomDepartementAffiche(c)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* L-REG : collaborateurs de la région (éteint par défaut : `equipe.bloc_regions`). */}
+      <CollaborateursProches regionSlug={region.slug} />
+
       {/* ── FAQ régionale (FAQPage en ligne, réponses = textes visibles) ── */}
       <Section eyebrow="Questions fréquentes" title="La Journée IA" titleEm={enRegion(region)}>
         <Container>
@@ -346,11 +398,11 @@ export default async function RegionPage({ params }: Props) {
               className="text-paper text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Votre Journée IA commence par 45 minutes gratuites
+              Votre Journée IA commence par un premier échange gratuit
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA de 45 minutes, en visio ou par téléphone : une première tâche chiffrée,
-              et la date de votre journée fixée ensemble.
+              Premier échange gratuit et facultatif, en visio ou par téléphone : une première tâche
+              chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous(depuisRegion(region.slug, "bas")) as never}
@@ -358,7 +410,7 @@ export default async function RegionPage({ params }: Props) {
               data-source-region={region.slug}
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver le Diagnostic IA
+              Réserver un premier échange gratuit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -367,7 +419,7 @@ export default async function RegionPage({ params }: Props) {
 
       <StickyMobileCta
         href={lienRendezVous(depuisRegion(region.slug, "bas"))}
-        label="Réserver le Diagnostic IA"
+        label="Réserver un premier échange gratuit"
         track="region-sticky-mobile"
         threshold={600}
       />

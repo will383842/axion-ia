@@ -56,7 +56,7 @@ const COPY = {
     ref: (n: string) => `Référence du document : ${n}`,
     questions:
       "Pour toute question sur le contenu ou les modalités, répondez simplement à cet email : nous sommes à votre écoute.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
     title: "Your training agreement to sign",
@@ -72,7 +72,7 @@ const COPY = {
     ref: (n: string) => `Document reference: ${n}`,
     questions:
       "For any question about the content or terms, simply reply to this email: we are here for you.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
   },
 } as const;
 

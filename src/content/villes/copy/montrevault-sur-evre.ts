@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
   pitchFr:
-    "Montrevault-sur-Èvre (49), commune nouvelle au cœur des Mauges, fédère un territoire rural dynamique de plus de 15 000 habitants entre bocage angevin et vallée de l'Èvre. Axion-IA opère pour toutes les structures économiques de la commune : agriculture, artisanat, industrie locale, commerces et services.",
+    "Montrevault-sur-Èvre (49), commune nouvelle au cœur des Mauges, fédère un territoire rural dynamique de plus de 15 000 habitants entre bocage angevin et vallée de l'Èvre. Axion-IA.com opère pour toutes les structures économiques de la commune : agriculture, artisanat, industrie locale, commerces et services.",
   pitchEn:
-    "Montrevault-sur-Èvre (49), commune nouvelle au cœur des Mauges, fédère un territoire rural dynamique de plus de 15 000 habitants entre bocage angevin et vallée de l'Èvre. Axion-IA opère pour toutes les structures économiques de la commune : agriculture, artisanat, industrie locale, commerces et services.",
+    "Montrevault-sur-Èvre (49), commune nouvelle au cœur des Mauges, fédère un territoire rural dynamique de plus de 15 000 habitants entre bocage angevin et vallée de l'Èvre. Axion-IA.com opère pour toutes les structures économiques de la commune : agriculture, artisanat, industrie locale, commerces et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Montrevault-sur-Èvre (49). Nous accompagnons les TPE, PME et exploitants agricoles des Mauges dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Montrevault-sur-Èvre (49). Nous accompagnons les TPE, PME et exploitants agricoles des Mauges dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Montrevault-sur-Èvre (49). Nous accompagnons les TPE, PME et exploitants agricoles des Mauges dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Montrevault-sur-Èvre (49). Nous accompagnons les TPE, PME et exploitants agricoles des Mauges dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
   seoHook: "agriculture élevage & artisanat second",
   ecosystemFr:
     "Montrevault-sur-Èvre est née de la fusion de 11 communes déléguées dans les Mauges. Territoire à dominante agricole (élevage bovin, polyculture) avec un tissu d'artisanat BTP, de PME industrielles (agroalimentaire, métallurgie) et de commerces de bourg. Proximité Beaupréau-en-Mauges et Cholet.",
@@ -30,8 +30,8 @@ export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Montrevault-sur-Èvre : diagnostic adapté aux exploitants agricoles, TPE artisans et PME industrielles des Mauges. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Montrevault-sur-Èvre : formations pratiques pour équipes agricoles, artisanales et industrielles. Ateliers métier adaptés au contexte rural des Mauges.",
@@ -48,8 +48,8 @@ export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montrevault-sur-Èvre et dans les Mauges ?",
-      a: "Oui, Axion-IA intervient à Montrevault-sur-Èvre et sur tout le territoire des Mauges (Beaupréau-en-Mauges, Saint-Macaire-en-Mauges, Le Fuilet). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Montrevault-sur-Èvre et dans les Mauges ?",
+      a: "Oui, Axion-IA.com intervient à Montrevault-sur-Èvre et sur tout le territoire des Mauges (Beaupréau-en-Mauges, Saint-Macaire-en-Mauges, Le Fuilet). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Combien coûte un audit IA à Montrevault-sur-Èvre  ?",
@@ -61,11 +61,11 @@ export const MONTREVAULT_SUR_EVRE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Montrevault-sur-Èvre ?",
-      a: "Axion-IA accompagne tous types d'activités à Montrevault-sur-Èvre : agriculture, élevage, artisanat BTP, industrie agroalimentaire, commerces de bourg et services. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Montrevault-sur-Èvre : agriculture, élevage, artisanat BTP, industrie agroalimentaire, commerces de bourg et services. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission dans les Mauges ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Montrevault-sur-Èvre et alentours. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Montrevault-sur-Èvre et alentours. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

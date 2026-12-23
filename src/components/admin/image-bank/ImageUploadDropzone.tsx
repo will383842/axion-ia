@@ -149,6 +149,26 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
           />
         )}
 
+        {/* Licence : CC BY 4.0 par défaut ; « tous droits réservés » pour les photos du fondateur. */}
+        <div>
+          <label
+            htmlFor="image-bank-licenseType"
+            className="text-fg mb-1 block text-sm font-medium"
+          >
+            Licence
+          </label>
+          <select
+            id="image-bank-licenseType"
+            name="licenseType"
+            defaultValue="cc-by-4.0"
+            className="border-border-strong bg-paper text-fg focus:border-terracotta focus:ring-terracotta w-full rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none"
+          >
+            <option value="cc-by-4.0">CC BY 4.0 (par défaut)</option>
+            <option value="all-rights-reserved">Tous droits réservés</option>
+          </select>
+        </div>
+        <Field name="photographerName" label="Crédit : auteur (facultatif)" maxLength={255} />
+
         <Field name="title" label={labels.titleField} required maxLength={255} minLength={3} />
         <Field name="alt" label={labels.altField} maxLength={125} minLength={30} />
         <Field

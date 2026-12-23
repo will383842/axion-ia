@@ -15,12 +15,12 @@ import { CGV_VERSION, CGV_VERSION_LIBELLE, CGV_VERSION_LIBELLE_EN } from "@/cont
  * Empreinte du texte FR pour la version courante. À mettre à jour AVEC CGV_VERSION.
  * Deux variantes existent (`cgv-passages-financement.ts`) : chacune a sa paire figée.
  */
-const EMPREINTE_TEXTE_FR = "e00474b466af4504593fe5e0fd1bde46b84cf69045efa86d5e6c0572ea4f67eb";
-const VERSION_DE_L_EMPREINTE = "2026-11-19";
+const EMPREINTE_TEXTE_FR = "78a1eed7c374624631e571f7cc8bca37e9d3fd4881d64a72fd3fee5f22f5691d";
+const VERSION_DE_L_EMPREINTE = "2026-12-17";
 /** Variante « certifiée » (QUALIOPI_CERTIFICATION_OBTENUE=true) : version suffixée « -f ». */
 const EMPREINTE_TEXTE_FR_CERTIFIEE =
-  "dab342dcfe2fe051140bffad0bb1cf0972f02c9a6ba0f02a5a960da4f01db7cc";
-const VERSION_DE_L_EMPREINTE_CERTIFIEE = "2026-11-19-f";
+  "00be46f0f5206adb29bf4242279bdca0e9b7cc260acbffd0457518663cf360da";
+const VERSION_DE_L_EMPREINTE_CERTIFIEE = "2026-12-17-f";
 
 afterEach(() => {
   vi.unstubAllEnvs();

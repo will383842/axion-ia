@@ -141,11 +141,63 @@ describe("relances de la vigilance : tous les 15 jours, trois au plus", () => {
     expect(await relancerVigilance("APP1", apres(15))).toBe(false);
     expect(etat.envoyes).toHaveLength(1);
   });
+  it("la relance porte son numéro (gabarit « Petit rappel »), jamais la demande initiale", async () => {
+    etat.envoisAt = [J0];
+    await relancerVigilance("APP1", apres(15));
+    expect((etat.envoyes[0]!["payload"] as Record<string, unknown>)["relance"]).toBe(1);
+  });
   it("pas de relance si une pièce déposée attend déjà la vérification de Williams", async () => {
     etat.envoisAt = [J0];
     etat.piecesEnAttente = 1;
     expect(await relancerVigilance("APP1", apres(20))).toBe(false);
     expect(etat.envoyes).toEqual([]);
+  });
+});
+
+describe("après la troisième relance : alerte à l'équipe, une seule fois", () => {
+  const QUATRE = () => [J0, apres(15), apres(30), apres(45)];
+  it("15 jours après la dernière relance, l'équipe est alertée (rien n'est envoyé à l'apporteur)", async () => {
+    etat.envoisAt = QUATRE();
+    expect(await relancerVigilance("APP1", apres(60))).toBe(false);
+    expect(etat.envoyes).toEqual([]);
+    expect(etat.alertes).toHaveLength(1);
+    expect(etat.alertes[0]).toMatchObject({
+      template: "qualiopi-alerte-interne",
+      jobId: `apporteur-vigilance-abandon-alerte-APP1-${apres(45).getTime()}`,
+    });
+    expect(etat.alertes[0]!.payload).toMatchObject({
+      code: "apporteur_vigilance_relances_epuisees",
+      cibleId: "APP1",
+      chemin: "apporteurs/APP1",
+    });
+    expect(JSON.stringify(etat.alertes[0])).not.toContain("j@m.fr");
+  });
+  it("le passage suivant ne la renvoie pas", async () => {
+    etat.envoisAt = QUATRE();
+    await relancerVigilance("APP1", apres(60));
+    await relancerVigilance("APP1", apres(61));
+    expect(etat.alertes).toHaveLength(1);
+  });
+  it("un blocage ultérieur (nouveaux envois, autre date) alerte de nouveau", async () => {
+    etat.envoisAt = QUATRE();
+    await relancerVigilance("APP1", apres(60));
+    etat.envoisAt = [...QUATRE(), apres(400)];
+    await relancerVigilance("APP1", apres(420));
+    const cles = etat.alertes.map((a) => a.jobId);
+    expect(cles).toHaveLength(2);
+    expect(new Set(cles).size).toBe(2);
+  });
+  it("trop tôt : pas d'alerte ; pièce déposée en attente : pas d'alerte", async () => {
+    etat.envoisAt = QUATRE();
+    await relancerVigilance("APP1", apres(50));
+    etat.piecesEnAttente = 1;
+    await relancerVigilance("APP1", apres(90));
+    expect(etat.alertes).toEqual([]);
+  });
+  it("avant la troisième relance : pas d'alerte", async () => {
+    etat.envoisAt = [J0, apres(15), apres(30)];
+    await relancerVigilance("APP1", apres(40));
+    expect(etat.alertes).toEqual([]);
   });
 });
 

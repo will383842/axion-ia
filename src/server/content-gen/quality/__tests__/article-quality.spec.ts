@@ -12,14 +12,17 @@ describe("appendSourcesSection — citations d'autorité garanties (round 4)", (
   ];
 
   it("ajoute des <a href=https> comptés comme citations", () => {
-    const out = appendSourcesSection("<p>corps</p>", links);
-    const httpsLinks = (out.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length;
-    expect(httpsLinks).toBe(2);
-    expect(out).toContain("INSEE");
+    // C28 : seules les sources citées dans le corps sont listées (ici : l'INSEE).
+    const corps = '<p>corps <a href="https://www.insee.fr/x">INSEE</a></p>';
+    const out = appendSourcesSection(corps, links);
+    const dansSection = out.slice(out.indexOf('<section id="sources-axion">'));
+    expect((dansSection.match(/<a\b[^>]*href="https?:\/\//gi) ?? []).length).toBe(1);
+    expect(dansSection).toContain("INSEE");
+    expect(dansSection).not.toContain("dares");
   });
 
   it("est idempotent (pas de double section)", () => {
-    const once = appendSourcesSection("<p>x</p>", links);
+    const once = appendSourcesSection('<p><a href="https://www.insee.fr/x">x</a></p>', links);
     const twice = appendSourcesSection(once, links);
     expect((twice.match(/id="sources-axion"/g) ?? []).length).toBe(1);
   });
@@ -30,14 +33,25 @@ describe("appendSourcesSection — citations d'autorité garanties (round 4)", (
 });
 
 describe("articlePageSeoDefaults — SEO page-level garanti", () => {
-  it("crédite Person Manon + H1 + canonical + hero, et dérive le contentKind", () => {
+  it("mesure : canonical si slug valide, 0 image avant le publish, contentKind dérivé", () => {
     const d = articlePageSeoDefaults("audit-ia-grenoble", "faq_geo");
     expect(d.hasPersonManonJsonLd).toBe(true);
     expect(d.hasPageH1).toBe(true);
     expect(d.canonical).toBe("https://axion-ia.com/fr/blog/audit-ia-grenoble");
+    expect(d.imageCount).toBe(0);
+    expect(d.imagesWithAlt).toBe(0);
+    expect(d.contentKind).toBe("faq"); // faq_geo → faq
+  });
+
+  it("ne crédite pas de canonical pour un slug vide ou mal formé", () => {
+    expect(articlePageSeoDefaults("", "blog_article").canonical).toBeUndefined();
+    expect(articlePageSeoDefaults("A b/c", "blog_article").canonical).toBeUndefined();
+  });
+
+  it("compte l'image seulement si l'appelant la mesure", () => {
+    const d = articlePageSeoDefaults("a-b", "blog_article", { count: 1, withAlt: 1 });
     expect(d.imageCount).toBe(1);
     expect(d.imagesWithAlt).toBe(1);
-    expect(d.contentKind).toBe("faq"); // faq_geo → faq
   });
 
   it("mappe le contentKind par type", () => {

@@ -92,10 +92,22 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/questionnaire\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
   // Dossier en ligne d'un apporteur (2026-10-05) : `/apporteur/dossier/<uuid>/<jeton>`.
   /(\/apporteur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Liens de CONFIRMATION et d'OPPOSITION d'un changement d'IBAN (plan apporteurs-changement-iban, lot 3) :
+  // `/apporteur/dossier/compte/<idDemande>/<signature>`. La signature autorise à confirmer ou à bloquer ;
+  // elle n'est pas couverte par le motif ci-dessus (le segment `compte` n'est pas un identifiant).
+  /(\/apporteur\/dossier\/compte\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Liens de CONFIRMATION et d'OPPOSITION d'un changement d'adresse e-mail (lot 3) :
+  // `/apporteur/dossier/email/<idDemande>/<signature>`. Même risque que ci-dessus, segment `email`.
+  /(\/apporteur\/dossier\/email\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Lien de la DEMANDE DE CONTRAT (e-mail « après notre échange ») :
+  // `/apporteur/dossier/demande-contrat/<idFiche>/<signature>`. La signature autorise à enregistrer la demande.
+  /(\/apporteur\/dossier\/demande-contrat\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
   // Page publique de signature (S6b) : `/portail/signer/<jeton>`.
   /(\/portail\/signer\/)[^/?#]+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
+  /(\/equipe\/(?:questionnaire|retrait)\/)[^/?#]+/gi,
   // Lien « Recevoir le guide » (`?j=<jeton signé>`) et téléchargement du guide (`?t=<jeton>`) :
   // le jeton vit dans la QUERY, sous n'importe quel chemin (y compris les 307 / redirections).
   /((?:^|[?&])(?:j|t)=)[^&#\s]+/g,
@@ -111,6 +123,9 @@ function masquerSegmentsSensibles(url: string): string {
 function redactString(input: unknown): unknown {
   if (typeof input !== "string") return input;
   const texte = masquerSegmentsSensibles(input)
+    // Jeton de bot Telegram dans l'URL `https://api.telegram.org/bot<id>:<secret>/<méthode>`
+    // (breadcrumbs et spans de `fetch`) : en premier, avant les autres motifs.
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+/g, "/bot[REDACTED]")
     .replace(JWT_RE, "[JWT]")
     .replace(MAGIC_TOKEN_RE, "[TOKEN]")
     .replace(EMAIL_RE, "[EMAIL]")
@@ -140,14 +155,26 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:questionnaire|document|apporteur\/dossier|portail\/signer|formateur\/dossier|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/signer|formateur\/dossier|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+
+/**
+ * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,
+ * lot 3) : l'administrateur recopie l'IBAN lu sur le RIB pour le contrôle d'empreinte, et l'action le reçoit dans
+ * le corps. Le préfixe d'administration est variable (`[adminPrefix]`) : le motif ne le suppose pas et vise le
+ * segment `apporteurs/changements-de-compte`, où qu'il soit. Le corps, les cookies et la query sont SUPPRIMÉS.
+ */
+const ROUTE_CONSOLE_A_REQUETE_SECRETE =
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/[^/?#]+)*?\/apporteurs\/(?:[^/?#]+\/)?changements-de-compte(?:\/|$|\?|#)/i;
 
 /** En-têtes retirés en entier sur ces routes (en minuscules). */
 const ENTETES_RETIRES = new Set(["next-router-state-tree", "next-action", "referer", "cookie"]);
 
 /** L'URL (ou le nom de transaction) vise-t-elle une route à requête secrète ? */
 export function estRouteARequeteSecrete(url: unknown): boolean {
-  return typeof url === "string" && ROUTE_A_REQUETE_SECRETE.test(url);
+  return (
+    typeof url === "string" &&
+    (ROUTE_A_REQUETE_SECRETE.test(url) || ROUTE_CONSOLE_A_REQUETE_SECRETE.test(url))
+  );
 }
 
 /**
@@ -326,6 +353,26 @@ export function piiScrubBeforeSendTransaction(
     if (cookies !== undefined) event.request.cookies = cookies as Record<string, string>;
   }
   if (event.extra) event.extra = redactRecord(event.extra) ?? {};
+  // Spans : l'URL d'un `fetch` sortant (description, data) peut porter un jeton.
+  if (Array.isArray(event.spans)) {
+    for (const span of event.spans) {
+      if (typeof span.description === "string") {
+        span.description = redactString(span.description) as string;
+      }
+      const donnees = redactRecord(span.data as Record<string, unknown> | undefined);
+      if (donnees !== undefined) span.data = donnees as typeof span.data;
+    }
+  }
+  // Fil d'Ariane éventuel porté par la transaction.
+  if (Array.isArray(event.breadcrumbs)) {
+    event.breadcrumbs = event.breadcrumbs.map((b) => {
+      const next = { ...b };
+      if (typeof b.message === "string") next.message = redactString(b.message) as string;
+      const d = redactRecord(b.data);
+      if (d !== undefined) next.data = d;
+      return next;
+    });
+  }
   nettoyerContexts(event);
   return event;
 }

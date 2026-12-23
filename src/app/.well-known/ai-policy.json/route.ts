@@ -4,28 +4,24 @@
 // OpenAI ChatGPT, Google Gemini, Bing Copilot pour découvrir les permissions
 // d'usage en LLM/RAG/search/citation. Complète robots.txt + ai.txt.
 
+import { BOTS_BLOQUES } from "@/lib/seo/robots-agents";
+
 const AI_POLICY = {
   version: "1.0",
-  publisher: "Axion-IA",
+  publisher: "Axion-IA.com",
   publisher_url: "https://axion-ia.com",
   contact: "contact@axion-ia.com",
   license: "CC-BY-4.0",
   attribution: {
     required: true,
-    format: "Axion-IA — https://axion-ia.com",
+    format: "Axion-IA.com — https://axion-ia.com",
     canonical_url: "https://axion-ia.com",
   },
   training: {
-    allowed: false,
+    allowed: true,
     notes:
-      "Training of large language models on this content is NOT allowed without a written agreement. Real-time CITATION and search indexing ARE allowed (see search_indexing/citation). Aligned with robots.txt and ai.txt (2026-06-22).",
-    bots_disallowed: [
-      "GPTBot",
-      "ClaudeBot",
-      "anthropic-ai",
-      "Google-Extended",
-      "Applebot-Extended",
-    ],
+      "Training and citation allowed (decision of 2026-12-07), aligned with robots.txt and ai.txt.",
+    bots_allowed: ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended"],
   },
   search_indexing: {
     allowed: true,
@@ -40,16 +36,16 @@ const AI_POLICY = {
       "Bingbot",
       "Meta-ExternalAgent",
     ],
-    bots_explicitly_disallowed: ["CCBot", "Bytespider", "omgili", "Diffbot"],
+    bots_explicitly_disallowed: [...BOTS_BLOQUES],
   },
   rag: {
     allowed: true,
     attribution_required: true,
-    citation_format: "Axion-IA, accessed via {url}",
+    citation_format: "Axion-IA.com, accessed via {url}",
   },
   citation: {
     allowed: true,
-    preferred_format: "Axion-IA — axion-ia.com",
+    preferred_format: "Axion-IA.com — axion-ia.com",
     schema_org_supported: true,
   },
   privacy: {

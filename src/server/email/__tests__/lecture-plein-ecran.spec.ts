@@ -1,10 +1,13 @@
 // @vitest-environment node
 // Registre des sources de la lecture plein écran (lot I0b-3) : un registre, pas des `if`.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import type { EmailJobName } from "@/server/queue/types";
 import { CATALOGUE } from "@/server/email/apercu/catalogue";
 import { SOURCES_LECTURE, corpsServi, enTetesLecturePleinEcran } from "../lecture-plein-ecran";
+
+// L'interrupteur d'aperçu (refonte 2027, lot E0) lit la session et les cookies : hors requête, il est éteint.
+vi.mock("@/lib/refonte/apercu", () => ({ lireApercu: async () => false }));
 
 describe("registre des sources", () => {
   it("contient envoye et gabarit, chacun avec sa garde de rôle et de forme d'identifiant", () => {
@@ -133,7 +136,8 @@ describe("échec fermé : un lien ou une redirection survit (audit I0b-3, B et C
     ).toEqual([...attendus].sort());
     expect(testes.length).toBeGreaterThanOrEqual(attendus.length);
     for (const [nom, html] of testes) expect([nom, html.includes("<pre")]).toEqual([nom, false]);
-  });
+    // Rend tout le catalogue : > 5 s (délai par défaut) sur un morceau de couverture chargé.
+  }, 60_000);
 });
 
 // Gabarits rendus SANS HTML (texte seul), servis en <pre> depuis toujours : aucun pour l'instant.

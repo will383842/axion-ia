@@ -1,15 +1,15 @@
 /**
  * Seed AuthorProfile — 1 row Manon (Q13 résolu 2026-05-14).
  *
- * Doctrine v2.1 (manon-person.md) — portrait IA disclosed + zéro réseau social :
- * - Photo `/auteurs/manon.png` (1.5 MB, 1024×1024 PNG IA-generated)
+ * Doctrine v2.1 (manon-person.md) — personnage éditorial fictif + zéro réseau social :
+ * - Photo `/auteurs/manon.png` (1.5 MB, 1024×1024 PNG)
  * - `aiGenerated: true`
- * - `photoAlt` canonique disclaimer IA explicite
+ * - `photoAlt` canonique : personnage éditorial fictif
  * - `linkedinUrl: null`, `twitterHandle: null` (TOUJOURS — pas de balise twitter:creator)
  * - `alumniOf: null`, `awards: []` (persona fictive)
- * - `isPersona: true`, `personaDisclaimer` enrichi mention IA
+ * - `isPersona: true`, `personaDisclaimer` : personnage éditorial fictif
  *
- * Audit d'harmonie du 08/11/2026 (lot R6) : Manon est une plume IA déclarée (jamais
+ * Audit d'harmonie du 08/11/2026 (lot R6) : Manon est un personnage éditorial fictif déclaré (jamais
  * « experte » ni personne de l'équipe) ; la cible s'écrit « TPE et PME » ; la bio ne promet
  * plus une relecture humaine systématique (contrôles automatiques bloquants avant
  * publication, relecture humaine en cas d'alerte, corrections sur signalement).
@@ -19,17 +19,17 @@
 
 import type { PrismaClient } from "../../generated/client";
 
-const MANON_BIO_MD = `**Manon** est la plume IA d'Axion-IA : une assistance d'IA générative, supervisée par l'équipe Axion-IA, sous le nom de laquelle sont signés nos contenus. Ce n'est pas une personne de l'équipe.
+const MANON_BIO_MD = `**Manon** est un personnage éditorial fictif d'Axion-IA, sous le nom duquel sont signés nos contenus rédigés avec l'aide de l'IA. Ce n'est pas une personne de l'équipe.
 
-Son portrait visuel est une illustration générée par IA. Nos contenus passent des contrôles automatiques bloquants avant publication ; relecture humaine en cas d'alerte ; corrections sur signalement.
+Nos contenus passent des contrôles automatiques bloquants avant publication ; relecture humaine en cas d'alerte ; corrections sur signalement.
 
 Manon écrit sur l'intelligence artificielle opérationnelle, l'audit IA en entreprise, la transformation digitale des TPE et PME, l'implémentation IA custom, l'AEO et le SEO 2026, l'automatisation des processus métiers, la méthodologie Axion-IA, et la conduite du changement IA.
 
 Sa signature couvre quatre formats : landings villes, articles blog, comparatifs outils, guides piliers, FAQ standalone et Q/R post-process.`;
 
-const MANON_PERSONA_DISCLAIMER = `Manon est la plume IA d'Axion-IA, pas une personne de l'équipe. Son portrait visuel est une illustration générée par IA. Les contenus signés sous son nom sont rédigés avec une IA générative, supervisée par l'équipe Axion-IA. Ils sont publiés après des contrôles automatiques bloquants ; relecture humaine en cas d'alerte ; corrections sur signalement.`;
+const MANON_PERSONA_DISCLAIMER = `Manon est un personnage éditorial fictif d'Axion-IA, pas une personne de l'équipe. Les contenus signés sous son nom sont rédigés avec l'aide de l'IA. Ils sont publiés après des contrôles automatiques bloquants ; relecture humaine en cas d'alerte ; corrections sur signalement.`;
 
-const MANON_PHOTO_ALT = "Manon — portrait synthétique généré par IA, plume IA d'Axion-IA";
+const MANON_PHOTO_ALT = "Manon — portrait du personnage éditorial fictif d'Axion-IA";
 
 export async function seedAuthorProfile(
   prisma: PrismaClient,

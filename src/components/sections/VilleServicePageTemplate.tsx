@@ -4,9 +4,13 @@
 // stack JSON-LD complet, FAQ Speakable, maillage interne.
 //
 // Décision Will 2026-05-08 : « toutes les villes indexables ».
-//   - Mise à jour 18/11/2026 : TOUTES ces pages sont en `noindex, follow`, hors
-//     sitemaps (une seule page indexée par ville, cf. villes-indexees.ts).
+//   - Mise à jour 28/11/2026 : l'indexation de ces pages est décidée par la porte
+//     de qualité (`@/lib/villes-porte-qualite`, interrupteur lu à l'exécution) ;
+//     pages fabriquées à la demande, jamais au build (cf. `buildStaticParams`).
 
+import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -22,14 +26,14 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { CtaBlock } from "@/components/sections/CtaBlock";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { FaqBlock } from "@/components/sections/FaqBlock";
 import { VilleServiceDetailSection } from "@/components/sections/VilleServiceDetailSection";
 import { cn } from "@/lib/utils";
 import { SERVICE_VISUAL, ACCENT_CLASSES } from "@/content/services-visual";
 
 import { getRegion } from "@/content/regions";
-import { VILLES, getIndexableVilles, getVille } from "@/content/villes";
-import { SEUIL_PRERENDU_HUB_VILLE } from "@/content/villes/prerendu";
+import { VILLES, getVille } from "@/content/villes";
 import { getNearbyVilles, haversineKm } from "@/lib/geo";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
 import {
@@ -43,6 +47,7 @@ import {
   getEntryTier,
 } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { descriptionVilleService } from "@/components/sections/ville-service-description";
 import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
 
 // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will Option A
@@ -182,33 +187,49 @@ interface PageProps {
 }
 
 /**
- * `generateStaticParams` partagé par les 4 services par-ville.
+ * `generateStaticParams` partagé par les 5 routes par-ville : AUCUNE page n'est
+ * prérendue au build, toutes sont fabriquées à la demande (ISR :
+ * `dynamicParams=true`, `revalidate=86400`).
  *
- * 2026-11-15 (D7, option C) — seules les villes de `SEUIL_PRERENDU_HUB_VILLE`
- * habitants et plus (100 000, soit 40 villes × 5 routes par-ville) sont
- * prérendues au build. Mesuré sur le serveur le 15/11 : ces 5 dossiers
- * pèsent 4,29 Go sur 8,6 Go de `.next` (50 %), pour 11 pages vues sur 28 jours
- * contre 10 403 sur le reste de /fr (0,1 %). Toutes les autres villes
- * indexables sont rendues à la demande (ISR : `dynamicParams=true`,
- * `revalidate=86400`) : le premier passage coûte un rendu, puis la page est
- * en cache ; le sitemap continue de les déclarer. Le seuil vient de
- * `@/content/villes/prerendu`, source unique partagée avec le job `warm` du
- * déploiement : ne jamais le recopier ici.
+ * POURQUOI. La balise robots de ces pages dépend de `VILLES_PORTE_QUALITE_ACTIVE`
+ * (`villeIndexableParPorte`), un interrupteur fourni à l'EXÉCUTION par Coolify et
+ * jamais au build. Une page prérendue au build voyait l'interrupteur éteint et
+ * gravait `noindex` dans son HTML, qui restait servi alors que le plan du site et
+ * l'en-tête `X-Robots-Tag` disaient « indexable ». Fabriquée à la demande, la page
+ * lit le vrai état de l'interrupteur. Même régime que les ~2 100 autres villes.
  *
- * Historique : 2026-05-27, le SSG de toutes les villes indexables saturait le
- * disque du runner GitHub ; le seuil était alors de 20 000 habitants.
+ * Ne pas ré-introduire de liste ici sans fournir le drapeau au build : toute
+ * donnée lue par une page prérendue doit exister au build.
+ * Le seuil `SEUIL_PRERENDU_HUB_VILLE` ne sert plus qu'aux hubs /implantations.
  */
 export function buildStaticParams(): Array<{ ville: string }> {
-  const indexableOnly = process.env.BUILD_SSG_VILLES_INDEXABLE_ONLY === "true";
-  if (indexableOnly) {
-    return getIndexableVilles()
-      .filter((v) => v.population >= SEUIL_PRERENDU_HUB_VILLE)
-      .map((v) => ({ ville: v.slug }));
-  }
-  return VILLES.map((v) => ({ ville: v.slug }));
+  return [];
 }
 
-export async function buildPageMetadata(
+/**
+ * Refonte 2027 (interrupteur `prestation-ville`, ÉTEINT) : version nouvelle seulement si la clé vaut « nouvelle », ou en
+ * aperçu admin. Jamais pour une ville hors maillage (sa page reste telle quelle). L'aperçu ne doit jamais casser la page
+ * publique : s'il ne peut pas être lu, on sert l'ancienne page.
+ */
+async function nouvelle2027(locale: string, villeSlug: string): Promise<boolean> {
+  if (!estCitableDansLeMaillage(villeSlug)) return false;
+  try {
+    return await pageNouvelle("prestation-ville", locale);
+  } catch {
+    return false;
+  }
+}
+
+export async function buildPageMetadata(service: ServiceKey, props: PageProps): Promise<Metadata> {
+  const ancien = await buildPageMetadataAncien(service, props);
+  const { locale, ville: villeSlug } = await props.params;
+  const ville = getVille(villeSlug);
+  if (!ville || !(await nouvelle2027(locale, villeSlug))) return ancien;
+  const { metaPrestationVille } = await import("@/components/prestation-ville-2027/meta");
+  return avecApercu("prestation-ville", await metaPrestationVille(ville, service, ancien));
+}
+
+async function buildPageMetadataAncien(
   service: ServiceKey,
   { params }: PageProps,
 ): Promise<Metadata> {
@@ -231,12 +252,16 @@ export async function buildPageMetadata(
   const serviceCopy = getVilleServiceCopy(ville, service) as
     { fr: { hero: string }; en: { hero: string } } | undefined;
   const description = serviceCopy
-    ? isFr
-      ? serviceCopy.fr.hero.slice(0, 157) + (serviceCopy.fr.hero.length > 157 ? "…" : "")
-      : serviceCopy.en.hero.slice(0, 157) + (serviceCopy.en.hero.length > 157 ? "…" : "")
+    ? descriptionVilleService({
+        serviceName: isFr ? meta.nameFr : meta.nameEn,
+        villeName: ville.nameFr,
+        departement: ville.departementLabel ?? ville.departement,
+        hero: isFr ? serviceCopy.fr.hero : serviceCopy.en.hero,
+        isFr,
+      })
     : isFr
-      ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
-      : `Axion-IA delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
+      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis écrit, calendrier en temps réel, vous gardez la main sur vos données.`
+      : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
     locale,
@@ -256,6 +281,10 @@ export async function buildPageMetadata(
   if (!hasCopy) {
     return { ...result, robots: { index: false, follow: true } };
   }
+  // Porte de qualité (28/11/2026), drapeau ÉTEINT par défaut : éteint, `villeIndexableParPorte`
+  // rend toujours false (noindex, follow, comme avant). Allumé, seule une ville qui a passé la
+  // porte (contenu propre, sourcé, sans doublon) devient indexable.
+  const indexableParPorte = villeIndexableParPorte(ville.slug);
   return {
     ...result,
     other: {
@@ -263,7 +292,7 @@ export async function buildPageMetadata(
         ? (serviceCopy?.fr.hero.slice(0, 155) ?? description)
         : (serviceCopy?.en.hero.slice(0, 155) ?? description),
     },
-    robots: { index: false, follow: true },
+    robots: { index: indexableParPorte, follow: true },
   };
 }
 
@@ -319,6 +348,17 @@ export async function renderVilleServicePage({
     },
   ];
 
+  // ---- Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé. ----
+  // Une commune satellite de sites-web garde sa redirection vers la ville-hub (décision inchangée).
+  if (
+    (await nouvelle2027(locale, ville.slug)) &&
+    !(service === "sites-web-augmentes" && !hasCopy && nearestHubSlugWithCopy(ville, service))
+  ) {
+    const { CorpsPrestationVille2027 } =
+      await import("@/components/prestation-ville-2027/CorpsPrestationVille");
+    return <CorpsPrestationVille2027 ville={ville} famille={service} />;
+  }
+
   // ---- VILLE-SATELLITE (sans copy) → redirection vers le hub ----
   // Modèle hub-and-spoke (Will 2026-06-04) : pas de page maigre « faible valeur ».
   // La commune satellite (T3/T4) redirige en permanent (308) vers sa ville-hub
@@ -352,11 +392,11 @@ export async function renderVilleServicePage({
           description={
             hub
               ? isFr
-                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) et dans tout le secteur. La page de référence la plus proche est ${hub.nameFr} : vous y trouverez le détail complet de la prestation, applicable à l'identique pour ${ville.nameFr}.`
-                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) and across the area. The nearest reference page is ${hub.nameFr}: it details the full offer, applicable identically to ${ville.nameFr}.`
+                ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) et dans tout le secteur. La page de référence la plus proche est ${hub.nameFr} : vous y trouverez le détail complet de la prestation, applicable à l'identique pour ${ville.nameFr}.`
+                : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) and across the area. The nearest reference page is ${hub.nameFr}: it details the full offer, applicable identically to ${ville.nameFr}.`
               : isFr
-                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} dans toute la France métropolitaine, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
-                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} across metropolitan France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
+                ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} partout en France, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
+                : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} across France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
           }
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -403,9 +443,9 @@ export async function renderVilleServicePage({
 
   // === JSON-LD stack — Phase C 2026-05-20 (centralisé via buildVilleServiceJsonLdGraph) ===
   // Les 5 variables individuelles ont été remplacées par le graph builder centralisé
-  // (`src/lib/seo/ville-service-jsonld.ts`) qui émet 7 schémas :
-  //   1. Service  2. LocalBusiness/ProfessionalService  3. BreadcrumbList
-  //   4. FAQPage + Speakable  5. HowTo  6. Person (Manon E-E-A-T)  7. ItemList villes proches
+  // (`src/lib/seo/ville-service-jsonld.ts`) qui émet jusqu'à 7 schémas : Service, BreadcrumbList,
+  // FAQPage + Speakable, HowTo (si au moins 3 étapes), référence à la plume IA, WebPage,
+  // ItemList villes proches. Aucun LocalBusiness (retiré le 11/11/2026), aucune adresse.
   const jsonLdSchemas = buildVilleServiceJsonLdGraph({
     locale: loc,
     isFr,
@@ -530,8 +570,8 @@ export async function renderVilleServicePage({
             }
             description={
               isFr
-                ? "Réponses précises calibrées à votre ville et à votre type d'entreprise (TPE, PME, ETI, grande entreprise)."
-                : "Precise answers calibrated to your city and company size (micro, SME, mid-cap, large enterprise)."
+                ? "Réponses précises calibrées à votre ville et à votre type d'organisation (TPE, PME, association, collectivité)."
+                : "Precise answers calibrated to your city and company size (micro, SME, association, local authority)."
             }
             items={localeCopy.faq.map((f, idx) => ({
               id: `${ville.slug}-${service}-${idx}`,
@@ -619,8 +659,8 @@ export async function renderVilleServicePage({
             titleEm={isFr ? "même ville" : "same city"}
             description={
               isFr
-                ? `Axion-IA délivre plusieurs prestations IA à ${ville.nameFr}. Découvrez les autres formats disponibles localement.`
-                : `Axion-IA delivers several AI services in ${ville.nameFr}. Discover the other formats available locally.`
+                ? `Axion-IA.com délivre plusieurs prestations IA à ${ville.nameFr}. Découvrez les autres formats disponibles localement.`
+                : `Axion-IA.com delivers several AI services in ${ville.nameFr}. Discover the other formats available locally.`
             }
             tone="paper"
           >
@@ -678,7 +718,7 @@ export async function renderVilleServicePage({
         <Section
           tone="paper"
           eyebrow={isFr ? `À propos · ${ville.nameFr}` : `About · ${ville.nameFr}`}
-          title={isFr ? "Axion-IA à" : "Axion-IA in"}
+          title={isFr ? "Axion-IA.com à" : "Axion-IA.com in"}
           titleEm={ville.nameFr}
         >
           <div className="max-w-3xl space-y-5">
@@ -745,7 +785,7 @@ export async function renderVilleServicePage({
       ) : null}
 
       {/* Maillage thématique interne — autorité topique GEO/AEO.
-          Liens vers glossaire, guides, stack pour reinforcer le Knowledge Graph Axion-IA. */}
+          Liens vers glossaire, guides, stack pour reinforcer le Knowledge Graph Axion-IA.com. */}
       <div className="border-border bg-paper border-y py-8">
         <Container className="max-w-3xl">
           <p className="text-fg-muted mb-4 text-xs font-medium tracking-widest uppercase">
@@ -783,6 +823,10 @@ export async function renderVilleServicePage({
         </Container>
       </div>
 
+      {isFr ? (
+        <LiensCommerciaux contexte="ville" slug={`${service}-${ville.slug}`} depuis="ville" />
+      ) : null}
+
       {/* CTA final pré-rempli ville × service */}
       <CtaBlock
         eyebrow={isFr ? "Démarrer concrètement" : "Start concretely"}
@@ -799,8 +843,8 @@ export async function renderVilleServicePage({
         description={
           isSitesWeb
             ? isFr
-              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis ferme à partir de 24-48 h selon la complexité du projet. Code et données à vous.`
-              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a firm quote from 24-48 h depending on project complexity. Code and data yours.`
+              ? `Un appel pour cadrer votre site ou plateforme à ${ville.nameFr} : on identifie les briques IA à plus fort ROI, puis devis écrit, délai précisé au devis. Code et données à vous.`
+              : `A call to scope your site or platform in ${ville.nameFr}: we identify the highest-ROI AI bricks, then a written quote, timeline set out in the quote. Code and data yours.`
             : isFr
               ? `Réservez un appel pour cadrer ${meta.nameFr.toLowerCase()} à ${ville.nameFr} : on identifie vos priorités IA, puis on planifie la suite ensemble.`
               : `Book a call to scope ${meta.nameEn.toLowerCase()} in ${ville.nameFr}: we identify your AI priorities, then plan the next steps together.`
@@ -848,18 +892,11 @@ export async function renderVilleServicePage({
           consolidé dans `AiContentDisclaimer`. */}
       <AiContentDisclaimer locale={loc} />
 
-      {/* JSON-LD posé en fin de page (audit Web Vitals 2026-05-15 §1.6) — Phase C
-          2026-05-20 : 7 schémas combinés (Service + LocalBusiness + BreadcrumbList
-          + FAQPage Speakable + HowTo + Person E-E-A-T + ItemList villes proches)
-          via buildVilleServiceJsonLdGraph. Cumul ~4 services × 2 150 villes = ~17 200 SSG.
-          V-04 P0i (Sprint Correctif 2026-05-22) — strategy="afterInteractive"
-          défère l'injection 7-schema (~3 KB JSON sur villes pilotes) après
-          hydratation, retire du parsing HTML initial (-300 à -500 ms TBT). */}
-      <JsonLdGraph
-        schemas={jsonLdSchemas}
-        strategy="afterInteractive"
-        scriptId={`jsonld-ville-service-${villeSlug}-${service}`}
-      />
+      {/* JSON-LD posé en fin de page, DANS le HTML servi (H11 : les robots sans JavaScript doivent
+          lire Service + BreadcrumbList). Schémas combinés par buildVilleServiceJsonLdGraph : Service,
+          BreadcrumbList, FAQPage + Speakable, HowTo, plume IA, WebPage, ItemList villes proches.
+          Jamais de Review ni d'AggregateRating : aucune note n'existe pour ces pages. */}
+      <JsonLdGraph schemas={jsonLdSchemas} />
     </>
   );
 }

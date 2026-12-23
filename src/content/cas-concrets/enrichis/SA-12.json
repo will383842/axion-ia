@@ -1,0 +1,111 @@
+{
+  "id": "SA-12",
+  "requete_principale": "suivre les péremptions en pharmacie",
+  "titre_question": "Suivre les péremptions en pharmacie avec l'IA ?",
+  "meta_description": "Suivre les péremptions en pharmacie avec l'IA : dates proches, rotations lentes et commandes à valider. Exemple sur données fictives, et ses limites.",
+  "reponse_directe": "L'IA peut aider à suivre les péremptions en pharmacie en comparant stock, ventes et dates limites, puis en signalant les lots à risque et les ruptures possibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque commande.",
+  "definition": "Suivre les péremptions en pharmacie consiste à connaître la date limite de chaque lot en stock et à repérer assez tôt ceux qui risquent de ne pas être vendus avant.",
+  "intertitres": {
+    "gain": "Voir la date avant qu'elle passe",
+    "demonstration": "Quatre références, trois alertes à traiter",
+    "situation": "La boîte découverte à l'inventaire",
+    "moyen": "Des ventes à la commande proposée",
+    "conditions": "Quand l'alerte se trompe",
+    "validation": "Qui décide après une alerte ?",
+    "questions": "Vos questions sur le stock de l'officine"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA croise quantités, dates limites et ventes récentes, classe les alertes par urgence et propose une commande que vous relisez.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027. Règle choisie : couvrir quatre semaines de ventes.",
+      "Crème A : 18 boîtes, limite 30 avril, 2 vendues par mois.",
+      "Sérum B : 3 flacons, 12 vendus en quatre semaines.",
+      "Complément C : 25 boîtes, aucune vente depuis quatre mois. Baume D : 10 pots, limite fin 2028, 8 vendus par mois."
+    ],
+    "traitement": [
+      "Stock supérieur aux ventes avant la date limite : alerte.",
+      "Commande proposée = ventes sur quatre semaines − stock.",
+      "Date proche : vérifier le lot. Aucune vente : suspendre l'achat."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : alertes de stock au 1er mars 2027",
+      "colonnes": ["Produit", "Stock", "Signal", "Proposition"],
+      "lignes": [
+        ["Crème A", "18", "Date proche", "Vérifier le lot"],
+        ["Sérum B", "3", "Rupture possible", "Commander 9"],
+        ["Complément C", "25", "Ne tourne pas", "Suspendre l'achat"],
+        ["Baume D", "10", "Rien à signaler", "Aucune"]
+      ]
+    },
+    "lecture": "À deux ventes par mois, quatre boîtes de crème A partiraient d'ici fin avril sur dix-huit. Vous décidez de la suite pour ce lot et relisez la commande de sérum."
+  },
+  "prerequis": [
+    "Un stock par produit dont les quantités sont tenues à jour.",
+    "Les dates limites saisies ou lues à la réception des lots.",
+    "L'historique des ventes exportable depuis votre logiciel d'officine."
+  ],
+  "limites": [
+    "Une quantité fausse en stock ou une date mal saisie produit une alerte trompeuse ou absente.",
+    "Les ventes passées annoncent mal une saison inhabituelle, une nouveauté ou un changement d'habitudes dans le quartier.",
+    "Le suivi ne remplace ni le contrôle en rayon ni le jugement de l'équipe officinale."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mon logiciel d'officine ne suit-il pas déjà les dates ?",
+      "reponse": "Un logiciel d'officine peut déjà suivre une partie des dates limites et des seuils : c'est la première chose à vérifier. Le travail porte ensuite sur ce qui manque, par exemple une liste d'alertes plus lisible. Si votre outil suffit, inutile d'en ajouter un."
+    },
+    {
+      "question": "Comment éviter une liste d'alertes trop longue ?",
+      "reponse": "Une liste d'alertes reste courte si vous choisissez des seuils adaptés à chaque famille de produits. Commencez par peu de références et une seule règle de date. Au bout de quelques semaines, regardez les alertes restées sans suite, puis resserrez ou élargissez les seuils."
+    },
+    {
+      "question": "La commande proposée part-elle toute seule chez le fournisseur ?",
+      "reponse": "Non, la commande proposée reste un brouillon tant que le titulaire ne l'a pas validée. Les quantités se corrigent selon un conditionnement, une promotion du fournisseur ou une demande attendue. La proposition montre le stock et les ventes qui l'ont produite."
+    },
+    {
+      "question": "Faut-il saisir la date de chaque boîte à la main ?",
+      "reponse": "La date de chaque lot doit entrer dans le stock, mais pas forcément par une saisie à la main. Une lecture à la réception peut convenir selon vos outils et les emballages. Commencez par les références les plus coûteuses ou les plus lentes."
+    },
+    {
+      "question": "Que faire d'un produit qui ne tourne plus ?",
+      "reponse": "Un produit qui ne tourne plus demande d'abord un coup d'œil au rayon et à la date limite. Vous pouvez le replacer, suspendre son réassort ou voir avec le fournisseur ce qui reste possible. Le titulaire choisit, produit par produit."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de stock ; la crème, à date proche, est mise en couleur.",
+    "legende": "Données fictives : un lot à date proche ressort.",
+    "lignes": [
+      ["Crème", "Date proche"],
+      ["Sérum", "Rupture possible"],
+      ["Baume", "Rien à signaler"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Dates limites, produits lents et ruptures suivis en officine",
+    "resume_court": "Stock, ventes et dates limites sont comparés ; les alertes sont listées et la commande proposée attend votre validation.",
+    "ce_que_ca_change": "Vous voyez plus tôt les lots qui risquent de dépasser leur date et les références qui peuvent manquer. Vos achats se décident sur des quantités lisibles.",
+    "ligne_des_comptes": "Stocks et achats",
+    "situation_depart": "Dans une officine, les références sont très nombreuses. Une crème attend au fond d'un tiroir pendant qu'un sérum demandé manque au comptoir. Le titulaire découvre la boîte dépassée à l'inventaire, quand il n'est plus possible d'agir.",
+    "moyen": "Les quantités, les dates limites et les ventes viennent de votre logiciel ou de ses exports. Elles sont croisées selon vos règles. Une liste classe les dates proches, les produits immobiles et les ruptures possibles, avec une commande proposée.",
+    "etapes": [
+      "Le titulaire fixe produits suivis et seuils",
+      "Axion-IA.com relie les ventes et le stock",
+      "L'équipe traite les alertes de dates",
+      "Vous validez chaque commande proposée"
+    ],
+    "validation_humaine": "Vous validez chaque commande et décidez de la suite pour chaque produit signalé.",
+    "formation_associee": "Votre équipe apprend à lire les alertes de stock et à agir."
+  },
+  "a_verifier_droit": null
+}

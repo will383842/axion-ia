@@ -16,6 +16,7 @@
 // modifier un outil → cliquer le lien externe et utiliser sa propre UI.
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { bingWmtGetUserSites, etatVerificationBing } from "@/lib/seo/bing-verification";
 import { InfraV2 } from "./_v2/InfraV2";
 
 export const dynamic = "force-dynamic";
@@ -277,6 +278,11 @@ async function checkTelegram(): Promise<{ status: Status; detail: string | null 
     ? " · Questionnaire audit dédié"
     : " · Questionnaire audit → Clients, puis Système";
 
+  // Salon ✍️ Apporteurs (2026-11-27) : sans lui, aucune alerte (pas de repli).
+  routing += process.env["TELEGRAM_CHAT_ID_APPORTEURS"]
+    ? " · Apporteurs dédié"
+    : " · Apporteurs : non configuré, aucune alerte";
+
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/getMe`, {
       signal: AbortSignal.timeout(5000),
@@ -311,6 +317,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
     hetznerBackup,
     hetznerServer,
     r2,
+    sitesBing,
   ] = await Promise.all([
     checkCoolify(),
     checkUptimeRobot(),
@@ -321,7 +328,12 @@ export default async function AdminInfraPage({ params }: PageProps) {
     checkHetznerBackups(),
     checkHetznerServer(),
     checkCloudflareR2(),
+    bingWmtGetUserSites(),
   ]);
+  const bing = etatVerificationBing(
+    sitesBing,
+    process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://axion-ia.com",
+  );
 
   const cards: Card[] = [
     {
@@ -439,10 +451,8 @@ export default async function AdminInfraPage({ params }: PageProps) {
       name: "Bing Webmaster Tools",
       role: "Indexation Bing/Copilot + sitemap + IndexNow",
       externalUrl: "https://www.bing.com/webmasters/home",
-      status: process.env["BING_SITE_VERIFICATION"] ? "ok" : "not-configured",
-      detail: process.env["BING_SITE_VERIFICATION"]
-        ? "Balise meta msvalidate.01 posée"
-        : "BING_SITE_VERIFICATION manquante",
+      status: bing.nonLu ? "unknown" : bing.ok ? "ok" : "not-configured",
+      detail: bing.detail,
       paid: "0 €",
     },
     {
@@ -451,7 +461,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
       externalUrl: "https://www.indexnow.org/documentation",
       status: process.env["INDEXNOW_KEY"] ? "ok" : "not-configured",
       detail: process.env["INDEXNOW_KEY"]
-        ? "Clé configurée · ping auto sur publication blog · ping manuel via /analytics"
+        ? "Clé configurée · ping auto sur publication blog · ping manuel dans Visibilité › IA et Bing"
         : "INDEXNOW_KEY manquante",
       paid: "0 €",
     },

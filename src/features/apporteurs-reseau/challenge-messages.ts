@@ -1,0 +1,67 @@
+/**
+ * Challenges d'apporteurs — les messages de retour de la console, par CODE.
+ *
+ * `?retour=` et `?erreur=` ne portent jamais de texte libre : un lien forgé ne peut pas faire
+ * afficher une consigne ou un faux succès à un administrateur. Les pages traduisent le code par
+ * cette table fermée ; un code inconnu n'affiche rien.
+ */
+export const MESSAGES_RETOUR = {
+  brouillon: "Brouillon enregistré. Rien n'est visible des apporteurs.",
+  publie: "Challenge publié. Son règlement ne peut plus être modifié.",
+  archive: "Challenge archivé.",
+  annonce_decidee:
+    "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",
+  cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
+} as const;
+
+export const MESSAGES_ERREUR = {
+  eteint: "Les challenges sont éteints.",
+  session: "Session expirée : reconnectez-vous.",
+  role: "Gérer les brouillons est réservé aux administrateurs ; publier ou archiver un challenge, au rôle le plus élevé (super administrateur).",
+  inconnu: "Challenge inconnu.",
+  role_annonce: "Annoncer un challenge est réservé au rôle le plus élevé (super administrateur).",
+  annonce_deja_decidee: "La décision d'annoncer ce challenge est déjà prise : rien n'est modifié.",
+  annonce_impossible:
+    "Ce challenge ne peut plus être annoncé : il n'est pas publié, ou sa période est terminée.",
+  annonce_eteinte: "L'annonce par e-mail est éteinte : rien ne peut être décidé.",
+  cases: "Cochez toutes les cases pour publier.",
+  affiche:
+    "Une carte de l'affiche ne retrouve plus son article dans le règlement : corrigez le règlement ou décochez la carte, puis enregistrez.",
+  role_cartes:
+    "Ajouter des cartes à l'affiche est réservé au rôle le plus élevé (super administrateur).",
+  cartes_confirmer: "Cochez la case pour ajouter les cartes à l'affiche.",
+  cartes_pas_publie: "Seul un challenge publié peut recevoir ces cartes après coup.",
+  cartes_deja: "L'affiche de ce challenge porte déjà des cartes : rien n'est modifié.",
+  cartes_trop_recent:
+    "Ce challenge a été publié avec la fonction « cartes de l'affiche » : ses cartes se posent à la publication.",
+  cartes_reglement: "Le règlement publié ne contient pas ce que dit la carte : rien n'est ajouté.",
+  confirmer_archivage: "Confirmez d'abord l'archivage.",
+  pas_brouillon: "Ce challenge n'est plus un brouillon : sa règle ne peut plus être modifiée.",
+  sans_date_limite: "Indiquez la date limite de paiement du client avant de publier.",
+  pas_publiable: "Seul un brouillon peut être publié.",
+  modifie: "Ce challenge vient d'être modifié : rechargez la page et relisez-le.",
+  termine: "La période de ce challenge est déjà terminée : on ne publie pas une prime rétroactive.",
+  deja_commence:
+    "La période a déjà commencé : cochez « Je publie un challenge déjà commencé » pour confirmer.",
+  chevauche:
+    "Un challenge déjà publié, ou archivé après son début, couvre une partie de cette période : les primes de challenges ne se cumulent pas. La période entière d'un challenge arrêté reste bloquée jusqu'à sa date de fin.",
+  pas_archivable: "Seul un challenge publié peut être archivé.",
+  publication: "Publication impossible. Réessayez.",
+  archivage: "Archivage impossible. Réessayez.",
+} as const;
+
+export type CodeRetour = keyof typeof MESSAGES_RETOUR;
+export type CodeErreur = keyof typeof MESSAGES_ERREUR;
+
+/** Le texte d'un code de retour, ou null (code absent, inconnu ou hérité d'Object.prototype). */
+export function messageRetour(code: string | undefined): string | null {
+  return code !== undefined && Object.hasOwn(MESSAGES_RETOUR, code)
+    ? MESSAGES_RETOUR[code as CodeRetour]
+    : null;
+}
+
+export function messageErreur(code: string | undefined): string | null {
+  return code !== undefined && Object.hasOwn(MESSAGES_ERREUR, code)
+    ? MESSAGES_ERREUR[code as CodeErreur]
+    : null;
+}

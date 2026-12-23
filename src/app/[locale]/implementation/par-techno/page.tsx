@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
@@ -22,14 +23,18 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    const { metaIndex2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-index", await metaIndex2027("techno"));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   return buildProductMetadata({
     locale,
     path: locale === "fr" ? "/implementation/par-techno" : "/implementation/by-technology",
     title:
       locale === "fr"
-        ? "Implémentation IA par technologie · 9 prestations · Axion-IA"
-        : "AI implementation by technology · 9 services · Axion-IA",
+        ? "Implémentation IA par technologie · 9 offres · Axion-IA.com"
+        : "AI implementation by technology · 9 services · Axion-IA.com",
     description:
       locale === "fr"
         ? "9 prestations d'implémentation IA par brique technologique : chatbot, agents autonomes, structuration, CRM/ERP, documents, intégrations, no-code, IA Custom premium."
@@ -43,6 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImplementationByTechPage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-index", locale)) {
+    setRequestLocale(locale);
+    const { CorpsParTechno2027 } = await import("./_v2027/Corps");
+    return <CorpsParTechno2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -115,7 +125,7 @@ export default async function ImplementationByTechPage({ params }: Props) {
   const faqJsonLd = buildFaqJsonLd({ items: faqs });
 
   // ItemList JSON-LD — expose les 9 prestations IMPLEMENTATIONS au crawler
-  // (AEO/GEO 2026 : LLMs résolvent « quelles prestations IA Axion-IA par
+  // (AEO/GEO 2026 : LLMs résolvent « quelles prestations IA Axion-IA.com par
   // brique technologique ? » avec URL par item — chaque slug a sa page
   // dédiée /implementation/${slug}).
   const detailPath = isFr ? "/implementation/par-techno" : "/implementation/by-technology";
@@ -123,8 +133,8 @@ export default async function ImplementationByTechPage({ params }: Props) {
     locale: loc,
     path: detailPath,
     name: isFr
-      ? "9 prestations d'implémentation IA Axion-IA · par technologie"
-      : "9 Axion-IA AI implementation services · by technology",
+      ? "9 prestations d'implémentation IA Axion-IA.com · par technologie"
+      : "9 Axion-IA.com AI implementation services · by technology",
     items: IMPLEMENTATIONS.map((item, idx) => {
       const c = item[loc];
       return {
@@ -184,7 +194,7 @@ export default async function ImplementationByTechPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Premium" : "Premium"}
-        title={isFr ? "IA Custom · grands comptes" : "Custom AI · large accounts"}
+        title={isFr ? "IA Custom · sur mesure" : "Custom AI · tailor-made"}
         description={
           isFr
             ? "Pour les implémentations sur mesure, sur devis. Équipe dédiée, modèles fine-tuned sur vos données."

@@ -7,18 +7,23 @@
 import { useState, useTransition } from "react";
 
 import { corrigerNomAction } from "@/features/apporteurs-reseau/actions-identite";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 export function CorrigerNom({
   apporteurId,
   prenom,
   nom,
+  peutModifier = true,
 }: {
   apporteurId: string;
   prenom: string;
   nom: string;
+  /** Même droit que `corrigerNomAction` : faux = rien n'est affiché. */
+  peutModifier?: boolean;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
+  if (!peutModifier) return null;
   return (
     <details className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
       <summary className="cursor-pointer">Corriger le nom</summary>
@@ -29,11 +34,13 @@ export function CorrigerNom({
           const fd = new FormData(ev.currentTarget);
           demarrer(async () => {
             setRetour(
-              await corrigerNomAction({
-                apporteurId,
-                prenom: String(fd.get("prenom") ?? ""),
-                nom: String(fd.get("nom") ?? ""),
-              }),
+              await appelSur(() =>
+                corrigerNomAction({
+                  apporteurId,
+                  prenom: String(fd.get("prenom") ?? ""),
+                  nom: String(fd.get("nom") ?? ""),
+                }),
+              ),
             );
           });
         }}

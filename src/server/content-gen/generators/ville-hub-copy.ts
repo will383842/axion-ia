@@ -19,17 +19,24 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
+import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-conviction";
+import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
+import { checkDoctrine } from "../quality/doctrine-check";
+import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
 import { prisma } from "@/lib/prisma";
 import { getVille } from "@/content/villes";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import type { VilleEconomicData } from "@/content/villes/economic-data/types";
+import { seulementSiSourceReelle, sourceEstConnaissanceModele } from "../villes/stats-fiables";
 import { CONSIGNE_PRIX, FORMULE_SUR_DEVIS, JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 // Prix (R7, 08/11/2026) : aucun montant au public sauf la Journée IA (jeton résolu au
 // rendu depuis pricing.ts) ; toute autre offre s'écrit « sur devis ».
@@ -170,13 +177,17 @@ function buildKbContext(eco: VilleEconomicData | undefined): {
         `Aéroport ${eco.distances.aeroportPrincipal.nom} (${eco.distances.aeroportPrincipal.distanceKm} km)`,
       );
     }
-    if (eco.distances.metroOuTram) {
+    if (
+      eco.distances.metroOuTram &&
+      !sourceEstConnaissanceModele(eco.distances.metroOuTram.source)
+    ) {
       d.push(`${eco.distances.metroOuTram.lignes} lignes métro/tram`);
     }
     if (d.length > 0) facts.push({ label: "Transport", value: d.join(" / ") });
   }
-  if (eco.statsInsee) {
-    const s = eco.statsInsee;
+  const statsReelles = seulementSiSourceReelle(eco.statsInsee);
+  if (statsReelles) {
+    const s = statsReelles;
     const parts: string[] = [];
     if (s.etablissementsActifs)
       parts.push(`${s.etablissementsActifs.toLocaleString("fr")} établissements actifs`);
@@ -230,6 +241,13 @@ const BANNED_PHRASES = [
   "nos bureaux",
   "à proximité",
   "proximité géographique",
+  // Règle Will : aucun frais ni prix de déplacement sur les pages (CGV seulement).
+  "déplacement inclus",
+  "déplacement compris",
+  "surcoût géographique",
+  "supplément géographique",
+  "au même tarif",
+  "hébergement local",
   // Anti-doctrine tarifs publics
   "contactez-nous pour plus de détails",
   "contactez-nous pour un devis",
@@ -409,19 +427,21 @@ function computeQualityScore(output: VilleHubCopyOutput): {
 // ===========================================================================
 
 /**
- * 2 personas audience Axion-IA, TPE et PME (visibles dans la section "Toutes les tailles, une seule exigence")
+ * Personas audience Axion-IA : TPE, PME, associations, collectivités et administrations (visibles dans la section "Toutes les tailles, une seule exigence")
  * — le LLM doit écrire COMME SI il parlait directement à un de ces décideurs.
  * People-first content (HCU 2024 Google) : pas écrire POUR le SEO, écrire POUR le prospect.
  */
 const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles directement
 
-1. **TPE / Artisan** (1-10 salariés) — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
+1. **TPE / Artisan** — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
 
-2. **PME** (10-250 salariés) — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
+2. **PME** — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
+
+3. **Association, fédération, collectivité ou administration** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Axion-IA.com est une société française.
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -458,10 +478,10 @@ AUTORISÉ — ces formulations factuelles sans lien implicite :
 Règle simple : tu PEUX nommer ces entités UNIQUEMENT comme contexte géographique/sectoriel, JAMAIS comme partenaires/clients d'Axion-IA. Si tu ne sais pas comment formuler sans ambiguïté, NE LES MENTIONNE PAS.
 
 Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + cas concrets + 5 services)
+- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + 5 services)
 - ≤ 5 % données INSEE (mention contextuelle, pas exhaustive)
 - Anti-doorway HCU 2024 : angle UNIQUE par ville (utiliser ≥ 2 noms propres du KB dans chaque champ texte long)
-- Positionnement : "cabinet IA opérationnel" ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
+- Positionnement : société française qui intervient sur site, sans slogan ("agence" / "organisme de formation" autorisés — décision 2026-07-12)
 - Naming canonique : "intervention" (le mot "formation" est OK en descriptif)
 - Tarifs — aucun montant (seule exception : la Journée IA, via le jeton ${JETON_PRIX_JOURNEE_IA}). Pour toute autre offre, écris « ${FORMULE_SUR_DEVIS} ». INTERDIT : "contactez-nous pour un devis", "selon la complexité", "selon vos besoins".
 - FR uniquement
@@ -479,7 +499,7 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
 
 ✅ AUTORISÉ — phrases factuelles avec noms propres :
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"
-  - "Axion-IA intervient à [Ville] pour automatiser devis, relances et reporting"
+  - "Axion-IA intervient à [Ville] pour mettre l'IA au travail sur des cas d'usage réels"
   - "Pour démarrer, la Journée IA (${JETON_PRIX_JOURNEE_IA}) réunit l'équipe une journée dans l'entreprise" (jeton prix — JAMAIS de montant en chiffres)
   - "Williams se déplace sur site dans les 5 jours ouvrés"
 
@@ -494,6 +514,16 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
 RÈGLE D'OR : si tu peux supprimer un adjectif sans changer le sens factuel → SUPPRIME-LE.
 
 Concision absolue — pas de remplissage, pas de paraphrase. Si une info n'est pas dans le KB, n'invente pas.`;
+
+/** Prompt système complet : base + voix + lisibilité V2 + fiche Journée IA + guide de conviction. */
+export function composerSystemPromptVilleHub(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville", env)}${consigneJourneeIAForcee()}`,
+    env,
+  );
+}
 
 export interface GenerateVilleHubCopyInput {
   readonly villeSlug: string;
@@ -517,7 +547,7 @@ const QUALITY_THRESHOLD_FOR_RETRY = 50;
 const MAX_RETRY_ITERATIONS = 1;
 const BUDGET_CAP_USD_PER_VILLE = 0.2; // était 0.15 (Claude). OpenAI moins cher → tolère 4 iter.
 
-function buildUserPrompt(
+export function buildUserPrompt(
   ville: NonNullable<Awaited<ReturnType<typeof getVille>>>,
   kbMarkdown: string,
   kbDoctrineContext: string,
@@ -548,7 +578,7 @@ ${kbMarkdown}${kbDoctrineSection}
 
 ## Tarifs Axion-IA
 ${CONSIGNE_PRIX}
-
+${guideConvictionActif() ? sectionChiffresVerifies() : ""}
 ## CONTRAINTES STRICTES (word counts — re-gen si non-respectés)
 - pitchFr : 35-55 mots OBLIGATOIRE. DOIT mentionner ≥ 1 nom propre du KB (Cap Digital, Inria, Station F, LVMH…) ET ${ville.nameFr}.
 - directAnswerFr : 55-90 mots OBLIGATOIRE, autonome. DOIT nommer ≥ 2 entités précises du KB. PAS de formules creuses ("acteurs majeurs", "expertise dédiée", "solutions sur mesure").
@@ -556,7 +586,7 @@ ${CONSIGNE_PRIX}
 - distancesFr : 15-30 mots OBLIGATOIRE, 1 phrase factuelle avec NOMS précis tirés du KB (gares, aéroports, métro).
 - topSectorsNaf : 4-6 secteurs en libellés COURTS (max 5 mots) issus du KB.topSectorsNaf simplifiés.
 - servicesContext : 4 sections (audit/interventions/implementation/unAUn) — 22-40 mots OBLIGATOIRE chacune. Forme recommandée : "[Verbe d'action] à ${ville.nameFr} [contexte précis avec ≥ 1 nom KB] — [bénéfice concret]." Bannir : "transformation digitale efficace", "gain de compétitivité", "développement personnalisé".
-- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (tarifs, déplacement intra-ville, délais, RGPD, formats)
+- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (délais, méthode, RGPD, formats ; jamais de tarif ni de montant lié au trajet)
   - Q : 12-22 mots, question concrète d'un prospect ${ville.nameFr}
   - A : 35-65 mots OBLIGATOIRE, FACTUELLE. Pour les tarifs : « ${FORMULE_SUR_DEVIS} » (seule la Journée IA peut être chiffrée, via le jeton ${JETON_PRIX_JOURNEE_IA}). JAMAIS de montant en chiffres, JAMAIS "contactez-nous pour devis".
 ## INTERDICTIONS DURES — pénalité -10 par occurrence
@@ -582,6 +612,40 @@ ${CONSIGNE_PRIX}
   },
   "faqGeolocalisee": [{ "q": "...", "a": "..." }, ...]
 }`;
+}
+
+/** Tout le texte produit par le modèle, à plat, pour le contrôle de doctrine. */
+export function texteDeLaCopyHub(output: VilleHubCopyOutput): string {
+  return [
+    output.pitchFr,
+    output.directAnswerFr,
+    output.ecosystemFr,
+    output.distancesFr,
+    ...output.topSectorsNaf,
+    output.servicesContext.audit.fr,
+    output.servicesContext.interventions.fr,
+    output.servicesContext.implementation.fr,
+    output.servicesContext.unAUn.fr,
+    ...output.faqGeolocalisee.flatMap((f) => [f.q, f.a]),
+  ].join("\n");
+}
+
+/**
+ * F147 — même contrôle de doctrine que le worker : une violation BLOQUANTE rejette la passe
+ * (elle n'est jamais retenue comme « meilleure » ni persistée) et nourrit la passe suivante.
+ */
+export async function controleDoctrineCopyHub(
+  output: VilleHubCopyOutput,
+): Promise<{ readonly passed: boolean; readonly retryFeedback: string }> {
+  const doctrine = await checkDoctrine(texteDeLaCopyHub(output));
+  if (doctrine.passed) return { passed: true, retryFeedback: "" };
+  const violations = doctrine.blockingViolations
+    .map((v) => `${v.pattern} (${v.reason})`)
+    .join(" ; ");
+  return {
+    passed: false,
+    retryFeedback: `Violations de doctrine à supprimer : ${violations}. Réécris sans ces formulations.`,
+  };
 }
 
 /**
@@ -655,7 +719,7 @@ export async function generateVilleHubCopy(
     }
 
     const userPrompt = buildUserPrompt(ville, kbMarkdown, kbDoctrineContext, retryFeedback);
-    const systemPrompt = `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}`;
+    const systemPrompt = composerSystemPromptVilleHub();
     const promptHash = hashPrompt(systemPrompt + userPrompt);
 
     // Temperature décroissante : passe 1 plus créative, passes suivantes plus rigides
@@ -665,9 +729,10 @@ export async function generateVilleHubCopy(
       jobId: input.jobId ?? `ville-hub-${villeSlug}-${Date.now()}-iter${iteration}`,
       contentType: "landing_ville",
       role: "text",
+      blogClaudeRole: "ecriture",
       systemPrompt,
       userPrompt,
-      maxTokens: 2400,
+      maxTokens: maxTokensChemin("landing_ville", 2400, 6_000),
       temperature,
       // 2026-05-26 — switch OpenAI (Anthropic credit empty). Revert si qualité
       // insuffisante après recharge Anthropic.
@@ -697,6 +762,17 @@ export async function generateVilleHubCopy(
       continue;
     }
     const output = parseResult.data;
+
+    // F147 — Contrôle de doctrine (comme le worker) : une passe en violation est rejetée.
+    // Interrupteur éteint : comportement d'avant la PR (aucun rejet).
+    if (guideConvictionActif()) {
+      const doctrine = await controleDoctrineCopyHub(output);
+      if (!doctrine.passed) {
+        retryFeedback = doctrine.retryFeedback;
+        console.warn(`[ville-hub-copy] ${villeSlug} iter${iteration} — doctrine rejetée, retry`);
+        continue;
+      }
+    }
 
     // Quality gate
     const { score, issues, retryFeedback: nextFeedback } = computeQualityScore(output);

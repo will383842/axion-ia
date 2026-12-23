@@ -35,6 +35,7 @@
 import { Button, Section, Text } from "@react-email/components";
 import type { ReactElement } from "react";
 
+import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import {
   ActionsSecondaires,
@@ -87,21 +88,21 @@ const COPY = {
       puces: [
         "L'invitation d'agenda vous parvient séparément, par Calendly. C'est le même rendez-vous — vous n'avez rien à confirmer.",
         "Nous vous écrivons la veille, puis une dernière fois une heure avant.",
-        "Rien à préparer de votre côté.",
+        "Si ce n'est pas déjà fait, complétez votre candidature avant l'échange ; rien d'autre à préparer.",
       ],
-      signature: "À très vite,\nL'équipe Axion-IA",
+      signature: "À très vite,\nL'équipe Axion-IA.com",
     },
     j1: {
       title: "Votre échange a lieu demain",
       preview: "Rien à préparer. Un imprévu ? Le lien pour déplacer est dans le message.",
       quand: (h: string) => "Petit rappel : nous nous parlons demain à " + h + " (heure de Paris).",
-      signature: "À demain,\nL'équipe Axion-IA",
+      signature: "À demain,\nL'équipe Axion-IA.com",
     },
     h1: {
       title: "Votre échange a lieu dans une heure",
       preview: "Rien à préparer de votre côté. Le lien de connexion est dans le message.",
       quand: (h: string) => "Petit rappel : nous nous parlons à " + h + " (heure de Paris).",
-      signature: "À tout à l'heure,\nL'équipe Axion-IA",
+      signature: "À tout à l'heure,\nL'équipe Axion-IA.com",
     },
     rienAPreparer:
       "Rien à préparer : vous posez vos questions, nous vous expliquons comment ça marche.",
@@ -119,21 +120,21 @@ const COPY = {
       puces: [
         "Your calendar invitation arrives separately, from Calendly. Same meeting — nothing for you to confirm.",
         "We write to you the day before, then once more an hour ahead.",
-        "Nothing to prepare on your side.",
+        "If you have not already, complete your application before the call; nothing else to prepare.",
       ],
-      signature: "Talk soon,\nThe Axion-IA team",
+      signature: "Talk soon,\nThe Axion-IA.com team",
     },
     j1: {
       title: "Your call is tomorrow",
       preview: "Nothing to prepare. Something came up? Reschedule inside.",
       quand: (h: string) => "A quick reminder: we talk tomorrow at " + h + " (Paris time).",
-      signature: "Talk tomorrow,\nThe Axion-IA team",
+      signature: "Talk tomorrow,\nThe Axion-IA.com team",
     },
     h1: {
       title: "Your call is in one hour",
       preview: "Nothing to prepare on your side. The joining link is inside.",
       quand: (h: string) => "A quick reminder: we talk at " + h + " (Paris time).",
-      signature: "Talk soon,\nThe Axion-IA team",
+      signature: "Talk soon,\nThe Axion-IA.com team",
     },
     rienAPreparer: "Nothing to prepare: you ask your questions, we explain how it works.",
     heureDefaut: "the agreed time",
@@ -206,6 +207,15 @@ const puceTexte: React.CSSProperties = {
   margin: "0 0 8px 0",
 };
 
+/**
+ * La formule de fin seule (« À demain, ») : la signature, elle, est celle de toute la famille
+ * apporteur, posée par le châssis. « L'équipe Axion-IA » sous une formule et « Williams Jullin »
+ * dessous signaient deux fois, sous deux noms.
+ */
+function formuleFinale(signature: string): string {
+  return signature.split("\n")[0] ?? signature;
+}
+
 export function ApporteurEchangeEmail({
   locale,
   payload,
@@ -238,16 +248,14 @@ export function ApporteurEchangeEmail({
         title={t.title}
         preview={t.preview}
       >
-        {/* Le récapitulatif EN PREMIER : c'est ce que le destinataire cherche, et
-            ce que les résumés des boîtes de réception affichent (§3.6). */}
+        {/* La salutation d'abord, seule sur sa ligne (règle de la famille apporteur) ; puis le
+            récapitulatif : c'est ce que le destinataire cherche, et ce que les résumés des
+            boîtes de réception affichent (§3.6). */}
+        <Text style={emailStyles.paragraphStyle}>{salutation({ prenom }, l)}</Text>
         <RecapRendezVous locale={l} p={pc} format={format} c={commun} />
         <BoutonRejoindre lien={lien} label={c.rejoindre} />
 
-        <Text style={emailStyles.paragraphStyle}>
-          {commun.intro(prenom)}
-          <br />
-          {t.deroule}
-        </Text>
+        <Text style={emailStyles.paragraphStyle}>{t.deroule}</Text>
 
         <Section style={{ margin: "26px 0 0 0" }}>
           <Text style={titreBloc}>{commun.maintenantTitre}</Text>
@@ -261,7 +269,7 @@ export function ApporteurEchangeEmail({
 
         <ActionsSecondaires p={pc} c={commun} encadre />
         <Text style={emailStyles.paragraphStyle}>{c.question}</Text>
-        <Text style={emailStyles.paragraphStyle}>{t.signature}</Text>
+        <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
       </EmailLayout>
     );
   }
@@ -271,19 +279,16 @@ export function ApporteurEchangeEmail({
   const heure = texteOuNull(p.heure) ?? c.heureDefaut;
   return (
     <EmailLayout famille="C" locale={l} title={t.title} preview={t.preview}>
+      <Text style={emailStyles.paragraphStyle}>{salutation({ prenom }, l)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.quand(heure)}</Text>
       {lien && estUnLienDeReunion(lien) ? (
         <BoutonRejoindre lien={lien} label={c.rejoindre} />
       ) : (
         <LigneLieu lieu={p.lieu} format={format} c={commun} />
       )}
-      <Text style={emailStyles.paragraphStyle}>
-        {commun.intro(prenom)}
-        <br />
-        {c.rienAPreparer}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{c.rienAPreparer}</Text>
       <ActionsSecondaires p={pc} c={commun} encadre={false} />
-      <Text style={emailStyles.paragraphStyle}>{t.signature}</Text>
+      <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
     </EmailLayout>
   );
 }

@@ -212,7 +212,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     icon: "Newspaper",
     nom: "Flyer A5 · recto-verso",
     format: "A5 · 148 × 210 mm fini · 154 × 216 mm avec 3 mm de fond perdu",
-    resume: `La présentation courte d’Axion-IA : les cinq activités, le financement indiqué au premier échange, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
+    resume: `La présentation courte d’Axion-IA.com : les cinq activités, le financement indiqué au premier échange, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
     fichiersPublics: [],
     fichiersHorsLigne: [
       {
@@ -226,6 +226,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       "Confirmer la certification Qualiopi : le flyer l’affiche à deux endroits.",
       "Vérifier les prix planchers — ils sont repris du catalogue, lui-même branché sur pricing.ts.",
       "Les deux QR réutilisent des slugs déjà vivants (cat-catalogue, formations) : leur destination se change sans réimprimer.",
+      "Fichier imprimeur : lettres vectorisées (aucune police à incorporer, refus Vistaprint « Incorporez toutes les polices » du 2026-12-16). Le fond perdu est de 3 mm (154 × 216 mm), comme dans la charte § 13.10. Après toute refabrication : python3 -I scripts/imprimes/vectoriser-polices-type3.py ENTREE.pdf SORTIE.pdf, puis pnpm vitest run tests/unit/imprimes.",
     ],
   },
   {
@@ -295,12 +296,12 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     nom: `Guide IA entreprise · ${GUIDE_IA_PAGES} pages`,
     format: `A4 portrait · 210 × 297 mm · ${GUIDE_IA_PAGES} pages, lecture à l'écran`,
     resume:
-      "Le guide promis par la page /guide-ia : comprendre l'IA générative, les usages prouvés, les coûts réels, la gouvernance, le retour sur investissement et les écueils. Envoyé par e-mail dès la demande (page du guide ou encart de fin d'article), et proposé en lien dans la confirmation d'un Diagnostic IA.",
+      "Le guide promis par la page /guide-ia : comprendre l'IA générative, les usages prouvés, les coûts réels, la gouvernance, le retour sur investissement et les écueils. Envoyé par e-mail dès la demande (page du guide ou encart de fin d'article), et proposé en lien dans la confirmation d'un premier échange.",
     fichiersPublics: [
       {
         chemin: GUIDE_IA_CHEMIN,
         nom: `Le PDF, ${GUIDE_IA_PAGES} pages`,
-        role: "La cible du lien personnel de l'e-mail « Votre guide » (`/api/guide-ia/telecharger`, qui y redirige après le clic), de la page de confirmation de la lettre et de l'e-mail de confirmation d'un Diagnostic IA. ⚠️ Ne pas renommer : le chemin part dans des e-mails déjà envoyés. Une nouvelle édition remplace le fichier sous le même nom.",
+        role: "La cible du lien personnel de l'e-mail « Votre guide » (`/api/guide-ia/telecharger`, qui y redirige après le clic), de la page de confirmation de la lettre et de l'e-mail de confirmation d'un premier échange. ⚠️ Ne pas renommer : le chemin part dans des e-mails déjà envoyés. Une nouvelle édition remplace le fichier sous le même nom.",
       },
     ],
     fichiersHorsLigne: [
@@ -381,7 +382,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     ],
     avantTirage: [
       "Vérifier qu'aucun numéro de téléphone n'apparaît.",
-      "Vérifier la voix : « je » pour Williams conférencier, « nous » pour Axion-IA ; jamais « je conçois / je déploie ».",
+      "Vérifier la voix : « je » pour Williams conférencier, « nous » pour Axion-IA.com ; jamais « je conçois / je déploie ».",
       "Vérifier « partout en France, sans distinction » (aucune région prioritaire).",
     ],
   },

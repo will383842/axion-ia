@@ -14,11 +14,11 @@
 // côté serveur ; ce composant ne fait que les annoncer.
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { BoutonOuvrirDossierContrat } from "./BoutonOuvrirDossierContrat";
 import { useActionState, useState, useTransition } from "react";
 
 import {
   apercuIssueApporteurAction,
-  ouvrirDossierEtEnvoyerLienAction,
   enregistrerIssueApporteurAction,
   type ApercuIssueApporteur,
   type EtatIssueApporteur,
@@ -101,21 +101,33 @@ export function IssueEchangeApporteurForm({
     });
   }
 
-  const apercuPret = apercu?.etat === "apercu" && apercu.issue === choix ? apercu : null;
-  const [dossierEnCours, setDossierEnCours] = useState(false);
-  const [retourDossier, setRetourDossier] = useState<EtatIssueApporteur | null>(null);
-  async function ouvrirDossier() {
-    setDossierEnCours(true);
-    setRetourDossier(null);
-    try {
-      setRetourDossier(await ouvrirDossierEtEnvoyerLienAction({ calendlyEventId }));
-    } finally {
-      setDossierEnCours(false);
-    }
+  function barreEnvoi(issue: IssueApporteur) {
+    return (
+      <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+        <button type="submit" name="issue" value={issue} className="admin-button" disabled={occupe}>
+          {enCours
+            ? "Envoi…"
+            : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[issue].toLowerCase()}`}
+        </button>
+        <button
+          type="button"
+          className="admin-button-secondary"
+          onClick={() => setApercu(null)}
+          disabled={occupe}
+        >
+          Annuler
+        </button>
+      </div>
+    );
   }
 
+  const apercuPret = apercu?.etat === "apercu" && apercu.issue === choix ? apercu : null;
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-3)]">
+      {/* 🔑 Bouton par défaut NEUTRE : sans lui, Entrée dans un champ déclenche la soumission
+          implicite par le premier bouton submit (« Reporté ») et efface note et phrase.
+          Un bouton par défaut désactivé bloque la soumission implicite. */}
+      <button type="submit" disabled hidden aria-hidden="true" tabIndex={-1} />
       <input type="hidden" name="calendlyEventId" value={calendlyEventId} />
       {/* 🔑 L'issue voyage sur le bouton soumetteur, jamais dans un champ
           caché : un champ caché passerait AVANT la valeur du bouton
@@ -256,9 +268,17 @@ export function IssueEchangeApporteurForm({
               className="admin-button-secondary"
               disabled={occupe}
             >
-              Enregistrer sans envoyer d&apos;e-mail
+              {choix === "retenu"
+                ? "Noter retenu sans envoyer le contrat"
+                : "Enregistrer sans envoyer d'e-mail"}
             </button>
           </div>
+          {choix === "retenu" ? (
+            <p role="note" className="text-[color:var(--color-admin-warning-fg)]">
+              Le contrat ne partira pas. Vous pourrez l&apos;envoyer plus tard depuis le bandeau en
+              haut.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -280,32 +300,14 @@ export function IssueEchangeApporteurForm({
                   ⚠️ {apercuPret.alerte}
                 </p>
               ) : null}
+              {/* Le bouton d'envoi est AUSSI en haut : l'aperçu est long, on ne le cherche plus. */}
+              {barreEnvoi(apercuPret.issue)}
               <LecteurEmail
                 apercu={apercuPret.email.apercu}
                 titre={`Aperçu : ${apercuPret.email.sujet}`}
-                liensInertes
+                liensOuvrables
               />
-              <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                <button
-                  type="submit"
-                  name="issue"
-                  value={apercuPret.issue}
-                  className="admin-button"
-                  disabled={occupe}
-                >
-                  {enCours
-                    ? "Envoi…"
-                    : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[apercuPret.issue].toLowerCase()}`}
-                </button>
-                <button
-                  type="button"
-                  className="admin-button-secondary"
-                  onClick={() => setApercu(null)}
-                  disabled={occupe}
-                >
-                  Annuler
-                </button>
-              </div>
+              {barreEnvoi(apercuPret.issue)}
             </>
           ) : (
             <>
@@ -322,16 +324,6 @@ export function IssueEchangeApporteurForm({
                     ? "Enregistrement…"
                     : `Enregistrer sans e-mail : ${LIBELLE_ISSUE_APPORTEUR[apercuPret.issue].toLowerCase()}`}
                 </button>
-                {apercuPret.proposerDossier && peutRetenir ? (
-                  <button
-                    type="button"
-                    className="admin-button-secondary"
-                    onClick={ouvrirDossier}
-                    disabled={occupe || dossierEnCours}
-                  >
-                    {dossierEnCours ? "Ouverture…" : "Ouvrir le dossier et envoyer le lien"}
-                  </button>
-                ) : null}
                 {apercuPret.issue === "absent" ? (
                   <button
                     type="button"
@@ -345,17 +337,12 @@ export function IssueEchangeApporteurForm({
               </div>
             </>
           )}
-          {retourDossier && retourDossier.etat !== "initial" ? (
-            <p
-              role={retourDossier.etat === "ok" ? "status" : "alert"}
-              className={
-                retourDossier.etat === "ok"
-                  ? "text-[color:var(--color-admin-success)]"
-                  : "text-[color:var(--color-admin-danger)]"
-              }
-            >
-              {retourDossier.message}
-            </p>
+          {apercuPret.proposerDossier && peutRetenir ? (
+            <BoutonOuvrirDossierContrat
+              calendlyEventId={calendlyEventId}
+              libelle="Ouvrir le dossier et envoyer le lien"
+              secondaire
+            />
           ) : null}
         </section>
       ) : null}

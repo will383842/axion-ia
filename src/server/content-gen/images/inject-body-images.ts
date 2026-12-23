@@ -19,12 +19,24 @@
  * désactivé, rate-limit (45/h), 0 résultat, réseau → on saute l'image (ou on
  * retourne le corps inchangé). La publication n'est JAMAIS bloquée.
  *
+ * F122 (19/12/2026) : rebranché sur la publication (décision de la direction) : 2 photos au plus,
+ * jamais celle de l'en-tête, même interrupteur que l'en-tête (`HERO_PHOTOS_LEGACY=false` les coupe),
+ * crédit « Photo : Nom sur Unsplash » avec liens dans chaque légende, aucun doublon au rejeu.
+ *
  * ⚠️ À appeler sur le body APRÈS la détection des liens/citations
  * (`detectHallucinations`) : les liens d'attribution Unsplash du figcaption ne
  * doivent pas être comptés comme des citations de contenu.
  */
 
-import { unsplashProvider, type UnsplashSelectedPhoto } from "../providers/unsplash";
+import {
+  findQualityUnsplashPhoto,
+  unsplashProvider,
+  type UnsplashSelectedPhoto,
+} from "../providers/unsplash";
+import { altImageDescriptif } from "../chaine/branchement/alt-image-io";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { buildTopic, imageQualityEnabled, photoKeyFromUrl } from "./photo-quality";
+import { loadUsedPhotoKeys, makePhotoGate } from "./used-photos";
 
 export interface InjectBodyImagesInput {
   readonly jobId: string;
@@ -33,6 +45,16 @@ export interface InjectBodyImagesInput {
   readonly topicHint?: string;
   /** Nombre max d'images injectées (défaut 2 — conservateur vs quota Unsplash). */
   readonly maxImages?: number;
+  /** URL de l'image principale du même article (jamais reprise dans le corps). */
+  readonly heroImageUrl?: string;
+}
+
+/** F122 : plafond de photos dans le corps d'un article. */
+export const MAX_PHOTOS_CORPS = 2;
+
+/** Vrai si le corps porte déjà une photo Unsplash (rejeu, régénération sur un corps déjà illustré). */
+export function corpsPorteDejaDesPhotos(html: string): boolean {
+  return /<img\b[^>]*\bsrc\s*=\s*["']https:\/\/images\.unsplash\.com\//i.test(html);
 }
 
 const UNSPLASH_LINK = "https://unsplash.com/?utm_source=axion-ia&utm_medium=referral";
@@ -127,7 +149,7 @@ function buildFigure(photo: UnsplashSelectedPhoto): string {
   return (
     `<figure>` +
     `<img src="${escapeHtml(photo.hotlinkUrl)}" alt="${alt}" loading="lazy" width="${w}" height="${h}" />` +
-    `<figcaption>Photo de <a href="${photographerUrl}" target="_blank" rel="noopener noreferrer">${photographer}</a>` +
+    `<figcaption>Photo : <a href="${photographerUrl}" target="_blank" rel="noopener noreferrer">${photographer}</a>` +
     ` sur <a href="${UNSPLASH_LINK}" target="_blank" rel="noopener noreferrer">Unsplash</a></figcaption>` +
     `</figure>`
   );
@@ -155,6 +177,33 @@ async function fetchPhoto(
 }
 
 /**
+ * Cascade qualité : requête du titre H2, puis (si rien de pertinent et d'inutilisé)
+ * thème de l'article. Rien → null : l'image du corps est simplement omise.
+ */
+async function fetchQualityPhoto(
+  rawQuery: string,
+  input: InjectBodyImagesInput,
+  accept: (url: string) => Promise<boolean>,
+): Promise<UnsplashSelectedPhoto | null> {
+  const raws = [rawQuery];
+  const hint = (input.topicHint ?? "").trim();
+  if (hint.length >= 3) raws.push(hint);
+  const tried = new Set<string>();
+  for (const raw of raws) {
+    const { query, terms } = buildTopic(raw);
+    if (!query || tried.has(query)) continue;
+    tried.add(query);
+    try {
+      const photo = await findQualityUnsplashPhoto({ jobId: input.jobId, query, terms, accept });
+      if (photo?.hotlinkUrl && photo.attribution?.photographer) return photo;
+    } catch {
+      // provider désactivé / rate-limit / réseau → on tente la suite, sinon on saute.
+    }
+  }
+  return null;
+}
+
+/**
  * Injecte jusqu'à `maxImages` photos Unsplash contextuelles dans le corps HTML,
  * chacune devant une section H2 (en sautant la première section pour ne pas
  * concurrencer la hero). Retourne le corps inchangé si Unsplash est
@@ -171,7 +220,11 @@ export async function injectBodyImages(
   // Besoin d'au moins 2 sections : on n'illustre pas un article trop court.
   if (offsets.length < 2) return bodyHtml;
 
-  const maxImages = Math.max(1, Math.min(input.maxImages ?? 2, 3));
+  // Rejeu du job : un corps qui porte déjà des photos Unsplash n'en reçoit pas d'autres.
+  if (corpsPorteDejaDesPhotos(bodyHtml)) return bodyHtml;
+
+  // F122 : 2 photos au plus dans le corps, quoi que demande l'appelant.
+  const maxImages = Math.max(1, Math.min(input.maxImages ?? 2, MAX_PHOTOS_CORPS));
   // Points d'insertion : devant le 2e H2 puis devant le 4e (espacés), jamais le 1er.
   const candidateIdx = [1, 3, 5].filter((i) => i < offsets.length).slice(0, maxImages);
 
@@ -179,15 +232,47 @@ export async function injectBodyImages(
   // respecter le rate-limit et garder l'ordre des requêtes déterministe.
   const inserts: Array<{ offset: number; figure: string }> = [];
   const usedPhotoIds = new Set<string>();
+
+  // L'image d'en-tête n'est jamais reprise dans le corps (chemin qualité ET chemin simple).
+  const heroKey = photoKeyFromUrl(input.heroImageUrl);
+
+  // Règles qualité : portier anti-doublon partagé par tout l'article.
+  let accept: ((url: string) => Promise<boolean>) | null = null;
+  if (imageQualityEnabled()) {
+    try {
+      const used = await loadUsedPhotoKeys();
+      if (heroKey) used.add(heroKey);
+      accept = makePhotoGate(used);
+    } catch {
+      return bodyHtml; // mémoire des doublons illisible → pas d'image plutôt qu'un doublon
+    }
+  }
+
   for (const idx of candidateIdx) {
     const offset = offsets[idx];
     if (offset === undefined) continue;
     const query = h2ToQuery(h2InnerAt(bodyHtml, offset), input.topicHint);
     if (!query) continue;
-    const photo = await fetchPhoto(query, input);
+    const photo = accept
+      ? await fetchQualityPhoto(query, input, accept)
+      : await fetchPhoto(query, input);
     if (!photo || usedPhotoIds.has(photo.photoId)) continue;
+    if (heroKey && photoKeyFromUrl(photo.hotlinkUrl) === heroKey) continue;
     usedPhotoIds.add(photo.photoId);
-    inserts.push({ offset, figure: buildFigure(photo) });
+    // Alt en français : alt anglais du fournisseur ⇒ reformulé (un appel, jamais bloquant), sinon
+    // repli « Illustration : <thème> ». Rien n'est inventé : le modèle ne voit que la description.
+    const titreAlt = (input.topicHint ?? "").trim() || query;
+    const altFr = altImagePourLocale(
+      await altImageDescriptif({
+        altActuel: photo.alt || "",
+        titre: titreAlt,
+        jobId: input.jobId,
+        contentType: input.contentType,
+      }),
+      titreAlt,
+      "fr",
+    );
+    inserts.push({ offset, figure: buildFigure({ ...photo, alt: altFr }) });
   }
 
   if (inserts.length === 0) return bodyHtml;
@@ -201,4 +286,10 @@ export async function injectBodyImages(
 }
 
 /** Test-only — expose les helpers purs. */
-export const __testInternals = { h2ToQuery, h2Offsets, h2InnerAt, buildFigure };
+export const __testInternals = {
+  h2ToQuery,
+  h2Offsets,
+  h2InnerAt,
+  buildFigure,
+  corpsPorteDejaDesPhotos,
+};

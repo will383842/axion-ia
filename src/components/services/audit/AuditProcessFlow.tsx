@@ -5,7 +5,7 @@
  * Refonte 2026-05-31 (Will) — pour ne pas surcharger la page, le détail des
  * 8 étapes vit dans une popup (AuditMethodologyDialog). Cette section garde une
  * intro rassurante, des chips, un aperçu 01 → 08, le visuel illustré de la
- * méthodologie, puis le CTA d'ouverture. Écriture propre à Axion-IA.
+ * méthodologie, puis le CTA d'ouverture. Écriture propre à Axion-IA.com.
  *
  * Server Component (le seul morceau client = le bouton/dialog importé). FR
  * canonique — EN = miroir (locale 301→FR, règle Will 2026-05-16).
@@ -77,8 +77,8 @@ export function AuditProcessFlow({ isFr }: AuditProcessFlowProps): ReactNode {
         src="/illustrations/methodologie-audit-ia-8-etapes-v5.webp"
         alt={
           isFr
-            ? "Méthodologie d'audit IA Axion-IA en 8 étapes illustrées : 01 cadrage de la mission et des objectifs, 02 entretiens métier et qualification, 03 consolidation et analyse approfondie, 04 pré-évaluation et filtrage des options, 05 évaluation et recommandations chiffrées (ROI), 06 restitution et feuille de route IA, 07 mise en œuvre des recommandations, 08 adoption, formation et pilotage dans la durée — chaque étape avec son livrable."
-            : "Axion-IA AI audit methodology in 8 illustrated steps: 01 mission and objectives scoping, 02 business interviews and qualification, 03 consolidation and deep analysis, 04 pre-assessment and option filtering, 05 evaluation and costed recommendations (ROI), 06 read-out and AI roadmap, 07 implementing the recommendations, 08 adoption, training and long-term steering — each step with its deliverable."
+            ? "Infographie « Un audit IA rigoureux, en 8 étapes » : du cadrage de la mission à l'adoption dans la durée"
+            : "Axion-IA.com AI audit methodology in 8 illustrated steps: 01 mission and objectives scoping, 02 business interviews and qualification, 03 consolidation and deep analysis, 04 pre-assessment and option filtering, 05 evaluation and costed recommendations (ROI), 06 read-out and AI roadmap, 07 implementing the recommendations, 08 adoption, training and long-term steering — each step with its deliverable."
         }
         width={1983}
         height={793}
@@ -88,8 +88,8 @@ export function AuditProcessFlow({ isFr }: AuditProcessFlowProps): ReactNode {
         zoomLabel={isFr ? "Agrandir" : "Enlarge"}
         caption={
           isFr
-            ? "Les 8 étapes de la méthodologie d'audit IA Axion-IA, du cadrage à l'adoption dans la durée."
-            : "The 8 steps of the Axion-IA AI audit methodology, from scoping to lasting adoption."
+            ? "Les 8 étapes de la méthodologie d'audit IA Axion-IA.com, du cadrage à l'adoption dans la durée."
+            : "The 8 steps of the Axion-IA.com AI audit methodology, from scoping to lasting adoption."
         }
       />
 

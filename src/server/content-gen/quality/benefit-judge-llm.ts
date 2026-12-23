@@ -18,7 +18,7 @@ import { generate as routerGenerate } from "@/server/content-gen/providers/provi
 export interface BenefitJudgeContext {
   /** Douleur client ciblée (pain-matrix.painStatement). */
   readonly painStatement: string;
-  /** Bénéfice à communiquer (pain-matrix.benefitMeasured). */
+  /** Conservé pour l'appelant ; volontairement NON transmis au juge (aucun gain chiffré non source). */
   readonly benefitMeasured: string;
   /** Vocabulaire métier attendu (pain-matrix.sectorLexicon). */
   readonly sectorLexicon: ReadonlyArray<string>;
@@ -35,7 +35,7 @@ export interface BenefitJudgeVerdict {
 
 const JUDGE_SYSTEM_PROMPT = `Tu es un expert en marketing B2B pour des PME françaises. Tu évalues un contenu web écrit pour des entreprises (pas pour des développeurs).
 Évalue sur 4 critères (0-25 chacun) :
-1. BÉNÉFICE PERÇU : le chef d'entreprise non-tech comprend-il IMMÉDIATEMENT ce qu'il gagne ? (0=vague, 25=limpide et chiffré)
+1. BÉNÉFICE PERÇU : le chef d'entreprise non-tech comprend-il IMMÉDIATEMENT ce qu'il gagne ? (0=vague, 25=limpide, aucun chiffre non sourcé)
 2. RÉSONANCE MÉTIER : le contenu parle-t-il le langage du client (pas de l'IA) ? (0=jargon tech, 25=vocabulaire métier pur)
 3. SCÉNARIO CONCRET : situation réelle avant/après clairement identifiable ? (0=abstrait, 25=narratif clair)
 4. CONFIANCE : traite-t-il au moins une objection de façon convaincante ? (0=aucune, 25=objection traitée cash)
@@ -47,7 +47,6 @@ function buildJudgeUserPrompt(content: string, ctx: BenefitJudgeContext): string
   return (
     `CONTEXTE MÉTIER ATTENDU :\n` +
     `- Douleur client : "${ctx.painStatement}"\n` +
-    `- Bénéfice à communiquer : "${ctx.benefitMeasured}"\n` +
     `- Vocabulaire métier : ${ctx.sectorLexicon.join(", ")}\n\n` +
     `CONTENU À ÉVALUER :\n---\n${content.slice(0, 3000)}\n---`
   );

@@ -26,17 +26,23 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { UnsplashCreditList } from "@/components/media/UnsplashCreditList";
 import { WhyDifferentiators } from "@/components/home/WhyDifferentiators";
 import { AudienceSegments } from "@/components/home/AudienceSegments";
+import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
 import { DATE_MISE_A_JOUR_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { getIndexableRegions } from "@/content/regions";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
-import { CarteFrance } from "./_accueil/CarteFrance";
+import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
+import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import styles from "./_accueil/accueil.module.css";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 // ISR 1 h. Le contenu de la page vient de fichiers du dépôt (plus d'avis ni de prix lus
 // en base). Seules les surcharges d'aperçu social, lues par `buildProductMetadata`, sont
 // en base : la fenêtre de 3 600 s les repeuple après un déploiement (AGENTS.md, ADR 0026).
@@ -49,6 +55,9 @@ interface HomeProps {
 export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("accueil", locale)) {
+    return avecApercu("accueil", await (await import("./_v2027/meta-2027")).metaAccueil2027());
+  }
   return {
     ...(await buildProductMetadata({
       locale: "fr",
@@ -125,12 +134,18 @@ export default async function Home({ params }: HomeProps) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (locale !== "fr") permanentRedirect("/fr");
   setRequestLocale(locale);
+  if (await pageNouvelle("accueil", locale)) {
+    const { CorpsAccueil2027 } = await import("./_v2027/Corps");
+    return <CorpsAccueil2027 />;
+  }
 
   const { heros, deuxFacons, enBref, miseEnPlace, williams, pmeTpe, secteurs, france, faq } =
     CONTENU;
   const { blocJournee: journee, blocAppel: appel } = deuxFacons;
   const regions = getIndexableRegions();
   const dateMaj = new Date(`${DATE_MISE_A_JOUR_JOURNEE_IA}T12:00:00Z`);
+  // Équipe publiée (même filtre que le plan des pages) ; base absente ou stub : [] et la section ne rend rien.
+  const equipe = await lireEquipeAccueil();
 
   return (
     <div className={styles.v4}>
@@ -147,27 +162,37 @@ export default async function Home({ params }: HomeProps) {
           </HeroBadge>
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-2xl">
-              <h1 id="hero-heading" className="display-editorial text-fg">
-                {heros.titrePartie1}{" "}
-                <em className="italic-editorial text-terracotta not-italic">
-                  <span className="italic">{heros.titreEm}</span>
-                </em>
-                {heros.titrePartie2}
-              </h1>
-              <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
-                {heros.sousTitre}
-              </p>
+              {/* CLS : hauteur RÉSERVÉE pour titre + sous-titre sous 640 px (rem, mesurée sur le build de
+                  production : la valeur la plus haute entre la police web, le repli calibré et deux replis
+                  non calibrés). Les boutons ne descendent donc jamais quand la police web remplace le repli,
+                  quelles que soient les métriques de la police de repli de l'appareil. */}
+              <div className="min-h-[39.4rem] min-[390px]:min-h-[34.9rem] min-[412px]:min-h-[32.8rem] sm:min-h-0">
+                <h1 id="hero-heading" className="display-editorial text-fg">
+                  {heros.titrePartie1}{" "}
+                  <em className="italic-editorial text-terracotta not-italic">
+                    <span className="italic">{heros.titreEm}</span>
+                  </em>
+                  {heros.titrePartie2}
+                </h1>
+                <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
+                  {heros.sousTitre}
+                </p>
+              </div>
               {/* v5 : libellés sur une ligne dès 640 px ; si la colonne est trop étroite, le 2e bouton passe
                   dessous au lieu de couper son libellé (mesuré à 1024 et 1280 px). */}
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
-                  href={{ pathname: "/appel", query: { depuis: "accueil-hero" } }}
-                  className={`${BOUTON_PLEIN} sm:whitespace-nowrap`}
+                  prefetch={false}
+                  href="/appel"
+                  className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-hero ${BOUTON_PLEIN} sm:whitespace-nowrap`}
                 >
                   <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Je réserve un appel
                 </Link>
-                <Link href="/journee-ia" className={`${BOUTON_CONTOUR} sm:whitespace-nowrap`}>
+                <Link
+                  href="/journee-ia"
+                  className={`${BOUTON_CONTOUR} max-[429px]:min-h-[5.4375rem] sm:whitespace-nowrap`}
+                >
                   {T(heros.lienJournee)}
                 </Link>
               </div>
@@ -180,8 +205,8 @@ export default async function Home({ params }: HomeProps) {
                 src="/illustrations/home-hero-equipe.avif"
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
-                caption="L'équipe Axion-IA — l'IA au service de l'humain"
-                alt="Photo de l'équipe Axion-IA en pulls terracotta sous le logo « Axion-IA.com — L'intelligence artificielle au service de l'humain »."
+                caption="L'équipe Axion-IA.com — l'IA au service de l'humain"
+                alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).
                 // `priority` précharge, `fetchPriority` hisse aussi l'`<img>` elle-même.
@@ -313,7 +338,7 @@ export default async function Home({ params }: HomeProps) {
                 </Link>
                 <p className="mt-2.5 text-center text-[15px]">
                   {journee.decideDebut}{" "}
-                  <Link href={{ pathname: "/appel", query: { depuis: "accueil-bloc-journee" } }}>
+                  <Link href={{ pathname: "/contact", query: { depuis: "accueil-bloc-journee" } }}>
                     {journee.decideLien}
                   </Link>
                 </p>
@@ -324,7 +349,7 @@ export default async function Home({ params }: HomeProps) {
               </p>
             </article>
 
-            {/* Carte blanche : l'appel de 45 minutes. */}
+            {/* Carte blanche : l'échange gratuit. */}
             <article
               id="appel"
               className={`${styles.blanche} ${styles.carte} flex flex-col gap-3 rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5`}
@@ -345,8 +370,9 @@ export default async function Home({ params }: HomeProps) {
               </ul>
               <p className="text-fg-soft text-[15px]">{appel.franchise}</p>
               <Link
-                href={{ pathname: "/appel", query: { depuis: "accueil-bloc-appel" } }}
-                className={BOUTON_PLEIN}
+                prefetch={false}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-bloc-appel ${BOUTON_PLEIN}`}
               >
                 <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Réserver un appel
@@ -380,8 +406,9 @@ export default async function Home({ params }: HomeProps) {
               </Link>
               <span aria-hidden="true">·</span>
               <Link
-                href={{ pathname: "/appel", query: { depuis: "accueil-en-bref" } }}
-                className={`${LIEN} inline-flex min-h-11 items-center`}
+                prefetch={false}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-en-bref ${LIEN} inline-flex min-h-11 items-center`}
               >
                 {enBref.lienDiagnostic}
               </Link>
@@ -595,7 +622,7 @@ export default async function Home({ params }: HomeProps) {
 
           <div
             id="france"
-            className={`${styles.panneauFrance} mt-16 grid items-center gap-10 lg:grid-cols-[1fr_480px] lg:gap-16`}
+            className={`${styles.panneauFrance} mt-16 grid grid-cols-[minmax(0,1fr)] gap-10`}
           >
             <div>
               <h2 className={H2}>{france.titre}</h2>
@@ -622,10 +649,14 @@ export default async function Home({ params }: HomeProps) {
                 ))}
               </ul>
             </div>
-            <CarteFrance ariaLabel={france.ariaCarte} />
+            {/* Charte : le panneau prend toute la largeur, sous le texte, jamais dans une colonne à côté. */}
+            <CarteFranceUnique usage="reference" sansListes />
           </div>
         </Container>
       </section>
+
+      {/* ───────────── 6 bis. UNE ÉQUIPE PARTOUT EN FRANCE (carte de l'équipe, serveur pur) ───────────── */}
+      <EquipePartoutEnFrance fiches={equipe} />
 
       {/* ───────────── 7. QUESTIONS FRÉQUENTES ───────────── */}
       <section id="questions" aria-labelledby="h-questions" className={FOND_SABLE}>
@@ -672,6 +703,11 @@ export default async function Home({ params }: HomeProps) {
                 <span className="sr-only">{faq.source.nouvelOnglet}</span>
               </a>
             </p>
+            <DerniersArticlesBlog
+              titre={faq.liens.derniersArticles}
+              lienBlog={faq.liens.blog}
+              classeLien={LIEN}
+            />
           </div>
         </Container>
       </section>
@@ -695,8 +731,9 @@ export default async function Home({ params }: HomeProps) {
           </p>
           <div className="mt-8">
             <Link
-              href={{ pathname: "/appel", query: { depuis: "accueil-final" } }}
-              className={`${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
+              prefetch={false}
+              href="/appel"
+              className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-final ${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
             >
               <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
               Réserver un appel
@@ -727,14 +764,17 @@ export default async function Home({ params }: HomeProps) {
         </Container>
       </section>
 
+      <BlocAvis portee={PORTEES["accueil"]} />
+
       {jsonLdAccueil().map((noeud, i) => (
         <JsonLd key={i} data={noeud} />
       ))}
 
       {/* Barre collante mobile : apparaît après 600 px de défilement, se retire en bas. */}
       <StickyMobileCta
-        href="/appel?depuis=accueil-mobile"
-        label="Échanger 45 min — sans engagement"
+        href="/appel"
+        evenementDepuis="accueil-mobile"
+        label="Échanger, sans engagement"
         track="home-sticky-mobile"
         threshold={600}
       />

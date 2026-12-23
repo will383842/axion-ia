@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -42,18 +43,24 @@ const CONTACT_OBJECT = "coaching-individuel-ia";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions", locale)) {
+    return avecApercu(
+      "interventions",
+      await (await import("./_v2027/meta-2027")).metaIndividuel2027(),
+    );
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const meta = await buildProductMetadata({
     locale,
     path: "/interventions/individuel",
     title:
       loc === "fr"
-        ? "Coaching IA individuel · 1-to-1 · managers, indépendants · Axion-IA"
-        : "Individual AI coaching · 1-on-1 · managers, independents · Axion-IA",
+        ? "Coaching IA 1-to-1 · managers, indépendants · Axion-IA.com"
+        : "Individual AI coaching · 1-on-1 · managers · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Coaching IA personnel 1-to-1 pour managers, indépendants, freelances. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h."
-        : "Personal 1-on-1 AI coaching for managers, independents, freelancers. Format tailored to your need, on request. Framing by video, quote within 48 h.",
+        ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis, après un échange gratuit et sans engagement."
+        : "Personal 1-on-1 AI coaching for managers and independents. Format tailored to your need, on request. Framing by video, quote within 48 h.",
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
   return metadataCanoniqueVersCoaching(meta, locale);
@@ -63,6 +70,10 @@ export default async function IndividuelFamilyPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("interventions", locale)) {
+    const { CorpsIndividuel2027 } = await import("./_v2027/Corps");
+    return <CorpsIndividuel2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const family = getFamily("individuel");
@@ -103,12 +114,12 @@ export default async function IndividuelFamilyPage({ params }: Props) {
     },
     {
       icon: Compass,
-      titleFr: "Indépendant·e ou freelance",
-      titleEn: "Independent or freelancer",
+      titleFr: "Indépendant·e",
+      titleEn: "Independent",
       bodyFr:
-        "Vous travaillez seul·e, chaque heure compte. On regarde votre stack (devis, agenda, prospection, contenus, livraisons clients) et on automatise tout ce qui est automatisable. Amorti en quelques jours.",
+        "Vous travaillez seul·e, chaque heure compte. On regarde votre stack (devis, agenda, prospection, contenus, livraisons clients) et on automatise tout ce qui est automatisable.",
       bodyEn:
-        "You work solo, every hour counts. We review your stack (quotes, calendar, outreach, content, client deliverables) and automate everything that can be. Pays back in days.",
+        "You work solo, every hour counts. We review your stack (quotes, calendar, outreach, content, client deliverables) and automate everything that can be.",
     },
     {
       icon: PenLine,
@@ -145,7 +156,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                 className="text-terracotta mx-2 italic"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                {isFr ? "amorti en quelques jours" : "pays for itself in days"}
+                {isFr ? "sur votre propre poste" : "on your own role"}
               </span>
             </h1>
 
@@ -157,11 +168,11 @@ export default async function IndividuelFamilyPage({ params }: Props) {
             <ul className="mt-6 flex flex-wrap gap-2">
               {(isFr
                 ? [
-                    "Amorti en quelques jours",
+                    "Sur vos vraies tâches",
                     "Heures gagnées chaque semaine",
                     "Format 1-to-1 sur mesure",
                   ]
-                : ["Pays for itself in days", "Hours saved every week", "Bespoke 1-on-1 format"]
+                : ["On your real tasks", "Hours saved every week", "Bespoke 1-on-1 format"]
               ).map((chip) => (
                 <li
                   key={chip}
@@ -213,8 +224,8 @@ export default async function IndividuelFamilyPage({ params }: Props) {
           titleEm={isFr ? "construit avec vous" : "built with you"}
           description={
             isFr
-              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Diagnostic IA gratuit de 45 min, devis sous 48 h ouvrées."
-              : "No pre-packaged format: we build your journey based on your AI level, role and goals. 45-min preliminary call by video, quote within 48 business hours."
+              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Premier échange gratuit, devis sous 48 h ouvrées."
+              : "No pre-packaged format: we build your journey based on your AI level, role and goals. Free first call by video, quote within 48 business hours."
           }
           contentClassName={TIGHT_X}
         >
@@ -235,12 +246,12 @@ export default async function IndividuelFamilyPage({ params }: Props) {
             <ul className="mt-6 space-y-2.5 text-[14.5px]">
               {(isFr
                 ? [
-                    "Diagnostic IA de 45 min pour comprendre votre contexte",
+                    "Premier échange gratuit pour comprendre votre contexte",
                     "Parcours personnalisé construit ensemble — séances, durée, format",
                     "Devis détaillé sous 48 h ouvrées · facturation après chaque séance",
                   ]
                 : [
-                    "45-min preliminary video call to understand your context",
+                    "Free first video call to understand your context",
                     "Personalised journey built together — sessions, duration, format",
                     "Detailed quote within 48 business hours · invoiced after each session",
                   ]
@@ -325,13 +336,13 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "a-qui",
                       question: "À qui s'adresse le coaching IA individuel ?",
                       answer:
-                        "Le coaching IA individuel s'adresse à n'importe quel poste opérationnel : secrétariat, comptabilité, commercial, RH, métier créatif ou spécialisé, indépendant ou freelance. Nous partons de vos vraies tâches répétitives, pas d'un programme générique, et la journée est menée à votre poste, sur vos propres outils, avec vos propres dossiers.",
+                        "Le coaching IA individuel s'adresse à n'importe quel poste opérationnel : secrétariat, comptabilité, commercial, RH, métier créatif ou spécialisé, indépendant. Nous partons de vos vraies tâches répétitives, pas d'un programme générique, et la journée est menée à votre poste, sur vos propres outils, avec vos propres dossiers.",
                     },
                     {
                       id: "format",
                       question: "Comment se passe un coaching individuel ?",
                       answer:
-                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé, remis sous 7 jours.",
+                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé.",
                     },
                     {
                       id: "donnees",
@@ -356,7 +367,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "a-qui",
                       question: "Who is individual AI coaching for?",
                       answer:
-                        "Any operational role — admin, accounting, sales, HR, creative or specialised work, independent or freelancer. We start from your real repetitive tasks, not a generic programme.",
+                        "Any operational role — admin, accounting, sales, HR, creative or specialised work, independent. We start from your real repetitive tasks, not a generic programme.",
                     },
                     {
                       id: "format",
@@ -394,7 +405,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}
-        title={isFr ? "Réservez votre Diagnostic IA, 45 min" : "Book your 45-minute call"}
+        title={isFr ? "Réservez votre premier échange gratuit" : "Book a free first call"}
         description={
           isFr
             ? "On vous appelle, on comprend votre besoin, on construit un parcours, on chiffre. Aucun engagement avant la signature du devis."

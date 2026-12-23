@@ -33,3 +33,27 @@ describe("replis métriques des polices : noms Liberation présents", () => {
       expect(b).toMatch(/local\("(ArialMT|Arial-BoldMT|TimesNewRomanPS[A-Za-z-]*)"\)/);
   });
 });
+
+describe("pages équipe : graisses réelles, repli par graisse", () => {
+  it("Manrope Equipe Fallback : 5 faces (400 à 800), chacune cite une Liberation Sans", () => {
+    const blocs = blocsDeRepli("Manrope Equipe Fallback");
+    expect(blocs).toHaveLength(5);
+    for (const b of blocs) expect(b).toMatch(/src:[^;]*local\("Liberation Sans/);
+    for (const w of [400, 500, 600, 700, 800])
+      expect(blocs.some((b) => new RegExp(String.raw`font-weight:\s*${w};`).test(b))).toBe(true);
+  });
+
+  it("le layout équipe déclare Manrope 200 800 et Fraunces 100 900 (romain + italique)", () => {
+    const layout = readFileSync(join(process.cwd(), "src/app/[locale]/equipe/layout.tsx"), "utf8");
+    expect(layout).toMatch(/manrope-latin-var\.woff2",\s*weight: "200 800"/);
+    expect(layout).toMatch(/fraunces-latin-var\.woff2",\s*weight: "100 900", style: "normal"/);
+    expect(layout).toMatch(
+      /fraunces-latin-var-italic\.woff2",\s*weight: "100 900", style: "italic"/,
+    );
+  });
+
+  it("le layout racine garde ses deux faces Manrope : aucun autre rendu ne change", () => {
+    const racine = readFileSync(join(process.cwd(), "src/app/[locale]/layout.tsx"), "utf8");
+    expect(racine).toMatch(/manrope-latin-var\.woff2", weight: "600"/);
+  });
+});

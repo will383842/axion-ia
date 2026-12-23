@@ -34,8 +34,16 @@ export interface EntrepriseRegistre {
   siren: string;
   denomination: string | null;
   adresse: string | null;
+  /** Commune (libellé) de l'établissement ou du siège ; `null` si le registre ne la donne pas. */
+  ville?: string | null;
+  codePostal?: string | null;
   naf: string | null;
   active: boolean;
+  /** Nom d'enregistrement au registre : `nom_raison_sociale`, sinon `nom_complet`. */
+  nomRegistre?: string | null;
+  /** Date de création (AAAA-MM-JJ) et de cessation, telles que le registre les publie. */
+  dateCreationRegistre?: string | null;
+  dateCessationRegistre?: string | null;
   francaise: boolean;
   /** Suggestion déduite de la nature juridique ; l'apporteur choisit en dernier. */
   statutSuggere: StatutJuridique | null;
@@ -121,6 +129,15 @@ export function enrichissementDuRegistre(
 }
 
 /** Une personne physique rattachée à l'entreprise au registre. */
+/** Nom d'enregistrement, création, cessation : lus dans la réponse déjà reçue (aucun appel de plus). */
+function champsEnregistrement(res: Record<string, unknown>) {
+  return {
+    nomRegistre: texte(res.nom_raison_sociale) ?? texte(res.nom_complet),
+    dateCreationRegistre: texte(res.date_creation),
+    dateCessationRegistre: texte(res.date_fermeture),
+  };
+}
+
 export interface PersonneRegistre {
   /** Nom de famille ; avec `enBloc`, le libellé complet « PRÉNOMS NOM » du titulaire. */
   nom: string;
@@ -251,6 +268,8 @@ export async function lireEntrepriseParSiren(
         siren,
         denomination,
         adresse,
+        ville: texte(siege.libelle_commune),
+        codePostal: texte(siege.code_postal),
         naf: texte(siege.activite_principale) ?? texte(res.activite_principale),
         active: res.etat_administratif === "A",
         francaise: !texte(siege.code_pays_etranger),
@@ -259,6 +278,7 @@ export async function lireEntrepriseParSiren(
           complements.est_entrepreneur_individuel === true,
         ),
         diffusionPartielle: denomination === null || adresse === null,
+        ...champsEnregistrement(res),
         ...personnesDuRegistre(res, complements.est_entrepreneur_individuel === true),
         ...(options.enrichi ? { enrichissement: enrichissementDuRegistre(res, siege) } : {}),
       },
@@ -328,6 +348,8 @@ export async function lireEtablissementParSiret(
         siret,
         denomination,
         adresse,
+        ville: texte(etab.libelle_commune),
+        codePostal: texte(etab.code_postal),
         naf: texte(etab.activite_principale) ?? texte(res.activite_principale),
         active: res.etat_administratif === "A" && etab.etat_administratif === "A",
         francaise: !texte(etab.code_pays_etranger) && !texte(siege.code_pays_etranger),
@@ -336,6 +358,7 @@ export async function lireEtablissementParSiret(
           complements.est_entrepreneur_individuel === true,
         ),
         diffusionPartielle: denomination === null || adresse === null,
+        ...champsEnregistrement(res),
         ...personnesDuRegistre(res, complements.est_entrepreneur_individuel === true),
         ...(options.enrichi ? { enrichissement: enrichissementDuRegistre(res, etab) } : {}),
       },

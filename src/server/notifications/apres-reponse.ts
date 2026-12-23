@@ -19,7 +19,7 @@
 // réexporté par `./index` — le worker n'a pas à charger `next/server`.
 
 import { after } from "next/server";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { notify } from "./index";
 import type { NotifyInput } from "./types";
 
@@ -38,7 +38,7 @@ export function notifyApresReponse(input: NotifyInput, origine: string): void {
       }
     } catch (err) {
       console.error(`[${origine}] notify a échoué:`, err);
-      Sentry.captureException(err, { tags: { step: "notify", origine } });
+      capturerException(err, { tags: { step: "notify", origine } });
     }
   };
   try {

@@ -24,6 +24,7 @@ import {
   type StackTool,
 } from "@/content/stack-ia";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   buildProductMetadata,
   buildFaqSpeakableJsonLd,
@@ -38,16 +39,19 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("stack-ia", locale)) {
+    return avecApercu("stack-ia", await (await import("./_v2027/meta-2027")).metaStack2027());
+  }
   return buildProductMetadata({
     locale,
     path: locale === "fr" ? "/stack-ia" : "/ai-stack",
     title:
       locale === "fr"
-        ? "Stack IA opérationnelle 2026 · cabinet Axion-IA"
-        : "Operational AI stack 2026 · Axion-IA consultancy",
+        ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+        : "Operational AI stack 2026 · Axion-IA.com consultancy",
     description:
       locale === "fr"
-        ? "Pas un catalogue. Une sélection des IA les plus déterminantes en 2026 pour transformer votre entreprise, par fonction métier — penser, produire, capter, construire, orchestrer. Choix assumés, aucun partenariat commercial."
+        ? "Quels outils IA choisir pour votre entreprise ? Une sélection par métier et, pour chaque outil, une fiche : ce qu’il fait, ses limites, quand s’en servir."
         : "Not a catalogue. A selection of the most decisive 2026 AIs to transform your business, by function — think, produce, capture, build, orchestrate. Assumed choices, no commercial partnerships.",
     alternates: { fr: "/stack-ia", en: "/ai-stack" },
   });
@@ -132,6 +136,10 @@ export default async function StackIaPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("stack-ia", locale)) {
+    const { CorpsStack2027 } = await import("./_v2027/Corps");
+    return <CorpsStack2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
@@ -166,8 +174,8 @@ export default async function StackIaPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: isFr
-      ? "Sélection IA opérationnelle 2026 · cabinet Axion-IA"
-      : "Operational AI selection 2026 · Axion-IA consultancy",
+      ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+      : "Operational AI selection 2026 · Axion-IA.com consultancy",
     numberOfItems: STACK_TOOLS.length,
     itemListElement: STACK_TOOLS.map((tool, idx) => ({
       "@type": "ListItem",
@@ -190,9 +198,9 @@ export default async function StackIaPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/stack-ia" : "/ai-stack",
     name: isFr
-      ? "Stack IA opérationnelle 2026 · cabinet Axion-IA"
-      : "Operational AI stack 2026 · Axion-IA consultancy",
-    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA" },
+      ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+      : "Operational AI stack 2026 · Axion-IA.com consultancy",
+    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA.com" },
   });
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
@@ -275,19 +283,19 @@ export default async function StackIaPage({ params }: Props) {
                 lang={isFr ? "fr" : "en"}
                 className="display-editorial text-fg [overflow-wrap:break-word] hyphens-auto"
               >
-                {isFr ? "La stack IA d'une entreprise " : "The AI stack of a business "}
+                {isFr ? "Quels outils IA choisir pour " : "The AI stack of a business "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "qui tourne" : "that just works"}
+                  {isFr ? "votre entreprise" : "that just works"}
                 </span>
-                {isFr ? " en 2026." : " in 2026."}
+                {isFr ? " ?" : " in 2026."}
               </h1>
 
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Il existe plus de 2 000 outils IA en 2026. En voici une sélection des plus déterminantes pour transformer votre entreprise — par fonction métier, sans partenariat commercial, mise à jour chaque trimestre."
+                  ? "Quels outils IA pour votre entreprise ? Cette page présente une sélection par fonction métier ; la fiche de chaque outil dit ce qu’il permet, ses limites et le moment où il vaut la peine. Elle sert à choisir, pas à tout acheter. Pour savoir par où commencer dans votre entreprise : un échange gratuit."
                   : "There are over 2,000 AI tools out there in 2026. Here's a selection of the most decisive ones to transform your business — by function, no commercial partnership, refreshed every quarter."}
               </p>
 
@@ -494,7 +502,7 @@ export default async function StackIaPage({ params }: Props) {
                         « {t.tagline} »
                       </p>
 
-                      {/* Use case Axion-IA — paragraphe terrain */}
+                      {/* Use case Axion-IA.com — paragraphe terrain */}
                       <p className="text-fg-soft mt-4 text-[15.5px] leading-relaxed">{t.useCase}</p>
 
                       {/* Quand on le sort */}
@@ -596,7 +604,7 @@ export default async function StackIaPage({ params }: Props) {
         titleEm={isFr ? "vraiment livrer" : "actually ship"}
         description={
           isFr
-            ? "La règle : un outil seul produit un brouillon, deux outils alignés produisent un livrable client. Voici les enchaînements qu'on rejoue chez la plupart de nos clients."
+            ? "La règle : un outil seul produit un brouillon, deux outils alignés produisent un livrable client. Voici des enchaînements courants."
             : "The rule: one tool produces a draft, two aligned tools produce a deliverable. Here are the chains we replay at most clients."
         }
         contentClassName={TIGHT_X}
@@ -794,8 +802,8 @@ export default async function StackIaPage({ params }: Props) {
         <Container className={TIGHT_X}>
           <p className="text-fg-muted mx-auto max-w-3xl text-center text-[13px] leading-relaxed">
             {isFr
-              ? "Axion-IA n'est partenaire commercial, affilié, ni rémunéré par aucun des éditeurs cités sur cette page. Les marques sont la propriété de leurs détenteurs respectifs. Les choix présentés reflètent l'usage terrain quotidien du cabinet et sont susceptibles d'évoluer à chaque revue trimestrielle."
-              : "Axion-IA is not a commercial partner, affiliate, or paid promoter of any vendor listed on this page. All trademarks are the property of their respective owners. The picks reflect the consultancy's daily field usage and are subject to change at each quarterly review."}
+              ? "Axion-IA.com n'est partenaire commercial, affilié, ni rémunéré par aucun des éditeurs cités sur cette page. Les marques sont la propriété de leurs détenteurs respectifs. Les choix présentés reflètent l'usage terrain quotidien du cabinet et sont susceptibles d'évoluer à chaque revue trimestrielle."
+              : "Axion-IA.com is not a commercial partner, affiliate, or paid promoter of any vendor listed on this page. All trademarks are the property of their respective owners. The picks reflect the consultancy's daily field usage and are subject to change at each quarterly review."}
           </p>
         </Container>
       </section>
@@ -815,7 +823,7 @@ export default async function StackIaPage({ params }: Props) {
             }
             alt={
               isFr
-                ? "Outils rangés sur un établi d'atelier."
+                ? "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois"
                 : "Tools arranged on a workshop bench."
             }
           />
@@ -830,8 +838,8 @@ export default async function StackIaPage({ params }: Props) {
         titleEm={isFr ? "votre entreprise ?" : "your company?"}
         description={
           isFr
-            ? "45 minutes en visio ou par téléphone, gratuit. On regarde ensemble ce que vous utilisez déjà, ce qui manque, ce qui peut sortir. Vous repartez avec votre stack ciblée — qu'on déploie ensuite ou non."
-            : "45 minutes by video or phone, free. Together we look at what you already use, what's missing, what can go. You leave with your targeted stack — whether or not we then deploy it."
+            ? "Un échange en visio ou par téléphone, gratuit. On regarde ensemble ce que vous utilisez déjà, ce qui manque, ce qui peut sortir. Vous repartez avec votre stack ciblée — qu'on déploie ensuite ou non."
+            : "A conversation by video or phone, free. Together we look at what you already use, what's missing, what can go. You leave with your targeted stack — whether or not we then deploy it."
         }
         cta={
           <>

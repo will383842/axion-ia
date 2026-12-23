@@ -1,0 +1,73 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { avecTextesFondateur, TEXTES_PHOTOS_FONDATEUR } from "../textes-photos-fondateur";
+import { LIENS_FICHES_FONDATEUR, LIENS_FICHES_PRESSE } from "../../photos-fondateur-pages";
+
+const entrees = Object.entries(TEXTES_PHOTOS_FONDATEUR);
+const pub = (rel: string) => path.join(process.cwd(), "public", rel);
+
+describe("textes des fiches photos du fondateur", () => {
+  it("couvre les 14 fiches du fondateur", () => expect(entrees).toHaveLength(14));
+
+  it.each(entrees)("%s : nommé et signé, sans mot interdit", (_slug, t) => {
+    for (const v of Object.values(t)) {
+      expect(v).not.toMatch(/!|générée? par IA|réseau|Grenoble|freelance/i);
+    }
+    for (const v of [
+      t.metaTitle,
+      t.metaDescription,
+      t.ogDescription,
+      t.alt,
+      t.caption,
+      t.description,
+    ])
+      expect(v).toContain("Williams Jullin");
+    for (const v of [t.metaTitle, t.metaDescription, t.description])
+      expect(v).toContain("Axion-IA.com");
+    expect(t.metaDescription.length).toBeLessThanOrEqual(200);
+  });
+
+  it("chaque champ est unique d'une photo à l'autre", () => {
+    for (const champ of [
+      "title",
+      "metaTitle",
+      "metaDescription",
+      "alt",
+      "caption",
+      "description",
+    ] as const) {
+      const vals = entrees.map(([, t]) => t[champ]);
+      expect(new Set(vals).size).toBe(vals.length);
+    }
+  });
+
+  it("remplace les textes d'une fiche connue, laisse les autres", () => {
+    const base = {
+      title: "a",
+      alt: "a",
+      caption: null,
+      description: null,
+      metaTitle: null,
+      metaDescription: null,
+      ogTitle: null,
+      ogDescription: null,
+    };
+    const [slug, t] = entrees[0]!;
+    expect(avecTextesFondateur({ ...base, slug }).alt).toBe(t.alt);
+    expect(avecTextesFondateur({ ...base, slug: "autre" }).alt).toBe("a");
+  });
+
+  it("les fichiers affichés existent", () => {
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    for (const l of LIENS_FICHES_FONDATEUR) expect(existsSync(pub(l.vignette))).toBe(true);
+  });
+
+  it("pages presse : les quatre portraits déjà proposés au-dessus ne sont pas répétés", () => {
+    expect(LIENS_FICHES_PRESSE).toHaveLength(10);
+    for (const mot of ["muret-de-pierre", "chemise-noire", "a-son-bureau", "bord-de-la-mer"])
+      expect(LIENS_FICHES_PRESSE.some((l) => l.href.includes(mot))).toBe(false);
+  });
+});

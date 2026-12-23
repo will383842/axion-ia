@@ -274,9 +274,8 @@ const OUTILS_EN: ReadonlyArray<readonly [string, number]> = [
 
 const FR: TextesPageGuide = {
   meta: {
-    title: `Guide IA entreprise 2026 · PDF gratuit de ${GUIDE_IA_PAGES} pages`,
-    description:
-      "Le guide gratuit pour décider avant de déployer l'IA : usages qui marchent, coûts réels, données, AI Act, retour sur investissement, et 13 outils à recopier. Envoyé par e-mail.",
+    title: "Guide IA gratuit : décider avant de déployer",
+    description: `Guide IA gratuit : ${GUIDE_IA_PAGES} pages pour décider avant de déployer l’IA. Usages, coûts réels, données, 13 outils à recopier. Reçu par e-mail en quelques minutes.`,
   },
   filAriane: NOM_GUIDE.fr,
   hero: {
@@ -286,9 +285,9 @@ const FR: TextesPageGuide = {
     promesse:
       "Ce qu'un dirigeant doit savoir avant de déployer l'IA : usages, coûts réels, données, AI Act, retour sur investissement.",
     envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
-    reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
+    reperes: ["13 outils à recopier", "Sources publiques citées", "TPE, PME, associations"],
     altCouverture:
-      "Couverture du Guide IA entreprise d'Axion-IA, édition septembre 2026 : tout ce qu'un dirigeant doit savoir avant de déployer l'intelligence artificielle, pour les TPE, PME, ETI et grands groupes.",
+      "Couverture noire du « Guide IA entreprise », édition 2026, avec une sphère orange au centre",
   },
   ensuite: {
     titre: "Ce qui se passe ensuite",
@@ -316,21 +315,21 @@ const FR: TextesPageGuide = {
         src: APERCUS_SRC[5],
         titre: "L'essentiel en une page",
         legende: "10 idées clés, et une seule chose à faire lundi matin selon votre taille.",
-        alt: "Page 5 du guide : les 10 idées clés à retenir avant de déployer l'IA, et une seule chose à faire lundi matin pour une PME, une ETI ou un grand groupe.",
+        alt: "Page 5 du guide : dix idées clés à retenir avant de déployer l'IA, présentées en dix cartes numérotées",
       },
       {
         page: 15,
         src: APERCUS_SRC[15],
         titre: "La matrice des usages par fonction",
         legende: "Par où commencer, service par service, avec la couleur des données.",
-        alt: "Page 15 du guide : tableau des usages éprouvés de l'IA par fonction de l'entreprise, avec la sensibilité des données et la difficulté de chaque usage.",
+        alt: "Page 15 du guide : tableau des usages de l'IA par fonction de l'entreprise, avec niveau de difficulté",
       },
       {
         page: 27,
         src: APERCUS_SRC[27],
         titre: "La gouvernance selon votre taille",
         legende: "Qui décide quoi, du référent de PME au comité de groupe.",
-        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, ce qui se décide au niveau du groupe et dans chaque filiale, et un modèle de registre des usages.",
+        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, avec un exemple de registre des usages",
       },
       {
         page: 38,
@@ -361,27 +360,27 @@ const FR: TextesPageGuide = {
     surtitre: "Pour qui",
     titre: "Pour qui, et en combien de temps",
     intro:
-      "Pour les dirigeants et les responsables (opérations, finance, RH, systèmes d'information, commercial) de PME, d'ETI et de grands groupes. Trois parcours de lecture :",
+      "Pour les dirigeants et les responsables (opérations, finance, RH, systèmes d'information, commercial) de TPE, de PME, d'associations et de collectivités. Trois parcours de lecture :",
     lundi: "Une seule chose à faire lundi matin",
     cartes: [
       {
         taille: "PME",
-        effectif: "10 à 249 salariés",
+        effectif: "Une ou deux équipes",
         duree: "L'essentiel en 45 minutes",
         lundi:
           "Chronométrez trois tâches répétitives d'une même équipe, testez-les en une heure, puis lancez un pilote de 90 jours sur la meilleure.",
       },
       {
-        taille: "ETI",
-        effectif: "250 à 4 999 salariés",
+        taille: "PME structurée",
+        effectif: "Plusieurs services",
         duree: "Structurer en 1 h 30",
         lundi:
           "Faites l'inventaire de l'IA de l'ombre (les usages non déclarés), direction par direction, puis chiffrez deux cas d'usage.",
       },
       {
-        taille: "Grand groupe",
-        effectif: "5 000 salariés et plus",
-        duree: "Structurer à l'échelle en 2 h",
+        taille: "Association, collectivité",
+        effectif: "salariés, agents ou bénévoles",
+        duree: "Structurer en 2 h",
         lundi:
           "Triez vos pilotes : indicateur, valeur de départ, date de décision, coût complet. Arrêtez ceux qui n'ont ni indicateur ni date de décision.",
       },
@@ -414,7 +413,7 @@ const FR: TextesPageGuide = {
       ["Titre", "Guide IA entreprise 2026"],
       ["Édition", "Septembre 2026 · version 1"],
       ["Rythme", "Mise à jour semestrielle"],
-      ["Éditeur", "Axion-IA · France"],
+      ["Éditeur", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · en français`],
       ["Accès", "Gratuit, envoyé par e-mail"],
     ],
@@ -466,7 +465,7 @@ const FR: TextesPageGuide = {
       {
         question: "Puis-je le partager avec mes équipes ?",
         answer:
-          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA, Guide IA entreprise 2026 ».",
+          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA.com, Guide IA entreprise 2026 ».",
       },
       {
         question: "Le guide est-il mis à jour ?",
@@ -488,7 +487,7 @@ const FR: TextesPageGuide = {
     appel: {
       titre: "Parler de votre projet",
       texte:
-        "Un Diagnostic IA de 45 minutes, en visio, gratuit et sans engagement, sur votre situation, vos priorités ou vos pilotes en cours.",
+        "Un premier échange gratuit et sans engagement, en visio, sur votre situation, vos priorités ou vos pilotes en cours.",
       cta: "Demander un appel",
     },
   },
@@ -509,9 +508,13 @@ const EN: TextesPageGuide = {
     promesse:
       "What an executive must know before deploying AI: uses, real costs, data, the AI Act, return on investment.",
     envoi: "Sent to you by email within minutes, free.",
-    reperes: ["13 ready-to-use tools", "Public sources cited", "SMEs, mid-caps, large groups"],
+    reperes: [
+      "13 ready-to-use tools",
+      "Public sources cited",
+      "Small businesses, SMEs, associations",
+    ],
     altCouverture:
-      "Cover of Axion-IA's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
+      "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for small businesses and SMEs (in French).",
   },
   ensuite: {
     titre: "What happens next",
@@ -584,27 +587,27 @@ const EN: TextesPageGuide = {
     surtitre: "Who it is for",
     titre: "Who it is for, and how long it takes",
     intro:
-      "For executives and managers (operations, finance, HR, IT, sales) of SMEs, mid-caps and large groups. Three reading paths:",
+      "For executives and managers (operations, finance, HR, IT, sales) of small businesses, SMEs, associations and local authorities. Three reading paths:",
     lundi: "One thing to do on Monday morning",
     cartes: [
       {
         taille: "SME",
-        effectif: "10 to 249 employees",
+        effectif: "One or two teams",
         duree: "The essentials in 45 minutes",
         lundi:
           "Time three repetitive tasks of one team, test them in one hour, then run a 90-day pilot on the best one.",
       },
       {
-        taille: "Mid-cap",
-        effectif: "250 to 4,999 employees",
+        taille: "Structured SME",
+        effectif: "Several departments",
         duree: "Structure in 1 h 30",
         lundi:
           "Inventory shadow AI (undeclared uses), department by department, then cost two use cases.",
       },
       {
-        taille: "Large group",
-        effectif: "5,000 employees and more",
-        duree: "Structure at scale in 2 h",
+        taille: "Association, local authority",
+        effectif: "employees, civil servants or volunteers",
+        duree: "Structure in 2 h",
         lundi:
           "Sort your pilots: indicator, baseline, decision date, full cost. Stop those with neither indicator nor decision date.",
       },
@@ -628,7 +631,7 @@ const EN: TextesPageGuide = {
       ["Title", "Guide IA entreprise 2026"],
       ["Edition", "September 2026 · version 1"],
       ["Updates", "Every six months"],
-      ["Publisher", "Axion-IA · France"],
+      ["Publisher", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · in French`],
       ["Access", "Free, sent by email"],
     ],
@@ -680,7 +683,7 @@ const EN: TextesPageGuide = {
       {
         question: "Can I share it with my teams?",
         answer:
-          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA, Guide IA entreprise 2026”.",
+          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA.com, Guide IA entreprise 2026”.",
       },
       {
         question: "Is the guide updated?",
@@ -700,7 +703,7 @@ const EN: TextesPageGuide = {
     appel: {
       titre: "Talk about your project",
       texte:
-        "A 45-minute diagnosis, by video call, free and without commitment, on your situation, your priorities or your current pilots.",
+        "A first exchange, by video call, free and without commitment, on your situation, your priorities or your current pilots.",
       cta: "Request a call",
     },
   },

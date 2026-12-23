@@ -351,3 +351,98 @@ jamais un `DELETE`. Les colonnes ne se suppriment pas (elles portent des dates d
 4. Poser `GUIDES_RESEAU_STOCKAGE=volume` avec `coolify-drapeau.yml` (cible site, `redeploy=false` : inutile de redéployer pour ce seul réglage).
 5. Poser `GUIDES_RESEAU_FABRIQUE_ENABLED=true` avec `coolify-drapeau.yml` (cible site, `redeploy=true` : le site redémarre tout de suite et prend les trois réglages).
 6. Vérifier : un `POST` non signé sur `/api/interne/guides-reseau/contenu` répond 404 tant que c'est éteint, 401 une fois allumé.
+
+## `GUIDES_FORMAT_LIVRE_ENABLED` — fabrique du PDF au format « livre » (lot L2)
+
+🔴 **Éteint par défaut** (vrai seulement si la valeur est exactement `true`), lu au runtime, conteneur **app**. Il ne sert que si `GUIDES_RESEAU_FABRIQUE_ENABLED` est déjà allumé.
+
+- **Éteint** : un corps v2 (`schema: 2`) est refusé en 422 `format_livre_desactive`, rien n'est lu ni écrit ; le corps v1 marche exactement comme avant.
+- **Allumé** : le corps v2 `{ schema: 2, code, version, sha256Texte, contenu }` est validé (schéma strict de `contenu-livre.ts`, total ≤ 60 000 caractères sinon 400, empreinte, mots interdits sur tous les textes sauf `chiffres[].valeur`) puis rendu par `guide-livre-pdf`. Corps limité à 160 Ko.
+- **Retour arrière** : éteindre l'interrupteur. À déclarer dans `coolify-drapeau.yml` avant l'allumage (fichier hors périmètre du lot L2).
+
+## `CONTACTS_REPONSES_RECUES_ENABLED` — réponses des contacts du site (lot L5b, échanges console)
+
+Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`, scope RUN), **éteint par défaut** :
+valeur exactement `true` pour allumer. Absent ou autre valeur : le job `contacts-reponses-entrantes`
+(file `apporteur-crons`, minutes 11/26/41/56) se tait, **sans appel Zoho ni lecture de base**.
+
+**Ce qu'il fait.** Relève la boîte Zoho `contact@axion-ia.com` (et le dossier « Spam », pour les seuls
+expéditeurs reconnus) et range chaque réponse d'une personne sur la fiche de SA demande : par l'en-tête
+`In-Reply-To` / `References` = `<reponse-<id>@axion-ia.com>` (lot L4f), sinon par adresse exacte (la demande
+la plus récente, non apporteur, antérieure au message). Le **texte entier** est gardé, chiffré
+(`encryptPii`), 20 000 caractères au plus, jamais le HTML, pièces jointes non copiées. La fiche montre le fil.
+Aucune alerte Telegram (lot L5c). Aucune suppression automatique : revue à 3 ans, par Will.
+
+**Avant d'allumer.**
+
+1. Les lots L5a (colonnes de `submission_inbound_replies`) et L5b en ligne **sur l'app ET le worker** ;
+   `prisma migrate status` dans le conteneur app doit dire que la migration L5a est passée.
+2. Idéalement `REPONSES_ENTETES_FIL=true` (lot L4f) allumé avant, pour que les réponses futures portent leur
+   en-tête ; sans lui, seul le rattachement par adresse exacte fonctionne.
+3. Le jeton Zoho doit avoir la portée `ZohoMail.messages.READ` sur la route « contenu » (non vérifiée en
+   production au moment de la livraison). Sinon le relevé garde l'**extrait seul** et le compte rendu le compte
+   (`sansCorps`).
+4. La clé `PII_ENCRYPTION_KEY` doit être posée sur le worker : sans elle le relevé **refuse** de garder le texte.
+5. Rattrapage : le premier passage remonte **30 jours** (la réponse du 11/12 y est comprise si le relevé est
+   allumé avant le 10/01/2027).
+
+**Si une migration n'est pas passée** (worker arrivé avant l'app) : le relevé s'arrête, curseur intact, et
+reprend tout seul (`P2021` / `P2022`).
+
+**Retour arrière.** Retirer la variable ou la passer à autre chose que `true` ; ce qui a été rangé reste (suit la
+fiche, `Supprimer définitivement` l'emporte par cascade). À noter dans le registre des interrupteurs de Will
+(`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `CONTACTS_REPONSES_RECUES_ENABLED`, worker, éteint.
+
+## `APPORTEURS_KBIS_AUTO` — demande de Kbis automatique + relance J+7 (chantier #39, PR 4)
+
+⚠️ Contrairement aux interrupteurs ci-dessus, celui-ci se lit dans le **worker** (conteneur worker,
+scope RUN), pas dans l'app. Éteint si absent ; allumé seulement si la valeur est exactement `true`.
+
+**Ce qu'il fait.** À chaque passage horaire (`apporteur-crons`, branche `reseau-facturation`,
+minute 10 UTC), pour les dossiers `dossier_en_cours` / `a_completer` / `a_verifier` portant le
+marqueur « registre muet » (`_registre_indisponible`) :
+
+1. fiche retirée du réseau, refusée, résiliée, signée, ou **Kbis déjà déposé** → rien ;
+2. le registre est relu : s'il répond (admission acceptée ou refusée), **rien ne part** et le
+   marqueur est retiré (un refus reste décidé par Williams dans la fiche) ;
+3. sinon une **demande** (gabarit `apporteur-kbis-a-deposer`, « Votre dossier : un Kbis et on
+   repart »), puis **une seule relance à J+7** (« Petit rappel : votre Kbis »). Jamais de J+14.
+
+**Rattrapage.** Les dossiers `a_verifier` déjà en attente sont servis. Un dossier `dossier_en_cours`
+ou `a_completer` marqué depuis plus de 60 jours n'est pas relancé.
+
+**Garde-fous.** 50 actions au plus par passage (envois ou marqueurs retirés ; le reste au suivant). Idempotent : clés d'envoi
+`apporteur-kbis-<id>` et `apporteur-kbis-relance-<id>` lues dans `EmailLog`, deux passages =
+un seul e-mail. Journaux et Sentry : identifiants et compteurs seulement (aucune adresse, URL ni
+jeton). Aucune migration. Chaque e-mail apparaît dans « Historique des e-mails » de la fiche.
+
+**Mise en route.**
+
+1. Le gabarit `apporteur-kbis-a-deposer` (PR 1) doit être en ligne **sur le worker** avant
+   d'allumer ; sinon un worker antérieur reporte le job puis rend le repli
+   « dossier à compléter ».
+2. Compter les dossiers concernés (lecture seule) avant l'allumage : tous les dossiers marqués
+   recevront leur demande dans l'heure.
+3. Poser `APPORTEURS_KBIS_AUTO=true` sur le conteneur **worker** (Coolify), redéployer le worker.
+4. Éteindre : retirer la variable ou la passer à autre chose que `true` ; les relances en vol
+   n'ont pas d'autre effet.
+
+## Interrupteur `REPONSES_ENTETES_FIL` (lot L4f, échanges console)
+
+Lu par le **worker** d'e-mails seulement (cible `worker` dans `coolify-drapeau.yml`), **éteint par défaut** : valeur exactement `true` pour allumer. Allumé, une réponse écrite à la main (`submission-reply` uniquement) part avec un `Message-ID` calculé `<reponse-<id>@axion-ia.com>`, `In-Reply-To` / `References` = dernier `Message-ID` reçu de la personne (s'il existe) et le nom d'expéditeur « Williams · Axion-IA.com ». Éteint : envoi identique à avant.
+
+À vérifier avant d'allumer : une sonde manuelle doit prouver que le relais (ZeptoMail, par SMTP) garde notre `Message-ID` (lot L4e). À noter aussi dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt).
+
+## Interrupteur `SONDE_LIVRAISON_ENABLED` (lot L4e, échanges console)
+
+Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`), **éteint par défaut** : valeur exactement `true` pour allumer. Pose : `gh workflow run coolify-drapeau.yml -f cle=SONDE_LIVRAISON_ENABLED -f valeur=true -f cible=worker -f redeploy=true`.
+
+Allumé, un passage quotidien (06:17 UTC, lecture à 06:27, 06:37 et 06:52) envoie un message de contrôle de notre chaîne d'envoi vers `sonde-livraison@axion-ia.com`, lit ses en-têtes dans Zoho et affiche le verdict (SPF, DKIM, DMARC, `Message-ID` intact, délai) sur l'écran « E-mails envoyés ». Un verdict à corriger ou un message non reçu lève une alerte Sentry neutre. Éteint : aucune lecture de base, aucun envoi, aucun appel Zoho. La sonde est écartée de **tous** les relevés Zoho (réponses des candidats, e-mails envoyés, et ceux à venir) par le client Zoho, qu'elle soit allumée ou non.
+
+À faire avant d'allumer (action de Will, **à vérifier / à créer**, rien n'est supposé exister) :
+
+1. Alias `sonde-livraison@axion-ia.com` dans Zoho Mail, qui aboutit dans la boîte relevée (`contact@`).
+2. Règle de rangement Zoho facultative pour cette adresse : marquer comme lu ou poser une étiquette, mais **ne pas** déplacer le message hors de la boîte de réception ni le supprimer (la sonde le cherche dans la boîte de réception ; sinon elle conclut « non reçu »).
+3. Variables `ZOHO_MAIL_*` déjà posées sur le worker (les mêmes que les relevés).
+
+À noter dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `SONDE_LIVRAISON_ENABLED`, worker, éteint.

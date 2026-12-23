@@ -340,6 +340,7 @@ const GABARITS_AVANT_SIGNATURE = [
   "_kit-apporteur.tsx", // le kit, joint aux e-mails du tunnel
   // Barème commun (07/10) : servi AVANT la signature par « Retenu » — il porte la mention.
   "_bareme-apporteur.ts",
+  "apporteur-apres-echange.tsx", // après la visio : pièces jointes + bouton « recevoir mon contrat » (aucun montant dans le corps)
   "apporteur-echange.tsx", // confirmation de l'échange de 15 minutes
   "apporteur-invitation-appel.tsx", // invitation à l'échange
   "apporteur-invitation-relance.tsx", // relance de l'invitation
@@ -360,11 +361,49 @@ const GABARITS_AVANT_SIGNATURE = [
  */
 const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-demarrage.tsx",
+  // Chantier Avis (L8) : demande d'avis à un collaborateur SIGNÉ ; aucun barème ni montant.
+  "apporteur-demande-avis.tsx",
+  // Pages des collaborateurs (E4a) : demande reçue par la page d'un collaborateur SIGNÉ ; aucun barème ni montant.
+  "apporteur-demande-via-page.tsx",
   // Alerte INTERNE (2026-10-05) : aucun barème, destinataire Williams.
   "apporteur-declaration-recue.tsx",
   // 2026-10-08 : l'attribution confirmée / la protection prolongée — envoyé à un apporteur
   // SIGNÉ ; aucun barème ni montant.
   "apporteur-attribution-confirmee.tsx",
+  // 2026-11-25 (lot 7a, NON BRANCHÉ) : l'accusé d'une présentation, variante « rendez-vous » —
+  // comme l'accusé en service, il ne peut partir qu'à un apporteur SIGNÉ (il saisit une
+  // entreprise depuis son espace) ; aucun barème ni montant.
+  "apporteur-presentation-recue-rendez-vous.tsx",
+  // 2026-11-25 : « l'entreprise n'a pas pu être retenue », écartée depuis la console — envoyé à un
+  // apporteur SIGNÉ qui a présenté une entreprise ; aucun barème ni montant.
+  "apporteur-presentation-non-retenue.tsx",
+  // Lot L1a (2026-11-25) : notification de résiliation et prise d'effet — apporteur SIGNÉ ;
+  // aucun barème ni montant.
+  "apporteur-resiliation-notifiee.tsx",
+  "apporteur-resiliation-effective.tsx",
+  // Lot 2 changement de compte bancaire : e-mails de sécurité, apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-compte.tsx",
+  // Relevé mensuel (lot 2, 2026-11-27) : récapitulatif à un apporteur SIGNÉ ; montants lus dans
+  // le payload (relevé figé), aucun barème ni montant dans le gabarit.
+  "apporteur-releve-mensuel.tsx",
+  // PR E #2464 : file d'attente (art. 3.5) — apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-file-attente.tsx",
+  // Lot S4 #2512 : avenant 2.8 — apporteur SIGNÉ (version 2.6) ; aucun barème ni montant.
+  "apporteur-avenant.tsx",
+  "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
+  "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
+  "apporteur-page-precisions.tsx", // précisions possibles sur la page (B6a) : apporteur déjà signé, aucun montant
+  "apporteur-page-refusee.tsx", // refus d'une page depuis la console : apporteur déjà signé, aucun montant
+  "apporteur-coordonnees.tsx", // adresse e-mail corrigée depuis la console (lot L8) : apporteur déjà inscrit, aucun montant
+  // Annonce d'un challenge (A2) : apporteur SOUS CONTRAT ; le montant vient de la règle de l'encart, pas d'un barème.
+  "apporteur-challenge-annonce.tsx",
+  "apporteur-page-en-ligne.tsx", // page du collaborateur en ligne (F1a) : apporteur déjà signé, aucun montant
+  "apporteur-page-invitation.tsx", // invitation, rappels et accord à renouveler de la page (B3a1) : apporteur SIGNÉ, aucun montant ni barème
+  // Déclaration, lot 2 : accusé, point des 10 jours et fin de réservation — envoyés à un apporteur SIGNÉ qui
+  // a déclaré une entreprise ; aucun barème ni montant.
+  "apporteur-reservation.tsx",
+  // Changement d'adresse e-mail (lot 1, 2026-12-12) : e-mails de sécurité à un apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-email.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

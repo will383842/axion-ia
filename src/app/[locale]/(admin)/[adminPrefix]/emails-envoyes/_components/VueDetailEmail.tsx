@@ -14,6 +14,8 @@
 // `?vue=texte` choisit la version cochée au départ du lecteur (bascule en CSS seul) :
 // zéro JavaScript client, donc rien à peser dans le budget de la console.
 
+import { AdresseEnErreur } from "@/components/admin/contacts/AdresseEnErreur";
+import { BoutonLeverBlocage } from "@/components/admin/contacts/BoutonLeverBlocage";
 import Link from "next/link";
 import { AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
@@ -101,6 +103,8 @@ export function VueDetailEmail({
   apercu,
   base,
   adminPrefix,
+  adresseEnErreur = false,
+  peutLeverBlocage = false,
 }: {
   email: DetailEmail;
   vue: "html" | "texte";
@@ -111,6 +115,10 @@ export function VueDetailEmail({
   /** `/fr/<prefixe>/emails-envoyes` */
   base: string;
   adminPrefix: string;
+  /** L'adresse du destinataire est en rebond dur (lu par la page). */
+  adresseEnErreur?: boolean;
+  /** Rôle d'administration : le bouton « Lever le blocage » s'affiche. */
+  peutLeverBlocage?: boolean;
 }): React.ReactElement {
   return (
     <>
@@ -218,7 +226,12 @@ export function VueDetailEmail({
             L&apos;envoi
           </h2>
           <dl className="flex flex-col gap-[var(--space-admin-2)]">
-            <Ligne label="Destinataire">{email.recipient}</Ligne>
+            <Ligne label="Destinataire">
+              {email.recipient} <AdresseEnErreur actif={adresseEnErreur} />
+              {adresseEnErreur && peutLeverBlocage ? (
+                <BoutonLeverBlocage adresse={email.recipient} retour={`${base}/${email.id}`} />
+              ) : null}
+            </Ligne>
             <Ligne label="Statut">
               {libelleStatutLigne(email)}
               {email.attempts > 1 ? ` (${email.attempts} essais)` : ""}

@@ -387,10 +387,10 @@ export async function alertSoft404Detected(
 }
 
 /**
- * 14. Indexation tier-1 stagnante (CTR < 1 % après 90 j). Info, pas d'action immédiate.
+ * 14. Indexation tier-1 stagnante (peu d'impressions, ou CTR < 1 %, sur 28 j). Info.
  *
- * Trigger : cron Search Console stats (à câbler V1.5 — `content-keyword-sync-worker`
- * existe mais ne fait pas encore l'analyse stagnation). Notification info pour Will
+ * Trigger : passage hebdomadaire de `content-monitoring-worker` (P18), chiffres réels de
+ * `GscPageJour` (voir `monitoring/indexation-stagnante.ts`). Notification info pour Will
  * pour décider promo/depublish manuel.
  */
 export async function alertIndexationStagnant(
@@ -405,7 +405,7 @@ export async function alertIndexationStagnant(
       silent: true,
       body:
         `*[ℹ️ INDEXATION STAGNANTE]* tier-1 \`${slug}\` : ` +
-        `CTR ${ctrPct.toFixed(2)} % sur ${impressions} impressions (${ageDays} j).\n` +
+        `CTR ${ctrPct.toFixed(2)} % sur ${impressions} impressions (28 derniers jours ; publié depuis ${ageDays} j).\n` +
         `Considérer rewrite ou rétrograder tier-2.\n` +
         `→ ${adminUrl(`/jobs?slug=${encodeURIComponent(slug)}`)}\n` +
         `Runbook : \`R30\` (Lighthouse weekly) + analyse Search Console`,
@@ -439,6 +439,27 @@ export async function alertIndexNowFailStreak(
         `Vérifier la connectivité et le statut de api.indexnow.org.\n` +
         `→ ${adminUrl("/jobs?queue=content-indexnow&status=failed")}\n` +
         `Runbook : \`R14\` (docs/runbooks/R14-indexnow-down.md si présent)`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * Contrôle de la page réellement servie après publication : un ou plusieurs écarts.
+ * Information seulement, rien n'est dépublié. Best-effort.
+ */
+export async function alertPageServieEcart(
+  url: string,
+  ecarts: ReadonlyArray<string>,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⚠️ PAGE SERVIE NON CONFORME]* ${ecarts.length} écart(s) sur ${url}\n` +
+        ecarts.map((e) => `• ${e}`).join("\n") +
+        `\nLa page reste en ligne : à corriger à la main.`,
     });
   } catch {
     // best-effort
@@ -562,6 +583,62 @@ export async function alertKeywordRankDrops(
         lines.join("\n") +
         `\n→ ${adminUrl("/keywords")}\n` +
         `Action : vérifier contenu + concurrence sur ces requêtes.`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * Plan 365 : des sujets sont reportés, en reprise ou bloqués (une alerte par état et par jour).
+ * Aucun sujet n'est perdu : ils restent visibles dans la console « Plan 365 ».
+ */
+export async function alertPlan365Reportes(
+  resume: {
+    readonly reportes: number;
+    readonly perimes: number;
+    readonly bloques: number;
+    readonly enReprise: number;
+    readonly fileRelectureTotale?: number;
+  },
+  jour: string,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[📅 PLAN 365]* au ${jour} : ${resume.reportes} sujet(s) reporté(s), ` +
+        `${resume.enReprise} en reprise automatique, ${resume.bloques} bloqué(s) à décider, ` +
+        `${resume.perimes} au titre daté périmé.\n` +
+        (resume.fileRelectureTotale === undefined
+          ? ""
+          : `${resume.fileRelectureTotale} contenu(s) attendent une relecture, tous circuits confondus : ` +
+            `le plan continue, mais pensez à vider la file.\n`) +
+        `Aucun n'est perdu : raison et remise en jeu dans la console.\n` +
+        `→ ${adminUrl("/plan-365")}`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
+ * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
+ * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ */
+export async function alertReportsMax(
+  contentType: string,
+  campaignId: string | null,
+  motif: string,
+  reports: number,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
+        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
     });
   } catch {
     // best-effort

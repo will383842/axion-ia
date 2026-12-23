@@ -16,12 +16,18 @@
  * Sprint 12.6 (SerpAPI key).
  */
 
+import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
 import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { gscTopKeywordsForUrl } from "@/server/content-gen/seo/gsc-client";
+import { historiqueDisponible } from "@/server/seo-pilotage/recalcul";
+import {
+  chargerCarteRequetes,
+  equipeEditorialeActive,
+} from "@/server/content-gen/strategie/carte-requetes-source";
 
 const QUEUE_NAME = "content-keyword-sync";
 const RECENT_DAYS_MIN = 7;
@@ -71,16 +77,32 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const stats: SyncStats = { articlesScanned: 0, keywordsUpserted: 0, apiSkipped: 0 };
   const recentThreshold = new Date(Date.now() - RECENT_DAYS_MIN * 86_400_000);
 
-  const articles = await prisma.article.findMany({
-    where: {
-      status: "published",
-      publishedAt: { lte: recentThreshold },
-      indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
-    },
-    include: { translations: { where: { locale: "fr" } } },
-    take: 500,
-    orderBy: { publishedAt: "desc" },
-  });
+  // P6a — pilotage SEO allumé et historique ≥ 28 jours : le recalcul quotidien du robot
+  // (`seo-pilotage`, tâche `recalcul`) alimente déjà KeywordTracking depuis la table, sans
+  // appel Google. On ne refait pas les ~500 appels API. Sinon : comportement d'avant.
+  const recalculParLeRobot = await historiqueDisponible(prisma);
+  if (recalculParLeRobot) {
+    console.log(
+      "[keyword-sync] historique SEO suffisant : recalcul par le robot, API non appelée.",
+    );
+  }
+
+  const articles = recalculParLeRobot
+    ? []
+    : await prisma.article.findMany({
+        where: {
+          status: "published",
+          publishedAt: { lte: recentThreshold },
+          indexationTier: { in: ["tier_1_indexable", "tier_2_noindex_follow"] },
+        },
+        select: {
+          id: true,
+          isNews: true,
+          translations: { where: { locale: "fr" }, select: { slug: true } },
+        },
+        take: 500,
+        orderBy: { publishedAt: "desc" },
+      });
 
   stats.articlesScanned = articles.length;
 
@@ -127,6 +149,20 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     }
   }
 
+  // Équipe éditoriale (CONTENT_EQUIPE_EDITORIALE="true") : après la synchro,
+  // reconstruit la carte « une requête = une URL » et journalise la
+  // cannibalisation. Lecture seule ; une erreur ici ne fait pas échouer le run.
+  if (equipeEditorialeActive()) {
+    try {
+      const carte = await chargerCarteRequetes();
+      console.log(
+        `[keyword-sync] carte des requêtes — requetes=${carte.carte.size} cannibalisations=${carte.cannibalisations.length}`,
+      );
+    } catch (err) {
+      console.error("[keyword-sync] carte des requêtes en échec:", err);
+    }
+  }
+
   console.log(
     `[keyword-sync] run done — articles=${stats.articlesScanned} kw_upserted=${stats.keywordsUpserted} api_skipped=${stats.apiSkipped}`,
   );
@@ -142,6 +178,7 @@ export function startKeywordSyncWorker(): Worker {
     connection: { url: redisUrl },
     concurrency: 1,
     lockDuration: 120_000,
+    maxStartedAttempts: MAX_DEMARRAGES_CRON,
   });
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-keyword-sync-worker] job ${job?.id} failed:`, err);

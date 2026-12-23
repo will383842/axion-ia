@@ -1,8 +1,10 @@
 // Données structurées communes aux landings apporteurs : tout passe par les builders de
 // `src/lib/seo.ts` (WebPage, FAQPage), jamais de JSON-LD écrit à la main dans une page.
 //
-// ⛔ Jamais de JobPosting, de rémunération balisée, d'AggregateRating ni de Review (décision B5 du
-// 2026-09-19 ; gardes `jur-copy-indicative` et `plus-d-offre-d-emploi-google-pour-les-apporteurs`).
+// ⛔ Jamais ici de JobPosting, de rémunération balisée, d'AggregateRating ni de Review. B5 a été
+// levée le 25/11/2026 pour la seule page principale : son JobPosting est construit hors des
+// surfaces (`lib/seo/job-posting-apporteur.ts`), verrouillé par la spec
+// `plus-d-offre-d-emploi-google-pour-les-apporteurs` et la garde `jur-copy-indicative`.
 import { COMMERCIAL_OFFER_DATE_POSTED } from "@/content/recrutement/dates";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import type { Locale } from "@/i18n/routing";
@@ -29,6 +31,8 @@ export function webPageApporteurs(input: {
   speakable: readonly string[];
   /** Vrai si la page porte un fil d'Ariane (le composant `Breadcrumbs` émet le BreadcrumbList). */
   ariane?: boolean;
+  /** Date de mise à jour propre à la page (ISO), si elle diffère de `DATE_MISE_A_JOUR_APPORTEURS`. */
+  dateModified?: string;
 }) {
   return buildWebPageJsonLd({
     locale: input.locale,
@@ -36,7 +40,7 @@ export function webPageApporteurs(input: {
     name: input.name,
     description: input.description,
     datePublished: "2026-06-08",
-    dateModified: DATE_MISE_A_JOUR_APPORTEURS,
+    dateModified: input.dateModified ?? DATE_MISE_A_JOUR_APPORTEURS,
     about: { "@id": JOURNEE_IA_SERVICE_ID },
     mentions: { "@id": `${SITE_URL}/#organization` },
     ...(input.ariane
@@ -47,11 +51,11 @@ export function webPageApporteurs(input: {
 }
 
 /** FAQPage signée par Williams (jamais par la persona IA) ; le même texte que la liste visible. */
-export function faqApporteurs(items: readonly QuestionReponse[]) {
+export function faqApporteurs(items: readonly QuestionReponse[], dateModified?: string) {
   return buildFaqJsonLd({
     items: items.map((f) => ({ question: f.question, answer: f.reponse })),
     authorId: FOUNDER_PERSON_ID,
-    dateModified: DATE_MISE_A_JOUR_APPORTEURS,
+    dateModified: dateModified ?? DATE_MISE_A_JOUR_APPORTEURS,
     speakable: false,
   });
 }

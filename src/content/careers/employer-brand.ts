@@ -18,9 +18,9 @@ export const EMPLOYER_BRAND = {
 
   /** Intro hero (sous le H1) — accroche candidat, énergique. */
   heroIntroFr:
-    "Startup tech IA à taille humaine, ancrée en Isère — on intervient dans toute la France et les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
+    "Start-up française de l’IA à taille humaine — nous intervenons partout en France et dans les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
   heroIntroEn:
-    "Human-sized AI tech startup, rooted in Isère — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
+    "Human-sized French AI start-up — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
 
   /** Qui on est (section « Pourquoi nous rejoindre »), ton startup ambitieux. */
   aboutFr:
@@ -69,9 +69,9 @@ export const EMPLOYER_BRAND = {
   hqTitleFr: "Où on bosse 🏔️",
   hqTitleEn: "Where we work 🏔️",
   hqTextFr:
-    "Notre siège et nos bureaux sont à Grenoble (Isère). Postes en présentiel ici et autour (Voiron, Voreppe, Crolles) ; beaucoup en remote ou hybride, partout en France. Et nos formateurs interviennent par secteur, partout en France.",
+    "Siège à Grenoble, missions partout en France. Beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur.",
   hqTextEn:
-    "Our head office and offices are in Grenoble (Isère). On-site roles here and nearby (Voiron, Voreppe, Crolles); many remote or hybrid, anywhere in France. And our trainers work by sector, across France.",
+    "Headquartered in Grenoble, missions across France. Many roles are remote or hybrid, and our trainers work by sector.",
 
   /** Version condensée (encart sur chaque page offre). */
   shortAboutFr:

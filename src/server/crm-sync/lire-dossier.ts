@@ -148,11 +148,18 @@ async function lireFicheComplete(
     proteger(() =>
       prisma.clientTache.count({ where: { ...ouvertes, echeanceLe: { lt: aujourdhui } } }),
     ),
-    proteger(() => prisma.emailOutbox.count({ where: { clientId, statut: "envoye" } })),
+    proteger(() =>
+      prisma.emailOutbox.count({ where: { clientId, statut: "envoye", effaceLe: null } }),
+    ),
     proteger(() => prisma.clientNote.count({ where: { clientId } })),
     proteger(() =>
       prisma.emailOutbox.findFirst({
-        where: { clientId, statut: "envoye", envoyeAt: { not: null, lte: maintenant } },
+        where: {
+          clientId,
+          statut: "envoye",
+          effaceLe: null,
+          envoyeAt: { not: null, lte: maintenant },
+        },
         orderBy: { envoyeAt: "desc" },
         select: { envoyeAt: true },
       }),
@@ -303,6 +310,10 @@ export async function lireEntreeDossier(
           partiLe: true,
           updatedAt: true,
           adresses: {
+            // Plan 39-4 : une adresse neutralisée (`erased:<empreinte>@erased.local`) ne part
+            // JAMAIS au CRM (ni l'e-mail pseudonyme, ni l'empreinte), ne choisit pas d'adresse
+            // et ne sert pas à l'opposition.
+            where: { effaceLe: null },
             select: { email: true, nature: true, ajouteeLe: true },
             orderBy: { ajouteeLe: "asc" },
           },

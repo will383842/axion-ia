@@ -1194,6 +1194,10 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           devisId={devis.id}
           peutDemarrer={peutDemarrerLivraison(devis)}
           peutLivrer={peutMarquerLivre(devis)}
+          peutDemanderAvis={
+            acces.peutEcrire &&
+            (devis.statut === "accepte" || devis.statut === "transforme_convention")
+          }
         />
         {devis.livraisonDebutAt && (
           <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-soft)]">

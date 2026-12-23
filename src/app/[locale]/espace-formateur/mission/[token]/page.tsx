@@ -35,6 +35,7 @@ import { PHRASE_LIBERTE } from "@/components/espace-formateur/mission-copy";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import { lirePropositionChiffree } from "@/server/qualiopi/formateurs-independants/proposition-chiffree";
 import { ROLE_FORMATEUR_LABELS, MODALITE_LABELS } from "@/server/formateur/collectif-labels";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
 
@@ -69,13 +70,30 @@ export default async function Page({
       : null;
   const refusLibre = mission !== null && (await refusLibrePour(mission.trainer.id));
 
-  return (
+  // Refonte 2027 : vue « billet » derrière la clé « espace-formateur » (même lecture par jeton, mêmes composants).
+  const nouvelle = await pageNouvelle("espace-formateur", "fr");
+  if (nouvelle) {
+    const { Mission2027 } = await import("./_v2027/Mission");
+    return (
+      <Mission2027
+        token={token}
+        mission={mission}
+        chiffree={chiffree}
+        refusLibre={refusLibre}
+        motifMin={MOTIF_REFUS_MIN}
+        libelleStatut={mission !== null ? LIBELLE_STATUT_MISSION[mission.statut] : ""}
+        actionApresDelai={ecrireApresDelaiAction}
+      />
+    );
+  }
+
+  const contenu = (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <p className="text-fg-muted text-xs tracking-wide uppercase">Espace formateur</p>
+      <p className="text-fg-muted efa-att text-xs tracking-wide uppercase">Espace formateur</p>
       <h1 className="text-mocha mt-1 font-serif text-2xl font-semibold">Proposition de mission</h1>
 
       {mission === null ? (
-        <div className="border-border mt-6 rounded-lg border p-4">
+        <div className="border-border efa-carte mt-6 rounded-lg border p-4">
           <p className="text-mocha text-sm font-semibold">Ce lien n&apos;est plus valide.</p>
           <p className="text-fg-soft mt-1 text-sm">
             Il a expiré, ou la proposition a été retirée. Si vous pensez que c&apos;est une erreur,
@@ -83,7 +101,7 @@ export default async function Page({
           </p>
           <Link
             href={FORMATEUR_CONNEXION_PATH}
-            className="text-terracotta mt-3 inline-block text-sm hover:underline"
+            className="efa-lien text-terracotta mt-3 inline-block text-sm hover:underline"
           >
             Me connecter à mon espace
           </Link>
@@ -102,18 +120,22 @@ export default async function Page({
             </div>
           ) : null}
 
-          <dl className="border-border mt-6 grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
+          <dl className="border-border efa-carte mt-6 grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efa-att text-xs font-medium tracking-wide uppercase">
                 Formation
               </dt>
               <dd className="text-mocha mt-1 text-sm font-semibold">
                 {mission.session.titreSession}{" "}
-                <span className="text-fg-muted font-normal">· {mission.session.numero}</span>
+                <span className="text-fg-muted efa-att font-normal">
+                  · {mission.session.numero}
+                </span>
               </dd>
             </div>
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Dates</dt>
+              <dt className="text-fg-muted efa-att text-xs font-medium tracking-wide uppercase">
+                Dates
+              </dt>
               <dd className="text-mocha mt-1 text-sm">
                 Du {dateFmt.format(mission.session.dateDebut)}
                 <br />
@@ -121,7 +143,7 @@ export default async function Page({
               </dd>
             </div>
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efa-att text-xs font-medium tracking-wide uppercase">
                 Modalité
               </dt>
               <dd className="text-mocha mt-1 text-sm">
@@ -130,12 +152,14 @@ export default async function Page({
             </div>
             {mission.session.lieu !== null ? (
               <div>
-                <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">Lieu</dt>
+                <dt className="text-fg-muted efa-att text-xs font-medium tracking-wide uppercase">
+                  Lieu
+                </dt>
                 <dd className="text-mocha mt-1 text-sm">{mission.session.lieu}</dd>
               </div>
             ) : null}
             <div>
-              <dt className="text-fg-muted text-xs font-medium tracking-wide uppercase">
+              <dt className="text-fg-muted efa-att text-xs font-medium tracking-wide uppercase">
                 Effectif
               </dt>
               <dd className="text-mocha mt-1 text-sm">{mission.session.effectif}</dd>
@@ -172,7 +196,7 @@ export default async function Page({
                 réutilisant les phrases du formulaire plutôt qu'en les recopiant.
               */
               <>
-                <div role="status" className="border-border rounded-lg border p-4">
+                <div role="status" className="border-border efa-carte rounded-lg border p-4">
                   <p className="text-mocha text-sm font-semibold">
                     {refusLibre && mission.statut === "refusee"
                       ? REPONSE_ENREGISTREE
@@ -195,7 +219,7 @@ export default async function Page({
                   </p>
                   <Link
                     href={FORMATEUR_CONNEXION_PATH}
-                    className="text-terracotta mt-3 inline-block text-sm hover:underline"
+                    className="efa-lien text-terracotta mt-3 inline-block text-sm hover:underline"
                   >
                     Me connecter à mon espace
                   </Link>
@@ -216,4 +240,6 @@ export default async function Page({
       )}
     </div>
   );
+
+  return contenu;
 }

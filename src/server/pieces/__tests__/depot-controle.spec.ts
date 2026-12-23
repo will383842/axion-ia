@@ -36,6 +36,8 @@ describe("controlerPiece", () => {
       typeMime: "application/pdf",
       taille: PDF.length,
       sha256: createHash("sha256").update(PDF).digest("hex"),
+      octets: PDF,
+      nomFichier: "rib.pdf",
     });
     expect(analyserOctets).toHaveBeenCalledWith(PDF, 60_000);
   });

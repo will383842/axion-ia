@@ -11,6 +11,10 @@ export interface AdminFilterTabOption {
   label: string;
   href: string;
   count?: number;
+  /** « warning » : le compteur est teinté (ambre) tant qu'il y a quelque chose à faire. */
+  tone?: "warning";
+  /** Grisé (compteur à zéro) : l'onglet reste cliquable, il ne réclame rien. */
+  grise?: boolean;
 }
 
 interface AdminFilterTabsProps {
@@ -27,7 +31,7 @@ export function AdminFilterTabs({
   className,
 }: AdminFilterTabsProps): React.ReactElement {
   return (
-    <div className={cn("admin-filter-tabs", className)}>
+    <div className={cn("admin-filter-tabs max-w-full min-w-0", className)}>
       {label ? (
         <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
           {label}
@@ -67,6 +71,8 @@ export function AdminFilterTabs({
                 active
                   ? "bg-[color:var(--color-admin-paper)] text-[color:var(--color-admin-fg)] shadow-[var(--shadow-admin-1)]"
                   : "text-[color:var(--color-admin-fg-soft)] hover:bg-[color:var(--color-admin-paper-alt)] hover:text-[color:var(--color-admin-fg)]",
+                // Grisé par la COULEUR, jamais par l'opacité (l'opacité fait tomber le contraste sous 4,5:1).
+                opt.grise && !active && "text-[color:var(--color-admin-fg-muted)]",
               )}
             >
               {opt.label}
@@ -77,7 +83,9 @@ export function AdminFilterTabs({
                     "px-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] font-semibold tabular-nums",
                     active
                       ? "bg-[color:var(--color-admin-accent)] text-[color:var(--color-admin-accent-fg)]"
-                      : "bg-[color:var(--color-admin-neutral-soft)] text-[color:var(--color-admin-neutral)]",
+                      : opt.tone === "warning"
+                        ? "bg-[color:var(--color-admin-warning-soft)] text-[color:var(--color-admin-warning-fg)] ring-1 ring-[color:var(--color-admin-warning)]"
+                        : "bg-[color:var(--color-admin-neutral-soft)] text-[color:var(--color-admin-neutral)]",
                   )}
                 >
                   {opt.count}

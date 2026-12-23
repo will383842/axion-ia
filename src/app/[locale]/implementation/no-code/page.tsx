@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { ProductPageTemplate } from "@/components/sections/ProductPageTemplate";
 import { ImplementationSubPageExtras } from "@/components/services/implementation/ImplementationSubPageExtras";
 import { IntentionHeroSchema } from "@/components/sections/IntentionHeroSchema";
@@ -28,8 +29,16 @@ interface Props {
 
 const SLUG = "no-code" as const;
 
+// ISR (plan infographies S-3, D7) : sans `revalidate`, la page était figée au build, quand la base est un
+// bouchon : une infographie reçue ensuite n'y apparaîtrait qu'au déploiement suivant.
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-brique", locale)) {
+    const { metaBrique2027 } = await import("../_v2027/meta-briques-2027");
+    return avecApercu("mise-en-place-brique", await metaBrique2027(SLUG));
+  }
   if (!hasLocale(routing.locales, locale)) return {};
   const a = getImplementation(SLUG);
   const c = a[locale];
@@ -44,6 +53,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NoCodePage({ params }: Props) {
   const { locale } = await params;
+  if (await pageNouvelle("mise-en-place-brique", locale)) {
+    setRequestLocale(locale);
+    const { CorpsNoCode2027 } = await import("./_v2027/Corps");
+    return <CorpsNoCode2027 />;
+  }
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -51,7 +65,7 @@ export default async function NoCodePage({ params }: Props) {
   const copy = a[loc];
   const path = loc === "fr" ? a.pathFr : a.pathEn;
   const isFr = loc === "fr";
-  // ImageObject @graph — Sprint AEO Phase 5. Positionnement honnête : Axion-IA
+  // ImageObject @graph — Sprint AEO Phase 5. Positionnement honnête : Axion-IA.com
   // fait du code custom par défaut ; intégration IA dans no-code existant
   // (n8n, Make, Zapier, Bubble, Airtable) uniquement sur demande client.
   const imagesJsonLd = buildPageImageGraphJsonLd({

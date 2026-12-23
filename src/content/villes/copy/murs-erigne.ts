@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MURS_ERIGNE_COPY: VilleCopy = {
   pitchFr:
-    "Mûrs-Erigné (49), commune résidentielle en bords de Loire au sud d'Angers, accueille plus de 6 400 habitants dans un cadre verdoyant entre vignoble et fleuve. Axion-IA accompagne entreprises et indépendants : PME tertiaires, professions libérales, commerces, artisanat et services.",
+    "Mûrs-Erigné (49), commune résidentielle en bords de Loire au sud d'Angers, accueille plus de 6 400 habitants dans un cadre verdoyant entre vignoble et fleuve. Axion-IA.com accompagne entreprises et indépendants : PME tertiaires, professions libérales, commerces, artisanat et services.",
   pitchEn:
-    "Mûrs-Erigné (49), commune résidentielle en bords de Loire au sud d'Angers, accueille plus de 6 400 habitants dans un cadre verdoyant entre vignoble et fleuve. Axion-IA accompagne entreprises et indépendants : PME tertiaires, professions libérales, commerces, artisanat et services.",
+    "Mûrs-Erigné (49), commune résidentielle en bords de Loire au sud d'Angers, accueille plus de 6 400 habitants dans un cadre verdoyant entre vignoble et fleuve. Axion-IA.com accompagne entreprises et indépendants : PME tertiaires, professions libérales, commerces, artisanat et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Mûrs-Erigné (49). Nous accompagnons les TPE, PME et professions libérales du sud angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Mûrs-Erigné (49). Nous accompagnons les TPE, PME et professions libérales du sud angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Mûrs-Erigné (49). Nous accompagnons les TPE, PME et professions libérales du sud angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Mûrs-Erigné (49). Nous accompagnons les TPE, PME et professions libérales du sud angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   seoHook: "professions libérales & tertiaires services",
   ecosystemFr:
     "Mûrs-Erigné est une commune résidentielle attractive en bords de Loire, porte sud d'Angers Loire Métropole. Tissu économique mixte : professions libérales, PME tertiaires, commerces de proximité, artisanat BTP, services à la personne. Vignoble AOC Anjou à proximité, cadre de vie entre Loire et coteaux.",
@@ -30,8 +30,8 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Mûrs-Erigné : formations pour cabinets, commerces et PME services. Ateliers pratiques adaptés aux professionnels du sud angevin.",
@@ -48,8 +48,8 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mûrs-Erigné et dans le sud angevin ?",
-      a: "Oui, Axion-IA intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Mûrs-Erigné et dans le sud angevin ?",
+      a: "Oui, Axion-IA.com intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Combien coûte un audit IA à Mûrs-Erigné  ?",
@@ -61,11 +61,11 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Mûrs-Erigné ?",
-      a: "Axion-IA accompagne tous types d'activités à Mûrs-Erigné : professions libérales, PME tertiaires, commerce de proximité, artisanat BTP et services à la personne. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Mûrs-Erigné : professions libérales, PME tertiaires, commerce de proximité, artisanat BTP et services à la personne. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA à Mûrs-Erigné ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Mûrs-Erigné. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

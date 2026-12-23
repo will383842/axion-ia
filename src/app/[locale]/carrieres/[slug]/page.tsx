@@ -27,6 +27,7 @@ import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { buildJobPostingJsonLd } from "@/lib/seo/job-posting";
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { CAREER_VERTICALS } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 import { careerImage, CAREERS_HERO } from "@/content/careers/careers-images";
@@ -61,6 +62,13 @@ import {
 } from "@/lib/careers/etapes-intervenant";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
+
+/** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
+const CLE_OFFRE = "carriere-offre" as PageRefonte;
 
 export const revalidate = 3600;
 
@@ -148,10 +156,11 @@ export async function generateMetadata({
           },
         }
       : base;
-  if (!isJobOfferIndexable(offer)) {
-    return { ...withOg, robots: { index: false, follow: true } };
-  }
-  return withOg;
+  const meta: Metadata = isJobOfferIndexable(offer)
+    ? withOg
+    : { ...withOg, robots: { index: false, follow: true } };
+  // Refonte 2027 : mêmes balises ; en aperçu admin (clé pas encore « nouvelle »), `noindex, nofollow`.
+  return (await pageNouvelle(CLE_OFFRE, locale)) ? avecApercu(CLE_OFFRE, meta) : meta;
 }
 
 export default async function JobOfferDetailPage({
@@ -182,6 +191,8 @@ export default async function JobOfferDetailPage({
   const sal = salaryLabel(offer, isFr);
   const applyHref = `/carrieres/${offer.slug}/postuler`;
   const isClosed = isOfferClosed(offer);
+  // Vivier (défaut) : JobPosting émis comme pour toute offre ; texte « recrutement permanent ».
+  const vivier = estOffreVivier(offer.slug);
 
   const perks: PerkItem[] = Array.isArray(offer.perks) ? (offer.perks as PerkItem[]) : [];
   const suggested = await listSuggestedOffers(offer, 4);
@@ -219,7 +230,7 @@ export default async function JobOfferDetailPage({
         ? isFr
           ? "100 % à distance"
           : "Fully remote"
-        : `${WORKMODE_LABELS[offer.workMode]?.[isFr ? "fr" : "en"] ?? ""}${offer.city ? ` · ${offer.city}` : ""}`;
+        : `${WORKMODE_LABELS[offer.workMode]?.[isFr ? "fr" : "en"] ?? ""}${offer.city ? ` · ${offer.city}` : ""}${offer.city ? (isFr ? " · France entière" : " · France-wide") : ""}`;
   // Contrat : libellé libre admin si présent, sinon dérivé de l'enum (SSOT
   // contractTypeLabel) — sans repli, la carte manquait sur la moitié des offres.
   const contractBrut = offer.contractLabel ?? contractTypeLabel(offer, isFr);
@@ -279,10 +290,54 @@ export default async function JobOfferDetailPage({
         "@type": "ImageObject",
         url: img.url,
         contentUrl: img.url,
-        caption: `${title} — Axion-IA`,
+        caption: `${title} — Axion-IA.com`,
       },
     },
   });
+
+  // Refonte 2027 : nouveau corps (présentation seule) derrière la clé « carriere-offre ». Toutes les données sont
+  // celles calculées ci-dessus, passées telles quelles ; l'ancien code suit, inchangé.
+  if (await pageNouvelle(CLE_OFFRE, locale)) {
+    const { CorpsOffre2027 } = await import("./_v2027/Corps");
+    return (
+      <CorpsOffre2027
+        d={{
+          offre: offer,
+          titre: title,
+          resume: summary,
+          corpsHtml: bodyHtml,
+          faits: heroFacts,
+          etat: vivier ? "Recrutement permanent" : "Poste ouvert",
+          lieu:
+            jobCities.length > 0
+              ? `France entière${offer.city ? ` · basé à ${offer.city}` : ""}`
+              : `${WORKMODE_LABELS[offer.workMode]?.fr ?? ""}${offer.city ? ` · ${offer.city}` : ""}`,
+          paysEligibles: eligibleCountries.map((c) => applicantCountryLabel(c, true)),
+          mentionDate,
+          mentionVivier: !isClosed && vivier ? RECRUTEMENT_REGULIER.fr : null,
+          cloturee: isClosed,
+          pourvue: Boolean(offer.filledAt),
+          lienPostuler: applyHref,
+          avantages: perks
+            .map((p) => p.labelFr ?? p.labelEn)
+            .filter((l): l is string => Boolean(l)),
+          villes: jobCities,
+          etapes: intervenant
+            ? etapesIntervenant({ freelance: formateurFreelance }).map((e) => e.fr)
+            : null,
+          titreEtapes: TITRE_ETAPES_INTERVENANT.fr,
+          faq: formateurFreelance
+            ? buildOfferFaqFreelance(offer, true)
+            : buildOfferFaq(offer, title, true, { intervenant }),
+          suggerees: suggested,
+          encadreIndependant: montreEncadreFreelance
+            ? { lien: `/carrieres/${SLUG_OFFRE_FORMATEUR_FREELANCE}`, tarif: tarifFreelance }
+            : null,
+          jsonLd: [jobPosting, webPage],
+        }}
+      />
+    );
+  }
 
   return (
     <>
@@ -324,7 +379,13 @@ export default async function JobOfferDetailPage({
                   aria-hidden="true"
                   className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
                 />
-                {isFr ? "Vivier de talents" : "Talent pool"}
+                {vivier
+                  ? isFr
+                    ? "Recrutement permanent"
+                    : "Ongoing recruitment"
+                  : isFr
+                    ? "Poste ouvert"
+                    : "Open position"}
                 <span aria-hidden="true" className="text-fg-muted">
                   ·
                 </span>
@@ -381,7 +442,7 @@ export default async function JobOfferDetailPage({
                   petit texte (décision de Will, 2026-10-11). */}
               <p className="text-fg-muted mt-4 text-xs">
                 {mentionDate}
-                {!isClosed ? (
+                {!isClosed && vivier ? (
                   <>
                     <br />
                     {isFr ? RECRUTEMENT_REGULIER.fr : RECRUTEMENT_REGULIER.en}
@@ -395,7 +456,7 @@ export default async function JobOfferDetailPage({
               <div className="border-border shadow-card relative aspect-[4/3] overflow-hidden rounded-3xl border">
                 <Image
                   src={img.url}
-                  alt={`${title} — offre d'emploi chez Axion-IA`}
+                  alt={`${title} — offre d'emploi chez Axion-IA.com`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -508,7 +569,7 @@ export default async function JobOfferDetailPage({
 
               <div className="border-border rounded-2xl border p-5">
                 <h2 className="font-serif text-lg font-semibold">
-                  {isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?"}
+                  {marqueInsecable(isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?")}
                 </h2>
                 <p className="text-fg-muted mt-2 text-sm">
                   {isFr ? EMPLOYER_BRAND.shortAboutFr : EMPLOYER_BRAND.shortAboutEn}
@@ -535,7 +596,8 @@ export default async function JobOfferDetailPage({
             {[
               {
                 ...CAREERS_HERO,
-                altFr: "Travail d'équipe chez Axion-IA — collaboration sur ordinateurs portables",
+                altFr:
+                  "Travail d'équipe chez Axion-IA.com — collaboration sur ordinateurs portables",
               },
               {
                 ...careerImage("consultant-ia-generative"),
@@ -688,7 +750,7 @@ export default async function JobOfferDetailPage({
                       <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg">
                         <Image
                           src={sImg.url}
-                          alt={`${isFr ? s.titleFr : s.titleEn} — Axion-IA`}
+                          alt={`${isFr ? s.titleFr : s.titleEn} — Axion-IA.com`}
                           fill
                           sizes="80px"
                           className="object-cover"
@@ -739,6 +801,7 @@ export default async function JobOfferDetailPage({
           track="career-apply-sticky"
         />
       ) : null}
+      <BlocAvisCollaborateurs />
     </>
   );
 }

@@ -75,12 +75,6 @@ export const CAREERS_IMAGES: Record<string, CareerImage> = {
     byName: "Arnold Francisca",
     byUrl: "https://unsplash.com/@clark_fransa",
   },
-  "business-developer-ia": {
-    url: "https://images.unsplash.com/photo-1549923746-c502d488b3ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NTEzMjN8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmclMjBoYW5kc2hha2UlMjBvZmZpY2V8ZW58MXwwfHx8MTc4MTAwODMwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
-    alt: "two men facing each other while shake hands and smiling",
-    byName: "Sebastian Herrmann",
-    byUrl: "https://unsplash.com/@officestock",
-  },
   "formateur-ia-itinerant": {
     url: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NTEzMjN8MHwxfHNlYXJjaHwxfHx3b3Jrc2hvcCUyMHRyYWluaW5nJTIwcHJlc2VudGF0aW9uJTIwYXVkaWVuY2V8ZW58MXwwfHx8MTc4MTAwODMwOHww&ixlib=rb-4.1.0&q=80&w=1080",
     alt: "man standing in front of people sitting beside table with laptop computers",

@@ -455,6 +455,7 @@ export interface UtmDuTracking {
   readonly utmMedium: string | null;
   readonly utmCampaign: string | null;
   readonly utmContent: string | null;
+  readonly utmTerm: string | null;
 }
 
 export function utmDuTracking(invitee: unknown): UtmDuTracking {
@@ -468,6 +469,7 @@ export function utmDuTracking(invitee: unknown): UtmDuTracking {
     utmMedium: lire("utm_medium"),
     utmCampaign: lire("utm_campaign"),
     utmContent: lire("utm_content"),
+    utmTerm: lire("utm_term"),
   };
 }
 
@@ -488,7 +490,12 @@ export interface ChampsCrmRendezVous {
 
 // ── Fenêtre app/worker ─────────────────────────────────────────────────────
 
-const COLONNES_TYPE_RENDEZ_VOUS = ["typeRendezVous", "eventTypeUri", "utmContent"] as const;
+const COLONNES_TYPE_RENDEZ_VOUS = [
+  "typeRendezVous",
+  "eventTypeUri",
+  "utmContent",
+  "utmTerm",
+] as const;
 
 /**
  * L'écriture a-t-elle échoué parce que la migration n'est pas encore passée ?
@@ -503,7 +510,7 @@ export function estColonneTypeRendezVousAbsente(e: unknown): boolean {
   // Un doublon (P2002) n'est jamais une colonne absente, même si le message cite une colonne.
   if (o["code"] === "P2002") return false;
   const message = typeof o["message"] === "string" ? o["message"] : "";
-  return /type_rendez_vous|event_type_uri|utm_content|TypeRendezVous/i.test(message);
+  return /type_rendez_vous|event_type_uri|utm_content|utm_term|TypeRendezVous/i.test(message);
 }
 
 /** Les mêmes données d'écriture, sans les colonnes ajoutées par ce lot. */

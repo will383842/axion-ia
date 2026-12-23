@@ -34,13 +34,15 @@ vi.mock("@/lib/prisma", () => ({
 // Les adresses sont chiffrées en base ; le déchiffrement a ses propres tests.
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 
-import { listSubmissions } from "../reads";
+import { listSubmissions, listerPersonnesApporteurs } from "../reads";
+import { listSubmissionsSchema } from "../query";
 
 interface Ligne {
   id: string;
   hash: string | null;
   quand: string;
   details: Record<string, unknown>;
+  nom?: string;
 }
 
 function ligne(l: Ligne) {
@@ -50,7 +52,7 @@ function ligne(l: Ligne) {
     status: "new",
     locale: "fr",
     companyName: "",
-    contactName: "Camille Martin",
+    contactName: l.nom ?? "Camille Martin",
     contactEmail: "camille@exemple.invalid",
     contactPhone: null,
     sector: null,
@@ -100,6 +102,48 @@ describe("le périmètre apporteurs regroupe par personne", () => {
     expect(r.items[0]?.id).toBe("c");
   });
 
+  it("la demande de contrat de la personne se lit sur TOUTES ses lignes (la plus récente l'emporte)", async () => {
+    findMany.mockResolvedValue([
+      // La ligne montrée (la plus récente) n'a pas reçu l'e-mail : la demande vit sur une autre.
+      ligne({ id: "c", hash: "h1", quand: "2026-09-18T10:00:00Z", details: {} }),
+      ligne({
+        id: "b",
+        hash: "h1",
+        quand: "2026-09-12T10:00:00Z",
+        details: { contratDemande: { le: "2026-09-13T08:00:00.000Z" } },
+      }),
+      ligne({
+        id: "a",
+        hash: "h1",
+        quand: "2026-09-01T10:00:00Z",
+        details: { contratDemande: { le: "2026-09-14T08:00:00.000Z" } },
+      }),
+      ligne({ id: "z", hash: "h2", quand: "2026-09-10T10:00:00Z", details: {} }),
+    ]);
+    const r = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs" }),
+    );
+    const parId = new Map(r.map((p) => [p.id, p]));
+    expect(parId.get("c")?.contratDemandeLe).toBe("2026-09-14T08:00:00.000Z");
+    // Une autre personne n'hérite de rien ; une valeur illisible ne compte pas.
+    expect(parId.get("z")?.contratDemandeLe).toBeNull();
+  });
+
+  it("une demande illisible (pas une date) est ignorée", async () => {
+    findMany.mockResolvedValue([
+      ligne({
+        id: "q",
+        hash: "h3",
+        quand: "2026-09-10T10:00:00Z",
+        details: { contratDemande: { le: "pas une date" } },
+      }),
+    ]);
+    const r = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs" }),
+    );
+    expect(r[0]?.contratDemandeLe).toBeNull();
+  });
+
   it("🔴 cinq lignes SANS empreinte restent CINQ personnes", async () => {
     findMany.mockResolvedValue(
       ["a", "b", "c", "d", "e"].map((id, i) =>
@@ -127,6 +171,35 @@ describe("le périmètre apporteurs regroupe par personne", () => {
 
     expect(r.items.map((i) => i.id)).toEqual(["x1", "orph", "y1"]);
     expect(r.items.map((i) => i.lignesDeLaPersonne)).toEqual([2, 1, 1]);
+  });
+
+  it("🔴 en recherche, la ligne montrée est CELLE QUI CORRESPOND, l'étape reste celle de toute la personne", async () => {
+    findMany.mockResolvedValue([
+      ligne({
+        id: "recent",
+        hash: "h1",
+        quand: "2026-09-18T10:00:00Z",
+        nom: "Camille Martin",
+        details: {},
+      }),
+      ligne({
+        id: "ancien",
+        hash: "h1",
+        quand: "2026-09-01T10:00:00Z",
+        nom: "Zoé Rarissime",
+        details: { origine: "ecran-1-du-dossier" },
+      }),
+    ]);
+
+    const items = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs", search: "rarissime" }),
+    );
+    const r = { items };
+
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0]?.id).toBe("ancien");
+    expect(r.items[0]?.lignesDeLaPersonne).toBe(2);
+    expect(r.items[0]?.etape).toBe("dossier-complet");
   });
 
   it("la pagination compte des PERSONNES, pas des lignes", async () => {
@@ -221,5 +294,44 @@ describe("le regroupement ne déborde PAS sur les autres listes", () => {
     // `skip`/`take` présents = Postgres fait le travail. Le regroupement par
     // personne est une exception bornée, pas une nouvelle règle générale.
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({ skip: 50, take: 25 });
+  });
+});
+
+describe("🔴 une recherche ne change pas l'étape de la personne", () => {
+  it("deux lignes de la même empreinte, la recherche n'en trouve qu'une : une personne, étape la plus avancée", async () => {
+    findMany.mockResolvedValue([
+      // Seule ligne qui correspond à « zeta » : une simple prise de contact.
+      ligne({
+        id: "recente",
+        hash: "h1",
+        quand: "2026-09-18T10:00:00Z",
+        nom: "Zeta Dupont",
+        details: { etape: "premier-contact" },
+      }),
+      // Même personne, autre ligne (ne correspond pas) : le dossier complet.
+      ligne({
+        id: "ancienne",
+        hash: "h1",
+        quand: "2026-09-12T10:00:00Z",
+        nom: "Autre nom",
+        details: {},
+      }),
+      ligne({
+        id: "autre",
+        hash: "h2",
+        quand: "2026-09-10T10:00:00Z",
+        nom: "Quelqu'un",
+        details: {},
+      }),
+    ]);
+
+    const personnes = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs", search: "zeta" }),
+    );
+
+    expect(personnes).toHaveLength(1);
+    expect(personnes[0]?.id).toBe("recente");
+    expect(personnes[0]?.lignesDeLaPersonne).toBe(2);
+    expect(personnes[0]?.etape).toBe("dossier-complet");
   });
 });

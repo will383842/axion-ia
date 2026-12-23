@@ -92,6 +92,23 @@ on:
           # Secret du lien signé de la page guide (`/guide-reseau?j=…`), même valeur
           # que côté Studio, lu au démarrage du conteneur. Web seulement.
           - GUIDES_RESEAU_LIEN_SECRET
+          # ── Pilotage SEO & IA ───────────────────────────────────────────────
+          # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
+          # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
+          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
+          # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
+          - CLOUDFLARE_ZONE_ID
+          - PANEL_GEO_OPENAI_API_KEY
+          - PANEL_GEO_PERPLEXITY_API_KEY
+          - PANEL_GEO_GEMINI_API_KEY
+          - SEO_EQUIPE_JETON
+          # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
+          # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
+          - SEO_EQUIPE_PLAFOND_PASSAGE_USD
+          - SEO_EQUIPE_PLAFOND_JOUR_USD
+          - SEO_EQUIPE_PLAFOND_SEMAINE_USD
+          - SEO_EQUIPE_PLAFOND_MENSUEL_USD
+          - SENTRY_READ_TOKEN
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -179,10 +196,25 @@ jobs:
           PARTNERS_RELECTURE_SECRET: ${{ secrets.PARTNERS_RELECTURE_SECRET }}
           # Secret du lien signé de la page guide, même valeur que côté Studio.
           GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEO_EQUIPE_PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
+          SEO_EQUIPE_PLAFOND_JOUR_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_JOUR_USD }}
+          SEO_EQUIPE_PLAFOND_SEMAINE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_SEMAINE_USD }}
+          SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien n'est écrit sur l'application web."
+              exit 0 ;;
+          esac
 
           # La valeur vient d'un secret GitHub portant le MÊME nom que la
           # variable Coolify. Aucune saisie libre n'entre ici.
@@ -197,14 +229,18 @@ jobs:
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
           # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
-          if [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
+          if [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
             echo "bornes non alphanumériques"
           fi
           if [ -z "$valeur" ]; then
             echo "::error::le secret GitHub « $CIBLE » est vide ou absent."
             exit 1
           fi
-          echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)."
+          # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
+          case "$CIBLE" in
+            SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
+            *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
+          esac
 
           # SONDE : un jeton de lecture GitHub se presente a GitHub AVANT d'etre pose.
           # Un 401 ici vaut mieux qu'un outil MCP muet apres le prochain deploiement.
@@ -259,6 +295,15 @@ jobs:
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien à vérifier sur l'application web."
+              exit 0 ;;
+          esac
+
           # ⚠️ Relire depuis l'API, pas depuis le fichier d'avant : une écriture
           #    qui rend 200 sans rien persister est un cas réel.
           corps=$(curl -sS -m 20 \
@@ -276,7 +321,8 @@ jobs:
       # 2026-09-26 — le worker (BullMQ) lit la plupart des mêmes secrets. Ne poser
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
-      # variable y existe déjà.
+      # variable y existe déjà — sauf les trois clés du panel GEO, réservées au worker,
+      # qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -295,6 +341,10 @@ jobs:
           DOCUSEAL_WEBHOOK_SECRET: ${{ secrets.DOCUSEAL_WEBHOOK_SECRET }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           PARTNERS_SYNC_SECRET: ${{ secrets.PARTNERS_SYNC_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
+          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
+          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
@@ -306,9 +356,15 @@ jobs:
           existe=$(printf '%s' "$envs" | jq --arg k "$CIBLE" \
             '[.[] | select(.key == $k and .is_preview == false)] | length')
           echo "Présente sur le worker : $existe"
+          # Clés réservées au worker : POST si absentes, PATCH sinon (liste fermée).
+          methode=PATCH
           if [ "$existe" -eq 0 ]; then
-            echo "Absente du worker : rien à faire."
-            exit 0
+            case "$CIBLE" in
+              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY) methode=POST ;;
+              *)
+                echo "Absente du worker : rien à faire."
+                exit 0 ;;
+            esac
           fi
           valeur="${!CIBLE:-}"
           valeur="${valeur%%[$'\r\n']*}"
@@ -316,7 +372,7 @@ jobs:
           [ -n "$valeur" ] || { echo "::error::secret GitHub « $CIBLE » vide"; exit 1; }
           jq -n --arg k "$CIBLE" --arg v "$valeur" \
             '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
-          code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X PATCH \
+          code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X "$methode" \
             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
             -H "Content-Type: application/json" --data @/tmp/corps.json \
             "${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}/envs")

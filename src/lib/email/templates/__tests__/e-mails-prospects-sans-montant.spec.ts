@@ -21,6 +21,8 @@ vi.mock("@/server/reviews/queries", () => ({
   getPublishedReviewStats: async () => ({ count: 0, average: 0 }),
 }));
 
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "@/lib/email/templates";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
@@ -43,15 +45,16 @@ const HORS_PROSPECTS: ReadonlySet<string> = new Set([
   "autofacture-transmission",
   "opco-suivi-entreprise",
   "recueil-besoin",
-  // Apporteur retenu ou sous contrat : barème du contrat, privé.
-  "apporteur-issue-retenu",
+  // Apporteur sous contrat : barème du contrat, privé. (« retenu » et « contrat signé »
+  // n'ont plus de montant : ils sont soumis à la règle commune, retirés de la liste.)
   "apporteur-demarrage",
-  "apporteur-contrat-signe",
   "apporteur-releve",
   "apporteur-virement-fait",
   "apporteur-vigilance",
   "apporteur-commission-avoir-client",
   "apporteur-commission-suspension",
+  // Annonce d'un challenge : apporteur SOUS CONTRAT ; le montant de la prime vient de la charge (la règle de l'encart).
+  "apporteur-challenge-annonce",
   "apporteur-non-commissionne",
   "apporteur-commande-signee",
   "apporteur-commande-non-attribuee",
@@ -116,8 +119,20 @@ describe("e-mails aux prospects et au public : aucun montant hors Journée IA", 
   for (const nom of PROSPECTS) {
     it(nom, async () => {
       const r = await renderEmailTemplate(nom, "fr", { ...PAYLOAD_EXEMPLE });
-      const t = `${r.subject} ${texte(r.html)} ${r.text}`;
-      expect(montants(t).filter((m) => !ECHOS.has(m))).toEqual([]);
+      // Espaces insécables (U+00A0, U+202F) ramenés à l'espace : « 1 490 € » s'écrit avec l'un ou l'autre.
+      const t = `${r.subject} ${texte(r.html)} ${r.text}`.replace(/[\u00a0\u202f]/g, " ");
+      // Exception étroite (décision de Will du 27/11/2026) : l'e-mail « retenu » cite UNIQUEMENT
+      // la commission Journée IA (500 €, à titre indicatif). Aucun autre gabarit, aucun autre montant.
+      // Exception étroite (18/12/2026) : l'invitation au questionnaire reprend, mot pour mot, la règle de
+      // remboursement de la Journée IA (`REGLE_REMBOURSEMENT.phrase`) : son seuil de gains est le SEUL autre montant.
+      const seuil = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }).replace(
+        /[\u00a0\u202f]/g,
+        " ",
+      );
+      const tolere = (m: string): boolean =>
+        (nom === "apporteur-issue-retenu" && /^(?:500\s?€|€\s?500)$/.test(m)) ||
+        (nom === "questionnaire-avant-audit" && m === seuil);
+      expect(montants(t).filter((m) => !ECHOS.has(m) && !tolere(m))).toEqual([]);
     });
   }
 });

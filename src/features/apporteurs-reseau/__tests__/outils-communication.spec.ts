@@ -11,6 +11,7 @@ import {
   signatureTexte,
   textesPublication,
   titreLinkedin,
+  textePageEnLigne,
   tousLesTextes,
   VISUELS,
 } from "../outils-communication";
@@ -43,12 +44,12 @@ describe("la mention obligatoire est partout", () => {
     expect(titreLinkedin(a)).toContain(m);
     expect(signatureTexte("Marie Dupont", a)).toContain(m);
     for (const p of textesPublication(a))
-      expect(p.texte).toMatch(/d'affaires indépendante? pour Axion-IA/);
+      expect(p.texte).toMatch(/[Cc]ollabora(teur|trice) (d')?Axion-IA\.com/);
   });
 
   it("l'accord suit le choix de l'apporteur", () => {
-    expect(mention("m")).toBe("Apporteur d'affaires indépendant — réseau Axion-IA");
-    expect(mention("f")).toBe("Apporteuse d'affaires indépendante — réseau Axion-IA");
+    expect(mention("m")).toBe("Collaborateur Axion-IA.com");
+    expect(mention("f")).toBe("Collaboratrice Axion-IA.com");
   });
 });
 
@@ -80,5 +81,24 @@ describe("signature d'e-mail", () => {
     const html = signatureHtml(`<img src=x onerror=alert(1)>`, "m");
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  });
+});
+
+describe("[F2b] le texte « ma page est en ligne »", () => {
+  const ADRESSE = "https://axion-ia.com/fr/equipe/marie-lyon";
+
+  it.each(["m", "f"] as const)(
+    "accord %s : phrase, adresse, puis la mention contractuelle",
+    (a) => {
+      expect(textePageEnLigne(a, ADRESSE)).toBe(
+        `Ma page de présentation est en ligne sur le site d'Axion-IA.com : ${ADRESSE}\n${mention(a)}`,
+      );
+    },
+  );
+
+  it("figure dans la garde de vocabulaire, avec l'adresse d'exemple", () => {
+    for (const a of ["m", "f"] as const) {
+      expect(tousLesTextes()).toContain(textePageEnLigne(a, ADRESSE));
+    }
   });
 });

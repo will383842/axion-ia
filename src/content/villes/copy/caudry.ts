@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CAUDRY_COPY: VilleCopy = {
   pitchFr:
-    "Caudry (59), commune du Cambrésis dans le département du Nord en Hauts-de-France, mondialement connue comme capitale française de la dentelle haute couture (fournisseur des grandes maisons de luxe Dior, Chanel, Givenchy), conjugue savoir-faire textile d''excellence, industrie agroalimentaire et économie de bassin rural. Tissu de TPE/PME textile-dentelle, agroalimentaire, commerce, artisanat, services aux entreprises et industrie. Axion-IA y intervient pour tous types d''activités.",
+    "Caudry (59), commune du Cambrésis dans le département du Nord en Hauts-de-France, mondialement connue comme capitale française de la dentelle haute couture (fournisseur des grandes maisons de luxe Dior, Chanel, Givenchy), conjugue savoir-faire textile d''excellence, industrie agroalimentaire et économie de bassin rural. Tissu de TPE/PME textile-dentelle, agroalimentaire, commerce, artisanat, services aux entreprises et industrie. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Caudry (59), commune du Cambrésis dans le département du Nord en Hauts-de-France, mondialement connue comme capitale française de la dentelle haute couture (fournisseur des grandes maisons de luxe Dior, Chanel, Givenchy), conjugue savoir-faire textile d''excellence, industrie agroalimentaire et économie de bassin rural. Tissu de TPE/PME textile-dentelle, agroalimentaire, commerce, artisanat, services aux entreprises et industrie. Axion-IA y intervient pour tous types d''activités.",
+    "Caudry (59), commune du Cambrésis dans le département du Nord en Hauts-de-France, mondialement connue comme capitale française de la dentelle haute couture (fournisseur des grandes maisons de luxe Dior, Chanel, Givenchy), conjugue savoir-faire textile d''excellence, industrie agroalimentaire et économie de bassin rural. Tissu de TPE/PME textile-dentelle, agroalimentaire, commerce, artisanat, services aux entreprises et industrie. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Caudry (59). Nous accompagnons TPE et PME : dentelliers et façonniers textile, industriels agroalimentaires, commerçants, artisans et prestataires de services du Cambrésis et de l''arrondissement de Cambrai. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Caudry (59). Nous accompagnons TPE et PME : dentelliers et façonniers textile, industriels agroalimentaires, commerçants, artisans et prestataires de services du Cambrésis et de l''arrondissement de Cambrai. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Caudry (59). Nous accompagnons TPE et PME : dentelliers et façonniers textile, industriels agroalimentaires, commerçants, artisans et prestataires de services du Cambrésis et de l''arrondissement de Cambrai. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Caudry (59). Nous accompagnons TPE et PME : dentelliers et façonniers textile, industriels agroalimentaires, commerçants, artisans et prestataires de services du Cambrésis et de l''arrondissement de Cambrai. Audit sur place sur mesure.",
   seoHook: "bassin rural",
   ecosystemFr:
     "Caudry est une commune du Cambrésis située à l''est du département du Nord, célèbre comme capitale française de la dentelle haute couture (label Dentelle de Caudry®, fournisseur des maisons Dior, Chanel, Givenchy, Valentino). La ville conserve une dizaine de fabricants de dentelle leaders mondiaux, héritiers du XIXe siècle. L''économie locale repose également sur l''agroalimentaire (industrie laitière, biscuiterie), le commerce de proximité, l''artisanat BTP et les services aux entreprises du bassin cambrésien.",
@@ -48,8 +48,8 @@ export const CAUDRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Caudry et dans le Cambrésis ?",
-      a: "Oui, Axion-IA intervient à Caudry et sur tout le Cambrésis (Cambrai, Le Cateau-Cambrésis, Solesmes, Walincourt-Selvigny). Cambrai à 15 min, Lille à 1h, Paris à 50 min en TGV depuis Cambrai-TGV.",
+      q: "Axion-IA.com intervient-il à Caudry et dans le Cambrésis ?",
+      a: "Oui, Axion-IA.com intervient à Caudry et sur tout le Cambrésis (Cambrai, Le Cateau-Cambrésis, Solesmes, Walincourt-Selvigny).",
     },
     {
       q: "Quel est le tarif d''un audit IA à Caudry ?",

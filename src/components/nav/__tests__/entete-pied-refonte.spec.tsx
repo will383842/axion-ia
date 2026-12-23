@@ -144,7 +144,16 @@ describe("en-tête — les 4 onglets de la maquette", () => {
       a.getAttribute("href"),
     );
     expect(appels.length).toBeGreaterThanOrEqual(4);
-    for (const h of appels) expect(h).toMatch(/[?&]depuis=entete(-[a-z]+)?\b/);
+    // H10 : une seule adresse `/fr/appel` ; l'emplacement est dans la classe d'événement Plausible.
+    for (const h of appels) expect(h).toBe("/fr/appel");
+    const classes = [...analyser(enTete).querySelectorAll("a[href='/fr/appel']")].map(
+      (a) => a.getAttribute("class") ?? "",
+    );
+    for (const c of classes) {
+      expect(c).toMatch(
+        /plausible-event-name=Appel\+clic plausible-event-depuis=entete(-[a-z]+)?\b/,
+      );
+    }
     const contacts = [...analyser(enTete).querySelectorAll("a[href^='/fr/contact']")];
     for (const a of contacts)
       expect(a.getAttribute("href")).toBe("/fr/contact?depuis=entete-ecrire");
@@ -296,5 +305,16 @@ describe("pied de page — mentions de la maquette", () => {
 
   it("aucune date de mise à jour écrite en dur", () => {
     expect(textes(pied)).not.toMatch(/mise à jour le/i);
+  });
+
+  it("F0 : aucun titre rendu, et chaque liste est nommée par un intitulé visible", () => {
+    expect(pied).not.toMatch(/<h[1-6][\s>]|role="heading"/);
+    const doc = new DOMParser().parseFromString(pied, "text/html");
+    const listes = [...doc.querySelectorAll("ul[aria-labelledby]")];
+    expect(listes.length).toBeGreaterThanOrEqual(4);
+    for (const ul of listes) {
+      const cible = doc.getElementById(ul.getAttribute("aria-labelledby") ?? "");
+      expect(cible?.textContent?.trim()).toBeTruthy();
+    }
   });
 });

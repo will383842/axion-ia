@@ -48,3 +48,13 @@ src/server/partners/contrat/fixtures/signature-relecture.vecteurs.json
 extensions/enregistreur-meet/contrat.json
 extensions/enregistreur-meet/contrat.sha256
 docs/pdf-hors-ligne-certification
+
+# Copies verbatim du Studio (plan § 2.7) : ne pas reformater, l identique est le contrat
+src/server/epingles/mots-interdits-envoi.ts
+src/server/epingles/prix.ts
+
+# ── Épingles : copie figée de la liste des textes interdits du Studio ─────────
+# Doit rester identique OCTET POUR OCTET au fichier du dépôt Studio ; son
+# sha256 est vérifié par `tests/unit/epingles/textes-interdits.spec.ts`.
+# Un fichier dont le contenu exact est la preuve ne se formate pas.
+docs/epingles/contrat/textes-interdits.exemples.json

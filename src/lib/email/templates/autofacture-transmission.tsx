@@ -71,7 +71,7 @@ const COPY = {
       contestation
         ? `PDF joint — vous pouvez contester son contenu jusqu'au ${contestation}.`
         : "PDF joint — facture établie en votre nom sous mandat.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
     title: "Your fee invoice",
@@ -89,7 +89,7 @@ const COPY = {
       contestation
         ? `PDF attached — you may dispute its content until ${contestation}.`
         : "PDF attached — invoice issued in your name under mandate.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
   },
 } as const;
 

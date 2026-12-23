@@ -3,6 +3,7 @@
 // Server Component. Les pages routes résolvent les données + le JSON-LD et
 // délèguent le rendu ici (anti-duplication).
 
+import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/layout/Section";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
@@ -74,12 +75,17 @@ export function FacetReviewsPage({
             </li>
           ))}
         </ul>
+        <p className="mt-6">
+          <Link href="/avis/charte" className="text-primary font-medium underline">
+            Comment nous contrôlons les avis →
+          </Link>
+        </p>
       </Section>
 
       <CtaBlock
         title="Vous aussi,"
         titleEm="partagez votre avis"
-        description="Aidez d'autres dirigeants à se décider en partageant votre expérience avec Axion-IA."
+        description="Aidez d'autres dirigeants à se décider en partageant votre expérience avec Axion-IA.com."
         tone="mocha"
         cta={
           <Cta href="/avis/deposer" variant="primary">

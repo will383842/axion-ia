@@ -36,7 +36,6 @@ vi.mock("../../lib/config-reader", () => ({
 }));
 
 import { anthropicProvider } from "../anthropic";
-import { ProviderError } from "../IProvider";
 import { claudeSearch } from "@/server/clients/claude-search";
 
 async function* flux() {
@@ -76,6 +75,28 @@ describe("anthropicProvider.generate : température", () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty("temperature");
   });
 
+  it("chemin blog (écriture) : effort bas demandé pour que la réflexion ne mange pas max_tokens", async () => {
+    configModel = "claude-sonnet-5-5";
+    await anthropicProvider.generate({ ...(req as object), blogClaudeRole: "ecriture" } as never);
+    expect(create.mock.calls[0]![0]).toHaveProperty("output_config", { effort: "low" });
+  });
+
+  it("hors chemin blog : aucun output_config ajouté", async () => {
+    configModel = "claude-sonnet-5-5";
+    await anthropicProvider.generate(req);
+    expect(create.mock.calls[0]![0]).not.toHaveProperty("output_config");
+  });
+
+  it.each(["claude-haiku-5-5", "claude-haiku-5-5-20261115"])(
+    "%s : temperature NON envoyée (400 sinon)",
+    async (m) => {
+      configModel = m;
+      await anthropicProvider.generate(req);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(create.mock.calls[0]![0]).not.toHaveProperty("temperature");
+    },
+  );
+
   it("claude-sonnet-4-6 : temperature toujours envoyée", async () => {
     configModel = "claude-sonnet-4-6";
     await anthropicProvider.generate(req);
@@ -83,17 +104,15 @@ describe("anthropicProvider.generate : température", () => {
   });
 });
 
-describe("anthropicProvider.generate : Haiku 5.5 sans prix", () => {
+describe("anthropicProvider.generate : Haiku 5.5 a un prix", () => {
   it.each(["claude-haiku-5-5", "claude-haiku-5-5-20261115"])(
-    "%s : ProviderError non retryable AVANT plafond de coût et appel réseau",
+    "%s : n'est plus refusé pour « prix inconnu » (plafond vérifié, appel émis)",
     async (m) => {
       configModel = m;
       const err = await anthropicProvider.generate(req).catch((e: unknown) => e);
-      expect(err).toBeInstanceOf(ProviderError);
-      expect((err as ProviderError).retryable).toBe(false);
-      expect((err as ProviderError).message).toMatch(/prix inconnu/i);
-      expect(assertCostCapAvailable).not.toHaveBeenCalled();
-      expect(create).not.toHaveBeenCalled();
+      expect(String((err as Error | undefined)?.message ?? "")).not.toMatch(/prix inconnu/i);
+      expect(assertCostCapAvailable).toHaveBeenCalled();
+      expect(create).toHaveBeenCalled();
     },
   );
 });

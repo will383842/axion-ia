@@ -86,7 +86,7 @@ export const PRESTATIONS_NAV: readonly EntreePrestation[] = [
 ];
 
 /**
- * La page qui explique l'obligation de formation à l'IA (AI Act, art. 4).
+ * La page qui explique ce que l'article 4 de l'AI Act demande sur la maîtrise de l'IA.
  *
  * Elle vit aujourd'hui dans la FAQ (`/faq/[slug]`, entrée `ai-act-2026` de
  * `src/content/transversal.ts`). Le jour où la page dédiée annoncée par Williams

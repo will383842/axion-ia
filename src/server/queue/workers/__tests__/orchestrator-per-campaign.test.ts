@@ -22,6 +22,9 @@ const contentGenJobAggregateMock = vi.fn();
 const cityGenerationOrderFindManyMock = vi.fn();
 const readConfigMock = vi.fn();
 const captureWorkerErrorMock = vi.fn();
+const countConsumedTodayMock = vi.fn();
+// Minuit de Paris (hiver) : distinct de minuit UTC, pour prouver que le jour de Paris est utilisé.
+const DEBUT_JOUR_PARIS = new Date("2026-12-17T23:00:00.000Z");
 const alertCampaignDoneMock = vi.fn();
 
 const capturedProcessor: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
@@ -63,12 +66,20 @@ vi.mock("@/server/content-gen/scheduler/anti-burst", async () => {
   };
 });
 
+// Le jour du plan est celui de Paris (`plan-365/jour`) : figé lui aussi à 15 min après minuit.
+vi.mock("@/server/content-gen/plan-365/jour", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/content-gen/plan-365/jour")>()),
+  msDepuisDebutJourParis: vi.fn(() => 900_000),
+  debutJourParis: vi.fn(() => DEBUT_JOUR_PARIS),
+}));
+
 // Reprise du retard (2026-08-15) — hors sujet ici : neutralisée.
 vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal) => ({
   // La clause de comptage `requeuedTodayWhere` est PURE : on garde la vraie,
   // sinon le mock ferait passer l'orchestrateur sur une fonction absente
   // (fantôme du 2026-09-02).
   ...(await importOriginal<typeof import("@/server/content-gen/recovery/backlog-recovery")>()),
+  countConsumedToday: (debut: Date) => countConsumedTodayMock(debut),
   DEFAULT_RECOVERY_SETTINGS: {
     enabled: false,
     maxPerTick: 0,
@@ -189,6 +200,7 @@ function makeCampaign(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  countConsumedTodayMock.mockResolvedValue({ createdToday: 0, requeuedToday: 0, consumedToday: 0 });
   process.env.REDIS_URL = "redis://test.invalid:6379";
   readConfigMock.mockImplementation(async (key: string) => {
     if (key === "kill_switch") return { active: false };
@@ -197,6 +209,9 @@ beforeEach(() => {
     // fichier testent le RYTHME propre à la campagne. Le plafond global a son
     // propre scénario (P0ter), où il est ramené à sa valeur réelle.
     if (key === "daily_generation_cap") return { maxPerDay: 100_000 };
+    // C2 : relecture obligatoire plafonne la génération à 3/jour ; ces scénarios testent le
+    // rythme de la campagne, donc on lève le plafond C2 (retour arrière explicite).
+    if (key === "policies") return { publicationSansRelectureAutorisee: true };
     return {};
   });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
@@ -241,6 +256,25 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     expect(contentGenJobCreateMock).not.toHaveBeenCalled();
   });
 
+  it("le jour compté est celui de Paris : plafond global ET compte de la campagne", async () => {
+    const campaign = makeCampaign({
+      dailyArticles: 96,
+      villeScopeMode: "custom_subset",
+      customVilleSlugs: ["paris"],
+    });
+    campaignFindManyMock.mockResolvedValue([campaign]);
+
+    const fn = getProcessor();
+    await fn(MOCK_JOB);
+
+    expect(countConsumedTodayMock).toHaveBeenCalledWith(DEBUT_JOUR_PARIS);
+    const debuts = contentGenJobCountMock.mock.calls
+      .map((c) => (c[0] as { where?: { createdAt?: { gte?: Date } } }).where?.createdAt?.gte)
+      .filter((d): d is Date => d instanceof Date);
+    expect(debuts.length).toBeGreaterThan(0);
+    expect(debuts.every((d) => d.getTime() === DEBUT_JOUR_PARIS.getTime())).toBe(true);
+  });
+
   it("P0bis: en avance sur la courbe du jour → rien enfilé ce tick", async () => {
     const campaign = makeCampaign({
       dailyArticles: 96,
@@ -271,6 +305,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "kill_switch") return { active: false };
       if (key === "batches") return { workersConcurrency: 3 };
       if (key === "daily_generation_cap") return { maxPerDay: 20 };
+      if (key === "policies") return { publicationSansRelectureAutorisee: true };
       return {};
     });
     // 20 jobs déjà consommés aujourd'hui = le plafond global entier. Le rythme
@@ -370,7 +405,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
   });
 
-  it("P5: villeScopeMode=global_queue sans anchors → query CityGenerationOrder", async () => {
+  it("P5: villeScopeMode=global_queue sans anchors → aucune ville (plus de top-200 automatique)", async () => {
     const campaign = makeCampaign({
       villeScopeMode: "global_queue",
       customVilleSlugs: [],
@@ -387,9 +422,32 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
 
-    expect(cityGenerationOrderFindManyMock).toHaveBeenCalled();
+    expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
-    expect(["marseille", "toulouse"]).toContain(createArg?.data?.anchorVilleSlug);
+    expect(createArg?.data?.anchorVilleSlug ?? null).toBeNull();
+  });
+
+  it("national sans ancres → aucune ville, article national", async () => {
+    const campaign = makeCampaign({
+      villeScopeMode: "global_queue",
+      customVilleSlugs: [],
+      anchorVilleSlugs: [],
+      scope: "national",
+      dailyArticles: 96,
+    });
+    campaignFindManyMock.mockResolvedValue([campaign]);
+    cityGenerationOrderFindManyMock.mockResolvedValue([
+      { villeSlug: "marseille" },
+      { villeSlug: "toulouse" },
+    ]);
+
+    const fn = getProcessor();
+    await fn(MOCK_JOB);
+
+    expect(cityGenerationOrderFindManyMock).not.toHaveBeenCalled();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
+    expect(createArg?.data?.anchorVilleSlug ?? null).toBeNull();
   });
 });

@@ -52,6 +52,13 @@ const EXEMPTIONS: ReadonlyArray<{ readonly fichier: string; readonly motif: stri
       "les lignes anciennes) pour retrouver l'accusé de réception d'une demande ; l'adresse n'est ni " +
       "affichée ni journalisée, une adresse illisible ne cherche que le lien exact ; aucune parole",
   },
+  {
+    fichier: "src/features/dossier-client/fil-des-echanges.ts",
+    motif:
+      "lit l'adresse du destinataire d'un e-mail (colonne de FORMULAIRE chiffrée par encryptPii, clair possible " +
+      "sur les lignes anciennes) pour l'afficher aux seuls administrateurs (décision de Will du 30/11) ; " +
+      "aucune parole, adresse illisible = absente",
+  },
 ];
 
 /** Les modules qui lisent le dossier client hors du circuit. */

@@ -1,10 +1,11 @@
-// La liste « Apporteurs » (2026-10-07, demande de Will) :
-//   · la colonne « Réponse » devient « Étape » — pour CE périmètre seulement ;
-//   · un filtre « En cours » (par défaut) / « Archivés » / « Tous » ;
+// La liste « Candidats apporteurs » (état du 2026-12-08), ce que ce fichier garde :
+//   · les autres listes (Messages, Clients, Presse…) gardent leurs onglets Actifs /
+//     Archivés / Corbeille, et SubmissionsV2 ne porte plus la branche des apporteurs ;
+//   · la colonne « Étape » se dit en un mot, la lecture des dossiers reste accessoire ;
 //   · « Archiver » / « Désarchiver » sur la ligne ET sur la fiche ;
 //   · l'archivage automatique tourne dans un passage existant, et un rattrapage
 //     se lance à la main.
-// Les autres listes (Messages, Clients, Presse…) ne changent pas.
+// (L'ancien en-tête décrivait la liste du 2026-10-07 : filtre « En cours », colonne « Réponse ».)
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,66 +14,63 @@ import { describe, expect, it } from "vitest";
 import { ongletsListe } from "@/features/admin-submissions/onglets-liste";
 
 const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-const LISTE = "src/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionsV2.tsx";
+const DOSSIER = "src/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/";
+const LISTE = DOSSIER + "ListeCandidatsApporteurs.tsx";
+const LIGNE = DOSSIER + "LigneCandidat.tsx";
 
-describe("les onglets", () => {
-  const base = "/fr/admin/contacts/commercial";
+describe("les onglets des autres listes", () => {
+  const base = "/fr/admin/contacts/messages";
 
-  it("apporteurs : En cours (par défaut) / Archivés / Tous / Corbeille", () => {
-    const o = ongletsListe({ perimetre: "apporteurs", base, searchParams: {} });
-    expect(o.options.map((x) => x.label)).toEqual(["En cours", "Archivés", "Tous", "Corbeille"]);
+  it("Actifs / Archivés / Corbeille, et rien d'autre : la liste des apporteurs a son écran", () => {
+    const o = ongletsListe({ base, searchParams: {} });
+    expect(o.options.map((x) => x.label)).toEqual(["Actifs", "Archivés", "Corbeille"]);
     expect(o.current).toBe("active");
     expect(o.options.find((x) => x.value === "active")!.href).toBe(base);
   });
 
-  it("apporteurs : « Tous » montre les archivés AVEC les autres", () => {
-    const o = ongletsListe({ perimetre: "apporteurs", base, searchParams: {} });
-    expect(o.options.find((x) => x.value === "all")!.href).toBe(`${base}?includeArchived=true`);
-    expect(
-      ongletsListe({ perimetre: "apporteurs", base, searchParams: { includeArchived: "true" } })
-        .current,
-    ).toBe("all");
-    expect(
-      ongletsListe({
-        perimetre: "apporteurs",
-        base,
-        searchParams: { includeArchived: "true", status: "archived" },
-      }).current,
-    ).toBe("archived");
-    expect(
-      ongletsListe({ perimetre: "apporteurs", base, searchParams: { deleted: "true" } }).current,
-    ).toBe("trash");
-  });
-
-  it("les autres listes gardent Actifs / Archivés / Corbeille", () => {
-    const o = ongletsListe({ base: "/fr/admin/contacts/messages", searchParams: {} });
-    expect(o.options.map((x) => x.label)).toEqual(["Actifs", "Archivés", "Corbeille"]);
+  it("l'onglet courant se lit dans l'adresse", () => {
     expect(ongletsListe({ base, searchParams: { includeArchived: "true" } }).current).toBe(
       "active",
     );
+    expect(
+      ongletsListe({ base, searchParams: { includeArchived: "true", status: "archived" } }).current,
+    ).toBe("archived");
+    expect(ongletsListe({ base, searchParams: { deleted: "true" } }).current).toBe("trash");
+  });
+
+  it("SubmissionsV2 ne porte plus la branche des apporteurs", () => {
+    const v2 = lire("src/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionsV2.tsx");
+    expect(v2).not.toContain("listApporteursParEtapeAction");
+    expect(v2).not.toContain("peutEnvoyerContrat");
+    expect(v2).not.toContain("BoutonContratLigne");
   });
 });
 
 describe("la colonne", () => {
-  const src = lire(LISTE);
+  const liste = lire(LISTE);
+  const ligne = lire(LIGNE);
 
-  it("« Étape » pour les apporteurs, « Réponse » partout ailleurs", () => {
-    expect(src).toMatch(/perimetre === "apporteurs" \? "Étape" : "Réponse"/);
+  it("« Étape » est la colonne de la liste des apporteurs, et la liste se lit par onglet", () => {
+    expect(liste).toContain('header: "Étape"');
+    expect(liste).toContain("listCandidatsParOngletAction(");
   });
 
-  it("l'étape se lit par le module dédié, et se clique", () => {
-    expect(src).toContain("etapeDuSuivi(");
-    expect(src).toContain("libelleEtapeSuivi(");
-    expect(src).toContain("lienEtapeSuivi(");
+  it("l'étape se dit en un mot, par le module dédié", () => {
+    expect(ligne).toContain("etapeEnUnMot(");
+    expect(ligne).toContain("dateUtile(");
+    expect(ligne).toContain("prochaineAction(");
   });
 
-  it("sous « Candidat », la raison du lien non parti s'affiche en petit", () => {
-    expect(src).toContain("precisionEtapeSuivi(etape)");
-    expect(src).toMatch(/lireMotifsSansLien\([\s\S]{0,200}\}\s*catch \(err\)/);
+  it("sous « Nouveau », la raison du lien non parti s'affiche en infobulle", () => {
+    expect(ligne).toContain("precisionEtapeSuivi(d.etape)");
+    const lecture = lire("src/features/commercial-application/liste-apporteurs-par-etape.ts");
+    expect(lecture).toMatch(/lireMotifsSansLien\([\s\S]{0,200}\}\s*catch \(err\)/);
   });
 
-  it("la lecture des dossiers est accessoire : la liste ne tombe pas pour elle", () => {
-    expect(src).toMatch(/lireDossiersApporteurListe\([\s\S]{0,200}\}\s*catch \(err\)/);
+  it("la lecture des dossiers est accessoire : la liste ne tombe pas pour elle, et le dit", () => {
+    const lecture = lire("src/features/commercial-application/liste-apporteurs-par-etape.ts");
+    expect(lecture).toMatch(/lireDossiersApporteurListe\([\s\S]{0,200}\}\s*catch \(err\)/);
+    expect(lecture).toContain("compteursIncomplets");
   });
 });
 
@@ -85,10 +83,8 @@ describe("les gestes", () => {
     expect(f).toContain("Désarchiver");
   });
 
-  it("la ligne porte toujours « Archiver » / « Désarchiver »", () => {
-    const l = lire(
-      "src/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionRowActions.tsx",
-    );
+  it("la ligne porte « Archiver » / « Désarchiver » dans son menu ⋯", () => {
+    const l = lire(DOSSIER + "MenuLigneCandidat.tsx");
     expect(l).toContain("archiveSubmissionAction(id)");
     expect(l).toContain("unarchiveSubmissionAction(id)");
   });
@@ -114,7 +110,7 @@ describe("l'archivage automatique et le rattrapage", () => {
   it("le préfixe des rappels du dossier est celui du passage quotidien", async () => {
     const { PREFIXE_RAPPEL_DOSSIER } =
       await import("@/lib/commercial-application/etape-suivi-apporteur");
-    const q = lire("src/features/apporteurs-reseau/passage-quotidien.ts");
+    const q = lire("src/features/apporteurs-reseau/expiration-lien.ts");
     expect(q).toContain(`PREFIXE_JOB_RAPPEL_DOSSIER = "${PREFIXE_RAPPEL_DOSSIER}"`);
   });
 });

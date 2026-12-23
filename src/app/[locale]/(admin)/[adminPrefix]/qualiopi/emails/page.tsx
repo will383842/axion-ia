@@ -99,7 +99,7 @@ export default async function EmailsAValiderPage({
 
   const [enAttente, traitesRecents, reglages, clients] = await Promise.all([
     prisma.emailOutbox.findMany({
-      where: { statut: "a_valider" },
+      where: { statut: "a_valider", effaceLe: null },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
@@ -116,7 +116,7 @@ export default async function EmailsAValiderPage({
       },
     }),
     prisma.emailOutbox.findMany({
-      where: { statut: { in: ["envoye", "refuse"] } },
+      where: { statut: { in: ["envoye", "refuse"] }, effaceLe: null },
       orderBy: { updatedAt: "desc" },
       take: 10,
       select: {

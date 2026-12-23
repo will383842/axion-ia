@@ -33,7 +33,7 @@ export const VSL_PATH = VSL_PAGE_PATH;
 export const VSL_META = {
   title: "Apporteur d'affaires IA : présentez, nous faisons le reste",
   description:
-    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA. Nous nous occupons de la vente, de la facturation et de la formation.",
+    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA.com. Nous nous occupons de la vente, de la facturation et de la formation.",
 } as const;
 
 export const VSL_HERO = {
@@ -41,7 +41,7 @@ export const VSL_HERO = {
   h1: "Vous connaissez des dirigeants de PME ?",
   h1Em: "Présentez-les. Nous nous occupons du reste.",
   sousTitre:
-    "Axion-IA forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
+    "Axion-IA.com forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
   // 2026-10-10 (décision de Will) : la cible apporte DÉJÀ des affaires, elle ne
   // « candidate » pas. Jamais « candidature », « inscription » dans le tunnel vidéo.
   cta: "Devenir apporteur",
@@ -53,7 +53,7 @@ export const VSL_HERO = {
 } as const;
 
 /**
- * Le film. Les fichiers sont posés par Will dans `public/videos/` ; le bloc
+ * Le film. Les fichiers sont posés par le fondateur dans `public/videos/` ; le bloc
  * n'apparaît QUE si le MP4 ET l'affiche existent (`videoDisponible`), donc la
  * page est livrable sans film. Les sous-titres (`.vtt`) et la transcription
  * sont facultatifs : la transcription est lue dans le `.vtt` quand il existe.
@@ -62,6 +62,11 @@ export const VSL_HERO = {
  * vidéo externe serait bloquée sans message (voir `content/lp/diagnostic.ts`).
  * 🔴 Nom de fichier VERSIONNÉ (`-v1`) : l'en-tête de cache de `/videos/*` est
  * long (un an, immuable) ; un film refait prend un nouveau nom.
+ * 🔴 Ce cache long ne vaut QUE pour un fichier posé à la racine de `/videos/` (un seul
+ * niveau) et portant l'une de ces extensions : mp4, webm, vtt, avif, webp, jpg, jpeg, png
+ * (`next.config.ts`, verrouillé par `tests/unit/ci/cache-public-fichiers-seulement.spec.ts`).
+ * 🔴 Une adresse demandée AVANT le dépôt du film répond 404, et ce 404 reste en cache un an
+ * (même règle) : demander une purge Cloudflare de l'adresse juste après le dépôt.
  */
 export const VSL_VIDEO_FICHIERS = {
   src: "/videos/vsl-apporteur-v1.mp4",
@@ -138,7 +143,7 @@ export const VSL_PAS_POUR_QUI =
 export const VSL_ETAPES: readonly { readonly titre: string; readonly texte: string }[] = [
   {
     titre: "Vous présentez",
-    texte: "Vous mettez en relation Axion-IA et un dirigeant que vous connaissez.",
+    texte: "Vous mettez en relation Axion-IA.com et un dirigeant que vous connaissez.",
   },
   {
     titre: "Nous nous occupons du reste",
@@ -206,7 +211,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       id: "statut",
       question: "Faut-il un statut ?",
       answer:
-        "Oui : vous intervenez comme indépendant (micro-entreprise ou société). Vous n'êtes pas salarié d'Axion-IA.",
+        "Oui : vous intervenez comme indépendant (micro-entreprise ou société). Vous n'êtes pas salarié d'Axion-IA.com.",
     },
     {
       id: "gains",
@@ -214,8 +219,8 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       // R7 (08/11/2026) — `null` : aucun chiffre au public (`commission-publique.ts`).
       answer:
         commissionParJournee === null
-          ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent : nous ne garantissons aucun gain."
-          : `À titre indicatif, ${commissionParJournee}\u00a0HT par journée de formation facturée et encaissée, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent : nous ne garantissons aucun gain.`,
+          ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent."
+          : `À titre indicatif, ${commissionParJournee}\u00a0HT par journée de formation facturée et encaissée, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
     },
     {
       id: "negocier",

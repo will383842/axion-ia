@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOURNUS_COPY: VilleCopy = {
   pitchFr:
-    "Tournus (71), cité romane en bord de Saône, est un pôle gastronomique et touristique de la Saône-et-Loire. Tissu de TPE/PME restauration, hôtellerie, viticulture, commerce de proximité et artisanat. Axion-IA accompagne tout le tissu professionnel local.",
+    "Tournus (71), cité romane en bord de Saône, est un pôle gastronomique et touristique de la Saône-et-Loire. Tissu de TPE/PME restauration, hôtellerie, viticulture, commerce de proximité et artisanat. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Tournus (71), cité romane en bord de Saône, est un pôle gastronomique et touristique de la Saône-et-Loire. Tissu de TPE/PME restauration, hôtellerie, viticulture, commerce de proximité et artisanat. Axion-IA accompagne tout le tissu professionnel local.",
+    "Tournus (71), cité romane en bord de Saône, est un pôle gastronomique et touristique de la Saône-et-Loire. Tissu de TPE/PME restauration, hôtellerie, viticulture, commerce de proximité et artisanat. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournus (71). Nous accompagnons TPE et PME : restaurateurs, hôteliers, viticulteurs, commerçants de centre-ville et artisans du bord de Saône en Saône-et-Loire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournus (71). Nous accompagnons TPE et PME : restaurateurs, hôteliers, viticulteurs, commerçants de centre-ville et artisans du bord de Saône en Saône-et-Loire. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournus (71). Nous accompagnons TPE et PME : restaurateurs, hôteliers, viticulteurs, commerçants de centre-ville et artisans du bord de Saône en Saône-et-Loire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tournus (71). Nous accompagnons TPE et PME : restaurateurs, hôteliers, viticulteurs, commerçants de centre-ville et artisans du bord de Saône en Saône-et-Loire. Audit sur place sur mesure.",
   seoHook: "TPE & PME Saône-et-Loire",
   ecosystemFr:
     "Tournus est une cité romane en bord de Saône, célèbre pour son abbaye Saint-Philibert, joyau de l'art roman. La ville est un pôle gastronomique reconnu (restaurants étoilés, producteurs locaux). L'économie repose sur la restauration, l'hôtellerie, la viticulture bourguignonne, le commerce de centre-ville et les services. Proximité de Chalon-sur-Saône (30 min) et Mâcon (25 min).",
@@ -48,8 +48,8 @@ export const TOURNUS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tournus et en bord de Saône ?",
-      a: "Oui, Axion-IA intervient à Tournus et sur tout le couloir de la Saône en Saône-et-Loire (Chalon-sur-Saône, Mâcon, Sennecey-le-Grand). Gare TGV Mâcon-Loché à 30 min, Paris à 1h40 en TGV.",
+      q: "Axion-IA.com intervient-il à Tournus et en bord de Saône ?",
+      a: "Oui, Axion-IA.com intervient à Tournus et sur tout le couloir de la Saône en Saône-et-Loire (Chalon-sur-Saône, Mâcon, Sennecey-le-Grand).",
     },
     {
       q: "Combien coûte un audit IA à Tournus  ?",

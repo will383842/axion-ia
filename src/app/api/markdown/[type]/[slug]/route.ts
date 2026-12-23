@@ -37,11 +37,14 @@
  * Sitemap : non listé (sert d'alternate format, pas de URL canonique).
  */
 
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
 interface RouteParams {
@@ -71,6 +74,8 @@ interface MarkdownContent {
   readonly body: string;
   readonly updatedAt: Date;
   readonly canonicalSegment: string;
+  /** H3 : la page HTML est indexable. Sinon aucune version Markdown (404), jamais un 200. */
+  readonly indexable: boolean;
 }
 
 /**
@@ -117,6 +122,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: type,
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
@@ -139,6 +145,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: "guides",
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
@@ -172,6 +179,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body,
       updatedAt: new Date(cs.datePublished ?? SITE_EDITORIAL_DATE),
       canonicalSegment: "cas-concrets",
+      indexable: true,
     };
   }
 
@@ -196,13 +204,14 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       // publique déclare dans son JSON-LD `Article`.
       updatedAt: new Date(SITE_EDITORIAL_DATE),
       canonicalSegment: "centre-aide",
+      indexable: true,
     };
   }
 
   if (type === "glossaire") {
     // GEO-038 — même source que `/glossaire/[slug]` : le SSOT fichier
     // `glossary-extension` (aucun appel DB, donc insensible au stub de build).
-    const { getGlossaryTermBySlug, GLOSSARY_UPDATED_ISO } =
+    const { getGlossaryTermBySlug, GLOSSARY_UPDATED_ISO, isGlossaryTermIndexable } =
       await import("@/content/glossary-extension");
     const term = getGlossaryTermBySlug(slug);
     if (!term) return null;
@@ -225,6 +234,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
         .join("\n"),
       updatedAt: new Date(GLOSSARY_UPDATED_ISO),
       canonicalSegment: "glossaire",
+      indexable: isGlossaryTermIndexable(slug),
     };
   }
 
@@ -233,8 +243,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // `/connaissances/[slug]` (triple filtre public : publiée, audience et
     // confidentialité publiques, embargo respecté). Un brouillon ou une fiche
     // interne répond donc 404, jamais du Markdown. Aucun accès base au build :
-    // la route est dynamique (lecture à la requête) et le lecteur est fail-soft
-    // (stub.invalid → null → 404).
+    // la route est dynamique (lecture à la requête). Stub de build → vide → 404 ;
+    // panne de base → le lecteur lève → `catch` ci-dessous → 503.
     const { fetchPublicKbBySlug } = await import("@/lib/knowledge/public-fetch");
     const { sanitizeTiptapHtml } = await import("@/lib/knowledge/tiptap-sanitize");
     const entry = await fetchPublicKbBySlug(slug);
@@ -245,6 +255,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: sanitizeTiptapHtml(entry.body),
       updatedAt: entry.updatedAt,
       canonicalSegment: "connaissances",
+      indexable: true,
     };
   }
 
@@ -260,9 +271,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // On lit désormais la MÊME source que la page. La table Prisma reste
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
-    const { listFaqs } = await import("@/lib/knowledge/readers");
-    const faqs = await listFaqs();
-    const entry = faqs.find((f) => f.slug === slug);
+    const { getFaqBySlug, isFaqItemIndexable } = await import("@/lib/knowledge/readers");
+    const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
     const dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
@@ -272,6 +282,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: entry.answerFr,
       updatedAt: dbRow?.updatedAt ?? new Date(entry.reviewedAt ?? FAQ_MARKDOWN_FALLBACK_DATE),
       canonicalSegment: "faq",
+      indexable: isFaqItemIndexable(entry),
     };
   }
 
@@ -293,7 +304,8 @@ function buildMarkdown(content: MarkdownContent, slug: string, type: string): st
   // consommateurs LLM de cette API. On résout ici, seul point de passage commun
   // aux 5 types (blog / actualites / guides / kb / faq), plutôt qu'en base — les
   // prix restent ainsi dynamiques (cf. `shared/faq-items.ts` pour le même motif).
-  const render = (s: string) => collapsePriceProseDuplicates(resolvePriceTokens(s, "fr"));
+  const render = (s: string) =>
+    sansDocumentsInternes(collapsePriceProseDuplicates(resolvePriceTokens(s, "fr")));
   const bodyMd = htmlToMarkdownLite(render(content.body));
   const canonicalUrl = `${SITE_URL}/fr/${content.canonicalSegment}/${slug}`;
   const lastMod = content.updatedAt.toISOString();
@@ -312,7 +324,7 @@ Provider: Axion-IA (France, EU)
 `;
 }
 
-export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response> {
+export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response> {
   const { type, slug } = await ctx.params;
 
   if (!ALLOWED_TYPES.has(type)) {
@@ -326,14 +338,19 @@ export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response
     // Audit Qualiopi du 16/10/2026 — même réécriture que les pages publiques
     // (articles et FAQ EN BASE), selon l'interrupteur : cf. `affirmations-en-base.ts`.
     const content = neutraliserSelonInterrupteur(await loadContent(type, slug));
-    if (!content) {
+    // H3 : une page noindex n'a pas de version Markdown (404, pas de 200 même noindex).
+    if (!content || !content.indexable) {
       return new Response(`Not found: /${type}/${slug}`, {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
     }
     const body = buildMarkdown(content, slug, type);
-    return new Response(body, {
+    // H6 : ETag (empreinte du corps servi) → 304 pour Googlebot et pour la revalidation de
+    // Cloudflare. Last-Modified est publié mais NON honoré seul : `updatedAt` retombe parfois sur
+    // une date éditoriale de repli, et le corps dépend de prix résolus à la volée.
+    return reponseConditionnelle(req, body, {
+      modifieeLe: content.updatedAt,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Cache-Control":
@@ -352,7 +369,11 @@ export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response
     console.error("[markdown-route]", err);
     return new Response("Markdown service temporarily unavailable", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "120",
+      },
     });
   }
 }

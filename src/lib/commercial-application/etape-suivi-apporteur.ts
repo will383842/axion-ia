@@ -10,11 +10,11 @@
 //
 // L'étape suit le parcours, et rien d'autre :
 //
-//   Candidat → Lien envoyé → Échange réservé → Échange fait → Retenu →
+//   Candidat → Lien envoyé le JJ/MM → Échange réservé → Échange fait → Retenu →
 //   Contrat envoyé le JJ/MM → Dossier signé (à vérifier) →
 //   Contrat contresigné le JJ/MM ; ou Non retenu / Absent.
 //
-// « Lien envoyé » : le lien de réservation de l'échange est parti, la personne
+// « Lien envoyé le JJ/MM » (mot de Will, 2026-10-07 ; ex-« Invité ») : le lien de réservation de l'échange est parti, la personne
 // n'a pas encore réservé. Tout le monde ne le reçoit pas : qui ne l'a jamais
 // reçu reste « Candidat », et la RAISON s'affiche en petit dessous quand une
 // donnée existante la dit (dossier à compléter, opposition, refus de l'envoi
@@ -59,7 +59,7 @@ const LIBELLE_MOTIF: Readonly<Record<MotifSansLien, string>> = {
   "adresse-annonce-tiers": "adresse relevée sur l'annonce d'un tiers",
   "accord-manquant": "accord de contact manquant",
   "envoi-non-abouti": "envoi automatique non abouti",
-  "dossier-a-completer": "dossier à compléter",
+  "dossier-a-completer": "formulaire incomplet",
 };
 
 /** Les issues de l'envoi automatique qui disent POURQUOI rien n'est parti. */
@@ -103,6 +103,20 @@ export function libelleMotifSansLien(m: MotifSansLien): string {
   return LIBELLE_MOTIF[m];
 }
 
+/**
+ * La date de la demande de contrat (`details.contratDemande.le`, ISO) ou `null`. Lecture DÉFENSIVE : le
+ * JSON vient de la base. Écrite par le clic du bouton de l'e-mail « après l'échange »
+ * (`features/commercial-application/demande-contrat.ts`).
+ */
+export function contratDemandeLeDe(details: unknown): Date | null {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return null;
+  const d = (details as Record<string, unknown>)["contratDemande"];
+  const le = d && typeof d === "object" ? (d as { le?: unknown }).le : undefined;
+  if (typeof le !== "string") return null;
+  const date = new Date(le);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** Le statut du dossier du réseau — miroir de l'énumération `ApporteurReseauStatut`. */
 export type StatutDossierApporteur =
   "dossier_en_cours" | "a_verifier" | "a_completer" | "signe" | "refuse" | "resilie";
@@ -117,6 +131,10 @@ export interface DossierApporteurResume {
    * qui le porte, ou le lien envoyé seul. Rappels automatiques exclus.
    */
   readonly contratEnvoyeLe: Date | null;
+  /** Le dossier est classé (« retiré du réseau », non signé) : le lien ne fonctionne plus. */
+  readonly classe?: boolean;
+  /** Date de signature par l'apporteur ; renseignée = plus rien à relancer. */
+  readonly signeParApporteurAt?: Date | null;
 }
 
 export interface DonneesEtapeSuivi {
@@ -124,6 +142,12 @@ export interface DonneesEtapeSuivi {
   readonly dossier?: DossierApporteurResume | null;
   /** La fiche est classée « sans suite » (`details.sansSuiteAt`). */
   readonly sansSuite?: boolean;
+  /**
+   * Le candidat a cliqué « Je souhaite devenir apporteur d'affaires – recevoir mon contrat » dans
+   * l'e-mail « après notre échange » (`details.contratDemande.le`, toutes les lignes de la personne :
+   * la plus récente). Aucun contrat n'est parti : Williams doit l'envoyer.
+   */
+  readonly contratDemandeLe?: Date | null;
   /** Pourquoi le lien n'est pas parti, s'il n'est pas parti (`motifSansLien`). */
   readonly motifSansLien?: MotifSansLien | null;
 }
@@ -134,9 +158,22 @@ export type EtapeSuivi =
   | { readonly type: "echange-reserve"; readonly le: Date | null }
   | { readonly type: "echange-fait"; readonly aRevoir: boolean }
   | { readonly type: "absent" }
+  /** L'échange a été noté « Reporté » : il reste à reprogrammer. */
+  | { readonly type: "echange-reporte" }
+  /** Dossier du réseau ouvert, aucun envoi du contrat journalisé. */
   | { readonly type: "retenu" }
+  /** Décision « Retenu » notée, mais AUCUN dossier ouvert : le contrat n'est pas parti. */
+  | { readonly type: "retenu-sans-contrat" }
+  /**
+   * Le candidat a DEMANDÉ son contrat (bouton de l'e-mail « après l'échange ») : aucun dossier n'est
+   * ouvert, le contrat n'est pas parti. L'emporte sur toute décision et sur « sans suite », jamais
+   * sur un dossier ouvert (le contrat est alors déjà en route).
+   */
+  | { readonly type: "contrat-demande"; readonly le: Date }
   | { readonly type: "contrat-envoye"; readonly le: Date }
   | { readonly type: "dossier-a-completer" }
+  /** Dossier non signé CLASSÉ (lien coupé, rien effacé) : n'est plus « Contrat envoyé ». */
+  | { readonly type: "dossier-classe" }
   | { readonly type: "dossier-signe" }
   | { readonly type: "contrat-contresigne"; readonly le: Date | null }
   | { readonly type: "non-retenu" }
@@ -152,6 +189,12 @@ export type EtapeSuivi =
 export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi {
   const dossier = d.dossier ?? null;
   if (dossier) {
+    if (
+      dossier.classe &&
+      (dossier.statut === "dossier_en_cours" || dossier.statut === "a_completer")
+    ) {
+      return { type: "dossier-classe" };
+    }
     switch (dossier.statut) {
       case "signe":
         return { type: "contrat-contresigne", le: dossier.signeParSocieteAt };
@@ -164,18 +207,25 @@ export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi
       case "a_completer":
         return { type: "dossier-a-completer" };
       case "dossier_en_cours":
+        if (dossier.signeParApporteurAt) return { type: "dossier-signe" };
         return dossier.contratEnvoyeLe
           ? { type: "contrat-envoye", le: dossier.contratEnvoyeLe }
           : { type: "retenu" };
     }
   }
 
+  // Le candidat attend son contrat : devant toute décision et « sans suite » (il vient de se manifester).
+  if (d.contratDemandeLe) return { type: "contrat-demande", le: d.contratDemandeLe };
+
   const s = d.suivi ?? null;
   const decision = s?.decision ?? null;
   if (decision?.type === "non-retenu") return { type: "non-retenu" };
-  if (decision?.type === "retenu") return { type: "retenu" };
+  // Décision « Retenu » sans dossier : rien n'est parti (cas « Enregistrer sans
+  // envoyer d'e-mail »). Distinct de « dossier ouvert sans envoi journalisé ».
+  if (decision?.type === "retenu") return { type: "retenu-sans-contrat" };
   if (decision?.type === "absent") return { type: "absent" };
   if (decision?.type === "a-revoir") return { type: "echange-fait", aRevoir: true };
+  if (decision?.type === "reporte") return { type: "echange-reporte" };
 
   // Une fiche écartée à la main, sans issue d'échange : elle est close.
   if (d.sansSuite) return { type: "sans-suite" };
@@ -212,14 +262,22 @@ export function libelleEtapeSuivi(e: EtapeSuivi): string {
       return e.aRevoir ? "Échange fait · à revoir" : "Échange fait";
     case "absent":
       return "Absent";
+    case "echange-reporte":
+      return "Échange reporté";
+    // Même mot dans la liste et dans le bandeau de la fiche : le contrat reste à envoyer.
     case "retenu":
-      return "Retenu";
+    case "retenu-sans-contrat":
+      return "Retenu · contrat à envoyer";
+    case "contrat-demande":
+      return `Contrat demandé le ${jourMois(e.le)}`;
     case "contrat-envoye":
       return `Contrat envoyé le ${jourMois(e.le)}`;
     case "dossier-a-completer":
-      return "Dossier à compléter";
+      return "Contrat : pièces à compléter";
+    case "dossier-classe":
+      return "Dossier classé";
     case "dossier-signe":
-      return "Dossier signé (à vérifier)";
+      return "Signé · à contresigner";
     case "contrat-contresigne":
       return e.le ? `Contrat contresigné le ${jourMois(e.le)}` : "Contrat contresigné";
     case "non-retenu":
@@ -238,14 +296,17 @@ export type TonEtape = "neutral" | "info" | "success" | "warning";
 /** Le ton du badge : vert quand ça avance, orange quand il faut agir, gris quand c'est clos. */
 export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
   switch (e.type) {
-    case "retenu":
     case "contrat-envoye":
     case "contrat-contresigne":
     case "echange-reserve":
       return "success";
+    case "retenu":
+    case "retenu-sans-contrat":
+    case "contrat-demande":
     case "dossier-signe":
     case "dossier-a-completer":
     case "absent":
+    case "echange-reporte":
     case "echange-fait":
       return "warning";
     case "lien-envoye":
@@ -253,6 +314,7 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
     case "candidat":
     case "non-retenu":
     case "dossier-refuse":
+    case "dossier-classe":
     case "contrat-termine":
     case "sans-suite":
       return "neutral";
@@ -261,6 +323,7 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
 
 /** La précision affichée en petit sous l'étape (la raison d'un « Candidat »), ou `null`. */
 export function precisionEtapeSuivi(e: EtapeSuivi): string | null {
+  if (e.type === "retenu") return "dossier ouvert";
   return e.type === "candidat" && e.motif ? LIBELLE_MOTIF[e.motif] : null;
 }
 
@@ -274,9 +337,12 @@ export function lienEtapeSuivi(
 
 // ── L'archivage automatique ─────────────────────────────────────────────
 
-export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu";
+export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu" | "sans-nouvelles";
 
-/** Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules. */
+/**
+ * Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules.
+ * (« sans-nouvelles » vient d'une durée, pas d'une étape : voir `sans-nouvelles-archivage.ts`.)
+ */
 export function motifArchivageAuto(e: EtapeSuivi): MotifArchivageAuto | null {
   if (e.type === "contrat-contresigne") return "contrat-contresigne";
   if (e.type === "non-retenu") return "non-retenu";
@@ -309,15 +375,28 @@ export const MARQUE_ARCHIVAGE_AUTO_STATUT = "archivageAutoStatutAvant";
  */
 export const PREFIXE_RAPPEL_DOSSIER = "apporteur-dossier-rappel-";
 
-/** Cette ligne peut-elle être archivée automatiquement ? */
-export function doitArchiverAutomatiquement(l: {
-  readonly archivedAt: Date | null;
-  readonly deletedAt: Date | null;
-  readonly status: string;
-  readonly details: unknown;
-}): boolean {
+/**
+ * Cette ligne peut-elle être archivée automatiquement ?
+ *
+ * `ignorerSansNouvelles` : le chemin « contrat contresigné / non retenu » passe `true`.
+ * Une marque `sans-nouvelles` laissée par un désarchivage manuel n'y compte pas — la
+ * règle « rouverte à la main ⇒ plus jamais rangée » ne vaut que pour le rangement
+ * « sans nouvelles » lui-même (qui, lui, ne passe pas l'option).
+ */
+export function doitArchiverAutomatiquement(
+  l: {
+    readonly archivedAt: Date | null;
+    readonly deletedAt: Date | null;
+    readonly status: string;
+    readonly details: unknown;
+  },
+  opts: { readonly ignorerSansNouvelles?: boolean } = {},
+): boolean {
   if (l.archivedAt !== null || l.deletedAt !== null || l.status === "archived") return false;
   if (!estApporteur(l.details)) return false;
   const details = l.details as Record<string, unknown>;
-  return details[MARQUE_ARCHIVAGE_AUTO] === undefined;
+  if (details[MARQUE_ARCHIVAGE_AUTO] === undefined) return true;
+  return (
+    opts.ignorerSansNouvelles === true && details[MARQUE_ARCHIVAGE_AUTO_MOTIF] === "sans-nouvelles"
+  );
 }

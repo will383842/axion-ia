@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BEAUSSET_COPY: VilleCopy = {
   pitchFr:
-    "Le Beausset (83, Var), commune de l'arrière-pays varois au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME artisanales, commerces de proximité, professions libérales, hôtellerie rurale et œnotourisme. Axion-IA y travaille avec les organisations du territoire de l'arrière-pays bandolais.",
+    "Le Beausset (83, Var), commune de l'arrière-pays varois au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME artisanales, commerces de proximité, professions libérales, hôtellerie rurale et œnotourisme. Axion-IA.com y travaille avec les organisations du territoire de l'arrière-pays bandolais.",
   pitchEn:
-    "Le Beausset (83, Var), commune de l'arrière-pays varois au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME artisanales, commerces de proximité, professions libérales, hôtellerie rurale et œnotourisme. Axion-IA y travaille avec les organisations du territoire de l'arrière-pays bandolais.",
+    "Le Beausset (83, Var), commune de l'arrière-pays varois au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME artisanales, commerces de proximité, professions libérales, hôtellerie rurale et œnotourisme. Axion-IA.com y travaille avec les organisations du territoire de l'arrière-pays bandolais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Beausset (83). Nous accompagnons TPE viticoles AOC Bandol, PME artisanales, commerces et professions libérales de l'arrière-pays varois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Beausset (83). Nous accompagnons TPE viticoles AOC Bandol, PME artisanales, commerces et professions libérales de l'arrière-pays varois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Beausset (83). Nous accompagnons TPE viticoles AOC Bandol, PME artisanales, commerces et professions libérales de l'arrière-pays varois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Beausset (83). Nous accompagnons TPE viticoles AOC Bandol, PME artisanales, commerces et professions libérales de l'arrière-pays varois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "viticulture bandol & hôtellerie rurale",
   ecosystemFr:
     "Le Beausset est une commune de l'arrière-pays varois au cœur du vignoble AOC Bandol, entre Toulon et Marseille. Tissu de TPE viticoles, PME artisanales, commerces de proximité, professions libérales, hôtellerie rurale et œnotourisme. Proximité circuit Paul Ricard (Le Castellet) et terroir provençal.",
@@ -46,12 +46,12 @@ export const LE_BEAUSSET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Beausset et dans l'arrière-pays bandolais ?",
-      a: "Oui, Axion-IA intervient au Beausset et dans tout l'arrière-pays bandolais (Bandol, Le Castellet, La Cadière-d'Azur, Sanary-sur-Mer, Saint-Cyr-sur-Mer). Déplacements sur site ou visio.",
+      q: "Axion-IA.com intervient-il au Beausset et dans l'arrière-pays bandolais ?",
+      a: "Oui, Axion-IA.com intervient au Beausset et dans tout l'arrière-pays bandolais (Bandol, Le Castellet, La Cadière-d'Azur, Sanary-sur-Mer, Saint-Cyr-sur-Mer). Déplacements sur site ou visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Beausset ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les domaines AOC Bandol et l'œnotourisme au Beausset ?",
@@ -63,7 +63,7 @@ export const LE_BEAUSSET_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission au Beausset ?",
-      a: "Intervention sous 5 jours ouvrés. Gare TGV Toulon à 30 min (Paris 3h50), aéroport Toulon-Hyères à 40 min. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
     },
   ],
 };

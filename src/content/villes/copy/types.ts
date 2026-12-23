@@ -16,7 +16,7 @@ export interface VilleFaq {
 }
 
 /**
- * Contexte local d'application des 3 services Axion-IA — version COURTE
+ * Contexte local d'application des 3 services Axion-IA.com — version COURTE
  * pour la page ville mère (1 phrase ~25-50 mots par service).
  * Conservé pour rétrocompat. Pour les pages ville × service dédiées
  * (`/audit/[ville]`, etc.), utiliser `services` (long form) ci-dessous.
@@ -34,7 +34,7 @@ export interface VilleServicesContext {
   /**
    * Will 2026-05-26 — 5e verticale `sites-web-augmentes` (Plateforme web /
    * SaaS IA sur mesure). Aligne le copy ville avec les 5 services réels
-   * d'Axion-IA présentés sur la home / régions / pricing grid. Fallback
+   * d'Axion-IA.com présentés sur la home / régions / pricing grid. Fallback
    * générique si non renseigné.
    */
   sitesWeb?: { fr: string; en: string };
@@ -52,15 +52,15 @@ export interface VilleServiceCopyLocale {
   /**
    * Hero direct-answer 80-150 mots citable LLMs.
    * Cible : `audit IA <ville>`, `formation IA <ville>`, `implémentation IA <ville>`.
-   * Doit mentionner : entité Axion-IA + service + ville + tarif d'entrée +
+   * Doit mentionner : entité Axion-IA.com + service + ville + tarif d'entrée +
    * délai démarrage + différenciateur clé.
    */
   hero: string;
   /**
-   * 4-6 raisons spécifiques pourquoi Axion-IA à cette ville × service
+   * 4-6 raisons spécifiques pourquoi Axion-IA.com à cette ville × service
    * (data INSEE locale + secteurs B2B + cas clients secteurs présents).
    * Ex pour audit Paris : "Pôle prioritaire 5j moyenne kick-off",
-   * "Frais déplacement intra-Paris inclus", "Tissu PME/ETI 215K entreprises", etc.
+   * "Tissu PME/ETI 215K entreprises", etc.
    */
   whyHere: ReadonlyArray<string>;
   /**
@@ -70,7 +70,7 @@ export interface VilleServiceCopyLocale {
   methodology: ReadonlyArray<{ step: string; detail: string }>;
   /**
    * Grille tarifaire locale par taille entreprise INSEE (TPE/PME/ETI/GE).
-   * Tarifs publics, pas de devis opaque (différenciateur Axion-IA).
+   * Tarifs publics, pas de devis opaque (différenciateur Axion-IA.com).
    */
   pricing: ReadonlyArray<{
     sizeLabel: string; // "TPE (< 10 collab)" / "PME (10-249)" / "ETI (250-4999)" / "Grande entreprise (5000+)"
@@ -134,7 +134,7 @@ export interface VilleCopy {
    * Cible : reflet du `topSectorsNaf` top 2 ou 3 en formulation compacte.
    */
   seoHook?: string;
-  /** Contexte local d'application des 3 services Axion-IA (version courte). */
+  /** Contexte local d'application des 3 services Axion-IA.com (version courte). */
   servicesContext?: VilleServicesContext;
   /**
    * Long-form services à la ville (1500-2500 mots par service). Sprint 14.10.1.
@@ -144,7 +144,7 @@ export interface VilleCopy {
    */
   services?: VilleServicesLong;
   /**
-   * Direct-answer FR 40-80 mots (Q "qu'est-ce qu'Axion-IA à [Ville] ?"),
+   * Direct-answer FR 40-80 mots (Q "qu'est-ce qu'Axion-IA.com à [Ville] ?"),
    * citable verbatim par Perplexity / Claude.ai / Google AI Overviews.
    * Différent du `pitchFr` (plus narratif, hero-positionnel) : ce champ
    * est lu en premier par les LLMs et doit être autonome — entité +
@@ -153,7 +153,7 @@ export interface VilleCopy {
   directAnswerFr?: string;
   /** Direct-answer EN miroir. */
   directAnswerEn?: string;
-  /** Top secteurs NAF (B2B Axion-IA pertinents) — ex. "Banque/Finance, Conseil, Tech". */
+  /** Top secteurs NAF (B2B Axion-IA.com pertinents) — ex. "Banque/Finance, Conseil, Tech". */
   topSectorsNaf?: ReadonlyArray<string>;
   /** Texte court distances clés (gares, aéroports, métro). 1-2 phrases FR. */
   distancesFr?: string;

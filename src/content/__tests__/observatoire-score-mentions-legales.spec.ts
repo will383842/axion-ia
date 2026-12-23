@@ -95,7 +95,7 @@ describe("politique de confidentialité : section Observatoire de l'IA", () => {
   });
   it("la page de la politique est datée du jour de la révision", () => {
     expect(lire("src/app/[locale]/politique-confidentialite/page.tsx")).toContain(
-      'LAST_UPDATED_ISO = "2026-11-20"',
+      'LAST_UPDATED_ISO = "2026-12-05"',
     );
   });
 });

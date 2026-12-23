@@ -11,11 +11,14 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { markInboxRead } from "@/features/admin-inbox/reads";
 import { auth } from "@/auth";
-import { AdminPageHeader, AdminButton } from "@/components/admin/ui";
+import { AdminPageHeader, AdminButton, AdminBadge } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { gardeLectureAppels } from "@/features/admin-calendly/acces";
+import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
+import { lireInterdiction } from "@/server/calendly/emails-bloques";
+import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
 import { ExternalLink } from "lucide-react";
 import { CalendlyEventEditor } from "@/components/admin/contacts/CalendlyEventEditor";
+import { CreerFicheEtContrat } from "@/components/admin/contacts/CreerFicheEtContrat";
 import { EnrichCalendlyEventButton } from "@/components/admin/contacts/EnrichCalendlyEventButton";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { enregistrementPropose } from "@/components/admin/contacts/enregistrement-propose";
@@ -45,15 +48,21 @@ import * as Sentry from "@sentry/nextjs";
 import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
 import { listerFichesRattachables } from "@/features/admin-calendly/fiches-rattachables";
 import { adresseConfirmee } from "@/server/calendly/fiche-rendez-vous-apporteur";
+import { lireContratEnvoyeLeUn } from "@/features/apporteurs-reseau/contrat-envoye-le";
 // Dates affichées en FR (audit UX : ISO brut illisible pour Will). Seuls les
 // usages AFFICHÉS sont concernés — la `key` React et les valeurs passées en
 // `initial` à CalendlyEventEditor restent en ISO (attendu par le formulaire).
-import { formatDateFr } from "@/lib/format-date-fr";
+import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
 // Lot L5b (2026-10-04) : le type, le bouton d'origine et les réponses lisibles.
+import {
+  BoutonTrameEchange,
+  estEchangeAvecCandidatApporteur,
+} from "@/components/admin/contacts/BoutonTrameEchange";
 import { PastilleTypeRdv } from "@/components/admin/contacts/PastilleTypeRdv";
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { besoinDuBrut } from "@/server/calendly/type-rendez-vous";
 import { reponsesFormulaire } from "@/features/admin-rendezvous/a-venir";
+import { lireDemandeRendezVous } from "@/features/admin-rendezvous/demande-queries";
 import { libelleEmplacement } from "@/features/admin-rendezvous/bilan-rendez-vous";
 import { peutEngager } from "@/server/auth/habilitations";
 
@@ -105,6 +114,8 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
   const autresInvites = invitesSupplementaires(event.rawPayload);
   const typeRdv = typeEffectif(event);
   const reponses = reponsesFormulaire(event.rawPayload);
+  // Ce que le visiteur a écrit dans notre formulaire (entreprise, « un mot », porte) : table à part, chiffrée.
+  const demande = await lireDemandeRendezVous(event.eventUri);
   // Le point se fait une fois l'appel commencé, jamais sur un appel annulé.
   const peutFaireLePoint =
     event.status !== "canceled" && event.startTime != null && event.startTime <= new Date();
@@ -122,6 +133,16 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
           lienNouveauCreneau: `${SITE_URL}/fr/appel`,
         })
       : null;
+  // « Contrat envoyé le JJ/MM » : règle unique (`lireContratEnvoyeLe`), seulement pour un
+  // échange apporteur rattaché à une fiche. Accessoire : un échec ne fait pas tomber la fiche.
+  let contratEnvoyeLe: Date | null = null;
+  if (event.linkedSubmissionId && typeRdv === "apporteur") {
+    try {
+      contratEnvoyeLe = await lireContratEnvoyeLeUn({ submissionIds: [event.linkedSubmissionId] });
+    } catch (err) {
+      Sentry.captureException(err, { tags: { ecran: "fiche-appel", etape: "contrat-envoye-le" } });
+    }
+  }
   const apiConfigured = isCalendlyApiConfigured();
   // Les fiches proposées au sélecteur de rattachement (2026-09-19) — à la place
   // de la saisie d'UUID. Information ACCESSOIRE : si la lecture échoue, le
@@ -151,6 +172,19 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
     emailConfirme
       ? { nom: event.inviteeName, email: emailConfirme, telephone: event.inviteePhone }
       : null;
+
+  // Adresse déjà interdite ? Lecture accessoire : en cas d'échec, `lireInterdiction` laisse passer.
+  const interdiction = event.inviteeEmail
+    ? await lireInterdiction(event.inviteeEmail)
+    : ({ interdit: false } as const);
+  const peutInterdire = peutInterdireReservation(
+    (session?.user as { role?: string } | undefined)?.role,
+  );
+
+  const peutEnvoyer = peutEngager(
+    (session?.user as { role?: string } | undefined)?.role,
+    "contresigner",
+  );
 
   return (
     <>
@@ -191,6 +225,21 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
         }
       />
 
+      {interdiction.interdit ? (
+        <div className="mt-[var(--space-admin-4)] flex flex-wrap items-center gap-2">
+          <AdminBadge tone="destructive">
+            Adresse interdite depuis le {formatDateFr(interdiction.depuis)}
+          </AdminBadge>
+          {event.inviteeEmail && peutInterdire && interdiction.id ? (
+            <BoutonInterdireAdresse adresse={event.inviteeEmail} interditId={interdiction.id} />
+          ) : null}
+        </div>
+      ) : event.inviteeEmail && peutInterdire ? (
+        <div className="mt-[var(--space-admin-4)]">
+          <BoutonInterdireAdresse adresse={event.inviteeEmail} />
+        </div>
+      ) : null}
+
       {/* Explique pourquoi la fiche arrive vide, plutôt que de laisser croire
           à une perte de données. Affiché uniquement quand c'est le cas. */}
       {!event.inviteeName && !event.inviteeEmail ? (
@@ -206,10 +255,49 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
         </div>
       ) : null}
 
+      {estEchangeAvecCandidatApporteur({
+        eventTypeName: event.eventTypeName,
+        typeRendezVous: typeRdv,
+      }) ? (
+        <p className="mt-[var(--space-admin-4)]">
+          <BoutonTrameEchange
+            eventTypeName={event.eventTypeName}
+            typeRendezVous={typeRdv}
+            contactName={event.inviteeName}
+          />
+        </p>
+      ) : null}
+
       <div className="admin-detail-grid mt-[var(--space-admin-4)]">
         {/* Les réponses au questionnaire, lisibles (lot L5b) — avant, il fallait
             les chercher dans le JSON replié ci-dessous. Téléphone écarté : il
             est déjà dans le formulaire. */}
+        {demande ? (
+          <div className="admin-card admin-card-wide" data-testid="demande-formulaire">
+            <h2 className="admin-h2">Demande saisie dans le formulaire</h2>
+            <dl className="admin-dl">
+              {demande.porte ? (
+                <div className="contents">
+                  <dt className="admin-dt">Porte d&apos;entrée</dt>
+                  <dd className="admin-dd">{demande.porte}</dd>
+                </div>
+              ) : null}
+              {demande.entreprise ? (
+                <div className="contents">
+                  <dt className="admin-dt">Entreprise ou organisation</dt>
+                  <dd className="admin-dd">{demande.entreprise}</dd>
+                </div>
+              ) : null}
+              {demande.unMot ? (
+                <div className="contents">
+                  <dt className="admin-dt">Un mot sur la demande</dt>
+                  <dd className="admin-dd whitespace-pre-line">{demande.unMot}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
+
         {reponses.length > 0 ? (
           <div className="admin-card admin-card-wide">
             <h2 className="admin-h2">Réponses au questionnaire</h2>
@@ -239,6 +327,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
                   : ""}
                 {` — noté le ${formatDateFr(suivi.renseigneLe)}`}
                 {suivi.renseignePar ? ` par ${suivi.renseignePar}` : ""}
+              </p>
+            ) : null}
+            {contratEnvoyeLe ? (
+              <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                Contrat envoyé le {formatDateFrShort(contratEnvoyeLe)}
               </p>
             ) : null}
             {/* 2026-09-28 — un échange APPORTEUR a ses propres boutons et ses
@@ -286,6 +379,12 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
 
         <div className="admin-card admin-card-wide">
           <h2 className="admin-h2">Édition</h2>
+          {/* Hors de l'éditeur (remonté à chaque écriture) : le parcours reste affiché. */}
+          <CreerFicheEtContrat
+            calendlyEventId={event.id}
+            creationPossible={creationFiche !== null}
+            peutEnvoyer={peutEnvoyer}
+          />
           {/* `key` indexée sur la dernière écriture : `CalendlyEventEditor` est un
               composant client dont les champs sont initialisés par `useState`
               depuis `initial`. Un `router.refresh()` re-rend bien l'arbre serveur,
@@ -309,6 +408,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
             }}
             fichesRattachables={fichesRattachables}
             creationFiche={creationFiche}
+            peutEnvoyer={peutEnvoyer}
           />
         </div>
 

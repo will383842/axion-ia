@@ -2,6 +2,16 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { dateLisible } from "@/lib/date-lisible";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
+import { altImageArticle } from "@/lib/image-alt-fr";
+import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
+import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 
 interface ArticleCardProps {
   href: string;
@@ -18,6 +28,12 @@ interface ArticleCardProps {
    */
   imageUrl?: string | null;
   imageAlt?: string | null;
+  /** F122 : crédit d'une photo Unsplash ; sans lui, la carte montre l'illustration de rubrique. */
+  photographerName?: string | null;
+  /** Lien de la page du photographe sur Unsplash : exigé avec le nom pour afficher la photo. */
+  photographerUrl?: string | null;
+  /** F148 (D3) : rubrique de l'article, pour que l'illustration de repli soit la sienne. */
+  categorySlug?: string | null;
   /**
    * Variante dense pour les grilles de hub (jusqu'à 4 colonnes) — réduit padding,
    * taille du titre/extrait et marges. Demande Will 2026-06-24 (« blocs trop gros »).
@@ -36,6 +52,9 @@ export function ArticleCard({
   readingTime,
   imageUrl,
   imageAlt,
+  photographerName,
+  photographerUrl,
+  categorySlug,
   compact = false,
   className,
 }: ArticleCardProps) {
@@ -45,9 +64,20 @@ export function ArticleCard({
     ? "(max-width: 768px) 100vw, (max-width: 992px) 50vw, 33vw"
     : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
+  const unsplash = estUrlPhotoUnsplash(imageUrl);
+  // Crédit complet = nom ET lien (même règle que la page article : `photoAffichable`).
+  const creditOk = photoAffichable(imageUrl, { nom: photographerName, url: photographerUrl });
+  // Photo Unsplash sans crédit : illustration de rubrique. Autre image : comportement inchangé.
+  const illustration = unsplash && !creditOk;
+  const src = illustration
+    ? urlIllustrationArticle(categorySlug)
+    : imageUrl && unsplash
+      ? urlUnsplashLargeur(imageUrl, 800)
+      : imageUrl;
+
   return (
     <Link
-      href={href as never}
+      href={lienSansPrefixeLangue(href) as never}
       className={cn(
         "group focus-visible:ring-primary block focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         className,
@@ -56,11 +86,14 @@ export function ArticleCard({
       <Card className="group-hover:border-border-strong group-hover:shadow-elevated flex h-full flex-col overflow-hidden transition duration-200 ease-out group-hover:-translate-y-1">
         {/* Miniature — rendue UNIQUEMENT si une photo existe (ratio 16/9, anti-CLS).
             Zoom doux + voile dégradé au survol (transform only → 0 CLS). */}
-        {imageUrl ? (
+        {src ? (
           <div className="bg-halo-warm relative aspect-[16/9] w-full overflow-hidden">
             <Image
-              src={imageUrl}
-              alt={imageAlt ?? title}
+              src={src}
+              alt={
+                illustration ? `Illustration : ${title}` : altImageArticle(imageAlt, title, "fr")
+              }
+              unoptimized={unsplash || illustration}
               fill
               loading="lazy"
               sizes={imageSizes}
@@ -95,7 +128,9 @@ export function ArticleCard({
           <div className={cn("flex items-center justify-between gap-3", compact ? "mt-3" : "mt-5")}>
             {publishedAt || readingTime ? (
               <p className="text-fg-muted text-xs">
-                {publishedAt ? <time dateTime={publishedAt}>{publishedAt}</time> : null}
+                {publishedAt ? (
+                  <time dateTime={publishedAt}>{dateLisible(publishedAt, "fr")}</time>
+                ) : null}
                 {publishedAt && readingTime ? <span aria-hidden="true"> · </span> : null}
                 {readingTime}
               </p>
@@ -110,6 +145,13 @@ export function ArticleCard({
               <span className="transition-transform group-hover:translate-x-0.5">→</span>
             </span>
           </div>
+          {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
+          {unsplash && creditOk ? (
+            <UnsplashCreditTexte
+              photographerName={photographerName}
+              className="text-fg-muted mt-2 text-[12px] leading-[1.4]"
+            />
+          ) : null}
         </CardContent>
       </Card>
     </Link>

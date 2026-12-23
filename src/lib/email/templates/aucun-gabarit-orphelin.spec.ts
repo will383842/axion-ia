@@ -38,6 +38,7 @@ import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
 import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
 const DOSSIER_GABARITS = join("src", "lib", "email", "templates");
@@ -123,6 +124,52 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     // retirées avec — classer un gabarit n'est plus un cas particulier pour eux.)
     const EXEMPTIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
+      // Classement v2027 des gabarits par famille (`familles.ts`) : nomme les deux e-mails au client
+      // de l'offre de priorité (plus émis) pour les ranger, sans les envoyer.
+      "src/lib/email/v2027/familles.ts": ["garde-client-temoin", "garde-client-message"],
+      // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
+      // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
+      // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
+      // A5a : le crochet « après l'accord du relais » nomme les deux gabarits de l'équipe pour
+      // faire ses écritures ; leur émetteur (A5b) n'existe pas encore.
+      "src/server/equipe/apres-envoi.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+      ],
+      // Libellés de la console des envois (`LIBELLE_TEMPLATE_EMAIL`) : un nom en clé, pas un appelant
+      // (A5a : gabarits de l'équipe ; B3a1 : gabarit d'invitation des pages).
+      "src/server/email/outbox-policy.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+        "apporteur-page-invitation",
+        // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
+        "entreprise-demande-page-relance",
+        "apporteur-page-precisions",
+        "apporteur-page-en-ligne",
+        // Offre de priorité (la PR 3990, 17/12/2026) : les deux e-mails au client ne sont plus émis
+        // (aucun contrôle envers le client) ; leur libellé de console reste, gabarit conservé.
+        "garde-client-temoin",
+        "garde-client-message",
+        // Règle « appel réel » (lot S3) : onze libellés de console, exigés par le type avant tout émetteur.
+        ...NOMS_APPEL_TOUS,
+      ],
+      // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
+      // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
+      "src/features/apporteurs-reseau/envois.ts": [
+        "apporteur-page-invitation",
+        "apporteur-page-precisions",
+        "apporteur-page-en-ligne",
+      ],
+      // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
+      // envoyée ; le nom est un filtre de lecture, pas un envoi.
+      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      "src/server/email/verdict-envoi.ts": [
+        "apporteur-invitation-relance",
+        "apporteur-page-invitation",
+        // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.
+        "entreprise-demande-page-relance",
+      ],
+      "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
       Object.entries(EXEMPTIONS).some(

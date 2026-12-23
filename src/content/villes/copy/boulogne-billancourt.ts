@@ -20,37 +20,37 @@ import type { VilleCopy } from "./types";
 
 export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Boulogne-Billancourt regroupe 21 158 établissements actifs, le siège mondial de Renault (fondé ici en 1898), celui de TF1 et de Boursorama, le quartier d'affaires du Trapèze — première ZAC tertiaire d'Île-de-France hors La Défense — et un district médias/finance au Quai du Point-du-Jour. Axion-IA y intervient sur site, des TPE boulonnaises aux grandes directions IA des sièges de la proche couronne parisienne.",
+    "Boulogne-Billancourt regroupe 21 158 établissements actifs, le siège mondial de Renault (fondé ici en 1898), celui de TF1 et de Boursorama, le quartier d'affaires du Trapèze — première ZAC tertiaire d'Île-de-France hors La Défense — et un district médias/finance au Quai du Point-du-Jour. Axion-IA.com peut y intervenir sur site, des TPE boulonnaises aux PME de la proche couronne parisienne.",
   pitchEn:
-    "Boulogne-Billancourt hosts 21,158 active businesses, the worldwide HQ of Renault (founded here in 1898), TF1 and Boursorama HQs, the Trapèze business district — Île-de-France's leading business zone outside La Défense — and a media/finance cluster at Quai du Point-du-Jour. Axion-IA delivers on site, from Boulogne micro-businesses to large-enterprise AI leadership at the Paris inner-ring HQs.",
+    "Boulogne-Billancourt hosts 21,158 active businesses, the worldwide HQ of Renault (founded here in 1898), TF1 and Boursorama HQs, the Trapèze business district — Île-de-France's leading business zone outside La Défense — and a media/finance cluster at Quai du Point-du-Jour. Axion-IA.com delivers on site, from Boulogne micro-businesses to SMEs across the Paris inner ring.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Boulogne-Billancourt : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, du cabinet boulonnais au grand groupe du Trapèze ou du Quai du Point-du-Jour.",
-      en: "Operational AI audit in Boulogne-Billancourt: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Boulogne practices to large groups at Trapèze or Quai du Point-du-Jour.",
+      fr: "Audit IA opérationnel à Boulogne-Billancourt : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet boulonnais à la PME du Trapèze ou du Quai du Point-du-Jour.",
+      en: "Operational AI audit in Boulogne-Billancourt: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Boulogne practices to SMEs at Trapèze or Quai du Point-du-Jour.",
     },
     interventions: {
       fr: "Interventions IA à Boulogne-Billancourt : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
       en: "AI sessions in Boulogne-Billancourt: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Boulogne-Billancourt : on déploie l'IA dans vos outils existants (CRM, ERP, mails, plateformes médias ou systèmes automobiles) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Boulogne-Billancourt: we deploy AI into your existing tools (CRM, ERP, email, media platforms or automotive systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Boulogne-Billancourt : on déploie l'IA dans vos outils existants (CRM, ERP, mails, plateformes médias ou systèmes automobiles) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Boulogne-Billancourt: we deploy AI into your existing tools (CRM, ERP, email, media platforms or automotive systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel 1-to-1 à Boulogne-Billancourt : dirigeants, managers, consultants — sessions sur site ou en visio pour ancrer l'IA dans votre pratique personnelle. Format sur mesure calé sur vos cas concrets.",
       en: "Individual 1-to-1 coaching in Boulogne-Billancourt: executives, managers, consultants — on-site or video sessions to embed AI into your personal practice. Custom format built around your real use cases.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI altoséquanaises — site vitrine premium pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Hauts-de-Seine SMEs/mid-caps — premium showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME altoséquanaises — site vitrine pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Hauts-de-Seine SMEs — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulogne-Billancourt (92) sur site — quartier Trapèze, Île Seguin, Quai du Point-du-Jour, centre-ville et communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). Nous accompagnons les TPE, PME, ETI et grandes entreprises boulonnaises (automobile, audiovisuel, finance, conseil, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Boulogne-Billancourt (92) dans vos locaux — quartier Trapèze, Île Seguin, Quai du Point-du-Jour, centre-ville et communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). Nous accompagnons les entreprises boulonnaises (automobile, audiovisuel, finance, conseil, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Boulogne-Billancourt (92) on site — Trapèze district, Île Seguin, Quai du Point-du-Jour, town centre and surrounding communes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). We support Boulogne micro-businesses, SMEs, mid-caps and large enterprises (automotive, media, finance, consulting, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Boulogne-Billancourt (92) at your premises — Trapèze district, Île Seguin, Quai du Point-du-Jour, town centre and surrounding communes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves). We support Boulogne micro-businesses and SMEs (automotive, media, finance, consulting, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "conseil, ingénierie & audiovisuel, médias",
   topSectorsNaf: [
@@ -78,20 +78,20 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise boulonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux directions IA des sièges du Trapèze, de TF1 et de Renault Group.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise boulonnaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, selon votre situation : TPE du centre-ville, PME du conseil ou de l'audiovisuel, association ou service public boulonnais.",
         whyHere: [
-          "Boulogne-Billancourt est l'un de nos principaux terrains d'intervention en proche couronne parisienne : la concentration de sièges de grands groupes (Renault, TF1, Boursorama) et de PME conseil génère une forte demande d'audits IA opérationnels.",
-          "Tissu B2B très sectorisé dans nos missions boulonnaises : grands groupes du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
-          "Nos consultants se déplacent sur l'ensemble de la commune et les communes du bassin : Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves — aucun supplément de zone.",
+          "Boulogne-Billancourt est l'un de nos principaux terrains d'intervention en proche couronne parisienne : la concentration de sièges d'entreprises (Renault, TF1, Boursorama) et de PME conseil génère une forte demande d'audits IA opérationnels.",
+          "Tissu B2B très sectorisé dans les missions boulonnaises : entreprises du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
+          "Nos consultants se déplacent sur l'ensemble de la commune et les communes du bassin : Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux boulonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les grands groupes boulonnais avec des workflows complexes multi-équipes.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME boulonnaises avec des workflows complexes multi-équipes.",
           },
           {
             step: "Kick-off sur site",
@@ -117,13 +117,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets boulonnais jusqu'à une dizaine de collaborateurs — centre-ville, quartiers résidentiels, Pont-de-Sèvres.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, agences, cabinets de conseil et éditeurs logiciels de quelques dizaines à 250 collaborateurs implantés à Boulogne-Billancourt ou dans le bassin ouest parisien.",
           },
@@ -142,12 +142,12 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Boulogne-Billancourt ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Boulogne-Billancourt ?",
+            a: "La durée suit votre activité et le nombre de processus à étudier. Une société de production audiovisuelle ou une PME d'ingénierie du Trapèze demandera plus ou moins de temps selon ce qu'elle veut faire examiner. Nous la fixons ensemble au brief de cadrage initial, donc avant de commencer.",
           },
           {
-            q: "Quel ROI puis-je attendre pour une ETI du Trapèze ou du Quai du Point-du-Jour ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports médias, qualification appels d'offres, lecture factures fournisseurs, documentation produit automobile). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre pour une PME du Trapèze ou du Quai du Point-du-Jour ?",
+            a: "Cela se mesure sur vos processus, pas à l'avance. Le livrable passe en revue les tâches à automatiser (rapports médias, qualification d'appels d'offres, lecture de factures fournisseurs, documentation produit automobile), indique le gain estimé pour chacune et les classe par ordre de priorité. Vous décidez ensuite, chiffres de votre propre activité en main.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
@@ -159,7 +159,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud) ?",
-            a: "Oui. Le bassin Boulogne-Billancourt est notre zone d'intervention complète : Issy-les-Moulineaux (~2 km), Vanves (~3 km), Sèvres (~3 km), Meudon (~4 km), Saint-Cloud (~3 km) et bien sûr Paris 15e et 16e limitrophes. Aucun supplément de zone.",
+            a: "Oui. Le bassin Boulogne-Billancourt est notre zone d'intervention complète : Issy-les-Moulineaux, Vanves, Sèvres, Meudon, Saint-Cloud et bien sûr Paris 15e et 16e limitrophes.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -170,20 +170,20 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Boulogne-Billancourt business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Boulogne micro-businesses to large-enterprise AI leadership at Trapèze, TF1 and Renault Group HQs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Boulogne-Billancourt business and quantifies the 12-24 month return on investment. The audit is quoted according to your situation: town-centre micro-business, consulting or audiovisual SME, association or Boulogne public service.",
         whyHere: [
-          "Boulogne-Billancourt is one of our main engagement hubs in the Paris inner ring: the concentration of large-group HQs (Renault, TF1, Boursorama) and consulting SMEs drives strong operational AI audit demand.",
-          "Very sectorised B2B fabric in our Boulogne missions: Trapèze and Quai du Point-du-Jour large groups, consulting and IT services SMEs, digital startups, consulting firms close to Paris 15th/16th.",
-          "Our consultants travel to the full municipality and basin communes: Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves — no zone surcharge.",
+          "Boulogne-Billancourt is one of our main engagement hubs in the Paris inner ring: the concentration of company HQs (Renault, TF1, Boursorama) and consulting SMEs drives strong operational AI audit demand.",
+          "Very sectorised B2B fabric in our Boulogne missions: Trapèze and Quai du Point-du-Jour companies, consulting and IT services SMEs, digital startups, consulting firms close to Paris 15th/16th.",
+          "We work across the full municipality and basin communes: Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves.",
           "Read-outs always in person: ideation workshops at your Boulogne offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Boulogne large groups with complex multi-team workflows.",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Boulogne SMEs with complex multi-team workflows.",
           },
           {
             step: "On-site kick-off",
@@ -209,13 +209,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Boulogne freelancers, micro-firms and practices up to about ten staff — town centre, residential districts, Pont-de-Sèvres.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, agencies, consulting firms and software publishers from a few dozen to 250 staff based in Boulogne-Billancourt or the western Paris catchment.",
           },
@@ -234,12 +234,12 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Boulogne-Billancourt?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Boulogne-Billancourt?",
+            a: "The duration follows your activity and the number of processes to study. An audiovisual production company or an engineering SME in the Trapèze will need more or less time depending on what it wants examined. We set it together at the initial framing brief, so before any work starts.",
           },
           {
-            q: "What ROI can I expect for a mid-cap at Trapèze or Quai du Point-du-Jour?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (media reports, tender qualification, supplier invoice reading, automotive product documentation). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an SME at Trapèze or Quai du Point-du-Jour?",
+            a: "It is measured on your processes, not promised in advance. The deliverable goes through the tasks to automate (media reports, tender qualification, supplier invoice reading, automotive product documentation), gives the estimated gain for each and ranks them by priority. You then decide with figures drawn from your own activity.",
           },
           {
             q: "Does my data stay confidential during the audit?",
@@ -251,7 +251,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Do you cover surrounding communes (Issy-les-Moulineaux, Meudon, Saint-Cloud)?",
-            a: "Yes. The Boulogne-Billancourt basin is our full territory: Issy-les-Moulineaux (~2 km), Vanves (~3 km), Sèvres (~3 km), Meudon (~4 km), Saint-Cloud (~3 km) and adjacent Paris 15th and 16th. No zone surcharge.",
+            a: "Yes. The Boulogne-Billancourt basin is our full territory: Issy-les-Moulineaux (~2 km), Vanves (~3 km), Sèvres (~3 km), Meudon (~4 km), Saint-Cloud (~3 km) and adjacent Paris 15th and 16th. Axion-IA.com works at your premises anywhere in France.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -264,13 +264,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Boulogne-Billancourt se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en agence, en studio, au bureau ou en déplacement clientèle.",
+        hero: "Les interventions IA Axion-IA.com à Boulogne-Billancourt se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en agence, en studio, au bureau ou en déplacement clientèle.",
         whyHere: [
-          "Boulogne-Billancourt est un terrain d'intervention prioritaire en proche couronne : grands groupes du Trapèze, équipes médias du Quai du Point-du-Jour, PME conseil et cabinets numériques représentent une part significative de nos sessions.",
+          "Boulogne-Billancourt est un terrain d'intervention prioritaire en proche couronne : entreprises du Trapèze, équipes médias du Quai du Point-du-Jour, PME conseil et cabinets numériques représentent une part significative de nos sessions.",
           "Toute la commune et les communes du bassin couvertes en présentiel : Trapèze, Île Seguin, Quai du Point-du-Jour, centre-ville, Issy-les-Moulineaux, Vanves, Sèvres, Meudon, Saint-Cloud.",
           "Le format collectif (1 journée) est calibré pour les structures boulonnaises de quelques personnes à une centaine de collaborateurs, notamment les PME numériques et les cabinets de conseil ouest-parisiens.",
           "Le format Conférence convient aux plénières d'entreprise (espaces La Seine Musicale, auditoriums des sièges du Trapèze, salles de séminaire Pont-de-Sèvres).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des grands groupes boulonnais ou des ETI tertiaires du Trapèze.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME tertiaires du Trapèze.",
           "Vocabulaire ajusté à votre secteur dominant : médias/audiovisuel, automobile, finance, conseil, numérique. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -287,7 +287,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           {
             step: "Arrivée et installation",
             detail:
-              "Nos consultants arrivent en avance dans vos locaux boulonnais pour vérifier matériel, projection et accès réseau. Pas d'aléa technique le jour J, même dans les environnements sécurisés des grands groupes.",
+              "Nos consultants arrivent en avance dans vos locaux boulonnais pour vérifier matériel, projection et accès réseau. Pas d'aléa technique le jour J, même dans les environnements sécurisés des entreprises.",
           },
           {
             step: "Session pédagogique",
@@ -328,16 +328,16 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Boulogne-Billancourt ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Boulogne-Billancourt ?",
             a: "Cela dépend du format choisi. Le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
-            q: "Pouvez-vous intervenir dans les locaux sécurisés des grands groupes boulonnais ?",
-            a: "Oui. Nos consultants s'adaptent aux protocoles d'accès et aux environnements réseau sécurisés des sièges et grands groupes — VLAN dédiés, postes verrouillés, politique MDM. La préparation inclut un échange technique préalable avec votre DSI ou équipe IT.",
+            q: "Pouvez-vous intervenir dans les locaux sécurisés des entreprises boulonnaises ?",
+            a: "Oui. Nos consultants s'adaptent aux protocoles d'accès et aux environnements réseau sécurisés des sièges d'entreprises — VLAN dédiés, postes verrouillés, politique MDM. La préparation inclut un échange technique préalable avec votre DSI ou équipe IT.",
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu aux secteurs audiovisuel ou automobile boulonnais ?",
@@ -349,20 +349,20 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur boulonnais — médias, automobile, finance, conseil, numérique — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Boulogne-Billancourt come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in agencies, studios, offices or in the field.",
+        hero: "Axion-IA.com's AI sessions in Boulogne-Billancourt come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in agencies, studios, offices or in the field.",
         whyHere: [
-          "Boulogne-Billancourt is a priority engagement ground in the Paris inner ring: Trapèze large groups, Quai du Point-du-Jour media teams and western-Paris consulting SMEs represent a significant share of our sessions.",
+          "Boulogne-Billancourt is a priority engagement ground in the Paris inner ring: Trapèze companies, Quai du Point-du-Jour media teams and western-Paris consulting SMEs represent a significant share of our sessions.",
           "Full municipality and basin communes covered in person: Trapèze, Île Seguin, Quai du Point-du-Jour, town centre, Issy-les-Moulineaux, Vanves, Sèvres, Meudon, Saint-Cloud.",
           "The one-day format is calibrated for Boulogne structures from a few people to about a hundred staff, particularly digital SMEs and west-Paris consulting firms.",
           "The Talk format suits corporate plenaries (La Seine Musicale spaces, Trapèze HQ auditoriums, Pont-de-Sèvres seminar rooms).",
-          "The Executives format enables in-camera framing for Boulogne large-group or Trapèze mid-cap executive committees.",
+          "The Executives format enables in-camera framing for Trapèze SME executive committees.",
           "Vocabulary adjusted to your dominant sector: media/broadcasting, automotive, finance, consulting, digital. No recycled generic session.",
         ],
         methodology: [
@@ -379,7 +379,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           {
             step: "Arrival and setup",
             detail:
-              "Our consultants arrive ahead of time at your Boulogne offices to check equipment, projection and network access. No technical hiccup on D-day, even in large-group secure environments.",
+              "Our consultants arrive ahead of time at your Boulogne offices to check equipment, projection and network access. No technical hiccup on D-day, even in secure company environments.",
           },
           {
             step: "Pedagogical session",
@@ -420,16 +420,16 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Boulogne-Billancourt take?",
+            q: "How long does an Axion-IA.com session in Boulogne-Billancourt take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
-            q: "Can you run sessions in secure large-group offices in Boulogne?",
-            a: "Yes. Our consultants adapt to the access protocols and secure network environments of large-group HQs — dedicated VLANs, locked-down workstations, MDM policies. Preparation includes an upfront technical exchange with your IT or DSI team.",
+            q: "Can you run sessions in secure company offices in Boulogne?",
+            a: "Yes. Our consultants adapt to the access protocols and secure network environments of company HQs — dedicated VLANs, locked-down workstations, MDM policies. Preparation includes an upfront technical exchange with your IT or DSI team.",
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Boulogne media or automotive sectors?",
@@ -441,7 +441,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -450,14 +450,14 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Boulogne-Billancourt met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux boulonnais — Trapèze, Quai du Point-du-Jour, Île Seguin ou centre-ville.",
+        hero: "L'implémentation IA Axion-IA.com à Boulogne-Billancourt met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux boulonnais — Trapèze, Quai du Point-du-Jour, Île Seguin ou centre-ville.",
         whyHere: [
-          "Boulogne-Billancourt concentre une part de nos missions d'implémentation en proche couronne, principalement dans les services aux entreprises (Trapèze), les médias et la communication (Quai du Point-du-Jour), la finance (Boursorama et cabinets) et les PME numériques du bassin.",
+          "Boulogne-Billancourt concentre une part des missions d'implémentation en proche couronne, principalement dans les services aux entreprises (Trapèze), les médias et la communication (Quai du Point-du-Jour), la finance (Boursorama et cabinets) et les PME numériques du bassin.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux boulonnais : alignement des équipes, accès aux données de production, validation des intégrations CRM/ERP/plateformes métier.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable opérationnel.",
           "Recette finale toujours en présentiel à Boulogne-Billancourt : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — bureau, studio ou plateau de tournage.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques boulonnais : grands groupes médias (automatisation montage reportages, veille concurrentielle, génération de contenus), PME conseil (qualification prospects, génération documents), cabinets finance (analyse portefeuilles, conformité réglementaire), équipes automobile (documentation technique, support client).",
+          "Cas typiques boulonnais : PME médias (automatisation montage reportages, veille concurrentielle, génération de contenus), PME conseil (qualification prospects, génération documents), cabinets finance (analyse portefeuilles, conformité réglementaire), équipes automobile (documentation technique, support client).",
         ],
         methodology: [
           {
@@ -504,17 +504,17 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes boulonnais : cas d'usage cascadés multi-équipes ou multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes boulonnais : cas d'usage cascadés multi-équipes ou multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Boulogne-Billancourt ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Boulogne-Billancourt ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions boulonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions boulonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -537,14 +537,14 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Boulogne-Billancourt brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Boulogne offices — Trapèze, Quai du Point-du-Jour, Île Seguin or town centre.",
+        hero: "Axion-IA.com's AI implementation in Boulogne-Billancourt brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Boulogne offices — Trapèze, Quai du Point-du-Jour, Île Seguin or town centre.",
         whyHere: [
           "Boulogne-Billancourt hosts a share of our implementation missions in the Paris inner ring, mainly in business services (Trapèze), media and communications (Quai du Point-du-Jour), finance (Boursorama and firms) and digital SMEs in the catchment.",
           "Kick-off always happens in person at your Boulogne offices: team alignment, access to production data, CRM/ERP/business platform integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or operations manager.",
           "Final acceptance always in person in Boulogne: handover, team training on their workstations, runbook documentation delivered — office, studio or broadcast floor.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Boulogne cases: large media groups (broadcast report automation, competitive monitoring, content generation), consulting SMEs (prospect qualification, document generation), finance firms (portfolio analysis, regulatory compliance), automotive teams (technical documentation, customer support).",
+          "Typical Boulogne cases: media SMEs (broadcast report automation, competitive monitoring, content generation), consulting SMEs (prospect qualification, document generation), finance firms (portfolio analysis, regulatory compliance), automotive teams (technical documentation, customer support).",
         ],
         methodology: [
           {
@@ -591,13 +591,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Boulogne large accounts: cascaded multi-team or multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Boulogne large accounts: cascaded multi-team or multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Boulogne-Billancourt take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Boulogne-Billancourt take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -626,9 +626,9 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel Axion-IA à Boulogne-Billancourt s'adresse aux dirigeants, managers et consultants qui veulent ancrer l'IA dans leur pratique professionnelle quotidienne — pas de session de groupe, pas de programme standard. Chaque parcours est construit autour de VOS cas concrets, en présentiel dans vos locaux boulonnais ou en visio, au rythme qui vous convient.",
+        hero: "L'accompagnement individuel Axion-IA.com à Boulogne-Billancourt s'adresse aux dirigeants, managers et consultants qui veulent ancrer l'IA dans leur pratique professionnelle quotidienne — pas de session de groupe, pas de programme standard. Chaque parcours est construit autour de VOS cas concrets, en présentiel dans vos locaux boulonnais ou en visio, au rythme qui vous convient.",
         whyHere: [
-          "Boulogne-Billancourt concentre un tissu dense de dirigeants et managers de grands groupes (Renault, TF1, Boursorama) et de PME conseil qui cherchent à monter en compétence IA de façon personnalisée.",
+          "Boulogne-Billancourt concentre un tissu dense de dirigeants et managers d'entreprises (Renault, TF1, Boursorama) et de PME conseil qui cherchent à monter en compétence IA de façon personnalisée.",
           "Nos consultants s'adaptent à votre agenda : sessions en présentiel au Trapèze, au Quai du Point-du-Jour ou dans vos bureaux, ou en visio selon vos contraintes.",
           "Le parcours couvre votre outil de travail réel : vos emails, vos présentations, vos reportings, vos supports de négociation, vos documents contractuels — rien de générique.",
           "Confidentialité maximale : format 1-to-1, aucun partage avec d'autres participants, confidentialité stricte assurée dès la première session.",
@@ -711,16 +711,16 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Peut-on combiner le 1-to-1 avec une intervention de groupe pour mon équipe ?",
-            a: "Oui, c'est même recommandé. Le parcours dirigeant vous permet de maîtriser les fondamentaux avant de commander une session collective pour votre équipe. Axion-IA peut coordonner les deux formats pour une montée en compétence cohérente.",
+            a: "Oui, c'est même recommandé. Le parcours dirigeant vous permet de maîtriser les fondamentaux avant de commander une session collective pour votre équipe. Axion-IA.com peut coordonner les deux formats pour une montée en compétence cohérente.",
           },
         ],
         guarantees:
           "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos vrais cas, pas des exercices fictifs.",
       },
       en: {
-        hero: "Axion-IA's individual coaching in Boulogne-Billancourt targets executives, managers and consultants who want to embed AI into their daily professional practice — no group session, no standard programme. Each journey is built around YOUR real use cases, in person at your Boulogne offices or over video, at the pace that suits you.",
+        hero: "Axion-IA.com's individual coaching in Boulogne-Billancourt targets executives, managers and consultants who want to embed AI into their daily professional practice — no group session, no standard programme. Each journey is built around YOUR real use cases, in person at your Boulogne offices or over video, at the pace that suits you.",
         whyHere: [
-          "Boulogne-Billancourt hosts a dense fabric of executives and managers from large groups (Renault, TF1, Boursorama) and consulting SMEs who want to build AI skills in a personalised way.",
+          "Boulogne-Billancourt hosts a dense fabric of executives and managers from companies (Renault, TF1, Boursorama) and consulting SMEs who want to build AI skills in a personalised way.",
           "Our consultants adapt to your schedule: in-person sessions at Trapèze, Quai du Point-du-Jour or your offices, or over video per your constraints.",
           "The journey covers your real work tools: your emails, presentations, reports, negotiation materials, contractual documents — nothing generic.",
           "Maximum confidentiality: 1-to-1 format, no sharing with other participants, Strict confidentiality from the first session.",
@@ -803,7 +803,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Can the 1-to-1 be combined with a group session for my team?",
-            a: "Yes, and it is even recommended. The executive journey lets you master the fundamentals before commissioning a group session for your team. Axion-IA can coordinate both formats for a consistent skills build-up.",
+            a: "Yes, and it is even recommended. The executive journey lets you master the fundamentals before commissioning a group session for your team. Axion-IA.com can coordinate both formats for a consistent skills build-up.",
           },
         ],
         guarantees:
@@ -812,12 +812,12 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS boulonnais : sièges & grands comptes (Renault, TF1, Boursorama), district médias & finance, quartier d'affaires du Trapèze (1re ZAC tertiaire d'Île-de-France hors La Défense), PME de la proche couronne.",
+          "Projets web & SaaS boulonnais : sièges d'entreprises (Renault, TF1, Boursorama), district médias & finance, quartier d'affaires du Trapèze (1re ZAC tertiaire d'Île-de-France hors La Défense), PME de la proche couronne.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Médias & finance : plateformes éditoriales, portails, data et agents — pour les grands comptes et scale-ups boulonnaises. Hébergement UE, RGPD strict.",
+          "Médias & finance : plateformes éditoriales, portails, data et agents — pour les PME et scale-ups boulonnaises. Hébergement UE, RGPD strict.",
         ],
         methodology: [
           {
@@ -869,7 +869,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -879,7 +879,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Vous travaillez pour les médias et la finance ?",
-            a: "Oui : plateformes éditoriales, portails, recherche sémantique, RAG et agents pour les grands comptes médias/finance (TF1, Boursorama) et scale-ups du Trapèze. Hébergement UE, RGPD strict, confidentialité.",
+            a: "Oui : plateformes éditoriales, portails, recherche sémantique, RAG et agents pour les entreprises médias/finance (TF1, Boursorama) et scale-ups du Trapèze. Hébergement UE, RGPD strict, confidentialité.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -898,12 +898,12 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
       },
       en: {
-        hero: "In Boulogne-Billancourt, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
+        hero: "In Boulogne-Billancourt, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
         whyHere: [
-          "Boulogne-Billancourt web & SaaS projects: HQs & large accounts (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
+          "Boulogne-Billancourt web & SaaS projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Media & finance: editorial platforms, portals, data and agents — for large accounts and Boulogne scale-ups. EU hosting, strict GDPR.",
+          "Media & finance: editorial platforms, portals, data and agents — for SMEs and Boulogne scale-ups. EU hosting, strict GDPR.",
         ],
         methodology: [
           {
@@ -955,7 +955,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -965,7 +965,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Do you work for media and finance?",
-            a: "Yes: editorial platforms, portals, semantic search, RAG and agents for media/finance large accounts (TF1, Boursorama) and Trapèze scale-ups. EU hosting, strict GDPR, confidentiality.",
+            a: "Yes: editorial platforms, portals, semantic search, RAG and agents for media/finance companies (TF1, Boursorama) and Trapèze scale-ups. EU hosting, strict GDPR, confidentiality.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",
@@ -989,11 +989,11 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Boulogne-Billancourt ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Boulogne-Billancourt et partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients à Boulogne-Billancourt ou dans le bassin ouest parisien ?",
-      a: "Oui. Plusieurs de nos références sont des entreprises boulonnaises ou du bassin ouest parisien : ETI tertiaire Trapèze, PME médias Quai du Point-du-Jour, cabinet conseil proche couronne, PME numérique Issy-les-Moulineaux. Les cas récents sont consultables dans la rubrique Cas concrets, filtrables par ville.",
+      a: "Nous ne publions pas encore de cas client. La Journée IA part de vos tâches réelles, dans vos locaux, et son rapport chiffre les gains en heures et en euros.",
     },
     {
       q: "Quels secteurs sont prioritaires à Boulogne-Billancourt pour une mission IA ?",
@@ -1009,7 +1009,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes limitrophes (Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres) ?",
-      a: "Oui. Le bassin Boulogne-Billancourt est notre zone d'intervention complète : Issy-les-Moulineaux (~2 km), Vanves (~3 km), Sèvres (~3 km), Saint-Cloud (~3 km), Meudon (~4 km), et Paris 15e/16e limitrophes. Aucun supplément de zone.",
+      a: "Oui. Le bassin Boulogne-Billancourt est notre zone d'intervention complète : Issy-les-Moulineaux, Vanves, Sèvres, Saint-Cloud, Meudon, et Paris 15e/16e limitrophes.",
     },
   ],
 };

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
 interface InternalCtaProps extends Omit<ButtonProps, "asChild"> {
@@ -34,7 +35,7 @@ export function Cta({ href, track, children, external, shape = "pill", ...rest }
 
   return (
     <Button asChild shape={shape} {...rest}>
-      <Link href={href as never} {...dataAttrs}>
+      <Link href={href as never} prefetch={prefetchPourHref(href)} {...dataAttrs}>
         {children}
       </Link>
     </Button>

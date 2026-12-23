@@ -11,6 +11,13 @@ export interface FauxAvis {
   status: Statut;
   rating: number;
   serviceLine: string | null;
+  offre: string | null;
+  origine: string;
+  entrepriseAffichee: boolean;
+  dateExperience: Date | null;
+  premierePublicationAt: Date | null;
+  authorRole: string | null;
+  companySize: string | null;
   clientSector: string | null;
   citySlug: string | null;
   cityName: string | null;
@@ -43,6 +50,13 @@ export function unAvis(partiel: Partial<FauxAvis> = {}): FauxAvis {
     status: "published",
     rating: 5,
     serviceLine: "audits",
+    offre: null,
+    origine: "spontane",
+    entrepriseAffichee: true,
+    dateExperience: null,
+    premierePublicationAt: null,
+    authorRole: null,
+    companySize: null,
     clientSector: null,
     citySlug: null,
     cityName: null,
@@ -79,6 +93,10 @@ type Where = Record<string, unknown> | undefined;
 function correspond(a: FauxAvis, where: Where): boolean {
   if (!where) return true;
   for (const [cle, attendu] of Object.entries(where)) {
+    if (cle === "AND") {
+      if (!(attendu as Where[]).every((w) => correspond(a, w))) return false;
+      continue;
+    }
     if (cle === "OR") {
       const ou = attendu as Where[];
       if (!ou.some((w) => correspond(a, w))) return false;
@@ -134,5 +152,12 @@ export function fauxCustomerReview(base: { avis: FauxAvis[] }) {
       }
       return [...groupes].map(([cle, total]) => ({ [champ]: cle, _count: { _all: total } }));
     },
+  };
+}
+
+/** Faux `prisma.siteSetting` : le bouton général des avis (L1) est allumé ou éteint. */
+export function fauxSiteSetting(etat: { actif?: boolean }) {
+  return {
+    findUnique: async () => (etat.actif === false ? null : { value: { actif: true } }),
   };
 }

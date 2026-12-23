@@ -1,0 +1,43 @@
+{
+  "title": "Une IA pour chaque taille d'entreprise, de l'artisan à l'ETI",
+  "alt": "Bandeau Audit IA présentant cinq profils : artisans, commerçants, TPE, PME et ETI, chacun avec une icône et un court texte",
+  "caption": "Pour voir d'un coup d'œil que l'IA n'est pas réservée aux grands groupes : du petit atelier à l'ETI, chaque taille d'entreprise y trouve sa place.",
+  "description": "Une demande client arrive à l'accueil, passe à la boutique en ligne, et personne ne sait qui répond ? L'image est un bandeau intitulé Audit IA. Cinq cartes y présentent des profils : artisans, commerçants, TPE, PME et ETI, chacune avec une icône et quelques lignes. Un encadré parle d'un audit adapté à la réalité de chaque entreprise. Prenons l'exemple d'un commerce de plusieurs magasins, avec un accueil, une boutique en ligne et une comptabilité. La même demande passe de l'un à l'autre, et chaque service la traite à son rythme. Le client relance, et votre équipe se sent sous pression. Dans une boulangerie comme dans un grand réseau, l'audit part de vos vrais dossiers pour chercher où gagner du temps. On regarde comment votre équipe travaille, tâche par tâche, et le dirigeant fait le point sur ses priorités. Vous repartez avec la liste des pistes, classées par priorité, pour savoir par où commencer. Le rapport estime aussi ce que chaque piste peut apporter à votre entreprise. L'IA vient après : un outil réglé pour votre métier prépare les réponses, et votre équipe relit et envoie. Rien de technique à préparer. Parlons-en : écrivez-nous.",
+  "aiSummary": "Axion-IA propose un audit qui repère où l'IA peut vous faire gagner du temps, que vous soyez artisan, commerçant, TPE, PME ou ETI. Il part de la façon dont votre équipe travaille, sans rien de technique à préparer.",
+  "metaTitle": "Audit IA : une aide pour toutes les tailles d'entreprise",
+  "metaDescription": "Artisans, commerçants, TPE, PME ou ETI : l'audit IA d'Axion-IA regarde comment vous travaillez pour gagner du temps. Rien de technique à préparer.",
+  "ogTitle": "L'IA n'est pas réservée aux grandes entreprises",
+  "ogDescription": "Cinq profils, de l'artisan à l'ETI : un audit pour voir où l'IA vous fait gagner du temps, avec moins de pression sur vos équipes.",
+  "embedTitle": "Audit IA pour artisans, commerçants, TPE, PME et ETI",
+  "keywordsPrimary": "audit IA entreprise",
+  "keywordsSecondary": [
+    "audit IA pour ETI",
+    "IA pour commerçants",
+    "IA pour artisans",
+    "IA pour TPE et PME",
+    "gagner du temps en entreprise",
+    "suivi des demandes clients"
+  ],
+  "liens": ["/fr/audit", "/fr/contact", "/fr/implantations"],
+  "faq": [
+    {
+      "question": "L'audit IA convient-il à une entreprise de grande taille ?",
+      "reponse": "Oui. L'audit regarde comment travaillent vos services et repère où les demandes se perdent entre deux équipes. Les pistes sont ensuite classées par priorité, pour savoir par où commencer."
+    },
+    {
+      "question": "Dois-je préparer quelque chose avant l'audit ?",
+      "reponse": "Rien de technique. On part de vos vrais dossiers et de votre façon de travailler. Le dirigeant fait le point sur ses priorités, puis les pistes sont classées."
+    },
+    {
+      "question": "L'audit estime-t-il ce que l'IA peut rapporter ?",
+      "reponse": "Oui, le rapport estime ce que chaque piste peut apporter à votre entreprise, comparé à ce qu'elle coûte. Il est calculé sur votre situation, pas sur une moyenne."
+    }
+  ],
+  "angle": {
+    "profil": "ETI",
+    "situation": "Des services qui avancent chacun à leur rythme et des demandes clients qui attendent entre deux équipes",
+    "secteur": "commerce",
+    "processus": ["suivi-commercial", "relation-client"],
+    "offre": "audit"
+  }
+}

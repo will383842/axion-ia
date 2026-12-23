@@ -31,11 +31,11 @@ export function SitesWebCtaBlock({ isFr, villeContext }: SitesWebCtaBlockProps):
 
   const description = villeContext
     ? isFr
-      ? `On identifie les 3 points d'augmentation IA à plus fort ROI sur votre site web ou plateforme SaaS — pour les entreprises de ${villeContext.name} et sa région. Devis ferme sous 24-48 h selon la complexité, sans engagement.`
-      : `We identify the 3 highest-ROI AI augmentation points on your website or SaaS platform — for ${villeContext.name}-area companies. Firm quote in 24-48 h depending on complexity, no commitment.`
+      ? `On identifie les 3 points d'augmentation IA à plus fort ROI sur votre site web ou plateforme SaaS — pour les entreprises de ${villeContext.name} et sa région. Devis écrit, sans engagement.`
+      : `We identify the 3 highest-ROI AI augmentation points on your website or SaaS platform — for ${villeContext.name}-area companies. Written quote, no commitment.`
     : isFr
-      ? "On identifie les 3 points d'augmentation IA à plus fort ROI sur votre site web ou plateforme SaaS. Devis ferme sous 24-48 h selon la complexité, sans engagement."
-      : "We identify the 3 highest-ROI AI augmentation points on your website or SaaS platform. Firm quote in 24-48 h depending on complexity, no commitment.";
+      ? "On identifie les 3 points d'augmentation IA à plus fort ROI sur votre site web ou plateforme SaaS. Devis écrit, sans engagement."
+      : "We identify the 3 highest-ROI AI augmentation points on your website or SaaS platform. Written quote, no commitment.";
 
   const villeAttr = villeContext ? { "data-source-ville": villeContext.villeSlug } : {};
 
@@ -62,6 +62,7 @@ export function SitesWebCtaBlock({ isFr, villeContext }: SitesWebCtaBlockProps):
         <p className="text-mocha-fg/70 mt-4 text-base leading-relaxed">{description}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
+            prefetch={false}
             href={"/appel" as never}
             data-cta="sites-web-augmentes-cta-appel"
             {...villeAttr}

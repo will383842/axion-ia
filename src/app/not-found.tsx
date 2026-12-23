@@ -26,6 +26,8 @@ const PROD_ORIGIN = "https://axion-ia.com" as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL.startsWith("http://localhost") ? PROD_ORIGIN : SITE_URL),
+  // Hors `[locale]/layout.tsx`, aucun titre ni gabarit n'est hérité : titre complet, français et anglais.
+  title: "Page introuvable · Page not found · Axion-IA.com",
   robots: { index: false, follow: false },
   openGraph: {
     // Audit GSC 2026-05-18 — cohérence dimensions avec `src/app/opengraph-image.tsx`
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
         url: `${PROD_ORIGIN}/opengraph-image`,
         width: OG_IMAGE_LARGEUR,
         height: OG_IMAGE_HAUTEUR,
-        alt: "Axion-IA — Cabinet IA opérationnel B2B",
+        alt: "Axion-IA.com — IA opérationnelle pour les entreprises",
         type: "image/png",
       },
     ],

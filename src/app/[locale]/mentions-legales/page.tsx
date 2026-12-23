@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getLegal } from "@/content/legal";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import {
   buildDeclarationActiviteSection,
   buildQualiopiCertificationsSection,
@@ -28,23 +29,28 @@ export const revalidate = 3600;
 // modification substantielle. Label affiché localisé ; `lastUpdatedIso`
 // alimente <time dateTime>.
 //
+// 2026-12-03 : ajout de la section « Licence des images » (ancre `licence-des-images`, cible
+// du JSON-LD des infographies).
+//
 // 2026-07-30 : révision du paragraphe « médiation de la consommation ». La
 // valeur précédente était calquée sur la déclaration d'accessibilité ; les
 // deux pages évoluent séparément, elles ne sont plus liées.
-const LAST_UPDATED_ISO = "2026-07-30";
+const LAST_UPDATED_ISO = "2026-12-03";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const p = getLegal(SLUG);
   const c = p[locale];
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: locale === "fr" ? p.pathFr : p.pathEn,
     title: c.metaSeo.title,
     description: c.metaSeo.description,
     alternates: { fr: p.pathFr, en: p.pathEn },
   });
+  // Refonte 2027 : mêmes métadonnées (URL, titre, description inchangés) ; noindex seulement en aperçu admin.
+  return (await pageNouvelle("legal", locale)) ? avecApercu("legal", meta) : meta;
 }
 
 export default async function MentionsLegales({ params }: Props) {
@@ -79,6 +85,38 @@ export default async function MentionsLegales({ params }: Props) {
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
   const breadcrumbItems = [{ href: isFr ? p.pathFr : p.pathEn, label: copy.title }];
+  // Refonte 2027 : nouveau corps (serveur seulement), MÊMES données que l'ancien gabarit. L'ancien code suit, inchangé.
+  if (await pageNouvelle("legal", locale)) {
+    const { CorpsLegal2027 } = await import("./_v2027/CorpsLegal");
+    return (
+      <CorpsLegal2027
+        isFr={isFr}
+        locale={loc}
+        canonicalPath={isFr ? p.pathFr : p.pathEn}
+        title={copy.title}
+        {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
+        intro={copy.intro}
+        sections={sections}
+        lastUpdated={isFr ? "3 décembre 2026" : "December 3, 2026"}
+        lastUpdatedIso={LAST_UPDATED_ISO}
+        relatedLinks={[
+          {
+            href: "/conditions-generales",
+            label: isFr ? "Conditions générales" : "Terms & conditions",
+          },
+          {
+            href: "/politique-confidentialite",
+            label: isFr ? "Politique de confidentialité" : "Privacy policy",
+          },
+          {
+            href: "/accessibilite",
+            label: isFr ? "Déclaration d'accessibilité" : "Accessibility statement",
+          },
+          { href: "/contact", label: isFr ? "Contact" : "Contact" },
+        ]}
+      />
+    );
+  }
   return (
     <>
       <Container className="border-border border-b py-3">
@@ -92,7 +130,7 @@ export default async function MentionsLegales({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={sections}
-        lastUpdated={isFr ? "30 juillet 2026" : "July 30, 2026"}
+        lastUpdated={isFr ? "3 décembre 2026" : "December 3, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           {

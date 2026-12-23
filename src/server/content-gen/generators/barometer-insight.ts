@@ -4,7 +4,7 @@
  * Article d'analyse ANCRÉ sur les chiffres RÉELS du `BarometerSnapshot`. Le
  * snapshot est injecté comme bloc « DONNÉES VÉRIFIÉES — NE PAS MODIFIER »
  * (même doctrine que `local-anchor`) : le modèle ne cite QUE ces chiffres et
- * attribue « Observatoire Axion-IA 2026 ». Aucune invention de statistique.
+ * attribue « Observatoire Axion-IA.com 2026 ». Aucune invention de statistique.
  *
  * Si le snapshot est vide (aucune réponse réelle), la génération échoue
  * explicitement — on ne produit JAMAIS d'article à partir de chiffres absents.
@@ -14,7 +14,14 @@
  * pour que les chiffres viennent toujours des données fournies, jamais inventés.
  */
 
+import {
+  REGLE_TITRES_PROMPT,
+  consigneCorrectionTitres,
+  decrireDefautsTitres,
+} from "../shared/titre-unique";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
+import { UnrecoverableError } from "bullmq";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { computeReadabilityFr } from "../quality/readability";
 import {
@@ -25,15 +32,34 @@ import {
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
+import {
+  MAX_TOKENS_EXPANSION_CLAUDE,
+  MAX_TOKENS_PLAN_CLAUDE,
+  maxTokensChemin,
+} from "../providers/blog-claude-budgets";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
-import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import { blocContenuUtileGuide, blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
+import {
+  REGLE_DELAIS_GEO,
+  REGLE_FAQ_GEO,
+  REGLE_PARAGRAPHES_GEO,
+  borneFaq,
+  defautsFaq,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
@@ -76,41 +102,45 @@ const INSIGHT_SENTENCE: Record<string, string> = {
 // APPEL 1 — PLAN : produit l'ossature (métadonnées + FAQ + outline 8 sections).
 // PAS de bodyHtml ici. Le bloc « DONNÉES VÉRIFIÉES » est fourni dans le user
 // prompt → le plan ne s'appuie que sur les chiffres réels du baromètre.
-const SYSTEM_PROMPT_PLAN =
-  injectBrandVoice(`Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
+const SYSTEM_PROMPT_PLAN = injectBrandVoice(
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu prépares le PLAN d'un article d'ANALYSE en français, optimisé SEO/AEO 2026, qui commente les résultats de « ${STUDY_NAME_FR} » (le corps sera rédigé séparément). Règles absolues :
 - Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée.
-- Chaque chiffre cité est attribué à « Observatoire Axion-IA 2026 ».
+- Chaque chiffre cité est attribué à « Observatoire Axion-IA.com 2026 ».
 - Si un angle n'est pas couvert par les données, tu restes qualitatif (pas de chiffre inventé).
-- Angle opérationnel : ce que ces chiffres impliquent concrètement pour un dirigeant d'une petite ou moyenne entreprise française.
-- 0 délai chiffré, 0 frais de déplacement, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- "title" (le H1 affiché) : **50 à 60 caractères**, mot-clé/angle au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
-- "metaTitle" : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces), mot-clé au tout début. NE JAMAIS descendre sous 50 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 60.
+- Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur).
+- ${REGLE_DELAIS_GEO}, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + mot-clé naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
-- "directAnswer" : OBLIGATOIREMENT **40 à 80 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
-- "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
+- "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
+- ${REGLE_FAQ_GEO}
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = prise de position d'expert, sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression logique d'analyse des données : enjeu/contexte → lecture des constats chiffrés majeurs → implications terrain pour le dirigeant → erreurs à éviter → recommandations opérationnelles. Chaque section d'un constat chiffré doit commencer par le chiffre (phrase autoportante). Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un chiffre PRÉCIS du bloc « DONNÉES VÉRIFIÉES » quand pertinent) }. PAS de section définitionnelle creuse.
+- "outline" : **8 sections <h2>** couvrant une progression logique d'analyse des données : enjeu/contexte → lecture des constats chiffrés majeurs → implications terrain pour le dirigeant → erreurs à éviter → recommandations opérationnelles. Chaque section d'un constat chiffré doit commencer par le chiffre (phrase autoportante). Chaque entrée = { h2 (question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »), brief (1 phrase : ce que la section doit développer, ancré sur un chiffre PRÉCIS du bloc « DONNÉES VÉRIFIÉES » quand pertinent) }. PAS de section définitionnelle creuse.
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`);
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
+  "barometer_insight",
+);
 
 // APPEL 2 — EXPANSION : développe l'outline en bodyHtml complet et long.
 // C'est ici que se joue la LONGUEUR : chaque section doit faire 130-190 mots.
 // Le bloc « DONNÉES VÉRIFIÉES » est ré-injecté dans le user prompt de chaque
 // tranche → tous les chiffres rédigés proviennent du snapshot.
-const SYSTEM_PROMPT_EXPAND =
-  injectBrandVoice(`Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
-- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
-- Angle opérationnel : ce que ces chiffres impliquent concrètement pour un dirigeant d'une petite ou moyenne entreprise française. 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
+const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
+- Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA.com 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
+- Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur). 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${REGLE_PARAGRAPHES_GEO}). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
 - Chaque <h2> d'un constat chiffré commence par le chiffre, en phrase autoportante (ex. « [chiffre du bloc] % des entreprises… »).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
-- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
+- ANTI-MONOTONIE : alterne les formats — chaque constat chiffré majeur en bloc chiffre-clé <aside class="ax-stat" data-aeo="stat"><span class="ax-stat-num">[chiffre du bloc] %</span><span class="ax-stat-label">…</span></aside> (chiffre RÉEL « Observatoire Axion-IA.com 2026 »), + 1 à 2 encadrés <aside class="callout callout-note"><p class="callout-label">…</p><p>…</p></aside>. Jamais plus de 3 paragraphes consécutifs sans élément visuel.
 - Inclure ≥ 2 liens externes <a href="https://…" rel="noopener noreferrer"> vers des sources d'autorité FR fournies (INSEE, France Num, BPI France, etc.).
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - INTERDIT (marketing-hype, doctrine § 21 — un seul de ces mots fait REJETER l'article) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre, sans superlatif.
-- Output JSON strict : { bodyHtml }  (UNIQUEMENT le corps HTML des sections, rien d'autre).`);
+- Output JSON strict : { bodyHtml }  (UNIQUEMENT le corps HTML des sections, rien d'autre).`,
+  "barometer_insight",
+  "section",
+);
 
 function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   const lines: string[] = [
@@ -134,7 +164,7 @@ function buildVerifiedDataBlock(s: BarometerSnapshotPayload): string {
   addDist("annualBudget", "budget IA annuel");
   addDist("barriers", "principaux freins");
   return [
-    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA 2026 (NE PAS MODIFIER, citer la source) ===",
+    "=== DONNÉES VÉRIFIÉES — Observatoire Axion-IA.com 2026 (NE PAS MODIFIER, citer la source) ===",
     ...lines,
     `Attribution obligatoire : « ${STUDY_ATTRIBUTION} ».`,
     "=== FIN DONNÉES VÉRIFIÉES ===",
@@ -192,10 +222,15 @@ export const barometerInsightGenerator: Generator = {
     const externalLinksCtx = injectExternalLinks(input, { count: 4, minAuthority: 4 });
 
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : sortie du plan restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
     let lastPromptHash = ""; // P0-3 AI Act art. 50
+
+    // F147 — glossaire (guide allumé seulement ; éteint : chaîne vide, prompt inchangé).
+    const glossaireGuide = blocGlossaireGuide([safeTopic]);
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem = SYSTEM_PROMPT_PLAN + getIntentPromptAddendum(input.targetSearchIntent);
@@ -206,26 +241,52 @@ ${externalLinksCtx.markdownSection}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.
-${sectionChiffresVerifies()}## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
+"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}${glossaireGuide}
+${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
+{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
+    let dernierPlanTronque = false;
+    let defautsTitres: string[] = [];
+    let defautsFaqPlan: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
-      const planResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "barometer_insight",
-        role: "text",
-        responseFormatJson: true,
-        systemPrompt: planSystem,
-        userPrompt:
-          planAttempt === 0
-            ? planUserPrompt
-            : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (≤ 60 caractères ; « IA » accepté pour « intelligence artificielle »).`,
-        maxTokens: 2600,
-        temperature: 0.6,
-      });
+      let planResult: Awaited<ReturnType<typeof routerGenerate>>;
+      try {
+        planResult = await generateAvecRelance(
+          routerGenerate,
+          {
+            jobId: input.jobId,
+            contentType: "barometer_insight",
+            role: "text",
+            blogClaudeRole: "ecriture",
+            responseFormatJson: true,
+            systemPrompt: planSystem,
+            userPrompt:
+              planAttempt === 0
+                ? planUserPrompt
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}${defautsFaqPlan.length ? `\nFAQ : ${defautsFaqPlan.join(" ; ")}.` : ""}`,
+            maxTokens: jetonsDuSecondEssai(
+              maxTokensChemin("barometer_insight", 2600, MAX_TOKENS_PLAN_CLAUDE),
+              planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("barometer_insight"),
+            ),
+            temperature: 0.6,
+          },
+          { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+        );
+      } catch (err) {
+        // Chemin Claude : JSON coupé par max_tokens (déjà facturé) = essai de plan perdu ;
+        // le second essai demande 50 % de place en plus.
+        if (estSortieJsonTronquee(err)) {
+          accumulatedCostUsd += coutErreurTronquee(err);
+          dernierPlanTronque = true;
+          continue;
+        }
+        throw err;
+      }
+      dernierPlanTronque = false;
       accumulatedCostUsd += planResult.costUsd;
+      sortieTronquee = planResult.tronque === true;
       lastTokensInput += planResult.tokensInput;
       lastTokensOutput += planResult.tokensOutput;
       lastCitations = planResult.citations ?? lastCitations;
@@ -237,14 +298,24 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       }
       // Gate title/metaTitle keyword (une réparation max — sinon on accepte tel
       // quel, le seoScore pénalisera). Matching robuste IA⇄intelligence artif.
-      const titleLen = (candidate.title ?? "").length;
-      const titleOk =
-        titleLen >= 30 && titleLen <= 64 && keywordPresentInText(topic, candidate.title ?? "");
+      const titleOk = keywordPresentInText(topic, candidate.title ?? "");
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
-      if ((titleOk && mtOk) || planAttempt === 1) plan = candidate;
+      defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
+      defautsFaqPlan = defautsFaq(candidate.faq);
+      if (
+        (titleOk && mtOk && defautsTitres.length === 0 && defautsFaqPlan.length === 0) ||
+        planAttempt === 1
+      )
+        plan = { ...candidate, faq: borneFaq(candidate.faq ?? []) };
     }
     if (!plan) {
+      // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
+      if (dernierPlanTronque) {
+        throw new UnrecoverableError(
+          "barometer-insight: plan tronqué (max_tokens) après 2 tentatives",
+        );
+      }
       throw new Error("barometer-insight: plan invalide après 2 tentatives");
     }
     await logStep(
@@ -261,27 +332,34 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
     // ── APPEL 2 — EXPANSION (boucle qualité, max MAX_QUALITY_ITERATIONS) ──────
     let iteration = 0;
     let parsed: BarometerParsed | null = null;
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     const expandSystem = SYSTEM_PROMPT_EXPAND + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.`
         : "";
 
       // L'expansion développe l'outline en 2 tranches de 4 sections (chunkSize 4)
       // → chaque appel a moins à écrire → sections plus denses. Le bloc « DONNÉES
       // VÉRIFIÉES » est ré-injecté dans CHAQUE tranche → chiffres toujours sourcés.
       lastPromptHash = hashPrompt(
-        planSystem + expandSystem + outlineText + verifiedData + prevFeedback,
+        planSystem + expandSystem + outlineText + verifiedData + retourDePasse,
       );
       const expandResult = await expandOutlineChunked({
         jobId: input.jobId,
         contentType: "barometer_insight",
+        blogClaudeRole: "ecriture",
         outline: plan.outline ?? [],
         chunkSize: 4,
         expandSystem,
-        maxTokens: input.templateOverride?.maxTokens ?? 5000,
+        maxTokens: maxTokensChemin(
+          "barometer_insight",
+          5000,
+          MAX_TOKENS_EXPANSION_CLAUDE,
+          input.templateOverride?.maxTokens,
+        ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.6 : 0.4),
         buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
           `Rédige le CORPS HTML (sections de l'article) d'analyse Axion-IA commentant l'Observatoire de l'IA 2026 — angle : "${safeTopic}".
@@ -291,7 +369,7 @@ ${isFirst ? "Ce sont les PREMIÈRES sections de l'article." : "Suite de l'articl
 ${chunkText}
 
 ${verifiedData}
-${externalLinksCtx.markdownSection}${feedbackSection}
+${externalLinksCtx.markdownSection}${feedbackSection}${glossaireGuide}${blocContenuUtileGuide("corps")}
 ## Output attendu (JSON)
 { bodyHtml }  (UNIQUEMENT les <h2> de CES sections, rien d'autre — chiffres issus UNIQUEMENT du bloc « DONNÉES VÉRIFIÉES »)`,
       });
@@ -401,7 +479,7 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
       throw new Error("barometer-insight: aucun corps valide après expansion");
     }
 
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
     parsed = { ...parsed, bodyHtml: injectInternalLinks(parsed.bodyHtml, topic) };
     // CORRECTIF INTENT 2026-06-25 : pose les liens d'autorité de façon
     // DÉTERMINISTE (section « Sources ») avant le comptage final, garantissant
@@ -481,6 +559,7 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
       readabilityScore: readability.score,
       wordCount,
       ...(plan?.outline?.length ? { plannedH2Count: plan.outline.length } : {}),
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
       totalCostUsd: accumulatedCostUsd,

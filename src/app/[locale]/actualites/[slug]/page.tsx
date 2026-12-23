@@ -15,12 +15,18 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { altFrOuNull } from "@/lib/image-alt-fr";
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
@@ -33,10 +39,17 @@ import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer"
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { founderUrl } from "@/lib/brand";
+import { buildProductMetadata, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
+import {
+  altIllustrationParCategorie,
+  imagesJsonLdIllustration,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
 import {
   findRelatedArticles,
@@ -48,19 +61,33 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
+import { decoderSlugUrl } from "@/lib/slug";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { parseFaqItems } from "@/server/content-gen/shared/faq-items";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
-import { ArticleSources } from "@/components/content-gen/ArticleSources";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
+import {
+  compterMotsTexte,
+  texteDuCorps,
+  unSeulBlocSources,
+} from "@/server/content-gen/shared/sources-et-chapo";
+import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
 import { buildToc } from "@/lib/knowledge/article-enrich";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 
 // ISR pure : revalidate toutes les heures + on-demand generation au premier
 // hit pour les nouveaux slugs. Ni `force-static` (incompatible avec dynamic
@@ -83,7 +110,7 @@ interface Props {
 function deriveTldr(excerpt: string | null | undefined, body: string): string | null {
   const trimmed = (excerpt ?? "").trim();
   if (trimmed.length > 0) return trimmed;
-  const sentences = body
+  const sentences = texteDuCorps(body)
     .trim()
     .split(/(?<=[.!?])\s+(?=[A-ZÀÉÈÔÎÊ])/)
     .filter((s) => s.length > 0)
@@ -115,6 +142,20 @@ function splitTitleEm(title: string): { lead: string; em: string } {
   };
 }
 
+/**
+ * Description unique de la page (balise meta ET JSON-LD, même calcul) : plancher
+ * des articles, `""` traité comme absent (`??` laissait passer une chaîne vide),
+ * titre en dernier recours.
+ */
+function descriptionActualite(t: {
+  metaDescription: string | null;
+  excerpt: string | null;
+  title: string;
+}): string {
+  const brute = t.metaDescription?.trim() || t.excerpt?.trim() || "";
+  return ensureArticleMetaDescription(brute, { excerpt: t.excerpt }) || t.title;
+}
+
 async function loadNewsArticle(slug: string) {
   const translation = await prisma.articleTranslation.findFirst({
     where: {
@@ -131,7 +172,22 @@ async function loadNewsArticle(slug: string) {
       },
     },
   });
-  return translation;
+  if (!translation) return translation;
+  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
+  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
+  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
+  return {
+    ...translation,
+    body: sansDocumentsInternes(translation.body),
+    bodyText: net(translation.bodyText),
+    excerpt: net(translation.excerpt),
+    metaDescription: net(translation.metaDescription),
+    article: {
+      ...translation.article,
+      keyTakeaway: net(translation.article.keyTakeaway),
+      expertQuoteText: net(translation.article.expertQuoteText),
+    },
+  };
 }
 
 /**
@@ -162,8 +218,18 @@ async function loadArticleCitations(
   }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug } = await params;
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const meta = await metadonneesActualite(props);
+  // Refonte 2027 : mêmes métadonnées (title, description, Open Graph viennent de la brève), `noindex` en aperçu admin.
+  if (await pageNouvelle("actualite", (await props.params).locale)) {
+    return avecApercu("actualite", meta);
+  }
+  return meta;
+}
+
+async function metadonneesActualite({ params }: Props): Promise<Metadata> {
+  const { locale, slug: slugBrut } = await params;
+  const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return {};
   const t = await loadNewsArticle(slug);
@@ -174,7 +240,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
       return {
-        title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+        // La marque « · Axion-IA.com » est ajoutée par le gabarit du layout : ne pas l'écrire ici.
+        title: `${tombstone.title} · Ressource retirée`,
         robots: { index: false, follow: false },
       };
     }
@@ -189,8 +256,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/actualites/${slug}`,
-    title: t.metaTitle ?? `${t.title} · Axion-IA`,
-    description: t.metaDescription ?? t.excerpt ?? t.title,
+    title: t.metaTitle ?? t.title,
+    description: descriptionActualite(t),
     ogType: "article", // VIS-05/SEO-05
     // 🔴 Recensement OG 2026-08-17 — les 49 actualités servaient TOUTES la carte
     // générique `/api/og`, alors que `t.ogImage` était déjà chargé quelques
@@ -202,7 +269,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // ne parcourt que le sitemap du blog — une actualité n'y est donc pas, et
     // retombe simplement sur sa hero.
     ...resoudreImagePartageArticle(
-      { ogImage: t.ogImage, featuredImage: t.article.featuredImage, slug },
+      {
+        ogImage: t.ogImage,
+        featuredImage: t.article.featuredImage,
+        slug,
+        categorySlug: t.article.category?.slug ?? null,
+      },
       SITE_URL,
     ),
     // SEO news 2026 — OG article:* (fraîcheur + attribution, lus par
@@ -210,8 +282,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     rssFeed: `${SITE_URL}/fr/actualites/feed.xml`,
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
-      ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
-      ...(t.article.author?.name ? { authors: [t.article.author.name] } : {}),
+      ...(t.updatedAt ? { modifiedTime: t.updatedAt.toISOString() } : {}),
+      authors: [founderUrl()],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
   });
@@ -228,7 +300,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function NewsArticlePage({ params }: Props) {
-  const { locale, slug } = await params;
+  const { locale, slug: slugBrut } = await params;
+  const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) notFound();
   // FR-only (doctrine v1.2) — EN redirigé vers FR. Permanent (308) : aligné sur
   // la doctrine 301 EN→FR de proxy.ts (fix anti-307 2026-07-31).
@@ -244,8 +317,8 @@ export default async function NewsArticlePage({ params }: Props) {
     // Fix 2026-07-31 — `redirect()` émettait un 307 Temporary (Google ne
     // consolide pas) ; `permanentRedirect()` émet le 308 attendu.
     const redirectInfo = await findArticleSlugRedirect(slug, "fr");
-    if (redirectInfo && redirectInfo.isNews) {
-      permanentRedirect(`/fr/actualites/${redirectInfo.newSlug}`);
+    if (redirectInfo && !(redirectInfo.section === "actualites" && redirectInfo.newSlug === slug)) {
+      permanentRedirect(`/fr/${redirectInfo.section}/${redirectInfo.newSlug}`);
     }
 
     // Audit indexation 2026-05-15 P0-7 — soft-410 si l'article est archived ou
@@ -266,18 +339,45 @@ export default async function NewsArticlePage({ params }: Props) {
     notFound();
   }
 
+  if (await pageNouvelle("actualite", locale)) {
+    const { CorpsActualite2027 } = await import("./_v2027/Corps");
+    return <CorpsActualite2027 t={t} slug={slug} />;
+  }
+
   const article = t.article;
-  const wordCount = (t.bodyText ?? t.body).trim().split(/\s+/).length;
+  const wordCount = compterMotsTexte(t.bodyText ?? t.body);
   const sourceUrl = article.newsSourceUrl;
   const sourceName = article.newsSourceName;
 
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
-  const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
-  const authorIdRef = article.author?.slug
-    ? `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/equipe/${article.author.slug}#person`
-    : undefined;
+  // Photo Unsplash sans crédit complet : pas affichée, donc pas déclarée (illustration à la place).
+  const imageDeclaree = t.ogImage ?? article.featuredImage;
+  const imageUrl =
+    imageDeclaree &&
+    (!estUrlPhotoUnsplash(imageDeclaree) ||
+      photoAffichable(imageDeclaree, {
+        nom: article.featuredImagePhotographerName,
+        url: article.featuredImagePhotographerUrl,
+      }))
+      ? imageDeclaree
+      : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
+  // F131 — alt et crédit photo du JSON-LD = ceux de la page (même calcul que le blog). Seulement
+  // quand l'image déclarée EST la photo de couverture ; une image de partage distincte reste telle
+  // quelle (pas de crédit d'une autre photo). Le nom de la source média reste dans `sourceName`.
+  const imageNews =
+    imageUrl && imageUrl === article.featuredImage
+      ? champsImageJsonLd({
+          src: article.featuredImage,
+          alt: article.featuredImageAltFr,
+          titre: t.title,
+          locale: "fr",
+          photographerName: article.featuredImagePhotographerName,
+          photographerUrl: article.featuredImagePhotographerUrl,
+          siteUrl: SITE_URL,
+        })
+      : null;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
   // Query séparée car Article n'expose pas la relation inverse Prisma.
@@ -285,7 +385,7 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // Chantier templates 2026-06-21 — FAQ (Article.faqJson, jamais rendue) +
   // date de dernière mise à jour visible (avant : seulement « Publié le »).
-  const faqItems = parseFaqItems(article.faqJson);
+  const faqItemsBruts = parseFaqItems(article.faqJson);
   const keyTakeaway = article.keyTakeaway ?? null;
   const expertQuote =
     article.expertQuoteName && article.expertQuoteText
@@ -295,37 +395,44 @@ export default async function NewsArticlePage({ params }: Props) {
           text: article.expertQuoteText,
         }
       : null;
-  const updatedIso = article.updatedAt ? article.updatedAt.toISOString().slice(0, 10) : null;
+  const updatedIso = t.updatedAt ? t.updatedAt.toISOString().slice(0, 10) : null;
   const showUpdated =
-    article.updatedAt != null &&
+    t.updatedAt != null &&
     article.publishedAt != null &&
-    article.updatedAt.getTime() !== article.publishedAt.getTime();
+    t.updatedAt.getTime() !== article.publishedAt.getTime();
 
   // VIS-14 — NewsArticle émis SYSTÉMATIQUEMENT (avant : seulement si source
   // tracée → une actu éditoriale sans source n'avait aucun JSON-LD article).
   // La source (isBasedOn) reste conditionnelle côté factory.
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
-    description: t.excerpt ?? t.metaDescription ?? t.title,
+    description: descriptionActualite(t),
     slug,
     locale: "fr",
     publishedAt: article.publishedAt ?? article.createdAt,
-    updatedAt: article.updatedAt,
+    updatedAt: t.updatedAt,
     wordCount,
     urlSegment: "actualites",
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
-    ...(imageUrl ? { imageUrl } : {}),
-    ...(authorIdRef ? { authorIdRef } : {}),
+    ...(imageNews
+      ? imageNews
+      : imageUrl
+        ? {
+            imageUrl: imageUrl.startsWith("http")
+              ? imageUrl
+              : `${SITE_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`,
+          }
+        : { imagesJsonLd: imagesJsonLdIllustration(article.category?.slug, SITE_URL) }),
+    auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du
-  // NewsArticle (sinon @id orphelin → warning Rich Results + perte E-E-A-T).
-  const personJsonLd = await getManonPersonJsonLd();
-  const manonByline = await getManonByline();
+  // 02/12/2026 — décision de Williams : les actualités sont signées par lui (Person complet
+  // dans le NewsArticle ; la byline visible n'émet pas de second Person).
+  const byline = bylineAuteurArticle("fr");
 
   // VIS-10 — articles connexes (anti dead-end de maillage : la page news n'en
   // avait aucun). Tier-1 only (anti-doorway).
@@ -363,10 +470,26 @@ export default async function NewsArticlePage({ params }: Props) {
   // fallback pour un `body` réellement dépourvu de HTML (ancien contenu legacy).
   const hasHtmlBody =
     typeof t.body === "string" && /<(h[1-6]|p|ul|ol|blockquote|table|figure|div)\b/i.test(t.body);
-  const newsBodyToc = hasHtmlBody ? buildToc(sanitizeContentGenHtml(t.body)) : null;
+  // Audit B (2026-11-26) — un seul bloc « Sources » : avant `buildToc` (sommaire).
+  const newsBodyToc = hasHtmlBody
+    ? buildToc(
+        unSeulBlocSources(
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(t.body)), t.title),
+          aDesSourcesAffichables(citations.map((c) => ({ name: c.title, url: c.url }))),
+        ),
+      )
+    : null;
   // GEO-079/081 — voir `@/lib/content/liens-internes` : les liens internes des
   // corps persistes sont ecrits sans prefixe de langue et redirigent chacun.
   const bodyHtmlFallback = newsBodyToc ? prefixerLiensInternes(newsBodyToc.html, locale) : null;
+  // Audit 2026-12 (P7) — même règle que /blog : si le corps porte déjà une FAQ, on n'affiche que
+  // les questions de `faqJson` qu'il ne contient pas, et la page émet UN SEUL FAQPage.
+  const { restantes: faqItems, jsonLd: faqCorpsJsonLd } = faqPageUnique(
+    faqItemsBruts,
+    bodyHtmlFallback,
+    updatedIso,
+  );
+  const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
   const tocItems: TocItem[] = newsBodyToc
     ? newsBodyToc.toc.map((h) => ({ anchor: h.id, title: h.text, level: 2 as const }))
     : [];
@@ -391,8 +514,102 @@ export default async function NewsArticlePage({ params }: Props) {
   // Accent éditorial du titre (parité /blog) — la queue rend en serif italique
   // terracotta via `titleEm` du <Section spacing="compact">.
   const titleParts = splitTitleEm(t.title);
+  const leadAffiche =
+    t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead;
   // Un seul « Mis à jour le » visible : celui de l'en-tête (près du titre).
   // Pas de bannière ni de date dans AuthorByline (doublons retirés).
+
+  // Gabarits v2 (PR M-A1) : habillage de la page derrière l'interrupteur BLOG_GABARITS_V2,
+  // éteint par défaut. Insertion unique : tout le calcul ci-dessus est conservé, le JSON-LD
+  // et les metadata restent ceux de la V1. Import dynamique : le JavaScript du gabarit n'est
+  // exécuté que derrière la garde ; en revanche webpack rattache sa feuille de style à la
+  // route même interrupteur coupé (mesuré : ≈ +11 Ko gz de CSS, bornée à [data-gabarit]).
+  if (gabaritsV2Actifs()) {
+    const { GabaritActualite } = await import("@/components/article-v2/gabarits/GabaritActualite");
+    return (
+      <>
+        <GabaritActualite
+          locale="fr"
+          lienMarkdown={paliersIndexable(t.article.indexationTier)}
+          slug={slug}
+          // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
+          titre={{
+            lead: t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead,
+            em: titleParts.em,
+          }}
+          titreComplet={t.title}
+          chapo={t.excerpt ?? null}
+          categorie={article.newsCategory ?? "Actualité IA"}
+          publieLe={
+            article.publishedAt
+              ? {
+                  iso: article.publishedAt.toISOString(),
+                  lisible: article.publishedAt.toLocaleDateString("fr-FR", {
+                    timeZone: "UTC",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }),
+                  jour: String(article.publishedAt.getUTCDate()),
+                }
+              : null
+          }
+          misAJourLe={
+            showUpdated && t.updatedAt
+              ? {
+                  iso: t.updatedAt.toISOString(),
+                  lisible: t.updatedAt.toLocaleDateString("fr-FR", {
+                    timeZone: "UTC",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }),
+                }
+              : null
+          }
+          minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
+          source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
+          photo={{
+            // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
+            src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
+            alt: article.featuredImage
+              ? altFrOuNull(article.featuredImageAltFr, t.title)
+              : altIllustrationParCategorie(article.category?.slug),
+            photographerName: article.featuredImagePhotographerName ?? null,
+            photographerUrl: article.featuredImagePhotographerUrl ?? null,
+          }}
+          tldr={tldrText}
+          pointCle={keyTakeaway}
+          html={bodyHtmlFallback}
+          paragraphes={paragraphs}
+          tocItems={tocItems}
+          pageUrl={pageUrl}
+          filAriane={breadcrumbItems}
+          faqItems={faqItems}
+          faqJsonLdParLaPage={faqJsonLdParLaPage}
+          citations={citations.map((c) => ({ name: c.title, url: c.url }))}
+          expertQuote={expertQuote}
+          dateMiseAJourIso={updatedIso}
+          bylineAuteur={byline}
+          questionsAssociees={peopleAlsoAsk}
+          suggestions={related.map((r) => ({
+            href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+            title: r.title,
+            excerpt: r.excerpt,
+            publishedAt: r.publishedAt,
+            readingTime: r.readingTime,
+            ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          }))}
+          precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
+          jsonLd={[
+            ...(newsJsonLd ? [newsJsonLd] : []),
+            ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
+          ]}
+        />
+        <LiensCommerciaux contexte="article" slug={slug} depuis="actualite" />
+      </>
+    );
+  }
 
   return (
     <>
@@ -401,12 +618,14 @@ export default async function NewsArticlePage({ params }: Props) {
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion (Cursor /
           Claude Code / Perplexity Spaces). React 19 hoist auto vers <head>. */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/actualites/${slug}`}
-        title={`${t.title} (markdown)`}
-      />
+      {paliersIndexable(t.article.indexationTier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/actualites/${slug}`}
+          title={`${t.title} (markdown)`}
+        />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
@@ -414,21 +633,32 @@ export default async function NewsArticlePage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow={article.newsCategory ?? "Actualité IA"}
-        title={titleParts.lead}
+        // P1 — `splitTitleEm` coupe « X : Y » avant les deux-points : on les remet (comme le gabarit v2).
+        title={leadAffiche}
         titleEm={titleParts.em}
         description={t.excerpt ?? undefined}
         // Photo hero À DROITE du titre (parité /blog 2026-06-24). LCP critique →
-        // priority. Ratio 16/10 réservé (CLS = 0), cadre premium (rounded-2xl +
+        // priority. Ratio 16/9 réservé (CLS = 0), cadre premium (rounded-2xl +
         // bordure + ombre). Rendue uniquement si Article.featuredImage existe.
         media={
-          article.featuredImage ? (
+          article.featuredImage &&
+          (!estUrlPhotoUnsplash(article.featuredImage) ||
+            photoAffichable(article.featuredImage, {
+              nom: article.featuredImagePhotographerName,
+              url: article.featuredImagePhotographerUrl,
+            })) ? (
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
-                  src={article.featuredImage}
-                  alt={article.featuredImageAltFr ?? t.title}
+                  src={
+                    estUrlPhotoUnsplash(article.featuredImage)
+                      ? urlUnsplashLargeur(article.featuredImage, 1200)
+                      : article.featuredImage
+                  }
+                  alt={altFrOuNull(article.featuredImageAltFr, t.title) ?? t.title}
                   fill
                   priority
+                  unoptimized={estUrlPhotoUnsplash(article.featuredImage)}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
@@ -443,14 +673,12 @@ export default async function NewsArticlePage({ params }: Props) {
       >
         <Container className="text-fg-muted mt-8 flex flex-wrap items-center gap-3 text-sm">
           <Badge variant="neutral">{tierBadge}</Badge>
-          {article.author ? (
-            <Link
-              href={`/equipe/${article.author.slug}` as never}
-              className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Par {article.author.name}
-            </Link>
-          ) : null}
+          <Link
+            href={byline.href as never}
+            className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Par {byline.nom}
+          </Link>
           {article.publishedAt ? (
             <>
               <span aria-hidden="true">·</span>
@@ -459,11 +687,11 @@ export default async function NewsArticlePage({ params }: Props) {
               </time>
             </>
           ) : null}
-          {showUpdated && article.updatedAt ? (
+          {showUpdated && t.updatedAt ? (
             <>
               <span aria-hidden="true">·</span>
-              <time dateTime={article.updatedAt.toISOString()} className="tabular-nums">
-                Mis à jour le {article.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
+              <time dateTime={t.updatedAt.toISOString()} className="tabular-nums">
+                Mis à jour le {t.updatedAt.toLocaleDateString("fr-FR", { timeZone: "UTC" })}
               </time>
             </>
           ) : null}
@@ -542,11 +770,11 @@ export default async function NewsArticlePage({ params }: Props) {
           <Section spacing="compact">
             <Container className="max-w-[52rem]">
               <AuthorByline
-                authorName={article.author?.name ?? "Manon"}
-                authorSlug={article.author?.slug ?? "manon"}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorName={byline.nom}
+                authorSlug={byline.slug}
+                authorLinkedinUrl={byline.linkedinUrl}
+                authorAvatarUrl={byline.avatarUrl}
+                authorBio={byline.bio}
                 publishedAt={article.publishedAt ?? null}
                 emitJsonLd={false}
                 locale="fr"
@@ -561,7 +789,12 @@ export default async function NewsArticlePage({ params }: Props) {
           <ArticleExpertQuote quote={expertQuote} locale="fr" />
 
           {/* FAQ + Sources (briques partagées). */}
-          <ArticleFaq items={faqItems} locale="fr" dateModified={updatedIso} />
+          <ArticleFaq
+            items={faqItems}
+            sansJsonLd={faqJsonLdParLaPage}
+            locale="fr"
+            dateModified={updatedIso}
+          />
           <ArticleSources
             items={citations.map((c) => ({ name: c.title, url: c.url }))}
             locale="fr"
@@ -626,6 +859,9 @@ export default async function NewsArticlePage({ params }: Props) {
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="actualites-fin-article" />
 
+      {/* Audit 2026-12 (M9) — liens vers l'offre et le rendez-vous, comme sur /blog. */}
+      <LiensCommerciaux contexte="article" slug={slug} depuis="actualite" />
+
       <CtaBlock
         spacing="compact"
         title="Mettre en pratique"
@@ -639,10 +875,10 @@ export default async function NewsArticlePage({ params }: Props) {
       />
 
       {newsJsonLd ? <JsonLd data={newsJsonLd} /> : null}
+      {faqCorpsJsonLd ? <JsonLd data={faqCorpsJsonLd} /> : null}
       {/* AEO/GEO 2026 — BreadcrumbList émis par le composant <Breadcrumbs> ci-dessus
           (chaîne complète avec Accueil, standard site). L'ancien script explicite
           dupliquait le nœud (et omettait l'Accueil) → retiré 2026-07-03. */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );
 }

@@ -45,10 +45,12 @@ import {
 } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
+import { pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
 import { TeteDeParcours, SortiesDeParcours } from "@/components/booking/parcours-ui";
 import { RemonterAuMessage } from "@/components/booking/RemonterAuMessage";
 import { prisma } from "@/lib/prisma";
+import { adresseDeReprise, routePriveeDuType } from "@/server/calendly/sortie-rendez-vous";
 import { CalendlySlotPicker } from "@/components/booking/CalendlySlotPicker";
 import { fetchAvailableSlots } from "@/server/calendly/availability";
 import {
@@ -66,7 +68,7 @@ import { reporterDepuisLeLien } from "./actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Déplacer votre rendez-vous · Axion-IA" },
+  title: { absolute: "Déplacer votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -111,11 +113,26 @@ export default async function ReporterPage({ params, searchParams }: Props) {
   const echec = typeof sp["echec"] === "string" ? sp["echec"] : "";
   const nouveauDebut = typeof sp["debut"] === "string" ? sp["debut"] : "";
 
-  if (fait) return <Deplace locale={locale} />;
+  // Refonte 2027 : même logique, autre habillage (`_v2027/EcransReporter.tsx`). L'ancien rendu suit, inchangé.
+  const v27 = await pageNouvelle("appel-reporter", locale);
+
+  if (fait) {
+    if (v27) {
+      const { EcranReporterFait } = await import("../_v2027/EcransReporter");
+      return <EcranReporterFait />;
+    }
+    return <Deplace locale={locale} />;
+  }
   if (jeton === "") notFound();
 
   const lecture = await lireLeLien(jeton, "reschedule");
-  if (!lecture.ok) return <LienRefuse raison={lecture.raison} />;
+  if (!lecture.ok) {
+    if (v27) {
+      const { EcranReporterRefuse } = await import("../_v2027/EcransReporter");
+      return <EcranReporterRefuse raison={lecture.raison} />;
+    }
+    return <LienRefuse raison={lecture.raison} />;
+  }
 
   const rdv = await prisma.calendlyEvent.findUnique({
     where: { id: lecture.rendezVousId },
@@ -134,8 +151,24 @@ export default async function ReporterPage({ params, searchParams }: Props) {
       rescheduleUrl: true,
     },
   });
-  if (!rdv) return <Introuvable />;
-  if (rdv.status === "canceled") return <DejaAnnule locale={locale} />;
+  if (!rdv) {
+    if (v27) {
+      const { EcranReporterIntrouvable } = await import("../_v2027/EcransReporter");
+      return <EcranReporterIntrouvable />;
+    }
+    return <Introuvable />;
+  }
+  if (rdv.status === "canceled") {
+    if (v27) {
+      const { EcranReporterDejaAnnule } = await import("../_v2027/EcransReporter");
+      return (
+        <EcranReporterDejaAnnule
+          hrefReprise={adresseDeReprise(routePriveeDuType(rdv.typeRendezVous))}
+        />
+      );
+    }
+    return <DejaAnnule locale={locale} route={routePriveeDuType(rdv.typeRendezVous)} />;
+  }
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
   const libelleFormat =
@@ -150,7 +183,18 @@ export default async function ReporterPage({ params, searchParams }: Props) {
   // ── SUR PLACE : pas de créneaux, la sortie qui marche tout de suite ───────
   // La réservation directe ne sait rejouer qu'un appel ou une visio : montrer
   // les créneaux menait à « Confirmer », puis à un refus, en boucle.
+  const formatV27 =
+    format === "visio" || format === "telephone" || format === "sur_place" ? format : null;
+
   if (format === "sur_place") {
+    if (v27) {
+      const { EcranReporterSurPlace } = await import("../_v2027/EcransReporter");
+      return (
+        <EcranReporterSurPlace>
+          <ReportSurPlace lienCalendly={rdv.rescheduleUrl} />
+        </EcranReporterSurPlace>
+      );
+    }
     return (
       <Cadre>
         <ReportSurPlace lienCalendly={rdv.rescheduleUrl} />
@@ -160,6 +204,24 @@ export default async function ReporterPage({ params, searchParams }: Props) {
 
   // ── ÉCRAN 2 : confirmer un créneau déjà choisi ────────────────────────────
   if (nouveauDebut !== "" && creneauExploitable(nouveauDebut, new Date())) {
+    if (v27) {
+      const { EcranReporterConfirmer } = await import("../_v2027/EcransReporter");
+      return (
+        <EcranReporterConfirmer
+          actuel={rdv.startTime}
+          nouveau={new Date(nouveauDebut)}
+          format={formatV27}
+          libelleAutre={rdv.eventTypeName ?? undefined}
+          libelleFormat={libelleFormat}
+          echec={echec}
+          lienCalendly={rdv.rescheduleUrl}
+          jeton={jeton}
+          locale={locale}
+          nouveauDebut={nouveauDebut}
+          hrefAutreCreneau={`/${locale}/appel/reporter?t=${encodeURIComponent(jeton)}`}
+        />
+      );
+    }
     return (
       <Cadre>
         <h1
@@ -235,6 +297,34 @@ export default async function ReporterPage({ params, searchParams }: Props) {
   const dispo = await fetchAvailableSlots({
     schedulingUrl: await urlDeReprogrammation(rdv),
   });
+
+  if (v27) {
+    const { EcranReporterChoisir, RepliCalendrierIndisponible } =
+      await import("../_v2027/EcransReporter");
+    return (
+      <EcranReporterChoisir
+        debut={rdv.startTime}
+        format={formatV27}
+        libelleAutre={rdv.eventTypeName ?? undefined}
+        echec={echec}
+        lienCalendly={rdv.rescheduleUrl}
+      >
+        {dispo.ok ? (
+          <CalendlySlotPicker
+            days={dispo.days}
+            isFr={locale === "fr"}
+            height={620}
+            dureeMinutes={dispo.dureeMinutes}
+            lienDuCreneau={(iso) =>
+              `/${locale}/appel/reporter?t=${encodeURIComponent(jeton)}&debut=${encodeURIComponent(iso)}`
+            }
+          />
+        ) : (
+          <RepliCalendrierIndisponible />
+        )}
+      </EcranReporterChoisir>
+    );
+  }
 
   return (
     <Cadre>
@@ -373,7 +463,7 @@ function Introuvable() {
   );
 }
 
-function DejaAnnule({ locale }: { locale: string }) {
+function DejaAnnule({ locale, route }: { locale: string; route: string | null }) {
   return (
     <Cadre>
       {/* ⚠️ On ne propose PAS de le déplacer : il n'y a rien à déplacer. Un
@@ -384,7 +474,9 @@ function DejaAnnule({ locale }: { locale: string }) {
         titre="Ce rendez-vous est annulé."
         sous="Il n'y a donc rien à déplacer — mais vous pouvez en reprendre un quand vous voulez."
       />
-      <SortiesDeParcours principale={{ href: "/appel", label: "Prendre un nouveau rendez-vous" }} />
+      <SortiesDeParcours
+        principale={{ href: adresseDeReprise(route), label: "Prendre un nouveau rendez-vous" }}
+      />
       <span hidden>{locale}</span>
     </Cadre>
   );

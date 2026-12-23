@@ -3,6 +3,7 @@
 // Aucun chiffre en dur hors 4 (minutes), 15, 5, 30, 45 ; les autres viennent des constantes
 // ou de `formule.ts` (test T-7). Aucun mot interdit (Qualiopi, OPCO, financement…).
 
+import { PREMIER_CONTACT } from "@/content/offre";
 import { NB_CARACTERES } from "@/lib/score-ia-pme/code-retrait";
 import {
   CONSENT_VERSION,
@@ -19,10 +20,9 @@ export { CONSENT_VERSION, TEXTE_CONSENTEMENT };
 export const NOM_PUBLIC = "Score IA TPE-PME";
 export const NB_QUESTIONS = 15;
 
-export const TITRE_PAGE = `${NOM_PUBLIC} : votre maturité IA en 4 minutes · Axion-IA`;
+export const TITRE_PAGE = `${NOM_PUBLIC} : test de maturité gratuit · Axion-IA.com`;
 export const H1 = `${NOM_PUBLIC} : où en est votre entreprise avec l'IA ?`;
-export const DESCRIPTION_PAGE =
-  "Un questionnaire gratuit pour situer la maturité IA de votre entreprise. Calcul dans votre navigateur, sans e-mail, sans compte.";
+export const DESCRIPTION_PAGE = `Où en est votre entreprise avec l’IA ? Un test gratuit de ${NB_QUESTIONS} questions : un score sur 100 et votre niveau, calculés dans votre navigateur, sans e-mail.`;
 
 export const DEFINITION = `Le ${NOM_PUBLIC} est un questionnaire gratuit de ${NB_QUESTIONS} questions qui situe la maturité d'une entreprise face à l'IA, sur une échelle de zéro à cent, à partir de sept critères : niveau d'avancement, stratégie, usages, équipe formée, temps gagné, budget et outils. Le calcul se fait dans votre navigateur, sans e-mail.`;
 
@@ -64,9 +64,10 @@ export const ECRANS = {
       titre: "La Journée IA",
       texte: "Un audit le matin, une formation l'après-midi, chez vous.",
     },
+    // « Diagnostic IA » et la durée de l'appel sont interdits en public (registre, 16/12/2026) : le libellé est celui du bouton.
     appel: {
-      titre: "Diagnostic IA",
-      texte: "Un appel gratuit de 45 minutes pour faire le point ensemble.",
+      titre: "Réserver un appel",
+      texte: `${PREMIER_CONTACT.charAt(0).toUpperCase()}${PREMIER_CONTACT.slice(1)}.`,
     },
   },
 } as const;
@@ -135,7 +136,7 @@ export const METHODE = {
   mesure:
     "Le Score IA TPE-PME mesure l'adoption de l'IA : usages, outils, équipe, stratégie, temps gagné et moyens. Il ne mesure pas la qualité de vos données ni votre sécurité informatique.",
   conventions:
-    "Les poids et les niveaux sont fixés par Axion-IA, par convention, avec des niveaux de largeur égale. Ils seront revus, dans une nouvelle version publiée, quand assez de réponses permettront de les vérifier. Toute modification crée une nouvelle version et est signalée ici : jamais de changement silencieux.",
+    "Les poids et les niveaux sont fixés par Axion-IA.com, par convention, avec des niveaux de largeur égale. Ils seront revus, dans une nouvelle version publiée, quand assez de réponses permettront de les vérifier. Toute modification crée une nouvelle version et est signalée ici : jamais de changement silencieux.",
   taille:
     "La comparaison se fait à taille égale : le score ne récompense pas simplement la taille de l'entreprise.",
   echantillon: `Les statistiques viennent uniquement des réponses données ici, avec la case cochée. Un groupe n'est comparé qu'à partir de ${N_MIN_COMPARAISON} répondants, et aucune statistique n'est publiée en dessous de ${N_MIN_STATISTIQUE}. L'échantillon est volontaire et non pondéré : il ne représente pas l'ensemble des entreprises.`,
@@ -192,5 +193,5 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
 export const OBSERVATOIRE = {
   titre: "L'Observatoire de l'IA",
   texte:
-    "Une fois votre score affiché, vous pouvez choisir d'ajouter vos réponses à l'Observatoire de l'IA d'Axion-IA. C'est facultatif, et rien n'est envoyé sans votre accord explicite.",
+    "Une fois votre score affiché, vous pouvez choisir d'ajouter vos réponses à l'Observatoire de l'IA d'Axion-IA.com. C'est facultatif, et rien n'est envoyé sans votre accord explicite.",
 } as const;

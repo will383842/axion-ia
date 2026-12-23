@@ -1,0 +1,112 @@
+{
+  "id": "CV-47",
+  "requete_principale": "coût d'un client par publicité",
+  "titre_question": "Calculer le coût d'un client par publicité avec l'IA ?",
+  "meta_description": "Calculer le coût d'un client par publicité avec l'IA : origine des demandes, dépenses et clients gagnés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à calculer le coût d'un client par publicité en rattachant chaque demande à son origine et chaque origine à sa dépense. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez ensuite où placer votre budget.",
+  "definition": "Le coût d'un client par publicité est la somme dépensée pour une source, divisée par le nombre de clients gagnés grâce à elle sur une même période.",
+  "intertitres": {
+    "gain": "Regarder chaque dépense face à ses clients",
+    "demonstration": "Trois mois de demandes rangées par origine",
+    "situation": "Un stand reconduit de mémoire",
+    "moyen": "De la première question au rapport par source",
+    "conditions": "Les cas où le calcul trompe",
+    "validation": "Qui arbitre le budget publicité ?",
+    "questions": "Vos questions sur l'origine des clients"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA reprend l'origine notée pour chaque demande, l'associe à la dépense saisie et calcule le coût par client de chaque source.",
+  "demonstration": {
+    "entree": [
+      "Période : du 1er septembre au 30 novembre 2026, dépenses hors taxes.",
+      "Annonces en ligne : 600 € HT, 20 demandes, 4 clients.",
+      "Salon : 900 € HT, 12 demandes, 2 clients.",
+      "Prospectus : 240 € HT, 6 demandes, aucun client.",
+      "Bouche-à-oreille : 0 € HT, 9 demandes, 3 clients."
+    ],
+    "traitement": [
+      "Coût par client = dépense de la source ÷ clients gagnés.",
+      "Sans client, le coût n'est pas calculé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût par client selon la source sur trois mois",
+      "colonnes": ["Source", "Dépense HT", "Demandes", "Clients", "Coût par client HT"],
+      "lignes": [
+        ["Annonces en ligne", "600 €", "20", "4", "150 €"],
+        ["Salon", "900 €", "12", "2", "450 €"],
+        ["Prospectus", "240 €", "6", "0", "Non calculé"],
+        ["Bouche-à-oreille", "0 €", "9", "3", "0 €"]
+      ]
+    },
+    "lecture": "Le salon coûte 450 € HT par client, contre 150 € pour les annonces. Les prospectus n'ont amené aucun client sur la période : à observer avant de trancher."
+  },
+  "prerequis": [
+    "Une question sur l'origine posée à chaque nouvelle demande.",
+    "Les dépenses de publicité, de salon et d'impression par période.",
+    "Un endroit unique où noter les demandes et les clients gagnés."
+  ],
+  "limites": [
+    "Quand la vente se conclut plusieurs mois après le contact, une période trop courte pénalise la source.",
+    "Avec deux ou trois clients par source, un seul de plus change fortement le coût affiché.",
+    "Une réponse approximative du client, comme « sur internet », ne dit pas quelle annonce a joué."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter l'origine d'une demande reçue au comptoir ?",
+      "reponse": "L'origine d'une demande au comptoir se note en posant une seule question, puis en choisissant dans une liste courte. Quatre à six choix suffisent, avec une case « ne sait pas ». Cette case vaut mieux qu'une réponse devinée, qui attribuerait le client à la mauvaise dépense."
+    },
+    {
+      "question": "Le coût par client suffit-il pour couper une dépense ?",
+      "reponse": "Non, le coût par client ne suffit pas seul pour couper une dépense. Une source chère peut amener des commandes plus grosses ou des clients qui reviennent. Regardez aussi le montant des ventes obtenues et la durée de la relation avant de retirer un budget."
+    },
+    {
+      "question": "Peut-on suivre des prospectus distribués dans le quartier ?",
+      "reponse": "Oui, des prospectus peuvent être suivis avec un code, une adresse de page réservée ou un numéro propre à la distribution. Sans ce repère, seule la question posée au client renseigne l'origine. Choisissez le moyen le plus simple pour votre équipe et gardez-le d'une campagne à l'autre."
+    },
+    {
+      "question": "Que faire des demandes dont l'origine reste inconnue ?",
+      "reponse": "Les demandes d'origine inconnue restent dans une ligne à part, sans être réparties entre les autres sources. Si cette ligne grossit, la question n'est sans doute plus posée. Rappelez-le à l'équipe et simplifiez la liste des choix avant de tirer des conclusions du rapport."
+    },
+    {
+      "question": "À quel rythme faut-il refaire le calcul ?",
+      "reponse": "Le calcul du coût par client se refait à un rythme adapté à vos délais de vente. Un commerce peut regarder chaque mois ; une activité sur devis attend plutôt un trimestre. Gardez la même règle d'une période à l'autre, pour que les résultats restent comparables."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre sources fictives et leur coût par client ; le salon, le plus cher, est en couleur.",
+    "legende": "Données fictives : le salon coûte le plus par client.",
+    "lignes": [
+      ["Annonces", "150 € HT"],
+      ["Salon", "450 € HT"],
+      ["Prospectus", "Non calculé"],
+      ["Bouche-à-oreille", "0 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voir ce que chaque source de clients vous coûte",
+    "resume_court": "Chaque demande est reliée à son origine, et un rapport montre les demandes, les clients gagnés et le coût de chaque source.",
+    "ce_que_ca_change": "Vous comparez vos sources sur les mêmes bases avant de reconduire un stand ou une annonce. La discussion sur le budget part de demandes notées plutôt que d'impressions.",
+    "ligne_des_comptes": "Charges externes (publicité)",
+    "situation_depart": "Vous payez des annonces, tenez un stand au salon et distribuez des prospectus dans le quartier. Le téléphone sonne, mais personne ne demande d'où vient l'appel. Au moment de renouveler le stand, vous décidez de mémoire.",
+    "moyen": "L'origine est notée à chaque nouvelle demande, puis suivie jusqu'à la vente ou l'abandon. Les dépenses sont saisies par source, et un rapport rapproche les deux sur la période que vous choisissez pour comparer.",
+    "etapes": [
+      "Vous listez vos sources et leurs dépenses",
+      "Le suivi de l'origine est réglé avec vous",
+      "L'équipe note l'origine de chaque demande",
+      "Vous décidez du budget avec le rapport"
+    ],
+    "validation_humaine": "Vous décidez de la répartition du budget entre vos sources.",
+    "formation_associee": "Votre équipe apprend à noter l'origine et à lire le coût par client."
+  },
+  "a_verifier_droit": null
+}

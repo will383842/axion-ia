@@ -1,0 +1,47 @@
+name: SEO · contrôle des métadonnées
+
+# Rapport seul : ne bloque aucune PR (aucun déclencheur pull_request, job non requis).
+on:
+  workflow_dispatch:
+    inputs:
+      echantillon:
+        description: "Nombre de pages lues (0 = toutes)"
+        default: "60"
+      sitemap:
+        description: "URL du sitemap"
+        default: "https://axion-ia.com/sitemap-index.xml"
+  schedule:
+    - cron: "0 6 * * 1" # lundi 06:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-controle-metadonnees
+  cancel-in-progress: true
+
+jobs:
+  controle:
+    name: Contrôle des métadonnées
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/seo
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Contrôler
+        env:
+          ECHANTILLON: ${{ inputs.echantillon || '60' }}
+          SITEMAP: ${{ inputs.sitemap || 'https://axion-ia.com/sitemap-index.xml' }}
+        run: node scripts/seo/controle-metadonnees.mjs --sitemap "$SITEMAP" --echantillon "$ECHANTILLON" --csv controle-metadonnees.csv
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: controle-metadonnees
+          path: controle-metadonnees.csv
+          retention-days: 30
+          if-no-files-found: warn

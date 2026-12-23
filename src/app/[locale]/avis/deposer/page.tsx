@@ -15,6 +15,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ShieldCheck, Star, MessageSquareReply } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -31,17 +32,34 @@ interface Props {
 // 1 h (et non 24 h) : les liens vers /avis suivent la présence d'avis publiés.
 export const revalidate = 3600;
 
+// Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+async function horsGoogleSiEteint(meta: Metadata): Promise<Metadata> {
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { metaStatique2027, DESCRIPTION_DEPOSER, TITRE_DEPOSER } =
+      await import("../_v2027/meta-2027");
+    return horsGoogleSiEteint(
+      avecApercu(
+        "avis-deposer",
+        await metaStatique2027("/avis/deposer", TITRE_DEPOSER, DESCRIPTION_DEPOSER),
+      ),
+    );
+  }
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/deposer",
-    title: "Déposer un avis client · Axion-IA",
+    title: "Déposer un avis client · Axion-IA.com",
     description:
-      "Partagez votre retour d'expérience sur Axion-IA. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
+      "Partagez votre retour d'expérience sur Axion-IA.com. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
     alternates: { fr: "/avis/deposer", en: "/avis/deposer" },
   });
+  return horsGoogleSiEteint(meta);
 }
 
 export default async function DeposerAvisPage({ params }: Props) {
@@ -52,12 +70,17 @@ export default async function DeposerAvisPage({ params }: Props) {
   setRequestLocale(locale);
   // Les liens vers le hub /avis ne s'affichent que s'il existe (≥ 1 avis publié).
   const hubAvisOuvert = await avisPublies();
+  if (await pageNouvelle("avis-deposer", locale)) {
+    const { CorpsDeposer2027 } = await import("./_v2027/CorpsDeposer");
+    return <CorpsDeposer2027 hubOuvert={hubAvisOuvert} />;
+  }
 
   const webPageJsonLd = buildWebPageJsonLd({
     locale,
     path: "/avis/deposer",
-    name: "Déposer un avis client · Axion-IA",
-    description: "Formulaire de dépôt d'un avis client Axion-IA, vérifié avant publication (RGPD).",
+    name: "Déposer un avis client · Axion-IA.com",
+    description:
+      "Formulaire de dépôt d'un avis client Axion-IA.com, vérifié avant publication (RGPD).",
     speakable: true,
   });
 
@@ -88,7 +111,7 @@ export default async function DeposerAvisPage({ params }: Props) {
         titleEm="avis"
         titleAs="h1"
         tone="halo-warm"
-        description="Votre retour compte. Partagez votre expérience avec Axion-IA — chaque avis est vérifié avant publication."
+        description="Votre retour compte. Partagez votre expérience avec Axion-IA.com — chaque avis est vérifié avant publication."
       >
         <Breadcrumbs
           items={[
@@ -118,7 +141,11 @@ export default async function DeposerAvisPage({ params }: Props) {
               ))}
             </ol>
             <p className="text-fg-muted text-sm">
-              Nous publions les avis positifs comme négatifs.
+              Nous publions les avis positifs comme négatifs.{" "}
+              <Link href="/avis/charte" className="text-primary underline">
+                Comment nous contrôlons les avis
+              </Link>
+              .
               {hubAvisOuvert ? (
                 <>
                   {" "}

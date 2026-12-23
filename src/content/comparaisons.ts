@@ -25,6 +25,10 @@ export interface ComparisonFaqItem {
 
 export interface Comparison {
   slug: string;
+  /** SEO (V5b, FR) — optionnels : la page retombe sur son gabarit sans eux. */
+  titreMeta?: string;
+  descriptionMeta?: string;
+  reponseDirecte?: string;
   fr: { title: string; excerpt: string; body: string };
   en: { title: string; excerpt: string; body: string };
   // Refonte templates 2026-06-22 — champs structurés (rendu « parfait » :
@@ -42,23 +46,33 @@ export interface Comparison {
 export const COMPARISONS: ReadonlyArray<Comparison> = [
   {
     slug: "cabinet-ia-vs-saas-generique",
+    titreMeta: "IA toute prête ou sur mesure : que choisir ? · Axion-IA.com",
+    descriptionMeta:
+      "Un outil IA tout prêt couvre les besoins courants : rédiger, résumer, traduire. Une IA sur mesure se justifie pour vos documents et vos outils.",
+    reponseDirecte:
+      "Commencez par un outil IA tout prêt (ChatGPT, Copilot, Gemini) : il couvre l’essentiel des besoins courants, comme rédiger, résumer ou traduire. Passez à une IA sur mesure seulement quand un besoin propre à votre métier le justifie : travailler avec vos documents, vos outils et vos façons de faire.",
     fr: {
-      title: "Cabinet IA vs SaaS générique : quand choisir quoi ?",
+      title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
-        "Le SaaS IA générique couvre l'essentiel des besoins standards. Le cabinet adresse les besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
+        "Le SaaS IA générique couvre l'essentiel des besoins standards. Un accompagnement sur mesure répond aux besoins spécifiques au métier.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une start-up de l'IA en entreprise comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin spécifique justifie un projet > 5 k€.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",
       excerpt:
         "Generic AI SaaS covers most standard needs. Consultancy addresses the domain-specific ones.",
-      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. An operational AI consultancy like Axion-IA addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
+      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. A start-up for AI in business like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
     },
   },
   {
     slug: "fine-tuning-vs-rag",
+    titreMeta: "IA qui lit vos documents ou IA réentraînée ? · Axion-IA.com",
+    descriptionMeta:
+      "Pour qu’une IA réponde avec vos documents, le plus courant est de la leur faire lire (le « RAG »). Réentraîner un modèle est rarement nécessaire.",
+    reponseDirecte:
+      "Pour qu’une IA réponde avec vos propres documents, la solution la plus courante est de la faire les lire au moment de répondre (le « RAG ») : c’est plus rapide à mettre en place et facile à mettre à jour. Réentraîner un modèle sur vos données ne se justifie que dans des cas précis, détaillés plus bas.",
     fr: {
-      title: "Fine-tuning vs RAG : la décision technique en 2026",
+      title: "IA qui lit vos documents ou IA réentraînée : que choisir ?",
       excerpt:
         "Le RAG couvre la plupart des cas. Le fine-tuning n'est justifié qu'au-delà de 10 k exemples métier.",
       body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : déploiement en 2-4 semaines, ~3-5 k€, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : 8-50 k€, 6-12 semaines, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT si (1) volume de données métier > 10 k exemples, (2) latence sub-100 ms requise, (3) contraintes de souveraineté empêchant l'usage d'API externe.",
@@ -71,8 +85,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
   },
   {
     slug: "internalisation-vs-externalisation",
+    titreMeta: "Internaliser ou externaliser l’IA ? · Axion-IA.com",
+    descriptionMeta:
+      "Confier vos projets IA à un prestataire ou recruter une équipe interne ? Cela dépend de la régularité de vos projets et de la clarté de votre plan.",
+    reponseDirecte:
+      "Pour faire de l’IA dans votre entreprise, deux voies : confier vos projets à un prestataire ou recruter une équipe interne. Le prestataire convient tant que vos projets sont occasionnels ; une équipe interne devient rentable quand vos besoins sont réguliers et planifiés sur la durée. Sans plan clair, la souplesse d’un prestataire l’emporte.",
     fr: {
-      title: "Internalisation vs externalisation IA : seuils de rentabilité",
+      title: "Internaliser ou externaliser l’IA : que choisir ?",
       excerpt:
         "Externaliser sous 200 k€ de projets/an. Recruter au-dessus de 500 k€/an avec roadmap claire.",
       body: "Sous 200 k€ de projets IA/an, externaliser via cabinet est plus rentable : pas de coût fixe RH (data scientist 80-150 k€/an chargés), accès à plusieurs spécialisations (LLM, vision, RAG, agents), démarrage rapide. Entre 200-500 k€/an, mixer : 1 lead IA en interne pilotant cabinets externes au cas par cas. Au-dessus de 500 k€/an avec roadmap > 12 mois, recruter une équipe interne (2-4 personnes) devient rentable. Critère décisif : la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même au-dessus du seuil.",
@@ -101,8 +120,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Cabinet IA", en: "AI consultancy" },
     optionB: { fr: "SaaS générique", en: "Generic SaaS" },
     directAnswer: {
-      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards pour 20-30 €/user/mois ; escaladez vers un cabinet IA opérationnel uniquement quand un besoin spécifique métier justifie un projet de plus de 5 k€.",
-      en: "Start with generic AI SaaS, which covers most standard productivity needs for €20-30/user/month; escalate to an operational AI consultancy only when a domain-specific need justifies a project above €5k.",
+      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards pour 20-30 €/user/mois ; escaladez vers un accompagnement sur mesure uniquement quand un besoin spécifique métier justifie un projet de plus de 5 k€.",
+      en: "Start with generic AI SaaS, which covers most standard productivity needs for €20-30/user/month; escalate to tailor-made support only when a domain-specific need justifies a project above €5k.",
     },
     criteria: [
       {
@@ -145,8 +164,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       {
         label: { fr: "Exemples", en: "Examples" },
         optionA: {
-          fr: "Cabinet IA opérationnel (ex. Axion-IA)",
-          en: "Operational AI consultancy (e.g. Axion-IA)",
+          fr: "Axion-IA.com, start-up française de l'IA en entreprise",
+          en: "Axion-IA.com, a French start-up for AI in business",
         },
         optionB: {
           fr: "ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace",
@@ -171,8 +190,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "A domain-specific need justifies a project above €5k",
         },
         choose: {
-          fr: "Le cabinet IA opérationnel, projet ponctuel 5-50 k€ avec ROI mesurable sur 6-12 mois",
-          en: "The operational AI consultancy, a €5-50k one-off project with measurable ROI over 6-12 months",
+          fr: "Un accompagnement sur mesure, projet ponctuel 5-50 k€ avec ROI mesurable sur 6-12 mois",
+          en: "Tailor-made support, a €5-50k one-off project with measurable ROI over 6-12 months",
         },
       },
       {
@@ -209,8 +228,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       },
       {
         question: {
-          fr: "Combien coûte un projet de cabinet IA opérationnel ?",
-          en: "How much does an operational AI consultancy project cost?",
+          fr: "Combien coûte un projet d'IA sur mesure ?",
+          en: "How much does a tailor-made AI project cost?",
         },
         answer: {
           fr: "Un projet est un coût ponctuel de 5 à 50 k€, avec un ROI mesurable sur 6 à 12 mois, contre un abonnement récurrent de 20-30 €/user/mois pour un SaaS générique.",

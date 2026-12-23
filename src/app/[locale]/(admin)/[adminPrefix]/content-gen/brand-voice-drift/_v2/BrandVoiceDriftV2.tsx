@@ -108,8 +108,13 @@ export async function BrandVoiceDriftV2({ adminPrefix }: Props): Promise<React.R
               : "Embedding de référence non configuré — exécutez une recalibration pour commencer."}
           </p>
         ) : (
-          <div className="mt-[var(--space-admin-4)] overflow-x-auto">
-            <table className="admin-table w-full text-sm">
+          <div
+            className="admin-table-wrapper mt-[var(--space-admin-4)]"
+            tabIndex={0}
+            role="region"
+            aria-label="Dérive de la voix de marque"
+          >
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th className="px-3 py-2 text-left">Article</th>

@@ -15,10 +15,12 @@ interface Props {
   params: Promise<{ locale: string; ville: string }>;
 }
 
+// Renvoie [] : rien n'est prérendu, pour que la balise robots lise l'interrupteur
+// d'exécution (VILLES_PORTE_QUALITE_ACTIVE). Voir `buildStaticParams`.
 export const generateStaticParams = buildStaticParams;
 
 // ISR aligné sur les 4 autres verticales par-ville : regénération 24h sans full
-// rebuild ; `dynamicParams` sert les villes < SEUIL_PRERENDU_HUB_VILLE (100 000), rendues à la demande.
+// rebuild ; `dynamicParams` sert toutes les villes à la demande.
 export const revalidate = 86400;
 export const dynamicParams = true;
 

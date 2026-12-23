@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -19,6 +20,9 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("interventions", locale)) {
+    return avecApercu("interventions", await (await import("./_v2027/meta-2027")).metaVision2027());
+  }
   const c = INTERVENTION_DETAIL_CONFIGS[SLUG];
   const isFr = locale === "fr";
   const meta = await buildProductMetadata({
@@ -27,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "/interventions/dirigeant-vision-strategique"
       : "/interventions/executive-strategic-vision",
     title: isFr
-      ? "Vision IA stratégique · 1 jour 1-to-1 · sur devis · Axion-IA"
-      : "Strategic AI vision · 1 day 1-on-1 · on request · Axion-IA",
+      ? "Vision IA stratégique · 1 jour 1-to-1 · Axion-IA.com"
+      : "Strategic AI vision · 1 day 1-on-1 · Axion-IA.com",
     description: isFr ? c.promiseFr : c.promiseEn,
     alternates: {
       fr: "/interventions/dirigeant-vision-strategique",
@@ -43,5 +47,9 @@ export default async function DirigeantVisionStrategiquePage({ params }: Props) 
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("interventions", locale)) {
+    const { CorpsVision2027 } = await import("./_v2027/Corps");
+    return <CorpsVision2027 />;
+  }
   return <InterventionDetailPage slug={SLUG} locale={locale as Locale} />;
 }

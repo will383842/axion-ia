@@ -13,7 +13,7 @@ const MANON = {
   displayName: "Manon",
   jobTitle: "Plume éditoriale d'Axion-IA",
   photoUrl1024: "/auteurs/manon.png",
-  photoAlt: "Manon — portrait IA disclosed",
+  photoAlt: "Manon — portrait du personnage éditorial fictif d'Axion-IA",
   knowsAbout: ["Intelligence artificielle opérationnelle"],
   personaDisclaimer: "Manon est une persona éditoriale fictive.",
 };

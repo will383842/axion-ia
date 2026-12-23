@@ -16,18 +16,18 @@
 // noindex: true (page transactionnelle, jamais de signal SEO).
 
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
-import { Cta } from "@/components/marketing/Cta";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildProductMetadata } from "@/lib/seo";
+import { buttonVariants } from "@/components/ui/button";
+import { buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
 import { GUIDE_IA_CHEMIN, GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { CADENCE_LETTRE } from "@/content/guide-ia-formulaire";
+import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -37,15 +37,22 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (déjà noindex).
+  if (await pageNouvelle("confirmation-newsletter", locale)) {
+    const { metaConfirmationNewsletter2027 } = await import("./_v2027/meta-2027");
+    return metaConfirmationNewsletter2027();
+  }
   const meta = await buildProductMetadata({
     locale,
     path: "/confirmation/newsletter",
     title:
-      locale === "fr" ? "Confirmation de la lettre · Axion-IA" : "Letter confirmation · Axion-IA",
+      locale === "fr"
+        ? "Confirmation de la lettre · Axion-IA.com"
+        : "Letter confirmation · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Confirmation de votre inscription à la lettre d'Axion-IA."
-        : "Confirmation of your subscription to Axion-IA's letter.",
+        ? "Confirmation de votre inscription à la lettre d'Axion-IA.com."
+        : "Confirmation of your subscription to Axion-IA.com's letter.",
   });
   // `no-referrer` : l'URL porte le jeton (`?token=…`) ; un clic vers un autre
   // site depuis cette page ne doit pas le lui transmettre.
@@ -75,6 +82,11 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
   const isFr = loc === "fr";
 
   const { token, statut } = await searchParams;
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("confirmation-newsletter", locale)) {
+    const { CorpsConfirmationNewsletter2027 } = await import("./_v2027/Corps");
+    return <CorpsConfirmationNewsletter2027 token={token} statut={statut} />;
+  }
   const aConfirmer = typeof token === "string" && token.length > 0 && !statut;
   const reussi = statut === "ok" || statut === "deja";
   const erreur: CodeErreur | null =
@@ -84,18 +96,45 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
         ? (statut as CodeErreur)
         : "missing_token";
 
-  const breadcrumbItems = [
-    {
-      href: "/confirmation/newsletter",
-      label: isFr ? "Confirmation de la lettre" : "Letter confirmation",
-    },
-  ];
+  // 🔑 Liens NATIFS dans ce rendu de repli : `Breadcrumbs` et `Cta` importent le `Link` de next-intl, composant client
+  // recopié en entier dans le JavaScript de cette page (1,7 Ko), même quand la version 2027 est servie.
+  const tFil = await getTranslations("breadcrumb");
+  const accueil = isFr ? "/fr" : "/en";
+  const nomPage = isFr ? "Confirmation de la lettre" : "Letter confirmation";
+  const filJsonLd = buildBreadcrumbJsonLd({
+    locale: loc,
+    items: [
+      { name: tFil("home"), href: "/" },
+      { name: nomPage, href: "/confirmation/newsletter" },
+    ],
+  });
   const pageGuide = isFr ? "/fr/guide-ia" : "/en/ai-guide";
 
   return (
     <>
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={breadcrumbItems} />
+        <nav aria-label={tFil("ariaLabel")} className="text-fg-muted text-xs">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <li className="flex items-center gap-2">
+              <a
+                href={accueil}
+                className="hover:text-fg -my-3.5 inline-flex min-h-11 min-w-11 items-center justify-center"
+              >
+                {tFil("home")}
+              </a>
+              <span aria-hidden="true">/</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-current="page" className="text-fg">
+                {nomPage}
+              </span>
+            </li>
+          </ol>
+        </nav>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(filJsonLd) }}
+        />
       </Container>
       <Section>
         <Container>
@@ -108,8 +147,8 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
               </h1>
               <p className="text-fg-soft text-base leading-relaxed">
                 {isFr
-                  ? `La lettre d'Axion-IA : ${CADENCE_LETTRE.fr.charAt(0).toLowerCase()}${CADENCE_LETTRE.fr.slice(1)} Un clic sur le bouton ci-dessous, et c'est fait. Désinscription en un clic dans chaque e-mail.`
-                  : `Axion-IA's letter: ${CADENCE_LETTRE.en.charAt(0).toLowerCase()}${CADENCE_LETTRE.en.slice(1)} One click on the button below and you are done. One-click unsubscribe in every email.`}
+                  ? `La lettre d'Axion-IA.com : ${CADENCE_LETTRE.fr.charAt(0).toLowerCase()}${CADENCE_LETTRE.fr.slice(1)} Un clic sur le bouton ci-dessous, et c'est fait. Désinscription en un clic dans chaque e-mail.`
+                  : `Axion-IA.com's letter: ${CADENCE_LETTRE.en.charAt(0).toLowerCase()}${CADENCE_LETTRE.en.slice(1)} One click on the button below and you are done. One-click unsubscribe in every email.`}
               </p>
               {/* 🔑 Un FORMULAIRE, pas un lien : seul un POST confirme. C'est ce
                   qui distingue la personne du scanneur qui a ouvert le lien. */}
@@ -194,14 +233,13 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
           ) : null}
 
           <div className="mt-8">
-            <Cta
-              variant="primary"
-              size="md"
-              href={isFr ? "/fr" : "/en"}
+            <a
+              href={accueil}
+              className={buttonVariants({ variant: "primary", size: "md", shape: "pill" })}
               data-track="newsletter-confirm-back-home"
             >
               {isFr ? "Retour à l'accueil" : "Back to homepage"}
-            </Cta>
+            </a>
           </div>
         </Container>
       </Section>

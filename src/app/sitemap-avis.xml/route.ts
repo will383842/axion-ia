@@ -7,18 +7,25 @@
 // toujours la vraie DB au runtime → jamais figé sur le build stub.
 // Référencé dans sitemap-index.xml (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
-  getServiceFacets,
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
+import {
+  getOffreFacets,
   getCityFacets,
   getSectorFacets,
   getDepartmentFacets,
 } from "@/server/reviews/queries";
 import { FACET_MIN_COUNT } from "@/lib/reviews/config";
-import { isServiceLine } from "@/lib/reviews/service-lines";
+import { isOffre } from "@/lib/reviews/offres";
+import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { isClientSectorSlug } from "@/content/sectors";
-import { avisPublies } from "@/server/reviews/presence";
+import { avisPubliesStrict } from "@/server/reviews/presence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,10 +46,17 @@ function urlNode(loc: string, lastmod: string, priority: string, imageLoc?: stri
   return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>${img}\n  </url>`;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   // Règle automatique (src/content/preuves-sociales.ts) : 0 avis publié → les pages
   // /avis sont en 404, le sitemap aussi (et sitemap-index ne le liste pas).
-  if (!(await avisPublies())) return new Response("Not found", { status: 404 });
+  // Lecture stricte : une panne de base lève (503 ci-dessous), seul « aucun avis » donne 404.
+  try {
+    if (!(await avisPubliesStrict())) return new Response("Not found", { status: 404 });
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    console.error("[sitemap-avis] échec lecture présence:", err);
+    return reponseSitemap503();
+  }
   let reviews: Array<{ slug: string; updatedAt: Date; photoUrl: string | null }> = [];
   let serviceFacets: { key: string; count: number }[] = [];
   let cityFacets: { key: string; count: number }[] = [];
@@ -52,18 +66,22 @@ export async function GET(): Promise<Response> {
     [reviews, serviceFacets, cityFacets, sectorFacets, deptFacets] = await Promise.all([
       prisma.customerReview.findMany({
         where: { status: "published" },
-        orderBy: { publishedAt: "desc" },
+        orderBy: { premierePublicationAt: { sort: "desc", nulls: "last" } },
         take: 5000,
         select: { slug: true, updatedAt: true, photoUrl: true },
       }),
-      getServiceFacets(),
+      getOffreFacets(),
       getCityFacets(),
       getSectorFacets(),
       getDepartmentFacets(),
     ]);
   } catch (err) {
-    // Fail-soft mais OBSERVABLE (un sitemap vide inaperçu = avis invisibles Google).
+    // Panne ≠ « aucun avis » : 503 + Retry-After + no-store, jamais un plan réduit en 200.
+    // Autre erreur (bug de code) : elle remonte.
+    if (!estPanneBase(err)) throw err;
     console.error("[sitemap-avis] échec lecture DB:", err);
+    console.error(`[sitemap-avis] ${new SitemapDbIndisponibleError("avis").message} — réponse 503`);
+    return reponseSitemap503();
   }
 
   const hubLastmod =
@@ -77,6 +95,8 @@ export async function GET(): Promise<Response> {
   const urls: string[] = [];
   urls.push(urlNode(`${SITE_URL}/fr/avis`, hubLastmod, "0.8"));
   urls.push(urlNode(`${SITE_URL}/fr/avis/deposer`, SITE_EDITORIAL_DATE, "0.5"));
+  // Charte « Comment nous contrôlons les avis » : page statique, toujours en ligne.
+  urls.push(urlNode(`${SITE_URL}/fr/avis/charte`, SITE_EDITORIAL_DATE, "0.5"));
 
   for (const r of reviews) {
     const img = r.photoUrl ? `${SITE_URL}${r.photoUrl}` : undefined;
@@ -85,8 +105,10 @@ export async function GET(): Promise<Response> {
 
   // Facettes curées (≥ seuil) — cohérent avec le notFound() des pages facettes.
   for (const f of serviceFacets) {
-    if (f.count >= FACET_MIN_COUNT && isServiceLine(f.key))
-      urls.push(urlNode(`${SITE_URL}/fr/avis/service/${f.key}`, hubLastmod, "0.6"));
+    if (f.count >= FACET_MIN_COUNT && isOffre(f.key))
+      urls.push(
+        urlNode(`${SITE_URL}/fr/avis/service/${slugFacetteOffre(f.key)}`, hubLastmod, "0.6"),
+      );
   }
   for (const f of cityFacets) {
     if (f.count >= FACET_MIN_COUNT)
@@ -103,10 +125,8 @@ export async function GET(): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

@@ -13,6 +13,7 @@
 // graphe.
 
 import { prisma } from "@/lib/prisma";
+import { compterApporteurs } from "@/features/apporteurs-reseau/requetes-console";
 import { FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-application/est-apporteur";
 
 /**
@@ -29,6 +30,19 @@ export interface ApporteursEnAttente {
   personnes: number;
   /** Depuis combien de jours attend la plus ancienne. `null` si personne n'attend. */
   plusAncienJours: number | null;
+  /**
+   * Dossiers d'apporteurs « À vérifier » : le même compte que l'onglet du même nom dans la liste
+   * des apporteurs. Sans lui, la tuile disait « Personne n'attend » avec des dossiers à vérifier.
+   */
+  dossiersAVerifier: number;
+}
+
+async function dossiersAVerifier(): Promise<number> {
+  try {
+    return (await compterApporteurs()).parStatut.a_verifier ?? 0;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -47,6 +61,7 @@ export interface ApporteursEnAttente {
  * depuis l'assemblage du tableau de bord, qui demande une quarantaine de mocks.
  */
 export async function apporteursEnAttente(maintenant: Date): Promise<ApporteursEnAttente> {
+  const aVerifier = await dossiersAVerifier();
   try {
     const lignes = await prisma.submission.findMany({
       where: {
@@ -60,16 +75,21 @@ export async function apporteursEnAttente(maintenant: Date): Promise<ApporteursE
       orderBy: { submittedAt: "asc" },
       take: 2000,
     });
-    if (lignes.length === 0) return { personnes: 0, plusAncienJours: null };
+    if (lignes.length === 0)
+      return { personnes: 0, plusAncienJours: null, dossiersAVerifier: aVerifier };
 
     const cles = new Set(lignes.map((l) => l.contactEmailHash ?? `id:${l.id}`));
     // `orderBy asc` : la premiere ligne est la plus ancienne demande en attente.
     const depuis = lignes[0]!.submittedAt.getTime();
     const jours = Math.floor((maintenant.getTime() - depuis) / 86_400_000);
-    return { personnes: cles.size, plusAncienJours: Math.max(0, jours) };
+    return {
+      personnes: cles.size,
+      plusAncienJours: Math.max(0, jours),
+      dossiersAVerifier: aVerifier,
+    };
   } catch {
     // Stub-safe (ADR 0026) et panne : l'accueil s'affiche sans cette tuile
     // plutot que pas du tout.
-    return { personnes: 0, plusAncienJours: null };
+    return { personnes: 0, plusAncienJours: null, dossiersAVerifier: aVerifier };
   }
 }

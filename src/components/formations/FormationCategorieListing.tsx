@@ -23,6 +23,7 @@ import {
   getFormationsV2ByCategorie,
   getFormationV2EntryPrice,
 } from "@/content/formations/catalog-v2";
+import { EFFECTIF_VALEUR_FR } from "@/content/formations/effectif";
 import { getFormationCourseModes } from "@/content/formations/catalog-v2-facts";
 import { formationDureeIso, getCategorieMeta } from "@/content/formations/catalog-v2-meta";
 import {
@@ -65,7 +66,7 @@ function buildFaqByCategorie(): Record<
         id: "metier-prix",
         question: "Combien coûte une formation par métier ?",
         answer:
-          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour Production/Opérations et IT/Développement) et du format. Le devis arrive sous 48 h ouvrées, sans engagement.",
+          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour Production/Opérations et IT/Développement) et du format. Le devis écrit vous est remis avant tout engagement.",
       },
       {
         id: "metier-perso",
@@ -91,7 +92,7 @@ function buildFaqByCategorie(): Record<
         id: "secteur-prix",
         question: "Combien coûte une formation par secteur d'activité ?",
         answer:
-          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour la formation Industrie) et du format. Le devis arrive sous 48 h ouvrées, sans engagement.",
+          "Le prix est établi sur devis, par groupe de 2 à 15 participants — jamais par personne. Il dépend de la durée (1 jour ; 2 jours, scindables en 2×1 jour, pour la formation Industrie) et du format. Le devis écrit vous est remis avant tout engagement.",
       },
       {
         id: "secteur-absent",
@@ -150,7 +151,7 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
       courseMode: [...getFormationCourseModes(f)],
       duration: formationDureeIso(f.duree),
       audienceType:
-        "Décideurs, managers, équipes opérationnelles TPE PME ETI grandes entreprises (B2B)",
+        "Décideurs, managers, équipes opérationnelles TPE, PME, associations, fédérations, collectivités, administrations (B2B)",
       about: "IA opérationnelle (ChatGPT, Claude, Gemini, méthode AXION)",
     }),
   );
@@ -168,24 +169,48 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
 
       {/* HERO compact — le hub porte le gros hero ; ici, droit au catalogue. */}
       <Section
+        titleAs="h1"
         eyebrow={isFr ? "Catalogue formations" : "Training catalogue"}
         title={
           categorie === "metier"
             ? isFr
-              ? "Formations IA"
+              ? "Formation IA par métier :"
               : "AI trainings"
             : isFr
-              ? "Formations IA"
+              ? "Formation IA par secteur :"
               : "AI trainings"
         }
-        titleEm={categorie === "metier" ? "par métier" : "par secteur d'activité"}
-        description={`${meta.taglineFr}${
-          PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
-            ? ` Prix par groupe (2 à 15 participants), dès ${formatMontantPublic(minPrix, "fr")}.`
-            : " Prix par groupe (2 à 15 participants), sur devis."
-        }`}
+        titleEm={
+          categorie === "metier"
+            ? "vos équipes sur leurs vraies tâches"
+            : "vos équipes sur leurs vrais dossiers"
+        }
+        description={
+          // SEO méta V5a : 1er paragraphe propre au hub (le nombre est calculé, jamais écrit).
+          // La branche de prix reste celle d'origine (`PRIX_PUBLICS_AFFICHES`).
+          categorie === "metier"
+            ? `Chaque fonction a ses propres tâches, et la formation IA part d’elles. ${formations.length} formations couvrent les RH, le marketing, les commerciaux, la finance, le juridique, la production, les achats, la relation client et l’IT : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${EFFECTIF_VALEUR_FR}${
+                PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
+                  ? `, prix par groupe dès ${formatMontantPublic(minPrix, "fr")}.`
+                  : ", sur devis."
+              }`
+            : `Chaque secteur a ses propres documents et ses propres contraintes. ${formations.length} formations couvrent la santé, le BTP, l’immobilier, le commerce, l’hôtellerie-restauration, l’industrie, le transport et la logistique, la banque et l’assurance : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${
+                PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
+                  ? `Par groupe, dès ${formatMontantPublic(minPrix, "fr")}.`
+                  : "Sur devis, par groupe."
+              }`
+        }
         contentClassName={TIGHT_X}
       >
+        <h2 className="sr-only">
+          {categorie === "metier"
+            ? isFr
+              ? "Les formations IA par métier"
+              : "AI trainings by role"
+            : isFr
+              ? "Les formations IA par secteur d'activité"
+              : "AI trainings by industry"}
+        </h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
           {formations.map((f) => (
             <FormationFormatCard key={f.id} formation={f} locale={locale} />

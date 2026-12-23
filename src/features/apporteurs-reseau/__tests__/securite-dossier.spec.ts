@@ -81,7 +81,7 @@ describe("1) pièces chiffrées au repos", () => {
 
   it("le dépôt écrit le contenu CHIFFRÉ", () => {
     const src = readFileSync(resolve(__dirname, "../donnees.ts"), "utf8");
-    expect(src).toContain("octets: chiffrerContenuPiece(octets)");
+    expect(src).toContain("octets: chiffrerContenuPiece(controle.octets)");
     expect(src).not.toContain("octets: Buffer.from(octets)");
   });
 
@@ -121,7 +121,9 @@ describe("2) le certificat du PDF dit la version signée", () => {
     expect(pdf).not.toMatch(/affaires, version 2, et ses annexes/);
     expect(pdf).toContain("version {version}");
     const sig = readFileSync(resolve(__dirname, "../signature.ts"), "utf8");
-    expect(sig).toContain("version: CONTRAT_VERSION");
+    // Une seule version, choisie une fois : celle du certificat est celle de la preuve enregistrée.
+    expect(sig).toContain("{ version: choix.version }");
+    expect(sig).toMatch(/texteSha256: sha256,\s+version: choix\.version,/);
   });
 });
 

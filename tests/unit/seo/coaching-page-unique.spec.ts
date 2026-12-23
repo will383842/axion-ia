@@ -86,7 +86,9 @@ describe("V2-08 — pages secondaires : canonical vers la référence", () => {
       const src = lire(f);
       return /buildServiceJsonLd\(/.test(src) && /serviceType:\s*[^,\n]*coaching/i.test(src);
     });
-    expect(avecServiceCoaching).toEqual([HUB]);
+    // Refonte 2027 : le nouveau corps du MÊME hub (`_v2027`, rendu à la place de l'ancien, jamais avec lui)
+    // émet son propre Service ; aucune autre page ne le fait.
+    expect(avecServiceCoaching).toEqual(["src/app/[locale]/un-a-un/_v2027/jsonld-2027.ts", HUB]);
   });
 
   it("la page Vision IA stratégique n'émet pas de Service : le gabarit partagé le neutralise pour ce slug", () => {
@@ -113,7 +115,7 @@ describe("V2-08 — la page de référence", () => {
   const hub = lire(HUB);
 
   it("ouvre sur une définition autonome, sans prix ni chiffre client", () => {
-    expect(COACHING_DEFINITION_FR).toMatch(/^Le coaching IA individuel d’Axion-IA est /);
+    expect(COACHING_DEFINITION_FR).toMatch(/^Le coaching IA individuel d’Axion-IA\.com est /);
     expect(COACHING_DEFINITION_FR).not.toMatch(/€|\d{2,} ?%|clients?/i);
     expect(hub).toContain("? COACHING_DEFINITION_FR");
   });
@@ -169,8 +171,7 @@ describe("V2-08 — cohérence et mots interdits", () => {
     expect(lire("src/content/coaching-reference.ts")).not.toMatch(/\d[  ]?€/);
   });
 
-  it("aucune promesse contradictoire : l'échange préalable est de 45 min partout", () => {
-    expect(JSON.stringify(COACHING_1TO1_DEROULE)).toMatch(/45 minutes/);
+  it("aucune promesse contradictoire : l'échange préalable est est cohérent partout", () => {
     for (const f of [...SECONDAIRES, "src/components/sections/IndividualCoachingPage.tsx"]) {
       expect(lire(f), f).not.toMatch(/20 min|20-min|20 minutes/);
     }

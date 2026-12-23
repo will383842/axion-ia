@@ -18,8 +18,16 @@ import { join, relative } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
+import { videosSiteActives } from "@/server/videos/config";
 
-import { VILLES, getIndexableVilles } from "@/content/villes";
+import { getIndexableVillesCore } from "@/content/villes/core";
+import {
+  VILLES_SERVICES_AVEC_COPY,
+  type ServiceVilleAvecCopy,
+} from "@/generated/villes-services-avec-copy";
 import { REGIONS } from "@/content/regions";
 import {
   getIndexableBlogPosts,
@@ -41,6 +49,7 @@ import { AUTOMATISATION_SLUGS_FR } from "@/content/automatisations";
 import { listGlossaryTermSlugs } from "@/content/glossary-extension";
 import { getAllStackToolSlugs } from "@/content/stack-ia-details";
 import { PRESS_RELEASES } from "@/content/press";
+import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import {
   buildKnowledgeSitemapChunk,
   countKnowledgePublicEntries,
@@ -48,6 +57,7 @@ import {
 
 import type { SiteRouteType } from "../../../prisma/generated/client";
 import type { ArticleIndexationTier } from "./indexability";
+import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LOCALE = "fr";
 
@@ -210,7 +220,7 @@ async function enumCaseStudiesDb(): Promise<EnumeratedRoute[]> {
 
 async function enumGallery(): Promise<EnumeratedRoute[]> {
   const items = await prisma.imageAssetTranslation.findMany({
-    where: { languageCode: "fr", isPublished: true },
+    where: { languageCode: "fr", isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
     select: { slug: true, imageId: true },
   });
   const out: EnumeratedRoute[] = [];
@@ -234,7 +244,12 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
   return out;
 }
 
-async function enumAuthors(): Promise<EnumeratedRoute[]> {
+/**
+ * Table `authors` : alimente aujourd'hui `/fr/equipe/williams` et `/fr/equipe/manon` (slugs
+ * réservés, jamais dans `team_members`). GARDÉE : la retirer ferait disparaître ces deux fiches
+ * du recensement. Source prioritaire en cas de doublon de chemin avec `team_members`.
+ */
+export async function enumAuthors(): Promise<EnumeratedRoute[]> {
   const items = await prisma.author.findMany({ select: { id: true, slug: true } });
   return items
     .filter((a): a is { id: string; slug: string } => !!a.slug)
@@ -245,6 +260,64 @@ async function enumAuthors(): Promise<EnumeratedRoute[]> {
         sourceDbId: a.id,
       }),
     );
+}
+
+/**
+ * Fiches `TeamMember` au statut PUBLIÉ seulement (jamais brouillon, à valider, aperçu ni retrait,
+ * ni demande d'effacement) → `/fr/equipe/<slug>`. Données personnelles : on ne copie QUE l'id et
+ * le slug. Une fiche publiée est toujours `index, follow` (décision du 13/12/2026) ; le palier
+ * `tier_2_noindex_follow` ne touche plus que les fiches dont l'adresse ne correspond pas (la page répond 404).
+ * Williams et Manon ont une fiche d'éditorial toujours indexée : jamais marquées noindex ici.
+ */
+export async function enumTeamMembers(): Promise<EnumeratedRoute[]> {
+  const rows = await prisma.teamMember.findMany({
+    where: { status: "publie", erasureRequestedAt: null },
+    select: { id: true, slug: true },
+  });
+  if (rows.length === 0) return [];
+  const indexables = new Set<string>([
+    SLUG_DIRIGEANT_PRINCIPAL,
+    "manon",
+    ...membresIndexablesEquipe(await listPublishedMembers()).map((m) => m.slug),
+  ]);
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/equipe/[slug]`, r.slug, {
+        source: "prisma:team_members",
+        sourceDbTable: "team_members",
+        sourceDbId: r.id,
+        ...(indexables.has(r.slug) ? {} : { articleTier: "tier_2_noindex_follow" }),
+      }),
+    );
+  }
+  return out;
+}
+
+/** Vidéos du site publiées, SEULEMENT si l'interrupteur `VIDEOS_SITE_ENABLED` est allumé (sinon /fr/videos = 404). */
+export async function enumVideos(): Promise<EnumeratedRoute[]> {
+  if (!videosSiteActives()) return [];
+  const rows = await prisma.siteVideo.findMany({
+    where: { statut: "publiee" },
+    select: { id: true, slug: true },
+  });
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/videos/[slug]`, r.slug, {
+        source: "prisma:site_videos",
+        sourceDbTable: "site_videos",
+        sourceDbId: r.id,
+      }),
+    );
+  }
+  return out;
 }
 
 async function enumKnowledge(): Promise<EnumeratedRoute[]> {
@@ -281,35 +354,41 @@ async function enumKnowledge(): Promise<EnumeratedRoute[]> {
 
 // ─────────────────────────── Villes (hub + 5 verticales) ───────────────────────────
 
-const SERVICE_VILLE_PATHS = [
+// `service` : clé de la table générée `VILLES_SERVICES_AVEC_COPY` (même condition que
+// l'ancien `!!ville.copy?.services?.<service>`, sans charger les textes des villes).
+const SERVICE_VILLE_PATHS: ReadonlyArray<{
+  key: string;
+  segment: string;
+  service: ServiceVilleAvecCopy;
+}> = [
   {
     key: "audit",
     segment: "audit",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.audit,
+    service: "audit",
   },
   {
     key: "interventions",
     segment: "interventions",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.interventions,
+    service: "interventions",
   },
   {
     key: "implementation",
     segment: "implementation",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.implementation,
+    service: "implementation",
   },
   {
     key: "un-a-un",
     segment: "un-a-un",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.unAUn,
+    service: "unAUn",
   },
   {
     key: "sites-web-augmentes",
     segment: "sites-web-augmentes",
-    hasCopy: (v: (typeof VILLES)[number]) => !!v.copy?.services?.sitesWeb,
+    service: "sitesWeb",
   },
-] as const;
+];
 
-function enumVilles(): EnumeratedRoute[] {
+export function enumVilles(): EnumeratedRoute[] {
   const out: EnumeratedRoute[] = [];
   // Pages région `/fr/implantations/<region>` (métropole) — l'indexabilité
   // (Corse noindex, etc.) est décidée par computeIndexability.
@@ -326,7 +405,8 @@ function enumVilles(): EnumeratedRoute[] {
   }
   // Hub ville `/fr/implantations/<region>/<slug>` — toutes les villes AVEC copy
   // (indexables à terme ; le drip décide si index|noindex aujourd'hui).
-  for (const ville of getIndexableVilles()) {
+  for (const ville of getIndexableVillesCore()) {
+    const services = VILLES_SERVICES_AVEC_COPY[ville.slug] ?? [];
     out.push({
       pathPattern: `/fr/implantations/[region]/[ville]`,
       pathRendered: `/fr/implantations/${ville.region}/${ville.slug}`,
@@ -340,7 +420,7 @@ function enumVilles(): EnumeratedRoute[] {
     // Pages ville×service — uniquement si copy.services.<verticale> présent
     // (sinon stub anti-doorway permanent, non catalogué = bruit).
     for (const svc of SERVICE_VILLE_PATHS) {
-      if (!svc.hasCopy(ville)) continue;
+      if (!services.includes(svc.service)) continue;
       out.push({
         pathPattern: `/fr/${svc.segment}/par-ville/[ville]`,
         pathRendered: `/fr/${svc.segment}/par-ville/${ville.slug}`,
@@ -393,7 +473,9 @@ function enumFixtureContent(): EnumeratedRoute[] {
   add(`/fr/stack-ia/[slug]`, getAllStackToolSlugs(), "content:stack-ia");
 
   // Presse
-  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>).map((r) => r.slug);
+  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>)
+    .map((r) => r.slug)
+    .filter((slug) => !SLUGS_RETIRES.has(slug));
   add(`/fr/presse/[slug]`, pressSlugs, "content:press");
 
   return out;
@@ -424,16 +506,49 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["articles", enumArticles],
     ["case-studies", enumCaseStudiesDb],
     ["gallery", enumGallery],
-    ["authors", enumAuthors],
+    ["authors", enumAuthors], // avant team-members : la source authors gagne sur williams/manon
+    ["team-members", enumTeamMembers],
+    ["videos", enumVideos],
     ["knowledge", enumKnowledge],
   ];
+  // Le dédoublonnage ne vaut QUE pour les sources ajoutées par ce lot (authors, team-members,
+  // videos) : les sources existantes gardent leur comportement exact (aucun changement silencieux).
+  const nouvelles: EnumeratedRoute[] = [];
+  const SOURCES_DEDOUBLONNEES = new Set(["authors", "team-members", "videos"]);
   for (const [name, fn] of asyncSources) {
     try {
-      all.push(...(await fn()));
+      const routes = await fn();
+      if (SOURCES_DEDOUBLONNEES.has(name)) nouvelles.push(...routes);
+      else all.push(...routes);
     } catch (e) {
       console.warn(`[route-enumerator] source "${name}" failed:`, (e as Error).message);
     }
   }
 
-  return all;
+  return [...all, ...dedoublonnerParChemin(nouvelles)];
+}
+
+/**
+ * Un même chemin rendu n'est recensé qu'une fois : la PREMIÈRE source gagne. Aucune route n'est
+ * supprimée en silence : chaque doublon écarté est journalisé (chemin, source gardée, source écartée).
+ */
+export function dedoublonnerParChemin(routes: EnumeratedRoute[]): EnumeratedRoute[] {
+  const gardees = new Map<string, EnumeratedRoute>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of routes) {
+    if (!r.pathRendered) {
+      out.push(r);
+      continue;
+    }
+    const deja = gardees.get(r.pathRendered);
+    if (deja) {
+      console.warn(
+        `[route-enumerator] doublon de chemin ${r.pathRendered} : source "${deja.source}" gardée, "${r.source}" écartée`,
+      );
+      continue;
+    }
+    gardees.set(r.pathRendered, r);
+    out.push(r);
+  }
+  return out;
 }

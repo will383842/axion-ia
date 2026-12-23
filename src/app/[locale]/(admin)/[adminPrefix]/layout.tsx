@@ -20,6 +20,14 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { compterMenu } from "@/features/console-contenus/compteurs";
+import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
+import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
+import {
+  AVIS_A_VALIDER_VIDES,
+  compterAvisAValider,
+  type CompteursAvisAValider,
+} from "@/server/reviews/compteurs-a-valider";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import {
@@ -44,6 +52,7 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getFailedJobsCount } from "@/server/actions/content-gen/jobs";
@@ -131,6 +140,7 @@ import {
 
 import { peutConsulter } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
 import "@/app/admin.css";
 import "@/app/print.css";
@@ -246,6 +256,8 @@ function buildNav(
         missions: entreesFormateurs.missions,
       },
       virementsAFaire,
+      // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
+      apporteursV10: entreesApporteursV10(),
     }),
   ];
 }
@@ -256,16 +268,17 @@ function buildNav(
 async function logoutAction(): Promise<void> {
   "use server";
   await signOut({ redirect: false });
-  const prefix = process.env["ADMIN_URL_PREFIX"] ?? "admin-dev-x7k2n9";
+  const prefix = segmentConsole();
   redirect(`/fr/${prefix}/login`);
 }
 
 export default async function AdminLayout({ children, params }: AdminLayoutProps) {
   const { locale, adminPrefix } = await params;
-  const expectedPrefix = process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9";
+  const expectedPrefix = prefixeAdminAttendu();
 
-  // 1. Valide segment URL contre env (404 silencieux sinon — pas de fingerprint)
-  if (adminPrefix !== expectedPrefix) {
+  // 1. Valide segment URL contre env (404 silencieux sinon — pas de fingerprint).
+  //    Production sans variable : `null`, donc tout est refusé.
+  if (expectedPrefix === null || adminPrefix !== expectedPrefix) {
     notFound();
   }
 
@@ -364,10 +377,18 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let staleJobOffersCount = 0;
   // Pastille « Rendez-vous » — seulement pour qui peut voir les appels.
   let rendezVousAFaireCount = 0;
+  // Pastille « Générateur de contenus » : nombre à relire (compteur existant, mis en cache 30 s).
+  let contenusARelireCount = 0;
   // Pastilles du groupe « Apporteurs d'affaires » (fail-soft interne → 0).
   let apporteursCounts: ApporteursNavCounts = APPORTEURS_NAV_VIDES;
   // Pastilles du groupe « Formateurs freelance » (lot F) : rien n'est lu groupe éteint.
   let formateursCounts: FormateursNavCounts = FORMATEURS_NAV_VIDES;
+  // Pastilles « Avis à valider » (fail-soft → 0).
+  let avisCounts: CompteursAvisAValider = AVIS_A_VALIDER_VIDES;
+  // Pastille « Collaborateurs » : fiches à valider (fail-soft → 0).
+  let collaborateursAValider = 0;
+  // Pastille « Demandes reçues » : à rappeler maintenant (calculée à la lecture, fail-soft → 0).
+  let demandesARappeler = { maintenant: 0, nonRecontactes: 0 };
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -389,6 +410,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       rdvAFaireCount,
       apporteursNavCounts,
       formateursNavCounts,
+      avisNavCounts,
+      collaborateursNavAValider,
+      demandesNavARappeler,
+      contenusARelire,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -413,6 +438,12 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             honoraires: true,
           }).catch(() => FORMATEURS_NAV_VIDES)
         : FORMATEURS_NAV_VIDES,
+      compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
+      compterCollaborateursAValider().catch(() => 0),
+      compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterMenu()
+        .then((c) => c.aRelire)
+        .catch(() => 0),
     ]);
 
     failedJobsCount = failedCount;
@@ -424,6 +455,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     rendezVousAFaireCount = rdvAFaireCount;
     apporteursCounts = apporteursNavCounts;
     formateursCounts = formateursNavCounts;
+    avisCounts = avisNavCounts;
+    collaborateursAValider = collaborateursNavAValider;
+    demandesARappeler = demandesNavARappeler;
+    contenusARelireCount = contenusARelire;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -495,14 +530,17 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   // rendus par [locale]/layout.tsx. Cette approche remplace l'ancienne lecture
   // headers() dans le root layout qui forçait TOUTES les pages en dynamic (no-store),
   // cassant le BF-cache et dégradant le score Lighthouse best-practices des pages SSG.
-  // bg-terracotta = classe racine unique du Header public.
-  // bg-mocha-rich  = classe racine unique du Footer public.
+  // 🔴 2026-12-04 (audit UI console apporteurs, L12) — on vise des ATTRIBUTS
+  // STABLES (`data-chrome`), posés sur le <header> et le <footer> publics, et non
+  // des classes de couleur : le pied public est passé de `bg-mocha-rich` à
+  // `bg-sand` et le sélecteur ne le trouvait plus, donc ses liens publics
+  // s'affichaient sous chaque page de la console.
   const adminHidePublicShellCss = `
-    body:has(.admin-layout-v2) header.bg-terracotta,
-    body:has(.admin-layout-v2) footer.bg-mocha-rich,
+    body:has(.admin-layout-v2) header[data-chrome="entete-public"],
+    body:has(.admin-layout-v2) footer[data-chrome="pied-public"],
     body:has(.admin-layout-v2) aside.bg-sage-soft,
-    body:has(.admin-layout) header.bg-terracotta,
-    body:has(.admin-layout) footer.bg-mocha-rich,
+    body:has(.admin-layout) header[data-chrome="entete-public"],
+    body:has(.admin-layout) footer[data-chrome="pied-public"],
     body:has(.admin-layout) aside.bg-sage-soft { display: none !important; }
     /* 🔴 2026-09-02 (audit certificateur) — LE QUATRIÈME ÉLÉMENT DU SHELL PUBLIC,
        oublié pendant que les trois autres étaient masqués : le BANDEAU DE
@@ -557,7 +595,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               </span>
             </span>
           }
-          commandPalette={<AdminCommandPalette adminPrefix={adminPrefix} />}
+          commandPalette={
+            <AdminCommandPalette
+              adminPrefix={adminPrefix}
+              // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
+              apporteursV10={entreesApporteursV10()}
+            />
+          }
           notifications={
             <AdminNotificationsDropdown items={notificationItems} allHref={`${adminBase}/alerts`} />
           }
@@ -578,8 +622,12 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             qualiopiCounts={qualiopiCounts}
             staleJobOffersCount={staleJobOffersCount}
             rendezVousAFaireCount={rendezVousAFaireCount}
+            contenusARelireCount={contenusARelireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
+            avisCounts={avisCounts}
+            collaborateursCounts={{ aValider: collaborateursAValider }}
+            demandesCounts={demandesARappeler}
             userEmail={session.user.email ?? null}
             accountHref={adminBase}
             logoutAction={logoutAction}

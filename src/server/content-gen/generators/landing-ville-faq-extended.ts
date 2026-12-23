@@ -10,10 +10,13 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { avecConsigneConvictionCourte } from "../brand/guide-conviction";
+import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { FORMULE_SUR_DEVIS, JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 
 // ---------------------------------------------------------------------------
@@ -101,7 +104,8 @@ export async function generateVilleFaqExtended(
   const safeRegion = escapeLlmInput(regionName, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt =
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -117,7 +121,7 @@ OBLIGATIONS :
 - Mention naturelle "${safeVille}" dans au moins 2-3 réponses (contexte géo)
 - Réponses directes, factuel, 1-2 phrases MAX par réponse (AEO direct answer)
 - Brand voice : sobre, factuel, opérationnel
-- Output JSON strict : { "faqs": [...] }`;
+- Output JSON strict : { "faqs": [...] }${consigneJourneeIAForcee()}`);
 
   const userPrompt = `Génère une FAQ géolocalisée étendue (5-8 Q/R) pour la ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -165,9 +169,10 @@ ${factsContext}
       jobId: `faq-ext-${villeSlug}-${safeVerticale}`,
       contentType: "landing_ville",
       role: "text",
+      blogClaudeRole: "court",
       systemPrompt,
       userPrompt,
-      maxTokens: 1200,
+      maxTokens: maxTokensChemin("landing_ville", 1200, 3_000),
       temperature: iteration === 0 ? 0.45 : 0.25,
       // Option B (2026-06-27) — OpenAI primaire ; Claude reste fallback automatique
       // via le chaînage role:"text" ([openai, anthropic]) du provider-router.

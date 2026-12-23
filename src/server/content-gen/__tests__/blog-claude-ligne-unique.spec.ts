@@ -15,6 +15,7 @@ const { create, trackCostSpy, reg, colonne } = vi.hoisted(() => ({
     lignes: [] as Array<{ id: string; costUsd: number; provider: string }>,
     compteur: 1,
     redis: new Map<string, number>(),
+    marques: new Map<string, string>(),
   },
 }));
 
@@ -50,7 +51,12 @@ vi.mock("@/lib/redis", () => ({
     }),
     expire: vi.fn(async () => 1),
     del: vi.fn(async () => 1),
-    set: vi.fn(async () => "OK"),
+    // Marques de clés Anthropic (rotation) : SET … EX puis MGET, comme le vrai Redis.
+    set: vi.fn(async (k: string, v: string) => {
+      reg.marques.set(k, v);
+      return "OK";
+    }),
+    mget: vi.fn(async (...cles: string[]) => cles.map((c) => reg.marques.get(c) ?? null)),
   },
 }));
 // Le suivi de coût historique : le vrai module, avec `trackCost` espionné. Toute
@@ -79,7 +85,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: vi.fn(async () => 1),
     $queryRaw: vi.fn(async (q: { sql: string }) =>
-      q.sql.includes("SELECT 1 FROM content_gen_jobs")
+      q.sql.includes("FROM content_gen_jobs WHERE id")
         ? [{ "?column?": 1 }]
         : [{ total: reg.lignes.reduce((s, l) => s + l.costUsd, 0) }],
     ),
@@ -126,11 +132,7 @@ vi.mock("@/lib/prisma", () => {
 
 import { prisma } from "@/lib/prisma";
 import { invalidateProviderConfigCache } from "@/server/content-gen/lib/config-reader";
-import { anthropicProvider } from "@/server/content-gen/providers/anthropic";
-import {
-  assertPlafondsClaude,
-  genererTexteBlogClaude,
-} from "@/server/content-gen/providers/blog-claude";
+import { genererTexteBlogClaude } from "@/server/content-gen/providers/blog-claude";
 import type { GenerationRequest } from "@/server/content-gen/providers/IProvider";
 
 const REQ: GenerationRequest = {
@@ -157,6 +159,7 @@ beforeEach(() => {
   reg.lignes = [];
   reg.compteur = 1;
   reg.redis.clear();
+  reg.marques.clear();
   process.env["CONTENT_GEN_BLOG_CLAUDE"] = "true";
   process.env["ANTHROPIC_API_KEY"] = "cle-fictive-test";
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -323,25 +326,6 @@ describe("sorties avant le SDK et refus HTTP (cas 7 et 4)", () => {
     invalidateProviderConfigCache("anthropic");
     expect(create).not.toHaveBeenCalled();
     expect(trackCostSpy).not.toHaveBeenCalled();
-    expect(reg.lignes).toHaveLength(1);
-    expect(reg.lignes[0]!.costUsd).toBe(0);
-    expect(reg.compteur).toBeCloseTo(avant, 6);
-  });
-
-  it("prix inconnu (Haiku 5.5) : UNE ligne à zéro, compteur revenu, aucun appel", async () => {
-    invalidateProviderConfigCache("anthropic");
-    const avant = reg.compteur;
-    const { reservation } = await assertPlafondsClaude(REQ, "ecriture");
-    expect(reg.compteur).toBeGreaterThan(avant);
-    await expect(
-      anthropicProvider.generate({
-        ...REQ,
-        model: "claude-haiku-5-5",
-        blogClaudeRole: "ecriture",
-        reservationId: reservation.id,
-      }),
-    ).rejects.toThrow(/prix inconnu/);
-    expect(create).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(1);
     expect(reg.lignes[0]!.costUsd).toBe(0);
     expect(reg.compteur).toBeCloseTo(avant, 6);

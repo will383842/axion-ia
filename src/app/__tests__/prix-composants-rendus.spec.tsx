@@ -17,8 +17,8 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({ UnifiedContactForm: () => null }));
-vi.mock("@/components/reviews/ServiceReviewsSection", () => ({
-  ServiceReviewsSection: () => null,
+vi.mock("@/components/reviews/BlocAvis", () => ({
+  BlocAvis: () => null,
 }));
 vi.mock("@/components/services/RelatedKnowledge", () => ({ RelatedKnowledge: () => null }));
 vi.mock("@/components/services/audit/ClientLogosMarqueeBand", () => ({
@@ -56,15 +56,12 @@ describe("R7 — composants publics rendus : aucun montant hors Journée IA", ()
     expect(montants(t)).toEqual([]);
   });
 
-  it.each(["audit-cible", "audit-strategique-pme", "audit-strategique-eti"])(
-    "AuditDetailPage %s",
-    async (tier) => {
-      const { AuditDetailPage } = await import("@/components/sections/AuditDetailPage");
-      const t = texte(AuditDetailPage({ tier: tier as AuditTier, locale: "fr" }));
-      expect(t).toContain("Sur devis");
-      expect(montants(t)).toEqual([]);
-    },
-  );
+  it.each(["audit-cible", "audit-strategique-pme"])("AuditDetailPage %s", async (tier) => {
+    const { AuditDetailPage } = await import("@/components/sections/AuditDetailPage");
+    const t = texte(AuditDetailPage({ tier: tier as AuditTier, locale: "fr" }));
+    expect(t).toContain("Sur devis");
+    expect(montants(t)).toEqual([]);
+  });
 
   it("FormationFormatCard : chaque formation du catalogue", async () => {
     const { FormationFormatCard } = await import("@/components/formations/FormationFormatCard");

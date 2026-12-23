@@ -31,14 +31,22 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata, SITE_URL, truncateMetaDescription } from "@/lib/seo";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
-import { listFaqs, isFaqItemIndexable, type FaqItem } from "@/lib/knowledge/readers";
+import {
+  listFaqs,
+  listIndexableFaqs,
+  getFaqBySlug,
+  isFaqItemIndexable,
+  type FaqItem,
+} from "@/lib/knowledge/readers";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { getFaqCategory, FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import type { PageRefonte } from "@/lib/refonte/pages";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -61,7 +69,9 @@ const FAQ_LAST_REVIEWED = "2026-06-01";
 
 export async function generateStaticParams() {
   // KB-6.3 : utilise le reader unifié (FAQ_GLOBAL en mode legacy).
-  const faqs = await listFaqs();
+  // V1-3 : requête directe des FAQ INDEXABLES (sans le plafond de 5 000 de
+  // `listFaqs`). Les autres rendent à la demande (`dynamicParams`).
+  const faqs = await listIndexableFaqs();
   return faqs.flatMap((f) => STATIC_LOCALES.map((locale) => ({ locale, slug: f.slug })));
 }
 
@@ -83,22 +93,42 @@ const SOFT_404_META: Metadata = {
   alternates: {},
 };
 
+// Refonte 2027 : `ai-act-2026` prend la page « AI Act » (clé « ai-act »), les autres questions du corpus 2027 le
+// gabarit fiche (clé « faq-fiche »). Une fiche absente du corpus (base, Track B) garde l'ancienne page, inchangée.
+const SLUG_AI_ACT_2027 = "ai-act-2026";
+const cle2027 = (slug: string): PageRefonte => (slug === SLUG_AI_ACT_2027 ? "ai-act" : "faq-fiche");
+
+/** L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page. */
+async function nouvelle2027(slug: string, locale: string): Promise<boolean> {
+  try {
+    return await pageNouvelle(cle2027(slug), locale);
+  } catch {
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return SOFT_404_META;
+  if (await nouvelle2027(slug, locale)) {
+    const { estFicheCorpus, questionParId } = await import("../_v2027/donnees-2027");
+    const { metaAiAct, metaFiche } = await import("../_v2027/meta-2027");
+    if (slug === SLUG_AI_ACT_2027) return avecApercu("ai-act", await metaAiAct());
+    const q = estFicheCorpus(slug) ? questionParId(slug) : undefined;
+    if (q) return avecApercu("faq-fiche", await metaFiche(q));
+  }
   // La description SERP reprend la réponse : même neutralisation que la page.
-  const faqs = neutraliserSelonInterrupteur(await listFaqs());
-  const entry = faqs.find((f) => f.slug === slug);
+  // V1-3 : lecture PAR SLUG (sans plafond), jamais dans la liste plafonnée.
+  const brute = await getFaqBySlug(slug);
+  const entry = brute ? neutraliserSelonInterrupteur([brute])[0] : undefined;
   if (!entry) return SOFT_404_META;
   const isFr = locale === "fr";
   const copy = getCopy(entry, locale as Locale);
-  // Intention de recherche / CTR (perfection FAQ 2026-05-31) : la question EST la
-  // requête (H1 = title). On évite la troncature SERP (~60 car.) : on n'ajoute le
-  // suffixe marque que si la question est courte, sinon on la laisse intacte.
-  const brand = isFr ? "FAQ Axion-IA" : "Axion-IA FAQ";
-  const titreParDefaut = copy.question.length > 50 ? copy.question : `${copy.question} · ${brand}`;
-  // Titre et description propres à l'entrée (français seul) : sinon repli ci-dessus.
-  const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : titreParDefaut;
+  // Intention de recherche / CTR : la question EST la requête (H1 = title). La marque
+  // « · Axion-IA.com » est ajoutée UNE fois par le gabarit du layout (seo.ts) ; une question
+  // qui la contient déjà sort en absolu. Ne jamais ajouter la marque à la main ici.
+  // Titre propre à l'entrée (français seul, `metaTitleFr`) : sinon la question.
+  const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : copy.question;
   const meta = await buildProductMetadata({
     locale,
     path: `/faq/${slug}`,
@@ -122,6 +152,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FaqEntryPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (await nouvelle2027(slug, locale)) {
+    const { estFicheCorpus } = await import("../_v2027/donnees-2027");
+    if (slug === SLUG_AI_ACT_2027) {
+      setRequestLocale(locale);
+      const { CorpsAiAct2027 } = await import("../_v2027/CorpsAiAct");
+      return <CorpsAiAct2027 />;
+    }
+    if (estFicheCorpus(slug)) {
+      setRequestLocale(locale);
+      const { CorpsFiche2027 } = await import("../_v2027/CorpsFiche");
+      return <CorpsFiche2027 id={slug} />;
+    }
+  }
   // `resolvePriceTokensDeep` : le hub `/faq` le faisait déjà, la fiche non.
   // Une réponse contenant un token `{{price:…}}` l'aurait donc affiché en clair
   // ici. Les prix restent ainsi pilotés par le SSOT `pricing.ts` — le test
@@ -133,7 +176,15 @@ export default async function FaqEntryPage({ params }: Props) {
     neutraliserSelonInterrupteur(await listFaqs()),
     locale as Locale,
   );
-  const entry = faqs.find((f) => f.slug === slug);
+  // V1-3 : la liste (plafonnée) ne sert qu'aux voisines ; la fiche elle-même est
+  // lue PAR SLUG, sans plafond, pour qu'une Q/R au-delà du plafond reste servie.
+  let entry = faqs.find((f) => f.slug === slug);
+  if (!entry) {
+    const directe = await getFaqBySlug(slug);
+    if (directe) {
+      entry = resolvePriceTokensDeep(neutraliserSelonInterrupteur([directe]), locale as Locale)[0];
+    }
+  }
   if (!entry) {
     // GEO-082 — rattrapage par l'historique de slugs avant de rendre un 404.
     // L'historique etait ecrit pour TOUS les types au renommage, mais lu par
@@ -157,7 +208,7 @@ export default async function FaqEntryPage({ params }: Props) {
   // publication ET de modification — un signal de fraîcheur sans valeur.
   const reviewedAt = entry.reviewedAt ?? FAQ_LAST_REVIEWED;
 
-  // QAPage Schema — direct citability for Perplexity / ChatGPT / Bing Copilot.
+  // WebPage + Question (plus de QAPage, P-dc-2 lot 1) — direct citability for Perplexity / ChatGPT / Bing Copilot.
   // Audit final P1-8 fix : `buildQAPageJsonLd` factory inclut Speakable
   // `cssSelector: [".faq-answer", '[data-aeo="answer"]']` qui permet aux LLMs
   // d'isoler la réponse pour lecture vocale (Google Assistant, Bing AI).
@@ -165,7 +216,7 @@ export default async function FaqEntryPage({ params }: Props) {
   // datePublished + dateModified : date de relecture éditoriale FIGÉE
   // (`FAQ_LAST_REVIEWED`) au lieu de `BUILD_DATE` qui glissait à chaque deploy
   // (audit fraîcheur 2026-06-08). Track B (content-gen auto) → flag AI Act
-  // art. 50 machine-readable sur le QAPage + disclaimer humain visible (fix
+  // art. 50 machine-readable sur le nœud Q/R + disclaimer humain visible (fix
   // audit FAQ 2026-05-31, axe E4/§4.B).
   const isAutoGen = entry.isAutoGenerated;
   const qaJsonLd = buildQAPageJsonLd({
@@ -176,12 +227,12 @@ export default async function FaqEntryPage({ params }: Props) {
     publishedAt: reviewedAt,
     dateModified: reviewedAt,
     // Rattache la Q/R à son hub : le paramètre existait dans la factory et
-    // n'était jamais passé, laissant le nœud QAPage orphelin de son silo.
+    // n'était jamais passé, laissant le nœud Q/R orphelin de son silo.
     parentArticleUrl: `${SITE_URL}/${loc}/faq`,
     aiGenerated: isAutoGen,
   });
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du QAPage.
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (creator du nœud Q/R).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
@@ -324,8 +375,11 @@ export default async function FaqEntryPage({ params }: Props) {
 
   return (
     <>
-      {/* P1-17 — alternate format markdown brut pour LLM ingestion. */}
-      <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      {/* P1-17 — alternate format markdown brut pour LLM ingestion. V1-5 : jamais
+          annoncé depuis une page noindex (le double serait lui aussi noindex). */}
+      {isFaqItemIndexable(entry) ? (
+        <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      ) : null}
 
       <div className="bg-halo-warm">
         <Container className="pt-6">
@@ -341,8 +395,8 @@ export default async function FaqEntryPage({ params }: Props) {
         titleEm={t.em}
         description={
           isFr
-            ? "Réponse directe Axion-IA — courte, sourcée, pensée pour être citée par les moteurs de recherche et les IA."
-            : "Direct Axion-IA answer — short, sourced, built to be cited by search engines and AI assistants."
+            ? "Réponse directe d’Axion-IA.com, pensée pour être citée par les moteurs de recherche et les IA."
+            : "Direct Axion-IA.com answer — short, sourced, built to be cited by search engines and AI assistants."
         }
         media={<FaqHeroImage slot={entry.category} isFr={isFr} priority />}
       >
@@ -453,7 +507,7 @@ export default async function FaqEntryPage({ params }: Props) {
               ) : null}
 
               {/* E-E-A-T — signataire/relecteur humain visible (auteur = équipe
-                  Axion-IA). Renforce le signal « qui répond » pour Google/AEO. */}
+                  Axion-IA.com). Renforce le signal « qui répond » pour Google/AEO. */}
               <div className="border-border mt-8 flex items-start gap-3 rounded-xl border border-dashed p-4">
                 <ShieldCheck
                   aria-hidden="true"
@@ -466,7 +520,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       <>
                         Réponse rédigée avec assistance IA et{" "}
                         <strong className="text-fg font-medium">
-                          relue par l&apos;équipe Axion-IA
+                          relue par l&apos;équipe Axion-IA.com
                         </strong>{" "}
                         avant publication.
                       </>
@@ -474,7 +528,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       <>
                         Answer drafted with AI assistance and{" "}
                         <strong className="text-fg font-medium">
-                          reviewed by the Axion-IA team
+                          reviewed by the Axion-IA.com team
                         </strong>{" "}
                         before publication.
                       </>
@@ -486,9 +540,9 @@ export default async function FaqEntryPage({ params }: Props) {
                         href={`/${locale}/a-propos`}
                         className="text-terracotta-deep font-medium underline underline-offset-2 hover:no-underline"
                       >
-                        équipe Axion-IA
+                        équipe Axion-IA.com
                       </a>
-                      , cabinet IA opérationnel français —{" "}
+                      , spécialiste français de l&apos;IA opérationnelle —{" "}
                       {new Date(reviewedAt).toLocaleDateString("fr-FR", {
                         year: "numeric",
                         month: "long",
@@ -502,9 +556,9 @@ export default async function FaqEntryPage({ params }: Props) {
                         href={`/${locale}/a-propos`}
                         className="text-terracotta-deep font-medium underline underline-offset-2 hover:no-underline"
                       >
-                        Axion-IA team
+                        Axion-IA.com team
                       </a>
-                      , a French operational AI consultancy —{" "}
+                      , a French start-up for AI in business —{" "}
                       {new Date(reviewedAt).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
@@ -621,7 +675,7 @@ export default async function FaqEntryPage({ params }: Props) {
           « une réponse et sa mise en œuvre » — le principal reproche fait au
           gabarit (89 mots de contenu utile sur la fiche coaching).
           ⚠️ Aucun `HowTo` JSON-LD n'est émis : Google a retiré les rich results
-          HowTo en 2023, et empiler un schéma non nécessaire à côté du `QAPage`
+          HowTo en 2023, et empiler un schéma non nécessaire à côté du nœud Question
           est un risque de spam de données structurées pour un gain nul. */}
       {entry.stepsFr && entry.stepsFr.length > 0 ? (
         <Section

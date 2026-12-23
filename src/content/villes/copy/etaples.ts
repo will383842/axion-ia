@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ETAPLES_COPY: VilleCopy = {
   pitchFr:
-    "Étaples (62), port de pêche historique de la Côte d'Opale dans le Pas-de-Calais, mêle activités maritimes, tourisme côtier, TPE artisanales et PME de services. Axion-IA y intervient pour tous types d'activités de l'estuaire de la Canche.",
+    "Étaples (62), port de pêche historique de la Côte d'Opale dans le Pas-de-Calais, mêle activités maritimes, tourisme côtier, TPE artisanales et PME de services. Axion-IA.com y intervient pour tous types d'activités de l'estuaire de la Canche.",
   pitchEn:
-    "Étaples (62), port de pêche historique de la Côte d'Opale dans le Pas-de-Calais, mêle activités maritimes, tourisme côtier, TPE artisanales et PME de services. Axion-IA y intervient pour tous types d'activités de l'estuaire de la Canche.",
+    "Étaples (62), port de pêche historique de la Côte d'Opale dans le Pas-de-Calais, mêle activités maritimes, tourisme côtier, TPE artisanales et PME de services. Axion-IA.com y intervient pour tous types d'activités de l'estuaire de la Canche.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étaples (62). Nous accompagnons TPE de la pêche et du tourisme, PME de services, artisans, commerçants et professions libérales de la Côte d'Opale. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étaples (62). Nous accompagnons TPE de la pêche et du tourisme, PME de services, artisans, commerçants et professions libérales de la Côte d'Opale. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étaples (62). Nous accompagnons TPE de la pêche et du tourisme, PME de services, artisans, commerçants et professions libérales de la Côte d'Opale. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étaples (62). Nous accompagnons TPE de la pêche et du tourisme, PME de services, artisans, commerçants et professions libérales de la Côte d'Opale. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "côte d'opale",
   ecosystemFr:
     "Étaples est un port de pêche artisanale actif sur l'estuaire de la Canche, face au Touquet-Paris-Plage. Économie mêlant filière halieutique, tourisme côtier saisonnier, TPE artisanales, commerces de proximité et professions libérales. La proximité du Touquet dynamise les activités de services.",
@@ -48,12 +48,12 @@ export const ETAPLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Étaples et sur la Côte d'Opale ?",
-      a: "Oui, Axion-IA intervient à Étaples et sur toute la Côte d'Opale (Le Touquet, Berck, Montreuil-sur-Mer, Boulogne-sur-Mer). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Étaples et sur la Côte d'Opale ?",
+      a: "Oui, Axion-IA.com intervient à Étaples et sur toute la Côte d'Opale (Le Touquet, Berck, Montreuil-sur-Mer, Boulogne-sur-Mer). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Étaples  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME étaploises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME étaploises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les entreprises du tourisme à Étaples ?",
@@ -65,7 +65,7 @@ export const ETAPLES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission IA à Étaples ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare Étaples-Le Touquet accessible en TER. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

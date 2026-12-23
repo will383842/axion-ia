@@ -22,14 +22,14 @@ import type { VilleCopy } from "./types";
 
 export const REIMS_COPY: VilleCopy = {
   pitchFr:
-    "Reims regroupe 5 701 établissements actifs, les sièges des grandes maisons de Champagne (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po et l'Université de Reims — à 45 minutes de Paris en TGV. Axion-IA y intervient sur site auprès des TPE, PME, ETI et GE du Grand Reims et du bassin Champagne.",
+    "Reims regroupe 5 701 établissements actifs, les sièges des grandes maisons de Champagne (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po et l'Université de Reims — à 45 minutes de Paris en TGV. Axion-IA.com peut y intervenir sur site auprès des entreprises du Grand Reims et du bassin Champagne.",
   pitchEn:
-    "Reims hosts 5,701 active businesses, the headquarters of major Champagne houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po and the University of Reims — 45 minutes from Paris by TGV. Axion-IA delivers on site to micro-businesses, SMEs, mid-caps and large enterprises across Greater Reims and the Champagne basin.",
+    "Reims hosts 5,701 active businesses, the headquarters of major Champagne houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm, Lanson), NEOMA Business School, Sciences Po and the University of Reims. Axion-IA.com delivers on site to micro-businesses and SMEs across Greater Reims and the Champagne basin.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Reims : nous identifions ce qui peut être automatisé dans votre maison de Champagne, votre PME agroalimentaire ou votre ETI tertiaire et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Reims: we identify what can be automated in your Champagne house, agri-food SME or services mid-cap and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel à Reims : nous identifions ce qui peut être automatisé dans votre maison de Champagne, votre PME agroalimentaire ou votre PME tertiaire et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Reims: we identify what can be automated in your Champagne house, agri-food SME or services SME and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Reims : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -44,15 +44,15 @@ export const REIMS_COPY: VilleCopy = {
       en: "Individual AI coaching in Reims: 1-to-1 support rooted in your reality — Champagne, bioeconomy, agri-food or academic tertiary. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME bioéconomie et ETI rémoise — site vitrine premium pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy SMEs and Reims mid-caps — premium showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME de la bioéconomie et PME rémoises — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy and Reims SMEs — showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reims (51100) sur site dans le Grand Reims et le bassin Champagne. Nous accompagnons les TPE, PME, ETI et grandes entreprises rémois — maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery), industries bioéconomie (Pomacle-Bazancourt), tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Reims (51100) dans vos locaux, dans le Grand Reims et le bassin Champagne. Nous accompagnons les entreprises rémoises — maisons de Champagne, industries bioéconomie, tertiaire NEOMA/Sciences Po — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses, SMEs, mid-caps and large enterprises — Champagne houses (LVMH/MHCS, Taittinger, Vranken-Pommery), bioeconomy industries (Pomacle-Bazancourt), tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company delivering on site in Reims (51100) across Greater Reims and the Champagne basin. We support micro-businesses and SMEs — Champagne houses, bioeconomy industries, tertiary sector (NEOMA, Sciences Po) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "champagne, logistique & santé",
 
@@ -78,13 +78,13 @@ export const REIMS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales du Grand Reims aux grandes maisons de Champagne cotées en bourse ou filiales LVMH. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Il est établi sur devis pour les TPE artisanales du Grand Reims, les PME de la filière Champagne et de l'agroalimentaire, les associations et les collectivités. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
         whyHere: [
           "Reims concentre des secteurs à forte valeur ajoutée — Champagne, agroalimentaire, bioéconomie, enseignement supérieur — où l'IA opérationnelle génère des gains mesurables : traçabilité, génération de documents export, qualification commerciale internationale.",
           "Les grandes maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) ont des équipes commerciales, export, marketing et RH éligibles à des cas IA structurés — comptes-rendus de dégustation, traduction multilingue automatique, qualification de leads B2B internationaux.",
           "L'industrie Pomacle-Bazancourt (bioraffinerie 3 Mt biomasse/an) et le pôle Bioeconomy For Change regroupent des ETI et PME industrielles avec des workflows qualité, R&D et supply chain candidats à l'automatisation IA.",
           "NEOMA Business School, Sciences Po Reims et l'URCA forment chaque année des milliers de jeunes professionnels : leurs équipes pédagogiques et administratives accélèrent significativement avec l'IA sur la gestion de contenu, le suivi étudiant, la production de rapports.",
-          "Aucun supplément géographique : le tarif est identique partout en France. Nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons partout en France, dans vos locaux.",
           "Restitutions toujours en présentiel dans vos locaux à Reims ou en bassin Champagne. Plan d'action remis en main propre, exécutable avec n'importe quel prestataire ou en interne.",
         ],
         methodology: [
@@ -117,13 +117,13 @@ export const REIMS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, viticulteurs, petits négoces ou prestataires de services du Grand Reims jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME agroalimentaires, agences, prestataires logistiques, structures de formation de quelques dizaines à 250 collaborateurs.",
           },
@@ -142,8 +142,8 @@ export const REIMS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Reims ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé lors du brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Reims ?",
+            a: "Une maison de Champagne et une entreprise de construction du Grand Reims n'avancent pas au même rythme dans l'année. La durée de l'audit dépend de cette activité et du nombre de processus à étudier. Elle est calée ensemble lors du brief de cadrage initial, toujours avant de commencer.",
           },
           {
             q: "Quels secteurs rémois sont prioritaires pour un audit IA ?",
@@ -170,13 +170,13 @@ export const REIMS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Grand Reims micro-businesses to publicly listed or LVMH-owned Champagne houses. Reims, the world's Champagne capital, 45 minutes from Paris by TGV, is a high-potential B2B AI market — premium agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. It is drawn up on quote for Grand Reims micro-businesses, SMEs in the Champagne and agri-food sectors, associations and local authorities. Reims, the world's Champagne capital, is a high-potential B2B AI market — agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
         whyHere: [
           "Reims concentrates high-value sectors — Champagne, agri-food, bioeconomy, higher education — where operational AI delivers measurable gains: traceability, export document generation, international commercial qualification.",
           "Major Champagne houses (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) have commercial, export, marketing and HR teams eligible for structured AI use cases — tasting notes, automatic multilingual translation, international B2B lead qualification.",
           "Pomacle-Bazancourt industry (3 Mt biomass/year biorefinery) and the Bioeconomy For Change hub group industrial SMEs and mid-caps with quality, R&D and supply chain workflows ripe for AI automation.",
           "NEOMA Business School, Sciences Po Reims and URCA train thousands of young professionals each year: their academic and administrative teams accelerate significantly with AI for content management, student tracking and report production.",
-          "No geographic surcharge: the same price anywhere in France. We work anywhere in France, on site or remotely.",
+          "We work on site in Reims, like everywhere in France, or remotely.",
           "Read-outs always in person at your Reims or Champagne basin offices. Action plan handed over face to face, executable with any vendor or in-house.",
         ],
         methodology: [
@@ -209,13 +209,13 @@ export const REIMS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Grand Reims freelancers, craftspeople, winegrowers, small trading companies or service providers up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for agri-food SMEs, agencies, logistics providers, training organisations from a few dozen to 250 staff.",
           },
@@ -234,8 +234,8 @@ export const REIMS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Reims?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. The cadence is agreed at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Reims?",
+            a: "A Champagne house and a construction company in Grand Reims do not move at the same pace through the year. The length of the audit depends on that activity and on the number of processes to study. It is agreed together at the framing brief, always before starting.",
           },
           {
             q: "Which Reims sectors are top priorities for an AI audit?",
@@ -264,13 +264,13 @@ export const REIMS_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Reims se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — qu'ils soient dans une maison de Champagne, une ETI agroalimentaire ou une école de management.",
+        hero: "Les interventions IA Axion-IA.com à Reims se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — qu'ils soient dans une maison de Champagne, une PME agroalimentaire ou une école de management.",
         whyHere: [
-          "Nous intervenons à Reims et dans tout le bassin Champagne, jusqu'à Épernay, Châlons et Troyes. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+          "Nous intervenons à Reims et dans tout le bassin Champagne, jusqu'à Épernay, Châlons et Troyes. Plus largement, nous intervenons partout en France, dans vos locaux.",
           "Le tissu économique rémois est multi-sectoriel : maisons de Champagne export-intensives, industries bioéconomie, structures académiques (NEOMA, Sciences Po, URCA) — chaque session est calibrée sur votre vocabulaire métier.",
           "Le format collectif (1 journée) est calibré pour les PME et maisons familiales du Grand Reims de quelques dizaines à une centaine de collaborateurs.",
-          "Le format Dirigeants est adapté aux CODIR des grandes maisons de Champagne ou des directions régionales de grands groupes (LVMH, Pernod Ricard) implantés à Reims.",
-          "Le format Conférence convient aux journées portes ouvertes, séminaires grand groupe ou événements fédératifs CCI Marne en Champagne.",
+          "Le format Dirigeants est adapté aux CODIR des grandes maisons de Champagne ou des directions régionales d'entreprises (LVMH, Pernod Ricard) implantées à Reims.",
+          "Le format Conférence convient aux journées portes ouvertes, séminaires d'entreprise ou événements fédératifs CCI Marne en Champagne.",
           "Vocabulaire ajusté à votre réalité : Champagne / vitivinicole, bioéconomie / agro-industrie, management académique, tertiaire services. Aucune session générique recyclée.",
         ],
         methodology: [
@@ -328,16 +328,16 @@ export const REIMS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Reims ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Reims ?",
             a: "Cela dépend du format choisi. Le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble lors du cadrage.",
           },
           {
             q: "Vos consultants peuvent-ils venir dans le bassin Champagne (Épernay, Châlons, Troyes) ?",
-            a: "Oui. Nous couvrons l'ensemble du bassin Champagne-Ardenne, dont Épernay (~30 km de Reims), Châlons-en-Champagne (~45 km) et Troyes (~80 km). Nous intervenons partout en France, sur place ou à distance.",
+            a: "Oui. Nous couvrons l'ensemble du bassin Champagne-Ardenne, dont Épernay, Châlons-en-Champagne et Troyes. Nous intervenons partout en France, dans vos locaux.",
           },
           {
             q: "Les outils installés sur les postes sont-ils adaptés au secteur Champagne ?",
-            a: "Oui. Le brief de cadrage nous permet d'ajuster les outils et les démos à votre réalité : fiches techniques viticoles, export multilingue, comptes-rendus dégustations, traçabilité. Les comptes sont individuels (gratuits ou abonnement employé) — aucun lock-in Axion-IA.",
+            a: "Oui. Le brief de cadrage nous permet d'ajuster les outils et les démos à votre réalité : fiches techniques viticoles, export multilingue, comptes-rendus dégustations, traçabilité. Les comptes sont individuels (gratuits ou abonnement employé) — aucun lock-in Axion-IA.com.",
           },
           {
             q: "Quelle taille de groupe pouvez-vous accueillir ?",
@@ -349,20 +349,20 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur (Champagne, bioéconomie, services), aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Reims come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether in a Champagne house, an agri-food mid-cap or a business school.",
+        hero: "Axion-IA.com's AI sessions in Reims come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether in a Champagne house, an agri-food SME or a business school.",
         whyHere: [
-          "We work in Reims and across the Champagne basin, as far as Épernay, Châlons and Troyes. We work anywhere in France, on site or remotely.",
+          "We work in Reims and across the Champagne basin, as far as Épernay, Châlons and Troyes. We work anywhere in France, at your premises.",
           "Reims' economic fabric is multi-sectoral: export-intensive Champagne houses, bioeconomy industries, academic structures (NEOMA, Sciences Po, URCA) — each session is calibrated to your sector vocabulary.",
           "The one-day format is calibrated for Grand Reims SMEs and family houses from a few dozen to about a hundred staff.",
-          "The Executives format suits the executive committees of major Champagne houses or regional leadership of large groups (LVMH, Pernod Ricard) based in Reims.",
-          "The Talk format suits open days, large-group seminars or CCI Marne en Champagne federating events.",
+          "The Executives format suits the executive committees of major Champagne houses or regional leadership of companies (LVMH, Pernod Ricard) based in Reims.",
+          "The Talk format suits open days, company seminars or CCI Marne en Champagne federating events.",
           "Vocabulary adjusted to your reality: Champagne / wine, bioeconomy / agri-industry, academic management, tertiary services. No recycled generic session.",
         ],
         methodology: [
@@ -420,16 +420,16 @@ export const REIMS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Reims take?",
+            q: "How long does an Axion-IA.com session in Reims take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
-            q: "Can your consultants come to the Champagne basin (Épernay, Châlons, Troyes)?",
-            a: "Yes. We cover the entire Champagne-Ardenne basin, including Épernay (~30 km from Reims), Châlons-en-Champagne (~45 km) and Troyes (~80 km). We work anywhere in France, on site or remotely.",
+            q: "Do you work in Reims?",
+            a: "Yes. Axion-IA.com works at your premises anywhere in France, including in Reims and across the Champagne basin.",
           },
           {
             q: "Are the tools installed on workstations adapted to the Champagne sector?",
-            a: "Yes. The framing brief lets us tailor tools and demos to your reality: viticultural technical sheets, multilingual export, tasting notes, traceability. Accounts are individual (free or employee subscription) — no Axion-IA lock-in.",
+            a: "Yes. The framing brief lets us tailor tools and demos to your reality: viticultural technical sheets, multilingual export, tasting notes, traceability. Accounts are individual (free or employee subscription) — no Axion-IA.com lock-in.",
           },
           {
             q: "What group size can you handle?",
@@ -441,7 +441,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -450,7 +450,7 @@ export const REIMS_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Reims met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Reims ou dans le Grand Reims. Nous connaissons les contraintes des maisons de Champagne (export, traçabilité, multilingue), des industriels bioéconomie (qualité, supply chain) et des structures académiques (pédagogie, contenu, reporting).",
+        hero: "L'implémentation IA Axion-IA.com à Reims met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire à Reims ou dans le Grand Reims. Nous connaissons les contraintes des maisons de Champagne (export, traçabilité, multilingue), des industriels bioéconomie (qualité, supply chain) et des structures académiques (pédagogie, contenu, reporting).",
         whyHere: [
           "Reims concentre des secteurs à workflows répétitifs à fort volume : documents export Champagne (fiches techniques, certificats d'origine, étiquetage multilingue), traçabilité agro-industrielle, comptes-rendus et supports pédagogiques académiques.",
           "Le kick-off se passe systématiquement en présentiel à Reims dans vos locaux : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/export.",
@@ -504,17 +504,17 @@ export const REIMS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour les grandes maisons de Champagne (LVMH/MHCS, Vranken-Pommery) ou les groupes industriels : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.",
+              "Programmes annuels pour les grandes maisons de Champagne (LVMH/MHCS, Vranken-Pommery) ou les groupes industriels : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Reims ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Reims ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions à Reims. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions à Reims. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous intégrer l'IA dans les ERP spécifiques au secteur Champagne ?",
@@ -537,7 +537,7 @@ export const REIMS_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Reims brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Reims or Greater Reims. We know the constraints of Champagne houses (export, traceability, multilingual), bioeconomy industrials (quality, supply chain) and academic structures (pedagogy, content, reporting).",
+        hero: "Axion-IA.com's AI implementation in Reims brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Reims or Greater Reims. We know the constraints of Champagne houses (export, traceability, multilingual), bioeconomy industrials (quality, supply chain) and academic structures (pedagogy, content, reporting).",
         whyHere: [
           "Reims concentrates sectors with high-volume repetitive workflows: Champagne export documents (technical sheets, certificates of origin, multilingual labelling), agro-industrial traceability, academic meeting notes and teaching materials.",
           "Kick-off always happens in person in Reims at your offices: team alignment, data access, CRM/ERP/export integration validation.",
@@ -591,13 +591,13 @@ export const REIMS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for major Champagne houses (LVMH/MHCS, Vranken-Pommery) or industrial groups: cascaded use cases, centralized AI governance, dedicated Axion-IA team.",
+              "Annual programs for major Champagne houses (LVMH/MHCS, Vranken-Pommery) or industrial groups: cascaded use cases, centralized AI governance, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Reims take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Reims take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -605,7 +605,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Can you integrate AI into ERP systems specific to the Champagne sector?",
-            a: "Yes. We work with existing stacks — viticultural ERPs, cellar management tools, export CRMs, messaging — via API integration or lightweight orchestration layers. No replacement of your existing systems.",
+            a: "Yes. We integrate with existing stacks — viticultural ERPs, cellar management tools, export CRMs, messaging — via API integration or lightweight orchestration layers. No replacement of your existing systems.",
           },
           {
             q: "Who maintains the solution after the mission?",
@@ -627,7 +627,7 @@ export const REIMS_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Reims est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants de maisons de Champagne, experts bioéconomie, managers agroalimentaires et responsables académiques du bassin rémois.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Reims est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants de maisons de Champagne, experts bioéconomie, managers agroalimentaires et responsables académiques du bassin rémois.",
         whyHere: [
           "Reims concentre des profils très spécialisés — responsable export d'une maison de Champagne, directeur qualité en bioéconomie (Pomacle-Bazancourt), directeur de programme à NEOMA — qui ont besoin d'un coaching ancré dans leurs contraintes sectorielles précises.",
           "Le secteur Champagne impose des workflows multilingues (fiches export, étiquetage AOC, certificats d'origine) que seul un coaching individuel permet d'intégrer dans chaque exercice pratique.",
@@ -660,7 +660,7 @@ export const REIMS_COPY: VilleCopy = {
           {
             step: "Bilan + feuille de route autonomie",
             detail:
-              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.",
+              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.com.",
           },
         ],
         pricing: [
@@ -696,7 +696,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Combien de séances faut-il pour être autonome sur l'IA à Reims ?",
-            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE viticulteur atteint une autonomie confortable en quelques séances. Un manager ETI Champagne cherchant à maîtriser le multilingue export aura un programme plus étendu. Le plan est cadré à la première séance.",
+            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE viticulteur atteint une autonomie confortable en quelques séances. Un manager de PME en Champagne cherchant à maîtriser le multilingue export aura un programme plus étendu. Le plan est cadré à la première séance.",
           },
           {
             q: "Le coaching peut-il se tenir dans mes locaux rémois ou dans le bassin Champagne ?",
@@ -719,7 +719,7 @@ export const REIMS_COPY: VilleCopy = {
           "Pas de lock-in : aucun engagement de durée imposé. Confidentialité stricte sans accord de confidentialité requis — vos données, recettes et fiches techniques restent dans votre environnement. Conformité RGPD.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Reims is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to Champagne house executives, bioeconomy experts, agri-food managers and academic leaders across the Reims basin.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Reims is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to Champagne house executives, bioeconomy experts, agri-food managers and academic leaders across the Reims basin.",
         whyHere: [
           "Reims brings together highly specialised profiles — export manager at a Champagne house, quality director in bioeconomy (Pomacle-Bazancourt), programme director at NEOMA — who need coaching rooted in their precise sector constraints.",
           "The Champagne sector imposes multilingual workflows (export sheets, AOC labelling, certificates of origin) that only individual coaching can integrate into each practical exercise.",
@@ -752,7 +752,7 @@ export const REIMS_COPY: VilleCopy = {
           {
             step: "Debrief + autonomy roadmap",
             detail:
-              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.",
+              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -788,7 +788,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "How many sessions are needed to become AI-autonomous in Reims?",
-            a: "It depends on your starting level and objectives. A micro-business winegrower executive reaches comfortable autonomy in a few sessions. A Champagne mid-cap manager seeking to master multilingual export will have a longer programme. The plan is framed in the first session.",
+            a: "It depends on your starting level and objectives. A micro-business winegrower executive reaches comfortable autonomy in a few sessions. A Champagne company manager seeking to master multilingual export will have a longer programme. The plan is framed in the first session.",
           },
           {
             q: "Can coaching sessions be held at my Reims premises or in the Champagne basin?",
@@ -813,12 +813,12 @@ export const REIMS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Reims des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Reims, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Reims des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Reims, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export premium, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
+          "Projets web & SaaS rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "E-commerce & export Champagne : sites premium multilingues, recommandation, assistant d'achat, storytelling de marque — l'ADN du bassin rémois à l'international.",
+          "E-commerce & export Champagne : sites multilingues, recommandation, assistant d'achat, storytelling de marque — l'ADN du bassin rémois à l'international.",
         ],
         methodology: [
           {
@@ -856,31 +856,31 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Site / boutique premium sur mesure",
+            price: "Site / boutique sur mesure",
             detail:
-              "Conception ou refonte d'un site ou d'une boutique premium avec UX/UI et IA intégrée, pour maisons, domaines et PME rémoises.",
+              "Conception ou refonte d'un site ou d'une boutique avec UX/UI et IA intégrée, pour maisons, domaines et PME rémoises.",
           },
           {
             sizeLabel: "ETI",
             price: "Plateforme SaaS / e-commerce IA-native",
             detail:
-              "Plateforme e-commerce premium, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
+              "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques premium.",
+            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques.",
           },
           {
-            q: "Vous gérez l'e-commerce premium et l'export multilingue ?",
-            a: "Oui : sites et boutiques premium multilingues, recommandation, assistant d'achat, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les maisons de Champagne à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
+            q: "Vous gérez l'e-commerce et l'export multilingue ?",
+            a: "Oui : sites et boutiques multilingues, recommandation, assistant d'achat, génération de fiches et traduction IA (Shopify, WooCommerce, PrestaShop). Un vrai levier pour les maisons de Champagne à l'international, conforme HCU et AI Act. Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -899,12 +899,12 @@ export const REIMS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région rémoise ou repris en interne.",
       },
       en: {
-        hero: "In Reims, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Reims kick-off, remote iterations.",
+        hero: "In Reims, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Reims kick-off, remote iterations.",
         whyHere: [
-          "Reims web & SaaS projects: Champagne & luxury houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), premium e-commerce & export, schools (NEOMA, Sciences Po), 45 min from Paris by TGV.",
+          "Reims web & SaaS projects: Champagne & luxury houses (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, schools (NEOMA, Sciences Po).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Champagne e-commerce & export: premium multilingual sites, recommendation, shopping assistant, brand storytelling — the DNA of the Reims area internationally.",
+          "Champagne e-commerce & export: multilingual sites, recommendation, shopping assistant, brand storytelling — the DNA of the Reims area internationally.",
         ],
         methodology: [
           {
@@ -942,31 +942,31 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "SME",
-            price: "Bespoke premium site / shop",
+            price: "Bespoke site / shop",
             detail:
-              "Design or rebuild of a premium site or shop with UX/UI and built-in AI, for houses, estates and Reims SMEs.",
+              "Design or rebuild of a site or shop with UX/UI and built-in AI, for houses, estates and Reims SMEs.",
           },
           {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS / e-commerce platform",
             detail:
-              "Premium e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
+              "e-commerce, business or export customer portal platform, AI built in, wired into your IS (CRM, ERP, PIM, datalake).",
           },
           {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Reims — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for premium brands.",
+            a: "Yes. We design the full experience in Reims — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us, especially for brands.",
           },
           {
-            q: "Do you handle premium e-commerce and multilingual export?",
-            a: "Yes: premium multilingual sites and shops, recommendation, shopping assistant, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Champagne houses internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
+            q: "Do you handle e-commerce and multilingual export?",
+            a: "Yes: multilingual sites and shops, recommendation, shopping assistant, sheet generation and AI translation (Shopify, WooCommerce, PrestaShop). A real lever for Champagne houses internationally, HCU and AI Act compliant. EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",
@@ -990,15 +990,15 @@ export const REIMS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Reims ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il auprès des maisons de Champagne ?",
+      q: "Axion-IA.com intervient-il auprès des maisons de Champagne ?",
       a: "Oui. Les maisons de Champagne — des indépendants familiaux aux grandes maisons de groupes (LVMH/MHCS, Vranken-Pommery, Lanson-BCC, Pernod Ricard) — font partie de nos cibles prioritaires à Reims. Nos cas typiques : traduction automatique des fiches export, qualification de leads B2B internationaux, génération de comptes-rendus de dégustation.",
     },
     {
       q: "Couvrez-vous le bassin Champagne au-delà de Reims ?",
-      a: "Oui. Nos interventions couvrent l'ensemble du bassin Champagne-Ardenne : Épernay (~30 km), Châlons-en-Champagne (~45 km), Troyes (~80 km), ainsi que les communes du Grand Reims (Bezannes, Tinqueux, Cormontreuil). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nos interventions couvrent l'ensemble du bassin Champagne-Ardenne : Épernay, Châlons-en-Champagne, Troyes, ainsi que les communes du Grand Reims (Bezannes, Tinqueux, Cormontreuil). Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs rémois sont prioritaires pour l'IA opérationnelle ?",

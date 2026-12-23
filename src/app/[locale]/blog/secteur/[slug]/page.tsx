@@ -18,12 +18,8 @@ import {
   resolveTier,
   type BlogSector,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -49,15 +45,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sectorSlugs = getAllBlogSectorSlugs();
   if (!sectorSlugs.includes(slug as BlogSector)) return {};
   const label = getSectorLabel(slug as BlogSector, isFr ? "fr" : "en");
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "secteur",
+        chemin: `/blog/secteur/${slug}`,
+        nom: label,
+        posts: getBlogPostsBySector(slug as BlogSector),
+        alternates: { fr: `/blog/secteur/${slug}`, en: `/blog/sector/${slug}` },
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/blog/secteur/${slug}`,
     title: isFr
-      ? `${label} · Articles IA Axion-IA par secteur`
-      : `${label} · Axion-IA AI articles by sector`,
+      ? `${label} · Articles IA Axion-IA.com par secteur`
+      : `${label} · Axion-IA.com AI articles by sector`,
     description: isFr
-      ? `Articles Axion-IA dédiés au secteur ${label.toLowerCase()} : audit IA, interventions, implémentation, cas d'usage métier.`
-      : `Axion-IA articles dedicated to the ${label.toLowerCase()} sector: AI audit, sessions, implementation, sector-specific use cases.`,
+      ? `Articles Axion-IA.com dédiés au secteur ${label.toLowerCase()} : audit IA, interventions, implémentation, cas d'usage métier.`
+      : `Axion-IA.com articles dedicated to the ${label.toLowerCase()} sector: AI audit, sessions, implementation, sector-specific use cases.`,
     alternates: { fr: `/blog/secteur/${slug}`, en: `/blog/sector/${slug}` },
   });
 }
@@ -72,13 +81,30 @@ export default async function BlogSectorPage({ params }: Props) {
   const isFr = loc === "fr";
   const label = getSectorLabel(slug as BlogSector, isFr ? "fr" : "en");
   const posts = getBlogPostsBySector(slug as BlogSector);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="secteur"
+        nom={label}
+        chemin={`/blog/secteur/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+        changer={getAllBlogSectorSlugs().map((s) => ({
+          href: `/fr/blog/secteur/${s}`,
+          libelle: getSectorLabel(s, "fr"),
+          courant: s === slug,
+        }))}
+      />
+    );
+  }
   const tier1Posts = posts.filter((p) => resolveTier(p) === "tier-1-indexable");
 
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/${isFr ? "secteur" : "sector"}/${slug}`,
-    name: `${label} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `${label} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: tier1Posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,
@@ -107,8 +133,8 @@ export default async function BlogSectorPage({ params }: Props) {
         titleTail={isFr ? "" : " sector"}
         description={
           isFr
-            ? `${posts.length} article${posts.length > 1 ? "s" : ""} dédié${posts.length > 1 ? "s" : ""} aux entreprises du secteur ${label.toLowerCase()}. Audit IA, interventions, implémentation et cas d'usage métiers documentés par Axion-IA.`
-            : `${posts.length} article${posts.length > 1 ? "s" : ""} dedicated to ${label.toLowerCase()} sector businesses. AI audit, sessions, implementation and sector-specific use cases documented by Axion-IA.`
+            ? `${posts.length} article${posts.length > 1 ? "s" : ""} dédié${posts.length > 1 ? "s" : ""} aux entreprises du secteur ${label.toLowerCase()}. Audit IA, interventions, implémentation et cas d'usage métiers documentés par Axion-IA.com.`
+            : `${posts.length} article${posts.length > 1 ? "s" : ""} dedicated to ${label.toLowerCase()} sector businesses. AI audit, sessions, implementation and sector-specific use cases documented by Axion-IA.com.`
         }
       >
         <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -147,16 +173,6 @@ export default async function BlogSectorPage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/secteur/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-secteur"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

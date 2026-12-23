@@ -42,6 +42,7 @@
 import { redactEmail } from "@/lib/pii-redaction";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import type { VerdictEnvoi } from "./verdict-envoi";
 
 export {
@@ -71,11 +72,10 @@ export async function signalerRetenue(
   verdict: Extract<VerdictEnvoi, { retenu: true }>,
 ): Promise<void> {
   const quand = verdict.depuis ? ` (depuis le ${verdict.depuis.toISOString().slice(0, 10)})` : "";
-  // Personne écartée pour effacement : ni adresse en clair dans les journaux du serveur (ils
-  // vivent hors de la base, donc hors de tout effacement fait à la main), ni dans la cible.
-  const ecarte = verdict.motif === "ecarte_effacement";
+  // Jamais d'adresse en clair dans les journaux du serveur (ils vivent hors de la base, donc hors
+  // de tout effacement fait à la main) : toujours masquée.
   console.error(
-    `[email-suppression] envoi « ${template} » RETENU vers ${ecarte ? redactEmail(destinataire) : destinataire} : ${verdict.motif}${quand}.`,
+    `[email-suppression] envoi « ${template} » RETENU vers ${redactEmail(destinataire)} : ${verdict.motif}${quand}.`,
   );
   const titre =
     verdict.motif === "ecarte_effacement"
@@ -123,11 +123,11 @@ export async function signalerRetenue(
       titre,
       message,
       cibleType: "EmailLog",
-      cibleId: ecarte ? (cibleIdAlerteDepuisAdresse(destinataire) ?? destinataire) : destinataire,
+      cibleId: cibleIdAlerteDepuisAdresse(destinataire) ?? cibleIdAlerteDepuisTexte(destinataire),
     });
   } catch (e) {
     console.error(
-      `[email-suppression] alerte console impossible pour ${ecarte ? redactEmail(destinataire) : destinataire} :`,
+      `[email-suppression] alerte console impossible pour ${redactEmail(destinataire)} :`,
       e instanceof Error ? e.message : String(e),
     );
   }

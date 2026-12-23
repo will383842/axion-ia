@@ -32,8 +32,8 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
         },
         {
           id: "s2",
-          name: "Devis ferme rapide",
-          text: "Périmètre exact, modules choisis, prix fixe, délai garanti. Délai de remise à partir de 24-48 h selon la complexité du projet. Pas d'ambiguïté avant la signature.",
+          name: "Devis écrit rapide",
+          text: "Périmètre exact, modules choisis, prix fixe, délai précisé au devis. Pas d'ambiguïté avant la signature.",
         },
         {
           id: "s3",
@@ -59,8 +59,8 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
         },
         {
           id: "s2",
-          name: "Fast firm quote",
-          text: "Exact scope, chosen modules, fixed price, guaranteed timeline. Turnaround from 24-48 h depending on project complexity. No ambiguity before signing.",
+          name: "Fast written quote",
+          text: "Exact scope, chosen modules, fixed price, timeline set out in the quote. No ambiguity before signing.",
         },
         {
           id: "s3",
@@ -86,8 +86,8 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
       ? "Comment augmenter son site web avec l'intelligence artificielle"
       : "How to augment your website with artificial intelligence",
     description: isFr
-      ? "Les 5 étapes d'Axion-IA pour intégrer l'IA dans votre site web existant ou construire une plateforme IA-native."
-      : "Axion-IA's 5 steps to integrate AI into your existing website or build an AI-native platform.",
+      ? "Les 5 étapes d'Axion-IA.com pour intégrer l'IA dans votre site web existant ou construire une plateforme IA-native."
+      : "Axion-IA.com's 5 steps to integrate AI into your existing website or build an AI-native platform.",
     totalTime: "P6W",
     steps: steps.map((s) => ({ name: s.name, text: s.text })),
   });

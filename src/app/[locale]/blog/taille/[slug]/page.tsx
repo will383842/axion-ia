@@ -18,12 +18,8 @@ import {
   resolveTier,
   type BlogCompanySize,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -47,13 +43,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sizeSlugs = getAllBlogCompanySizeSlugs();
   if (!sizeSlugs.includes(slug as BlogCompanySize)) return {};
   const label = getCompanySizeLabel(slug as BlogCompanySize, isFr ? "fr" : "en");
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { metaFacette } = await import("../../_v2027/facettes");
+    return avecApercu(
+      "blog-facette",
+      await metaFacette({
+        type: "taille",
+        chemin: `/blog/taille/${slug}`,
+        nom: label,
+        posts: getBlogPostsByCompanySize(slug as BlogCompanySize),
+        alternates: { fr: `/blog/taille/${slug}`, en: `/blog/size/${slug}` },
+      }),
+    );
+  }
   return buildProductMetadata({
     locale,
     path: `/blog/taille/${slug}`,
-    title: isFr ? `${label} · Articles IA Axion-IA` : `${label} · Axion-IA AI articles`,
+    title: isFr ? `${label} · Articles IA Axion-IA.com` : `${label} · Axion-IA.com AI articles`,
     description: isFr
-      ? `Articles Axion-IA dédiés aux ${label} : cas d'usage IA, audit, interventions, implémentation adaptés à votre taille d'entreprise.`
-      : `Axion-IA articles for ${label} businesses: AI use cases, audit, sessions, implementation tailored to your company size.`,
+      ? `Articles Axion-IA.com dédiés aux ${label} : cas d'usage IA, audit, interventions, implémentation adaptés à votre taille d'entreprise.`
+      : `Axion-IA.com articles for ${label} businesses: AI use cases, audit, sessions, implementation tailored to your company size.`,
     alternates: { fr: `/blog/taille/${slug}`, en: `/blog/size/${slug}` },
   });
 }
@@ -68,13 +77,30 @@ export default async function BlogCompanySizePage({ params }: Props) {
   const isFr = loc === "fr";
   const label = getCompanySizeLabel(slug as BlogCompanySize, isFr ? "fr" : "en");
   const posts = getBlogPostsByCompanySize(slug as BlogCompanySize);
+  if (await pageNouvelle("blog-facette", locale)) {
+    const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
+    const { carteDepuisPost } = await import("../../_v2027/facettes");
+    return (
+      <CorpsFacette2027
+        type="taille"
+        nom={label}
+        chemin={`/blog/taille/${slug}`}
+        articles={posts.map(carteDepuisPost)}
+        changer={getAllBlogCompanySizeSlugs().map((s) => ({
+          href: `/fr/blog/taille/${s}`,
+          libelle: getCompanySizeLabel(s, "fr"),
+          courant: s === slug,
+        }))}
+      />
+    );
+  }
   const tier1Posts = posts.filter((p) => resolveTier(p) === "tier-1-indexable");
 
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/${isFr ? "taille" : "size"}/${slug}`,
-    name: `${label} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `${label} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: tier1Posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,
@@ -102,7 +128,7 @@ export default async function BlogCompanySizePage({ params }: Props) {
         titleEm={label}
         description={
           isFr
-            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME, ETI ou grands comptes selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
+            ? `${posts.length} article${posts.length > 1 ? "s" : ""} adapté${posts.length > 1 ? "s" : ""} aux ${label} (TPE, PME, grandes PME ou organisations multi-sites selon le filtre). Cas d'usage IA, audit, interventions et implémentation calibrés selon vos contraintes.`
             : `${posts.length} article${posts.length > 1 ? "s" : ""} tailored for ${label} businesses. AI use cases, audit, sessions and implementation calibrated to your constraints.`
         }
       >
@@ -142,16 +168,6 @@ export default async function BlogCompanySizePage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/taille/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-taille"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

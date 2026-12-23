@@ -9,8 +9,16 @@
 // (bug d'indexation). En dynamique, il lit toujours la vraie DB au runtime, donc
 // jamais figé sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
+import { SLUGS_OFFRES_REDIRIGEES } from "@/lib/careers/job-offers";
+import type { JobOffer } from "../../../prisma/generated/client";
 import { careerImage } from "@/content/careers/careers-images";
 
 export const runtime = "nodejs";
@@ -26,21 +34,41 @@ function xmlEscape(s: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(): Promise<Response> {
-  let rows: Array<{ slug: string; updatedAt: Date; validThrough: Date | null }> = [];
+export async function GET(req?: Request): Promise<Response> {
+  let rows: Array<
+    Pick<JobOffer, "slug" | "updatedAt" | "validThrough" | "status" | "filledAt" | "indexationTier">
+  > = [];
   try {
     rows = await prisma.jobOffer.findMany({
       where: { status: "published", filledAt: null, indexationTier: "tier_1_indexable" },
-      select: { slug: true, updatedAt: true, validThrough: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        validThrough: true,
+        status: true,
+        filledAt: true,
+        indexationTier: true,
+      },
     });
   } catch (err) {
-    // Fail-soft (build stub / hoquet DB) mais OBSERVABLE : on LOG au lieu d'avaler
-    // silencieusement — un sitemap vide passé inaperçu = offres invisibles pour Google.
+    // Panne ≠ « aucune offre » : 503 + Retry-After + no-store, jamais un plan vide en 200.
+    // (Au build stub, le Proxy Prisma rend [] sans lever : plan vide valide.)
+    if (!estPanneBase(err)) throw err;
     console.error("[sitemap-carrieres] jobOffer.findMany a échoué:", err);
-    rows = [];
+    console.error(
+      `[sitemap-carrieres] ${new SitemapDbIndisponibleError("carrieres").message} — réponse 503`,
+    );
+    return reponseSitemap503();
   }
-  const now = Date.now();
-  const offers = rows.filter((r) => !r.validThrough || r.validThrough.getTime() >= now);
+  // Même règle que la page (ouverte, tier 1, sans redirection, non expirée). Un vivier reste
+  // en ligne, 200 et indexable : il garde son URL au plan (seul le JobPosting est retiré).
+  // Statut, pourvue et palier sont déjà filtrés par la requête ci-dessus.
+  const maintenant = Date.now();
+  const offers = rows.filter(
+    (r) =>
+      !SLUGS_OFFRES_REDIRIGEES.includes(r.slug) &&
+      (!r.validThrough || r.validThrough.getTime() >= maintenant),
+  );
 
   const hubLastmod =
     offers.length > 0
@@ -63,10 +91,8 @@ export async function GET(): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

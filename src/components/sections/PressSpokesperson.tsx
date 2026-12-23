@@ -20,6 +20,7 @@ interface PressSpokespersonProps {
   photoDownloadUrl: string;
   /** Libellés UI déjà localisés. */
   labels: {
+    bioLabel: string;
     quoteLabel: string;
     copyQuote: string;
     copied: string;
@@ -87,7 +88,10 @@ export function PressSpokesperson({
         <div>
           <p className="text-fg text-2xl font-semibold tracking-tight">{person.name}</p>
           <p className="text-terracotta mt-1 text-sm font-medium">{person.role}</p>
-          <p className="text-fg-soft mt-5 max-w-2xl text-lg leading-relaxed">{person.bio}</p>
+          <p className="text-fg-muted mt-5 text-[11px] font-semibold tracking-[0.18em] uppercase">
+            {labels.bioLabel}
+          </p>
+          <p className="text-fg-soft mt-2 max-w-2xl text-lg leading-relaxed">{person.bio}</p>
         </div>
 
         {/* Citation attribuée prête à citer */}

@@ -1,0 +1,111 @@
+{
+  "id": "AA-52",
+  "requete_principale": "lignes téléphoniques inutilisées",
+  "titre_question": "Repérer des lignes téléphoniques inutilisées avec l'IA ?",
+  "meta_description": "Repérer des lignes téléphoniques inutilisées avec l'IA, et les hausses d'énergie : factures comparées par site. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à repérer des lignes téléphoniques inutilisées et des hausses d'énergie à vérifier en comparant vos factures par mois et par site. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous décidez de garder, renégocier ou résilier.",
+  "definition": "Des lignes téléphoniques inutilisées sont des lignes dont le contrat reste facturé alors que plus personne ne s'en sert, par exemple après un déménagement, un départ ou un changement d'équipement.",
+  "intertitres": {
+    "gain": "Voir ce que vous payez encore",
+    "demonstration": "Quatre postes d'une agence, trois alertes",
+    "situation": "Le déménagement oublié par les prélèvements",
+    "moyen": "De la pile de factures aux signaux",
+    "conditions": "Ce que la facture ne dit pas",
+    "validation": "Garder, renégocier ou arrêter ?",
+    "questions": "Vos questions sur les contrats oubliés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les factures, compare chaque poste d'un mois à l'autre et signale les lignes sans appel, les locaux vides encore facturés et les hausses.",
+  "demonstration": {
+    "entree": [
+      "Factures hors taxes d'octobre puis de novembre. Ligne du standard : 45 € puis 45 €, appels chaque jour.",
+      "Ligne de l'ancienne adresse : 32 € puis 32 €, aucun appel au détail.",
+      "Compteur du local déclaré vide : 58 € puis 61 €.",
+      "Électricité de l'agence : 410 € puis 540 €."
+    ],
+    "traitement": [
+      "Signaler une ligne sans appel ou un local vide encore facturé.",
+      "Signaler une hausse de plus de 100 € d'un mois à l'autre, seuil choisi par l'agence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle des factures d'une agence sur deux mois",
+      "colonnes": ["Poste", "Octobre HT", "Novembre HT", "Signal"],
+      "lignes": [
+        ["Ligne du standard", "45 €", "45 €", "Rien à signaler"],
+        ["Ancienne ligne", "32 €", "32 €", "Aucun appel"],
+        ["Local vide", "58 €", "61 €", "Encore facturé"],
+        ["Électricité agence", "410 €", "540 €", "Hausse de 130 €"]
+      ]
+    },
+    "lecture": "Trois postes sont à vérifier. En novembre, l'ancienne ligne et le local vide pèsent encore 93 € hors taxes. La hausse d'électricité demande d'abord un relevé sur place."
+  },
+  "prerequis": [
+    "Les factures de chaque site, avec le détail des appels téléphoniques.",
+    "La liste des locaux occupés, vides ou quittés depuis peu.",
+    "Une personne qui connaît l'usage réel de chaque ligne."
+  ],
+  "limites": [
+    "Une ligne sans appel peut servir à une alarme ou à un ascenseur : vérifiez avant toute résiliation.",
+    "Une facture établie sur une consommation estimée peut afficher une hausse ou une baisse trompeuse.",
+    "Le contrôle signale un écart, mais ne connaît pas les conditions de sortie de vos contrats."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si une ligne sert encore à quelque chose ?",
+      "reponse": "Une ligne se juge d'après son détail d'appels et d'après ce que sait l'équipe. L'absence d'appel est un indice, pas une preuve : une alarme ou un terminal de paiement peut l'utiliser. Testez le numéro et demandez à chaque responsable avant de décider."
+    },
+    {
+      "question": "Une hausse sur la facture d'énergie signale-t-elle une fuite ?",
+      "reponse": "Une hausse sur la facture d'énergie peut venir d'une fuite, mais aussi du froid, d'une activité plus forte ou d'une estimation. Comparez avec la même période de l'année précédente quand vous l'avez. Relevez ensuite le compteur et faites vérifier l'installation si le doute persiste."
+    },
+    {
+      "question": "Faut-il équiper chaque site de compteurs connectés ?",
+      "reponse": "Non, les factures suffisent pour commencer à comparer vos sites et vos mois. Elles montrent les montants, les redevances mensuelles et souvent la consommation. Des relevés plus fins deviennent utiles quand une hausse reste inexpliquée, par exemple pour savoir si un appareil fonctionne la nuit."
+    },
+    {
+      "question": "Et si chaque fournisseur présente sa facture différemment ?",
+      "reponse": "Des factures présentées différemment peuvent être ramenées dans un même tableau : site, poste, période, montant et consommation. Les premières lectures de chaque modèle sont vérifiées à la main. Quand un document est illisible ou incomplet, la ligne est signalée plutôt que complétée par une supposition."
+    },
+    {
+      "question": "Le contrôle choisit-il une autre offre à votre place ?",
+      "reponse": "Non, le contrôle ne choisit aucune offre et n'envoie aucune résiliation. Il réunit les montants et les consommations pour préparer une discussion avec votre fournisseur ou un autre. Lisez les conditions de votre contrat avec lui, puis décidez de garder, renégocier ou arrêter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre postes fictifs en novembre ; l'ancienne ligne, facturée 32 € HT, est mise en couleur.",
+    "legende": "Données fictives : une ancienne ligne est toujours facturée.",
+    "lignes": [
+      ["Standard", "45 € HT"],
+      ["Ancienne ligne", "32 € HT"],
+      ["Local vide", "61 € HT"],
+      ["Électricité", "540 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les factures d'énergie et de téléphone comparées, site par site",
+    "resume_court": "Vos factures sont lues et comparées par mois et par site, avec les hausses et les lignes à vérifier.",
+    "ce_que_ca_change": "Vous voyez quels contrats et quels compteurs méritent une vérification, et vous préparez la discussion avec votre fournisseur à partir de vos propres consommations.",
+    "ligne_des_comptes": "Charges externes : énergie et téléphone",
+    "situation_depart": "L'agence a déménagé il y a deux ans. L'ancienne ligne téléphonique est toujours facturée, tout comme le compteur d'un local vide. Chaque mois, le prélèvement passe sur le compte et personne ne rouvre la facture pour vérifier ce qu'elle couvre.",
+    "moyen": "Les factures de tous les sites sont réunies, puis lues poste par poste. Chaque montant est comparé au mois précédent, au détail des appels et à la liste des locaux occupés. Votre équipe reçoit une courte liste à vérifier.",
+    "etapes": [
+      "Vous rassemblez les factures des sites",
+      "La lecture est réglée avec vous",
+      "L'équipe confirme les lignes utilisées",
+      "Vous décidez de la suite"
+    ],
+    "validation_humaine": "Vous décidez de garder, renégocier, changer d'offre ou résilier.",
+    "formation_associee": "Votre équipe apprend à lire un écart et à préparer une renégociation."
+  },
+  "a_verifier_droit": null
+}

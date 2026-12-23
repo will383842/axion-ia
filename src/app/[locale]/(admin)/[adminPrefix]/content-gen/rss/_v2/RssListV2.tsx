@@ -8,6 +8,8 @@
 // Track 2 migration (juin 2026) : table `.admin-table` → <AdminTable>,
 // statut Actif → <AdminBadge>.
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import {
   AdminPageShell,
@@ -23,6 +25,8 @@ import {
   removeRssSourceFromDb,
   toggleRssSourceInDb,
 } from "@/server/actions/content-gen/rss-sources";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
+import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 
 type RssSourceRow = Awaited<ReturnType<typeof listRssSourcesFromDb>>[number];
 
@@ -33,16 +37,22 @@ interface Props {
 export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElement> {
   const sources = await listRssSourcesFromDb();
 
-  async function doToggle(formData: FormData) {
+  async function doToggle(formData: FormData): Promise<ResultatAction> {
     "use server";
     const id = String(formData.get("id") ?? "");
     const enabled = formData.get("enabled") === "true";
-    await toggleRssSourceInDb(id, enabled);
+    // Refus RENVOYÉ : Next masque le texte d'une erreur levée par une action.
+    try {
+      await toggleRssSourceInDb(id, enabled);
+    } catch (e) {
+      return { ok: false, message: refusDeSaisie(e) };
+    }
+    return { ok: true };
   }
 
   async function doRemove(formData: FormData) {
     "use server";
-    await removeRssSourceFromDb(String(formData.get("id") ?? ""));
+    return removeRssSourceFromDb(String(formData.get("id") ?? ""));
   }
 
   const columns: ReadonlyArray<AdminTableColumn<RssSourceRow>> = [
@@ -108,25 +118,28 @@ export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElem
           caption="Liste des sources RSS"
           rowAction={(s) => (
             <div className="flex gap-[var(--space-admin-2)]">
-              <form action={doToggle}>
+              <FormulaireAction action={doToggle}>
                 <input type="hidden" name="id" value={s.id} />
                 <input type="hidden" name="enabled" value={(!s.enabled).toString()} />
                 <button type="submit" className="admin-button-ghost admin-button-xs">
                   {s.enabled ? "Désactiver" : "Activer"}
                 </button>
-              </form>
+              </FormulaireAction>
               <Link
                 href={`/fr/${adminPrefix}/content-gen/rss/${s.id}`}
                 className="admin-button-ghost admin-button-xs"
               >
                 Éditer
               </Link>
-              <form action={doRemove}>
+              <FormulaireAction action={doRemove}>
                 <input type="hidden" name="id" value={s.id} />
-                <button type="submit" className="admin-button-ghost admin-button-ghost-danger">
+                <ConfirmSubmitButton
+                  className="admin-button-ghost admin-button-ghost-danger"
+                  confirmMessage={`Retirer la source « ${s.name} » ? Cette action est irréversible.`}
+                >
                   Retirer
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAction>
             </div>
           )}
         />

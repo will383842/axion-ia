@@ -1,6 +1,6 @@
-// L'offre d'Axion-IA, en source unique : La Journée IA et le rendez-vous gratuit qui y mène.
+// L'offre d'Axion-IA.com, en source unique : La Journée IA et le rendez-vous gratuit qui y mène.
 //
-// Ce fichier rassemble les FAITS de l'offre (prix, déroulé, cible, durée du rendez-vous,
+// Ce fichier rassemble les FAITS de l'offre (prix, déroulé, cible, rendez-vous gratuit sans durée,
 // mention de l'article 4, garantie) pour que les textes publics, les prompts de génération,
 // le chatbot et les e-mails les IMPORTENT au lieu de les recopier. Le test
 // `src/content/__tests__/offre-source-unique.spec.ts` rougit si un texte diverge.
@@ -8,29 +8,41 @@
 // 🔑 Rien n'est réinventé ici :
 //   · le prix est LU dans `pricing.ts` (`JOURNEE_IA_TIER`) — aucun montant écrit, ce fichier
 //     est balayé par `no-hardcoded-prices.spec.ts` ;
-//   · la garantie et sa condition sont celles de `journee-ia-commun.ts`, mot pour mot. Elles
-//     restent un BROUILLON tant que les CGV ne sont pas signées (PR #1861) : ne rien affirmer
-//     de neuf à partir de ce fichier.
+//   · la garantie, sa condition et ses délais sont ceux de `journee-ia-commun.ts` et de l'art.
+//     47.10 des CGV : rien n'est écrit ici, tout est lu.
 //
 // ⚠️ `journee-ia-commun.ts` ne doit jamais importer ce fichier (sens unique, pas de cycle).
 
-import { CONDITION_GARANTIE, GARANTIE_PHRASE, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
+import {
+  CIBLE_PUBLIQUE,
+  CONDITION_GARANTIE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  GARANTIE_PHRASE,
+  SEUIL_REMBOURSEMENT_EUR,
+  RAPPORT_COMPLET,
+} from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
-/** Le rendez-vous gratuit, UNIQUE, qui ouvre toute relation (décision de Williams, 08/11/2026). */
+/**
+ * Le rendez-vous gratuit, UNIQUE, qui ouvre toute relation (décision de Williams, 08/11/2026).
+ * « Diagnostic IA » est le nom INTERNE ; le public lit `PREMIER_CONTACT`. Aucune durée ici :
+ * décision du 10/12/2026 (mémo n° 7), jamais de durée du premier échange dans un texte public.
+ */
 export interface RendezVousGratuit {
   readonly nom: "Diagnostic IA";
-  readonly dureeMinutes: 45;
   readonly gratuit: true;
   readonly sansEngagement: true;
   readonly formats: readonly ["visio", "téléphone"];
 }
 
-/** La cible : les PME et TPE, bornes d'effectif incluses. */
+/**
+ * La cible : toute organisation (décisions du 09-13/12/2026). Aucune borne d'effectif, aucun
+ * « PME et TPE » : le libellé est LU de `CIBLE_PUBLIQUE` (`journee-ia-commun.ts`).
+ */
 export interface CibleOffre {
-  readonly libelle: "PME et TPE";
-  readonly effectifMin: 2;
-  readonly effectifMax: 250;
+  readonly libelle: string;
 }
 
 /** Le déroulé de la journée, dans les locaux de l'entreprise. */
@@ -39,7 +51,6 @@ export interface DerouleJournee {
   readonly matin: "audit";
   readonly apresMidi: "formation";
   readonly heuresFormationApresMidi: 4;
-  readonly rapportJoursOuvres: 3;
   readonly planActionJours: 90;
 }
 
@@ -56,11 +67,23 @@ export interface OffreJourneeIa {
    * « obligation de former ».
    */
   readonly mentionArticle4: string;
-  /** La garantie, mot pour mot depuis `journee-ia-commun.ts` (brouillon, cf. en-tête). */
+  /** La garantie, mot pour mot depuis `journee-ia-commun.ts` et l'art. 47.10 des CGV. */
   readonly garantie: {
     readonly phrase: string;
     readonly condition: string;
-    readonly brouillon: true;
+    /** Gains identifiés par an (€ HT) sous lesquels la journée est remboursée intégralement. */
+    readonly seuilGainsEur: number;
+    /** Délai, après la remise du rapport, pour demander par écrit (jours). */
+    readonly delaiDemandeJours: number;
+    /** Délai de réponse écrite d'Axion-IA.com (jours). */
+    readonly delaiReponseJours: number;
+    /** Délai du virement après acceptation (jours). */
+    readonly delaiVirementJours: number;
+    readonly uneFoisParEntreprise: true;
+    readonly dirigeantPresentExige: true;
+    readonly declarationClient: false;
+    /** La déduction sur un devis de projet ne se cumule pas avec le remboursement. */
+    readonly cumulAvecDeduction: false;
   };
   readonly rapport: string;
 }
@@ -73,20 +96,29 @@ export const OFFRE_JOURNEE_IA: OffreJourneeIa = {
     matin: "audit",
     apresMidi: "formation",
     heuresFormationApresMidi: 4,
-    rapportJoursOuvres: 3,
     planActionJours: 90,
   },
-  cible: { libelle: "PME et TPE", effectifMin: 2, effectifMax: 250 },
+  cible: { libelle: CIBLE_PUBLIQUE },
   rendezVous: {
     nom: "Diagnostic IA",
-    dureeMinutes: 45,
     gratuit: true,
     sansEngagement: true,
     formats: ["visio", "téléphone"],
   },
   mentionArticle4:
     "L’article 4 du règlement européen sur l’IA prévoit que les entreprises qui utilisent des systèmes d’IA prennent des mesures pour favoriser la maîtrise de l’IA de leur personnel.",
-  garantie: { phrase: GARANTIE_PHRASE, condition: CONDITION_GARANTIE, brouillon: true },
+  garantie: {
+    phrase: GARANTIE_PHRASE,
+    condition: CONDITION_GARANTIE,
+    seuilGainsEur: SEUIL_REMBOURSEMENT_EUR,
+    delaiDemandeJours: DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+    delaiReponseJours: DELAI_REPONSE_REMBOURSEMENT_JOURS,
+    delaiVirementJours: DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+    uneFoisParEntreprise: true,
+    dirigeantPresentExige: true,
+    declarationClient: false,
+    cumulAvecDeduction: false,
+  },
   rapport: RAPPORT_COMPLET,
 } as const;
 
@@ -95,14 +127,32 @@ export function prixJourneeIa(locale: "fr" | "en" = "fr"): string {
   return formatTierPrice(JOURNEE_IA_TIER, locale);
 }
 
-/** « 45 minutes » */
-export const DUREE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.dureeMinutes} minutes`;
+/**
+ * @deprecated Ne plus écrire dans un texte public (décision du 10/12/2026 : jamais de durée du
+ * premier échange) : lire `PREMIER_CONTACT`. Gardée, en littéral, tant que des fichiers HORS du
+ * lot 1 l'importent (voir `RAPPORT-DONNEES-LOT1.md`) : `features/apporteurs-reseau/supports/fiches/commun.ts`
+ * (ad6fed), `server/chatbot/generation/system-prompt.ts` (chatbot), `server/calendly/types-reservables.ts`.
+ * À supprimer avec le dernier de ces consommateurs.
+ */
+export const DUREE_RDV = "45 minutes";
 
-/** « 45 min » */
-export const DUREE_RDV_COURTE = `${OFFRE_JOURNEE_IA.rendezVous.dureeMinutes} min`;
+/** @deprecated Même consigne et mêmes consommateurs que `DUREE_RDV`. */
+export const DUREE_RDV_COURTE = "45 min";
 
-/** « de 2 à 250 salariés » */
-export const EFFECTIF_CIBLE = `de ${OFFRE_JOURNEE_IA.cible.effectifMin} à ${OFFRE_JOURNEE_IA.cible.effectifMax} salariés`;
+/**
+ * @deprecated La cible n'a plus de borne d'effectif (décision du 13/12/2026) : lire
+ * `CIBLE_PUBLIQUE`. Gardée tant que `src/app/[locale]/_accueil/contenu.ts` (lot 2) l'importe ;
+ * à supprimer avec lui.
+ */
+export const EFFECTIF_CIBLE = "de 2 à 250 salariés";
 
-/** « Diagnostic IA · 45 minutes · en visio ou par téléphone · sans engagement » */
-export const MICRO_TEXTE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.nom} · ${DUREE_RDV} · en visio ou par téléphone · sans engagement`;
+/**
+ * Le premier contact, dit au public : « un échange, en visio ou par téléphone, gratuit, sans engagement ».
+ * Décision de Williams (10/12/2026, mémo Journée IA n° 7) : JAMAIS de durée dans un texte public.
+ * `dureeMinutes` / `DUREE_RDV` restent la durée réelle du créneau (Calendly), pour la logique de
+ * réservation ; ils ne s'écrivent plus dans une phrase lue par le public.
+ */
+export const PREMIER_CONTACT = "un échange, en visio ou par téléphone, gratuit, sans engagement";
+
+/** « Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement » (aucune durée) */
+export const MICRO_TEXTE_RDV = `Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement`;

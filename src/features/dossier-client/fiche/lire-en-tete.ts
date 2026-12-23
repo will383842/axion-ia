@@ -141,7 +141,9 @@ async function construire(ctx: ContexteEnTete, lireClient: LireClient): Promise<
         where: { clientId: id, faiteLe: null, echeanceLe: { lt: aujourdhui } },
       }),
     ),
-    proteger(() => prisma.emailOutbox.count({ where: { clientId: id, statut: "a_valider" } })),
+    proteger(() =>
+      prisma.emailOutbox.count({ where: { clientId: id, statut: "a_valider", effaceLe: null } }),
+    ),
     proteger(() => lireRencontresDuClient(id)),
     proteger(() => lireFilDesEchanges(id, ctx.adminPrefix)),
     projetsLus,

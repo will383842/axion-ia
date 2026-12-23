@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ dossier: null as Record<string, unknown> | null }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
 

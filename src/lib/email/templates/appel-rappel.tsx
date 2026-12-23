@@ -211,20 +211,16 @@ type TypeAvecVariante = "diagnostic" | "echange_projet" | "tour_de_france_ia";
 
 const VARIANTES_FR: Readonly<Record<TypeAvecVariante, VarianteType>> = {
   diagnostic: {
-    eyebrow: "Diagnostic IA gratuit",
-    objetConfirme: "Diagnostic IA :",
-    objetConfirmeSansDate: "Votre diagnostic IA gratuit est confirmé",
+    eyebrow: "Échange gratuit",
+    objetConfirme: "Votre échange :",
+    objetConfirmeSansDate: "Votre échange est confirmé",
     objetJ1: (h) =>
-      objetCompose(
-        "Rappel :",
-        h ? `votre diagnostic IA demain à ${h}` : "votre diagnostic IA demain",
-      ),
-    objetH1: (h) =>
-      objetCompose("Votre diagnostic IA", h ? `dans une heure, à ${h}` : "dans une heure"),
-    titreJ1: "Votre diagnostic IA a lieu demain",
-    titreH1: "Votre diagnostic IA a lieu dans une heure",
+      objetCompose("Rappel :", h ? `votre échange demain à ${h}` : "votre échange demain"),
+    objetH1: (h) => objetCompose("Votre échange", h ? `dans une heure, à ${h}` : "dans une heure"),
+    titreJ1: "Votre échange a lieu demain",
+    titreH1: "Votre échange a lieu dans une heure",
     deroule: () =>
-      "Merci d'avoir réservé votre diagnostic IA gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter — même si la réponse est « pas tout de suite ».",
+      "Merci d'avoir réservé votre premier échange gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter — même si la réponse est « pas tout de suite ».",
     attendu: () => "Rien à préparer. Vos réponses nous aident à préparer l'échange.",
     puceRienAPreparer: () =>
       "Rien d'autre à préparer : nous partons de vos réponses au questionnaire.",
@@ -651,7 +647,7 @@ export function formatDuRendezVous(p: { lieu?: string; format?: string }): Canal
 
 /** Fond ivoire + filet : la carte se détache sans peser comme un bloc plein. */
 const carteRecap: React.CSSProperties = {
-  backgroundColor: "#f6f1e8",
+  backgroundColor: "#faf8f3",
   border: `1px solid ${emailStyles.COLORS.border}`,
   borderRadius: "16px",
   padding: "20px 22px",
@@ -680,7 +676,7 @@ const valeurRecap: React.CSSProperties = {
   fontSize: "17px",
   lineHeight: 1.35,
   fontWeight: 600,
-  color: "#241d15",
+  color: "#1a1815",
 };
 const precisionRecap: React.CSSProperties = {
   margin: "4px 0 0 0",
@@ -786,7 +782,10 @@ function lignesRecap(
           // du texte, que beaucoup de clients ne transforment pas. Un prospect
           // qui devrait recopier un lien Meet à la main, à l'heure du
           // rendez-vous, ne le fait pas — il ne vient pas.
-          <Link href={lieu} style={{ color: emailStyles.COLORS.accent }}>
+          <Link
+            href={lieu}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
             {lieu}
           </Link>
         ) : (
@@ -850,7 +849,7 @@ export function RecapRendezVous({
   if (lignes.length === 0) return null;
 
   return (
-    <Section style={carteRecap}>
+    <Section style={carteRecap} className="ax-recap">
       <Text style={surtitreRecap}>{c.recapTitre}</Text>
       {lignes.map((ligne, i) => (
         // Filet de séparation plutôt qu'un simple espace : à trois entrées,
@@ -1021,7 +1020,10 @@ function GuideAvantLAppel({ locale }: { locale: Locale }) {
   return (
     <Text style={{ ...emailStyles.paragraphStyle, margin: "22px 0 0 0" }}>
       {g.avant}
-      <Link href={urlGuideIa()} style={{ color: emailStyles.COLORS.accent }}>
+      <Link
+        href={urlGuideIa()}
+        style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+      >
         {g.lien}
       </Link>
       {g.apres}

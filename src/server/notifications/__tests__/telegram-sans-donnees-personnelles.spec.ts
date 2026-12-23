@@ -28,7 +28,7 @@
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, it, expect } from "vitest";
-import { formatNotificationPlain } from "../format";
+import { formatNotificationPlain, lignesContactReplied } from "../format";
 import { formatNotificationClient, type EvenementClient } from "../format-clients";
 import {
   aDetailComplet,
@@ -122,6 +122,13 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
     hasPhoto: false,
     excerpt: TEXTE,
     locale: "fr",
+  },
+  COLLABORATOR_REVIEW_SUBMITTED: {
+    reviewId: "crev_1",
+    authorName: NOM,
+    rating: 4,
+    hasPhoto: false,
+    excerpt: TEXTE,
   },
   PODCAST_REQUEST_SUBMITTED: {
     requestId: "pod_1",
@@ -305,12 +312,30 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },
+  SEO_ALERTE_GRAVE: { cle: "robots-txt-modifie", titre: "t", quoi: "q", action: "a" },
   SECURITY_ALERT: { kind: "test", details: {} },
   STRIPE_EVENT: { eventType: "payment_intent.succeeded", amount: 1200 },
   STRIPE_WEBHOOK_SIGNATURE_FAIL: {},
   MONITORING_ALERT: { kind: "test", details: {} },
   CRM_SYNC_ALERT: { kind: "backlog", count: 3 },
   DATA_INCIDENT_ALERT: { numero: 7, palier: "declare", echeance: "2026-10-14T09:00:00.000Z" },
+  REPONSE_NON_REMISE: {
+    submissionId: "sub_1",
+    typeDemande: "Audit IA",
+    nature: "adresse-inexistante",
+    envoyeeLe: "2026-12-11T09:30:00.000Z",
+    recueLe: "2026-12-09T08:00:00.000Z",
+  },
+  CONTACT_REPLIED: {
+    submissionId: "sub_1",
+    typeDemande: "Audit IA",
+    recueLe: "2026-12-09T08:00:00.000Z",
+    receivedAt: "2026-12-11T07:47:00.000Z",
+    etat: "prospect",
+  },
+  PIECE_A_CONTRESIGNER: {
+    texte: "✍️ Devis AXI-DEV-2026-0042 : signature reçue (client). Reste à signer : organisme.",
+  },
 };
 
 /** Catégories qui concernent une personne : elles doivent porter un lien console. */
@@ -321,6 +346,7 @@ const AVEC_FICHE: NotificationCategory[] = [
   "VIDEO_EDITOR_APPLICATION_RECEIVED",
   "COMMERCIAL_APPLICATION_RECEIVED",
   "REVIEW_SUBMITTED",
+  "COLLABORATOR_REVIEW_SUBMITTED",
   "PODCAST_REQUEST_SUBMITTED",
   "NEWSLETTER_CONFIRMED",
   "GUIDE_REQUESTED",
@@ -361,6 +387,51 @@ describe("Telegram (hub) — aucune coordonnée ni texte saisi, quelle que soit 
   });
 });
 
+describe("🔴 CONTACT_REPLIED — une entrée PIÈGE ne ressort ni dans le texte ni dans le payload", () => {
+  const PIEGES = [
+    "Dupont Jeanne",
+    "jeanne.dupont@exemple.fr",
+    "06 98 76 54 32",
+    "Objet piège : devis confidentiel",
+    "Extrait piège : appelez-moi demain",
+  ];
+  const piege = {
+    ...(PAYLOADS.CONTACT_REPLIED as Record<string, unknown>),
+    contactName: "Dupont Jeanne",
+    contactEmail: "jeanne.dupont@exemple.fr",
+    contactPhone: "06 98 76 54 32",
+    subject: "Objet piège : devis confidentiel",
+    excerpt: "Extrait piège : appelez-moi demain",
+  };
+
+  it("le texte (brut et MarkdownV2) ne contient aucune de ces chaînes", () => {
+    const evenement = {
+      category: "CONTACT_REPLIED",
+      payload: piege,
+    } as unknown as NotificationEvent;
+    const { text } = formatNotificationPlain(evenement, "info");
+    const brut = [text, ...lignesContactReplied(piege as never)].join("\n");
+    for (const interdit of PIEGES) {
+      expect(brut, `« ${interdit} »`).not.toContain(interdit);
+    }
+    for (const fragment of ["Dupont", "Jeanne", "jeanne.", "exemple.fr", "98 76", "confidentiel"]) {
+      expect(brut, `« ${fragment} »`).not.toContain(fragment);
+    }
+  });
+
+  it("le payload généré (hors entrée piège) ne porte aucune de ces chaînes", () => {
+    const propre = JSON.stringify(PAYLOADS.CONTACT_REPLIED);
+    for (const interdit of PIEGES) expect(propre).not.toContain(interdit);
+    expect(Object.keys(PAYLOADS.CONTACT_REPLIED).sort()).toEqual([
+      "etat",
+      "receivedAt",
+      "recueLe",
+      "submissionId",
+      "typeDemande",
+    ]);
+  });
+});
+
 // ─── 1 bis. L'EXCEPTION, explicite : le salon « Clients » (décision Will 15/10) ─
 
 describe("Telegram — le salon « Clients » est la SEULE exception, et elle est bornée", () => {
@@ -377,6 +448,12 @@ describe("Telegram — le salon « Clients » est la SEULE exception, et elle es
 
   it("🔴 seules les catégories du groupe « clients » peuvent l'emprunter", () => {
     for (const c of ALL_NOTIFICATION_CATEGORIES) {
+      // Seule exception : l'alerte de livraison (L4b). Elle PART au salon « Clients » mais n'a
+      // ni gabarit complet ni doublon privé : aucune donnée personnelle dans son payload.
+      if (c === "REPONSE_NON_REMISE" || c === "CONTACT_REPLIED" || c === "PIECE_A_CONTRESIGNER") {
+        expect(estCategorieClient(c), c).toBe(false);
+        continue;
+      }
       expect(estCategorieClient(c), c).toBe(telegramGroupFor(c) === "clients");
     }
   });
@@ -486,5 +563,48 @@ describe("Telegram (corps écrits à la main) — aucune interpolation de donné
 
   it("🔴 aucun corps Telegram de src/ n'interpole e-mail, téléphone, nom complet ou texte saisi", () => {
     expect(corpsSuspects()).toEqual([]);
+  });
+});
+
+// ─── 3. Le résumé du jour des demandes ─────────────────────────────────────────────────────
+//
+// Il part par `alerterUrgent` (donc hors du détecteur ci-dessus) : son texte et ses requêtes sont gardés ici.
+
+describe("Telegram — résumé du jour des demandes : totaux globaux, aucune donnée personnelle", () => {
+  const MAINTENANT = new Date("2026-12-15T08:00:00Z");
+  const DONNEES = {
+    aAppeler: 3,
+    chezCollaborateur: 2,
+    finLaPlusProche: new Date("2026-12-15T11:00:00Z"),
+    recues: 4,
+    appeleesParCollaborateur: 1,
+    essaisEnCours: 1,
+    passeesAAxion: 2,
+    nonAppelees: [{ entreprise: "Exemple SARL", collaborateur: "Anne", depuis: MAINTENANT }],
+    lienAAppeler: "https://exemple.invalid/admin/demandes",
+    lienTout: "https://exemple.invalid/admin/demandes",
+  };
+
+  it("le texte porte l'entreprise et le prénom du collaborateur, et rien de plus", async () => {
+    const { texteResumeDuJour } = await import("@/server/equipe/demandes/resume-du-jour-texte");
+    const texte = texteResumeDuJour(DONNEES, MAINTENANT);
+    expect(texte).toContain("Exemple SARL");
+    expect(texte).toContain("page de Anne");
+    for (const interdit of INTERDITS) expect(texte).not.toContain(interdit);
+    expect(texte).not.toMatch(/@|\+33|\b0[1-9](?:[ .]?\d{2}){4}\b/);
+  });
+
+  it("🔴 les requêtes ne lisent ni téléphone, ni note, ni personne jointe ; nom et e-mail seulement pour repérer un test", () => {
+    const source = readFileSync("src/server/equipe/demandes/resume-du-jour.ts", "utf-8")
+      .split("\n")
+      .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l))
+      .join("\n");
+    expect(source).not.toMatch(/contact_phone|personne_jointe|controle_motif|\bnote\b/);
+    // Nom et e-mail : une seule requête, celle des demandes de test, et jamais interpolés dans un texte.
+    expect(source.match(/contact_name/g)).toHaveLength(1);
+    expect(source.match(/contact_email/g)).toHaveLength(1);
+    // Aucune ventilation par collaborateur dans les totaux.
+    expect(source).not.toMatch(/GROUP BY|group by/);
+    expect(source).not.toMatch(/apporteur_id|apporteurId/);
   });
 });

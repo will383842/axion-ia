@@ -169,8 +169,8 @@ export function resumerDemande(event: EvenementClient): ResumeDemande {
       const p = event.payload;
       return resume("calendly", "annule", {
         nom: p.inviteeName,
-        telephone: p.inviteePhone,
-        email: p.inviteeEmail,
+        telephone: p.annuleCarInterdit ? undefined : p.inviteePhone,
+        email: p.annuleCarInterdit ? undefined : p.inviteeEmail,
         rdv: humanDateOrText(p.eventStartTime),
       });
     }
@@ -315,6 +315,10 @@ async function doublerParEmail(
   event: EvenementClient,
   dedupKey: string | undefined,
 ): Promise<DoublonsClient["email"]> {
+  // Message écrit depuis la page d'un collaborateur : la copie interne complète part déjà (gabarit
+  // `alerte-demande-client`, `server/equipe/demandes/copie-interne.ts`). Un seul e-mail par message.
+  if ("copieInterneMise" in event.payload && event.payload.copieInterneMise === true)
+    return "skipped";
   const categorie = `email:${event.category}`;
   if (dedupKey && (await isDuplicate(categorie, dedupKey, TTL_DOUBLON_SEC))) return "deduped";
   const liberer = async (): Promise<void> => {

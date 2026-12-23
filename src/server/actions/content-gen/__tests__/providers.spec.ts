@@ -205,7 +205,7 @@ describe("updateProvider — P0-1 rate-limit + SOC2 audit log", () => {
         model: "claude-opus-4-1",
         monthlyCapUsd: 500,
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ ok: true });
 
     expect(providerUpdateMock).toHaveBeenCalledTimes(1);
     expect(revalidatePathMock).toHaveBeenCalledTimes(1);
@@ -224,6 +224,18 @@ describe("updateProvider — P0-1 rate-limit + SOC2 audit log", () => {
     ).rejects.toThrow(/monthlyCapUsd|too_big|monthly_cap_out_of_range/);
     expect(providerUpdateMock).not.toHaveBeenCalled();
     expect(auditLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("plafond à 0 : refus RENVOYÉ en français (Next masque une erreur levée), rien n'est écrit", async () => {
+    const r = await updateProvider({
+      id: "prov-1",
+      enabled: true,
+      model: "claude-opus-4-1",
+      monthlyCapUsd: 0,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toMatch(/plafond/i);
+    expect(providerUpdateMock).not.toHaveBeenCalled();
   });
 
   it("rejette model trop court (Zod runtime validation Sprint Final P1-3)", async () => {
@@ -316,7 +328,7 @@ describe("resetProviderSpend — P0-1 rate-limit strict 10/h + audit log", () =>
       throw new Error("audit log table unavailable");
     });
 
-    await expect(resetProviderSpend("prov-1")).resolves.toBeUndefined();
+    await expect(resetProviderSpend("prov-1")).resolves.toEqual({ ok: true });
     expect(providerUpdateMock).toHaveBeenCalledTimes(1);
     expect(revalidatePathMock).toHaveBeenCalledTimes(1);
   });

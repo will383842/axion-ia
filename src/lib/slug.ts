@@ -86,3 +86,17 @@ export function isValidSlug(slug: string, opts: { maxLen?: number } = {}): boole
   const re = new RegExp(`^[a-z0-9][a-z0-9-]{0,${maxLen - 1}}$`);
   return re.test(slug);
 }
+
+/**
+ * Décode un paramètre de chemin dynamique (`autor%C3%A9gulation` → `autorégulation`)
+ * sans jamais lever : une séquence invalide est rendue telle quelle.
+ */
+export function decoderSlugUrl(brut: string): string {
+  // NFC : le slug stocké est en NFC ; une URL tapée ou copiée peut arriver décomposée (NFD).
+  if (!brut.includes("%")) return brut.normalize("NFC");
+  try {
+    return decodeURIComponent(brut).normalize("NFC");
+  } catch {
+    return brut;
+  }
+}

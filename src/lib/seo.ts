@@ -3,6 +3,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl, BRAND, CONTACT_PUBLIC } from "@/lib/brand";
 import {
   DESCRIPTION_ENTITE_EN,
@@ -28,7 +29,9 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
+import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
 
 /**
@@ -43,7 +46,7 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
   return PRIX_PUBLICS_AFFICHES || prixPublic === true;
 }
 
-// Logo carré officiel Axion-IA (512×512, PNG, fond blanc) — cible de
+// Logo officiel Axion-IA.com, RECTANGLE (décision de Will, 17/12/2026) — cible de
 // `Organization.logo` pour le Knowledge Panel Google + carte éditeur (publisher).
 //
 // Avant (audit Knowledge Panel 2026-07-06) : `logo` pointait vers
@@ -51,11 +54,22 @@ function montantJsonLdAutorise(prixPublic?: boolean): boolean {
 // conforme aux guidelines Google « logo » (attend une image carrée-ish, ratio
 // ~1:1, ≥112×112, fond neutre). Résultat : logo mal rendu / ignoré dans l'encadré
 // marque. Désormais un vrai logo dédié, statique et crawlable (`public/logo-axion-ia.png`).
+//
+// Décision de Will : le logo rond `logo-axion-ia.png` n'est PLUS le logo de marque (Google Images
+// et les IA l'affichaient). Seuls les deux logos rectangles officiels servent : version CLAIRE pour
+// le JSON-LD (lisible sur fond blanc). Google rogne le logo en carré : on publie la version claire
+// avec marges (1254×1254, fond blanc, ratio 1:1, logo rectangle entier au centre).
 export const BRAND_LOGO = {
-  path: "/logo-axion-ia.png",
-  url: `${SITE_URL}/logo-axion-ia.png`,
-  width: 512,
-  height: 512,
+  path: "/logo-axion-ia-rectangle-clair-marges.png",
+  url: `${SITE_URL}/logo-axion-ia-rectangle-clair-marges.png`,
+  width: 1254,
+  height: 1254,
+} as const;
+
+/** Les deux logos rectangles officiels, par fond (clair : fonds clairs ; sombre : fonds sombres). */
+export const LOGOS_RECTANGLES = {
+  clair: { path: "/logo-axion-ia-rectangle-clair.png", width: 1257, height: 533 },
+  sombre: { path: "/logo-axion-ia-rectangle-sombre.png", width: 1276, height: 541 },
 } as const;
 
 /**
@@ -76,7 +90,7 @@ export function buildBrandLogoImageObject() {
     contentUrl: BRAND_LOGO.url,
     width: BRAND_LOGO.width,
     height: BRAND_LOGO.height,
-    caption: "Axion-IA",
+    caption: "Axion-IA.com",
   } as const;
 }
 
@@ -184,7 +198,16 @@ interface ProductSeoInput {
    * d'article (blog/actualites/guides/connaissances/centre-aide) passent
    * "article" pour un og:type correct (preview sociale + signal éditorial).
    */
-  ogType?: "website" | "article";
+  ogType?: "website" | "article" | "profile";
+  /**
+   * Page d'une personne (`ogType === "profile"`) : émis en `openGraph.firstName`, JAMAIS `lastName`.
+   */
+  profil?: { prenom: string };
+  /**
+   * Page servie en français seulement : n'ajoute jamais `en` aux `languages` des alternates,
+   * même quand l'anglais est rallumé.
+   */
+  seulementFr?: boolean;
   /**
    * SEO news 2026 — métadonnées OpenGraph `article:*` (émises UNIQUEMENT si
    * `ogType==="article"`). Lues par Facebook/LinkedIn/crawlers news pour la
@@ -255,6 +278,13 @@ function resolveLocalizedPath(path: string, locale: Locale): string {
 export const META_DESCRIPTION_MAX = 158;
 
 /**
+ * Plafond de la méta-description d'un ARTICLE DE BLOG (`/blog/<slug>`, `ogType: "article"`).
+ * La porte qualité accepte 110 à 160 caractères ; le rendu doit donc servir ces textes
+ * INTACTS. Les autres pages gardent `META_DESCRIPTION_MAX`.
+ */
+export const META_DESCRIPTION_ARTICLE_MAX = 160;
+
+/**
  * Borne une meta description à 158 caractères (anti-troncature SERP Google).
  * Coupe au dernier mot complet sous la limite + ellipse. Perfection 2026 :
  * démontre un contrôle éditorial et évite les « … » imposés par le moteur.
@@ -278,7 +308,15 @@ export function truncateMetaDescription(d: string, max = META_DESCRIPTION_MAX): 
 // artificiellement avec du remplissage creux — on s'appuie sur des données déjà
 // présentes (title de l'article, suffixe de marque, excerpt/directAnswer).
 
-const TITLE_BRAND_SUFFIX = " · Axion-IA";
+/**
+ * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA » et « Axion IA » (espace,
+ * espace insécable) : vérification en ligne du 04/12/2026, point 6 (marque doublée).
+ */
+function porteLaMarque(t: string): boolean {
+  return /Axion[-\s\u00a0\u202f]IA/i.test(t);
+}
+
+const TITLE_BRAND_SUFFIX = " · Axion-IA.com";
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
 /** En dessous (mais ≥ MISSING), on suffixe la marque tant que ≤ 60 car. */
@@ -290,7 +328,7 @@ const META_DESCRIPTION_MIN = 80;
 /**
  * Garde-fou metaTitle au rendu (articles). Pur/déterministe.
  * - metaTitle absent ou < 30 car → on prend le `title` de l'article.
- * - titre retenu < 45 car → on suffixe «  · Axion-IA » SI ça reste ≤ 60 car
+ * - titre retenu < 45 car → on suffixe «  · Axion-IA.com » SI ça reste ≤ 60 car
  *   (sinon on laisse tel quel : mieux vaut un titre court qu'un titre tronqué).
  * Ne touche jamais un metaTitle déjà ≥ 45 car (cas nominal).
  */
@@ -301,12 +339,22 @@ export function ensureArticleMetaTitle(
   const mt = (metaTitle ?? "").trim();
   const base = mt.length >= META_TITLE_MISSING_BELOW ? mt : title.trim();
   if (base.length >= META_TITLE_SUFFIX_BELOW) return base;
-  // GEO-057 — `endsWith` laissait passer « … Axion-IA … » et fabriquait un
-  // deuxième « · Axion-IA ». La marque ne doit apparaître qu'UNE fois, où
+  // GEO-057 — `endsWith` laissait passer « … Axion-IA.com … » et fabriquait un
+  // deuxième « · Axion-IA.com ». La marque ne doit apparaître qu'UNE fois, où
   // qu'elle soit déjà.
-  if (base.includes("Axion-IA")) return base;
+  if (porteLaMarque(base)) return base;
   const suffixed = `${base}${TITLE_BRAND_SUFFIX}`;
   return suffixed.length <= META_TITLE_MAX ? suffixed : base;
+}
+
+/**
+ * Titre d'un guide : « <titre> · Guide Axion-IA.com » seulement si le total reste ≤ 60
+ * caractères ; sinon le titre seul (`buildProductMetadata` applique ensuite la règle des
+ * articles : marque ajoutée par le gabarit, ou titre seul si elle ferait déborder).
+ */
+export function titreGuideAvecLibelle(titre: string): string {
+  const avecLibelle = `${titre} · Guide Axion-IA.com`;
+  return avecLibelle.length <= META_TITLE_MAX ? avecLibelle : titre;
 }
 
 /**
@@ -326,7 +374,7 @@ export function ensureArticleMetaDescription(
   const candidates = [md, (fallbacks.excerpt ?? "").trim(), (fallbacks.directAnswer ?? "").trim()];
   const acceptable = candidates.find((c) => c.length >= META_DESCRIPTION_MIN);
   const best = acceptable ?? candidates.reduce((a, b) => (b.length > a.length ? b : a), "");
-  return best ? truncateMetaDescription(best) : md;
+  return best ? truncateMetaDescription(best, META_DESCRIPTION_ARTICLE_MAX) : md;
 }
 
 /**
@@ -364,6 +412,8 @@ export async function buildProductMetadata({
   ogAccent,
   ogImageAlt,
   ogType = "website",
+  profil,
+  seulementFr,
   article,
   rssFeed,
 }: ProductSeoInput): Promise<Metadata> {
@@ -393,7 +443,12 @@ export async function buildProductMetadata({
   // For pages that need a custom static OG (homepage), pass `ogImage`.
   const resolvedOgImage =
     ogImageEffectif ??
-    urlOgParDefaut({ title: ogTitreEffectif, accent: ogAccent, eyebrow: ogEyebrowEffectif });
+    urlOgParDefaut({
+      title: ogTitreEffectif,
+      accent: ogAccent,
+      eyebrow: ogEyebrowEffectif,
+      path,
+    });
   // Dimensions déclarées aux réseaux sociaux (`og:image:width` / `height`).
   //
   // 🔴 Recensement OG 2026-08-17 — ces deux nombres étaient écrits en dur à
@@ -421,32 +476,34 @@ export async function buildProductMetadata({
   // réactivé (EN_LOCALE_ENABLED=true), hreflang="en" revient automatique.
   const enDisabled = isEnLocaleDisabled();
   // title-double-suffix fix (2026-06-14) : le root layout déclare
-  // `title.template = "%s · Axion-IA"`. Next.js l'applique à toute `title` string
+  // `title.template = "%s · Axion-IA.com"`. Next.js l'applique à toute `title` string
   // renvoyée ici. Si le titre source porte DÉJÀ la marque, le template la
-  // ré-ajoute → « … · Axion-IA · Axion-IA ». On renvoie alors `{ absolute }`
+  // ré-ajoute → « … · Axion-IA.com · Axion-IA.com ». On renvoie alors `{ absolute }`
   // (bypass template) ; sinon la string brute (le template appose le suffixe).
   //
-  // GEO-057 (audit GEO/AEO 2026-08-15) — le test était `endsWith(" · Axion-IA")`
+  // GEO-057 (audit GEO/AEO 2026-08-15) — le test était `endsWith(" · Axion-IA.com")`
   // et ne couvrait donc QUE le suffixe exact. Un titre qui porte la marque
   // AILLEURS qu'en toute fin la reprenait une seconde fois via le template.
   // Trois familles vivantes le prouvaient en SERP :
-  //   · `/faq/[slug]`      « … · FAQ Axion-IA »            → « … · FAQ Axion-IA · Axion-IA »
-  //   · `/stack-ia/[tool]` « … · cabinet Axion-IA »        → « … · cabinet Axion-IA · Axion-IA »
-  //   · `/blog/page/N`     « … · Axion-IA · page 2 »       → « … · page 2 · Axion-IA »
+  //   · `/faq/[slug]`      « … · FAQ Axion-IA.com »            → « … · FAQ Axion-IA.com · Axion-IA.com »
+  //   · `/stack-ia/[tool]` « … · cabinet Axion-IA.com »        → « … · cabinet Axion-IA.com · Axion-IA.com »
+  //   · `/blog/page/N`     « … · Axion-IA.com · page 2 »       → « … · page 2 · Axion-IA.com »
   // On généralise donc le bypass à « la marque est DÉJÀ quelque part dans le
   // titre ». C'est un SUR-ENSEMBLE strict de l'ancien test : tout titre finissant
-  // par ` · Axion-IA` contient « Axion-IA », donc le comportement existant est
+  // par ` · Axion-IA.com` contient « Axion-IA.com », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  const BRAND = "Axion-IA";
   // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
   // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
-  // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
+  // suffixe «  · Axion-IA.com » sans dépasser 60 car. Déterministe, ne touche que les
   // titres courts ; les pages services (ogType="website") restent inchangées.
   const effectiveTitle = ogType === "article" ? ensureArticleMetaTitle(title, title) : title;
-  const resolvedTitle: NonNullable<Metadata["title"]> = effectiveTitle.includes(BRAND)
-    ? { absolute: effectiveTitle }
-    : effectiveTitle;
+  // Titre affiché des ARTICLES : si le suffixe du gabarit le ferait dépasser
+  // 60 caractères, on rend le titre seul (sans la marque).
+  const suffixeDeborde =
+    ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
+  const resolvedTitle: NonNullable<Metadata["title"]> =
+    porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
@@ -457,17 +514,22 @@ export async function buildProductMetadata({
   const enNorm = normalizePath(en);
   const pathNorm = normalizePath(path);
   // Perfection 2026 — description bornée 158 car (SERP/OG/Twitter cohérents).
-  const metaDescription = truncateMetaDescription(description);
+  // Articles de blog seulement : plafond 160 (méta acceptée par la porte, servie intacte).
+  const plafondDescription =
+    ogType === "article" && /^\/blog\/[^/]+$/.test(path)
+      ? META_DESCRIPTION_ARTICLE_MAX
+      : META_DESCRIPTION_MAX;
+  const metaDescription = truncateMetaDescription(description, plafondDescription);
   // Description de l'APERÇU. Bornée elle aussi : une surcharge trop longue
   // serait tronquée par les réseaux, autant le faire proprement chez nous.
   const ogDescriptionEffective = surcharge?.ogDescription?.trim()
-    ? truncateMetaDescription(surcharge.ogDescription.trim())
+    ? truncateMetaDescription(surcharge.ogDescription.trim(), plafondDescription)
     : metaDescription;
   const languages: Record<string, string> = {
     fr: `/fr${frNorm}`,
     "x-default": `/fr${frNorm}`,
   };
-  if (!enDisabled) {
+  if (!enDisabled && !seulementFr) {
     languages.en = `/en${enNorm}`;
   }
   // SEO news 2026 — auteurs/keywords Next Metadata (redondance signal) + flux RSS
@@ -484,10 +546,21 @@ export async function buildProductMetadata({
           ...(articleTags.length > 0 ? { tags: articleTags } : {}),
         }
       : {};
+  const ogProfilFields = ogType === "profile" && profil ? { firstName: profil.prenom } : {};
   return {
     title: resolvedTitle,
     description: metaDescription,
-    ...(articleAuthors.length > 0 ? { authors: articleAuthors.map((name) => ({ name })) } : {}),
+    // `<meta name="author">` porte le NOM (jamais une URL) ; l'URL de la page d'auteur
+    // va dans `url`. L'URL seule ne sert qu'à `article:author` (Open Graph, ci-dessus).
+    ...(articleAuthors.length > 0
+      ? {
+          authors: articleAuthors.map((auteur) =>
+            /^https?:\/\//.test(auteur)
+              ? { name: FOUNDER.fullName, url: auteur }
+              : { name: auteur },
+          ),
+        }
+      : {}),
     ...(articleTags.length > 0 ? { keywords: articleTags } : {}),
     alternates: {
       canonical: `/${locale}${pathNorm}`,
@@ -504,7 +577,7 @@ export async function buildProductMetadata({
       url: `${SITE_URL}/${locale}${pathNorm}`,
       title: ogTitreEffectif,
       description: ogDescriptionEffective,
-      siteName: "Axion-IA",
+      siteName: "Axion-IA.com",
       images: [
         {
           url: resolvedOgImage,
@@ -513,6 +586,7 @@ export async function buildProductMetadata({
         },
       ],
       ...ogArticleFields,
+      ...ogProfilFields,
     },
     twitter: {
       card: "summary_large_image",
@@ -538,20 +612,36 @@ export async function buildProductMetadata({
 }
 
 /**
- * URL de la carte d'aperçu dynamique `/api/og` (titre, accent et surtitre
- * facultatifs). Source unique du calcul : `buildProductMetadata` l'appelle, et
- * les pages qui déclarent leur `primaryImageOfPage` en JSON-LD s'en servent
- * pour pointer vers la même image que l'aperçu social.
+ * URL de la carte d'aperçu par défaut d'une page : `/api/og/carte/page/<chemin sans locale>`.
+ * Déterministe, sans signature ni clé : le rôle et le titre sont résolus côté serveur par la route
+ * (`src/lib/seo/carte-par-chemin.ts`), jamais lus dans l'URL. Chemin inconnu : carte neutre.
+ */
+export function urlCarteParDefaut(path: string): string {
+  const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
+  const propre = chemin.replace(/\/+$/, "");
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${VERSION_CARTES_PAGE}`;
+}
+
+/**
+ * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne URL `/api/og`, dont la route ignore
+ * désormais tout paramètre et sert la carte « marque » neutre ; à éviter, toujours passer `path`. Source unique du calcul :
+ * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
+ * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
 export function urlOgParDefaut({
   title,
   eyebrow,
   accent,
+  path,
 }: {
   title: string;
   eyebrow?: string | undefined;
   accent?: string | undefined;
+  /** Chemin sans préfixe de locale. */
+  path?: string | undefined;
 }): string {
+  if (path !== undefined) return urlCarteParDefaut(path);
   return (
     `${SITE_URL}/api/og?title=${encodeURIComponent(title)}` +
     `${accent ? `&accent=${accent}` : ""}` +
@@ -599,7 +689,7 @@ interface ServiceJsonLdInput {
     url?: string;
   }>;
   /**
-   * Canaux de service géolocalisés — top métropoles où Axion-IA délivre la
+   * Canaux de service géolocalisés — top métropoles où Axion-IA.com délivre la
    * prestation sur site. Émis comme `availableChannel` Schema.org. Permet
    * aux LLMs d'énumérer les villes éligibles quand un utilisateur demande
    * « où est-ce que ce service est disponible ? ».
@@ -793,7 +883,7 @@ interface FaqJsonLdInput {
   items: ReadonlyArray<{ question: string; answer: string }>;
   /**
    * Sélecteur CSS pour Speakable AEO 2026 (Google Assistant + Alexa). Defaults
-   * à `[data-faq-q],[data-faq-a]` — convention site Axion-IA pour marquer les
+   * à `[data-faq-q],[data-faq-a]` — convention site Axion-IA.com pour marquer les
    * réponses lisibles à voix haute. Passer `false` pour désactiver speakable
    * (rare : ex. FAQ confidentielle technique).
    */
@@ -822,11 +912,11 @@ export function buildFaqJsonLd({
   items,
   speakable = true,
   dateModified,
-  authorId = `${SITE_URL}/fr/equipe/manon#person`,
+  authorId = FOUNDER_PERSON_ID,
 }: FaqJsonLdInput) {
   // Auto-injection Speakable (audit perfection 2026-05-12) — chaque FAQ est
   // désormais éligible Google Assistant / Alexa quand un utilisateur demande
-  // "Axion-IA, comment ça se passe une formation IA ?" via vocal. Sans
+  // "Axion-IA.com, comment ça se passe une formation IA ?" via vocal. Sans
   // override, on cible les attributs data-faq-q et data-faq-a (à appliquer
   // dans les composants InterventionFaqList / FaqAccordion progressivement).
   const speakableSelector = typeof speakable === "string" ? speakable : "[data-faq-q],[data-faq-a]";
@@ -853,6 +943,8 @@ export function buildFaqJsonLd({
       : {}),
   } as const;
 }
+
+export { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 
 interface BreadcrumbJsonLdInput {
   locale: Locale;
@@ -1108,7 +1200,7 @@ interface OrganizationJsonLdInput {
  *
  * Décision de Williams Jullin du 2026-11-08 (audit harmonie, décision n°19) :
  * aucune rue, aucun code postal, aucune localité, aucune région dans les
- * données structurées. Axion-IA intervient partout en France ; une adresse de
+ * données structurées. Axion-IA.com intervient partout en France ; une adresse de
  * siège dans le JSON-LD ancrait l'entité sur une ville et contredisait ce
  * positionnement.
  *
@@ -1129,6 +1221,22 @@ interface OrganizationJsonLdInput {
 function buildSiegePostalAddress() {
   return {
     "@type": "PostalAddress",
+    addressCountry: "FR",
+  } as const;
+}
+
+/**
+ * Adresse postale COMPLÈTE du siège, pour le champ `address` du nœud `#organization`
+ * (décision de Will, 2026-12-20 : le pays seul ne suffisait pas aux moteurs).
+ * Lue dans la SSOT `IDENTITE_LEGALE` ; le complément de domiciliation n'est
+ * volontairement PAS émis. `foundingLocation` reste « pays seulement ».
+ */
+function buildSiegePostalAddressComplete() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: IDENTITE_LEGALE.rue,
+    postalCode: IDENTITE_LEGALE.codePostal,
+    addressLocality: IDENTITE_LEGALE.ville,
     addressCountry: "FR",
   } as const;
 }
@@ -1155,7 +1263,7 @@ function describeRegistrationNumber(value: string): string {
 }
 
 /**
- * V1-11 — LISTE UNIQUE des profils externes (`sameAs`) de l'entité Axion-IA.
+ * V1-11 — LISTE UNIQUE des profils externes (`sameAs`) de l'entité Axion-IA.com.
  *
  * Tout JSON-LD qui décrit l'`Organization` (`/#organization`) reprend CETTE liste,
  * jamais une sienne : une entité dont les profils changent d'une page à l'autre
@@ -1168,6 +1276,7 @@ function describeRegistrationNumber(value: string): string {
  * - F6S et Crunchbase : fiches corrigées et relues à la main (arbitrage A4, 2026-08-16) ;
  *   leur vérification automatique est impossible (mur anti-robot).
  * - YouTube : chaîne officielle.
+ * - Instagram et TikTok : comptes personnels du fondateur, exclus (ils restent sur la Person).
  */
 export const ORGANIZATION_SAME_AS: readonly string[] = [
   CONTACT_PUBLIC.linkedinEntreprise,
@@ -1178,13 +1287,16 @@ export const ORGANIZATION_SAME_AS: readonly string[] = [
   "https://www.f6s.com/axion-ia1",
   "https://www.crunchbase.com/organization/axion-ia",
   "https://www.youtube.com/@Axion-IA-com",
+  // Instagram et TikTok sont des comptes de Williams Jullin : ils vont sur la Person (FOUNDER.profilsSociaux), jamais ici, sinon l'entreprise et la personne deviennent une seule entité.
+  // Profil pro Pinterest, créé le 26/11/2026.
+  "https://www.pinterest.com/axion_ia/",
 ];
 
 // Layout-level Organization JSON-LD — single source of truth for AEO/GEO 2026
 // (Claude.ai / Perplexity / SGE / Bing Copilot citations).
 //
 // Strategy : maximize the number of stable identifying fields so that LLM
-// answer engines unambiguously identify "Axion-IA" the entity (vs other
+// answer engines unambiguously identify "Axion-IA.com" the entity (vs other
 // AI consultancies). `sameAs` provides external corroboration, `foundingLocation`
 // + `areaServed` ground geography, `contactPoint` makes it actionable.
 //
@@ -1207,7 +1319,7 @@ export function buildOrganizationJsonLd({
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#organization`,
     "@type": "Organization",
-    name: BRAND.name,
+    name: `${BRAND.name}.com`,
     legalName: BRAND.legalName,
     alternateName: [...BRAND.alternateName],
     url: SITE_URL,
@@ -1239,7 +1351,7 @@ export function buildOrganizationJsonLd({
     // un hub redirigé. Aucun prix ici : il vit dans le seul nœud Service.
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: isFr ? "Offres IA d’Axion-IA" : "Axion-IA AI offers",
+      name: isFr ? "Offres IA d’Axion-IA.com" : "Axion-IA.com AI offers",
       url: `${SITE_URL}/fr/journee-ia`,
       itemListElement: [
         {
@@ -1247,6 +1359,9 @@ export function buildOrganizationJsonLd({
           position: 1,
           itemOffered: { "@id": JOURNEE_IA_SERVICE_ID },
         },
+        // G10 : une `Offer` par offre réelle, noms et descriptions lus dans `pricing.ts`,
+        // aucun prix (cf. `seo/organisation-offres.ts`).
+        ...buildOffresOrganisation(SITE_URL, `${SITE_URL}/#organization`, 2),
       ],
     },
     foundingDate: "2026",
@@ -1271,7 +1386,7 @@ export function buildOrganizationJsonLd({
       name: FOUNDER.fullName,
       jobTitle: isFr ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
       url: founderUrl(),
-      sameAs: [FOUNDER.linkedin],
+      sameAs: [...FOUNDER.profilsSociaux],
     },
     areaServed: ["FR"],
     knowsLanguage: ["fr"],
@@ -1282,9 +1397,8 @@ export function buildOrganizationJsonLd({
       availableLanguage: ["French"],
       ...(env.COMPANY_PHONE ? { telephone: env.COMPANY_PHONE } : {}),
     },
-    // Adresse : pays seulement (décision Williams 2026-11-08). L'adresse du
-    // siège figure dans les mentions légales, pas dans les données structurées.
-    address: buildSiegePostalAddress(),
+    // Adresse du siège complète (décision Will 2026-12-20), sans complément.
+    address: buildSiegePostalAddressComplete(),
     ...(vatID ? { vatID } : {}),
     ...(registrationNumber
       ? {
@@ -1339,7 +1453,10 @@ export function buildWebsiteJsonLd({ locale }: WebsiteJsonLdInput) {
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#website`,
     "@type": "WebSite",
-    name: "Axion-IA",
+    name: BRAND.name,
+    // Nom de site Google : « Axion IA », « AxionIA » et le domaine sont reliés au même site
+    // (Search Console 28/11/2026 : « axion-ia.com » en position 32,7).
+    alternateName: [...BRAND.alternateName],
     url: `${SITE_URL}/${locale}`,
     inLanguage: locale,
     description: isFr ? DESCRIPTION_SITE_FR : DESCRIPTION_SITE_EN,
@@ -1371,7 +1488,7 @@ interface PersonJsonLdInput {
 
 // Person JSON-LD — E-E-A-T 2026 signal (Experience-Expertise-Authoritativeness-
 // Trust). Critical for AEO/GEO : LLM answer engines need a named human author
-// to attribute claims to. Without a Person schema, Axion-IA is a faceless
+// to attribute claims to. Without a Person schema, Axion-IA.com is a faceless
 // `Organization` and gets cited less often in answer-mode SERPs.
 //
 // Used at /a-propos page-level + /blog/auteur/[slug] for blog post bylines.
@@ -1401,7 +1518,7 @@ export function buildPersonJsonLd({
   name = FOUNDER.fullName,
   jobTitle,
   image,
-  sameAs = [FOUNDER.linkedin],
+  sameAs,
 }: PersonJsonLdInput) {
   if (PERSONA_SLUGS.has(slug)) {
     throw new Error(
@@ -1420,6 +1537,10 @@ export function buildPersonJsonLd({
    * convergent au lieu de continuer à diverger en silence.
    */
   const estLeFondateur = slug === FOUNDER.slug || slug === "will";
+  // Les profils sociaux du fondateur ne s'appliquent QU'AU fondateur : un autre auteur
+  // (ex. /blog/auteur/[slug]) ne reçoit aucun `sameAs` par défaut — ce serait lui prêter
+  // les comptes de quelqu'un d'autre.
+  const resolvedSameAs = sameAs ?? (estLeFondateur ? [...FOUNDER.profilsSociaux] : []);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -1430,7 +1551,7 @@ export function buildPersonJsonLd({
       ? founderUrl()
       : `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${slug}`,
     image: resolvedImage,
-    sameAs,
+    ...(resolvedSameAs.length > 0 ? { sameAs: resolvedSameAs } : {}),
     worksFor: { "@id": `${SITE_URL}/#organization` },
     knowsAbout: [
       isFr ? "Intelligence artificielle opérationnelle" : "Operational AI",
@@ -1464,6 +1585,8 @@ interface ArticleJsonLdInput {
   authorSlug?: string;
   /** Author display name — defaults to "Will". */
   authorName?: string;
+  /** Auteur explicite (ex. l'organisation `{ "@id": ".../#organization" }`) : remplace le nœud Person. */
+  author?: { "@id": string };
   /** Image absolute URL. Defaults to OG dynamic. */
   image?: string;
   /** Tags / keywords. */
@@ -1493,7 +1616,7 @@ interface ArticleJsonLdInput {
   isBasedOn?: ReadonlyArray<{
     name: string;
     url: string;
-    type?: "Report" | "Article" | "Dataset" | "ScholarlyArticle";
+    type?: "Report" | "Article" | "Dataset" | "ScholarlyArticle" | "WebPage";
   }>;
   /**
    * Entités/concepts mentionnés (Things, technologies, entreprises). schema.org
@@ -1537,6 +1660,7 @@ export function buildArticleJsonLd({
   // d'autorité le plus large du dépôt, et il se perdait sur deux valeurs par défaut.
   authorSlug = FOUNDER.slug,
   authorName = FOUNDER.fullName,
+  author,
   image,
   keywords,
   articleSection,
@@ -1549,7 +1673,7 @@ export function buildArticleJsonLd({
 }: ArticleJsonLdInput) {
   const isFr = locale === "fr";
   const url = `${SITE_URL}/${locale}${path}`;
-  const resolvedImage = image ?? `${SITE_URL}/api/og?title=${encodeURIComponent(headline)}`;
+  const resolvedImage = image ?? urlCarteParDefaut(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -1567,8 +1691,9 @@ export function buildArticleJsonLd({
      * est gérée par leurs propres fabriques, et leur poser cet `@id` fusionnerait deux
      * personnes distinctes.
      */
-    author:
-      authorSlug === FOUNDER.slug || authorSlug === "will"
+    author: author
+      ? author
+      : authorSlug === FOUNDER.slug || authorSlug === "will"
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
@@ -1720,7 +1845,7 @@ interface LocalBusinessJsonLdInput {
    * ville où LB émis. Maintenant : omettre = pas d'openingHours dans le JSON-LD
    * (compatible Service Area Business pattern Google). À passer explicitement
    * UNIQUEMENT pour les pages avec un vrai bureau physique (aucune aujourd'hui :
-   * Axion-IA intervient partout en France).
+   * Axion-IA.com intervient partout en France).
    * Cert C6 2026-05-08 : forme objet typée requise (Google Validator rejette les
    * arrays de strings type "Mo-Fr 09:00-18:00").
    */
@@ -1752,7 +1877,7 @@ export const DEFAULT_HEADQUARTERS_OPENING_HOURS = [
 // LocalBusiness JSON-LD — Service Area Business safe mode.
 //
 // Sprint Correctif P1-2 (2026-05-23 — audit E2E passe 2 runtime + décision Will
-// 2026-05-23) : Axion-IA = entreprise qui sert toute la France. Pour
+// 2026-05-23) : Axion-IA.com = entreprise qui sert toute la France. Pour
 // chaque page ville/région : on émet `ProfessionalService` (compatible LocalBusiness
 // schema.org) avec `areaServed` mais SANS les attributs qui claim un bureau
 // physique (`geo`, `openingHoursSpecification`, `priceRange`, `address.postalCode`)
@@ -1919,14 +2044,14 @@ interface ItemListJsonLdInput {
   locale: Locale;
   /** Path WITHOUT locale prefix. */
   path: string;
-  /** ItemList name (e.g. "Stack IA Axion-IA"). */
+  /** ItemList name (e.g. "Stack IA Axion-IA.com"). */
   name: string;
   items: ReadonlyArray<{ url: string; name: string; position: number; description?: string }>;
 }
 
 // ItemList JSON-LD — used for /stack-ia (catalogue), /implantations (régions),
 // region pages (top villes), city listings. AEO/GEO : LLMs use ItemList
-// to enumerate options when answering "what AI tools / cities does Axion-IA cover?".
+// to enumerate options when answering "what AI tools / cities does Axion-IA.com cover?".
 export function buildItemListJsonLd({ locale, path, name, items }: ItemListJsonLdInput) {
   const url = `${SITE_URL}/${locale}${path}`;
   return {
@@ -1966,7 +2091,7 @@ interface ProductJsonLdInput {
 }
 
 // Product JSON-LD — used for /stack-ia tools (catalogue d'outils IA tiers
-// recommandés par Axion-IA). Permet à Google AI Overviews de citer chaque
+// recommandés par Axion-IA.com). Permet à Google AI Overviews de citer chaque
 // outil individuellement quand un utilisateur demande "quel outil pour X ?".
 export function buildProductJsonLd({
   locale,
@@ -2026,7 +2151,7 @@ interface HowToJsonLdInput {
   steps: ReadonlyArray<HowToStepInput>;
 }
 
-// HowTo JSON-LD — used for /methodologie (4-step Axion-IA process : cadrage
+// HowTo JSON-LD — used for /methodologie (4-step Axion-IA.com process : cadrage
 // → démo → plan → mise en production). Critical for AEO 2026 : Google AI
 // Overviews et Perplexity citent les HowTo schemas pour répondre aux
 // requêtes "comment faire X" / "quelles étapes pour Y".
@@ -2107,14 +2232,14 @@ export interface CourseJsonLdInput {
   readonly courseMode?: ReadonlyArray<"Onsite" | "Hybrid" | "Online">;
   /** Durée ISO 8601 (ex. "PT7H" pour 1 jour, "PT4H" pour 4h). SSOT : `formationDurationIso` (src/content/formations). */
   readonly duration?: string;
-  /** Niveau éducatif (par défaut "Professional" — public B2B Axion-IA). */
+  /** Niveau éducatif (par défaut "Professional" — public B2B Axion-IA.com). */
   readonly educationalLevel?: string;
   /**
    * Audience cible textuelle (ex. "Décideurs, managers, équipes opérationnelles").
    * Schema.org `BusinessAudience.audienceType`.
    */
   readonly audienceType?: string;
-  /** Prix offre (HT — Axion-IA FR régime TVA FR). */
+  /** Prix offre (HT — Axion-IA.com FR régime TVA FR). */
   readonly priceEurHt?: number;
   /**
    * Catégorie pédagogique (ex. "IA opérationnelle", "ChatGPT entreprise").
@@ -2150,13 +2275,13 @@ export function buildCourseJsonLd(input: CourseJsonLdInput) {
       "@type": "CourseInstance",
       courseMode: mode,
       ...(input.duration ? { courseWorkload: input.duration } : {}),
-      // Onsite : on indique France comme area (sans adresse fixe — Axion-IA
-      // intervient chez le client, pas dans un local Axion-IA).
+      // Onsite : on indique France comme area (sans adresse fixe — Axion-IA.com
+      // intervient chez le client, pas dans un local Axion-IA.com).
       ...(mode === "Onsite"
         ? {
             location: {
               "@type": "Place",
-              name: "Sur site client (France métropolitaine)",
+              name: "Sur site client, partout en France",
               address: {
                 "@type": "PostalAddress",
                 addressCountry: "FR",
@@ -2201,7 +2326,7 @@ interface ReviewJsonLdInput {
    * comme host d'avis (« Type d'objet non valide pour itemReviewed »). Cf. SSOT
    * `service-lines.ts` (types productisés).
    */
-  itemReviewed: { type: "Product" | "Course" | "Organization"; name: string };
+  itemReviewed: { type: "Organization"; name: string };
   /** Date in ISO format. */
   datePublished?: string;
 }
@@ -2229,6 +2354,7 @@ export function buildReviewJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": itemReviewed.type,
+    "@id": `${SITE_URL}/#organization`,
     name: itemReviewed.name,
     review: {
       "@type": "Review",
@@ -2304,8 +2430,8 @@ interface DatasetJsonLdInput {
 }
 
 // Dataset JSON-LD — pour ROI calculator outputs, datasets stratégie IA,
-// chiffres consolidés Axion-IA. Permet à Google Dataset Search de citer
-// Axion-IA et à Claude/Perplexity de référencer les chiffres avec source.
+// chiffres consolidés Axion-IA.com. Permet à Google Dataset Search de citer
+// Axion-IA.com et à Claude/Perplexity de référencer les chiffres avec source.
 export function buildDatasetJsonLd({
   locale,
   path,
@@ -2361,14 +2487,14 @@ interface ImageObjectJsonLdInput {
   /**
    * Texte d'attribution (Schema.org `creditText`). Requis par Google dès
    * qu'une `license` est déclarée, sinon warning « Champ creditText manquant »
-   * dans le rapport GSC « Métadonnées d'image ». Default : "Axion-IA".
+   * dans le rapport GSC « Métadonnées d'image ». Default : "Axion-IA.com".
    */
   creditText?: string;
 }
 
 // ImageObject JSON-LD — pour les images riches (cas-concrets photo, hero
 // schemas avec contexte sémantique). Aide Google Image Search à comprendre
-// et citer les visuels Axion-IA. Utiliser sur les pages avec images qui
+// et citer les visuels Axion-IA.com. Utiliser sur les pages avec images qui
 // méritent leur propre indexation (illustrations originales).
 export function buildImageObjectJsonLd({
   url,
@@ -2377,7 +2503,7 @@ export function buildImageObjectJsonLd({
   height,
   uploadDate,
   license,
-  creditText = "Axion-IA",
+  creditText = "Axion-IA.com",
 }: ImageObjectJsonLdInput) {
   return {
     "@context": "https://schema.org",
@@ -2404,7 +2530,7 @@ export function buildImageObjectJsonLd({
 //
 // Champs par image : `@id` stable + `contentUrl` + `name` (titre) + `alt`
 // (description SEO dense) + dimensions + license CC BY 4.0 par défaut +
-// creator/copyrightHolder Organization Axion-IA + datePublished + inLanguage.
+// creator/copyrightHolder Organization Axion-IA.com + datePublished + inLanguage.
 //
 // Centralise le pattern dupliqué inline dans `/interventions/collectives`.
 // Réutilisable pour : home, audit, implementation, un-a-un, codage-dev,
@@ -2440,7 +2566,7 @@ interface ImageGraphJsonLdInput {
   /** License URL. Default : CC BY 4.0. */
   license?: string;
   /**
-   * Nom de l'Organization creator/copyrightHolder. Default : "Axion-IA".
+   * Nom de l'Organization creator/copyrightHolder. Default : "Axion-IA.com".
    * Permet override pour pages partenariat/presse si besoin.
    */
   organizationName?: string;
@@ -2450,7 +2576,7 @@ export function buildImageGraphJsonLd({
   locale,
   images,
   license = "https://creativecommons.org/licenses/by/4.0/",
-  organizationName = "Axion-IA",
+  organizationName = "Axion-IA.com",
 }: ImageGraphJsonLdInput) {
   return {
     "@context": "https://schema.org",
@@ -2560,17 +2686,16 @@ interface QAPageJsonLdInput {
   /** Main question. */
   question: string;
   /** Accepted answer. */
-  acceptedAnswer: { text: string; authorName?: string; upvoteCount?: number };
+  acceptedAnswer: { text: string; authorName?: string };
   /** Optional suggested answers. */
-  suggestedAnswers?: ReadonlyArray<{ text: string; authorName?: string; upvoteCount?: number }>;
-  /** Date de publication/relecture (recommandé QAPage). Émis si fourni. */
+  suggestedAnswers?: ReadonlyArray<{ text: string; authorName?: string }>;
+  /** Date de publication/relecture. Émise si fournie. */
   datePublished?: string | Date;
 }
 
-// QAPage JSON-LD — différent de FAQPage : pour pages détail FAQ par question
-// (forum-style). Utiliser sur /faq/[id] ou /centre-aide/[slug] où une seule
-// question domine la page. AEO : Google distingue QAPage (1 Q principale)
-// de FAQPage (liste de Q/A) — utile quand la page est centrée sur 1 réponse.
+// JSON-LD d'une page détail centrée sur une question (/centre-aide/[slug]) :
+// WebPage portant la Question et sa réponse acceptée. Pas de QAPage : la page
+// est écrite par le site, sans formulaire de réponse (P-dc-2 lot 1).
 export function buildQAPageJsonLd({
   locale,
   path,
@@ -2580,24 +2705,18 @@ export function buildQAPageJsonLd({
   datePublished,
 }: QAPageJsonLdInput) {
   const url = `${SITE_URL}/${locale}${path}`;
-  // GSC Rich Results 2026-07-03 — QAPage requiert `answerCount` sur la Question
-  // (sinon INVALIDE). Champs recommandés `text`/`author`/`url`/`datePublished`
-  // fournis honnêtement : auteur = l'Organisation (contenu site-authored), date
-  // si fournie. `upvoteCount` émis à 0 par défaut (compte honnête de votes
-  // communautaires réels = aucun ; lève le warning GSC « upvoteCount manquant »
-  // sans fabriquer de faux votes).
+  // P-dc-2 lot 1 — WebPage, pas QAPage (invalide sans réponses d'utilisateurs) :
+  // ni `answerCount` ni `upvoteCount`. Auteur = l'Organisation (contenu du site).
   const orgRef = { "@id": `${SITE_URL}/#organization` } as const;
   const dateIso = datePublished ? new Date(datePublished).toISOString() : undefined;
-  const answerCount = 1 + (suggestedAnswers?.length ?? 0);
   return {
     "@context": "https://schema.org",
-    "@type": "QAPage",
+    "@type": "WebPage",
     mainEntity: {
       "@type": "Question",
       name: question,
       text: question,
       url,
-      answerCount,
       author: orgRef,
       ...(dateIso ? { datePublished: dateIso } : {}),
       acceptedAnswer: {
@@ -2608,7 +2727,6 @@ export function buildQAPageJsonLd({
           ? { "@type": "Person", name: acceptedAnswer.authorName }
           : orgRef,
         ...(dateIso ? { datePublished: dateIso } : {}),
-        upvoteCount: acceptedAnswer.upvoteCount ?? 0,
       },
       ...(suggestedAnswers && suggestedAnswers.length
         ? {
@@ -2616,7 +2734,6 @@ export function buildQAPageJsonLd({
               "@type": "Answer",
               text: a.text,
               author: a.authorName ? { "@type": "Person", name: a.authorName } : orgRef,
-              upvoteCount: a.upvoteCount ?? 0,
             })),
           }
         : {}),

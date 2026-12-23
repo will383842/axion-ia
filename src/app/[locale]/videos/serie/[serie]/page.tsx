@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/videos/serie/${g.slug}`,
-    title: `Série : ${g.titre}`,
+    title: `Série vidéo : ${g.titre}`,
     description: `Les ${g.videos.length} épisodes de la série « ${g.titre} », à regarder dans l'ordre, chacun résumé par écrit.`,
     alternates: { fr: `/videos/serie/${g.slug}`, en: `/videos/serie/${g.slug}` },
   });
@@ -58,7 +58,7 @@ export default async function PageSerie({ params }: Props) {
         data={buildListeVideosJsonLd({
           siteUrl: SITE_URL,
           chemin: `/fr/videos/serie/${g.slug}`,
-          titre: `Série : ${g.titre}`,
+          titre: `Série vidéo : ${g.titre}`,
           description,
           videos: g.videos,
           fil: [

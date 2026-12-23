@@ -31,6 +31,9 @@ const COMMON_DISALLOW = [
   // Surfaces privées / utilisateur authentifié : pas d'indexation.
   "/mes-donnees/",
   "/fr/mes-donnees/",
+  // Pages équipe PRIVÉES (lien personnel : questionnaire et retrait), aussi noindex et hors sitemap.
+  "/*/equipe/questionnaire/",
+  "/*/equipe/retrait/",
   "/en/my-data/",
   // Espace admin obfuscé par ADMIN_URL_PREFIX, mais wildcard `/admin*`
   // bloque les conventions usuelles (admin / fr/admin / en/admin) au cas où
@@ -49,7 +52,7 @@ const COMMON_DISALLOW = [
   // sous /logos/clients/*.svg. Affichés via le bandeau preuve-sociale
   // (ClientLogosBand) haut de page, Google Images les indexait comme image
   // représentative des pages (ex: jardiland.svg sur /fr/implantations/guadeloupe)
-  // → SERP off-brand (marques tierces multicolores au lieu du logo Axion-IA).
+  // → SERP off-brand (marques tierces multicolores au lieu du logo Axion-IA.com).
   // Disallow longest-match > Allow `/` : empêche Googlebot-Image de les fetcher.
   // Les logos restent visibles pour les visiteurs (le navigateur ignore robots.txt).
   "/logos/clients/",
@@ -79,6 +82,12 @@ const COMMON_DISALLOW = [
   "/*/appel?*utm_",
   "/*/appel?*ref=",
   "/*/appel/*?",
+  // H1 (exploration des robots, 2026-12) : `?_rsc=` / `&_rsc=` sont les requêtes
+  // de données de navigation (React Server Components) émises par le préfetch des
+  // <Link> ; ce ne sont pas des pages. Les variantes `?depuis=` de `/appel` restent
+  // explorables (liens du pied de page et de l'en-tête) : la canonique les consolide.
+  "/*?_rsc=",
+  "/*&_rsc=",
 ];
 
 // Audit GSC 2026-05-18 — "Bloquée par robots.txt" sur `/api/og?title=...`.
@@ -148,10 +157,12 @@ const COMMON_DISALLOW = [
 // ces deux routes, toutes deux publiques — mais le préfixe autoriserait par
 // avance toute route future ajoutée sous ce dossier, y compris une route
 // d'écriture ou d'administration. On n'ouvre que ce qu'on a vérifié.
+// `/api/equipe/photo/` : photos des pages des collaborateurs EN LIGNE (la route rend 404 sinon). À garder après C1b : les fiches hors catégorie « apporteur » et la console servent encore leurs photos ici.
 const COMMON_ALLOW = [
   "/",
   "/api/og",
   "/api/avis/photo",
+  "/api/equipe/photo/",
   "/api/markdown/",
   "/api/observatoire/export-csv",
   "/api/observatoire/export-json",

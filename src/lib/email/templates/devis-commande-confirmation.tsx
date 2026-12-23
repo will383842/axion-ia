@@ -42,7 +42,7 @@ const COPY = {
     title: "Confirmation de votre commande",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (num: string) =>
-      `Axion-IA a contresigné votre devis ${num} : votre commande est confirmée et le contrat est formé.`,
+      `Axion-IA.com a contresigné votre devis ${num} : votre commande est confirmée et le contrat est formé.`,
     formule: (f: string) => `Formule retenue : ${f}.`,
     automatisations: (l: string) => `Automatisations retenues : ${l}.`,
     recurrentTitre: "Engagement récurrent retenu :",
@@ -60,7 +60,7 @@ const COPY = {
     title: "Your order confirmation",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (num: string) =>
-      `Axion-IA has countersigned your quote ${num}: your order is confirmed and the contract is formed.`,
+      `Axion-IA.com has countersigned your quote ${num}: your order is confirmed and the contract is formed.`,
     formule: (f: string) => `Selected option: ${f}.`,
     automatisations: (l: string) => `Selected automations: ${l}.`,
     recurrentTitre: "Recurring commitment selected:",

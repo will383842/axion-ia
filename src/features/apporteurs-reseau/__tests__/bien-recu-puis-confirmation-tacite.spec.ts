@@ -27,6 +27,11 @@ const etat = vi.hoisted(() => ({
 }));
 
 // Contrat 2.6 : présentations d'avant la 2.6 (sans établissement), elles couvrent l'entreprise.
+vi.mock("../offre-acceptee", async (orig) => ({
+  ...(await orig<typeof import("../offre-acceptee")>()),
+  presentationNeeDUneAcceptation: async () => false,
+}));
+vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {
@@ -63,16 +68,21 @@ vi.mock("../commissions", () => ({
   piecesVigilanceValides: vi.fn(async () => true),
   statutApresVigilance: vi.fn(async () => ({ statut: "due", demander: false })),
 }));
+vi.mock("../apercu-envoi", () => ({ apercu: vi.fn() }));
 vi.mock("../envois", () => ({
-  apercu: vi.fn(),
   avecTexteLibre: (p: Record<string, unknown>) => p,
   envoyer: vi.fn(async (e: unknown) => {
     etat.envoyes.push(e);
     return "envoye";
   }),
 }));
+vi.mock("../file-attente", () => ({
+  mettreEnAttente: vi.fn(async () => "en_attente"),
+  fenetreOuverteParUnAutre: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    $executeRaw: vi.fn(async () => 0),
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationEntreprise: {
       findUnique: vi.fn(async (a: { include?: unknown }) =>
@@ -145,6 +155,7 @@ vi.mock("@/lib/prisma", () => {
     },
     factureFormation: { findMany: vi.fn(async () => []) },
     commissionApporteur: { findMany: vi.fn(async () => []), groupBy: vi.fn(async () => []) },
+    presentationReservation: { findMany: vi.fn(async () => []) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
     apporteurReseau: { findMany: vi.fn(async () => []) },

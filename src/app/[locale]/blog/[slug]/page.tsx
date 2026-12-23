@@ -1,20 +1,34 @@
+import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import type { Metadata } from "next";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { themeDeCategorieBlog } from "@/server/videos/encarts";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
+import { altImageArticle } from "@/lib/image-alt-fr";
+import {
+  altIllustrationParCategorie,
+  imagesJsonLdIllustration,
+  urlIllustrationArticle,
+} from "@/lib/seo/illustration-article";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
+import { reponseDejaDansCorps } from "@/lib/blog/reponse-directe-doublon";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
@@ -33,17 +47,28 @@ import {
   loadBlogArticleForView,
   loadAdjacentArticles,
   loadPeopleAlsoAsk,
+  chargerJobGabarit,
 } from "@/server/content-gen/blog/loader";
+import { casAMasquer } from "@/server/content-gen/quality/controle-cas-io";
 import { isRenderableBlogCategorySlug } from "@/server/content-gen/blog/category-loader";
 import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
+import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
+import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
-import { ArticleSources } from "@/components/content-gen/ArticleSources";
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import {
+  estUrlPhotoUnsplash,
+  photoAffichable,
+  urlUnsplashLargeur,
+} from "@/lib/images/photo-unsplash";
+import { ArticleFaq, itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
+import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
@@ -54,20 +79,32 @@ import {
   segmentForArticleType,
 } from "@/server/content-gen/links/related-articles";
 import { getVille } from "@/content/villes";
+import { titrePageAvecVille } from "@/lib/blog/titre-page-ville";
 // VIS-01 (audit visibilité 2026-06-05) — rendu HTML sanitisé du body des
 // articles DB (bodyHtml) + injection d'ancres h2. Aligne /blog sur le chemin
 // correct déjà utilisé par /connaissances (avant : parseBody rendait le HTML
 // en texte échappé → balises visibles, 0 titre/lien/mise en forme).
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { buildToc } from "@/lib/knowledge/article-enrich";
+import {
+  chapoDeRepli,
+  compterMotsTexte,
+  texteDuCorps,
+  unSeulBlocSources,
+} from "@/server/content-gen/shared/sources-et-chapo";
 // H3 (audit grounding 2026-06-05) — résout les tokens prix {{price:...}} au
 // rendu (no-op si aucun) : filet anti-fuite de token brut + cohérence SSOT.
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 // VIS-09 — articles DB (content-gen, auteur Manon) émis via la factory
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
-import { buildBlogPostingJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
+import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
+import { FOUNDER, founderUrl } from "@/lib/brand";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { dateLisible } from "@/lib/date-lisible";
 
 // Sprint 8 V2 : ISR Next 16 — la route est pré-rendue au build pour les slugs
 // FS connus (generateStaticParams) puis re-validée toutes les heures. Les
@@ -87,7 +124,15 @@ export async function generateStaticParams() {
   return STATIC_LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/** Métadonnées de la version v2027 : identiques à l'ancienne (même titre, description, canonique, Open Graph) ; seul l'aperçu ajoute `noindex`. */
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const meta = await metadonneesArticle(props);
+  const { locale } = await props.params;
+  if (await pageNouvelle("blog-article", locale)) return avecApercu("blog-article", meta);
+  return meta;
+}
+
+async function metadonneesArticle({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   // Même neutralisation Qualiopi que le corps (cf. le rendu plus bas).
@@ -98,7 +143,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const tombstone = await findArticleTombstone(slug);
       if (tombstone) {
         return {
-          title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+          // La marque « · Axion-IA.com » est ajoutée par le gabarit du layout : ne pas l'écrire ici.
+          title: `${tombstone.title} · Ressource retirée`,
           robots: { index: false, follow: false },
         };
       }
@@ -124,9 +170,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/blog/${slug}`,
-    title: view.metaTitle ?? view.title,
+    title: titrePageAvecVille({
+      metaTitle: view.metaTitle,
+      title: view.title,
+      nomVille: view.villeSlug ? getVille(view.villeSlug)?.nameFr : null,
+    }),
     description: articleDescription,
     ogType: "article", // VIS-05/SEO-05
+    // Autodécouverte du flux RSS du blog (comme /actualites) : <link rel="alternate" type="application/rss+xml">.
+    rssFeed: `${SITE_URL}/fr/blog/feed.xml`,
     // D2 (VIS-08) — utilise la hero réelle comme og:image quand dispo (au lieu
     // de la carte /api/og générique) pour les partages sociaux + previews LLM.
     //
@@ -150,7 +202,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ...((view.updatedAt ?? view.publishedAt)
         ? { modifiedTime: view.updatedAt ?? view.publishedAt }
         : {}),
-      ...(view.author ? { authors: [view.author] } : {}),
+      ...(view.author ? { authors: [founderUrl()] } : {}),
       ...(view.category ? { section: view.category } : {}),
       ...(view.tags.length > 0 ? { tags: [...view.tags] } : {}),
     },
@@ -163,6 +215,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   if (view.tier === "tier-3-noindex-nofollow") {
     return { ...meta, robots: { index: false, follow: false } };
+  }
+  // Contrôle d'honnêteté des études de cas (P-CAS) : filet TEMPORAIRE. Un cas qui ne passe
+  // pas le contrôle est noindex,follow tant qu'il n'est pas réécrit ; dès qu'il passe, il
+  // redevient indexable tout seul. Règle de rendu, rien n'est écrit ni supprimé en base.
+  // Les autres types ne sont pas touchés ; la lecture du type est propre au helper.
+  if (await casAMasquer(view, locale)) {
+    return { ...meta, robots: { index: false, follow: true } };
   }
   return meta;
 }
@@ -183,7 +242,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function deriveTldr(excerpt: string | null | undefined, body: string): string | null {
   const trimmed = (excerpt ?? "").trim();
   if (trimmed.length > 0) return trimmed;
-  const sentences = body
+  const sentences = texteDuCorps(body)
     .trim()
     .split(/(?<=[.!?])\s+(?=[A-ZÀÉÈÔÎÊ])/)
     .filter((s) => s.length > 0)
@@ -195,7 +254,7 @@ function deriveTldr(excerpt: string | null | undefined, body: string): string | 
 function splitTitleEm(title: string): { lead: string; em: string } {
   const colonFr = title.indexOf(" : ");
   if (colonFr > 0) {
-    return { lead: title.slice(0, colonFr + 1), em: title.slice(colonFr + 3) };
+    return { lead: `${title.slice(0, colonFr)} :`, em: title.slice(colonFr + 3) };
   }
   const colonEn = title.indexOf(": ");
   if (colonEn > 0) {
@@ -275,7 +334,7 @@ export default async function BlogArticle({ params }: Props) {
   const isFr = loc === "fr";
 
   // Audit Qualiopi du 16/10/2026 — des articles EN BASE affirment ou nient la
-  // certification d'Axion-IA (corps, tableau, FAQ). Neutralisés au rendu selon
+  // certification d'Axion-IA.com (corps, tableau, FAQ). Neutralisés au rendu selon
   // l'interrupteur, sans toucher la base : cf. `affirmations-en-base.ts`.
   const view = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
   if (!view) {
@@ -287,8 +346,8 @@ export default async function BlogArticle({ params }: Props) {
     // indéfiniment (même doctrine anti-307 que proxy.ts). `permanentRedirect()`
     // émet le 308 attendu par le commentaire d'origine.
     const redirectInfo = await findArticleSlugRedirect(slug, loc as "fr" | "en");
-    if (redirectInfo && !redirectInfo.isNews) {
-      permanentRedirect(`/${loc}/blog/${redirectInfo.newSlug}`);
+    if (redirectInfo && !(redirectInfo.section === "blog" && redirectInfo.newSlug === slug)) {
+      permanentRedirect(`/${loc}/${redirectInfo.section}/${redirectInfo.newSlug}`);
     }
 
     // Audit indexation 2026-05-15 P0-7 — soft-410 si Article archived/draft.
@@ -329,7 +388,8 @@ export default async function BlogArticle({ params }: Props) {
     permanentRedirect(`/${loc}/actualites/${slug}`);
   }
 
-  const wordCount = view.body.trim().split(/\s+/).length;
+  // Audit B (2026-11-26) — mots du TEXTE, pas du HTML (balises et attributs gonflaient le total).
+  const wordCount = compterMotsTexte(view.body);
 
   // 🔴 GEO-071 (audit GEO/AEO 2026-08-14) — la VRAIE date de vérification des
   // sources, ou `null`.
@@ -366,9 +426,23 @@ export default async function BlogArticle({ params }: Props) {
   // sur ~tous les articles générés. La vraie page persona vit sous /equipe/<slug>
   // (DB-driven, buildPersonManonJsonLd), cohérent avec AuthorByline JSON-LD.
   // Les articles FS legacy (auteurs humains, ex. "will") gardent /blog/auteur/<slug>.
-  const authorSlug = view.author.toLowerCase();
-  const authorHref = isDbHtml ? `/equipe/${authorSlug}` : `/blog/auteur/${authorSlug}`;
-  const dbBody = isDbHtml ? buildToc(sanitizeContentGenHtml(view.body)) : null;
+  // 02/12/2026 — décision de Williams : les articles générés sont signés par lui (plus par
+  // la persona). La signature renvoie à sa fiche `/equipe/williams`.
+  const authorSlug = slugAuteurArticle(view.author);
+  const authorHref = isDbHtml ? AUTEUR_ARTICLE.chemin : `/blog/auteur/${authorSlug}`;
+  // Audit B (2026-11-26) — un seul bloc « Sources » : la section du corps tombe quand
+  // les citations en base alimentent « Sources & méthodologie ». Avant `buildToc`,
+  // pour que le H2 parasite quitte aussi le sommaire.
+  const dbBody = isDbHtml
+    ? buildToc(
+        unSeulBlocSources(
+          franciserAlts(sansDocumentsInternes(sanitizeContentGenHtml(view.body)), view.title),
+          aDesSourcesAffichables(view.citations),
+        ),
+      )
+    : null;
+  // Chapô : excerpt, sinon meta-description (stock publié avant le correctif du worker).
+  const chapo = chapoDeRepli(view.excerpt, view.metaDescription);
   // H3 — body DB avec tokens prix résolus (no-op si aucun token).
   // AUDIT 2026-07-21 — `collapsePriceProseDuplicates` recolle « commence à
   // À partir de … » (le mode `range` porte sa propre amorce). Défaut
@@ -395,18 +469,30 @@ export default async function BlogArticle({ params }: Props) {
   // n'émet pas `aiGenerated` — spread explicite ici pour les articles DB (Manon)
   // et FS (auteur humain : flag reste vrai car pipeline IA-assisté).
   // VIS-08/09 — URL absolue de l'image hero pour le JSON-LD (image ImageObject).
-  const heroImageAbs = view.featuredImage
-    ? view.featuredImage.startsWith("http")
-      ? view.featuredImage
-      : `${SITE_URL}${view.featuredImage}`
-    : undefined;
+  // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
+  const photoHeroOk =
+    !!view.featuredImage &&
+    (!estUrlPhotoUnsplash(view.featuredImage) ||
+      photoAffichable(view.featuredImage, {
+        nom: view.photographerName,
+        url: view.photographerUrl,
+      }));
+  const imageJsonLd = champsImageJsonLd({
+    src: view.featuredImage,
+    alt: view.featuredImageAlt,
+    titre: view.title,
+    locale: loc,
+    photographerName: view.photographerName,
+    photographerUrl: view.photographerUrl,
+    siteUrl: SITE_URL,
+  });
 
   // VIS-09 — Articles DB (content-gen, auteur Manon) → factory BlogPosting
   // (`@type` correct + author @id résolu par le nœud Person + AI Act riche +
   // image hero). Articles FS legacy (auteur humain réel) → helper générique
   // avec le vrai auteur (NE PAS attribuer à Manon).
   const articleJsonLd = isDbHtml
-    ? buildBlogPostingJsonLd({
+    ? buildBlogPostingEquipeJsonLd({
         title: view.title,
         // 🔴 GEO-044 (audit GEO/AEO 2026-08-14) — `view.excerpt` est VIDE sur les
         // 126 articles : le worker de publication ne l'écrit jamais. Le JSON-LD
@@ -432,13 +518,24 @@ export default async function BlogArticle({ params }: Props) {
         updatedAt: view.updatedAt ?? view.publishedAt,
         urlSegment: "blog",
         wordCount,
-        ...(heroImageAbs
-          ? { imageUrl: heroImageAbs, imageAlt: view.featuredImageAlt ?? view.title }
-          : {}),
+        // Auteur : Williams Jullin (Person, URL de sa fiche, sameAs LinkedIn), plus la persona.
+        auteur: auteurArticleJsonLd(loc),
+        ...(imageJsonLd
+          ? {
+              ...imageJsonLd,
+              ...(view.featuredImageWidth && view.featuredImageHeight
+                ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
+                : {}),
+            }
+          : // Article sans photo (tous les nouveaux) : illustration de rubrique en 16:9, 4:3 et 1:1.
+            { imagesJsonLd: imagesJsonLdIllustration(view.categorySlug, SITE_URL) }),
         ...(view.tags.length > 0 ? { tags: [...view.tags] } : {}),
         ...(view.category ? { section: view.category } : {}),
         ...(view.citations.length > 0
-          ? { citations: view.citations.map((c) => ({ url: c.url, title: c.name })) }
+          ? {
+              citations: view.citations.map((c) => ({ url: c.url, title: c.name })),
+              isBasedOn: view.citations.map((c) => ({ url: c.url, name: c.name })),
+            }
           : {}),
       })
     : {
@@ -457,20 +554,13 @@ export default async function BlogArticle({ params }: Props) {
           wordCount,
           ...(view.citations.length > 0 ? { isBasedOn: view.citations } : {}),
         }),
-        aiGenerated: true,
-        additionalType: "https://schema.org/AIGeneratedContent",
         speakable: buildSpeakableSpecification({
           selectors: [".tldr-answer", '[data-aeo="tldr"]', ".faq-answer", '[data-aeo="answer"]'],
         }),
       };
 
-  // VIS-05/09 — Person Manon co-émis pour les articles DB (résout l'author @id
-  // de la factory). FS legacy = auteur humain → pas de nœud Manon.
-  const personJsonLd = isDbHtml ? await getManonPersonJsonLd() : null;
-  // Chantier templates 2026-06-21 — byline enrichie pour Manon (articles DB) :
-  // photo + rôle + LinkedIn lus depuis AuthorProfile. emitJsonLd={false} côté
-  // byline pour ne pas dupliquer le Person riche (personJsonLd ci-dessus).
-  const manonByline = isDbHtml ? await getManonByline() : null;
+  // 02/12/2026 — plus de nœud Person de la persona ni de byline persona : l'auteur est émis en
+  // ligne dans le BlogPosting (`auteur`) et la signature visible est celle de Williams Jullin.
 
   // Breadcrumb : inclut le niveau catégorie quand il est connu (maillage
   // article → hub catégorie, hiérarchie alignée — audit nav 2026-06-24).
@@ -493,8 +583,13 @@ export default async function BlogArticle({ params }: Props) {
   // TL;DR Canonical Answer (audit AEO/GEO 2026-05-15 § 3.5).
   // VIS-03 — Préfère le directAnswer généré (snippet 0) ; fallback excerpt/body.
   // H3 — tokens prix résolus (no-op si aucun).
-  const rawTldr = view.directAnswer ?? deriveTldr(view.excerpt, view.body);
+  const rawTldr =
+    view.directAnswer ??
+    deriveTldr(view.excerpt === view.metaDescription ? null : view.excerpt, view.body);
   const tldrText = rawTldr ? collapsePriceProseDuplicates(resolvePriceTokens(rawTldr, loc)) : null;
+  // La réponse directe est déjà le premier <p> du corps (garantirReponseSousH1) : pas de doublon.
+  // essentiel / tldr restent alimentés par tldrText ; seul AnswerCard est masqué.
+  const reponseDansCorps = isDbHtml && reponseDejaDansCorps(view.body, view.directAnswer, tldrText);
 
   // V-14 sprint UX 2026-05-22 — Articles connexes : DB+FS merge via helper.
   // Auparavant FS uniquement (3 articles hardcodés) → maintenant inclut articles
@@ -526,6 +621,174 @@ export default async function BlogArticle({ params }: Props) {
       ? `/implantations/${anchorVille.region}/${anchorVille.slug}`
       : null;
 
+  // Audit 2026-12 — FAQ du corps et `faqJson` : UN SEUL FAQPage par page, qui réunit les
+  // questions du corps et celles de `faqJson` que le corps ne contient pas (aucune question
+  // inventée : seulement ce que la page montre). `ArticleFaq` n'affiche que les restantes et
+  // n'émet son propre FAQPage que si le corps n'a aucune FAQ.
+  const { restantes: faqItemsAffiches, jsonLd: faqCorpsJsonLd } = faqPageUnique(
+    view.faqItems,
+    dbBodyHtml,
+    view.updatedAt ?? view.publishedAt,
+  );
+  const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
+
+  // Refonte 2027 : nouvelle présentation des articles de la base (corps HTML du générateur, jamais modifié).
+  // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
+  if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
+    const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
+    const { hrefVilleComplement } = await import("../_v2027/href-ville");
+    const {
+      auteurArticle2027,
+      photoArticle2027,
+      gabarit2027: choisirGabarit2027,
+    } = await import("../_v2027/rendu-commun");
+    // Gabarit (C30) : derrière le même drapeau que le bloc des gabarits ; éteint, aucune requête
+    // et rendu identique à avant.
+    let gabarit2027: GabaritArticle | undefined;
+    let jsonLdGabarit2027: Array<Record<string, unknown>> = [];
+    if (gabaritsV2Actifs()) {
+      const { jsonLdDuGabarit2027 } = await import("../_v2027/gabarit-presentation");
+      gabarit2027 = choisirGabarit2027(await chargerJobGabarit(view), dbBodyHtml, view.title);
+      jsonLdGabarit2027 = jsonLdDuGabarit2027(gabarit2027, {
+        html: dbBodyHtml,
+        titre: view.title,
+        pageUrl,
+        categorySlug: view.categorySlug,
+      });
+    }
+    return (
+      <CorpsArticle2027
+        {...(gabarit2027 ? { gabarit: gabarit2027, jsonLdGabarit: jsonLdGabarit2027 } : {})}
+        titre={view.title}
+        chapo={chapo}
+        categorySlug={view.categorySlug}
+        categorie={view.category}
+        publieLe={view.publishedAt}
+        majLe={view.updatedAt}
+        lecture={view.readingTime}
+        auteur={auteurArticle2027(loc)}
+        html={dbBodyHtml}
+        sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
+        essentiel={tldrText}
+        slug={slug}
+        faqItems={itemsPourJsonLd(faqItemsAffiches)}
+        faqSansJsonLd={faqJsonLdParLaPage}
+        photo={photoArticle2027(view, loc)}
+        jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          ...breadcrumbItems.map((b) => ({ nom: b.label, href: b.href })),
+        ]}
+        sources={view.citations}
+        sourcesVerifiees={sourcesVerifiees}
+        voisins={{ prev: adjacent.prev, next: adjacent.next }}
+        lies={related.slice(0, 3).map((r) => ({
+          slug: r.slug,
+          titre: r.title,
+          chapo: r.excerpt,
+          publieLe: r.publishedAt,
+          lecture: r.readingTime,
+          categorySlug: r.categorySlug ?? null,
+          // F148 (D3) : photo PROPRE à l'article lié (crédit complet exigé), sinon l'illustration de sa rubrique.
+          photo:
+            r.imageUrl &&
+            photoAffichable(r.imageUrl, { nom: r.photographerName, url: r.photographerUrl })
+              ? {
+                  src: r.imageUrl,
+                  alt: altImageArticle(r.imageAlt, r.title, "fr"),
+                  credit: (r.photographerName ?? "").trim(),
+                }
+              : undefined,
+          route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
+        }))}
+        markdown={
+          paliersIndexable(view.tier)
+            ? { href: `/api/markdown/blog/${slug}`, title: `${view.title} (markdown)` }
+            : null
+        }
+        complements={{
+          keyTakeaway: view.keyTakeaway,
+          citation: <ArticleExpertQuote quote={view.expertQuote} locale={loc} />,
+          ville:
+            anchorVilleHref && anchorVille
+              ? {
+                  href: hrefVilleComplement(anchorVille.region, anchorVille.slug),
+                  nom: anchorVille.nameFr,
+                }
+              : null,
+          infographies: <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />,
+          questions: <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />,
+        }}
+        liensCommerciaux={<LiensCommerciaux contexte="article" slug={slug} depuis="article" />}
+        fin={
+          <>
+            {themeEncart ? <EncartEnVideo theme={themeEncart} /> : null}
+            <ArticleShareBar url={pageUrl} title={view.title} locale={loc} />
+            <QualiopiContentBadge locale={loc} />
+            <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
+          </>
+        }
+      />
+    );
+  }
+
+  // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
+  // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
+  // ci-dessous reste celui d'avant, à l'octet près.
+  if (gabaritsV2Actifs()) {
+    const jobGabarit = await chargerJobGabarit(view);
+    return (
+      <ArticleGabarit
+        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body, view.title)}
+        view={{
+          ...view,
+          faqItems: faqItemsAffiches,
+          // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
+          ...(view.featuredImage
+            ? { featuredImageAlt: altImageArticle(view.featuredImageAlt, view.title, loc) }
+            : {
+                featuredImage: urlIllustrationArticle(view.categorySlug),
+                featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
+              }),
+        }}
+        locale={loc}
+        html={dbBodyHtml}
+        blocs={blocks}
+        tocItems={tocItems}
+        pageUrl={pageUrl}
+        faqJsonLdParLaPage={faqJsonLdParLaPage}
+        chapo={chapo || null}
+        titre={{ lead: titleParts.lead, em: titleParts.em }}
+        tldr={tldrText}
+        filAriane={breadcrumbItems}
+        auteurHref={authorHref}
+        bylineAuteur={bylineAuteurArticle(loc)}
+        emettreJsonLdAuteur={!isDbHtml}
+        sourcesVerifiees={sourcesVerifiees}
+        villeAncree={
+          anchorVilleHref && anchorVille ? { href: anchorVilleHref, nom: anchorVille.nameFr } : null
+        }
+        precedentSuivant={{ prev: adjacent.prev, next: adjacent.next }}
+        questionsAssociees={peopleAlsoAsk}
+        suggestions={related.map((r) => ({
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+          title: r.title,
+          excerpt: r.excerpt,
+          publishedAt: r.publishedAt,
+          readingTime: r.readingTime,
+          ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
+        }))}
+        themeEncart={themeEncart}
+        infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
+        jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
+      />
+    );
+  }
+
   return (
     <>
       {/* Refonte templates 2026-06-22 (Chantier 2b) — barre de progression de
@@ -533,12 +796,14 @@ export default async function BlogArticle({ params }: Props) {
       <div className="reading-progress" aria-hidden="true" />
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion. */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/blog/${slug}`}
-        title={`${view.title} (markdown)`}
-      />
+      {paliersIndexable(view.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/blog/${slug}`}
+          title={`${view.title} (markdown)`}
+        />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
@@ -548,19 +813,39 @@ export default async function BlogArticle({ params }: Props) {
         eyebrow={view.category}
         title={titleParts.lead}
         titleEm={titleParts.em}
-        description={view.excerpt}
+        description={chapo || undefined}
         // P2-3 — Photo hero À DROITE du titre (Will 2026-06-24 : « pas sous le
         // héro »). LCP critique → priority. Ratio 4/3 réservé (CLS = 0). Rendue
         // uniquement si Article.featuredImage existe (articles FS → décoration SVG).
         media={
-          view.featuredImage ? (
+          !photoHeroOk ? (
+            // Nouvel article : illustration de rubrique (PNG 1200 × 675 déjà dimensionné, en cache).
             <figure className="m-0">
-              <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
                 <Image
-                  src={view.featuredImage}
-                  alt={view.featuredImageAlt ?? view.title}
+                  src={urlIllustrationArticle(view.categorySlug)}
+                  alt={altIllustrationParCategorie(view.categorySlug)}
                   fill
                   priority
+                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            </figure>
+          ) : view.featuredImage ? (
+            <figure className="m-0">
+              <div className="border-border/60 shadow-card relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
+                <Image
+                  src={
+                    estUrlPhotoUnsplash(view.featuredImage)
+                      ? urlUnsplashLargeur(view.featuredImage as string, 1200)
+                      : (view.featuredImage as string)
+                  }
+                  alt={altImageArticle(view.featuredImageAlt, view.title, loc)}
+                  fill
+                  priority
+                  unoptimized={estUrlPhotoUnsplash(view.featuredImage)}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
                 />
@@ -583,7 +868,7 @@ export default async function BlogArticle({ params }: Props) {
           </Link>
           <span aria-hidden="true">·</span>
           <time dateTime={view.publishedAt} className="tabular-nums">
-            {isFr ? "Publié le" : "Published"} {view.publishedAt}
+            {isFr ? "Publié le" : "Published"} {dateLisible(view.publishedAt, loc)}
           </time>
           <span aria-hidden="true">·</span>
           <span>{view.readingTime}</span>
@@ -610,7 +895,7 @@ export default async function BlogArticle({ params }: Props) {
             <span>
               {isFr ? "Mis à jour le " : "Updated "}
               <time dateTime={view.updatedAt ?? view.publishedAt} className="tabular-nums">
-                {view.updatedAt ?? view.publishedAt}
+                {dateLisible(view.updatedAt ?? view.publishedAt, loc)}
               </time>
             </span>
           </div>
@@ -639,7 +924,7 @@ export default async function BlogArticle({ params }: Props) {
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-          {tldrText ? (
+          {tldrText && !reponseDansCorps ? (
             <Section spacing="compact">
               <Container className="max-w-3xl">
                 <AnswerCard locale={loc}>{tldrText}</AnswerCard>
@@ -702,9 +987,13 @@ export default async function BlogArticle({ params }: Props) {
             <Container className="max-w-[52rem]">
               <AuthorByline
                 authorName={view.author}
-                authorSlug={view.author.toLowerCase()}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
+                authorSlug={authorSlug}
+                {...(isDbHtml
+                  ? {
+                      authorLinkedinUrl: FOUNDER.linkedin,
+                      authorAvatarUrl: WILLIAMS_PHOTO,
+                      authorBio: loc === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
+                    }
                   : {})}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
                 emitJsonLd={!isDbHtml}
@@ -726,7 +1015,8 @@ export default async function BlogArticle({ params }: Props) {
           (Article.faqJson) était déjà écrite par les generators mais jamais
           rendue. Accordéon natif (0 JS), Speakable via data-faq-q/data-faq-a. */}
           <ArticleFaq
-            items={view.faqItems}
+            items={faqItemsAffiches}
+            sansJsonLd={faqJsonLdParLaPage}
             locale={loc}
             dateModified={view.updatedAt ?? view.publishedAt}
           />
@@ -778,6 +1068,10 @@ export default async function BlogArticle({ params }: Props) {
         </div>
       </Container>
 
+      {/* Infographies reçues pour cet article — ancien rendu : sous le corps (sources, FAQ, transparence),
+          hors de la colonne de lecture, avant les articles connexes. */}
+      <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
+
       <SuggestedContent
         variant="articles"
         items={related.map((r) => ({
@@ -789,6 +1083,10 @@ export default async function BlogArticle({ params }: Props) {
           publishedAt: r.publishedAt,
           readingTime: r.readingTime,
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
+          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
+          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
+          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
         }))}
         eyebrow={isFr ? "Articles connexes" : "Related articles"}
         title={isFr ? "À lire aussi" : "Read next"}
@@ -806,15 +1104,19 @@ export default async function BlogArticle({ params }: Props) {
           existante du site, double opt-in + Turnstile). */}
       <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
 
+      {isFr ? <LiensCommerciaux contexte="article" slug={slug} depuis="article" /> : null}
+
       <CtaBlock
         spacing="compact"
-        title={isFr ? "Mettre en pratique" : "Put it to work"}
+        title={isFr ? "Une journée pour passer à l’action" : "One day to get started"}
         description={
-          isFr ? `Démarrez par notre formation en groupe.` : `Start with our group training.`
+          isFr
+            ? "La Journée IA identifie, chez vous, les tâches à automatiser en priorité."
+            : "The AI Day identifies which of your tasks to automate first."
         }
         cta={
-          <Cta href="/formations" size="lg">
-            {isFr ? "Voir nos formations" : "See our trainings"} →
+          <Cta href={CHEMIN_JOURNEE_IA} size="lg">
+            {isFr ? "Voir la Journée IA" : "See the AI Day"} →
           </Cta>
         }
         tone="dark"
@@ -825,7 +1127,7 @@ export default async function BlogArticle({ params }: Props) {
           est émis par <Breadcrumbs> (source unique, avec « Accueil » + niveau
           catégorie). Ne PAS le ré-émettre ici — deux BreadcrumbList au même @id =
           schéma ambigu (audit E2E 2026-06-24). */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {faqCorpsJsonLd ? <JsonLd data={faqCorpsJsonLd} /> : null}
     </>
   );
 }

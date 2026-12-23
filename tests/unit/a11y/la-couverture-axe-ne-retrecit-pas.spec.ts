@@ -197,16 +197,22 @@ describe("🛑 la couverture d'accessibilité de la console ne rétrécit pas", 
     // Le plancher est posé SOUS la mesure du jour (216), pas dessus : retirer
     // quelques écrans le temps d'un correctif reste possible, en vider la
     // moitié ne l'est pas.
+    // 🟡 2026-12-04 (AX-2) — plancher 200 → 189 : ONZE écrans RETIRÉS de la gate, et
+    // pourquoi. Les pages `console-editoriale` (racine, achat-media, analyse,
+    // calendrier, equipe, idees, mediatheque, publications, publications/nouvelle,
+    // recherche, reglages) ne rendent plus aucun écran : elles font un 308 vers le
+    // Studio. Il n'y a plus rien à mesurer ici ; l'écran vit dans un autre
+    // dépôt. Mesure avant : 207, après : 196, soit 11 de moins, pas un de plus.
     const total = pagesAdmin();
     const couverts = ecransInscrits().length;
     expect(total, "le comptage des pages admin ne lit plus rien").toBeGreaterThan(250);
     expect(
       couverts,
       `${couverts}/${total} pages couvertes. Ce plancher a été posé le 2026-09-13 ` +
-        `à 200, sous la mesure du jour (216). Le franchir par le BAS signifie qu'on ` +
+        `à 200, sous la mesure du jour (216), abaissé à 189 le 2026-12-04 (onze écrans devenus des redirections).  Le franchir par le BAS signifie qu'on ` +
         `a retiré des écrans de la gate : dire lesquels et pourquoi, jamais baisser ` +
         `le plancher pour repasser au vert.`,
-    ).toBeGreaterThanOrEqual(200);
+    ).toBeGreaterThanOrEqual(189);
     // ⚠️ Et on continue de refuser qu'on lise « 216 écrans verts » comme « la
     // console est accessible » : 25 écrans mesurés portent des violations et
     // restent dehors, et les routes à segment dynamique ne sont pas mesurées.

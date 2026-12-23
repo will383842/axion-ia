@@ -85,7 +85,10 @@ describe("llms.txt — promesses tenables", () => {
   it("n'annonce plus de cadence de publication hebdomadaire", () => {
     // GEO-132 — le flux est gelé depuis le 2026-07-20 (kill switch OpenAI).
     expect(CORPS.toLowerCase()).not.toContain("hebdomadaire");
-    expect(CORPS.toLowerCase()).not.toContain("chaque semaine");
+    // « chaque semaine » ne reste interdit que pour une cadence de publication : la phrase du
+    // Bras droit IA (« des heures chaque semaine ») est un bénéfice, pas une promesse de flux.
+    const sansBrasDroit = CORPS.toLowerCase().replaceAll("des heures chaque semaine", "");
+    expect(sansBrasDroit).not.toContain("chaque semaine");
   });
 
   it("ne sert aucun gabarit de prix non résolu", () => {

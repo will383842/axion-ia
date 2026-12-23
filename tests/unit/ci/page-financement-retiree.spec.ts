@@ -31,7 +31,7 @@ describe("page financement retirée", () => {
   it.each([
     "src/components/nav/Footer.tsx",
     "src/components/formations/FormationDetailPage.tsx",
-    "src/components/sections/FounderProfile.tsx",
+    "src/content/equipe/williams.ts",
     "src/i18n/routing.ts",
     "src/app/sitemap.ts",
     "src/lib/seo/page-images.ts",
@@ -67,7 +67,7 @@ describe("aucun chemin vers la page dans le code ni dans les fichiers publics", 
 
 describe("déduction de la Journée IA", () => {
   const phrase =
-    "Si vous nous confiez ensuite la mise en place d’une automatisation ou d’une intégration dans les 60 jours, les 1 490 € HT de la Journée IA sont déduits de votre devis.";
+    "Si, dans les 60 jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins 5 000 € HT (hors abonnements, hébergement et maintenance), les 1 490 € HT de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.";
   const norm = (t: string) => t.replace(/[\u202f\u00a0]/g, " ");
 
   it("la phrase est exacte une fois le prix résolu", () => {

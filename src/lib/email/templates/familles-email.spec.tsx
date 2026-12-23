@@ -30,6 +30,8 @@
  * reste verte en ne regardant rien.
  */
 
+import { texteAvenantExemple } from "@/server/email/apercu/payloads-exemple";
+import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
 import { REGIME_FAMILLE, type FamilleEmail } from "./_layout";
@@ -51,7 +53,32 @@ import {
  */
 const TITRE_LONG = "Intelligence artificielle appliquée aux PME et ETI";
 
+/**
+ * Règle « appel réel » (lot S3) : ces gabarits EXIGENT une charge `v: 1` (échec franc sinon, pas de repli).
+ * Ils ont leur charge à eux : `entreprise` dans la charge commune changerait l'objet d'autres gabarits.
+ */
+const PAYLOAD_APPEL: Record<string, unknown> = {
+  v: 1,
+  demandeId: "11111111-2222-4333-8444-555555555555",
+  entreprise: "INVEST SUN",
+  limite: "18 h 00",
+  dateFin: "15 septembre 2026",
+  question: "Quelle était la durée de l'appel ?",
+  decision: "déclaration maintenue",
+  motif: "durée cohérente avec l'historique",
+};
+
 const PAYLOAD: Record<string, unknown> = {
+  // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (le rendu échoue sans elle).
+  texteAvenant: texteAvenantExemple(),
+  // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
+  lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-a`,
+  lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12) : liens signés d'un chemin propre, et la boîte qui reçoit.
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
+  pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   stagiairePrenomNom: "Marie Leroy",
   destinataireNom: "Sophie Martin",
@@ -154,6 +181,9 @@ const PAYLOAD: Record<string, unknown> = {
   experiences: [],
 };
 
+const payloadDe = (name: string): Record<string, unknown> =>
+  name.startsWith("demande-appel-") ? { ...PAYLOAD, ...PAYLOAD_APPEL } : PAYLOAD;
+
 const LOCALES = ["fr", "en"] as const;
 
 /**
@@ -229,12 +259,45 @@ function liensDistincts(html: string): Set<string> {
  * gabarit ajouté, la tentation sera d'y glisser le nouveau nom plutôt que de
  * raccourcir l'objet.
  */
+const MOTIF_COMPTE =
+  "Objet validé mot pour mot par le dirigeant (plan changement de compte bancaire, " +
+  "section 12.3) : e-mail de sécurité dont l'objet doit dire clairement la situation. " +
+  "Le début (« Votre demande de changement de compte… ») reste lisible une fois tronqué.";
 const OBJETS_HORS_BORNE: Record<string, string> = {
+  "apporteur-page-refusee":
+    "objet imposé par Will (« Votre page : elle n'a pas été retenue en l'état », 47 caractères)",
+  "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
+  "apporteur-compte-refuse": MOTIF_COMPTE,
+  "apporteur-compte-expire": MOTIF_COMPTE,
+  "apporteur-page-invitation":
+    "Objets validés mot pour mot (pages des collaborateurs, e-mails #1, #2 et #5) : ils disent " +
+    "« Votre page sur le site » dès le début, lisible une fois tronqué sur mobile.",
   "vivier-information":
     "Notice juridique dont le texte est validé (doctrine CNIL « CVthèque ») : " +
     "sa reformulation fabriquerait un second texte non validé, sur lequel " +
     "reposerait la licéité d'un traitement. Tronqué sur mobile, l'objet reste " +
     "compréhensible (« Votre candidature chez Axion-IA — conservatio… »).",
+  "equipe-questionnaire-invitation":
+    "Objet repris mot pour mot de l'envoi direct existant (« Votre page sur " +
+    "Axion-IA.com : quelques questions », 48 caractères), avec « Axion-IA.com » exigé " +
+    "partout dans ce chantier : le début (« Votre page sur Axion-IA.com ») reste lisible tronqué.",
+  "apporteur-apres-echange":
+    "Objets validés mot pour mot par le dirigeant (plan e-mail « après notre échange », 08/12/2026, " +
+    "premier envoi et rappels J+3 / J+5) : chacun dit tout de suite de quoi il s'agit, et le début " +
+    "(« Merci pour notre échange », « Rappel : votre contrat », « Dernier rappel ») reste lisible tronqué.",
+  "garde-collaborateur-arrivee":
+    "Objet validé mot pour mot par le dirigeant (demandes gardées, lot L5, e-mail n° 1) : il dit l'entreprise " +
+    "et l'heure limite dès le début (« Atelier Démo vous a écrit · gardée pour vous jusqu'à 18 h 00 »), " +
+    "lisible une fois tronqué sur mobile.",
+  "demande-appel-rappeler":
+    "Objet validé mot pour mot par le dirigeant (règle « appel réel », A5) : « [Entreprise] : vous pouvez " +
+    "rappeler d'ici [heure] ». L'entreprise et l'action viennent dès le début, lisibles une fois tronqués.",
+  "demande-appel-reservee":
+    "Objet validé mot pour mot par le dirigeant (règle « appel réel », A7) : « [Entreprise] vous est " +
+    "réservée jusqu'au [date] ». L'entreprise et l'état viennent dès le début, lisibles une fois tronqués.",
+  "demande-appel-offre":
+    "Objet validé mot pour mot par le dirigeant (règle « appel réel », A1) : « [Entreprise] a écrit : vous " +
+    "pouvez prendre cette demande d'ici [heure] ». L'entreprise et l'événement viennent dès le début.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",
@@ -244,7 +307,7 @@ describe("Référentiel e-mail — objet (§3.4)", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     for (const locale of LOCALES) {
       it(`${name} (${locale}) : objet ≤ ${OBJET_MAX} caractères`, async () => {
-        const { subject } = await renderEmailTemplate(name, locale, PAYLOAD);
+        const { subject } = await renderEmailTemplate(name, locale, payloadDe(name));
         const derogation = OBJETS_HORS_BORNE[name];
         if (derogation !== undefined) {
           expect(subject.length, `${name} : dérogation enregistrée — ${derogation}`).toBeLessThan(
@@ -262,7 +325,7 @@ describe("Référentiel e-mail — objet (§3.4)", () => {
       });
 
       it(`${name} (${locale}) : objet sans suffixe de marque ni majuscules criées`, async () => {
-        const { subject } = await renderEmailTemplate(name, locale, PAYLOAD);
+        const { subject } = await renderEmailTemplate(name, locale, payloadDe(name));
         // Le nom d'expéditeur porte déjà « Axion-IA » : le répéter dans l'objet
         // coûte 11 des 45 caractères lisibles sans rien apprendre à personne.
         expect(subject, `« ${subject} » : suffixe de marque redondant`).not.toMatch(
@@ -279,7 +342,7 @@ describe("Référentiel e-mail — pré-en-tête (§3.5)", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     for (const locale of LOCALES) {
       it(`${name} (${locale}) : pré-en-tête présent, distinct de l'objet ET du titre`, async () => {
-        const { subject, html } = await renderEmailTemplate(name, locale, PAYLOAD);
+        const { subject, html } = await renderEmailTemplate(name, locale, payloadDe(name));
         // React Email rend le pré-en-tête dans un bloc masqué en tête de <body>.
         const m = html.match(/data-skip-in-text="true"[^>]*>([^<]*)/);
         expect(m, `${name} : aucun bloc de pré-en-tête rendu`).not.toBeNull();
@@ -326,7 +389,7 @@ describe("Référentiel e-mail — pré-en-tête (§3.5)", () => {
 describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : respecte le régime de sa famille`, async () => {
-      const { html } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
       const famille = familleDe(html);
       const regime = REGIME_FAMILLE[famille];
 
@@ -383,7 +446,7 @@ describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", ()
 describe("Référentiel e-mail — mentions légales et expéditeur", () => {
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : identité légale complète en pied (LCEN art. 1-1)`, async () => {
-      const { html } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
       // 🔴 Ces trois valeurs venaient de `process.env.COMPANY_*`, dont le repli
       // était la CHAÎNE VIDE, filtrée en silence. Le worker qui rend et envoie
       // les e-mails est une application Coolify DISTINCTE, avec son propre
@@ -395,7 +458,7 @@ describe("Référentiel e-mail — mentions légales et expéditeur", () => {
     });
 
     it(`${name} (fr) : aucune adresse noreply@ visible (§3.2)`, async () => {
-      const { html, text } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const { html, text } = await renderEmailTemplate(name, "fr", payloadDe(name));
       for (const [ou, contenu] of [
         ["html", html],
         ["texte", text],
@@ -426,7 +489,7 @@ describe("Référentiel e-mail — poids du message (§8)", () => {
 
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : HTML sous 100 Ko`, async () => {
-      const { html } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
       const octets = Buffer.byteLength(html, "utf8");
       expect(
         octets,
@@ -458,7 +521,7 @@ describe("Référentiel e-mail — première phrase optimisée pour les résumé
 
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : aucune salutation isolée dans le corps, pré-en-tête sans salutation`, async () => {
-      const { html } = await renderEmailTemplate(name, "fr", PAYLOAD);
+      const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
       const isolees = lignesSalutationIsolee(corpsParagraphes(html));
       if (!enDette.has(name)) {
         expect(
@@ -500,6 +563,8 @@ const GABARITS_RESEAU_SANS_RANGEE_SOCIALE = [
   "candidature-commercial-confirmee",
   "apporteur-invitation-appel",
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5.
+  "apporteur-apres-echange",
   // 2026-09-28 — l'issue de l'échange (absent, retenu, non retenu).
   "apporteur-issue-absent",
   "apporteur-issue-retenu",
@@ -510,7 +575,7 @@ describe("Référentiel e-mail — la famille se LIT, elle ne se devine pas", ()
   for (const name of GABARITS_RESEAU_SANS_RANGEE_SOCIALE) {
     for (const locale of LOCALES) {
       it(`${name} (${locale}) : famille B, sans porter un seul lien social`, async () => {
-        const { html } = await renderEmailTemplate(name, locale, PAYLOAD);
+        const { html } = await renderEmailTemplate(name, locale, payloadDe(name));
 
         // La prémisse du témoin : ces gabarits retirent bien la rangée sociale.
         // Si elle tombe, le témoin ne prouve plus rien — il doit le dire.

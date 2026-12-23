@@ -6,6 +6,7 @@
 import Image from "next/image";
 
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { dateLisible } from "@/lib/date-lisible";
 import { SITE_URL } from "@/lib/seo";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 
@@ -50,6 +51,10 @@ export function AuthorByline(props: AuthorBylineProps) {
     emitJsonLd = true,
   } = props;
   const isFr = locale === "fr";
+  // F148 (D2) : « Mis à jour » dès que la mise à jour est POSTÉRIEURE à la publication (à l'heure
+  // près, même jour compris). Sans date de publication, la mise à jour s'affiche seule.
+  const afficherMaj =
+    !!lastReviewedAt && (!publishedAt || lastReviewedAt.getTime() > publishedAt.getTime());
 
   // V1-18 : la plume IA (slug manon) est une Organization, jamais une Person.
   const estPlumeIa = authorSlug === SLUG_PLUME_IA;
@@ -108,7 +113,7 @@ export function AuthorByline(props: AuthorBylineProps) {
           />
         )
       ) : null}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="text-fg-muted text-[11px] font-semibold tracking-[0.16em] uppercase">
           {isFr ? "Auteur" : "Author"}
         </p>
@@ -126,17 +131,17 @@ export function AuthorByline(props: AuthorBylineProps) {
             <span>
               {isFr ? "Publié le " : "Published "}
               <time dateTime={publishedAt.toISOString()} className="tabular-nums">
-                {publishedAt.toISOString().slice(0, 10)}
+                {dateLisible(publishedAt.toISOString(), locale)}
               </time>
             </span>
           ) : null}
-          {lastReviewedAt ? (
+          {lastReviewedAt && afficherMaj ? (
             <>
               {publishedAt ? <span aria-hidden="true">·</span> : null}
               <span>
                 {isFr ? "Mis à jour le " : "Updated "}
                 <time dateTime={lastReviewedAt.toISOString()} className="tabular-nums">
-                  {lastReviewedAt.toISOString().slice(0, 10)}
+                  {dateLisible(lastReviewedAt.toISOString(), locale)}
                 </time>
               </span>
             </>
@@ -152,7 +157,7 @@ export function AuthorByline(props: AuthorBylineProps) {
             href={authorLinkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-terracotta-deep mt-2 inline-flex items-center gap-1 text-xs font-medium transition-colors"
+            className="text-primary hover:text-terracotta-deep mt-1 inline-flex min-h-6 items-center gap-1 text-xs font-medium transition-colors"
           >
             LinkedIn <span aria-hidden="true">↗</span>
           </a>

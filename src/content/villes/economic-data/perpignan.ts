@@ -127,7 +127,7 @@ export const PERPIGNAN_ECONOMIC_DATA: VilleEconomicData = {
     {
       nom: "Cémoi (Groupe Cémoi)",
       secteur:
-        "Chocolat / cacao — fondé 1814 à Arles-sur-Tech (Pyrénées-Orientales), siège Perpignan depuis 1940 (2980 av. Julien Panchot). N°1 français du chocolat. ~3200 employés, 750 M€ CA. Racheté en 2021 par Sweet Products (Belgique)",
+        "Chocolat / cacao — fondé 1814 à Arles-sur-Tech (Pyrénées-Orientales), siège Perpignan depuis 1940 (2980 av. Julien Panchot). Chocolatier. Racheté en 2021 par Sweet Products (Belgique)",
       lienVille: "siege",
       source: "https://fr.wikipedia.org/wiki/Groupe_C%C3%A9moi",
       verifiedOn: "2026-05-18",
@@ -361,7 +361,7 @@ export const PERPIGNAN_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Annuaire EPV non extrait à la commune en V1 — champ vide pour
   // respecter zéro invention. À compléter Phase 2 du sprint via le
@@ -470,7 +470,7 @@ export const PERPIGNAN_ECONOMIC_DATA: VilleEconomicData = {
   grandsGroupesImplantes: [
     {
       nom: "Cémoi (Groupe Cémoi) — siège social Perpignan, chocolaterie Torremilla 2008",
-      secteur: "Agroalimentaire / chocolat (n°1 français)",
+      secteur: "Agroalimentaire / chocolat",
       typeImplantation: "siege_social",
       source: "https://www.cemoi.fr/",
       verifiedOn: "2026-05-18",
@@ -571,7 +571,7 @@ export const PERPIGNAN_ECONOMIC_DATA: VilleEconomicData = {
     {
       theme: "capitale_chocolat_france",
       description:
-        "Cémoi, n°1 français du chocolat (CA 750 M€, 3200 employés), a son siège à Perpignan depuis 1940 (origines 1814 à Arles-sur-Tech). Chocolaterie industrielle Torremilla 2008. Racheté en 2021 par Sweet Products (Belgique) mais siège opérationnel maintenu.",
+        "Cémoi, chocolatier (3200 employés), a son siège à Perpignan depuis 1940 (origines 1814 à Arles-sur-Tech). Chocolaterie industrielle Torremilla 2008. Racheté en 2021 par Sweet Products (Belgique) mais siège opérationnel maintenu.",
       source: "https://fr.wikipedia.org/wiki/Groupe_C%C3%A9moi",
       verifiedOn: "2026-05-18",
     },

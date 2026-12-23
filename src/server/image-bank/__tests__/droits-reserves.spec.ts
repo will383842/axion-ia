@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { proprietesLicence } from "../services/image-seo.service";
+import { xmpBanque } from "../xmp-banque";
+import {
+  champsLicenceImport,
+  estPhotoFondateur,
+  estSousDroitsReserves,
+  LICENCE_TOUS_DROITS_RESERVES,
+  mentionDroitsReserves,
+  photosEnDouble,
+} from "../droits-reserves";
+
+const ORG = "https://axion-ia.com/#organization";
+const BASE = {
+  id: "i1",
+  copyrightHolder: "Axion IA SAS",
+  licenseType: LICENCE_TOUS_DROITS_RESERVES,
+  licenseUrl: null,
+  publishedAt: new Date("2026-12-05T10:00:00Z"),
+  updatedAt: null,
+  createdAt: new Date("2026-12-05T10:00:00Z"),
+  slug: "williams-jullin-portrait-officiel",
+  module: "un-a-un",
+};
+const PAGE = "https://axion-ia.com/fr/galerie/williams-jullin-portrait-officiel";
+
+describe("droits réservés : reconnaissance", () => {
+  it("ne confond pas CC BY et tous droits réservés", () => {
+    expect(estSousDroitsReserves({ licenseType: "cc-by-4.0" })).toBe(false);
+    expect(estSousDroitsReserves({ licenseType: null })).toBe(false);
+    expect(estSousDroitsReserves({ licenseType: LICENCE_TOUS_DROITS_RESERVES })).toBe(true);
+  });
+  it("photo du fondateur : licence réservée ET slug préfixé", () => {
+    expect(estPhotoFondateur(BASE)).toBe(true);
+    expect(estPhotoFondateur({ ...BASE, slug: "autre", slugCanonique: "williams-jullin-x" })).toBe(
+      true,
+    );
+    expect(estPhotoFondateur({ ...BASE, licenseType: "cc-by-4.0" })).toBe(false);
+    // les 7 images historiques gardent leur régime
+    expect(estPhotoFondateur({ ...BASE, slug: "axion-ia-williams-jullin-reunion-dirigeant" })).toBe(
+      false,
+    );
+  });
+  it("mention FR et EN", () => {
+    expect(mentionDroitsReserves("Axion IA SAS", 2026, "fr")).toBe(
+      "© 2026 Axion IA SAS — Tous droits réservés.",
+    );
+    expect(mentionDroitsReserves("Axion IA SAS", 2026, "en")).toContain("All rights reserved");
+  });
+  it("champs d'import : défaut inchangé, réservé sans URL de licence", () => {
+    expect(champsLicenceImport({})).toEqual({});
+    const r = champsLicenceImport({
+      licenseType: LICENCE_TOUS_DROITS_RESERVES,
+      copyrightHolder: "Axion IA SAS",
+      photographerName: "Williams Jullin",
+    });
+    expect(r.licenseType).toBe("all-rights-reserved");
+    expect(r).not.toHaveProperty("licenseUrl");
+    expect(champsLicenceImport({ licenseType: "n-importe-quoi" })).toEqual({});
+  });
+});
+
+describe("JSON-LD : photo du fondateur sous droits réservés", () => {
+  const p = proprietesLicence({ image: BASE, locale: "fr", pageUrl: PAGE, organizationId: ORG });
+  it("créateur = Person du fondateur (même @id que le graphe)", () => {
+    expect(p["creator"]).toMatchObject({ "@type": "Person", "@id": FOUNDER_PERSON_ID });
+  });
+  it("aucune licence libre, aucune page d'acquisition, mais un crédit", () => {
+    expect(p).not.toHaveProperty("license");
+    expect(p).not.toHaveProperty("acquireLicensePage");
+    expect(p["creditText"]).toBe("Axion IA SAS");
+    expect(p["copyrightNotice"]).toBe("© 2026 Axion IA SAS — Tous droits réservés.");
+    expect(JSON.stringify(p)).not.toMatch(/CC BY|creativecommons/i);
+  });
+  it("EN : mention anglaise", () => {
+    const en = proprietesLicence({ image: BASE, locale: "en", pageUrl: PAGE, organizationId: ORG });
+    expect(en["copyrightNotice"]).toContain("All rights reserved");
+  });
+  it("régression : une image CC BY reste CC BY, créateur Organization", () => {
+    const cc = proprietesLicence({
+      image: { ...BASE, licenseType: "cc-by-4.0", licenseUrl: null, slug: "axion-ia-x" },
+      locale: "fr",
+      pageUrl: PAGE,
+      organizationId: ORG,
+    });
+    expect(cc["creator"]).toMatchObject({ "@type": "Organization" });
+    expect(cc["license"]).toBe("https://creativecommons.org/licenses/by/4.0/");
+    expect(cc["acquireLicensePage"]).toBe(PAGE);
+  });
+  it("le slug de traduction ne fait pas perdre le créateur", () => {
+    const tr = proprietesLicence({
+      image: { ...BASE, slug: "williams-jullin-portrait-en", slugCanonique: "williams-jullin-x" },
+      locale: "en",
+      pageUrl: PAGE,
+      organizationId: ORG,
+    });
+    expect(tr["creator"]).toMatchObject({ "@type": "Person" });
+  });
+});
+
+describe("XMP : droits réservés", () => {
+  const xmp = xmpBanque({
+    creditText: "Axion IA SAS",
+    copyrightNotice: mentionDroitsReserves("Axion IA SAS", 2026, "fr"),
+    droitsReserves: true,
+    ficheUrl: PAGE,
+    createur: "Williams Jullin",
+  });
+  it("ni URL de licence libre, mais copyright, crédit, créateur et statut protégé", () => {
+    expect(xmp).not.toContain("WebStatement");
+    expect(xmp).not.toContain("creativecommons");
+    expect(xmp).toContain("Tous droits réservés");
+    expect(xmp).toContain("<xmpRights:Marked>True</xmpRights:Marked>");
+    expect(xmp).toContain("Williams Jullin");
+  });
+});
+
+describe("règle « jamais deux fois la même photo »", () => {
+  it("repère un doublon", () => {
+    expect(photosEnDouble(["a", "b", "a", "a"])).toEqual(["a"]);
+    expect(photosEnDouble(["a", "b"])).toEqual([]);
+  });
+});

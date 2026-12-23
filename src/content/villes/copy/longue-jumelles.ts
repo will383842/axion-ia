@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGUE_JUMELLES_COPY: VilleCopy = {
   pitchFr:
-    "Longué-Jumelles (49), bourg-centre du Baugeois en Val de Loire, compte plus de 6 500 habitants dans un territoire agricole et commerçant. Axion-IA opère pour toutes les structures économiques de la commune : agriculture, artisanat, commerces de bourg, PME agroalimentaires et services.",
+    "Longué-Jumelles (49), bourg-centre du Baugeois en Val de Loire, compte plus de 6 500 habitants dans un territoire agricole et commerçant. Axion-IA.com opère pour toutes les structures économiques de la commune : agriculture, artisanat, commerces de bourg, PME agroalimentaires et services.",
   pitchEn:
-    "Longué-Jumelles (49), bourg-centre du Baugeois en Val de Loire, compte plus de 6 500 habitants dans un territoire agricole et commerçant. Axion-IA opère pour toutes les structures économiques de la commune : agriculture, artisanat, commerces de bourg, PME agroalimentaires et services.",
+    "Longué-Jumelles (49), bourg-centre du Baugeois en Val de Loire, compte plus de 6 500 habitants dans un territoire agricole et commerçant. Axion-IA.com opère pour toutes les structures économiques de la commune : agriculture, artisanat, commerces de bourg, PME agroalimentaires et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Longué-Jumelles (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Longué-Jumelles (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Longué-Jumelles (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Longué-Jumelles (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   seoHook: "TPE & PME Maine-et-Loire",
   ecosystemFr:
     "Longué-Jumelles est un bourg commercial et agricole du Baugeois, en position de carrefour entre Angers, Saumur et La Flèche. Agriculture céréalière, cultures spécialisées (champignonnières, semences), PME agroalimentaires, artisanat et commerces de centre-bourg. Champignonnières troglodytiques emblématiques.",
@@ -30,8 +30,8 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Longué-Jumelles : formations pour équipes agricoles, agroalimentaires et commerciales. Ateliers pratiques adaptés au contexte Baugeois.",
@@ -48,8 +48,8 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longué-Jumelles et dans le Baugeois ?",
-      a: "Oui, Axion-IA intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Longué-Jumelles et dans le Baugeois ?",
+      a: "Oui, Axion-IA.com intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Longué-Jumelles  : quel budget prévoir ?",
@@ -61,11 +61,11 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Longué-Jumelles ?",
-      a: "Axion-IA accompagne tous types d'activités à Longué-Jumelles : agriculture, champignonnières, commerce de bourg, artisanat BTP et agroalimentaire. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Longué-Jumelles : agriculture, champignonnières, commerce de bourg, artisanat BTP et agroalimentaire. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission dans le Baugeois ?",
-      a: "Nos consultants seniors se déplacent dans vos locaux à Longué-Jumelles. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
+      a: "Nos spécialistes se déplacent dans vos locaux à Longué-Jumelles. Diagnostic initial, ateliers pratiques, livraison d'outils IA configurés.",
     },
   ],
 };

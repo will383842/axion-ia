@@ -29,13 +29,14 @@
 // Comme le reste de `src/server/calendly/`, tout est INERTE sans
 // `CALENDLY_API_TOKEN` : aucune requête n'est émise.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/mode-envoi";
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { CALENDLY_API_BASE, isCalendlyApiConfigured } from "./api";
 import { enrichCalendlyEvent } from "./enrich";
+import { dateDeReservation, reservationBloquee } from "@/server/calendly/emails-bloques";
 import { canalDuRendezVous, COULEUR_GOOGLE_CANAL } from "@/server/calendly/canal";
 import { colorerReservationCalendly } from "@/server/google-calendar/events";
 import {
@@ -331,7 +332,7 @@ export async function discoverNewCalendlyEvents(
     try {
       known = await prisma.calendlyEvent.findFirst({ where: { eventUri }, select: { id: true } });
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
       return { ok: false, scanned: collection.length, created, reason: "db_read_failed" };
     }
     if (known) continue;
@@ -376,6 +377,7 @@ export async function discoverNewCalendlyEvents(
       ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
       ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
       ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
+      ...(utm.utmTerm ? { utmTerm: utm.utmTerm } : {}),
       rawPayload: ev as never,
     };
 
@@ -398,7 +400,7 @@ export async function discoverNewCalendlyEvents(
       // et notre écriture. C'est exactement le doublon que la contrainte UNIQUE
       // est là pour empêcher — pas une erreur.
       if ((e as { code?: unknown })?.code === "P2002") continue;
-      Sentry.captureException(e);
+      capturerException(e);
       return { ok: false, scanned: collection.length, created, reason: "db_write_failed" };
     }
 
@@ -407,6 +409,22 @@ export async function discoverNewCalendlyEvents(
     // Remplit nom / email / téléphone / lien d'annulation. Best-effort : une
     // ligne non enrichie reste une ligne visible, ce qui est déjà l'essentiel.
     const enriched = await enrichCalendlyEvent(row.id, options);
+
+    // Adresse interdite : la réservation est bloquée (annulée ou à réessayer ; alerte d'annulation
+    // éventuelle déjà émise). Ni CRM « booked », ni alerte « nouvelle réservation ».
+    if (enriched.ok && enriched.bloque) continue;
+    // Enrichissement en échec : on se fie à l'adresse capturée pour ne rien émettre ;
+    // l'annulation viendra du rafraîchissement (adresse confirmée par l'API).
+    if (!enriched.ok) {
+      const capturee = str(firstInvitee?.["email"], 320);
+      if (
+        await reservationBloquee({
+          email: capturee,
+          reserveLe: dateDeReservation(firstInvitee?.["created_at"], new Date()),
+        })
+      )
+        continue;
+    }
 
     let inviteeName: string | null = null;
     let inviteeEmail: string | null = null;
@@ -499,7 +517,7 @@ export async function discoverNewCalendlyEvents(
         "calendly-discover",
       );
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
 
     // Couleur du format dans l'agenda Google — best-effort, jamais bloquant.
@@ -511,7 +529,7 @@ export async function discoverNewCalendlyEvents(
       try {
         await colorerReservationCalendly(start, COULEUR_GOOGLE_CANAL[format]);
       } catch (e) {
-        Sentry.captureException(e);
+        capturerException(e);
       }
     }
   }

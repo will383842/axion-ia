@@ -38,12 +38,12 @@ const COPY = {
       dernier ? "Votre candidature d'apporteur : dernier rappel" : "Votre candidature vous attend",
     preview: "Trois minutes, sans CV — et nous préparons notre échange à partir de vos réponses.",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
-    j2: "Il y a deux jours, vous nous avez laissé vos coordonnées pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA. Votre candidature, elle, n'est pas encore arrivée — et c'est elle qui nous permet de préparer notre échange autour de votre situation plutôt que de partir de zéro.",
+    j2: "Il y a deux jours, vous nous avez laissé vos coordonnées pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com. Votre candidature, elle, n'est pas encore arrivée — et c'est elle qui nous permet de préparer notre échange autour de votre situation plutôt que de partir de zéro.",
     j7: "Une semaine déjà depuis votre premier message. Nous ne relançons pas dix fois : c'est le dernier rappel. Si le moment n'est pas le bon, aucun souci — votre premier contact reste enregistré et vous pourrez reprendre quand vous le souhaitez.",
     dossier:
       "La candidature prend trois minutes, sans CV et sans lettre de motivation. Vos coordonnées sont déjà remplies.",
     j2Vsl:
-      "Il y a deux jours, vous avez commencé votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA. Il vous manque une étape : votre numéro de téléphone et une question. Vos informations sont déjà enregistrées, il suffit de reprendre là où vous vous êtes arrêté.",
+      "Il y a deux jours, vous avez commencé votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com. Il vous manque une étape : votre numéro de téléphone et une question. Vos informations sont déjà enregistrées, il suffit de reprendre là où vous vous êtes arrêté.",
     j7Vsl:
       "Une semaine déjà depuis le début de votre demande. Nous ne relançons pas dix fois : c'est le dernier rappel. Si le moment n'est pas le bon, aucun souci — vos informations restent enregistrées et vous pourrez reprendre quand vous le souhaitez.",
     ctaVsl: "Terminer ma demande",
@@ -64,12 +64,12 @@ const COPY = {
       dernier ? "Your introducer application: last reminder" : "Your application is waiting",
     preview: "Three minutes, no resume — and we prepare our call from your answers.",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
-    j2: "Two days ago you left us your details to join Axion-IA's network of business introducers. Your file has not arrived yet — and it is what lets us prepare our conversation around your situation instead of starting from scratch.",
+    j2: "Two days ago you left us your details to join Axion-IA.com's network of business introducers. Your file has not arrived yet — and it is what lets us prepare our conversation around your situation instead of starting from scratch.",
     j7: "A week since your first message already. We do not chase ten times: this is the last reminder. If now is not the right time, no problem — your first contact stays on record and you can pick it up whenever you like.",
     dossier:
       "The file takes three minutes, no resume, no cover letter. Your details are already filled in.",
     j2Vsl:
-      "Two days ago you started your request to join Axion-IA's network of business introducers. One step is missing: your phone number and one question. Your details are already saved, just pick up where you left off.",
+      "Two days ago you started your request to join Axion-IA.com's network of business introducers. One step is missing: your phone number and one question. Your details are already saved, just pick up where you left off.",
     j7Vsl:
       "A week since you started your request. We do not chase ten times: this is the last reminder. If now is not the right time, no problem — your details stay on record and you can pick it up whenever you like.",
     ctaVsl: "Finish my request",

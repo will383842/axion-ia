@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/videos/theme/${t.def.slug}`,
-    title: `Vidéos ${t.def.libelle}`,
+    title: t.def.titreSeo ?? `Vidéos ${t.def.libelle}`,
     description: t.def.description,
     alternates: { fr: `/videos/theme/${t.def.slug}`, en: `/videos/theme/${t.def.slug}` },
   });
@@ -69,7 +69,7 @@ export default async function PageTheme({ params }: Props) {
         data={buildListeVideosJsonLd({
           siteUrl: SITE_URL,
           chemin: `/fr/videos/theme/${t.def.slug}`,
-          titre: `Vidéos ${t.def.libelle}`,
+          titre: t.def.titreSeo ?? `Vidéos ${t.def.libelle}`,
           description: t.def.description,
           videos: t.videos,
           fil: [
@@ -82,7 +82,7 @@ export default async function PageTheme({ params }: Props) {
         <FilAriane
           etapes={[{ libelle: "Vidéos", href: "/fr/videos" }, { libelle: t.def.libelle }]}
         />
-        <EnteteListe titre={`Vidéos ${t.def.libelle}`} intro={t.def.intro} />
+        <EnteteListe titre={t.def.titreSeo ?? `Vidéos ${t.def.libelle}`} intro={t.def.intro} />
         <GrilleVideos videos={t.videos} />
         <ListesProches pages={listesProches({ type: "theme", slug: t.def.slug }, t.toutes)} />
         <PagesLiees pages={t.def.pagesLiees} />

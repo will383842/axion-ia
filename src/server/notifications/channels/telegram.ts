@@ -208,6 +208,8 @@ export interface TelegramChannelOptions {
    * message et l'aperçu orange n'apporte rien. Les autres salons gardent l'aperçu.
    */
   sansApercuLien?: boolean;
+  /** Boutons-liens sous le message (une rangée). Jamais de donnée personnelle dans l'adresse. */
+  boutons?: ReadonlyArray<{ texte: string; url: string }>;
 }
 
 /** Délai maximal accepté sur un 429 avant l'unique nouvel essai. */
@@ -302,6 +304,13 @@ export async function sendTelegramRaw(opts: TelegramChannelOptions): Promise<boo
       : { text: preparerPourTelegram(opts.text), parse_mode: "MarkdownV2" }),
     disable_notification: opts.silent ?? false,
     ...(opts.sansApercuLien ? { link_preview_options: { is_disabled: true } } : {}),
+    ...(opts.boutons?.length
+      ? {
+          reply_markup: {
+            inline_keyboard: [opts.boutons.map((b) => ({ text: b.texte, url: b.url }))],
+          },
+        }
+      : {}),
   });
   try {
     let cible = chatId;

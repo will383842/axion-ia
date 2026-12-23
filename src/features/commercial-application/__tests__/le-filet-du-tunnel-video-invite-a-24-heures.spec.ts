@@ -1,7 +1,7 @@
 /**
  * Le FILET du tunnel vidéo (lot 4, 2026-10-05) : l'invitation automatique
  * devient un filet de sécurité à +24 h après l'étape 2, SANS toucher à la voie
- * « dossier complet » à +15 minutes (décision du 29/09, inchangée).
+ * « dossier complet » à +24 h (était +15 minutes jusqu’au 04/12/2026).
  *
  * Ce que ces cas verrouillent :
  *   1. seconde clause d'éligibilité : `details.vsl.etapeAtteinte >= 2`, 24 h
@@ -10,7 +10,7 @@
  *      n'importe quelle ligne de la personne, ou connue par l'adresse de l'invité
  *      pour un échange apporteur, écarte l'invitation (B2 ne part JAMAIS si une
  *      réservation existe, R4) ;
- *   3. la voie du dossier complet garde son délai de 15 minutes et ses règles ;
+ *   3. la voie du dossier complet garde ses règles (délai porté à 24 h le 04/12/2026) ;
  *   4. un lead à l'étape 1 seulement n'est jamais invité.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -155,7 +155,7 @@ describe("ficheEligibleFiletVsl — la seconde clause", () => {
   it("la voie du dossier complet ne change pas : `ficheEligible` ne voit toujours pas un lead vidéo", () => {
     expect(ficheEligible(DOSSIER_COMPLET)).toBe(true);
     expect(ficheEligible(leadVsl())).toBe(false);
-    expect(DELAI_INVITATION_AUTO_MS).toBe(15 * 60_000);
+    expect(DELAI_INVITATION_AUTO_MS).toBe(24 * 3600_000); // 4/12/2026 : était 15 minutes
   });
 });
 

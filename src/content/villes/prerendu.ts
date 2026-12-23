@@ -41,7 +41,11 @@ import { VILLES, type Ville } from "./index";
  */
 export const SEUIL_PRERENDU_HUB_VILLE = 100_000;
 
-/** Les villes que `generateStaticParams` pré-rend au build. */
+/**
+ * Les villes que `generateStaticParams` pré-rend au build : uniquement les hubs
+ * /implantations. Les pages par-ville (5 services) ne sont plus prérendues : elles
+ * lisent l'interrupteur de la porte de qualité à l'exécution.
+ */
 export function villesPrerenduesAuBuild(): readonly Ville[] {
   return VILLES.filter((v) => v.population >= SEUIL_PRERENDU_HUB_VILLE);
 }

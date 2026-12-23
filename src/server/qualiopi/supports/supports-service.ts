@@ -22,6 +22,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { diagnosticClesAnthropic } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import { readContenuDetaille } from "@/server/qualiopi/engine/content-schema";
 import { construireSupport, titreSupport } from "./support-builder";
 import { renderSupportToStored, type SupportStoreResult } from "./render-support";
@@ -153,7 +154,8 @@ async function enrichirContenuIA(
 ): Promise<SupportContenu> {
   // Court-circuit explicite stub
   if (isStub()) return contenu;
-  if (!process.env["ANTHROPIC_API_KEY"]) return contenu;
+  // Les 3 clés comptent (le fournisseur applique la rotation 1→2→3).
+  if (diagnosticClesAnthropic() !== "ok") return contenu;
 
   try {
     // Import dynamique pour éviter l'initialisation du provider au build

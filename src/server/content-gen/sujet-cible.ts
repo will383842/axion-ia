@@ -2,9 +2,13 @@
  * Filtre de sujets hors cible — avant génération d'un article de blog.
  *
  * Audit blog/RAG du 24/10/2026 : des articles sortaient sur des sujets qui ne
- * visent pas la cible d'Axion-IA (dirigeant de TPE/PME qui entend parler d'IA
- * sans savoir par où commencer) : ETI et grands groupes, luxe, « devenir
- * formateur », sujets sans rapport avec l'IA.
+ * visent pas la cible d'Axion-IA (décideur d'une organisation, de la TPE à
+ * l'administration, qui entend parler d'IA sans savoir par où commencer) : luxe,
+ * « devenir formateur », sujets sans rapport avec l'IA.
+ *
+ * Public visé : TPE et PME, associations, collectivités, administrations. Un
+ * mot-clé qui vise explicitement une autre taille d'entreprise (`hors_public`)
+ * n'est pas retenu pour un NOUVEAU sujet, sauf s'il cite aussi le public visé.
  *
  * Module PUR (aucun import, aucune base, aucun réseau) : il ne fait que rendre un
  * verdict sur un mot-clé. Il n'écrit, ne supprime et ne déplace rien ; c'est
@@ -15,7 +19,7 @@
  */
 
 export type RaisonSujetEcarte =
-  "eti_hors_cible" | "grand_groupe" | "luxe" | "devenir_formateur" | "grenoble" | "sans_lien_ia";
+  "luxe" | "devenir_formateur" | "grenoble" | "hors_public" | "sans_lien_ia";
 
 export type VerdictSujet =
   { readonly accepte: true } | { readonly accepte: false; readonly raison: RaisonSujetEcarte };
@@ -40,18 +44,6 @@ function mots(alternatives: string): RegExp {
   return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9])`);
 }
 
-// Le sujet vise bien une petite structure : un mot « ETI » à côté ne le rend pas
-// hors cible (« formation IA pour TPE, PME et ETI » reste un sujet TPE/PME).
-const VISE_PETITE_STRUCTURE = mots(
-  "tpe|pme|tpe pme|petites? entreprises?|tres petites? entreprises?|artisans?|commercants?|independants?|freelances?|auto entrepreneurs?|dirigeants? de (?:tpe|pme|petite entreprise)",
-);
-
-const ETI = mots("eti|etis|entreprises? de taille intermediaire");
-
-const GRAND_GROUPE = mots(
-  "grands? groupes?|grands? comptes?|grandes? entreprises?|grandes? organisations?|cac 40|cac40|sbf 120|fortune 500|multinationales?|groupes? internationaux|comex de grands? groupes?",
-);
-
 const LUXE = mots("luxe|haute couture|joaillerie|haute joaillerie|yachts?|jets? prives?");
 
 const DEVENIR_FORMATEUR = mots(
@@ -62,6 +54,18 @@ const DEVENIR_FORMATEUR = mots(
 );
 
 const GRENOBLE = mots("grenoble");
+
+/** Mention explicite d'une taille d'entreprise autre que celle du public visé. */
+const AUTRE_TAILLE = mots(
+  "eti|entreprises? de taille intermediaire|grands? groupes?|grandes? entreprises?|grands? comptes?(?! rendus?)|cac ?40|comex",
+);
+
+/** Mention du public visé : elle l'emporte sur `AUTRE_TAILLE`. */
+const PUBLIC_VISE = mots(
+  "tpe|pme|artisans?|commercants?|independants?|associations?|federations?|collectivites?|mairies?|administrations?|" +
+    "petites? (?:(?:et |ou )?(?:moyennes?|grandes?) )*entreprises?|micro ?entreprises?|auto ?entrepreneurs?|" +
+    "professions? liberales?|hopita(?:l|ux)|secteur public|organismes? publics?",
+);
 
 /**
  * Lien avec l'IA ou l'automatisation. Volontairement large : le vivier contient
@@ -89,10 +93,10 @@ export function evaluerSujetCible(mot: string): VerdictSujet {
   if (GRENOBLE.test(t)) return { accepte: false, raison: "grenoble" };
   if (DEVENIR_FORMATEUR.test(t)) return { accepte: false, raison: "devenir_formateur" };
   if (LUXE.test(t)) return { accepte: false, raison: "luxe" };
-
-  const vise = VISE_PETITE_STRUCTURE.test(t);
-  if (!vise && GRAND_GROUPE.test(t)) return { accepte: false, raison: "grand_groupe" };
-  if (!vise && ETI.test(t)) return { accepte: false, raison: "eti_hors_cible" };
+  // Avant `sans_lien_ia` : le plan 365 n'ignore que cette dernière raison.
+  if (AUTRE_TAILLE.test(t) && !PUBLIC_VISE.test(t)) {
+    return { accepte: false, raison: "hors_public" };
+  }
 
   if (!LIEN_IA.test(t)) return { accepte: false, raison: "sans_lien_ia" };
   return { accepte: true };

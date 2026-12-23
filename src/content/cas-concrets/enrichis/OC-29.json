@@ -1,0 +1,110 @@
+{
+  "id": "OC-29",
+  "requete_principale": "publier un chantier terminé",
+  "titre_question": "Artisan : publier un chantier terminé avec l'IA ?",
+  "meta_description": "Publier un chantier terminé avec l'IA : deux photos de l'ouvrage et une phrase donnent des textes pour le site et les réseaux. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider un artisan à publier un chantier terminé : deux photos de l'ouvrage fini et une phrase dictée donnent des textes prêts à relire. Axion-IA.com met en place cette préparation ; l'artisan voit avec le client, puis relit et publie lui-même chaque texte.",
+  "definition": "Publier un chantier terminé consiste à montrer l'ouvrage fini et à décrire les travaux faits, pour que de futurs clients comprennent ce que l'artisan sait réaliser.",
+  "intertitres": {
+    "gain": "Montrer l'ouvrage avant de passer au suivant",
+    "demonstration": "Une phrase, trois textes à relire",
+    "situation": "Huit cents photos dans le téléphone",
+    "moyen": "Des deux photos aux trois textes",
+    "conditions": "Les photos qui ne disent rien",
+    "validation": "Qui met le texte en ligne ?",
+    "questions": "Vos questions sur les publications de chantier"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rédige à partir des photos et de la phrase un texte par support, et signale les détails à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Deux photos : la douche carrelée et le meuble vasque, sans personne ni adresse.",
+      "Phrase dictée par le carreleur : « Salle de bains refaite à Vienne, douche de plain-pied, carrelage gris clair. »",
+      "Supports choisis : site, réseau social, fiche à joindre à un devis."
+    ],
+    "traitement": [
+      "Seuls les faits dictés et visibles sont repris.",
+      "Ni nom, ni adresse, ni façade dans les textes.",
+      "Chaque texte attend la relecture de l'artisan."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : textes préparés pour une salle de bains",
+      "colonnes": ["Support", "Texte proposé", "État"],
+      "lignes": [
+        ["Site", "Douche de plain-pied et carrelage gris clair à Vienne", "À relire"],
+        ["Réseau social", "Salle de bains refaite à Vienne, en gris clair", "À relire"],
+        ["Fiche devis", "Exemple de douche de plain-pied carrelée", "À relire"]
+      ]
+    },
+    "lecture": "Aucun texte n'est en ligne à ce stade. Le carreleur voit avec le client, corrige les formulations s'il le souhaite, puis publie lui-même chaque support."
+  },
+  "prerequis": [
+    "Deux photos nettes de l'ouvrage fini, prises avant de partir.",
+    "Une phrase sur les travaux faits, la ville et les matériaux.",
+    "Un site ou une page sur un réseau que vous tenez."
+  ],
+  "limites": [
+    "Une photo sombre ou encombrée d'outils dessert le travail, même accompagnée d'un texte soigné.",
+    "Un détail non dicté, comme un matériau précis, peut être décrit de travers : relisez chaque mot.",
+    "Publier ne suffit pas à faire venir des demandes si personne ne consulte vos pages."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment photographier la fin d'un chantier en quelques instants ?",
+      "reponse": "La fin d'un chantier se photographie avec l'ouvrage rangé, la lumière allumée et le téléphone tenu droit. Prenez une vue d'ensemble et un détail soigné. Cadrez sur l'ouvrage seul, à l'écart des plaques, numéros et façades, et jetez un œil aux miroirs et aux fenêtres avant d'envoyer."
+    },
+    {
+      "question": "Le texte préparé reprend-il mes mots de métier ?",
+      "reponse": "Le texte préparé reprend les termes que vous dictez, comme « plain-pied » ou « pose droite ». Il les place dans des phrases lisibles par un particulier. Si une formulation sonne creux ou trop vendeuse, corrigez-la : vos prochains textes peuvent suivre le même ton."
+    },
+    {
+      "question": "Comment aborder la publication avec mon client ?",
+      "reponse": "La publication s'aborde simplement avec le client, au moment de la visite de fin : montrez les photos et dites où elles paraîtraient. Vous pouvez aussi lui lire le texte. Ne publiez rien tant que votre client n'a pas dit oui, de préférence par écrit."
+    },
+    {
+      "question": "Que faire si je reste toute la journée sur un autre chantier ?",
+      "reponse": "Les textes attendent votre relecture et ne partent pas seuls. Vous les ouvrez le soir ou en fin de semaine, corrigez ce qui le mérite et publiez vous-même. Gardez une courte file d'attente, pour éviter que plusieurs chantiers ne s'entassent sans être montrés."
+    },
+    {
+      "question": "Les mêmes photos peuvent-elles servir à un devis ?",
+      "reponse": "Les mêmes photos et la même phrase peuvent donner une courte fiche à joindre à un devis pour des travaux proches. Elle montre une photo de l'ouvrage et décrit ce qui a été fait, sans nom ni adresse. Choisissez un exemple qui ressemble vraiment à la demande reçue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois textes fictifs à relire ; celui destiné au site est mis en couleur.",
+    "legende": "Données fictives : trois textes attendent la relecture de l'artisan.",
+    "lignes": [
+      ["Site", "À relire"],
+      ["Réseau", "À relire"],
+      ["Fiche devis", "À relire"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Deux photos de l'ouvrage fini et une phrase donnent vos textes",
+    "resume_court": "Deux photos de l'ouvrage et une phrase dictée donnent des textes pour le site et les réseaux, que vous relisez et publiez.",
+    "ce_que_ca_change": "Vos chantiers finis deviennent visibles au lieu de dormir dans le téléphone, et un voisin ou un futur client peut découvrir ce que vous faites.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "La salle de bains est superbe et le carreleur prend une photo. Elle rejoint huit cents autres dans le téléphone. Le mois suivant, un voisin fait refaire la sienne par quelqu'un d'autre : il ignorait que le carreleur en faisait.",
+    "moyen": "En fin de chantier, vous envoyez deux photos de l'ouvrage et dictez une phrase. Un texte est préparé pour chaque support, avec la ville et le type de travaux, sans nom ni adresse du client.",
+    "etapes": [
+      "Vous photographiez l'ouvrage terminé, sans personne",
+      "Vous dictez une phrase sur les travaux",
+      "Les textes sont préparés par support",
+      "Vous voyez avec le client, puis publiez"
+    ],
+    "validation_humaine": "L'artisan voit avec le client avant de publier, puis relit et publie lui-même chaque texte.",
+    "formation_associee": "Vous apprenez à photographier un ouvrage fini et à relire un texte préparé.",
+    "secteurs": ["artisan du bâtiment", "paysagiste", "décorateur", "pâtissier", "garage"]
+  },
+  "a_verifier_droit": null
+}

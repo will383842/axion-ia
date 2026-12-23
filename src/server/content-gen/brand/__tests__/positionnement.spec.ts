@@ -59,25 +59,33 @@ describe("bloc de positionnement", () => {
     }
   });
 
-  it("donne le message principal, l'offre phare et le Diagnostic IA gratuit de 45 minutes", () => {
-    expect(BLOC_POSITIONNEMENT).toContain(
-      "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
-    );
+  it("donne le message principal, l'offre phare et le Diagnostic IA gratuit sans durée", () => {
+    expect(BLOC_POSITIONNEMENT).toContain("on chiffre, on forme, on met en place");
+    expect(BLOC_POSITIONNEMENT).not.toMatch(/partenaire IA de bout en bout des PME :/);
     expect(BLOC_POSITIONNEMENT).toContain("La Journée IA");
-    expect(BLOC_POSITIONNEMENT).toContain("Diagnostic IA gratuit de 45 minutes, sans engagement");
+    expect(BLOC_POSITIONNEMENT).toContain(
+      "un échange, en visio ou par téléphone, gratuit, sans engagement",
+    );
+    expect(BLOC_POSITIONNEMENT).not.toMatch(/45\s*min/i);
   });
 
-  it("cible les PME et autorise « TPE et PME » dans le texte", () => {
-    expect(BLOC_POSITIONNEMENT).toContain("TPE et PME");
-    expect(BLOC_POSITIONNEMENT_ACTUALITE).toContain("TPE et PME");
+  it("vise les TPE et les PME et les organisations du public, rien pour les ETI ni les grands groupes", () => {
+    for (const bloc of [BLOC_POSITIONNEMENT, BLOC_POSITIONNEMENT_ACTUALITE]) {
+      expect(bloc).toContain("les TPE et les PME de tous les métiers");
+      expect(bloc).toContain("collectivités et administrations");
+      expect(bloc).toContain("N'écris aucun texte pour les ETI ni pour les grands groupes");
+      expect(bloc).toContain("n'écris jamais qu'on ne s'en occupe pas");
+      expect(bloc).not.toContain("sans ordre de priorité");
+      expect(bloc).not.toMatch(/PME, ETI|ETI, grands groupes|d'ETI|assureur/);
+      expect(bloc).not.toContain("Ne présentez jamais les offres comme destinées");
+    }
+    expect(BLOC_POSITIONNEMENT).not.toMatch(/direction d'un grand groupe|DSI|DRH/);
   });
 
-  it("n'écrit ni prix en chiffres, ni 30 minutes, ni ETI, ni grandes entreprises dans l'offre", () => {
+  it("n'écrit ni prix en chiffres ni 30 minutes dans l'offre", () => {
     for (const bloc of [BLOC_POSITIONNEMENT, BLOC_POSITIONNEMENT_ACTUALITE]) {
       expect(bloc).not.toMatch(/\d\s*(?:€|euros?|EUR)/i);
       expect(bloc).not.toMatch(/30\s*(?:minutes|min)\b/i);
-      expect(bloc).not.toMatch(/\bETI\b/);
-      expect(bloc.toLowerCase()).not.toContain("grandes entreprises");
     }
   });
 

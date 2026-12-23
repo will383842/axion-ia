@@ -58,6 +58,7 @@ export type IssueRattachementEchange =
 export async function rattacherEchange(
   adaptateur: AdaptateurRattachement,
   ligne: LigneEchange,
+  options: { readonly essai?: boolean } = {},
 ): Promise<IssueRattachementEchange> {
   if (!adaptateur.estEchange(ligne)) {
     return { rattache: false, motif: "pas_un_echange_de_la_famille" };
@@ -82,6 +83,13 @@ export async function rattacherEchange(
     if (seule) cible = { id: seule, parNom: true };
   }
   if (!cible) return { rattache: false, motif: "aucune_fiche" };
+
+  // Mode essai : la décision est la même, l'écriture n'a pas lieu.
+  if (options.essai) {
+    return cible.parNom
+      ? { rattache: true, ficheId: cible.id, parNom: true }
+      : { rattache: true, ficheId: cible.id };
+  }
 
   const { count } = await prisma.calendlyEvent.updateMany({
     where: { id: ligne.id, linkedSubmissionId: null, linkedJobApplicationId: null },

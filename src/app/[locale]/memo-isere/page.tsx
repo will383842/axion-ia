@@ -29,6 +29,7 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { LandingViewTracker } from "@/components/lp/LandingViewTracker";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { DOSSIER_COMPLET_PATH } from "@/lib/commercial-application/lead-apporteur";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 import { faqApporteurs, webPageApporteurs } from "@/components/recrutement/landings/jsonld";
@@ -52,11 +53,11 @@ function textesMeta() {
   const p = chiffresApporteurs();
   return p.commissionPublique
     ? {
-        title: `Apporteur d'affaires Isère · ${p.commission} HT indicatifs · Axion-IA`,
+        title: `Apporteur d'affaires Isère · ${p.commission} HT · Axion-IA.com`,
         description: `Vu dans Le Mémo de l'Isère : présentez la Journée IA aux dirigeants que vous connaissez, nous faisons le reste. ${p.commission} HT indicatifs par journée payée.`,
       }
     : {
-        title: "Apporteur d'affaires IA en Isère · Journée IA · Axion-IA",
+        title: "Apporteur d'affaires IA en Isère · Journée IA · Axion-IA.com",
         description:
           "Vu dans Le Mémo de l'Isère : présentez la Journée IA aux dirigeants que vous connaissez, nous faisons le reste. Une commission sur chaque journée payée.",
       };
@@ -65,6 +66,11 @@ function textesMeta() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("memo-isere", locale)) {
+    const { metaMemoIsere2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("memo-isere", await metaMemoIsere2027());
+  }
   const { title, description } = textesMeta();
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
@@ -77,6 +83,12 @@ export default async function MemoIserePage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("memo-isere", locale)) {
+    const { CorpsMemoIsere2027 } = await import("./_v2027/Corps");
+    return <CorpsMemoIsere2027 />;
+  }
+
   // Aucune certification affirmée ici : lecture du drapeau pour le registre des surfaces.
   void isQualiopiCertificationObtenue();
 
@@ -88,7 +100,10 @@ export default async function MemoIserePage({ params }: Props) {
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">
       <Container className="border-border border-b py-3">
         <Breadcrumbs
-          items={[{ href: PATH, label: "Apporteurs d'affaires · Le Mémo de l'Isère" }]}
+          items={[
+            { href: "/devenir-commercial-ia", label: "Devenir apporteur d'affaires" },
+            { href: PATH, label: "Apporteurs d'affaires · Le Mémo de l'Isère" },
+          ]}
         />
       </Container>
 
@@ -103,7 +118,7 @@ export default async function MemoIserePage({ params }: Props) {
         data={webPageApporteurs({
           locale: locale as Locale,
           path: PATH,
-          name: "Apporteur d'affaires IA en Isère · Axion-IA",
+          name: "Apporteur d'affaires IA en Isère · Axion-IA.com",
           description,
           speakable: ["h1", ".h-sous"],
           ariane: true,

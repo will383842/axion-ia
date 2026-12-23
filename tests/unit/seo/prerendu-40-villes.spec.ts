@@ -1,11 +1,16 @@
 /**
- * D7 option C — au build, seules les villes de 100 000 habitants et plus sont
- * prérendues pour les 5 routes par-ville ; les autres passent en ISR.
+ * Pages par-ville (5 services) : AUCUNE n'est prérendue au build.
+ *
+ * Leur balise robots dépend de l'interrupteur VILLES_PORTE_QUALITE_ACTIVE, fourni à
+ * l'exécution seulement. Prérendues, elles gravaient `noindex` dans leur HTML (190 pages
+ * servies noindex alors que le plan du site les annonçait). `generateStaticParams`
+ * renvoie donc [] : elles sont fabriquées à la demande, avec le vrai état de l'interrupteur.
+ * Le seuil de 100 000 habitants ne sert plus qu'aux hubs /implantations.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SEUIL_PRERENDU_HUB_VILLE, villesPrerenduesAuBuild } from "@/content/villes/prerendu";
-import { getVille, isVilleIndexable } from "@/content/villes";
 import { buildStaticParams } from "@/components/sections/VilleServicePageTemplate";
 
 // Le gabarit importe des composants qui tirent next-intl / next ; seule
@@ -19,32 +24,30 @@ vi.mock("next-intl/server", () => ({
 vi.mock("next/navigation", () => ({ notFound: () => {}, redirect: () => {} }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-describe("buildStaticParams — prérendu des 40 grandes villes", () => {
+const SERVICES = ["audit", "formations", "implementation", "un-a-un", "sites-web-augmentes"];
+
+describe("buildStaticParams — pages par-ville fabriquées à la demande", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("renvoie au plus 40 villes, toutes >= 100 000 hab. et indexables", () => {
+  it("renvoie [] quel que soit l'environnement", () => {
+    expect(buildStaticParams()).toEqual([]);
     vi.stubEnv("BUILD_SSG_VILLES_INDEXABLE_ONLY", "true");
-    const params = buildStaticParams();
-    expect(SEUIL_PRERENDU_HUB_VILLE).toBe(100_000);
-    expect(params.length).toBeGreaterThan(0);
-    expect(params.length).toBeLessThanOrEqual(40);
-    for (const { ville } of params) {
-      const v = getVille(ville);
-      expect(v, ville).toBeDefined();
-      expect(v!.population).toBeGreaterThanOrEqual(100_000);
-      expect(isVilleIndexable(ville), ville).toBe(true);
-    }
-    // Liste complète : aucune grande ville indexable ne doit manquer.
-    expect(params.map((p) => p.ville).sort()).toEqual(
-      villesPrerenduesAuBuild()
-        .filter((v) => isVilleIndexable(v.slug))
-        .map((v) => v.slug)
-        .sort(),
-    );
+    expect(buildStaticParams()).toEqual([]);
+    vi.stubEnv("BUILD_SSG_VILLES_INDEXABLE_ONLY", "false");
+    expect(buildStaticParams()).toEqual([]);
   });
 
-  it("garde la branche non indexable (dev) : toutes les villes", () => {
-    vi.stubEnv("BUILD_SSG_VILLES_INDEXABLE_ONLY", "false");
-    expect(buildStaticParams().length).toBeGreaterThan(40);
-  });
+  it.each(SERVICES)(
+    "la route %s/par-ville garde ISR 24 h, dynamicParams et buildStaticParams",
+    (svc) => {
+      const src = readFileSync(
+        path.join(process.cwd(), "src", "app", "[locale]", svc, "par-ville", "[ville]", "page.tsx"),
+        "utf8",
+      );
+      expect(src).toMatch(/export const generateStaticParams = buildStaticParams;/);
+      expect(src).toMatch(/export const revalidate = 86400;/);
+      expect(src).toMatch(/export const dynamicParams = true;/);
+      expect(src).not.toMatch(/force-dynamic/);
+    },
+  );
 });

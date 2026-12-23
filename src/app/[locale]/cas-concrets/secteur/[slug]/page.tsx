@@ -42,11 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/cas-concrets/secteur/${slug}`,
     title:
-      locale === "fr" ? `Cas concrets ${label} · Axion-IA` : `${label} case studies · Axion-IA`,
+      locale === "fr"
+        ? `Cas concrets ${label} · Axion-IA.com`
+        : `${label} case studies · Axion-IA.com`,
     description:
       locale === "fr"
-        ? `Cas concrets Axion-IA dans le secteur ${label}. Résultats chiffrés et témoignages.`
-        : `Axion-IA case studies in the ${label} sector. Quantified results and testimonials.`,
+        ? `Cas concrets Axion-IA.com dans le secteur ${label}. Résultats chiffrés et témoignages.`
+        : `Axion-IA.com case studies in the ${label} sector. Quantified results and testimonials.`,
     alternates: {
       fr: `/cas-concrets/secteur/${slug}`,
       en: `/case-studies/industry/${slug}`,
@@ -70,7 +72,7 @@ export default async function CaseStudiesIndustryPage({ params }: Props) {
     path: `/cas-concrets/secteur/${slug}`,
     name: isFr ? `Cas concrets ${label}` : `${label} case studies`,
     inLanguage: locale,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: studies.map((s) => ({
       "@type": "Article",
       headline: s[loc].title,

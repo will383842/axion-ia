@@ -35,13 +35,14 @@ import { SOURCE_OPTIONS, STATUT_OPTIONS } from "./model";
  * v3 (2026-10-07, décision Will) : la case ne promet plus « 24 mois après la
  * clôture » — aucun dossier n'est plus supprimé automatiquement. Elle dit
  * « conservées pour garder la trace de nos échanges ».
+ * v4 (2026-12-23) : le nom est écrit en entier, « Axion-IA.com ».
  * Texte : `FORMULAIRE.consent` de `content/recrutement/tunnel-facebook.ts`.
  *
  * Cette version n'est JAMAIS envoyée au CRM (le premier contact n'y part pas,
  * cf. `features/commercial-application/lead-actions.ts`) : la changer ne peut
  * donc pas déclencher le refus 422 que le CRM oppose à une version inconnue.
  */
-export const LEAD_APPORTEUR_CONSENT_VERSION = "lead-apporteur-facebook-v3-2026-10-07";
+export const LEAD_APPORTEUR_CONSENT_VERSION = "lead-apporteur-facebook-v4-2026-12-23";
 
 /** Étape portée par `Submission.details.etape` — distingue le premier contact
  *  du dossier complet dans la même file console. */
@@ -98,6 +99,9 @@ export function sourceDepuisUtm(utmSource: string | undefined | null): string {
 export const TUNNEL_FACEBOOK_PATH = "/apporteur-affaires";
 export const TUNNEL_FACEBOOK_MERCI_PATH = "/apporteur-affaires/merci";
 
+/** Réservation de la visio apporteur — la suite d'un premier contact depuis L5 (PR 2744). */
+export const RESERVATION_VISIO_APPORTEUR_PATH = "/appel/apporteur";
+
 /** Cible du dossier complet — le wizard existant, pré-rempli par le brouillon. */
 export const DOSSIER_COMPLET_PATH = "/devenir-commercial-ia/candidature";
 
@@ -113,21 +117,19 @@ export function leadCompteChezMeta(source: string | undefined | null): boolean {
 }
 
 /**
- * Ce que le navigateur fait après un premier contact enregistré : la page
- * merci (avec `?c=<id>` — qui déclenche le `Lead` du pixel — seulement si le
- * contact compte chez Meta), le libellé `landing` de l'événement Plausible, et
- * la source posée dans le brouillon du dossier.
+ * Ce que le navigateur fait après un premier contact enregistré : la page merci
+ * est supprimée (L5, PR 2744) — la suite est la réservation de la visio
+ * (`/appel/apporteur`) ; le libellé `landing` de l'événement Plausible et la
+ * source posée dans le brouillon du dossier restent ceux du canal.
+ * Le `Lead` Meta n'est plus tiré ici mais au clic de réservation
+ * (`LienReservationApporteur`).
  */
 export function suiteDuPremierContact(
-  submissionId: string,
+  _submissionId: string,
   sourceRendue: string | undefined,
 ): { merci: string; landing: string; source: string } {
   const source = sourceRendue ?? LEAD_APPORTEUR_SOURCE;
-  const merci =
-    leadCompteChezMeta(source) && submissionId
-      ? `${TUNNEL_FACEBOOK_MERCI_PATH}?c=${encodeURIComponent(submissionId)}`
-      : TUNNEL_FACEBOOK_MERCI_PATH;
-  return { merci, landing: source, source };
+  return { merci: RESERVATION_VISIO_APPORTEUR_PATH, landing: source, source };
 }
 
 const STATUT_IDS = STATUT_OPTIONS.map((o) => o.id) as [string, ...string[]];

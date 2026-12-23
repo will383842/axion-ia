@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FAYENCE_COPY: VilleCopy = {
   pitchFr:
-    "Fayence (83), chef-lieu du Pays de Fayence dans l'arrière-pays varois, est un village perché renommé pour son centre de vol à voile (planeurs) et son patrimoine provençal. Tissu de TPE artisans, restaurateurs, hôteliers, commerçants et PME tourisme, agriculture et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fayence (83), chef-lieu du Pays de Fayence dans l'arrière-pays varois, est un village perché renommé pour son centre de vol à voile (planeurs) et son patrimoine provençal. Tissu de TPE artisans, restaurateurs, hôteliers, commerçants et PME tourisme, agriculture et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Fayence (83), chef-lieu du Pays de Fayence dans l'arrière-pays varois, est un village perché renommé pour son centre de vol à voile (planeurs) et son patrimoine provençal. Tissu de TPE artisans, restaurateurs, hôteliers, commerçants et PME tourisme, agriculture et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fayence (83), chef-lieu du Pays de Fayence dans l'arrière-pays varois, est un village perché renommé pour son centre de vol à voile (planeurs) et son patrimoine provençal. Tissu de TPE artisans, restaurateurs, hôteliers, commerçants et PME tourisme, agriculture et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fayence (83). Nous accompagnons TPE artisans, restaurateurs, hôteliers, commerçants et PME du tourisme, de l'agriculture et des services du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fayence (83). Nous accompagnons TPE artisans, restaurateurs, hôteliers, commerçants et PME du tourisme, de l'agriculture et des services du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fayence (83). Nous accompagnons TPE artisans, restaurateurs, hôteliers, commerçants et PME du tourisme, de l'agriculture et des services du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fayence (83). Nous accompagnons TPE artisans, restaurateurs, hôteliers, commerçants et PME du tourisme, de l'agriculture et des services du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
   seoHook: "tourisme rural & centre vol",
   ecosystemFr:
     "Fayence est le chef-lieu du Pays de Fayence (9 communes), village perché provençal entre Var et Alpes-Maritimes. Centre de vol à voile mondialement reconnu, tourisme rural, oléiculture, viticulture, artisanat d'art. Tissu de TPE artisans, gîtes ruraux, restaurateurs et PME tourisme et services de l'arrière-pays.",
@@ -48,8 +48,8 @@ export const FAYENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fayence et dans le Pays de Fayence ?",
-      a: "Oui, Axion-IA intervient à Fayence et dans tout le Pays de Fayence (Tourrettes, Montauroux, Callian, Seillans, Mons, Saint-Paul-en-Forêt, Tanneron, Bagnols-en-Forêt). Arrière-pays varois entre Var et Alpes-Maritimes.",
+      q: "Axion-IA.com intervient-il à Fayence et dans le Pays de Fayence ?",
+      a: "Oui, Axion-IA.com intervient à Fayence et dans tout le Pays de Fayence (Tourrettes, Montauroux, Callian, Seillans, Mons, Saint-Paul-en-Forêt, Tanneron, Bagnols-en-Forêt). Arrière-pays varois entre Var et Alpes-Maritimes.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un gîte ou un hôtel à Fayence ?",

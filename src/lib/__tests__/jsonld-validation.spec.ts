@@ -116,9 +116,9 @@ describe("jsonld-validation (gate schema CI)", () => {
     );
   });
 
-  it("QAPage", () => {
+  it("Q/R (WebPage + Question)", () => {
     expectValidJsonLd(
-      "QAPage",
+      "Q/R (WebPage + Question)",
       buildQAPageJsonLd({
         question: "Qu'est-ce qu'un audit IA ?",
         answerHtml: "<p>Un diagnostic des opportunités IA d'une entreprise.</p>",
@@ -209,6 +209,20 @@ describe("jsonld-validation (gate schema CI)", () => {
         authorName: "Autre Personne",
       }) as { author: { "@id"?: string } };
       expect(articleAutre.author).not.toHaveProperty("@id");
+    });
+
+    it("le fondateur porte ses 3 profils sociaux ; un autre auteur n'en reçoit aucun par défaut", () => {
+      const fondateur = buildPersonJsonLd({ locale: "fr" }) as unknown as { sameAs?: string[] };
+      expect(fondateur.sameAs).toEqual([FOUNDER.linkedin, FOUNDER.instagram, FOUNDER.tiktok]);
+      const autre = buildPersonJsonLd({ locale: "fr", slug: "invite", name: "Autre Personne" });
+      expect(autre).not.toHaveProperty("sameAs");
+      const explicite = buildPersonJsonLd({
+        locale: "fr",
+        slug: "invite",
+        name: "Autre Personne",
+        sameAs: ["https://example.com/autre"],
+      }) as unknown as { sameAs?: string[] };
+      expect(explicite.sameAs).toEqual(["https://example.com/autre"]);
     });
   });
 });

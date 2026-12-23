@@ -43,6 +43,6 @@ describe("sitemaps villes", () => {
       return `/fr/implantations/${v.region}/${v.slug}`;
     });
     expect(urlsFr.sort()).toEqual(attendues.sort());
-    expect(urlsFr.filter((u) => /\/(acheres|poitiers|versailles|ajaccio)$/.test(u))).toEqual([]);
+    expect(urlsFr.filter((u) => /\/(acheres|versailles|ajaccio)$/.test(u))).toEqual([]);
   });
 });

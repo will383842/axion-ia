@@ -284,16 +284,14 @@ export function RoutesReviewList({ routes }: { routes: SiteRouteListItem[] }) {
 
               <SiteRouteStatusBadge status={route.status} httpStatus={route.httpStatus} />
 
-              {/* Trafic GSC */}
-              {route.gscImpressions !== null && (
-                <span
-                  className="hidden text-xs text-[color:var(--color-admin-fg-disabled)] xl:inline"
-                  title="Clics / impressions / position moyenne (GSC 28j)"
-                >
-                  {route.gscClicks ?? 0}c · {route.gscImpressions}i
-                  {route.gscPosition != null ? ` · p${route.gscPosition.toFixed(1)}` : ""}
-                </span>
-              )}
+              {/* Clics et affichages : un seul endroit, l'onglet Google (jamais un échantillon ici). */}
+              <Link
+                href={adminPath("fr", "content-gen/pilotage?onglet=google")}
+                className="hidden text-xs text-[color:var(--color-admin-fg-disabled)] underline xl:inline"
+                title="Clics et affichages : voir l'onglet Google"
+              >
+                voir dans l&apos;onglet Google
+              </Link>
 
               {anomalyCount > 0 && (
                 <span className="rounded-full bg-[color:var(--color-admin-destructive-soft)] px-1.5 py-0.5 text-xs font-medium text-[color:var(--color-admin-destructive-fg)]">

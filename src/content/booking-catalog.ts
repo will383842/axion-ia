@@ -602,9 +602,8 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         priceEn: auditSub("audit-flash", "audit-flash-onsite").en,
         scheduleHintFr: "Journée · 9 h – 17 h · sur site",
         scheduleHintEn: "Day · 9 a.m. – 5 p.m. · on site",
-        previewFr:
-          "1 journée sur site · cartographie 1 zone d'usage · démos live · rapport sous 48 h",
-        previewEn: "1 day on site · map 1 use area · live demos · report within 48 h",
+        previewFr: "1 journée sur site · cartographie 1 zone d'usage · démos live · rapport écrit",
+        previewEn: "1 day on site · map 1 use area · live demos · written report",
       },
       {
         slug: "audit-cible",
@@ -642,8 +641,8 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
       },
       {
         slug: "audit-strategique-eti",
-        labelFr: "Audit Stratégique ETI",
-        labelEn: "Mid-cap Strategic audit",
+        labelFr: "Audit stratégique multi-sites",
+        labelEn: "Multi-site strategic audit",
         bookable: false,
         durationDays: 1,
         iconKey: "clipboard",
@@ -652,10 +651,11 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         priceEn: fromAudit("audit-strategique-eti").en,
         scheduleHintFr: "6-12 semaines · transverse + gouvernance",
         scheduleHintEn: "6-12 weeks · transverse + governance",
-        previewFr: "Audit transverse + gouvernance IA · ETI et grandes entreprises",
-        previewEn: "Transverse audit + AI governance · mid-caps and large enterprises",
-        hrefFr: "/audit/strategique-eti",
-        hrefEn: "/audit/strategic-midcap",
+        previewFr: "Audit transverse + gouvernance IA · organisations à plusieurs sites",
+        previewEn: "Transverse audit + AI governance · multi-site organisations",
+        // Page de niveau retirée le 22/12 (301 vers /audit) : le lien va à la page de l'audit.
+        hrefFr: "/audit",
+        hrefEn: "/audit",
       },
     ],
   },

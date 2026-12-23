@@ -34,15 +34,21 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
-import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { KB_TYPES_SANS_PAGE_OUVERTE, buildKbPublicUrl } from "@/content/knowledge/routes";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 
 /**
- * Types KB dont l'URL publique calculée ne mène à AUCUNE page de détail (404).
- * `guide` → `/guide-ia/<slug>` : seul le hub `/guide-ia` existe.
+ * S2-3 — types dont la page cible (`/blog`, `/faq`, `/glossaire`) applique SA règle
+ * d'indexation (tier-1 + note ≥ 70, `isFaqItemIndexable`, `isGlossaryTermIndexable`)
+ * et dispose déjà de son plan du site (`sitemap-blog`, `faq`, `glossaire`). Les émettre
+ * ici annoncerait des pages en noindex, et doublonnerait les plans des pages cibles.
  */
-const KB_TYPES_SANS_PAGE_DETAIL: ReadonlySet<string> = new Set(["guide"]);
+export const KB_TYPES_COUVERTS_PAR_LEUR_PLAN: readonly ("article" | "faq" | "glossary_term")[] = [
+  "article",
+  "faq",
+  "glossary_term",
+];
 
 /**
  * Clause WHERE commune à la liste et au compte : MÊME prédicat que la page
@@ -52,6 +58,7 @@ const KB_TYPES_SANS_PAGE_DETAIL: ReadonlySet<string> = new Set(["guide"]);
 function wherePublic(now: Date): Prisma.KnowledgeEntryWhereInput {
   return {
     audience: "public",
+    type: { notIn: [...KB_TYPES_COUVERTS_PAR_LEUR_PLAN] },
     // P0 audit KB 2026-05-29 — anti-fuite sitemap (confidentialité + futur + embargo).
     confidentiality: "public",
     status: "published",
@@ -105,7 +112,9 @@ export async function listKnowledgeSitemapEntries(
 
     const out: KnowledgeSitemapEntry[] = [];
     for (const e of entries) {
-      if (KB_TYPES_SANS_PAGE_DETAIL.has(String(e.type))) continue;
+      if ((KB_TYPES_SANS_PAGE_OUVERTE as readonly string[]).includes(String(e.type))) continue;
+      // Filet (le `where` les écarte déjà) : jamais d'URL dont la page peut être noindex.
+      if ((KB_TYPES_COUVERTS_PAR_LEUR_PLAN as readonly string[]).includes(String(e.type))) continue;
       const frT = e.translations.find((t) => t.locale === "fr");
       const enT = e.translations.find((t) => t.locale === "en");
       // V1 KB factory = FR-only ; pas de translation FR → on saute.
@@ -145,18 +154,11 @@ export async function listKnowledgeSitemapEntries(
     }
     return out;
   } catch (err) {
-    // P2021 = table inexistante (premier deploy post-merge KB).
-    // P1001/P1012 = DB unreachable. ECONNREFUSED/ENOTFOUND = host invalide.
-    // Tous → bootstrap-safe + DB-stub-safe.
-    const code =
-      err instanceof Error && "code" in err ? ((err as { code: string }).code ?? "") : "";
-    if (
-      code === "P2021" ||
-      code === "P1001" ||
-      code === "P1012" ||
-      code === "ECONNREFUSED" ||
-      code === "ENOTFOUND"
-    ) {
+    // Panne de base reconnue (P2021 table absente au bootstrap, P1001/P1002/P1008/P1012/P1017,
+    // P2024, PrismaClientInitializationError, ECONNREFUSED/ENOTFOUND/ETIMEDOUT) : liste unique
+    // dans `estPanneBase`. Bootstrap-safe + DB-stub-safe.
+    if (estPanneBase(err)) {
+      const code = (err as { code?: string }).code ?? (err as Error).name;
       if (options.strict) throw new SitemapDbIndisponibleError("knowledge");
       console.warn(`[KB sitemap] DB unavailable (${code}) — returning empty`);
       return [];

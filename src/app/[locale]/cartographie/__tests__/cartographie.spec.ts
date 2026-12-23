@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEROULE_JOURNEE_IA, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
 import { MOTS_INTERDITS_LLMS } from "@/app/_llms/faits-communs";
+import { PREMIER_CONTACT } from "@/content/offre";
 import { routing } from "@/i18n/routing";
 
 import { CONTENU as ACCUEIL } from "../../_accueil/contenu";
@@ -65,7 +66,7 @@ describe("contenu /cartographie", () => {
   it("renvoie vers la Journée IA et le diagnostic gratuit", () => {
     expect(page).toContain('href="/journee-ia"');
     expect(page).toContain("lienDiagnostic(");
-    expect(JSON.stringify(FAQ)).toContain("diagnostic IA gratuit de 45 minutes");
+    expect(JSON.stringify(FAQ)).toContain(PREMIER_CONTACT);
   });
 });
 
@@ -97,10 +98,11 @@ describe("sitemap et llms", () => {
     expect(sitemap).not.toMatch(/"\/cartographie"/); // non exclue
   });
 
-  it("figure dans llms.txt et llms-full.txt", () => {
-    for (const f of ["llms.txt", "llms-full.txt"]) {
-      const src = readFileSync(path.join(process.cwd(), "src/app", f, "route.ts"), "utf8");
-      expect(src).toContain("/fr/cartographie");
+  it("figure dans llms.txt et llms-full.txt (fichiers servis)", async () => {
+    const { GET: llms } = await import("@/app/llms.txt/route");
+    const { GET: llmsFull } = await import("@/app/llms-full.txt/route");
+    for (const get of [llms, llmsFull]) {
+      expect(await (await get()).text()).toMatch(/\/fr\/cartographie(?![\w/-])/);
     }
-  });
+  }, 30_000);
 });

@@ -24,10 +24,7 @@ import { besoinDuBrut, classerParNom, reponsesDuBrut } from "@/server/calendly/t
 import { peutVoirLesAppels } from "./acces";
 import { rechercherFichesRattachables } from "./fiches-rattachables";
 import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
-import {
-  adresseConfirmee,
-  creerFicheDepuisRendezVous,
-} from "@/server/calendly/fiche-rendez-vous-apporteur";
+import { assurerFicheApporteur } from "@/server/calendly/assurer-fiche-apporteur";
 
 // 🔴 LA LISTE DE RÔLES A DÉMÉNAGÉ DANS `./acces.ts` (2026-08-27) — elle était
 // écrite ici, et la LECTURE des mêmes fiches n'était gardée par rien. Deux
@@ -66,8 +63,9 @@ export type UpdateCalendlyEventState = { ok: true } | { ok: false; error: string
 export async function updateCalendlyEventAction(
   input: z.input<typeof updateCalendlyEventSchema>,
 ): Promise<UpdateCalendlyEventState> {
+  let auteurId: string;
   try {
-    await requireAdminWriteSession();
+    auteurId = (await requireAdminWriteSession()).userId;
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -78,6 +76,26 @@ export async function updateCalendlyEventAction(
   const { id, startTime, endTime, ...rest } = parsed.data;
 
   const data: Record<string, unknown> = { ...rest };
+  // Détacher à la main laisse une marque : aucun rattrapage automatique ne le re-rattache
+  // (PLAN-FICHE-MANQUANTE, fait 5). Re-rattacher à la main la retire.
+  if (rest.linkedSubmissionId !== undefined) {
+    const avant = await prisma.calendlyEvent
+      .findUnique({ where: { id }, select: { linkedSubmissionId: true, rawPayload: true } })
+      .catch(() => null);
+    if (avant) {
+      const brut =
+        avant.rawPayload && typeof avant.rawPayload === "object" && !Array.isArray(avant.rawPayload)
+          ? { ...(avant.rawPayload as Record<string, unknown>) }
+          : {};
+      if (rest.linkedSubmissionId === null && avant.linkedSubmissionId) {
+        brut["_detacheALaMain"] = { par: auteurId, le: new Date().toISOString() };
+        data.rawPayload = brut;
+      } else if (rest.linkedSubmissionId && "_detacheALaMain" in brut) {
+        delete brut["_detacheALaMain"];
+        data.rawPayload = brut;
+      }
+    }
+  }
   if (startTime !== undefined) data.startTime = startTime ? new Date(startTime) : null;
   if (endTime !== undefined) data.endTime = endTime ? new Date(endTime) : null;
 
@@ -162,8 +180,9 @@ export type CreateManualCalendlyEventState =
 export async function createManualCalendlyEventAction(
   input: z.input<typeof createManualSchema>,
 ): Promise<CreateManualCalendlyEventState> {
+  let auteur: { userId: string };
   try {
-    await requireAdminWriteSession();
+    auteur = await requireAdminWriteSession();
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -214,6 +233,25 @@ export async function createManualCalendlyEventAction(
           source: "manual_import",
         },
       });
+    }
+
+    // Échange apporteur saisi à la main : la fiche candidat est rattachée ou créée (l'adresse saisie par
+    // l'admin vaut confirmation). Best-effort : un échec ne fait jamais échouer la création du RDV.
+    if (
+      data.inviteeEmail &&
+      estRendezVousApporteur({ eventTypeName: data.eventTypeName, typeRendezVous })
+    ) {
+      try {
+        await assurerFicheApporteur(event.id, {
+          source: "console",
+          auteur: { adminUserId: auteur.userId, libelle: auteur.userId },
+          adresseSaisieParAdmin: true,
+        });
+      } catch (e) {
+        Sentry.captureException(e, {
+          tags: { action: "createManualCalendlyEvent", step: "assurer-fiche" },
+        });
+      }
     }
 
     revalidatePath(adminPath("fr", "contacts/appels"));
@@ -385,45 +423,58 @@ export async function creerFicheDepuisRendezVousAction(
     if (rdv.linkedSubmissionId || rdv.linkedJobApplicationId) {
       return { ok: false, error: "Ce rendez-vous est déjà rattaché à une fiche." };
     }
-    // 🔴 Seule l'adresse CONFIRMÉE par l'API Calendly crée une fiche (même règle que #1346).
-    const email = adresseConfirmee(rdv.rawPayload);
-    if (!email) {
-      return {
-        ok: false,
-        error:
-          "L'adresse n'est pas encore confirmée par Calendly : cliquez « Enrichir depuis Calendly », puis réessayez.",
-      };
-    }
-    const issue = await creerFicheDepuisRendezVous({
-      eventId: rdv.id,
-      email,
-      nom: rdv.inviteeName,
-      telephone: rdv.inviteePhone,
-      reponses: null,
-      manuel: { adminId: qui.userId },
+    // 🔴 Seule l'adresse CONFIRMÉE par l'API Calendly crée une fiche : relue à l'API si la charge brute
+    // ne la porte pas encore (`relireCalendly`).
+    const issue = await assurerFicheApporteur(rdv.id, {
+      source: "console",
+      auteur: { adminUserId: qui.userId, libelle: qui.userId },
+      relireCalendly: true,
+      forcerSiHomonymes: true,
     });
     revalidatePath(adminPath("fr", `contacts/appels/${rdv.id}`));
     revalidatePath(adminPath("fr", "contacts/commercial"));
     updateTag(INBOX_COUNTS_TAG);
-    if (issue.cree) {
+    if (issue.etat === "cree") {
       return {
         ok: true,
         submissionId: issue.submissionId,
         message: "Fiche apporteur créée et rattachée à ce rendez-vous. Aucun e-mail n'est parti.",
       };
     }
-    if (issue.motif === "fiche_existante") {
+    if (issue.etat === "rattache") {
       return {
-        ok: false,
-        ...(issue.submissionId ? { submissionId: issue.submissionId } : {}),
-        error:
-          "Une fiche apporteur existe déjà à cette adresse : choisissez-la dans la liste (groupe « Même adresse e-mail ») et enregistrez.",
+        ok: true,
+        submissionId: issue.submissionId,
+        message:
+          "Une fiche apporteur existait déjà : le rendez-vous y est rattaché. Aucun e-mail n'est parti.",
       };
     }
-    if (issue.motif === "annule")
-      return { ok: false, error: "Ce rendez-vous est annulé : aucune fiche créée." };
-    if (issue.motif === "rattache_entre_temps") {
-      return { ok: false, error: "Le rendez-vous a été rattaché entre-temps : rechargez la page." };
+    if (issue.etat === "deja_rattache") {
+      return { ok: false, error: "Ce rendez-vous est déjà rattaché à une fiche." };
+    }
+    if (issue.etat === "ignore") {
+      if (issue.motif === "annule")
+        return { ok: false, error: "Ce rendez-vous est annulé : aucune fiche créée." };
+      if (issue.motif === "rattache_entre_temps") {
+        return {
+          ok: false,
+          error: "Le rendez-vous a été rattaché entre-temps : rechargez la page.",
+        };
+      }
+      if (issue.motif === "adresse_non_confirmee") {
+        return {
+          ok: false,
+          error:
+            "L'adresse n'est pas encore confirmée par Calendly : cliquez « Enrichir depuis Calendly », puis réessayez.",
+        };
+      }
+      if (issue.motif === "fiche_suspecte_a_verifier") {
+        return {
+          ok: false,
+          error:
+            "Une fiche suspecte (robot) existe à cette adresse : choisissez la bonne fiche dans la liste et enregistrez.",
+        };
+      }
     }
     return { ok: false, error: "Aucune fiche créée : adresse inutilisable." };
   } catch (err) {

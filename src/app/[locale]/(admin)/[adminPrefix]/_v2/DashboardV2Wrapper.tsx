@@ -11,11 +11,13 @@ import { prisma } from "@/lib/prisma";
 import { getPilotageDashboard, type PeriodePilotage } from "@/server/admin/pilotage-dashboard";
 import { lireTuileGuideLettre } from "@/server/newsletter/console";
 import { lireEtatServeur } from "@/server/admin/etat-serveur";
+import { compterAvisAValider } from "@/server/reviews/compteurs-a-valider";
 import { DashboardV2 } from "./DashboardV2";
 // Refonte 2026-08-02 : `libelleAction` retombait sur la CLÉ BRUTE pour toute
 // action hors de sa table (« auth.2fa.setup_started » affiché tel quel en
 // production). `decrireAction` décode la STRUCTURE domaine.objet.verbe — une
 // clé inconnue reste une phrase française, jamais un identifiant technique.
+import { segmentConsole } from "@/lib/prefixe-admin";
 import { decrireAction } from "@/lib/admin/activity-labels";
 
 function fmtDate(d: Date | null | undefined): string {
@@ -48,7 +50,7 @@ interface DashboardV2WrapperProps {
 async function logoutAction(): Promise<void> {
   "use server";
   await signOut({ redirect: false });
-  const prefix = process.env["ADMIN_URL_PREFIX"] ?? "admin-dev-x7k2n9";
+  const prefix = segmentConsole();
   redirect(`/fr/${prefix}/login`);
 }
 
@@ -91,13 +93,15 @@ export async function DashboardV2Wrapper({
   role,
   periode,
 }: DashboardV2WrapperProps): Promise<React.ReactElement> {
-  const [dashboard, activityRows, guideLettre, etatServeur] = await Promise.all([
+  const [dashboard, activityRows, guideLettre, etatServeur, avisAValider] = await Promise.all([
     getPilotageDashboard(periode, adminPrefix),
     lireActiviteRecente(),
     // Ne lève jamais (repli à zéro) : une tuile ne fait pas tomber l'accueil.
     lireTuileGuideLettre(),
     // Ne lève jamais non plus (repli à `null`) : disque du VPS, incident du 10/10.
     lireEtatServeur(),
+    // Ne lève jamais (repli à zéro).
+    compterAvisAValider(),
   ]);
 
   return (
@@ -108,6 +112,7 @@ export async function DashboardV2Wrapper({
       dashboard={dashboard}
       guideLettre={guideLettre}
       etatServeur={etatServeur}
+      avisAValider={avisAValider}
       activityRows={activityRows.map((a) => {
         const { icone, texte } = decrireAction(a.action);
         return {

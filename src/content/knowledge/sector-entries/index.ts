@@ -1,5 +1,5 @@
 /**
- * Barrel — KB Entries sectorielles statiques Axion-IA.
+ * Barrel — KB Entries sectorielles statiques Axion-IA.com.
  *
  * Sprint S+5 Phase B3 2026-05-20 ; expansion couverture 2026-06-23.
  * 43 entries / 7 thématiques / 31 tags sectoriels (couverture complète).

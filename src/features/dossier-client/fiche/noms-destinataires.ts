@@ -22,11 +22,11 @@ export async function nomsDesDestinataires(
     idsOutbox.length === 0
       ? []
       : prisma.emailOutbox.findMany({
-          where: { id: { in: idsOutbox } },
+          where: { id: { in: idsOutbox }, effaceLe: null },
           select: { id: true, recipient: true },
         }),
     prisma.clientContactAdresse.findMany({
-      where: { contact: { clientId } },
+      where: { contact: { clientId }, effaceLe: null },
       select: { email: true, contact: { select: { nom: true } } },
     }),
   ]);

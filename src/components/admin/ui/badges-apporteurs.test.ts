@@ -14,6 +14,15 @@ describe("pastilles du menu « Apporteurs d'affaires »", () => {
       label: "présentations à traiter",
     });
   });
+  it("les rendez-vous proposés s'ajoutent à ce que le dirigeant a à traiter, rien d'autre", () => {
+    expect(
+      badgeApporteurs(`${BASE}/apporteurs/entreprises`, BASE, {
+        ...c,
+        presentations: 0,
+        propositions: 2,
+      }),
+    ).toMatchObject({ count: 2, label: "présentations et rendez-vous proposés à traiter" });
+  });
   it("pièces de vigilance déposées sur « Apporteurs signés »", () => {
     expect(badgeApporteurs(`${BASE}/apporteurs`, BASE, c)).toMatchObject({
       count: 2,
@@ -46,5 +55,36 @@ describe("pastilles du menu « Apporteurs d'affaires »", () => {
       const it = items.find((x) => x.href === `${BASE}${suffixe}`);
       expect(it?.group, suffixe).toBe("apporteurs");
     }
+  });
+});
+
+describe("DS-20 : pastille « À appeler » sur Candidats (console V10 seulement)", () => {
+  const base = { presentations: 0, pieces: 0, virements: 0 };
+  it("allumé : le nombre de candidats à appeler sur l'entrée Candidats", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, { ...base, aAppeler: 4 })).toEqual({
+      count: 4,
+      tone: "warn",
+      label: "candidats à appeler",
+    });
+  });
+  it("éteint : le compteur n'est pas lu (clé absente), aucune pastille sur Candidats", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, base)).toBeNull();
+  });
+  it("à zéro ou absent : rien", () => {
+    expect(badgeApporteurs(`${BASE}/contacts/commercial`, BASE, base)).toBeNull();
+    expect(
+      badgeApporteurs(`${BASE}/contacts/commercial`, BASE, { ...base, aAppeler: 0 }),
+    ).toBeNull();
+  });
+  it("Argent (adresse des commissions) garde « virements à faire » = à verser", () => {
+    expect(
+      badgeApporteurs(`${BASE}/apporteurs/commissions`, BASE, { ...base, virements: 2 }),
+    ).toMatchObject({ count: 2, label: "virements à faire" });
+  });
+  it("les autres pastilles sont inchangées allumé", () => {
+    expect(badgeApporteurs(`${BASE}/apporteurs`, BASE, { ...base, pieces: 3 })).toMatchObject({
+      count: 3,
+      label: "pièces de vigilance déposées",
+    });
   });
 });

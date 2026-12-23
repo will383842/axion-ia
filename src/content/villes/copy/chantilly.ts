@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANTILLY_COPY: VilleCopy = {
   pitchFr:
-    "Chantilly (60), commune de 10 591 habitants dans l'Oise, est mondialement connue pour son château, son hippodrome et le domaine de Condé. Haut lieu du tourisme de prestige, du monde équestre et de la gastronomie, la ville concentre un tissu de TPE/PME hôtellerie-restauration, tourisme, commerce de luxe, artisanat et services. Axion-IA collabore avec toutes les structures locales.",
+    "Chantilly (60), commune de 10 591 habitants dans l'Oise, est mondialement connue pour son château, son hippodrome et le domaine de Condé. Haut lieu du tourisme de prestige, du monde équestre et de la gastronomie, la ville concentre un tissu de TPE/PME hôtellerie-restauration, tourisme, commerce de luxe, artisanat et services. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Chantilly (60), commune de 10 591 habitants dans l'Oise, est mondialement connue pour son château, son hippodrome et le domaine de Condé. Haut lieu du tourisme de prestige, du monde équestre et de la gastronomie, la ville concentre un tissu de TPE/PME hôtellerie-restauration, tourisme, commerce de luxe, artisanat et services. Axion-IA collabore avec toutes les structures locales.",
+    "Chantilly (60), commune de 10 591 habitants dans l'Oise, est mondialement connue pour son château, son hippodrome et le domaine de Condé. Haut lieu du tourisme de prestige, du monde équestre et de la gastronomie, la ville concentre un tissu de TPE/PME hôtellerie-restauration, tourisme, commerce de luxe, artisanat et services. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantilly (60). Nous accompagnons TPE et PME du sud de l'Oise : hôteliers, restaurateurs, acteurs du tourisme et du monde équestre, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantilly (60). Nous accompagnons TPE et PME du sud de l'Oise : hôteliers, restaurateurs, acteurs du tourisme et du monde équestre, commerçants et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantilly (60). Nous accompagnons TPE et PME du sud de l'Oise : hôteliers, restaurateurs, acteurs du tourisme et du monde équestre, commerçants et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantilly (60). Nous accompagnons TPE et PME du sud de l'Oise : hôteliers, restaurateurs, acteurs du tourisme et du monde équestre, commerçants et prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Chantilly est un pôle touristique et équestre de renommée mondiale dans le sud de l'Oise. Son économie s'articule autour du château-musée de Condé, de l'hippodrome, des centres d'entraînement hippiques, de l'hôtellerie-restauration haut de gamme et du commerce de luxe. Le tissu économique local comprend aussi des TPE/PME artisanat, services aux entreprises et professions libérales, bénéficiant de la proximité de l'aéroport Paris-CDG et de la gare TER Chantilly-Gouvieux.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHANTILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chantilly et dans le sud de l'Oise ?",
-      a: "Oui, Axion-IA intervient à Chantilly et dans tout le sud de l'Oise (Gouvieux, Lamorlaye, Senlis, Creil). Consultants accessibles via gare SNCF Chantilly-Gouvieux (TER Paris-Nord en 25 min). Aéroport CDG à 25 min.",
+      q: "Axion-IA.com intervient-il à Chantilly et dans le sud de l'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Chantilly et dans tout le sud de l'Oise (Gouvieux, Lamorlaye, Senlis, Creil).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Chantilly  ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PFASTATT_COPY: VilleCopy = {
   pitchFr:
-    "Pfastatt (68), commune de la première couronne nord de Mulhouse dans le Haut-Rhin, est marquée par son héritage textile industriel et accueille aujourd'hui un tissu diversifié de TPE/PME en industrie, artisanat, commerce et services. Axion-IA y intervient pour tous types d'activités.",
+    "Pfastatt (68), commune de la première couronne nord de Mulhouse dans le Haut-Rhin, est marquée par son héritage textile industriel et accueille aujourd'hui un tissu diversifié de TPE/PME en industrie, artisanat, commerce et services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Pfastatt (68), commune de la première couronne nord de Mulhouse dans le Haut-Rhin, est marquée par son héritage textile industriel et accueille aujourd'hui un tissu diversifié de TPE/PME en industrie, artisanat, commerce et services. Axion-IA y intervient pour tous types d'activités.",
+    "Pfastatt (68), commune de la première couronne nord de Mulhouse dans le Haut-Rhin, est marquée par son héritage textile industriel et accueille aujourd'hui un tissu diversifié de TPE/PME en industrie, artisanat, commerce et services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pfastatt (68). Nous accompagnons TPE et PME : industriels, sous-traitants textile et mécanique, artisans BTP, commerçants et prestataires de services de l'agglomération mulhousienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pfastatt (68). Nous accompagnons TPE et PME : industriels, sous-traitants textile et mécanique, artisans BTP, commerçants et prestataires de services de l'agglomération mulhousienne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pfastatt (68). Nous accompagnons TPE et PME : industriels, sous-traitants textile et mécanique, artisans BTP, commerçants et prestataires de services de l'agglomération mulhousienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pfastatt (68). Nous accompagnons TPE et PME : industriels, sous-traitants textile et mécanique, artisans BTP, commerçants et prestataires de services de l'agglomération mulhousienne. Audit sur place sur mesure.",
   seoHook: "industrie sous-traitance & textile technique",
   ecosystemFr:
     "Pfastatt s'inscrit dans la première couronne nord de Mulhouse, au sein de Mulhouse Alsace Agglomération (m2A). Ancienne place forte de l'industrie textile alsacienne (DMC, ex-manufactures), la commune a diversifié son tissu vers la sous-traitance industrielle, la mécanique, l'artisanat BTP, le commerce de proximité et les services aux entreprises. Proximité immédiate des zones d'activités mulhousiennes.",
@@ -48,8 +48,8 @@ export const PFASTATT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pfastatt et autour de Mulhouse ?",
-      a: "Oui, Axion-IA intervient à Pfastatt et sur toute Mulhouse Alsace Agglomération (Mulhouse, Illzach, Kingersheim, Wittenheim, Rixheim). Accès direct via A35 et gare TGV Mulhouse-Ville (Paris à 2h40).",
+      q: "Axion-IA.com intervient-il à Pfastatt et autour de Mulhouse ?",
+      a: "Oui, Axion-IA.com intervient à Pfastatt et sur toute Mulhouse Alsace Agglomération (Mulhouse, Illzach, Kingersheim, Wittenheim, Rixheim).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Pfastatt  ?",

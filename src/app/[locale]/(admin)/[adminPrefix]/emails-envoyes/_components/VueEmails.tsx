@@ -30,6 +30,7 @@ import {
   type IssueRenvoi,
   type LigneEmail,
 } from "@/features/admin-emails/query";
+import { AdresseEnErreur } from "@/components/admin/contacts/AdresseEnErreur";
 import { depuisCombienDeTemps } from "@/server/email/serie-echecs";
 import {
   renvoyerEchecsEnLotFormulaire,
@@ -107,11 +108,14 @@ function CarteEmail({
   base,
   adminPrefix,
   lien,
+  adresseEnErreur,
 }: {
   r: LigneEmail;
   base: string;
   adminPrefix: string;
   lien: (modif: Partial<FiltresEmails>) => string;
+  /** L'adresse du destinataire est en rebond dur (lu par la page, jamais ici). */
+  adresseEnErreur: boolean;
 }): React.ReactElement {
   const ton = tonDeLigne(r);
   const numero = r.objet?.match(NUMERO_DEVIS)?.[0] ?? null;
@@ -141,7 +145,9 @@ function CarteEmail({
             {r.objet ?? r.template}
           </Link>
           {r.objet ? <span className="admin-meta-small">{r.template}</span> : null}
-          <span className="admin-meta-small break-all">{r.recipient}</span>
+          <span className="admin-meta-small break-all">
+            {r.recipient} <AdresseEnErreur actif={adresseEnErreur} />
+          </span>
           {r.client ? (
             <span className="admin-meta-small">
               <Link
@@ -366,6 +372,7 @@ export function VueEmails({
   filtres,
   adminPrefix,
   nbGabaritsDeclares,
+  adressesEnErreur,
 }: {
   donnees: ChargementEmails;
   /** Ce qui est resté à quai, INDÉPENDAMMENT des filtres de l'écran. */
@@ -376,6 +383,8 @@ export function VueEmails({
   adminPrefix: string;
   /** Taille du registre des gabarits, DÉRIVÉE par la page — jamais un chiffre écrit ici (lot 3). */
   nbGabaritsDeclares: number;
+  /** Adresses (minuscules) du lot affiché revenues en erreur définitive — lues par la page. */
+  adressesEnErreur?: ReadonlySet<string>;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/emails-envoyes`;
 
@@ -389,6 +398,7 @@ export function VueEmails({
     if (f.destinataire) p.set("destinataire", f.destinataire);
     if (f.sessionId) p.set("session", f.sessionId);
     if (f.clientId) p.set("client", f.clientId);
+    if (f.apporteurId) p.set("apporteur", f.apporteurId);
     // Tout changement de filtre ramène en page 1 : rester en page 7 d'un jeu
     // qui n'en compte plus que 2 afficherait un tableau vide sans raison
     // visible.
@@ -460,7 +470,8 @@ export function VueEmails({
           Ils se restreignent désormais au périmètre — et le disent. */}
       {filtres.destinataire !== null ||
       filtres.sessionId !== null ||
-      (filtres.clientId ?? null) !== null ? (
+      (filtres.clientId ?? null) !== null ||
+      (filtres.apporteurId ?? null) !== null ? (
         <p className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
           Les compteurs ci-dessous portent sur le <strong>périmètre filtré</strong>, pas sur
           l&apos;ensemble du journal.
@@ -580,6 +591,9 @@ export function VueEmails({
           <input type="hidden" name="session" value={filtres.sessionId} />
         ) : null}
         {filtres.clientId ? <input type="hidden" name="client" value={filtres.clientId} /> : null}
+        {filtres.apporteurId ? (
+          <input type="hidden" name="apporteur" value={filtres.apporteurId} />
+        ) : null}
         <label className="flex flex-col gap-[var(--space-admin-1)]">
           <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
             Destinataire
@@ -752,6 +766,7 @@ export function VueEmails({
                       base={base}
                       adminPrefix={adminPrefix}
                       lien={lien}
+                      adresseEnErreur={adressesEnErreur?.has(r.recipient.toLowerCase()) ?? false}
                     />
                   ))}
                 </ul>

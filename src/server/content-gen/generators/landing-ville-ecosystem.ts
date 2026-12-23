@@ -13,10 +13,12 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { avecConsigneConvictionCourte } from "../brand/guide-conviction";
 
 // ---------------------------------------------------------------------------
 // Output schema (Zod)
@@ -96,7 +98,8 @@ export async function generateVilleEcosystem(
   const safeRegion = escapeLlmInput(ville.regionFr, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt =
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -110,7 +113,7 @@ INTERDICTIONS STRICTES (cause de rejet auto si violé) :
 OBLIGATIONS :
 - Mention naturelle "${safeVille}" 2-3 fois (pas keyword stuffing)
 - Brand voice : sobre, factuel, opérationnel
-- Output JSON strict : { "content": "...", "speakable_selectors": ["..."] }`;
+- Output JSON strict : { "content": "...", "speakable_selectors": ["..."] }`);
 
   const userPrompt = `Génère une section "Écosystème IA local" pour la ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -157,9 +160,10 @@ ${factsContext}
       jobId: `ecosystem-${ville.insee ?? safeVille}-${safeVerticale}`,
       contentType: "landing_ville",
       role: "text",
+      blogClaudeRole: "court",
       systemPrompt,
       userPrompt,
-      maxTokens: 800,
+      maxTokens: maxTokensChemin("landing_ville", 800, 2_000),
       temperature: iteration === 0 ? 0.5 : 0.3,
       // Option B (2026-06-27) — OpenAI primaire ; Claude reste fallback automatique
       // via le chaînage role:"text" ([openai, anthropic]) du provider-router.

@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ registre: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/annuaire", () => ({
   lireRegistre: (...a: unknown[]) => h.registre(...a),
+  lireEntrepriseParSiren: (...a: unknown[]) => h.registre(...a),
 }));
 
 import { NomEtEntreprise } from "../NomEtEntreprise";

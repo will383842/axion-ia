@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROQUEVAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Roquevaire (13), commune de la vallée de l'Huveaune à l'est de Marseille, conjugue cadre périurbain et tissu de TPE artisanales, PME services, commerces et professions libérales. Bassin résidentiel des actifs marseillais et aubagnais. Axion-IA y mène ses missions auprès des organisations locales de la vallée de l'Huveaune.",
+    "Roquevaire (13), commune de la vallée de l'Huveaune à l'est de Marseille, conjugue cadre périurbain et tissu de TPE artisanales, PME services, commerces et professions libérales. Bassin résidentiel des actifs marseillais et aubagnais. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de l'Huveaune.",
   pitchEn:
-    "Roquevaire (13), commune de la vallée de l'Huveaune à l'est de Marseille, conjugue cadre périurbain et tissu de TPE artisanales, PME services, commerces et professions libérales. Bassin résidentiel des actifs marseillais et aubagnais. Axion-IA y mène ses missions auprès des organisations locales de la vallée de l'Huveaune.",
+    "Roquevaire (13), commune de la vallée de l'Huveaune à l'est de Marseille, conjugue cadre périurbain et tissu de TPE artisanales, PME services, commerces et professions libérales. Bassin résidentiel des actifs marseillais et aubagnais. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de l'Huveaune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquevaire (13). Nous accompagnons TPE artisans, PME de services, commerçants et professions libérales de la vallée de l'Huveaune. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquevaire (13). Nous accompagnons TPE artisans, PME de services, commerçants et professions libérales de la vallée de l'Huveaune. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquevaire (13). Nous accompagnons TPE artisans, PME de services, commerçants et professions libérales de la vallée de l'Huveaune. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquevaire (13). Nous accompagnons TPE artisans, PME de services, commerçants et professions libérales de la vallée de l'Huveaune. Audit sur place sur mesure, sans engagement.",
   seoHook: "TPE, artisans & PME vallée Huveaune",
   ecosystemFr:
     "Roquevaire occupe une position stratégique dans la vallée de l'Huveaune entre Marseille et Aubagne, sur l'axe A52. Économie locale de TPE artisans bâtiment, commerces de proximité, PME services, agriculture périurbaine (oliveraies) et professions libérales. Forte composante résidentielle d'actifs travaillant à Marseille et Aubagne.",
@@ -48,8 +48,8 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roquevaire et dans la vallée de l'Huveaune ?",
-      a: "Oui, Axion-IA intervient à Roquevaire et dans toute la vallée de l'Huveaune (Aubagne à 10 min, Marseille à 25 min, Auriol, La Destrousse). Couverture complète bassin est marseillais.",
+      q: "Axion-IA.com intervient-il à Roquevaire et dans la vallée de l'Huveaune ?",
+      a: "Axion IA intervient partout en France, dans vos locaux. Couverture complète bassin est marseillais.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Roquevaire  ?",
@@ -65,7 +65,7 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquevaire ?",
-      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

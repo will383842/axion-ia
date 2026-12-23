@@ -1,4 +1,4 @@
-// Sprint S+2 City Domination — 4e verticale `un-a-un` × ville (~2150 routes SSG).
+// Sprint S+2 City Domination — 4e verticale `un-a-un` × ville (~2150 routes, rendues à la demande).
 // Décision Will Option A 2026-05-18 : naming brand canonique "un-a-un" en URL,
 // sémantique = coaching dirigeant 1-to-1. Tarif d'entrée 990 € HT (UN_A_UN_TIERS).
 //
@@ -15,6 +15,8 @@ interface Props {
   params: Promise<{ locale: string; ville: string }>;
 }
 
+// Renvoie [] : rien n'est prérendu, pour que la balise robots lise l'interrupteur
+// d'exécution (VILLES_PORTE_QUALITE_ACTIVE). Voir `buildStaticParams`.
 export const generateStaticParams = buildStaticParams;
 
 // Cohérence avec audit/interventions/implementation par-ville :

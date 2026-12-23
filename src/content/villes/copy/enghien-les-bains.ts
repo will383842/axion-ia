@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ENGHIEN_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Enghien-les-Bains (95), unique station thermale d'Île-de-France, est connue pour son casino, son lac et ses établissements de bien-être. Tissu de TPE commerçantes, PME hôtellerie-restauration, professions libérales, prestataires événementiels et services de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Enghien-les-Bains (95), unique station thermale d'Île-de-France, est connue pour son casino, son lac et ses établissements de bien-être. Tissu de TPE commerçantes, PME hôtellerie-restauration, professions libérales, prestataires événementiels et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Enghien-les-Bains (95), unique station thermale d'Île-de-France, est connue pour son casino, son lac et ses établissements de bien-être. Tissu de TPE commerçantes, PME hôtellerie-restauration, professions libérales, prestataires événementiels et services de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Enghien-les-Bains (95), unique station thermale d'Île-de-France, est connue pour son casino, son lac et ses établissements de bien-être. Tissu de TPE commerçantes, PME hôtellerie-restauration, professions libérales, prestataires événementiels et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
   seoHook: "station thermale",
   ecosystemFr:
     "Enghien-les-Bains est la seule station thermale d'Île-de-France, structurée autour du lac, du casino Barrière et des thermes. Économie tertiaire orientée tourisme, hôtellerie-restauration, bien-être, événementiel et commerce de centre-ville. TPE artisanales, PME de services et professions libérales. Proximité Paris Nord (15 min Gare du Nord).",
@@ -48,8 +48,8 @@ export const ENGHIEN_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Enghien-les-Bains et ses environs ?",
-      a: "Oui, Axion-IA intervient à Enghien-les-Bains et dans tout le sud Val-d'Oise (Montmorency, Deuil-la-Barre, Soisy-sous-Montmorency, Épinay-sur-Seine). Paris Gare du Nord à 15 min en Transilien H.",
+      q: "Axion-IA.com intervient-il à Enghien-les-Bains et ses environs ?",
+      a: "Oui, Axion-IA.com intervient à Enghien-les-Bains et dans tout le sud Val-d'Oise (Montmorency, Deuil-la-Barre, Soisy-sous-Montmorency, Épinay-sur-Seine).",
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs d'Enghien-les-Bains ?",

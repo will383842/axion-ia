@@ -146,6 +146,24 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Refonte 2027, lot P0 (17/12/2026) : route admin de SPÉCIMENS des PDF charte v2 (filigrane SPÉCIMEN,
+  // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
+  // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
+  "src/app/api/admin/refonte-pdf/[piece]/route.ts",
+  // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
+  // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
+  // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
+  // Jamais joué par la CI (garde `APPORTEUR_BAC_A_SABLE`, base locale exigée). N'importe que ce module. Nommé seul.
+  "tests/e2e/apporteurs-ui/outillage/monde.ts",
+  // Garantie Journée IA : remboursement de la garantie, avoirs via `genererAvoirFacture` (voie unique) —
+  // `lecture.ts` consomme donc vraiment la facturation qualiopi. Nommé seul.
+  "src/server/garanties-journee-ia/lecture.ts",
+  // Garantie Journée IA, suivi des remboursements (PR 2/3, 25/11/2026) — la fiche et le formulaire de
+  // création appellent les Server Actions du dossier (`actions/qualiopi/garanties-journee-ia`, gardées par
+  // `requireAdminWrite` / `requireHabilitation("facturer")` du domaine, journal `ActivityLog` commun) : une
+  // seule garde et un seul journal, jamais recopiés. N'importent que ce module du domaine. Nommés seuls.
+  "src/app/[locale]/(admin)/[adminPrefix]/garanties-journee-ia/[id]/page.tsx",
+  "src/app/[locale]/(admin)/[adminPrefix]/garanties-journee-ia/nouveau/page.tsx",
   // Signature renforcée du devis, lot 4 bis (07/11/2026) — ce test de garde RGPD (aucune table ne garde une
   // donnée personnelle en silence) lit `COLONNES_SCELLEES_DOCUMENT` (colonnes scellées de la signature,
   // `document-reconstruction`) : c'est la liste unique des colonnes que l'effacement ne touche pas ; la
@@ -273,6 +291,16 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    (même pièce, vendeur et acheteur inversés) plutôt que d'en écrire une seconde. Nommés un par un.
   "src/features/apporteurs-reseau/autofacture-donnees.ts",
   "src/features/apporteurs-reseau/commissions.ts",
+  // Réseau d'apporteurs (2026-12-04, PR #2961) — un e-mail d'argent qui ne part pas lève une alerte
+  //    dans la console (`creerOuDedup`, import PARESSEUX) EN PLUS de l'e-mail interne : la panne de la
+  //    file d'e-mails est précisément le cas où l'alerte par e-mail ne partirait pas. Voie unique du
+  //    domaine, rien d'autre n'en est importé. Nommé seul.
+  "src/features/apporteurs-reseau/envoi-argent.ts",
+  // E-mail « après notre échange » (2026-12-08) — le clic du candidat sur le bouton « recevoir mon contrat »
+  //    lève UNE alerte dans la console (`creerOuDedup`, import PARESSEUX) EN PLUS de l'e-mail interne : même
+  //    motif que `envoi-argent.ts`, la panne de la file d'e-mails est le cas où seule l'alerte console tient.
+  //    Voie unique du domaine, rien d'autre n'en est importé. Nommé seul.
+  "src/features/commercial-application/demande-contrat.ts",
   // Producteur partners-sync des événements de devis, INT-T46-A (arbitrage de la coordination
   //    du 07/10) : il émet `devis.emis` et `devis.signe` vers Partners, et lit le prix public UNITAIRE
   //    d'une ligne par `resolveOffrePriceEur`, la source qui pré-remplit le PU HT du devis, et rien d'autre.
@@ -360,6 +388,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/components/formations/ResultatsFormation.tsx",
   "src/components/formations/ResultatsFormation.spec.tsx",
   "src/components/nav/Footer.tsx",
+  // Pied v2027 (refonte, derrière l'interrupteur) : même consommation que l'ancien pied, les constantes de la
+  // déclaration d'activité (numéro et phrase obligatoire, art. L.6352-12). Aucun autre usage du domaine.
+  "src/components/nav/v2027/FooterV2027.tsx",
   "src/components/recrutement/PartenaireLandingPage.tsx",
   // Landing du tunnel Facebook apporteurs (2026-09-03). MÊME MOTIF que la
   // ligne au-dessus : la bande de confiance affirme « certifié Qualiopi » et
@@ -738,6 +769,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    est une propriété de la vraie base, un double ne prouverait rien. Même raison, même dossier
   //    que `versions-concurrentes.spec.ts` ci-dessus.
   "tests/integration/devis/signature-version-remplacee.spec.ts",
+  // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
+  //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
+  //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.
+  "tests/integration/apporteurs/commande-reception-appel-postgres.spec.ts",
   // ── Banc @formateurs, scénarios d'ARGENT (vérification 1, équipe C,
   //    2026-10-14). L'exécuteur `tsx` du banc appelle le code serveur RÉEL du
   //    paiement des formateurs (passage par mission, autofacture, virements,
@@ -796,6 +831,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    déjà ouverte) ; la fiche n'est pas touchée. Une seule arête vers le service d'alertes.
   "src/features/admin-submissions/actions.ts",
   "src/features/dossier-client/__tests__/la-fiche-prospect-se-cree-toute-seule-depuis-une-demande.spec.ts",
+  // ── « Créer la fiche prospect » depuis un message (lot L1b, 13/12/2026) : le geste manuel passe par la
+  //    MÊME porte unique que le balayage (`assurerFicheDemande` → `crm/porte-client.ts`, aucune seconde
+  //    porte) et la MÊME garde d'écriture de la console que `actions.ts` (`_guards` : `requireAdminWrite`).
+  //    Une seule arête vers le domaine, l'action et son test. Nommés seuls.
+  "src/features/admin-submissions/fiche-prospect-action.ts",
+  "src/features/dossier-client/__tests__/creer-la-fiche-prospect-depuis-un-message.spec.ts",
   // ── Fiche client, lot B9 (29/10/2026) : « Préparer une relance » d'un devis envoyé. Une seule arête,
   //    la même que `actions.ts` : la garde d'écriture de la console et la trace d'audit
   //    (`_guards` : `requireAdminWrite`, `logQualiopiActivity`). L'action ne fait que garer un brouillon
@@ -855,6 +896,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // il n'importe que ce module du domaine, rien d'autre. Son test fait de même. Nommés seuls.
   "src/server/queue/workers/email-worker.ts",
   "src/server/queue/workers/__tests__/email-worker.sommeil.spec.ts",
+  // ── Fiche personne, lot L6 (13/12/2026) : l'état commercial (« fiche client liée », « à trancher »,
+  //    « aucune ») se lit par `fichesDeLAdresse` et `findClientById`, le même appariement par adresse que la
+  //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
+  //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
+  "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
 ]);
 
 /**
@@ -919,7 +965,7 @@ function listFiles(mode: "staged" | "all"): string[] {
   const cmd =
     mode === "staged" ? "git diff --cached --name-only --diff-filter=ACMR" : "git ls-files";
   try {
-    return execSync(cmd, { encoding: "utf8" })
+    return execSync(cmd, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
       .split("\n")
       .map((s) => s.trim())
       .filter((s) => s.length > 0);

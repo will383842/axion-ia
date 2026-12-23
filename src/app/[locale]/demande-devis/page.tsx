@@ -1,7 +1,7 @@
 // Page publique parcours B (Sprint X.5bis — Booking V1).
 //
 // /fr/demande-devis (FR) + /en/request-quote (EN) — formulaire qualifié pour
-// les formats > 5 000 € HT / IA Custom / packs annuels. Pas de slot calendrier.
+// l'IA Custom / packs annuels. Pas de slot calendrier.
 //
 // Cf. 04-PLAN-EXECUTION Sprint X.5bis + UX-E2E-VERIFICATION.
 
@@ -16,6 +16,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -27,14 +28,14 @@ const COPY = {
     title: "Demande de devis qualifiée",
     titleEm: "pour projets sur-mesure",
     description:
-      "Pour les formats > 5 000 € HT, IA Custom, packs annuels ou transformations multi-services : remplissez ce formulaire qualifié. Williams vous recontactera pour un appel de cadrage personnalisé." /* price-exempt: seuil de qualification devis, pas un tarif catalogue */,
+      "Pour l'IA Custom, les packs annuels ou les transformations multi-services : remplissez ce formulaire qualifié. Williams vous recontactera pour échanger sur votre besoin.",
     breadcrumb: "Demande de devis",
   },
   en: {
     title: "Qualified quote request",
     titleEm: "for custom projects",
     description:
-      "For formats > €5,000 (excl. VAT), custom AI, annual packs, or multi-department transformations: fill in this qualified form. Williams will get back to you for a personalized scoping call." /* price-exempt: quote qualification threshold, not a catalogue price */,
+      "For custom AI, annual packs, or multi-department transformations: fill in this qualified form. Williams will get back to you to discuss your need.",
     breadcrumb: "Quote request",
   },
 } as const;
@@ -42,17 +43,22 @@ const COPY = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("demande-devis", locale)) {
+    const { metaDemandeDevis2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("demande-devis", await metaDemandeDevis2027());
+  }
   const isFr = locale === "fr";
   const path = isFr ? "/demande-devis" : "/request-quote";
   return buildProductMetadata({
     locale,
     path,
     title: isFr
-      ? "Demande de devis · projets IA sur-mesure · Axion-IA"
-      : "AI project quote request · Axion-IA",
+      ? "Demande de devis · projets IA sur-mesure · Axion-IA.com"
+      : "AI project quote request · Axion-IA.com",
     description: isFr
-      ? "Formulaire pour formats > 5 000 € HT, IA Custom, packs annuels." /* price-exempt: seuil de qualification devis */
-      : "Form for formats > €5,000, custom AI, annual packs." /* price-exempt: quote qualification threshold */,
+      ? "Formulaire de demande de devis pour l'IA Custom, les packs annuels et les transformations multi-services. Décrivez votre projet, Axion-IA.com vous répond."
+      : "Form for custom AI, annual packs and multi-department transformations.",
     alternates: { fr: "/demande-devis", en: "/request-quote" },
   });
 }
@@ -65,6 +71,11 @@ export default async function DemandeDevisPage({ params, searchParams }: Props) 
   const t = COPY[locale === "fr" ? "fr" : "en"];
   const sp = await searchParams;
   const defaultIntervention = sp.intervention?.trim() || undefined;
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("demande-devis", locale)) {
+    const { CorpsDemandeDevis2027 } = await import("./_v2027/Corps");
+    return <CorpsDemandeDevis2027 defaultIntervention={defaultIntervention} />;
+  }
 
   const breadcrumbItems = [{ href: "/demande-devis", label: t.breadcrumb }];
 
@@ -127,8 +138,8 @@ export default async function DemandeDevisPage({ params, searchParams }: Props) 
             "@type": "Order",
             orderStatus: "http://schema.org/OrderProcessing",
             name: isFr
-              ? "Demande de devis personnalisé · Axion-IA"
-              : "Custom quote request · Axion-IA",
+              ? "Demande de devis personnalisé · Axion-IA.com"
+              : "Custom quote request · Axion-IA.com",
           },
         }}
         scriptId="jsonld-order-action"

@@ -13,6 +13,7 @@ import {
   formatAmount,
   formatPrice,
   ANCIENS_IDS_FORMATION,
+  JOURNEE_IA_TIER,
   getFormationBrackets,
   getFormationEntryPrice,
   type FormationCategorie,
@@ -187,6 +188,10 @@ export function resolveOffreDevisNoteFr(offre: {
   dureeCode: string | null;
   tarifType?: OffreTarifType | null;
 }): string {
+  // Journée IA : le prix comprend le déplacement (CGV art. 47.5) : aucune ligne de frais.
+  if (offre.tierId === JOURNEE_IA_TIER.id) {
+    return "Journée IA — prix forfaitaire HT, déplacement compris partout en France : n'ajoutez aucune ligne de frais de déplacement.";
+  }
   if (resolveOffrePriceEur(offre) === null) {
     return "Aucun prix ferme dérivable (offre sur devis, fourchette, prix « à partir de » ou paliers d'effectif) — saisissez le PU HT à la main.";
   }

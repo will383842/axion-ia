@@ -16,6 +16,7 @@ import {
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { videoPourFormation } from "@/server/videos/encarts";
 import type { Metadata } from "next";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
@@ -33,7 +34,7 @@ import { getPublicFormationBySlug } from "@/server/qualiopi/formations/formation
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { getReferentHandicapPublic } from "@/server/qualiopi/config/referent-handicap-public";
-import { isRegimeTva, mentionTva, REGIME_TVA_DEFAUT } from "@/server/qualiopi/legal/tva";
+import { mentionTva, regimeTvaDepuisConfig } from "@/server/qualiopi/legal/tva";
 import { resolveOffrePriceLabel } from "@/server/qualiopi/offres/pricing-resolver";
 import { FORMATIONS_V2, getFormationV2 } from "@/content/formations/catalog-v2";
 import { DELAI_ACCES_VALEUR } from "@/content/formations/delai-acces";
@@ -79,6 +80,12 @@ export async function generateMetadata({
   // consolidation SEO robuste, indépendante de la redirection runtime.
   const cat = getFormationV2(slug);
   if (cat) {
+    if (cat.slugFr === slug && (await pageNouvelle("formation-fiche", locale))) {
+      return avecApercu(
+        "formation-fiche",
+        await (await import("../_v2027/meta-2027")).metaFiche2027(slug),
+      );
+    }
     // Suffixe Qualiopi/finançable — GATED Phase B (claim illégal avant agrément).
     // Flag lu au runtime ; l'ISR régénère la meta en Phase B (sinon suffixe absent).
     const qualiopiSuffix = isQualiopiCertificationObtenue()
@@ -99,9 +106,9 @@ export async function generateMetadata({
   if (!f) return {};
 
   const loc = locale as Locale;
-  const title = `${f.titre} — Formation IA · Axion-IA`;
+  const title = `${f.titre} — Formation IA · Axion-IA.com`;
   const description =
-    `Formation professionnelle continue dispensée par Axion-IA — ${f.dureeHeures} h, ` +
+    `Formation professionnelle continue dispensée par Axion-IA.com — ${f.dureeHeures} h, ` +
     `${libelleModaliteMinuscule(f.modalite)}.`;
 
   return buildProductMetadata({
@@ -191,6 +198,10 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
   const cat = getFormationV2(slug);
   if (cat) {
     if (cat.slugFr !== slug) permanentRedirect(`/${locale}/formations/${cat.slugFr}`);
+    if (await pageNouvelle("formation-fiche", locale)) {
+      const { CorpsFormationFiche2027 } = await import("../_v2027/CorpsFiche");
+      return <CorpsFormationFiche2027 slug={slug} />;
+    }
     // Référent handicap NOMMÉ et JOIGNABLE (ind. 26) — seule lecture de config
     // de cette branche, et elle ne peut pas échouer : sous stub.invalid (build)
     // ou DB indisponible, repli générique, repeuplé par l'ISR.
@@ -243,9 +254,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
   // `mentionTva` rend `null` pour le régime assujetti : aucune mention à porter,
   // ce qui est correct — un prix HT assujetti n'appelle pas de mention spéciale.
   const regimeTvaConfig = await getQualiopiConfig("regime_tva");
-  const mentionTvaPublique = mentionTva(
-    isRegimeTva(regimeTvaConfig) ? regimeTvaConfig : REGIME_TVA_DEFAUT,
-  );
+  const mentionTvaPublique = mentionTva(regimeTvaDepuisConfig(regimeTvaConfig));
 
   // Modalités : fusion modalite Formation + modalites[] OffreSite.
   const modalitesOffreSite: string[] = Array.isArray(f.offreSite.modalites)
@@ -278,7 +287,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
           : ["Onsite", "Online"],
     duration: iso8601Duration(f.dureeHeures),
     audienceType: f.offreSite.publicViseFr,
-    about: "Formation professionnelle IA opérationnelle — Axion-IA",
+    about: "Formation professionnelle IA opérationnelle — Axion-IA.com",
   });
 
   const videoEncart = await videoPourFormation();
@@ -329,7 +338,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
                   {f.codeRncp ? ` ${f.codeRncp}` : f.codeRs ? ` ${f.codeRs}` : ""}
                 </span>
               )}
-              {/* Badge éligibilité CPF RETIRÉ (2026-07-04) — Axion-IA n'a pas
+              {/* Badge éligibilité CPF RETIRÉ (2026-07-04) — Axion-IA.com n'a pas
                   l'habilitation CPF ; annoncer publiquement l'éligibilité CPF est
                   illégal. Financements publics affichables : OPCO, France Travail. */}
               {/* Réassurance Qualiopi (Phase B) — pastille texte seul, zéro image
@@ -497,7 +506,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
               {/* 3. Accessibilité handicap */}
               <SectionBlock title="Accessibilité et handicap">
                 <p className="text-fg-soft text-[15px] leading-relaxed">
-                  Axion-IA s&apos;engage à rendre ses formations accessibles aux personnes en
+                  Axion-IA.com s&apos;engage à rendre ses formations accessibles aux personnes en
                   situation de handicap. Un{" "}
                   <strong className="text-fg font-semibold">référent handicap</strong> est désigné
                   au sein de l&apos;organisme pour étudier toute demande d&apos;adaptation

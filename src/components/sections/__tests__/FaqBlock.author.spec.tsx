@@ -39,11 +39,11 @@ describe("FaqBlock — auteur du FAQPage", () => {
 
   // Témoin négatif : sans le prop, le défaut Manon DOIT rester en place. Sinon
   // le test ci-dessus passerait même si `faqAuthorId` n'était jamais lu.
-  it("retombe sur la persona éditoriale IA quand aucun auteur n'est fourni", () => {
+  it("retombe sur le fondateur, auteur des articles, quand aucun auteur n'est fourni", () => {
     const { container } = render(<FaqBlock items={ITEMS} />);
     const faq = faqPageFrom(container);
 
-    expect(String((faq.author as { "@id": string })["@id"])).toContain("/equipe/manon#person");
+    expect(String((faq.author as { "@id": string })["@id"])).toContain("/equipe/williams#person");
   });
 });
 

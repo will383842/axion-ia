@@ -14,6 +14,7 @@ import type { PublicRdv, RdvAVenir, RdvFilters, RdvPasse, UnifiedRdv } from "./t
 import { etatRendezVous, invitesSupplementaires, momentVisio } from "./visio";
 import type { PointLu } from "./point";
 import { entrepriseEtBesoin, reponsesFormulaire } from "./a-venir";
+import { lireContratEnvoyeLe } from "@/features/apporteurs-reseau/contrat-envoye-le";
 
 export const CAL_SELECT = {
   id: true,
@@ -160,6 +161,46 @@ export async function listRendezVousDeFiche(submissionId: string): Promise<Unifi
 }
 
 /**
+ * Les rendez-vous de TOUTES les fiches de la même personne (même empreinte d'adresse, lignes non
+ * supprimées) : un échange peut être rattaché à une autre ligne que celle qu'on regarde. Sans
+ * empreinte, la fiche seule. Mêmes lignes et même tri que `listRendezVousDeFiche`, qu'elle réutilise.
+ *
+ * ⚠️ Même consigne : l'appelant décide du rôle AVANT d'appeler (`peutVoirLesAppels`).
+ */
+export async function listRendezVousDeLaPersonne(submissionId: string): Promise<UnifiedRdv[]> {
+  const fiche = await prisma.submission.findUnique({
+    where: { id: submissionId },
+    select: { contactEmailHash: true },
+  });
+  let ids = [submissionId];
+  if (fiche?.contactEmailHash) {
+    const lignes = await prisma.submission.findMany({
+      where: { contactEmailHash: fiche.contactEmailHash, deletedAt: null },
+      select: { id: true },
+      take: 20,
+    });
+    ids = [submissionId, ...lignes.map((l) => l.id).filter((id) => id !== submissionId)];
+  }
+  const events = await prisma.calendlyEvent.findMany({
+    where: { linkedSubmissionId: { in: ids } },
+    select: { ...CAL_SELECT, linkedSubmissionId: true },
+    orderBy: [{ startTime: "desc" }, { capturedAt: "desc" }],
+    take: 40,
+  });
+  const rows = (events as (CalendlyEventRow & { linkedSubmissionId: string | null })[]).map(
+    (e) => ({ rdv: fromCalendly(e), surLaFiche: e.linkedSubmissionId === submissionId }),
+  );
+  // Les échanges de LA fiche affichée d'abord, puis ceux des autres lignes ; du plus récent au plus ancien.
+  rows.sort(
+    (a, b) =>
+      Number(b.surLaFiche) - Number(a.surLaFiche) ||
+      (b.rdv.startTime ?? b.rdv.createdAt).getTime() -
+        (a.rdv.startTime ?? a.rdv.createdAt).getTime(),
+  );
+  return rows.map((r) => r.rdv);
+}
+
+/**
  * RDV du mois regroupés par `dayKey` (« YYYY-MM-DD »), triés intra-jour.
  *
  * `options.public` est FACULTATIF : sans lui, tout le mois, comme avant.
@@ -303,10 +344,25 @@ export async function listRendezVousPasses(
         lte: maintenant,
       },
     },
-    select: { ...CAL_SELECT, suivi: SUIVI_SELECT },
+    select: { ...CAL_SELECT, linkedSubmissionId: true, suivi: SUIVI_SELECT },
     orderBy: [{ startTime: "desc" }],
     take: 500,
-  })) as LigneAvecSuivi[];
+  })) as (LigneAvecSuivi & { linkedSubmissionId?: string | null })[];
+
+  // « Contrat envoyé le JJ/MM » : UNE lecture groupée pour les échanges apporteur rattachés.
+  const aDater = events.filter(
+    (e) => e.linkedSubmissionId && fromCalendly(e).typeRendezVous === "apporteur",
+  );
+  let datesContrat = new Map<string, Date>();
+  if (aDater.length > 0) {
+    try {
+      datesContrat = await lireContratEnvoyeLe(
+        aDater.map((e) => ({ cle: e.id, submissionIds: [e.linkedSubmissionId as string] })),
+      );
+    } catch {
+      // Information accessoire : la liste s'affiche sans la date plutôt que de tomber.
+    }
+  }
 
   const rows = events.flatMap((e): RdvPasse[] => {
     if (!e.startTime || e.status === "canceled") return [];
@@ -316,6 +372,7 @@ export async function listRendezVousPasses(
         ...fromCalendly(e),
         entreprise: entrepriseEtBesoin(reponsesFormulaire(e.rawPayload)).entreprise,
         suivi: suiviAffiche(e.suivi),
+        ...(datesContrat.has(e.id) ? { contratEnvoyeLe: datesContrat.get(e.id) as Date } : {}),
       },
     ];
   });

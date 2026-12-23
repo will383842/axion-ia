@@ -1,0 +1,457 @@
+// PR J (fiche 2464) : valider une prime de challenge en un clic. Une prime `a_valider` devient
+// `validee` et une `CommissionApporteur` `prime_challenge` est créée dans la même transaction ;
+// deux clics n'en créent qu'une ; registre muet, recompte sous le seuil, litige et rôle `admin`
+// refusent. Données FICTIVES (aucun nom d'apporteur réel).
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
+const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
+const APP = "a1000000-0000-4000-8000-000000000001";
+
+const h = vi.hoisted(() => ({
+  role: "super_admin" as string | undefined,
+  user: true,
+  registre: {} as { ok: boolean; entreprise?: { active: boolean } },
+  recompte: {} as {
+    nbJournees: number;
+    atteintLe: string | null;
+    preuves: Array<Record<string, unknown>>;
+  },
+  vigilance: {} as { statut: "due" | "en_attente_vigilance"; demander: boolean },
+  siret: null as string | null,
+  prime: {} as Record<string, unknown>,
+  challenge: {} as Record<string, unknown>,
+  apporteur: {} as Record<string, unknown>,
+  commissions: [] as Array<Record<string, unknown>>,
+  journal: [] as Array<Record<string, unknown>>,
+  demandesVigilance: [] as Array<[string, string]>,
+  erreurTransaction: null as { code?: string } | null,
+}));
+
+const primeDefaut = () => ({
+  id: PRIME,
+  challengeId: CH,
+  apporteurId: APP,
+  statut: "a_valider",
+  atteintLe: new Date("2026-12-15T00:00:00Z"),
+  nbJournees: 10,
+  preuves: [],
+  commissionId: null,
+  decideePar: null,
+  decideeAt: null,
+  motif: null,
+});
+
+const remettreAZero = () => {
+  process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "true";
+  process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED = "true";
+  h.role = "super_admin";
+  h.user = true;
+  h.registre = { ok: true, entreprise: { active: true } };
+  h.recompte = {
+    nbJournees: 10,
+    atteintLe: "2026-12-15",
+    preuves: [
+      {
+        factureId: "F1",
+        numero: "FA-1",
+        jourFacture: "2026-12-10",
+        journees: 10,
+        payeeIntegralementLe: "2026-12-20",
+      },
+    ],
+  };
+  h.vigilance = { statut: "due", demander: false };
+  h.siret = null;
+  h.prime = primeDefaut();
+  h.challenge = {
+    id: CH,
+    debutLe: new Date("2026-12-01T00:00:00Z"),
+    finLe: new Date("2026-12-31T00:00:00Z"),
+    paiementJusquAu: new Date("2027-03-31T00:00:00Z"),
+    seuil: 10,
+    primeHtCents: 200_000,
+    statut: "publie",
+  };
+  h.apporteur = {
+    id: APP,
+    siren: "123456789",
+    signatureApporteur: { version: "2.8" },
+    signeParSocieteAt: new Date("2026-12-01T00:00:00Z"),
+    resilieAt: null,
+  };
+  h.commissions = [];
+  h.journal = [];
+  h.demandesVigilance = [];
+  h.erreurTransaction = null;
+};
+
+vi.mock("@/auth", () => ({
+  auth: async () => (h.user ? { user: { id: "adm-1", role: h.role } } : null),
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("../annuaire", () => ({
+  lireEntrepriseParSiren: vi.fn(async () => h.registre),
+  lireRegistre: vi.fn(async () => h.registre),
+}));
+vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
+vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../commissions", () => ({
+  statutApresVigilance: vi.fn(async () => h.vigilance),
+  demanderVigilance: vi.fn(async (apporteurId: string, variante: string) => {
+    h.demandesVigilance.push([apporteurId, variante]);
+    return "envoye";
+  }),
+}));
+vi.mock("@/lib/prisma", () => {
+  const make = () => ({
+    challengePrime: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === (h.prime["id"] as string) ? h.prime : null,
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { id: string; statut: string };
+        data: Record<string, unknown>;
+      }) => {
+        if (where.id === h.prime["id"] && where.statut === h.prime["statut"]) {
+          Object.assign(h.prime, data);
+          return { count: 1 };
+        }
+        return { count: 0 };
+      },
+    },
+    challengeApporteur: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === h.challenge["id"] ? h.challenge : null,
+    },
+    apporteurReseau: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === h.apporteur["id"] ? h.apporteur : null,
+    },
+    commissionApporteur: {
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        const ids = (where["factureId"] as { in?: string[] } | undefined)?.in;
+        const litigeNonNull =
+          (where["litigeDepuis"] as { not?: unknown } | undefined)?.not === null;
+        return h.commissions.filter((c) => {
+          if (where["apporteurId"] !== undefined && c["apporteurId"] !== where["apporteurId"])
+            return false;
+          if (where["parrainage"] !== undefined && c["parrainage"] !== where["parrainage"])
+            return false;
+          if (ids && !ids.includes(c["factureId"] as string)) return false;
+          if (litigeNonNull && (c["litigeDepuis"] === null || c["litigeDepuis"] === undefined))
+            return false;
+          return true;
+        });
+      },
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        const row = { id: `comm-${h.commissions.length + 1}`, ...data };
+        h.commissions.push(row);
+        return { id: row["id"] };
+      },
+    },
+    activityLog: {
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        h.journal.push(data);
+        return {};
+      },
+    },
+  });
+  const prisma = make();
+  return {
+    prisma: {
+      ...prisma,
+      $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
+        if (h.erreurTransaction) throw h.erreurTransaction;
+        return cb(make());
+      },
+    },
+  };
+});
+
+import { refuserPrime, validerPrime } from "../actions-primes-console";
+
+beforeEach(remettreAZero);
+
+describe("validerPrime : un clic, une commission", () => {
+  it("succès : la prime passe `validee` et une commission prime_challenge est créée", async () => {
+    const r = await validerPrime(PRIME);
+    expect(r).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("validee");
+    expect(h.prime["commissionId"]).toBe("comm-1");
+    expect(h.prime["decideePar"]).toBe("adm-1");
+    expect(h.commissions).toHaveLength(1);
+    expect(h.commissions[0]).toMatchObject({
+      apporteurId: APP,
+      presentationId: null,
+      factureId: PRIME,
+      parrainage: false,
+      activite: "prime_challenge",
+      palier: `challenge:${CH}`,
+      prixPublicHtCents: null,
+      factureHtCents: 0,
+      montantCents: 200_000,
+      statut: "due",
+      regleAppliquee: "prime_challenge",
+      versionContrat: "2.8",
+    });
+    expect(h.journal).toHaveLength(1);
+  });
+
+  it("double clic : une seule commission, la seconde est refusée", async () => {
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "deja_decidee" });
+    expect(h.commissions).toHaveLength(1);
+  });
+
+  it("registre muet (indisponible ou introuvable) → refus, rien n'est écrit", async () => {
+    h.registre = { ok: false };
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "registre" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("sous le seuil au clic → refus", async () => {
+    h.recompte = { nbJournees: 9, atteintLe: null, preuves: [] };
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("litige sur une commission retenue → refus", async () => {
+    h.commissions.push({
+      id: "c1",
+      apporteurId: APP,
+      parrainage: false,
+      factureId: "F1",
+      litigeDepuis: new Date("2026-12-22T10:00:00Z"),
+    });
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "litige" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("rôle `admin` sans `super_admin` → refus", async () => {
+    h.role = "admin";
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "role" });
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it.each([
+    ["le jour d'atteinte", "2026-12-15T00:00:00Z"],
+    ["la veille de l'atteinte", "2026-12-14T00:00:00Z"],
+  ])("contrat résilié %s → refus, rien n'est écrit", async (_cas, resilieAt) => {
+    h.apporteur["resilieAt"] = new Date(resilieAt);
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("contrat résilié APRÈS le jour d'atteinte → la prime reste due", async () => {
+    h.apporteur["resilieAt"] = new Date("2026-12-16T00:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.commissions).toHaveLength(1);
+  });
+
+  it("challenge archivé AVANT son premier jour → refus `challenge_annule`, rien n'est écrit", async () => {
+    h.challenge["statut"] = "archive";
+    h.challenge["archiveAt"] = new Date("2026-11-20T10:00:00Z");
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "challenge_annule" });
+    expect((r as { message: string }).message).toBe(
+      "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
+    );
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("challenge archivé APRÈS son premier jour → la validation est acceptée (droit déjà né)", async () => {
+    h.challenge["statut"] = "archive";
+    h.challenge["archiveAt"] = new Date("2027-01-05T10:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("validee");
+    expect(h.commissions).toHaveLength(1);
+  });
+
+  it("challenge en brouillon → « Prime introuvable », rien n'est écrit", async () => {
+    h.challenge["statut"] = "brouillon";
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "inconnu" });
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("seuil de vigilance franchi : la commission attend et les pièces sont demandées après la transaction", async () => {
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.commissions[0]).toMatchObject({ statut: "en_attente_vigilance" });
+    expect(h.demandesVigilance).toEqual([[APP, "premiere"]]);
+  });
+
+  it("pas de demande de vigilance quand le seuil n'est pas franchi", async () => {
+    h.vigilance = { statut: "due", demander: false };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.demandesVigilance).toHaveLength(0);
+  });
+
+  it("aucune demande de vigilance si la validation échoue avant la transaction", async () => {
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    h.recompte = { nbJournees: 9, atteintLe: null, preuves: [] };
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(h.demandesVigilance).toHaveLength(0);
+  });
+
+  it("journal d'audit : montant, commission et apporteur sont tracés", async () => {
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.journal).toHaveLength(1);
+    expect(h.journal[0]).toMatchObject({
+      action: "challenge_prime.validee",
+      targetId: PRIME,
+      changes: {
+        statut: "validee",
+        challengeId: CH,
+        apporteurId: APP,
+        commissionId: "comm-1",
+        montantCents: 200_000,
+        nbJournees: 10,
+      },
+    });
+  });
+
+  it("course sérialisable (P2034) : le second clic reçoit « déjà décidée », pas « technique »", async () => {
+    h.erreurTransaction = { code: "P2034" };
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "deja_decidee" });
+  });
+});
+
+describe("F7 : le litige se cherche sur la facture qui porte la commission", () => {
+  const deuxFactures = () => {
+    h.recompte = {
+      nbJournees: 10,
+      atteintLe: "2026-12-15",
+      preuves: [
+        {
+          factureId: "F1", // acompte : la preuve affichée garde la première facture
+          factureCleId: "F2", // solde : la commission est rangée ici
+          numero: "FA-1",
+          jourFacture: "2026-12-10",
+          journees: 10,
+          payeeIntegralementLe: "2026-12-20",
+        },
+      ],
+    };
+  };
+  const litige = (factureId: string) => ({
+    id: `c-${factureId}`,
+    apporteurId: APP,
+    parrainage: false,
+    factureId,
+    litigeDepuis: new Date("2026-12-22T10:00:00Z"),
+  });
+
+  it("contestation sur la commission du solde → refus `litige`", async () => {
+    deuxFactures();
+    h.commissions.push(litige("F2"));
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("même cas sans contestation → acceptée", async () => {
+    deuxFactures();
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("contestation sur une AUTRE commande du même apporteur → pas de refus", async () => {
+    deuxFactures();
+    h.commissions.push(litige("F9"));
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("ancienne preuve sans `factureCleId` : repli sur `factureId`", async () => {
+    h.commissions.push(litige("F1"));
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+  });
+});
+
+describe("F8 : le contrat se vérifie au jour du recompte", () => {
+  const preuve = (jour: string) => [
+    {
+      factureId: "F1",
+      numero: "FA-1",
+      jourFacture: jour,
+      journees: 10,
+      payeeIntegralementLe: "2026-12-20",
+    },
+  ];
+
+  it("jour enregistré le 10, recompte le 18, contrat résilié le 15 → refus `contrat`", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-10T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-18", preuves: preuve("2026-12-18") };
+    h.apporteur["resilieAt"] = new Date("2026-12-15T00:00:00Z");
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("jour enregistré le 18, recompte le 10, contrat signé le 12 → refus `contrat`", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
+    h.apporteur["signeParSocieteAt"] = new Date("2026-12-12T00:00:00Z");
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("même cas, contrat signé le 9 → accepté", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
+    h.apporteur["signeParSocieteAt"] = new Date("2026-12-09T00:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("la prime reçoit les valeurs du recompte ; les anciennes sont dans la trace", async () => {
+    const anciennesPreuves = [{ factureId: "FANCIEN" }];
+    h.prime["atteintLe"] = new Date("2026-12-12T00:00:00Z");
+    h.prime["nbJournees"] = 11;
+    h.prime["preuves"] = anciennesPreuves;
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-14", preuves: preuve("2026-12-14") };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.prime["atteintLe"]).toEqual(new Date("2026-12-14T00:00:00.000Z"));
+    expect(h.prime["nbJournees"]).toBe(10);
+    expect(h.prime["preuves"]).toEqual(preuve("2026-12-14"));
+    expect(h.journal[0]).toMatchObject({
+      action: "challenge_prime.validee",
+      changes: {
+        avant: {
+          atteintLe: "2026-12-12T00:00:00.000Z",
+          nbJournees: 11,
+          preuves: anciennesPreuves,
+        },
+        atteintLe: "2026-12-14T00:00:00.000Z",
+        nbJournees: 10,
+      },
+    });
+  });
+});
+
+describe("refuserPrime", () => {
+  it("motif obligatoire, de 3 à 300 caractères", async () => {
+    expect(await refuserPrime(PRIME, "ab")).toMatchObject({ ok: false, code: "motif" });
+    expect(await refuserPrime(PRIME, "x".repeat(301))).toMatchObject({ ok: false, code: "motif" });
+    expect(await refuserPrime(PRIME, "   ")).toMatchObject({ ok: false, code: "motif" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("refus d'une prime `a_valider` : motif conservé, décision tracée", async () => {
+    const r = await refuserPrime(PRIME, "Recompte sous le seuil.");
+    expect(r).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("refusee");
+    expect(h.prime["motif"]).toBe("Recompte sous le seuil.");
+    expect(h.journal).toHaveLength(1);
+  });
+});

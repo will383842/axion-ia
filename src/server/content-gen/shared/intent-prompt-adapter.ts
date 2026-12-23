@@ -42,8 +42,8 @@ Ce contenu vise à être résumé par Google AI Overview ou Perplexity.
 Règles supplémentaires obligatoires :
 - Définition précise + sourcée OBLIGATOIRE dans le 1er paragraphe (40-50 mots max)
 - Structure factuelle canonique : qu'est-ce que / pourquoi / comment / quand
-- Citations sources autorité (INSEE, Stanford AI Index, McKinsey, BPI France, EU AI Act) avec liens <a>
-- Minimum 2 sources externes d'autorité mentionnées avec URL rel="noopener noreferrer"
+- Citations : uniquement les sources fournies dans le contexte, avec leur lien <a> ; aucun chiffre sans source fournie avec son adresse, sinon pas de chiffre
+- Citations sources autorité : celles fournies, avec URL rel="noopener noreferrer" (jamais de source inventée)
 - Ajouter schema JSON-LD ItemList pour les étapes numérotées
 - Pas d'opinion non sourcée — chaque affirmation = source citable
 - Le champ directAnswer DOIT répondre en 2 phrases max à la question principale`;
@@ -65,6 +65,10 @@ Règles supplémentaires obligatoires :
 // est celle qui CONVERTIT. On ajoute un addendum structurel par intent. Doctrine
 // respectée : 0 prix en dur (tokens {{price:...}}), FR, anti-doorway, 0 téléphone.
 
+/** Le prix de la Journée IA est public ; sa phrase est dans `brand/consigne-prix.ts` (aucun jeton ici). */
+const EXCEPTION_JOURNEE_IA =
+  "- Exception : la Journée IA a un prix public, elle n'est jamais « sur devis » ; écrire son prix selon la consigne de prix";
+
 const INFORMATIONAL_ADDENDUM = `
 
 ## MODE INFORMATIONNEL — PÉDAGOGIE & PROFONDEUR
@@ -81,9 +85,10 @@ const COMMERCIAL_INVESTIGATION_ADDENDUM = `
 L'internaute COMPARE des solutions/prestataires avant de choisir. Règles :
 - Exposer les CRITÈRES DE CHOIX objectifs (méthodologie, périmètre, livrables, délais)
 - Tableau comparatif léger (3-5 lignes) si pertinent — facteurs de décision, pas de dénigrement concurrent
-- Preuves : cas concrets, métriques de résultat, méthode Axion-IA
+- Preuves : simulations chiffrées aux hypothèses visibles, sources publiques datées, méthode Axion-IA.com
 - CTA orienté évaluation (« Demander un audit », « Cadrer votre besoin »)
 - AUCUN tarif chiffré dans le corps (0 prix en dur) ; renvoyer vers la page tarifs / un devis via le CTA
+${EXCEPTION_JOURNEE_IA}
 - Lever les objections (risque, réversibilité, montée en compétence interne)`;
 
 const TRANSACTIONAL_ADDENDUM = `
@@ -94,7 +99,8 @@ L'internaute est PRÊT à engager. Règles :
 - CTA clair dès le 1er tiers ET en fin (« Demander un devis », « Réserver un cadrage »)
 - Réassurance : déroulé de la prestation, livrables, étapes, garanties de méthode
 - Section FAQ traitant les objections d'achat (périmètre, engagement, délais)
-- AUCUN tarif chiffré dans le corps (0 prix en dur) ; orienter vers la page tarifs / un devis`;
+- AUCUN tarif chiffré dans le corps (0 prix en dur) ; orienter vers la page tarifs / un devis
+${EXCEPTION_JOURNEE_IA}`;
 
 const NAVIGATIONAL_ADDENDUM = `
 

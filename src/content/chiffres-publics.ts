@@ -620,7 +620,7 @@ export const CHIFFRES_PUBLICS: readonly ChiffrePublic[] = [
     valeur: "2 février 2025",
     unite: "date",
     perimetre:
-      "règlement européen sur l’IA : interdictions et obligations de maîtrise de l’IA (article 4), applicables depuis cette date",
+      "règlement européen sur l’IA : interdictions et maîtrise de l’IA (article 4), applicables depuis cette date ; l’article 4 a été remplacé par le règlement (UE) 2026/1744, en vigueur le 27 juillet 2026",
     annee: 2026,
     source:
       "Commission européenne, Cadre réglementaire sur l’IA (AI Act), calendrier d’application",
@@ -629,7 +629,7 @@ export const CHIFFRES_PUBLICS: readonly ChiffrePublic[] = [
     extrait:
       "prohibited AI practices and AI literacy obligations entered into application from 2 February 2025",
     citation:
-      "Les obligations de maîtrise de l’IA (article 4 de l’AI Act) s’appliquent depuis le 2 février 2025 (Commission européenne).",
+      "L’article 4 de l’AI Act s’applique depuis le 2 février 2025 ; remplacé par le règlement (UE) 2026/1744 (en vigueur le 27 juillet 2026), il demande aux fournisseurs et aux déployeurs de prendre des mesures pour soutenir la maîtrise de l’IA de leur personnel, sans garantir un niveau précis (Commission européenne ; Journal officiel du 24 juillet 2026).",
   },
   {
     id: "ce-ai-act-application-generale",

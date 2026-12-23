@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const NIORT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Williams intervient depuis Paris pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
+    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Williams intervient depuis Paris pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
+    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME de Niort et du bassin niortais. Williams se déplace sur site en Deux-Sèvres pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris workflows liés aux donneurs d'ordre mutualistes), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow : traitement de sinistres documentaires, relances courtiers, reporting réglementaire) et Implémentation longue (intégration aux ERP/CRM/GED existants). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME de Niort et du bassin niortais. Williams intervient sur site en Deux-Sèvres pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris workflows liés aux donneurs d'ordre mutualistes), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow : traitement de sinistres documentaires, relances courtiers, reporting réglementaire) et Implémentation longue (intégration aux ERP/CRM/GED existants). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA français qui sert les TPE et PME de Niort et du bassin niortais. Williams se déplace sur site en Deux-Sèvres pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris workflows liés aux donneurs d'ordre mutualistes), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow : traitement de sinistres documentaires, relances courtiers, reporting réglementaire) et Implémentation longue (intégration aux ERP/CRM/GED existants). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
+    "Axion-IA.com est un cabinet IA français qui sert les TPE et PME de Niort et du bassin niortais. Williams intervient sur site en Deux-Sèvres pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris workflows liés aux donneurs d'ordre mutualistes), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow : traitement de sinistres documentaires, relances courtiers, reporting réglementaire) et Implémentation longue (intégration aux ERP/CRM/GED existants). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
   seoHook: "mutuelles d'assurance, services financiers et sous-traitance",
   ecosystemFr:
     "Niort structure son économie autour du tertiaire mutualiste (MAIF, MACIF, MAAF, IMA, Inter Mutuelles Assistance) qui en fait un pôle assurantiel de référence nationale. À ces sièges s'ajoutent Safran (aéronautique), Kraton Chemical (chimie), un écosystème logistique facilité par l'A10 et l'A83, et un tissu de TPE/PME sous-traitantes très orientées B2B. La pépinière Niort Tech accompagne les jeunes pousses numériques locales. Pour un cabinet IA, Niort combine clients-cibles à fort volume documentaire et exigences réglementaires fortes.",
@@ -50,7 +50,7 @@ export const NIORT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Niort n'est pas une ville web comme les autres : 4e place financière de France et capitale de l'assurance mutualiste, elle abrite les sièges nationaux MACIF, MAIF, MAAF et SMACL, plus IMA (Inter Mutuelles Assistance) et le siège régional Groupama CRAMA Centre Atlantique. Axion-IA conçoit pour le bassin niortais des sites web et plateformes SaaS augmentés par l'IA pensés pour cet écosystème : espaces assurés et parcours AssurTech conformes ACPR/Solvabilité II, e-commerce « made in France » dans l'héritage CAMIF, et front-offices pour les quelque 120 PME numériques qui gravitent autour des mutualistes. Code TypeScript/Python sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Niort n'est pas une ville web comme les autres : 4e place financière de France et capitale de l'assurance mutualiste, elle abrite les sièges nationaux MACIF, MAIF, MAAF et SMACL, plus IMA (Inter Mutuelles Assistance) et le siège régional Groupama CRAMA Centre Atlantique. Axion-IA.com conçoit pour le bassin niortais des sites web et plateformes SaaS augmentés par l'IA pensés pour cet écosystème : espaces assurés et parcours AssurTech conformes ACPR/Solvabilité II, e-commerce « made in France » dans l'héritage CAMIF, et front-offices pour les quelque 120 PME numériques qui gravitent autour des mutualistes. Code TypeScript/Python sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "L'écosystème mutualiste niortais (MACIF, MAIF, MAAF, SMACL, IMA, Groupama CRAMA) génère un besoin permanent de plateformes web orientées assurance : espaces assurés, déclaration et suivi de sinistres, portails courtiers, comparateurs — autant de projets qui exigent une UX rigoureuse et une conformité ACPR / Solvabilité II / DORA dès la conception.",
           "Niort Tech et l'accélérateur French Assurtech (lancé en 2018 par Groupama, IMA, MAAF, MACIF, MAIF et la Communauté d'Agglomération du Niortais) ont fait émerger un vivier d'AssurTech locales : ces start-up ont besoin de SaaS IA-native robustes (RAG sur documents contractuels, scoring, agents conversationnels) plutôt que de maquettes no-code.",
@@ -81,7 +81,7 @@ export const NIORT_COPY: VilleCopy = {
           {
             step: "Mise en production & autonomie",
             detail:
-              "Déploiement, transfert de compétences et documentation runbook. Vos équipes gardent la main sur le code et l'infrastructure — aucune dépendance Axion-IA, portabilité vers tout intégrateur du Niortais.",
+              "Déploiement, transfert de compétences et documentation runbook. Vos équipes gardent la main sur le code et l'infrastructure — aucune dépendance Axion-IA.com, portabilité vers tout intégrateur du Niortais.",
           },
         ],
         pricing: [
@@ -129,14 +129,14 @@ export const NIORT_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui garde la main sur le code ?",
-            a: "Hébergement en Union européenne par défaut (OVHcloud, Scaleway), contrat DPA signé, conformité RGPD documentée. Le code TypeScript/Python est versionné et vous appartient : aucune dépendance Axion-IA, portabilité totale vers vos équipes ou tout intégrateur du Niortais.",
+            a: "Hébergement en Union européenne par défaut (OVHcloud, Scaleway), contrat DPA signé, conformité RGPD documentée. Le code TypeScript/Python est versionné et vous appartient : aucune dépendance Axion-IA.com, portabilité totale vers vos équipes ou tout intégrateur du Niortais.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Code TypeScript/Python sur mesure et versionné, vous en gardez la pleine propriété — aucun lock-in éditeur, aucune dépendance Axion-IA. Hébergement Union européenne par défaut (OVHcloud, Scaleway), contrat DPA et conformité RGPD documentée ; pour les acteurs assurantiels niortais et leurs sous-traitants, alignement sur les exigences ACPR, Solvabilité II et DORA. UX/UI mobile-first, e-commerce multi-CMS et briques IA (RAG, search sémantique, recommandation) intégrés sans surcouche propriétaire. Kick-off et recette sur site à Niort ; développements à distance avec démos hebdomadaires.",
+          "Devis remis à partir de 24 à 48 h selon la complexité. Code TypeScript/Python sur mesure et versionné, vous en gardez la pleine propriété — aucun lock-in éditeur, aucune dépendance Axion-IA.com. Hébergement Union européenne par défaut (OVHcloud, Scaleway), contrat DPA et conformité RGPD documentée ; pour les acteurs assurantiels niortais et leurs sous-traitants, alignement sur les exigences ACPR, Solvabilité II et DORA. UX/UI mobile-first, e-commerce multi-CMS et briques IA (RAG, search sémantique, recommandation) intégrés sans surcouche propriétaire. Kick-off et recette sur site à Niort ; développements à distance avec démos hebdomadaires.",
       },
       en: {
-        hero: "Niort is no ordinary web market: France's 4th financial centre and capital of mutual insurance, it hosts the national headquarters of MACIF, MAIF, MAAF and SMACL, plus IMA (Inter Mutuelles Assistance) and Groupama CRAMA Centre Atlantique's regional HQ. Axion-IA builds AI-augmented websites and SaaS platforms for the Niort area tailored to this ecosystem: policyholder portals and AssurTech journeys compliant with ACPR/Solvency II, 'made in France' e-commerce in the CAMIF tradition, and front-offices for the roughly 120 digital SMEs orbiting the mutual insurers. Custom TypeScript/Python code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Niort is no ordinary web market: France's 4th financial centre and capital of mutual insurance, it hosts the national headquarters of MACIF, MAIF, MAAF and SMACL, plus IMA (Inter Mutuelles Assistance) and Groupama CRAMA Centre Atlantique's regional HQ. Axion-IA.com builds AI-augmented websites and SaaS platforms for the Niort area tailored to this ecosystem: policyholder portals and AssurTech journeys compliant with ACPR/Solvency II, 'made in France' e-commerce in the CAMIF tradition, and front-offices for the roughly 120 digital SMEs orbiting the mutual insurers. Custom TypeScript/Python code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "The Niort mutual insurance ecosystem (MACIF, MAIF, MAAF, SMACL, IMA, Groupama CRAMA) creates a constant need for insurance-oriented web platforms: policyholder portals, claims filing and tracking, broker portals, comparators — all demanding rigorous UX and ACPR / Solvency II / DORA compliance from the design stage.",
           "Niort Tech and the French Assurtech accelerator (launched in 2018 by Groupama, IMA, MAAF, MACIF, MAIF and the Niort Agglomeration Community) have grown a pool of local AssurTechs: these start-ups need robust AI-native SaaS (RAG over contract documents, scoring, conversational agents) rather than no-code mockups.",
@@ -167,7 +167,7 @@ export const NIORT_COPY: VilleCopy = {
           {
             step: "Go-live & autonomy",
             detail:
-              "Deployment, knowledge transfer and runbook documentation. Your teams keep control of the code and infrastructure — no Axion-IA dependency, portability to any Niort-area integrator.",
+              "Deployment, knowledge transfer and runbook documentation. Your teams keep control of the code and infrastructure — no Axion-IA.com dependency, portability to any Niort-area integrator.",
           },
         ],
         pricing: [
@@ -215,39 +215,39 @@ export const NIORT_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and who keeps control of the code?",
-            a: "EU hosting by default (OVHcloud, Scaleway), signed DPA contract, documented GDPR compliance. The TypeScript/Python code is versioned and yours: no Axion-IA dependency, full portability to your teams or any Niort-area integrator.",
+            a: "EU hosting by default (OVHcloud, Scaleway), signed DPA contract, documented GDPR compliance. The TypeScript/Python code is versioned and yours: no Axion-IA.com dependency, full portability to your teams or any Niort-area integrator.",
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. Custom, versioned TypeScript/Python code that you fully own — no vendor lock-in, no Axion-IA dependency. EU hosting by default (OVHcloud, Scaleway), DPA contract and documented GDPR compliance; for Niort insurance players and their subcontractors, alignment with ACPR, Solvency II and DORA requirements. Mobile-first UX/UI, multi-CMS e-commerce and AI components (RAG, semantic search, recommendation) integrated without proprietary overlay. Kick-off and acceptance on site in Niort; development run remotely with weekly demos.",
+          "Quote delivered from 24 to 48 hours depending on complexity. Custom, versioned TypeScript/Python code that you fully own — no vendor lock-in, no Axion-IA.com dependency. EU hosting by default (OVHcloud, Scaleway), DPA contract and documented GDPR compliance; for Niort insurance players and their subcontractors, alignment with ACPR, Solvency II and DORA requirements. Mobile-first UX/UI, multi-CMS e-commerce and AI components (RAG, semantic search, recommendation) integrated without proprietary overlay. Kick-off and acceptance on site in Niort; development run remotely with weekly demos.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs pour une mission Axion-IA à Niort ?",
+      q: "Quels sont les tarifs pour une mission Axion-IA.com à Niort ?",
       a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tous les tarifs sont publics sur axion-ia.com — pas de package opaque, pas d'engagement annuel imposé.",
     },
     {
       q: "Quels délais d'intervention sur Niort et le bassin niortais ?",
-      a: "Williams se déplace à Niort sous 5 à 10 jours ouvrés après signature. Les missions chez les sous-traitants mutualistes peuvent nécessiter un onboarding sécurité préalable (NDA, ACPR, schéma directeur SI) — délai ajusté en conséquence.",
+      a: "Williams intervient sur site à Niort sous 5 à 10 jours ouvrés après signature. Les missions chez les sous-traitants mutualistes peuvent nécessiter un onboarding sécurité préalable (NDA, ACPR, schéma directeur SI) — délai ajusté en conséquence.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes proches de Niort ?",
+      q: "Axion-IA.com intervient-il dans les communes proches de Niort ?",
       a: "Oui — nous couvrons Chauray, Aiffres, Bessines, Magné, Coulon, Échiré, Saint-Gelais, Vouillé et l'ensemble de la Communauté d'Agglomération du Niortais.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD pour un acteur assurantiel à Niort ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD pour un acteur assurantiel à Niort ?",
       a: "Contrat DPA signé, hébergement UE (OVHcloud, Scaleway), traitement minimisé et journalisé. Nous documentons les bases légales RGPD et, sur demande, alignons la mission sur les exigences ACPR (DORA, externalisation critique).",
     },
     {
-      q: "Pour quels secteurs locaux Axion-IA est-il pertinent à Niort ?",
+      q: "Pour quels secteurs locaux Axion-IA.com est-il pertinent à Niort ?",
       a: "Mutuelles et assurances (et leurs sous-traitants), courtage, expertise comptable, formation continue, agences de communication B2B, sous-traitance aéronautique Safran, et PME logistiques de l'A10/A83.",
     },
     {
-      q: "Williams se déplace-t-il vraiment sur site à Niort ou tout se fait à distance ?",
-      a: "Williams se déplace physiquement à Niort (TGV Paris-Niort 2h) pour les phases Audit et Implémentation. Les développements code sont remote, avec démos hebdomadaires et recette sur site, y compris dans la ZAC de Chauray ou au siège d'une mutuelle.",
+      q: "Intervenez-vous à Niort ou tout se fait à distance ?",
+      a: "Oui. Nous intervenons sur place à Niort, comme partout en France, pour les phases Audit et Implémentation. Les développements code sont remote, avec démos hebdomadaires et recette sur site, y compris dans la ZAC de Chauray ou au siège d'une mutuelle.",
     },
   ],
 };

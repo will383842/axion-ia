@@ -6,18 +6,21 @@
  * 2. KB retrieve top 6 chunks hybride centré sur la question
  * 3. LLM génère : directAnswer + answerHtml étendu + 3-5 Q/R similaires
  * 4. Assembly bodyHtml : h1 question + faq-answer div + related FAQ + JSON-LD
- * 5. QAPage JSON-LD + Speakable injectés dans bodyHtml (script tag)
+ * 5. JSON-LD Q/R (WebPage + Question) + Speakable injectés dans bodyHtml (script tag)
  * 6. Anti-thin HCU : wordCount ≥ 300 (sinon quality loop)
  *
  * Différences vs blog-from-keywords :
  * - Structure fixée Q/R (pas article long-form)
- * - QAPage JSON-LD embarqué dans bodyHtml (speakable pour AEO/GEO)
+ * - JSON-LD Q/R (WebPage + Question) embarqué dans bodyHtml (speakable pour AEO/GEO)
  * - indexationTier : tier_2_noindex_follow par défaut (modération humaine)
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
 
+import { REGLE_TITRES_PROMPT, decrireDefautsTitres } from "../shared/titre-unique";
+import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -31,14 +34,22 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
-import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
+import {
+  REGLE_CHIFFRES_SOURCES,
+  REGLE_DELAIS_GEO,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
+import { blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
 import { getIntentPromptAddendum } from "../shared/intent-prompt-adapter";
@@ -48,29 +59,31 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.08;
 
-const SYSTEM_PROMPT =
-  injectBrandVoice(`Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+const SYSTEM_PROMPT = injectBrandVoice(
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les organisations françaises ; l'IA est le moyen.
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
-- directAnswer : OBLIGATOIREMENT 40 à 80 mots (idéal 50-70), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
+- directAnswer : OBLIGATOIREMENT 40 à 60 mots (idéal 45-55), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
 - answerHtml : réponse étendue 350-550 mots, HTML valide, enrichie de contexte Axion-IA.
-  Structure : <p> intro answer-first + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans une petite entreprise, ce que ça change pour un dirigeant.
+  Structure : <p> intro answer-first (paragraphes de 2 à 4 phrases, 70 mots au plus) + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">, titre en question complète terminée par ?) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans l'organisation du public visé, ce que ça change pour son décideur.
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- relatedFaq : 4-5 questions similaires fréquentes avec réponses directes de 40-60 mots chacune (2-3 phrases, citables hors contexte).
-- 0 délai chiffré, 0 mention de frais de déplacement, 0 prix en dur.
+- relatedFaq : 5 à 8 questions qu'un dirigeant pose sur ce sujet (phrase entière, sujet nommé), réponses de 40 à 60 mots, la première phrase répond seule.
+- ${REGLE_DELAIS_GEO}. 0 prix en dur.
 - 0 numéro de téléphone : utiliser uniquement contact@axion-ia.com.
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- "metaTitle": "OBLIGATOIREMENT 50 à 60 caractères (compte les espaces), keyword principal au tout début. NE JAMAIS sous 50 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 60."
+${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 - Output JSON strict :
-  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×4-5], tags, keyTakeaway, expertTake }`);
+  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake }`,
+  "qa_derived",
+);
 
-/** Injecte le QAPage JSON-LD + structure Speakable dans le bodyHtml final. */
+/** Injecte le JSON-LD Q/R (WebPage + Question) + structure Speakable dans le bodyHtml final. */
 function buildQABodyHtml(
   question: string,
   directAnswer: string,
@@ -117,7 +130,8 @@ export const qaDerivedGenerator: Generator = {
 
   async generate(input: GeneratorBaseInput): Promise<GeneratorOutput> {
     if (!input.primaryKeyword) {
-      throw new Error("qa_derived requires primaryKeyword (= la question principale)");
+      // Échec déterministe : un rejeu BullMQ donnerait le même résultat → non rejouable.
+      throw new UnrecoverableError("qa_derived requires primaryKeyword (= la question principale)");
     }
 
     const question = input.primaryKeyword;
@@ -156,6 +170,8 @@ export const qaDerivedGenerator: Generator = {
     // 2. Quality loop (max 2 passes pour Q/R — anti-thin HCU clé ici)
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type QaDerivedParsed = {
       title: string;
@@ -173,13 +189,14 @@ export const qaDerivedGenerator: Generator = {
     let lastTokensInput = 0;
     let lastTokensOutput = 0;
     let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
-    let prevFeedback = input.improvementFeedback ?? "";
+    let prevFeedback = "";
     let lastPromptHash = ""; // P0-3 AI Act art. 50
     const glossaryContext = getGlossaryContext([question]);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {
-      const feedbackSection = prevFeedback
-        ? `\n\n## Retour qualité passe précédente\n${prevFeedback}\nCorrige impérativement ces points.`
+      const retourDePasse = consigneDePasse(input.improvementFeedback, prevFeedback);
+      const feedbackSection = retourDePasse
+        ? `\n\n## Retour qualité passe précédente\n${retourDePasse}\nCorrige impérativement ces points.${regleTitreActuel(input)}`
         : "";
 
       const userPrompt = `Génère une page FAQ Axion-IA pour la question : "${safeQuestion}"
@@ -189,27 +206,38 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${feedbackSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ${consigneAngle(input.jobId)}
-${sectionChiffresVerifies()}
+${sectionChiffresVerifies()}${blocFichesGuide(input)}
 ## Avis d'expert
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${consigneContenuUtile("questions")}
+
 ## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×3-5], tags, keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake }`;
 
       lastPromptHash = hashPrompt(
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "qa_derived",
-        role: "text",
-        systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        maxTokens: 2048,
-        temperature: iteration === 0 ? 0.65 : 0.5,
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "qa_derived",
+          role: "text",
+          blogClaudeRole: "court",
+          systemPrompt: avecConsigneContenuUtile(
+            SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+            "questions",
+          ),
+          userPrompt,
+          maxTokens: maxTokensChemin("qa_derived", 2048, 5_200),
+          temperature: iteration === 0 ? 0.65 : 0.5,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -218,6 +246,7 @@ ${sectionChiffresVerifies()}
 
       try {
         parsed = parseLlmJson<QaDerivedParsed>(lastOutput);
+        sortieTronquee = llmResult.tronque === true;
       } catch {
         prevFeedback =
           "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide, sans balise markdown.";
@@ -230,10 +259,14 @@ ${sectionChiffresVerifies()}
       // Gate metaTitle LENIENT — si un mot-clé principal existe, le metaTitle
       // ne doit pas être vide et doit contenir le mot-clé (sinon snippet SERP
       // faible). Borné par MAX_QUALITY_ITERATIONS + BUDGET_CAP_USD (pas de boucle infinie).
-      if (input.primaryKeyword) {
+      {
         const mt = (parsed.metaTitle ?? "").trim();
-        if (mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())) {
-          prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit contenir le mot-clé "${input.primaryKeyword}" (50-60 caractères, mot-clé au début).`;
+        const mtSansMotCle = input.primaryKeyword
+          ? mt.length < 15 || !mt.toLowerCase().includes(input.primaryKeyword.toLowerCase())
+          : false;
+        const defautsTitres = decrireDefautsTitres(parsed, { motCle: input.primaryKeyword });
+        if (mtSansMotCle || defautsTitres.length > 0) {
+          prevFeedback = `Titres à corriger, sans rien couper (phrases entières) : metaTitle "${mt || "(vide)"}"${input.primaryKeyword ? ` doit contenir le mot-clé "${input.primaryKeyword}"` : ""} ; ${defautsTitres.join(" ; ") || "aucun autre défaut"}.`;
           if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
           continue;
         }
@@ -269,8 +302,8 @@ ${sectionChiffresVerifies()}
       if (!parsed.directAnswer || parsed.directAnswer.split(/\s+/).length < 30) {
         issues.push("directAnswer trop court (minimum 40 mots)");
       }
-      if (!parsed.relatedFaq || parsed.relatedFaq.length < 3) {
-        issues.push("relatedFaq insuffisant (minimum 3 questions similaires)");
+      if (!parsed.relatedFaq || parsed.relatedFaq.length < 5) {
+        issues.push("relatedFaq insuffisant (minimum 5 questions, 8 au plus)");
       }
       prevFeedback = `Contenu insuffisant. Améliore : ${issues.join(" ; ")}.`;
     }
@@ -281,9 +314,9 @@ ${sectionChiffresVerifies()}
 
     // 3. Sanitize les morceaux HTML
     const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
-    const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 5);
+    const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 8);
 
-    // 4. Construire bodyHtml final avec QAPage JSON-LD + Speakable
+    // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
     // P1-12 — Liens internes injectés après sanitize des composants.
     const finalSlug =
       parsed.slug ??
@@ -380,6 +413,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

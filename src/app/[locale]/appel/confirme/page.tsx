@@ -48,6 +48,7 @@
  * la tête renvoie à l'e-mail, qui fait foi.
  */
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -94,17 +95,30 @@ export const dynamic = "force-dynamic";
  * sait pas. Un visiteur qui retrouve l'onglet une heure plus tard lit d'abord
  * son titre.
  */
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
   const e = typeof sp["e"] === "string" ? sp["e"] : "";
+  // Refonte 2027 : le titre « Rendez-vous confirmé » (état confirmé seulement) passe par le nouveau fichier ; les états
+  // incertain, à vérifier et introuvable gardent leurs titres.
+  if (
+    e !== "" &&
+    FORME_IDENTIFIANT.test(e) &&
+    sp["incertain"] !== "1" &&
+    sp["v"] !== "1" &&
+    ["diagnostic", "projet", undefined].includes(lireChoixRendezVous(sp["rdv"]) ?? undefined) &&
+    (await pageNouvelle("appel", (await params).locale))
+  ) {
+    const { metaConfirme2027 } = await import("../_v2027/meta-2027");
+    return avecApercu("appel", metaConfirme2027);
+  }
   const titre =
     e !== "" && !FORME_IDENTIFIANT.test(e)
-      ? "Page introuvable · Axion-IA"
+      ? "Page introuvable · Axion-IA.com"
       : sp["incertain"] === "1"
-        ? "Réservation en cours de vérification · Axion-IA"
+        ? "Réservation en cours de vérification · Axion-IA.com"
         : sp["v"] === "1"
-          ? "Rendez-vous pris, format à confirmer · Axion-IA"
-          : "Rendez-vous confirmé · Axion-IA";
+          ? "Rendez-vous pris, format à confirmer · Axion-IA.com"
+          : "Rendez-vous confirmé · Axion-IA.com";
   return { title: { absolute: titre }, robots: { index: false, follow: false } };
 }
 
@@ -272,6 +286,28 @@ export default async function ConfirmePage({ params, searchParams }: Props) {
   // Lot B (M25) : nos e-mails de l'échange formateur (F3, F4) ne sont annoncés que
   // s'ils partent vraiment (suivi allumé, textes validés). Sinon, comme avant.
   const nosEmails = formateur ? await nosEmailsPourEchangeFormateur() : false;
+
+  // Refonte 2027 : nouvel écran « Rendez-vous confirmé », SEULEMENT quand l'événement a été relu (date connue) et que
+  // c'est un rendez-vous public. Les autres états (incertain, à vérifier, sans détail) gardent l'écran actuel.
+  if (
+    detail?.debut &&
+    !incertain &&
+    !aVerifier &&
+    !formateur &&
+    !tour &&
+    (type === "diagnostic" || type === "echange_projet") &&
+    (await pageNouvelle("appel", locale))
+  ) {
+    const { CorpsConfirme2027 } = await import("../_v2027/EcranConfirme");
+    const { creneauLisible2027 } = await import("../_v2027/composants");
+    return (
+      <CorpsConfirme2027
+        creneau={creneauLisible2027(detail.debut)}
+        format={detail.format === "inconnu" ? "autre" : detail.format}
+        lienReunion={detail.lienReunion}
+      />
+    );
+  }
 
   return (
     <div className="bg-canvas min-h-screen pt-8 pb-20 sm:pt-14">
@@ -481,7 +517,7 @@ function CarteRendezVous({
                   : format === "telephone"
                     ? "Par téléphone — nous vous appelons"
                     : format === "sur_place"
-                      ? "Sur place, en personne"
+                      ? "Sur place"
                       : "Le format vous sera précisé par e-mail"}
               </p>
               {format === "sur_place" && adresse ? (

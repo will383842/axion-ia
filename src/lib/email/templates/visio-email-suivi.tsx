@@ -35,7 +35,7 @@ interface Payload {
 }
 
 export const INFORMATION_ART14 =
-  "Vous recevez ce message parce qu'un de vos collègues nous a transmis vos coordonnées lors d'un échange avec Axion-IA. Vous pouvez à tout moment nous demander de ne plus vous écrire, ou de supprimer vos données : notre politique de confidentialité explique comment.";
+  "Vous recevez ce message parce qu'un de vos collègues nous a transmis vos coordonnées lors d'un échange avec Axion-IA.com. Vous pouvez à tout moment nous demander de ne plus vous écrire, ou de supprimer vos données : notre politique de confidentialité explique comment.";
 
 const OBJET_PAR_DEFAUT = "Suite à notre échange";
 

@@ -51,7 +51,7 @@ function cleSignature(): Buffer {
   if (!secret) {
     // `env.ts` exige AUTH_SECRET en production : on n'arrive ici qu'en dev ou
     // en test. On le dit une fois, et on signe avec une clé de développement
-    // pour que le lien existe quand même dans Mailhog.
+    // pour que le lien existe quand même dans Mailpit.
     if (!avertiSansSecret) {
       avertiSansSecret = true;
       console.warn(
@@ -167,12 +167,9 @@ function avertirRepliOp1(): void {
   avertiRepliOp1 = true;
   console.warn(JSON.stringify({ event: "opposition_jeton_repli_op1" }));
   // Import dynamique : ce module reste PUR (importé par le registre des gabarits).
-  void import("@sentry/nextjs")
-    .then((Sentry) =>
-      Sentry.captureMessage(
-        "opposition_jeton_repli_op1 : OPPOSITION_JETON_SECRET absent",
-        "warning",
-      ),
+  void import("@/lib/observability/sentry-capture")
+    .then((s) =>
+      s.capturerMessage("opposition_jeton_repli_op1 : OPPOSITION_JETON_SECRET absent", "warning"),
     )
     .catch(() => {});
 }

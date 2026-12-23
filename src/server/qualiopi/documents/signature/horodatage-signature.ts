@@ -13,7 +13,7 @@
  * choix, l'empreinte des CGV, la déclaration du signataire et le code vérifié.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import {
@@ -101,14 +101,11 @@ export async function horodaterLigne(
         },
       });
       if (ligne.essais === ESSAIS_ALERTE) {
-        Sentry.captureMessage(
-          "Horodatage RFC 3161 : une signature attend son jeton depuis longtemps",
-          {
-            level: "warning",
-            tags: { action: "horodatage-signature:attente_longue" },
-            extra: { horodatageId, essais: ligne.essais },
-          },
-        );
+        capturerMessage("Horodatage RFC 3161 : une signature attend son jeton depuis longtemps", {
+          level: "warning",
+          tags: { action: "horodatage-signature:attente_longue" },
+          extra: { horodatageId, essais: ligne.essais },
+        });
       }
       return "en_attente";
     }
@@ -127,7 +124,7 @@ export async function horodaterLigne(
     return ecrit.count === 1 ? "obtenu" : "pas_du";
   } catch (err) {
     // La base elle-même est en panne : rien à écrire, le balayage reprendra.
-    Sentry.captureException(err, { tags: { action: "horodatage-signature:ligne" } });
+    capturerException(err, { tags: { action: "horodatage-signature:ligne" } });
     return "en_attente";
   }
 }
@@ -145,7 +142,7 @@ export async function horodaterSignature(
     if (ligne === null) return "inconnu";
     return await horodaterLigne(ligne.id, options);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "horodatage-signature:signature" } });
+    capturerException(err, { tags: { action: "horodatage-signature:signature" } });
     return "en_attente";
   }
 }
@@ -181,7 +178,7 @@ export async function passerHorodatages(
     // l'entrypoint joue la migration. Tant que la table n'existe pas, le balayage n'a rien à faire —
     // pas d'alerte toutes les 5 minutes pour un état attendu et transitoire.
     if (tableAbsente(err)) return bilan;
-    Sentry.captureException(err, { tags: { action: "horodatage-signature:balayage" } });
+    capturerException(err, { tags: { action: "horodatage-signature:balayage" } });
     return bilan;
   }
   for (const { id } of dues) {

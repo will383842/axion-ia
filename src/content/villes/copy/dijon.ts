@@ -20,14 +20,14 @@ import type { VilleCopy } from "./types";
 
 export const DIJON_COPY: VilleCopy = {
   pitchFr:
-    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA y intervient sur site, des TPE dijonnaises aux ETI du bassin bourguignon.",
+    "Dijon regroupe 14 946 établissements actifs, une capitale French Tech labellisée 2023, des sièges industriels (URGO, Amora) et un pôle agroalimentaire/foodtech unique en France centré sur la Cité Internationale de la Gastronomie et du Vin. Axion-IA.com peut y intervenir sur site, des TPE dijonnaises aux PME du bassin bourguignon.",
   pitchEn:
-    "Dijon hosts 14,946 active establishments, a 2023-labelled French Tech capital, industrial HQs (URGO, Amora) and France's unique agri-food/foodtech hub built around the International City of Gastronomy and Wine. Axion-IA delivers on site, from Dijon micro-businesses to mid-caps across the Burgundy basin.",
+    "Dijon hosts 14,946 active establishments, a 2023-labelled French Tech capital, industrial HQs (URGO, Amora) and France's unique agri-food/foodtech hub built around the International City of Gastronomy and Wine. Axion-IA.com delivers on site, from Dijon micro-businesses to SMEs across the Burgundy basin.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Dijon : nous cartographions les process automatisables dans votre organisation et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, du cabinet dijonnais à l'ETI industrielle de Côte-d'Or.",
-      en: "Operational AI audit in Dijon: we map automatable processes in your organisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size, from a Dijon practice to a Côte-d'Or industrial mid-cap.",
+      fr: "Audit IA opérationnel à Dijon : nous cartographions les process automatisables dans votre organisation et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet dijonnais à la PME industrielle de Côte-d'Or.",
+      en: "Operational AI audit in Dijon: we map automatable processes in your organisation and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from a Dijon practice to a Côte-d'Or industrial SME.",
     },
     interventions: {
       fr: "Interventions IA à Dijon : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes avec des outils IA configurés pour leur travail réel.",
@@ -38,19 +38,19 @@ export const DIJON_COPY: VilleCopy = {
       en: "AI implementation in Dijon: deployment into your existing tools (CRM, ERP, email) with contractually-costed ROI. Your teams stay in control, no dependency created.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Dijon — à partir de {{price:intervention-dirigeants|flat}}. Un consultant senior entièrement dédié à votre cas, dans vos locaux dijonnais : dirigeant de domaine viticole, responsable agroalimentaire, manager de cabinet ou directeur de PME Côte-d'Or qui veut progresser seul, à son rythme.",
-      en: "Individual AI coaching in Dijon — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant entirely dedicated to your case, at your Dijon premises: wine estate executive, agri-food manager, practice leader or Côte-d'Or SME director who wants to progress alone, at their own pace.",
+      fr: "Coaching IA individuel à Dijon — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com entièrement dédié à votre cas, dans vos locaux dijonnais : dirigeant de domaine viticole, responsable agroalimentaire, manager de cabinet ou directeur de PME Côte-d'Or qui veut progresser seul, à son rythme.",
+      en: "Individual AI coaching in Dijon — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team entirely dedicated to your case, at your Dijon premises: wine estate executive, agri-food manager, practice leader or Côte-d'Or SME director who wants to progress alone, at their own pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI dijonnaises et bourguignonnes — site vitrine premium pour domaines viticoles AOP et acteurs agroalimentaires (URGO, Amora, Vitagora), espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs/mid-caps — premium showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME dijonnaises et bourguignonnes — site vitrine pour domaines viticoles AOP et acteurs agroalimentaires, espace client pour cabinets et formations, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Dijon and Burgundy SMEs — showcase site for AOP wine estates and agri-food players (URGO, Amora, Vitagora), customer space for practices and training providers, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dijon (21) sur site dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les TPE, PME, ETI et grandes entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Dijon (21) dans vos locaux, dans la métropole dijonnaise et le bassin bourguignon (Chenôve, Talant, Quetigny, Saint-Apollinaire). Nous accompagnons les entreprises de Côte-d'Or sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : agroalimentaire, pharmacie-santé, viticulture, conseil, formation. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Dijon (21) on site across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Dijon (21) at your premises across the Dijon metropolitan area and the Burgundy basin (Chenôve, Talant, Quetigny, Saint-Apollinaire). We support Côte-d'Or micro-businesses and SMEs on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: agri-food, pharma-healthcare, viticulture, consulting, training. No tech lock-in, your teams stay in control.",
 
   seoHook: "vignoble, agroalimentaire & santé",
 
@@ -80,14 +80,14 @@ export const DIJON_COPY: VilleCopy = {
     // ────────────────────────────────────────────────────────────
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Dijon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales dijonnaises aux sièges industriels de Côte-d'Or (URGO, Amora) et aux cabinets de la Burgundy School of Business. Intervention sur site dans la métropole dijonnaise et dans tout le bassin bourguignon.",
+        hero: "L'audit IA Axion-IA.com à Dijon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Le devis est préparé selon votre profil, TPE artisanale dijonnaise, PME de l'agroalimentaire, de la viticulture ou de la santé en Côte-d'Or, association ou collectivité. Intervention sur site dans la métropole dijonnaise et dans tout le bassin bourguignon.",
         whyHere: [
           "Dijon est une capitale French Tech labellisée 2023 (~450 organisations membres) avec un tissu PME/ETI dense sur des secteurs où l'IA génère un ROI démontrable : agroalimentaire, viticulture, santé, logistique.",
           "Le pôle agroalimentaire bourguignon — Vitagora, ToasterLab, Institut Agro Dijon, INRAE BFC — constitue un terrain d'audit IA particulièrement fertile : traçabilité, contrôle qualité, optimisation formulations, qualification leads B2B.",
           "Nos consultants interviennent en présentiel dans la métropole dijonnaise (Dijon, Chenôve, Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire) et dans le bassin bourguignon au-delà.",
           "Restitutions toujours en présentiel dans vos locaux dijonnais : atelier de lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Tarifs publics affichés, aucun devis opaque : vous savez exactement ce que vous payez avant de signer.",
-          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après l'audit — aucun lock-in Axion-IA.",
+          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après l'audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -119,13 +119,13 @@ export const DIJON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, cabinets dijonnais et petites structures de la métropole jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour cabinets de conseil, PME agroalimentaires, producteurs vitivinicoles structurés, prestataires santé de quelques dizaines à 250 collaborateurs.",
           },
@@ -144,8 +144,8 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Dijon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées réparties selon votre organisation. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Dijon ?",
+            a: "Dans un domaine viticole de Bourgogne, l'audit doit s'accorder avec le travail de la vigne ; dans une entreprise agroalimentaire, avec la production. S'y ajoute le nombre de processus à étudier. Nous calons la durée avec vous dès le brief de cadrage initial, avant de commencer, selon votre organisation.",
           },
           {
             q: "Quels secteurs dijonnais bénéficient le plus d'un audit IA ?",
@@ -160,7 +160,7 @@ export const DIJON_COPY: VilleCopy = {
             a: "Toujours en présentiel dans vos locaux dijonnais. Atelier de quelques heures avec votre comité de direction ou équipe dirigeante. Vous repartez avec le livrable PDF en main propre et une roadmap séquencée.",
           },
           {
-            q: "En quoi Axion-IA diffère d'un cabinet de conseil traditionnel ?",
+            q: "En quoi Axion-IA.com diffère d'un cabinet de conseil traditionnel ?",
             a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée avec démos sur vos données réelles. Et aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
@@ -172,14 +172,14 @@ export const DIJON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Dijon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from artisan Dijon micro-businesses to Côte-d'Or industrial HQs (URGO, Amora) and Burgundy School of Business practices. On-site engagement across the Dijon metropolitan area and the Burgundy basin.",
+        hero: "Axion-IA.com's AI audit in Dijon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The quote is prepared around your profile: artisan Dijon micro-business, Côte-d'Or agri-food, wine or health SME, association or local authority. On-site engagement across the Dijon metropolitan area and the Burgundy basin.",
         whyHere: [
           "Dijon is a 2023-labelled French Tech capital (~450 member organisations) with a dense SME/mid-cap fabric in sectors where AI delivers demonstrable ROI: agri-food, viticulture, healthcare, logistics.",
           "The Burgundy agri-food hub — Vitagora, ToasterLab, Institut Agro Dijon, INRAE BFC — is particularly fertile ground for AI audits: traceability, quality control, formula optimisation, B2B lead qualification.",
           "Our consultants engage in person across the Dijon metropolitan area (Dijon, Chenôve, Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire) and the broader Burgundy basin.",
           "Read-outs always in person at your Dijon premises: deliverable walk-through workshop with your leadership, action plan handed over face to face.",
           "Public pricing, no opaque quote: you know exactly what you pay before signing.",
-          "Your action plan is executable with any vendor or in-house after the audit — no Axion-IA lock-in.",
+          "Your action plan is executable with any vendor or in-house after the audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -211,13 +211,13 @@ export const DIJON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Dijon freelancers, artisans, practices and small metropolitan structures up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for consulting firms, agri-food SMEs, structured wine producers, healthcare service providers from a few dozen to 250 staff.",
           },
@@ -236,8 +236,8 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Dijon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days spread according to your organisation. We agree on the cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Dijon?",
+            a: "On a Burgundy wine estate, the audit has to fit around the work in the vines; in an agri-food company, around production. The number of processes to study comes on top. We agree on the duration with you at the framing brief, before starting, according to your organisation.",
           },
           {
             q: "Which Dijon sectors benefit most from an AI audit?",
@@ -252,7 +252,7 @@ export const DIJON_COPY: VilleCopy = {
             a: "Always in person at your Dijon premises. Workshop of a few hours with your leadership or executive committee. You leave with the PDF deliverable in hand and a sequenced roadmap.",
           },
           {
-            q: "How does Axion-IA differ from a traditional consulting firm?",
+            q: "How does Axion-IA.com differ from a traditional consulting firm?",
             a: "Our consultants are former AI practitioners, not MBAs. Public pricing, no six-figure quote to negotiate. Condensed method with demos on your real data. And no lock-in: you leave with your plan, free to execute with whoever you want.",
           },
           {
@@ -270,12 +270,12 @@ export const DIJON_COPY: VilleCopy = {
     // ────────────────────────────────────────────────────────────
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Dijon se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel dans votre secteur dijonnais.",
+        hero: "Les interventions IA Axion-IA.com à Dijon se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel dans votre secteur dijonnais.",
         whyHere: [
-          "Dijon est une étape stratégique de nos déploiements régionaux : métropole bien desservie (LGV ~1h34 Paris), tissu B2B dense (14 946 établissements actifs) et secteurs IA-matures (agroalimentaire, pharma, viticulture).",
+          "Dijon est une étape stratégique de nos déploiements régionaux : métropole dynamique, tissu B2B dense (14 946 établissements actifs) et secteurs IA-matures (agroalimentaire, pharma, viticulture).",
           "Tous les secteurs de la métropole couverts en présentiel : Dijon intra-muros, Chenôve (URGO), Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire.",
           "Le format collectif (1 journée) est calibré pour les PME dijonnaises de quelques personnes à une centaine de collaborateurs, idéal pour les équipes agroalimentaires, santé, commerce et services.",
-          "Le format Conférence convient aux plénières des ETI et grands comptes dijonnais (salles Parc des Expositions, espaces Village by CA, Cité Internationale de la Gastronomie et du Vin).",
+          "Le format Conférence convient aux plénières des PME dijonnaises (salles Parc des Expositions, espaces Village by CA, Cité Internationale de la Gastronomie et du Vin).",
           "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction de Côte-d'Or.",
           "Vocabulaire et exemples ajustés à votre secteur dijonnais dominant : aucune session générique recyclée.",
         ],
@@ -334,7 +334,7 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Dijon ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Dijon ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -343,7 +343,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur agroalimentaire ou vitivinicole ?",
@@ -355,19 +355,19 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et exemples ajustés à votre secteur dijonnais, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Dijon come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work in your Dijon sector.",
+        hero: "Axion-IA.com's AI sessions in Dijon come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work in your Dijon sector.",
         whyHere: [
-          "Dijon is a strategic stop in our regional deployments: well-connected metropolitan area (LGV ~1h34 from Paris), dense B2B fabric (14,946 active establishments) and AI-mature sectors (agri-food, pharma, viticulture).",
+          "Dijon is a strategic stop in our regional deployments: dynamic metropolitan area, dense B2B fabric (14,946 active establishments) and AI-mature sectors (agri-food, pharma, viticulture).",
           "All metropolitan sectors covered in person: Dijon city, Chenôve (URGO), Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire.",
           "The one-day format is calibrated for Dijon SMEs from a few to about a hundred staff, ideal for agri-food, healthcare, commerce and services teams.",
-          "The Talk format suits large corporate plenaries at Dijon mid-caps and large accounts (Parc des Expositions, Village by CA spaces, International City of Gastronomy and Wine).",
+          "The Talk format suits plenary meetings at Dijon SMEs (Parc des Expositions, Village by CA spaces, International City of Gastronomy and Wine).",
           "The Executives format enables in-camera framing for Côte-d'Or executive committees.",
           "Vocabulary and examples adjusted to your dominant Dijon sector: no recycled generic session.",
         ],
@@ -426,7 +426,7 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Dijon take?",
+            q: "How long does an Axion-IA.com session in Dijon take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -435,7 +435,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the agri-food or wine sector?",
@@ -447,7 +447,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -460,14 +460,14 @@ export const DIJON_COPY: VilleCopy = {
     // ────────────────────────────────────────────────────────────
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Dijon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux dijonnais. Cas prioritaires : traçabilité agroalimentaire, gestion qualité pharma, automatisation back-office, scoring leads commercial.",
+        hero: "L'implémentation IA Axion-IA.com à Dijon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux dijonnais. Cas prioritaires : traçabilité agroalimentaire, gestion qualité pharma, automatisation back-office, scoring leads commercial.",
         whyHere: [
           "Dijon concentre des secteurs à fort potentiel d'implémentation IA : agroalimentaire (traçabilité, contrôle qualité, formulation), pharmacie-santé (documentation réglementaire, gestion stocks URGO-type), viticulture (tasting notes, scoring parcelles), services B2B (qualification leads, comptes-rendus, mails).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux dijonnais : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/email.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre direction ou CODIR.",
           "Recette finale toujours en présentiel à Dijon : passation de pouvoir, formation des équipes, documentation runbook remise.",
           "Formation incluse pour vos collaborateurs identifiés ambassadeurs IA internes — autonomes après la fin de mission.",
-          "Cas types dijonnais : domaine viticole (rédaction fiche cuvée + scoring parcelles), ETI agroalimentaire (contrôle qualité automatisé + traçabilité), cabinet comptable (lecture factures + comptes-rendus), PME logistique (scoring bons de commande + dispatch).",
+          "Cas types dijonnais : domaine viticole (rédaction fiche cuvée + scoring parcelles), PME agroalimentaire (contrôle qualité automatisé + traçabilité), cabinet comptable (lecture factures + comptes-rendus), PME logistique (scoring bons de commande + dispatch).",
         ],
         methodology: [
           {
@@ -514,24 +514,24 @@ export const DIJON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour les grands comptes dijonnais : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour les grands comptes dijonnais : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Dijon ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Dijon ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions dijonnaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel. Aucun lock-in : vous pouvez externaliser ailleurs.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
@@ -547,14 +547,14 @@ export const DIJON_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Dijon brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Dijon premises. Priority cases: agri-food traceability, pharma quality management, back-office automation, commercial lead scoring.",
+        hero: "Axion-IA.com's AI implementation in Dijon brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Dijon premises. Priority cases: agri-food traceability, pharma quality management, back-office automation, commercial lead scoring.",
         whyHere: [
           "Dijon concentrates high-AI-implementation-potential sectors: agri-food (traceability, quality control, formulation), pharma-healthcare (regulatory documentation, URGO-type stock management), viticulture (tasting notes, plot scoring), B2B services (lead qualification, meeting minutes, emails).",
           "Kick-off always happens in person at your Dijon premises: team alignment, data access, CRM/ERP/email integration validation.",
           "Remote iterations afterwards with a short daily video check-in and a monthly on-site visit for progress demos with your leadership or board.",
           "Final acceptance always in person in Dijon: handover, team training, runbook documentation delivered.",
           "Training included for your identified internal AI ambassador staff — autonomous after mission end.",
-          "Typical Dijon cases: wine estate (cuvée sheet writing + plot scoring), agri-food mid-cap (automated quality control + traceability), accounting firm (invoice reading + meeting minutes), logistics SME (purchase order scoring + dispatch).",
+          "Typical Dijon cases: wine estate (cuvée sheet writing + plot scoring), agri-food SME (automated quality control + traceability), accounting firm (invoice reading + meeting minutes), logistics SME (purchase order scoring + dispatch).",
         ],
         methodology: [
           {
@@ -601,13 +601,13 @@ export const DIJON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Dijon large accounts: cascaded use cases, centralised AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Dijon large accounts: cascaded use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Dijon take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Dijon take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -618,7 +618,7 @@ export const DIJON_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise) or on dedicated EU infra if you prefer. Strict confidentiality at framing, strict GDPR, DPO on request.",
           },
           {
@@ -637,10 +637,10 @@ export const DIJON_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou ETI de Côte-d'Or.",
+        hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou autre PME de Côte-d'Or.",
         whyHere: [
           "Dijon compte de nombreux dirigeants de domaines viticoles, coopératives agroalimentaires et cabinets de conseil qui préfèrent une montée en compétences IA privée, ancrée dans leurs propres données (fiches cuvées, notes de dégustation, spécifications produit).",
-          "Les responsables de PME pharma-santé (URGO-type) et d'ETI industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
+          "Les responsables d'entreprises pharma-santé (URGO-type) et de PME industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
           "La format individuel permet d'aborder des sujets stratégiques sensibles : positionnement tarifaire viticulture, données de formulation agroalimentaire, processus qualité pharma.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux dijonnais ou en distanciel si nécessaire.",
           "La French Tech BFC labellisée 2023 (~450 membres) compte de nombreux fondateurs dont l'emploi du temps ne correspond pas à un format de groupe collectif.",
@@ -650,7 +650,7 @@ export const DIJON_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",
@@ -701,8 +701,8 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA à Dijon ?",
-            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux dijonnais. Un consultant senior vous accompagne sur vos cas métier (viticulture, agro, pharma, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
+            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Dijon ?",
+            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux dijonnais. Un spécialiste de l’équipe Axion-IA.com vous accompagne sur vos cas métier (viticulture, agro, pharma, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
             q: "Pourquoi choisir le coaching individuel plutôt qu'une session collective à Dijon ?",
@@ -718,17 +718,17 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Puis-je organiser plusieurs coachings individuels pour différents managers ?",
-            a: "Oui. Certaines ETI dijonnaises organisent plusieurs sessions individuelles pour leurs directeurs ou responsables clés plutôt qu'une session collective. Tarif dégressif selon le volume — à préciser en cadrage.",
+            a: "Oui. Certaines PME dijonnaises organisent plusieurs sessions individuelles pour leurs directeurs ou responsables clés plutôt qu'une session collective. Tarif dégressif selon le volume — à préciser en cadrage.",
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux dijonnais. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA après la session.",
+          "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux dijonnais. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or Côte-d'Or mid-cap.",
+        hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or another Côte-d'Or SME.",
         whyHere: [
           "Dijon has many wine estate owners, agri-food co-op managers and consulting firm directors who prefer private AI skills development focused on their own data (cuvée sheets, tasting notes, product specifications).",
-          "Pharma-healthcare SME managers (URGO-type) and Côte-d'Or industrial mid-cap executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",
+          "Pharma-healthcare company managers (URGO-type) and Côte-d'Or industrial SME executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",
           "The individual format allows tackling sensitive strategic topics: viticulture pricing positioning, agri-food formulation data, pharma quality processes.",
           "No minimum participants, no imposed date: you choose the slot at your Dijon premises or remotely if needed.",
           "The 2023-labelled French Tech BFC (~450 members) includes many founders whose schedule is incompatible with a group format.",
@@ -789,8 +789,8 @@ export const DIJON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's individual AI coaching in Dijon?",
-            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Dijon premises. A senior consultant accompanies you on your business cases (viticulture, agri-food, pharma, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
+            q: "What is Axion-IA.com's individual AI coaching in Dijon?",
+            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Dijon premises. A specialist from the Axion-IA.com team accompanies you on your business cases (viticulture, agri-food, pharma, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
             q: "Why choose individual coaching over a group session in Dijon?",
@@ -805,23 +805,19 @@ export const DIJON_COPY: VilleCopy = {
             a: "No. Coaching adapts to your level — beginner or advanced practitioner. The initial framing brief allows adjusting the programme before the session.",
           },
           {
-            q: "Are travel costs included in the {{price:intervention-dirigeants|compact}} excl. VAT price?",
-            a: "No. These costs are detailed on a prior quote before confirmation.",
-          },
-          {
             q: "Can I organise several individual coachings for different managers?",
-            a: "Yes. Some Dijon mid-caps organise several individual sessions for their key directors or managers rather than a group session. Volume discount possible — to be specified at framing.",
+            a: "Yes. Some Dijon SMEs organise several individual sessions for their key directors or managers rather than a group session. Volume discount possible — to be specified at framing.",
           },
         ],
         guarantees:
-          "Strict confidentiality: your data and your challenges do not leave your Dijon premises. No lock-in: installed tools are your personal accounts, no Axion-IA dependency after the session.",
+          "Strict confidentiality: your data and your challenges do not leave your Dijon premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Dijon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Dijon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dijon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Dijon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS dijonnais : agroalimentaire & foodtech (Cité Internationale de la Gastronomie et du Vin), sièges industriels (URGO, Amora), French Tech labellisée, PME et ETI du bassin bourguignon.",
+          "Projets web & SaaS dijonnais : agroalimentaire & foodtech (Cité Internationale de la Gastronomie et du Vin), sièges industriels (URGO, Amora), French Tech labellisée, PME du bassin bourguignon.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Foodtech, vin & gastronomie : e-commerce, recommandation, fiches générées, traçabilité et storytelling de marque — l'ADN du bassin dijonnais à l'export.",
@@ -876,7 +872,7 @@ export const DIJON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -905,9 +901,9 @@ export const DIJON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région dijonnaise ou repris en interne.",
       },
       en: {
-        hero: "In Dijon, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Dijon kick-off, remote iterations.",
+        hero: "In Dijon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Dijon kick-off, remote iterations.",
         whyHere: [
-          "Dijon web & SaaS projects: agri-food & foodtech (International City of Gastronomy and Wine), industrial HQs (URGO, Amora), labelled French Tech, Burgundy SMEs and mid-caps.",
+          "Dijon web & SaaS projects: agri-food & foodtech (International City of Gastronomy and Wine), industrial HQs (URGO, Amora), labelled French Tech, Burgundy SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Foodtech, wine & gastronomy: e-commerce, recommendation, generated sheets, traceability and brand storytelling — the DNA of the Dijon area at export.",
@@ -962,7 +958,7 @@ export const DIJON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -996,11 +992,11 @@ export const DIJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Dijon ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Dijon et partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il dans toute la métropole dijonnaise ?",
-      a: "Oui. Nos interventions couvrent Dijon intra-muros et les communes de la métropole : Chenôve, Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire, Marsannay-la-Côte. Au-delà, l'ensemble du bassin bourguignon est accessible via la LGV Dijon-Ville.",
+      q: "Axion-IA.com intervient-il dans toute la métropole dijonnaise ?",
+      a: "Oui. Nos interventions couvrent Dijon intra-muros et les communes de la métropole : Chenôve, Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire, Marsannay-la-Côte.",
     },
     {
       q: "Quels secteurs dijonnais sont prioritaires pour l'IA ?",

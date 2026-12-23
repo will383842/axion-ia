@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FARLEDE_COPY: VilleCopy = {
   pitchFr:
-    "La Farlède (83, Var), commune de la vallée du Gapeau membre de la Métropole Toulon-Provence-Méditerranée, accueille TPE artisanales, PME maraîchères et agroalimentaires, commerces, zones d'activités et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de la vallée du Gapeau.",
+    "La Farlède (83, Var), commune de la vallée du Gapeau membre de la Métropole Toulon-Provence-Méditerranée, accueille TPE artisanales, PME maraîchères et agroalimentaires, commerces, zones d'activités et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de la vallée du Gapeau.",
   pitchEn:
-    "La Farlède (83, Var), commune de la vallée du Gapeau membre de la Métropole Toulon-Provence-Méditerranée, accueille TPE artisanales, PME maraîchères et agroalimentaires, commerces, zones d'activités et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de la vallée du Gapeau.",
+    "La Farlède (83, Var), commune de la vallée du Gapeau membre de la Métropole Toulon-Provence-Méditerranée, accueille TPE artisanales, PME maraîchères et agroalimentaires, commerces, zones d'activités et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de la vallée du Gapeau.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Farlède (83). Nous accompagnons TPE artisanales, PME maraîchères, commerces et professions libérales de la vallée du Gapeau (agglo toulonnaise). Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Farlède (83). Nous accompagnons TPE artisanales, PME maraîchères, commerces et professions libérales de la vallée du Gapeau (agglo toulonnaise). Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Farlède (83). Nous accompagnons TPE artisanales, PME maraîchères, commerces et professions libérales de la vallée du Gapeau (agglo toulonnaise). Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Farlède (83). Nous accompagnons TPE artisanales, PME maraîchères, commerces et professions libérales de la vallée du Gapeau (agglo toulonnaise). Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "vallée du",
   ecosystemFr:
     "La Farlède est une commune de la vallée du Gapeau au pied du Coudon, membre de la Métropole Toulon-Provence-Méditerranée. Tissu de TPE artisanales, PME maraîchères et agroalimentaires (tradition Solliès), commerces, zones d'activités (Roumagayrol, Garrigues), professions libérales et résidentiel péri-urbain.",
@@ -46,12 +46,12 @@ export const LA_FARLEDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Farlède et dans la vallée du Gapeau ?",
-      a: "Oui, Axion-IA intervient à La Farlède et dans toute la vallée du Gapeau (Solliès-Pont, Solliès-Ville, La Crau, La Garde, Cuers). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à La Farlède et dans la vallée du Gapeau ?",
+      a: "Oui, Axion-IA.com intervient à La Farlède et dans toute la vallée du Gapeau (Solliès-Pont, Solliès-Ville, La Crau, La Garde, Cuers). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Tarifs audit IA à La Farlède  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous le maraîchage et l'agroalimentaire à La Farlède ?",
@@ -63,7 +63,7 @@ export const LA_FARLEDE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à La Farlède ?",
-      a: "Intervention sous 5 jours ouvrés. Gare TGV Toulon à 20 min (Paris 3h50), aéroport Toulon-Hyères à 20 min. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
     },
   ],
 };

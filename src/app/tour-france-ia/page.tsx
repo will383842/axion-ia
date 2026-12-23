@@ -44,6 +44,9 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { partageCarte } from "@/lib/images/cartes";
+import { SITE_URL } from "@/lib/site-url";
 
 import {
   AMBASSADEURS,
@@ -65,7 +68,7 @@ import {
   lienDemande,
   type EmplacementCta,
 } from "./contenu";
-import { jsonLdDuTour } from "./jsonld";
+import { FIL_DU_TOUR, jsonLdDuTour } from "./jsonld";
 import { EmplacementVideo } from "./_composants/EmplacementVideo";
 import {
   CarteFrance,
@@ -87,7 +90,15 @@ export const revalidate = 300;
 // Relative : résolue contre le `metadataBase` du layout (production, jamais localhost).
 const URL_CANONIQUE = META.chemin;
 
-export const metadata: Metadata = {
+const PARTAGE = partageCarte("tour-france-ia", SITE_URL);
+const IMAGE_PARTAGE = {
+  url: PARTAGE.ogImage,
+  width: PARTAGE.ogImageWidth,
+  height: PARTAGE.ogImageHeight,
+  alt: PARTAGE.ogImageAlt,
+};
+
+const metadataActuelle: Metadata = {
   title: { absolute: META.titre },
   description: META.description,
   // Pas de `languages` : la page n'existe qu'en français (aucun hreflang).
@@ -96,17 +107,28 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     url: URL_CANONIQUE,
-    siteName: "Axion-IA",
+    siteName: "Axion-IA.com",
     title: META.titre,
     description: META.description,
+    images: [IMAGE_PARTAGE],
   },
-  // Images : convention de fichier (`opengraph-image.jpg`, `twitter-image.jpg`).
+  // Image de partage : carte safran du système d'images, `/api/og/images/tour-france-ia`.
   twitter: {
     card: "summary_large_image",
     title: META.titre,
     description: META.description,
+    images: [{ url: IMAGE_PARTAGE.url, alt: IMAGE_PARTAGE.alt }],
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Refonte 2027 : textes de la nouvelle landing si la clé vaut « nouvelle » ou en aperçu admin (noindex).
+  if (await pageNouvelle("landing-tour", "fr")) {
+    const { metaTour2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("landing-tour", metaTour2027(metadataActuelle));
+  }
+  return metadataActuelle;
+}
 
 const CONTENEUR = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 /** Titres de section : Fraunces, typographie fluide (30 px sur téléphone → 48 px à 1280). */
@@ -200,6 +222,12 @@ export default async function TourDeFranceIaPage() {
 
   // Le compteur est un composant serveur asynchrone : appelé ici, il rend son élément (ou rien).
   const compteur = await CompteurVilles();
+
+  // Refonte 2027 : nouveau corps derrière la clé « landing-tour » (éteinte = page actuelle, inchangée).
+  if (await pageNouvelle("landing-tour", "fr")) {
+    const { CorpsTour2027 } = await import("./_v2027/Corps");
+    return <CorpsTour2027 compteur={compteur} />;
+  }
 
   // « < » échappé : un texte ne peut pas fermer la balise `script`.
   const jsonLd = JSON.stringify(jsonLdDuTour()).replace(/</g, "\\u003c");
@@ -548,6 +576,18 @@ export default async function TourDeFranceIaPage() {
       {/* Pied de page propre au Tour. */}
       <footer className="border-border bg-bg border-t">
         <div className={`${CONTENEUR} text-fg-muted pt-10 pb-12 text-sm`}>
+          {/* Fil d'Ariane visible, sans balise de navigation (la landing n'en porte aucune ; le JSON-LD le dit avec la même liste). Du texte, pas des
+              liens : le tunnel ne propose aucune sortie en dehors du pied de page. */}
+          <div className="mb-4">
+            <ol aria-label="Fil d'Ariane" className="flex flex-wrap gap-x-2">
+              {FIL_DU_TOUR.map((n, i) => (
+                <li key={n.url} aria-current={i === FIL_DU_TOUR.length - 1 ? "page" : undefined}>
+                  {i > 0 ? <span aria-hidden="true">› </span> : null}
+                  {n.name}
+                </li>
+              ))}
+            </ol>
+          </div>
           <p className="text-fg font-semibold">{PIED.organise}</p>
           <ul className="mt-3 flex flex-wrap gap-x-5">
             {PIED.liens.map((l) => (

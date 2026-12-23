@@ -27,14 +27,14 @@ import type { VilleCopy } from "./types";
 
 export const LE_MANS_COPY: VilleCopy = {
   pitchFr:
-    "Le Mans rassemble 11 301 établissements actifs — de la TPE sarthoise aux sièges MMA/Covéa et Renault ACI — dans un bassin industriel et tertiaire structuré autour de la mobilité, de l'assurance et de la recherche acoustique. Axion-IA y intervient sur site, de la PME locale à l'ETI grand compte.",
+    "Le Mans rassemble 11 301 établissements actifs — de la TPE sarthoise aux sièges MMA/Covéa et Renault ACI — dans un bassin industriel et tertiaire structuré autour de la mobilité, de l'assurance et de la recherche acoustique. Axion-IA.com peut y intervenir sur site, de la TPE à la PME.",
   pitchEn:
-    "Le Mans brings together 11,301 active businesses — from local micro-firms to MMA/Covéa and Renault ACI HQs — in an industrial and services basin centred on mobility, insurance and acoustic research. Axion-IA delivers on site, from local SMEs to mid-cap key accounts.",
+    "Le Mans brings together 11,301 active businesses — from local micro-firms to MMA/Covéa and Renault ACI HQs — in an industrial and services basin centred on mobility, insurance and acoustic research. Axion-IA.com delivers on site, from micro-businesses to SMEs.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel au Mans : nous cartographions vos workflows automatisables et chiffrons le ROI. Quatre niveaux du Sur place au Stratégique ETI, calibrés pour la PME sarthoise comme pour les ETI assurance et mobilité du bassin.",
-      en: "Operational AI audit in Le Mans: we map your automatable workflows and quantify the ROI. Four tiers from Sur place to Mid-cap Strategic, calibrated for local SMEs as well as insurance and mobility mid-caps in the basin.",
+      fr: "Audit IA opérationnel au Mans : nous cartographions vos workflows automatisables et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour la PME sarthoise comme pour les PME assurance et mobilité du bassin.",
+      en: "Operational AI audit in Le Mans: we map your automatable workflows and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for local SMEs as well as insurance and mobility SMEs in the basin.",
     },
     interventions: {
       fr: "Interventions IA au Mans : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent avec des outils IA installés sur leur poste.",
@@ -45,19 +45,19 @@ export const LE_MANS_COPY: VilleCopy = {
       en: "AI implementation in Le Mans: deployment into your existing tools (CRM, ERP, email) with contractually-costed ROI. Priority sectors: insurance, automotive, manufacturing, research. No lock-in, your teams stay in control.",
     },
     unAUn: {
-      fr: "Coaching IA individuel au Mans — à partir de {{price:intervention-dirigeants|flat}}. Un consultant senior dédié à votre cas, dans vos locaux manceaux : gestionnaire sinistres, responsable de production automobile, dirigeant de PME sarthoise ou manager Novaxis qui veut progresser seul, sur ses propres données et contraintes métier.",
-      en: "Individual AI coaching in Le Mans — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant dedicated to your case, at your Le Mans premises: claims manager, automotive production lead, Sarthe SME executive or Novaxis manager who wants to progress alone, on their own data and business constraints.",
+      fr: "Coaching IA individuel au Mans — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com dédié à votre cas, dans vos locaux manceaux : gestionnaire sinistres, responsable de production automobile, dirigeant de PME sarthoise ou manager Novaxis qui veut progresser seul, sur ses propres données et contraintes métier.",
+      en: "Individual AI coaching in Le Mans — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Le Mans premises: claims manager, automotive production lead, Sarthe SME executive or Novaxis manager who wants to progress alone, on their own data and business constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI sarthoises — site vitrine premium pour assurance mutualiste, mobilité et automobile (Covéa/MMA, ACO, Renault ACI), espace client interactif Novaxis ou pôle iD4CAR, dashboard métier connecté à votre CRM/ERP ou systèmes assurance. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Sarthe SMEs/mid-caps — premium showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME sarthoises — site vitrine pour assurance mutualiste, mobilité et automobile, espace client interactif Novaxis ou pôle iD4CAR, dashboard métier connecté à votre CRM/ERP ou systèmes assurance. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Sarthe SMEs — showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mans (72) sur site. Nous accompagnons les TPE, PME, ETI et grandes entreprises de la Sarthe — groupes d'assurance (Covéa/MMA), industrie automobile (Renault ACI), PME de services et structures de recherche (LAUM, ENSIM) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient au Mans (72) sur site. Nous accompagnons les entreprises de la Sarthe — groupes d'assurance, industrie automobile, PME de services et structures de recherche (LAUM, ENSIM) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Le Mans (72) on site. We support Sarthe micro-businesses, SMEs, mid-caps and large enterprises — insurance groups (Covéa/MMA), automotive manufacturing (Renault ACI), service SMEs and research organisations (LAUM, ENSIM) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Le Mans (72) at your premises. We support Sarthe micro-businesses and SMEs — insurance groups, automotive manufacturing, service SMEs and research organisations (LAUM, ENSIM) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "assurance mutuelles & automobile mobilité",
   topSectorsNaf: [
@@ -82,10 +82,10 @@ export const LE_MANS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA au Mans cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE sartoises aux ETI assurance et mobilité dont le bassin manceau est le siège historique.",
+        hero: "L'audit IA Axion-IA.com au Mans cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit est réalisé sur devis pour les TPE sartoises, les PME de l'assurance, de la mobilité et des services du bassin manceau, les associations et les collectivités.",
         whyHere: [
           "Le Mans concentre deux écosystèmes B2B à fort potentiel IA : l'assurance (MMA/Covéa, courtiers, mutuelles) et l'industrie automobile/mobilité (Renault ACI, fournisseurs ACO, iD4CAR), deux secteurs dans lesquels la lecture de documents, la qualification de sinistres et la gestion de données industrielles sont des cas d'usage IA immédiats.",
-          "Le tissu de PME et ETI de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — périmètre idéal pour l'Audit Ciblé ou Stratégique PME.",
+          "Le tissu de PME de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — un terrain où l'audit IA, établi sur devis, trouve des tâches concrètes à étudier.",
           "La présence de Le Mans Université et du LAUM CNRS crée des passerelles entre la recherche appliquée et les projets IA opérationnels des entreprises du bassin.",
           "Restitutions toujours en présentiel au Mans ou sur site dans vos locaux : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Tarifs publics affichés, aucun devis opaque : vous savez exactement ce que vous payez avant de signer.",
@@ -121,13 +121,13 @@ export const LE_MANS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets sarthois jusqu'à une dizaine de collaborateurs (artisans, professions libérales, petits commerces).",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME de services, sous-traitants automobile, agences, cabinets conseil de quelques dizaines à 250 collaborateurs dans le bassin manceau.",
           },
@@ -146,8 +146,8 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA au Mans ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme précis est calé avec vous lors du brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com au Mans ?",
+            a: "Dans l'assurance, on étudiera surtout des dossiers et des courriers ; dans l'automobile ou la distribution, d'autres processus, en nombre variable. La durée découle de ce périmètre et de votre activité. Le rythme précis est calé avec vous lors du brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Quels secteurs manceaux connaissez-vous le mieux ?",
@@ -174,10 +174,10 @@ export const LE_MANS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Le Mans maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from local Sarthe micro-firms to insurance and mobility mid-caps headquartered in the Le Mans basin.",
+        hero: "Axion-IA.com's AI audit in Le Mans maps what can be automated at your company and quantifies the 12-24 month return on investment. The audit is carried out on quote for local Sarthe micro-firms, insurance, mobility and services SMEs in the Le Mans basin, associations and local authorities.",
         whyHere: [
           "Le Mans concentrates two B2B ecosystems with strong AI potential: insurance (MMA/Covéa, brokers, mutual insurers) and automotive/mobility manufacturing (Renault ACI, ACO suppliers, iD4CAR cluster) — both sectors where document reading, claim qualification and industrial data management are immediate AI use cases.",
-          "The SME and mid-cap services fabric (transport, logistics, consulting, distribution) accounts for the bulk of the 11,301 active businesses — ideal scope for a Targeted or SME Strategic Audit.",
+          "The SME services fabric (transport, logistics, consulting, distribution) accounts for the bulk of the 11,301 active businesses — ground where the AI audit, drawn up on quote, finds concrete tasks to study.",
           "Le Mans University and LAUM CNRS create bridges between applied research and operational AI projects in the basin.",
           "Read-outs always in person in Le Mans at your offices: ideation workshops, deliverable walk-through with your leadership, action plan handed over face to face.",
           "Public pricing, no opaque quotes: you know exactly what you pay before signing.",
@@ -213,13 +213,13 @@ export const LE_MANS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Sarthe freelancers, micro-firms and practices up to about ten staff (artisans, liberal professions, small traders).",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for service SMEs, automotive subcontractors, consulting firms from a few dozen to 250 staff in the Le Mans basin.",
           },
@@ -238,8 +238,8 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Le Mans?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. The precise rhythm is agreed with you at the initial framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Le Mans?",
+            a: "In insurance we will mostly study files and correspondence; in automotive or distribution, other processes, in varying numbers. The duration follows from that scope and from your activity. The precise rhythm is agreed with you at the initial framing brief, before we start the audit.",
           },
           {
             q: "Which Le Mans sectors do you know best?",
@@ -268,12 +268,12 @@ export const LE_MANS_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA au Mans se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel dans les secteurs assurance, automobile, industrie et services.",
+        hero: "Les interventions IA Axion-IA.com au Mans se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel dans les secteurs assurance, automobile, industrie et services.",
         whyHere: [
           "Le Mans regroupe des équipes opérationnelles à fort potentiel d'adoption IA : gestionnaires sinistres MMA/Covéa, techniciens et ingénieurs Renault ACI, commerciaux PME de services, équipes administratives des structures universitaires et de recherche.",
-          "Le format collectif (1 journée) est calibré pour les TPE, PME et ETI du bassin (quelques personnes à une centaine de collaborateurs) : sessions ciblées sur les cas métier réels du secteur assurance ou automobile.",
+          "Le format collectif (1 journée) est calibré pour les entreprises du bassin (quelques personnes à une centaine de collaborateurs) : sessions ciblées sur les cas métier réels du secteur assurance ou automobile.",
           "Le format Conférence convient aux plénières et séminaires des grandes entités (groupes assurance, sites industriels, campus universitaire).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI sartoises souhaitant aligner leur trajectoire IA avant de déployer.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME sarthoises souhaitant aligner leur trajectoire IA avant de déployer.",
           "Vocabulaire ajusté à votre secteur dominant : aucune session générique recyclée — une formation pour une équipe sinistres n'a rien à voir avec une session pour une ligne de production automobile.",
           "Nos consultants se déplacent dans l'ensemble du bassin manceau : Le Mans centre, Novaxis, zone sud/Arnage, communes limitrophes (Coulaines, Allonnes, Champagné, Arnage).",
         ],
@@ -332,7 +332,7 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA au Mans ?",
+            q: "Combien de temps dure une intervention Axion-IA.com au Mans ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble lors du cadrage.",
           },
           {
@@ -341,7 +341,7 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA — vous gardez la main.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com — vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur assurance ou automobile ?",
@@ -353,19 +353,19 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur sarthois, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Le Mans come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work in insurance, automotive, manufacturing and services.",
+        hero: "Axion-IA.com's AI sessions in Le Mans come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work in insurance, automotive, manufacturing and services.",
         whyHere: [
           "Le Mans brings together operational teams with strong AI adoption potential: MMA/Covéa claims managers, Renault ACI engineers and technicians, service SME sales teams, administrative staff in university and research institutions.",
-          "The one-day format is calibrated for basin SMEs and mid-caps (a few people to about a hundred staff): sessions focused on real business use cases in insurance or automotive.",
+          "The one-day format is calibrated for basin SMEs (a few people to about a hundred staff): sessions focused on real business use cases in insurance or automotive.",
           "The Talk format suits plenaries and seminars at large entities (insurance groups, industrial sites, university campus).",
-          "The Executives format enables in-camera framing for Sarthe mid-cap executive committees wishing to align their AI trajectory before deployment.",
+          "The Executives format enables in-camera framing for Sarthe SME executive committees wishing to align their AI trajectory before deployment.",
           "Vocabulary adjusted to your dominant sector: no recycled generic session — a training for a claims team has nothing to do with a session for an automotive production line.",
           "Our consultants travel across the entire Le Mans basin: Le Mans centre, Novaxis, south zone/Arnage, nearby communes (Coulaines, Allonnes, Champagné, Arnage).",
         ],
@@ -423,7 +423,7 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Le Mans take?",
+            q: "How long does an Axion-IA.com session in Le Mans take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -432,7 +432,7 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "Do the installed tools remain usable after the session?",
-            a: "Yes. They are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in — you keep control.",
+            a: "Yes. They are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in — you keep control.",
           },
           {
             q: "Can you adapt content to our insurance or automotive sector?",
@@ -444,7 +444,7 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -453,14 +453,14 @@ export const LE_MANS_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA au Mans met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec kick-off obligatoire au Mans. Secteurs prioritaires : assurance (lecture sinistres, automatisation contrats), automobile et industrie (qualité, logistique, supply chain), services B2B.",
+        hero: "L'implémentation IA Axion-IA.com au Mans met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec kick-off obligatoire au Mans. Secteurs prioritaires : assurance (lecture sinistres, automatisation contrats), automobile et industrie (qualité, logistique, supply chain), services B2B.",
         whyHere: [
           "Le bassin manceau présente des cas d'usage IA à fort volume et ROI immédiat : lecture et qualification de sinistres assurance (MMA/Covéa et courtiers régionaux), gestion documentaire industrielle (bons de commande, contrôle qualité, maintenance prédictive Renault ACI), et workflows administratifs des PME de services.",
           "Le kick-off se passe systématiquement en présentiel au Mans dans vos locaux : alignement des équipes, accès aux données, validation des intégrations avec vos outils existants (CRM, ERP, mails).",
           "Itérations à distance avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel au Mans : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise.",
-          "Formation incluse pour vos ambassadeurs internes identifiés — ils deviennent autonomes après la fin de mission, sans dépendance Axion-IA.",
-          "Cas typiques manceaux : ETI assurance (qualification automatique sinistres), PME automobile (lecture bons de commande fournisseurs, gestion anomalies qualité), PME services (génération de comptes-rendus, qualification de leads).",
+          "Formation incluse pour vos ambassadeurs internes identifiés — ils deviennent autonomes après la fin de mission, sans dépendance Axion-IA.com.",
+          "Cas typiques manceaux : PME assurance (qualification automatique sinistres), PME automobile (lecture bons de commande fournisseurs, gestion anomalies qualité), PME services (génération de comptes-rendus, qualification de leads).",
         ],
         methodology: [
           {
@@ -507,24 +507,24 @@ export const LE_MANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pluriannuels pour grands comptes manceaux (sièges Novaxis, sites industriels) : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.",
+              "Programmes pluriannuels pour grands comptes manceaux (sièges Novaxis, sites industriels) : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA au Mans ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE tient en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme sur une année. Le SOW signé au cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com au Mans ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE tient en quelques semaines, une mission PME standard sur quelques mois, un grand programme sur une année. Le SOW signé au cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions manceaux. SOW signé au début avec scope précis et livrables définis. Si le scope change, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions manceaux. SOW signé au début avec scope précis et livrables définis. Si le scope change, avenant explicite et nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel. Aucun lock-in : vous pouvez également externaliser ailleurs.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
@@ -540,14 +540,14 @@ export const LE_MANS_COPY: VilleCopy = {
           "Forfait fixe sur SOW : aucune dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Le Mans brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory Le Mans kick-off. Priority sectors: insurance (claim reading, contract automation), automotive and manufacturing (quality, logistics, supply chain), B2B services.",
+        hero: "Axion-IA.com's AI implementation in Le Mans brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory Le Mans kick-off. Priority sectors: insurance (claim reading, contract automation), automotive and manufacturing (quality, logistics, supply chain), B2B services.",
         whyHere: [
           "The Le Mans basin presents high-volume, immediately high-ROI AI use cases: insurance claim reading and qualification (MMA/Covéa and regional brokers), industrial document management (purchase orders, quality control, predictive maintenance at Renault ACI), and administrative workflows for service SMEs.",
           "Kick-off always happens in person in Le Mans at your offices: team alignment, data access, integration validation with your existing tools (CRM, ERP, email).",
           "Remote iterations with a short daily video check-in and a monthly on-site visit for progress demos with your executive committee.",
           "Final acceptance always in person in Le Mans: handover, team training on workstations, runbook documentation delivered.",
-          "Training included for your identified internal ambassadors — they become autonomous after mission end, with no Axion-IA dependency.",
-          "Typical Le Mans cases: insurance mid-caps (automatic claim qualification), automotive SMEs (supplier purchase order reading, quality anomaly management), service SMEs (meeting minute generation, lead qualification).",
+          "Training included for your identified internal ambassadors — they become autonomous after mission end, with no Axion-IA.com dependency.",
+          "Typical Le Mans cases: insurance SMEs (automatic claim qualification), automotive SMEs (supplier purchase order reading, quality anomaly management), service SMEs (meeting minute generation, lead qualification).",
         ],
         methodology: [
           {
@@ -594,13 +594,13 @@ export const LE_MANS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Multi-year programs for Le Mans large accounts (Novaxis HQs, industrial sites): cascaded use cases, centralised AI governance, dedicated Axion-IA team.",
+              "Multi-year programs for Le Mans large accounts (Novaxis HQs, industrial sites): cascaded use cases, centralised AI governance, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Le Mans take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Le Mans take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -611,7 +611,7 @@ export const LE_MANS_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, DPO on request.",
           },
           {
@@ -630,9 +630,9 @@ export const LE_MANS_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA au Mans s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux manceaux — Novaxis, sites industriels ou PME sarthoises.",
+        hero: "Le coaching IA individuel Axion-IA.com au Mans s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux manceaux — Novaxis, sites industriels ou PME sarthoises.",
         whyHere: [
-          "Le Mans concentre des dirigeants de TPE, PME et ETI assurance (MMA/Covéa, courtiers régionaux) dont la confidentialité des données sinistres et contrats rend le format collectif inadapté — le coaching individuel est la seule option viable.",
+          "Le Mans concentre des dirigeants d'entreprises d'assurance (MMA/Covéa, courtiers régionaux) dont la confidentialité des données sinistres et contrats rend le format collectif inadapté — le coaching individuel est la seule option viable.",
           "Les responsables techniques et ingénieurs de la filière automobile (Renault ACI, fournisseurs iD4CAR) traitent des données de production propriétaires (bons de commande, PPAP, données qualité) trop sensibles pour un cadre collectif.",
           "Les directeurs transformation digitale de l'écosystème Novaxis bénéficient d'un accompagnement individuel centré sur leurs systèmes existants (CRM assurance, ERP industriel) — pas sur des exemples génériques.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux manceaux selon vos contraintes opérationnelles.",
@@ -643,7 +643,7 @@ export const LE_MANS_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (assurance, automobile, industrie, services, recherche), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (assurance, automobile, industrie, services, recherche), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",
@@ -694,8 +694,8 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA au Mans ?",
-            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux manceaux. Un consultant senior vous accompagne sur vos propres cas métier (assurance, automobile, industrie, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
+            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com au Mans ?",
+            a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux manceaux. Un spécialiste de l’équipe Axion-IA.com vous accompagne sur vos propres cas métier (assurance, automobile, industrie, services) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
             q: "Pourquoi choisir le coaching individuel plutôt qu'une formation collective au Mans ?",
@@ -711,16 +711,16 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             q: "Peut-on organiser plusieurs coachings individuels pour différents managers ?",
-            a: "Oui. Certaines ETI sarthoises organisent plusieurs sessions individuelles pour leurs managers ou responsables clés plutôt qu'une formation collective. Tarif dégressif possible selon le volume — à préciser en cadrage.",
+            a: "Oui. Certaines PME sarthoises organisent plusieurs sessions individuelles pour leurs managers ou responsables clés plutôt qu'une formation collective. Tarif dégressif possible selon le volume — à préciser en cadrage.",
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données assurance, automobile ou industrielles ne quittent pas vos locaux manceaux. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA après la session.",
+          "Confidentialité stricte : vos données assurance, automobile ou industrielles ne quittent pas vos locaux manceaux. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Le Mans is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Le Mans premises — Novaxis, industrial sites or Sarthe SMEs.",
+        hero: "Axion-IA.com's individual AI coaching in Le Mans is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Le Mans premises — Novaxis, industrial sites or Sarthe SMEs.",
         whyHere: [
-          "Le Mans hosts insurance SME and mid-cap executives (MMA/Covéa, regional brokers) whose claims and contract data confidentiality makes the collective format unsuitable — individual coaching is the only viable option.",
+          "Le Mans hosts insurance company executives (MMA/Covéa, regional brokers) whose claims and contract data confidentiality makes the collective format unsuitable — individual coaching is the only viable option.",
           "Technical managers and engineers in the automotive sector (Renault ACI, iD4CAR suppliers) handle proprietary production data (purchase orders, PPAP, quality data) too sensitive for a group setting.",
           "Digital transformation directors at the Novaxis ecosystem benefit from individual coaching focused on their existing systems (insurance CRM, industrial ERP) — not generic examples.",
           "No minimum participants, no imposed date: you choose the slot at your Le Mans premises within your operational constraints.",
@@ -782,8 +782,8 @@ export const LE_MANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's individual AI coaching in Le Mans?",
-            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Le Mans premises. A senior consultant accompanies you on your own business cases (insurance, automotive, manufacturing, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
+            q: "What is Axion-IA.com's individual AI coaching in Le Mans?",
+            a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Le Mans premises. A specialist from the Axion-IA.com team accompanies you on your own business cases (insurance, automotive, manufacturing, services) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
             q: "Why choose individual coaching over a group training in Le Mans?",
@@ -798,23 +798,19 @@ export const LE_MANS_COPY: VilleCopy = {
             a: "No. Coaching adapts to your level — beginner or advanced practitioner wishing to go further. The initial framing brief allows adjusting the programme before the session.",
           },
           {
-            q: "Are travel costs included?",
-            a: "No. These costs are communicated on a prior quote before confirmation.",
-          },
-          {
             q: "Can we organise several individual coachings for different managers?",
-            a: "Yes. Some Sarthe mid-caps organise several individual sessions for their key managers or leads rather than a group training. Volume discount possible — to be specified at framing.",
+            a: "Yes. Some Sarthe SMEs organise several individual sessions for their key managers or leads rather than a group training. Volume discount possible — to be specified at framing.",
           },
         ],
         guarantees:
-          "Strict confidentiality: your insurance, automotive or industrial data does not leave your Le Mans premises. No lock-in: installed tools are your personal accounts, no Axion-IA dependency after the session.",
+          "Strict confidentiality: your insurance, automotive or industrial data does not leave your Le Mans premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Mans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Mans, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Mans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Mans, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS manceaux : assurance (sièges MMA/Covéa), mobilité & automobile (Renault ACI), recherche acoustique, PME et ETI sarthoises.",
+          "Projets web & SaaS manceaux : assurance (sièges MMA/Covéa), mobilité & automobile (Renault ACI), recherche acoustique, PME sarthoises.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Assurance & gestion : portails client, automatisation contrats/sinistres, agents et RAG sur vos documents — un terrain naturel au Mans avec Covéa. Hébergement UE, RGPD strict.",
@@ -869,7 +865,7 @@ export const LE_MANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -898,9 +894,9 @@ export const LE_MANS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région mancelle ou repris en interne.",
       },
       en: {
-        hero: "In Le Mans, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Le Mans kick-off, remote iterations.",
+        hero: "In Le Mans, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Le Mans kick-off, remote iterations.",
         whyHere: [
-          "Le Mans web & SaaS projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs and mid-caps.",
+          "Le Mans web & SaaS projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Insurance & administration: customer portals, contract/claims automation, agents and RAG on your documents — a natural fit in Le Mans with Covéa. EU hosting, strict GDPR.",
@@ -955,7 +951,7 @@ export const LE_MANS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -989,11 +985,11 @@ export const LE_MANS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel au Mans ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique au Mans qu'ailleurs en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans le secteur assurance au Mans ?",
-      a: "Oui. Nous accompagnons des structures du bassin assurance manceau (ETI mutuelles, courtiers régionaux) sur des cas comme la lecture automatique de sinistres, la qualification de contrats et la génération de comptes-rendus. Les profils clients récents sont consultables dans la rubrique Cas concrets, filtrables par secteur.",
+      a: "Oui. Nous accompagnons des structures du bassin assurance manceau (PME mutuelles, courtiers régionaux) sur des cas comme la lecture automatique de sinistres, la qualification de contrats et la génération de comptes-rendus. Les profils clients récents sont consultables dans la rubrique Cas concrets, filtrables par secteur.",
     },
     {
       q: "Pouvez-vous intervenir sur le site industriel Renault ACI ou chez des équipementiers ?",

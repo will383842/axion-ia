@@ -19,7 +19,7 @@
  * est respectée.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -307,7 +307,7 @@ export async function envoyerLiensPourSession(input: {
         // déclarée. Le message du service dit déjà quoi faire.
         echecs.push({ stagiaireNom: nom, motif: err.message });
       } else {
-        Sentry.captureException(err, {
+        capturerException(err, {
           tags: { service: "envoyerLiensPourSession", origine: input.origine },
           extra: { sessionId: input.sessionId, enrollmentId: inscription.id },
         });

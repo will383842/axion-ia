@@ -33,6 +33,7 @@ vi.mock("@/content/knowledge/routes", () => ({
   // locale (ex. `/blog/slug`) — c'est l'exporter qui ajoute `/fr` / `/en`.
   // (L'ancien mock incluait la locale, masquant l'absence de préfixe en prod.)
   buildKbPublicUrl: (_type: string, _locale: string, slug: string) => `/r/${slug}`,
+  KB_TYPES_SANS_PAGE_OUVERTE: ["guide", "case_study"],
 }));
 vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({
   isEnLocaleDisabled: () => isEnDisabledMock(),
@@ -51,7 +52,7 @@ const EN_TR = { locale: "en", slug: "ai-scoping", updatedAt: new Date("2026-06-1
 function entry(over: Record<string, unknown> = {}) {
   return {
     id: "e1",
-    type: "article",
+    type: "tool_review",
     status: "published",
     publishedAt: new Date("2026-06-01T00:00:00Z"),
     updatedAt: new Date("2026-06-10T00:00:00Z"),
@@ -99,6 +100,25 @@ describe("listKnowledgeSitemapEntries · clause WHERE anti-fuite", () => {
     );
   });
 
+  it("pannes P2024 et PrismaClientInitializationError (sans code) : reconnues via la vraie estPanneBase", async () => {
+    const pannes = [
+      Object.assign(new Error("pool épuisé"), { code: "P2024" }),
+      Object.assign(new Error("init"), { name: "PrismaClientInitializationError" }),
+    ];
+    for (const panne of pannes) {
+      findManyMock.mockRejectedValue(panne);
+      await expect(listKnowledgeSitemapEntries()).resolves.toEqual([]);
+      await expect(listKnowledgeSitemapEntries(new Map(), { strict: true })).rejects.toBeInstanceOf(
+        SitemapDbIndisponibleError,
+      );
+    }
+  });
+
+  it("erreur ordinaire (bug de code) : remonte telle quelle", async () => {
+    findManyMock.mockRejectedValue(new Error("boom"));
+    await expect(listKnowledgeSitemapEntries()).rejects.toThrow("boom");
+  });
+
   it("émet une entrée publique avec son URL FR canonique", async () => {
     findManyMock.mockResolvedValue([entry()]);
     const out = await listKnowledgeSitemapEntries();
@@ -144,5 +164,23 @@ describe("buildKnowledgeSitemapChunk · EN-no-index", () => {
     expect(urls).toContain("https://axion-ia.com/en/r/ai-scoping");
     const langs = chunk[0]?.alternates?.languages ?? {};
     expect(langs).toHaveProperty("en");
+  });
+});
+
+describe("S2-3 · aucune page potentiellement noindex dans sitemap-knowledge", () => {
+  it.each(["article", "faq", "glossary_term"])(
+    "le type %s n'est jamais émis (sa page cible a sa propre règle et son propre plan)",
+    async (type) => {
+      findManyMock.mockResolvedValue([entry({ type }), entry({ id: "e2", type: "tool_review" })]);
+      const out = await listKnowledgeSitemapEntries();
+      expect(out).toHaveLength(1);
+    },
+  );
+
+  it("la requête écarte ces types côté base (liste et compte alignés)", async () => {
+    findManyMock.mockResolvedValue([]);
+    await listKnowledgeSitemapEntries();
+    const where = findManyMock.mock.calls.at(-1)?.[0]?.where;
+    expect(where.type).toEqual({ notIn: ["article", "faq", "glossary_term"] });
   });
 });

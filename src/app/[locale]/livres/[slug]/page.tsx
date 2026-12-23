@@ -26,6 +26,7 @@ import { buildProductMetadata } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
 import { LIVRES, estPublie, livreParSlug } from "@/content/livres";
 import { buildLivreJsonLd } from "@/lib/seo/livre-jsonld";
+import { avecApercuACreer, pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 
 // Le catalogue est un module statique : la page ne dépend d'aucune requête. ISR 24 h par
 // cohérence avec les autres fiches d'autorité du site (`/equipe/[slug]`).
@@ -40,6 +41,12 @@ export function generateStaticParams(): { slug: string }[] {
   return LIVRES.map((livre) => ({ slug: livre.slug }));
 }
 
+/** Titre avant la marque (ajoutée par le gabarit) : 49 caractères au plus, sinon repli sur l'auteur. */
+function titreFiche(livre: { title: string; subtitle: string; author: { name: string } }): string {
+  const complet = `${livre.title} : ${livre.subtitle}`;
+  return complet.length <= 49 ? complet : `${livre.title} · ${livre.author.name}`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return {};
@@ -49,8 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: `/livres/${livre.slug}`,
-    title: `${livre.title} — ${livre.subtitle} · ${livre.author.name}`,
-    description: livre.summary[0] ?? livre.hook,
+    title: titreFiche(livre),
+    description: livre.metaDescription ?? livre.summary[0] ?? livre.hook,
     alternates: { fr: `/livres/${livre.slug}` },
     // URL ABSOLUE : `buildProductMetadata` reprend `ogImage` tel quel, et un chemin relatif
     // en `og:image` n'est pas résolu par les crawlers sociaux.
@@ -59,7 +66,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   // Pas encore en vente ⇒ hors index. Voir l'en-tête du fichier.
-  return estPublie(livre) ? base : { ...base, robots: "noindex, follow" };
+  const meta: Metadata = estPublie(livre) ? base : { ...base, robots: "noindex, follow" };
+  // Refonte 2027 (clé « livre-fiche » de pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
+  return (await pageACreerNouvelle("livre-fiche", locale))
+    ? avecApercuACreer("livre-fiche", meta)
+    : meta;
 }
 
 export default async function FicheLivrePage({ params }: Props) {
@@ -69,6 +80,12 @@ export default async function FicheLivrePage({ params }: Props) {
 
   const livre = livreParSlug(slug);
   if (livre === undefined) notFound();
+
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé « livre-fiche » vaut « nouvelle », ou en aperçu admin.
+  if (await pageACreerNouvelle("livre-fiche", locale)) {
+    const { CorpsFicheLivre2027 } = await import("./_v2027/Corps");
+    return <CorpsFicheLivre2027 livre={livre} />;
+  }
 
   const publie = estPublie(livre);
 
@@ -113,8 +130,7 @@ export default async function FicheLivrePage({ params }: Props) {
 
             <div>
               <header className="mb-8">
-                <h1 className="mb-2">{livre.title}</h1>
-                <p className="text-lg">{livre.subtitle}</p>
+                <h1 className="mb-2">{`${livre.title} : ${livre.subtitle}`}</h1>
                 <p className="mt-4">
                   <strong>{livre.author.name}</strong>
                   {livre.author.url === null ? null : (
@@ -130,7 +146,7 @@ export default async function FicheLivrePage({ params }: Props) {
                 </p>
               </header>
 
-              <p className="text-xl">{livre.hook}</p>
+              <p className="text-xl">{livre.reponse ?? livre.hook}</p>
 
               {publie && livre.publication.amazonUrl !== null ? (
                 <p className="mt-6">

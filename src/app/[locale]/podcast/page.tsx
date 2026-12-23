@@ -1,6 +1,6 @@
 /**
  * Page /podcast — offre de tournage de podcast avec le dirigeant, gratuite et
- * sans contrepartie. Axion-IA se déplace dans les locaux du client.
+ * sans contrepartie. Axion-IA.com se déplace dans les locaux du client.
  *
  * Cible du flyer papier imprimé + du QR dynamique `/qr/podcast` (créé côté
  * console admin QR). Décision Will 2026-07-21 : aucune mention de rareté ni de
@@ -21,6 +21,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { PodcastRequestForm } from "@/components/forms/PodcastRequestForm";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 const PAGE_PATH = "/podcast";
 
@@ -33,6 +34,11 @@ export const revalidate = 86400;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("podcast", locale)) {
+    const { metaPodcast2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("podcast", await metaPodcast2027());
+  }
   const t = await getTranslations({ locale, namespace: "podcast" });
   return buildProductMetadata({
     locale: locale as Locale,
@@ -47,6 +53,11 @@ export default async function PodcastPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("podcast", locale)) {
+    const { CorpsPodcast2027 } = await import("./_v2027/Corps");
+    return <CorpsPodcast2027 />;
+  }
   const t = await getTranslations({ locale, namespace: "podcast" });
 
   const webPageJsonLd = buildWebPageJsonLd({

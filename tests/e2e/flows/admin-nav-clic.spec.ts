@@ -23,6 +23,8 @@
 //
 // ⚠️ Ce test SE CONNECTE : cible locale et identifiants de seed exigés.
 
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin, ADMIN_PREFIX } from "../fixtures/admin-auth";
 import { buildAdminNav } from "../../../src/lib/admin-nav";
@@ -63,11 +65,26 @@ function cibleLocale(): boolean {
  * une liste figée se désynchronise, et le jour où quelqu'un ajoute un écran, le
  * test le déclarerait couvert sans jamais l'avoir ouvert.
  */
-const ENTREES = buildAdminNav(ADMIN_PREFIX).filter(
-  // Les routes dynamiques ne s'ouvrent pas sans identifiant réel : les inclure
-  // fabriquerait un rouge permanent sur un défaut qui n'existe pas.
-  (e) => !e.href.includes("["),
-);
+const ENTREES = buildAdminNav(ADMIN_PREFIX)
+  .filter(
+    // Les routes dynamiques ne s'ouvrent pas sans identifiant réel : les inclure
+    // fabriquerait un rouge permanent sur un défaut qui n'existe pas.
+    (e) => !e.href.includes("["),
+  )
+  .filter(
+    // F155 : « Console contenus » mène à une page du groupe `(console-contenus)`, livrée par le lot L0.
+    // Tant qu'elle n'est pas sur le disque, l'ouvrir rendrait un 404 qui n'est pas une panne de rendu
+    // (la garde statique `admin-nav:routes-check` l'annonce par un avertissement). Dès que la page
+    // existe, l'entrée est ouverte comme les autres.
+    (e) =>
+      !e.href.endsWith("/contenus") ||
+      existsSync(
+        resolve(
+          process.cwd(),
+          "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/page.tsx",
+        ),
+      ),
+  );
 
 test.describe("navigation admin — chaque entrée s'OUVRE @admin-nav", () => {
   test.describe.configure({ timeout: 600_000 });
@@ -155,5 +172,46 @@ test.describe("navigation admin — chaque entrée s'OUVRE @admin-nav", () => {
     // ⚠️ On rapporte TOUT d'un coup. S'arrêter à la première panne obligerait à
     // relancer un parcours de plusieurs minutes pour découvrir la suivante.
     expect(pannes, `${pannes.length} entrée(s) de navigation en panne`).toEqual([]);
+  });
+});
+
+// C1 — « Visibilité » : entrée de 1er niveau, visible en mode Simple, qui s'ouvre sur son titre.
+test.describe("entrée « Visibilité » du menu @admin-nav", () => {
+  test("elle est déclarée sans tier avancé et sans parent", () => {
+    const entree = ENTREES.find((e) => e.label === "Visibilité");
+    expect(entree?.href).toBe(`/fr/${ADMIN_PREFIX}/content-gen/pilotage`);
+    expect(entree?.tier).not.toBe("advanced");
+    expect(entree?.parent).toBeUndefined();
+  });
+
+  test("elle s'ouvre : titre « Visibilité » et titre d'onglet du navigateur", async ({
+    page,
+  }, info) => {
+    test.skip(
+      !cibleLocale() || !identifiantsFournis(),
+      "Cible locale ET identifiants de seed requis.",
+    );
+    test.skip(info.project.name !== "chromium", "Parcours de couverture : chromium suffit.");
+    await loginAsAdmin(page);
+    await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/pilotage`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1").first()).toHaveText("Visibilité");
+    await expect(page).toHaveTitle("Visibilité | Axion-IA.com");
+  });
+
+  test("les anciennes adresses redirigent vers Visibilité", async ({ page }, info) => {
+    test.skip(
+      !cibleLocale() || !identifiantsFournis(),
+      "Cible locale ET identifiants de seed requis.",
+    );
+    test.skip(info.project.name !== "chromium", "Parcours de couverture : chromium suffit.");
+    await loginAsAdmin(page);
+    for (const [ancien, onglet] of [
+      ["analytics", "prospects"],
+      ["content-gen/keyword-tracking", "google"],
+      ["content-gen/keyword-strategy", "google"],
+    ] as const) {
+      await page.goto(`/fr/${ADMIN_PREFIX}/${ancien}`, { waitUntil: "domcontentloaded" });
+      await expect(page).toHaveURL(new RegExp(`/content-gen/pilotage\\?onglet=${onglet}$`));
+    }
   });
 });

@@ -18,6 +18,7 @@ import {
 } from "@/content/formations/catalog-v2";
 import { PRIX_PUBLICS_AFFICHES, formatMontantPublic } from "@/content/pricing";
 import { buildProductMetadata } from "@/lib/seo";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 export const revalidate = 3600;
 
@@ -32,6 +33,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (await pageNouvelle("formations-metiers", locale)) {
+    return avecApercu(
+      "formations-metiers",
+      await (await import("./_v2027/meta-2027")).metaMetiers2027(),
+    );
+  }
   const formations = getFormationsV2ByCategorie("metier");
   const prix = formations
     .map((f) => getFormationV2EntryPrice(f))
@@ -42,11 +49,11 @@ export async function generateMetadata({
     path: "/formations/metiers",
     title:
       locale === "fr"
-        ? "Formations IA par métier · Axion-IA"
-        : "Role-specific AI trainings · Axion-IA",
+        ? "Formation IA par métier, sur vos tâches · Axion-IA.com"
+        : "Role-specific AI trainings · Axion-IA.com",
     description:
       locale === "fr"
-        ? `${formations.length} formations IA par métier — RH, marketing, commerciaux, finance, juridique, production, achats, relation client, IT. Intra-entreprise, prix par groupe${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? ` dès ${formatMontantPublic(min, "fr")}` : ", sur devis"}.`
+        ? `${formations.length} formations IA par métier : RH, marketing, ventes, finance, juridique, production, achats, relation client, IT. Usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis."}`
         : `${formations.length} role-specific AI trainings — HR, marketing, sales, finance, legal, operations, procurement, customer service, IT. In-house, priced per group.`,
   });
 }
@@ -55,6 +62,10 @@ export default async function FormationsMetiersPage({ params }: { params: Promis
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (await pageNouvelle("formations-metiers", locale)) {
+    const { CorpsMetiers2027 } = await import("./_v2027/CorpsMetiers");
+    return <CorpsMetiers2027 />;
+  }
 
   return <FormationCategorieListing categorie="metier" locale={locale as Locale} />;
 }

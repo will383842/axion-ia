@@ -23,37 +23,37 @@ import type { VilleCopy } from "./types";
 
 export const PERPIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Perpignan regroupe 13 498 établissements actifs, le 1er centre européen de fruits et légumes (Saint-Charles International, 2,3 Md€ CA), le siège de Cémoi (n°1 chocolat France), le pôle EnR Tecnosud-DERBI et 9 AOP/AOC viticoles en moins de 30 km. Axion-IA y intervient sur site, des TPE catalanes aux ETI agroalimentaires et énergétiques de la Perpignan Méditerranée Métropole.",
+    "Perpignan regroupe 13 498 établissements actifs, le 1er centre européen de fruits et légumes (Saint-Charles International), le siège du chocolatier Cémoi, le pôle EnR Tecnosud-DERBI et 9 AOP/AOC viticoles en moins de 30 km. Axion-IA.com peut y intervenir sur site, des TPE catalanes aux PME agroalimentaires et énergétiques de la Perpignan Méditerranée Métropole.",
   pitchEn:
-    "Perpignan hosts 13,498 active businesses, Europe's leading fruit and vegetable hub (Saint-Charles International, €2.3 Bn revenue), the HQ of Cémoi (France's no.1 chocolate maker), the Tecnosud-DERBI renewables cluster and 9 AOP/AOC wine appellations within 30 km. Axion-IA delivers on site, from Catalan micro-businesses to agri-food and energy mid-caps across Perpignan Méditerranée Métropole.",
+    "Perpignan hosts 13,498 active businesses, Europe's leading fruit and vegetable hub (Saint-Charles International), the HQ of the chocolate maker Cémoi, the Tecnosud-DERBI renewables cluster and 9 AOP/AOC wine appellations within 30 km. Axion-IA.com delivers on site, from Catalan micro-businesses to agri-food and energy SMEs across Perpignan Méditerranée Métropole.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Perpignan : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, de la TPE négoce Saint-Charles à l'ETI agroalimentaire ou énergétique de Tecnosud.",
-      en: "Operational AI audit in Perpignan: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Saint-Charles trading micro-businesses to agri-food or energy mid-caps at Tecnosud.",
+      fr: "Audit IA opérationnel à Perpignan : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), de la TPE négoce Saint-Charles à la PME agroalimentaire ou énergétique de Tecnosud.",
+      en: "Operational AI audit in Perpignan: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Saint-Charles trading micro-businesses to agri-food or energy SMEs at Tecnosud.",
     },
     interventions: {
       fr: "Interventions IA à Perpignan : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
       en: "AI sessions in Perpignan: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Perpignan : on déploie l'IA dans vos outils existants (CRM, ERP, TMS, systèmes logistiques) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Perpignan: we deploy AI into your existing tools (CRM, ERP, TMS, logistics systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Perpignan : on déploie l'IA dans vos outils existants (CRM, ERP, TMS, systèmes logistiques) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Perpignan: we deploy AI into your existing tools (CRM, ERP, TMS, logistics systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Accompagnement individuel IA à Perpignan : programme 1-to-1 pour dirigeants et indépendants — de la TPE viticole à l'entrepreneur transfrontalier France-Espagne. Séances sur site ou à distance, à votre rythme.",
+      fr: "Accompagnement individuel IA à Perpignan : programme 1-to-1 pour dirigeants et indépendants — de la TPE viticole à l'entrepreneur transfrontalier France-Espagne. Séances dans vos locaux, à votre rythme.",
       en: "Individual AI coaching in Perpignan: 1-to-1 programme for executives and independents — from Roussillon wine estate owners to France-Spain cross-border entrepreneurs. On-site or remote sessions, at your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Catalan SMEs and mid-caps — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Catalan SMEs — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Perpignan (66) sur site — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les TPE, PME, ETI et grandes entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Perpignan (66) dans vos locaux — Saint-Charles, Tecnosud, Polygone Nord, centre-ville et communes de la Perpignan Méditerranée Métropole. Nous accompagnons les entreprises perpignanaises (agroalimentaire, logistique, négoce, énergies renouvelables, viticulture, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Perpignan (66) on site — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses, SMEs, mid-caps and large enterprises (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Perpignan (66) at your premises — Saint-Charles, Tecnosud, Polygone Nord, city centre and communes across Perpignan Méditerranée Métropole. We support Perpignan micro-businesses and SMEs (agri-food, logistics, trading, renewables, viticulture, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "viticole, frontalier & tourisme",
 
@@ -79,11 +79,11 @@ export const PERPIGNAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Perpignan ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Perpignan et partout en France.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
-      q: "Axion-IA peut-il accompagner des entreprises transfrontalières France-Espagne ?",
-      a: "Oui. Perpignan est à 30 km de la frontière espagnole et à ~80 min TGV de Barcelone. Nous accompagnons les entreprises à dimension transfrontalière (négoce Roussillon-Catalogne, coopérations Eurorégion Pyrénées-Méditerranée) sur leurs usages IA : traduction automatique, gestion documentaire bilingue, analyse données logistiques cross-border.",
+      q: "Axion-IA.com peut-il accompagner des entreprises transfrontalières France-Espagne ?",
+      a: "Oui. Nous accompagnons les entreprises à dimension transfrontalière (négoce Roussillon-Catalogne, coopérations Eurorégion Pyrénées-Méditerranée) sur leurs usages IA : traduction automatique, gestion documentaire bilingue, analyse données logistiques cross-border.",
     },
     {
       q: "Quels secteurs sont prioritaires à Perpignan pour une mission IA ?",
@@ -91,11 +91,11 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes de la Métropole (Canet, Rivesaltes, Saint-Estève) ?",
-      a: "Oui. Nous intervenons dans toute la Perpignan Méditerranée Métropole : Saint-Estève, Cabestany, Bompas, Le Soler, Canet-en-Roussillon, Saleilles, Rivesaltes et les autres communes. Plus largement, nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui. Nous intervenons dans toute la Perpignan Méditerranée Métropole : Saint-Estève, Cabestany, Bompas, Le Soler, Canet-en-Roussillon, Saleilles, Rivesaltes et les autres communes. Plus largement, nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Pouvez-vous démarrer une mission rapidement à Perpignan ?",
-      a: "Le délai de démarrage dépend de votre besoin (urgence, complexité, taille). Nous calons une date lors du brief de cadrage initial et tenons l'engagement contractuel à la signature. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Le délai de démarrage dépend de votre besoin (urgence, complexité, taille). Nous calons une date lors du brief de cadrage initial et tenons l'engagement contractuel à la signature. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Travaillez-vous avec les startups et acteurs de la French Tech Perpignan ?",
@@ -109,20 +109,20 @@ export const PERPIGNAN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise perpignanaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du négoce Saint-Charles aux ETI agroalimentaires d'Agrosud et aux directions transformation des groupes implantés dans la Métropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise perpignanaise et chiffre le retour sur investissement à 12-24 mois. Tarif sur devis, pour les TPE du négoce Saint-Charles, les PME agroalimentaires d'Agrosud, les associations et les collectivités de la Métropole.",
         whyHere: [
           "Perpignan concentre un tissu B2B sectorisé unique en France : logistique et négoce fruits-légumes (Saint-Charles International, 1er centre européen), agroalimentaire (Cémoi, Conserves France), énergies renouvelables (Tecnosud, DERBI-CEMATER) et viticulture Roussillon — autant de verticales à fort potentiel d'automatisation IA.",
           "Nos consultants se déplacent sur l'ensemble de la Perpignan Méditerranée Métropole : Saint-Charles, Tecnosud, Polygone Nord, centre-ville, Agrosud, Saint-Estève, Cabestany, Rivesaltes et communes proches.",
           "Dimension transfrontalière France-Espagne prise en compte : Barcelone à ~80 min TGV, Eurorégion Pyrénées-Méditerranée active. Nous intégrons les usages IA bilingues FR/ES pour les entreprises opérant de part et d'autre de la frontière.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux perpignanais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI logistiques et agroalimentaires avec des workflows de traçabilité ou de gestion des flux complexes.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME logistiques et agroalimentaires avec des workflows de traçabilité ou de gestion des flux complexes.",
           },
           {
             step: "Kick-off sur site",
@@ -148,13 +148,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits négoces perpignanais jusqu'à une dizaine de collaborateurs — Saint-Charles, Roussillon viticole, centre-ville.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME logistiques et agroalimentaires de quelques dizaines à 250 collaborateurs — transporteurs Saint-Charles, transformateurs Agrosud, cabinets de conseil Polygone Nord.",
           },
@@ -173,12 +173,12 @@ export const PERPIGNAN_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Perpignan ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Perpignan ?",
+            a: "Prenez un négociant en fruits et légumes de Saint-Charles et un domaine viticole : leurs journées, leurs documents et leurs saisons diffèrent. La durée de l'audit aussi. Elle dépend de l'activité et du nombre de processus à étudier, et nous la fixons avec vous au brief de cadrage initial, avant de commencer.",
           },
           {
-            q: "Quel ROI puis-je attendre pour une ETI logistique ou agroalimentaire à Perpignan ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables — saisie commandes, traçabilité produits, gestion documentaire réglementaire, suivi flux logistiques. Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre pour une PME logistique ou agroalimentaire à Perpignan ?",
+            a: "L'audit sert à l'établir chez vous, plutôt qu'à le supposer. Saisie des commandes, traçabilité des produits, gestion documentaire réglementaire, suivi des flux logistiques : chaque tâche automatisable est décrite dans le livrable avec un gain estimé, puis classée par priorité. Vous voyez d'un coup d'œil ce qui mérite d'être lancé en premier.",
           },
           {
             q: "Mes données logistiques ou agroalimentaires restent-elles confidentielles ?",
@@ -201,20 +201,20 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Perpignan business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Saint-Charles trading micro-businesses to Agrosud agri-food mid-caps and large enterprise transformation leadership across the Métropole.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Perpignan business and quantifies the 12-24 month return on investment. Pricing is on quote, for Saint-Charles trading micro-businesses, Agrosud agri-food SMEs, associations and local authorities across the Métropole.",
         whyHere: [
           "Perpignan hosts a uniquely sectorised B2B fabric: fruit-vegetable logistics and trading (Saint-Charles International, Europe's no.1), agri-food (Cémoi, Conserves France), renewables (Tecnosud, DERBI-CEMATER) and Roussillon viticulture — all high-potential AI automation verticals.",
           "Our consultants travel across Perpignan Méditerranée Métropole: Saint-Charles, Tecnosud, Polygone Nord, city centre, Agrosud, Saint-Estève, Cabestany, Rivesaltes and surrounding communes.",
           "France-Spain cross-border dimension taken into account: Barcelona ~80 min TGV, active Eurorégion Pyrénées-Méditerranée. We integrate bilingual FR/ES AI use cases for companies operating on both sides of the border.",
           "Read-outs always in person: ideation workshops at your Perpignan offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for logistics and agri-food mid-caps with complex traceability or flow management workflows.",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for logistics and agri-food SMEs with complex traceability or flow management workflows.",
           },
           {
             step: "On-site kick-off",
@@ -240,13 +240,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Perpignan freelancers, small traders and micro-firms up to about ten staff — Saint-Charles, Roussillon wine estates, city centre.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for logistics and agri-food SMEs from a few dozen to 250 staff — Saint-Charles carriers, Agrosud processors, Polygone Nord consulting firms.",
           },
@@ -265,12 +265,12 @@ export const PERPIGNAN_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Perpignan?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            q: "How long does an Axion-IA.com AI audit take in Perpignan?",
+            a: "Take a fruit and vegetable trader at Saint-Charles and a wine estate: their days, documents and seasons differ. So does the length of the audit. It depends on the activity and the number of processes to study, and we set it with you at the initial framing brief, before starting.",
           },
           {
-            q: "What ROI can I expect for a logistics or agri-food mid-cap in Perpignan?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows — order entry, product traceability, regulatory document management, logistics flow tracking. The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for a logistics or agri-food SME in Perpignan?",
+            a: "The audit is there to establish it at your company rather than assume it. Order entry, product traceability, regulatory document management, logistics flow tracking: each task that can be automated is described in the deliverable with an estimated gain, then ranked by priority. You see at a glance what deserves to be launched first.",
           },
           {
             q: "Does my logistics or agri-food data stay confidential?",
@@ -295,13 +295,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Perpignan se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en entrepôt logistique, sur la plateforme Saint-Charles, en bureau ou sur le terrain.",
+        hero: "Les interventions IA Axion-IA.com à Perpignan se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en entrepôt logistique, sur la plateforme Saint-Charles, en bureau ou sur le terrain.",
         whyHere: [
           "Perpignan cumule des profils d'entreprises très variés, tous à fort besoin de montée en compétence IA : négociants fruits-légumes Saint-Charles, producteurs viticoles Roussillon, PME BTP Pyrénées-Orientales, TPE services Polygone Nord et équipes Tecnosud.",
           "Toutes les communes de la Perpignan Méditerranée Métropole couvertes en présentiel : centre-ville, Saint-Charles, Tecnosud, Agrosud, Polygone Nord, Saint-Estève, Cabestany, Bompas, Rivesaltes.",
           "Le format collectif (1 journée) est calibré pour les structures perpignanaises de quelques personnes à une centaine de collaborateurs — PME négoce, cabinets de conseil, agences, coopératives viticoles.",
           "Le format Conférence convient aux plénières d'entreprise perpignanaises — salles Parc des Expositions, espaces French Tech, plateaux Saint-Charles.",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI agroalimentaires, logistiques ou énergétiques implantées dans la Métropole.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME agroalimentaires, logistiques ou énergétiques implantées dans la Métropole.",
           "Vocabulaire ajusté à votre secteur : logistique et supply chain, agroalimentaire certifié, viticulture AOP, énergies renouvelables, transfrontalier France-Espagne. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -359,7 +359,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Perpignan ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Perpignan ?",
             a: "Cela dépend du format choisi. Le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -368,7 +368,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur agroalimentaire ou EnR perpignanais ?",
@@ -380,20 +380,20 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur perpignanais — logistique, agroalimentaire, viticulture, énergies renouvelables — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Perpignan come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in logistics warehouses, on the Saint-Charles platform, in the office or in the field.",
+        hero: "Axion-IA.com's AI sessions in Perpignan come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in logistics warehouses, on the Saint-Charles platform, in the office or in the field.",
         whyHere: [
           "Perpignan combines very varied business profiles, all with strong AI upskilling needs: Saint-Charles fruit-vegetable traders, Roussillon wine producers, Pyrénées-Orientales construction SMEs, Polygone Nord service micro-businesses and Tecnosud teams.",
           "All Perpignan Méditerranée Métropole communes covered in person: city centre, Saint-Charles, Tecnosud, Agrosud, Polygone Nord, Saint-Estève, Cabestany, Bompas, Rivesaltes.",
           "The group format is calibrated for Perpignan structures from a few people to about a hundred staff — trading SMEs, consulting firms, agencies, wine cooperatives.",
           "The Talk format suits Perpignan corporate plenaries — Parc des Expositions rooms, French Tech spaces, Saint-Charles meeting areas.",
-          "The Executives format enables in-camera framing for agri-food, logistics or energy mid-cap executive committees based in the Métropole.",
+          "The Executives format enables in-camera framing for agri-food, logistics or energy SME executive committees based in the Métropole.",
           "Vocabulary adjusted to your sector: logistics and supply chain, certified agri-food, AOP viticulture, renewables, France-Spain cross-border. No recycled generic session.",
         ],
         methodology: [
@@ -451,7 +451,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Perpignan take?",
+            q: "How long does an Axion-IA.com session in Perpignan take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -460,7 +460,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Perpignan agri-food or renewables sector?",
@@ -472,7 +472,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -481,14 +481,14 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Perpignan met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux perpignanais — Saint-Charles, Tecnosud, Agrosud, Polygone Nord ou commune de la Métropole.",
+        hero: "L'implémentation IA Axion-IA.com à Perpignan met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux perpignanais — Saint-Charles, Tecnosud, Agrosud, Polygone Nord ou commune de la Métropole.",
         whyHere: [
           "Perpignan concentre des verticales à fort potentiel d'automatisation — traçabilité fruits-légumes Saint-Charles, gestion flux logistiques transfrontaliers, documentation agroalimentaire certifiée (INAO/AOP), monitoring production EnR Tecnosud, gestion caves et coopératives viticoles.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux perpignanais : alignement des équipes, accès aux données de production ou commerciales, validation des intégrations TMS/CRM/ERP.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable d'exploitation.",
           "Recette finale toujours en présentiel à Perpignan : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en entrepôt ou sur la plateforme Saint-Charles.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques perpignanais : ETI logistiques (automatisation bons de commande, traçabilité multi-origines, gestion litiges fournisseurs), PME agroalimentaires (documentation réglementaire, étiquetage AOP, rapports qualité), cabinets de conseil (qualification prospects, génération documents), acteurs EnR Tecnosud (rapports production, maintenance prédictive données capteurs).",
+          "Cas typiques perpignanais : PME logistiques (automatisation bons de commande, traçabilité multi-origines, gestion litiges fournisseurs), PME agroalimentaires (documentation réglementaire, étiquetage AOP, rapports qualité), cabinets de conseil (qualification prospects, génération documents), acteurs EnR Tecnosud (rapports production, maintenance prédictive données capteurs).",
         ],
         methodology: [
           {
@@ -535,17 +535,17 @@ export const PERPIGNAN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes Métropole : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes Métropole : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Perpignan ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Perpignan ?",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité de nos missions perpignanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            a: "Forfait fixe pour la grande majorité des missions perpignanaises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
           },
           {
             q: "Qui maintient la solution après la mission ?",
@@ -568,14 +568,14 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Perpignan brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Perpignan offices — Saint-Charles, Tecnosud, Agrosud, Polygone Nord or a Métropole commune.",
+        hero: "Axion-IA.com's AI implementation in Perpignan brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Perpignan offices — Saint-Charles, Tecnosud, Agrosud, Polygone Nord or a Métropole commune.",
         whyHere: [
           "Perpignan hosts high-automation-potential verticals: Saint-Charles fruit-vegetable traceability, cross-border logistics flow management, certified agri-food documentation (INAO/AOP), Tecnosud renewables production monitoring, wine cooperative and estate management.",
           "Kick-off always happens in person at your Perpignan offices: team alignment, access to production or commercial data, TMS/CRM/ERP integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or operations manager.",
           "Final acceptance always in person in Perpignan: handover, team training on their workstations, runbook documentation delivered — whether in an office, warehouse or on the Saint-Charles platform.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Perpignan cases: logistics mid-caps (purchase order automation, multi-origin traceability, supplier dispute management), agri-food SMEs (regulatory documentation, AOP labelling, quality reports), consulting firms (prospect qualification, document generation), Tecnosud renewables players (production reports, sensor-data predictive maintenance).",
+          "Typical Perpignan cases: logistics SMEs (purchase order automation, multi-origin traceability, supplier dispute management), agri-food SMEs (regulatory documentation, AOP labelling, quality reports), consulting firms (prospect qualification, document generation), Tecnosud renewables players (production reports, sensor-data predictive maintenance).",
         ],
         methodology: [
           {
@@ -622,13 +622,13 @@ export const PERPIGNAN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Métropole large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Métropole large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Perpignan take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an Axion-IA.com implementation in Perpignan take?",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -657,7 +657,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le programme 1-to-1 Axion-IA à Perpignan est un accompagnement individuel pour dirigeants et indépendants qui veulent monter en compétence sur l'IA à leur propre rythme. Séances sur site à Perpignan ou à distance, calibrées sur votre réalité métier — négociant Saint-Charles, vigneron Roussillon, entrepreneur transfrontalier France-Espagne, professionnel de santé ou consultant indépendant.",
+        hero: "Le programme 1-to-1 Axion-IA.com à Perpignan est un accompagnement individuel pour dirigeants et indépendants qui veulent monter en compétence sur l'IA à leur propre rythme. Séances sur site à Perpignan ou à distance, calibrées sur votre réalité métier — négociant Saint-Charles, vigneron Roussillon, entrepreneur transfrontalier France-Espagne, professionnel de santé ou consultant indépendant.",
         whyHere: [
           "Perpignan abrite un tissu dense de dirigeants de TPE et d'indépendants — négoce, viticulture, BTP, services — qui ont besoin d'une montée en compétence IA personnalisée, pas d'une session collective générique.",
           "La dimension transfrontalière France-Espagne est prise en compte : nous travaillons les cas d'usage bilingues FR/ES et les contextes de business development Eurorégion Pyrénées-Méditerranée.",
@@ -749,7 +749,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "Programme entièrement sur mesure : aucun contenu standard recyclé. Confidentialité totale de vos données et de votre stratégie. Outils configurés sur vos cas réels dès la première séance. Aucun engagement de durée : vous maîtrisez le rythme et la fin du programme.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 programme in Perpignan is an individual coaching for executives and independents who want to build AI skills at their own pace. On-site sessions in Perpignan or remote, calibrated to your business reality — Saint-Charles trader, Roussillon wine grower, France-Spain cross-border entrepreneur, healthcare professional or independent consultant.",
+        hero: "Axion-IA.com's 1-to-1 programme in Perpignan is an individual coaching for executives and independents who want to build AI skills at their own pace. On-site sessions in Perpignan or remote, calibrated to your business reality — Saint-Charles trader, Roussillon wine grower, France-Spain cross-border entrepreneur, healthcare professional or independent consultant.",
         whyHere: [
           "Perpignan hosts a dense fabric of SME executives and independents — trading, viticulture, construction, services — who need personalised AI upskilling, not a generic group session.",
           "France-Spain cross-border dimension taken into account: we work on bilingual FR/ES use cases and Eurorégion Pyrénées-Méditerranée business development contexts.",
@@ -843,7 +843,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Perpignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Perpignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
         whyHere: [
           "Projets web & SaaS perpignanais : logistique agroalimentaire (Saint-Charles International, 1er centre européen fruits & légumes), agro (Cémoi), énergies renouvelables (Tecnosud-DERBI), viticulture catalane, PME méditerranéennes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -900,7 +900,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -929,7 +929,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région perpignanaise ou repris en interne.",
       },
       en: {
-        hero: "In Perpignan, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
+        hero: "In Perpignan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
         whyHere: [
           "Perpignan web & SaaS projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -986,7 +986,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

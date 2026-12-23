@@ -114,10 +114,6 @@ export const routing = defineRouting({
       fr: "/audit/strategique-pme",
       en: "/audit/strategic-pme",
     },
-    "/audit/strategique-eti": {
-      fr: "/audit/strategique-eti",
-      en: "/audit/strategic-eti",
-    },
     "/audit/demande": { fr: "/audit/demande", en: "/audit/request" },
 
     // Sprint X.5bis (Booking V1) — parcours B « devis qualifié » dédié pour
@@ -146,6 +142,9 @@ export const routing = defineRouting({
     // Consolide /equipe/manon (persona) + /politique-confidentialite §IA + /sous-processeurs.
     "/transparence": { fr: "/transparence", en: "/transparency" },
 
+    // Hub équipe (FR uniquement, comme `/livres`) ; la fiche `[slug]` suit.
+    "/equipe": { fr: "/equipe", en: "/team" },
+
     // City Domination 2026-05-18 P1-14 (audit A11 P0) — déclaration explicite
     // de /equipe/[slug] dans pathnames. La page existe (`src/app/[locale]/
     // equipe/[slug]/page.tsx`) mais sans entry routing.ts, les Link<typedRoutes>
@@ -168,6 +167,10 @@ export const routing = defineRouting({
     // citation préférentielle. +30 pts EEAT mesurés.
     "/charte-editoriale": { fr: "/charte-editoriale", en: "/editorial-policy" },
     "/corrections": "/corrections",
+    // Refonte 2027 : plan HTML du site (FR seulement, 404 tant que la clé `plan-du-site` est éteinte).
+    "/plan-du-site": "/plan-du-site",
+    // Refonte 2027 : « Retrouvez Axion-IA.com » (FR seulement, 404 tant que la clé `retrouvez` n'est pas allumée).
+    "/retrouvez": "/retrouvez",
 
     // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will
     // Option A 2026-05-18). Naming brand canonique `un-a-un` (URL +
@@ -237,6 +240,11 @@ export const routing = defineRouting({
     // Cas concrets
     "/cas-concrets": { fr: "/cas-concrets", en: "/case-studies" },
     "/cas-concrets/[slug]": { fr: "/cas-concrets/[slug]", en: "/case-studies/[slug]" },
+    // Pages de situation (`src/lib/cas-concrets/situations-config.ts`). Gabarit : hors `pages.xml`.
+    "/cas-concrets/situations/[slug]": {
+      fr: "/cas-concrets/situations/[slug]",
+      en: "/case-studies/situations/[slug]",
+    },
 
     // Bénéfices client — la visibilité offerte (podcast, interviews, page dédiée,
     // backlink dofollow, LinkedIn) valable pour TOUS les services (2026-07-05).
@@ -319,6 +327,7 @@ export const routing = defineRouting({
     // formation collective retirée le 2026-06-12 et redirigée 301 vers
     // `/formations` (cf. next.config.ts).
     "/diagnostic": "/diagnostic",
+    "/questionnaire-barometre-ia-2027": "/questionnaire-barometre-ia-2027",
     "/recherche": { fr: "/recherche", en: "/search" },
     "/guide-ia": { fr: "/guide-ia", en: "/ai-guide" },
     "/methodologie": { fr: "/methodologie", en: "/methodology" },
@@ -357,6 +366,12 @@ export const routing = defineRouting({
     // « slugs identiques » la couvre) et qui n'expose pas la route au bug de
     // boucle 307 de next-intl, lequel ne frappe que les mappings `fr ≠ en`.
     "/ressources": { fr: "/ressources", en: "/ressources" },
+    // Baromètre 2027 IA TPE/PME (FR seul). noindex + hors sitemap tant que
+    // BAROMETRE_DATE_OUVERTURE (constante, cf. `sitemap.ts`). Slug identique en EN.
+    "/ressources/barometre-ia-tpe-pme-2027": {
+      fr: "/ressources/barometre-ia-tpe-pme-2027",
+      en: "/ressources/barometre-ia-tpe-pme-2027",
+    },
 
     // Banque d'images / Image bank (Sprint M? — axionia-image-bank skill v1.0).
     // CC BY 4.0, indexable Google Images / Bing / LLMs. Pages publiques uniquement
@@ -404,6 +419,7 @@ export const routing = defineRouting({
 
     "/avis": { fr: "/avis", en: "/avis" },
     "/avis/deposer": { fr: "/avis/deposer", en: "/avis/deposer" },
+    "/avis/charte": { fr: "/avis/charte", en: "/avis/charte" },
     "/avis/service/[service]": { fr: "/avis/service/[service]", en: "/avis/service/[service]" },
     "/avis/secteur/[secteur]": { fr: "/avis/secteur/[secteur]", en: "/avis/secteur/[secteur]" },
     "/avis/ville/[ville]": { fr: "/avis/ville/[ville]", en: "/avis/ville/[ville]" },
@@ -458,6 +474,10 @@ export const routing = defineRouting({
     // pSEO Implantations (régions + villes >5000 hab + 5 DROM, ADR 0006)
     "/implantations": { fr: "/implantations", en: "/locations" },
     "/implantations/[region]": { fr: "/implantations/[region]", en: "/locations/[region]" },
+    "/implantations/[region]/departement/[code]": {
+      fr: "/implantations/[region]/departement/[code]",
+      en: "/locations/[region]/department/[code]",
+    },
     "/implantations/[region]/[ville]": {
       fr: "/implantations/[region]/[ville]",
       en: "/locations/[region]/[ville]",

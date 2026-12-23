@@ -62,6 +62,7 @@ import { avecUtmContent, type SuiviArrivee } from "@/server/calendly/choix-rende
 
 import { CalendlyConsentGate } from "./CalendlyConsentGate";
 import { CALENDLY_BRAND } from "./calendly-brand";
+import { provenanceAccepteeDuVisiteur, suiviSelonAccord } from "@/lib/arrivee-accord";
 
 interface CalendlyInlineWidgetProps {
   readonly calendlyUrl: string | undefined;
@@ -119,9 +120,13 @@ export async function CalendlyInlineWidget({
   reservationDirecte = false,
   locale = "fr",
   parametresDuChoix,
-  suivi,
+  suivi: suiviDemande,
   repli,
 }: CalendlyInlineWidgetProps) {
+  // La provenance (utm_*) ne part chez Calendly qu'avec l'accord du visiteur.
+  const suivi = suiviDemande
+    ? suiviSelonAccord(suiviDemande, await provenanceAccepteeDuVisiteur(suiviDemande))
+    : suiviDemande;
   const finalUrl = calendlyUrl ? buildCalendlyUrl(calendlyUrl, suivi) : null;
 
   if (!calendlyUrl || !finalUrl) {

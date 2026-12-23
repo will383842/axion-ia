@@ -77,6 +77,9 @@ async function calculer(tx: Tx, contactId: string): Promise<BilanRetraitPersonne
       telephone: true,
       estContactFacturation: true,
       oppositionIaLe: true,
+      // Chemin de l'effacement : adresses NON filtrées sur `effaceLe` à dessein (plan 39-4). Les
+      // empreintes des lignes neutralisées servent encore à retrouver les e-mails à purger ; rien
+      // n'est envoyé ni affiché comme contactable ici.
       adresses: { select: { email: true, emailHash: true } },
       client: { select: { numero: true, contactEmail: true, contactNom: true } },
     },

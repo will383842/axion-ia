@@ -18,6 +18,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { requireAdmin } from "./_auth";
+import {
+  MESSAGE_VALEURS_INVALIDES,
+  refusEditeur,
+  traduireErreurAction,
+  type ResultatAction,
+} from "./_roles";
 import { readContentGenConfig, writeContentGenConfig } from "./_settings";
 
 const KEY = "benefit_gate";
@@ -47,10 +53,14 @@ export async function updateBenefitGateConfig(input: {
   enabled: boolean;
   llmJudge: boolean;
   minScore: number;
-}): Promise<void> {
+}): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  const verdict = UpdateSchema.safeParse(input);
+  if (!verdict.success) return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
-    const parsed = UpdateSchema.parse(input);
+    const parsed = verdict.data;
     await writeContentGenConfig(
       KEY,
       parsed,
@@ -67,10 +77,11 @@ export async function updateBenefitGateConfig(input: {
       targetId: KEY,
       changes: parsed,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, {
       tags: { area: "content-gen", action: "updateBenefitGateConfig" },
     });
-    throw e;
+    return { ok: false, message: traduireErreurAction(e) };
   }
 }

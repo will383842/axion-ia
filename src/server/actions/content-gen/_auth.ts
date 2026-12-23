@@ -65,6 +65,23 @@ export async function requireSuperAdmin(): Promise<AdminSession> {
   return session;
 }
 
+/** Applique le rate-limit d'écriture à une session déjà authentifiée. */
+async function appliquerRateLimitEcriture(
+  session: AdminSession,
+  actionId: string,
+  options?: { limit?: number; windowSec?: number },
+): Promise<void> {
+  const limit = options?.limit ?? 60;
+  const windowSec = options?.windowSec ?? 60;
+  const result = await checkRateLimit(`admin:write:${session.userId}:${actionId}`, {
+    limit,
+    windowSec,
+  });
+  if (!result.allowed) {
+    throw new Error(`rate_limited:${actionId}:${result.count}/${limit}`);
+  }
+}
+
 /**
  * City Domination 2026-05-18 P1-30 (audit A10) — Wrapper auth + rate-limit
  * sliding window pour Server Actions admin de WRITE.
@@ -89,14 +106,16 @@ export async function requireAdminWriteRateLimited(
   options?: { limit?: number; windowSec?: number },
 ): Promise<AdminSession> {
   const session = await requireAdmin();
-  const limit = options?.limit ?? 60;
-  const windowSec = options?.windowSec ?? 60;
-  const result = await checkRateLimit(`admin:write:${session.userId}:${actionId}`, {
-    limit,
-    windowSec,
-  });
-  if (!result.allowed) {
-    throw new Error(`rate_limited:${actionId}:${result.count}/${limit}`);
-  }
+  await appliquerRateLimitEcriture(session, actionId, options);
+  return session;
+}
+
+/** Écriture réservée au super administrateur (même rate-limit que `requireAdminWriteRateLimited`). */
+export async function requireSuperAdminWriteRateLimited(
+  actionId: string,
+  options?: { limit?: number; windowSec?: number },
+): Promise<AdminSession> {
+  const session = await requireSuperAdmin();
+  await appliquerRateLimitEcriture(session, actionId, options);
   return session;
 }

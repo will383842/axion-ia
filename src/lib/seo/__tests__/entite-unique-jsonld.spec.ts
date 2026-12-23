@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { FOUNDER } from "@/lib/brand";
 import { buildOrganizationJsonLd, ORGANIZATION_SAME_AS } from "@/lib/seo";
 
 const RACINE = process.cwd();
@@ -37,6 +38,7 @@ const SOURCES = fichiersSource(join(RACINE, "src")).map((f) => ({
 const TIERS_AUTORISES = new Set([
   "src/app/[locale]/sous-processeurs/page.tsx",
   "src/app/[locale]/stack-ia/page.tsx",
+  "src/app/[locale]/ils-parlent-de-nous/_v2027/jsonld-2027.ts", // éditeur du média qui parle d'Axion-IA (tiers)
   "src/server/image-bank/services/image-seo.service.ts",
   "src/server/reviews/jsonld.ts", // `ItemReviewed.type` (libellé de type, pas un nœud)
 ]);
@@ -82,6 +84,10 @@ describe("V1-11 — une seule fiche Organization", () => {
 });
 
 describe("V1-11 — des sameAs identiques partout", () => {
+  it("aucune URL de FOUNDER.profilsSociaux dans ORGANIZATION_SAME_AS", () => {
+    for (const u of FOUNDER.profilsSociaux) expect(ORGANIZATION_SAME_AS).not.toContain(u);
+  });
+
   it("la liste unique contient YouTube et UN seul compte X", () => {
     expect(ORGANIZATION_SAME_AS).toContain("https://www.youtube.com/@Axion-IA-com");
     const x = ORGANIZATION_SAME_AS.filter((u) => /(^https:\/\/(x|twitter)\.com\/)/.test(u));

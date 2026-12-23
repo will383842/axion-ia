@@ -30,9 +30,14 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { enqueueEmail } from "@/server/queue/queues";
 import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
+import { assurerFicheApporteur } from "@/server/calendly/assurer-fiche-apporteur";
 import { lienReservation } from "@/features/commercial-application/relances-invitation-apporteur";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
 import { retraitDe } from "@/features/apporteurs-reseau/retrait";
+import {
+  annexesDeLEnvoiDuLien,
+  type PieceJointe,
+} from "@/features/apporteurs-reseau/documents-joints";
 import { urlDossier, urlDossierExemple } from "@/features/apporteurs-reseau/jeton";
 import {
   gabaritDeLIssue,
@@ -40,6 +45,25 @@ import {
   type GabaritIssueApporteur,
   type IssueApporteur,
 } from "./issue-apporteur";
+
+/**
+ * LECTURE SEULE : la fiche à laquelle ce rendez-vous orphelin se rattacherait (adresse confirmée par
+ * Calendly ; la plus récente s'il y en a plusieurs), sinon `null`. N'écrit rien, ne crée rien : c'est ce
+ * qu'utilisent l'aperçu et le contrôle « Non retenu ». Ne lève jamais.
+ */
+export async function trouverFicheDuRendezVous(eventId: string): Promise<string | null> {
+  try {
+    const r = await assurerFicheApporteur(eventId, {
+      source: "issue",
+      essai: true,
+      creer: false,
+      relireCalendly: true,
+    });
+    return r.etat === "rattache" || r.etat === "deja_rattache" ? r.submissionId : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface EvenementIssue {
   id: string;
@@ -70,6 +94,8 @@ export type PreparationIssue =
         destinataire: string;
         locale: "fr" | "en";
         payload: Record<string, unknown>;
+        /** « Retenu » avec dossier à signer : fiche, livret et guide (facultatifs). */
+        attachments?: PieceJointe[];
       } | null;
       /** Pourquoi aucun e-mail ne partira, quand l'issue en prévoit un d'ordinaire. */
       sansEmail: string | null;
@@ -93,7 +119,7 @@ function dateLongueParis(d: Date): string {
 }
 
 /** Les lignes NON supprimées de la personne, par empreinte ; sans empreinte, la fiche seule. */
-async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
+export async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
   if (!fiche.contactEmailHash) return [fiche.id];
   const lignes = await prisma.submission.findMany({
     where: { contactEmailHash: fiche.contactEmailHash, deletedAt: null },
@@ -110,7 +136,8 @@ async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
  * pas : ils ne sont pas arrivés. Lève si la base ne répond pas.
  */
 export async function dernierEnvoiIssue(
-  gabarit: GabaritIssueApporteur,
+  // Les gabarits de l'issue, et « après notre échange » (même lecture : journal + corbeille).
+  gabarit: GabaritIssueApporteur | "apporteur-apres-echange",
   lignes: readonly string[],
 ): Promise<Date | null> {
   const [journal, corbeille] = await Promise.all([
@@ -154,13 +181,20 @@ export function jobIdIssue(gabarit: GabaritIssueApporteur, cle: string): string 
  * (2026-10-07) — ou `null`. Le dossier se retrouve par l'empreinte de l'adresse, comme
  * `ouvrirDossierDepuisCandidature`.
  */
-async function refusRetenu(email: string): Promise<string | null> {
+async function refusRetenu(email: string, submissionId?: string): Promise<string | null> {
   const empreinte = hashEmailForLookup(email.trim());
-  if (!empreinte) return null;
-  const a = await prisma.apporteurReseau.findUnique({
-    where: { emailHash: empreinte },
-    select: { id: true, statut: true },
+  // Après un changement d'e-mail, l'empreinte de la fiche n'est plus celle de la candidature :
+  // la candidature (`submissionId`) est cherchée aussi, et passe d'abord.
+  const ou: Array<{ submissionId: string } | { emailHash: string }> = [];
+  if (submissionId) ou.push({ submissionId });
+  if (empreinte) ou.push({ emailHash: empreinte });
+  if (ou.length === 0) return null;
+  const trouvees = await prisma.apporteurReseau.findMany({
+    where: { OR: ou },
+    select: { id: true, statut: true, submissionId: true },
+    take: 2,
   });
+  const a = trouvees.find((x) => submissionId && x.submissionId === submissionId) ?? trouvees[0];
   if (!a) return null;
   if (await retraitDe(a.id)) {
     return "Cet apporteur est retiré du réseau : remettez-le d'abord dans le réseau (fiche apporteur, « Remettre dans le réseau »).";
@@ -191,6 +225,11 @@ export async function preparerIssueApporteur(input: {
   if (!evt) return { ok: false, message: "Rendez-vous introuvable." };
   if (!estAppelApporteur(evt.eventTypeName)) {
     return { ok: false, message: "Ce rendez-vous n'est pas un échange apporteur." };
+  }
+  // Rendez-vous orphelin : on CHERCHE la fiche (adresse confirmée par Calendly), sans rien écrire :
+  // l'aperçu ne modifie aucune donnée. Le lien n'est posé qu'à l'enregistrement (action admin).
+  if (!evt.linkedSubmissionId) {
+    evt.linkedSubmissionId = await trouverFicheDuRendezVous(evt.id);
   }
   const evenement: EvenementIssue = {
     id: evt.id,
@@ -317,11 +356,13 @@ export async function preparerIssueApporteur(input: {
   // l'e-mail part sans lui (l'apporteur recevra le lien à la main).
   let dossierUrl: string | null = null;
   let dossierSigne = false;
+  // Adresse du DOSSIER quand il existe (elle peut différer de celle de la candidature).
+  let adresseDossier: string | null = null;
   if (gabarit === "apporteur-issue-retenu") {
     // 🔴 AVANT d'ouvrir le dossier (relecture de a1, 07/10) : ouvrir un dossier REFUSÉ le
     // rouvre (nouveau lien). Un apporteur retiré, ou au contrat résilié, ne doit donc
     // jamais atteindre cette ouverture — aperçu comme envoi.
-    const refus = await refusRetenu(email ?? "");
+    const refus = await refusRetenu(email ?? "", fiche.id);
     if (refus) return { ok: false, message: refus };
     // 07/10 (relecture de a1) : à l'envoi, une panne à l'ouverture du dossier n'est plus
     // avalée. AUCUN e-mail ne part sans son lien : la console le dit, et l'on réessaie.
@@ -336,6 +377,7 @@ export async function preparerIssueApporteur(input: {
       });
       if (dossier.ok) {
         dossierUrl = urlDossier(dossier.apporteurId, dossier.versionLien);
+        adresseDossier = dossier.email.trim() || null;
         dossierSigne = dossier.statut === "a_verifier" || dossier.statut === "signe";
         if (!dossierUrl && input.ouvrirDossier === true) return panne;
       } else if (dossier.ferme) {
@@ -349,9 +391,18 @@ export async function preparerIssueApporteur(input: {
     }
   }
 
+  // « Retenu » qui porte le lien du contrat à SIGNER : la fiche des commissions, le livret et le
+  // guide partent déjà en pièces jointes (facultatives : jamais d'erreur, liste vide si R2 est
+  // en panne). Dossier déjà signé : rien, la contresignature les envoie.
+  const annexes =
+    gabarit === "apporteur-issue-retenu" && dossierUrl && !dossierSigne
+      ? await annexesDeLEnvoiDuLien()
+      : null;
+
   const mot = input.motPersonnel?.trim();
   const payload: Record<string, unknown> = {
     contactName: nom ?? "",
+    ...(annexes?.payload ?? {}),
     ...(dossierUrl ? { dossierUrl } : {}),
     // Dossier déjà signé : la Bienvenue ne dit plus « Première étape : complétez… ».
     ...(dossierSigne ? { dossierSigne: true } : {}),
@@ -365,9 +416,10 @@ export async function preparerIssueApporteur(input: {
     ...base,
     envoi: {
       gabarit,
-      destinataire: email.trim(),
+      destinataire: adresseDossier ?? email.trim(),
       locale: ligne.locale === "en" ? "en" : "fr",
       payload,
+      ...(annexes && annexes.attachments.length > 0 ? { attachments: annexes.attachments } : {}),
     },
     sansEmail: null,
   };
@@ -407,6 +459,9 @@ export async function envoyerIssue(
         entityType: "Submission",
         entityId: prep.fiche.id,
         jobId: jobIdIssue(prep.envoi.gabarit, cle),
+        ...(prep.envoi.attachments && prep.envoi.attachments.length > 0
+          ? { attachments: prep.envoi.attachments }
+          : {}),
       },
     );
     if (r.garePourValidation) return { statut: "en-validation" };
