@@ -6,19 +6,31 @@
 // Les pages de cas publiées entrent donc au plan du site par ce fichier, sans passer par `app/sitemap.ts` ni par
 // `src/lib/seo/fraicheur.ts` : leur date vient de leur vague (ou du contenu enrichi), pas des familles éditoriales.
 
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
+import { etatEffectif } from "@/lib/cas-concrets/etat-effectif";
 import { planCasConcrets, xmlPlan } from "@/lib/cas-concrets/plan";
-import { planSituations } from "@/lib/cas-concrets/situations-publication";
+import type { EtatPublication } from "@/lib/cas-concrets/publication";
+import { etatSituations, planSituations } from "@/lib/cas-concrets/situations-publication";
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 
 export const runtime = "nodejs";
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export function GET(): Response {
-  const entrees = [...planCasConcrets(), ...planSituations()];
+export async function GET(req?: Request): Promise<Response> {
+  if (!casConcretsAllumes()) return new Response("Not found", { status: 404 });
+  let etat: EtatPublication;
+  try {
+    etat = await etatEffectif();
+  } catch (err) {
+    // Jamais 404 ni un plan réduit : le moteur repassera.
+    console.error("[sitemap-cas-concrets] base illisible :", err);
+    return reponseSitemap503();
+  }
+  const entrees = [...planCasConcrets(etat), ...planSituations(etatSituations(etat))];
   if (entrees.length === 0) return new Response("Not found", { status: 404 });
-  // Route figée au build (`force-static`) : la requête y est illisible, le prérendu échouerait.
-  return reponseSitemapConditionnelle(undefined, xmlPlan(entrees), {
+  return reponseSitemapConditionnelle(req, xmlPlan(entrees), {
     "Content-Type": "application/xml; charset=utf-8",
-    "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    "Cache-Control": "public, max-age=300, s-maxage=600",
   });
 }
