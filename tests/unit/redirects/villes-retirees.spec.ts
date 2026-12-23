@@ -73,6 +73,11 @@ function adresses(region: string, v: string, c: string): Array<[string, string]>
     [`/en/implementation/by-city/${v}`, `/fr/implementation/par-ville/${c}`],
     [`/en/interventions/by-city/${v}`, `/fr/formations/par-ville/${c}`],
   );
+  // Segment anglais `locations` sous `/fr` ou sans langue : mêmes adresses, même saut unique.
+  for (const [source, cible] of [...tous]) {
+    if (!source.startsWith("/en/locations/")) continue;
+    tous.push([source.replace(/^\/en/, "/fr"), cible], [source.replace(/^\/en/, ""), cible]);
+  }
   return tous;
 }
 

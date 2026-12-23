@@ -60,8 +60,8 @@ describe("redirects() — un seul saut", () => {
     expect(r.filter((x) => /^\/(?:(?:fr|en)\/)?ia-/.test(x.source))).toEqual([]);
     // 450 → 480 : +136 règles `/og/*` (anciens visuels de partage → /api/og), liste fermée.
     // 480 → 500 : +5 règles des anciens cas concrets (liste fermée, `anciens-cas-concrets.ts`), refonte allumée.
-    // 500 → 580 : +94 règles des villes retirées (Roanne, Montrouge ; liste fermée, `villes-retirees.ts`).
-    expect(r.length).toBeLessThan(580);
+    // 500 → 620 : +118 règles des villes retirées (Roanne, Montrouge ; liste fermée, `villes-retirees.ts`).
+    expect(r.length).toBeLessThan(620);
   });
 
   it("l'offre, les prix, les apporteurs ne bougent pas", async () => {

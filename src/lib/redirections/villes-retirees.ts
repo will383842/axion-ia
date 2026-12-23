@@ -34,7 +34,9 @@ export function redirectionsVillesRetirees(): RegleRedirection[] {
   const L = "/:locale(fr|en)";
   return [...VILLES_RETIREES].flatMap(([v, { region, cible }]) => {
     const hub = `/implantations/${region}/${v}`;
-    const hubEn = `/en/locations/${region}/${v}`;
+    // Segment anglais sous `/en`, `/fr` ou sans langue : sinon les règles génériques `locations`
+    // envoient vers la page de service sans ville.
+    const hubEn = `${L}/locations/${region}/${v}`;
     const arrivee = `/fr/implantations/${region}/${cible}`;
     const service = (s: string) => `/fr/${s}/par-ville/${cible}`;
     return [
