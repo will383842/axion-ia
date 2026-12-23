@@ -4,6 +4,8 @@
  * n'y figurent pas (un test le vérifie) ; le mot « IA » n'y parle jamais de la façon dont la page est écrite.
  */
 
+import { FAQ_REPONSE_MIN_CARACTERES, PRESENTATION_MIN_CARACTERES } from "./bornes";
+
 /** Codes de l'étage 0 (interdits). Liste fermée, reprise telle quelle par `gardes.ts`. */
 export const CODES_GARDE = [
   "accord_publication",
@@ -51,7 +53,7 @@ export const PHRASES_RAISONS = {
   seo_texte_propre: "La part de texte écrit par la personne est trop faible dans la page.",
   seo_paragraphe_long: "{Section} : un paragraphe dépasse 40 mots (charte).",
   seo_phrase_longue: "{Section} : une phrase dépasse 25 mots.",
-  seo_section_maigre: "{Section} : le texte est court (moins de 300 caractères).",
+  seo_section_maigre: `{Section} : le texte est court (moins de ${PRESENTATION_MIN_CARACTERES} caractères).`,
   seo_motcle_absent:
     "{Section} : le mot-clé principal du plan local n'est ni dans le titre, ni dans la description, ni dans la présentation.",
   seo_lieu_tete:
@@ -71,7 +73,7 @@ export const PHRASES_RAISONS = {
   geo_entites_jsonld: `Les données structurées ne correspondent pas à la page${GABARIT}.`,
   geo_dates: `La date de mise à jour manque dans la page${GABARIT}.`,
   geo_reponse_faq_longue: "{Section} : la réponse dépasse 80 mots.",
-  geo_reponse_faq_courte: "{Section} : la réponse fait moins de 15 mots.",
+  geo_reponse_faq_courte: `{Section} : la réponse fait moins de ${FAQ_REPONSE_MIN_CARACTERES} caractères.`,
   // GEO, moitié modèle
   geo_debut_sans_reponse:
     "{Section} : la réponse à la question n'arrive pas dès la première phrase.",

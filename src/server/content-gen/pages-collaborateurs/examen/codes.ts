@@ -3,6 +3,7 @@
  * code → code de reprise, schémas de sortie structurée et lecture stricte des réponses des modèles.
  * Code pur : aucun appel réseau. Un code nouveau demande une fiche.
  */
+import { FAQ_REPONSE_MIN_CARACTERES } from "@/server/equipe/examen/bornes";
 import { parseLlmJsonSafe } from "../../shared/parse-llm-json";
 
 export type Gravite = "gabarit" | "majeur" | "mineur";
@@ -231,7 +232,13 @@ export const CODES_GEO_CODE: ReadonlyArray<DefCode> = [
   ),
   d("geo_dates", "gabarit", "gabarit", null, "une date de mise à jour manque"),
   d("geo_reponse_faq_longue", "majeur", "texte", null, "une réponse de FAQ dépasse 80 mots"),
-  d("geo_reponse_faq_courte", "mineur", "texte", null, "une réponse de FAQ fait moins de 15 mots"),
+  d(
+    "geo_reponse_faq_courte",
+    "mineur",
+    "texte",
+    null,
+    `une réponse de FAQ fait moins de ${FAQ_REPONSE_MIN_CARACTERES} caractères`,
+  ),
 ];
 
 /** Images, moitié vision (facultative). */
@@ -296,7 +303,13 @@ export const CODES_ARBITRE: ReadonlyArray<DefCode> = [
     "des passages de la page ne vont pas bien ensemble",
   ),
   d("arb_lecture_difficile", "majeur", "texte", null, "la page est difficile à lire"),
-  d("arb_mineurs_cumules", "majeur", "texte", null, "plusieurs remarques mineures s'additionnent"),
+  d(
+    "arb_mineurs_cumules",
+    "majeur",
+    "texte",
+    null,
+    "plusieurs remarques mineures s'additionnent (la brièveté d'un texte accepté par le formulaire n'en est pas une)",
+  ),
   d("arb_autre", "majeur", "texte", null, "autre remarque, expliquée dans la précision"),
 ];
 
