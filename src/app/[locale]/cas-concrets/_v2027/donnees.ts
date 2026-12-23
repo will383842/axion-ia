@@ -27,17 +27,15 @@ import type { CasConcret, Gain } from "@/lib/cas-concrets/types";
 
 import type { DonneesPageCas, LienSituation } from "./blocs";
 import type { DonneesHub, GroupeFiltre } from "./Hub";
+import { SITUATIONS_VISIBLES } from "./textes";
 
-/** Situations listées sur le hub : quelques-unes, prises à intervalle régulier parmi les ouvertes. */
-const SITUATIONS_AU_HUB = 6;
-
+/** Toutes les situations ouvertes : d'abord quelques-unes, prises à intervalle régulier, puis les autres. */
 function situationsDuHub(): LienSituation[] {
   const ouvertes = situationsOuvertes();
-  const pas = Math.max(1, Math.floor(ouvertes.length / SITUATIONS_AU_HUB));
-  return ouvertes
-    .filter((_, i) => i % pas === 0)
-    .slice(0, SITUATIONS_AU_HUB)
-    .map((s) => ({ slug: s.slug, titre: s.titre_question }));
+  const pas = Math.max(1, Math.floor(ouvertes.length / SITUATIONS_VISIBLES));
+  const premieres = ouvertes.filter((_, i) => i % pas === 0).slice(0, SITUATIONS_VISIBLES);
+  const autres = ouvertes.filter((s) => !premieres.includes(s));
+  return [...premieres, ...autres].map((s) => ({ slug: s.slug, titre: s.titre_question }));
 }
 
 /** La première situation ouverte dont la page affiche ce cas. */
