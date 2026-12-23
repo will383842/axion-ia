@@ -40,7 +40,14 @@ const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
   ["garanti dès", /\bgaranti\p{L}* dès/iu],
   ["24-48 h", /24\s?(?:-|–|à)\s?48\s?(?:h(?![\p{L}])|heures)/iu],
   ["délai « sous N jours »", /\bsous \d+[^.!?]{0,8}?(?:jours?|semaines?|heures?|h)(?![\p{L}])/iu],
-  ["interlocuteur unique", /interlocuteur unique|seul interlocuteur/iu],
+  [
+    "interlocuteur unique",
+    /interlocuteur unique|seul interlocuteur|interlocuteur senior|même interlocuteur|interlocuteur, des décisions|référent unique/iu,
+  ],
+  ["« nous maîtrisons »", /nous maîtrisons|que nous maîtrisons/iu],
+  ["« nos consultants connaissent »", /consultants connaissent/iu],
+  ["experts seniors", /experts seniors|expert senior (?:se déplace|intervient)/iu],
+  ["« en quelques semaines »", /en quelques semaines/iu],
   [
     "présence régulière ou activité passée",
     /(?:accompagnons|intervenons|travaillons|animons|déployons|interfaçons) régulièrement|(?:terrain|pôle)s? d['’]intervention|(?:majorité|part (?:importante|significative)) (?:de nos|des missions|de notre)|nous avons (?:déjà )?(?:accompagn|anim|des cas)|nos clients (?:à|sont|servent|majoritairement)|nous y déroulons|(?:sont|est) notre terrain|notre terrain ?:/iu,
@@ -74,6 +81,10 @@ const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
   [
     "phrase réduite à son début",
     /(?:généralement(?: planifiée?| cadrée?)?\.|^De la TPE à la PME\.|(?:^|[.!?] )Premier rendez-vous\.)/u,
+  ],
+  [
+    "accents oubliés",
+    /(?<![\p{L}\p{N}\-/{_])(?:apres|sante|qualite|activites|commercants|liberales|proximite|adaptees|agglomeration|gerants)(?![\p{L}\p{N}\-/}_])/u,
   ],
   ["formules bannies", /aucun gain garanti|qualiopi/iu],
 ];
