@@ -22,6 +22,9 @@ vi.mock("@/lib/cas-concrets/situations-config", async (original) => ({
   },
 }));
 vi.mock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => h.cas }));
+vi.mock("@/lib/cas-concrets/etat-effectif", () => ({
+  etatEffectif: async () => ({ allume: h.cas, vagues: [] }),
+}));
 vi.mock("@/lib/cas-concrets/publication", () => ({
   casPublies: () => (h.cas ? h.publies : []),
   datesDuCas: () => ({ publication: "2027-01-12", modification: "2027-01-12" }),
@@ -104,7 +107,8 @@ const OUVERTES = situationsOuvertes().map((s) => s.slug);
 
 describe("routes", () => {
   it("éteint : aucune page construite, tout répond 404", async () => {
-    expect(dynamicParams).toBe(false);
+    // Les adresses hors construction sont rendues à la demande (vague ouverte en base) : fermée = 404 quand même.
+    expect(dynamicParams).toBe(true);
     expect(generateStaticParams()).toEqual([]);
     for (const s of toutesLesSituations())
       await expect(Route(props("fr", s.slug)), s.slug).rejects.toThrow("404");
