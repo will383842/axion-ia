@@ -85,9 +85,9 @@
         ["F5", "600 €", "Bon signé absent", "Oui", "Transmettre le bon"]
       ]
     },
-    "lecture": "Sur 8 000 € bloqués, 3 500 € peuvent être débloqués avec ce que l'entreprise a déjà. Il manque un élément pour F2 et F4, soit 4 500 € : commencez par F4, la plus élevée."
+    "lecture": "Sur 8 000 € bloqués, 3 500 € peuvent repartir avec ce que l'entreprise a déjà : envoyez d'abord F1, F3 et F5. Il manque un élément pour F2 et F4, soit 4 500 € : cherchez ensuite celui de F4, la plus élevée."
   },
-  "premier_pas": "Lundi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nTraitez d'abord les montants les plus élevés. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
+  "premier_pas": "Lundi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
   "limites": [
     "L'IA ne fait pas accepter un envoi à la place du client ou de l'organisme : ils restent seuls à traiter votre demande.",
     "L'IA ne dit pas si un refus est fondé : en cas de désaccord, consultez votre expert-comptable ou votre avocat.",
@@ -123,7 +123,7 @@
   ],
   "image": {
     "alt": "Tableau fictif de quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
-    "legende": "Exemple type : traiter d'abord la plus grosse facture à compléter.",
+    "legende": "Exemple type : parmi les factures à compléter, commencer par la plus grosse.",
     "lignes": [
       ["F4 : à compléter", "3 000 €"],
       ["F1 : prête", "2 000 €"],
