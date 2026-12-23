@@ -39,10 +39,6 @@ const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; descrip
     title: "Audit stratégique IA PME : décidez sur chiffres · Axion-IA",
   },
   {
-    page: "/fr/audit/strategique-eti",
-    title: "Audit IA ETI et grand groupe : plan et règles · Axion-IA",
-  },
-  {
     page: "/fr/implementation/par-fonction",
     title: "Automatisation IA : RH, ventes, service client · Axion-IA",
     description:

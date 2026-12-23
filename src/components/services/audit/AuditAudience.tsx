@@ -1,15 +1,15 @@
 /**
- * AuditAudience — « À qui s'adressent nos audits IA ? » : 3 cartes par taille
- * d'entreprise (TPE/artisans, PME, ETI/grandes). Server Component.
+ * AuditAudience — « À qui s'adressent nos audits IA ? » : 2 cartes par taille
+ * d'entreprise (TPE/artisans, PME). Server Component.
  *
- * Refonte 2026-05-31 (Will) — 3 cartes (TPE / PME / ETI & grandes) avec, pour
+ * Refonte 2026-05-31 (Will) — une carte par profil (TPE / PME) avec, pour
  * chacune : un visuel, le profil, ce que l'IA change, et des CTAs d'action.
  *
  * CTAs (Will 2026-07-07) — deux CTA uniquement partout, plus aucun
  * « Pré-réserver » :
- *   - Les 3 cartes : « Réserver un appel » (/appel) + « Nous écrire » (/contact).
- *   - Les 3 : « Plus d'infos sur le déroulement » → page détail du tier
- *     (/journee-ia, /audit/strategique-pme, /audit/strategique-eti).
+ *   - Les 2 cartes : « Réserver un appel » (/appel) + « Nous écrire » (/contact).
+ *   - Les 2 : « Plus d'infos sur le déroulement » → page détail du tier
+ *     (/journee-ia, /audit/strategique-pme).
  *
  * Server Component pur, zéro JS. Prix via SSOT (jamais en dur). FR canonique —
  * EN = miroir (locale 301→FR, règle Will 2026-05-16).
@@ -40,7 +40,7 @@ interface AudienceCard {
 }
 
 // R5a (08/11/2026, décision n°7) : la carte TPE présente La Journée IA (prix lu dans
-// pricing.ts) ; les audits PME et ETI sont sur devis, sans montant.
+// pricing.ts) ; l'audit PME est sur devis, sans montant.
 const TARIF_JOURNEE = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
 const TARIF_JOURNEE_EN = formatTierPrice(JOURNEE_IA_TIER, "en", { compact: true });
 
@@ -74,26 +74,12 @@ const CARDS: ReadonlyArray<AudienceCard> = [
     metaEn: "On quote",
     detailHref: "/audit/strategique-pme",
   },
-  {
-    segment: "ETI",
-    sizeFr: "PME multi-sites",
-    sizeEn: "Mid-caps & large enterprises",
-    titleFr: "Gouvernance et impact à grande échelle",
-    titleEn: "Governance and impact at scale",
-    bodyFr:
-      "Vous pilotez des enjeux multi-sites. On cartographie l'ensemble, on priorise par ROI, et on cadre la gouvernance IA (AI Act, RGPD, conduite du changement).",
-    bodyEn:
-      "You steer multi-site challenges. We map everything, prioritise by ROI, and frame AI governance (AI Act, GDPR, change management).",
-    metaFr: "Sur devis",
-    metaEn: "On quote",
-    detailHref: "/audit/strategique-eti",
-  },
 ];
 
 function CardCtas({ card, isFr }: { card: AudienceCard; isFr: boolean }): ReactNode {
   return (
     <div className="mt-6 flex flex-col gap-2.5">
-      {/* Contact — réserver un appel / nous écrire (les 3 cartes).
+      {/* Contact — réserver un appel / nous écrire (les 2 cartes).
           Couleurs alignées sur les CTAs du header (Will 2026-05-31) :
           « Réserver un appel » = bleu primary ; « Nous écrire » = ivoire +
           terracotta. */}
@@ -120,7 +106,7 @@ function CardCtas({ card, isFr }: { card: AudienceCard; isFr: boolean }): ReactN
         </Cta>
       </div>
 
-      {/* Plus d'infos sur le déroulement → page détail du tier (les 3 cartes) */}
+      {/* Plus d'infos sur le déroulement → page détail du tier (les 2 cartes) */}
       <Link
         href={card.detailHref as never}
         className="text-fg-muted hover:text-terracotta-deep mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium underline-offset-2 hover:underline"
@@ -141,11 +127,11 @@ export function AuditAudience({ isFr }: { isFr: boolean }): ReactNode {
       titleEm={isFr ? "chaque profil" : "every profile"}
       description={
         isFr
-          ? "De l'artisan à la PME multi-sites, nous calibrons la profondeur de l'audit à votre taille et à vos enjeux."
-          : "From sole trader to mid-cap, we calibrate the audit depth to your size and challenges."
+          ? "De l'artisan à la PME, nous calibrons la profondeur de l'audit à votre taille et à vos enjeux."
+          : "From sole trader to SME, we calibrate the audit depth to your size and challenges."
       }
     >
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         {CARDS.map((card) => (
           <article
             key={card.segment}

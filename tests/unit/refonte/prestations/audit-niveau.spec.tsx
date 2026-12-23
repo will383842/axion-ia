@@ -1,5 +1,5 @@
 /**
- * V3b : Audit IA (cible, stratégique PME, stratégique ETI). Clé « audit-niveau » éteinte et allumée : mêmes titre et
+ * V3b : Audit IA (cible, stratégique PME). Clé « audit-niveau » éteinte et allumée : mêmes titre et
  * description, aucun lien interne d'origine perdu, un seul FAQPage visible, ~50 liens par ville dans un `<details>` fermé.
  */
 import type { ReactNode } from "react";
@@ -49,7 +49,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const PAGES = ["cible", "strategique-pme", "strategique-eti"] as const;
+const PAGES = ["cible", "strategique-pme"] as const;
 const params = { params: Promise.resolve({ locale: "fr" }) };
 
 async function lirePage(nom: (typeof PAGES)[number], allumee: boolean) {

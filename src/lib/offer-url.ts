@@ -46,7 +46,7 @@ const OFFER_FR_PATH: Readonly<Record<string, string>> = {
   "audit-flash": "/audit/tpe-1-jour",
   "audit-cible": "/audit/cible",
   "audit-strategique-pme": "/audit/strategique-pme",
-  "audit-strategique-eti": "/audit/strategique-eti",
+  "audit-strategique-eti": "/audit",
 
   // — Interventions / formations collectives & 1-to-1 —
   // Refonte Formations V2 (2026-06-12) : les anciennes offres collectives (4h /

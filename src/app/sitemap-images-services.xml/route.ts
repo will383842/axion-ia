@@ -105,6 +105,8 @@ const PAGES_REDIRIGEES = new Set([
   "/formations/entreprise",
   "/cas-concrets",
   "/audit/tpe-1-jour",
+  // Page retirée (12/2026) : 301 vers /audit (`lib/refonte/audit-retires.ts`).
+  "/audit/strategique-eti",
   "/interventions/individuel",
   "/interventions/dirigeants",
 ]);

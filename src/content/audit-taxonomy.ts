@@ -5,13 +5,13 @@
 //   /audit/tpe-1-jour         → RETIRÉ (R5a, 08/11/2026) : redirigé vers /journee-ia
 //   /audit/cible         → 3 sous-tiers : Solo / Standard / Avancé (sur devis)
 //   /audit/strategique-pme → 2 sous-tiers : 20-50 / 50-250 salariés
-//   /audit/strategique-eti → 1 sous-tier (12k+) extensible
+//   /audit/strategique-eti → RETIRÉ (12/2026) : redirigé vers /audit (`lib/refonte/audit-retires.ts`)
 //
 // Doctrine : 2 portes d'entrée mutuellement complémentaires pour le visiteur :
 //   AXE 1 « Par taille »    → segmentation INSEE (TPE/PME/ETI/grande-entreprise)
 //   AXE 2 « Par situation » → segmentation contextuelle (urgence / premier audit /
 //                              approfondissement / multi-BU gouvernance)
-// Les 2 axes pointent vers les MÊMES 4 pages détail tier. Switch UI au niveau
+// Les 2 axes pointent vers les MÊMES pages détail tier. Switch UI au niveau
 // du hub uniquement.
 
 import type { Locale } from "@/i18n/routing";
@@ -76,20 +76,6 @@ export const AUDIT_TIERS_META: ReadonlyArray<AuditTierMeta> = [
       "Full multi-department audit for ambitious SMEs (20-250 staff). Complete mapping, execution plan, 12-24 month roadmap.",
     audienceSizes: ["pme"],
     accent: "terracotta",
-    hasCalendarSlot: false,
-  },
-  {
-    id: "audit-strategique-eti",
-    pathFr: "/audit/strategique-eti",
-    pathEn: "/audit/strategic-eti",
-    labelFr: "Audit Stratégique ETI",
-    labelEn: "Mid-cap Strategic audit",
-    taglineFr:
-      "Audit transverse + gouvernance IA pour ETI et grandes entreprises. Comité de pilotage, livrables board-ready, conformité AI Act + RGPD.",
-    taglineEn:
-      "Transverse audit + AI governance for mid-cap and enterprise. Steering committee, board-ready deliverables, AI Act + GDPR compliance.",
-    audienceSizes: ["eti", "grande-entreprise"],
-    accent: "mocha",
     hasCalendarSlot: false,
   },
 ];

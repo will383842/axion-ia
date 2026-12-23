@@ -59,12 +59,8 @@ interface Props {
   locale: Locale;
 }
 
-/** Ordre canonique des 3 audits encore en ligne (audit-flash retiré, R5a) — maillage « autres niveaux ». */
-const ALL_AUDIT_TIERS: ReadonlyArray<AuditTier> = [
-  "audit-cible",
-  "audit-strategique-pme",
-  "audit-strategique-eti",
-];
+/** Ordre canonique des audits encore en ligne (audit-flash et audit-strategique-eti retirés) — maillage « autres niveaux ». */
+const ALL_AUDIT_TIERS: ReadonlyArray<AuditTier> = ["audit-cible", "audit-strategique-pme"];
 
 export function AuditDetailPage({ tier, locale }: Props): ReactNode {
   const isFr = locale === "fr";
@@ -167,7 +163,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
         })
       : null;
 
-  // Autres niveaux d'audit (maillage) — 3 tiers restants.
+  // Autres niveaux d'audit (maillage).
   const siblings = ALL_AUDIT_TIERS.filter((t) => t !== tier).map((t) => {
     const m = getAuditTierMeta(t);
     const c = AUDIT_DETAIL_CONFIGS[t];

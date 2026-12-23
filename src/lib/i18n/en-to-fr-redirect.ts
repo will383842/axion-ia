@@ -62,10 +62,10 @@ export const EN_TO_FR_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ["/en/interventions/claude-implementation-individual", "/fr/interventions/coaching-decouverte"],
   ["/en/interventions/save-time", "/fr/interventions/gagner-du-temps"],
 
-  // Audit — sous-routes (cible/strategique-pme/strategique-eti/demande)
+  // Audit — sous-routes (cible/strategique-pme/demande) ; page retirée → hub (`lib/refonte/audit-retires.ts`)
   ["/en/audit/targeted", "/fr/audit/cible"],
   ["/en/audit/strategic-pme", "/fr/audit/strategique-pme"],
-  ["/en/audit/strategic-eti", "/fr/audit/strategique-eti"],
+  ["/en/audit/strategic-eti", "/fr/audit"],
   ["/en/audit/request", "/fr/audit/demande"],
 
   // Implementation — slugs FR ≠ EN

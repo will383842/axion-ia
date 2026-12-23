@@ -16,14 +16,13 @@ import {
 test.describe.configure({ timeout: 90_000 });
 
 /**
- * Audit IA v2027 (hub, trois niveaux, demande, prix) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
+ * Audit IA v2027 (hub, deux niveaux, demande, prix) : aperçu admin (cookie d'aperçu, projet `chromium` seulement :
  * cookie `Secure`). Aperçu éteint : aucune trace de la nouvelle version. Aucun formulaire envoyé, aucune réservation.
  */
 const PAGES = [
   { chemin: "/fr/audit", cle: "audit", h1: "Audit IA en entreprise" },
   { chemin: "/fr/audit/cible", cle: "audit-niveau", h1: "audit IA d’un service" },
   { chemin: "/fr/audit/strategique-pme", cle: "audit-niveau", h1: "audit stratégique IA" },
-  { chemin: "/fr/audit/strategique-eti", cle: "audit-niveau", h1: "multi-sites" },
   { chemin: "/fr/audit/demande", cle: "audit-demande", h1: "dites-nous ce que vous voulez gagner" },
   { chemin: "/fr/prix-audit-ia", cle: "prix-audit-ia", h1: "Combien coûte un audit IA" },
 ] as const;
@@ -68,6 +67,14 @@ test.describe("Audit IA v2027, aperçu éteint", () => {
       },
     );
   }
+
+  test("/fr/audit/strategique-eti (page retirée) répond 301 vers /fr/audit, en un saut", async ({
+    request,
+  }) => {
+    const r = await request.get("/fr/audit/strategique-eti", { maxRedirects: 0 });
+    expect(r.status()).toBe(301);
+    expect(new URL(r.headers()["location"]!, "http://x").pathname).toBe("/fr/audit");
+  });
 
   test("/fr/audit/tpe-1-jour renvoie toujours vers /fr/journee-ia", async ({ page }) => {
     const r = await page.goto("/fr/audit/tpe-1-jour");

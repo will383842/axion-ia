@@ -1,5 +1,5 @@
 /*
- * Pages « niveau » de l'Audit IA v2027 (/audit/cible, /audit/strategique-pme, /audit/strategique-eti).
+ * Pages « niveau » de l'Audit IA v2027 (/audit/cible, /audit/strategique-pme).
  * S'AJOUTE à audit.css (chargée avant, jamais modifiée ici). Tout est sous `.p27 .an-hero` ou `.p27[data-page="audit-niveau"]`.
  * Couleurs : jetons de la charte seulement.
  */
@@ -19,7 +19,6 @@
 .p27 .an-vis{margin:0;width:100%;max-width:560px;justify-self:end;rotate:1.5deg}
 .p27 .an-vis svg{display:block;width:100%;height:auto;aspect-ratio:4/3;overflow:visible;filter:drop-shadow(0 18px 28px color-mix(in srgb,var(--color-ink) 16%,transparent))}
 .p27 .an-hero--strategique-pme .an-vis{rotate:-1deg}
-.p27 .an-hero--strategique-eti .an-vis{rotate:0deg}
 .p27 .an-vis text{font-family:var(--font-sans)}
 .p27 .an-bref{margin-top:var(--s-6)}
 .p27 .an-bref .fm-bref{max-width:760px;margin-top:0}
