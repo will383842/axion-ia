@@ -184,11 +184,22 @@ jobs:
           # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
           # (sinon jusqu'à 144 échecs et notifications par jour si `main` ne compile plus).
           # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
-          echecs=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
-            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
-          echecs_push=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=push&status=completed&head_sha=${SHA}&per_page=100" \
-            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | length' 2>/dev/null || echo "0")
-          echecs=$(( ${echecs:-0} + ${echecs_push:-0} ))
+          # Exception : un run dont SEULE l'étape `garde` a échoué sur une panne passagère (étape
+          # marqueur réussie) ne compte pas, dans la limite de REPRISES_MAX reprises par commit ;
+          # au-delà, tous comptent (pas de boucle). Jobs illisibles = l'échec compte.
+          REPRISES_MAX=3
+          rates_cron=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | .[].id' 2>/dev/null) || rates_cron=""
+          rates_push=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=push&status=completed&head_sha=${SHA}&per_page=100" \
+            --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | .[].id' 2>/dev/null) || rates_push=""
+          echecs=0
+          pannes=0
+          for id in ${rates_cron} ${rates_push}; do
+            passagere=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length == 1 and (.[0] | .name=="Trigger Coolify deploy" and ([.steps[] | select(.conclusion=="failure")] | length) == 1 and any(.steps[]; .name=="Panne passagère : reprise permise" and .conclusion=="success"))' 2>/dev/null) || passagere=""
+            if [ "${passagere}" = "true" ]; then pannes=$((pannes + 1)); else echecs=$((echecs + 1)); fi
+          done
+          if [ "${pannes}" -gt "${REPRISES_MAX}" ]; then echecs=$((echecs + pannes)); fi
           case "${echecs}" in
             0|"") ;;
             *)
@@ -672,6 +683,7 @@ jobs:
           done
           if [ -z "${prod}" ] && [ "${manuel}" != "true" ]; then
             echo "::error::Empreinte x-axion-build-sha illisible après 5 essais : aucune mise en ligne envoyée."
+            echo "panne=passagere" >> "$GITHUB_OUTPUT"
             exit 1
           fi
           if [ -z "${prod}" ]; then
@@ -701,6 +713,7 @@ jobs:
               *)
                 if [ "${manuel}" != "true" ]; then
                   echo "::error::Comparaison ${SHA}...${prod} illisible : aucune mise en ligne envoyée."
+                  echo "panne=passagere" >> "$GITHUB_OUTPUT"
                   exit 1
                 fi
                 alerter "Comparaison ${SHA}...${prod} illisible : lancement manuel poursuivi. Migrations NON contrôlées, ancienneté du commit NON contrôlée." ;;
@@ -758,6 +771,13 @@ jobs:
           printf '%s' "${GH_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
           docker buildx imagetools create -t "${IMAGE}:latest" "${IMAGE}:sha-${SHA:0:7}"
           echo "::notice::${IMAGE}:latest pointe sur sha-${SHA:0:7}."
+
+      # Marqueur lu par `precheck` (liste des étapes du run) : un échec dû à une panne passagère ne
+      # condamne pas le commit, le cron peut le reprendre. Ne pas renommer sans `precheck`.
+      - name: "Panne passagère : reprise permise"
+        if: failure() && steps.garde.outputs.panne == 'passagere'
+        run: |
+          echo "::notice::Panne passagère (version en ligne ou comparaison illisible) : reprise permise."
 
       # P-obs-3b : relevé du SHA de prod AVANT le POST, pour le journal. Lecture seule, best-effort :
       # n'influe sur aucune décision de mise en ligne (en-tête illisible = sortie vide).

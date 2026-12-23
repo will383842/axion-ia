@@ -327,3 +327,112 @@ exit 0
     expect(d.indexOf(ETAPE)).toBeGreaterThan(d.indexOf("- name: Purge Cloudflare"));
   });
 });
+
+describe("panne passagère · le commit n'est pas perdu", () => {
+  const MARQUEUR = "Panne passagère : reprise permise";
+
+  it("la garde signale la prod ou la comparaison illisible, et elles seules", () => {
+    expect(garde({ lancement: "push", prod: "" }).panne).toBe(true);
+    expect(garde({ lancement: "push", statut: "" }).panne).toBe(true);
+    expect(garde({ lancement: "push", migrations: "m2 m3" }).panne).toBe(false);
+    expect(garde({ lancement: "push" }).panne).toBe(false);
+  });
+
+  it("l'étape marqueur suit la garde et ne part que sur ce signal", () => {
+    expect(job("deploy")).toContain(
+      `- name: "${MARQUEUR}"\n        if: failure() && steps.garde.outputs.panne == 'passagere'`,
+    );
+  });
+
+  const etape = (name: string, conclusion: string) => ({ name, conclusion });
+  const GARDE = "Garde avant mise en ligne (prod, migrations, latest)";
+  const runJobs = (
+    marqueur: boolean,
+    autres: { name: string; conclusion: string; steps: object[] }[] = [],
+  ) => ({
+    jobs: [
+      {
+        name: "Trigger Coolify deploy",
+        conclusion: "failure",
+        steps: [etape(GARDE, "failure"), etape(MARQUEUR, marqueur ? "success" : "skipped")],
+      },
+      ...autres,
+    ],
+  });
+  const PANNE = runJobs(true);
+  const VRAI = runJobs(false);
+
+  /** Joue `precheck` (filet planifié) avec des runs en échec sur ce SHA. */
+  function precheck(push: object[], schedule: object[] = []) {
+    const d = simuler();
+    const sortie = join(d, "sortie");
+    writeFileSync(sortie, "");
+    const tous = [...push, ...schedule];
+    const liste = (debut: number, n: number) =>
+      JSON.stringify({
+        workflow_runs: Array.from({ length: n }, (_, i) => ({
+          id: debut + i,
+          conclusion: "failure",
+        })),
+      });
+    writeFileSync(join(d, "push.json"), liste(1, push.length));
+    writeFileSync(join(d, "schedule.json"), liste(1 + push.length, schedule.length));
+    tous.forEach((j, i) => writeFileSync(join(d, `jobs-${i + 1}.json`), JSON.stringify(j)));
+    writeFileSync(
+      join(d, "gh"),
+      `#!/bin/bash
+url="$2"; filtre="$4"
+case "$url" in
+  *event=push*) f=push.json ;;
+  *event=schedule*) f=schedule.json ;;
+  */actions/runs/*/jobs*) id="\${url#*/actions/runs/}"; f="jobs-\${id%%/*}.json" ;;
+  */actions/workflows/*) echo 0; exit 0 ;;
+  *) exit 1 ;;
+esac
+exec jq -r "$filtre" "$FIXTURES/$f"
+`,
+    );
+    const r = spawnSync("bash", ["-c", script("Bon créneau et quelque chose de nouveau ?")], {
+      env: {
+        ...process.env,
+        PATH: `${d}:${process.env.PATH}`,
+        EVENT: "schedule",
+        SHA: "abcdef0123456789",
+        REPO: "o/r",
+        RUN_ID: "999",
+        RELANCE: "",
+        GH_TOKEN: "faux",
+        REVALIDATE_SECRET: "",
+        FAUSSE_PROD: "1234567",
+        FIXTURES: d,
+        GITHUB_OUTPUT: sortie,
+      },
+      encoding: "utf8",
+    });
+    expect(r.status).toBe(0);
+    return readFileSync(sortie, "utf8").trim();
+  }
+
+  it("un échec de panne passagère ne bloque pas le cron", () => {
+    expect(precheck([PANNE])).toBe("go=true");
+  });
+
+  it("reprises bornées : 3 au plus, tous déclencheurs confondus", () => {
+    expect(precheck([PANNE], [PANNE, PANNE])).toBe("go=true");
+    expect(precheck([PANNE], [PANNE, PANNE, PANNE])).toBe("go=false");
+  });
+
+  it("tout autre échec compte toujours", () => {
+    expect(precheck([VRAI])).toBe("go=false");
+    expect(precheck([PANNE, VRAI])).toBe("go=false");
+    const autreJob = runJobs(true, [{ name: "notify", conclusion: "failure", steps: [] }]);
+    expect(precheck([autreJob])).toBe("go=false");
+    const autreEtape = runJobs(true);
+    autreEtape.jobs[0]!.steps.push(etape("POST /api/v1/deploy", "failure"));
+    expect(precheck([autreEtape])).toBe("go=false");
+  });
+
+  it("jobs illisibles : l'échec compte", () => {
+    expect(precheck([{ message: "Not Found" }])).toBe("go=false");
+  });
+});
