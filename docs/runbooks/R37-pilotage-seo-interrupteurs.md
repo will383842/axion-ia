@@ -94,6 +94,11 @@ Sont lus ailleurs que dans le pilotage et ne sont **pas** traités ici : `GSC_HC
 `EXTERNAL_LINKS_MONITOR_ENABLED`, `CONTENT_REFRESH_ENABLED`, `CHATBOT_ENABLED`.
 `HOTE_SEO_HOTE` et `EXPLORATION_CADDY_LOG` ne sont pas des interrupteurs (une valeur, pas un vrai/faux).
 
+**Veille mensuelle de la documentation Google** (`SEO_VEILLE_GOOGLE_ENABLED`, worker, le 1er du mois) :
+le même passage vérifie, dans le document de découverte de l'API Search Console, si Search Analytics
+propose les données d'IA générative (P-gsc-2-veille). Quand oui : un ticket « à relire » et une alerte,
+une seule fois. Document injoignable : « indisponible », jamais « absente ».
+
 ## Commandes
 
 Poser (allumer), par exemple pour `HOTE_ENABLED` sur le worker :
