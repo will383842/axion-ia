@@ -249,6 +249,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // CC BY sur un logo ou une photo réservée). Lecture seule ; son test lit la même empreinte.
   "src/app/api/og/galerie/[fichier]/route.ts",
   "src/app/api/og/galerie/[fichier]/route.spec.ts",
+  // 2026-12-23 (cache des fichiers de `public/images`) : ce test compare l'empreinte `?v=` calculée
+  // par le module à la règle de cache de `next.config.ts`. Lecture seule.
+  "tests/unit/ci/cache-images-a-empreinte.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

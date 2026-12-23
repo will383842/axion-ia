@@ -489,7 +489,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   { nom: "Ressources", href: "/ressources" },
                   { nom: "Banque d’images", href: "/galerie" },
                   ...(p.filRubrique ? [p.filRubrique] : []),
-                  { nom: p.titre, affiche: texteFini(p.titre), href: `/galerie/${p.slug}` },
+                  { nom: p.titre, nomVisible: insecables(p.titre), href: `/galerie/${p.slug}` },
                 ]}
               />
             </div>

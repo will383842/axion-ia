@@ -77,7 +77,7 @@ beforeEach(() => {
   m.reglage.mockResolvedValue(null);
 });
 
-describe("fiche retirée, jamais servie ou inconnue : renvoi vers le formulaire d'Axion-IA.com", () => {
+describe("fiche retirée : renvoi vers le formulaire d'Axion-IA.com", () => {
   it.each([
     "fin_contrat",
     "demission",
@@ -105,19 +105,16 @@ describe("fiche retirée, jamais servie ou inconnue : renvoi vers le formulaire 
     expect(m.permanentRedirect).not.toHaveBeenCalled();
   });
 
-  it("jamais publiée, slug inconnu ou faute de frappe : 307", async () => {
+  it("jamais en ligne, slug inconnu ou faute de frappe : 404, aucune redirection", async () => {
     m.resoudre.mockResolvedValue(null);
     ligne("a_valider", null);
-    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
     m.ligne.mockResolvedValue(null);
-    await expect(PublicAuthorPage({ params: params("x") })).rejects.toThrow(TEMPORAIRE);
+    await expect(PublicAuthorPage({ params: params("x") })).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(m.redirect).not.toHaveBeenCalled();
     expect(m.permanentRedirect).not.toHaveBeenCalled();
-  });
-
-  it("slug mal formé : 307 sans lecture de la base", async () => {
-    m.resoudre.mockResolvedValue(null);
-    await expect(PublicAuthorPage({ params: params("Pas Un Slug") })).rejects.toThrow(TEMPORAIRE);
-    expect(m.ligne).not.toHaveBeenCalled();
   });
 
   it("lecture en échec : 307", async () => {
@@ -131,15 +128,13 @@ describe("fiche retirée, jamais servie ou inconnue : renvoi vers le formulaire 
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
   });
 
-  it("jamais notFound en français, quel que soit l'état", async () => {
-    for (const r of [null, { type: "retire" }, { type: "autre" }]) {
-      m.resoudre.mockResolvedValue(r);
-      await PublicAuthorPage({ params: params("marie-lyon") }).catch(() => undefined);
-    }
+  it("notFound seulement pour une adresse jamais en ligne, pas pour une fiche retirée", async () => {
+    m.resoudre.mockResolvedValue({ type: "retire" });
+    await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(TEMPORAIRE);
     expect(m.notFound).not.toHaveBeenCalled();
   });
 
-  it("locale en : seul cas en 404 (jamais vu d'un client, le proxy redirige avant)", async () => {
+  it("locale en : 404 (jamais vu d'un client, le proxy redirige avant)", async () => {
     await expect(
       PublicAuthorPage({ params: Promise.resolve({ locale: "en", slug: "x" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");

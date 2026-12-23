@@ -169,6 +169,7 @@ describe("B1 : la demande de confirmation", () => {
     expect(to).toBe("camille@exemple.fr");
     expect(locale).toBe("fr");
     expect(payload["stagiairePrenomNom"]).toBe("Camille Dupont");
+    expect(payload["prenom"]).toBe("Camille");
     expect(payload["titreFormation"]).toBe("Piloter son activité avec l'IA");
     expect(payload["dateDebutFormation"]).toBe("lundi 26 octobre 2026");
     expect(payload["lienPresence"]).toMatch(
@@ -423,5 +424,26 @@ describe("B4 : l'information de l'entreprise", () => {
     enqueueEmail.mockClear();
     await envoyerConfirmationsPresence(new Date(J1_12H.getTime() + 3_600_000));
     expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("S7 : l'entreprise est saluée d'après la fiche client", () => {
+  it("la charge porte civilité, prénom et nom de famille du contact", async () => {
+    h.sessions = [
+      session({
+        client: {
+          raisonSociale: "Atelier Lumen",
+          contactNom: "Alex Martin",
+          contactEmail: "alex@lumen.fr",
+          contactCivilite: "madame",
+          contactPrenom: "Alex",
+          contactNomFamille: "Martin",
+        },
+      }),
+    ];
+    h.journal = demandeFaite(J3_10H);
+    await envoyerConfirmationsPresence(J1_12H);
+    const appel = enqueueEmail.mock.calls.find((c) => c[0] === "qualiopi-presence-entreprise");
+    expect(appel?.[3]).toMatchObject({ civilite: "madame", prenom: "Alex", nomFamille: "Martin" });
   });
 });

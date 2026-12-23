@@ -13,7 +13,8 @@ export const ALERTES = {
   lien_invalide:
     "Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau ci-dessous.",
 } as const;
-export const AIDE = "Un souci pour vous connecter ? Écrivez à contact@axion-ia.com.";
+export const AIDE = "Un souci pour vous connecter ? Écrivez à";
+export const COURRIEL = "contact@axion-ia.com";
 export const TITRE_META = "Connexion à l’espace formateur · Axion-IA.com";
 /** Le trajet du lien, en trois disques (panneau visuel de la porte). */
 export const ETAPES = [

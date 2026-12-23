@@ -102,9 +102,10 @@ test.describe("questionnaire d'un collaborateur par lien personnel", () => {
     });
     expect(reponse.member.publicationConsentAt).not.toBeNull();
 
-    // Rien n'est public avant la relecture : l'adresse renvoie vers le formulaire d'Axion-IA.com.
+    // Rien n'est public avant la relecture : l'adresse n'a jamais été en ligne, elle répond 404.
     const publique = await request.get(`/fr/equipe/${reponse.member.slug}`, { maxRedirects: 0 });
-    expect(publique.status()).toBe(307);
+    expect(publique.status()).toBe(404);
+    expect(publique.headers()["location"] ?? "").toBe("");
 
     // Second passage par le même lien : plus de formulaire.
     await page.goto(adresse(jeton), { waitUntil: "domcontentloaded" });

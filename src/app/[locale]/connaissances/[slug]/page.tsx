@@ -29,6 +29,7 @@ import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
 import { findRedirectFromHistory } from "@/lib/knowledge/slug-history";
+import { cibleKbFactRetiree } from "@/lib/knowledge/kb-fact-retirees";
 import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
 import { ServiceOfferBlock } from "@/components/services/ServiceOfferBlock";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
@@ -135,6 +136,12 @@ export default async function ConnaissanceDetail({ params }: Props) {
     // faire : le couple (locale, slug) suffit.
     const hit = await findRedirectFromHistory({ oldSlug: slug, oldLocale: locale as Locale });
     if (hit?.currentPath) permanentRedirect(hit.currentPath);
+    // P-technique-4 — essai, ÉTEINT par défaut : fiche retirée → équivalent réel, et
+    // seulement si cet équivalent est lui-même public. Sinon 404 assumé.
+    const cible = cibleKbFactRetiree(slug);
+    if (cible && (await fetchPublicKbBySlug(cible))) {
+      permanentRedirect(`/${locale}/connaissances/${cible}`);
+    }
     notFound();
   }
 

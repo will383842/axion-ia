@@ -7,6 +7,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { extractKeyFact, type KeyFact } from "@/lib/knowledge/article-enrich";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
 import { AppelFinal2027, Feuille2027, Heros2027, typoFr } from "../../actualites/_v2027/commun";
 import { kbFilItems, kbPagePath } from "../_views/fil-kb";
 import {
@@ -48,11 +49,11 @@ function Meta({ f }: { f: FicheListee }) {
 function Tuile({ f, fait, teinte }: { f: FicheListee; fait: KeyFact | null; teinte: string }) {
   return (
     <article className={`ac-tuile${teinte}`}>
-      <p className="ac-cat">{libelleType2027(f.type)}</p>
+      <p className="ac-cat">{libelleType2027(f.type, f.slug)}</p>
       {fait ? <p className="ac-nb">{fait.value}</p> : null}
       <h3 className="ac-t">
         <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-          {typoFr(f.title)}
+          {typoFr(titreAffichable(f.title))}
         </Link>
       </h3>
       {!fait && f.excerpt ? <p className="ac-chapo">{typoFr(f.excerpt)}</p> : null}

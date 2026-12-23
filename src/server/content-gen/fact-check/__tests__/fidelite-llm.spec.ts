@@ -85,7 +85,6 @@ describe("decisionFideliteLlm", () => {
   it.each([
     ["prix différent", "la Journée IA à 990 € HT"],
     ["garantie différente", "satisfait ou remboursé, gain garanti de 5 fois le prix"],
-    ["Grenoble", "notre équipe basée à Grenoble"],
     ["frais de déplacement", "frais de déplacement en sus selon la région"],
   ])("contradiction (%s) : barrière fidelite-llm avec la citation", async (_n, extrait) => {
     const r = await decisionFideliteLlm(BASE, deps(contradiction(extrait)));

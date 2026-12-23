@@ -145,6 +145,14 @@ describe("tâche opportunités", () => {
     }
   });
 
+  it("une page dont l'adresse cite Grenoble (siège) est enregistrée comme les autres", async () => {
+    const chemin = "/fr/blog/exemple-grenoble";
+    const lignes = quasiGagnante().map((l) => ({ ...l, chemin }));
+    const f = faux({ lignes, textes: { 1: "formation ia grenoble" } });
+    await tacheOpportunites({ prisma: f.prisma, maintenant: () => MAINTENANT });
+    expect([...f.stock.values()].some((v) => v.cible.startsWith(chemin))).toBe(true);
+  });
+
   it("idempotence : deux passages la même semaine = les mêmes lignes", async () => {
     const f = faux({ lignes: quasiGagnante(), textes: { 1: "requête" } });
     await tacheOpportunites({ prisma: f.prisma, maintenant: () => MAINTENANT });

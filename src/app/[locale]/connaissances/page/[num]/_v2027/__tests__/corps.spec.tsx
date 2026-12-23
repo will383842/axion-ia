@@ -40,7 +40,7 @@ vi.mock("@/components/pages-2027/socle/FeuillePages2027", () => ({
 }));
 
 import { CorpsConnaissancesPage2027 } from "../Corps";
-import { descriptionMetaKbPage2027, titreMetaKbPage2027 } from "../contenu-2027";
+import { descriptionMetaKbPage2027, onglet2027, titreMetaKbPage2027 } from "../contenu-2027";
 
 const rendre = async (page: number) =>
   renderToStaticMarkup(await CorpsConnaissancesPage2027({ page }));
@@ -112,6 +112,30 @@ describe("connaissances v2027, page N", () => {
       expect(d.length).toBeGreaterThanOrEqual(120);
       expect(d.length).toBeLessThanOrEqual(155);
       expect(d).not.toMatch(/grand groupe|ETI/i);
+    }
+  });
+
+  it("onglet : famille des fiches importées, type des autres, « Repère » à défaut", () => {
+    expect(onglet2027("industry_use_case", "kb-fact-ai-act-001-fr").nom).toBe("Règlement");
+    expect(onglet2027("industry_use_case", "kb-fact-roi-ia-001-fr").nom).toBe("Chiffre");
+    expect(onglet2027("industry_use_case", "kb-fact-web-001-fr").nom).toBe("Repère");
+    expect(onglet2027("industry_use_case", "autre").nom).toBe("Exemple");
+    expect(onglet2027("type_inconnu", "autre").nom).toBe("Repère");
+  });
+
+  it("titre coupé en base : carte et tiroir sans mot coupé, ItemList inchangé", async () => {
+    const f = fiches[48]!;
+    const avant = f.title;
+    f.title =
+      "Un audit IA comprend cinq dimensions : conformité au règlement, sécurité des accès, qualité des modèles et gouvernance des don…";
+    try {
+      const html = await rendre(2);
+      const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
+      expect(visible).not.toContain("gouvernance des don");
+      expect(visible.match(/>Un audit IA comprend cinq dimensions…</g)).toHaveLength(2);
+      expect(html).toContain("gouvernance des don…");
+    } finally {
+      f.title = avant;
     }
   });
 });

@@ -18,7 +18,7 @@ import { checkTranslationBannedWords } from "@/lib/knowledge/banned-words";
 import type { PublicationVideo } from "./contrat";
 
 export type RegleContenu =
-  "grenoble" | "aucun_gain_garanti" | "qualiopi" | "financement" | "nom_de_client" | "mot_banni";
+  "aucun_gain_garanti" | "qualiopi" | "financement" | "nom_de_client" | "mot_banni";
 
 export interface ViolationContenu {
   readonly regle: RegleContenu;
@@ -31,7 +31,6 @@ export interface ReglagesContenu {
   readonly nomsClientsInterdits: ReadonlyArray<string>;
 }
 
-const RE_GRENOBLE = /grenoble/i;
 const RE_GAIN_GARANTI = /aucun\s+gain\s+garanti/i;
 // « certifié(e)(s) … Qualiopi » ou « Qualiopi … certifié(e)(s) », dans une même phrase.
 const RE_QUALIOPI_CERTIFIE = /certifi\w*[^.!?\n]{0,80}qualiopi|qualiopi[^.!?\n]{0,80}certifi\w*/i;
@@ -78,7 +77,6 @@ export function textesDe(p: PublicationVideo): Array<[string, string]> {
 export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): ViolationContenu[] {
   const violations: ViolationContenu[] = [];
   for (const [champ, texte] of textesDe(p)) {
-    if (RE_GRENOBLE.test(texte)) violations.push({ regle: "grenoble", champ });
     if (RE_GAIN_GARANTI.test(texte)) violations.push({ regle: "aucun_gain_garanti", champ });
     if (!r.qualiopiCertificationObtenue && contientAffirmationQualiopi(texte)) {
       violations.push({ regle: "qualiopi", champ });

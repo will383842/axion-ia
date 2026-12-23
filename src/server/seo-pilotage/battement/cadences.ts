@@ -54,6 +54,8 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
   "gsc-horaire": 3 * H,
+  "echantillon-familles": 24 * H,
+  "analytique-horaire": 1 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";
