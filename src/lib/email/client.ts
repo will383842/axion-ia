@@ -77,6 +77,7 @@
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import type SMTPPool from "nodemailer/lib/smtp-pool";
+import { MOTIF_ENVOI_TROP_LONG } from "@/server/email/motif-issue-inconnue";
 import { enveloppeExpedition } from "./enveloppe";
 
 // « De » et « Répondre à » : source unique dans `./enveloppe` (I0b-2). Ce
@@ -84,6 +85,9 @@ import { enveloppeExpedition } from "./enveloppe";
 // du repli anti-noreply et du Reply-To par défaut est dans `./enveloppe`.
 
 let _transport: Transporter | null = null;
+
+/** Envois en cours par transport : un pool abandonné n'est fermé qu'après le dernier. */
+const envoisEnCours = new WeakMap<Transporter, number>();
 
 /**
  * 🔴 Audit du 2026-08-16 — LE REPLI SILENCIEUX.
@@ -249,12 +253,12 @@ export interface SendEmailParams {
 export const DUREE_MAX_ENVOI_MS = 600_000;
 
 /**
- * L'envoi abandonné n'est pas annulé : le relais a pu, ou peut encore, prendre le message. L'issue
+ * L'envoi abandonné a pu être pris par le relais avant d'être coupé : l'issue
  * est DOUTEUSE, jamais un nouvel essai : `ETOTALTIMEOUT` est classé « ambigu » par
  * `classerEchecEnvoi`, et le nom `UnrecoverableError` (lu par BullMQ) interdit la reprise du job.
  */
 function erreurEnvoiTropLong(): Error {
-  return Object.assign(new Error("Envoi trop long : durée maximale dépassée"), {
+  return Object.assign(new Error(MOTIF_ENVOI_TROP_LONG), {
     name: "UnrecoverableError",
     code: "ETOTALTIMEOUT",
   });
@@ -295,7 +299,11 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
     ...(params.fromName !== undefined ? { fromName: params.fromName } : {}),
   });
 
-  const envoi = t.sendMail({
+  // Signal propre à CET envoi : nodemailer ferme alors sa seule connexion (ou le retire de la file
+  // d'attente), sans toucher aux autres envois du pool.
+  const abandon = new AbortController();
+  const options = {
+    signal: abandon.signal,
     from: enveloppe.from,
     to: Array.isArray(params.to) ? params.to.join(", ") : params.to,
     subject: params.subject,
@@ -318,9 +326,23 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
           })),
         }
       : {}),
-  });
-  const info = await avecDureeMaximale(envoi);
-  return { messageId: info.messageId };
+  };
+  envoisEnCours.set(t, (envoisEnCours.get(t) ?? 0) + 1);
+  try {
+    const info = await avecDureeMaximale(t.sendMail(options));
+    return { messageId: info.messageId };
+  } catch (e) {
+    if ((e as { code?: unknown }).code === "ETOTALTIMEOUT") {
+      // L'envoi suivant ouvre un pool neuf (sauf si c'est déjà fait).
+      if (_transport === t) _transport = null;
+      abandon.abort();
+    }
+    throw e;
+  } finally {
+    const restants = (envoisEnCours.get(t) ?? 1) - 1;
+    envoisEnCours.set(t, restants);
+    if (restants === 0 && _transport !== t) t.close?.();
+  }
 }
 
 function stripHtml(html: string): string {

@@ -71,10 +71,11 @@ beforeEach(() => {
 });
 
 describe("rapport hebdomadaire : essais", () => {
-  it("rien n'est parti et il reste un essai : erreur relancée telle quelle, journal non clos", async () => {
-    const err = coupure();
-    doublures.sendEmail.mockRejectedValue(err);
-    await expect(processJob(essai(0))).rejects.toBe(err);
+  it("rien n'est parti et il reste un essai : erreur relancée, reprise permise, journal non clos", async () => {
+    doublures.sendEmail.mockRejectedValue(coupure());
+    const relancee = await processJob(essai(0)).catch((e: unknown) => e);
+    expect(relancee).toMatchObject({ code: "ESOCKET" });
+    expect(relancee).not.toBeInstanceOf(UnrecoverableError);
     expect(doublures.cloturer).not.toHaveBeenCalled();
   });
 
@@ -106,5 +107,28 @@ describe("rapport hebdomadaire : essais", () => {
       attempts: 4,
       backoff: { type: "exponential", delay: 60_000 },
     });
+  });
+
+  it.each([
+    ["issue douteuse", 0],
+    ["rien n'est parti, il reste un essai", 0],
+    ["rien n'est parti, dernier essai", 3],
+  ])("%s : nom et code d'origine gardés, ni adresse ni objet d'origine", async (cas, faits) => {
+    const origine = Object.assign(new TypeError("refus pour dest@exemple.fr"), {
+      code: cas === "issue douteuse" ? "ETIMEDOUT" : "ECONNREFUSED",
+      syscall: cas === "issue douteuse" ? undefined : "connect",
+      command: "RCPT TO:<dest@exemple.fr>",
+    });
+    doublures.sendEmail.mockRejectedValue(origine);
+    const relancee = (await processJob(essai(faits)).catch((e: unknown) => e)) as Error;
+    expect(relancee).not.toBe(origine);
+    expect(relancee.message).toContain("TypeError");
+    expect(relancee.message).toContain(origine.code);
+    expect((relancee as Error & { code?: string }).code).toBe(origine.code);
+    expect(`${relancee.message} ${relancee.stack} ${JSON.stringify(relancee)}`).not.toContain(
+      "@exemple.fr",
+    );
+    const reprise = cas === "rien n'est parti, il reste un essai";
+    expect(relancee instanceof UnrecoverableError).toBe(!reprise);
   });
 });

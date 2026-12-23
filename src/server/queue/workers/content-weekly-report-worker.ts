@@ -36,6 +36,27 @@ const QUEUE_NAME = "content-weekly-report";
 // confrontait. Les trois passent maintenant par la même fonction.
 const REPORT_TO = destinataireRapportHebdo();
 
+/** Nom et code d'une erreur : jamais son message (un refus du relais y cite l'adresse). */
+function resumeErreur(err: unknown): { nom: string; code: string | number | undefined } {
+  const code = (err as { code?: unknown } | null)?.code;
+  return {
+    nom: err instanceof Error ? err.name : "Error",
+    code: typeof code === "string" || typeof code === "number" ? code : undefined,
+  };
+}
+
+/**
+ * L'erreur relancée vers BullMQ, la console et Sentry : nom et code d'origine, rien d'autre.
+ * Définitive : BullMQ reconnaît la classe `UnrecoverableError`, quel que soit le nom posé.
+ */
+function erreurRelancee(err: unknown, definitive: boolean): Error {
+  const { nom, code } = resumeErreur(err);
+  const message = `envoi du rapport en échec : ${nom}${code === undefined ? "" : ` (${code})`}`;
+  const relancee = definitive ? new UnrecoverableError(message) : new Error(message);
+  relancee.name = nom;
+  return Object.assign(relancee, code === undefined ? {} : { code });
+}
+
 async function collectWeeklyStats(since: Date): Promise<{
   published: number;
   rejected: number;
@@ -180,7 +201,8 @@ export async function processJob(job: Job<{ readonly trigger: string }>): Promis
   try {
     section = construireSectionPilotage(await collecterSectionPilotage(prisma));
   } catch (err) {
-    console.error("[content-weekly-report-worker] section pilotage ignorée:", err);
+    const { nom, code } = resumeErreur(err);
+    console.error(`[content-weekly-report-worker] section pilotage ignorée: ${nom}`, code ?? "");
   }
   const { subject, html, text } = ajouterSectionAuCourriel(
     buildEmailHtml(stats, weekLabel),
@@ -222,7 +244,7 @@ export async function processJob(job: Job<{ readonly trigger: string }>): Promis
   } catch (err) {
     const rienParti = classerEchecEnvoi(err) === "rien_parti";
     // Rien n'est parti et il reste un essai : BullMQ réessaie, le journal n'est pas clos.
-    if (rienParti && essai < (job.opts.attempts ?? 1)) throw err;
+    if (rienParti && essai < (job.opts.attempts ?? 1)) throw erreurRelancee(err, false);
     const msg = err instanceof Error ? err.message : String(err);
     await cloturerJournal({
       ...journal,
@@ -231,7 +253,7 @@ export async function processJob(job: Job<{ readonly trigger: string }>): Promis
       failedAt: new Date(),
     });
     // Dernier essai, ou issue douteuse (le rapport a pu partir) : jamais de nouvel essai.
-    throw new UnrecoverableError(err instanceof Error ? err.name : "Error");
+    throw erreurRelancee(err, true);
   }
   await cloturerJournal({
     ...journal,

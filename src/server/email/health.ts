@@ -56,6 +56,7 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
+import { MOTIF_ENVOI_TROP_LONG } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
 import {
@@ -224,14 +225,45 @@ export const AGE_BLOCAGE_MIN = 15;
  *     dans ce cas rendrait la surveillance AVEUGLE sur l'historique, ce qui
  *     échangerait un faux positif contre un faux négatif — le mauvais côté du
  *     marché quand l'enjeu est « aucune convocation ne part ».
+ *
+ * W1-S6 — un envoi abandonné à la durée maximale reste « en attente » sans que la file soit en
+ * cause : il est écarté ici et signalé à part (`whereIssueInconnue`). `failedAt` rempli = ligne
+ * remise en file après un échec, de nouveau surveillée. ⚠️ En SQL, `error <> motif` écarterait
+ * aussi les lignes sans motif : d'où les trois branches.
  */
 export function whereEnvoisBloques(avant: Date): {
   status: typeof EmailLogStatus.pending;
   OR: [{ dueAt: { lt: Date } }, { dueAt: null; createdAt: { lt: Date } }];
+  AND: Prisma.EmailLogWhereInput[];
 } {
   return {
     status: EmailLogStatus.pending,
     OR: [{ dueAt: { lt: avant } }, { dueAt: null, createdAt: { lt: avant } }],
+    AND: [
+      {
+        OR: [
+          { error: null },
+          { error: { not: MOTIF_ENVOI_TROP_LONG } },
+          { failedAt: { not: null } },
+        ],
+      },
+    ],
+  };
+}
+
+/** Au-delà de ce délai après l'échéance, l'alerte « issue inconnue » n'est plus relancée. */
+export const FENETRE_ISSUE_INCONNUE_J = 7;
+
+/**
+ * W1-S6 — lignes laissées « en attente » par un envoi abandonné. Elles ne sont PAS closes en
+ * « échec » : `dejaEnvoye` et `dejaTente` ignorent les échecs, les tâches planifiées renverraient.
+ */
+export function whereIssueInconnue(depuis: Date): Prisma.EmailLogWhereInput {
+  return {
+    status: EmailLogStatus.pending,
+    error: MOTIF_ENVOI_TROP_LONG,
+    failedAt: null,
+    OR: [{ dueAt: { gte: depuis } }, { dueAt: null, createdAt: { gte: depuis } }],
   };
 }
 
@@ -262,6 +294,8 @@ export interface SanteEmails {
   approuvesEnvoiIncertain: number;
   echecsRecents: number;
   bloquesEnFile: number;
+  /** W1-S6 : envois abandonnés à la durée maximale, issue à vérifier. */
+  issuesInconnues: number;
   /**
    * Rebonds enregistrés sur la fenêtre. Distinct de `echecsRecents` : un échec
    * est un envoi REFUSÉ par notre relais, un rebond est un message ACCEPTÉ par
@@ -383,6 +417,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
     approuvesEnvoiIncertain: 0,
     echecsRecents: 0,
     bloquesEnFile: 0,
+    issuesInconnues: 0,
     rebondsRecents: 0,
     // Le seul écrivain du statut `bounced` est `/api/zeptomail/webhook`, et il
     // sort en `skipped: not_configured` sans cette clé. Pas de clé = pas de
@@ -410,33 +445,37 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
 
   const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_H * 3600_000);
   const avant = new Date(maintenant.getTime() - AGE_BLOCAGE_MIN * 60_000);
+  const depuisInconnues = new Date(maintenant.getTime() - FENETRE_ISSUE_INCONNUE_J * 24 * 3600_000);
   const depuisRebonds = new Date(maintenant.getTime() - FENETRE_REBONDS_H * 3600_000);
 
   let dernierSuccesDate: Date | null = null;
 
   try {
-    const [echecsRecents, bloquesEnFile, rebondsRecents, dernierSucces] = await Promise.all([
-      prisma.emailLog.count({
-        where: { status: EmailLogStatus.failed, failedAt: { gte: depuis } },
-      }),
-      prisma.emailLog.count({ where: whereEnvoisBloques(avant) }),
-      // Fenêtre volontairement plus large que celle des échecs : un rebond
-      // remonte quand le serveur destinataire répond, parfois des heures après
-      // l'acceptation par le relais.
-      prisma.emailLog.count({
-        where: { status: EmailLogStatus.bounced, bouncedAt: { gte: depuisRebonds } },
-      }),
-      // Le dernier envoi RÉUSSI. C'est lui qui borne la série ET qui prouve le
-      // rétablissement : sans succès postérieur, on ne referme rien.
-      prisma.emailLog.findFirst({
-        where: { status: EmailLogStatus.sent, sentAt: { not: null } },
-        orderBy: { sentAt: "desc" },
-        select: { sentAt: true },
-      }),
-    ]);
+    const [echecsRecents, bloquesEnFile, rebondsRecents, dernierSucces, inconnues] =
+      await Promise.all([
+        prisma.emailLog.count({
+          where: { status: EmailLogStatus.failed, failedAt: { gte: depuis } },
+        }),
+        prisma.emailLog.count({ where: whereEnvoisBloques(avant) }),
+        // Fenêtre volontairement plus large que celle des échecs : un rebond
+        // remonte quand le serveur destinataire répond, parfois des heures après
+        // l'acceptation par le relais.
+        prisma.emailLog.count({
+          where: { status: EmailLogStatus.bounced, bouncedAt: { gte: depuisRebonds } },
+        }),
+        // Le dernier envoi RÉUSSI. C'est lui qui borne la série ET qui prouve le
+        // rétablissement : sans succès postérieur, on ne referme rien.
+        prisma.emailLog.findFirst({
+          where: { status: EmailLogStatus.sent, sentAt: { not: null } },
+          orderBy: { sentAt: "desc" },
+          select: { sentAt: true },
+        }),
+        prisma.emailLog.count({ where: whereIssueInconnue(depuisInconnues) }),
+      ]);
     resultat.echecsRecents = echecsRecents;
     resultat.bloquesEnFile = bloquesEnFile;
     resultat.rebondsRecents = rebondsRecents;
+    resultat.issuesInconnues = inconnues;
 
     const dernierSuccesAt = dernierSucces?.sentAt ?? null;
     dernierSuccesDate = dernierSuccesAt;
@@ -767,6 +806,18 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       "[email-sante] balayage des « approuvé » abandonnés impossible :",
       e instanceof Error ? e.name : "inconnue",
     );
+  }
+
+  if (resultat.issuesInconnues > 0) {
+    await leverAlerte(
+      "emails_abandonnes_issue_inconnue",
+      `${resultat.issuesInconnues} e-mail(s) d'issue inconnue, à vérifier`,
+      `L'envoi a été abandonné après la durée maximale : l'e-mail a pu partir, ou non. ` +
+        `Aucun nouvel essai automatique. Vérifier dans ZeptoMail avant tout renvoi à la main ` +
+        `(console → E-mails envoyés, lignes « en attente » avec ce motif).`,
+      resultat.issuesInconnues,
+    );
+    resultat.alertesLevees.push("emails_abandonnes_issue_inconnue");
   }
 
   if (resultat.bloquesEnFile > 0) {

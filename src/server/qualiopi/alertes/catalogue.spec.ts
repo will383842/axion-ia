@@ -205,6 +205,8 @@ const CODES_ATTENDUS: string[] = [
   // « approuvés » sans être partis.
   "emails_approuves_abandonnes",
   "emails_envoi_incertain",
+  // W1-S6 : envois abandonnés à la durée maximale.
+  "emails_abandonnes_issue_inconnue",
   // Cycle de vie du formateur sur une session (2026-09-03).
   "formateur_mission_refusee",
   "formateur_mission_sans_reponse",
