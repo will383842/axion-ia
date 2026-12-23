@@ -9,6 +9,7 @@
  * publiques du site, des nombres et des phrases fixes.
  */
 import { classerCouverture } from "../ecran/indexation";
+import type { EtatDomaine } from "../hote/domaine";
 import type { InstantaneHote } from "../hote/tache";
 import type { Totaux } from "../rapport";
 import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
@@ -678,6 +679,60 @@ export function alertesHote(i: InstantaneHote | null, maintenant: Date): Alerte[
       "Connexion TLS lente",
       `Poignée de main TLS de ${i.connexion.tlsMs} ms (seuil ${SEUIL_TLS_MS} ms).`,
     );
+  }
+  return sortie;
+}
+
+/** Seuils d'alerte avant l'expiration du nom de domaine, du plus proche au plus lointain. */
+export const SEUILS_EXPIRATION_JOURS = [7, 30, 60] as const;
+const REPETITION_DOMAINE_S = 7 * 24 * 3600;
+
+/** R7 : expiration (J-60, J-30, J-7), serveurs de noms et CAA. */
+export function alertesDomaine(d: EtatDomaine | null | undefined, maintenant: Date): Alerte[] {
+  if (!d) return [];
+  const sortie: Alerte[] = [];
+  const t = d.expire ? Date.parse(`${d.expire}T00:00:00Z`) : NaN;
+  if (Number.isFinite(t)) {
+    const jours = Math.floor((t - maintenant.getTime()) / 86_400_000);
+    const seuil = SEUILS_EXPIRATION_JOURS.find((s) => jours <= s);
+    if (seuil !== undefined) {
+      sortie.push({
+        cle: `domaine-expire-${seuil}`,
+        titre: "Le nom de domaine expire bientôt",
+        quoi: `Expiration le ${d.expire} (dans ${jours} jour(s)).`,
+        action:
+          "Vérifier chez le bureau d'enregistrement que le renouvellement automatique est actif.",
+        repetitionS: REPETITION_DOMAINE_S,
+        ...(seuil <= 30 ? { grave: true } : {}),
+      });
+    }
+  }
+  if (d.caa === "exclut") {
+    sortie.push({
+      cle: "domaine-caa",
+      titre: "L'enregistrement CAA exclut l'émetteur du certificat",
+      quoi: "Le prochain renouvellement du certificat serait refusé.",
+      action: "Corriger l'enregistrement CAA dans la zone DNS.",
+      grave: true,
+    });
+  }
+  if (d.caa === "absent") {
+    sortie.push({
+      cle: "domaine-caa-absent",
+      titre: "Aucun enregistrement CAA",
+      quoi: "N'importe quelle autorité peut émettre un certificat pour le domaine.",
+      action: "Ajouter un enregistrement CAA dans la zone DNS.",
+      niveau: "info",
+    });
+  }
+  if (d.ns === "autre") {
+    sortie.push({
+      cle: "domaine-ns",
+      titre: "Les serveurs de noms ont changé",
+      quoi: "Le domaine n'est plus servi par les serveurs de noms Cloudflare.",
+      action: "Vérifier le compte du bureau d'enregistrement : changement voulu ou détournement.",
+      grave: true,
+    });
   }
   return sortie;
 }

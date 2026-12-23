@@ -9,6 +9,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { verifierConnexion, type EtatConnexion } from "./connexion";
 import { verifierDns, type EtatDns } from "./dns";
+import { releverDomaine, type DepsDomaine, type EtatDomaine } from "./domaine";
 import { lirePropriete, type EtatPropriete } from "./propriete";
 import { verifierRedirections, type ResultatRedirections } from "./redirections";
 import {
@@ -50,6 +51,8 @@ export interface InstantaneHote {
   readonly connexion: EtatConnexion;
   readonly redirections: ResultatRedirections;
   readonly propriete: EtatPropriete;
+  /** R7 ; absent d'un instantané ancien. */
+  readonly domaine?: EtatDomaine;
 }
 
 export interface DepsHote {
@@ -62,6 +65,7 @@ export interface DepsHote {
   readonly dns?: Parameters<typeof verifierDns>[1];
   readonly connexion?: Parameters<typeof verifierConnexion>[1];
   readonly redirection?: Parameters<typeof verifierRedirections>[1];
+  readonly domaine?: DepsDomaine;
 }
 
 export type IssueHote =
@@ -134,6 +138,7 @@ export function etatGlobal(i: Omit<InstantaneHote, "leJour" | "etat">): EtatGlob
     i.redirections.wwwVersApex.etat,
     i.redirections.httpWwwVersApex?.etat ?? "ok",
     i.propriete.etat,
+    i.domaine?.etat ?? "ok",
   ];
   if (etats.includes("ecart")) return "ecart";
   if (etats.includes("indisponible")) return "indisponible";
@@ -145,13 +150,19 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
   if (!hoteActif(env)) return { issue: "saute", motif: "eteint" };
   const hote = env["HOTE_SEO_HOTE"] || HOTE_PAR_DEFAUT;
   const f = deps.fetchImpl ?? fetch;
+  const maintenant = deps.maintenant?.() ?? new Date();
+  // Relevé précédent du domaine (relu chaque semaine) ; illisible = on relit.
+  const precedent = await deps.prisma.contentGenConfig
+    .findUnique({ where: { key: CLE_CONFIG_HOTE } })
+    .then((l) => (l?.value as unknown as Partial<InstantaneHote> | null)?.domaine ?? null)
+    .catch(() => null);
   let attendu: string | null = null;
   try {
     attendu = await (deps.attendu ?? attenduReel)();
   } catch {
     attendu = null;
   }
-  const [robots, dns, connexion, redirections, propriete] = await Promise.all([
+  const [robots, dns, connexion, redirections, propriete, domaine] = await Promise.all([
     attendu === null
       ? Promise.resolve<EtatRobots>({ etat: "indisponible" })
       : verifierRobots(hote, attendu, f),
@@ -159,11 +170,15 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
     verifierConnexion(hote, deps.connexion),
     verifierRedirections(hote, deps.redirection),
     lirePropriete({ env, ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}) }),
+    releverDomaine(hote, precedent, maintenant, {
+      ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+      ...deps.domaine,
+    }),
   ]);
-  const corps = { robots, dns, connexion, redirections, propriete };
+  const corps = { robots, dns, connexion, redirections, propriete, domaine };
   const etat = etatGlobal(corps);
   const instantane: InstantaneHote = {
-    leJour: (deps.maintenant?.() ?? new Date()).toISOString().slice(0, 10),
+    leJour: maintenant.toISOString().slice(0, 10),
     etat,
     ...corps,
   };

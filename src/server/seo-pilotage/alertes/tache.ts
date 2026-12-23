@@ -71,6 +71,7 @@ import {
   type PageEnPanne,
   type RunCollecte,
   alertesHote,
+  alertesDomaine,
 } from "./detecteurs";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
@@ -569,6 +570,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesHote(hote, maintenant),
+    ...alertesDomaine(hote?.domaine, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
