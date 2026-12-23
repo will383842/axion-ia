@@ -45,6 +45,7 @@ import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
   declarerIntentionReelle,
@@ -562,6 +563,27 @@ async function executePublishPipeline(
       `Avertissement : formule refusée (n'empêche pas la publication) : ${resumerViolations(formulesSurface)}`,
       { avertissement: true, formules: formulesSurface.map((v) => v.code) },
     );
+  }
+  // AUD-L7b : sans relecture humaine, un fait DÉMENTI retient la première publication (relecture,
+  // rien de supprimé). Les approbations humaines sont refusées en amont (console et dépôt).
+  const dementi =
+    existingArticle || review.reviewedBy ? null : await refusFaitDementi(prisma, reviewQueueId);
+  if (dementi) {
+    const motif = `[fait démenti] publication retenue pour relecture. ${dementi}`.slice(0, 500);
+    await logStepError(cgJob.id, "validation", motif, { issue: "fait_dementi" });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "fait_dementi",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: { status: "pending", reviewNotes: motif },
+    });
+    rafraichirPastillesConsole();
+    return;
   }
   // PR 5 — type soumis au fact-check Claude (drapeau allumé) : sans la preuve écrite par le
   // worker de génération, l'article n'est PAS publié (relecture). Drapeau éteint : inerte.
