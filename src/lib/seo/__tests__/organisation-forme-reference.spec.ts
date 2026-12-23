@@ -27,7 +27,20 @@ describe("forme compacte Organization / WebSite", () => {
     expect(org.name).toBe(complete.name);
     expect(org.url).toBe(complete.url);
     expect(org.logo).toEqual(complete.logo);
-    expect(Object.keys(org).sort()).toEqual(["@context", "@id", "@type", "logo", "name", "url"]);
+    expect(Object.keys(org).sort()).toEqual([
+      "@context",
+      "@id",
+      "@type",
+      "founder",
+      "logo",
+      "name",
+      "url",
+    ]);
+  });
+
+  it("le fondateur reste défini : les pages le citent par son seul @id", () => {
+    const { "@type": type, "@id": id, name, url } = complete.founder;
+    expect(org.founder).toEqual({ "@type": type, "@id": id, name, url });
   });
 
   it("WebSite : mêmes @id, nom et url, éditeur en référence", () => {

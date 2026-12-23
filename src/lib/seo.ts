@@ -1458,6 +1458,13 @@ export function buildOrganizationReferenceJsonLd() {
     name: NOM_ENTITE_JSONLD,
     url: SITE_URL,
     logo: buildBrandLogoImageObject(),
+    // Des pages citent le fondateur par son seul `@id` (auteur, mention) : il reste défini ici.
+    founder: {
+      "@type": "Person",
+      "@id": FOUNDER_PERSON_ID,
+      name: FOUNDER.fullName,
+      url: founderUrl(),
+    },
   } as const;
 }
 
