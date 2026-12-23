@@ -26,7 +26,9 @@ const versMethodologie = (source: string) => ({
 export function redirectionsAnciensCasConcrets(refonteAllumee: boolean) {
   const francais = refonteAllumee
     ? [
-        ...SLUGS_ANCIENS_CAS.map((s) => `/fr/cas-concrets/${s}`),
+        // Une seule règle pour les cinq adresses : le nombre de redirections est borné
+        // (`tests/unit/redirects/un-seul-saut.spec.ts`).
+        `/fr/cas-concrets/:ancien(${SLUGS_ANCIENS_CAS.join("|")})`,
         "/fr/cas-concrets/secteur/:path*",
         "/fr/cas-concrets/feed.xml",
       ]

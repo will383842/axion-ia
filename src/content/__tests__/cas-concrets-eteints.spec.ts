@@ -11,6 +11,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { describe, expect, it } from "vitest";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { CASE_STUDIES } from "@/content/case-studies";
@@ -88,21 +89,23 @@ describe("cas concrets éteints", () => {
       >;
     };
     const regles = (await config.redirects?.()) ?? [];
-    for (const source of [
+    // Comme Next : la première règle dont le motif correspond à l'adresse.
+    const regleDe = (adresse: string) => regles.find((x) => getPathMatch(x.source)(adresse));
+    for (const adresse of [
       ...CASE_STUDIES.map((c) => `/fr/cas-concrets/${c.slug}`),
-      "/fr/cas-concrets/secteur/:path*",
+      "/fr/cas-concrets/secteur/banque",
       "/fr/cas-concrets/feed.xml",
-      "/en/case-studies/:path*",
+      "/en/case-studies/x",
     ]) {
-      const r = regles.find((x) => x.source === source);
-      expect(r, source).toBeDefined();
+      const r = regleDe(adresse);
+      expect(r, adresse).toBeDefined();
       expect(r?.destination).toBe("/fr/methodologie");
       expect(r?.statusCode).toBe(301);
     }
     // Clé « cas-concrets » allumée (refonte 2027) : ces deux règles masqueraient le hub et les nouveaux cas.
-    const sources = regles.map((r) => r.source);
-    expect(sources).not.toContain("/fr/cas-concrets");
-    expect(sources).not.toContain("/fr/cas-concrets/:path+");
+    expect(regleDe("/fr/cas-concrets")).toBeUndefined();
+    for (const c of tousLesCas())
+      expect(regleDe(`/fr/cas-concrets/${c.slug}`), c.slug).toBeUndefined();
   });
 
   it("clé de la refonte éteinte : tout /fr/cas-concrets repart vers /fr/methodologie", () => {
