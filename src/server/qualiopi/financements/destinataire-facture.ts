@@ -21,7 +21,7 @@
  */
 
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
-import { nomOpcoDuClient } from "./opco-referentiel";
+import { nomOpcoDuClient, NOM_OPCO_A_PRECISER } from "./opco-referentiel";
 
 /**
  * Le sous-ensemble de `Client` nécessaire pour identifier l'acheteur.
@@ -67,6 +67,17 @@ function adressePostale(client: ClientFacturable): string | null {
   return parts.length > 0 ? parts.join(", ") : null;
 }
 
+/** Replis imprimés faute d'identité : ce ne sont pas des noms de débiteur. */
+export const NOM_BENEFICIAIRE_RESTE_A_CHARGE = "Bénéficiaire (reste à charge)";
+export const NOM_ACHETEUR_A_COMPLETER = "À compléter";
+
+/** Vrai si le nom porté sur la facture est l'un des replis, donc à ne pas redire. */
+export function estNomDeFactureProvisoire(nom: string): boolean {
+  return [NOM_BENEFICIAIRE_RESTE_A_CHARGE, NOM_ACHETEUR_A_COMPLETER, NOM_OPCO_A_PRECISER].includes(
+    nom.trim(),
+  );
+}
+
 /**
  * Identité de l'acheteur à porter sur la facture.
  *
@@ -97,7 +108,7 @@ export function resoudreDestinataireFacture(
   if (destinataire === "stagiaire") {
     // Reste à charge facturé au bénéficiaire : l'identité précise dépend de
     // l'inscription, pas du client. Placeholder explicite plutôt que l'entreprise.
-    return { nom: "Bénéficiaire (reste à charge)", ...vide };
+    return { nom: NOM_BENEFICIAIRE_RESTE_A_CHARGE, ...vide };
   }
 
   // entreprise
@@ -105,7 +116,7 @@ export function resoudreDestinataireFacture(
   if (client == null || raisonSociale == null || raisonSociale.trim() === "") {
     // Aucune identité disponible : on le DIT. Retomber sur l'intitulé de la
     // prestation produirait une facture d'apparence complète et pourtant nulle.
-    return { nom: "À compléter", ...vide };
+    return { nom: NOM_ACHETEUR_A_COMPLETER, ...vide };
   }
 
   return {

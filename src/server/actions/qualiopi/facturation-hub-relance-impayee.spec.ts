@@ -27,6 +27,12 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
   logQualiopiActivity: vi.fn(),
 }));
 
+import {
+  NOM_ACHETEUR_A_COMPLETER,
+  NOM_BENEFICIAIRE_RESTE_A_CHARGE,
+} from "@/server/qualiopi/financements/destinataire-facture";
+import { NOM_OPCO_A_PRECISER } from "@/server/qualiopi/financements/opco-referentiel";
+
 import { envoyerRelanceAction } from "./facturation-hub";
 
 const RELANCE = "33333333-3333-4333-8333-333333333333";
@@ -96,6 +102,19 @@ describe("relance d'impayé — le débiteur est celui de la facture", () => {
 
   it("nom de facture vide : clé omise", async () => {
     expect(await charge({ destinataireNom: "  " })).not.toHaveProperty("nomSurFacture");
+  });
+});
+
+describe("relance d'impayé — nom provisoire ou absent", () => {
+  it.each([NOM_ACHETEUR_A_COMPLETER, NOM_BENEFICIAIRE_RESTE_A_CHARGE, NOM_OPCO_A_PRECISER])(
+    "nom de facture provisoire « %s » : clé omise",
+    async (destinataireNom) => {
+      expect(await charge({ destinataireNom })).not.toHaveProperty("nomSurFacture");
+    },
+  );
+
+  it("destinataire sans nom : clé omise", async () => {
+    expect(await charge({ destinataireNom: null })).not.toHaveProperty("nomSurFacture");
   });
 });
 
