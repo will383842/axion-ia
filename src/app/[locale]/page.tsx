@@ -34,7 +34,7 @@ import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
 import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
-import { CarteFrance } from "./_accueil/CarteFrance";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
@@ -622,7 +622,7 @@ export default async function Home({ params }: HomeProps) {
 
           <div
             id="france"
-            className={`${styles.panneauFrance} mt-16 grid items-center gap-10 lg:grid-cols-[1fr_480px] lg:gap-16`}
+            className={`${styles.panneauFrance} mt-16 grid grid-cols-[minmax(0,1fr)] gap-10`}
           >
             <div>
               <h2 className={H2}>{france.titre}</h2>
@@ -649,7 +649,8 @@ export default async function Home({ params }: HomeProps) {
                 ))}
               </ul>
             </div>
-            <CarteFrance ariaLabel={france.ariaCarte} />
+            {/* Charte : le panneau prend toute la largeur, sous le texte, jamais dans une colonne à côté. */}
+            <CarteFranceUnique usage="reference" sansListes />
           </div>
         </Container>
       </section>

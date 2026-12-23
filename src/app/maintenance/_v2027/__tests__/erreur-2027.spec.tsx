@@ -68,9 +68,9 @@ describe("404", () => {
     expect(html).toContain('name="q"');
   });
 
-  it("quatre chemins, un seul lien d'appel (avec depuis), tous résolus sur disque ou en redirection", () => {
+  it("quatre chemins, un seul lien d'appel (nu, H10), tous résolus sur disque ou en redirection", () => {
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
-    expect(hrefs.filter((h) => h.startsWith("/fr/appel"))).toEqual(["/fr/appel?depuis=erreur-404"]);
+    expect(hrefs.filter((h) => h.startsWith("/fr/appel"))).toEqual(["/fr/appel"]);
     expect(contenu.CHEMINS_404).toHaveLength(4);
     for (const h of hrefs) {
       const sansLocale = h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/";

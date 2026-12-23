@@ -3,7 +3,7 @@
  * propriété, et 600 par minute. UN compteur Redis par propriété et par jour du Pacifique
  * (`gsc:inspection:quota:<propriete>:<jour>`, un hash : un champ par usage). Répartition :
  * suivi 150, vérificateur 200, enrichis 100, diagnostic 150, rotation 1 000 (dont hors liste 300 quand
- * son interrupteur est allumé), manuel 200, réserve 200. La réserve n'est JAMAIS prise automatiquement.
+ * son interrupteur est allumé, et 50 pour l'échantillon par famille), manuel 200, réserve 200. La réserve n'est JAMAIS prise automatiquement.
  *
  * Bascule : l'ancienne clé `gsc:inspection:quota:<jour>` (sans propriété) est additionnée par le script
  * Lua à la nouvelle, pour le décompte par usage comme pour la somme ; seules les écritures vont à la nouvelle.
@@ -22,6 +22,8 @@ export const QUOTA_PAR_USAGE = {
   diagnostic: 150,
   rotation: 1000,
   hors_liste: 300,
+  /** P-dc-7 : échantillon stratifié par famille d'URL (≈ 350 par semaine). */
+  familles: 50,
   manuel: 200,
   reserve: 200,
 } as const;
@@ -40,13 +42,19 @@ export const PLAFOND_AUTOMATIQUE = PLAFOND_JOUR - QUOTA_PAR_USAGE.reserve;
  * (ses 300 sont prises sur la rotation, jamais sur un autre usage). Le plafond total reste vérifié dans
  * le script Lua sur la somme de TOUS les champs.
  */
-export function partRotation(horsListeActif: boolean): number {
-  return QUOTA_PAR_USAGE.rotation - (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0);
+export function partRotation(horsListeActif: boolean, famillesActif = false): number {
+  return (
+    QUOTA_PAR_USAGE.rotation -
+    (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0) -
+    (famillesActif ? QUOTA_PAR_USAGE.familles : 0)
+  );
 }
 
 export interface OptionsReservation {
   /** Interrupteur « hors liste » allumé : la rotation cède 300. */
   readonly horsListeActif?: boolean;
+  /** Échantillon par famille (P-dc-7) allumé : la rotation cède 50. */
+  readonly famillesActif?: boolean;
   /** Propriété Search Console ; défaut : le site. */
   readonly propriete?: string;
 }
@@ -113,7 +121,9 @@ export async function reserverInspections(
     cle,
     usage,
     demande,
-    usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage],
+    usage === "rotation"
+      ? partRotation(options.horsListeActif === true, options.famillesActif === true)
+      : QUOTA_PAR_USAGE[usage],
     PLAFOND_AUTOMATIQUE,
     ancienne,
   );
@@ -160,7 +170,9 @@ export async function consommationParUsage(
   const h = (await magasin.lire?.([cle, ancienne])) ?? {};
   return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
     const plafond =
-      usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage];
+      usage === "rotation"
+        ? partRotation(options.horsListeActif === true, options.famillesActif === true)
+        : QUOTA_PAR_USAGE[usage];
     const consomme = Math.max(0, Math.floor(h[usage] ?? 0));
     return { usage, plafond, consomme, reste: Math.max(0, plafond - consomme) };
   });

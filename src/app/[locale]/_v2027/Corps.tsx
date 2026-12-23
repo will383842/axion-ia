@@ -18,7 +18,7 @@ import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
-import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
+import { ACCROCHE_H1, BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
 import { jsonLdAccueil2027 } from "./jsonld-2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { SpriteAccueil } from "./visuels/Sprite";
@@ -174,7 +174,7 @@ export async function CorpsAccueil2027() {
                 </span>{" "}
                 <span className="gp">moins de charges.</span>
               </span>{" "}
-              <span className="hx-moyen">Mettez l’IA au travail chez vous.</span>
+              <span className="hx-moyen">{ACCROCHE_H1}</span>
             </h1>
             <div className="hx-act">
               <Link

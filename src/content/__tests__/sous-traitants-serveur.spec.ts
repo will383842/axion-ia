@@ -176,6 +176,8 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   // comme depuis le worker. Lu en `process.env` brut, et resté invisible ici
   // jusqu'au 2026-09-20 faute d'être déclaré dans `src/env.ts`.
   CLOUDFLARE_API_TOKEN: { tiers: "Cloudflare" },
+  // Lecture seule des statistiques de trafic (relevé horaire, P-obs-6). Même tiers, déjà déclaré.
+  CLOUDFLARE_ANALYTICS_TOKEN: { tiers: "Cloudflare" },
   CLOUDFLARE_ZONE_ID: {
     exempt:
       "Identifiant de la zone visée, côté Axion-IA. Le tiers est déclaré par le jeton ci-dessus.",

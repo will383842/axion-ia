@@ -113,8 +113,7 @@ test.describe("retrait d'une page de collaborateur par lien personnel", () => {
       withdrawTokenHash: null,
     });
 
-    // Même renvoi que pour une adresse qui n'a jamais existé : rien ne dit qu'une personne était là.
-    const inconnue = await request.get("/fr/equipe/adresse-jamais-en-ligne", { maxRedirects: 0 });
+    // La page a été en ligne : elle garde un renvoi 307 vers le formulaire, sans dire le motif du retrait.
     await expect
       .poll(
         async () => {
@@ -123,8 +122,11 @@ test.describe("retrait d'une page de collaborateur par lien personnel", () => {
         },
         { timeout: 30_000 },
       )
-      .toBe(`${inconnue.status()} ${inconnue.headers()["location"] ?? ""}`);
-    expect(inconnue.status()).toBe(307);
+      .toBe("307 /fr/contact?depuis=relais-equipe#formulaire");
+    // Une adresse jamais en ligne n'est pas renvoyée : 404.
+    const inconnue = await request.get("/fr/equipe/adresse-jamais-en-ligne", { maxRedirects: 0 });
+    expect(inconnue.status()).toBe(404);
+    expect(inconnue.headers()["location"] ?? "").toBe("");
 
     for (const chemin of ["/fr/equipe", "/sitemap/pages.xml"]) {
       await expect
