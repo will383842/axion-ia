@@ -323,3 +323,34 @@
   stroke: var(--color-mocha);
   stroke-width: 5;
 }
+
+/* Champs partagés, sur les pages 2027 seulement : libellés à 16 px, cases de 24 px, lien brique (jamais le bleu du site
+   d'avant), étoiles non choisies en contour (contraste de 3:1 au moins, et la forme change en plus de la couleur). */
+.p27 .avj-form .text-sm {
+  font-size: 1rem;
+}
+.p27 .avj-form .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .avj-form label:has(> input[type="checkbox"]) {
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.p27 .avj-form input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+.p27 .avj-form input[name="rating"] ~ label > span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-fg-muted);
+}
+.p27 .avj-form input[name="rating"]:checked ~ label > span:first-child,
+.p27 .avj-form input[name="rating"] ~ label:hover > span:first-child,
+.p27 .avj-form input[name="rating"] ~ label:hover ~ label > span:first-child {
+  color: var(--color-terracotta);
+  -webkit-text-stroke-color: var(--color-terracotta);
+}
