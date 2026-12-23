@@ -141,7 +141,7 @@ export const HUB_PAGE_BLANCHE: ReadonlyArray<{
 export const HUB_ETAPES = [
   { titre: "Vous décrivez votre site", texte: "En visio ou par téléphone." },
   { titre: "On cadre le projet avec vous", texte: "Périmètre, briques et devis écrit." },
-  { titre: "On construit, vous testez", texte: "Étape par étape, sur vos vrais cas." },
+  { titre: "On construit, vous testez", texte: "Étape par étape, sur vos propres cas." },
   { titre: "Votre assistant est en ligne", texte: "Relais humain réglé, ajustements ensuite." },
 ] as const;
 
@@ -186,7 +186,7 @@ export function faqHub(): ReadonlyArray<QuestionSw> {
     },
     {
       q: "Comment évite-t-il d’inventer une réponse ?",
-      r: "Un chatbot IA s’appuie sur vos contenus et indique, en général, la page d’où vient sa réponse. Quand la question sort de votre sujet ou qu’il n’a pas l’information, il le dit et transmet la demande à une personne. Vous relisez et ajustez ses réponses avant la mise en ligne, sur vos vrais cas.",
+      r: "Un chatbot IA s’appuie sur vos contenus et indique, en général, la page d’où vient sa réponse. Quand la question sort de votre sujet ou qu’il n’a pas l’information, il le dit et transmet la demande à une personne. Vous relisez et ajustez ses réponses avant la mise en ligne, sur vos propres cas.",
     },
     {
       q: "Où passent les données de mes visiteurs ?",
@@ -341,7 +341,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
       {
         titre: "On l’ajoute proprement",
-        texte: "Un module léger, sans conflit, testé sur vos vrais cas.",
+        texte: "Un module léger, sans conflit, testé sur vos propres cas.",
       },
       { titre: "On met en ligne", texte: "Relais humain réglé, puis ajustements." },
     ],
@@ -682,7 +682,7 @@ export const PAGES: Readonly<Record<SitesWebSlug, PageSiteWeb>> = {
       },
       {
         q: "Qui s’occupe de l’ajout ?",
-        r: "Notre équipe, avec la vôtre : vous décrivez votre boutique, nous préparons et ajoutons l’assistant, puis vous le testez sur vos vrais cas avant la mise en ligne.",
+        r: "Notre équipe, avec la vôtre : vous décrivez votre boutique, nous préparons et ajoutons l’assistant, puis vous le testez sur vos propres cas avant la mise en ligne.",
         lien: { texte: "vous décrivez votre boutique", href: "/fr/appel" },
       },
     ],

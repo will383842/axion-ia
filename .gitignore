@@ -39,6 +39,12 @@ package-lock.json
 !.claude/skills/
 !.claude/skills/**
 
+# …et les rôles de l'équipe SEO/GEO (P-autonomie-4) : un rôle neuf ignoré n'existerait
+# que sur la machine de son auteur, et la CI le chercherait en vain.
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/seo-*.md
+
 # next.js
 /.next/
 /out/

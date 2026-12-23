@@ -236,7 +236,7 @@ const FLASH_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
     titleFr: "Diagnostic sur site",
     titleEn: "On-site diagnosis",
     descriptionFr:
-      "1 journée complète 9 h-17 h dans vos locaux : observation terrain, démos IA sur vos vrais cas avec votre équipe, cartographie de toute l'activité.",
+      "1 journée complète 9 h-17 h dans vos locaux : observation terrain, démos IA sur vos propres cas avec votre équipe, cartographie de toute l'activité.",
     descriptionEn:
       "1 full day 9 a.m.-5 p.m. on your premises: field observation, AI demos on your real cases with your team, mapping of the whole activity.",
   },
@@ -255,7 +255,7 @@ const FLASH_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Pourquoi l'audit se fait-il sur place ?",
     qEn: "Why is the audit done on site?",
-    aFr: "Une journée complète dans vos locaux permet de capter ce qui ne s'écrit pas : frictions d'équipe, outils en place, processus oraux. On voit l'IA opérer sur vos vrais cas, avec vos équipes — c'est ce qui rend le plan réellement actionnable.",
+    aFr: "Une journée complète dans vos locaux permet de capter ce qui ne s'écrit pas : frictions d'équipe, outils en place, processus oraux. On voit l'IA opérer sur vos propres cas, avec vos équipes — c'est ce qui rend le plan réellement actionnable.",
     aEn: "A full day on your premises captures what isn't written down: team friction, existing tools, oral processes. We see AI operate on your real cases, with your teams — that's what makes the plan truly actionable.",
   },
   {
@@ -288,7 +288,7 @@ const FLASH_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_FLASH_ONSITE, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_FLASH_ONSITE, "en", { compact: true }),
     bodyFr:
-      "1 journée complète dans vos locaux (9 h-17 h). Vous voyez l'IA opérer sur vos vrais cas avec votre équipe. Rapport écrit de 8 à 15 pages, prompts testés et quick-wins classés. Réservation directe sur le calendrier.",
+      "1 journée complète dans vos locaux (9 h-17 h). Vous voyez l'IA opérer sur vos propres cas avec votre équipe. Rapport écrit de 8 à 15 pages, prompts testés et quick-wins classés. Réservation directe sur le calendrier.",
     bodyEn:
       "1 full day on your premises (9 a.m.-5 p.m.). You see AI operate on your real cases with your team. Written 8 to 15 page report, tested prompts and ranked quick-wins. Direct booking on the calendar.",
     ctaType: "calendar",
@@ -596,7 +596,7 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "8-15 page report: mapping, costed tools, tested prompts, 3-5 ranked quick-wins",
     },
-    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos vrais cas, et vous recevez un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
+    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos propres cas, et vous recevez un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
     promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start.`,
     chipsFr: ["Rapport écrit de 8 à 15 pages", "Prompts testés remis", "Confidentialité totale"],
     chipsEn: ["8-15 page written report", "Tested prompts handed over", "Total confidentiality"],

@@ -170,7 +170,7 @@ export const IA_POUR_LA_BANQUE_ASSURANCE: EnrichissementFormation = [
           },
           {
             situation:
-              "Un stagiaire sort une pièce réelle de sa sacoche « pour vérifier un vrai cas ».",
+              "Un stagiaire sort une pièce réelle de sa sacoche « pour vérifier l'un de ses propres cas ».",
             parade:
               "L'arrêter immédiatement, sans négocier, et rappeler la règle en une phrase : « aucune pièce réelle aujourd'hui — décrivez le cas à l'oral, on le qualifie sur la grille, la pièce reste dans la sacoche ».",
           },
@@ -449,7 +449,7 @@ export const IA_POUR_LA_BANQUE_ASSURANCE: EnrichissementFormation = [
       dureeMin: 50,
       notes: {
         script:
-          "Faites choisir le cas dans les cinq premières minutes — sinistre ou historique — et annoncez les jalons à voix haute : synthèse à mi-temps, courrier ensuite. Passez dans les rangs avec UNE question en boucle : « cette franchise, ce délai, cette garantie — où est-ce écrit dans le document ? ». Ne rédigez à la place de personne. Les trames et prompts sont dans le support : ne les dictez pas. Rappelez une fois, au démarrage : uniquement les dossiers du kit — celui qui veut traiter un vrai dossier le fera lundi, dans son régime validé, avec la même trame.",
+          "Faites choisir le cas dans les cinq premières minutes — sinistre ou historique — et annoncez les jalons à voix haute : synthèse à mi-temps, courrier ensuite. Passez dans les rangs avec UNE question en boucle : « cette franchise, ce délai, cette garantie — où est-ce écrit dans le document ? ». Ne rédigez à la place de personne. Les trames et prompts sont dans le support : ne les dictez pas. Rappelez une fois, au démarrage : uniquement les dossiers du kit — celui qui veut traiter l'un de ses propres dossiers le fera lundi, dans son régime validé, avec la même trame.",
         faq: [
           {
             question: "Ma synthèse propose de refuser le sinistre, j'envoie ?",

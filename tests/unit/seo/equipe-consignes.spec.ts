@@ -2,12 +2,14 @@
 /**
  * Lot 13 du plan « équipe SEO/GEO » : les consignes de l'équipe.
  *
- * - les onze rôles (G11 : fusions, R11 prospects, R12 auditeur) existent et déclarent chacun leur `model:` ;
+ * - les douze rôles (G11 : fusions, R11 prospects, R12 auditeur, R13 extracteur) existent et déclarent chacun leur `model:` ;
+ * - P-autonomie-4 : les lecteurs de contenu non fiable (R6, R11, R12, R13) n'ont ni Bash, ni Edit, ni Write ;
  * - le chef (R0) et le relecteur (R8) sont Opus ;
  * - aucun rôle Haiku n'a d'outil qui écrit du code ;
  * - aucune consigne ne contient le nom de la ville du siège ;
  * - les exigences du dirigeant sont écrites noir sur blanc dans CONSIGNE.md et GARDE-FOUS.md.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -29,7 +31,12 @@ const ROLES: Record<string, "opus" | "sonnet" | "haiku"> = {
   "seo-greffier-vigie": "haiku",
   "seo-prospects": "sonnet",
   "seo-auditeur": "opus",
+  "seo-extracteur": "haiku",
 };
+
+/** P-autonomie-4 : rôles qui lisent du contenu de tiers. Ni Bash, ni écriture. */
+const LECTEURS_NON_FIABLES = ["seo-geo", "seo-prospects", "seo-auditeur", "seo-extracteur"];
+const OUTILS_INTERDITS_AUX_LECTEURS = ["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit"];
 
 /** Rôles supprimés par la fusion G11 : leur nom ne doit plus apparaître dans docs/ ni .github/. */
 const ROLES_SUPPRIMES = [
@@ -73,7 +80,7 @@ const fichiersAgentsSeo = () =>
 const toutesLesConsignes = () => [...fichiersAgentsSeo(), CONSIGNE, GARDE_FOUS];
 
 describe("équipe SEO/GEO : définitions des rôles", () => {
-  it("les onze rôles existent, et rien de plus", () => {
+  it("les douze rôles existent, et rien de plus", () => {
     const presents = fichiersAgentsSeo()
       .map((f) => f.replace(".claude/agents/", "").replace(/\.md$/, ""))
       .sort();
@@ -146,9 +153,57 @@ describe("équipe SEO/GEO : aucune consigne ne promet un champ qui n'existe pas 
     expect(c).toMatch(/Coût par semaine[^\n]*à venir avec L6\/L7/);
   });
   it("« aucun fichier écrit par Bash » est présenté comme une consigne, pas comme une garde", () => {
-    for (const r of ["seo-auditeur", "seo-greffier-vigie"]) {
+    for (const r of ["seo-greffier-vigie"]) {
       expect(lire(`.claude/agents/${r}.md`)).toMatch(/consigne, pas une garde technique/);
     }
+  });
+});
+
+describe("équipe SEO/GEO : contenu non fiable (P-autonomie-4)", () => {
+  const outilsDe = (nom: string) =>
+    (enTete(lire(`.claude/agents/${nom}.md`)).tools ?? "").split(",").map((o) => o.trim());
+
+  for (const nom of LECTEURS_NON_FIABLES) {
+    it(`${nom} n'a ni Bash, ni Edit, ni Write`, () => {
+      const outils = outilsDe(nom);
+      for (const interdit of OUTILS_INTERDITS_AUX_LECTEURS) {
+        expect(outils, `${nom} ne doit pas avoir ${interdit}`).not.toContain(interdit);
+      }
+    });
+  }
+
+  it("l'extracteur n'a que Read, et interdit explicitement Bash, Edit, Write et Agent", () => {
+    const champs = enTete(lire(".claude/agents/seo-extracteur.md"));
+    expect(outilsDe("seo-extracteur")).toEqual(["Read"]);
+    const interdits = (champs.disallowedTools ?? "").split(",").map((o) => o.trim());
+    for (const o of ["Bash", "Edit", "Write", "Agent", "WebFetch"]) expect(interdits).toContain(o);
+    expect(lire(".claude/agents/seo-extracteur.md")).toContain("extraction-non-fiable/v1");
+  });
+
+  it("chaque rôle seo-*.md est suivi par git (aucun n'est avalé par .gitignore)", () => {
+    // Le rôle R13 a d'abord été livré ignoré par `.claude/*` : présent sur la machine de son auteur,
+    // absent du dépôt. Les noms de ROLES doivent donc passer la règle d'ignorance du dépôt.
+    for (const nom of Object.keys(ROLES)) {
+      const r = spawnSync("git", ["check-ignore", "-q", "--no-index", `.claude/agents/${nom}.md`], {
+        cwd: racine,
+      });
+      expect(r.status, `${nom}.md est ignoré par .gitignore`).toBe(1);
+    }
+  });
+
+  it("GARDE-FOUS.md garde la section « Contenu non fiable »", () => {
+    const t = lire(GARDE_FOUS);
+    expect(t).toMatch(/## 4 bis\. Contenu non fiable/);
+    expect(t).toMatch(/injection/);
+    expect(t).toMatch(/jamais une instruction/);
+    expect(t).toContain("seo-extracteur");
+    expect(t).toContain("contenu-non-fiable.ts");
+  });
+
+  it("le chef fait passer le contenu de tiers par l'extracteur et le validateur", () => {
+    const t = lire(".claude/agents/seo-chef.md");
+    expect(t).toContain("seo-extracteur");
+    expect(t).toContain("scripts/seo-equipe/valider-extraction.ts");
   });
 });
 
@@ -178,6 +233,9 @@ describe("équipe SEO/GEO : consignes communes", () => {
       expect(t).toMatch(/compte B/);
       expect(t).toMatch(/3e compte/);
       expect(t).toMatch(/credit balance/);
+      // Un plafond de dépense arrête, il ne fait jamais passer à un compte qui peut être payé.
+      expect(t).toMatch(/\*\*plafond de dépense\*\*[^\n]*\*\*arrêt\*\*[^\n]*jamais de bascule/i);
+      expect(t).not.toMatch(/limite de dépense atteinte/);
       expect(t).toMatch(/Telegram/);
       expect(t).toContain("toutes les clés API sont vides");
       expect(t).toMatch(/`echoue`/);

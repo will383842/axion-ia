@@ -26,11 +26,24 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
-import { imageEstUnLogo } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
-import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import {
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  licenceAffichee,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
+import {
+  CREDIT_ORGANISATION,
+  resolveCreditHolder,
+  resolveCreditLine,
+} from "@/server/image-bank/services/image-seo.service";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
-import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
+import { ajouterXmpWebp } from "@/server/image-bank/xmp-webp";
+import {
+  DEFAULT_CREDIT_TEXT,
+  DEFAULT_LICENSE_TYPE,
+  DEFAULT_LICENSE_URL,
+} from "@/server/image-bank/constants";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
@@ -40,10 +53,38 @@ const RATE_LIMIT_KEY_PREFIX = "image-bank:download:ip:";
 const ALLOWED_VARIANTS = ["sm", "md", "lg", "xl", "original"] as const;
 type VariantKey = (typeof ALLOWED_VARIANTS)[number];
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
-) {
+/**
+ * Les anciennes images CC BY portent « Axion IA SAS » en ligne de crédit : le fichier remis (JPG ou
+ * WebP) dit « Axion-IA.com », comme la page. Le fichier d'origine n'est pas touché ; le titulaire (`dc:rights`)
+ * et le crédit d'un tiers sont gardés.
+ */
+function avecLigneDeCredit(xmp: string): string {
+  return xmp.replace(
+    /(<photoshop:Credit>)([^<]*)(<\/photoshop:Credit>)/g,
+    (_tout, avant: string, credit: string, apres: string) =>
+      `${avant}${resolveCreditHolder(credit) === CREDIT_ORGANISATION ? DEFAULT_CREDIT_TEXT : credit}${apres}`,
+  );
+}
+
+type Contexte = { params: Promise<{ locale: "fr" | "en"; slug: string }> };
+
+/** Code court d'une erreur Prisma. Pas le message : il peut reprendre l'empreinte d'IP (le journal "error" de Prisma, lui, peut encore l'écrire). */
+function codeErreur(err: unknown): string {
+  const e = err as { code?: string; errorCode?: string; meta?: { code?: string } } | null;
+  return e?.meta?.code ?? e?.code ?? e?.errorCode ?? "inconnu";
+}
+
+export async function GET(request: NextRequest, contexte: Contexte) {
+  return repondre(request, contexte, true);
+}
+
+/** Mêmes statut et en-têtes que GET, sans corps ; rien n'est téléchargé, donc rien n'est compté. */
+export async function HEAD(request: NextRequest, contexte: Contexte) {
+  const reponse = await repondre(request, contexte, false);
+  return new NextResponse(null, { status: reponse.status, headers: reponse.headers });
+}
+
+async function repondre(request: NextRequest, { params }: Contexte, compter: boolean) {
   const { locale, slug } = await params;
   const url = new URL(request.url);
   const variantParam = url.searchParams.get("variant") ?? "lg";
@@ -129,85 +170,146 @@ export async function GET(
     }
   }
 
+  // Licence qui fait foi : un logo ou une photo du fondateur est réservé même si la base dit CC BY.
+  const licence = licenceAffichee({
+    slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
+
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
   let outputBuffer: Buffer = buffer;
   if (image.watermarkEnabled && withWatermark && format !== "jpeg" && format !== "jpg") {
-    outputBuffer = await imageWatermarkService.apply(buffer, {
-      position: "bottom-right",
-      opacity: 0.65,
-      // Logo : le filigrane ne doit pas annoncer une licence libre.
-      ...(imageEstUnLogo({ slug, module: image.module }) || estSousDroitsReserves(image)
-        ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
-        : {}),
-    });
+    // Un fichier que Sharp ne lit pas est servi tel quel.
+    outputBuffer = await imageWatermarkService
+      .apply(buffer, {
+        position: "bottom-right",
+        opacity: 0.65,
+        // Logo ou image réservée : le filigrane ne doit pas annoncer une licence libre.
+        ...(reservee
+          ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
+          : {}),
+      })
+      .catch(() => buffer);
+  }
+
+  const jpegDemande = format === "jpeg" || format === "jpg";
+
+  // XMP du fichier d'origine (le filigrane l'efface). `null` : fichier illisible.
+  const lu = await (async () => {
+    try {
+      const sharp = (await import("sharp")).default;
+      const meta = await sharp(buffer).metadata();
+      return { xmp: meta.xmp?.toString("utf8"), format: meta.format };
+    } catch {
+      return null;
+    }
+  })();
+  const source = lu?.xmp;
+
+  // Pas de JPG d'un fichier illisible : la conversion lèverait une erreur 500.
+  if (!lu && jpegDemande) {
+    return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
+  }
+  // Repli : le fichier part tel quel, sans XMP réécrit.
+  let repli = false;
+  const sansMention = () => {
+    repli = true;
+    if (reservee)
+      console.warn("[telecharger] image réservée remise sans mention de droits", image.id);
+  };
+
+  // Image réservée : le fichier remis porte toujours sa mention de droits (XMP), jamais CC BY. Le
+  // XMP du fichier source est repris, sauf s'il annonce une licence libre (dépôt par la console) ou
+  // d'autres conditions que la fiche (usage de presse absent d'un logo, ou resté sur un portrait).
+  let xmpDroits: string | null = null;
+  if (reservee) {
+    const titulaire = resolveCreditHolder(image.copyrightHolder);
+    const libelle = libelleDroitsReserves(licence, "fr");
+    xmpDroits =
+      source &&
+      !/creativecommons|CC[ -]BY/i.test(source) &&
+      source.includes(libelle) &&
+      /usage de presse/i.test(source) === /usage de presse/i.test(libelle)
+        ? source
+        : xmpBanque({
+            creditText: resolveCreditLine(image.copyrightHolder),
+            createur: titulaire,
+            titulaire,
+            copyrightNotice: mentionDroitsReserves(
+              titulaire,
+              (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear(),
+              "fr",
+              licence,
+            ),
+            droitsReserves: true,
+            conditions: libelle,
+            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+          });
+  }
+
+  // Crédit écrit dans le fichier remis, le même en JPG et en WebP. Image réservée (logo compris) :
+  // `xmpDroits` fait foi, jamais la licence lue en base ni celle du fichier. Sinon : le XMP du
+  // fichier, crédit « Axion-IA.com », ou à défaut un XMP CC BY 4.0.
+  let xmp = xmpDroits;
+  if (!xmp) {
+    const titulaire = resolveCreditHolder(image.copyrightHolder);
+    const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+    const licenceLibre = (licence ?? DEFAULT_LICENSE_TYPE)
+      .toUpperCase()
+      .replace("CC-BY-4.0", "CC BY 4.0");
+    xmp = source
+      ? avecLigneDeCredit(source)
+      : xmpBanque({
+          creditText: resolveCreditLine(image.copyrightHolder),
+          createur: titulaire,
+          titulaire,
+          copyrightNotice: copyrightNoticeBanque(titulaire, date.getFullYear(), licenceLibre),
+          licenseUrl: DEFAULT_LICENSE_URL,
+          ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+        });
   }
 
   // ── Conversion JPEG on-the-fly si demandée ────────────────────────────────────
   let contentType = "image/webp";
   let fileExtension = "webp";
 
-  if (format === "jpeg" || format === "jpg") {
+  if (jpegDemande) {
     const sharp = (await import("sharp")).default;
-    let jpeg = sharp(buffer).jpeg({ quality: 92 });
-    // Le JPG garde ses métadonnées de crédit (XMP), droits réservés ou CC BY : sans cela, la
-    // conversion les efface et le fichier circule sans mention ni licence.
-    {
-      const reserve = estSousDroitsReserves(image);
-      const xmpSource = (await sharp(buffer).metadata()).xmp;
-      const titulaire = resolveCreditHolder(image.copyrightHolder);
-      const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-      const licence = (image.licenseType ?? DEFAULT_LICENSE_TYPE)
-        .toUpperCase()
-        .replace("CC-BY-4.0", "CC BY 4.0");
-      const xmp = xmpSource
-        ? xmpSource.toString("utf8")
-        : xmpBanque({
-            creditText: titulaire,
-            copyrightNotice: reserve
-              ? mentionDroitsReserves(titulaire, date.getFullYear(), "fr")
-              : copyrightNoticeBanque(titulaire, date.getFullYear(), licence),
-            ...(reserve ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
-            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
-          });
-      jpeg = jpeg.withXmp(xmp);
-    }
-    outputBuffer = await jpeg.toBuffer();
+    // Le JPG n'a pas de transparence : sans fond posé, le tour d'un logo détouré sortirait noir.
+    // La conversion efface les métadonnées : le crédit est réécrit.
+    outputBuffer = await sharp(buffer)
+      .flatten({ background: "white" })
+      .jpeg({ quality: 92 })
+      .withXmp(xmp)
+      .toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
+  } else if (lu) {
+    try {
+      // Original JPEG ou PNG servi sans filigrane : ré-encodé, sinon il sortirait sans crédit et
+      // sous un type faux (la réponse annonce du WebP).
+      if (lu.format !== "webp" && outputBuffer === buffer) {
+        const sharp = (await import("sharp")).default;
+        outputBuffer = await sharp(buffer).rotate().webp({ quality: 92 }).toBuffer();
+      }
+      outputBuffer = ajouterXmpWebp(outputBuffer, xmp); // conteneur seul : pixels inchangés
+    } catch {
+      // Conteneur illisible : fichier servi tel quel.
+      sansMention();
+    }
+  } else {
+    sansMention();
   }
 
-  // ── Tracking download (non-blocking) ─────────────────────────────────────────
-  void prisma.imageDownloadLog
-    .create({
-      data: {
-        imageId: image.id,
-        variant,
-        ipHash,
-        userAgent: reqHeaders.get("user-agent")?.slice(0, 255) ?? "",
-        downloadedAt: new Date(),
-      },
-    })
-    .catch((err) => console.error("[telecharger] track failed:", err));
+  // Jamais un fichier à l'ancienne licence pour une image réservée, même en repli.
+  if (repli && reservee && /creativecommons|CC[ -]BY/i.test(outputBuffer.toString("latin1"))) {
+    return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
+  }
 
-  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
-  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
-  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
-  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
-  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
-  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
-  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
-  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
-  //
-  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
-  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
-  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
-  // la ligne éditoriale cesse d'être polluée.
-  //
-  // Non bloquant comme avant (`void` + `catch`) : un compteur perdu ne doit
-  // jamais faire échouer un téléchargement.
-  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}`.catch(
-    () => undefined,
-  );
+  if (compter) suivreTelechargement(image.id, variant, ipHash, reqHeaders.get("user-agent"));
 
   const t = image.translations[0];
   const nomFichier = filet ? slug : (t?.slug ?? image.id);
@@ -225,10 +327,44 @@ export async function GET(
   });
 }
 
-export async function HEAD(
-  request: NextRequest,
-  context: { params: Promise<{ locale: "fr" | "en"; slug: string }> },
+/** Journal et compteur, non bloquants : un échec ne fait jamais échouer un téléchargement. */
+function suivreTelechargement(
+  imageId: string,
+  variant: VariantKey,
+  ipHash: string,
+  userAgent: string | null,
 ) {
-  const response = await GET(request, context);
-  return new NextResponse(null, { status: response.status, headers: response.headers });
+  void prisma.imageDownloadLog
+    .create({
+      data: {
+        imageId,
+        variant,
+        ipHash,
+        userAgent: userAgent?.slice(0, 255) ?? "",
+        downloadedAt: new Date(),
+      },
+    })
+    .catch((err: unknown) =>
+      console.error("[telecharger] téléchargement non journalisé", codeErreur(err)),
+    );
+
+  // 🔴 GEO-036 (audit GEO/AEO 2026-08-14) — ÉCRITURE BRUTE, et ce n'est pas une
+  // coquetterie : `prisma.imageAsset.update()` déclenche le `@updatedAt` du
+  // modèle, et `sitemaps/images-fr.xml` lit précisément `updatedAt` pour son
+  // `<lastmod>`. Chaque téléchargement — donc chaque passage de robot sur les
+  // 576 URLs `/telecharger` exposées par les pages galerie — réécrivait la date
+  // de dernière modification de l'image. Résultat mesuré par l'audit : 7 lignes
+  // bumpées en 8 h 20 de nuit, sans publication, sans seed, sans activité
+  // humaine. Le signal de fraîcheur envoyé à Google devenait du bruit de crawl.
+  //
+  // Un `UPDATE` SQL direct ne touche QUE le compteur : `@updatedAt` est appliqué
+  // par le client Prisma, pas par la base. Le compteur reste vivant (il est
+  // affiché dans la console d'administration, `image-bank/_v2/OverviewV2.tsx`) et
+  // la ligne éditoriale cesse d'être polluée.
+  //
+  // `::uuid` obligatoire : le paramètre part en texte et `id` est un UUID (sinon `uuid = text`,
+  // et le compteur ne bouge jamais).
+  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${imageId}::uuid`.catch(
+    (err: unknown) => console.warn("[telecharger] compteur non incrémenté", codeErreur(err)),
+  );
 }

@@ -37,9 +37,15 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     }
   });
 
+  it("/cas-concrets ne déclare aucune image : aucune ligne dans le plan", async () => {
+    const xml = await GET().text();
+    expect(xml).not.toContain("/fr/cas-concrets</loc>");
+  });
+
   describe("/cas-concrets suit la clé de refonte", () => {
     afterEach(() => {
       vi.doUnmock("@/lib/cas-concrets/cle");
+      vi.doUnmock("@/lib/seo/page-images");
       vi.resetModules();
     });
     it.each([
@@ -48,6 +54,18 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     ])("clé %s", async (_n, allume, attendu) => {
       vi.resetModules();
       vi.doMock("@/lib/cas-concrets/cle", () => ({ casConcretsAllumes: () => allume }));
+      // IMAGES-119 : l'entrée réelle ne déclare plus d'image. Une image factice garde le contrôle
+      // de la clé (sans elle, le plan saute la page quelle que soit la clé).
+      vi.doMock("@/lib/seo/page-images", async (importOriginal) => {
+        const reel = await importOriginal<typeof import("@/lib/seo/page-images")>();
+        const image = reel.PAGE_IMAGES_MANIFEST.flatMap((p) => p.images)[0]!;
+        return {
+          ...reel,
+          PAGE_IMAGES_MANIFEST: reel.PAGE_IMAGES_MANIFEST.map((p) =>
+            p.path === "/cas-concrets" ? { ...p, images: [image] } : p,
+          ),
+        };
+      });
       const { GET: servir } = await import("@/app/sitemap-images-services.xml/route");
       const xml = await servir().text();
       expect(xml.split("/fr/cas-concrets</loc>")).toHaveLength(attendu + 1);
