@@ -42,6 +42,23 @@ export async function lireDepensesUsd(
 }
 
 /**
+ * P-mesure-10 : total d'une période [depuis, avant[. `null` si le registre n'a AUCUNE ligne sur la
+ * période : « pas mesuré » n'est pas « zéro dépense ».
+ */
+export async function lireDepensesEntreUsd(
+  db: LecteurDepenses,
+  depuis: Date,
+  avant: Date,
+): Promise<number | null> {
+  const r = await db.costLedger.aggregate({
+    _sum: { costUsd: true },
+    _count: { _all: true },
+    where: { timestamp: { gte: depuis, lt: avant } },
+  });
+  return r._count._all > 0 ? Number(r._sum.costUsd ?? 0) : null;
+}
+
+/**
  * Dollars dépensés depuis un instant, sur les seules lignes dont `jobId` est un job de
  * `content_gen_jobs` (le générateur de contenus : visio, Qualiopi, équipe textes et photo, qui
  * écrivent aussi dans le registre, ne comptent pas). Sert le plafond de dépense par jour du

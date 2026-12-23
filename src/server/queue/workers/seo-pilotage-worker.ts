@@ -129,6 +129,9 @@ export const TACHES_SEO_PILOTAGE = [
   "plans-du-site",
   // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
   "entite",
+  // P-mesure-10 : rapport mensuel d'une page, À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`.
+  "rapport-mensuel",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -661,6 +664,20 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] alertes (${mode}) : ${b.detectees} détectée(s), ${b.envoyees} envoyée(s)`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "rapport-mensuel") {
+      // Interrupteur propre `SEO_RAPPORT_MENSUEL_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheRapportMensuel, rapportMensuelActif } =
+        await import("@/server/seo-pilotage/rapport-mensuel");
+      if (!rapportMensuelActif()) return { issue: "saute", motif: "rapport_mensuel_eteint" };
+      const { sendEmail } = await import("@/lib/email/client");
+      const b = await tacheRapportMensuel({ prisma, envoyer: sendEmail });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] rapport-mensuel sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] rapport-mensuel (${mode}) : envoyé`);
       return { issue: "fait", tache };
     }
     if (tache === "coherence-plan") {

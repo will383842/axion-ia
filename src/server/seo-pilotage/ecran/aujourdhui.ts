@@ -279,6 +279,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "le 1er de chaque mois",
     quotidienne: false,
   },
+  {
+    cle: "rapport-mensuel",
+    libelle: "Rapport d'une page envoyé par e-mail chaque mois",
+    cadence: "à partir du 1er lundi du mois",
+    quotidienne: false,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
