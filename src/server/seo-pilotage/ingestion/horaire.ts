@@ -15,6 +15,7 @@ import {
   type GscSearchAnalyticsParams,
 } from "@/server/content-gen/seo/gsc-client";
 import { ajouterJours } from "./dates";
+import { cleParPropriete, estProprieteActuelle, resoudreSiteUrl } from "../adaptateur/propriete";
 
 export const CLE_HORAIRE = "gsc:horaire";
 export const POINTS_HORAIRES_MAX = 72;
@@ -34,6 +35,8 @@ export interface ValeurHoraire {
 }
 
 export interface DepsHoraire {
+  /** P-gsc-12 : autre propriété (défaut : la propriété actuelle). */
+  readonly propriete?: string;
   readonly prisma: Pick<PrismaClient, "contentGenConfig">;
   readonly recherche?: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
   readonly maintenant?: () => Date;
@@ -55,7 +58,18 @@ export async function tacheHoraire(deps: DepsHoraire): Promise<IssueHoraire> {
   if ((deps.env ?? process.env)["GSC_HORAIRE_ENABLED"] !== "true") {
     return { issue: "saute", motif: "eteinte" };
   }
-  const recherche = deps.recherche ?? gscSearchAnalytics;
+  const env = deps.env ?? process.env;
+  const { propriete } = deps;
+  const actuelle = estProprieteActuelle(propriete, env);
+  if (!actuelle && resoudreSiteUrl(propriete, env) === null) {
+    return { issue: "saute", motif: "propriete_non_autorisee" };
+  }
+  const lire = deps.recherche ?? gscSearchAnalytics;
+  // Propriété actuelle : appel strictement identique (un seul argument).
+  const recherche: typeof lire = actuelle
+    ? lire
+    : (p, d) => lire(p, { ...d, ...(propriete ? { propriete } : {}) });
+  const cle = cleParPropriete(CLE_HORAIRE, propriete, env);
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const fin = jourPacifique(maintenant);
   const r = await recherche({
@@ -89,10 +103,10 @@ export async function tacheHoraire(deps: DepsHoraire): Promise<IssueHoraire> {
   const valeur: ValeurHoraire = { calculeLe: maintenant.toISOString(), points };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
-    where: { key: CLE_HORAIRE },
+    where: { key: cle },
     update: { value: json },
     create: {
-      key: CLE_HORAIRE,
+      key: cle,
       value: json,
       description: "Affichages et clics Google heure par heure (3 derniers jours)",
     },

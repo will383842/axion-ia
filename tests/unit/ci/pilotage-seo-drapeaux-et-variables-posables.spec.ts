@@ -66,6 +66,7 @@ const DRAPEAUX_LES_DEUX = [
   "GSC_APPARENCES_ARCHIVE_ENABLED",
   "JSONLD_VALIDATEUR_ENABLED",
   "SEO_IMAGES_VIDEOS_ENABLED",
+  "SEO_GSC_MULTIPROPRIETE_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).

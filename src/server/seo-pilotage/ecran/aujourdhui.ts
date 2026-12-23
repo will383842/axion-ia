@@ -291,6 +291,24 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque lundi",
     quotidienne: false,
   },
+  {
+    cle: "offres-google",
+    libelle: "Retraits des offres expirées auprès de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-google",
+    libelle: "Incidents signalés par la recherche Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-docs-google",
+    libelle: "Nouveautés de la documentation Google à relire",
+    cadence: "chaque mois",
+    quotidienne: false,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */

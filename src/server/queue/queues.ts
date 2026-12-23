@@ -26,6 +26,7 @@ import {
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
+  PATTERN_SEO_OFFRES_GOOGLE,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_JSONLD_VALIDATEUR,
   PATTERN_SEO_PLANS_DU_SITE,
@@ -41,6 +42,8 @@ import {
   PATTERN_SEO_ECHANTILLON_FAMILLES,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
+  PATTERN_SEO_VEILLE_GOOGLE,
+  PATTERN_SEO_VEILLE_DOCS_GOOGLE,
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
@@ -2226,6 +2229,16 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
       // R18 : à la FIN (un ancien worker ignore le nom). Éteinte par `SOURCES_TRAFIC_ENABLED`.
       { tache: "sources-trafic", pattern: PATTERN_SEO_SOURCES_TRAFIC, tz: FUSEAU_SEO_PILOTAGE },
+      // Retraits d'offres expirées vers Google : à la FIN (un ancien worker ignore le nom). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
+      { tache: "offres-google", pattern: PATTERN_SEO_OFFRES_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
+      // G2-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
+      { tache: "veille-google", pattern: PATTERN_SEO_VEILLE_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
+      // G2-2 : mensuelle, à la FIN. Même interrupteur que G2-1.
+      {
+        tache: "veille-docs-google",
+        pattern: PATTERN_SEO_VEILLE_DOCS_GOOGLE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

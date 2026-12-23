@@ -42,9 +42,9 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
     );
     const liste = w.slice(w.indexOf("TACHES_SEO_PILOTAGE = ["), w.indexOf("] as const"));
     const noms = [...liste.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]).filter((n) => n !== "entite");
-    expect(noms.slice(-34, -31)).toEqual(["opportunites", "propositions", "mesure-effets"]);
+    expect(noms.slice(-37, -34)).toEqual(["opportunites", "propositions", "mesure-effets"]);
     // Lots 9, 23, 16, 15, 21, 24, 25, 26, 30, 31, 22, 29 puis les alertes : à la fin (un ancien worker les ignore).
-    expect(noms.slice(-31)).toEqual([
+    expect(noms.slice(-34)).toEqual([
       "citabilite",
       "meta-statiques",
       "exploration",
@@ -76,6 +76,9 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "enrichis-serie",
       "plans-du-site",
       "sources-trafic",
+      "offres-google",
+      "veille-google",
+      "veille-docs-google",
     ]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",

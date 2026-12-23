@@ -60,6 +60,10 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "enrichis-serie": 24 * H,
   "plans-du-site": 24 * H,
   "sources-trafic": 7 * 24 * H,
+  "offres-google": 24 * H,
+  "veille-google": 24 * H,
+  // Mensuelle (le 1er) : 31 jours au plus entre deux passages.
+  "veille-docs-google": 31 * 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */
