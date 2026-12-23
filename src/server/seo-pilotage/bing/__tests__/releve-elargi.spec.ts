@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { alertesBing } from "../alertes";
+import { alertesBing, lireAlertesBing } from "../alertes";
 import { tacheBingElargi, type LecturesBingElargies } from "../releve-elargi";
 
 const MAINTENANT = new Date("2026-12-23T08:00:00Z");
@@ -106,5 +106,23 @@ describe("alertesBing", () => {
       "bing-reglages-2026-12",
     ]);
     expect(alertesBing({ ...vide, quotaRestant: 30, plafond: 100 })).toEqual([]);
+  });
+});
+
+describe("lireAlertesBing", () => {
+  const lire = (mois: string) =>
+    lireAlertesBing(
+      {
+        seoMotifJour: { findMany: async () => [] },
+        contentGenConfig: {
+          findUnique: async () => ({ value: { mois, changements: ["GetBlockedUrls"] } }),
+        },
+      } as never,
+      MAINTENANT,
+      { BING_RELEVE_ELARGI_ENABLED: "true" },
+    );
+  it("un relevé mensuel ancien n'alerte plus", async () => {
+    expect((await lire("2026-12")).map((a) => a.cle)).toEqual(["bing-reglages-2026-12"]);
+    expect(await lire("2026-09")).toEqual([]);
   });
 });

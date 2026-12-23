@@ -66,7 +66,11 @@ export async function lireAlertesBing(
       cleRefusee: dernier("cle_refusee"),
       quotaRestant: dernier("quota_soumission_jour"),
       plafond: plafondDeclare(env),
-      mensuel: mensuel && Array.isArray(mensuel.changements) ? mensuel : null,
+      // Seul le relevé du mois en cours alerte : un instantané figé ne revient pas sans fin.
+      mensuel:
+        mensuel?.mois === maintenant.toISOString().slice(0, 7) && Array.isArray(mensuel.changements)
+          ? mensuel
+          : null,
     });
   } catch {
     return [];
