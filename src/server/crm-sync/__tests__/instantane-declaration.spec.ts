@@ -15,7 +15,7 @@ const PRESENTATION = "11111111-2222-4333-8444-555555555555";
 const APPORTEUR = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const EMIS_LE = new Date("2026-12-23T12:00:00.000Z");
 const EFFACE = "[erased-rgpd-art17]";
-// Numéros inventés, clé de contrôle juste.
+// Numéros d'exemple, clé de contrôle juste.
 const SIREN = "732829320";
 const SIRET = "73282932000074";
 
@@ -79,6 +79,21 @@ describe("corps d'une déclaration", () => {
     expect(corps.entreprise.denomination).toBe("d".repeat(200));
     expect(corps.entreprise.address).toBe("a".repeat(300));
     expect(corps.contact.fonction).toBe("f".repeat(100));
+  });
+
+  it("coupe le nom à 100, entier ou séparé, et le prénom aussi", () => {
+    const entier = contenu({
+      personneNom: "n".repeat(150),
+      personnePrenom: null,
+      personneNomFamille: null,
+    });
+    expect(entier.corps.contact.nom).toBe("n".repeat(100));
+    const separes = contenu({
+      personnePrenom: "p".repeat(101),
+      personneNomFamille: "n".repeat(101),
+    });
+    expect(separes.corps.contact.prenom).toBe("p".repeat(100));
+    expect(separes.corps.contact.nom).toBe("n".repeat(100));
   });
 
   it.each([
@@ -176,6 +191,27 @@ describe("anomalies : rien à envoyer", () => {
       motif: "illisible",
       champ,
     });
+  });
+
+  it.each(["enc:v1:abc", "enc:v2:abc"])("valeur restée chiffrée (%s)", (valeur) => {
+    for (const champ of ["personneNom", "personneEmail", "personneTelephone"] as const)
+      expect(anomalie({ [champ]: valeur })).toEqual({ motif: "illisible", champ });
+  });
+
+  it.each([
+    "sans-arobase.invalid",
+    "deux..points@exemple.invalid",
+    ".debut@exemple.invalid",
+    "fin.@exemple.invalid",
+    "personne@exemple",
+    `${"a".repeat(240)}@exemple.invalid`,
+  ])("e-mail que le CRM refuserait (%s)", (personneEmail) => {
+    expect(anomalie({ personneEmail })).toEqual({ motif: "invalide", champ: "personneEmail" });
+  });
+
+  it("e-mail courant accepté, avec point, plus et sous-domaine", () => {
+    const personneEmail = "prenom.nom+essai@sous.exemple.invalid";
+    expect(contenu({ personneEmail }).corps.contact.email).toBe(personneEmail);
   });
 
   it.each([

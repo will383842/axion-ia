@@ -81,6 +81,12 @@ const CHAMPS = [
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Valeur restée chiffrée : l'appelant a oublié de la déchiffrer. */
+const CHIFFRE = /enc:v\d+:/;
+
+/** Plus stricte que la saisie du site : ni point en bord, ni deux points de suite. */
+const EMAIL = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
+
 const GRAPHEMES = new Intl.Segmenter("fr", { granularity: "grapheme" });
 
 /** Au plus `max` unités UTF-16, sans couper un caractère composé. */
@@ -107,7 +113,8 @@ export function instantaneDeclaration(
   for (const champ of CHAMPS) {
     const valeur = e[champ] ?? "";
     if (valeur.includes(MARQUE_EFFACEMENT)) return refus("effacee", champ);
-    if (valeur.includes(PII_DECRYPT_PLACEHOLDER)) return refus("illisible", champ);
+    if (valeur.includes(PII_DECRYPT_PLACEHOLDER) || CHIFFRE.test(valeur))
+      return refus("illisible", champ);
   }
 
   if (!UUID.test(e.presentationId)) return refus("invalide", "presentationId");
@@ -120,13 +127,15 @@ export function instantaneDeclaration(
   const denomination = couper(net(e.denomination), 200);
   if (!denomination) return refus("vide", "denomination");
 
-  const prenomSepare = net(e.personnePrenom);
-  const nomSepare = net(e.personneNomFamille);
+  // 100 au plus côté CRM, 200 admis à la saisie : un nom trop long serait refusé chaque jour.
+  const prenomSepare = couper(net(e.personnePrenom), 100);
+  const nomSepare = couper(net(e.personneNomFamille), 100);
   const separes = prenomSepare !== "" && nomSepare !== "";
-  const nom = separes ? nomSepare : net(e.personneNom);
+  const nom = separes ? nomSepare : couper(net(e.personneNom), 100);
   if (!nom) return refus("vide", "personneNom");
   const email = net(e.personneEmail);
   if (!email) return refus("vide", "personneEmail");
+  if (email.length > 254 || !EMAIL.test(email)) return refus("invalide", "personneEmail");
 
   const adresse = couper(net(e.adresse), 300);
   const telephone = net(e.personneTelephone);
