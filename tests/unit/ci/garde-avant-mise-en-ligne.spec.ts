@@ -452,3 +452,16 @@ describe("typecheck · concurrence calquée sur celle du build", () => {
     expect(t?.[1]).toMatch(/^typecheck-/);
   });
 });
+
+describe("runbook R10 · le retour arrière n'est pas écrasé par le passage suivant", () => {
+  it("désactiver le workflow, puis le réactiver après le revert sur main", () => {
+    const r10 = readFileSync(
+      join(process.cwd(), "docs/runbooks/R10-coolify-deploy-fail.md"),
+      "utf8",
+    );
+    const retour = r10.slice(r10.indexOf("## Rollback"), r10.indexOf("## Escalation"));
+    expect(retour).toMatch(
+      /gh workflow disable deploy-coolify\.yml[\s\S]*revert[\s\S]*gh workflow enable deploy-coolify\.yml/,
+    );
+  });
+});

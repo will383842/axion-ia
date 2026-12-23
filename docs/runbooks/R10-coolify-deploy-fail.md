@@ -122,6 +122,7 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 - Sinon manuel API (§4 ci-dessus).
 - Ou remettre un ancien commit par le workflow, depuis une étiquette posée dessus : `gh workflow run deploy-coolify.yml --ref <étiquette> -f forcer=true`. L'étiquette doit porter un `deploy-coolify.yml` qui connaît `forcer`. Le schéma ne recule pas, le worker est reconstruit depuis la tête de `main`, et le prochain passage automatique remet `main` en ligne.
 - Pour rollback durable : revert commit sur main + push.
+- Pour que le passage automatique ne remette pas `main` en ligne avant le revert : une fois le retour arrière lancé, `gh workflow disable deploy-coolify.yml`, puis, le revert fusionné sur `main`, `gh workflow enable deploy-coolify.yml`. La désactivation n'arrête pas un run déjà lancé ou en file : vérifier avec `gh run list --workflow=deploy-coolify.yml` et annuler les autres. La fusion du revert, faite workflow désactivé, ne déclenche rien : lancer `gh workflow run deploy-coolify.yml --ref main`.
 
 ## Escalation
 
