@@ -435,4 +435,18 @@ describe("horloge : site ou Cloudflare non rafraîchi après une ouverture", () 
     await w.jusqua(paris(8, 10), paris(8, 10));
     expect(w.m.posts.slice(0, 2)).toEqual(["reconcilier", "purger"]);
   });
+
+  it("404 d'une page ouverte et purge ratée : la purge est redemandée au passage suivant", async () => {
+    const w = monde();
+    w.m.casse.add("/fr/cas-concrets/a");
+    w.m.muettes.add("purger");
+    await w.jusqua(paris(5, 30), paris(5, 30));
+    expect(w.m.posts).toEqual(["reconcilier", "purger"]);
+    w.m.muettes.clear();
+    await w.jusqua(paris(5, 40), paris(5, 40));
+    expect(w.m.posts).toEqual(["reconcilier", "purger", "reconcilier", "purger"]);
+    // Purge réussie : elle n'est plus redemandée, même si la page reste en défaut.
+    await w.jusqua(paris(6, 0), paris(5, 50));
+    expect(w.m.posts).toHaveLength(4);
+  });
 });

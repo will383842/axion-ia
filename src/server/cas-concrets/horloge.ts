@@ -348,6 +348,7 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
     // Premier 404 sur une page ouverte : faire relire le site, puis refaire le contrôle.
     if (!r.annule && pagesOuvertesEn404(r).some((u) => !etat.compteurs[u])) {
       if (await rafraichir()) r = await controler();
+      else etat = { ...etat, aRafraichir: true };
     }
     // Deux versions depuis plusieurs passages : une purge de mise en ligne a sans doute échoué, on la refait une fois.
     if (r.annule && etat.annules + 1 === PASSAGES_AVANT_ALERTE - 1 && (await demander("purger")))
