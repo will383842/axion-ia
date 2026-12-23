@@ -21,6 +21,7 @@ import {
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_ENRICHIS_SERIE,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
@@ -2164,6 +2165,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // N13 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+      { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

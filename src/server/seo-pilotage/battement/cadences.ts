@@ -53,6 +53,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "etalonnage-marque": 7 * 24 * H,
   "motifs-jour": 24 * H,
   "propositions-motifs": 7 * 24 * H,
+  "enrichis-serie": 24 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";

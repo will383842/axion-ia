@@ -87,3 +87,5 @@ export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 /** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
+/** Série quotidienne des résultats enrichis (N13) : tous les jours à 08 h 52 à Paris, après les deux inspections de 07 h ; jamais sur la minute 0. Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`. */
+export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
