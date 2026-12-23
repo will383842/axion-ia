@@ -21,6 +21,7 @@ import {
 import { ajouterJours, enJour } from "../ingestion/dates";
 import { lireRequetesParPage, type LecteurRequetesGoogle } from "../lecture-unique/requetes-google";
 import { estRequeteMarque, partMarqueOfficielle, type PartMarqueOfficielle } from "./intention";
+import { cleParPropriete, estProprieteActuelle, resoudreSiteUrl } from "../adaptateur/propriete";
 
 export const CLE_ETALONNAGE_MARQUE = "gsc:marque:etalonnage";
 export const JOURS_ETALONNAGE = 28;
@@ -51,6 +52,8 @@ export type ValeurEtalonnage =
     };
 
 export interface DepsEtalonnage {
+  /** P-gsc-12 : autre propriété (défaut : la propriété actuelle). */
+  readonly propriete?: string;
   readonly prisma: Pick<PrismaClient, "contentGenConfig"> & LecteurRequetesGoogle;
   readonly recherche?: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
   readonly maintenant?: () => Date;
@@ -100,7 +103,18 @@ export async function tacheEtalonnageMarque(deps: DepsEtalonnage): Promise<Issue
   if ((deps.env ?? process.env)["GSC_MARQUE_OFFICIELLE_ENABLED"] !== "true") {
     return { issue: "saute", motif: "eteinte" };
   }
-  const recherche = deps.recherche ?? gscSearchAnalytics;
+  const env = deps.env ?? process.env;
+  const { propriete } = deps;
+  const actuelle = estProprieteActuelle(propriete, env);
+  if (!actuelle && resoudreSiteUrl(propriete, env) === null) {
+    return { issue: "saute", motif: "propriete_non_autorisee" };
+  }
+  const lire = deps.recherche ?? gscSearchAnalytics;
+  // Propriété actuelle : appel strictement identique (un seul argument).
+  const recherche: typeof lire = actuelle
+    ? lire
+    : (p, d) => lire(p, { ...d, ...(propriete ? { propriete } : {}) });
+  const cle = cleParPropriete(CLE_ETALONNAGE_MARQUE, propriete, env);
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const fin = ajouterJours(enJour(maintenant), -RETARD_JOURS);
   const debut = ajouterJours(fin, -(JOURS_ETALONNAGE - 1));
@@ -138,7 +152,10 @@ export async function tacheEtalonnageMarque(deps: DepsEtalonnage): Promise<Issue
       fin,
     };
   } else {
-    const heuristique = await partsHeuristique(deps.prisma, () => maintenant);
+    // La table des requêtes est celle de la propriété actuelle : indisponible pour une autre.
+    const heuristique = actuelle
+      ? await partsHeuristique(deps.prisma, () => maintenant)
+      : { impressions: null, clics: null };
     valeur = {
       etat: "ok",
       calculeLe,
@@ -151,10 +168,10 @@ export async function tacheEtalonnageMarque(deps: DepsEtalonnage): Promise<Issue
   }
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
-    where: { key: CLE_ETALONNAGE_MARQUE },
+    where: { key: cle },
     update: { value: json },
     create: {
-      key: CLE_ETALONNAGE_MARQUE,
+      key: cle,
       value: json,
       description: "Part marque officielle (Search Console) et écart avec l'heuristique, 28 jours",
     },

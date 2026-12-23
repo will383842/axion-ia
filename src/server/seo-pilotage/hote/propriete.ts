@@ -4,6 +4,8 @@
  * Jamais de jeton ni d'identifiant dans le résultat ni dans les journaux.
  */
 
+import { resoudreSiteUrl } from "../adaptateur/propriete";
+
 const API_SITES = "https://www.googleapis.com/webmasters/v3/sites";
 const URL_JETON = "https://oauth2.googleapis.com/token";
 
@@ -15,6 +17,8 @@ export type EtatPropriete =
 export interface DepsPropriete {
   readonly fetchImpl?: typeof fetch;
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /** P-gsc-12 : autre propriété (défaut : `GSC_PROPERTY_URL`). */
+  readonly propriete?: string;
 }
 
 const DROITS_SUFFISANTS = new Set(["siteOwner", "siteFullUser", "siteRestrictedUser"]);
@@ -22,7 +26,7 @@ const DROITS_SUFFISANTS = new Set(["siteOwner", "siteFullUser", "siteRestrictedU
 export async function lirePropriete(deps: DepsPropriete = {}): Promise<EtatPropriete> {
   const env = deps.env ?? process.env;
   const f = deps.fetchImpl ?? fetch;
-  const site = env["GSC_PROPERTY_URL"];
+  const site = resoudreSiteUrl(deps.propriete, env);
   const id = env["GSC_OAUTH_CLIENT_ID"];
   const secret = env["GSC_OAUTH_CLIENT_SECRET"];
   const refresh = env["GSC_OAUTH_REFRESH_TOKEN"];

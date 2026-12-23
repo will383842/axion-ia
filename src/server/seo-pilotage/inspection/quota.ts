@@ -98,9 +98,17 @@ export interface MagasinQuota {
   lire?(cles: readonly string[]): Promise<Record<string, number>>;
 }
 
-function clesDuJour(maintenant: Date, propriete?: string): { cle: string; ancienne: string } {
+function clesDuJour(
+  maintenant: Date,
+  propriete?: string,
+): { cle: string; ancienne: string | undefined } {
   const jour = jourPacifique(maintenant);
-  return { cle: cleQuota(jour, propriete), ancienne: cleQuotaAncienne(jour) };
+  // L'ancienne clé sans propriété appartient au site : une autre propriété ne l'additionne pas.
+  const duSite = propriete === undefined || propriete === PROPRIETE_PAR_DEFAUT;
+  return {
+    cle: cleQuota(jour, propriete),
+    ancienne: duSite ? cleQuotaAncienne(jour) : undefined,
+  };
 }
 
 export async function reserverInspections(
@@ -167,7 +175,7 @@ export async function consommationParUsage(
   options: OptionsReservation = {},
 ): Promise<ConsommationUsage[]> {
   const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
-  const h = (await magasin.lire?.([cle, ancienne])) ?? {};
+  const h = (await magasin.lire?.(ancienne ? [cle, ancienne] : [cle])) ?? {};
   return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
     const plafond =
       usage === "rotation"
