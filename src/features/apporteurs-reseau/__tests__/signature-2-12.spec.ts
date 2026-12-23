@@ -130,7 +130,7 @@ beforeEach(() => {
 });
 
 describe("signature du contrat 2.12", () => {
-  it("texte, version et empreinte archivés en 2.12, vérification bonne", async () => {
+  it("texte, version et empreinte archivés en 2.12", async () => {
     const r = await signerContrat(entree(empreinte(texte212())));
     expect(r).toEqual({ ok: true, sha256: empreinte(texte212()) });
     const s = ecrite();
@@ -138,7 +138,7 @@ describe("signature du contrat 2.12", () => {
     expect(s.texte).toBe(texte212());
     expect(s.texte).not.toContain("{{");
     expect(s.texteSha256).toBe(empreinte(texte212()));
-    // La vérification de la contresignature : texte archivé, ou reconstruit depuis les valeurs.
+    // L'empreinte archivée est bien celle du texte archivé (la contresignature elle-même n'est pas jouée ici).
     expect(empreinte(s.texte!)).toBe(s.texteSha256);
     const pdf = h.rendreContratPdf.mock.calls[0]![0] as { version?: string; texte: string };
     expect(pdf.version).toBe("2.12");

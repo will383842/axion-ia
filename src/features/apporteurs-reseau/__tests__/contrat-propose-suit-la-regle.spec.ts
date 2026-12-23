@@ -7,10 +7,21 @@
 import { describe, expect, it } from "vitest";
 
 import { ANCIENNE_REGLE } from "@/content/__tests__/ancienne-regle-remboursement";
-import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import {
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  SEUIL_REMBOURSEMENT_EUR,
+} from "@/content/journee-ia-commun";
 
 import { CONTRAT_V2_11_MARKDOWN } from "../contrat-v2-11";
 import { choisirVersionASigner } from "../version-a-signer";
+
+const DELAIS_EN_VIGUEUR: readonly number[] = [
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+];
 
 const norme = (t: string): string => t.replace(/\s+/g, " ");
 
@@ -28,6 +39,10 @@ function ecarts(gabarit: string): string[] {
       fautes.push(`montant : « ${m[0]} »`);
     }
   }
+  for (const m of ligne.matchAll(/(\d+)\s?(?:\([^)]*\)\s?)?jours?/g)) {
+    if (!DELAIS_EN_VIGUEUR.includes(Number(m[1]))) fautes.push(`délai : « ${m[0]} »`);
+  }
+  if (/jours?\s+ouvr/i.test(ligne)) fautes.push("délai en jours ouvrés ou ouvrables");
   return fautes;
 }
 
@@ -47,5 +62,19 @@ describe("le contrat proposé suit la règle de remboursement", () => {
 
   it("contre-preuve : un autre montant dans la Garantie est signalé", () => {
     expect(ecarts("**Garantie.** art. 47.10, sous 9 000 € HT.")).toEqual(["montant : « 9 000 € »"]);
+  });
+
+  it.each([
+    ["60 jours", ["délai : « 60 jours »"]],
+    ["45 (quarante-cinq) jours", ["délai : « 45 (quarante-cinq) jours »"]],
+    ["10 jours ouvrés", ["délai : « 10 jours »", "délai en jours ouvrés ou ouvrables"]],
+    ["30 jours ouvrables", ["délai en jours ouvrés ou ouvrables"]],
+  ])("contre-preuve : « %s » dans la Garantie est signalé", (delai, attendu) => {
+    expect(ecarts(`**Garantie.** art. 47.10, sous ${delai}.`)).toEqual(attendu);
+  });
+
+  it("les délais en vigueur ne sont pas signalés", () => {
+    const delais = DELAIS_EN_VIGUEUR.map((n) => `${n} jours`).join(", ");
+    expect(ecarts(`**Garantie.** art. 47.10, sous ${delais}.`)).toEqual([]);
   });
 });
