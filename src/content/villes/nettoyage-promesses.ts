@@ -146,6 +146,8 @@ const REFORMULATIONS: ReadonlyArray<Regle> = [
     "ROI à mesurer après l'implémentation",
   ],
   [/\bROI mesurable dès les premières semaines(?![\p{L}])/gu, "ROI à mesurer avec vous"],
+  // « ROI chiffré » se lit comme un résultat promis : le retour est une estimation.
+  [/(?<![\p{L}])(ROI (?:\p{L}+ (?:et )?)?)chiffré(s?)(?![\p{L}])/gu, "$1estimé$2"],
   [
     /\bsont notre terrain(?: B2B)?(?![\p{L}])/gu,
     "accueillent des entreprises que nous pouvons accompagner",
