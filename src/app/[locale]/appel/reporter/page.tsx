@@ -314,7 +314,6 @@ export default async function ReporterPage({ params, searchParams }: Props) {
             days={dispo.days}
             isFr={locale === "fr"}
             height={620}
-            dureeMinutes={dispo.dureeMinutes}
             lienDuCreneau={(iso) =>
               `/${locale}/appel/reporter?t=${encodeURIComponent(jeton)}&debut=${encodeURIComponent(iso)}`
             }
@@ -352,7 +351,6 @@ export default async function ReporterPage({ params, searchParams }: Props) {
             days={dispo.days}
             isFr={locale === "fr"}
             height={620}
-            dureeMinutes={dispo.dureeMinutes}
             // 🔑 La destination est décidée ICI, par l'appelant. Le sélecteur
             // n'a pas à connaître le report.
             lienDuCreneau={(iso) =>

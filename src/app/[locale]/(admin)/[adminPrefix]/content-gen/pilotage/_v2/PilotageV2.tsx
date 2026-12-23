@@ -73,6 +73,7 @@ import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMo
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
+import { ControleImages } from "./ControleImages";
 import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
@@ -570,6 +571,8 @@ interface Props {
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
   readonly apparences?: VueApparences | null | undefined;
+  /** Onglet « Google » : contrôle des images ; `undefined` = bloc éteint. */
+  readonly controleImages?: Parameters<typeof ControleImages>[0] | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
@@ -664,6 +667,7 @@ export function PilotageV2({
   prospectsObjectifs,
   calendrier = null,
   apparences,
+  controleImages,
   requeteProspect = null,
   marqueLibelle,
   opportunitesValeur,
@@ -803,6 +807,11 @@ export function PilotageV2({
           {apparences !== undefined ? (
             <Section id="sec-enrichis" titre="Résultats enrichis">
               <ResultatsEnrichis donnees={apparences} />
+            </Section>
+          ) : null}
+          {controleImages ? (
+            <Section id="sec-images" titre="Contrôle des images">
+              <ControleImages {...controleImages} />
             </Section>
           ) : null}
           <Section id="sec-pages" titre="Pages du site">

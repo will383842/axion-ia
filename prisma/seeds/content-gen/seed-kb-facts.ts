@@ -30,6 +30,8 @@ import {
   type ViolationFiche,
 } from "../../../src/lib/knowledge/banned-words";
 
+import { fusionnerThemeKb } from "./fusion-kb-theme";
+
 /** Préfixe de la raison écrite dans `briefMarkdown` d'une fiche bloquée par le seed. */
 export const MARQUEUR_DOCTRINE = "[doctrine] ";
 
@@ -472,6 +474,14 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
   if (bloquees > 0 || retirees > 0) {
     console.log(
       `[seed-kb-facts] ${bloquees} fiche(s) en brouillon (doctrine), ${retirees} fiche(s) retirée(s) laissée(s) telles quelles.`,
+    );
+  }
+
+  // P-dc-3 : regroupement d'un thème, éteint sans `KB_FACT_FUSION_THEMES`.
+  const fusion = await fusionnerThemeKb(prisma);
+  if (fusion.fusionnees > 0) {
+    console.log(
+      `[seed-kb-facts] thème ${fusion.theme} : ${fusion.fusionnees} fiche(s) regroupée(s), redirigée(s) et archivée(s).`,
     );
   }
 

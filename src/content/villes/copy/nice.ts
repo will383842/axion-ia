@@ -730,7 +730,7 @@ export const NICE_COPY: VilleCopy = {
           {
             step: "Positioning interview",
             detail:
-              "A 45-minute framing discussion (remote or on-site) to map your exact profile: sector, current AI level, priority objectives (productivity gains, decision-making, delegation, communication), desired pace and working language.",
+              "A framing discussion (remote or on-site) to map your exact profile: sector, current AI level, priority objectives (productivity gains, decision-making, delegation, communication), desired pace and working language.",
           },
           {
             step: "Personalised learning plan",
