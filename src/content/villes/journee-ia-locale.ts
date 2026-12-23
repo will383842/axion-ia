@@ -465,11 +465,20 @@ export function depuisRegion(slug: string, emplacement: "haut" | "bas"): string 
 }
 
 /**
- * URL Wikidata de la commune, résolue depuis son article Wikipédia FR
- * (`Special:GoToLinkedPage`). Aucun identifiant Q n'est stocké dans les données : on
- * n'en invente pas. Émise DANS le nœud `City` (jamais sur l'entreprise).
+ * Identifiants Wikidata (slug de ville → `Q…`). Une entrée n'est admise qu'après
+ * vérification sur Wikidata : code INSEE (P374) égal à celui de la ville et nature
+ * « commune française ». Aucun identifiant n'est déduit de mémoire ; une ville absente
+ * n'émet pas de `sameAs` (omission, jamais invention).
+ * R23 : table VIDE pour l'instant, aucune vérification n'a pu être faite (wikidata.org
+ * inaccessible depuis les sessions de travail).
  */
-export function wikidataVilleUrl(nomFr: string): string {
-  const titre = encodeURIComponent(nomFr.replace(/ /g, "_"));
-  return `https://www.wikidata.org/wiki/Special:GoToLinkedPage?site=frwiki&page=${titre}`;
+export const WIKIDATA_VILLES: Readonly<Record<string, string>> = {};
+
+/**
+ * URL d'entité Wikidata de la commune (`https://www.wikidata.org/entity/Q…`), ou `null`
+ * si l'identifiant n'est pas vérifié. Émise DANS le nœud `City` (jamais sur l'entreprise).
+ */
+export function wikidataVilleUrl(slug: string): string | null {
+  const q = Object.hasOwn(WIKIDATA_VILLES, slug) ? WIKIDATA_VILLES[slug] : undefined;
+  return q && /^Q[1-9]\d*$/.test(q) ? `https://www.wikidata.org/entity/${q}` : null;
 }
