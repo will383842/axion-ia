@@ -387,6 +387,9 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `SEO_DOSSIER_BING_IA_ENABLED`           | `false`. Le dossier de passage ne porte plus le dépôt « AI Performance » ; le dépôt reste en base.                                                                                                    |
 | `SEO_ARTICLES_VILLE_ENABLED`            | `false`. Le bloc disparaît de la console ; lecture seule, rien à défaire.                                                                                                                             |
 | `SEO_ENRICHIS_ARCHIVE_ENABLED`          | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
+| `SEO_GSC_IA_GENERATIVE_ENABLED`         | `false` sur le worker. La tâche saute au passage suivant ; le dernier relevé reste dans les réglages, sans effet sur le site.                                                                         |
+| `SEO_RAPPORT_MENSUEL_ENABLED`           | `false` sur le worker. Plus aucun envoi ; les e-mails déjà partis ne se rappellent pas.                                                                                                               |
+| `BING_MEDECIN_ENABLED`                  | `false` sur le worker. Plus aucune demande à Bing ; les demandes déjà envoyées ne se rappellent pas.                                                                                                  |
 
 ### Interrupteurs neufs, pas encore posables par le workflow
 
