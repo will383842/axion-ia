@@ -10,7 +10,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import { Picto } from "../../_v2027/pictos";
-import { AIDE, ALERTES, ETAPES, H1, KICK, PHRASE } from "./contenu-2027";
+import { AIDE, ALERTES, COURRIEL, ETAPES, H1, KICK, PHRASE } from "./contenu-2027";
 
 export function PorteFormateur2027({ erreur }: { erreur?: string | undefined }) {
   const alerte = erreur === "session" || erreur === "lien_invalide" ? ALERTES[erreur] : null;
@@ -36,7 +36,9 @@ export function PorteFormateur2027({ erreur }: { erreur?: string | undefined }) 
             <div className="fp-form">
               <FormateurLoginForm />
             </div>
-            <p className="fp-aide">{AIDE}</p>
+            <p className="fp-aide">
+              {AIDE} <a href={`mailto:${COURRIEL}`}>{COURRIEL}</a>
+            </p>
           </div>
           <div className="fp-trajet" aria-label="Comment se passe la connexion">
             <ol>
