@@ -212,6 +212,9 @@ on:
           - "SEO_AMELIORATIONS_ENABLED"
           - "SEO_CONTROLES_CI"
           - "SEO_JOURNAL_DEPLOIEMENTS_ENABLED"
+          # P-mesure-9 : valeur commerciale par page d'arrivée (rendez-vous tenus, devis, Journées IA signées, en
+          # comptes), onglet Prospects. Lue par le SITE seulement. ÉTEINT par défaut ; allumage décidé par Will.
+          - "PROSPECTS_VALEUR_ENABLED"
           # Pilotage SEO, lus par le SITE et par le WORKER : cible « les-deux ». true | false. ÉTEINT par défaut.
           - "GSC_APPARENCES_ARCHIVE_ENABLED"
           - "JSONLD_VALIDATEUR_ENABLED"
@@ -419,6 +422,9 @@ jobs:
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_CONTROLES_CI" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "PROSPECTS_VALEUR_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_JOURNAL_DEPLOIEMENTS_ENABLED" ] && [ "$CIBLE" != "site" ]; then
