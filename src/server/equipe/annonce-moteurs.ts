@@ -5,6 +5,7 @@
  * `@/lib/indexnow` n'est chargé qu'au moment d'envoyer. La trace est l'événement `mise_en_ligne_signalee` de la
  * fiche (aucune donnée personnelle) : la mise en ligne depuis la console écrit le même.
  */
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
@@ -29,6 +30,12 @@ export interface DepsAnnonce {
 const ACTION_SIGNALEE = "mise_en_ligne_signalee";
 /** Attente maximale du résultat, comme à la mise en ligne depuis la console. */
 const ATTENTE_STATUT_MS = 8_000;
+/** Au rattrapage, personne n'attend : le lot entier a le temps de répondre. */
+const ATTENTE_RATTRAPAGE_MS = 90_000;
+/** Mêmes noms que `page-provisoire.ts` (non importé ici : c'est lui qui charge ce module). */
+const ACTION_REAFFICHEE = "provisoire.reaffichee";
+const ACTION_REVALIDATION_A_FAIRE = "provisoire.revalidation_a_faire";
+const ACTION_REVALIDATION_FAITE = "provisoire.revalidation_faite";
 const PAGES_PAR_PASSAGE = 100;
 const REFUS_MAX = 3;
 
@@ -52,6 +59,7 @@ function urlsDe(pages: ReadonlyArray<PageAAnnoncer>): string[] {
 async function envoyer(
   urls: string[],
   deps: DepsAnnonce,
+  attenteMs: number,
 ): Promise<{ moteurs: boolean; indexnow: StatutMoteur; bing: StatutMoteur }> {
   let signaler: NonNullable<DepsAnnonce["signaler"]>;
   try {
@@ -67,7 +75,7 @@ async function envoyer(
     const rapport = await Promise.race([
       signaler(host, process.env["INDEXNOW_KEY"], urls, "equipe"),
       new Promise<null>((r) => {
-        minuteur = setTimeout(() => r(null), ATTENTE_STATUT_MS);
+        minuteur = setTimeout(() => r(null), attenteMs);
       }),
     ]);
     if (!rapport) return inconnu;
@@ -89,15 +97,20 @@ async function envoyer(
   }
 }
 
-/** Un seul envoi pour toutes les pages, puis un événement par fiche. Interrupteur éteint : rien. Ne lève jamais. */
+/**
+ * Un seul envoi pour toutes les pages, puis un événement par fiche. Interrupteur éteint : rien. Aucun moteur sollicité
+ * (clés absentes, module non chargé) : aucune trace. Ne lève jamais.
+ */
 export async function annoncerPages(
   pages: ReadonlyArray<PageAAnnoncer>,
   deps: DepsAnnonce = {},
+  attenteMs: number = ATTENTE_STATUT_MS,
 ): Promise<{ annoncees: number }> {
   try {
     if (pages.length === 0 || !(await (deps.interrupteur ?? interrupteurAllume)()))
       return { annoncees: 0 };
-    const statut = await envoyer(urlsDe(pages), deps);
+    const statut = await envoyer(urlsDe(pages), deps, attenteMs);
+    if (statut.indexnow === "non_tente" && statut.bing === "non_tente") return { annoncees: 0 };
     for (const p of pages) {
       try {
         await prisma.teamMemberEvent.create({
@@ -129,6 +142,40 @@ const SELECTION_ZONE = {
   afficherVille: true,
 } as const;
 
+/**
+ * Journal des pages génériques : celles dont le cache public reste à expirer (écartées), et le dernier retour en ligne
+ * de chacune (une annonce antérieure ne compte plus).
+ */
+async function journalGeneriques(
+  memberIds: string[],
+): Promise<{ aRevalider: Set<string>; reaffichees: Map<string, Date> }> {
+  const evenements = await prisma.teamMemberEvent.findMany({
+    where: {
+      memberId: { in: memberIds },
+      action: {
+        in: [ACTION_REAFFICHEE, ACTION_REVALIDATION_A_FAIRE, ACTION_REVALIDATION_FAITE],
+      },
+    },
+    select: { memberId: true, createdAt: true, action: true },
+  });
+  const dernier = (action: string): Map<string, Date> => {
+    const m = new Map<string, Date>();
+    for (const e of evenements) {
+      if (e.action !== action || !e.memberId) continue;
+      const d = m.get(e.memberId);
+      if (!d || e.createdAt > d) m.set(e.memberId, e.createdAt);
+    }
+    return m;
+  };
+  const faites = dernier(ACTION_REVALIDATION_FAITE);
+  const aRevalider = new Set<string>();
+  for (const [id, le] of dernier(ACTION_REVALIDATION_A_FAIRE)) {
+    const faite = faites.get(id);
+    if (!faite || faite < le) aRevalider.add(id);
+  }
+  return { aRevalider, reaffichees: dernier(ACTION_REAFFICHEE) };
+}
+
 async function candidates(maintenant: Date): Promise<Candidate[]> {
   const liste: Candidate[] = [];
   if (await generiquesIndexables()) {
@@ -139,9 +186,11 @@ async function candidates(maintenant: Date): Promise<Candidate[]> {
         select: SELECTION_ZONE,
       });
       const parSlug = new Map(membres.map((m) => [m.slug, m] as const));
+      const journal = await journalGeneriques(membres.map((m) => m.id));
       for (const f of visibles) {
         const m = parSlug.get(f.slug);
-        if (!m) continue;
+        if (!m || journal.aRevalider.has(m.id)) continue;
+        const revenue = journal.reaffichees.get(m.id);
         liste.push({
           memberId: m.id,
           slug: f.slug,
@@ -152,16 +201,18 @@ async function candidates(maintenant: Date): Promise<Candidate[]> {
             afficherVille: f.ville !== null,
           }),
           page: "generique",
-          depuis: f.provisoireEnLigneAt,
+          depuis: revenue && revenue > f.provisoireEnLigneAt ? revenue : f.provisoireEnLigneAt,
         });
       }
     }
   }
   const publiees = await prisma.teamMember.findMany({
     where: { status: "publie", erasureRequestedAt: null },
-    select: { ...SELECTION_ZONE, validatedAt: true, publishedAt: true },
   });
+  // Même filtre que le plan du site : jamais d'annonce d'une adresse que les moteurs ne doivent pas lire.
+  const indexables = new Set(membresIndexablesEquipe(publiees).map((m) => m.slug));
   for (const m of publiees) {
+    if (!indexables.has(m.slug)) continue;
     liste.push({
       memberId: m.id,
       slug: m.slug,
@@ -215,6 +266,6 @@ export async function rattraperAnnonces(
   const lot = restantes
     .sort((a, b) => a.depuis.getTime() - b.depuis.getTime())
     .slice(0, PAGES_PAR_PASSAGE);
-  const { annoncees } = await annoncerPages(lot, deps);
+  const { annoncees } = await annoncerPages(lot, deps, ATTENTE_RATTRAPAGE_MS);
   return { candidates: restantes.length, annoncees };
 }

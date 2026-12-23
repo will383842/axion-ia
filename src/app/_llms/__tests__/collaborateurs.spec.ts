@@ -264,3 +264,47 @@ describe("F2 : hubs par type dans llms.txt", () => {
     expect(lignes[3]).not.toMatch(/réseau|apporteur/i);
   });
 });
+
+describe("version courte : les génériques ne font pas disparaître les définitives (D8)", () => {
+  const ligne = (i: number, provisoire: boolean) => ({
+    slug: nom(i),
+    prenom: nom(i),
+    departement: "38",
+    titre: nom(i),
+    genre: "collaborateur" as const,
+    ...(provisoire ? { generique: true } : {}),
+  });
+  const liste = (d: number, g: number) => [
+    ...Array.from({ length: d }, (_, i) => ligne(i, false)),
+    ...Array.from({ length: g }, (_, i) => ligne(100 + i, true)),
+  ];
+  const liens = (t: string) => [...t.matchAll(/\/fr\/equipe\/([a-z]+ne)\)/g)].map((x) => x[1]);
+
+  it("20 définitives + 11 génériques : les 20 noms restent", () => {
+    const noms = liens(sectionCollaborateursLlms(liste(20, 11), SITE, 30));
+    for (let i = 0; i < 20; i += 1) expect(noms).toContain(nom(i));
+    expect(noms).toHaveLength(30);
+  });
+
+  it("définitives seules au-delà du maximum : comportement inchangé (aucun nom)", () => {
+    expect(liens(sectionCollaborateursLlms(liste(31, 2), SITE, 30))).toEqual([]);
+  });
+
+  it("sans plafond atteint (llms-full) : tout le monde est nommé", () => {
+    expect(liens(sectionCollaborateursLlms(liste(20, 11), SITE, Infinity))).toHaveLength(31);
+  });
+
+  it("les pages génériques lues sont marquées comme telles", async () => {
+    h.generiques = [
+      {
+        slug: "marie-isere",
+        prenom: "Marie",
+        departementCode: "38",
+        ville: null,
+        signeAt: new Date("2026-12-14T10:00:00Z"),
+        provisoireEnLigneAt: new Date("2026-12-15T10:00:00Z"),
+      },
+    ];
+    expect((await collaborateursPourLlms())[0]).toMatchObject({ generique: true });
+  });
+});

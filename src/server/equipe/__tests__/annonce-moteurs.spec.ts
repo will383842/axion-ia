@@ -3,7 +3,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   actif: vi.fn(),
@@ -114,6 +114,13 @@ const J = (n: number) => new Date(Date.UTC(2026, 10, n));
 const publiee = (id: string, p: Record<string, unknown> = {}) => ({
   id,
   slug: `def-${id}`,
+  category: "developpeur",
+  firstName: "Camille",
+  jobTitle: "Développeuse",
+  skills: [],
+  languages: [],
+  photoKind: "avatar",
+  updatedAt: J(1),
   departmentCode: null,
   citySlug: null,
   afficherVille: false,
@@ -248,6 +255,67 @@ describe("rattraperAnnonces", () => {
     await rattraperAnnonces();
     await rattraperAnnonces();
     expect(h.signaler).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("défauts de relecture", () => {
+  it("D1 : réaffichée après l'annonce, la page est annoncée de nouveau", async () => {
+    base([], [{ id: "g1", slug: "gen-g1", le: J(5) }]);
+    const annonce = evt("g1", J(6), { moteurs: true, indexnow: "accepte" });
+    const revenue = { memberId: "g1", createdAt: J(9), action: "provisoire.reaffichee" };
+    h.evenements.mockResolvedValue([annonce, revenue]);
+    await rattraperAnnonces();
+    expect(envoyees()).toEqual(["g1"]);
+  });
+
+  it("D2 : envoi non tenté des deux côtés : aucune trace, rien d'annoncé", async () => {
+    h.signaler.mockResolvedValue({ indexnow: null, bing: { configured: false } });
+    await expect(annoncerPages([page(1)])).resolves.toEqual({ annoncees: 0 });
+    expect(h.evenementCree).not.toHaveBeenCalled();
+  });
+
+  describe("D3 : attente du résultat", () => {
+    afterEach(() => vi.useRealTimers());
+    const lent = (ms: number) =>
+      h.signaler.mockImplementation(() => new Promise((r) => setTimeout(() => r(accepte), ms)));
+    const statut = () => (details()[0]!.details as { indexnow: string }).indexnow;
+
+    it("contresignature : 8 s", async () => {
+      vi.useFakeTimers();
+      lent(30_000);
+      const p = annoncerPages([page(1)]);
+      await vi.advanceTimersByTimeAsync(30_000);
+      await p;
+      expect(statut()).toBe("inconnu");
+    });
+
+    it("rattrapage : 90 s", async () => {
+      vi.useFakeTimers();
+      lent(60_000);
+      base([publiee("d1")]);
+      const p = rattraperAnnonces();
+      await vi.advanceTimersByTimeAsync(90_000);
+      await p;
+      expect(statut()).toBe("accepte");
+    });
+  });
+
+  it("D4 : revalidation encore à faire : écartée, puis reprise une fois faite", async () => {
+    base([], [{ id: "g1", slug: "gen-g1", le: J(5) }]);
+    const aFaire = { memberId: "g1", createdAt: J(5), action: "provisoire.revalidation_a_faire" };
+    const faite = { memberId: "g1", createdAt: J(6), action: "provisoire.revalidation_faite" };
+    h.evenements.mockResolvedValue([aFaire]);
+    await rattraperAnnonces();
+    expect(h.signaler).not.toHaveBeenCalled();
+    h.evenements.mockResolvedValue([aFaire, faite]);
+    await rattraperAnnonces();
+    expect(envoyees()).toEqual(["g1"]);
+  });
+
+  it("D5 : définitive au slug non indexable : écartée", async () => {
+    base([publiee("d1"), publiee("x", { slug: "questionnaire" }), publiee("m", { slug: "manon" })]);
+    await rattraperAnnonces();
+    expect(envoyees()).toEqual(["d1"]);
   });
 });
 

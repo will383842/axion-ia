@@ -66,6 +66,8 @@ export interface CollaborateurLlms {
   readonly pays?: string;
   /** Instant de la contresignature (ISO), pour l'ordre stable seulement : jamais publié. */
   readonly arriveeLe?: string;
+  /** Page générique : retirée la première quand la version courte déborde. */
+  readonly generique?: boolean;
 }
 
 /** Nombre de personnes listées dans `llms.txt` (`llms-full.txt` les liste toutes). */
@@ -121,7 +123,7 @@ async function generiquesPourLlms(dejaPris: ReadonlySet<string>): Promise<Collab
       const publique = fichePublique(ficheDepuisProvisoire(f).fiche);
       if (!publique || publique.slug !== f.slug) continue;
       vus.add(f.slug);
-      lignes.push(ligneLlms(publique, f.signeAt));
+      lignes.push({ ...ligneLlms(publique, f.signeAt), generique: true });
     }
     return lignes;
   } catch {
@@ -275,6 +277,7 @@ function titreZone(g: GroupeVille): string {
 
 /**
  * La section « Collaboratrices et collaborateurs d'Axion-IA.com », terminée par une ligne vide ; vide si personne.
+ * Au-delà de `max`, les pages génériques en trop sont retirées d'abord ; la suite vaut si les définitives débordent.
  * Regroupée par lieu (région, outre-mer, international), une phrase par ville. Plus de `max` personnes : on liste
  * les villes et les régions, avec un renvoi vers le hub et vers l'équipe. Plus de `MAX_VILLES_LLMS` villes : un
  * renvoi vers le plan du site des pages.
@@ -290,10 +293,16 @@ export function sectionCollaborateursLlms(
     (h) =>
       `- [${h.titre}](${siteUrl}/fr/equipe/${h.hubSlug}): ${h.phrase || "la liste et la carte de ces collaborateurs d’Axion-IA.com."}`,
   );
-  const groupes = grouperParVille(liste);
+  const definitives = liste.filter((c) => !c.generique).length;
+  let retenues = liste;
+  if (liste.length > max && definitives <= max) {
+    let places = max - definitives;
+    retenues = ordonnerCollaborateursLlms(liste).filter((c) => !c.generique || places-- > 0);
+  }
+  const groupes = grouperParVille(retenues);
   const gardes = groupes.slice(0, MAX_VILLES_LLMS);
   const surplus = groupes.length > gardes.length;
-  const sansPersonnes = liste.length > max;
+  const sansPersonnes = retenues.length > max;
   const corps: string[] = [];
   let zoneCourante = "";
   for (const g of gardes) {

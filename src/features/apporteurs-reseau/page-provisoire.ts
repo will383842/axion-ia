@@ -27,6 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
 import { generiquesIndexables } from "@/lib/equipe/provisoire-lecture";
+import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { coordonneesDe } from "@/lib/equipe/geo";
 import { nomDepartementSansArticle } from "@/lib/equipe/departements";
@@ -719,12 +720,23 @@ async function demissionsNotifieesDe(ids: string[]): Promise<Set<string>> {
 const ACTION_MASQUEE = "provisoire.masquee";
 const ACTION_REAFFICHEE = "provisoire.reaffichee";
 
+/** Dernier geste de ce passage sur une page : masquage, réaffichage, ou aucun. */
+function dernierMasquage(memberId: string) {
+  return prisma.teamMemberEvent.findFirst({
+    where: { memberId, action: { in: [ACTION_MASQUEE, ACTION_REAFFICHEE] } },
+    orderBy: { createdAt: "desc" },
+    select: { action: true, details: true },
+  });
+}
+
 /**
  * Pages provisoires MASQUÉES par `etatPublic` (préavis ouvert, accord retiré, refus actif, dossier d'essai, dossier
  * plus signé) : le point de carte est retiré (`showOnMap = false`, événement `provisoire.masquee`) et le cache de la
  * carte est expiré par la revalidation injectée. La fiche et l'accord restent (rien n'est effacé). Inversement, une
  * page que CE passage a masquée et dont la cause a cessé (refus annulé, préavis levé) retrouve son point : un
  * masquage décidé par la console, un retrait ou un refus de la personne n'est jamais défait ici (F). Idempotent.
+ * Une page annoncée aux moteurs puis masquée leur est signalée retirée, une fois par masquage, même si son point était
+ * déjà retiré (`details.point = false` : le réaffichage ne le remet alors pas).
  * `apporteurId` : un seul dossier, pour le geste de la personne (refus, annulation du refus).
  */
 export async function masquerPagesProvisoiresInvisibles(
@@ -738,7 +750,12 @@ export async function masquerPagesProvisoiresInvisibles(
       provisoireEnLigneAt: { not: null },
       status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
       apporteurReseauId: apporteurId ?? { not: null },
-      OR: [{ showOnMap: true }, { events: { some: { action: ACTION_MASQUEE } } }],
+      OR: [
+        { showOnMap: true },
+        { events: { some: { action: ACTION_MASQUEE } } },
+        // Annoncée aux moteurs sans point sur la carte : son retrait doit tout de même leur être signalé.
+        { events: { some: { action: "mise_en_ligne_signalee" } } },
+      ],
     },
     select: {
       id: true,
@@ -803,22 +820,34 @@ export async function masquerPagesProvisoiresInvisibles(
         dossierEssai: exclus.essai.has(m.apporteurReseauId!),
       },
     );
+    let retiree = false;
+    const zone = cheminsZoneCollaborateur({
+      departmentCode: m.departmentCode,
+      citySlug: m.citySlug,
+      afficherVille: m.afficherVille,
+    });
     try {
-      if (etat === "invisible" && m.showOnMap) {
-        await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: false } });
+      const dernier = await dernierMasquage(m.id);
+      const masquee = dernier?.action === ACTION_MASQUEE;
+      if (etat === "invisible" && (m.showOnMap || !masquee)) {
+        if (m.showOnMap)
+          await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: false } });
         await prisma.teamMemberEvent.create({
-          data: { memberId: m.id, action: ACTION_MASQUEE, actor: "systeme", details: {} },
+          data: {
+            memberId: m.id,
+            action: ACTION_MASQUEE,
+            actor: "systeme",
+            details: m.showOnMap ? {} : { point: false },
+          },
         });
         masquees += 1;
-      } else if (etat === "provisoire" && !m.showOnMap && m.latitude !== null) {
-        // Seulement si le DERNIER geste sur ce point est un masquage de ce passage (pas un choix de la console).
-        const dernier = await prisma.teamMemberEvent.findFirst({
-          where: { memberId: m.id, action: { in: [ACTION_MASQUEE, ACTION_REAFFICHEE] } },
-          orderBy: { createdAt: "desc" },
-          select: { action: true },
-        });
-        if (dernier?.action !== ACTION_MASQUEE) continue;
-        await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: true } });
+        // Point remis puis retiré de nouveau sans retour en ligne : le retrait est déjà signalé.
+        retiree = !masquee;
+      } else if (etat === "provisoire" && masquee) {
+        // Seulement si le DERNIER geste est un masquage de ce passage, et s'il avait retiré le point.
+        const avaitUnPoint = (dernier.details as { point?: boolean } | null)?.point !== false;
+        if (avaitUnPoint && !m.showOnMap && m.latitude !== null)
+          await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: true } });
         await prisma.teamMemberEvent.create({
           data: { memberId: m.id, action: ACTION_REAFFICHEE, actor: "systeme", details: {} },
         });
@@ -827,16 +856,17 @@ export async function masquerPagesProvisoiresInvisibles(
         // Page visible et point inchangé, ou déjà masquée : le geste de la personne rafraîchit tout de même le cache.
         if (apporteurId === undefined) continue;
       }
-      await revalider(
-        m.slug,
-        cheminsZoneCollaborateur({
-          departmentCode: m.departmentCode,
-          citySlug: m.citySlug,
-          afficherVille: m.afficherVille,
-        }),
-      );
+      await revalider(m.slug, zone);
     } catch (err) {
       signalerErreurReseau("page provisoire : point de carte non mis à jour", err);
+    }
+    // Après la revalidation, même manquée : ce signalement ne part qu'une fois. Sans attendre les moteurs.
+    if (retiree) {
+      try {
+        await signalerRetraitAuxMoteurs(m.slug, zone);
+      } catch (err) {
+        signalerErreurReseau("page provisoire : retrait non signalé aux moteurs", err);
+      }
     }
   }
   return { examines: l.length, masquees, reaffichees };
