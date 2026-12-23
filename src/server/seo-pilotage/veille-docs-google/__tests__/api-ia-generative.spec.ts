@@ -75,7 +75,7 @@ describe("apiIaGenerativeDisponible", () => {
 describe("ajouts de l'API", () => {
   it("tout ce qui est déjà branché est connu ; seuls les ajouts sont rendus", () => {
     expect(ajoutsApi(AVEC)).toEqual([]);
-    expect(ajoutsApi(PLUS)).toEqual(["champ nouveauChamp", "scope AI_MODE"]);
+    expect(ajoutsApi(PLUS)).toEqual(["scope AI_MODE", "champ nouveauChamp"]);
     expect(ajoutsApi("<html>")).toEqual([]);
   });
 });

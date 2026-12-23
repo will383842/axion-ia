@@ -23,7 +23,10 @@ const ok = (rows: ReturnType<typeof ligne>[], extra: Partial<GscLotResultat> = {
 
 function reponses(p: GscSearchAnalyticsParams): GscLotResultat {
   if (p.dimensions[0] === "page")
-    return ok([ligne("https://exemple.fr/fr/a?x=1", 4, 1), ligne("https://exemple.fr/fr/a", 6)]);
+    return ok([
+      ligne("https://axion-ia.com/fr/a?x=1", 4, 1),
+      ligne("https://axion-ia.com/fr/a", 6),
+    ]);
   if (p.dimensions[0] === "query")
     return ok([ligne("une question", 3), ligne("jean@exemple.fr", 2)]);
   return p.scope === "GENERATIVE_AI"
