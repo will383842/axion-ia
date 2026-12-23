@@ -63,7 +63,10 @@ import {
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
-import { LICENCE_TOUS_DROITS_RESERVES } from "@/server/image-bank/droits-reserves";
+import {
+  LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_TOUS_DROITS_RESERVES,
+} from "@/server/image-bank/droits-reserves";
 
 const PAGE_SIZE = 24;
 
@@ -272,7 +275,7 @@ export default async function GalleryIndexPage({
         h1={h1}
         bref={
           contenu?.intro ??
-          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com, libres de droits sous licence CC BY 4.0 (hors logos et images à droits réservés).`
+          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées.`
         }
         nbImages={total}
         {...(filters.module === "logo" ? { mention: MENTION_LOGO_DROITS_RESERVES } : {})}
@@ -333,8 +336,8 @@ export default async function GalleryIndexPage({
           {filters.module === "logo"
             ? MENTION_LOGO_DROITS_RESERVES
             : locale === "fr"
-              ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0 (hors logos et images à droits réservés)`
-              : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0 (excluding logos and reserved-rights images)`}
+              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`
+              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos and reserved-rights images`}
         </p>
       </header>
 
@@ -586,7 +589,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: avec(base, {
         module: { not: "logo" },
         OR: [
-          { licenseType: LICENCE_TOUS_DROITS_RESERVES },
+          { licenseType: { in: [LICENCE_TOUS_DROITS_RESERVES, LICENCE_DROITS_RESERVES_PRESSE] } },
           { slug: { in: [...SLUGS_PHOTOS_FONDATEUR] } },
         ],
       }),
@@ -832,7 +835,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   if (await pageNouvelle("galerie", locale)) {
     const { CorpsGalerie2027 } = await import("./_v2027/Corps");
-    const { BREF_GALERIE_2027, FAQ_GALERIE_2027 } = await import("./_v2027/contenu-2027");
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027, H1_GALERIE_2027 } =
+      await import("./_v2027/contenu-2027");
     const imagesHub = [
       ...new Map(
         THEMES.filter((t) => t.module !== "ville")
@@ -842,7 +846,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
     ];
     return (
       <CorpsGalerie2027
-        h1={{ avant: "Banque d’images sur l’IA : ", accent: "libres de droits" }}
+        h1={H1_GALERIE_2027}
         bref={BREF_GALERIE_2027}
         nbImages={totalLibres}
         fil={[
@@ -887,7 +891,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos et images à droits réservés) · CC BY 4.0`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`}
         </p>
       </header>
 

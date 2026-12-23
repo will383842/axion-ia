@@ -1,4 +1,13 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  BREF_GALERIE_2027,
+  DESCRIPTION_GALERIE_2027,
+  H1_GALERIE_2027,
+  PASTILLE_GALERIE_2027,
+  TITRE_GALERIE_2027,
+} from "@/app/[locale]/galerie/_v2027/contenu-2027";
 import {
   HUB_GENERAL_FR,
   HUB_PAR_MODULE_FR,
@@ -13,7 +22,7 @@ const INVITE_FR =
   /réutilis|reprenez|reprendre|\breprises?\b|CC BY|Creative Commons|adapter|libres? de droits/i;
 const INVITE_EN = /reus|CC BY|Creative Commons|royalty-free|freely|free use/i;
 
-const EXCLUSION_FR = /images? à droits réservés/;
+const EXCLUSION_FR = /images? (à droits réservés|réservées)/;
 const EXCLUSION_EN =
   /reserved[- ]rights images|images? with reserved rights|reserved-rights images/i;
 
@@ -72,5 +81,35 @@ describe("presse : le bandeau banque d'images, la méta et le chapeau gardent l'
   it.each(["imageBankDescription", "imageBankLicenseNote", "heroDescription"])("en %s", (cle) => {
     expect(INVITE_EN.test(enP[cle]!)).toBe(true);
     expect(enP[cle]).toMatch(EXCLUSION_EN);
+  });
+});
+
+describe("la galerie ne dit plus « libres de droits » (décision du 22/12/2026)", () => {
+  const FORMULE = "réutilisables sous licence CC BY 4.0, hors logos et images réservées";
+
+  it("aucun texte du dossier de la galerie", () => {
+    const dossier = join(process.cwd(), "src/app/[locale]/galerie");
+    const fichiers = readdirSync(dossier, { recursive: true })
+      .map(String)
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"));
+    expect(fichiers.length).toBeGreaterThan(8);
+    const fautifs = fichiers.filter((f) =>
+      // Les commentaires peuvent citer l'ancienne formule.
+      /libres?(\$\{[^}]*\})? de droits|royalty-free|images libres/i.test(
+        readFileSync(join(dossier, f), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ""),
+      ),
+    );
+    expect(fautifs).toEqual([]);
+  });
+
+  it("titre, H1 et textes disent la formule exacte", () => {
+    const h1 = `${H1_GALERIE_2027.avant}${H1_GALERIE_2027.accent}${H1_GALERIE_2027.apres}`;
+    expect(h1).toBe("Banque d’images sur l’IA, CC BY 4.0 sauf images réservées");
+    expect(HUB_GENERAL_FR.h1).toBe(h1);
+    for (const t of [DESCRIPTION_GALERIE_2027, BREF_GALERIE_2027]) expect(t).toContain(FORMULE);
+    expect(PASTILLE_GALERIE_2027).toBe("CC BY 4.0, hors logos et images réservées");
+    expect(TITRE_GALERIE_2027).toMatch(/CC BY 4\.0 sauf réservées/);
+    expect(TITRE_GALERIE_2027.length).toBeLessThanOrEqual(60);
+    expect(DESCRIPTION_GALERIE_2027.length).toBeLessThanOrEqual(160);
   });
 });
