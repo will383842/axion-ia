@@ -2,7 +2,7 @@
  * AU16 : console Apporteurs, une action serveur qui LÈVE (réseau coupé, panne) ne fait jamais tomber
  * l'écran. Un message français s'affiche, sans détail technique, et la saisie reste à l'écran.
  */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -130,6 +130,35 @@ describe("console Apporteurs : une coupure ne fait pas tomber l'écran", () => {
     await messageClair();
     expect(screen.getByPlaceholderText("FR12345678901")).toHaveValue("FR00000000000");
     expect(screen.getByPlaceholderText("01/12/2026")).toHaveValue("01/12/2026");
+  });
+
+  it("rattrapage : l'erreur de « Vérifier » ne double pas celle de l'enregistrement", async () => {
+    const { container } = render(<NouvellePresentationForm apporteurs={[{ id: ID, nom: "E" }]} />);
+    await u.type(screen.getByLabelText(/SIRET de l'établissement visité/), "90143483700018");
+    await clic("Vérifier");
+    await messageClair();
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(m.action).toHaveBeenCalledTimes(1));
+    await screen.findByRole("button", { name: "Enregistrer" });
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
+  it("régime de TVA : l'erreur de lecture des pièces s'efface dès le début de l'enregistrement", async () => {
+    let finir = () => {};
+    m.action.mockImplementationOnce(
+      () => new Promise((ok) => (finir = () => ok({ ok: true, message: "Enregistré." }))),
+    );
+    render(<ChangerRegimeTva apporteurId={ID} regimeActuel="franchise_293b" historique={[]} />);
+    await u.type(screen.getByPlaceholderText("FR12345678901"), "FR00000000000");
+    await u.type(screen.getByPlaceholderText("01/12/2026"), "01/12/2026");
+    await u.tab();
+    await messageClair();
+    await clic("Enregistrer");
+    await waitFor(() => expect(m.action).toHaveBeenCalledTimes(1));
+    const pendant = screen.queryAllByRole("alert").length;
+    // La promesse est toujours résolue : une transition en suspens bloquerait les tests suivants.
+    await act(async () => finir());
+    expect(pendant).toBe(0);
   });
 
   it("régime de TVA : l'annulation d'un changement prévu", async () => {

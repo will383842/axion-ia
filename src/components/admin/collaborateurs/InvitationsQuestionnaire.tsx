@@ -44,7 +44,11 @@ export function InvitationsQuestionnaire({
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
   const [enCours, demarrer] = useTransition();
 
-  function executer(action: () => Promise<{ ok: boolean; erreur?: string }>, succes: string) {
+  function executer(
+    action: () => Promise<{ ok: boolean; erreur?: string }>,
+    succes: string,
+    apresSucces?: () => void,
+  ) {
     demarrer(async () => {
       const r = await appelSurErreur(action);
       setMessage(
@@ -52,7 +56,10 @@ export function InvitationsQuestionnaire({
           ? { ok: true, texte: succes }
           : { ok: false, texte: r.erreur ?? "La demande n'a pas abouti. Réessayez." },
       );
-      if (r.ok) router.refresh();
+      if (r.ok) {
+        apresSucces?.();
+        router.refresh();
+      }
     });
   }
 
@@ -68,8 +75,9 @@ export function InvitationsQuestionnaire({
           prenom: (d.get("prenom") as string) || undefined,
         }),
       "Questionnaire envoyé par e-mail.",
+      // Jamais avant la réponse : après un échec, la saisie reste.
+      () => form.reset(),
     );
-    form.reset();
   }
 
   return (

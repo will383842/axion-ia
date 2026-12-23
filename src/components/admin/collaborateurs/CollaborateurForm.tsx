@@ -333,6 +333,7 @@ export function CollaborateurForm({
 
   const proposer = () =>
     demarrer(async () => {
+      setErreur(null);
       const r = await appelSurErreur(() =>
         proposerSlugCollaborateur({
           firstName: f.firstName,

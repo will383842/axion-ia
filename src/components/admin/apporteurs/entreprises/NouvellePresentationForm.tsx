@@ -45,6 +45,8 @@ export function NouvellePresentationForm({
     ev.preventDefault();
     const form = ev.currentTarget;
     const fd = new FormData(form);
+    // Hors transition : effacée tout de suite, sinon la même phrase s'affiche deux fois.
+    setVerif((v) => (v?.etat === "erreur" ? null : v));
     envoyer(async () => {
       const r = await appelSurEtat(() => creerPresentationAction(etat, fd));
       setEtat(r);

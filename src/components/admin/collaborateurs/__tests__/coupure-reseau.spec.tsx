@@ -196,3 +196,48 @@ describe("console Collaborateurs : une coupure ne fait pas tomber l'écran", () 
     expect(await screen.findByRole("alert")).toHaveTextContent(/n'a pas pu être enregistrée/);
   });
 });
+
+describe("AU14-CORR : la saisie et les erreurs", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each([
+    ["coupure", () => m.action.mockRejectedValue(new Error("secret"))],
+    ["refus", () => m.action.mockResolvedValue({ ok: false, erreur: "Adresse refusée." })],
+    ["succès", () => m.action.mockResolvedValue({ ok: true })],
+  ])("questionnaire, %s : le formulaire n'est vidé qu'au succès", async (cas, preparer) => {
+    preparer();
+    const u = userEvent.setup();
+    render(
+      <InvitationsQuestionnaire
+        categories={[{ slug: "developpeur", libelle: "Développeur" }]}
+        invitations={[]}
+      />,
+    );
+    const categorie = screen.getByLabelText("Catégorie");
+    const email = screen.getByLabelText("Adresse e-mail");
+    const prenom = screen.getByLabelText("Prénom (facultatif)");
+    await u.selectOptions(categorie, "developpeur");
+    await u.type(email, "julie@example.org");
+    await u.type(prenom, "Julie");
+    await u.click(screen.getByRole("button", { name: "Envoyer le questionnaire" }));
+    await screen.findByRole(cas === "succès" ? "status" : "alert");
+    const vide = cas === "succès";
+    expect(categorie).toHaveValue(vide ? "" : "developpeur");
+    expect(email).toHaveValue(vide ? "" : "julie@example.org");
+    expect(prenom).toHaveValue(vide ? "" : "Julie");
+  });
+
+  it("proposer une adresse efface l'erreur précédente", async () => {
+    m.action
+      .mockRejectedValueOnce(new Error("secret"))
+      .mockResolvedValueOnce({ ok: true, slug: "julie-nouvelle" });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche()} />);
+    const proposer = screen.getByRole("button", { name: /proposer/i });
+    await u.click(proposer);
+    expect(await screen.findByRole("alert")).toHaveTextContent(MESSAGE_ERREUR_SERVEUR);
+    await u.click(proposer);
+    expect(await screen.findByDisplayValue("julie-nouvelle")).toBeInTheDocument();
+    expect(screen.queryByText(MESSAGE_ERREUR_SERVEUR)).toBeNull();
+  });
+});

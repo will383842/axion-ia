@@ -115,14 +115,20 @@ export function MonCompteBancaire({
           ) : (
             <form
               className="mt-4 space-y-4"
-              action={(fd) =>
+              // `onSubmit` et non `action` : React viderait l'IBAN et le RIB à chaque issue.
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                const form = ev.currentTarget;
+                const fd = new FormData(form);
                 demarrer(async () => {
                   setErreur(null);
                   const r = await appelSur(() => demanderChangementCompteAction(fd));
-                  if (r.ok) routeur.refresh();
-                  else setErreur(r.message);
-                })
-              }
+                  if (r.ok) {
+                    form.reset();
+                    routeur.refresh();
+                  } else setErreur(r.message);
+                });
+              }}
             >
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="jeton" value={jeton} />

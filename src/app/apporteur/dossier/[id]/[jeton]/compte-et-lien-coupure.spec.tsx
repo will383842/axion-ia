@@ -2,7 +2,7 @@
  * AU14 : « Mon compte bancaire » et les liens reçus par e-mail. Une action qui LÈVE (réseau coupé,
  * panne) laisse l'écran en place avec un message, et ne déclare jamais mort un lien encore valable.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,26 +25,40 @@ const enLigne = (onLine: boolean) => vi.stubGlobal("navigator", { ...navigator, 
 const panne = () => new Error("détail technique secret");
 
 describe("Mon compte bancaire", () => {
-  it("demande : la panne se dit, le formulaire reste", async () => {
-    enLigne(true);
-    h.demander.mockRejectedValue(panne());
-    const u = userEvent.setup();
-    const { container } = render(
-      <MonCompteBancaire
-        id="i"
-        jeton="j"
-        vue={{ etat: "normal", fin4: "1234", demandeId: null }}
-      />,
-    );
-    await u.click(screen.getByRole("button", { name: T.changer }));
-    await u.type(screen.getByLabelText(T.formIban), "FR00");
-    // jsdom ne reconnaît pas le fichier déposé dans un champ obligatoire : on envoie le formulaire même.
-    fireEvent.submit(container.querySelector("form")!);
-    expect(await screen.findByRole("alert")).toHaveTextContent(MESSAGE_ERREUR_SERVEUR);
-    expect(screen.getByRole("button", { name: T.envoyer })).toBeInTheDocument();
-    expect(container.textContent).not.toContain("secret");
-    expect(h.refresh).not.toHaveBeenCalled();
-  });
+  it.each([
+    ["coupure", () => h.demander.mockRejectedValue(panne()), MESSAGE_ERREUR_SERVEUR],
+    [
+      "refus du serveur",
+      () => h.demander.mockResolvedValue({ ok: false, message: "IBAN refusé." }),
+      "IBAN refusé.",
+    ],
+  ])(
+    "demande, %s : ça se dit, l'IBAN et le RIB restent saisis",
+    async (_cas, preparer, message) => {
+      enLigne(true);
+      preparer();
+      const u = userEvent.setup();
+      const { container } = render(
+        <MonCompteBancaire
+          id="i"
+          jeton="j"
+          vue={{ etat: "normal", fin4: "1234", demandeId: null }}
+        />,
+      );
+      await u.click(screen.getByRole("button", { name: T.changer }));
+      await u.type(screen.getByLabelText(T.formIban), "FR00");
+      const rib = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+      await u.upload(rib, new File(["x"], "rib.pdf", { type: "application/pdf" }));
+      // jsdom ne reconnaît pas le fichier déposé dans un champ obligatoire : on envoie le formulaire même.
+      fireEvent.submit(container.querySelector("form")!);
+      expect(await screen.findByRole("alert")).toHaveTextContent(message);
+      await waitFor(() => expect(screen.getByRole("button", { name: T.envoyer })).toBeEnabled());
+      expect(screen.getByLabelText(T.formIban)).toHaveValue("FR00");
+      expect(rib.files).toHaveLength(1);
+      expect(container.textContent).not.toContain("secret");
+      expect(h.refresh).not.toHaveBeenCalled();
+    },
+  );
 
   it("annulation hors ligne : « Connexion perdue », rien n'est annoncé comme annulé", async () => {
     enLigne(false);

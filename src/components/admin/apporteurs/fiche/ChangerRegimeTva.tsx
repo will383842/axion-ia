@@ -99,8 +99,9 @@ export function ChangerRegimeTva({
           onSubmit={(ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.currentTarget);
+            // Hors transition : effacée dès le début, pas à la fin de l'enregistrement.
+            setErreurPieces(null);
             demarrer(async () => {
-              setErreurPieces(null);
               const r = await appelSur(() =>
                 changerRegimeTvaAction({
                   apporteurId,
