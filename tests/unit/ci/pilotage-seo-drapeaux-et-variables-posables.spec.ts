@@ -59,7 +59,11 @@ const DRAPEAUX_SITE = [
   "SEO_JOURNAL_DEPLOIEMENTS_ENABLED",
 ];
 // Lus par le site ET par le worker.
-const DRAPEAUX_LES_DEUX = ["GSC_APPARENCES_ARCHIVE_ENABLED", "JSONLD_VALIDATEUR_ENABLED"];
+const DRAPEAUX_LES_DEUX = [
+  "GSC_APPARENCES_ARCHIVE_ENABLED",
+  "JSONLD_VALIDATEUR_ENABLED",
+  "SEO_GSC_MULTIPROPRIETE_ENABLED",
+];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).
 const LISIBLES = [

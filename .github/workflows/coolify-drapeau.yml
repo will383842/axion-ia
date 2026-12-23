@@ -211,6 +211,8 @@ on:
           # Pilotage SEO, lus par le SITE et par le WORKER : cible « les-deux ». true | false. ÉTEINT par défaut.
           - "GSC_APPARENCES_ARCHIVE_ENABLED"
           - "JSONLD_VALIDATEUR_ENABLED"
+          # P-gsc-12 : autorise la lecture d'une 2e propriété Search Console. ÉTEINT par défaut.
+          - "SEO_GSC_MULTIPROPRIETE_ENABLED"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
           # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
@@ -418,7 +420,7 @@ jobs:
           if [ "$CLE" = "SEO_JOURNAL_DEPLOIEMENTS_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^(GSC_APPARENCES_ARCHIVE_ENABLED|JSONLD_VALIDATEUR_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
+          if [[ "$CLE" =~ ^(GSC_APPARENCES_ARCHIVE_ENABLED|JSONLD_VALIDATEUR_ENABLED|SEO_GSC_MULTIPROPRIETE_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.

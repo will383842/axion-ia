@@ -10,11 +10,18 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 const FORME_PROPRIETE = /^(?:sc-domain:[a-z0-9.-]+|https?:\/\/[^\s]+\/)$/i;
 
+/** Un domaine (`sc-domain:`) ne tient pas compte de la casse ; une adresse avec chemin, si. */
+function normaliser(propriete: string): string {
+  return /^sc-domain:/i.test(propriete) ? propriete.toLowerCase() : propriete;
+}
+
 export function estProprieteActuelle(
   propriete: string | undefined,
   env: Env = process.env,
 ): boolean {
-  return propriete === undefined || propriete === env["GSC_PROPERTY_URL"];
+  if (propriete === undefined) return true;
+  const actuelle = env["GSC_PROPERTY_URL"];
+  return actuelle !== undefined && normaliser(propriete) === normaliser(actuelle);
 }
 
 /** `siteUrl` à envoyer à Google, ou `null` si indisponible. */
@@ -22,9 +29,10 @@ export function resoudreSiteUrl(
   demandee: string | undefined,
   env: Env = process.env,
 ): string | null {
-  if (estProprieteActuelle(demandee, env)) return env["GSC_PROPERTY_URL"] || null;
+  const actuelle = env["GSC_PROPERTY_URL"];
+  if (estProprieteActuelle(demandee, env)) return actuelle ? normaliser(actuelle) : null;
   if (env["SEO_GSC_MULTIPROPRIETE_ENABLED"] !== "true") return null;
-  return demandee && FORME_PROPRIETE.test(demandee) ? demandee : null;
+  return demandee && FORME_PROPRIETE.test(demandee) ? normaliser(demandee) : null;
 }
 
 /** Clé de stockage : inchangée pour la propriété actuelle, suffixée pour une autre. */
@@ -33,5 +41,6 @@ export function cleParPropriete(
   propriete: string | undefined,
   env: Env = process.env,
 ): string {
-  return estProprieteActuelle(propriete, env) ? cle : `${cle}:${propriete}`;
+  if (propriete === undefined || estProprieteActuelle(propriete, env)) return cle;
+  return `${cle}:${normaliser(propriete)}`;
 }

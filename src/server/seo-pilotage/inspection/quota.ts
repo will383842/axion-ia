@@ -11,6 +11,8 @@
  * La réservation est ATOMIQUE (script Lua) : deux workers ne peuvent pas dépasser le plafond.
  * Module sans I/O direct : le magasin est injecté.
  */
+
+import { estProprieteActuelle } from "../adaptateur/propriete";
 export const CLE_QUOTA_PREFIXE = "gsc:inspection:quota:";
 export const PLAFOND_JOUR = 2000;
 /** Propriété par défaut (nom d'hôte du site, public). */
@@ -57,6 +59,8 @@ export interface OptionsReservation {
   readonly famillesActif?: boolean;
   /** Propriété Search Console ; défaut : le site. */
   readonly propriete?: string;
+  /** Environnement lu pour reconnaître la propriété du site. Défaut : `process.env`. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
 }
 /** 600 par minute chez Google ; on reste à la moitié (5 appels par seconde). */
 export const DEBIT_MAX_PAR_MINUTE = 300;
@@ -101,16 +105,16 @@ export interface MagasinQuota {
 function clesDuJour(
   maintenant: Date,
   propriete?: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
 ): { cle: string; ancienne: string | undefined } {
   const jour = jourPacifique(maintenant);
   // L'ancienne clé sans propriété appartient au site : une autre propriété ne l'additionne pas.
   // Demandée par son adresse (`GSC_PROPERTY_URL`), la propriété du site garde son compteur unique.
-  const duSite =
-    propriete === undefined ||
-    propriete === PROPRIETE_PAR_DEFAUT ||
-    propriete === process.env["GSC_PROPERTY_URL"];
+  const duSite = propriete === PROPRIETE_PAR_DEFAUT || estProprieteActuelle(propriete, env);
+  // Même normalisation que les autres clés : un `sc-domain` en capitales n'ouvre pas un 2e quota.
+  const autre = /^sc-domain:/i.test(propriete ?? "") ? propriete?.toLowerCase() : propriete;
   return {
-    cle: cleQuota(jour, duSite ? PROPRIETE_PAR_DEFAUT : propriete),
+    cle: cleQuota(jour, duSite ? PROPRIETE_PAR_DEFAUT : autre),
     ancienne: duSite ? cleQuotaAncienne(jour) : undefined,
   };
 }
@@ -128,7 +132,7 @@ export async function reserverInspections(
   if (!(demande > 0)) return 0;
   // Exploitation : allumer `SEO_INSPECTION_HORS_LISTE_ENABLED` de préférence AVANT 07 h 00 (Paris). Allumé en
   // cours de journée après que la rotation a pris 1 000, le hors liste prend 300 (le total reste ≤ 1 800).
-  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete, options.env);
   return magasin.reserver(
     cle,
     usage,
@@ -151,10 +155,11 @@ export async function reserverSuivi(
   max: number,
   maintenant: Date,
   propriete?: string,
+  env?: Readonly<Record<string, string | undefined>>,
 ): Promise<number> {
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
-  const { cle, ancienne } = clesDuJour(maintenant, propriete);
+  const { cle, ancienne } = clesDuJour(maintenant, propriete, env);
   return magasin.reserver(
     cle,
     "suivi",
@@ -178,7 +183,7 @@ export async function consommationParUsage(
   maintenant: Date,
   options: OptionsReservation = {},
 ): Promise<ConsommationUsage[]> {
-  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete, options.env);
   const h = (await magasin.lire?.(ancienne ? [cle, ancienne] : [cle])) ?? {};
   return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
     const plafond =

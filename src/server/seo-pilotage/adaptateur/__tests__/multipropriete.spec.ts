@@ -1,11 +1,21 @@
 /** P-gsc-12 : une 2e propriété (fictive) a ses adresses, ses clés et son quota, jamais ceux du site. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { gscListerSitemaps, gscSearchAnalytics } from "@/server/content-gen/seo/gsc-client";
+import {
+  gscInspecterUrlDetaille,
+  gscLireSitemap,
+  gscListerSitemaps,
+  gscSearchAnalytics,
+  gscSoumettreSitemap,
+} from "@/server/content-gen/seo/gsc-client";
 import { lirePropriete } from "@/server/seo-pilotage/hote/propriete";
 import { tacheApparences } from "@/server/seo-pilotage/ingestion/apparences";
 import { tacheHoraire } from "@/server/seo-pilotage/ingestion/horaire";
 import { tacheEtalonnageMarque } from "@/server/seo-pilotage/opportunites/etalonnage-marque";
-import { reserverInspections, type MagasinQuota } from "@/server/seo-pilotage/inspection/quota";
+import {
+  reserverInspections,
+  reserverSuivi,
+  type MagasinQuota,
+} from "@/server/seo-pilotage/inspection/quota";
 import { cleParPropriete, resoudreSiteUrl } from "../propriete";
 import { adaptateurAxionIa } from "../site";
 
@@ -196,5 +206,90 @@ describe("AdaptateurSite Axion-IA.com : enveloppe l'existant", () => {
     const ctx = { cheminsDuPlan: new Set(["/fr"]), routesIndexables: new Set<string>() };
     expect(adaptateurAxionIa.familles("https://axion-ia.com/fr", ctx)?.famille).toBeTruthy();
     expect(adaptateurAxionIa.familles("https://ailleurs.test/x", ctx)).toBeNull();
+  });
+});
+
+describe("B1 : un domaine `sc-domain` ne tient pas compte de la casse", () => {
+  const CASSE = "SC-Domain:Axion-IA.com";
+
+  it("la propriété du site reste l'actuelle, quelle que soit la casse (demande ou variable)", () => {
+    for (const env of [{ GSC_PROPERTY_URL: SITE }, { GSC_PROPERTY_URL: CASSE }]) {
+      expect(resoudreSiteUrl(CASSE, env)).toBe(SITE);
+      expect(resoudreSiteUrl(SITE, env)).toBe(SITE);
+      expect(cleParPropriete("gsc:horaire", CASSE, env)).toBe("gsc:horaire");
+    }
+  });
+
+  it("une autre propriété est normalisée : une seule clé", () => {
+    expect(resoudreSiteUrl("sc-domain:Exemple.TEST", ALLUME)).toBe(AUTRE);
+    expect(cleParPropriete("k", "SC-DOMAIN:Exemple.test", ALLUME)).toBe(`k:${AUTRE}`);
+  });
+
+  it("une adresse avec chemin garde sa casse", () => {
+    const url = "https://exemple.test/Blog/";
+    expect(resoudreSiteUrl(url, ALLUME)).toBe(url);
+  });
+
+  it("quota : le site garde son compteur, l'autre propriété a une seule clé", async () => {
+    const reserver = vi.fn(async (..._a: unknown[]) => 1);
+    const magasin = { reserver } as unknown as MagasinQuota;
+    const quand = new Date("2026-12-23T20:00:00Z");
+    await reserverInspections(magasin, "manuel", 1, quand, { propriete: CASSE });
+    await reserverInspections(magasin, "manuel", 1, quand, { propriete: "sc-domain:Exemple.test" });
+    expect(reserver.mock.calls.map((c) => c[0])).toEqual([
+      "gsc:inspection:quota:axion-ia.com:2026-12-23",
+      `gsc:inspection:quota:${AUTRE}:2026-12-23`,
+    ]);
+  });
+});
+
+describe("B4 : le quota lit l'environnement qu'on lui donne", () => {
+  it("la propriété du site est celle de l'environnement injecté", async () => {
+    const reserver = vi.fn(async (..._a: unknown[]) => 1);
+    const magasin = { reserver } as unknown as MagasinQuota;
+    const quand = new Date("2026-12-23T20:00:00Z");
+    const env = { GSC_PROPERTY_URL: AUTRE };
+    await reserverInspections(magasin, "manuel", 1, quand, { propriete: AUTRE, env });
+    await reserverSuivi(magasin, 1, 10, quand, AUTRE, env);
+    for (const c of reserver.mock.calls)
+      expect(c[0]).toBe("gsc:inspection:quota:axion-ia.com:2026-12-23");
+    expect(reserver).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("B5 : inspection, soumission et lecture d'un plan du site", () => {
+  const PLAN = "https://exemple.test/sitemap.xml";
+  const appels = () => [
+    () => gscInspecterUrlDetaille(PLAN, { propriete: AUTRE }),
+    () => gscSoumettreSitemap(PLAN, { propriete: AUTRE }),
+    () => gscLireSitemap(PLAN, { propriete: AUTRE }),
+  ];
+
+  it("éteint : aucun appel, jamais de repli sur la propriété du site", async () => {
+    for (const appel of appels()) expect((await appel()).etat).toBe("identifiants_absents");
+    expect(urls).toEqual([]);
+  });
+
+  it("allumé : chaque appel vise la propriété demandée", async () => {
+    vi.stubEnv("SEO_GSC_MULTIPROPRIETE_ENABLED", "true");
+    const corps: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        urls.push(String(url));
+        corps.push(String(init?.body ?? ""));
+        return new Response(
+          JSON.stringify(
+            String(url).includes("oauth2") ? { access_token: "j", expires_in: 3600 } : {},
+          ),
+        );
+      }),
+    );
+    for (const appel of appels()) await appel();
+    const api = urls.filter((u) => !u.includes("oauth2"));
+    expect(api).toHaveLength(3);
+    expect(corps.join("")).toContain(`"siteUrl":"${AUTRE}"`);
+    for (const u of api.slice(1))
+      expect(u).toContain(`/sites/${encodeURIComponent(AUTRE)}/sitemaps/`);
   });
 });
