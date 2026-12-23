@@ -5,7 +5,11 @@ import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 import { detectHallucinations } from "@/data/external-links/helpers";
 import { SIGNATURE_AVIS } from "../../brand/expert-bank";
 import type { GeneratorOutput } from "../../generators/types";
-import { completerBriques, remettreAdressesDuCatalogue } from "../completer-briques";
+import {
+  completerBriques,
+  remettreAdressesDuCatalogue,
+  resteDansLArticle,
+} from "../completer-briques";
 import { validateDataQuality } from "../data-quality-gate";
 import { controlerFaitsAvantPublication } from "../faits-avant-publication";
 
@@ -223,6 +227,32 @@ describe("completerBriques", () => {
     expect(r.manquantes.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["réponse directe en liste", { directAnswer: ["a"] }],
+    ["point clé en objet", { keyTakeaway: { a: 1 } }],
+    ["corps absent", { bodyHtml: undefined }],
+    ["FAQ absente", { faq: null }],
+  ])("sortie mal typée (%s) : aucune exception, l'article ressort", async (_nom, p) => {
+    const r = await lancer(sortie(p as never), {}, "guide_pilier");
+    expect(r.sortie.title).toBe(sortie().title);
+    expect(r.manquantes.length).toBeGreaterThan(0);
+  });
+
+  it("quantité en lettres ou nom absent de l'article : avis, FAQ et réponse refusés", async () => {
+    const f = faqItem("simples");
+    const r = await lancer(
+      sortie({ ...complet, directAnswer: "Court.", faq: [], expertQuote: undefined as never }),
+      {
+        directAnswer: `${REPONSE} Vous gagnez dix heures.`,
+        expertTake: `${AVIS} Chez Dupont Bâtiment, cela a marché.`,
+        faq: [{ ...f, answer: `${f.answer} La moitié des équipes le font.` }, faqItem("tardives")],
+      },
+    );
+    expect(r.sortie.directAnswer).toBe("Court.");
+    expect(r.sortie.expertQuote).toBeUndefined();
+    expect(r.sortie.faq).toEqual([faqItem("tardives")]);
+  });
+
   it("texte corrigé par un relecteur : corps intact et aucun appel", async () => {
     const s = sortie({ correctionHumaine: { pointsNonTraites: [], appliques: 1 } });
     const r = await lancer(s, { expertTake: AVIS });
@@ -230,6 +260,23 @@ describe("completerBriques", () => {
     expect(r.sortie.bodyHtml).toBe(s.bodyHtml);
     expect(r.sortie.expertQuote).toBeUndefined();
   });
+});
+
+describe("resteDansLArticle", () => {
+  const article = "Relances sous Pennylane : prévoyez deux heures par semaine pour votre PME.";
+  it.each([
+    "Une équipe gagne dix heures par semaine.",
+    "Le gain atteint quarante-cinq pour cent.",
+    "La moitié des dirigeants s'y mettent.",
+    "L'outil divise le temps de saisie par deux.",
+    "Un changement constaté par Martin Leroy.",
+    "Le constat est celui de McKinsey.",
+  ])("refuse : %s", (t) => expect(resteDansLArticle(t, article)).toBe(false));
+  it.each([
+    "Avec Pennylane, prévoyez deux heures par semaine.",
+    "L'IA prépare, vous validez. Votre PME garde la main avec Axion-IA.com.",
+    "Une seule tâche suffit : Commencez par les relances.",
+  ])("accepte : %s", (t) => expect(resteDansLArticle(t, article)).toBe(true));
 });
 
 describe("remettreAdressesDuCatalogue", () => {
