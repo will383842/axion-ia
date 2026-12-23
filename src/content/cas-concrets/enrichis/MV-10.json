@@ -1,0 +1,109 @@
+{
+  "id": "MV-10",
+  "requete_principale": "rendez-vous avec le banquier",
+  "titre_question": "Rendez-vous avec le banquier : le préparer avec l'IA ?",
+  "meta_description": "Rendez-vous avec le banquier : le préparer avec l'IA, chiffres à jour, questions probables et réponses. Exemple sur données fictives et limites.",
+  "reponse_directe": "Avant un rendez-vous avec le banquier, l'IA peut réunir vos chiffres à jour, proposer les questions probables et préparer des réponses à relire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous choisissez ce que vous demandez.",
+  "definition": "Préparer un rendez-vous avec le banquier consiste à réunir des chiffres récents, à prévoir ses questions et à décider à l'avance ce que l'on demande et accepte.",
+  "intertitres": {
+    "gain": "Arriver avec des réponses prêtes",
+    "demonstration": "Une fiche pour parler du découvert",
+    "situation": "Des chiffres anciens face au banquier",
+    "moyen": "De vos relevés à la fiche",
+    "conditions": "Quand la fiche ne suffit pas",
+    "validation": "Qui relit les chiffres ?",
+    "questions": "Vos questions sur le rendez-vous bancaire"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rassemble les chiffres récents, propose les questions probables et rédige des réponses que le dirigeant corrige avant d'y aller.",
+  "demonstration": {
+    "entree": [
+      "Rendez-vous mardi : découvert autorisé de 20 000 €.",
+      "Soldes les plus bas : octobre −12 000 €, novembre −17 500 €, décembre −9 000 €.",
+      "Un client attendu en novembre a réglé 8 000 € en décembre.",
+      "Frais bancaires du trimestre : 420 €. Projet : une machine au printemps."
+    ],
+    "traitement": [
+      "Marge restante = découvert autorisé − montant utilisé au plus bas.",
+      "Chaque réponse s'appuie sur un fait fourni."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche préparée avant un point sur le découvert",
+      "colonnes": ["Question probable", "Chiffre ou fait", "Réponse à relire"],
+      "lignes": [
+        ["Votre point le plus bas ?", "−17 500 € en novembre", "Il restait 2 500 € de marge."],
+        ["Pourquoi en novembre ?", "8 000 € réglés en décembre", "Un client a payé plus tard."],
+        ["Des projets à financer ?", "Machine au printemps", "Le financement reste à décider."],
+        ["Un mot sur les frais ?", "420 € sur le trimestre", "Nous demandons leur détail."]
+      ]
+    },
+    "lecture": "Le point le plus bas, en novembre, laisse 2 500 € de marge sur 20 000 €. Le dirigeant choisit s'il demande le maintien ou davantage, après relecture par l'expert-comptable."
+  },
+  "prerequis": [
+    "Des relevés bancaires récents, sur au moins les derniers mois.",
+    "La liste des factures clients attendues et des grosses dépenses.",
+    "Un expert-comptable disponible pour relire les chiffres avant la rencontre."
+  ],
+  "limites": [
+    "La fiche ne change pas la situation de l'entreprise : la décision reste à la banque.",
+    "Avec des écritures en retard, les chiffres présentés peuvent être faux et fragiliser l'échange.",
+    "Les questions proposées restent des suppositions : le banquier peut aborder un tout autre sujet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels documents apporter pour parler de son découvert ?",
+      "reponse": "Apportez des relevés récents, les soldes les plus bas, les encaissements attendus et les grosses dépenses à venir. Ajoutez vos derniers comptes et le détail des frais bancaires. Demandez aussi à votre conseiller, avant la rencontre, la liste des pièces qu'il souhaite voir."
+    },
+    {
+      "question": "Comment présenter des chiffres récents qui sont mauvais ?",
+      "reponse": "Présentez les mauvais chiffres tels quels, avec leur explication et ce que vous faites pour y répondre. Dans l'exemple, un règlement arrivé en décembre éclaire le creux de novembre. Ne gonflez aucune prévision : un chiffre qui se révèle faux complique les échanges suivants."
+    },
+    {
+      "question": "Faut-il envoyer la fiche à la banque avant la rencontre ?",
+      "reponse": "Non, n'envoyez pas la fiche telle quelle, car elle contient vos réponses préparées et vos choix de négociation. Vous pouvez en tirer un court document avec les chiffres utiles et le transmettre à votre conseiller. Faites-le relire avant par votre expert-comptable, et gardez la fiche complète pour vous."
+    },
+    {
+      "question": "Que noter à la sortie du rendez-vous avec la banque ?",
+      "reponse": "Notez ce que chacun a promis, pour quand, et les points restés sans réponse. L'IA met vos notes au propre dans un court résumé que vous relisez. Envoyez-le à votre conseiller si vous souhaitez confirmer, et retrouvez-le avant la rencontre suivante."
+    },
+    {
+      "question": "Peut-on confier ses relevés bancaires à une IA ?",
+      "reponse": "Oui, vous pouvez confier vos relevés bancaires à une IA, après avoir vérifié quel outil reçoit les données, qui y accède et ce qu'il conserve. Vous pouvez retirer les noms ou les numéros inutiles à la préparation. En cas de doute, utilisez seulement des totaux."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur la préparation d'un rendez-vous bancaire.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Fiche fictive sur un découvert de 20 000 € ; le point le plus bas est mis en évidence.",
+    "legende": "Données fictives : le point le plus bas, à expliquer.",
+    "lignes": [
+      ["Découvert", "20 000 €"],
+      ["Plus bas", "−17 500 €"],
+      ["Marge restante", "2 500 €"],
+      ["Frais", "420 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Présentez au banquier des chiffres à jour et des réponses relues",
+    "resume_court": "Vous arrivez chez le banquier avec des chiffres à jour et des réponses relues, puis vous gardez la trace écrite des engagements.",
+    "ce_que_ca_change": "Vous abordez le découvert et les frais avec des chiffres récents et des réponses réfléchies. La décision reste à la banque, mais vous savez ce que vous demandez.",
+    "situation_depart": "La banque veut revoir le découvert mardi et vous n'avez que les chiffres de l'an dernier. Vous répondez de mémoire à des questions sur la trésorerie, sans pouvoir expliquer les mois difficiles.",
+    "moyen": "Une fiche réunit les chiffres clés, l'historique avec la banque, les questions probables et des réponses argumentées. Après la rencontre, un résumé écrit reprend les engagements pris de chaque côté.",
+    "etapes": [
+      "Vous indiquez le sujet du rendez-vous",
+      "La fiche et le compte rendu sont réglés avec vous",
+      "L'expert-comptable relit les chiffres présentés",
+      "Vous notez les engagements juste après"
+    ],
+    "validation_humaine": "Vous décidez de ce que vous dites et acceptez ; votre expert-comptable relit les chiffres.",
+    "formation_associee": "La formation apprend à préparer les questions de son banquier."
+  }
+}

@@ -21,13 +21,35 @@ import {
 import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { prochesDuCas } from "@/lib/cas-concrets/proches";
 import { casPublies, dateDernierePublication, datesDuCas } from "@/lib/cas-concrets/publication";
+import { idsDesCas, insecables } from "@/lib/cas-concrets/situations";
+import { situationsOuvertes } from "@/lib/cas-concrets/situations-publication";
 import type { CasConcret, Gain } from "@/lib/cas-concrets/types";
 
-import type { DonneesPageCas } from "./blocs";
+import type { DonneesPageCas, LienSituation } from "./blocs";
 import type { DonneesHub, GroupeFiltre } from "./Hub";
+import { SITUATIONS_VISIBLES } from "./textes";
+
+/** Toutes les situations ouvertes : d'abord quelques-unes, prises à intervalle régulier, puis les autres. */
+function situationsDuHub(): LienSituation[] {
+  const ouvertes = situationsOuvertes();
+  const pas = Math.max(1, Math.floor(ouvertes.length / SITUATIONS_VISIBLES));
+  const premieres = ouvertes.filter((_, i) => i % pas === 0).slice(0, SITUATIONS_VISIBLES);
+  const autres = ouvertes.filter((s) => !premieres.includes(s));
+  return [...premieres, ...autres].map((s) => ({
+    slug: s.slug,
+    titre: insecables(s.titre_question),
+  }));
+}
+
+/** La première situation ouverte dont la page affiche ce cas. */
+function situationDuCas(id: string): LienSituation | null {
+  const s = situationsOuvertes().find((x) => idsDesCas(x).includes(id));
+  return s ? { slug: s.slug, titre: insecables(s.titre_question) } : null;
+}
 
 export function donneesPageCas(cas: CasConcret): DonneesPageCas {
   return {
+    situation: situationDuCas(cas.id),
     cas,
     proches: prochesDuCas(cas, casPublies()).map((c) => (c ? versCarte(c) : null)),
     dates: datesDuCas(cas.id),
@@ -66,7 +88,7 @@ export function donneesHub(filtres: Filtres, page: number): DonneesHub | null {
         nom: x.nom,
         actif,
         nombre: filtrer(publies, avec).length,
-        href: `${adresseListe(actif ? sans : avec)}#cas`,
+        href: `${adresseListe(actif ? sans : avec)}#resultats`,
       };
     }),
   });
@@ -87,6 +109,7 @@ export function donneesHub(filtres: Filtres, page: number): DonneesHub | null {
       groupe("taille", FACETTES_TAILLE),
     ],
     parGain,
+    situations: situationsDuHub(),
     dateModification: dateDernierePublication(),
   };
 }

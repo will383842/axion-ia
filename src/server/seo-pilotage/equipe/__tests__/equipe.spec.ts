@@ -66,6 +66,7 @@ function fauxPrisma(config = fauxConfig()) {
     gscInspection: vide,
     seoOpportunite: vide,
     seoModification: vide,
+    $queryRaw: vi.fn().mockResolvedValue([]),
   };
 }
 

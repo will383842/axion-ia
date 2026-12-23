@@ -1,0 +1,39 @@
+/*
+ * Écran 1 du rendez-vous v2027 (/fr/appel et /fr/appel/<type>) : premier écran du téléphone, par-dessus `appel.css`
+ * (chargée avant). Le visuel de la page (le calendrier et la visio) était coupé sous 900 px : il revient, en petit,
+ * à droite du titre, sans repousser les créneaux. Présentation seulement. Jetons de la charte, aucune couleur écrite.
+ */
+@media (max-width: 899px) {
+  .p27 .rdm .hero .in {
+    position: relative;
+  }
+  .p27 .rdm .hero .hero-i {
+    display: block;
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    width: 136px;
+    pointer-events: none;
+    transform: rotate(3deg);
+  }
+  .p27 .rdm .hero .hero-i svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .p27 .rdm .hero .hero-t .h1 {
+    /* « Réserver » puis « un appel » : le titre laisse sa place au visuel. En em, jamais en ch : le « 0 » de la police
+       de repli est plus étroit, le titre prenait une 3e ligne sans la police et les portes bougeaient de 35 px (CLS). */
+    max-width: 4.85em;
+    line-height: 1.02;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .p27 .rdm .hero .hero-i {
+    width: 240px;
+    right: 0;
+  }
+  .p27 .rdm .hero .hero-t .h1 {
+    max-width: none;
+  }
+}

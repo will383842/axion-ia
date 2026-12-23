@@ -9,9 +9,9 @@ export const VERGEZE_COPY: VilleCopy = {
   pitchEn:
     "Vergèze (30), commune gardoise de la Vaunage, mondialement connue pour la source Perrier (Nestlé Waters). Tissu TPE/PME agroalimentaire, viticulture, sous-traitance industrielle, commerces et artisanat BTP. Axion-IA.com opère pour toutes les structures économiques de la commune de la Vaunage.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vergèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants industriels, viticulteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vergèze (30). Nous accompagnons les TPE et PME locales : sous-traitants industriels, viticulteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vergèze (30). Nous accompagnons les TPE, PME et ETI locales : sous-traitants industriels, viticulteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vergèze (30). Nous accompagnons les TPE et PME locales : sous-traitants industriels, viticulteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & sous-traitance industrielle",
   ecosystemFr:
     "Vergèze (~5 800 hab) est connue mondialement pour la source Perrier (Nestlé Waters), premier employeur local. Sous-traitance industrielle liée à l'embouteillage, viticulture Vaunage, commerces, artisanat BTP et services. Économie structurée autour du pôle agroalimentaire.",

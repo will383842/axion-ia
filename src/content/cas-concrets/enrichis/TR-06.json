@@ -1,0 +1,109 @@
+{
+  "id": "TR-06",
+  "requete_principale": "registre du matériel",
+  "titre_question": "Peut-on tenir un registre du matériel avec l'IA ?",
+  "meta_description": "Tenir un registre du matériel avec l'IA : factures, lieux, prise en charge du vendeur et valeurs préparées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir un registre du matériel à partir de vos factures : achat, lieu, fin de prise en charge du vendeur et calculs préparés pour le comptable. Axion-IA.com met en place ce registre avec les TPE et les PME ; vous le vérifiez avec votre comptable.",
+  "definition": "Un registre du matériel est une liste unique des biens d'une entreprise : pour chacun, son achat, sa facture, son lieu, son responsable et la prise en charge du vendeur.",
+  "intertitres": {
+    "gain": "Vérifier avant de payer une réparation",
+    "demonstration": "Trois appareils d'un restaurant au contrôle",
+    "situation": "La facture retrouvée après la réparation",
+    "moyen": "Des factures au registre tenu",
+    "conditions": "Quand le registre s'écarte du réel",
+    "validation": "Qui relit la liste et les montants ?",
+    "questions": "Vos questions sur le suivi du matériel"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les factures, remplit le registre, calcule la part annuelle proposée et signale les dates dépassées ou manquantes.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 décembre 2026, contrôle d'un restaurant.",
+      "Four, cuisine : 6 000 € HT, vendeur jusqu'au 10 mars 2027.",
+      "Lave-vaisselle, cuisine : 2 500 € HT, vendeur jusqu'au 4 mai 2025.",
+      "Réfrigérateur : 1 500 € HT, vendeur jusqu'au 2 juin 2024, introuvable.",
+      "Durée donnée par le comptable : 5 ans."
+    ],
+    "traitement": [
+      "Part annuelle proposée = prix HT ÷ durée.",
+      "Date du vendeur comparée à celle du jour ; appareil introuvable : à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : registre de trois appareils au 15 décembre",
+      "colonnes": ["Matériel", "Lieu", "Vendeur jusqu'au", "Part annuelle HT", "État"],
+      "lignes": [
+        ["Four", "Cuisine", "10 mars 2027", "1 200 €", "Couvert"],
+        ["Lave-vaisselle", "Cuisine", "4 mai 2025", "500 €", "Fin dépassée"],
+        ["Réfrigérateur", "Introuvable", "2 juin 2024", "300 €", "À confirmer"]
+      ]
+    },
+    "lecture": "Si le four tombe en panne, contactez d'abord le vendeur et relisez ses conditions. Le réfrigérateur introuvable est à confirmer avant d'ajuster la liste et vos assurances."
+  },
+  "prerequis": [
+    "Les factures d'achat disponibles, en fichier ou en photo lisible.",
+    "Un tour des locaux pour noter le matériel réellement présent.",
+    "Les durées et méthodes de calcul confirmées par votre comptable."
+  ],
+  "limites": [
+    "Un appareil déplacé, prêté ou jeté sans signalement reste affiché à son ancienne place dans le registre.",
+    "La date lue sur une facture ne dit pas ce que le vendeur prend réellement en charge.",
+    "Les montants calculés sont une base de travail : le comptable peut les modifier ou les écarter."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une facture d'achat est introuvable ?",
+      "reponse": "Une facture d'achat introuvable n'empêche pas d'inscrire l'appareil au registre. La ligne porte la mention facture manquante, avec ce que vous savez du fournisseur et de l'année. Demandez un duplicata au vendeur si possible, et voyez avec votre comptable comment traiter ce bien."
+    },
+    {
+      "question": "Comment être averti avant la fin de la prise en charge ?",
+      "reponse": "La fin de la prise en charge par le vendeur peut déclencher une alerte interne à la date que vous choisissez, par exemple quelques semaines avant. La personne désignée vérifie alors l'appareil. Si un défaut existe, elle contacte le vendeur et garde une trace de sa demande."
+    },
+    {
+      "question": "Comment signaler un appareil parti à la casse ?",
+      "reponse": "Un appareil parti à la casse se signale depuis le téléphone, avec la date et une photo si elle existe. La ligne n'est pas effacée : elle passe à confirmer. Le dirigeant et le comptable décident ensuite de sa sortie de la liste et des comptes."
+    },
+    {
+      "question": "Le registre remplace-t-il le tableau de votre comptable ?",
+      "reponse": "Non, le registre du matériel ne remplace pas le tableau tenu par votre comptable. Il ajoute ce que ce tableau montre rarement : où se trouve l'appareil, qui s'en occupe et jusqu'à quand le vendeur intervient. Les montants retenus dans les comptes restent ceux du comptable."
+    },
+    {
+      "question": "La liste peut-elle servir pour l'assurance de l'entreprise ?",
+      "reponse": "La liste du matériel peut servir à préparer un échange avec votre assureur, car elle montre les biens présents, leur prix d'achat et leur lieu. Elle ne dit pas ce que votre contrat couvre. Relisez-le avec lui et signalez les appareils ajoutés ou disparus."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Registre fictif de trois appareils ; le four, encore pris en charge par le vendeur, est en couleur.",
+    "legende": "Données fictives : le four est encore couvert.",
+    "lignes": [
+      ["Four", "Couvert"],
+      ["Lave-vaisselle", "Fin dépassée"],
+      ["Réfrigérateur", "À confirmer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le matériel de l'entreprise réuni dans un registre suivi",
+    "resume_court": "Chaque bien est suivi avec sa facture, son lieu et la prise en charge du vendeur, pour vérifier avant de payer.",
+    "ce_que_ca_change": "Devant une panne, vous voyez si le vendeur est à contacter avant de payer. Votre comptable reçoit une liste rapprochée du matériel réellement présent.",
+    "situation_depart": "Le four d'un restaurant tombe en panne un vendredi. La gérante paie la réparation dans l'urgence, puis retrouve un mois plus tard la facture d'achat : le vendeur intervenait encore. L'inventaire garde deux appareils partis à la casse.",
+    "moyen": "Les factures sont lues, puis chaque bien reçoit une ligne avec son lieu et son responsable, complétés lors du tour des locaux. Les dates proches ou dépassées sont mises en évidence.",
+    "etapes": [
+      "L'équipe rassemble les factures et fait le tour",
+      "Le registre et les alertes sont réglés ensemble",
+      "Vous revoyez les montants préparés avec le comptable",
+      "Le dirigeant revoit ses assurances avec la liste"
+    ],
+    "validation_humaine": "Vous relisez le registre ; les montants préparés restent une proposition, à revoir avec votre comptable.",
+    "formation_associee": "Votre équipe apprend à retrouver une facture depuis son téléphone."
+  },
+  "a_verifier_droit": null
+}

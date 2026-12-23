@@ -9,9 +9,9 @@ export const GAP_COPY: VilleCopy = {
   pitchEn:
     "À Gap (40 000 hab., préfecture des Hautes-Alpes, ville la plus haute de France à 735 m), Axion-IA.com accompagne les TPE et PME du tourisme montagne 4 saisons, du BTP rénovation chalets, de l'agroalimentaire AOC et de la santé départementale avec des solutions IA portables et tarifs publics.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
   seoHook: "tourisme montagne, BTP & agroalimentaire AOC",
   ecosystemFr:
     "Gap concentre l'économie des Hautes-Alpes : tourisme 4 saisons (porte des stations de ski Orcières, Réallon, Champsaur-Valgaudemar, Devoluy à 30-60 min et lac de Serre-Ponçon à 15 km, plus grand lac artificiel de France 2 800 ha), BTP rénovation chalets et résidentiel parasismique altitude, agroalimentaire montagne (élevage agneau du Champsaur AOC, lait, fromage, bois), pôle santé départemental (CHICAS), commerce centre-ville préfecture, et cluster d'entreprises Gap-Tallard. Tissu dominé par TPE et PME, avec quelques ETI.",
@@ -250,7 +250,7 @@ export const GAP_COPY: VilleCopy = {
     },
     {
       q: "Les solutions IA d'Axion-IA.com sont-elles compatibles RGPD et AOC à Gap ?",
-      a: "Oui, toutes les implémentations Axion-IA.com respectent le RGPD strict (hébergement UE, anonymisation, droit à l'effacement) et restent compatibles avec les exigences de traçabilité AOC pour la filière agneau du Champsaur, lait et fromage. Les ETI accompagnées en complément bénéficient des mêmes garanties.",
+      a: "Oui, toutes les implémentations Axion-IA.com respectent le RGPD strict (hébergement UE, anonymisation, droit à l'effacement) et restent compatibles avec les exigences de traçabilité AOC pour la filière agneau du Champsaur, lait et fromage.",
     },
   ],
 };

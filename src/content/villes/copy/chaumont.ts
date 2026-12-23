@@ -242,7 +242,7 @@ export const CHAUMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques chaumontais ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME du commerce de détail, de l'artisanat (BTP, métallerie), de la sous-traitance industrielle des zones Plein'Est et Dame Huguenotte, de la santé libérale et des services aux entreprises. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME du commerce de détail, de l'artisanat (BTP, métallerie), de la sous-traitance industrielle des zones Plein'Est et Dame Huguenotte, de la santé libérale et des services aux entreprises.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Chaumont ?",

@@ -1,0 +1,108 @@
+{
+  "id": "MV-11",
+  "requete_principale": "chiffres identiques aux investisseurs",
+  "titre_question": "Donner des chiffres identiques aux investisseurs avec l'IA ?",
+  "meta_description": "Donner des chiffres identiques aux investisseurs avec l'IA : documents comparés et écarts à corriger. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à donner des chiffres identiques aux investisseurs en comparant chaque document à un tableau de référence et en listant les écarts. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous corrigez et choisissez qui voit quoi.",
+  "definition": "Donner des chiffres identiques aux investisseurs, c'est remettre des documents où chaque montant et chaque effectif ont la même valeur, la même période et la même définition.",
+  "intertitres": {
+    "gain": "Parler du projet, pas des écarts",
+    "demonstration": "Trois chiffres comparés, deux écarts trouvés",
+    "situation": "Deux chiffres d'affaires dans deux documents",
+    "moyen": "Une référence, puis chaque document",
+    "conditions": "Ce que la comparaison ne prouve pas",
+    "validation": "Qui décide de ce qui part ?",
+    "questions": "Vos questions sur le dossier investisseur"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA relève les chiffres de chaque document, les compare à votre référence, signale les écarts et indique le document à revoir.",
+  "demonstration": {
+    "entree": [
+      "Référence 2025 : chiffre d'affaires 840 000 € HT, 62 clients actifs, 9 personnes.",
+      "Présentation : chiffre d'affaires 2025 de 870 000 € HT, 62 clients actifs.",
+      "Note financière : effectif annoncé de 11 personnes."
+    ],
+    "traitement": [
+      "Chaque valeur est comparée à la référence, pour la même période.",
+      "Tout écart est signalé, sans correction automatique."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois chiffres comparés dans un dossier de levée de fonds",
+      "colonnes": ["Chiffre", "Référence", "Document", "Valeur lue", "État"],
+      "lignes": [
+        ["Chiffre d'affaires 2025", "840 000 € HT", "Présentation", "870 000 € HT", "À corriger"],
+        ["Clients actifs", "62", "Présentation", "62", "Identique"],
+        ["Effectif", "9", "Note financière", "11", "À vérifier"]
+      ]
+    },
+    "lecture": "La présentation annonce 30 000 € HT de plus que la référence. L'effectif diffère de deux personnes : précisez qui est compté avant d'ouvrir le dossier aux investisseurs."
+  },
+  "prerequis": [
+    "Un tableau de référence des chiffres, avec périodes et définitions.",
+    "Les présentations et notes réunies dans un même espace.",
+    "Une personne désignée pour arbitrer chaque écart signalé."
+  ],
+  "limites": [
+    "Un chiffre faux dans la référence sera reconnu comme juste partout : vérifiez-la d'abord avec vos comptes.",
+    "Les chiffres placés dans une image ou un graphique peuvent être mal lus et demandent une relecture.",
+    "La comparaison ne juge ni la valeur de l'entreprise ni le réalisme de vos prévisions."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on donner un accès différent à chaque investisseur ?",
+      "reponse": "Un accès différent peut être réglé pour chaque investisseur : chacun ne voit que les documents que vous lui ouvrez. Vous pouvez retirer un accès quand la discussion s'arrête. Retenez qu'un fichier déjà téléchargé reste chez son destinataire, d'où l'intérêt de choisir avant d'ouvrir."
+    },
+    {
+      "question": "Que faire quand un chiffre change en cours de discussion ?",
+      "reponse": "Quand un chiffre change, mettez d'abord à jour la référence avec la date et la raison du changement. La comparaison montre ensuite les documents qui portent encore l'ancienne valeur. Corrigez-les et prévenez les investisseurs qui l'avaient lue, avec une explication courte."
+    },
+    {
+      "question": "L'IA rédige-t-elle la présentation à votre place ?",
+      "reponse": "L'IA peut aider à préparer un brouillon de présentation à partir de vos documents, mais le discours reste le vôtre. Relisez chaque phrase et chaque chiffre avant envoi. Une affirmation sans pièce pour l'appuyer doit être retirée, reformulée ou présentée comme une hypothèse."
+    },
+    {
+      "question": "Comment traiter deux chiffres justes mais calculés différemment ?",
+      "reponse": "Deux chiffres calculés différemment doivent porter chacun un libellé précis, sinon le lecteur y verra une contradiction. Un effectif peut compter les seuls salariés ou toute l'équipe. Choisissez une définition de référence, écrivez-la dans le tableau, et demandez à votre expert-comptable en cas de doute."
+    },
+    {
+      "question": "Les réponses aux investisseurs peuvent-elles être réutilisées ?",
+      "reponse": "Les réponses déjà données peuvent être rangées avec la question et la date, puis reprises pour un autre investisseur. Avant de les réutiliser, vérifiez que les chiffres cités sont toujours ceux de la référence. Retirez aussi ce qui ne concernait que la première personne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois chiffres fictifs d'un dossier ; le chiffre d'affaires, à corriger, est mis en couleur.",
+    "legende": "Données fictives : le chiffre d'affaires présenté diffère de la référence.",
+    "lignes": [
+      ["Chiffre d'affaires", "À corriger"],
+      ["Clients", "Identique"],
+      ["Effectif", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier de levée de fonds dont les chiffres concordent",
+    "resume_court": "Les chiffres de chaque document sont comparés à une référence unique et les écarts sont listés avant tout partage.",
+    "ce_que_ca_change": "Vous corrigez les écarts avant qu'un investisseur les relève. L'échange peut porter sur votre projet, sur vos choix et sur les pièces qui appuient chacune de vos affirmations.",
+    "ligne_des_comptes": "Apports en capital",
+    "situation_depart": "Une jeune entreprise de services cherche des investisseurs, et chacun demande ses chiffres, son plan et son organisation. L'un d'eux relève deux chiffres d'affaires différents dans deux documents. Le doute s'installe et la réunion tourne à la justification.",
+    "moyen": "Vous fixez une version de référence des chiffres. Les documents du dossier sont rangés au même endroit et comparés à cette référence. Chaque écart renvoie au fichier concerné, que vous corrigez avant d'ouvrir les accès.",
+    "etapes": [
+      "Vous arrêtez les chiffres de référence",
+      "L'espace de documents est réglé avec vous",
+      "Votre équipe relie chaque affirmation à sa pièce",
+      "Vous corrigez, puis choisissez les accès"
+    ],
+    "validation_humaine": "Vous décidez de ce qui est communiqué et à qui, après avis de votre conseil habituel si besoin.",
+    "formation_associee": "Votre équipe apprend à tenir un dossier investisseur sans contradiction."
+  },
+  "a_verifier_droit": null
+}
