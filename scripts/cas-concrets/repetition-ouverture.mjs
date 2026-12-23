@@ -9,7 +9,9 @@
  *     node scripts/cas-concrets/repetition-ouverture.mjs
  *
  * ⚠️ Efface `.next` et construit deux fois (13 Go de mémoire libre conseillés).
+ * L'étape 9 passe par la règle d'ouverture réelle : à lancer pour qu'elle tombe entre 8 h et 18 h, heure de Paris.
  * Sortie 0 : tout réussi. 1 : une étape a échoué (les suivantes ne sont pas exécutées). 2 : refus de démarrer.
+ * 3 : rien n'a échoué, mais une étape n'a pas pu être jouée (hors fenêtre).
  */
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -106,6 +108,9 @@ const couper = () => {
   coupe = true;
   for (const c of connexions) c.destroy();
 };
+
+/** Une étape que la règle d'ouverture interdit de jouer maintenant : ni réussie, ni échouée. */
+class NonExecutee extends Error {}
 
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -216,6 +221,7 @@ function adresses() {
     v2: vague("vague-2"),
     v3: vague("vague-3"),
     v4: vague("vague-4"),
+    v5: vague("vague-5"),
     interdits: INTERDITS.filter((i) => slug.get(i)).map((i) => `/fr/cas-concrets/${slug.get(i)}`),
   };
 }
@@ -234,34 +240,96 @@ async function main() {
   const { controlerEnLigne } = await import(
     pathToFileURL(path.join(RACINE, "src/server/cas-concrets/controle-en-ligne.ts")).href
   );
+  const { CLE_CONTROLE, CLE_OUVERTURE_AUTO, HEURE_DEBUT, HEURE_FIN, aParis, cleVague } =
+    await import(pathToFileURL(path.join(RACINE, "src/lib/cas-concrets/ouverture-etat.ts")).href);
   // Sortie propre au dépôt (`prisma/schema.prisma`, `output`) : `pnpm prisma:generate` avant.
   const { PrismaClient } = await import(
     pathToFileURL(path.join(RACINE, "prisma/generated/client/index.js")).href
   );
   const prisma = new PrismaClient({ datasourceUrl: base.href });
-  const { v1, v2, v3, v4, interdits } = adresses();
+  const { v1, v2, v3, v4, v5, interdits } = adresses();
   const ouvertes = [v1, v2, v3].flatMap((urls, i) =>
     urls.map((url) => ({ url, vague: `vague-${i + 1}`, type: "cas" })),
   );
 
   /** 200 partout, présentes au plan et liées depuis le hub ; la suite reste fermée. */
-  async function toutOuvert() {
+  async function toutOuvert(attendues = ouvertes, fermees = [...v4, ...interdits]) {
     const r = await controlerEnLigne({
       base: BASE,
       baseCanonique: ORIGINE,
-      ouvertes,
-      fermees: [...v4, ...interdits],
+      ouvertes: attendues,
+      fermees,
       fetch,
       maintenant: () => new Date(),
     });
     if (!r.vert)
       throw new Error(
-        `${r.defauts.length} défaut(s), ${r.pages}/${ouvertes.length} pages lues\n` +
+        `${r.defauts.length} défaut(s), ${r.pages}/${attendues.length} pages lues\n` +
           r.defauts
             .slice(0, 5)
             .map((d) => `${d.url} : ${d.motif}`)
             .join("\n"),
       );
+    return r;
+  }
+
+  const ecrire = (key, value) =>
+    prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+
+  /** Demande l'ouverture à la vraie route et rend sa réponse. */
+  async function demanderOuverture() {
+    const r = await interne("ouvrir");
+    if (r.status !== 200) throw new Error(`ouverture : ${r.status}`);
+    return r.json();
+  }
+  /** La route doit refuser pour CE motif, sans rien écrire. */
+  async function exigerRefus(motif, vague) {
+    const r = await demanderOuverture();
+    if (!motif.test(r.attendre ?? ""))
+      throw new Error(`refus attendu (${motif}), reçu ${JSON.stringify(r)}`);
+    if (await prisma.setting.count({ where: { key: cleVague(vague) } }))
+      throw new Error(`${vague} écrite en base malgré le refus`);
+  }
+
+  /** La vague 4 par la vraie route : règle, contrôle, écriture, invalidation, purge. La règle n'est jamais contournée. */
+  async function ouvrirParLaRoute() {
+    const { heure } = aParis(new Date());
+    if (heure < HEURE_DEBUT || heure >= HEURE_FIN)
+      throw new NonExecutee(
+        `hors fenêtre (${heure} h à Paris, ouverture de ${HEURE_DEBUT} h à ${HEURE_FIN} h)`,
+      );
+    await ecrire(CLE_OUVERTURE_AUTO, { mode: "marche" });
+    await exigerRefus(/déjà été ouverte aujourd'hui/, "vague-4");
+
+    // « Le lendemain » : dans la base jetable, les vagues déjà ouvertes le sont depuis la veille. L'horloge et la règle
+    // du site restent les vraies.
+    const hier = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    for (const nom of ["vague-1", "vague-2", "vague-3"])
+      await ecrire(cleVague(nom), { date: aParis(hier).jour, ouverteLe: hier.toISOString() });
+    await exigerRefus(/aucun contrôle/, "vague-4");
+
+    // Un contrôle vert réel, celui que le worker écrirait.
+    await ecrire(CLE_CONTROLE, await toutOuvert());
+    const r = await demanderOuverture();
+    if (/hors des heures|est prévue le/.test(r.attendre ?? ""))
+      throw new NonExecutee(`hors fenêtre : ${r.attendre}`);
+    if (r.ouverte !== "vague-4" || !(r.reconciliation?.adresses > 0))
+      throw new Error(`vague 4 non ouverte : ${JSON.stringify(r)}`);
+    const purge = await interne("purger");
+    if (purge.status !== 200) throw new Error(`purge sans secrets Cloudflare : ${purge.status}`);
+
+    // Les adresses que le site annonce lui-même : cas ET situations.
+    const etat = await fetch(BASE + ROUTE_INTERNE, {
+      headers: { "x-revalidate-secret": SECRET },
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (etat.status !== 200) throw new Error(`lecture de l'état : ${etat.status}`);
+    const annoncees = (await etat.json()).ouvertes;
+    const chemins = new Set(annoncees.map((p) => new URL(p.url, BASE).pathname));
+    const absentes = [...v1, ...v2, ...v3, ...v4].filter((u) => !chemins.has(u));
+    if (absentes.length) throw new Error(`absentes de l'état : ${absentes.join(", ")}`);
+    await reessayer(() => toutOuvert(annoncees, [...v5, ...interdits]));
+    await exigerRefus(/déjà été ouverte aujourd'hui/, "vague-5");
   }
   const reessayer = async (faire) => {
     for (let i = 0; ; i++) {
@@ -331,6 +399,7 @@ async function main() {
       },
     ],
     ["vague 4 : toujours 404", () => exiger(v4, (c) => c === 404, "vague 4 non fermée")],
+    ["ouverture de la vague 4 par la vraie route, puis purge et contrôle", ouvrirParLaRoute],
   ];
 
   await new Promise((ok) => relais.listen(0, "127.0.0.1", ok));
@@ -340,6 +409,11 @@ async function main() {
       await faire();
       console.log(`réussi  ${i + 1}. ${nom}`);
     } catch (e) {
+      if (e instanceof NonExecutee) {
+        console.log(`non exécuté  ${i + 1}. ${nom} : ${e.message}`);
+        code = 3;
+        continue;
+      }
       console.log(`échoué  ${i + 1}. ${nom}\n${e.message}`);
       for (const [j, [suivante]] of etapes.entries())
         if (j > i) console.log(`non exécuté  ${j + 1}. ${suivante}`);
