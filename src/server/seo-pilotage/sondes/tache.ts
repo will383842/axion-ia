@@ -17,6 +17,7 @@ import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
 import { sondePrives } from "./prives";
+import { sondeSentinelle } from "./sentinelle";
 import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
@@ -248,6 +249,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   );
   const video = await sans(() => sondeVideo({ fetcher, hote }));
   const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
+  const corps = new Map<string, string>();
   const exploration = await sans(() =>
     sondeExploration({
       fetcher,
@@ -255,6 +257,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       chemins: cheminsExplores(plans, maintenant, hote),
       plan,
       attendus404: paginationPlusUn(plans),
+      surCorps: (c, h) => corps.set(c, h),
       ...(deps.attendre ? { attendre: deps.attendre } : {}),
       ...(revalider ? { revalider } : {}),
       ...(deps.pause ? { pause: deps.pause } : {}),
@@ -272,6 +275,18 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
   );
 
+  // R11 : mêmes chemins que l'exploration, aucune URL de plus. Lecture seule, jamais de correction.
+  const sentinelle = await sans(() =>
+    sondeSentinelle({
+      fetcher,
+      hote,
+      chemins: cheminsExplores(plans, maintenant, hote),
+      corps,
+      strategiques: PAGES_STRATEGIQUES,
+      ...(deps.pause ? { pause: deps.pause } : {}),
+    }),
+  );
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -280,6 +295,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     video,
     exploration,
     prives,
+    sentinelle,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -300,6 +316,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       video: video.statut,
       exploration: exploration.statut,
       prives: prives.statut,
+      sentinelle: sentinelle.statut,
     },
   };
 }
