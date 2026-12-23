@@ -119,9 +119,12 @@ describe("rendu du corps", () => {
   it("deux boutons d'appel (héros, fin), vers /fr/appel avec l'origine", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels.filter((a) => a?.includes("coaching-heros"))).toHaveLength(1);
-    expect(appels.filter((a) => a?.includes("coaching-fin"))).toHaveLength(1);
-    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=coaching-/);
+    // H10 : lien nu ; l'origine part dans l'événement Plausible « Appel clic » (classe du lien).
+    for (const depuis of ["coaching-heros", "coaching-fin"]) {
+      expect(html.split(`plausible-event-depuis=${depuis}"`), depuis).toHaveLength(2);
+    }
+    expect(appels.length).toBeGreaterThanOrEqual(2);
+    for (const a of appels) expect(a).toBe("/fr/appel");
   });
 
   it("chaque lien interne est une page sur disque ou une redirection ; les régions de l'ancienne page restent liées", async () => {
@@ -215,6 +218,8 @@ describe("rendu du corps", () => {
     expect(src.match(/^\s+sansOutreMer$|\ssansOutreMer \/>/gm)).toHaveLength(2);
     // La vignette du hub mesurait 0 × 0 px à 1440 px : elle ne revient pas ici.
     expect(src).not.toContain("CarteHub");
+    // Lien nu vers la prise de rendez-vous (H10) : plus de paramètre « depuis ».
+    expect(src).not.toMatch(/\/appel\?depuis=/);
   });
 });
 

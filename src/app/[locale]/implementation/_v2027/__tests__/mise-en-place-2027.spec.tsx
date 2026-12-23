@@ -132,7 +132,9 @@ describe("rendu", () => {
     });
 
     it(`${nom} : une seule adresse d'appel préchargée, texte d'appel du registre`, () => {
-      expect(html).toContain("/fr/appel?depuis=mise-en-place");
+      expect(html).toContain('href="/fr/appel"');
+      expect(html).toContain("plausible-event-depuis=mise-en-place");
+      expect(html).not.toMatch(/\/appel\?depuis=/);
       expect(html).not.toMatch(/Diagnostic IA/i);
     });
   }

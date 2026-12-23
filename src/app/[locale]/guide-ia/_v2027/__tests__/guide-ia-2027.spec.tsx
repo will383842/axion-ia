@@ -148,9 +148,11 @@ describe("rendu du corps", () => {
     expect(externes).toEqual(["https://www.insee.fr/fr/statistiques/9025878"]);
   });
 
-  it("un seul bouton d'appel, vers /fr/appel avec depuis", () => {
-    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=guide-ia"]);
+  it("un seul bouton d'appel, vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {
+    const html = rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel"]);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=guide-ia"');
   });
 
   it("la FAQ visible est exactement le FAQPage (6 questions, même texte)", () => {

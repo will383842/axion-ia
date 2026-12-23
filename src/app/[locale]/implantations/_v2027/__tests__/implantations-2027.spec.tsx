@@ -215,7 +215,9 @@ describe("pages rendues", () => {
       }
       const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
       expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      for (const a of appels) expect(a, nom).toMatch(/\?depuis=/);
+      // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
+      for (const a of appels) expect(a, nom).toBe("/fr/appel");
+      expect(html, nom).toContain("plausible-event-name=Appel+clic plausible-event-depuis=");
     }
     expect(vus.size).toBeGreaterThan(20);
   });
