@@ -78,7 +78,7 @@ export const REIMS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales du Grand Reims aux grandes maisons de Champagne cotées en bourse ou filiales LVMH. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Il est établi sur devis pour les TPE artisanales du Grand Reims, les PME de la filière Champagne et de l'agroalimentaire, les associations et les collectivités. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
         whyHere: [
           "Reims concentre des secteurs à forte valeur ajoutée — Champagne, agroalimentaire, bioéconomie, enseignement supérieur — où l'IA opérationnelle génère des gains mesurables : traçabilité, génération de documents export, qualification commerciale internationale.",
           "Les grandes maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) ont des équipes commerciales, export, marketing et RH éligibles à des cas IA structurés — comptes-rendus de dégustation, traduction multilingue automatique, qualification de leads B2B internationaux.",
@@ -117,13 +117,13 @@ export const REIMS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, viticulteurs, petits négoces ou prestataires de services du Grand Reims jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME agroalimentaires, agences, prestataires logistiques, structures de formation de quelques dizaines à 250 collaborateurs.",
           },
@@ -143,7 +143,7 @@ export const REIMS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Reims ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé lors du brief de cadrage initial.",
+            a: "Une maison de Champagne et une entreprise de construction du Grand Reims n'avancent pas au même rythme dans l'année. La durée de l'audit dépend de cette activité et du nombre de processus à étudier. Elle est calée ensemble lors du brief de cadrage initial, toujours avant de commencer.",
           },
           {
             q: "Quels secteurs rémois sont prioritaires pour un audit IA ?",
@@ -170,7 +170,7 @@ export const REIMS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Grand Reims micro-businesses to publicly listed or LVMH-owned Champagne houses. Reims, the world's Champagne capital, is a high-potential B2B AI market — agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. It is drawn up on quote for Grand Reims micro-businesses, SMEs in the Champagne and agri-food sectors, associations and local authorities. Reims, the world's Champagne capital, is a high-potential B2B AI market — agri-food, industrial bioeconomy, academic tertiary — that we know in depth.",
         whyHere: [
           "Reims concentrates high-value sectors — Champagne, agri-food, bioeconomy, higher education — where operational AI delivers measurable gains: traceability, export document generation, international commercial qualification.",
           "Major Champagne houses (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) have commercial, export, marketing and HR teams eligible for structured AI use cases — tasting notes, automatic multilingual translation, international B2B lead qualification.",
@@ -209,13 +209,13 @@ export const REIMS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Grand Reims freelancers, craftspeople, winegrowers, small trading companies or service providers up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for agri-food SMEs, agencies, logistics providers, training organisations from a few dozen to 250 staff.",
           },
@@ -235,7 +235,7 @@ export const REIMS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Reims?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. The cadence is agreed at the framing brief.",
+            a: "A Champagne house and a construction company in Grand Reims do not move at the same pace through the year. The length of the audit depends on that activity and on the number of processes to study. It is agreed together at the framing brief, always before starting.",
           },
           {
             q: "Which Reims sectors are top priorities for an AI audit?",

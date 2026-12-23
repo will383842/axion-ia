@@ -209,7 +209,8 @@ export const THEME_DES_IMAGES: Readonly<Record<string, string>> = {
   [`${A}rapport-performance-hebdomadaire-automatique-lundi-matin-banniere`]:
     "tableaux-de-bord-suivi",
   [`${A}reporting-executif-ca-1248000-euros-marge-leads-ia-banniere`]: "tableaux-de-bord-suivi",
-  [`${A}williams-jullin-presentation-ia-controle-qualite-industrie`]: "tableaux-de-bord-suivi", // — 9 fiches de la banque 2026-12 (décembre 2026), regardées avant d'être rangées —
+  [`${A}williams-jullin-presentation-ia-controle-qualite-industrie`]: "tableaux-de-bord-suivi",
+  // — 9 fiches de la banque 2026-12 (décembre 2026), regardées avant d'être rangées —
   [`${A}appels-offres-reponses-preparees-ia`]: "veille-marches-publics",
   [`${A}automatisation-devis-entreprise`]: "devis-factures-relances",
   [`${A}automatisation-publication-contenus`]: "clients-ventes-service-client",
@@ -467,7 +468,7 @@ export const FAMILLE_DES_IMAGES_BANQUE_2026_12: Readonly<Record<string, string>>
 };
 
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
-export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion IA : tous droits réservés.";
+export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion-IA.com : tous droits réservés.";
 
 /**
  * Vrai si l'image est un logo d'Axion IA : classée dans un thème dont le module est `logo`

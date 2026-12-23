@@ -1,0 +1,246 @@
+{
+  "slug": "chantiers-qui-depassent-le-budget",
+  "requete_principale": "dépassement de budget de chantier",
+  "titre_question": "Dépassement de budget de chantier : que faire ?",
+  "meta_description": "Dépassement de budget de chantier : comparez chaque semaine le dépensé et le reste à faire, repérez le poste qui glisse et agissez avant la fin.",
+  "reponse_directe": "Un dépassement de budget de chantier se voit en additionnant chaque semaine le dépensé et le reste à dépenser, puis en comparant au budget. Commencez par un chantier encore ouvert. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "definition": "Un dépassement de budget de chantier est la part du coût réel des travaux qui va au-delà de ce que l'entreprise avait prévu en établissant son devis.",
+  "intro": "Le devis paraissait juste. Puis une livraison a glissé, une équipe est revenue reprendre un détail, le client a demandé un ajout au passage. Chaque incident semblait petit, et personne ne les a additionnés.\n\nSouvent, l'écart apparaît quand les factures sont toutes arrivées, donc trop tard. L'enjeu est de le voir pendant les travaux, quand vous pouvez encore réorganiser une équipe, corriger un achat ou parler au client.",
+  "signaux": [
+    "Vous découvrez qu'un chantier a coûté trop cher seulement après l'avoir terminé.",
+    "Vous ne savez pas combien d'heures ont déjà été passées sur les travaux en cours.",
+    "Vos équipes repartent chez le fournisseur au milieu de la journée pour une pièce oubliée.",
+    "Vous acceptez des ajouts de vive voix qui ne figurent ensuite sur aucune facture.",
+    "Vos équipes retournent chez un client pour finir ou refaire ce qui devait être terminé."
+  ],
+  "parties": [
+    {
+      "intertitre": "Passer le chantier en revue avant de démarrer",
+      "texte": "Une partie de l'écart se joue avant le premier coup de marteau. Relisez le devis avec la personne qui suivra les travaux. Listez l'accès, les commandes à passer, les points flous et les promesses faites au client.\n\nConfiez chaque point à une personne, avec une date. Ce qui ne figure pas au devis mérite une discussion avec le client avant le début, pas au milieu du chantier.",
+      "cas": [
+        {
+          "id": "PI-49",
+          "slug": "risques-du-chantier-vus-avant-de-commencer",
+          "phrase": "Vous gardez les cinq points les plus coûteux du chantier à venir, chacun avec un responsable, une date et un rappel."
+        },
+        {
+          "id": "AO-14",
+          "slug": "marche-gagne-bien-demarre",
+          "phrase": "Après un marché gagné, l'équipe qui exécute reçoit les engagements pris, les dates clés, les pièces à fournir et les points sensibles."
+        }
+      ]
+    },
+    {
+      "intertitre": "Comparer chaque semaine le dépensé au prévu",
+      "texte": "Le montant déjà dépensé ne suffit pas. Demandez aussi au responsable ce qu'il reste à faire, en heures et en achats. La somme des deux donne le coût attendu à la fin.\n\nComparez ce total au budget, poste par poste. Quand un poste glisse, cherchez la cause la même semaine : métré trop court, prix d'achat différent, travail ajouté ou équipe mal préparée.",
+      "cas": [
+        {
+          "id": "PI-14",
+          "slug": "tableau-des-chantiers-en-cours",
+          "phrase": "Vous voyez pour chaque chantier son avancement, son budget consommé, ses retards et le prochain rendez-vous, pour intervenir pendant les travaux."
+        },
+        {
+          "id": "SP-03",
+          "slug": "heures-de-chantier-comparees-au-devis",
+          "phrase": "Les heures pointées sur téléphone sont comparées au chiffrage lot par lot, et un écart qui grandit vous est signalé."
+        },
+        {
+          "id": "SP-02",
+          "slug": "achats-de-materiaux-compares-entre-chantiers",
+          "phrase": "Vous comparez les prix d'achat des matériaux entre vos chantiers et repérez les commandes qui pourraient être regroupées chez un fournisseur."
+        }
+      ]
+    },
+    {
+      "intertitre": "Éviter les journées d'équipe perdues",
+      "texte": "Une équipe qui attend coûte autant qu'une équipe qui pose. Avant chaque semaine, vérifiez trois choses par chantier : les personnes prévues, le matériel nécessaire et les livraisons attendues.\n\nQuand une date bouge, déplacez l'équipe tout de suite et prévenez le client. Un appel passé le vendredi laisse plus de solutions qu'une mauvaise surprise le lundi matin.",
+      "cas": [
+        {
+          "id": "PI-29",
+          "slug": "planning-des-chantiers-et-des-interventions",
+          "phrase": "Un seul agenda réunit équipes, chantiers et matériel, signale les rendez-vous qui se chevauchent et propose des réaffectations au responsable."
+        },
+        {
+          "id": "SP-01",
+          "slug": "planning-des-equipes-et-materiel-entre-chantiers",
+          "phrase": "Quand vous menez de nombreux chantiers, les conflits d'engins, d'échafaudages ou d'équipes apparaissent avant le jour prévu, pour arbitrer."
+        },
+        {
+          "id": "PI-26",
+          "slug": "livraisons-attendues-confirmees-avant-le-jour-j",
+          "phrase": "Le fournisseur reçoit une demande de confirmation avant la livraison, et le responsable est prévenu quand la date bouge ou reste sans réponse."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chercher la cause des travaux refaits",
+      "texte": "Refaire consomme des heures et de la matière que le devis ne prévoit pas. Pour chaque retour, notez la cause en quelques mots : mauvaise cote, ancien plan, pièce oubliée ou choix mal confirmé.\n\nAu bout d'un mois, regroupez ces notes. La cause qui revient le plus souvent mérite une règle simple, appliquée avant de partir sur le chantier.",
+      "cas": [
+        {
+          "id": "MC-17",
+          "slug": "bonne-version-plans-diffusee-chantier",
+          "phrase": "En agence d'architecture ou bureau d'études, vous savez quel plan est le dernier et qui l'a reçu, avant qu'un mur ne soit monté sur un plan périmé."
+        },
+        {
+          "id": "NV-26",
+          "slug": "prenez-plus-de-chantiers-finissant-pose-fois",
+          "phrase": "Pour la pose, le métré avec photos signale les cotes incohérentes et la liste de chargement prépare l'équipe la veille."
+        },
+        {
+          "id": "MC-42",
+          "slug": "epreuves-validees-commandes-suivies-atelier",
+          "phrase": "En signalétique ou en imprimerie, seule la version que le client a validée et datée part en fabrication, pour limiter les travaux refaits."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder une trace des ajouts et des reprises",
+      "texte": "Un ajout demandé sur place doit être noté le jour même, avec une photo. Chiffrez-le et obtenez l'accord du client avant de le faire. Sans trace, cet ajout s'oublie facilement au moment de facturer.\n\nEn fin de travaux, suivez chaque point à reprendre jusqu'au bout. Pour un désaccord sur ce qui est dû, demandez conseil à votre avocat.",
+      "cas": [
+        {
+          "id": "NV-35",
+          "slug": "retrouvez-resultat-facturant-tout-ce-qui-est",
+          "phrase": "Chaque demande en plus dictée avec une photo devient un complément chiffré que le gérant valide avant de l'envoyer au client."
+        },
+        {
+          "id": "ME-02",
+          "slug": "compte-rendu-de-chantier-par-photos",
+          "phrase": "Vos photos et notes dictées deviennent un compte rendu daté, avec les points bloquants et les prochaines étapes, relu avant envoi."
+        },
+        {
+          "id": "ME-03",
+          "slug": "reserves-de-chantier-suivies-jusqu-levee",
+          "phrase": "Chaque réserve du client a sa photo, son responsable et sa date de reprise, pour éviter qu'elle traîne et bloque la dernière facture."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Regarder la fin du chantier à mi-parcours",
+    "entree": "Une entreprise fictive de rénovation a prévu 15 000 € de coûts pour un chantier. À mi-parcours, le responsable relève les dépenses et estime ce qu'il reste à dépenser sur chaque poste.",
+    "tableau": {
+      "titre": "Exemple fictif : coût attendu d'un chantier à mi-parcours",
+      "colonnes": ["Poste", "Budget prévu", "Déjà dépensé", "Reste à dépenser", "Écart à la fin"],
+      "lignes": [
+        ["Main-d'œuvre", "6 000 €", "4 000 €", "3 500 €", "+1 500 €"],
+        ["Matériaux", "5 000 €", "2 500 €", "2 500 €", "0 €"],
+        ["Location", "1 000 €", "800 €", "500 €", "+300 €"],
+        ["Sous-traitance", "3 000 €", "0 €", "3 000 €", "0 €"],
+        ["Total", "15 000 €", "7 300 €", "9 500 €", "+1 800 €"]
+      ]
+    },
+    "lecture": "Avec 7 300 € dépensés sur 15 000 €, le chantier paraît tranquille. Pourtant, le coût attendu atteint 16 800 €. La main-d'œuvre explique 1 500 € d'écart : c'est là qu'il faut regarder en premier, avec l'équipe."
+  },
+  "premier_pas": "Lundi, choisissez un seul chantier en cours. Sur une feuille, inscrivez quatre postes : main-d'œuvre, matériaux, location et sous-traitance. Pour chacun, reportez le montant prévu et ce qui est déjà dépensé.\n\nAppelez ensuite la personne qui suit les travaux et demandez ce qu'il reste à faire. Additionnez, comparez au prévu et entourez le poste qui dépasse le plus. Décidez d'une seule action cette semaine.",
+  "limites": [
+    "L'IA ne rattrape pas un devis trop bas : elle aide à voir l'écart, sans changer le prix que vous avez signé.",
+    "L'IA travaille avec les heures et les achats saisis : un pointage oublié ou une facture sans nom de chantier fausse la comparaison.",
+    "L'IA ne juge ni l'avancement réel ni la sécurité : le responsable de chantier vérifie sur place et garde le dernier mot.",
+    "L'IA ne dit pas ce que vous pouvez réclamer au client : pour ce point, consultez votre avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment savoir qu'un chantier dérape avant la fin ?",
+      "reponse": "Un chantier qui dérape se voit quand le dépensé, ajouté au reste à faire, dépasse le budget prévu. Faites ce calcul chaque semaine avec la personne sur place. Regarder seulement les factures reçues rassure à tort, car des achats et des heures ne sont pas encore enregistrés."
+    },
+    {
+      "question": "Que faire quand le dépassement est déjà là ?",
+      "reponse": "Cherchez d'abord le poste qui crée l'écart et ce qui peut encore changer : ordre des travaux, composition de l'équipe, achats restants, location à rendre. Vérifiez si des ajouts demandés par le client ont été notés et acceptés. Informez-le tôt d'un changement qui le concerne."
+    },
+    {
+      "question": "Mes chefs de chantier doivent-ils remplir un rapport chaque soir ?",
+      "reponse": "Un long rapport quotidien n'est pas nécessaire pour commencer. Les heures par chantier, les achats avec le nom du chantier et les ajouts photographiés suffisent. Demandez aussi une estimation du reste à faire une fois par semaine. Plus la saisie est courte, plus elle a de chances d'être tenue."
+    },
+    {
+      "question": "Peut-on suivre ses chantiers avec un simple tableur ?",
+      "reponse": "Un tableur suffit souvent pour suivre quelques chantiers, à condition qu'une personne le remplisse à jour fixe. Il montre vite ses limites quand plusieurs personnes saisissent en même temps ou quand les achats arrivent par différents canaux. Testez la méthode avant de choisir un autre outil."
+    },
+    {
+      "question": "Faut-il suivre tous les chantiers avec le même détail ?",
+      "reponse": "Tous les chantiers ne demandent pas le même détail. Un dépannage d'une journée se contrôle à la facture, tandis qu'un chantier de plusieurs semaines mérite un point régulier par poste. Commencez par ceux dont le montant ou la durée vous exposent le plus, puis élargissez si la méthode tient."
+    },
+    {
+      "question": "Comment annoncer un supplément sans fâcher le client ?",
+      "reponse": "Annoncez le supplément avant de faire le travail, avec une description simple, un montant et son effet sur la date prévue. Montrez une photo si elle aide à comprendre. Attendez son accord écrit. Une demande claire faite tôt se discute plus sereinement qu'une ligne découverte sur la facture finale."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des écarts de trois postes d'un chantier ; le total dépasse le budget prévu de 1 800 €.",
+    "legende": "Exemple type : voir l'écart à la fin du chantier dès le milieu des travaux.",
+    "lignes": [
+      ["Main-d'œuvre", "+1 500 €"],
+      ["Location", "+300 €"],
+      ["Matériaux", "0 €"],
+      ["Total", "+1 800 €"]
+    ],
+    "decisive": 3
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-14",
+      "slug": "tableau-des-chantiers-en-cours"
+    },
+    {
+      "code": "SP-03",
+      "slug": "heures-de-chantier-comparees-au-devis"
+    },
+    {
+      "code": "PI-49",
+      "slug": "risques-du-chantier-vus-avant-de-commencer"
+    },
+    {
+      "code": "PI-29",
+      "slug": "planning-des-chantiers-et-des-interventions"
+    },
+    {
+      "code": "SP-01",
+      "slug": "planning-des-equipes-et-materiel-entre-chantiers"
+    },
+    {
+      "code": "MC-17",
+      "slug": "bonne-version-plans-diffusee-chantier"
+    },
+    {
+      "code": "NV-26",
+      "slug": "prenez-plus-de-chantiers-finissant-pose-fois"
+    },
+    {
+      "code": "NV-35",
+      "slug": "retrouvez-resultat-facturant-tout-ce-qui-est"
+    },
+    {
+      "code": "ME-02",
+      "slug": "compte-rendu-de-chantier-par-photos"
+    },
+    {
+      "code": "AO-14",
+      "slug": "marche-gagne-bien-demarre"
+    },
+    {
+      "code": "PI-26",
+      "slug": "livraisons-attendues-confirmees-avant-le-jour-j"
+    },
+    {
+      "code": "MC-42",
+      "slug": "epreuves-validees-commandes-suivies-atelier"
+    },
+    {
+      "code": "AA-39",
+      "slug": "attestations-des-partenaires-suivies-a-date"
+    },
+    {
+      "code": "ME-04",
+      "slug": "dossier-sous-traitant-complet-avant-demarrage"
+    },
+    {
+      "code": "ME-03",
+      "slug": "reserves-de-chantier-suivies-jusqu-levee"
+    },
+    {
+      "code": "SP-02",
+      "slug": "achats-de-materiaux-compares-entre-chantiers"
+    }
+  ]
+}

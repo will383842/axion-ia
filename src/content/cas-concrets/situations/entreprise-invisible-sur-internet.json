@@ -1,0 +1,234 @@
+{
+  "slug": "entreprise-invisible-sur-internet",
+  "requete_principale": "entreprise invisible sur Internet",
+  "titre_question": "Entreprise invisible sur Internet : que faire ?",
+  "meta_description": "Entreprise invisible sur Internet : vérifiez ce que vos clients trouvent, corrigez vos fiches, testez votre site et écrivez des pages utiles.",
+  "reponse_directe": "Une entreprise invisible sur Internet commence par chercher son nom et son métier comme un client, puis corrige les horaires, les numéros et le formulaire qui posent problème. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
+  "definition": "Une entreprise est invisible sur Internet quand les personnes qui cherchent ses produits ou services ne la trouvent pas, ou trouvent des informations fausses sur elle.",
+  "intro": "Votre travail est bon et vos clients reviennent. Pourtant, ceux qui ne vous connaissent pas appellent quelqu'un d'autre. Votre site date, vos photos restent dans un téléphone et personne ne sait ce qu'affichent les annuaires.\n\nAvant de refaire un site ou de payer de la publicité, regardez ce qu'une personne trouve réellement. Une fiche fausse ou un formulaire muet se corrige plus simplement qu'une refonte complète, et passe avant elle.",
+  "signaux": [
+    "Vous ne savez pas ce qui s'affiche quand on tape votre métier suivi du nom de votre commune.",
+    "Vos horaires ou votre numéro diffèrent d'un annuaire à l'autre.",
+    "Vos derniers travaux ne figurent ni sur votre site ni sur vos réseaux.",
+    "Vous répondez chaque semaine au téléphone à des questions que votre site pourrait traiter.",
+    "Vous n'avez pas essayé votre formulaire de contact depuis des mois.",
+    "Vous publiez quand vous avez un moment, sans savoir quoi mettre en avant."
+  ],
+  "parties": [
+    {
+      "intertitre": "Remettre d'aplomb ce que l'on trouve déjà",
+      "texte": "Une personne qui vous cherche voit souvent une carte ou un annuaire avant votre site. Vérifiez le nom, l'adresse, le numéro, les horaires et les services affichés à chaque endroit.\n\nGardez une seule version juste, notée sur une page. Elle servira de référence à chaque changement, congés compris. Désignez aussi la personne qui la tient.",
+      "cas": [
+        {
+          "id": "CV-55",
+          "slug": "fiche-etablissement-a-jour-en-ligne",
+          "phrase": "Vos horaires, adresse et services sont tenus au même endroit puis reportés en ligne, et les fiches qui diffèrent vous sont signalées."
+        },
+        {
+          "id": "OR-12",
+          "slug": "annuaire-juste-clients-pour-les-membres",
+          "phrase": "Si vous animez une fédération, chaque membre vérifie sa fiche et l'annuaire, alimenté par votre fichier, se met à jour sans ressaisie."
+        }
+      ]
+    },
+    {
+      "intertitre": "Essayer votre site comme un visiteur",
+      "texte": "Ouvrez votre site sur un téléphone, avec la connexion mobile. Lisez la page d'accueil, puis envoyez-vous un message par le formulaire et vérifiez qu'il arrive dans une boîte lue.\n\nNotez aussi à quel nom le site est enregistré et qui peut le modifier. Ces informations manquent souvent le jour où tout s'arrête.",
+      "cas": [
+        {
+          "id": "IS-15",
+          "slug": "demandes-clients-qui-n-arrivaient-plus",
+          "phrase": "Votre formulaire, la prise de rendez-vous et le panier sont essayés chaque jour, et le responsable reçoit une alerte en cas d'anomalie."
+        },
+        {
+          "id": "IS-12",
+          "slug": "site-ouvert-contrats-compares-a-temps",
+          "phrase": "Le nom du site, sa sécurisation et les contrats informatiques figurent sur un calendrier, avec des rappels envoyés bien avant chaque échéance."
+        }
+      ]
+    },
+    {
+      "intertitre": "Répondre par écrit aux questions qu'on vous pose",
+      "texte": "Les clients cherchent rarement le nom d'une entreprise qu'ils ignorent. Ils tapent un besoin, une panne, un prix, un lieu, ou interrogent une IA. Listez les questions entendues au téléphone et sur place.\n\nChoisissez les trois plus fréquentes et traitez chacune sur sa propre page, avec vos mots et des exemples de votre métier. Personne ne peut promettre un classement.",
+      "cas": [
+        {
+          "id": "OC-27",
+          "slug": "questions-clients-devenues-pages-utiles",
+          "phrase": "Vous répondez à voix haute comme à un client, et obtenez une page claire avec vos mots, prête à relire avant publication."
+        },
+        {
+          "id": "OC-48",
+          "slug": "pages-du-site-surveillees-dans-les-recherches",
+          "phrase": "Vous êtes prévenu quand une page importante recule dans les recherches, avec des pistes concrètes pour décider des corrections à faire."
+        }
+      ]
+    },
+    {
+      "intertitre": "Décrire clairement ce que vous vendez",
+      "texte": "Une liste de noms sans détails n'aide ni l'acheteur ni le moteur de recherche. Pour chaque produit ou prestation, dites à qui cela s'adresse, ce qui est compris, où vous intervenez et comment commander.\n\nCommencez par ce que vous voulez vendre davantage. Les informations absentes se demandent au fournisseur ou à l'équipe, elles ne s'inventent pas.",
+      "cas": [
+        {
+          "id": "OC-28",
+          "slug": "fiches-produit-redigees-en-serie",
+          "phrase": "Chaque produit ou service reçoit une description claire tirée de vos informations, dont vous relisez un échantillon avant de valider par lots."
+        },
+        {
+          "id": "SP-21",
+          "slug": "fiches-de-milliers-de-produits-redigees",
+          "phrase": "Pour un large catalogue en ligne, les fichiers et photos des fournisseurs deviennent des fiches, et les incomplètes sont repérées pour reprise."
+        }
+      ]
+    },
+    {
+      "intertitre": "Montrer votre travail au bon moment",
+      "texte": "Un travail bien fait reste invisible si personne ne le photographie. Prenez l'habitude d'une photo en fin de prestation, avec l'accord des personnes concernées.\n\nPuis décidez quoi montrer selon vos périodes creuses, et lisez les messages reçus. Une publication qui attire une question sans réponse ne sert à rien.",
+      "cas": [
+        {
+          "id": "OC-26",
+          "slug": "plan-de-publications-selon-les-ventes",
+          "phrase": "Vous recevez un plan du mois qui dit quoi proposer, à qui et quel jour, d'après votre carnet de commandes et vos saisons."
+        },
+        {
+          "id": "OC-33",
+          "slug": "visuels-de-l-entreprise-a-la-demande",
+          "phrase": "Vous ajoutez un texte ou une photo à des modèles à vos couleurs, et l'affiche ou la publication est prête à diffuser."
+        },
+        {
+          "id": "CV-46",
+          "slug": "transformez-les-commentaires-en-ventes",
+          "phrase": "Les commentaires et messages des réseaux reliés arrivent sur un écran, les demandes de prix en premier avec une réponse à valider."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Passer au crible la présence d'un fleuriste",
+    "entree": "Un fleuriste fictif cherche sa propre boutique sur un téléphone. Il compare ce qui s'affiche avec ce qui est vrai, à cinq endroits.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq vérifications faites par un fleuriste",
+      "colonnes": ["Endroit", "Ce qu'on voit", "Ce qui est vrai", "À faire"],
+      "lignes": [
+        ["Fiche sur la carte", "Fermé le lundi", "Ouvert le lundi", "Corriger les horaires"],
+        ["Annuaire local", "Ancien numéro", "Nouveau numéro", "Demander la correction"],
+        ["Formulaire du site", "Message envoyé", "Rien n'est reçu", "Rétablir l'envoi"],
+        ["Page d'accueil", "Aucune commune", "Livraison locale", "Citer les communes"],
+        ["Réseau social", "Horaires justes", "Horaires justes", "Rien à changer"]
+      ]
+    },
+    "lecture": "Sur cinq endroits vérifiés, quatre sont à corriger et un est juste. Le fleuriste traite d'abord le formulaire, le numéro et les horaires, qui peuvent faire perdre une commande. La page d'accueil vient ensuite."
+  },
+  "premier_pas": "Lundi, prenez votre téléphone. Cherchez votre nom, puis votre métier suivi de votre commune. Notez sur une feuille ce qui s'affiche et ce qui est faux.\n\nEnvoyez-vous un message par votre formulaire. Corrigez d'abord ce qui empêche de vous joindre : numéro, horaires, adresse. Demandez ensuite à trois clients comment ils vous ont trouvé.",
+  "limites": [
+    "L'IA ne peut promettre aucune place dans les recherches : elle aide à préparer des informations justes et des pages utiles.",
+    "L'IA ne connaît pas votre métier à votre place : chaque texte, chaque prix et chaque photo se relisent avant publication.",
+    "Si vos clients ne passent pas par Internet pour vous choisir, ce travail pèsera peu et d'autres actions compteront davantage."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par quoi commencer quand on part de zéro ?",
+      "reponse": "Commencez par une fiche d'établissement juste : nom, métier, adresse ou zone desservie, numéro, horaires et quelques photos. C'est souvent plus simple qu'un site complet. Ajoutez ensuite une page claire sur votre site, avec vos principales prestations et le moyen de vous contacter. Le reste vient après."
+    },
+    {
+      "question": "Faut-il refaire entièrement son site ?",
+      "reponse": "Une refonte complète n'est pas toujours nécessaire pour être mieux trouvé. Vérifiez d'abord que le site s'ouvre sur téléphone, que le formulaire fonctionne et que chaque prestation est décrite. Si vous ne pouvez rien modifier ou si les pages restent illisibles, demandez un avis à la personne qui gère votre site."
+    },
+    {
+      "question": "Faut-il publier sur les réseaux sociaux ?",
+      "reponse": "Les réseaux sociaux sont utiles si vos clients les consultent pour choisir, et secondaires dans le cas contraire. Demandez-leur comment ils vous ont trouvé. Si vous publiez, choisissez un seul réseau, un rythme tenable et une personne qui répond aux messages. Une page abandonnée donne une mauvaise image."
+    },
+    {
+      "question": "L'IA peut-elle écrire tout le contenu à ma place ?",
+      "reponse": "L'IA prépare un premier texte, mais elle ne doit pas inventer vos prestations, vos prix ni votre expérience. Donnez-lui vos réponses, dites à voix haute ou notées, et vos photos. Relisez ensuite chaque page comme un client. Des textes génériques ressemblent à ceux de tout le monde et aident peu."
+    },
+    {
+      "question": "Comment savoir si les efforts servent à quelque chose ?",
+      "reponse": "Notez chaque nouvelle demande avec la façon dont la personne vous a trouvé. Ajoutez la question posée et la suite donnée. Après quelques mois, vous verrez quels endroits amènent des contacts et lesquels n'en amènent pas. Vous pourrez alors garder l'utile et arrêter le reste, sans vous fier aux seules visites."
+    },
+    {
+      "question": "Qui doit s'en occuper dans une petite équipe ?",
+      "reponse": "Désignez une seule personne pour tenir les informations à jour, avec un moment fixe chaque semaine. Elle n'a pas besoin d'être informaticienne. Elle vérifie les messages reçus, signale les fiches fausses et rassemble les photos. Le dirigeant garde la main sur les prix, les offres et ce qui est publié."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de cinq vérifications en ligne chez un fleuriste ; le formulaire du site ne transmet pas les messages.",
+    "legende": "Exemple type : vérifier d'abord que l'on peut vous joindre.",
+    "lignes": [
+      ["Carte", "Horaires faux"],
+      ["Annuaire", "Ancien numéro"],
+      ["Formulaire", "Rien reçu"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "OC-27",
+      "slug": "questions-clients-devenues-pages-utiles"
+    },
+    {
+      "code": "CV-55",
+      "slug": "fiche-etablissement-a-jour-en-ligne"
+    },
+    {
+      "code": "OC-28",
+      "slug": "fiches-produit-redigees-en-serie"
+    },
+    {
+      "code": "OC-33",
+      "slug": "visuels-de-l-entreprise-a-la-demande"
+    },
+    {
+      "code": "OC-48",
+      "slug": "pages-du-site-surveillees-dans-les-recherches"
+    },
+    {
+      "code": "IS-12",
+      "slug": "site-ouvert-contrats-compares-a-temps"
+    },
+    {
+      "code": "IS-15",
+      "slug": "demandes-clients-qui-n-arrivaient-plus"
+    },
+    {
+      "code": "CV-46",
+      "slug": "transformez-les-commentaires-en-ventes"
+    },
+    {
+      "code": "SP-21",
+      "slug": "fiches-de-milliers-de-produits-redigees"
+    },
+    {
+      "code": "OC-26",
+      "slug": "plan-de-publications-selon-les-ventes"
+    },
+    {
+      "code": "OR-12",
+      "slug": "annuaire-juste-clients-pour-les-membres"
+    },
+    {
+      "code": "CV-30",
+      "slug": "demandez-un-avis-a-tous-vos-clients"
+    },
+    {
+      "code": "CV-31",
+      "slug": "repondez-aux-avis-en-ligne-avec-calme"
+    },
+    {
+      "code": "OC-29",
+      "slug": "photo-de-chantier-qui-amene-le-prochain"
+    },
+    {
+      "code": "OC-34",
+      "slug": "video-courte-montee-depuis-le-telephone"
+    },
+    {
+      "code": "ME-09",
+      "slug": "annonce-immobiliere-publiee-le-jour-meme"
+    },
+    {
+      "code": "MV-30",
+      "slug": "clients-handicapes-bien-accueillis-et-servis"
+    }
+  ]
+}

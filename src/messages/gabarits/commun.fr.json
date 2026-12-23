@@ -61,11 +61,11 @@
     "titreEm": "à l’action",
     "sousTitre": "Pour votre PME, partout en France.",
     "diagnostic": {
-      "long": "Diagnostic IA, 45 min",
-      "court": "Diagnostic IA",
-      "sous": "Gratuit · en visio ou par téléphone · sans engagement",
-      "aria": "Diagnostic IA, 45 min, gratuit",
-      "pastille": "45 min"
+      "long": "Un premier échange gratuit",
+      "court": "Premier échange",
+      "sous": "Un premier échange gratuit · en visio ou au téléphone",
+      "aria": "Un premier échange gratuit",
+      "pastille": "Gratuit"
     },
     "journee": {
       "long": "Découvrir la Journée IA",
@@ -84,20 +84,20 @@
   },
   "ctaMilieu": {
     "titre": "Et chez vous, par où commencer ?",
-    "texte": "En 45 minutes, nous regardons votre situation et repérons la première tâche à confier à l’IA.",
-    "bouton": "Diagnostic IA, 45 min",
+    "texte": "Lors d’un premier échange gratuit, nous regardons votre situation et repérons la première tâche à confier à l’IA.",
+    "bouton": "Un premier échange gratuit",
     "lien": "Voir le déroulé de la Journée IA"
   },
   "ctaFin": {
     "surtitre": "Passer à l’action",
     "titre": "Transformer cette lecture en un premier essai",
     "texte": "Choisissez la porte d’entrée qui vous convient.",
-    "diagnostic": "Diagnostic IA, 45 min",
+    "diagnostic": "Un premier échange gratuit",
     "journee": "Découvrir la Journée IA",
     "message": "Écrire un message",
-    "etapesTitre": "Le déroulé du diagnostic",
+    "etapesTitre": "Le déroulé du premier échange",
     "etapes": [
-      "Vous choisissez un créneau de 45 minutes.",
+      "Vous choisissez un créneau.",
       "Nous regardons ensemble vos tâches répétitives.",
       "Vous repartez avec une première piste, par écrit."
     ]

@@ -80,7 +80,7 @@ export const DIJON_COPY: VilleCopy = {
     // ────────────────────────────────────────────────────────────
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Dijon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales dijonnaises aux sièges industriels de Côte-d'Or (URGO, Amora) et aux cabinets de la Burgundy School of Business. Intervention sur site dans la métropole dijonnaise et dans tout le bassin bourguignon.",
+        hero: "L'audit IA Axion-IA.com à Dijon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Le devis est préparé selon votre profil, TPE artisanale dijonnaise, PME de l'agroalimentaire, de la viticulture ou de la santé en Côte-d'Or, association ou collectivité. Intervention sur site dans la métropole dijonnaise et dans tout le bassin bourguignon.",
         whyHere: [
           "Dijon est une capitale French Tech labellisée 2023 (~450 organisations membres) avec un tissu PME/ETI dense sur des secteurs où l'IA génère un ROI démontrable : agroalimentaire, viticulture, santé, logistique.",
           "Le pôle agroalimentaire bourguignon — Vitagora, ToasterLab, Institut Agro Dijon, INRAE BFC — constitue un terrain d'audit IA particulièrement fertile : traçabilité, contrôle qualité, optimisation formulations, qualification leads B2B.",
@@ -119,13 +119,13 @@ export const DIJON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, artisans, cabinets dijonnais et petites structures de la métropole jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour cabinets de conseil, PME agroalimentaires, producteurs vitivinicoles structurés, prestataires santé de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,7 +145,7 @@ export const DIJON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Dijon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées réparties selon votre organisation. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Dans un domaine viticole de Bourgogne, l'audit doit s'accorder avec le travail de la vigne ; dans une entreprise agroalimentaire, avec la production. S'y ajoute le nombre de processus à étudier. Nous calons la durée avec vous dès le brief de cadrage initial, avant de commencer, selon votre organisation.",
           },
           {
             q: "Quels secteurs dijonnais bénéficient le plus d'un audit IA ?",
@@ -172,7 +172,7 @@ export const DIJON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Dijon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from artisan Dijon micro-businesses to Côte-d'Or industrial HQs (URGO, Amora) and Burgundy School of Business practices. On-site engagement across the Dijon metropolitan area and the Burgundy basin.",
+        hero: "Axion-IA.com's AI audit in Dijon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The quote is prepared around your profile: artisan Dijon micro-business, Côte-d'Or agri-food, wine or health SME, association or local authority. On-site engagement across the Dijon metropolitan area and the Burgundy basin.",
         whyHere: [
           "Dijon is a 2023-labelled French Tech capital (~450 member organisations) with a dense SME/mid-cap fabric in sectors where AI delivers demonstrable ROI: agri-food, viticulture, healthcare, logistics.",
           "The Burgundy agri-food hub — Vitagora, ToasterLab, Institut Agro Dijon, INRAE BFC — is particularly fertile ground for AI audits: traceability, quality control, formula optimisation, B2B lead qualification.",
@@ -211,13 +211,13 @@ export const DIJON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Dijon freelancers, artisans, practices and small metropolitan structures up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for consulting firms, agri-food SMEs, structured wine producers, healthcare service providers from a few dozen to 250 staff.",
           },
@@ -237,7 +237,7 @@ export const DIJON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Dijon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days spread according to your organisation. We agree on the cadence at the framing brief.",
+            a: "On a Burgundy wine estate, the audit has to fit around the work in the vines; in an agri-food company, around production. The number of processes to study comes on top. We agree on the duration with you at the framing brief, before starting, according to your organisation.",
           },
           {
             q: "Which Dijon sectors benefit most from an AI audit?",
@@ -650,7 +650,7 @@ export const DIJON_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (viticulture, agro, pharma, services B2B), vos priorités et vos contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",

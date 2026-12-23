@@ -81,7 +81,7 @@ export function buildImageFaqItems(args: {
   licenseLabel: string;
   locale: ImageFaqLocale;
   faqFiche?: FaqFiche[] | null;
-  /** Logo d'Axion IA : aucune question de réutilisation libre, une seule phrase de droits. */
+  /** Mention de droits d'un logo ou d'une image réservée : la question de réutilisation y répond « Non », puis la cite. */
   droitsReserves?: string | null;
   /** Objet de la question de refus : « logo » (défaut) ou « image » (image réservée, hors logo). */
   objetReserve?: "logo" | "image";
@@ -92,17 +92,23 @@ export function buildImageFaqItems(args: {
     const image = args.objetReserve === "image";
     // Image réservée : une réponse de fiche qui annonce une licence libre ou une réutilisation
     // serait fausse, on ne la reprend pas.
+    // Le refus vient en premier : une réponse citée seule (moteur, IA, lecteur d'écran) reste juste.
+    const refus =
+      locale === "en"
+        ? {
+            question: `Can I reuse ${image ? "this image" : "this logo"}?`,
+            answer: `No, not without written permission. ${droitsReserves}`,
+          }
+        : {
+            question: `Puis-je réutiliser ${image ? "cette image" : "ce logo"} ?`,
+            answer: `Non, pas sans autorisation écrite. ${droitsReserves}`,
+          };
     const base = (faqFiche ?? [])
       .filter((q) => !image || !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      // La même question posée par la fiche ne remplace jamais ce refus.
+      .filter((q) => normaliser(q.question) !== normaliser(refus.question))
       .map((q) => ({ question: q.question, answer: q.reponse }));
-    const objetFr = image ? "cette image" : "ce logo";
-    const objetEn = image ? "this image" : "this logo";
-    return sansDoublons([
-      ...base,
-      locale === "en"
-        ? { question: `Can I reuse ${objetEn}?`, answer: droitsReserves }
-        : { question: `Puis-je réutiliser ${objetFr} ?`, answer: droitsReserves },
-    ]);
+    return sansDoublons([...base, refus]);
   }
 
   if (faqFiche && faqFiche.length > 0) {

@@ -10,7 +10,7 @@ export interface TranscriptionImage {
   slug: string;
   /** Un bloc de sens par ligne (titre, encadré, étape), dans l'ordre de lecture. */
   lignes: ReadonlyArray<string>;
-  /** Le visuel annonce un résultat, un chiffre, un prix ou un délai : la page le cite, sans le prendre à son compte. */
+  /** Le visuel annonce un résultat, un chiffre, un prix ou un délai : la page ne recopie pas son texte. */
   promesse?: boolean;
   /** Texte entièrement en anglais : la page le dit aux lecteurs d'écran (attribut `lang`). */
   langue?: string;
@@ -18,7 +18,6 @@ export interface TranscriptionImage {
 
 export interface TexteImage {
   lignes: ReadonlyArray<string>;
-  promesse: boolean;
   langue?: string;
 }
 
@@ -38,24 +37,36 @@ export function indexer(
 
 const PAR_SLUG = indexer(transcriptions);
 
-/** Texte de l'image : le fichier versionné d'abord, puis le champ `embeddedText` de la base ; `null` si rien. */
+/**
+ * Pour le texte de la base, que personne n'a relu : en plus de la liste partagée, tout nombre (hors année)
+ * et tout mot de promesse l'écartent. Volontairement large : dans le doute, rien n'est recopié.
+ */
+const PROMESSE_NON_RELUE =
+  /(?<!\d)(?!20\d\d(?!\d))\d|(?<!\p{L})(?:ETI(?!\p{L})|ROI(?!\p{L})|z[ée]ro(?!\p{L})|garanti|guarantee|offert|gratuit|gain|gagn|rentab|certifi|qualiopi|diagnostic|international)/iu;
+
+/**
+ * Texte de l'image : le fichier versionné d'abord, puis le champ `embeddedText` de la base.
+ * `null` s'il n'y a rien, ou si le visuel porte une promesse.
+ */
 export function texteDeLImage(fiche: {
   slug: string;
   embeddedText?: string | null;
 }): TexteImage | null {
   const e = PAR_SLUG.get(fiche.slug);
-  if (e)
-    return {
-      lignes: e.lignes,
-      promesse: e.promesse === true,
-      ...(e.langue ? { langue: e.langue } : {}),
-    };
+  if (e) {
+    if (e.promesse) return null;
+    return { lignes: e.lignes, ...(e.langue ? { langue: e.langue } : {}) };
+  }
   const lignes = (fiche.embeddedText ?? "")
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
   if (lignes.length === 0) return null;
-  return { lignes, promesse: aUnePromesse(fiche.slug, lignes.join(" ")) };
+  const tout = lignes.join(" ");
+  const promesse =
+    forbiddenClaimsFor("embeddedText", { slug: fiche.slug }).test(tout) ||
+    PROMESSE_NON_RELUE.test(tout);
+  return promesse ? null : { lignes };
 }
 
 const net = (texte: string) =>
@@ -77,18 +88,12 @@ export function sansRepetition(
   return nouveau ? texte : null;
 }
 
-function aUnePromesse(slug: string, texte: string): boolean {
-  return forbiddenClaimsFor("embeddedText", { slug }).test(texte);
-}
-
 /**
- * Fiche dont `embeddedText` (propriété `text` du JSON-LD) dit la même chose que le bloc affiché. Un visuel qui promet un
- * résultat n'y entre pas : les données structurées ne savent pas dire « cité du visuel ». Son texte reste dans la page.
+ * Fiche dont `embeddedText` (propriété `text` du JSON-LD) dit la même chose que le bloc affiché :
+ * vide dès que `texteDeLImage` ne rend rien.
  */
 export function avecTexteImage<T extends { slug: string; embeddedText: string | null }>(
   fiche: T,
 ): T {
-  const e = PAR_SLUG.get(fiche.slug);
-  if (!e) return fiche;
-  return { ...fiche, embeddedText: e.promesse ? null : e.lignes.join("\n") };
+  return { ...fiche, embeddedText: texteDeLImage(fiche)?.lignes.join("\n") ?? null };
 }

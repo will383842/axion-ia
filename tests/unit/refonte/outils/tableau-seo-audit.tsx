@@ -29,10 +29,6 @@ const ANCIEN: Record<string, { title: string; description: string }> = {
     title: "Audit stratégique IA : décidez sur chiffres · Axion-IA.com",
     description: "(metaDescriptionFr de audit-detail-configs.ts)",
   },
-  "/fr/audit/strategique-eti": {
-    title: "(titre de strategique-eti/page.tsx)",
-    description: "(metaDescriptionFr de audit-detail-configs.ts)",
-  },
   "/fr/audit/demande": {
     title: "Demander un audit IA : 6 questions · Axion-IA.com",
     description:
@@ -82,8 +78,9 @@ function ligne(chemin: string, titre: string, desc: string, html: string) {
 }
 
 export async function tableauSeoAudit(): Promise<string> {
-  const { CorpsAuditHub2027, CorpsAuditNiveau2027 } =
-    await import("../../../../src/app/[locale]/audit/_v2027/Corps");
+  const { CorpsAuditHub2027 } = await import("../../../../src/app/[locale]/audit/_v2027/Corps");
+  const { CorpsAuditNiveau2027 } =
+    await import("../../../../src/app/[locale]/audit/_v2027/CorpsNiveau");
   const { CorpsAuditDemande2027 } =
     await import("../../../../src/app/[locale]/audit/demande/_v2027/Corps");
   const { CorpsPrixAuditIa2027 } =

@@ -7,13 +7,16 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ressources/commun";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { reserveDesLignes } from "@/lib/galerie/lignes-reservees";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
 import type { TexteImage } from "@/server/image-bank/texte-image";
-import { motAccent, texteFini } from "@/lib/galerie/typographie";
+import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
+import { insecables, motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import { FIN_FICHE_2027 } from "./contenu-2027";
 import { CadreImage2027, Voisines2027, type ImageGalerie } from "./commun";
+import { OuvrirEnGrand, VueEnGrand } from "./VueEnGrand";
 
 export interface PropsFicheGalerie2027 {
   titre: string;
@@ -125,7 +128,7 @@ function Bloc({
 
 /**
  * Page d'une image de la galerie, gabarit UNIQUE (2027) : le corps seul, toutes les données viennent de la page.
- * Composant serveur, aucun JavaScript client. Ordre du HTML, du téléphone et de l'ordinateur : image, titre, une
+ * Composant serveur, aucun composant client (un script en ligne de quelques octets, `SCRIPT_CHOIX_ATTENDU`). Ordre du HTML, du téléphone et de l'ordinateur : image, titre, une
  * phrase, bouton, puis les blocs. À l'ordinateur, l'image reste à l'écran à gauche et le texte défile à droite.
  */
 export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
@@ -152,6 +155,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
   const corps = enParagraphes(source === description ? suite : `${suite}\n${description}`);
 
   const h1 = motAccent(p.titre);
+  const apres = h1.apres.replace(/ /g, "\u00a0");
   const sujets = [...new Set([...p.sujets, ...p.etiquettes])];
   const cles = p.details.filter((d) => !REPLIES.has(d.nom));
   const fichier = p.details.filter((d) => REPLIES.has(d.nom));
@@ -168,12 +172,15 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
       <article
         className="gf-page"
         aria-labelledby="hero-heading"
-        data-teinte={p.teinte ?? "neutre"}
+        data-teinte={p.logo ? "logo" : (p.teinte ?? "neutre")}
+        // Le script ci-dessous peut poser `data-bandeau` avant l'hydratation, sur cet élément seulement.
+        suppressHydrationWarning
       >
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_CHOIX_ATTENDU }} />
         <div className="p27-in gf-grille">
           <figure className="gf-fig">
-            <CadreImage2027 largeur={p.largeur} hauteur={p.hauteur}>
-              <a className="gf-zoom" href={p.src}>
+            <span className="gf-vitrine">
+              <CadreImage2027 largeur={p.largeur} hauteur={p.hauteur}>
                 {/* Même adresse que le JSON-LD (`contentUrl`) : une seule URL pour le visuel et les données. Pas de
                     `<picture>` : `/_next/image` choisit déjà AVIF ou WebP, et React ne précharge en tête du HTML
                     (avant la feuille de style) qu'une image `fetchPriority="high"` posée seule. */}
@@ -188,8 +195,14 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                   fetchPriority="high"
                   decoding="async"
                 />
-              </a>
-            </CadreImage2027>
+              </CadreImage2027>
+              <OuvrirEnGrand classe="gf-zoom" src={p.src}>
+                <span className="gf-signe">
+                  <Icone2027 nom="loupe" />
+                  <span>Voir en grand</span>
+                </span>
+              </OuvrirEnGrand>
+            </span>
             <p className="gf-type">{type}</p>
             <figcaption>
               <details className="gf-leg">
@@ -210,22 +223,25 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
           </figure>
 
           <div className="gf-col">
+            {/* Hauteur des textes réservée : l'arrivée de la police ne déplace plus la suite. Titre, résumé et « À propos »
+                sont écrits d'un seul tenant (pas de `texteFini`) : leur largeur, réglée ici, garde la marque entière. */}
+            <style>{reserveDesLignes({ titre: { ...h1, apres }, bref, paragraphes: corps })}</style>
             <header className="gf-intro">
               <h1 id="hero-heading" className="p27-h">
-                {texteFini(h1.avant)}
+                {insecables(h1.avant)}
                 {h1.accent ? <em className="p27-acc gf-sou">{h1.accent}</em> : null}
-                {h1.apres.replace(/ /g, "\u00a0")}
+                {apres}
               </h1>
               <p className="gf-bref" data-en-bref>
-                {texteFini(bref)}
+                {insecables(bref)}
               </p>
               <div className="gf-actions">
                 {reserve ? (
                   <>
-                    <a className="gf-btn" href={p.src}>
+                    <OuvrirEnGrand classe="gf-btn" src={p.src}>
                       <Icone2027 nom="loupe" />
                       Voir en grand
-                    </a>
+                    </OuvrirEnGrand>
                     <a className="gf-lien" href="#droits">
                       Droits de l’image
                     </a>
@@ -241,9 +257,9 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                       <Icone2027 nom="telecharger" />
                       Télécharger JPG
                     </a>
-                    <a className="gf-lien" href={p.src}>
+                    <OuvrirEnGrand classe="gf-lien" src={p.src}>
                       Voir en grand
-                    </a>
+                    </OuvrirEnGrand>
                   </>
                 )}
               </div>
@@ -257,7 +273,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 accent={fondateur ? "contexte" : "cette image"}
               >
                 {corps.map((t) => (
-                  <p key={t}>{texteFini(t)}</p>
+                  <p key={t}>{insecables(t)}</p>
                 ))}
                 {fondateur ? (
                   <p>
@@ -276,9 +292,6 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                     <p key={i}>{texteFini(l)}</p>
                   ))}
                 </blockquote>
-                {p.texteImage.promesse ? (
-                  <p className="gf-ocr-note">Texte inscrit sur le visuel.</p>
-                ) : null}
               </Bloc>
             ) : null}
 
@@ -440,6 +453,14 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
             ) : null}
           </div>
         </div>
+        <VueEnGrand
+          src={p.src}
+          alt={p.alt}
+          titre={p.titre}
+          largeur={p.largeur}
+          hauteur={p.hauteur}
+          lienFichier={!p.reservee}
+        />
       </article>
 
       <div className="gf-bas">

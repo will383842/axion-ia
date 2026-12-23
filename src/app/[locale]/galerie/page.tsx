@@ -13,9 +13,12 @@ import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { OG_IMAGE_HAUTEUR, OG_IMAGE_LARGEUR } from "@/lib/og-format";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { visuelsAvecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
@@ -119,7 +122,9 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: [{ url: `${siteUrl}/og/image-bank-hub.webp`, width: 1200, height: 630 }],
+      images: [
+        { url: urlCarteParDefaut("/galerie"), width: OG_IMAGE_LARGEUR, height: OG_IMAGE_HAUTEUR },
+      ],
       locale: locale === "fr" ? "fr_FR" : "en_US",
       type: "website",
     },
@@ -189,7 +194,7 @@ export default async function GalleryIndexPage({
     prisma.imageAsset.count({ where }),
   ]);
   // Montants retirés à l'affichage (cartes et alt).
-  const images = visuelsSansPrix(imagesLues);
+  const images = visuelsAvecTextesFondateur(visuelsSansPrix(imagesLues));
 
   // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
   // à 1 garde la page 1 valide quand la banque est vide.
@@ -593,7 +598,9 @@ async function pageHubEnSections(locale: "fr" | "en") {
   }
 
   const parSlug = new Map(
-    visuelsSansPrix(vitrinesLues ?? []).map((i) => [i.translations[0]?.slug ?? "", i] as const),
+    visuelsAvecTextesFondateur(visuelsSansPrix(vitrinesLues ?? [])).map(
+      (i) => [i.translations[0]?.slug ?? "", i] as const,
+    ),
   );
   const vitrinesDe = (cle: string) =>
     (VITRINES[cle] ?? []).flatMap((slug) => parSlug.get(slug) ?? []);

@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027 (hub, niveau ×3, demande) : garde des valeurs interdites, prix lu des sources, liens sur disque, un seul
+ * Audit IA v2027 (hub, niveau ×2, demande) : garde des valeurs interdites, prix lu des sources, liens sur disque, un seul
  * H1, FAQ visible = FAQPage, interrupteur dans chaque page.tsx, aucun JavaScript client nouveau.
  */
 import { readFileSync } from "node:fs";
@@ -43,7 +43,7 @@ async function hub() {
   return renderToStaticMarkup(await CorpsAuditHub2027());
 }
 async function niveau(c: CleNiveau) {
-  const { CorpsAuditNiveau2027 } = await import("../Corps");
+  const { CorpsAuditNiveau2027 } = await import("../CorpsNiveau");
   return renderToStaticMarkup(<CorpsAuditNiveau2027 cle={c} />);
 }
 async function toutes(): Promise<Record<string, string>> {
@@ -65,6 +65,8 @@ describe("source du texte (sans commentaires)", () => {
     for (const f of [
       "contenu-2027.ts",
       "Corps.tsx",
+      "CorpsNiveau.tsx",
+      "visuels-niveau.tsx",
       "jsonld-2027.ts",
       "meta-2027.ts",
       "pieces.tsx",
@@ -75,7 +77,13 @@ describe("source du texte (sans commentaires)", () => {
   });
 
   it("ne lit aucun ancien contenu et ne retape pas le premier contact", () => {
-    for (const f of ["contenu-2027.ts", "Corps.tsx", "jsonld-2027.ts", "meta-2027.ts"]) {
+    for (const f of [
+      "contenu-2027.ts",
+      "Corps.tsx",
+      "CorpsNiveau.tsx",
+      "jsonld-2027.ts",
+      "meta-2027.ts",
+    ]) {
       const src = sansCommentaires(lire(f));
       expect(src, f).not.toMatch(/audit-detail-configs|components\/services\/audit/);
       expect(src, f).not.toMatch(/en visio ou par téléphone, gratuit/);
@@ -85,6 +93,8 @@ describe("source du texte (sans commentaires)", () => {
   it("aucun « use client » dans _v2027", () => {
     for (const f of [
       "Corps.tsx",
+      "CorpsNiveau.tsx",
+      "visuels-niveau.tsx",
       "contenu-2027.ts",
       "jsonld-2027.ts",
       "meta-2027.ts",
@@ -96,14 +106,13 @@ describe("source du texte (sans commentaires)", () => {
   });
 });
 
-describe("rendu des quatre pages", () => {
+describe("rendu des trois pages", () => {
   it("un seul H1 chacune, mot-clé de la fiche, marqueur data-refonte, aucun main imbriqué", async () => {
     const pages = await toutes();
     const attendu: Record<string, [string, string]> = {
       hub: ["audit-hub", "audit IA en entreprise"],
       cible: ["audit-niveau", "Audit IA d’un service"],
       "strategique-pme": ["audit-niveau", "Audit stratégique IA"],
-      "strategique-eti": ["audit-niveau", "ETI et grands groupes"],
     };
     for (const [nom, html] of Object.entries(pages)) {
       expect(html.match(/<h1[\s>]/g), nom).toHaveLength(1);
@@ -188,7 +197,6 @@ describe("rendu des quatre pages", () => {
       "/fr/journee-ia",
       "/fr/audit/cible",
       "/fr/audit/strategique-pme",
-      "/fr/audit/strategique-eti",
       "/fr/implantations",
       "/fr/prix-audit-ia",
       "/fr/implementation",
@@ -203,7 +211,6 @@ describe("rendu des quatre pages", () => {
       hub: 7,
       cible: 4,
       "strategique-pme": 4,
-      "strategique-eti": 4,
     };
     for (const [nom, html] of Object.entries(await toutes())) {
       const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
@@ -303,18 +310,20 @@ describe("métadonnées", () => {
   });
 });
 
-describe("interrupteur dans les cinq page.tsx", () => {
+describe("interrupteur dans les page.tsx", () => {
   const pages: [string, string, string][] = [
     ["page.tsx", "audit", "./_v2027"],
     ["cible/page.tsx", "audit-niveau", "../_v2027"],
     ["strategique-pme/page.tsx", "audit-niveau", "../_v2027"],
-    ["strategique-eti/page.tsx", "audit-niveau", "../_v2027"],
   ];
   for (const [f, cle, base] of pages) {
     it(`${f} : deux blocs pageNouvelle("${cle}"…), import dynamique seulement`, () => {
       const src = sansCommentaires(readFileSync(resolve(APP, f), "utf8"));
       expect(src.match(new RegExp(`pageNouvelle\\("${cle}"`, "g"))).toHaveLength(2);
-      expect(src).toContain(`await import("${base}/Corps")`);
+      // Les deux niveaux ont leur corps à part (`CorpsNiveau.tsx`) ; le hub garde `Corps.tsx`.
+      expect(src).toContain(
+        `await import("${base}/${cle === "audit-niveau" ? "CorpsNiveau" : "Corps"}")`,
+      );
       expect(src).toContain(`await import("${base}/meta-2027")`);
       expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     });
@@ -326,12 +335,28 @@ describe("interrupteur dans les cinq page.tsx", () => {
   });
 });
 
+describe("niveaux : un héros propre à chacun, public TPE et PME", () => {
+  it("deux visuels différents, et jamais les mots abandonnés le 22/12", async () => {
+    const visuels = new Set<string>();
+    for (const c of ORDRE_NIVEAUX) {
+      const html = await niveau(c);
+      visuels.add(html.match(/<figure class="an-vis"[\s\S]*?<\/figure>/)![0]);
+      expect(texteDe(html), c).not.toMatch(/\bETI\b|grands? groupes?|taille intermédiaire/i);
+    }
+    expect(visuels.size).toBe(ORDRE_NIVEAUX.length);
+    expect(texteDe(await hub())).not.toMatch(/\bETI\b|grands? groupes?/i);
+  });
+});
+
 describe("niveaux : reprise de la maquette du 19/12", () => {
   it("héros illustré, appel final illustré, « Nous écrire », mise à jour au 19 décembre, H2 de la maquette", async () => {
     for (const c of ORDRE_NIVEAUX) {
       const html = await niveau(c);
       const t = texteDe(html);
-      expect(html, c).toContain("/refonte/pages/audit/carte-audit.svg");
+      // Héros : un visuel propre à chaque niveau (SVG en ligne), plus l'illustration partagée avec le hub.
+      expect(html, c).toContain('class="an-vis"');
+      expect(html, c).not.toContain("/refonte/pages/audit/carte-audit.svg");
+      expect(html, c).toContain("/refonte/pages/audit-niveau.css");
       expect(html, c).toContain("/refonte/pages/audit/nuit-d.svg");
       expect(t, c).toContain("Nous écrire");
       expect(t, c).toContain("gratuit et sans engagement");

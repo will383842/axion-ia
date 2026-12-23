@@ -110,16 +110,12 @@
       "TVA FR déclarée automatiquement : Mensuel",
       "Risques détectés, 3 niveaux criticité : Élevé 2 · Moyen 5 · Faible 7",
       "KPIs opérationnels : 12 indicateurs",
-      "Prochaines échéances légales — 4 pays : 12 échéances à venir",
       "Conformité GoBD → compliance hub : Temps réel",
       "TVA DE + déclarations Finanzamt auto : Mensuel",
       "Légende flux de données : Flux financiers · Flux données RH · Flux conformité · Flux supply chain",
       "Fréquences : Temps réel / Quotidien J+1 / Hebdomadaire / Mensuel",
       "Consolidation financière : Agrégation 4 comptabilités locales → norme IFRS · Élimination automatique flux intra-groupe · Conversion devises temps réel (EUR/USD/SGD/BRL) · Détection écarts inter-compagnies · Rapport consolidé généré J+1 clôture · Export pack reporting board-ready",
-      "Supply chain intelligente : Stocks consolidés 4 entrepôts temps réel · Commandes inter-entités optimisées auto · Prévision demande groupe — IA prédictive · Optimisation transport international · Tracking douanier automatisé · Rupture détectée J-21 avant qu’elle arrive",
       "Cerveau IA groupe : Agrège tous les flux des 4 moteurs · Détecte anomalies cross-entités · Génère recommandations stratégiques · Alerte proactive avant incidents · Apprentissage continu sur données groupe",
-      "Compliance multi-juridictions : Monitoring réglementaire 4 pays en continu · RGPD + PDPA + LGPD + GoBD — veille simultanée · Alerte modification légale → impact analysé auto · Registre traitements données mis à jour auto · Audit trail complet et immuable · Rapport conformité groupe mensuel auto",
-      "RH groupe centralisé : Paie consolidée 278 salariés / 4 pays / 4 devises · Headcount reporting temps réel · Mobilité internationale — gestion auto détachement",
       "Singapour, hub Asie",
       "Comptabilité SGD → conversion EUR auto : Quotidien J+1",
       "Paie 34 salariés (CPF contributions auto) : Temps réel",
@@ -176,7 +172,6 @@
     "lignes": [
       "Audit IA",
       "Votre entreprise est-elle prête pour l’IA ?",
-      "Diagnostic complet. On identifie les gains. Vous décidez.",
       "Analyse de vos processus métier",
       "Identification des opportunités IA",
       "Feuille de route personnalisée",
@@ -250,7 +245,6 @@
       "+ de résultats à moindre effort",
       "Décisions plus justes : On fiabilise vos données et modèles pour des décisions qui rapportent.",
       "+ de précision, + de valeur",
-      "Retour sur investissement garanti : Chaque recommandation est pensée pour maximiser votre ROI.",
       "+ de CA, + de marge",
       "Un audit IA, c’est l’assurance de gagner du temps, de l’argent et un avantage concurrentiel. Vous ne pouvez que gagner.",
       "Axion-IA.com"
@@ -262,7 +256,6 @@
     "lignes": [
       "Audit IA",
       "Votre entreprise est-elle prête pour l’IA ?",
-      "Diagnostic complet. On identifie les gains. Vous décidez.",
       "Analyse de vos processus métier",
       "Identification des opportunités IA",
       "Feuille de route personnalisée",
@@ -350,7 +343,6 @@
       "Décisions optimisées : Des choix plus justes. Un impact renforcé.",
       "Rentabilité assurée : Chaque action compte. Chaque euro rapporte.",
       "Audit IA = 100% gagnant. Moins de gaspillage. Plus de résultats. Plus de croissance.",
-      "Zéro risque. Que des gains.",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -385,7 +377,6 @@
       "Commerçants : Mieux connaître vos clients, booster vos ventes et fidéliser durablement.",
       "TPE : Structurez votre organisation et accélérez votre croissance avec l’IA.",
       "PME : Optimisez vos opérations, réduisez les coûts et prenez des décisions éclairées.",
-      "ETI : Pilotez la performance à grande échelle et innovez pour garder une longueur d’avance.",
       "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée · Résultats mesurables"
     ],
     "promesse": true
@@ -482,8 +473,6 @@
       "De l’argent : À chaque étape",
       "Moins de pertes, plus de profit.",
       "Des décisions qui rapportent.",
-      "Un ROI garanti, à chaque action.",
-      "Zéro perte. 100% gain.",
       "Plus de temps. Plus d’argent. Plus d’avance.",
       "Axion-IA.com"
     ],
@@ -586,7 +575,8 @@
       "Le Bras droit IA",
       "Mis à votre disposition dès que vous êtes client.",
       "Axion-IA.com"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-bras-droit-ia-assistant-carre",
@@ -594,7 +584,8 @@
       "Le Bras droit IA",
       "Mis à votre disposition dès que vous êtes client.",
       "Axion-IA.com"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-cas-concret-80-pourcent-flux-sans-intervention-carre",
@@ -866,7 +857,6 @@
       "1. Urgent : Concurrent A baisse prix 15% — segment PME",
       "2. Important : Concurrent B recrute 6 commerciaux Sud",
       "3. Info : Nouveau texte réglementaire Q1 2027",
-      "4. Opportunité : Concurrent C abandonne segment ETI",
       "847 sources · 0 heure passée · 5 min de lecture",
       "Vos concurrents bougent. Vous le savez avant tout le monde.",
       "Axion-IA.com"
@@ -1113,7 +1103,8 @@
       "Score > 80 → Alerte commercial : Actif",
       "Inactif 90j → Séquence réengagement : Actif",
       "Anniversaire client → Email personnalisé : Actif"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-delais-de-la-demande-a-la-reponse-sans-attente-ia-carre",
@@ -1275,7 +1266,8 @@
       "Karim B. : Disponible, 69003 Lyon, Dispo. 100%",
       "Prochaine affectation (IA) : Climatisation HS, SLA 4h, Arrivée estimée : 09:50",
       "Julie D. : En mission, 69002 Lyon"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-entreprise-augmentee-partout-en-france-ia-carre",
@@ -1416,7 +1408,6 @@
     "slug": "axion-ia-formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere",
     "lignes": [
       "Acculturation IA en entreprise",
-      "Par où commencer pour une TPE, PME ou ETI en 2026 ?",
       "Des équipes formées et autonomes",
       "Des solutions adaptées à vos enjeux",
       "Des résultats concrets et mesurables",
@@ -1718,6 +1709,7 @@
       "Monthly Spend",
       "Jan · Feb · Mar · Apr · May"
     ],
+    "promesse": true,
     "langue": "en"
   },
   {
@@ -1735,7 +1727,6 @@
       "Samedi : Jour le plus chargé, aucune rupture",
       "Demande prévue élevée",
       "Stocks prêts",
-      "Viande fraîche, qualité garantie",
       "Axion-IA.com"
     ],
     "promesse": true
@@ -1875,7 +1866,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps",
       "Réduisez vos coûts",
-      "TPE · PME · ETI",
       "Moins de tâches répétitives",
       "Plus de performance",
       "Plus de sérénité",
@@ -1893,7 +1883,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Une entreprise plus performante",
       "Moins de tâches répétitives",
       "Plus de productivité",
@@ -1911,7 +1900,6 @@
       "Angers",
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps",
-      "TPE · PME · ETI",
       "Augmentez vos résultats",
       "Automatisez votre entreprise : Moins de tâches répétitives, plus de performance.",
       "Axion-IA.com"
@@ -1925,7 +1913,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Une entreprise plus performante",
       "Moins de tâches répétitives",
       "Plus de productivité",
@@ -1944,7 +1931,6 @@
       "Implémentez l’IA dans votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "L’IA au service de votre performance",
       "Moins de tâches répétitives",
       "Plus de productivité",
@@ -1964,7 +1950,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
@@ -2016,7 +2001,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2032,7 +2016,6 @@
       "Implémentez l’IA dans votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Implémentez l’IA dans votre entreprise : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Boostez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "L’IA au service de votre performance : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2049,7 +2032,6 @@
       "Gagnez du temps",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2078,7 +2060,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Automatisez votre entreprise : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Augmentez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "Une entreprise plus performante : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2110,7 +2091,6 @@
       "Gagnez du temps, développez votre entreprise",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2124,7 +2104,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2170,7 +2149,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2186,7 +2164,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps",
       "Augmentez vos résultats",
-      "TPE · PME · ETI",
       "Automatisez votre entreprise : Moins de tâches répétitives, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2224,7 +2201,6 @@
       "Gagnez du temps, développez votre entreprise",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2237,7 +2213,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Automatisez votre entreprise : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Augmentez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "Une entreprise plus performante : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2254,7 +2229,6 @@
       "Gagnez du temps",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "100% gagnant : Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2267,7 +2241,6 @@
       "Implémentez l’IA dans votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Automatisez vos processus : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Boostez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "L’IA au service de votre performance : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2307,7 +2280,6 @@
       "Implémentez l’IA dans votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Automatisez vos processus : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Boostez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "L’IA au service de votre performance : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2325,7 +2297,6 @@
       "Montez en compétences grâce à des formations pratiques et opérationnelles.",
       "Implémentations : Intégration de l’IA dans vos outils · Optimisation de vos processus · Accompagnement de A à Z · Résultats mesurables",
       "Nous intégrons l’IA de manière pragmatique et efficace dans votre environnement.",
-      "TPE · PME · ETI",
       "1 to 1 : Accompagnement personnalisé · Coaching & mentoring IA · Sessions adaptées à vos enjeux · Résultats concrets rapidement",
       "Avancez plus vite avec un expert à vos côtés, à chaque étape.",
       "Sites web & SaaS augmentés à l’IA : Sites web intelligents & performants · Applications web & SaaS sur mesure · Intégration d’IA (chatbots, agents, etc.) · Expérience utilisateur augmentée",
@@ -2347,7 +2318,6 @@
       "Gagnez du temps",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "100% gagnant : Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2377,7 +2347,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2411,7 +2380,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2451,7 +2419,6 @@
       "Gagnez du temps, automatisez votre entreprise",
       "Gagnez du temps",
       "Réduisez vos coûts",
-      "TPE · PME · ETI",
       "Automatisez votre entreprise",
       "Augmentez vos résultats",
       "Moins de tâches répétitives · Plus de performance · Plus de croissance",
@@ -2467,7 +2434,6 @@
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "1 to 1 : Bénéficiez d’un accompagnement personnalisé avec nos experts pour avancer plus vite et plus loin.",
       "Implémentation : Intégrez l’IA dans vos outils et vos processus avec une approche pragmatique, agile et sécurisée.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2495,7 +2461,6 @@
       "Implémentez l’IA dans votre entreprise",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
-      "TPE · PME · ETI",
       "Automatisez vos processus : Des solutions intelligentes pour des processus plus fluides et efficaces.",
       "Boostez vos résultats : Pilotez votre activité avec des données fiables et en temps réel.",
       "L’IA au service de votre performance : Moins de tâches répétitives · Plus de productivité · Plus de croissance",
@@ -2524,7 +2489,6 @@
       "Gagnez du temps, développez votre entreprise",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "100% gagnant : Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2538,7 +2502,6 @@
       "Gagnez du temps",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "100% gagnant : Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2551,7 +2514,6 @@
       "Gagnez du temps, développez votre entreprise",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
-      "TPE · PME · ETI",
       "100% gagnant : Moins de complexité, plus de performance.",
       "Axion-IA.com"
     ],
@@ -2563,7 +2525,6 @@
       "Roubaix",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2580,7 +2541,6 @@
       "Rouen",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2610,7 +2570,6 @@
       "Saint-Chamond",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2627,7 +2586,6 @@
       "Saint-Denis",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2655,7 +2613,6 @@
     "lignes": [
       "Saint-Marcellin",
       "Gagnez du temps, développez votre entreprise",
-      "TPE · PME · ETI",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
       "100% gagnant : moins de complexité, plus de performance.",
@@ -2668,7 +2625,6 @@
     "lignes": [
       "Strasbourg",
       "Gagnez du temps",
-      "TPE · PME · ETI",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
       "100% gagnant : moins de complexité, plus de performance.",
@@ -2681,7 +2637,6 @@
     "lignes": [
       "Toulon",
       "Gagnez du temps, développez votre entreprise",
-      "TPE · PME · ETI",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
       "100% gagnant : moins de complexité, plus de performance.",
@@ -2695,7 +2650,6 @@
       "Tourcoing",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2711,7 +2665,6 @@
     "lignes": [
       "Tours",
       "Gagnez du temps, automatisez votre entreprise",
-      "TPE · PME · ETI",
       "Gagnez du temps : Automatisez vos tâches répétitives et libérez votre potentiel.",
       "Réduisez vos coûts : Optimisez vos ressources et améliorez votre rentabilité.",
       "Automatisez votre entreprise : Des solutions intelligentes pour des processus plus fluides et efficaces.",
@@ -2741,7 +2694,6 @@
     "lignes": [
       "Villeurbanne",
       "Gagnez du temps, développez votre entreprise",
-      "TPE · PME · ETI",
       "Réduisez vos coûts",
       "Maximisez vos résultats",
       "100% gagnant : moins de complexité, plus de performance.",
@@ -2755,7 +2707,6 @@
       "Vitry-sur-Seine",
       "Implémentez l’IA dans votre entreprise",
       "L’IA au service de votre performance",
-      "TPE · PME · ETI",
       "Formation : Montez en compétences sur l’IA grâce à des formations pratiques et adaptées à vos enjeux.",
       "Audit entreprise : Analysez vos processus, identifiez les opportunités et construisez votre roadmap IA sur mesure.",
       "Automatisation & SaaS web augmenté à l’IA : Automatisez vos tâches, créez des applications web intelligentes et accélérez votre croissance grâce à des solutions SaaS augmentées par l’IA.",
@@ -2888,12 +2839,10 @@
     "lignes": [
       "Des solutions IA adaptées à chaque réalité d’entreprise.",
       "Une approche sur mesure. Des résultats concrets.",
-      "Une expertise IA au service des artisans, commerçants, TPE, PME et ETI.",
       "Artisans : Gagnez du temps, optimisez vos processus et développez votre activité.",
       "Commerçants : Mieux connaître vos clients, booster vos ventes et fidéliser durablement.",
       "TPE : Structurez votre organisation et accélérez votre croissance avec l’IA.",
       "PME : Optimisez vos opérations, réduisez les coûts et prenez des décisions éclairées.",
-      "ETI : Pilotez la performance à grande échelle et innovez pour garder une longueur d’avance.",
       "Un partenaire de confiance : Méthodologie rigoureuse · Approche personnalisée",
       "Axion-IA.com"
     ],
@@ -2958,7 +2907,6 @@
       "Impact mesurable : Suivi précis et indicateurs de performance",
       "Confiance & éthique : Des IA responsables et sécurisées",
       "Innover, automatiser, performer",
-      "PME & ETI : Solutions adaptées à votre structure",
       "Multi-secteurs : Expertise dans de nombreux domaines",
       "Fiable & durable : Des partenariats basés sur la confiance",
       "Ancrage local : Une présence à Paris, proche de vous",
@@ -2997,7 +2945,6 @@
       "Expérience unique",
       "Offre -10% : Page produit + avis rassurants",
       "Landing simplifiée : Produits populaires + navigation guidée",
-      "Prix VIP affichés : Accès conseiller dédié + livraison offerte",
       "Stock local mis en avant : Livraison rapide disponible",
       "Recommandations personnalisées : Basées sur ses intérêts",
       "Impact en temps réel",
@@ -3265,8 +3212,7 @@
       "Artisans : Gagnez du temps, optimisez vos chantiers et développez votre activité.",
       "Commerçants : Mieux connaître vos clients, améliorer votre gestion et booster vos ventes.",
       "TPE : Structurez vos processus, automatisez vos tâches et libérez votre potentiel de croissance.",
-      "PME : Accélérez votre performance avec des solutions IA adaptées à vos enjeux.",
-      "ETI : Industrialisez l’IA à l’échelle et créez un avantage compétitif durable."
+      "PME : Accélérez votre performance avec des solutions IA adaptées à vos enjeux."
     ],
     "promesse": true
   },
@@ -3308,12 +3254,10 @@
       "Des solutions IA adaptées à chaque réalité d’entreprise.",
       "Nous accompagnons les organisations de toutes tailles dans leur transformation et leur performance.",
       "Une approche sur mesure. Des résultats concrets.",
-      "Une expertise IA au service des artisans, commerçants, TPE, PME et ETI.",
       "Artisans : Gagnez du temps, optimisez vos processus et développez votre activité.",
       "Commerçants : Mieux connaître vos clients, booster vos ventes et fidéliser durablement.",
       "TPE : Structurez votre organisation et accélérez votre croissance avec l’IA.",
       "PME : Optimisez vos opérations, réduisez les coûts et prenez des décisions éclairées.",
-      "ETI : Pilotez la performance à grande échelle et innovez pour garder une longueur d’avance.",
       "Un partenaire de confiance : Méthodologie rigoureuse, Approche personnalisée, Résultats mesurables",
       "Axion-IA.com"
     ],
@@ -3741,7 +3685,8 @@
   },
   {
     "slug": "axion-ia-tri-emails-847-recus-1-compte-ia-carre",
-    "lignes": ["847 reçus.", "1 compte."]
+    "lignes": ["847 reçus.", "1 compte."],
+    "promesse": true
   },
   {
     "slug": "axion-ia-tri-emails-inbox-3h-a-20min-entonnoir-ia-banniere",
@@ -3768,7 +3713,8 @@
       "6 · Pages pricing · 16 mai 2024 · Info : Baisse de prix de 7% sur la suite Business de OptiSoft. Alignement tarifaire pour gagner en compétitivité. Impact 42/100",
       "7 · Presse & Web · 15 mai 2024 · Info : Partenariat stratégique entre CloudX et SecureNet. Renforce leur offre sur la cybersécurité cloud. Impact 38/100",
       "TechNova · DataSphere · InsightCorp · VisionAI · SmartGov"
-    ]
+    ],
+    "promesse": true
   },
   {
     "slug": "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",

@@ -1,6 +1,6 @@
 /**
  * Famille « Actualités et connaissances » (v2027) : liste des actualités, brève, liste des connaissances, fiche.
- * - interrupteur : les trois clés valent « ancienne » ; chaque page porte `pageNouvelle("<clé>"` et n'importe `_v2027` qu'à la demande ;
+ * - interrupteur : `actualites` allumée (lot 6), `actualite` et `connaissances` éteintes ; chaque page porte `pageNouvelle("<clé>"` et n'importe `_v2027` qu'à la demande ;
  * - garde des valeurs interdites sur les sources de la famille ; liens sortants = pages sur disque ;
  * - rendu serveur : un seul h1, JSON-LD, FAQ visible = FAQPage, chaîne de pagination, aucun lien perdu ;
  * - feuille de la famille : sans hex, sous `.p27`, ≤ 8 Ko gzip.
@@ -125,9 +125,10 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
+  it("seule « actualites » (liste) est allumée ; « actualite » et « connaissances » restent « ancienne »", () => {
+    const attendu = { actualites: "nouvelle", actualite: "ancienne", connaissances: "ancienne" };
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(attendu[cle]);
     }
   });
   it("chaque page porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
@@ -202,6 +203,14 @@ describe("rendu serveur : liste des actualités", () => {
     expect((html.match(/"@type":"Question"/g) ?? []).length).toBe(4);
     expect(html).toContain("data-en-bref");
     expect(html).not.toMatch(/\b4 h\b|1 jour|1 mois/);
+  });
+  it("un seul « Accueil » visible (fil d'Ariane, sans lien de retour en double), un seul BreadcrumbList", async () => {
+    const { CorpsActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/Corps`);
+    const html = renderToStaticMarkup(await CorpsActualites2027());
+    const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
+    expect(visible.match(/Accueil/g)).toHaveLength(1);
+    expect(html).not.toContain('class="ac-retour"');
+    expect(html.match(/"@type":"BreadcrumbList"/g)).toHaveLength(1);
   });
   it("métadonnées : title et description de la fiche SEO, flux RSS annoncé", async () => {
     const { metaActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/meta-2027`);

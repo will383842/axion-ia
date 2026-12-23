@@ -4,6 +4,8 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const bd = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn(), preload: vi.fn() }));
@@ -13,6 +15,13 @@ vi.mock("@/lib/prisma", () => ({
     imageAsset: { findMany: bd.findMany },
   },
 }));
+// Aucun texte en anglais n'est affiché aujourd'hui (les deux visuels portent des chiffres) : entrée d'essai.
+vi.mock("@/content/galerie/textes-des-images.json", async (original) => {
+  const vrai = await original<{ default: Array<object> }>();
+  return {
+    default: [...vrai.default, { slug: "image-en-anglais", lignes: ["Hello"], langue: "en" }],
+  };
+});
 vi.mock("react-dom", async (original) => {
   const vrai = await original<typeof import("react-dom")>();
   return { ...vrai, default: { ...vrai, preload: bd.preload }, preload: bd.preload };
@@ -20,6 +29,7 @@ vi.mock("react-dom", async (original) => {
 
 import ImageDetailPublicPage from "../[slug]/page";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
 import { montreLeFondateur } from "@/server/image-bank/droits-reserves";
 
 const DESCRIPTION =
@@ -99,6 +109,20 @@ beforeEach(() => {
   bd.preload.mockReset();
 });
 
+describe("données structurées : un `@id`, un seul nœud", () => {
+  it.each([
+    ["illustration", "axion-ia-atelier"],
+    ["photo du fondateur", "williams-jullin-portrait-au-bord-de-la-mer"],
+  ])("%s : Organization et WebSite laissés au layout, cités par référence", async (_n, slug) => {
+    const { jsonld } = await rendre({ slug });
+    const types = jsonld.map((n) => n["@type"]);
+    expect([...types].sort()).toEqual(["BreadcrumbList", "FAQPage", "ImageObject", "WebPage"]);
+    const page = jsonld.find((n) => n["@type"] === "WebPage");
+    expect(page?.isPartOf).toEqual({ "@id": expect.stringMatching(/\/#website$/) });
+    expect(page?.publisher).toEqual({ "@id": expect.stringMatching(/\/#organization$/) });
+  });
+});
+
 describe("cadre identique, place réservée, LCP", () => {
   it.each([
     ["bannière", 1200, 630],
@@ -134,6 +158,40 @@ describe("cadre identique, place réservée, LCP", () => {
   });
 });
 
+describe("logo : fond uni, rien derrière le dessin", () => {
+  const feuille = readFileSync(
+    resolve(process.cwd(), "public/refonte/pages/galerie-fiche.css"),
+    "utf8",
+  );
+
+  it("la page d'un logo porte la teinte « logo », et la feuille y retire décor et ombre", async () => {
+    const { html } = await rendre(
+      { slug: "axion-ia-icone-app-transparent" },
+      { module: "logo", slug: "axion-ia-icone-app-transparent" },
+    );
+    expect(html).toContain('data-teinte="logo"');
+    const logo = '.p27 .gf-page[data-teinte="logo"] .gf-cadre';
+    expect(feuille).toContain(`${logo}::before,\n${logo}::after {\n  content: none;`);
+    expect(feuille).toContain(`${logo} img {\n  box-shadow: none;`);
+  });
+
+  it("témoin : une autre image garde la teinte de sa rubrique", async () => {
+    expect((await rendre()).html).toContain('data-teinte="audits"');
+  });
+});
+
+describe("galerie : le repère « CC BY » ne cache jamais l'image", () => {
+  it("il est posé dans le flux, sous le cadre", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "public/refonte/pages/galerie-guides-stack.css"),
+      "utf8",
+    );
+    const regle = /\.p27 \.gg-lic \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(regle).toContain("display: inline-block");
+    expect(regle).not.toContain("position");
+  });
+});
+
 describe("structure de la page", () => {
   it("un h1 ; image, titre, une phrase, bouton, puis les blocs et le fil dans cet ordre", async () => {
     const { visible } = await rendre();
@@ -156,6 +214,14 @@ describe("structure de la page", () => {
     expect(places).not.toContain(-1);
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
+  it("bandeau cookies : le script qui réserve sa place passe avant l'image, dans la fiche", async () => {
+    const { html } = await rendre();
+    // Après l'image, la page serait déjà peinte et le bouton se déplacerait (CLS).
+    expect(html).toContain(
+      `><script>${SCRIPT_CHOIX_ATTENDU}</script><div class="p27-in gf-grille">`,
+    );
+    expect(html).toMatch(/<article class="gf-page"[^>]*><script>/);
+  });
   it("description en plusieurs paragraphes, jamais un bloc", async () => {
     const { visible } = await rendre();
     const bloc = /id="description"([\s\S]*?)<\/section>/.exec(visible)?.[1] ?? "";
@@ -172,10 +238,12 @@ describe("structure de la page", () => {
   });
   it("téléphone : tout ce qui suit le bouton est dans un details fermé, aucun bloc hors pli", async () => {
     const { visible } = await rendre();
-    const apres = visible.slice(
-      visible.indexOf("Voir en grand"),
-      visible.indexOf('<section id="appel-final"'),
-    );
+    const apres = visible
+      .slice(visible.indexOf("Télécharger JPG"), visible.indexOf('<section id="appel-final"'))
+      // Vue agrandie : fermée, elle n'est pas affichée.
+      .replace(/<dialog[\s\S]*?<\/dialog>/, "")
+      // Repli des navigateurs sans `popover` : jamais affiché en même temps que le bouton.
+      .replace(/<a class="[^"]*gf-repli"[\s\S]*?<\/a>/g, "");
     const horsPlis = (html: string) => {
       let niveau = 0;
       let dehors = "";
@@ -186,7 +254,7 @@ describe("structure de la page", () => {
       }
       return dehors.trim();
     };
-    expect(horsPlis(apres)).toBe("Voir en grand");
+    expect(horsPlis(apres)).toBe("Télécharger JPGVoir en grand");
     expect(apres).not.toMatch(/<details[^>]* open/);
   });
   it("sans résumé : la description ouvre la page et n'est pas répétée plus bas", async () => {
@@ -196,6 +264,100 @@ describe("structure de la page", () => {
     );
     expect(visible).toMatch(/id="description"[\s\S]*?<p>Derrière, des cloisons/);
     expect(visible.split("Le dirigeant est assis à une table.")).toHaveLength(2);
+  });
+});
+
+describe("« Voir en grand » : vue agrandie sans JavaScript", () => {
+  const ouvrir =
+    /<button type="button" class="([^"]*)gf-ouvrir" popoverTarget="vue-en-grand"[^>]*>/gi;
+  const vue = (html: string) => /<dialog[\s\S]*?<\/dialog>/.exec(html)?.[0] ?? "";
+
+  it.each([
+    ["libre", {}],
+    ["réservée", { licenseType: "all-rights-reserved" }],
+    ["logo", { module: "logo" }],
+  ])(
+    "%s : deux boutons d'ouverture, chacun avec son lien direct vers le fichier",
+    async (_n, image) => {
+      const { visible } = await rendre({}, image);
+      const boutons = [...visible.matchAll(ouvrir)];
+      expect(boutons).toHaveLength(2);
+      const replis = [...visible.matchAll(/<a class="[^"]*gf-repli" href="([^"]*)"/g)];
+      expect(replis).toHaveLength(2);
+      for (const r of replis) expect(r[1]).toMatch(/\/images\/a\.webp\?v=/);
+      // Ce qui est posé sur la grande image s'annonce « Voir en grand », jamais par le seul texte alternatif.
+      const surImage = /<span class="gf-vitrine">([\s\S]*?)<p class="gf-type">/.exec(visible)![1]!;
+      const boite = document.createElement("div");
+      boite.innerHTML = surImage;
+      const declencheurs = [...boite.querySelectorAll("button, a")];
+      expect(declencheurs).toHaveLength(2);
+      for (const d of declencheurs) {
+        expect(d.textContent).toBe("Voir en grand");
+        expect(d.querySelector("img")).toBeNull();
+      }
+    },
+  );
+
+  it("une seule vue, nommée, fermée au départ ; Fermer est le premier élément qui prend le focus", async () => {
+    const { visible } = await rendre();
+    expect(visible.match(/<dialog/g)).toHaveLength(1);
+    expect(vue(visible)).toMatch(
+      /^<dialog id="vue-en-grand" popover="auto"[^>]* aria-labelledby="vue-en-grand-titre"/,
+    );
+    expect(vue(visible)).not.toMatch(/^<dialog[^>]* open/);
+    const prenables = [...vue(visible).matchAll(/<(?:button|a|input)\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((b) => !/tabindex="-1"/i.test(b));
+    expect(prenables[0]).toContain('class="gf-fermer"');
+    expect(prenables[0]).toMatch(/popoverTargetAction="hide"/i);
+  });
+
+  it("la grande image n'est demandée qu'à l'ouverture, et n'est jamais préchargée", async () => {
+    const { visible } = await rendre();
+    const img = /<img[^>]*>/.exec(vue(visible))?.[0] ?? "";
+    expect(img).toContain('loading="lazy"');
+    expect(img).toMatch(/src="[^"]*\/images\/a\.webp\?v=/);
+    expect(img).toContain(`alt="Alt de l'image"`);
+    expect(img).not.toContain("fetchPriority");
+  });
+
+  it("les règles de la vue sont écrites après l'image de la page, juste avant la vue (LCP)", async () => {
+    const { html } = await rendre();
+    const feuille = html.indexOf('data-feuille="/refonte/pages/galerie-fiche-vue.css"');
+    expect(feuille).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(feuille).toBeLessThan(html.indexOf("<dialog"));
+    expect(html.slice(0, html.indexOf('<figure class="gf-fig"'))).not.toContain(".gf-vue");
+  });
+
+  it("photo réservée : la vue ne propose pas le fichier", async () => {
+    const libre = await rendre();
+    expect(vue(libre.visible)).toContain("Ouvrir le fichier");
+    const reservee = await rendre({}, { licenseType: "all-rights-reserved" });
+    expect(vue(reservee.visible)).not.toContain("Ouvrir le fichier");
+  });
+});
+
+describe("questions fréquentes", () => {
+  it("une question qui porte la marque tient dans UN seul élément du `summary` (sinon, trois colonnes)", async () => {
+    const { html } = await rendre({
+      faq: [
+        {
+          question: "Que propose Axion-IA.com pour les devis ?",
+          reponse: "Un essai sur vos devis.",
+        },
+        { question: "Qui relit le brouillon du devis ?", reponse: "Une personne de votre équipe." },
+      ],
+    });
+    const questions = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)];
+    expect(questions.length).toBeGreaterThan(0);
+    const boite = document.createElement("div");
+    for (const q of questions) {
+      boite.innerHTML = q[1]!;
+      expect(boite.childNodes).toHaveLength(1);
+    }
+    expect(questions.some((q) => q[1]!.includes('<span class="nw">Axion-IA.com</span>'))).toBe(
+      true,
+    );
   });
 });
 
@@ -290,23 +452,19 @@ describe("« Ce que dit l'image »", () => {
     expect(b).toMatch(/<h2[^>]*>Ce que dit <em[^>]*>l’image<\/em><\/h2>/);
     expect(b).toContain("<blockquote");
     expect(b).toContain("<p>Comprendre</p><p>Former &lt;b&gt;</p>");
-    expect(b).not.toContain("Texte inscrit sur le visuel");
     expect(b).not.toContain("Le dirigeant est assis");
     expect(visible.split("<p>Comprendre</p>")).toHaveLength(2);
     expect(visible.indexOf('id="description"')).toBeLessThan(visible.indexOf('id="texte-image"'));
     expect(jsonld.find((n) => n["@type"] === "ImageObject")?.text).toBe("Comprendre\nFormer <b>");
   });
-  it("image qui promet un résultat : citée, avec une mention neutre, hors des données structurées", async () => {
-    const slug = "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre";
-    const { visible } = await rendre({ slug });
-    expect(bloc(visible)).toMatch(/<blockquote[\s\S]*Zéro erreur\.[\s\S]*<\/blockquote>/);
-    expect(bloc(visible)).toContain('<p class="gf-ocr-note">Texte inscrit sur le visuel.</p>');
-    expect(bloc(visible)).not.toMatch(/engagement|garanti|gain|promesse/i);
-    const garanti = await rendre({
-      slug: "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
-    });
-    expect(bloc(garanti.visible)).toMatch(/garanti/i);
-    expect(garanti.jsonld.find((n) => n["@type"] === "ImageObject")).not.toHaveProperty("text");
+  it.each([
+    "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre",
+    "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
+  ])("image qui promet un résultat : ni bloc ni `text` structuré (%s)", async (slug) => {
+    const { visible, jsonld } = await rendre({ slug, embeddedText: "Un texte de la base" });
+    expect(visible).not.toContain('id="texte-image"');
+    expect(visible).not.toContain("Ce que dit");
+    expect(jsonld.find((n) => n["@type"] === "ImageObject")).not.toHaveProperty("text");
   });
 });
 
@@ -319,9 +477,7 @@ describe("« Ce que dit l'image » : répétition et langue", () => {
     expect(visible).not.toContain('id="texte-image"');
   });
   it("texte en anglais : langue déclarée", async () => {
-    const { visible } = await rendre({
-      slug: "axion-ia-transformation-chaos-devis-rentabilite-croissance-banniere",
-    });
+    const { visible } = await rendre({ slug: "image-en-anglais" });
     expect(visible).toMatch(/<blockquote class="gf-ocr" lang="en">/);
   });
 });
@@ -339,8 +495,10 @@ describe("typographie", () => {
         params: Promise.resolve({ locale: "fr" as const, slug: "axion-ia-atelier" }),
       })) as ReactNode,
     );
-    expect(html).toContain('<span class="nw">Axion-IA.com</span>\u00a0? Pour voir.');
-    expect(html).toMatch(/<h1[^>]*>Un atelier avec <span class="nw">Axion-IA\.com<\/span> à <em/);
+    expect(html).toContain("Pourquoi Axion-IA.com\u00a0? Pour voir.</p>");
+    expect(html).toMatch(/<style>#hero-heading,\.p27 \.gf-bref\{text-wrap:wrap\}@container fiche/);
+    // Titre et résumé d'un seul tenant : c'est leur largeur qui garde la marque entière (`lignes-reservees.ts`).
+    expect(html).toMatch(/<h1[^>]*>Un atelier avec Axion-IA\.com à <em/);
   });
   it("sujets affichés = mots-clés du JSON-LD, le principal compris", async () => {
     const { visible, jsonld } = await rendre({}, { keywordsPrimary: "atelier IA" });

@@ -2,9 +2,10 @@
 /** Transcriptions versionnées du texte gravé dans les images : lecture, refus, et contenu du fichier. */
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import base from "../../../../docs/image-bank/transcriptions.json";
 import transcriptions from "@/content/galerie/textes-des-images.json";
 import { cibleSlugGalerie, SLUG_HISTORIQUE } from "@/lib/galerie/redirections-g9-3";
-import { FORBIDDEN_CLAIMS } from "@/server/image-bank/utils/forbidden-claims";
+import { FORBIDDEN_CLAIMS, forbiddenClaimsFor } from "@/server/image-bank/utils/forbidden-claims";
 import {
   avecTexteImage,
   indexer,
@@ -16,30 +17,62 @@ import {
 const LISTE: ReadonlyArray<TranscriptionImage> = transcriptions;
 
 describe("lecture", () => {
-  it("slug inconnu : rien, et la fiche passe telle quelle", () => {
+  it("slug inconnu : rien, ni bloc ni texte structuré", () => {
     expect(texteDeLImage({ slug: "slug-inconnu", embeddedText: null })).toBeNull();
     expect(texteDeLImage({ slug: "slug-inconnu", embeddedText: "  \n " })).toBeNull();
-    const fiche = { slug: "slug-inconnu", embeddedText: null };
-    expect(avecTexteImage(fiche)).toBe(fiche);
+    expect(avecTexteImage({ slug: "slug-inconnu", embeddedText: null }).embeddedText).toBeNull();
   });
   it("sans entrée versionnée, le texte de la base sert encore, une ligne par bloc", () => {
-    expect(texteDeLImage({ slug: "x", embeddedText: "Un titre\n\nUn détail " })).toEqual({
-      lignes: ["Un titre", "Un détail"],
-      promesse: false,
+    expect(texteDeLImage({ slug: "x", embeddedText: "Un titre\n\nVu en 2027 " })).toEqual({
+      lignes: ["Un titre", "Vu en 2027"],
     });
-    expect(texteDeLImage({ slug: "x", embeddedText: "ROI garanti" })?.promesse).toBe(true);
+  });
+  it.each([
+    "ROI garanti",
+    "TPE · PME · ETI",
+    "Livraison offerte",
+    "Zero risque",
+    "100% gain",
+    "5 heures de saisie supprimées",
+    "Gagnez du temps",
+    "Organisme certifié Qualiopi",
+  ])("texte de la base avec promesse, ni bloc ni texte structuré : %s", (embeddedText) => {
+    expect(texteDeLImage({ slug: "x", embeddedText })).toBeNull();
+    expect(avecTexteImage({ slug: "x", embeddedText }).embeddedText).toBeNull();
   });
   it("le fichier versionné passe avant la base", () => {
-    const e = LISTE[0]!;
+    const e = LISTE.find((x) => !x.promesse)!;
     expect(texteDeLImage({ slug: e.slug, embeddedText: "ancien" })?.lignes).toEqual(e.lignes);
   });
-  it("données structurées : même texte que le bloc ; rien si le visuel promet un résultat", () => {
-    for (const promesse of [true, false]) {
-      const e = LISTE.find((x) => (x.promesse ?? false) === promesse)!;
-      expect(avecTexteImage({ slug: e.slug, embeddedText: "ancien" }).embeddedText).toBe(
-        promesse ? null : e.lignes.join("\n"),
-      );
-    }
+  it("visuel à promesse : ni bloc ni texte structuré, sans retomber sur la base", () => {
+    const e = LISTE.find((x) => x.promesse)!;
+    const fiche = { slug: e.slug, embeddedText: "ancien" };
+    expect(texteDeLImage(fiche)).toBeNull();
+    expect(avecTexteImage(fiche).embeddedText).toBeNull();
+  });
+});
+
+describe("tout ce que la page affiche", () => {
+  const ETI = /(?<!\p{L})ETI(?!\p{L})/u;
+  const AUSSI =
+    /garanti|guarantee|offert|z[ée]ro[\s-]risk?|100\s?%\s?gain|diagnostic|certifi|qualiopi|4 pays|international/i;
+  const affiche = [
+    ...LISTE.map((e) => ({ slug: e.slug, embeddedText: null as string | null })),
+    ...base.map((e) => ({ slug: e.slug, embeddedText: e.texte })),
+  ].flatMap((fiche) => {
+    const t = texteDeLImage(fiche);
+    return t ? [{ slug: fiche.slug, texte: t.lignes.join("\n") }] : [];
+  });
+
+  it("aucun mot interdit ni promesse", () => {
+    expect(affiche.length).toBeGreaterThan(0);
+    const fautes = affiche.filter(
+      ({ slug, texte }) =>
+        forbiddenClaimsFor("embeddedText", { slug }).test(texte) ||
+        ETI.test(texte) ||
+        AUSSI.test(texte),
+    );
+    expect(fautes.map((f) => f.slug)).toEqual([]);
   });
 });
 

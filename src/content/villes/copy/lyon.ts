@@ -80,7 +80,7 @@ export const LYON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lyon aux ETI industrielles de la Vallée de la Chimie et aux directions IA des sièges Part-Dieu.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, et nous l'adaptons aux TPE du Vieux-Lyon, aux PME industrielles de la Vallée de la Chimie, aux associations et aux collectivités.",
         whyHere: [
           "Lyon est notre deuxième pôle d'intervention après Paris : l'écosystème B2B lyonnais (Part-Dieu, Gerland, Confluence, Villeurbanne) génère une forte demande d'audits IA opérationnels.",
           "Tissu B2B sectorisé dense : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
@@ -119,13 +119,13 @@ export const LYON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets lyonnais jusqu'à une dizaine de collaborateurs — Presqu'île, Vieux Lyon, Caluire.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques Villeurbanne/Vaise, cabinets conseil Presqu'île, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,11 +145,11 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Lyon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Deux choses comptent : votre activité et le nombre de processus à étudier. Une PME de la chimie qui veut revoir ses rapports qualité et ses achats n'a pas le même périmètre qu'un commerce du Vieux-Lyon. Nous fixons la durée avec vous avant de commencer, au moment du brief de cadrage initial.",
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle lyonnaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi de production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Le gain dépend de vos ateliers et de vos outils, nous ne l'annonçons donc pas d'avance. Le livrable reprend chaque tâche à automatiser, qu'il s'agisse de rapports qualité, de suivi de production, d'appels d'offres ou de factures fournisseurs, avec son gain estimé et sa place dans l'ordre des priorités.",
           },
           {
             q: "Mes données industrielles ou médicales restent-elles confidentielles ?",
@@ -172,7 +172,7 @@ export const LYON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout intégrateur de la French Tech Lyon-Auvergne-Rhône-Alpes ou par vos équipes en interne, sans contrat de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Lyon micro-businesses to large industrial mid-caps in the Vallée de la Chimie and AI leadership at Part-Dieu HQs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. The audit is drawn up on quote, and we adapt it to Vieux-Lyon micro-businesses, industrial SMEs in the Vallée de la Chimie, associations and local authorities.",
         whyHere: [
           "Lyon is our second top engagement hub after Paris: the sectorised Lyon B2B ecosystem (Part-Dieu, Gerland, Confluence, Villeurbanne) drives strong operational AI audit demand.",
           "Lyon B2B fabric over-represented in our cases: chemical and pharmaceutical industry (Vallée de la Chimie, Gerland), banking/insurance at Part-Dieu, digital SMEs in Villeurbanne and Vaise, consulting firms in Presqu'île.",
@@ -211,13 +211,13 @@ export const LYON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Lyon freelancers, micro-firms and practices up to about ten staff — Presqu'île, Vieux Lyon, Caluire.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs in Villeurbanne/Vaise, consulting firms in Presqu'île, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -237,11 +237,11 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Lyon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Two things matter: your activity and the number of processes to study. A chemicals SME reviewing its quality reports and purchasing does not have the same scope as a shop in Vieux-Lyon. We set the duration with you before starting, at the initial framing brief.",
           },
           {
             q: "What ROI can I expect for an industrial mid-cap in Lyon?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            a: "The gain depends on your workshops and tools, so we do not announce it in advance. The deliverable covers each task to automate, whether quality reports, production tracking, tenders or supplier invoices, with its estimated gain and its place in the order of priorities.",
           },
           {
             q: "Does my industrial or medical data stay confidential?",

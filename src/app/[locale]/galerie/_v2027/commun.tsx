@@ -80,9 +80,9 @@ export function GrilleImages2027({
                 <span className="ac-cadre gg-contain">
                   <Image
                     src={srcImage(img)}
-                    alt={t.alt ?? titre}
+                    alt={marqueEntiere(t.alt ?? titre)}
                     fill
-                    sizes="(min-width: 900px) 24vw, 48vw"
+                    sizes="(min-width: 900px) 24vw, (min-width: 640px) 32vw, 48vw"
                     {...(prioritaire && i === 0
                       ? { loading: "eager" as const, fetchPriority: "high" as const }
                       : {})}
@@ -151,7 +151,7 @@ export function Voisines2027({ images }: { images: ReadonlyArray<ImageGalerie> }
               <CadreImage2027 largeur={largeur} hauteur={hauteur} vignette>
                 <Image
                   src={srcImage(img)}
-                  alt={t.alt ?? titre}
+                  alt={marqueEntiere(t.alt ?? titre)}
                   width={largeur}
                   height={hauteur}
                   sizes={taillesVignetteFiche(largeur, hauteur)}

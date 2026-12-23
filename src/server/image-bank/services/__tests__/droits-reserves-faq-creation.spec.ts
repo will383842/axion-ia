@@ -45,8 +45,14 @@ describe("FAQ d'une image à droits réservés", () => {
   it("répond par un refus, sur « image » et non « logo », en FR et en EN", () => {
     const fr = buildImageFaqItems({ ...args, locale: "fr" });
     const en = buildImageFaqItems({ ...args, locale: "en" });
-    expect(fr.at(-1)).toEqual({ question: "Puis-je réutiliser cette image ?", answer: MENTION });
-    expect(en.at(-1)).toEqual({ question: "Can I reuse this image?", answer: MENTION });
+    expect(fr.at(-1)).toEqual({
+      question: "Puis-je réutiliser cette image ?",
+      answer: `Non, pas sans autorisation écrite. ${MENTION}`,
+    });
+    expect(en.at(-1)).toEqual({
+      question: "Can I reuse this image?",
+      answer: `No, not without written permission. ${MENTION}`,
+    });
     expect(JSON.stringify([fr, en])).not.toMatch(/logo|Oui|Yes/);
   });
 
@@ -68,9 +74,26 @@ describe("FAQ d'une image à droits réservés", () => {
   it("le logo garde sa question « logo »", () => {
     const items = buildImageFaqItems({ ...args, objetReserve: "logo", locale: "fr" });
     expect(items.at(-1)?.question).toBe("Puis-je réutiliser ce logo ?");
+    expect(items.at(-1)?.answer).toMatch(/^Non, pas sans autorisation écrite\. /);
   });
 
-  it("une image sous CC BY garde « Oui, réutilisable »", () => {
+  it("la même question posée par la fiche ne remplace jamais le refus", () => {
+    const items = buildImageFaqItems({
+      ...args,
+      objetReserve: "logo",
+      locale: "fr",
+      faqFiche: [
+        { question: "Puis-je  réutiliser ce logo ?", reponse: "Demandez-nous." },
+        { question: "Quelles sont ses couleurs ?", reponse: "Brique et ivoire." },
+      ],
+    });
+    expect(items.map((i) => i.answer)).toEqual([
+      "Brique et ivoire.",
+      `Non, pas sans autorisation écrite. ${MENTION}`,
+    ]);
+  });
+
+  it("une image sous CC BY garde « Oui, réutilisable », jamais « Non »", () => {
     const items = buildImageFaqItems({
       attribution: "© 2026 Axion IA SAS — Licence CC BY 4.0",
       licenseLabel: "CC BY 4.0",

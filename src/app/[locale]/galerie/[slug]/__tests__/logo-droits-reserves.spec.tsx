@@ -102,7 +102,9 @@ async function rendre(slug: string, module: string): Promise<string> {
   PARAMS = Promise.resolve({ locale: "fr" as const, slug });
   const base = traduction();
   bd.findFirst.mockResolvedValue({ ...base, image: { ...base.image, module } });
-  return renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
+  const html = renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
+  // La page protège la marque (`span.nw`, espaces insécables) : on compare la phrase telle qu'elle se lit.
+  return html.replace(/<span class="nw">([^<]*)<\/span>/g, "$1").replace(/\u00a0/g, " ");
 }
 
 function noeudImage(html: string): Record<string, unknown> | undefined {
@@ -157,5 +159,22 @@ describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
     expect(image?.creditText).toBe("Axion IA SAS");
     expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
+  });
+});
+
+describe("nom de la licence à l'écran", () => {
+  it("écrit « CC BY 4.0 », jamais le code « cc-by-4.0 » rangé en base", async () => {
+    SLUG = "audit-ia-pme";
+    PARAMS = Promise.resolve({ locale: "fr" as const, slug: SLUG });
+    const base = traduction();
+    bd.findFirst.mockResolvedValue({
+      ...base,
+      image: { ...base.image, licenseType: "cc-by-4.0" },
+    });
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({ params: PARAMS })) as ReactNode,
+    );
+    expect(html).toContain("CC BY 4.0");
+    expect(html).not.toContain("cc-by-4.0");
   });
 });

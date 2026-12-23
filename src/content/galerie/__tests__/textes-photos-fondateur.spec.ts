@@ -31,7 +31,9 @@ describe("textes des fiches photos du fondateur", () => {
       expect(v).toContain("Williams Jullin");
     for (const v of [t.metaTitle, t.metaDescription, t.description])
       expect(v).toContain("Axion-IA.com");
-    expect(t.metaDescription.length).toBeLessThanOrEqual(200);
+    // Au-delà, la description est coupée dans les résultats et le texte alternatif devient long à écouter.
+    expect(t.metaDescription.length).toBeLessThanOrEqual(160);
+    expect(t.alt.length).toBeLessThanOrEqual(160);
   });
 
   it.each(entrees)("%s : aucune phrase de vente, FAQ neutre", (slug, t) => {
@@ -43,6 +45,10 @@ describe("textes des fiches photos du fondateur", () => {
     // Une vraie photo n'est jamais dite « mise en situation » (charte § 10) ; les 7 scènes disent leur lieu.
     expect(faq).toHaveLength(slug.startsWith("axion-ia-") ? 2 : 1);
     if (slug.startsWith("axion-ia-")) expect(faq[1]?.reponse).toMatch(/Elle se passe dans /);
+  });
+
+  it.each(entrees)("%s : le nom complet une seule fois dans la description", (_slug, t) => {
+    expect(t.description.match(/Williams Jullin/g)).toHaveLength(1);
   });
 
   // La photo montre un porte-documents noir fermé, pas une tablette.

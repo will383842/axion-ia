@@ -82,7 +82,7 @@ export const ANNECY_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales savoyardes aux sites industriels des grands groupes implantés dans le bassin annécien.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Le prix est fixé sur devis, pour les TPE artisanales savoyardes et les PME industrielles du bassin annécien comme pour les associations et les collectivités.",
         whyHere: [
           "Le tissu industriel d'Annecy est en forte demande d'IA : automatisation qualité, optimisation logistique, R&D accélérée chez les équipementiers outdoor et les sous-traitants de précision.",
           "Nos consultants maîtrisent les enjeux spécifiques du secteur outdoor/montagne (cycles de développement produit, gestion saisonnière, contraintes normes EN/ISO) et de la mécanique de précision (traçabilité, contrôle qualité, maintenance prédictive).",
@@ -121,13 +121,13 @@ export const ANNECY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux artisans, indépendants, TPE industrielles et commerciales du bassin annécien jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour sous-traitants de précision, équipementiers outdoor de taille moyenne, cabinets de services B2B de quelques dizaines à 250 collaborateurs.",
           },
@@ -147,7 +147,7 @@ export const ANNECY_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Annecy ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est défini en cadrage selon votre disponibilité et votre organisation.",
+            a: "Cela tient à votre activité et au nombre de processus à étudier. Dans la mécanique de précision, l'outdoor ou l'agroalimentaire, les tâches à observer ne sont pas les mêmes. La durée est définie avec vous en cadrage, avant de commencer, selon votre disponibilité et votre organisation.",
           },
           {
             q: "Quelle valeur apporte un audit pour une PME industrielle d'Annecy ?",
@@ -174,7 +174,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Savoie artisanal micro-businesses to large-group industrial sites across the Annecy basin.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. The price is set on quote, for Savoie artisanal micro-businesses and industrial SMEs across the Annecy basin as well as associations and local authorities.",
         whyHere: [
           "Annecy's industrial fabric has strong AI demand: quality automation, logistics optimization, accelerated R&D at outdoor equipment makers and precision sub-contractors.",
           "Our consultants know the specific challenges of the outdoor/mountain sector (product development cycles, seasonal management, EN/ISO standards) and precision engineering (traceability, quality control, predictive maintenance).",
@@ -213,13 +213,13 @@ export const ANNECY_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to craftspeople, freelancers, industrial and commercial micro-businesses in the Annecy basin up to about ten staff.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for precision sub-contractors, mid-sized outdoor equipment makers, B2B service firms from a few dozen to 250 staff.",
           },
@@ -239,7 +239,7 @@ export const ANNECY_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Annecy?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. The cadence is set at the framing brief according to your availability and organization.",
+            a: "It comes down to your activity and the number of processes to study. In precision engineering, outdoor equipment or the food industry, the tasks to observe are not the same. The duration is defined with you at the framing brief, before starting, according to your availability and organization.",
           },
           {
             q: "What value does an audit bring for an Annecy industrial SME?",

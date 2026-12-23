@@ -15,15 +15,17 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { CHEMIN_DEMANDE, CLE_DEMANDE, DEMANDE, FIL_HUB } from "../../_v2027/contenu-2027";
 import { EnBref, FaqMq, Fil, Maj, Nuit } from "../../_v2027/pieces";
 import { jsonLdAuditDemande2027 } from "./jsonld-2027";
+import { SixQuestions } from "./visuel";
 
 export function CorpsAuditDemande2027(): ReactNode {
   const fil = [...FIL_HUB, { nom: "Demande", href: CHEMIN_DEMANDE }];
   return (
     <CadrePage2027 cle={CLE_DEMANDE}>
       <FeuillePage2027 cle="audit" />
+      <FeuillePage2027 cle="audit-demande" />
       <section className="fm-fiche au-dem" aria-labelledby="hero-heading">
         <div className="in">
-          <div>
+          <div className="ad-t">
             <Fil items={fil} />
             <h1 className="h1" id="hero-heading">
               {"Votre audit IA\u202f:"}{" "}
@@ -41,6 +43,7 @@ export function CorpsAuditDemande2027(): ReactNode {
                 </svg>
               </span>
             </h1>
+            <SixQuestions />
             <p className="appui">Six questions, et un spécialiste vous répond.</p>
             <EnBref titre="En bref" texte={DEMANDE.enBref} />
           </div>

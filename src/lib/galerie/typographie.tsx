@@ -9,7 +9,8 @@ export function insecables(texte: string): string {
   return texte.replace(/ (?=[?!:;»])/g, "\u00a0").replace(/« /g, "«\u00a0");
 }
 
-const MARQUE_SEULE = /Axion-IA(?![\w-]|\s?\.com)/g;
+/** « Axion-IA » ou « Axion IA » sans « .com ». La raison sociale « Axion IA SAS » (charte § 0) n'est jamais touchée. */
+const MARQUE_SEULE = /Axion[ -]IA(?![\w-]|\s?\.com|\s+SAS\b)/g;
 /** Suffixe de gabarit (« … | Axion-IA ») : retiré ailleurs (`cleanImageTitle`), donc laissé tel quel ici. */
 const SUFFIXE = /\s(?:\||—|–|-|·)\s*Axion-IA\s*$/;
 
@@ -58,19 +59,24 @@ export function ficheMarquee<T extends TextesMarques>(fiche: T): T {
   };
 }
 
-/** Texte prêt à afficher : espaces insécables, et nom de la marque (ou « start-up ») jamais coupé en fin de ligne (charte § 0). */
-export function texteFini(texte: string): ReactNode {
+/** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up », « rendez-vous ») ne doit jamais l'être. */
+export function decouperInsecables(texte: string): Array<{ texte: string; insecable: boolean }> {
   return insecables(texte)
-    .split(/(Axion-IA(?:\.com)?|start-up)/)
-    .map((m, i) =>
-      i % 2 === 1 ? (
-        <span className="nw" key={i}>
-          {m}
-        </span>
-      ) : (
-        m
-      ),
-    );
+    .split(/(Axion-IA(?:\.com)?|start-up|[Rr]endez-vous)/)
+    .map((m, i) => ({ texte: m, insecable: i % 2 === 1 }));
+}
+
+/** Texte prêt à afficher : espaces insécables, et nom de la marque (ou « start-up », « rendez-vous ») jamais coupé en fin de ligne (charte § 0). */
+export function texteFini(texte: string): ReactNode {
+  return decouperInsecables(texte).map((m, i) =>
+    m.insecable ? (
+      <span className="nw" key={i}>
+        {m.texte}
+      </span>
+    ) : (
+      m.texte
+    ),
+  );
 }
 
 /**

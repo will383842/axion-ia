@@ -1,4 +1,4 @@
-// Montreuil (93048) — data économique enrichie sourcée V3 multi-taille.
+// Montreuil (93048) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality 6 pilote 2026-05-18, ville n°35.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -237,7 +237,7 @@ export const MONTREUIL_ECONOMIC_DATA: VilleEconomicData = {
   // Montmartre confidentiel (hors AOC). Champ honnêtement vide.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Annuaire EPV national consultable :
   // https://data.economie.gouv.fr/explore/dataset/entreprises-du-patrimoine-vivant-epv

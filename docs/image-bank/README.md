@@ -40,8 +40,12 @@ en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
 - Phrase coupée au bord ou en partie illisible : omise en entier, jamais de « … » de trou.
 - Ni marque de tiers présentée comme cliente ou partenaire, ni ancien slogan, ni graduations d'axes.
 - `langue: "en"` si tout le texte est en anglais.
-- `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai : la page le
-  cite avec la mention « Texte inscrit sur le visuel. » (rien d'autre).
+- `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai (données d'écran
+  de démonstration comprises) : ni bloc, ni propriété `text` dans les données structurées.
+- Jamais de ligne avec « ETI », « garanti », « offert », « zéro risque », « 100 % gain », « diagnostic
+  complet », « certifié », « Qualiopi », « 4 pays » ou « international » : la ligne est omise.
+- Le texte de la base (`embeddedText`), non relu, est écarté dès qu'il porte un nombre (hors année)
+  ou un mot de promesse.
 - Si la description dit déjà tout, la page n'affiche pas le bloc.
 - Pas d'entrée pour une image sans texte ou qui ne porte que le nom de la marque.
 

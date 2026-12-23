@@ -25,7 +25,7 @@ import { DEFAULT_TENANT_SETTINGS, RERANK_TOP_N } from "@/server/chatbot/constant
 
 export { montantsHorsJourneeIa };
 
-/** 30 questions types (Journée IA, prix, RDV 45 min, garantie, AI Act…). */
+/** 30 questions types (Journée IA, prix, premier échange, garantie, AI Act…). */
 export const QUESTIONS_ESSAI: ReadonlyArray<string> = [
   "Qu'est-ce que la Journée IA ?",
   "Combien coûte la Journée IA ?",
@@ -37,7 +37,7 @@ export const QUESTIONS_ESSAI: ReadonlyArray<string> = [
   "Comment réserver la Journée IA ?",
   "Proposez-vous un rendez-vous gratuit ?",
   "Combien de temps dure le rendez-vous gratuit ?",
-  "Comment prendre rendez-vous pour un échange de 45 minutes ?",
+  "Comment prendre rendez-vous pour un premier échange ?",
   "Le premier échange est-il payant ?",
   "Quelles garanties offrez-vous ?",
   "Que se passe-t-il si la Journée IA ne me convient pas ?",

@@ -34,14 +34,16 @@ import {
 } from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
-import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
 import { avecTexteImage, sansRepetition, texteDeLImage } from "@/server/image-bank/texte-image";
+import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/carte-partage";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -58,6 +60,14 @@ export const revalidate = 3600;
 export function generateStaticParams(): Array<{ slug: string }> {
   return [];
 }
+
+/** Nœuds du graphe que le gabarit 2027 ou le layout déclarent déjà sur la même page. */
+const DEJA_DECLARES: ReadonlySet<string> = new Set([
+  "BreadcrumbList",
+  "FAQPage",
+  "Organization",
+  "WebSite",
+]);
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; slug: string }>;
@@ -102,11 +112,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
   const frHreflang = `${siteUrl}/fr/galerie/${locale === "fr" ? tr.slug : otherSlug}`;
 
-  // OG image: slug-based → public image, UUID-based → CDN og variant
+  // Image de partage. Format que les réseaux couperaient → carte 1200 × 630, image entière sur marges unies ;
+  // sinon le vrai fichier. Réservé à `og:image` / `twitter:image` : la page et le JSON-LD gardent le vrai fichier.
   const isSlugBased = tr.image.filePath && !tr.image.filePath.startsWith("/image-bank");
-  const ogImageUrl = isSlugBased
-    ? `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`
-    : `${cdnUrl}/image-bank/${tr.image.id}/og.webp`;
+  const partage = seraitRecadree(tr.image.width, tr.image.height)
+    ? {
+        url: urlCartePartage(siteUrl, tr.slug, imageVersionFor(tr.image)),
+        width: CARTE_PARTAGE.largeur,
+        height: CARTE_PARTAGE.hauteur,
+        type: "image/jpeg",
+      }
+    : isSlugBased
+      ? {
+          url: `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`,
+          // Taille réelle du fichier servi.
+          ...(tr.image.width && tr.image.height
+            ? { width: tr.image.width, height: tr.image.height }
+            : {}),
+          type: typeMimeImage(tr.image.fileFormat, tr.image.filePath),
+        }
+      : // Variante `og.webp` de l'import, déjà à 1200 × 630.
+        { url: `${cdnUrl}/image-bank/${tr.image.id}/og.webp`, width: 1200, height: 630 };
 
   // Keywords (E-E-A-T / pertinence) — primary + secondary enrichis.
   // Fiche où paraît le fondateur : les mots-clés de la base parlent d'une prestation, ils ne sont pas repris.
@@ -123,8 +149,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
-    description: tr.metaDescription ?? tr.caption ?? tr.alt,
+    title: { absolute: titreAffiche(tr.metaTitle ?? tr.title, tr.image) },
+    description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
     publisher: "Axion-IA.com",
@@ -157,24 +183,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       locale: locale === "fr" ? "fr_FR" : "en_US",
       url: `${siteUrl}/${locale}/${segment}/${tr.slug}`,
-      images: [
-        {
-          url: ogImageUrl,
-          // Taille réelle : celle du fichier servi pour une image de la galerie ; 1200 × 630
-          // seulement pour la variante `og.webp` du CDN, qui est bien à cette taille.
-          ...(isSlugBased && tr.image.width && tr.image.height
-            ? { width: tr.image.width, height: tr.image.height }
-            : { width: 1200, height: 630 }),
-          ...(isSlugBased ? { type: typeMimeImage(tr.image.fileFormat, tr.image.filePath) } : {}),
-          alt: tr.alt,
-        },
-      ],
+      images: [{ ...partage, alt: tr.alt }],
     },
     twitter: {
       card: "summary_large_image",
       title: tr.ogTitle ?? tr.title,
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
-      images: [ogImageUrl],
+      images: [partage.url],
     },
     // Garde-fou anti-doorway / anti-thin : on n'expose à l'index Google QUE les
     // pages qui portent un contenu unique et substantiel (description OU résumé
@@ -256,7 +271,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: titreAffiche(tr.title, image), url: pageUrl },
     ],
   });
 
@@ -344,7 +359,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title);
+  const pageTitle = titreAffiche(tr.title, image);
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -544,7 +559,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             : null
         }
         graphe={(pageGraph["@graph"] as Record<string, unknown>[])
-          .filter((n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage")
+          // Fil et FAQ : déclarés par leur propre composant. Organization et WebSite : déjà déclarés par le layout, sous les
+          // mêmes `@id` et avec d'autres valeurs (nom du site, `sameAs`, adresse) : un `@id` = un seul nœud par page.
+          .filter((n) => !DEJA_DECLARES.has(n["@type"] as string))
           .map((n) => {
             // Page signée par le fondateur (ses photos réservées) : même auteur dans la `WebPage`.
             if (fondateur && n["@type"] === "WebPage")
@@ -950,7 +967,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                         rel="noopener noreferrer"
                         className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
                       >
-                        {image.licenseType ?? "CC BY 4.0"}
+                        {licenseLabel}
                       </a>
                     }
                   />

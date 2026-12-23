@@ -41,6 +41,7 @@ import type {
   Submission,
 } from "../../../prisma/generated/client";
 import {
+  bloquee,
   resoudreCommission,
   type ActiviteFacturation,
   type ResolutionCommission,
@@ -136,6 +137,8 @@ export type DevisPourEvenement = Pick<
   | "acceptedAt"
   | "createdAt"
   | "updatedAt"
+  // Lu pour le calcul de commission seulement : ne traverse pas.
+  | "journeeIa"
 > & {
   /** `Devis.lignes` est du JSON LIBRE en base : rien n'en garantit la forme. */
   readonly lignes: unknown;
@@ -412,6 +415,7 @@ function ligneDevis(
   brute: unknown,
   index: number,
   activite: ActiviteFacturation | null,
+  journeeIa: boolean,
   prixPublics: ReadonlyMap<string, number | null>,
   dureesOffres: ReadonlyMap<string, number | null>,
 ): LigneDevisEvenement {
@@ -449,7 +453,15 @@ function ligneDevis(
     offreCode === null
       ? null
       : prixReferenceDeLaLigne(prixPublics.get(offreCode) ?? null, quantite);
-  const commission = resoudreCommission({ activite, jours, montantHtCents, prixReferenceHtCents });
+  const commission = resoudreCommission({
+    activite,
+    jours,
+    sessions: quantite,
+    montantHtCents,
+    prixReferenceHtCents,
+    ligne: brute,
+    journeeIa,
+  });
 
   return {
     designation,
@@ -493,6 +505,57 @@ export function payloadDevisEmis({
   });
 }
 
+/**
+ * Formation : le moteur calcule la remise sur le HT de la COMMANDE, ici elle l'est ligne à ligne.
+ * Les deux s'accordent (à l'arrondi près, cf. l'en-tête de `commission.ts`) sauf quand une ligne
+ * CALCULÉE est sous son prix public et qu'une autre, de montant non nul, est bloquée (même vendue
+ * à son prix public ou en dessous), sans prix public ou au-dessus du sien : le moteur compense
+ * l'une par l'autre, la somme des lignes serait trop basse. Aucun montant n'est alors annoncé,
+ * toutes les lignes partent « à qualifier ».
+ */
+function remiseCompenseeParUneAutreLigne(lignes: ReadonlyArray<LigneDevisEvenement>): boolean {
+  const calculeeSousLePrixPublic = lignes.some(
+    (l) =>
+      l.commission.statut === "calculee" &&
+      l.prixReferenceHtCents !== null &&
+      l.montantHtCents < l.prixReferenceHtCents,
+  );
+  const compensatrice = lignes.some(
+    (l) =>
+      l.montantHtCents !== 0 &&
+      (l.commission.statut === "bloquee" ||
+        l.prixReferenceHtCents === null ||
+        l.montantHtCents > l.prixReferenceHtCents),
+  );
+  return calculeeSousLePrixPublic && compensatrice;
+}
+
+/**
+ * Une ligne à montant négatif (la saisie la refuse, la colonne `Json` non) : le moteur la déduit du
+ * HT de la commande, un calcul ligne à ligne ne le peut pas ; et le contrat v3 refuse un HT de ligne
+ * sous zéro. La retirer seule laisserait des lignes dont la somme dépasse le total du devis : le
+ * devis part donc en UNE ligne, à la somme de toutes, « à qualifier », quelle que soit l'activité.
+ */
+function porteUneLigneNegative(lignes: ReadonlyArray<LigneDevisEvenement>): boolean {
+  return lignes.some((l) => l.montantHtCents < 0);
+}
+
+function regrouperAQualifier(
+  lignes: ReadonlyArray<LigneDevisEvenement>,
+  activite: ActiviteFacturation | null,
+): LigneDevisEvenement {
+  return {
+    designation: `Ensemble des ${lignes.length} lignes du devis, montants négatifs déduits`,
+    activite,
+    jours: null,
+    montantHtCents: lignes.reduce((somme, l) => somme + l.montantHtCents, 0),
+    offreCode: null,
+    prixReferenceHtCents: null,
+    commissionId: null,
+    commission: bloquee(null),
+  };
+}
+
 export function payloadDevisSigne({
   devis,
   client,
@@ -525,6 +588,12 @@ export function payloadDevisSigne({
   }
 
   const activite = devis.activite as ActiviteFacturation | null;
+  const lues = devis.lignes.map((brute, i) =>
+    ligneDevis(brute, i, activite, devis.journeeIa, prixPublics, dureesOffres),
+  );
+  const lignes = porteUneLigneNegative(lues) ? [regrouperAQualifier(lues, activite)] : lues;
+  // Une ligne ne peut pas remplir les deux conditions à la fois : il en faut bien deux.
+  const aQualifier = activite === "formation" && remiseCompenseeParUneAutreLigne(lignes);
 
   return verifieLaFrontiere("devis.signe", {
     devisId: devis.id,
@@ -533,9 +602,9 @@ export function payloadDevisSigne({
     activite,
     montantTotalHtCents: devis.montantTotalHtCents,
     signeLe,
-    lignes: devis.lignes.map((brute, i) =>
-      ligneDevis(brute, i, activite, prixPublics, dureesOffres),
-    ),
+    lignes: aQualifier
+      ? lignes.map((l) => ({ ...l, commission: bloquee(l.commissionId) }))
+      : lignes,
   });
 }
 

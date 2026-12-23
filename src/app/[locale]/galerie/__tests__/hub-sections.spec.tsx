@@ -35,6 +35,7 @@ vi.mock("next/image", () => ({
 
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
@@ -266,5 +267,21 @@ describe("villes rangées par région (L5)", () => {
     expect(html.match(/>Paris/g)).toHaveLength(1);
     expect(html).toContain(">Lyon</a>");
     expect(html).toContain('href="/fr/galerie?module=ville&region=ile-de-france"');
+  });
+});
+
+describe("photos du fondateur dans la galerie", () => {
+  it("la vignette porte le titre et le texte alternatif de sa fiche, jamais l'accroche de la base", async () => {
+    const connus = Object.values(VITRINES)
+      .flat()
+      .filter((slug) => slug in TEXTES_PHOTOS_FONDATEUR);
+    expect(connus.length).toBeGreaterThan(0);
+    charger(connus.map((slug) => image(slug)));
+    const html = await rendre();
+    for (const slug of connus) {
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.title);
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.alt);
+      expect(html, slug).not.toContain(`Titre ${slug}`);
+    }
   });
 });

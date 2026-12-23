@@ -78,7 +78,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise boulonnaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux directions IA des sièges du Trapèze, de TF1 et de Renault Group.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise boulonnaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, selon votre situation : TPE du centre-ville, PME du conseil ou de l'audiovisuel, association ou service public boulonnais.",
         whyHere: [
           "Boulogne-Billancourt est l'un de nos principaux terrains d'intervention en proche couronne parisienne : la concentration de sièges de grands groupes (Renault, TF1, Boursorama) et de PME conseil génère une forte demande d'audits IA opérationnels.",
           "Tissu B2B très sectorisé dans les missions boulonnaises : grands groupes du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
@@ -117,13 +117,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets boulonnais jusqu'à une dizaine de collaborateurs — centre-ville, quartiers résidentiels, Pont-de-Sèvres.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, agences, cabinets de conseil et éditeurs logiciels de quelques dizaines à 250 collaborateurs implantés à Boulogne-Billancourt ou dans le bassin ouest parisien.",
           },
@@ -143,11 +143,11 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Boulogne-Billancourt ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "La durée suit votre activité et le nombre de processus à étudier. Une société de production audiovisuelle ou une PME d'ingénierie du Trapèze demandera plus ou moins de temps selon ce qu'elle veut faire examiner. Nous la fixons ensemble au brief de cadrage initial, donc avant de commencer.",
           },
           {
             q: "Quel ROI puis-je attendre pour une ETI du Trapèze ou du Quai du Point-du-Jour ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports médias, qualification appels d'offres, lecture factures fournisseurs, documentation produit automobile). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Cela se mesure sur vos processus, pas à l'avance. Le livrable passe en revue les tâches à automatiser (rapports médias, qualification d'appels d'offres, lecture de factures fournisseurs, documentation produit automobile), indique le gain estimé pour chacune et les classe par ordre de priorité. Vous décidez ensuite, chiffres de votre propre activité en main.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
@@ -170,7 +170,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Boulogne-Billancourt business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Boulogne micro-businesses to large-enterprise AI leadership at Trapèze, TF1 and Renault Group HQs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Boulogne-Billancourt business and quantifies the 12-24 month return on investment. The audit is quoted according to your situation: town-centre micro-business, consulting or audiovisual SME, association or Boulogne public service.",
         whyHere: [
           "Boulogne-Billancourt is one of our main engagement hubs in the Paris inner ring: the concentration of large-group HQs (Renault, TF1, Boursorama) and consulting SMEs drives strong operational AI audit demand.",
           "Very sectorised B2B fabric in our Boulogne missions: Trapèze and Quai du Point-du-Jour large groups, consulting and IT services SMEs, digital startups, consulting firms close to Paris 15th/16th.",
@@ -209,13 +209,13 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Boulogne freelancers, micro-firms and practices up to about ten staff — town centre, residential districts, Pont-de-Sèvres.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, agencies, consulting firms and software publishers from a few dozen to 250 staff based in Boulogne-Billancourt or the western Paris catchment.",
           },
@@ -235,11 +235,11 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Boulogne-Billancourt?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "The duration follows your activity and the number of processes to study. An audiovisual production company or an engineering SME in the Trapèze will need more or less time depending on what it wants examined. We set it together at the initial framing brief, so before any work starts.",
           },
           {
             q: "What ROI can I expect for a mid-cap at Trapèze or Quai du Point-du-Jour?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (media reports, tender qualification, supplier invoice reading, automotive product documentation). The deliverable details exact figures for your case.",
+            a: "It is measured on your processes, not promised in advance. The deliverable goes through the tasks to automate (media reports, tender qualification, supplier invoice reading, automotive product documentation), gives the estimated gain for each and ranks them by priority. You then decide with figures drawn from your own activity.",
           },
           {
             q: "Does my data stay confidential during the audit?",

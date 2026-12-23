@@ -1,0 +1,196 @@
+import { expect, test } from "@playwright/test";
+
+import { PrismaClient } from "../../../prisma/generated/client/index.js";
+
+/**
+ * Fiche d'image au téléphone, première visite : le bouton « Télécharger JPG » (ou « Voir en grand » d'un logo) se voit
+ * et se touche SANS répondre au bandeau cookies, et le refus reste aussi facile que l'accord.
+ * Données d'essai semées ici (la base E2E n'a aucune image), retirées à la fin.
+ */
+const prisma = new PrismaClient();
+const PHOTO = "e2e-bandeau-fiche-photo";
+/** Même rubrique que PHOTO : garantit au moins une image voisine. */
+const VOISINE = "e2e-bandeau-fiche-voisine";
+const LOGO = "e2e-bandeau-fiche-logo";
+
+test.describe.configure({ mode: "serial" });
+
+async function semer(slug: string, module: string, title: string): Promise<void> {
+  const fichier = "images/axion-ia-logo-horizontal-fond-blanc.webp";
+  await prisma.imageAsset.deleteMany({ where: { slug } });
+  await prisma.imageAsset.create({
+    data: {
+      slug,
+      module,
+      filePath: fichier,
+      width: 1200,
+      height: 675,
+      orientation: "landscape",
+      publishedAt: new Date(),
+      translations: {
+        create: {
+          languageCode: "fr",
+          slug,
+          title,
+          alt: "Image d'essai",
+          caption: "Image d'essai.",
+          aiSummary:
+            "Un résumé de deux phrases, comme sur les vraies fiches. Il occupe trois à quatre lignes au téléphone.",
+          isPublished: true,
+          publishedAt: new Date(),
+        },
+      },
+    },
+  });
+}
+
+test.beforeAll(async () => {
+  await semer(PHOTO, "audits", "Factures à ressaisir : alléger la paperasse du bureau");
+  await semer(VOISINE, "audits", "Un devis relu avant l'envoi");
+  await semer(LOGO, "logo", "Logo Axion IA horizontal sur fond blanc");
+});
+test.afterAll(async () => {
+  await prisma.imageAsset.deleteMany({ where: { slug: { in: [PHOTO, VOISINE, LOGO] } } });
+  await prisma.$disconnect();
+});
+
+for (const [width, height] of [
+  [390, 664], // iPhone, barres du navigateur visibles
+  [390, 844],
+  [360, 740],
+] as const) {
+  test(`${width} × ${height} : bouton visible et touchable, bandeau ouvert`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const slug of [PHOTO, LOGO]) {
+      await page.goto(`/fr/galerie/${slug}`);
+      const bandeau = page.locator("[data-cookies-2027]");
+      await expect(bandeau).toBeVisible();
+      const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
+      const b = (await bouton.boundingBox())!;
+      const c = (await bandeau.boundingBox())!;
+      expect(b.y + b.height, slug).toBeLessThanOrEqual(c.y);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      // `trial` : Playwright vérifie que rien ne recouvre le point touché.
+      await bouton.click({ trial: true });
+    }
+  });
+}
+
+test("refuser reste aussi facile qu'accepter, et la fiche reprend son ordre à la visite suivante", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/fr/galerie/${PHOTO}`);
+  const refuser = page.locator('button[data-consent="declined"]');
+  const accepter = page.locator('button[data-consent="accepted"]');
+  const [r, a] = [(await refuser.boundingBox())!, (await accepter.boundingBox())!];
+  expect(Math.abs(r.width - a.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(r.height - a.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(r.y - a.y)).toBeLessThanOrEqual(1);
+  await refuser.click();
+  await expect(page.locator("[data-cookies-2027]")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator(".gf-page")).toHaveAttribute("data-bandeau", "fait");
+  const resume = (await page.locator(".gf-bref").boundingBox())!;
+  const bouton = (await page.locator(".gf-actions .gf-btn:not(.gf-repli)").boundingBox())!;
+  expect(resume.y).toBeLessThan(bouton.y);
+});
+
+test("navigation interne, bandeau resté ouvert : le bouton est aussi visible", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(`/fr/galerie/${PHOTO}`);
+  await page.locator("#voisines summary").click();
+  const lien = page.locator(".gf-voisines a").first();
+  const adresse = (await lien.getAttribute("href"))!;
+  await lien.click();
+  await page.waitForURL(`**${adresse}`);
+  await expect(page.locator(".gf-page")).not.toHaveAttribute("data-bandeau");
+  await expect(page.locator("[data-cookies-2027]")).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  const bouton = (await page.locator(".gf-actions .gf-btn:not(.gf-repli)").boundingBox())!;
+  const bandeau = (await page.locator("[data-cookies-2027]").boundingBox())!;
+  expect(bouton.y + bouton.height).toBeLessThanOrEqual(bandeau.y);
+});
+
+test("au clavier, aucun lien ni ligne à déplier de la fiche ne reste sous le bandeau", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(`/fr/galerie/${PHOTO}`);
+  const haut = (await page.locator("[data-cookies-2027]").boundingBox())!.y;
+  await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    // Attente : le site défile en douceur.
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom))
+      .toBeLessThanOrEqual(haut);
+  }
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 664],
+  [768, 700],
+  [1440, 700],
+] as const) {
+  test(`${width} × ${height} : toute la fiche au clavier, rien de choisi sous le bandeau`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${PHOTO}`);
+    await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press("Tab");
+      // Seuls les éléments de la fiche et de son bas de page : le bandeau lui-même est hors sujet.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const e = document.activeElement!;
+            const bandeau = document.querySelector("[data-cookies-2027]")!.getBoundingClientRect();
+            if (!e.closest(".gf-page, .gf-bas")) return true;
+            const r = e.getBoundingClientRect();
+            return (
+              r.bottom <= bandeau.top + 1 || r.right <= bandeau.left || r.left >= bandeau.right
+            );
+          }),
+        )
+        .toBe(true);
+    }
+  });
+}
+
+test("la pastille « Voir en grand » et le bouton « i » ne mordent pas sur le titre", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 740],
+    [390, 664],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${PHOTO}`);
+    const titre = (await page.locator("h1#hero-heading").boundingBox())!;
+    for (const q of [".gf-signe:visible", ".gf-leg > summary"]) {
+      const b = (await page.locator(q).first().boundingBox())!;
+      expect(b.y + b.height, `${q} à ${width} × ${height}`).toBeLessThanOrEqual(titre.y);
+    }
+  }
+});
+
+test("logo : le nom affiché est « Axion-IA.com »", async ({ page }) => {
+  await page.goto(`/fr/galerie/${LOGO}`);
+  await expect(page.locator("h1")).toHaveText("Logo Axion-IA.com horizontal sur fond blanc");
+  await expect(page).toHaveTitle("Logo Axion-IA.com horizontal sur fond blanc");
+  // La fiche seule : une vignette voisine peut décrire un logo « sans .com ».
+  const texte = await page.locator("article.gf-page").evaluate((a) => {
+    const copie = a.cloneNode(true) as HTMLElement;
+    copie.querySelectorAll("script, style").forEach((e) => e.remove());
+    return (copie.textContent ?? "").replace(/\u00a0/g, " ");
+  });
+  expect(texte).toContain("Logo Axion-IA.com : tous droits réservés.");
+  expect(texte).not.toMatch(/logo Axion[ -]IA(?!\.com)/i);
+});
