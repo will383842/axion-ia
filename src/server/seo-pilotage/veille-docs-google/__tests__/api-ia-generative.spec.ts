@@ -95,4 +95,25 @@ describe("tâche mensuelle", () => {
       }),
     ).toMatchObject({ apiIaGenerative: "indisponible" });
   });
+  it.each([
+    ["sources_illisibles", 500, ""],
+    ["format_inconnu", 200, "<html><h2>Intro</h2><p>x</p></html>"],
+  ])(
+    "pages aveugles (%s) : le saut reste signalé même si l'API est lue",
+    async (motif, statut, page) => {
+      const fetcher = vi.fn(async (u: string | URL | Request) =>
+        String(u).includes("$discovery")
+          ? new Response(SANS, { status: 200 })
+          : new Response(page, { status: statut }),
+      ) as unknown as typeof fetch;
+      expect(
+        await tacheVeilleDocsGoogle({
+          prisma: prismaFactice(),
+          env: ENV,
+          fetcher,
+          maintenant: MAINTENANT,
+        }),
+      ).toEqual({ issue: "saute", motif });
+    },
+  );
 });

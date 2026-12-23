@@ -324,10 +324,12 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
       releveLe: maintenant.toISOString(),
     });
   }
-  const apiLue = apiIaGenerative === "publiee" || apiIaGenerative === "absente";
-  if (!apiLue && lues === 0) return { issue: "saute", motif: "sources_illisibles" };
-  // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit.
-  if (!apiLue && formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
+  // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit,
+  // même si le document de l'API a été lu ; seul un ticket neuf (API publiée) passe outre.
+  if (nouveaux.length === 0) {
+    if (lues === 0) return { issue: "saute", motif: "sources_illisibles" };
+    if (formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
+  }
 
   const tickets = [...nouveaux, ...etat.tickets].slice(0, TICKETS_MAX);
   // La clé du ticket « API » est toujours gardée : sortie de la liste bornée, elle reviendrait en alerte.
