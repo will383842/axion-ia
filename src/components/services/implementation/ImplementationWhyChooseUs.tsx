@@ -41,8 +41,8 @@ const REASONS: ReadonlyArray<Reason> = [
   },
   {
     icon: Unlock,
-    titleFr: "Sans abonnement",
-    titleEn: "No subscription",
+    titleFr: "Vous payez une fois",
+    titleEn: "You pay once",
     bodyFr:
       "Vous payez une fois, c'est à vous. Aucune redevance ne tourne en arrière-plan, aucune maintenance imposée.",
     bodyEn: "You pay once, it's yours. No fee runs in the background, no imposed maintenance.",
@@ -52,9 +52,8 @@ const REASONS: ReadonlyArray<Reason> = [
     titleFr: "Toute la chaîne IA",
     titleEn: "The whole AI chain",
     bodyFr:
-      "De l'audit à l'implémentation : un seul interlocuteur qui maîtrise toute la chaîne, du diagnostic à l'exécution.",
-    bodyEn:
-      "From audit to implementation: a single partner who masters the whole chain, from diagnosis to delivery.",
+      "De l'audit à l'implémentation : notre équipe maîtrise toute la chaîne, jusqu'à l'exécution.",
+    bodyEn: "From audit to implementation: one team masters the whole chain, through to delivery.",
   },
   {
     icon: ShieldCheck,
@@ -90,8 +89,8 @@ export function ImplementationWhyChooseUs({ isFr }: ImplementationWhyChooseUsPro
       titleTail="."
       description={
         isFr
-          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code qui vous appartient, sans abonnement, et toute la chaîne IA maîtrisée de bout en bout."
-          : "What sets us apart from a classic agency and from a no-code stack alike: code you own, no subscription, and the whole AI chain mastered end to end."
+          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code qui vous appartient, et toute la chaîne IA maîtrisée de bout en bout."
+          : "What sets us apart from a classic agency and from a no-code stack alike: code you own, and the whole AI chain mastered end to end."
       }
     >
       <ul className="grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">

@@ -71,10 +71,11 @@ export default async function AvisSecteurFacetPage({ params }: Props) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     return (
       <CorpsFacette2027
+        genre="secteur"
+        repere={label}
         etiquette="Avis par secteur"
-        titre={{ avant: "Avis clients — ", accent: label }}
+        titre={{ avant: "Avis clients du secteur ", accent: label }}
         intro={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
-        introTel={`Secteur : ${label}.`}
         nom={label}
         chemin={`/avis/secteur/${secteur}`}
         avis={reviews.items}

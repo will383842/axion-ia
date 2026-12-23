@@ -1,0 +1,226 @@
+{
+  "slug": "clients-mecontents-retards-et-reclamations",
+  "requete_principale": "réclamations clients",
+  "titre_question": "Retards et réclamations clients : que faire ?",
+  "meta_description": "Réclamations clients et retards : notez chaque dossier, nommez un responsable, donnez des nouvelles avant la relance et corrigez la cause qui revient.",
+  "reponse_directe": "Face aux réclamations clients, commencez par les réunir sur une seule liste, avec un responsable et une date de réponse pour chacune. Appelez d'abord le client qui attend depuis le plus longtemps. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "definition": "Une réclamation client est un message par lequel une personne signale qu'un produit, un service ou une date ne correspond pas à ce qu'elle attendait.",
+  "intro": "Une livraison glisse, un défaut apparaît, une facture surprend. Le client appelle, puis écrit, puis rappelle. Chacun dans l'équipe connaît un morceau de l'histoire, mais personne ne tient le dossier entier.\n\nLe mécontentement grandit souvent dans le silence. Un client accepte parfois un problème ; il accepte moins de devoir le raconter à trois personnes. Il faut répondre à celui qui attend aujourd'hui. Il faut aussi éviter que le même ennui revienne.",
+  "signaux": [
+    "Vous apprenez un retard quand le client vous appelle pour le signaler.",
+    "Vous demandez à plusieurs collègues qui s'occupe de tel dossier mécontent.",
+    "Vous annoncez une date avant de savoir qui fera le travail.",
+    "Vous accordez un geste commercial pour calmer un client resté sans nouvelles.",
+    "Vous reconnaissez le même défaut d'un mois à l'autre, sans savoir d'où il vient.",
+    "Vous découvrez un avis public sévère sur un problème que vous pensiez réglé."
+  ],
+  "parties": [
+    {
+      "intertitre": "Attribuer chaque réclamation à une personne",
+      "texte": "Commencez par une liste unique, même sur une feuille. Notez le client, le problème, la date de sa première alerte, la personne qui s'en charge et la prochaine nouvelle promise.\n\nLe responsable ne répare pas forcément lui-même. Il veille à ce que le client soit tenu au courant et que le dossier avance jusqu'à sa clôture.",
+      "cas": [
+        {
+          "id": "CV-39",
+          "slug": "suivez-chaque-reclamation-jusqu-a-sa-cloture",
+          "phrase": "Vous savez qui tient chaque réclamation et pour quand, avec des rappels et un message au client à chaque étape jusqu'à la clôture."
+        },
+        {
+          "id": "SP-53",
+          "slug": "assistance-classee-et-anomalies-remontees",
+          "phrase": "Si vous éditez un logiciel, vos demandes d'assistance sont classées et les pannes semblables regroupées, puis transmises aux développeurs avec les clients concernés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Prévenir le client avant sa relance",
+      "texte": "Une mauvaise nouvelle annoncée tôt laisse au client le temps de s'organiser. Dites ce qui se passe, ce que vous faites et quand vous reviendrez vers lui. N'annoncez pas une date que vous n'avez pas vérifiée.\n\nMême sans solution, tenez le rendez-vous promis. Un court message vaut mieux qu'une attente sans explication.",
+      "cas": [
+        {
+          "id": "PI-47",
+          "slug": "colis-bloques-signales-avant-l-appel-client",
+          "phrase": "Vous apprenez qu'un colis stagne et pouvez prévenir votre client avec un message préparé, que votre équipe relit avant de l'envoyer."
+        },
+        {
+          "id": "ME-46",
+          "slug": "point-d-avancement-hebdomadaire-au-client",
+          "phrase": "Vos clients suivis en projet reçoivent chaque semaine l'avancement, les prochaines étapes et les questions en attente, après relecture par le chef de projet."
+        }
+      ]
+    },
+    {
+      "intertitre": "Vérifier la date avant de la promettre",
+      "texte": "Beaucoup de mécontentements naissent d'un oui donné trop vite. Avant de répondre, regardez le travail déjà promis, les congés et les marchandises attendues.\n\nSi la date demandée ne tient pas, proposez-en une autre tout de suite. Le client peut alors choisir. Une fois la commande acceptée, suivez chaque étape pour voir venir le glissement.",
+      "cas": [
+        {
+          "id": "PI-32",
+          "slug": "accepter-une-commande-en-sachant-qui-fera",
+          "phrase": "Vous voyez la première date possible en plaçant la nouvelle commande face aux heures disponibles, congés déduits, avant de répondre au client."
+        },
+        {
+          "id": "PI-30",
+          "slug": "ordres-de-fabrication-suivis-en-atelier",
+          "phrase": "Vous suivez chaque ordre de fabrication de la matière à l'expédition, sur un écran visible à l'atelier comme au bureau, pour ajuster les priorités."
+        },
+        {
+          "id": "PI-26",
+          "slug": "livraisons-attendues-confirmees-avant-le-jour-j",
+          "phrase": "Votre responsable est alerté quand un fournisseur ne confirme pas ou déplace sa date, avec la liste des chantiers ou des commandes touchés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Corriger la cause qui revient",
+      "texte": "Une réclamation réglée n'est pas toujours un problème réglé. Après la réponse au client, notez l'origine probable : préparation, fournisseur, consigne mal comprise, information manquante.\n\nUne fois par mois, relisez ces origines. Choisissez une seule action, confiez-la à quelqu'un et vérifiez le mois suivant si le motif réapparaît.",
+      "cas": [
+        {
+          "id": "CV-43",
+          "slug": "corrigez-les-causes-des-reclamations",
+          "phrase": "Vous voyez quels motifs reviennent et ce que chacun vous coûte en avoirs, renvois ou gestes, pour choisir lequel corriger d'abord."
+        },
+        {
+          "id": "SP-07",
+          "slug": "reclamations-suivies-jusqu-a-la-cause-traitee",
+          "phrase": "Chaque défaut signalé ouvre une fiche avec le produit, le lot et l'action décidée ; votre responsable qualité retient la cause à traiter."
+        },
+        {
+          "id": "SP-44",
+          "slug": "supports-de-cours-ajustes-aux-retours",
+          "phrase": "En formation, les remarques de vos stagiaires sont regroupées par module, avec des mises à jour proposées que le formateur accepte ou écarte."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Choisir la réclamation à traiter d'abord",
+    "entree": "Une petite entreprise fictive de pose et de vente compte quatre réclamations ouvertes un lundi matin. Elle les classe par durée d'attente, du plus ancien dossier au plus récent.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre réclamations ouvertes classées par durée d'attente",
+      "colonnes": ["Ordre d'appel", "Client", "Motif", "Attente", "Responsable", "Commande"],
+      "lignes": [
+        ["1", "Client B", "Colis abîmé", "9 jours", "Léa", "600 €"],
+        ["2", "Client D", "Pose reportée", "6 jours", "Marc", "4 000 €"],
+        ["3", "Client A", "Erreur de facture", "4 jours", "Léa", "900 €"],
+        ["4", "Client C", "Pièce manquante", "2 jours", "Marc", "1 500 €"]
+      ]
+    },
+    "lecture": "Les quatre commandes totalisent 7 000 €. Le client B passe en premier parce qu'il attend depuis neuf jours, même si sa commande est la plus petite.\n\nLe client D représente 4 000 €, soit plus de la moitié du total. Si sa pose bloque d'autres travaux chez lui, vous pouvez le faire remonter. La liste propose un ordre ; vous décidez."
+  },
+  "premier_pas": "Lundi, ouvrez vos courriels, votre téléphone et le carnet de l'accueil. Recopiez sur une feuille chaque réclamation encore ouverte, avec la date de la première alerte.\n\nEn face, écrivez un nom et la date de la prochaine nouvelle. Appelez ensuite le client qui attend depuis le plus longtemps. Écoutez-le, reformulez sa demande et annoncez la suite, sans promettre ce que vous n'avez pas vérifié.\n\nLe vendredi, barrez les dossiers clos et notez leur cause.",
+  "limites": [
+    "L'IA ne répare pas un produit et ne pose pas une fenêtre : elle aide à voir les dossiers, les dates et les oublis.",
+    "L'IA ne décide ni d'un remboursement ni d'un geste commercial ; une personne de votre équipe tranche et valide chaque réponse sensible.",
+    "Si un désaccord devient un litige, parlez-en à votre avocat avant de répondre sur le fond."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment répondre à un client très en colère ?",
+      "reponse": "Laissez d'abord le client exposer son problème, puis reformulez-le avec ses mots. Dites ce que vous allez vérifier, qui s'en charge et quand vous rappellerez. Évitez de vous justifier pendant le premier échange. Notez l'appel tout de suite, pour qu'un collègue puisse reprendre le dossier sans faire répéter le client."
+    },
+    {
+      "question": "Que faire face à un avis négatif en ligne ?",
+      "reponse": "Répondez à l'avis négatif calmement, après avoir vérifié le dossier. Remerciez la personne pour son retour, reconnaissez ce qui est établi et proposez un échange en privé. Ne publiez aucune information sur sa commande. Une réponse courte et polie est aussi lue par vos futurs clients, qui jugent votre façon de réagir."
+    },
+    {
+      "question": "Comment annoncer un retard de livraison ?",
+      "reponse": "Annoncez le retard dès que vous le connaissez, sans attendre la date prévue. Donnez la raison en une phrase, la nouvelle date si elle est confirmée, et ce que vous proposez en attendant. Si la date reste inconnue, dites-le et indiquez quand vous reviendrez avec une réponse. Tenez ensuite ce rendez-vous."
+    },
+    {
+      "question": "Faut-il offrir un geste commercial à chaque réclamation ?",
+      "reponse": "Un geste commercial n'est pas utile à chaque réclamation. Beaucoup de dossiers demandent d'abord une explication, une réparation ou une date fiable. Fixez à l'avance qui peut accorder un geste et dans quelles situations. Vous évitez ainsi des décisions prises dans l'urgence, différentes d'un collègue à l'autre pour un même problème."
+    },
+    {
+      "question": "L'IA peut-elle répondre seule aux réclamations ?",
+      "reponse": "L'IA peut préparer une réponse, mais une personne doit la relire avant l'envoi. Elle retrouve l'historique, propose un message et rappelle les dates promises. Le ton, le geste commercial et la solution restent des choix humains. Sur un dossier tendu, un appel de votre part vaut souvent mieux qu'un message écrit."
+    },
+    {
+      "question": "Comment savoir d'où viennent les retards ?",
+      "reponse": "Notez pour chaque retard l'étape où la date a glissé : commande fournisseur, préparation, transport, planning ou accord du client. Après quelques semaines, comptez les retards par étape. Vous saurez par où commencer. Gardez des catégories simples, sinon l'équipe cessera de les remplir et la liste perdra son utilité."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des trois réclamations ouvertes depuis le plus longtemps ; le client B, avec neuf jours d'attente, vient en premier.",
+    "legende": "Exemple type : rappeler d'abord le client qui attend le plus.",
+    "lignes": [
+      ["Client B", "9 jours"],
+      ["Client D", "6 jours"],
+      ["Client A", "4 jours"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-39",
+      "slug": "suivez-chaque-reclamation-jusqu-a-sa-cloture"
+    },
+    {
+      "code": "SP-07",
+      "slug": "reclamations-suivies-jusqu-a-la-cause-traitee"
+    },
+    {
+      "code": "CV-43",
+      "slug": "corrigez-les-causes-des-reclamations"
+    },
+    {
+      "code": "PI-47",
+      "slug": "colis-bloques-signales-avant-l-appel-client"
+    },
+    {
+      "code": "PI-30",
+      "slug": "ordres-de-fabrication-suivis-en-atelier"
+    },
+    {
+      "code": "PI-26",
+      "slug": "livraisons-attendues-confirmees-avant-le-jour-j"
+    },
+    {
+      "code": "SP-53",
+      "slug": "assistance-classee-et-anomalies-remontees"
+    },
+    {
+      "code": "ME-46",
+      "slug": "point-d-avancement-hebdomadaire-au-client"
+    },
+    {
+      "code": "SP-44",
+      "slug": "supports-de-cours-ajustes-aux-retours"
+    },
+    {
+      "code": "PI-32",
+      "slug": "accepter-une-commande-en-sachant-qui-fera"
+    },
+    {
+      "code": "CV-29",
+      "slug": "rappelez-le-client-mecontent-a-temps"
+    },
+    {
+      "code": "CV-31",
+      "slug": "repondez-aux-avis-en-ligne-avec-calme"
+    },
+    {
+      "code": "SP-22",
+      "slug": "avis-d-acheteurs-resumes-par-produit"
+    },
+    {
+      "code": "SP-04",
+      "slug": "service-apres-reception-des-chantiers-suivi"
+    },
+    {
+      "code": "MV-26",
+      "slug": "service-apres-vente-suivi-clients-qui-rachetent"
+    },
+    {
+      "code": "ME-41",
+      "slug": "client-prevenu-du-retard-de-livraison"
+    },
+    {
+      "code": "ME-06",
+      "slug": "le-technicien-arrive-clients-prevenus"
+    },
+    {
+      "code": "ME-15",
+      "slug": "retours-et-remboursements-sans-casse-tete"
+    }
+  ]
+}

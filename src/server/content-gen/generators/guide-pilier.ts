@@ -37,7 +37,6 @@
  * repéré par le détecteur de texte d'administration).
  */
 
-import { POSITION_LONGUE } from "@/server/content-gen/brand/slogans-generateurs";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
@@ -78,8 +77,7 @@ const QUALITY_THRESHOLD = 60;
 
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-${POSITION_LONGUE}
-Doctrine v2.5 stricte :
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - SIREN : [SIREN à compléter] · FR uniquement
 

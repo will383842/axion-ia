@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DAMMARIE_LES_LYS_COPY: VilleCopy = {
   pitchFr:
-    "Dammarie-les-Lys (77, Seine-et-Marne), commune de l'agglomération de Melun en bords de Seine, vit dans l'orbite du bassin d'emploi melunais et du pôle aéronautique de Villaroche (Safran Aircraft Engines, ex-Snecma) tout proche. Son tissu mêle TPE artisans et de services, commerces, PME du BTP, de la logistique et de la sous-traitance aéronautique. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Dammarie-les-Lys (77, Seine-et-Marne), commune de l'agglomération de Melun en bords de Seine, vit dans l'orbite du bassin d'emploi melunais et du pôle aéronautique de Villaroche (Safran Aircraft Engines, ex-Snecma) tout proche. Son tissu mêle TPE artisans et de services, commerces, PME du BTP, de la logistique et de la sous-traitance aéronautique. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Dammarie-les-Lys (77, Seine-et-Marne), commune de l'agglomération de Melun en bords de Seine, vit dans l'orbite du bassin d'emploi melunais et du pôle aéronautique de Villaroche (Safran Aircraft Engines, ex-Snecma) tout proche. Son tissu mêle TPE artisans et de services, commerces, PME du BTP, de la logistique et de la sous-traitance aéronautique. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Dammarie-les-Lys (77, Seine-et-Marne), commune de l'agglomération de Melun en bords de Seine, vit dans l'orbite du bassin d'emploi melunais et du pôle aéronautique de Villaroche (Safran Aircraft Engines, ex-Snecma) tout proche. Son tissu mêle TPE artisans et de services, commerces, PME du BTP, de la logistique et de la sous-traitance aéronautique. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dammarie-les-Lys (77) et dans l'agglomération de Melun. Nous accompagnons en priorité les TPE — artisans, commerces, services — puis les PME du BTP, de la logistique et de la sous-traitance aéronautique du bassin de Villaroche, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dammarie-les-Lys (77) et dans l'agglomération de Melun. Nous accompagnons en priorité les TPE — artisans, commerces, services — puis les PME du BTP, de la logistique et de la sous-traitance aéronautique du bassin de Villaroche. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dammarie-les-Lys (77) et dans l'agglomération de Melun. Nous accompagnons en priorité les TPE — artisans, commerces, services — puis les PME du BTP, de la logistique et de la sous-traitance aéronautique du bassin de Villaroche, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dammarie-les-Lys (77) et dans l'agglomération de Melun. Nous accompagnons en priorité les TPE — artisans, commerces, services — puis les PME du BTP, de la logistique et de la sous-traitance aéronautique du bassin de Villaroche. Nous définissons un cas d'usage IA concret — devis, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
   seoHook: "agglo Melun & sous-traitance aéro",
   ecosystemFr:
     "Dammarie-les-Lys est une ville de l'agglomération Melun Val de Seine, en bords de Seine au sud-est de Paris. Économie résidentielle et productive : commerces et zones d'activités, TPE artisans et de services, PME du BTP et de la logistique, et sous-traitance du pôle aéronautique de Villaroche (Safran Aircraft Engines) à quelques kilomètres. Proximité de Fontainebleau et de son tissu touristique.",
@@ -234,7 +234,7 @@ export const DAMMARIE_LES_LYS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Dammarie-les-Lys ?",
-      a: "Nous accompagnons d'abord les TPE artisans, commerces et services, puis les PME du BTP, de la logistique et de la sous-traitance aéronautique. Les ETI restent un complément.",
+      a: "Nous accompagnons d'abord les TPE artisans, commerces et services, puis les PME du BTP, de la logistique et de la sous-traitance aéronautique.",
     },
     {
       q: "Aidez-vous les sous-traitants aéronautiques proches de Villaroche ?",

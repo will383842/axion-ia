@@ -660,6 +660,11 @@
 .nv-rgrid a {
   padding-left: 16px;
 }
+/* Nombre impair d'entrées : « Toutes les ressources » prend la ligne entière, aucune case vide. */
+.nv-rgrid > li:last-child:nth-child(odd),
+.nv-d-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .nv-panel-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1540,6 +1545,10 @@
   font-weight: 700;
   margin-top: 8px !important;
   color: var(--txt);
+  /* Slogan unique (trois phrases) : largeur de lecture bornée, retours à la ligne équilibrés, aucun débordement. */
+  max-width: 36ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .pd-ident .pd-regions {
   max-width: 36ch;

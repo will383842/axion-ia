@@ -249,7 +249,10 @@ describe("liste prioritaire 2027 — données", () => {
       const avant = tous.slice(0, i).map((e) => ({ titre: e.question, slug: "" }));
       const r = preControleSujet(s, [], { financementPublicAutorise: false, enFile: avant });
       // Tout refus compte (doublon, règle de marque, financement…) : un titre écarté sans bruit est un trou.
-      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBeNull();
+      // Seule exception, déclarée : un titre de la liste vise une taille hors public (`sujet-cible.ts`).
+      const attendu =
+        s.id === "C495" ? "C495 : regle_de_marque question: hors_public" : (null as string | null);
+      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBe(attendu);
     }
   });
 });

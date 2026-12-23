@@ -1,0 +1,111 @@
+{
+  "id": "G-23",
+  "requete_principale": "renfort volontaire entre ateliers",
+  "titre_question": "Trouver un renfort volontaire entre ateliers avec l'IA ?",
+  "meta_description": "Trouver un renfort volontaire entre ateliers avec l'IA : poste, savoir-faire, volontaire et trajet. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut proposer un renfort volontaire entre ateliers d'une seule et même société, avec le savoir-faire demandé, la disponibilité et le trajet à prévoir. Axion-IA.com met en place ce planning avec les TPE et les PME ; le responsable appelle et décide.",
+  "definition": "Un renfort volontaire entre deux ateliers est une personne d'une même société qui accepte de venir aider sur l'autre site pour un poste précis.",
+  "intertitres": {
+    "gain": "Regarder chez soi avant l'intérim",
+    "demonstration": "Un poste vide, une volontaire proche",
+    "situation": "Lundi matin, deux équipes qui s'ignorent",
+    "moyen": "Du poste vacant à l'appel",
+    "conditions": "Les jours sans renfort possible",
+    "validation": "Le responsable appelle et décide",
+    "questions": "Vos questions sur les renforts"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA rapproche le poste à couvrir des volontaires qui ont le savoir-faire et une disponibilité, puis indique le trajet.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026 : une repasseuse manque à l'atelier nord.",
+      "Savoir-faire demandé : repassage du linge de restaurant.",
+      "Atelier sud, volontaires : Sonia, repassage, disponible ; Karim, lavage, disponible.",
+      "Trajet entre les deux ateliers : 20 minutes."
+    ],
+    "traitement": [
+      "Seuls les volontaires ayant le savoir-faire sont proposés.",
+      "Aucun classement des personnes entre elles."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : renfort pour l'atelier nord",
+      "colonnes": ["Élément", "Situation"],
+      "lignes": [
+        ["Poste à couvrir", "Repassage, lundi 14"],
+        ["Volontaire proposée", "Sonia, disponible"],
+        ["Trajet", "20 minutes"],
+        ["Décision", "Appel du responsable à faire"]
+      ]
+    },
+    "lecture": "Sonia est la seule volontaire disponible avec le savoir-faire demandé. Le responsable l'appelle, voit avec elle si elle vient, puis décide avant de solliciter l'agence."
+  },
+  "prerequis": [
+    "Une seule société avec deux ateliers et un planning partagé.",
+    "La liste des volontaires et de leurs savoir-faire, à jour.",
+    "Une absence saisie dès qu'elle est connue le matin."
+  ],
+  "limites": [
+    "Sans volontaire disponible avec le bon savoir-faire, il faut s'organiser autrement ce jour-là.",
+    "Une liste de volontaires ancienne propose des personnes qui ne souhaitent plus se déplacer.",
+    "Le renfort proposé peut manquer à son propre atelier : vérifiez sa charge du jour."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment se constitue la liste des volontaires ?",
+      "reponse": "La liste des volontaires se constitue en demandant à chacun s'il accepte de venir parfois sur l'autre site, et pour quels postes. La réponse est libre et peut changer. Seules les personnes qui ont dit oui apparaissent. Reposez la question de temps en temps pour garder la liste juste."
+    },
+    {
+      "question": "Que se passe-t-il si le volontaire dit non ce jour-là ?",
+      "reponse": "Quand le volontaire dit non ce jour-là, le responsable passe à la solution suivante : un autre volontaire ou l'agence d'intérim. La proposition n'est qu'un nom à appeler, et la réponse est acceptée sans discuter. La personne reste sur la liste si elle le souhaite."
+    },
+    {
+      "question": "Que se passe-t-il si plusieurs personnes conviennent ?",
+      "reponse": "Quand plusieurs personnes conviennent, elles sont affichées sans classement, avec leur disponibilité et le trajet. Le responsable choisit qui appeler selon le travail prévu dans l'autre atelier. Il peut aussi alterner les appels, pour que la demande ne retombe pas toujours sur la même personne."
+    },
+    {
+      "question": "Comment éviter qu'un atelier garde ses effectifs ?",
+      "reponse": "Un atelier hésite moins à prêter main-forte quand les deux responsables voient le même planning et la même charge. Fixez ensemble quel travail passe en premier en cas de tension. Notez les renforts donnés et reçus, puis relisez la liste à deux de temps en temps."
+    },
+    {
+      "question": "Faut-il quand même appeler l'agence d'intérim ?",
+      "reponse": "L'appel à l'agence d'intérim reste possible quand aucun volontaire ne convient ou quand l'absence dure. Le planning commun sert à regarder d'abord ce qui existe entre vos deux ateliers. Fixez une heure limite le matin, pour ne pas prévenir l'agence trop tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Renfort fictif pour un atelier : poste, volontaire et trajet ; Sonia est mise en couleur.",
+    "legende": "Données fictives : une volontaire est à appeler.",
+    "lignes": [
+      ["Poste", "Repassage"],
+      ["Volontaire", "Sonia"],
+      ["Trajet", "20 minutes"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un renfort volontaire cherché dans votre autre atelier avant l'intérim",
+    "resume_court": "Poste à couvrir, savoir-faire, volontaires disponibles et trajet s'affichent avant l'appel à l'agence.",
+    "ce_que_ca_change": "Vous savez dès le matin si une personne volontaire de l'autre atelier peut être appelée, avant de demander un intérimaire à une agence pour un poste que vos équipes connaissent.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Lundi, à 6 h 45, une absence touche l'atelier nord de votre blanchisserie. Le responsable appelle l'agence d'intérim. À vingt minutes, l'atelier sud attend un client en retard. Les deux responsables ne l'apprennent l'un de l'autre que le vendredi suivant.",
+    "moyen": "Les deux ateliers tiennent un planning commun avec les absences, les savoir-faire et les volontaires. Pour un poste à couvrir, les personnes disponibles qui conviennent sont affichées avec le trajet. Le responsable appelle et décide avec elles.",
+    "etapes": [
+      "Vos responsables partagent absences et savoir-faire",
+      "Le planning commun est réglé ensemble",
+      "Chaque volontaire signale ses disponibilités",
+      "Le responsable appelle avant toute décision"
+    ],
+    "validation_humaine": "Le responsable appelle la personne et décide avec son accord.",
+    "formation_associee": "Votre équipe apprend à tenir un planning commun à deux ateliers.",
+    "secteurs": ["blanchisserie", "nettoyage", "restauration", "logistique"]
+  },
+  "a_verifier_droit": null
+}

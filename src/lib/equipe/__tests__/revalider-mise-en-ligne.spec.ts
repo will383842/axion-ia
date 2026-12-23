@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const revalidatePathMock = vi.fn();
 const revalidateTagMock = vi.fn();
@@ -21,6 +21,10 @@ import { revaliderPagesEquipeApresMiseEnLigne } from "../revalider";
 
 describe("revaliderPagesEquipeApresMiseEnLigne", () => {
   beforeEach(() => vi.clearAllMocks());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
 
   it("revalide la liste, les hubs de type, les zones et expire la carte", async () => {
     const r = await revaliderPagesEquipeApresMiseEnLigne();
@@ -56,5 +60,25 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     await revaliderPagesEquipeApresMiseEnLigne();
     const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
     expect(chemins.slice(0, MAX_URLS_PAR_PURGE)).toContain("/fr/devenir-commercial-ia");
+  });
+
+  it("l'accueil et la Journée IA (carte de France) sont revalidés à l'origine ET purgés chez Cloudflare", async () => {
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "jeton-de-test");
+    vi.stubEnv("CLOUDFLARE_ZONE_ID", "zone-de-test");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://axion-ia.com");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const r = await revaliderPagesEquipeApresMiseEnLigne();
+
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const { files } = JSON.parse(String(fetchMock.mock.calls[0]?.[1].body)) as { files: string[] };
+    for (const chemin of ["/fr", "/fr/journee-ia"]) {
+      expect(chemins).toContain(chemin);
+      // Purgés pour de bon, donc avant la coupe des 30 adresses.
+      expect(files).toContain(`https://axion-ia.com${chemin}`);
+      expect(r.urlsPurgees).toContain(`https://axion-ia.com${chemin}`);
+    }
   });
 });

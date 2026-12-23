@@ -9,7 +9,6 @@
  * Speakable selector global : `.speakable-cas-usage`
  */
 
-import { POSITION_COURTE } from "@/server/content-gen/brand/slogans-generateurs";
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { maxTokensChemin } from "../providers/blog-claude-budgets";
@@ -17,6 +16,7 @@ import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { avecConsigneConvictionCourte } from "../brand/guide-conviction";
 
 // ---------------------------------------------------------------------------
 // Output schema (Zod)
@@ -96,8 +96,8 @@ export async function generateVilleCasUsage(
   const safeRegion = escapeLlmInput(regionName, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com.
-${POSITION_COURTE}
+  const systemPrompt =
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com (start-up française de l'IA en entreprise).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -112,7 +112,7 @@ OBLIGATIONS :
 - Anti-fabrication : décrire "Une entreprise de {secteur} à ${safeVille}" (JAMAIS de nom propre inventé)
 - Brand voice : sobre, factuel, opérationnel
 - Aucun chiffre sans source fournie : les chiffres de scénario sont des illustrations (étiquetées « exemple »), jamais un gain obtenu ou promis
-- Output JSON strict : { "cases": [...] }`;
+- Output JSON strict : { "cases": [...] }`);
 
   const userPrompt = `Génère 3-5 cas d'usage IA concrets sous forme de cards pour la ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -139,7 +139,7 @@ ${factsContext}
     {
       "title": "Titre court du cas d'usage",
       "description": "50-80 mots décrivant le cas concret sans nommer de client.",
-      "benefit": "Avant : [tâche manuelle]. Après : [ce qui change pour la personne].",
+      "benefit": "Avant : [tâche manuelle]. Après : [ce que l'IA fait sur cette tâche], puis une personne vérifie et décide.",
       "speakable_selector": ".speakable-cas-usage"
     }
   ]

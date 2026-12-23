@@ -12,6 +12,7 @@ import {
   changerRegimeTvaAction,
   piecesEmisesDepuisAction,
 } from "@/features/apporteurs-reseau/actions-regime-tva";
+import { appelSur, messageCoupure } from "@/features/apporteurs-reseau/appel-sur";
 
 import { MessageRetour } from "./ApercuEmail";
 
@@ -39,12 +40,20 @@ export function ChangerRegimeTva({
   const [pieces, setPieces] = useState<Array<{ numero: string; emiseLe: string }>>([]);
   const [confirme, setConfirme] = useState(false);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
+  /** La lecture des pièces déjà émises a été coupée : sans ce message, on croirait qu'il n'y en a pas. */
+  const [erreurPieces, setErreurPieces] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const apercu = (effetAu: string) => {
     demarrer(async () => {
-      const r = await piecesEmisesDepuisAction({ apporteurId, effetAu });
-      setPieces(r.ok ? r.pieces : []);
+      try {
+        const r = await piecesEmisesDepuisAction({ apporteurId, effetAu });
+        setPieces(r.ok ? r.pieces : []);
+        setErreurPieces(null);
+      } catch {
+        setPieces([]);
+        setErreurPieces(messageCoupure());
+      }
       setConfirme(false);
     });
   };
@@ -69,7 +78,9 @@ export function ChangerRegimeTva({
                 onClick={() =>
                   demarrer(async () =>
                     setRetour(
-                      await annulerChangementRegimeTvaAction({ apporteurId, changementId: c.id }),
+                      await appelSur(() =>
+                        annulerChangementRegimeTvaAction({ apporteurId, changementId: c.id }),
+                      ),
                     ),
                   )
                 }
@@ -88,15 +99,19 @@ export function ChangerRegimeTva({
           onSubmit={(ev) => {
             ev.preventDefault();
             const fd = new FormData(ev.currentTarget);
+            // Hors transition : effacée dès le début, pas à la fin de l'enregistrement.
+            setErreurPieces(null);
             demarrer(async () => {
-              const r = await changerRegimeTvaAction({
-                apporteurId,
-                regimeTva: regime,
-                numeroTva: String(fd.get("numeroTva") ?? ""),
-                effetAu: String(fd.get("effetAu") ?? ""),
-                confirmePiecesEmises: confirme,
-              });
-              if (!r.ok && r.piecesEmises) setPieces(r.piecesEmises);
+              const r = await appelSur(() =>
+                changerRegimeTvaAction({
+                  apporteurId,
+                  regimeTva: regime,
+                  numeroTva: String(fd.get("numeroTva") ?? ""),
+                  effetAu: String(fd.get("effetAu") ?? ""),
+                  confirmePiecesEmises: confirme,
+                }),
+              );
+              if (!r.ok && "piecesEmises" in r && r.piecesEmises) setPieces(r.piecesEmises);
               setRetour({ ok: r.ok, message: r.message });
             });
           }}
@@ -141,6 +156,11 @@ export function ChangerRegimeTva({
             déjà émises ne sont jamais modifiées : une commission facturée sans TVA reste sans TVA
             au virement. La commission reste en hors taxes.
           </p>
+          {erreurPieces ? (
+            <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+              {erreurPieces}
+            </p>
+          ) : null}
           {pieces.length > 0 ? (
             <div role="alert" className="text-[color:var(--color-admin-warning-fg)]">
               Ces {pieces.length} pièces ont déjà été émises depuis cette date et restent au régime

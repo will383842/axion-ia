@@ -707,7 +707,7 @@ const relireCodeDevis: LecteurAuDepart = async (job) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Règle « appel réel » (lot S3) — gabarits DORMANTS, relus au départ.
+// Règle « appel réel » (lot S3) — gabarits de `emetteurs-appel.ts`, relus au départ.
 //
 // 🔴 ÉCHEC OUVERT INTERDIT, ÉCHEC FERMÉ SILENCIEUX AUSSI : une lecture qui ÉCHOUE LÈVE (le job est réessayé et
 // l'échec se voit au journal) ; elle ne rend jamais un motif de retenue, qui clorait l'envoi « annulé » sans
@@ -979,7 +979,7 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F17, relireCodeSignature],
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
-  // Règle « appel réel » (lot S3) : dormants. Les noms viennent de `demande-appel-noms.ts`.
+  // Règle « appel réel » (lot S3) : relus juste avant l'envoi. Les noms viennent de `demande-appel-noms.ts`.
   [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(regleRappelOffre)],
   [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglePartagee)],

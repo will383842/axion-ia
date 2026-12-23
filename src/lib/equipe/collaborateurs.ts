@@ -7,6 +7,7 @@
  * hors demande d'effacement. Aucun contact (e-mail chiffré, hash, jeton de retrait, note de preuve).
  */
 import { prisma } from "@/lib/prisma";
+import { baseAbsente } from "./base-absente";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
@@ -17,11 +18,6 @@ import { debutFenetreNouvelArrivant, estNouvelArrivant } from "./nouvel-arrivant
 import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
-
-/** Test identique à `src/lib/cities.ts`. */
-export function isStubDatabase(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
-}
 
 const SELECT_PUBLIC = {
   // Lu pour retrouver la similarité de la fiche seulement ; retiré avant de rendre la fiche.
@@ -94,7 +90,7 @@ function estTableAbsente(e: unknown): boolean {
 }
 
 async function ouVide<T>(vide: T, lecture: () => Promise<T>): Promise<T> {
-  if (isStubDatabase()) return vide;
+  if (baseAbsente()) return vide;
   try {
     return await lecture();
   } catch (e) {
