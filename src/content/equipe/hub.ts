@@ -35,7 +35,7 @@ export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }>
   },
   {
     titre: "Essayer",
-    texte: "nous testons sur vos vrais dossiers, avec vos équipes, à petite échelle.",
+    texte: "nous testons sur vos propres dossiers, avec vos équipes, à petite échelle.",
   },
   {
     titre: "Trancher",
