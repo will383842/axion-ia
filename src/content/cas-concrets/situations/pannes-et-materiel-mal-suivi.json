@@ -85,7 +85,7 @@
     },
     {
       "intertitre": "Surveiller les retours et les locations",
-      "texte": "Un équipement absent coûte différemment selon que vous le louez ou que vous le mettez en location. Dans les deux cas, inscrivez la date de retour prévue et prévenez la bonne personne la veille.\n\nVérifiez ensuite que le matériel est bien revenu avant de le promettre à nouveau.",
+      "texte": "Un équipement absent coûte différemment selon que vous en êtes le locataire ou le loueur. Dans les deux cas, inscrivez la date de retour prévue et prévenez la bonne personne la veille.\n\nVérifiez ensuite que le matériel est bien revenu avant de le promettre à nouveau.",
       "cas": [
         {
           "id": "NV-03",
@@ -133,7 +133,7 @@
   },
   "premier_pas": "Lundi, prenez une feuille et listez les équipements sans lesquels le travail s'arrête. Pour chacun, écrivez où il est, qui s'en sert, sa dernière intervention et la prochaine prévue. Laissez une case vide quand vous ne savez pas.\n\nAffichez ensuite une feuille près de chaque machine critique. L'équipe y note l'heure de l'arrêt, ce qu'elle observe et l'heure de reprise. Vendredi, relisez tout avec elle.",
   "limites": [
-    "L'IA ne répare aucune machine et ne remplace ni le technicien ni le contrôle fait sur place. Pour savoir si un contrôle s'applique à votre matériel, interrogez un professionnel compétent.",
+    "L'IA ne répare aucune machine et ne remplace ni le technicien ni le contrôle fait sur place. Certains matériels demandent un contrôle régulier : demandez à un professionnel compétent si les vôtres sont concernés.",
     "L'IA ne sait pas où se trouve un outil dont la sortie n'a été notée nulle part.",
     "L'IA ne décide pas d'arrêter, de remplacer ou de remettre en service un équipement : une personne compétente tranche."
   ],
