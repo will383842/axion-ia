@@ -127,7 +127,6 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
           <h2
             id={headingId}
             className="text-fg text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
-            style={{ fontFamily: "var(--font-serif)" }}
           >
             {isFr ? `Communes proches de ${ville.nameFr}` : `Cities near ${ville.nameFr}`}
           </h2>
@@ -143,7 +142,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
           {/* H7b : le style est porté une fois par la liste, pas répété sur chaque commune. */}
           <ul
             role="list"
-            className="[&_a]:hover:bg-sand [&_a]:focus-visible:ring-terracotta [&_span:first-child]:text-fg [&_a:hover>span:first-child]:text-terracotta [&_span:last-child]:text-fg-muted mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 [&_a]:block [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:transition [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:outline-none [&_span:first-child]:block [&_span:first-child]:[font-family:var(--font-serif)] [&_span:first-child]:text-sm [&_span:first-child]:font-semibold [&_span:first-child]:tracking-tight [&_span:first-child]:transition [&_span:last-child]:mt-0.5 [&_span:last-child]:block [&_span:last-child]:text-[11px] [&_span:last-child]:tabular-nums"
+            className="[&_a]:hover:bg-sand [&_a]:focus-visible:ring-terracotta [&_span:first-child]:text-fg [&_a:hover>span:first-child]:text-terracotta [&_span:last-child]:text-fg-muted mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 [&_a]:block [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:transition [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:outline-none [&_span:first-child]:block [&_span:first-child]:text-sm [&_span:first-child]:font-semibold [&_span:first-child]:tracking-tight [&_span:first-child]:transition [&_span:last-child]:mt-0.5 [&_span:last-child]:block [&_span:last-child]:text-[11px] [&_span:last-child]:tabular-nums"
           >
             {nearby.map(({ ville: v, distanceKm }) => (
               <li key={v.slug}>

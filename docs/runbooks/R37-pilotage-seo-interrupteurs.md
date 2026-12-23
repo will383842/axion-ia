@@ -232,6 +232,12 @@ ignorée. Si la dépense est encore au-delà d'un plafond, l'arrêt revient auss
 au déploiement précédent, et alerte la console si une part monte de plus de 2 points. Le premier passage
 n'a rien à comparer : il n'alerte pas. Un échec du contrôle ne touche jamais la mise en ligne.
 
+## Départements sans contenu en `noindex` : éteint
+
+`DEPARTEMENTS_VIDES_NOINDEX_ENABLED` (application du site) reste **éteint**, par décision du dirigeant du
+23/12. **Son allumage demande un nouvel ordre de sa part** : aucune session ne le pose de sa propre
+initiative. Avant un allumage, lire le compte des départements qui sortiraient de l'index.
+
 ## Contrôle automatique
 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque

@@ -43,8 +43,8 @@ export const LES_PAVILLONS_SOUS_BOIS_COPY: VilleCopy = {
       en: "Implémentation IA aux Pavillons-sous-Bois : automatisation des devis pour artisans BTP, chatbot client pour commerces, classification documentaire pour PME, agents IA prise de rendez-vous pour professions libérales. Code custom RGPD, pas de no-code.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Pavillons-sous-Bois : sessions individuelles sur site ou en visio pour gérants TPE, artisans, dirigeants PME. Prise en main concrète des outils IA sur leurs vrais dossiers métier.",
-      en: "Coaching 1-to-1 aux Pavillons-sous-Bois : sessions individuelles sur site ou en visio pour gérants TPE, artisans, dirigeants PME. Prise en main concrète des outils IA sur leurs vrais dossiers métier.",
+      fr: "Coaching 1-to-1 aux Pavillons-sous-Bois : sessions individuelles sur site ou en visio pour gérants TPE, artisans, dirigeants PME. Prise en main concrète des outils IA sur leurs propres dossiers métier.",
+      en: "Coaching 1-to-1 aux Pavillons-sous-Bois : sessions individuelles sur site ou en visio pour gérants TPE, artisans, dirigeants PME. Prise en main concrète des outils IA sur leurs propres dossiers métier.",
     },
   },
   services: {

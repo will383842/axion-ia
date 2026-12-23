@@ -34,29 +34,22 @@ import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { FOUNDER } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 
 /**
  * Date de la dernière mise à jour des deux fichiers (`AAAA-MM-JJ`). À régler À LA MAIN dans
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-12-13";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-23";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
   return iso.split("-").reverse().join("/");
 }
 
-/** Le slogan de l'accueil, lu dans son contenu (jamais recopié). */
-export const SLOGAN_LLMS = `${ACCUEIL.heros.titrePartie1} ${ACCUEIL.heros.titreEm}`;
-
-/**
- * Libellé public du module « sites web » : celui de l'en-tête. Le nom officiel
- * (`SERVICE_BY_ID.sitesWeb.officialFr`) porte « SaaS », mot que la charte proscrit
- * dans les textes publics ; on lit donc le libellé déjà validé pour la navigation.
- */
-export const LIBELLE_SITES_WEB_FR =
-  PRESTATIONS_NAV.find((p) => p.id === "sitesWeb")?.labelFr ?? "Sites web IA";
+/** Le slogan officiel du site, importé de sa source unique (charte § 2), jamais retapé. */
+export const SLOGAN_LLMS: string = SLOGAN_AXION_LONG;
 
 /** La phrase d'accroche d'une prestation, telle que l'en-tête du site l'affiche. */
 export function accrocheNav(id: (typeof PRESTATIONS_NAV)[number]["id"]): string {
@@ -145,11 +138,11 @@ export function faitsClesLlms(siteUrl: string): string[] {
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     sansDateDeCreation()
       ? `Qui : une société par actions simplifiée dirigée par ${FOUNDER.fullName}. Ses collaborateurs interviennent dans les locaux des entreprises.`
-      : `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
+      : `Qui : une start-up française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
-    "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",
+    "Prestations, chacune vendue seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
     `Outil pour nos clients : ${BRAS_DROIT_IA.ligne}`,
     `Premier pas : un échange, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,
