@@ -1,0 +1,112 @@
+{
+  "id": "MV-19",
+  "requete_principale": "prévoir un creux de trésorerie",
+  "titre_question": "Prévoir un creux de trésorerie dans le BTP avec l'IA ?",
+  "meta_description": "Prévoir un creux de trésorerie dans le BTP avec l'IA : entrées, sorties et date du passage sous zéro. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une entreprise du bâtiment à prévoir un creux de trésorerie en plaçant entrées et sorties à leur date. Axion-IA.com met en place cette estimation avec les TPE et les PME ; vous la corrigez à chaque paiement et décidez.",
+  "definition": "Prévoir un creux de trésorerie consiste à placer les paiements attendus et les dépenses à leur date pour estimer le moment où le compte pourrait manquer d'argent.",
+  "intertitres": {
+    "gain": "Gagner de la marge de manœuvre",
+    "demonstration": "Un règlement glisse, le compte plonge",
+    "situation": "Des chantiers réglés quand le client peut",
+    "moyen": "Des factures au solde estimé",
+    "conditions": "Les hypothèses qui faussent l'estimation",
+    "validation": "Qui corrige la date des règlements ?",
+    "questions": "Vos questions sur le creux du mois"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève factures et dépenses attendues, les place par date, calcule le solde après chaque mouvement et signale le passage sous zéro.",
+  "demonstration": {
+    "entree": [
+      "Solde au 1er mars : 14 000 €.",
+      "Fournisseur : 9 000 € le 5 ; chantier Perrin : 7 500 € reçus le 12.",
+      "Loyer et cotisations : 6 200 € le 25 ; salaires : 11 800 € le 30.",
+      "Chantier Lemoine : 16 000 € prévus le 18 mars, annoncés pour le 6 avril."
+    ],
+    "traitement": [
+      "Solde après mouvement = solde précédent + entrée − sortie.",
+      "Chaque règlement est placé à la dernière date annoncée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : solde estimé d'une entreprise du bâtiment de mars à avril",
+      "colonnes": ["Date", "Mouvement", "Montant", "Solde estimé"],
+      "lignes": [
+        ["5 mars", "Fournisseur", "−9 000 €", "5 000 €"],
+        ["12 mars", "Chantier Perrin", "+7 500 €", "12 500 €"],
+        ["25 mars", "Loyer, cotisations", "−6 200 €", "6 300 €"],
+        ["30 mars", "Salaires", "−11 800 €", "−5 500 €"],
+        ["6 avril", "Chantier Lemoine", "+16 000 €", "10 500 €"]
+      ]
+    },
+    "lecture": "Le 30 mars, le solde estimé tombe à −5 500 €. Si Lemoine payait le 18 mars, ce solde serait de 10 500 €. Vous pouvez déjà appeler ce client et votre banque."
+  },
+  "prerequis": [
+    "Le solde bancaire du jour et les factures clients non réglées.",
+    "Les dépenses connues avec leur montant et leur date prévue.",
+    "Une personne qui note chaque paiement reçu ou retardé."
+  ],
+  "limites": [
+    "Une retenue ou un litige sur un chantier peut réduire un règlement pourtant attendu en entier.",
+    "Une dépense de matériel payée comptant et non notée rend le solde trop optimiste.",
+    "La prévision est une estimation : elle ne dit pas ce qu'un client fera réellement."
+  ],
+  "questions_longues": [
+    {
+      "question": "La prévision donne-t-elle le jour exact du creux ?",
+      "reponse": "La prévision donne une date estimée, et non une certitude, à partir des montants et des dates connus. Un client qui avance ou recule son paiement déplace le creux. C'est pourquoi chaque règlement reçu ou annoncé est noté, puis le solde recalculé jusqu'à la fin de la période."
+    },
+    {
+      "question": "Que faire quand le solde passe sous zéro ?",
+      "reponse": "Quand le solde estimé passe sous zéro, regardez d'abord quel encaissement manque et quelle dépense peut bouger. Vous pouvez relancer un client, décaler un achat qui n'est pas commandé ou prévenir votre banque. Si vous ne pouvez déjà plus payer, contactez sans attendre votre expert-comptable et votre banque."
+    },
+    {
+      "question": "Comment traiter un chantier facturé en plusieurs fois ?",
+      "reponse": "Un chantier facturé en plusieurs fois occupe plusieurs lignes, une par règlement attendu, avec son montant et sa date probable. Les travaux non encore facturés sont signalés à part, pour ne pas les compter comme de l'argent proche. Vous ajustez chaque date avec le conducteur de travaux."
+    },
+    {
+      "question": "Les devis non signés entrent-ils dans le calcul ?",
+      "reponse": "Non, les devis sans accord du client n'entrent pas dans le solde estimé. Ils peuvent apparaître à côté, comme des entrées possibles, sans être additionnés. Vous gardez ainsi une vue prudente : seules les factures émises et les dépenses connues servent à estimer la date du creux."
+    },
+    {
+      "question": "Faut-il un logiciel de comptabilité particulier ?",
+      "reponse": "Non, la prévision peut partir d'exports simples : relevé bancaire, factures et liste des dépenses à venir. Quand vos outils le permettent, ils sont reliés pour limiter la saisie. Le point délicat reste la date réelle des règlements, que seule votre équipe connaît bien."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Soldes estimés fictifs à trois dates ; le passage à −5 500 € le 30 mars est mis en couleur.",
+    "legende": "Données fictives : le compte passe sous zéro fin mars.",
+    "lignes": [
+      ["25 mars", "6 300 €"],
+      ["30 mars", "−5 500 €"],
+      ["6 avril", "10 500 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La date du creux de trésorerie estimée dans le bâtiment",
+    "resume_court": "Les paiements attendus et les dépenses sont placés à leur date, et l'estimation se corrige à chaque mouvement.",
+    "ce_que_ca_change": "Vous voyez qu'une fin de mois se tend pendant qu'il reste possible de relancer un client, décaler un achat ou parler à votre banque.",
+    "ligne_des_comptes": "Trésorerie",
+    "situation_depart": "Vos chantiers avancent, mais les clients règlent en retard. Les salaires, le loyer et les matériaux tombent à date fixe. Le 10 du mois, vous ignorez encore si le compte tiendra jusqu'au 30.",
+    "moyen": "Le solde du jour, les factures clients et les dépenses connues sont réunis, puis rangés par date. Le solde estimé est calculé après chaque mouvement. Chaque paiement reçu ou reporté met l'estimation à jour.",
+    "etapes": [
+      "Vous indiquez les dépenses et les règlements attendus",
+      "La vue par date est préparée avec vous",
+      "Vous corrigez les dates à chaque paiement",
+      "Vous choisissez les actions à mener"
+    ],
+    "validation_humaine": "Vous corrigez les hypothèses et choisissez les relances à faire ou les achats à décaler.",
+    "formation_associee": "Votre équipe apprend à tenir la prévision et à préparer ses relances.",
+    "secteurs": ["BTP"]
+  },
+  "a_verifier_droit": null
+}

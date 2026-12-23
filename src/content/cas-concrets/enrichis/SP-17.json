@@ -1,0 +1,110 @@
+{
+  "id": "SP-17",
+  "requete_principale": "comparer le stock entre boutiques",
+  "titre_question": "Comparer le stock entre boutiques avec l'IA ?",
+  "meta_description": "Comparer le stock entre boutiques avec l'IA : ventes, paires restantes et marge hors taxes, chaque lundi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer le stock entre boutiques chaque lundi, en rapprochant ventes, stocks et marge de chaque article pour proposer des transferts. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction choisit les articles à déplacer.",
+  "definition": "Comparer le stock entre boutiques, c'est mettre côte à côte, article par article, les quantités restantes et les ventes de chaque magasin pour repérer manques et surplus.",
+  "intertitres": {
+    "gain": "Chercher la paire dans l'autre magasin",
+    "demonstration": "Trois modèles, trois transferts à étudier",
+    "situation": "Les bottes découvertes au moment des soldes",
+    "moyen": "Des caisses à la page du lundi",
+    "conditions": "Quand le transfert n'est pas le bon choix",
+    "validation": "Qui décide de déplacer les cartons ?",
+    "questions": "Vos questions sur le stock des magasins"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA réunit les ventes et les stocks des caisses, repère les articles qui manquent ici et dorment ailleurs, puis classe les transferts proposés.",
+  "demonstration": {
+    "entree": [
+      "Lundi 12 octobre 2026 : ventes de la semaine passée, stocks du matin.",
+      "Bottes, 40 € HT de marge : Centre 0 en stock, 6 vendues ; Parc 40, 1 vendue.",
+      "Baskets, 25 € HT : Gare 3 en stock, 5 vendues ; Centre 18, 2 vendues.",
+      "Mocassins, 18 € HT : Parc 2 en stock, 4 vendues ; Gare 14, 0 vendue."
+    ],
+    "traitement": [
+      "Paires à déplacer = ventes − stock du magasin demandeur, à demande inchangée.",
+      "Marge HT en jeu = paires à déplacer × marge HT par paire.",
+      "Prendre là où le stock dépasse les ventes ; classer par marge décroissante."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : transferts à étudier entre trois boutiques",
+      "colonnes": ["Article", "Manque à", "Prendre à", "Paires à déplacer", "Marge HT en jeu"],
+      "lignes": [
+        ["Bottes", "Centre", "Parc", "6", "240 €"],
+        ["Baskets", "Gare", "Centre", "2", "50 €"],
+        ["Mocassins", "Parc", "Gare", "2", "36 €"]
+      ]
+    },
+    "lecture": "Les bottes arrivent en tête, avec six paires à faire venir du Parc au Centre. Comparez la marge en jeu au coût du trajet avant de choisir."
+  },
+  "prerequis": [
+    "Des ventes exportables depuis chaque caisse, article par article.",
+    "Des références d'articles identiques, ou reliées entre elles, dans chaque magasin.",
+    "Les réceptions et les retours saisis au fil de la semaine."
+  ],
+  "limites": [
+    "Une semaine de ventes peut tromper : une animation locale ou la météo gonflent parfois la demande.",
+    "Un stock affiché mais introuvable en réserve rend le transfert proposé impossible à préparer.",
+    "La comparaison ignore les tailles si les caisses ne les distinguent pas dans chaque référence."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA tient-elle compte des tailles et des pointures ?",
+      "reponse": "L'IA tient compte des pointures quand la caisse enregistre chaque taille comme une référence distincte. La comparaison se fait alors taille par taille, et un transfert propose les pointures demandées. Sinon, elle porte sur le modèle entier, et une personne choisit les paires en réserve."
+    },
+    {
+      "question": "Faut-il la même caisse dans les trois magasins ?",
+      "reponse": "Non, la même caisse n'est pas nécessaire si chacune peut exporter ses ventes et son stock. Il faut surtout des références qui se correspondent d'un magasin à l'autre. Une table de rapprochement peut relier des codes différents, à vérifier sur un échantillon avant de s'y fier."
+    },
+    {
+      "question": "Quand un transfert entre magasins ne vaut-il pas le trajet ?",
+      "reponse": "Un transfert entre magasins ne vaut pas le trajet quand la marge en jeu reste faible face au temps de préparation et au transport. Regroupez les articles sur une même navette, ou attendez la semaine suivante. La page classe les propositions, mais le coût du trajet reste à votre appréciation."
+    },
+    {
+      "question": "La comparaison sert-elle aussi à préparer les réassorts ?",
+      "reponse": "La comparaison peut aider à préparer un réassort, en montrant les articles qui manquent dans un magasin alors qu'aucun autre n'en a en réserve. Ces lignes rejoignent une liste à examiner avant commande. La quantité à commander reste un choix qui tient aussi compte de la saison."
+    },
+    {
+      "question": "Comment les responsables de magasin peuvent-ils donner leur avis ?",
+      "reponse": "Les responsables de magasin peuvent ajouter une note sur chaque proposition avant qu'elle soit tranchée : vitrine en cours, client qui attend, carton abîmé. Ces remarques locales complètent les chiffres des caisses. La direction voit la proposition et la note au même endroit, puis choisit."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois transferts fictifs classés par marge ; la ligne des bottes, la plus forte, est mise en couleur.",
+    "legende": "Données fictives : les bottes passent en tête.",
+    "lignes": [
+      ["Bottes", "240 € HT"],
+      ["Baskets", "50 € HT"],
+      ["Mocassins", "36 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos boutiques comparées chaque lundi, article par article",
+    "resume_court": "Ventes et stocks des magasins sont réunis le lundi, avec des transferts à étudier classés par marge en jeu.",
+    "ce_que_ca_change": "Vous repérez en début de semaine un article demandé dans un magasin et présent dans un autre. Le transfert peut se discuter avant que la saison de vente soit passée.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous avez trois boutiques de chaussures. L'une n'a plus de bottes, une autre en garde encore quarante paires en réserve. Vous le découvrez à l'heure des soldes, en préparant les étiquettes, quand il reste surtout à baisser fortement le prix.",
+    "moyen": "Chaque lundi, les ventes et les stocks des caisses sont réunis article par article. La page repère où un article manque et où il reste en réserve, puis classe les transferts à étudier par marge hors taxes.",
+    "etapes": [
+      "Vous choisissez les articles et les magasins",
+      "La lecture des caisses est mise en place",
+      "Les responsables de magasin ajoutent leurs remarques",
+      "La direction choisit les transferts à préparer"
+    ],
+    "validation_humaine": "La direction lit les propositions et les remarques, puis choisit les transferts et les commandes.",
+    "formation_associee": "Votre équipe apprend à lire les écarts entre magasins."
+  },
+  "a_verifier_droit": null
+}

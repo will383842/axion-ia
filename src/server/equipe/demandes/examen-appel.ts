@@ -342,7 +342,9 @@ function valider<S extends z.ZodTypeAny>(schema: S, brut: unknown): Valide<z.inf
 }
 
 /** Session, puis rôle ET statut relus en base : la session seule ne suffit pas. */
-async function acces(d: DepsExamen): Promise<{ s: SessionExamen } | { r: ResultatExamen }> {
+async function acces(
+  d: Pick<DepsExamen, "session" | "interrupteur" | "db">,
+): Promise<{ s: SessionExamen } | { r: ResultatExamen }> {
   const s = await d.session().catch(() => null);
   if (!s || s.role !== "super_admin") return { r: refus("acces_refuse") };
   try {
@@ -411,7 +413,7 @@ async function verrouillerDemande(
 
 /** Transaction Serializable relancée sur conflit ; SIREN lu hors transaction, relu sous verrou (changé = on recommence). */
 async function sousVerrous<T>(
-  d: DepsExamen,
+  d: Pick<DepsExamen, "db">,
   demandeId: string,
   corps: (tx: TxExamen, dem: DemandeExamen, sirenSous: string | null) => Promise<T>,
 ): Promise<T> {
@@ -907,3 +909,12 @@ export async function cloreExamen(
     ...(courrier === "echec" ? { courrierNonParti: true as const } : {}),
   };
 }
+
+// Gardes partagées avec la question à l'apporteur (`question-appel.ts`) : même accès, mêmes verrous, même relecture.
+export {
+  acces as accesExamen,
+  enRefus as enRefusExamen,
+  lireLigne as lireLigneExamen,
+  Refus as RefusExamen,
+  sousVerrous as sousVerrousExamen,
+};

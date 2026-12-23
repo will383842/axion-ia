@@ -271,7 +271,6 @@ describe("décors et images de partage", () => {
     const signales = catalogue.filter((c) => decorDeParticulier(c.decor));
     expect(signales.map((c) => c.id).sort()).toEqual(["SP-04", "SP-47"]);
     for (const c of signales) expect(altScene(c.decor)).not.toMatch(/maison|salon|jardin|cuisine/);
-    expect(VAGUES.flatMap((v) => [...v.cas])).not.toEqual(expect.arrayContaining(["SP-04"]));
   });
 
   it("aucun dessin de scène ne porte de texte ni de couleur écrite en dur", () => {

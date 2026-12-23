@@ -509,7 +509,7 @@ export async function CorpsJourneeIA2027() {
       {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
-          <div className={fiches.length > 0 ? "vient-c" : "vient-c vient-c--seul"}>
+          <div className="vient-c">
             <div className="vient-t">
               <h2 className="h2" id="t-vient">
                 <Accent t={QUI_VIENT.titre} />
@@ -521,11 +521,14 @@ export async function CorpsJourneeIA2027() {
                 </Link>
               </p>
             </div>
-            {fiches.length > 0 ? (
-              <div className="carte-j">
+            {/* Une carte s'affiche TOUJOURS, comme à l'accueil : sans fiche (base absente ou vide), la carte de référence. */}
+            <div className="carte-j">
+              {fiches.length > 0 ? (
                 <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-              </div>
-            ) : null}
+              ) : (
+                <CarteFranceUnique usage="reference" />
+              )}
+            </div>
           </div>
         </div>
       </section>

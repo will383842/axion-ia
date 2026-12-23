@@ -1,0 +1,112 @@
+{
+  "id": "SP-67",
+  "requete_principale": "ordres d'insertion publicitaire",
+  "titre_question": "Suivre les ordres d'insertion publicitaire avec l'IA ?",
+  "meta_description": "Suivre les ordres d'insertion publicitaire avec l'IA : emplacements, conflits, justificatifs et factures à préparer. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à suivre les ordres d'insertion publicitaire, du planning des emplacements jusqu'au justificatif et à la facture préparée. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe tranche les conflits et relit avant envoi.",
+  "definition": "Suivre les ordres d'insertion publicitaire consiste à relier chaque achat d'espace d'un annonceur à son emplacement, à sa date de diffusion, à son justificatif et à sa facture.",
+  "intertitres": {
+    "gain": "Voir les places libres avant le bouclage",
+    "demonstration": "Une page demandée deux fois, une libre",
+    "situation": "Le planning au mur, les ordres en messagerie",
+    "moyen": "De l'ordre reçu à la facture préparée",
+    "conditions": "Quand une place paraît libre à tort",
+    "validation": "Qui accorde une remise à l'annonceur ?",
+    "questions": "Vos questions sur la régie publicitaire"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA préremplit chaque ordre reçu, le rapproche du planning, signale les emplacements en conflit et prépare les factures avec leur justificatif.",
+  "demonstration": {
+    "entree": [
+      "Lundi 9 novembre. Numéro du magazine daté du 16 novembre : pages 3 et 5.",
+      "Garage Lemaire : page 3, 450 € HT, ordre enregistré.",
+      "Opticien Vidal : ordre reçu ce matin, même page 3, 450 € HT.",
+      "Cave Dorel : spot radio du 6 novembre, 300 € HT, justificatif reçu."
+    ],
+    "traitement": [
+      "Un emplacement demandé par deux annonceurs est signalé.",
+      "Un passage justifié donne une facture à préparer ; une place sans ordre est libre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des ordres d'une régie au 9 novembre",
+      "colonnes": ["Annonceur", "Emplacement", "Prix HT", "État"],
+      "lignes": [
+        ["Garage Lemaire", "Page 3, 16 novembre", "450 €", "Conflit"],
+        ["Opticien Vidal", "Page 3, 16 novembre", "450 €", "Conflit"],
+        ["Cave Dorel", "Radio, 6 novembre", "300 €", "À facturer"],
+        ["Aucun", "Page 5, 16 novembre", "Sans objet", "Libre"]
+      ]
+    },
+    "lecture": "La page 3 est demandée deux fois et la page 5 reste libre. Le commercial peut la proposer à l'un des deux annonceurs, et la ligne Dorel reste à facturer."
+  },
+  "prerequis": [
+    "La liste des supports, des emplacements et des dates de diffusion.",
+    "Les ordres reçus, rassemblés dans une boîte ou un dossier.",
+    "Des conditions de vente écrites, remises comprises, faciles à retrouver.",
+    "Une personne chargée de confirmer les passages et les justificatifs."
+  ],
+  "limites": [
+    "Un espace réservé par téléphone et jamais saisi apparaît libre, au risque d'être proposé ailleurs.",
+    "Un justificatif reçu ne dit pas seul que l'annonce est passée dans le bon format.",
+    "Le suivi montre les places disponibles, mais il ne trouve pas d'acheteur à votre place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si l'annonceur change son visuel au dernier moment ?",
+      "reponse": "Un visuel remplacé au dernier moment se note sur la fiche de l'ordre, avec sa date de réception. Le suivi peut rappeler qu'une nouvelle version est arrivée. La personne chargée de la fabrication vérifie le fichier utilisé avant le bouclage, pour éviter de publier l'ancien."
+    },
+    {
+      "question": "Comment traiter une campagne répartie sur plusieurs supports ?",
+      "reponse": "Une campagne répartie sur plusieurs supports se saisit comme un ordre unique, avec une ligne par passage. Chaque ligne garde sa date, son emplacement et son justificatif. Vous voyez ce qui est déjà passé, ce qui reste à diffuser et ce qui peut entrer dans la facture."
+    },
+    {
+      "question": "Les commerciaux voient-ils les places encore libres ?",
+      "reponse": "Les places encore libres peuvent apparaître dans une vue partagée avec les commerciaux, classée par date de bouclage. Une place n'est libre que si les réservations sont saisies sans retard. Avant de la promettre à un annonceur, le commercial confirme qu'aucune option n'est en cours."
+    },
+    {
+      "question": "Que faire quand un justificatif de diffusion manque ?",
+      "reponse": "Un justificatif de diffusion manquant laisse la ligne en attente, avec le nom de la personne qui doit le demander. La facture correspondante reste signalée à part. Quand la preuve arrive, elle est jointe à la fiche, puis la facture peut être préparée selon vos conditions."
+    },
+    {
+      "question": "Faut-il changer d'outil de facturation ?",
+      "reponse": "Changer d'outil de facturation n'est pas forcément nécessaire. La facture peut être préparée à partir de l'ordre, puis reprise dans votre logiciel par connexion, fichier ou saisie. La possibilité se vérifie avant de commencer, en essayant avec quelques ordres déjà traités."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi publicitaire fictif sur quatre lignes ; l'ordre en conflit d'Opticien Vidal est mis en couleur.",
+    "legende": "Données fictives : une même page est demandée deux fois.",
+    "lignes": [
+      ["Lemaire", "Conflit"],
+      ["Vidal", "Conflit"],
+      ["Dorel", "À facturer"],
+      ["Page 5", "Libre"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque achat d'espace suivi jusqu'à sa facture",
+    "resume_court": "Ordres, emplacements, justificatifs et factures sont reliés, et les places libres sont montrées aux commerciaux.",
+    "ligne_des_comptes": "Chiffre d'affaires, créances clients",
+    "ce_que_ca_change": "Les commerciaux voient les places à proposer avant le bouclage. Les passages justifiés forment une liste de factures à préparer, et les demandes en conflit apparaissent avant la fabrication.",
+    "situation_depart": "Les ordres arrivent par e-mail et les emplacements sont notés au mur. Un annonceur réclame son justificatif, sa facture attend depuis deux semaines et une page reste vide la veille du bouclage parce que personne n'a relancé le client intéressé.",
+    "moyen": "Chaque ordre reçu est prérempli puis confirmé par un commercial. Il alimente le planning des emplacements. Quand le justificatif de diffusion arrive, il rejoint la fiche et la facture est préparée, puis présentée pour relecture.",
+    "etapes": [
+      "Vous décrivez vos supports et vos conditions",
+      "L'enregistrement et le planning sont réglés",
+      "Les commerciaux confirment les ordres reçus",
+      "Votre équipe relit et envoie les factures"
+    ],
+    "validation_humaine": "Le commercial tranche les conflits d'emplacement, le directeur commercial décide des remises et l'équipe relit les factures avant envoi.",
+    "formation_associee": "Votre équipe apprend à suivre un ordre jusqu'à sa facture."
+  },
+  "a_verifier_droit": null
+}

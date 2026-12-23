@@ -1,0 +1,110 @@
+{
+  "id": "CV-03",
+  "requete_principale": "questions répétées des clients",
+  "titre_question": "Traiter les questions répétées des clients avec l'IA ?",
+  "meta_description": "Traiter les questions répétées des clients avec l'IA : réponses validées sur le site et brouillons à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "Les questions répétées des clients peuvent être traitées avec l'IA : réponses validées sur votre site, brouillons dans votre messagerie. Axion-IA.com met en place cette base avec les TPE et PME ; vous validez chaque réponse type et relisez chaque brouillon avant envoi.",
+  "definition": "Une question répétée est une demande que vos clients posent souvent avec des mots différents, comme le suivi d'une commande, les horaires ou la zone de livraison.",
+  "intertitres": {
+    "gain": "Garder la ligne libre pour les vraies demandes",
+    "demonstration": "Trois messages, trois suites différentes",
+    "situation": "La même question, toute la matinée",
+    "moyen": "Des anciens messages aux réponses validées",
+    "conditions": "Une réponse fausse se répète aussi",
+    "validation": "Qui tient les réponses à jour ?",
+    "questions": "Vos questions sur les réponses types"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA reconnaît la question, affiche sur le site une réponse validée ou prépare un brouillon d'e-mail que vous envoyez après relecture.",
+  "demonstration": {
+    "entree": [
+      "E-mail : « Ma commande 218 est-elle partie ? »",
+      "Assistant du site : « Vous ouvrez le samedi ? »",
+      "E-mail : « Livrez-vous en Belgique ? »",
+      "Suivi : commande 218 expédiée le 3 mars.",
+      "Réponses validées : suivi de commande ; samedi de 9 h à 12 h."
+    ],
+    "traitement": [
+      "Seule une réponse validée est proposée.",
+      "Sans réponse validée, la question revient à une personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois questions de clients et leur suite",
+      "colonnes": ["Question", "Réponse préparée", "Suite"],
+      "lignes": [
+        ["Commande 218", "Partie le 3 mars", "Brouillon à relire"],
+        ["Ouverture le samedi", "De 9 h à 12 h", "Affichée sur le site"],
+        ["Livraison en Belgique", "Aucune réponse validée", "À une personne"]
+      ]
+    },
+    "lecture": "Deux questions trouvent une réponse validée. La livraison en Belgique n'en a pas : une personne répond, et la question pourra rejoindre la base au prochain point mensuel."
+  },
+  "prerequis": [
+    "Des messages récents où lire les vraies questions posées.",
+    "Une réponse écrite et approuvée pour chaque question fréquente.",
+    "Des informations de suivi à jour pour les commandes.",
+    "Un référent qui relit la base de réponses chaque mois."
+  ],
+  "limites": [
+    "Un horaire ou un tarif non mis à jour sera répété à chaque client jusqu'à sa correction.",
+    "Une réclamation ou une situation délicate demande une personne, même si la question semble déjà connue.",
+    "Si vos clients posent surtout des questions uniques, une base de réponses apporte peu."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où viennent les réponses proposées aux clients ?",
+      "reponse": "Les réponses proposées viennent de vos anciens messages, puis de votre validation écrite. On relève les questions qui reviennent et on rédige une réponse pour chacune. Vous la corrigez avant son usage. Aucun texte tout fait n'est affiché à vos clients sans votre accord."
+    },
+    {
+      "question": "Ma secrétaire doit-elle changer de messagerie ?",
+      "reponse": "Non, on part de la messagerie que votre secrétaire utilise déjà. On vérifie si les brouillons peuvent y apparaître directement. Elle les relit, les ajuste et les envoie elle-même. Si la connexion n'est pas possible, les réponses validées restent consultables dans une liste partagée."
+    },
+    {
+      "question": "Que se passe-t-il pour une question jamais vue ?",
+      "reponse": "Une question jamais vue reste traitée par une personne, sans réponse inventée. Sur le site, l'assistant indique comment vous joindre. Si la question revient, le référent rédige une réponse, la fait approuver et l'ajoute à la base lors du point mensuel."
+    },
+    {
+      "question": "L'assistant du site répond-il sans relecture de chaque message ?",
+      "reponse": "Oui, l'assistant du site affiche directement les réponses que vous avez validées à l'avance, sans relecture message par message. Il ne doit pas en composer d'autres. Vérifiez régulièrement les conversations, pour repérer une réponse mal choisie et corriger la base ou la règle."
+    },
+    {
+      "question": "Faut-il encore une page d'aide sur le site ?",
+      "reponse": "Oui, une page d'aide reste utile aux clients qui préfèrent lire sans écrire. Elle reprend les mêmes réponses validées que l'assistant et les brouillons. Une seule correction dans la base évite que le site et la messagerie donnent des informations différentes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu ne porte sur les questions répétées à l'accueil d'une petite entreprise.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois questions fictives de clients ; la livraison en Belgique revient à une personne.",
+    "legende": "Données fictives : une question sans réponse validée.",
+    "lignes": [
+      ["Commande", "à relire"],
+      ["Samedi", "en ligne"],
+      ["Belgique", "à une personne"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des réponses validées pour les questions qui reviennent à l'accueil",
+    "resume_court": "Des réponses validées traitent les questions fréquentes sur le site et préparent des brouillons dans la messagerie.",
+    "ce_que_ca_change": "Votre accueil peut répéter moins souvent les horaires et le suivi, et se consacrer aux demandes qui réclament de l'attention, comme une grosse commande à discuter.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Mardi, 11 h. Votre secrétaire répond encore à la même question : « Où en est ma commande ? » Pendant ce temps, quelqu'un qui voulait passer une grosse commande tombe sur la ligne occupée, et ne rappellera peut-être pas.",
+    "moyen": "Les questions fréquentes sont relevées dans vos messages des derniers mois. Chacune reçoit une réponse approuvée, reprise telle quelle sur la page d'aide, par l'assistant du site et dans les brouillons de la messagerie.",
+    "etapes": [
+      "Vous transmettez des messages récents",
+      "Vous validez une réponse par question",
+      "Le site et la messagerie sont réglés",
+      "Un référent complète la base de réponses chaque mois"
+    ],
+    "validation_humaine": "Un référent relit la base chaque mois ; les brouillons sont relus avant envoi.",
+    "formation_associee": "Votre équipe apprend à écrire, corriger et compléter les réponses."
+  }
+}

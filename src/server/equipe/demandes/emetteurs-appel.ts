@@ -30,6 +30,7 @@ import { VERSION_CHARGE_APPEL } from "@/lib/email/templates/demande-appel-noms";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { jobIdDejaGare } from "@/server/email/outbox-service";
 import { declarationTranchee } from "./declaration-tranchee";
+import { QUESTION_MAX } from "./examen-appel-delai";
 import { rappelGardeActif } from "./rappel-garde";
 import { heureRappelAvant } from "@/lib/equipe/garde-demande";
 
@@ -517,7 +518,6 @@ export async function emettreRappelOffre(
   return aussiResultat(r);
 }
 
-const QUESTION_MAX = 500;
 const DECISION_MAX = 300;
 const MOTIF_MAX = 500;
 
@@ -551,8 +551,8 @@ async function lireDeclaration(appelId: string) {
 }
 
 /**
- * A10a, PAS ENCORE BRANCHÉE : aucun écran ne l'appelle. Une question de la console sur une déclaration d'appel pas
- * encore tranchée (un examen ouvert n'est pas une décision). `question` est un texte écrit pour
+ * A10a, appelée par la console (`question-appel.ts`, qui réserve la place en base avant l'envoi). Une question sur une
+ * déclaration d'appel pas encore tranchée (un examen ouvert n'est pas une décision). `question` est un texte écrit pour
  * l'apporteur (jamais un motif interne). Un seul e-mail par ligne du journal (`jobId` stable).
  */
 export async function emettreQuestionDeclaration(

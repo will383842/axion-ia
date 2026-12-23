@@ -14,24 +14,36 @@ import {
 } from "@/components/equipe/hub-maquette/NoyauCarte";
 import { Marque, ROLE_DE, ROLES_ORDRE } from "@/components/equipe/hub-maquette/roles";
 import { COLLECTIVITES_OUTRE_MER } from "@/components/equipe/outre-mer-donnees";
-import { SIEGE } from "@/lib/equipe/siege";
+import { SIEGE, positionSiege } from "@/lib/equipe/siege";
 import { TERRITOIRES_DROM } from "@/components/equipe/outre-mer-donnees";
 import { projeter } from "@/lib/equipe/geo";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
-import type { PointZoom } from "./zoom-logique";
-import type { EncartOutreMer, ItemListeCarte, PropsCarteGenerique, RepereCarte } from "./types";
+import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
+
+import { pointsZoomDe } from "./points-zoom";
+import type {
+  CompteurCarte,
+  EncartOutreMer,
+  ItemListeCarte,
+  PropsCarteGenerique,
+  RepereCarte,
+} from "./types";
 
 export type PropsUsage =
-  | { usage: "regions" }
+  | { usage: "regions"; sansListes?: boolean }
+  /** Carte sans personne : les villes et régions où Axion-IA.com intervient (repli de l'accueil, jamais un bloc vide). */
+  | { usage: "reference"; sansListes?: boolean }
   | {
       usage: "collaborateurs";
       fiches: ReadonlyArray<FichePublique>;
       hrefFiche?: (slug: string) => string;
       /** Interrupteur `equipe.mini_fiche_carte`, lu par la page : petite fiche au survol, au clavier, au premier appui. */
       miniFiches?: boolean;
-      /** Conservé pour compatibilité : la liste complète est celle des pastilles. */
+      /** Ni listes ni pied de panneau (la page porte déjà ces listes, ou renvoie à une autre page). */
+      sansListes?: boolean;
+      /** Avec `sansListes` : la page qui porte la liste par ville (cible des liens « +N »). Sans effet sinon. */
       hrefListe?: string;
     };
 
@@ -59,7 +71,9 @@ function outreMer(presents: ReadonlySet<string>, avecEtat: boolean): EncartOutre
 function regions(): PropsCarteGenerique {
   const reperes: RepereCarte[] = METROPOLE.flatMap((r) => {
     const p = position(r.geo.lat, r.geo.lon);
-    return p ? [{ id: r.slug, ...p, libelle: r.nameFr, etat: "neutre" as const }] : [];
+    return p
+      ? [{ id: r.slug, ...p, libelle: r.nameFr, etat: "neutre" as const, nom: r.nameFr, poids: 1 }]
+      : [];
   });
   const items: ItemListeCarte[] = METROPOLE.map((r) => ({
     id: r.slug,
@@ -76,11 +90,78 @@ function regions(): PropsCarteGenerique {
   };
 }
 
+/**
+ * Carte de référence sans personne : les villes où Axion-IA.com intervient (`villesPhares`, déjà dans le dépôt),
+ * le siège nommé, les régions en liens. Les noms des villes apparaissent en zoomant.
+ */
+function reference(): PropsCarteGenerique {
+  const villes = villesPhares();
+  const reperes: RepereCarte[] = villes.flatMap((v, i) => {
+    if (!v.point) return [];
+    const siege = v.nom === SIEGE.ville;
+    return [
+      {
+        id: v.slug,
+        x: v.point.x,
+        y: v.point.y,
+        libelle: siege ? SIEGE.libelle : v.nom,
+        etat: siege ? ("present" as const) : ("neutre" as const),
+        taille: siege ? 30 : 20,
+        infobulle: false,
+        nom: siege ? SIEGE.libelle : v.nom,
+        // Les premières villes de la liste (les plus grandes) gardent leur nom en priorité.
+        poids: siege ? 1000 : Math.max(0, 12 - i),
+        ...(siege ? { nomToujours: true } : {}),
+      },
+    ];
+  });
+  const items: ItemListeCarte[] = METROPOLE.map((r) => ({
+    id: r.slug,
+    texte: r.nameFr,
+    etat: "neutre",
+    href: adresse(`/implantations/${r.slug}`),
+  }));
+  const nbVilles = reperes.length;
+  // Le siège est toujours montré, même quand sa ville n'est pas dans la liste des villes phares.
+  const pSiege = positionSiege();
+  if (pSiege && !villes.some((v) => v.point && v.nom === SIEGE.ville))
+    reperes.push({
+      id: SIEGE.id,
+      x: pSiege.x,
+      y: pSiege.y,
+      libelle: SIEGE.libelle,
+      etat: "present",
+      taille: 30,
+      infobulle: false,
+      nom: SIEGE.libelle,
+      poids: 1000,
+      nomToujours: true,
+    });
+  const nbRegions = nomsRegions().length || METROPOLE.length;
+  const compteurs: CompteurCarte[] = [
+    { libelle: nbVilles > 1 ? "villes" : "ville", valeur: nbVilles },
+    { libelle: nbRegions > 1 ? "régions" : "région", valeur: nbRegions },
+  ];
+  return {
+    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions`,
+    reperes,
+    compteurs: nbVilles > 0 ? compteurs : [],
+    legende: [
+      { libelle: `${SIEGE.libelle} · ${SIEGE.ville}`, couleur: "var(--s, var(--color-pep-or))" },
+      { libelle: "Villes où nous intervenons" },
+    ],
+    outreMer: outreMer(new Set(), false),
+    attributs: { "data-carte-regions": "", "data-carte-reference": "" },
+    listes: [{ libelle: "Régions", items }],
+  };
+}
+
 function collaborateurs(
   fiches: ReadonlyArray<FichePublique>,
   hrefFiche: (slug: string) => string,
   miniFiches: boolean,
   idCarte: string,
+  pageListes: string | undefined,
 ): PropsCarteGenerique {
   // MÊME calcul que le hub : positions, groupes (deux personnes au même endroit), `estPlacable`, outre-mer.
   const d = preparerCarte(fiches, [], { avecDirigeant: false });
@@ -197,18 +278,16 @@ function collaborateurs(
       ) : null}
     </>
   );
-  // Points zoomables : la métropole, à la position de leur ville (jamais décalée en couronne).
-  const zoom: PointZoom[] = d.amas
-    .filter((a) => a.outreMer === null)
-    .flatMap((a) =>
-      a.personnes.map((f) => ({
-        id: f.slug,
-        x: a.centre.x,
-        y: a.centre.y,
-        lieu: a.libelle,
-        ancre: a.ancre,
-      })),
-    );
+  // Les chiffres à côté de la carte (personnes, rôles, régions), comme sur les pages de personne.
+  const nbRoles = new Set(
+    placees.map((f) => (f.roleOuvert ? `ouvert:${f.roleOuvert.slug}` : ROLE_DE[f.categorie])),
+  ).size;
+  const nbRegionsToutes = new Set([...parRegion, ...drom]).size;
+  const compteurs: CompteurCarte[] = [
+    { libelle: d.total > 1 ? "personnes" : "personne", valeur: d.total },
+    { libelle: nbRoles > 1 ? "rôles" : "rôle", valeur: nbRoles },
+    { libelle: nbRegionsToutes > 1 ? "régions" : "région", valeur: nbRegionsToutes },
+  ];
   const nbRegions = parRegion.size;
   return {
     titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, dans ${nbRegions} région${nbRegions > 1 ? "s" : ""}, chacune à sa ville`,
@@ -222,10 +301,13 @@ function collaborateurs(
         rangDe={rangDe}
         siege
         fichesSiege={fiches}
+        pageListes={pageListes}
       />
     ),
-    zoom,
-    feuille: { href: "carte-personnes-v1", css: CSS_CARTE_PERSONNES },
+    zoom: pointsZoomDe(d),
+    pageListes,
+    compteurs,
+    feuille: { href: "carte-personnes-v2", css: CSS_CARTE_PERSONNES },
     outreMer: encarts,
     attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
     listes: [
@@ -237,11 +319,16 @@ function collaborateurs(
 }
 
 export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGenerique {
-  if (p.usage === "regions") return regions();
-  return collaborateurs(
+  const sansListes = p.sansListes ?? false;
+  if (p.usage === "regions") return { ...regions(), sansListes };
+  if (p.usage === "reference") return { ...reference(), sansListes };
+  const props = collaborateurs(
     p.fiches,
     p.hrefFiche ?? ((slug) => `/fr/equipe/${slug}`),
     p.miniFiches ?? false,
     idCarte,
+    // Sans listes ici, une ancre locale ne mènerait nulle part : les liens visent la page qui les porte.
+    sansListes ? p.hrefListe : undefined,
   );
+  return { ...props, sansListes };
 }

@@ -15,6 +15,7 @@
  */
 import { unstable_cache } from "next/cache";
 
+import { baseAbsente } from "./base-absente";
 import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
 import {
   generiquesIndexables,
@@ -76,14 +77,6 @@ async function lirePointsProvisoiresSansEchec(): Promise<
  * au lieu de rester une heure sans carte.
  */
 export const REVALIDATE_SANS_BASE_S = 60;
-
-/**
- * La base est-elle ABSENTE (et non vide) ? Vrai pendant la construction de l'image : `DATABASE_URL` y porte
- * « stub.invalid » (ADR 0026) et toute lecture répond `[]`. Ce n'est pas « aucune fiche », c'est « on ne sait pas ».
- */
-function baseAbsente(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
-}
 
 /**
  * Raccourcit la durée de vie de la page en cours de rendu, faite sans la base ou sur une lecture en échec : Next

@@ -1,0 +1,110 @@
+{
+  "id": "MV-07",
+  "requete_principale": "dates des baux de boutiques",
+  "titre_question": "Suivre les dates des baux de boutiques avec l'IA ?",
+  "meta_description": "Suivre les dates des baux de boutiques avec l'IA : tableau avec la page d'origine et rappels choisis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut relever les dates des baux de boutiques dans un tableau, avec la page d'origine et un rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez l'avance, relisez les dates et consultez l'avocat.",
+  "definition": "Suivre les dates des baux de boutiques consiste à recopier les échéances écrites dans chaque contrat de location, à noter leur page et à prévoir un rappel.",
+  "intertitres": {
+    "gain": "Des rappels réglés à votre rythme",
+    "demonstration": "Trois boutiques, trois dates à relire",
+    "situation": "Des contrats rangés à trois endroits",
+    "moyen": "Du contrat scanné au rappel",
+    "conditions": "Les pages que la lecture trahit",
+    "validation": "Qui relit les dates avant d'agir ?",
+    "questions": "Vos questions sur les dates de bail"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque bail, relève les dates écrites avec leur page, calcule la date du rappel et signale les passages illisibles.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui, 1er février 2027. Trois baux scannés et leurs avenants.",
+      "Halles, page 4 : fin de période au 30 septembre 2027.",
+      "Gare, page 7 : révision du loyer au 1er juin 2027.",
+      "Port, page 3 : fin du bail au 14 mars 2028.",
+      "Avances choisies : six mois, trois mois, neuf mois."
+    ],
+    "traitement": [
+      "Chaque date est recopiée avec le numéro de sa page.",
+      "Date du rappel = date relevée moins l'avance choisie."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dates relevées dans les baux de trois boutiques",
+      "colonnes": ["Boutique", "Mention relevée", "Date", "Page", "Rappel"],
+      "lignes": [
+        ["Halles", "Fin de période", "30/09/2027", "p. 4", "30/03/2027"],
+        ["Gare", "Révision du loyer", "01/06/2027", "p. 7", "01/03/2027"],
+        ["Port", "Fin du bail", "14/03/2028", "p. 3", "14/06/2027"]
+      ]
+    },
+    "lecture": "Le premier rappel, pour la boutique de la gare, tombe le 1er mars. Vous relisez la page 7 sur l'original, puis l'avocat vérifie avant toute démarche."
+  },
+  "prerequis": [
+    "Les baux et leurs avenants, réunis et lisibles en entier.",
+    "Une personne qui ouvre les rappels et prépare les pièces.",
+    "Votre choix de l'avance souhaitée pour chaque type de date."
+  ],
+  "limites": [
+    "Un avenant oublié peut changer une date, et le tableau afficherait alors l'ancienne.",
+    "Un scan flou ou une annotation manuscrite peut faire mal lire un chiffre ou un mois.",
+    "Le tableau recopie ce qui est écrit, sans dire ce que la date entraîne pour vous."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment retrouver la page d'où vient une date ?",
+      "reponse": "La page d'origine figure à côté de chaque date dans le tableau, avec le nom du fichier concerné. Vous ouvrez le bail à cet endroit et comparez le passage à la ligne relevée. Si la date diffère ou se lit mal, vous corrigez la ligne avant de garder le rappel."
+    },
+    {
+      "question": "Puis-je changer l'avance d'un rappel en cours de route ?",
+      "reponse": "Oui, vous changez l'avance d'un rappel quand vous le souhaitez, boutique par boutique. La date du rappel est alors recalculée à partir de la date relevée. Un commerçant peut par exemple vouloir plus de marge pour son local principal que pour une petite réserve louée à côté."
+    },
+    {
+      "question": "Que se passe-t-il quand un avenant arrive ?",
+      "reponse": "Un nouvel avenant s'ajoute au dossier de la boutique, puis les dates concernées sont relevées à nouveau. L'ancienne ligne reste visible avec la mention « remplacée, à relire ». Vous comparez les deux passages avec votre avocat avant de retenir la date à suivre."
+    },
+    {
+      "question": "Que faire quand le rappel d'une boutique arrive ?",
+      "reponse": "Quand un rappel arrive, ouvrez le bail à la page indiquée et relisez le passage. Rassemblez ensuite les quittances, les courriers échangés et vos questions, puis transmettez le tout à votre avocat. Il vous dit quoi faire ; le rappel sert à ne pas commencer au dernier moment."
+    },
+    {
+      "question": "Faut-il ressaisir tous les baux à la main ?",
+      "reponse": "Non, les baux scannés peuvent être lus sans ressaisie complète, à condition que les pages soient droites et nettes. Les passages douteux sont listés à part pour une relecture sur le papier. Commencez par les boutiques dont les dates vous semblent les plus proches."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif des rappels de trois boutiques ; celui de la gare, le premier, est mis en couleur.",
+    "legende": "Données fictives : le premier rappel concerne la boutique de la gare.",
+    "lignes": [
+      ["Halles", "30/03/2027"],
+      ["Gare", "01/03/2027"],
+      ["Port", "14/06/2027"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dates de vos baux de boutiques réunies et rappelées",
+    "resume_court": "Les dates écrites dans chaque bail sont relevées avec leur page, et un rappel arrive à l'avance que vous avez choisie.",
+    "ce_que_ca_change": "Vous consultez une seule liste au lieu de rouvrir chaque contrat. Chaque rappel vous invite à rassembler les pièces et à prendre conseil.",
+    "ligne_des_comptes": "Loyers",
+    "situation_depart": "Vous louez trois boutiques. Un bail dort dans un classeur, un autre dans une boîte mail, le troisième chez le comptable. Pour retrouver une date, il faut fouiller des dizaines de pages un soir après la fermeture.",
+    "moyen": "Chaque bail et ses avenants sont lus. Les dates trouvées sont recopiées dans un tableau avec leur page, puis accompagnées d'un rappel réglé selon votre choix. Les passages mal lus sont listés pour une relecture sur l'original.",
+    "etapes": [
+      "Vous réunissez les baux et leurs avenants",
+      "Le tableau et les rappels sont réglés avec vous",
+      "Vous relisez chaque date sur l'original",
+      "Votre avocat vérifie avant toute démarche"
+    ],
+    "validation_humaine": "Vous relisez chaque date sur l'original, et l'avocat vérifie avant toute démarche.",
+    "formation_associee": "Votre équipe apprend à retrouver une date et à préparer le dossier d'un rendez-vous."
+  },
+  "a_verifier_droit": null
+}
