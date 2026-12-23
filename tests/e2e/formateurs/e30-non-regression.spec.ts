@@ -117,7 +117,7 @@ test.describe("@formateurs E30 — non-régression", () => {
       .poll(async () => (await messagesCaptes(o.rdvClient.adresse)).length, ATTENTE)
       .toBe(1);
     const [m] = await messagesCaptes(o.rdvClient.adresse);
-    expect(m?.sujet).toMatch(/^Diagnostic IA/);
+    expect(m?.sujet).toMatch(/^Votre échange :/);
   });
 
   test("2. tunnel apporteur : jusqu'à la signature, sans CRM", () => {
