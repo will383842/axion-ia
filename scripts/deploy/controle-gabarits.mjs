@@ -418,12 +418,32 @@ export async function executer({
   // On n'alerte qu'à l'ENTRÉE d'un gabarit en alerte, pas à chaque mise en ligne.
   const fort = (c) => c.niveau !== "info";
   const cle = (c) => `${c.gabarit} ${c.mesure}`;
-  const deja = new Set((avant?.constats ?? []).filter(fort).map(cle));
+  // Mémoire des défauts déjà annoncés : une famille non mesurée, ou un accueil illisible, ne les
+  // efface pas, sinon ils réalerteraient à la mise en ligne suivante.
+  const avantAlerte = avant?.enAlerte ?? (avant?.constats ?? []).filter(fort);
+  const deja = new Set(avantAlerte.map(cle));
   const lourds = constats.filter((c) => fort(c) && !deja.has(cle(c)));
+  const enAlerte = [
+    ...constats.filter(fort),
+    ...avantAlerte.filter((c) => !poids[c.gabarit]?.mesurees),
+  ].map(({ gabarit, mesure }) => ({ gabarit, mesure }));
+  const connus = new Set(avant?.faviconConnus ?? avant?.favicon?.ecarts ?? []);
+  // `urls` vide : accueil illisible, le favicon n'a pas été contrôlé.
+  const faviconConnus = favicon.urls.length ? favicon.ecarts : [...connus, ...favicon.ecarts];
   writeFileSync(
     sortie,
     JSON.stringify(
-      { sha, shaPrecedent: avant?.sha ?? null, gabarits, ecarts, favicon, poids, constats },
+      {
+        sha,
+        shaPrecedent: avant?.sha ?? null,
+        gabarits,
+        ecarts,
+        favicon,
+        poids,
+        constats,
+        enAlerte,
+        faviconConnus: [...new Set(faviconConnus)],
+      },
       null,
       2,
     ),
@@ -436,7 +456,6 @@ export async function executer({
   if (favicon.changee) log("Favicon : adresse changée depuis le relevé précédent.");
   if (env.CONTROLE_MISE_EN_LIGNE_ENABLED === "true" && env.REVALIDATE_SECRET) {
     // Un défaut de favicon déjà au relevé précédent a déjà alerté : pas de rappel à chaque mise en ligne.
-    const connus = new Set(avant?.favicon?.ecarts ?? []);
     const defauts = favicon.ecarts.filter((d) => !connus.has(d));
     if (ecarts.length || defauts.length || lourds.length) {
       try {

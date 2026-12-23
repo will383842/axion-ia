@@ -95,14 +95,20 @@ describe("seuils", () => {
 });
 
 describe("de bout en bout", () => {
-  const jouer = async (dir: string, precedent: string, sortie: string) => {
+  const jouer = async (
+    dir: string,
+    precedent: string,
+    sortie: string,
+    { audit = 200, accueil = 404 } = {},
+  ) => {
     const urls = path.join(dir, "pages.txt");
     writeFileSync(urls, `${S}/fr/audit\n`);
     const f = vi.fn<typeof fetch>(async (u, init) => {
       if (init?.method === "POST") return new Response("{}");
-      return new URL(String(u)).pathname === "/fr/audit"
-        ? page(250_000, 260_000)
-        : new Response("", { status: 404 });
+      const chemin = new URL(String(u)).pathname;
+      if (chemin === "/fr") return new Response("", { status: accueil });
+      if (chemin !== "/fr/audit") return new Response("", { status: 404 });
+      return audit === 200 ? page(250_000, 260_000) : new Response("x", { status: audit });
     });
     const journal: string[] = [];
     await executer({
@@ -142,5 +148,21 @@ describe("de bout en bout", () => {
     });
     expect(JSON.parse(readFileSync(path.join(dir, "un.json"), "utf8")).constats).toHaveLength(1);
     expect(alertePoids((await jouer(dir, "un.json", "deux.json")).posts)).toBe(false);
+  });
+
+  it("une page devenue illisible puis relue n'alerte pas une seconde fois", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "poids-"));
+    await jouer(dir, "absent.json", "un.json");
+    await jouer(dir, "un.json", "deux.json", { audit: 500 });
+    expect(alertePoids((await jouer(dir, "deux.json", "trois.json")).posts)).toBe(false);
+  });
+
+  it("un accueil illisible une fois ne fait pas réalerter les défauts de favicon connus", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "poids-"));
+    const lisible = { accueil: 200 };
+    await jouer(dir, "absent.json", "un.json", lisible);
+    await jouer(dir, "un.json", "deux.json", { accueil: 500 });
+    const { posts } = await jouer(dir, "deux.json", "trois.json", lisible);
+    expect(posts.some((p) => p.url.endsWith("deploy-notify"))).toBe(false);
   });
 });
