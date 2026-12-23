@@ -64,6 +64,14 @@ export function scriptEtape(job: string, id: string): string {
   return lignes.join("\n");
 }
 
+/** Fonctions que l'étape des outils de claude-credit-api.yml écrit dans `$RUNNER_TEMP/diagnostic.sh`. */
+export function fonctionsDiagnostic(yaml: string): string {
+  const i = yaml.indexOf("diagnostic.sh\" <<'EOF'\n");
+  const fin = yaml.indexOf("\n          EOF\n", i);
+  if (i < 0 || fin < 0) throw new Error("diagnostic.sh absent");
+  return yaml.slice(yaml.indexOf("\n", i) + 1, fin).replace(/^ {10}/gm, "");
+}
+
 /**
  * Le chemin « un seul job » (drapeau éteint), tel qu'il était avant P-autonomie-14 : ancres retirées, jobs « un par
  * compte » ôtés. Ces derniers ont leur propre garde : `un-job-par-compte.spec.ts`.

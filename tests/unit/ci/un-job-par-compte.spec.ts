@@ -21,7 +21,7 @@ import path from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { jobDeplie, lireBrut, scriptEtape, texteJob } from "./_lire-workflow";
+import { fonctionsDiagnostic, jobDeplie, lireBrut, scriptEtape, texteJob } from "./_lire-workflow";
 
 const SEO = lireBrut("seo-equipe-api.yml");
 const CREDIT = lireBrut("claude-credit-api.yml");
@@ -319,6 +319,17 @@ describe("arrêts", () => {
 
 // ─────────────────────────── Scripts joués pour de vrai ───────────────────────────
 
+const PLAFONDS = [
+  "API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01.",
+  "This organization has hit its monthly spend limit.",
+  "Spending limit reached",
+  "Credit balance is too low: usage limit reached",
+];
+const PANNES = [
+  "API Error: 529 Overloaded",
+  "API Error: 429 This request would exceed your organization's rate limit",
+];
+
 const JETON = "jeton-de-test-suffisamment-long";
 const ETAT_SH = path.join(process.cwd(), "scripts/seo-equipe/etat-passage.sh");
 const dansUneHeure = () => String(Math.floor(Date.now() / 1000) + 3600);
@@ -439,6 +450,7 @@ function banc(fichiers: Record<string, string> = {}) {
     `#!/usr/bin/env bash\ncat >/dev/null\nprintf '%s\\n' "$*" >> "${journal}"\n`,
   );
   chmodSync(path.join(bin, "curl"), 0o755);
+  writeFileSync(path.join(temp, "diagnostic.sh"), `${fonctionsDiagnostic(CREDIT)}\n`);
   for (const [f, t] of Object.entries(fichiers)) writeFileSync(path.join(temp, f), t);
   return {
     temp,
@@ -660,9 +672,31 @@ describe("claude-credit-api.yml : suite et verdict", () => {
       debut: "1760000000",
       tentative: "1",
     });
+    // Plafond de dépense, saturation ou panne en route : jamais un autre compte, il peut être payé.
+    for (const t of [...PLAFONDS, ...PANNES])
+      expect(suite(err(t)), t).toMatchObject({ suite: "false", lance: "true" });
     expect(suite(err("autre erreur"))).toMatchObject({ suite: "false", lance: "true" });
     expect(suite([{ type: "result", is_error: false }])).toMatchObject({ suite: "false" });
     expect(suite([], "")).toMatchObject({ suite: "true", lance: "false" });
+  });
+
+  it("plafond en route : message distinct ; le marqueur de suite ne sert que sur crédit épuisé", () => {
+    const err = (t: string) => [{ type: "result", is_error: true, result: t }];
+    expect(jouerSuite(err(PLAFONDS[0]!)).sortie).toContain("Plafond de dépense atteint");
+    const marqueur = (t: string) => {
+      const b = banc({ "robot-debut.txt": "1760000000\n", "f.json": JSON.stringify(err(t)) });
+      b.lancer(scriptEtape(job, "suite"), {
+        COMPTE_JOB: "B",
+        GITHUB_RUN_ATTEMPT: "1",
+        VALIDES: "B",
+        ETAT: "ok",
+        FICHIER: path.join(b.temp, "f.json"),
+      });
+      return existsSync(path.join(b.temp, "suite-compte.txt"));
+    };
+    expect(marqueur("Credit balance is too low")).toBe(true);
+    expect(marqueur(PLAFONDS[0]!)).toBe(false);
+    expect(marqueur("autre erreur")).toBe(false);
   });
 
   it("compte ni utilisable ni vide : échec sans sortie, donc aucun autre compte", () => {
@@ -845,7 +879,6 @@ printf '%s' "\${r#*:}" > "$corps"
   });
 
   it.each([
-    ["clé refusée (401)", ["401"]],
     ["crédit épuisé (400 « credit balance »)", [CREDIT_VIDE]],
     ["clé absente", undefined],
   ])("A vide, %s : B est retenu, sans attendre", (_n, a) => {
@@ -856,10 +889,88 @@ printf '%s' "\${r#*:}" > "$corps"
     expect(r.sortie).not.toContain("credit balance is too low");
   });
 
+  it("401 : un second essai avant de dire la clé vide, le suivant peut être payé", () => {
+    const passager = choisir(ANCIEN, { A: ["401", "200"], B: ["200"] }, "A B");
+    expect(passager.outputs).toMatchObject({ compte: "A", valides: "A B" });
+    const refusee = choisir(ANCIEN, { A: ["401"], B: ["200"] }, "A B");
+    expect(refusee.testes).toBe("AAB");
+    expect(refusee.outputs).toMatchObject({ compte: "B", valides: "B", etat: "ok" });
+    const ensuite = choisir(ANCIEN, { A: ["200"], B: ["401", "200"], C: ["200"] });
+    expect(ensuite.outputs).toMatchObject({ compte: "A", valides: "A B C" });
+    const puisOccupe = choisir(ANCIEN, { A: ["401", "529"], B: ["200"] }, "A B");
+    expect(puisOccupe.code).toBe(1);
+    expect(puisOccupe.testes).toBe("AAA");
+  });
+
+  it.each(["400", "403", "429"])(
+    "plafond de dépense au départ (%s) : arrêt net, message distinct",
+    (code) => {
+      for (const texte of PLAFONDS) {
+        const r = choisir(ANCIEN, { A: [`${code}:${texte}`], B: ["200"] }, "A B");
+        expect(r.code).toBe(1);
+        expect(r.testes).toBe("A");
+        expect(r.outputs).toEqual({ etat: "plafond" });
+        expect(r.sortie).toContain("lafond de dépense atteint");
+        expect(r.sortie).not.toContain(texte);
+      }
+      const apres = choisir(ANCIEN, { A: ["200"], B: [`${code}:${PLAFONDS[0]}`], C: ["200"] });
+      expect(apres.outputs).toMatchObject({ compte: "A", valides: "A", etat: "ok" });
+    },
+  );
+
+  describe("bascule en cours de route (ancien job), jouée", () => {
+    const basculer = (resultat: string | null, env: Record<string, string> = {}, erreur = true) => {
+      const b = banc({
+        "f.json": JSON.stringify([{ type: "result", is_error: erreur, result: resultat }]),
+      });
+      return b.lancer(scriptEtape(ANCIEN, "bascule"), {
+        FICHIER: resultat === null ? "" : path.join(b.temp, "f.json"),
+        COMPTE: "A",
+        AUTORISES: "A B C",
+        VALIDES: "A B C",
+        CLE_A_PRESENTE: "true",
+        CLE_B_PRESENTE: "true",
+        CLE_C_PRESENTE: "true",
+        ...env,
+      });
+    };
+    const EPUISE = "Credit balance is too low";
+
+    it("crédit épuisé : le compte suivant qui a répondu 200, et lui seul", () => {
+      expect(basculer(EPUISE).outputs).toEqual({ suivant: "B" });
+      expect(basculer(EPUISE, { VALIDES: "A C" }).outputs).toEqual({ suivant: "C" });
+      expect(basculer(EPUISE, { VALIDES: "", CLE_B_PRESENTE: "false" }).outputs).toEqual({
+        suivant: "C",
+      });
+    });
+
+    it("aucun suivant utilisable : le message ne dit pas que les clés manquent", () => {
+      const r = basculer(EPUISE, { VALIDES: "A" });
+      expect(r.outputs).toEqual({ suivant: "" });
+      expect(r.sortie).toContain("::error::");
+      expect(r.sortie).not.toMatch(/aucune autre clé/);
+    });
+
+    it.each(PLAFONDS)("plafond (« %s ») : arrêt, message distinct", (t) => {
+      const r = basculer(t);
+      expect(r.outputs).toEqual({ suivant: "" });
+      expect(r.sortie).toContain("Plafond de dépense atteint");
+    });
+
+    it.each(PANNES)("« %s » en cours de route : pas de bascule", (t) => {
+      expect(basculer(t).outputs).toEqual({ suivant: "" });
+    });
+
+    it("travail réussi qui PARLE de crédit, ou aucun résultat : pas de bascule", () => {
+      expect(basculer(EPUISE, {}, false).outputs).toEqual({ suivant: "" });
+      expect(basculer(null).outputs).toEqual({ suivant: "" });
+    });
+  });
+
   it("A vide, B occupé : C n'est pas pris à la place de B", () => {
     const r = choisir(ANCIEN, { A: ["401"], B: ["529"], C: ["200"] });
     expect(r.code).toBe(1);
-    expect(r.testes).toBe("ABBB");
+    expect(r.testes).toBe("AABBB");
   });
 
   it("A disponible, B occupé : la bascule en cours de route ne saute pas B pour C", () => {
