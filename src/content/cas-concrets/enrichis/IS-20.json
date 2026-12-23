@@ -1,7 +1,7 @@
 {
   "id": "IS-20",
   "requete_principale": "masquer une demande de devis",
-  "titre_question": "Masquer une demande de devis avec l'IA ?",
+  "titre_question": "Masquer une demande de devis avant de l'envoyer à l'IA ?",
   "meta_description": "Masquer une demande de devis avant de l'envoyer à l'IA : nom, adresse et compte remplacés, puis relecture. Exemple fictif et limites.",
   "reponse_directe": "Masquer une demande de devis avant de la confier à l'IA consiste à y remplacer le nom, l'adresse et les coordonnées bancaires, puis à relire. Axion-IA.com règle ce masquage avec les TPE et les PME ; vous choisissez les outils autorisés et la liste masquée.",
   "definition": "Masquer une demande de devis, c'est remplacer les éléments qui désignent le client par des repères neutres avant de transmettre le texte à un outil d'IA.",
@@ -33,7 +33,7 @@
         ["Nom", "Julie Caron", "[Client]"],
         ["Adresse", "12 rue des Lilas", "[Adresse]"],
         ["Compte bancaire", "FR00 0000 0000", "[Compte]"],
-        ["Repère dans le texte", "école Jean-Moulin", "Oublié, à retirer"]
+        ["Lieu cité dans le texte", "école Jean-Moulin", "Oublié, à retirer"]
       ]
     },
     "lecture": "Trois éléments sont remplacés, mais le nom de l'école est resté. La personne qui relit le retire à la main avant que le texte parte vers l'outil."
@@ -58,7 +58,7 @@
       "reponse": "Le vrai nom se remet après le travail de l'outil, à partir d'une correspondance gardée dans l'entreprise. Le projet revient avec les repères, que vous remplacez à la main ou par un réglage. Relisez la réponse entière avant de l'envoyer, pour ne laisser aucun repère entre crochets."
     },
     {
-      "question": "Que mettre dans la règle d'une page ?",
+      "question": "Que mettre dans une règle qui tient sur une page ?",
       "reponse": "La règle d'une page dit quels outils sont autorisés, ce qui se masque, ce qui ne sort pas et qui relit. C'est un choix de votre entreprise, à écrire avec des exemples tirés de vos messages ordinaires. Elle tient sur une feuille pour être lue avant de coller un texte."
     },
     {
@@ -77,13 +77,13 @@
     "article": null
   },
   "image": {
-    "alt": "Masquage fictif d'une demande de devis ; le repère oublié dans le texte est en couleur.",
+    "alt": "Masquage fictif d'une demande de devis ; le lieu oublié dans le texte est en couleur.",
     "legende": "Données fictives : un détail reste à retirer à la relecture.",
     "lignes": [
       ["Nom", "Masqué"],
       ["Adresse", "Masquée"],
       ["Compte", "Masqué"],
-      ["Repère libre", "Oublié"]
+      ["Lieu cité", "Oublié"]
     ],
     "decisive": 3
   },

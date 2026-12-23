@@ -77,14 +77,14 @@
     "article": null
   },
   "image": {
-    "alt": "Trois entreprises fictives et la raison de leur choix ; le nouveau bâtiment est en couleur.",
+    "alt": "Trois entreprises fictives et la raison de leur choix ; le recrutement du Cabinet Orme est en couleur.",
     "legende": "Données fictives : chaque entreprise a sa raison d'être contactée.",
     "lignes": [
       ["Brume", "Second atelier"],
       ["Saules", "Nouveau bâtiment"],
       ["Orme", "Recrutement"]
     ],
-    "decisive": 1
+    "decisive": 2
   },
   "relecteur": null,
   "publie_le": null,

@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Quels articles placer dans la petite liste ?",
-      "reponse": "La petite liste réunit les articles dont une erreur gêne le plus : les plus demandés, les plus chers et ceux dont l'écran se trompe souvent. Ajoutez un article signalé par un vendeur. Gardez la liste assez courte pour qu'elle soit faite dans la journée."
+      "reponse": "La petite liste réunit les articles dont une erreur gêne le plus : les plus demandés, les plus chers et ceux dont la quantité affichée est souvent fausse. Ajoutez un article signalé par un vendeur. Gardez la liste assez courte pour qu'elle soit faite dans la journée."
     },
     {
       "question": "Quand faire le comptage en rayon ?",

@@ -25,15 +25,15 @@
     ],
     "traitement": [
       "Chaque part = somme reçue ÷ 100 × montant par tranche.",
-      "Reste = somme reçue moins les trois parts."
+      "Réserve = total des trois parts ; reste = somme reçue moins la réserve."
     ],
     "sortie": {
       "titre": "Exemple fictif : réserve proposée sur trois règlements de décembre",
-      "colonnes": ["Somme reçue", "TVA", "Cotisations", "Impôt", "Reste"],
+      "colonnes": ["Somme reçue", "TVA", "Cotisations", "Impôt", "Réserve"],
       "lignes": [
-        ["1 200 €", "192 €", "240 €", "72 €", "696 €"],
-        ["2 400 €", "384 €", "480 €", "144 €", "1 392 €"],
-        ["900 €", "144 €", "180 €", "54 €", "522 €"]
+        ["1 200 €", "192 €", "240 €", "72 €", "504 €"],
+        ["2 400 €", "384 €", "480 €", "144 €", "1 008 €"],
+        ["900 €", "144 €", "180 €", "54 €", "378 €"]
       ]
     },
     "lecture": "Vendredi, le message propose de virer 1 890 € sur le compte de réserve. Il reste 2 610 € sur les sommes reçues : vous vérifiez, puis faites vous-même le virement."
@@ -79,9 +79,9 @@
     "alt": "Découpage fictif de trois sommes reçues, avec leur réserve ; la plus grosse est mise en couleur.",
     "legende": "Données fictives : une réserve proposée pour chaque somme reçue.",
     "lignes": [
-      ["1 200 €", "504 € réservés"],
-      ["2 400 €", "1 008 € réservés"],
-      ["900 €", "378 € réservés"]
+      ["1 200 €", "504 € à réserver"],
+      ["2 400 €", "1 008 € à réserver"],
+      ["900 €", "378 € à réserver"]
     ],
     "decisive": 1
   },

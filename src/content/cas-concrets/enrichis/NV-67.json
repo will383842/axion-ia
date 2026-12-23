@@ -36,7 +36,7 @@
         ["Textile", "90", "12 €", "1 080 €", "À valider"]
       ]
     },
-    "lecture": "Les trois montants totalisent 6 240 €, chacun avec son effectif et le même tarif. Rien n'est appelé avant que chaque fédération ait validé son propre chiffre."
+    "lecture": "Les trois montants totalisent 6 240 €, au même tarif ; le plus élevé est celui de Bois, avec 250 entreprises. Rien n'est appelé avant que chaque fédération ait validé son chiffre."
   },
   "prerequis": [
     "Une définition commune de l'adhérent arrêtée par le bureau.",

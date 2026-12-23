@@ -46,7 +46,7 @@
   ],
   "limites": [
     "Des invendus notés dans un magasin et pas dans l'autre rendent la comparaison fausse.",
-    "Un stock acheté fin de mois gonfle les matières sans avoir encore été utilisé.",
+    "Un stock acheté en fin de mois gonfle les matières sans avoir encore été utilisé.",
     "Les invendus peuvent expliquer une partie des matières : n'additionnez pas les deux écarts."
   ],
   "questions_longues": [

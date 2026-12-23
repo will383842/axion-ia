@@ -97,7 +97,7 @@
     "resume_court": "Chaque lot est saisi à la réception avec sa date, puis classé de la date la plus proche à la plus lointaine, avec une alerte réglée par vous.",
     "ce_que_ca_change": "Vous voyez quels lots passer en premier et de quoi vous disposez déjà avant de commander. Des produits oubliés au fond de la réserve ont moins de chances d'être jetés.",
     "ligne_des_comptes": "Achats de marchandises",
-    "situation_depart": "Le traiteur range les nouvelles livraisons devant les anciennes. Au fond, des bocaux attendent depuis des semaines, et une commande du même coulis vient d'être passée sans que personne ait regardé l'étagère.",
+    "situation_depart": "Le traiteur range les nouvelles livraisons devant les anciennes. Au fond, des bocaux de coulis attendent depuis des semaines, et une commande du même produit vient d'être passée sans que personne ait regardé l'étagère.",
     "moyen": "À la réception, la date et l'emplacement sont saisis. Les lots sont classés, et ceux qui entrent dans l'avance choisie s'affichent en tête avec leurs jours restants.",
     "etapes": [
       "Vous saisissez chaque arrivage et sa date",

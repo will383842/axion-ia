@@ -20,8 +20,8 @@
     "entree": [
       "Semaine du 7 septembre.",
       "Menuiserie Lafon : bois, 640 kg, vers le centre de tri Est, pesée reçue, facturé 640 kg.",
-      "Magasin Bruno : carton, 210 kg, vers l'usine papier, pesée reçue, facturé 250 kg.",
-      "Entrepôt Sol : carton, vers l'usine papier, pesée non reçue, facture en attente."
+      "Magasin Bruno : carton, 210 kg, vers l'usine à papier, pesée reçue, facturé 250 kg.",
+      "Entrepôt Sol : carton, vers l'usine à papier, pesée non reçue, facture en attente."
     ],
     "traitement": [
       "Poids pesé égal au poids facturé : « Concorde ».",
@@ -33,8 +33,8 @@
       "colonnes": ["Client", "Matière et destination", "Pesé", "Facturé", "État"],
       "lignes": [
         ["Menuiserie Lafon", "Bois, centre de tri Est", "640 kg", "640 kg", "Concorde"],
-        ["Magasin Bruno", "Carton, usine papier", "210 kg", "250 kg", "Écart à vérifier"],
-        ["Entrepôt Sol", "Carton, usine papier", "Non reçu", "En attente", "Pièce à réclamer"]
+        ["Magasin Bruno", "Carton, usine à papier", "210 kg", "250 kg", "Écart à vérifier"],
+        ["Entrepôt Sol", "Carton, usine à papier", "Non reçu", "En attente", "Pièce à réclamer"]
       ]
     },
     "lecture": "Chez Lafon, pesée et facture concordent. Chez Bruno, 40 kg séparent les deux poids ; chez Sol, la pesée manque. Le responsable vérifie avant tout envoi."

@@ -78,13 +78,12 @@
     "article": null
   },
   "image": {
-    "alt": "Suivi fictif en quatre lignes ; le carnet signé, limité à deux semaines, est mis en couleur.",
+    "alt": "Trois lignes du suivi fictif ; le carnet signé, limité à deux semaines, est mis en couleur.",
     "legende": "Données fictives : un carnet sous le seuil déclenche les relances.",
     "lignes": [
       ["Carnet", "2 semaines"],
-      ["Devis", "Relire"],
-      ["Pose", "Relire"],
-      ["Silencieux", "Relire"]
+      ["Devis", "À relire"],
+      ["Pose", "À relire"]
     ],
     "decisive": 0
   },

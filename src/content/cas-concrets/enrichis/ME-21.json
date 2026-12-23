@@ -20,7 +20,7 @@
     "entree": [
       "Lundi 9 novembre : session Tableur des 5 et 6 octobre.",
       "Liste de l'organisme : présences, avis à chaud, avis à froid, attestations.",
-      "Reçus : présences du 6 octobre, avis à chaud du 6 octobre, attestations du 9 octobre."
+      "Reçus : présences des 5 et 6 octobre, avis à chaud du 6 octobre, attestations du 9 octobre."
     ],
     "traitement": [
       "Chaque document garde la date à laquelle il a été établi.",
@@ -30,7 +30,7 @@
       "titre": "Exemple fictif : dossier de la session Tableur d'octobre",
       "colonnes": ["Document", "Date", "État"],
       "lignes": [
-        ["Présences", "6 octobre", "Classées"],
+        ["Présences", "5 et 6 octobre", "Classées"],
         ["Avis à chaud", "6 octobre", "Classés"],
         ["Avis à froid", "Aucune", "Manquants"],
         ["Attestations", "9 octobre", "Classées"]

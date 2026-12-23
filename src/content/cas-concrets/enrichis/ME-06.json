@@ -95,7 +95,7 @@
     "ligne_des_comptes": "Charges de personnel et chiffre d'affaires",
     "ce_que_ca_change": "Le client dispose d'une heure estimée au lieu d'attendre toute la matinée. Le secrétariat peut donner la même heure à qui appelle.",
     "situation_depart": "Une cliente a pris rendez-vous pour sa chaudière et attend toute la matinée sans savoir quand le technicien passera. Elle appelle deux fois le bureau, et le secrétariat décroche entre deux autres appels, sans pouvoir lui donner une heure fiable.",
-    "moyen": "Les rendez-vous demandés sont saisis avec leur trajet prévu. Le client reçoit une confirmation. Quand le technicien signale son départ, l'heure d'arrivée estimée est calculée et le message correspondant lui est aussitôt envoyé.",
+    "moyen": "Les rendez-vous demandés sont saisis avec leur trajet prévu. Le client reçoit une confirmation. Quand le technicien signale son départ, l'heure d'arrivée estimée est calculée et le message est aussitôt envoyé au client.",
     "etapes": [
       "La personne qui planifie saisit les rendez-vous",
       "Les messages sont réglés avec vous",

@@ -29,7 +29,7 @@
       "Plusieurs pannes proches sur un même modèle sont signalées à la conception."
     ],
     "sortie": {
-      "titre": "Exemple fictif : dossiers de réparation ouverts le 14 juin",
+      "titre": "Exemple fictif : dossiers de réparation en cours au 14 juin",
       "colonnes": ["Client", "Produit", "Pièce", "Prochaine étape"],
       "lignes": [
         ["Noé", "Four F3", "Joint commandé", "Attendre le joint"],

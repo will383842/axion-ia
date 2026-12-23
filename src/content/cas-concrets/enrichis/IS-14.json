@@ -36,7 +36,7 @@
         ["Faire couper le forfait mobile", "Karim", "À faire"]
       ]
     },
-    "lecture": "Le téléphone est verrouillé et le planning retrouvé. L'effacement se fera à la prochaine connexion de l'appareil. Le forfait se coupe ensuite : sans réseau mobile, la demande ne passerait plus que par le Wi-Fi."
+    "lecture": "Le téléphone est verrouillé et le planning retrouvé. L'effacement attend la prochaine connexion de l'appareil. Le responsable décide quand couper le forfait : sans réseau mobile, la demande ne passerait plus que par le Wi-Fi."
   },
   "prerequis": [
     "La liste des appareils fournis, avec la personne qui les utilise.",

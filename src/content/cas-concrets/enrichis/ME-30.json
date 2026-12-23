@@ -43,7 +43,7 @@
     "Un trésorier disponible pour relire les messages avant envoi."
   ],
   "limites": [
-    "Un paiement en espèces non saisi fait partir un rappel à une personne qui a réglé.",
+    "Un paiement en espèces non saisi fait préparer un rappel pour une personne qui a déjà réglé.",
     "Le bilan ne reprend que les actions notées : un atelier oublié n'y figurera pas.",
     "Le bilan additionne des dépenses : une personne doit encore y raconter ce que l'action a apporté."
   ],

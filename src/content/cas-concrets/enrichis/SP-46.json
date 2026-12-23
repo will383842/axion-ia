@@ -20,7 +20,7 @@
     "entree": [
       "14 septembre, 7 h.",
       "Créneau à reprendre : M. Girard, 9 h à 11 h, absence signalée.",
-      "Disponibles indiquées : Inès 8 h à 12 h, Sarah 9 h à 13 h.",
+      "Disponibilités indiquées : Inès 8 h à 12 h, Sarah 9 h à 13 h.",
       "Lucie a indiqué 14 h à 17 h."
     ],
     "traitement": [
@@ -76,14 +76,14 @@
     "article": null
   },
   "image": {
-    "alt": "Disponibilités fictives de trois personnes ; Lucie, hors créneau, est mise en couleur.",
-    "legende": "Données fictives : pour 9 h à 11 h, seule Lucie n'est pas disponible.",
+    "alt": "Créneau fictif de 9 h à 11 h à reprendre, mis en couleur ; Inès et Sarah sont disponibles.",
+    "legende": "Données fictives : deux personnes peuvent reprendre le créneau.",
     "lignes": [
+      ["À reprendre", "9-11 h"],
       ["Inès", "8-12 h"],
-      ["Lucie", "14-17 h"],
       ["Sarah", "9-13 h"]
     ],
-    "decisive": 1
+    "decisive": 0
   },
   "relecteur": null,
   "publie_le": null,

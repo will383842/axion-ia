@@ -58,13 +58,8 @@ const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
 const dates = { publication: "2027-01-12", modification: "2027-01-12" };
 const LOT_A = ["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"];
-/**
- * Livrés mais HORS VAGUE : la page affiche « abonnement » (secteur du catalogue « vente en ligne (abonnements) »).
- * À vider quand le libellé est corrigé à la source.
- */
-const HORS_VAGUE: ReadonlyArray<string> = ["CV-33", "CV-35"];
-/** Tout ce qui est livré : les cas des treize vagues (le lot A y est) et les cas hors vague. */
-const LIVRES = [...VAGUES.flatMap((v) => [...v.cas]), ...HORS_VAGUE].sort();
+/** Tout ce qui est livré : les cas des treize vagues (le lot A y est). */
+const LIVRES = VAGUES.flatMap((v) => [...v.cas]).sort();
 const DOSSIER = path.join(RACINE, "src/content/cas-concrets/enrichis");
 const lireFichier = (id: string) =>
   JSON.parse(readFileSync(path.join(DOSSIER, `${id}.json`), "utf8")) as CasEnrichi;
@@ -179,14 +174,14 @@ describe("contenus enrichis branchés (toutes les vagues)", () => {
           const octets = readFileSync(path.join(RACINE, "public", image));
           expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([1200, 630]);
           expect(octets.length).toBeLessThan(300_000);
-          expect(tournuresInterdites(texte)).toEqual(HORS_VAGUE.includes(id) ? ["abonnement"] : []);
+          expect(tournuresInterdites(texte)).toEqual([]);
           expect(tournuresInterditesEnrichi(enrichi)).toEqual([]);
         } catch (erreur) {
           defauts.push(`${id} : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
         }
       }
     }
-    expect(parcourus).toBe(514);
+    expect(parcourus).toBe(517);
     expect(defauts).toEqual([]);
   }, 60_000);
 });

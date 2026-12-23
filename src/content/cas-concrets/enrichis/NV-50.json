@@ -80,9 +80,9 @@
     "alt": "Trois titres fictifs ; le titre B, dont l'avoir manque de 6 €, est mis en couleur.",
     "legende": "Données fictives : un avoir ne couvre pas tous les retours.",
     "lignes": [
-      ["Titre A", "0 €"],
-      ["Titre B", "6 € HT"],
-      ["Titre C", "0 €"]
+      ["A", "Aucun écart"],
+      ["B", "Écart 6 € HT"],
+      ["C", "Aucun écart"]
     ],
     "decisive": 1
   },

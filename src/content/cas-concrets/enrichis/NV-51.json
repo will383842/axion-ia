@@ -78,7 +78,7 @@
   },
   "image": {
     "alt": "Trois colis fictifs ; le mijoté, avec quatre restants, est mis en couleur.",
-    "legende": "Données fictives : le colis mijoté reste à vendre.",
+    "legende": "Données fictives : quatre colis mijotés restent à vendre.",
     "lignes": [
       ["Famille", "Reste 3"],
       ["Grillade", "Reste 0"],

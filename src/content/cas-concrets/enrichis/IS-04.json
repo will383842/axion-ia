@@ -60,7 +60,7 @@
     },
     {
       "question": "Pourquoi les liens ouverts à tous posent-ils problème ?",
-      "reponse": "Un lien ouvert à tous permet à quiconque le reçoit d'ouvrir le document, même hors de l'entreprise. Il a pu être transféré sans que vous le sachiez. La revue les isole pour que vous décidiez : supprimer le lien, ou le remplacer par un accès nommé avec une date de fin."
+      "reponse": "Un lien ouvert à tous permet à quiconque le reçoit d'ouvrir le document, même hors de l'entreprise. Il a pu être transféré sans que vous le sachiez. La revue isole ces liens pour que vous décidiez : supprimer le lien, ou le remplacer par un accès nommé avec une date de fin."
     },
     {
       "question": "L'informaticien doit-il garder tous les droits ?",
@@ -79,7 +79,7 @@
   },
   "image": {
     "alt": "Trois lignes de la revue fictive des dossiers partagés ; les salaires sont en couleur.",
-    "legende": "Données fictives : deux accès attendent ici la décision de la direction.",
+    "legende": "Données fictives : des accès attendent la décision de la direction.",
     "lignes": [
       ["Salaires", "À valider"],
       ["Tarifs", "Inchangés"],

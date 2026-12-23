@@ -76,8 +76,8 @@
     "alt": "Liste interne fictive ; la ligne des contacts de salons, à revoir, est mise en couleur.",
     "legende": "Données fictives : une ligne sans responsable est à revoir.",
     "lignes": [
-      ["Clients", "Liste prête"],
-      ["Fournisseurs", "Liste prête"],
+      ["Clients", "Prête"],
+      ["Fournisseurs", "Prête"],
       ["Salons", "À revoir"]
     ],
     "decisive": 2

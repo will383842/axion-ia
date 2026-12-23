@@ -48,7 +48,7 @@
   "limites": [
     "Un ticket froissé ou effacé peut être mal lu : vérifiez le montant sur l'original.",
     "Un achat payé sans photo n'apparaît nulle part avant le relevé de carte.",
-    "La liste rassemble les achats ; le montant présenté au client reste à décider par vous."
+    "La liste rassemble les achats ; c'est vous qui décidez du montant présenté au client."
   ],
   "questions_longues": [
     {

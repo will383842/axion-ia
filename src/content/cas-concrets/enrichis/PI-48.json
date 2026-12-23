@@ -100,13 +100,13 @@
   "modifie_le": null,
   "textes_reecrits": {
     "titre": "La casse et les pannes notées, avec les causes qui reviennent",
-    "resume_court": "Chaque incident matériel ou de service est noté, confié à un suivi, et les causes répétées apparaissent avec les mesures ouvertes.",
+    "resume_court": "Chaque incident matériel ou de service est noté, confié à un responsable du suivi, et les causes répétées apparaissent avec les mesures ouvertes.",
     "ce_que_ca_change": "Vous voyez quelles causes reviennent et quelles mesures restent ouvertes. L'équipe peut traiter l'origine d'une casse au lieu de réparer à chaque fois sans trace écrite.",
     "ligne_des_comptes": "Charges d'exploitation",
     "situation_depart": "Un colis arrive abîmé, la scie s'arrête, une commande part incomplète. On en parle à la pause, puis on oublie. Deux semaines plus tard, un autre colis du même type arrive cassé.",
-    "moyen": "Chaque incident est dicté ou saisi en quelques mots. Une cause est proposée, un suivi désigné, puis les lignes de même cause sont regroupées dans un tableau.",
+    "moyen": "Chaque incident est dicté ou saisi en quelques mots. Une cause est proposée, un responsable du suivi désigné, puis les lignes de même cause sont regroupées dans un tableau.",
     "etapes": [
-      "Vous choisissez les causes et les suivis",
+      "Vous choisissez les causes et les responsables du suivi",
       "Le registre et le formulaire sont préparés ensemble",
       "L'équipe note chaque incident matériel constaté",
       "Le responsable du suivi choisit la mesure"

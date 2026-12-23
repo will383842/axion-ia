@@ -97,7 +97,7 @@
     "resume_court": "Chaque envoi a un état, une date et un responsable, et un rejet se reprend depuis le tableau commun.",
     "ligne_des_comptes": "Charges de personnel",
     "ce_que_ca_change": "Les rejets sont visibles de l'équipe et non d'une seule boîte. Chacun sait quel dossier reprendre et lequel attend le notaire.",
-    "situation_depart": "Un client appelle l'étude au sujet d'un dossier signé. Un envoi avait été rejeté pour une date erronée, et le message dormait dans la boîte d'une collègue absente. Personne d'autre dans toute l'étude ne l'avait vu passer ni repris.",
+    "situation_depart": "Un client appelle l'étude au sujet d'un dossier signé. Un envoi avait été rejeté pour une date erronée, et le message dormait dans la boîte d'une collègue absente. Personne d'autre dans l'étude ne l'avait vu ni n'avait repris l'envoi.",
     "moyen": "Les retours arrivent dans une boîte commune. L'IA propose le dossier et l'état, le clerc vérifie puis met à jour le tableau. Les rejets remontent en tête, avec le nom de la personne présente chargée de les reprendre sans attendre.",
     "etapes": [
       "L'étude liste ses types d'envoi",

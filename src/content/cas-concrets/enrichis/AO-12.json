@@ -77,7 +77,7 @@
   },
   "image": {
     "alt": "Trois notes techniques fictives sur soixante ; le marché du collège est mis en couleur.",
-    "legende": "Données fictives : les notes techniques restent en retrait.",
+    "legende": "Données fictives : la note technique la plus basse est celle du collège.",
     "lignes": [
       ["Mairie", "35 sur 60"],
       ["Collège", "33 sur 60"],

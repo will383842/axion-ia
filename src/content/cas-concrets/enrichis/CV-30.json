@@ -79,7 +79,7 @@
   },
   "image": {
     "alt": "Quatre demandes d'avis fictives ; la première, avec son avis reçu, est mise en couleur.",
-    "legende": "Données fictives : la même demande part à chacun.",
+    "legende": "Données fictives : Garnier, premier client servi ; la même demande part à chacun.",
     "lignes": [
       ["Garnier", "Reçu"],
       ["Haddad", "Pas reçu"],

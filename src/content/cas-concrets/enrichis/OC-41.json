@@ -95,7 +95,7 @@
     "resume_court": "Dossiers ouverts, engagements, contacts et prochaines étapes sont réunis depuis les documents partagés, puis relus avant le départ.",
     "ce_que_ca_change": "Le remplaçant sait quel dossier ouvrir et à quelle date : le client a un interlocuteur informé pendant les congés.",
     "ligne_des_comptes": "Chiffre d'affaires",
-    "situation_depart": "Une collaboratrice part vendredi en congés. Ses dossiers en cours sont dispersés dans plusieurs fichiers partagés. La semaine suivante, ses collègues les fouillent pendant qu'un client attend une réponse promise, sans savoir à quelle date ni sur quoi.",
+    "situation_depart": "Une collaboratrice part vendredi en congés. Ses dossiers en cours sont dispersés dans plusieurs fichiers partagés. La semaine suivante, ses collègues les fouillent : un client attend une réponse promise, et personne ne sait pour quelle date ni sur quel sujet.",
     "moyen": "Les documents de travail partagés que vous désignez sont lus. Pour chaque dossier ouvert, l'engagement, le contact et la prochaine étape sont réunis, et les trous sont signalés à la personne avant son départ en congés.",
     "etapes": [
       "La personne désigne les dossiers partagés",

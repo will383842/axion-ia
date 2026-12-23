@@ -90,7 +90,7 @@
   "modifie_le": null,
   "textes_reecrits": {
     "titre": "Les clients avertis quand la tournée prend du retard",
-    "resume_court": "Quand le chauffeur signale un retard, le client reçoit une heure estimée, ou un appel s'il est important.",
+    "resume_court": "Quand le chauffeur signale un retard, le client reçoit une heure estimée, ou un appel si ce retard est important.",
     "ce_que_ca_change": "Le client apprend le retard sans avoir à le demander, et le bureau sait quels appels passer en premier.",
     "ligne_des_comptes": "Chiffre d'affaires",
     "situation_depart": "Un camion est bloqué par un incident. Le client attend, appelle trois fois, et la secrétaire ne sait pas répondre. Le retard tourne à la dispute.",

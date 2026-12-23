@@ -36,7 +36,7 @@
         ["Entrepôts Rivoire", "3 000 €", "250 €", "Clôture", "Travaux à chiffrer"]
       ]
     },
-    "lecture": "Les trois contrats font 11 400 € HT par an, soit 950 € HT par mois. La haie d'Alba et la clôture de Rivoire donnent deux propositions de travaux à chiffrer pour l'hiver."
+    "lecture": "Les trois contrats font 11 400 € HT par an, soit 950 € HT par mois ; la mensualité la plus élevée est celle de l'Hôtel des Pins. La haie d'Alba et la clôture de Rivoire restent à chiffrer."
   },
   "prerequis": [
     "La liste des contrats d'entreprises avec leurs passages prévus.",

@@ -62,7 +62,7 @@
       "reponse": "Les pertes à la préparation se notent sur la fiche recette, ingrédient par ingrédient. Indiquez la quantité achetée pour obtenir la portion servie, plutôt que la quantité visible dans l'assiette. Pesez quelques préparations en cuisine pour partir de valeurs réalistes, puis ajustez-les quand la recette change."
     },
     {
-      "question": "Un traiteur peut-il l'utiliser pour ses menus sur devis ?",
+      "question": "Un traiteur peut-il utiliser ce calcul pour ses menus sur devis ?",
       "reponse": "Oui, un traiteur peut utiliser ce calcul pour ses menus sur devis, à condition d'avoir une fiche par préparation. Le coût des ingrédients est ensuite repris pour le nombre de convives. Il reste à ajouter la main-d'œuvre, le transport et le matériel, qui ne figurent pas dans ce calcul."
     },
     {

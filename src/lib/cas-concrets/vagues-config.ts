@@ -709,6 +709,11 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
       "Accidents, blessures, arrêts de travail, santé et personne mise en cause retirés.",
   },
   {
+    id: "PI-50",
+    date: "2026-12-22",
+    verification: "Rien à retirer : aucune personne n'est concernée.",
+  },
+  {
     id: "SA-16",
     date: "2026-12-22",
     verification:
@@ -821,12 +826,9 @@ export const DROIT_VERIFIE: ReadonlyArray<{ id: string; date: string; verificati
 
 /**
  * Les vagues : treize. La première (40 cas variés) est PUBLIÉE ; les vagues 2 à 13 sont seulement PROPOSÉES
- * (`publiee: false`), leur date est provisoire : elle sera posée le jour de leur allumage. La vague 1 compte 40 cas, les vagues 2 à 13 en comptent 472, dans
- * l'ordre de la proposition (`vagues-proposees.json`). Chaque cas inscrit a un contenu enrichi livré et publiable.
- * Hors vague : CV-33 et CV-35, proposés et livrés, mais dont la page affiche « abonnement » (libellé de secteur du
- * catalogue « vente en ligne (abonnements) »), mot interdit en public. Les inscrire après correction à la source.
- * Non livrés (leur fichier ferait rougir un garde qui parcourt `src/content`) : AO-11 (date d'expérience
- * interdite, ici dans une demande fictive), JC-21 et PI-50 (« le suivi continue », lu comme « suivi continu »).
+ * (`publiee: false`), leur date est provisoire : elle sera posée le jour de leur allumage. La vague 1 compte 40 cas,
+ * les vagues 2 à 13 en comptent 477, dans l'ordre de la proposition (`vagues-proposees.json`). Chaque cas inscrit a
+ * un contenu enrichi livré et publiable.
  * Choix de la vague 1 : aucun cas à remarque de droit, aucun mot interdit en public, pas deux cas voisins, tous les
  * gains, quatorze familles de secteurs, toutes les tailles, des associations et des collectivités.
  * Les vagues suivantes contiennent des cas à remarque de droit, inscrits dans `DROIT_VERIFIE` (tri par agents IA).
@@ -1032,6 +1034,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
       "MV-17",
       "CV-14",
       "OC-24",
+      "CV-33",
       "IS-16",
       "CV-19",
       "CV-12",
@@ -1078,6 +1081,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
       "SP-09",
       "AO-28",
       "AO-26",
+      "AO-11",
       "MC-42",
       "MC-17",
       "SA-33",
@@ -1096,6 +1100,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
       "JC-19",
       "JC-04",
       "AO-15",
+      "JC-21",
       "MV-05",
       "PI-43",
       "G-06",
@@ -1128,6 +1133,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
       "CV-24",
       "JC-23",
       "SP-37",
+      "CV-35",
       "TR-13",
       "CV-34",
       "MC-20",
@@ -1340,6 +1346,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
       "IS-27",
       "SP-17",
       "SP-38",
+      "PI-50",
       "CV-09",
       "MC-18",
     ],

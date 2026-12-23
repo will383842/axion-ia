@@ -21,7 +21,8 @@
       "Cours fictif de l'or fin : 100 € le gramme.",
       "Bague : 4 g d'or fin, façon 150 €, prix affiché 480 €.",
       "Chaîne : 8 g d'or fin, façon 100 €, prix affiché 1 200 €.",
-      "Jonc : 10 g d'or fin, façon 200 €, prix affiché 1 100 €."
+      "Jonc : 10 g d'or fin, façon 200 €, prix affiché 1 100 €.",
+      "Tous les montants sont hors taxes, prix affichés ramenés hors taxes compris."
     ],
     "traitement": [
       "Coût de remplacement = poids d'or fin × cours + façon.",

@@ -81,9 +81,9 @@
     "alt": "Trois des quatre documents fictifs et ce qui leur manque ; la convention, sans adresse, est en couleur.",
     "legende": "Données fictives : la convention attend encore l'adresse.",
     "lignes": [
-      ["Convention", "Adresse"],
-      ["Programme", "Objectifs"],
-      ["Devis", "Rien"]
+      ["Convention", "Sans adresse"],
+      ["Programme", "Sans objectifs"],
+      ["Devis", "Rempli"]
     ],
     "decisive": 0
   },

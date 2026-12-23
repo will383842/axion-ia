@@ -80,8 +80,8 @@
     "alt": "Deux chargeuses fictives ; la C2, à 3 000 € sur le mois, est mise en couleur.",
     "legende": "Données fictives : la C2 coûte davantage que sa jumelle ce mois-ci.",
     "lignes": [
-      ["C1", "1 800 €"],
-      ["C2", "3 000 €"]
+      ["Chargeuse C1", "1 800 € HT"],
+      ["Chargeuse C2", "3 000 € HT"]
     ],
     "decisive": 1
   },

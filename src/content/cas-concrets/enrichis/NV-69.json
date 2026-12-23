@@ -77,14 +77,15 @@
     "article": null
   },
   "image": {
-    "alt": "Chèques fictifs utilisés par trois boutiques ; Fleurs, à 12, est mis en couleur.",
-    "legende": "Données fictives : les chèques utilisés varient selon la boutique.",
+    "alt": "Chèques fictifs utilisés par trois boutiques ; le total du bilan, 25, est mis en couleur.",
+    "legende": "Données fictives : seul le total passe dans la page diffusée.",
     "lignes": [
       ["Fleurs", "12"],
       ["Librairie", "8"],
-      ["Chaussures", "5"]
+      ["Chaussures", "5"],
+      ["Total", "25 chèques"]
     ],
-    "decisive": 0
+    "decisive": 3
   },
   "relecteur": null,
   "publie_le": null,

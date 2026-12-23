@@ -37,7 +37,7 @@
         ["Emballage", "4", "Toutes", "4 / 2", "Couvert"]
       ]
     },
-    "lecture": "La presse, à titulaire unique, reste sans personne en semaine 15 et la découpe manque en semaine 19. Le responsable peut former ou commander un renfort à temps."
+    "lecture": "La presse, à titulaire unique, reste sans personne en semaine 15 et il manque une personne à la découpe en semaine 19. Le responsable peut former ou commander un renfort à temps."
   },
   "prerequis": [
     "Le carnet de commandes prévu sur les trois prochains mois.",
@@ -79,11 +79,11 @@
   },
   "image": {
     "alt": "Trois postes fictifs ; la presse sans personne disponible en semaine 15 est mise en couleur.",
-    "legende": "Données fictives : la presse manque en semaine 15.",
+    "legende": "Données fictives : personne n'est disponible pour la presse en semaine 15.",
     "lignes": [
-      ["Presse", "0 / 1"],
-      ["Découpe", "1 / 2"],
-      ["Soudure", "2 / 1"]
+      ["Presse", "Manque"],
+      ["Découpe", "Manque"],
+      ["Soudure", "Couvert"]
     ],
     "decisive": 0
   },

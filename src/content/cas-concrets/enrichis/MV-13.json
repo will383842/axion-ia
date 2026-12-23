@@ -81,7 +81,7 @@
     "alt": "Registre fictif de trois demandes ; les relevés 2025, encore à réunir, sont mis en couleur.",
     "legende": "Données fictives : une demande attend encore ses pièces.",
     "lignes": [
-      ["Factures 2024", "Envoyées"],
+      ["Factures 2024", "Envoyée"],
       ["Relevés 2025", "À réunir"],
       ["Contrats 2024", "Chez le conseil"]
     ],

@@ -18,7 +18,7 @@
   "role_ia": "L'IA range les demandes selon la date fournie, rappelle les échéances notées et signale les informations qui manquent dans le suivi.",
   "demonstration": {
     "entree": [
-      "Suivi consulté le 7 septembre 2026. Les pistes de financement sont toutes à vérifier.",
+      "Suivi consulté le 7 septembre 2026. La date de l'organisme est celle qu'il a fournie par écrit, recopiée telle quelle. Les pistes de financement sont toutes à vérifier.",
       "Demande tableur : 600 € HT, date de l'organisme 18 septembre, responsable Nadia.",
       "Demande caisse : 450 € HT, date de l'organisme 30 septembre, responsable Paul.",
       "Demande anglais d'accueil : 900 € HT, aucune date reçue, responsable Nadia."

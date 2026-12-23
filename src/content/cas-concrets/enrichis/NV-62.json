@@ -81,10 +81,10 @@
     "alt": "Devis fictif en quatre postes ; le trajet à vide à 80 € est en couleur.",
     "legende": "Données fictives : le trajet à vide compte aussi.",
     "lignes": [
-      ["Avec élèves", "360 €"],
-      ["À vide", "80 €"],
-      ["Péages", "24 €"],
-      ["Parking", "15 €"]
+      ["Avec élèves", "360 € HT"],
+      ["À vide", "80 € HT"],
+      ["Péages", "24 € HT"],
+      ["Stationnement", "15 € HT"]
     ],
     "decisive": 1
   },

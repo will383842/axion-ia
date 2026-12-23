@@ -215,8 +215,7 @@ describe("ce qui est public", () => {
   });
 
   it("un contenu enrichi qui porte une tournure interdite n'est pas publiable", () => {
-    // CV-33 et CV-35 sont livrés mais hors vague (« abonnement » dans un secteur du catalogue).
-    const livres = [...VAGUES.flatMap((v) => [...v.cas]), "CV-33", "CV-35"].sort();
+    const livres = VAGUES.flatMap((v) => [...v.cas]).sort();
     expect(idsEnrichis().sort()).toEqual(livres);
     expect(idsPretsAPublier().sort()).toEqual(livres);
     // Contenu FABRIQUÉ : aucun contenu livré ne porte de mot interdit.
@@ -233,10 +232,10 @@ describe("ce qui est public", () => {
     for (const id of VAGUES[0]!.cas) expect(prets, id).toContain(id);
   });
 
-  it("les treize vagues sont publiables, 512 cas, dans l'ordre (2 à 13 restent éteintes)", () => {
+  it("les treize vagues sont publiables, 517 cas, dans l'ordre (2 à 13 restent éteintes)", () => {
     const toutes = VAGUES.map((v) => ({ ...v, publiee: true }));
     const attendus = VAGUES.flatMap((v) => [...v.cas]);
-    expect(attendus).toHaveLength(512);
+    expect(attendus).toHaveLength(517);
     expect(casPublies({ allume: true, vagues: toutes }).map((x) => x.id)).toEqual(attendus);
     expect(VAGUES.slice(1).every((v) => !v.publiee)).toBe(true);
   });
