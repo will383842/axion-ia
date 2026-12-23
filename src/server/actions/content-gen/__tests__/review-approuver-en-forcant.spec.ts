@@ -27,7 +27,11 @@ vi.mock("@/lib/prisma", () => ({
     factCheckClaim: { findMany: (a: unknown) => claimFindMany(a) },
     $transaction: async (fn: (t: unknown) => Promise<unknown>) =>
       fn({
-        reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) },
+        reviewQueue: {
+          findUnique: (a: unknown) => reviewFindUnique(a),
+          updateMany: (a: unknown) => reviewUpdateMany(a),
+        },
+        factCheckClaim: { findMany: (a: unknown) => claimFindMany(a) },
         activityLog: { create: (a: unknown) => journalCreate(a) },
       }),
   },
@@ -59,6 +63,7 @@ import {
 const session = (role: string) => ({ user: { id: "u-1", email: "will@axion-ia.com", role } });
 const fiche = (status = "pending") => ({
   status,
+  jobId: "job-1",
   job: { contentType: "blog_article", outputJsonRaw: { title: "T", bodyHtml: "<p>x</p>" } },
 });
 const retenue = (ids: string[]) => ({

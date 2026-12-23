@@ -32,32 +32,61 @@ const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
  * `outputJsonRaw.barrieresRelecture` : `fact-check-claude` (statut « refutee » ou compte
  * `contredites`), `fidelite-kb` (nature « contradictoire ») et `fidelite-llm` (statut
  * « contradiction »). Un fait non vérifié ou non étayé n'est pas contredit.
- * Après publication, les contradictions sont dans `FactCheckClaim` : voir l'action.
+ * Fiches enregistrées sans `detail` : le compte est lu dans le libellé.
+ * Après publication, les contradictions sont dans `FactCheckClaim` : voir `faits-dementis.ts`.
  */
 export function faitsContredits(sortie: unknown): string[] {
   const faits: string[] = [];
   for (const barriere of liste(obj(sortie).barrieresRelecture)) {
     const d = obj(barriere.detail);
+    const sansDetail = Object.keys(d).length === 0;
+    const libelle = texte(barriere.libelle);
+    const compteDuLibelle = (motif: RegExp): number =>
+      sansDetail ? Number(motif.exec(libelle)?.[1] ?? 0) : 0;
     const avant = faits.length;
     let annonces = 0;
     if (barriere.code === "fact-check-claude") {
       for (const c of liste(d.constats)) {
         if (c.statut === "refutee") faits.push(texte(c.affirmation));
       }
-      annonces = typeof d.contredites === "number" ? d.contredites : 0;
+      annonces =
+        typeof d.contredites === "number"
+          ? d.contredites
+          : compteDuLibelle(/(\d+) affirmation\(s\) contredite\(s\)/);
     } else if (barriere.code === "fidelite-kb") {
       for (const c of liste(d.constats)) {
         if (c.nature === "contradictoire") faits.push(texte(c.phrase) || texte(c.affirmation));
       }
-      annonces = typeof d.contradictoires === "number" ? d.contradictoires : 0;
-    } else if (barriere.code === "fidelite-llm" && d.statut === "contradiction") {
-      for (const c of liste(d.citations)) faits.push(texte(c.extraitArticle));
-      annonces = 1;
+      annonces =
+        typeof d.contradictoires === "number"
+          ? d.contradictoires
+          : compteDuLibelle(/\((\d+) contredite\(s\)/);
+    } else if (barriere.code === "fidelite-llm") {
+      if (d.statut === "contradiction") {
+        for (const c of liste(d.citations)) faits.push(texte(c.extraitArticle));
+        annonces = 1;
+      } else if (sansDetail && libelle.startsWith("Contredit la base")) {
+        annonces = 1;
+      }
     }
     // Contradiction annoncée sans le détail de la phrase : on refuse quand même.
-    if (annonces > 0 && faits.length === avant) faits.push(texte(barriere.libelle));
+    if (annonces > 0 && faits.length === avant) faits.push(libelle);
   }
   return [...new Set(faits.map((f) => f || "affirmation non précisée"))];
+}
+
+/** Marque d'un `detail` enregistré par la génération (lue par `analyserReserves`). */
+export const ORIGINE_DETAIL_GENERATION = "generation";
+
+/** Forme enregistrée par le worker de génération : `code`, `libelle`, et `detail` quand il existe. */
+export function barrieresAPersister(
+  barrieres: ReadonlyArray<{ code: string; libelle: string; detail?: Record<string, unknown> }>,
+): Array<Record<string, unknown>> {
+  return barrieres.map((b) => ({
+    code: b.code,
+    libelle: b.libelle,
+    ...(b.detail ? { detail: b.detail, origine: ORIGINE_DETAIL_GENERATION } : {}),
+  }));
 }
 
 /** Message du refus : dit quel fait est contredit (3 au plus, chacun raccourci). */
@@ -67,7 +96,7 @@ export function messageFaitsContredits(faits: ReadonlyArray<string>): string {
     .map((f) => `« ${f.length > 200 ? `${f.slice(0, 200)}…` : f} »`)
     .join(" ; ");
   const reste = faits.length > 3 ? ` (et ${faits.length - 3} autre(s))` : "";
-  return `Forçage refusé : la vérification des faits contredit ${cites}${reste}. Corrigez d'abord le texte.`;
+  return `Approbation refusée : affirmation contredite par la vérification des faits : ${cites}${reste}. Corrigez d'abord le texte.`;
 }
 
 export const MARQUEUR_APPROBATION_FORCEE = "Approuvé en forçant par l'admin le ";
