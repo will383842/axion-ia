@@ -32,12 +32,11 @@ export const JOURS_SANS_CLIC = 90;
 const AGE_MIN_MS = 24 * 3600 * 1000;
 const FRAICHEUR_CONTROLE_MS = 2 * 24 * 3600 * 1000;
 const MOTIFS_OBJECTIFS = new Set(["introuvable_404", "redirection", "noindex"]);
-const ECARTS_CONFIRMANTS = new Set([
-  "redirection",
-  "statut_non_200",
-  "noindex_entete",
-  "noindex_meta",
-]);
+const ECARTS_CONFIRMANTS = new Set(["redirection", "noindex_entete", "noindex_meta"]);
+/** « statut_non_200 » couvre aussi 5xx, 403 et 429 (panne passagère) : seuls ces codes confirment. */
+const STATUTS_DISPARUS = new Set(["404", "410"]);
+/** Seuls ces plans passent par le filtre de `app/sitemap.ts` : ailleurs, le retrait serait sans effet. */
+const PLAN_FILTRE = /^\/sitemap(\/[^/]+|-blog|-presse)\.xml$/;
 const JAMAIS = new Set(["/", "/fr", "/fr/"]);
 
 export interface DepsCorrectionsAuto {
@@ -114,7 +113,11 @@ export async function tacheCorrectionsAuto(
     if (arret?.active === true) return { ...fini, retirees: 0 };
 
     const controle = (await lire(CLE_CONFIG_COHERENCE)) as
-      | { termine?: unknown; leJour?: unknown; ecarts?: Array<{ url: string; motif: string }> }
+      | {
+          termine?: unknown;
+          leJour?: unknown;
+          ecarts?: Array<{ url: string; motif: string; detail?: string; sousPlan?: string }>;
+        }
       | null
       | undefined;
     const age = maintenant.getTime() - Date.parse(String(controle?.leJour));
@@ -122,7 +125,12 @@ export async function tacheCorrectionsAuto(
       return { ...fini, retirees: 0 };
     const casses = new Set(
       (controle.ecarts ?? [])
-        .filter((e) => ECARTS_CONFIRMANTS.has(e.motif))
+        .filter(
+          (e) =>
+            PLAN_FILTRE.test(e.sousPlan ?? "") &&
+            (ECARTS_CONFIRMANTS.has(e.motif) ||
+              (e.motif === "statut_non_200" && STATUTS_DISPARUS.has(String(e.detail)))),
+        )
         .map((e) => pathDe(e.url)),
     );
 

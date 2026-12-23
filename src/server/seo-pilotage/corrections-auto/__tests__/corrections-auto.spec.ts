@@ -23,7 +23,7 @@ const opp = (chemin: string, plus: Partial<Opp> = {}, motif = "introuvable_404")
 
 function faux(o: {
   opps: Opp[];
-  ecarts?: Array<{ url: string; motif: string }>;
+  ecarts?: Array<{ url: string; motif: string; detail?: string; sousPlan?: string }>;
   clics?: string[];
   killSwitch?: boolean;
   leJour?: string;
@@ -39,6 +39,8 @@ function faux(o: {
           o.opps.map((p) => ({
             url: URL_DE(String(p.details["chemin"])),
             motif: "statut_non_200",
+            detail: "404",
+            sousPlan: "/sitemap/pages.xml",
           })),
       },
     ],
@@ -139,5 +141,38 @@ describe("corrections automatiques (K10-auto) : retrait du plan", () => {
     const e = [{ url: URL_DE("/fr/blog/a") }, { url: URL_DE("/fr/blog/b") }];
     expect(filtrerEntreesRetirees(e, new Set(["/fr/blog/a"]))).toEqual([e[1]]);
     expect(filtrerEntreesRetirees(e, new Set())).toEqual(e);
+  });
+});
+
+describe("K10-auto : ce qui ne confirme pas un retrait (relecture 381)", () => {
+  const avec = (ecart: { motif: string; detail?: string; sousPlan: string }) =>
+    faux({ opps: [opp("/fr/a")], ecarts: [{ url: URL_DE("/fr/a"), ...ecart }] });
+
+  it.each(["500", "503", "429", "403"])("statut %s : pas une adresse cassée", async (detail) => {
+    const f = avec({ motif: "statut_non_200", detail, sousPlan: "/sitemap/pages.xml" });
+    await lancer(f);
+    expect(retires(f.config)).toEqual([]);
+  });
+
+  it("410 confirme", async () => {
+    const f = avec({ motif: "statut_non_200", detail: "410", sousPlan: "/sitemap/pages.xml" });
+    await lancer(f);
+    expect(retires(f.config)).toEqual(["/fr/a"]);
+  });
+
+  it.each(["/sitemap-news.xml", "/sitemap-knowledge.xml", "/sitemaps/equipe.xml"])(
+    "plan %s non filtré par app/sitemap.ts : aucun retrait annoncé",
+    async (sousPlan) => {
+      const f = avec({ motif: "redirection", sousPlan });
+      await lancer(f);
+      expect(retires(f.config)).toEqual([]);
+      expect(f.journal).toEqual([]);
+    },
+  );
+
+  it.each(["/sitemap-blog.xml", "/sitemap-presse.xml"])("plan %s filtré : retrait", async (sp) => {
+    const f = avec({ motif: "redirection", sousPlan: sp });
+    await lancer(f);
+    expect(retires(f.config)).toEqual(["/fr/a"]);
   });
 });

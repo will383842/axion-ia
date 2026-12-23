@@ -5,6 +5,12 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ACTIONS, type ActionProposee } from "./consignes";
 import { DETECTEUR_MOTIFS } from "./tache";
+import {
+  CLE_PLAN_RETRAITS,
+  correctionsAutoActives,
+  lireRetraits,
+  type RetraitPlan,
+} from "@/lib/seo/plan-retraits";
 
 export interface CorrectionLue {
   readonly id: string;
@@ -53,7 +59,9 @@ function lire(id: string, priorite: number, d: unknown): CorrectionLue | null {
 }
 
 export async function lireCorrections(
-  prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue">,
+  prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue"> &
+    Partial<Pick<PrismaClient, "contentGenConfig">>,
+  env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<VueCorrections | null> {
   try {
     const derniere = await prisma.seoOpportunite.findFirst({
@@ -73,6 +81,10 @@ export async function lireCorrections(
         const c = lire(x.id, x.priorite, x.details);
         if (c) ouvertes.push(c);
       }
+    }
+    // K10-auto : une adresse retirée reste à l'écran après sa semaine, sinon « Écarter » disparaît.
+    if (correctionsAutoActives(env) && prisma.contentGenConfig) {
+      ouvertes.unshift(...(await lireRetirees(prisma, ouvertes)));
     }
     const validees = await prisma.seoOpportunite.findMany({
       where: { detecteur: DETECTEUR_MOTIFS, etat: "traitee" },
@@ -101,4 +113,38 @@ export async function lireCorrections(
   } catch {
     return null;
   }
+}
+
+async function lireRetirees(
+  prisma: Parameters<typeof lireCorrections>[0],
+  dejaVues: CorrectionLue[],
+): Promise<CorrectionLue[]> {
+  const config = await prisma.contentGenConfig?.findUnique({ where: { key: CLE_PLAN_RETRAITS } });
+  const retraits = new Map<string, RetraitPlan>(
+    lireRetraits(config?.value).map((r) => [r.chemin, r]),
+  );
+  if (retraits.size === 0) return [];
+  const lignes = await prisma.seoOpportunite.findMany({
+    where: {
+      detecteur: DETECTEUR_MOTIFS,
+      etat: "ouverte",
+      cible: { in: [...retraits.values()].map((r) => r.cible) },
+    },
+    orderBy: { semaine: "desc" },
+    select: { id: true, priorite: true, details: true },
+  });
+  const sortie = new Map<string, CorrectionLue>();
+  for (const x of lignes) {
+    const c = lire(x.id, x.priorite, x.details);
+    const r = c ? retraits.get(c.chemin) : undefined;
+    if (!c || !r || sortie.has(c.chemin)) continue;
+    const note = `Retirée du plan le ${String(r.le).slice(0, 10)} : « Écarter » la remet.`;
+    sortie.set(c.chemin, { ...c, preuves: [...c.preuves, note] });
+  }
+  // La version annotée remplace celle de la dernière semaine.
+  for (let i = dejaVues.length - 1; i >= 0; i -= 1) {
+    const v = dejaVues[i]!;
+    if (v.action === "retirer_du_plan" && sortie.has(v.chemin)) dejaVues.splice(i, 1);
+  }
+  return [...sortie.values()];
 }

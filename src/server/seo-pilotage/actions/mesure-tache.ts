@@ -84,7 +84,7 @@ async function alerterParDefaut(a: {
     tag: "MONITORING",
     silent: false,
     body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (J+21 / J+28) après la réécriture du champ ` +
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après la réécriture du champ ` +
       `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
   });
 }

@@ -1,6 +1,6 @@
 /**
  * O5-r : refuse une PR du correcteur qui touche un chemin interdit.
- * Usage : `git diff --name-only origin/main... | node --import tsx scripts/ci/seo-correcteur-chemins.ts`
+ * Usage : `git diff --no-renames --name-only origin/main... | node --import tsx scripts/ci/seo-correcteur-chemins.ts`
  */
 import { readFileSync } from "node:fs";
 

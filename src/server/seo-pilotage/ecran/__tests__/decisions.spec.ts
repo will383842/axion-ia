@@ -98,3 +98,14 @@ describe("lireDecisions", () => {
     expect(await lireDecisions(l)).toBeNull();
   });
 });
+
+describe("lireDecisions : journal K10-auto", () => {
+  it("un retrait du plan n'est pas « en mesure » (ni mesuré, ni annulable ici)", async () => {
+    const l = lecteur([], []);
+    await lireDecisions(l);
+    const appliquees = l.seoModification.findMany.mock.calls[1]![0] as {
+      where: Record<string, unknown>;
+    };
+    expect(appliquees.where["cibleType"]).toEqual({ not: "plan_du_site" });
+  });
+});
