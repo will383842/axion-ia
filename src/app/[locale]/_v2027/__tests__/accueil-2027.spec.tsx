@@ -287,6 +287,16 @@ describe("accueil v2027 : structure et SEO", () => {
     const images = [...ecran.matchAll(/<img class="pc-img" src="([^"]+)"/g)].map((m) => m[1]);
     expect(images).toHaveLength(5);
     expect(new Set(images).size).toBe(5);
+    // chaque carte a son propre visuel : aucune n'emprunte celui d'une autre offre
+    const DOSSIER_VISUELS = "/refonte/pages/accueil/visuels/dir-a";
+    expect(images).toEqual(
+      ["journee-ia", "audit", "formations", "automatisations", "mise-en-place-ia"].map(
+        (n) => `${DOSSIER_VISUELS}/carte-${n}.svg`,
+      ),
+    );
+    for (const i of images) {
+      expect(existsSync(resolve(RACINE, "public", (i ?? "").slice(1))), i).toBe(true);
+    }
     // les deux autres endroits de la page qui nomment les offres : « Avec nous » et « En bref »
     const pastilles = /<ul class="prest pastilles">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "";
     expect([...pastilles.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1])).toEqual([

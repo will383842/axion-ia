@@ -12,16 +12,15 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
-import { redirectionsAnciensVisuels } from "@/lib/redirections/anciens-visuels";
 import {
   declarationsLegacy,
+  declarationsNext,
   declarationsRetraits,
-  depuisRegles,
   fusionner,
   sondeRedirectionsDeclarees,
   type Declarations,
 } from "../redirections-declarees";
-import { sondeCrux } from "./crux";
+import { sondeCrux, sondeCruxHistorique } from "./crux";
 import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
@@ -32,8 +31,15 @@ import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
 export const CLE_CONFIG_SONDES = "seo_sondes_dernier";
-/** Chemins explorés par passage (rotation quotidienne dans le sitemap). */
+/** Historique CrUX hebdomadaire (p75 par semaine, 25 points au plus), un seul document. */
+export const CLE_CONFIG_CRUX_HISTORIQUE = "seo_crux_historique";
+const SEPT_JOURS_MS = 7 * 86_400_000;
+/** Plafond de chemins explorés PAR SEMAINE (le passage quotidien n'en fait qu'un septième). */
 export const EXPLORATION_MAX = 100;
+/** Jour (UTC) du passage complet : le mardi. Les autres jours, les sondes lentes gardent leur relevé. */
+const JOUR_COMPLET = 2;
+/** L'accueil est sondé chaque jour : six passages de plus par semaine, retirés du tirage hebdomadaire. */
+const RESERVE_ACCUEIL = 6;
 /** Plans (sitemaps enfants) lus : tous ceux de l'index, avec un plafond de sûreté. */
 const SITEMAPS_ENFANTS_MAX = 200;
 const URLS_SITEMAP_MAX = 50_000;
@@ -60,7 +66,7 @@ export interface DepsSondes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly lireCertificat?: LireCertificat;
-  /** Redirections déclarées à contrôler (R8) ; défaut : cartes du proxy, pages retirées, anciens visuels. */
+  /** Redirections déclarées à contrôler (R8) ; défaut : cartes du proxy, pages retirées, règles de next.config. */
   readonly declarations?: Declarations;
   readonly maintenant?: () => Date;
   /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
@@ -140,13 +146,14 @@ export function paginationPlusUn(plans: ReadonlyArray<PlanSitemap>): string[] {
 }
 
 /**
- * Tirage du jour : les pages stratégiques, puis une tranche par plan (rotation quotidienne dans
- * chaque plan) : TOUS les plans du site sont couverts à chaque passage, au moins une URL chacun.
+ * Tirage de la SEMAINE : les pages stratégiques, puis une tranche par plan (la tranche avance d'un quota
+ * par semaine) : TOUS les plans du site sont couverts chaque semaine, au moins une URL chacun.
  */
 export function cheminsExplores(
   plans: ReadonlyArray<PlanSitemap>,
   jour: Date,
   hote: string,
+  max: number = EXPLORATION_MAX,
 ): string[] {
   const fixes = [...PAGES_STRATEGIQUES];
   const parPlan = plans
@@ -154,18 +161,55 @@ export function cheminsExplores(
       [...new Set(p.urls.flatMap((u) => cheminDe(u, hote)))].filter((c) => !fixes.includes(c)),
     )
     .filter((l) => l.length > 0);
-  const place = Math.max(0, EXPLORATION_MAX - fixes.length);
+  const place = Math.max(0, max - fixes.length);
   const quota = Math.max(1, Math.floor(place / Math.max(1, parPlan.length)));
   const jourN = Math.floor(jour.getTime() / 86_400_000);
   const tirage: string[] = [];
   for (const liste of parPlan) {
-    // Passage hebdomadaire : la tranche avance d'un quota par semaine, pas par jour.
     const debut = (Math.floor(jourN / 7) * quota) % liste.length;
     for (let i = 0; i < Math.min(quota, liste.length); i += 1) {
       tirage.push(liste[(debut + i) % liste.length] ?? "");
     }
   }
   return [...new Set([...fixes, ...tirage])].filter(Boolean);
+}
+
+/**
+ * Part du jour : le septième du tirage de la semaine, plus l'accueil chaque jour. Sur la semaine, le site
+ * ne reçoit pas plus de pages qu'avec l'ancien passage unique. Un tirage très court passe entier.
+ */
+export function trancheDuJour(semaine: ReadonlyArray<string>, jour: Date): string[] {
+  if (semaine.length * 7 <= EXPLORATION_MAX) return [...semaine];
+  const accueil = semaine.filter((c) => c === "/fr");
+  const reste = semaine.filter((c) => c !== "/fr");
+  const pas = Math.ceil(reste.length / 7);
+  const n = Math.floor(jour.getTime() / 86_400_000) % 7;
+  return [...accueil, ...reste.slice(n * pas, (n + 1) * pas)];
+}
+
+/** Relevé précédent ; illisible ou absent : `null` (le passage est alors complet). */
+async function releve(prisma: DepsSondes["prisma"]): Promise<Record<string, unknown> | null> {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    const v = ligne?.value;
+    return typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Refait la sonde au passage complet ; sinon garde son dernier relevé. */
+async function hebdo<T extends { statut: string }>(
+  complet: boolean,
+  precedent: unknown,
+  sonder: () => Promise<T>,
+): Promise<T | { statut: string }> {
+  const garde = precedent as { statut?: unknown } | undefined;
+  if (!complet && typeof garde?.statut === "string") return garde as { statut: string };
+  return sans(sonder);
 }
 
 function revaliderVia(
@@ -243,14 +287,81 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const plans = await plansDuSitemap(fetcher, hote).catch(() => [] as PlanSitemap[]);
   const urls = plans.flatMap((p) => p.urls);
   const plan = new Set(urls.flatMap((u) => cheminDe(u, hote)));
+  const precedent = await releve(deps.prisma);
+  const complet = !precedent?.["crux"] || maintenant.getUTCDay() === JOUR_COMPLET;
+  const chemins = trancheDuJour(
+    cheminsExplores(plans, maintenant, hote, EXPLORATION_MAX - RESERVE_ACCUEIL),
+    maintenant,
+  );
+  const strategiques = PAGES_STRATEGIQUES.filter((c) => chemins.includes(c));
 
-  const crux = await sans(() =>
+  const crux = await hebdo(complet, precedent?.["crux"], () =>
     sondeCrux({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
   );
-  const safeBrowsing = await sans(() =>
+  // Historique : au plus une fois par semaine ; dépassement = alerte seulement.
+  let cruxHistorique:
+    Awaited<ReturnType<typeof sondeCruxHistorique>> | { statut: "erreur" } | null = null;
+  const precedentCrux = await Promise.resolve()
+    .then(() =>
+      deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_CRUX_HISTORIQUE } }),
+    )
+    .catch(() => null);
+  const prec = precedentCrux?.value as { releveLe?: unknown } | null | undefined;
+  const dernier = typeof prec?.releveLe === "string" ? Date.parse(prec.releveLe) : NaN;
+  if (!Number.isFinite(dernier) || maintenant.getTime() - dernier >= SEPT_JOURS_MS) {
+    cruxHistorique = await sans(() =>
+      sondeCruxHistorique({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
+    );
+    // Une panne ne doit pas écraser le dernier bon relevé : pas d'écriture si aucune série n'est
+    // à l'état « donnees » et qu'au moins une est en « erreur ».
+    const series =
+      cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale"
+        ? cruxHistorique.series
+        : [];
+    const aDesDonnees = series.some((s) => s.etat === "donnees");
+    const enErreur = series.some((s) => s.etat === "erreur");
+    if (
+      (cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale") &&
+      (aDesDonnees || !enErreur)
+    ) {
+      // Panne partielle : une série en erreur reprend celle du dernier bon relevé (si elle y figure),
+      // au lieu de l'effacer.
+      const anciennes = (precedentCrux?.value as { series?: unknown } | null | undefined)?.series;
+      const seriesFinales = cruxHistorique.series.map((s) => {
+        if (s.etat !== "erreur" || !Array.isArray(anciennes)) return s;
+        const avant = (anciennes as Array<Partial<typeof s>>).find(
+          (a) => a.cible === s.cible && a.formFactor === s.formFactor && a.etat === "donnees",
+        );
+        return avant ? (avant as typeof s) : s;
+      });
+      const jsonH = JSON.parse(
+        JSON.stringify({
+          releveLe: maintenant.toISOString(),
+          ...cruxHistorique,
+          series: seriesFinales,
+        }),
+      ) as object;
+      // Écriture annexe : une panne ici ne doit pas faire perdre le relevé quotidien des sondes
+      // (écrit plus bas). Statut « erreur » ; le prochain passage retente (releveLe inchangé).
+      try {
+        await deps.prisma.contentGenConfig.upsert({
+          where: { key: CLE_CONFIG_CRUX_HISTORIQUE },
+          create: {
+            key: CLE_CONFIG_CRUX_HISTORIQUE,
+            value: jsonH,
+            description: "Historique CrUX hebdomadaire (p75), remplacé chaque semaine.",
+          },
+          update: { value: jsonH },
+        });
+      } catch {
+        cruxHistorique = { statut: "erreur" };
+      }
+    }
+  }
+  const safeBrowsing = await hebdo(complet, precedent?.["safeBrowsing"], () =>
     sondeSafeBrowsing({ cle: env["SAFE_BROWSING_API_KEY"], fetcher, urls }),
   );
-  const https = await sans(() =>
+  const https = await hebdo(complet, precedent?.["https"], () =>
     sondeHttps({
       fetcher,
       hote,
@@ -259,16 +370,16 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       ...(deps.lireCertificat ? { lireCertificat: deps.lireCertificat } : {}),
     }),
   );
-  const video = await sans(() => sondeVideo({ fetcher, hote }));
+  const video = await hebdo(complet, precedent?.["video"], () => sondeVideo({ fetcher, hote }));
   const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
   const corps = new Map<string, string>();
-  const exploration = await sans(() =>
+  const explore = await sans(() =>
     sondeExploration({
       fetcher,
       hote,
-      chemins: cheminsExplores(plans, maintenant, hote),
+      chemins,
       plan,
-      attendus404: paginationPlusUn(plans),
+      attendus404: complet ? paginationPlusUn(plans) : [],
       surCorps: (c, h) => corps.set(c, h),
       ...(deps.attendre ? { attendre: deps.attendre } : {}),
       ...(revalider ? { revalider } : {}),
@@ -276,12 +387,17 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
-  if ("defautsConfirmes" in exploration && exploration.defautsConfirmes.length > 0) {
+  if ("defautsConfirmes" in explore && explore.defautsConfirmes.length > 0) {
     const alerter = deps.alerter ?? alerteParDefaut;
-    await alerter(exploration.defautsConfirmes, exploration.recontroleAbandonnes).catch(
-      () => undefined,
-    );
+    await alerter(explore.defautsConfirmes, explore.recontroleAbandonnes).catch(() => undefined);
   }
+  // La pagination « dernière page + 1 » n'est sondée que le mardi : son défaut reste au relevé.
+  const gardes = (precedent?.["exploration"] as { paginationSans404?: unknown } | undefined)
+    ?.paginationSans404;
+  const exploration =
+    !complet && "paginationSans404" in explore && Array.isArray(gardes) && gardes.length > 0
+      ? { ...explore, statut: "signale" as const, paginationSans404: gardes as string[] }
+      : explore;
 
   const prives = await sans(() =>
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
@@ -292,30 +408,28 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondeSentinelle({
       fetcher,
       hote,
-      chemins: cheminsExplores(plans, maintenant, hote),
+      chemins,
       corps,
-      strategiques: PAGES_STRATEGIQUES,
+      strategiques,
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
 
-  const redirectionsDeclarees = await sans(() =>
+  const redirectionsDeclarees = await hebdo(complet, precedent?.["redirectionsDeclarees"], () =>
     sondeRedirectionsDeclarees({
       fetcher,
       hote,
       declarations:
         deps.declarations ??
-        fusionner(
-          declarationsLegacy(),
-          declarationsRetraits(),
-          depuisRegles(redirectionsAnciensVisuels(), "anciens-visuels"),
-        ),
+        fusionner(declarationsLegacy(), declarationsRetraits(), declarationsNext()),
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
 
   // R13 : ce que voient les robots, sur un petit échantillon de pages stratégiques.
-  const rendu = await sans(() => sondeRendu({ fetcher, hote, chemins: PAGES_STRATEGIQUES }));
+  const rendu = await hebdo(complet, precedent?.["rendu"], () =>
+    sondeRendu({ fetcher, hote, chemins: PAGES_STRATEGIQUES }),
+  );
 
   const valeur = {
     releveLe: maintenant.toISOString(),
@@ -351,6 +465,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       prives: prives.statut,
       sentinelle: sentinelle.statut,
       redirectionsDeclarees: redirectionsDeclarees.statut,
+      ...(cruxHistorique ? { cruxHistorique: cruxHistorique.statut } : {}),
     },
   };
 }

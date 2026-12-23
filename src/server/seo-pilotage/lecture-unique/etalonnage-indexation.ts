@@ -303,7 +303,7 @@ export async function lireMotifsParJour(
   depuis: Date,
 ): Promise<MotifParJour[]> {
   const lignes = await db.seoMotifJour.findMany({
-    where: { date: { gte: depuis }, NOT: LIGNES_ENRICHIES },
+    where: { date: { gte: depuis }, NOT: LIGNES_ENRICHIES, source: { not: "bing_releve" } },
     select: { date: true, motif: true, nombre: true },
     take: 5000,
   });
