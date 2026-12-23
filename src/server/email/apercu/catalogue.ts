@@ -34,6 +34,8 @@
  */
 
 import type { EmailJobName } from "@/server/queue/types";
+import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
@@ -1337,3 +1339,26 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
 export const DORMANTS: ReadonlyArray<EmailJobName> = (
   Object.keys(CATALOGUE) as EmailJobName[]
 ).filter((n) => CATALOGUE[n].source === null);
+
+/** Tous les gabarits déclarés : la SEULE source des comptes affichés par la console. */
+export const NOMS_GABARITS: ReadonlyArray<EmailJobName> = (
+  Object.keys(CATALOGUE) as EmailJobName[]
+).sort();
+
+export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
+
+/**
+ * L'état affiché d'un gabarit. « En sommeil » : aucun appelant, sommeil décidé
+ * (`gabarits-dormants.ts`) ou coupure des e-mails de financement. `texteValide`
+ * vaut `null` quand le gabarit n'a pas de texte à valider.
+ */
+export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
+  if (
+    CATALOGUE[nom].source === null ||
+    NOMS_GABARITS_DORMANTS.includes(nom) ||
+    gabaritEnSommeil(nom)
+  ) {
+    return "en-sommeil";
+  }
+  return texteValide === false ? "en-attente-de-validation" : "actif";
+}
