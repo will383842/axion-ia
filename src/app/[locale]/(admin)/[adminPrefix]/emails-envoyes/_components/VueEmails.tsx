@@ -187,7 +187,7 @@ function CarteEmail({
         </p>
       ) : null}
       {/* Rejouer un échec : même gabarit, mêmes variables (job BullMQ conservé). */}
-      {(r.status === "failed" && r.jobId) || r.reprenable ? (
+      {(r.status === "failed" && r.jobId && !r.lienRefuse) || r.reprenable ? (
         <form
           action={renvoyerEmailActionFormulaire.bind(null, adminPrefix, r.id)}
           className="mt-[var(--space-admin-3)]"
@@ -261,10 +261,11 @@ function BandeauEchecs({
                 ? "Les envois échouent en série — la chaîne est en panne EN CE MOMENT. "
                 : ""}
               {nb(echecs.total + echecs.sansJob)} e-mail(s) ne sont jamais arrivés à destination.
-            </strong>{" "}
-            {personnes} {echecs.destinatairesDistincts === 1 ? "attend" : "attendent"} encore leur
-            message
-            {depuis ? `, le plus ancien depuis ${depuis}` : ""}.
+            </strong>
+            {/* Le nombre de personnes ne porte que sur ce qui est rejouable d'ici. */}
+            {echecs.total > 0
+              ? ` ${personnes} ${echecs.destinatairesDistincts === 1 ? "attend" : "attendent"} encore leur message${depuis ? `, le plus ancien depuis ${depuis}` : ""}.`
+              : null}
           </p>
           {echecs.motif ? (
             <div className="mt-1">
@@ -277,7 +278,8 @@ function BandeauEchecs({
             <div className="mt-1">
               <span className="admin-meta-small">
                 ⚠️ {nb(echecs.sansJob)} d&apos;entre eux ne sont pas rejouables depuis cet écran (le
-                job a quitté la file) : les ré-émettre depuis leur écran d&apos;origine.
+                job a quitté la file, ou le lien de signature a été refusé) : les ré-émettre depuis
+                leur écran d&apos;origine.
               </span>
             </div>
           ) : null}

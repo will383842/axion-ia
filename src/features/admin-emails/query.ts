@@ -20,6 +20,8 @@
  */
 
 import { gabaritsEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
+import { estMotifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { clauseEmailsApporteur, lireMembreDeLApporteur } from "./emails-de-l-apporteur";
 import { prisma } from "@/lib/prisma";
 import {
@@ -38,7 +40,6 @@ import {
   whereEchecsDeLaSerie,
   type LigneEchec,
 } from "@/server/email/serie-echecs";
-import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import type { EmailLogStatus } from "../../../prisma/generated/client";
 // ⚠️ Import de VALEUR, pas de type : `STATUTS` est dérivé de l'énum à
 // l'exécution. Un `import type` seul ne donnerait rien à énumérer.
@@ -122,6 +123,8 @@ export type SessionFiltree = {
 export type LigneEmail = {
   /** Ligne « en attente » trop ancienne : « Reprendre l'envoi » est proposé. */
   reprenable?: boolean;
+  /** Lien de signature refusé au rendu : aucun renvoi d'ici (le devis repart depuis sa fiche). */
+  lienRefuse?: boolean;
   id: string;
   template: string;
   recipient: string;
@@ -281,8 +284,8 @@ export type EchecsRenvoyables = {
   /** Motif le plus récent imputable à la chaîne, pour dire ce qui s'est passé. */
   motif: string | null;
   /**
-   * Échecs SANS identifiant de job : irrécupérables depuis cet écran (le journal
-   * ne garde pas le contenu). On les annonce plutôt que de les faire disparaître
+   * Échecs sans identifiant de job (le journal ne garde pas le contenu) ou au lien de
+   * signature refusé : irrécupérables depuis cet écran. On les annonce plutôt que de les faire disparaître
    * du décompte — un écran qui promet « tout renvoyer » et en oublie quatre est
    * pire qu'un écran qui dit lesquels il ne sait pas reprendre.
    */
@@ -380,6 +383,21 @@ export function horsSommeil(): { template?: { notIn: string[] } } {
   return endormis.length > 0 ? { template: { notIn: endormis } } : {};
 }
 
+/**
+ * Un envoi clos pour lien de signature refusé ne se rejoue pas : son lien est mort. `startsWith`
+ * couvre le motif cumulé (« … | renvoi : … »).
+ */
+export function estLienRefuse(error: string | null): boolean {
+  return error?.startsWith(MOTIF_LIEN_REFUSE_AU_RENDU) ?? false;
+}
+
+/** Filtre Prisma qui les écarte. `error: null` est dit à part : en SQL, `NOT` perdrait ces lignes. */
+export function horsLienRefuse() {
+  return {
+    OR: [{ error: null }, { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } }],
+  };
+}
+
 /** Âge à partir duquel une ligne restée « en attente » peut être reprise à la main. */
 export const DELAI_REPRISE_MS = 15 * 60_000;
 
@@ -401,7 +419,7 @@ export function peutEtreReprise(
   // Au moins un essai noté : une ligne réservée puis coupée peut n'avoir aucun motif.
   if (!(l.attempts > 0)) return false;
   // Issue inconnue : l'e-mail a pu partir, aucune reprise n'est proposée.
-  if (l.error?.startsWith(PREFIXE_ISSUE_INCONNUE)) return false;
+  if (estMotifIssueDouteuse(l.error) || estLienRefuse(l.error)) return false;
   return maintenant - l.dueAt.getTime() > DELAI_REPRISE_MS;
 }
 
@@ -427,13 +445,18 @@ export async function resumerEchecsRenvoyables(
           failedAt: { gte: depuis },
           // Le nombre annoncé à la confirmation ne compte que ce qui repart vraiment.
           ...horsSommeil(),
+          ...horsLienRefuse(),
         },
         orderBy: { failedAt: "desc" },
         take: PLAFOND_RENVOI_LOT,
         select: champs,
       }),
       prisma.emailLog.count({
-        where: { status: "failed", jobId: null, failedAt: { gte: depuis } },
+        where: {
+          status: "failed",
+          failedAt: { gte: depuis },
+          OR: [{ jobId: null }, { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } }],
+        },
       }),
       prisma.emailLog.findFirst({
         where: { status: "sent", sentAt: { not: null } },
@@ -631,6 +654,7 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
       lignes: lignes.map(({ contenu, dueAt, ...l }) => ({
         ...l,
         reprenable: peutEtreReprise({ ...l, dueAt }),
+        lienRefuse: estLienRefuse(l.error),
         objet: contenu?.subject ?? null,
         client: clients.get(l.id) ?? null,
       })),

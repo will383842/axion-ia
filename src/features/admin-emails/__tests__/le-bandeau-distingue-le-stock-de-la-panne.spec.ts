@@ -42,6 +42,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { peutEtreReprise, resumerEchecsRenvoyables } from "../query";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const T = new Date("2026-09-17T08:40:00.000Z");
 
@@ -179,5 +180,19 @@ describe("peutEtreReprise — le bouton « Reprendre l'envoi »", () => {
   it("issue inconnue : pas de bouton", () => {
     const error = `${PREFIXE_ISSUE_INCONNUE}Envoi interrompu`;
     expect(peutEtreReprise({ ...ligne, error }, T.getTime())).toBe(false);
+  });
+
+  it.each([
+    "Timeout",
+    "Connection closed unexpectedly",
+    "Envoi trop long : durée maximale dépassée | renvoi : Job purgé de la file.",
+  ])("ancien motif douteux « %s » : pas de bouton", (error) => {
+    expect(peutEtreReprise({ ...ligne, error }, T.getTime())).toBe(false);
+  });
+
+  it("lien de signature refusé : pas de bouton", () => {
+    expect(peutEtreReprise({ ...ligne, error: MOTIF_LIEN_REFUSE_AU_RENDU }, T.getTime())).toBe(
+      false,
+    );
   });
 });

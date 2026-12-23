@@ -25,7 +25,15 @@ import { leverBlocageAdresse } from "@/server/email/rebond-dur";
 import { emailsQueue } from "@/server/queue/queues";
 import { verdictAvantEnvoi, type MotifRetenue } from "@/server/email/suppression";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
-import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS, DELAI_REPRISE_MS, horsSommeil } from "./query";
+import {
+  PLAFOND_RENVOI_LOT,
+  FENETRE_RENVOI_JOURS,
+  DELAI_REPRISE_MS,
+  horsSommeil,
+  horsLienRefuse,
+  estLienRefuse,
+} from "./query";
+import { codeDuMotif } from "./motif-trace";
 
 /** Dire POURQUOI un message n'est pas reparti, en français, à l'écran. */
 const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
@@ -39,12 +47,15 @@ const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
   ecarte_effacement: "écarté de tout envoi (demande d'effacement)",
 };
 
+const MESSAGE_LIEN_REFUSE =
+  "Cet e-mail ne se renvoie pas d'ici : son lien de signature serait mort. Renvoyez le devis depuis sa fiche.";
+
 const schema = z.object({ id: z.string().uuid() });
 
 export type ResultatRenvoi = { ok: true; jobId: string } | { ok: false; error: string };
 
 export async function renvoyerEmailAction(input: { id: string }): Promise<ResultatRenvoi> {
-  await requireAdminWrite();
+  const session = await requireAdminWrite();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Identifiant invalide." };
 
@@ -76,6 +87,7 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
   }
   // Un gabarit en sommeil ne repart pas : ni écriture, ni appel à la file.
   if (gabaritEnSommeil(ligne.template)) return { ok: false, error: MESSAGE_EMAIL_EN_SOMMEIL };
+  if (estLienRefuse(ligne.error)) return { ok: false, error: MESSAGE_LIEN_REFUSE };
   if (!ligne.jobId) {
     return {
       ok: false,
@@ -107,6 +119,17 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
       error:
         "Issue inconnue : cet e-mail est peut-être déjà parti, rien n'a été renvoyé. Vérifiez chez le relais avant tout nouvel envoi.",
     };
+  }
+
+  // La réservation efface le motif : sa trace (codes seuls) est écrite AVANT.
+  if (ligne.error) {
+    await logQualiopiActivity({
+      session,
+      action: "emails.renvoi_motif_precedent",
+      targetType: "qualiopi.email_log",
+      targetId: ligne.id,
+      changes: { motif: codeDuMotif(ligne.error) },
+    });
   }
 
   // La ligne est REVENDIQUÉE avant de reprendre le job : un double clic ne
@@ -280,6 +303,8 @@ export async function renvoyerEchecsEnLotAction(input: {
         failedAt: { gte: depuis, lte: parsed.data.jusquA },
         // Un gabarit en sommeil ne repart pas, et n'est pas compté.
         ...horsSommeil(),
+        // Un lien de signature refusé ne repart pas non plus.
+        ...horsLienRefuse(),
       },
       orderBy: { failedAt: "desc" },
       take: parsed.data.attendus,
@@ -296,6 +321,19 @@ export async function renvoyerEchecsEnLotAction(input: {
         failedAt: true,
       },
     });
+    // La réservation efface les motifs : une seule entrée en garde la trace (codes seuls), écrite
+    // hors transaction AVANT le commit, pour survivre à un arrêt du conteneur.
+    const motifs = candidates.flatMap((c) =>
+      c.error ? [{ ligne: c.id, motif: codeDuMotif(c.error) }] : [],
+    );
+    if (motifs.length > 0) {
+      await logQualiopiActivity({
+        session,
+        action: "emails.renvoi_motif_precedent",
+        targetType: "qualiopi.email_log",
+        changes: { motifs },
+      });
+    }
     // Réservation ligne par ligne : seules les lignes encore « en échec » sont obtenues (un
     // « Renvoyer » à l'unité a pu en prendre une depuis la lecture).
     const obtenues: typeof candidates = [];

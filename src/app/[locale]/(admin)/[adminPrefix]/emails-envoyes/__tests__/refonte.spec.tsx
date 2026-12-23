@@ -121,6 +121,13 @@ describe("E-mails envoyés — refonte visuelle", () => {
   });
 });
 
+describe("lien de signature refusé", () => {
+  it("aucun bouton « Renvoyer » sur la carte", () => {
+    vue([ligne({ status: "failed", jobId: "j1", lienRefuse: true })]);
+    expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
+  });
+});
+
 describe("ligne restée « en attente »", () => {
   it("propose « Reprendre l'envoi » seulement quand la ligne est reprenable", () => {
     vue([ligne({ status: "pending", jobId: "j1", reprenable: true })]);

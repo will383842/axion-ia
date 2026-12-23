@@ -12,6 +12,7 @@ const d = vi.hoisted(() => ({
   updateMany: vi.fn(),
   getJob: vi.fn(),
   requireAdminWrite: vi.fn(),
+  logActivity: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
@@ -25,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: (...a: unknown[]) => d.requireAdminWrite(...a),
+  logQualiopiActivity: (...a: unknown[]) => d.logActivity(...a),
 }));
 vi.mock("@/server/queue/queues", () => ({
   emailsQueue: { getJob: (...a: unknown[]) => d.getJob(...a) },
@@ -32,6 +34,7 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => d.revalidatePath(...a) }));
 
 import { renvoyerEmailAction } from "../actions";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const ID = "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const LIGNE = { id: ID, status: "failed", jobId: "job-42", template: "x", recipient: "a@b.fr" };
@@ -136,6 +139,39 @@ describe("renvoyerEmailAction", () => {
       where: { id: ID, status: "pending" },
       data: { status: "failed", failedAt: expect.any(Date), error: "535 Authentication Failed" },
     });
+  });
+
+  it.each([
+    MOTIF_LIEN_REFUSE_AU_RENDU,
+    `${MOTIF_LIEN_REFUSE_AU_RENDU} | renvoi : Job purgé de la file.`,
+  ])("lien de signature refusé : ni écriture ni reprise du job (%#)", async (error) => {
+    for (const template of ["devis-client", "relance-devis-client"]) {
+      d.findUnique.mockResolvedValue({ ...LIGNE, template, error });
+      d.getJob.mockResolvedValue({ getState: async () => "failed", retry: vi.fn() });
+      const r = await renvoyerEmailAction({ id: ID });
+      expect((r as { error: string }).error).toContain("Renvoyez le devis depuis sa fiche");
+    }
+    expect(d.getJob).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("garde une trace du motif, sans donnée personnelle, AVANT de l'effacer", async () => {
+    d.findUnique.mockResolvedValue({
+      ...LIGNE,
+      error: "Can't send mail: 550 5.1.1 <jean.dupont@exemple.fr> Jean Dupont unknown",
+    });
+    d.getJob.mockResolvedValue({ getState: async () => "failed", retry: async () => {} });
+    await renvoyerEmailAction({ id: ID });
+    expect(d.logActivity).toHaveBeenCalledWith({
+      session: { userId: "u1" },
+      action: "emails.renvoi_motif_precedent",
+      targetType: "qualiopi.email_log",
+      targetId: ID,
+      changes: { motif: "550 5.1.1" },
+    });
+    expect(d.logActivity.mock.invocationCallOrder[0]!).toBeLessThan(
+      d.updateMany.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("n'écrit jamais l'adresse du destinataire dans le journal du conteneur", async () => {
