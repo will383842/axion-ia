@@ -7,13 +7,16 @@ const h = vi.hoisted(() => ({
   trace: vi.fn(),
   sentry: vi.fn(),
   telegram: vi.fn(() => Promise.resolve()),
+  jeton: vi.fn(),
+  delais: vi.fn(),
 }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: h.sentry }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: h.telegram }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     devis: { findUnique: h.unique, count: h.count },
-    activityLog: { findFirst: h.trace },
+    activityLog: { findFirst: h.trace, findMany: h.delais },
+    documentSignatureToken: { findUnique: h.jeton },
   },
 }));
 
@@ -27,6 +30,7 @@ beforeEach(() => {
   h.unique.mockResolvedValue({ statut: "envoye", dateValidite: new Date(Date.now() + 86_400_000) });
   h.count.mockResolvedValue(1);
   h.trace.mockResolvedValue(null);
+  h.delais.mockResolvedValue([]);
 });
 
 describe("lecteur relance-devis-client", () => {
@@ -92,5 +96,62 @@ describe("lecteur relance-devis-client", () => {
   it("devis non lié : retenue + alerte sans numéro", async () => {
     expect(await lecteur()({ template: "relance-devis-client" } as never)).toMatch(/prudence/);
     expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("relance-devis-client : le lien porté et le délai du client, relus au départ", () => {
+  const JETON = "JETON.SECRET-XYZ";
+  const avecLien = {
+    ...job,
+    payload: { numero: "D-1", signatureUrl: `https://axion-ia.com/fr/portail/signer/${JETON}` },
+  };
+  const vivant = {
+    revokedAt: null,
+    usedAt: null,
+    expiresAt: new Date(Date.now() + 86_400_000),
+  };
+
+  it("jeton vivant : la relance part ; lecture par l'empreinte, jamais par le jeton", async () => {
+    h.jeton.mockResolvedValue(vivant);
+    expect(await lecteur()(avecLien as never)).toBeNull();
+    expect(h.jeton).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(h.jeton.mock.calls[0])).not.toContain(JETON);
+  });
+
+  it.each([
+    ["révoqué", { ...vivant, revokedAt: new Date() }, /révoqué/],
+    ["déjà utilisé", { ...vivant, usedAt: new Date() }, /déjà servi/],
+    ["expiré", { ...vivant, expiresAt: new Date(Date.now() - 1000) }, /expiré/],
+    ["inconnu", null, /inconnu/],
+  ])("lien %s : retenue, motif sans lien ni jeton", async (_n, ligne, motif) => {
+    h.jeton.mockResolvedValue(ligne);
+    const r = await lecteur()(avecLien as never);
+    expect(r).toMatch(motif);
+    expect(r).not.toContain(JETON);
+    expect(r).not.toContain("/portail/");
+  });
+
+  it("devis classique (aucun lien) : part, aucun jeton lu", async () => {
+    expect(await lecteur()({ ...job, payload: { numero: "D-1" } } as never)).toBeNull();
+    expect(h.jeton).not.toHaveBeenCalled();
+  });
+
+  it("délai demandé par le client : retenue avec la date ; délai échu : la relance part", async () => {
+    h.jeton.mockResolvedValue(vivant);
+    const delai = (finDelai: string) => [
+      {
+        targetId: "d1",
+        action: "qualiopi.devis.delai_client.demande",
+        changes: { finDelai },
+        createdAt: new Date(),
+        id: "a-1",
+      },
+    ];
+    h.delais.mockResolvedValue(delai("2099-05-31T22:00:00.000Z"));
+    expect(await lecteur()(avecLien as never)).toBe(
+      "Le client a demandé un délai jusqu'au 01/06 : levez-le, puis préparez une nouvelle relance.",
+    );
+    h.delais.mockResolvedValue(delai("2020-05-31T22:00:00.000Z"));
+    expect(await lecteur()(avecLien as never)).toBeNull();
   });
 });

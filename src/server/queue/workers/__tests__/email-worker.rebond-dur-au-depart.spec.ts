@@ -137,3 +137,14 @@ describe("défaut 2 — alerte qui nomme le document retenu au départ", () => {
     expect(d.alerteCreate).not.toHaveBeenCalled();
   });
 });
+
+describe("B3 — e-mail relu au départ (relance de devis) retenu pour rebond : même alerte", () => {
+  it("annulé ET alerte unique, qui nomme le gabarit", async () => {
+    d.logFind.mockResolvedValue({ bouncedAt: new Date("2026-12-03T09:00:00Z") });
+    await processeur()(job("relance-devis-client"));
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.annuler).toHaveBeenCalledWith("job-1", expect.stringMatching(/rebond définitif/));
+    expect(d.alerteCreate).toHaveBeenCalledTimes(1);
+    expect(d.alerteCreate.mock.calls[0]![0].data.message).toContain("relance-devis-client");
+  });
+});

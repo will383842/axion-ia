@@ -22,6 +22,8 @@
  * Le code F17 l'est sur son échéance.
  */
 
+import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
+import { messageDelaiClientRelanceRefusee } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import {
   aUnRetrait,
@@ -60,6 +62,8 @@ import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/repons
 import {
   rendreLienPrecedent,
   ligneDuLien,
+  empreinteJeton,
+  jetonDuLienSignature,
 } from "@/server/qualiopi/documents/signature/lien-precedent";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { prisma } from "@/lib/prisma";
@@ -741,6 +745,27 @@ function alerterRelanceSansDevis(payload: unknown): void {
 }
 
 /**
+ * Le lien de signature porté par la relance est-il encore vivant ? Lecture seule, par l'empreinte du
+ * jeton. ⛔ Ni le lien ni le jeton ne sortent d'ici : motif fixe, aucun journal. Sans lien de
+ * signature lisible (devis classique, adresse inattendue) : rien à dire, la garde au rendu juge.
+ */
+async function motifLienDeRelanceMort(payload: unknown, maintenant: Date): Promise<string | null> {
+  const jeton = jetonDuLienSignature(champ(payload, "signatureUrl"));
+  if (jeton === null) return null;
+  const ligne = await prisma.documentSignatureToken.findUnique({
+    where: { tokenHash: empreinteJeton(jeton) },
+    select: { revokedAt: true, expiresAt: true, usedAt: true },
+  });
+  if (ligne === null) return "le lien de signature de cette relance est inconnu";
+  if (ligne.revokedAt !== null) return "le lien de signature de cette relance a été révoqué";
+  if (ligne.usedAt !== null) return "le lien de signature de cette relance a déjà servi";
+  if (ligne.expiresAt.getTime() <= maintenant.getTime()) {
+    return "le lien de signature de cette relance a expiré";
+  }
+  return null;
+}
+
+/**
  * Relance de devis (B3) : la relance est-elle encore utile AU DÉPART ? Même module que
  * l'approbation (`motifRelanceDevisSansObjet`) : signé, refusé, accepté, périmé, remplacé, remis
  * en main propre → retenue SILENCIEUSE (légitime).
@@ -753,9 +778,14 @@ const relireRelanceDevisClient: LecteurAuDepart = async (job) => {
     alerterRelanceSansDevis(job.payload);
     return "devis non lié à la relance — retenu par prudence";
   }
-  const motif = await motifRelanceDevisSansObjet(prisma, job.entityId, new Date());
+  const maintenant = new Date();
+  const motif = await motifRelanceDevisSansObjet(prisma, job.entityId, maintenant);
   if (motif === MOTIF_RELANCE_DEVIS_INTROUVABLE) alerterRelanceSansDevis(job.payload);
-  return motif;
+  if (motif !== null) return motif;
+  // Délai demandé par le client entre l'approbation et l'envoi.
+  const fin = (await delaisClientActifs(prisma, maintenant, [job.entityId])).get(job.entityId);
+  if (fin !== undefined) return messageDelaiClientRelanceRefusee(fin);
+  return motifLienDeRelanceMort(job.payload, maintenant);
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

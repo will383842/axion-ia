@@ -207,6 +207,17 @@ describe("garde « déjà garé » (réutilise email-devis-en-attente)", () => {
     expect(d.creerToken).not.toHaveBeenCalled();
   });
 
+  it("une relance en attente : refus qui la nomme, rien n'est enfilé ni émis", async () => {
+    d.outboxFindFirst.mockResolvedValue({ id: "o-0", template: "relance-devis-client" });
+    const r = await envoyerDevisEmailAction({ devisId: ID });
+    expect("error" in r && r.error).toMatch(
+      /^Une relance de ce devis attend .*Rien n'a été renvoyé\.$/,
+    );
+    expect(JSON.stringify(d.outboxFindFirst.mock.calls[0])).toContain("relance-devis-client");
+    expect(d.enqueueEmail).not.toHaveBeenCalled();
+    expect(d.creerToken).not.toHaveBeenCalled();
+  });
+
   it("la question posée à la base est celle de `emailDevisEnAttente` (gabarit, type, id, a_valider / approuve)", async () => {
     await envoyerDevisEmailAction({ devisId: ID });
     const arg = (d.outboxFindFirst.mock.calls[0] as [Record<string, unknown>])[0];

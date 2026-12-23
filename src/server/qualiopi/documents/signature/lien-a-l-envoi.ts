@@ -39,7 +39,7 @@ import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { motifRelanceDevisSansObjet } from "@/server/qualiopi/devis/relance-devis-sans-objet";
 import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
-import { messageDelaiClientRelance } from "@/server/qualiopi/devis/email-devis-en-attente";
+import { messageDelaiClientRelanceRefusee } from "@/server/qualiopi/devis/email-devis-en-attente";
 import {
   MSG_VERSION_REMPLACEE_ACCEPTEE,
   versionRemplaceeBloqueEmission,
@@ -69,7 +69,7 @@ const MSG_PIECE_DIFFERENTE =
   "La pièce du devis a changé : refusez cet e-mail et renvoyez depuis le devis.";
 const MSG_SIGNE = "Le client a déjà signé ce devis : refusez cet e-mail.";
 const MSG_RENVOI_PERIME =
-  "La validité du devis est dépassée : prolongez-la d'abord ou refusez cet e-mail (aucun lien n'est créé).";
+  "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).";
 /** Clé R2 d'un PDF de devis : `documents/<année à 4 chiffres>/devis/<numéro de la pièce>.pdf`
  *  (même construction que `generateDocument` et `sendDevisAction`). */
 const FORME_CLE_PDF = /^documents\/\d{4}\/devis\/([^/]+)\.pdf$/;
@@ -81,9 +81,12 @@ const cleDevisValide = (cle: string, numeroPiece: unknown): boolean => {
 };
 
 const MSG_ADRESSE_CHANGEE =
-  "L'adresse du contact a changé depuis la préparation de cet e-mail. Refusez-le, puis préparez-en un nouveau.";
+  "L'adresse du contact a changé depuis la préparation de cet e-mail. Cet e-mail a été refusé : préparez-en un nouveau.";
 const MSG_PDF_CHANGE =
-  "Le PDF de ce devis a changé depuis la préparation de cet e-mail. Refusez-le, puis préparez-en un nouveau.";
+  "Le PDF de ce devis a changé depuis la préparation de cet e-mail. Cet e-mail a été refusé : préparez-en un nouveau.";
+/** Relance préparée par l'ancien code, sans pièce jointe : rien n'a « changé ». */
+const MSG_RELANCE_SANS_PDF =
+  "Cette relance a été préparée sans le PDF du devis. Cet e-mail a été refusé : préparez-en un nouveau.";
 
 const MSG_JETON = "Le lien de signature n'a pas pu être créé : refusez cet e-mail et réessayez.";
 
@@ -333,7 +336,7 @@ async function motifDelaiClient(
 ): Promise<string | null> {
   if (devisId === null) return null;
   const fin = (await delaisClientActifs(lecteur, new Date(), [devisId])).get(devisId);
-  return fin === undefined ? null : messageDelaiClientRelance(fin);
+  return fin === undefined ? null : messageDelaiClientRelanceRefusee(fin);
 }
 
 /**
@@ -349,6 +352,7 @@ function ecartAdresseOuPdf(
     return MSG_ADRESSE_CHANGEE;
   }
   const cleJointe = ligne.pieceJointeCle ?? "";
+  if (cleJointe === "" && ligne.template === GABARIT_RELANCE_DEVIS) return MSG_RELANCE_SANS_PDF;
   if (!FORME_CLE_PDF.test(cleJointe) || cleJointe !== (fichierPdfUrl ?? "")) return MSG_PDF_CHANGE;
   return null;
 }

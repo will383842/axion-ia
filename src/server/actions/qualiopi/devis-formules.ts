@@ -95,7 +95,8 @@ export async function modifierDevisBrouillonAction(
   if (!d.ok) return { error: d.error };
 
   // Un e-mail de ce devis attend validation : le client recevrait un devis périmé.
-  if (await emailDevisEnAttente(prisma, p.data.id)) return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
+  if (await emailDevisEnAttente(prisma, p.data.id, { envoiSeul: true }))
+    return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
 
   // D4/D6 côté serveur : le type du client est lu AVANT toute écriture (devis absent → refus).
   if (!existant) return { error: "Devis introuvable" };

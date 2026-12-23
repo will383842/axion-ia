@@ -129,7 +129,7 @@ export async function preparerRelanceDevisAction(fd: FormData): Promise<void> {
     if (finDelai !== undefined) return r("erreur", messageDelaiClientRelance(finDelai));
 
     // Un e-mail de devis (envoi ou renvoi) attend déjà : deux liens se révoqueraient l'un l'autre.
-    if (await emailDevisEnAttente(prisma, devis.id)) {
+    if (await emailDevisEnAttente(prisma, devis.id, { envoiSeul: true })) {
       return r("erreur", ERREUR_EMAIL_DEVIS_EN_ATTENTE);
     }
 

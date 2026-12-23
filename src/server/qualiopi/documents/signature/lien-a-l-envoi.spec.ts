@@ -1537,7 +1537,7 @@ describe("relance de devis : version remplacée, délai du client, ligne sans ma
     },
   ];
   const MSG_DELAI =
-    "Le client a demandé un délai jusqu'au 01/06 : levez-le d'abord sur la fiche du devis.";
+    "Le client a demandé un délai jusqu'au 01/06 : levez-le, puis préparez une nouvelle relance.";
   const lancerRelance = async (payload: Record<string, unknown>) => {
     const enfiler = vi.fn(enfileOk);
     const r = await envoyerAvecLienALEnvoi({
@@ -1592,6 +1592,23 @@ describe("relance de devis : version remplacée, délai du client, ligne sans ma
     expect(r.type).toBe("envoi");
   });
 
+  it("validité dépassée au renvoi d'un devis : « prolongez-la, puis préparez un nouvel e-mail »", async () => {
+    h.txDevisFindUnique.mockResolvedValue(
+      devisRelu({ statut: "envoye", dateValidite: new Date("2020-01-01T00:00:00Z") }),
+    );
+    const r = await envoyerAvecLienALEnvoi({
+      ligne: { ...RELANCE, template: "devis-envoi" },
+      payload: payloadAvec(marqueurRenvoi()),
+      acteur: ACTEUR,
+      enfiler: vi.fn(enfileOk) as never,
+    });
+    expect(r).toEqual({
+      type: "refus",
+      motif:
+        "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).",
+    });
+  });
+
   it("devis signé : relance refusée, rien ne part (avec et sans marqueur)", async () => {
     h.txDevisCount.mockResolvedValue(0);
     h.devisCount.mockResolvedValue(0);
@@ -1624,11 +1641,28 @@ describe("relance de devis : version remplacée, délai du client, ligne sans ma
     it.each([
       ["PDF différent", PDF_CLE.replace("001", "002")],
       ["forme de clé inattendue", "autre/chemin.pdf"],
-      ["aucune pièce jointe", null],
     ])("%s : refus", async (_n, piece) => {
       const { r, enfiler } = await sansMarqueur({}, piece);
       expect(JSON.stringify(r)).toContain("Le PDF de ce devis a changé");
       expect(enfiler).not.toHaveBeenCalled();
+    });
+    it("ancienne relance sans PDF : motif propre, pas « a changé »", async () => {
+      const { r, enfiler } = await sansMarqueur({}, null);
+      expect(r).toEqual({
+        type: "refus",
+        motif:
+          "Cette relance a été préparée sans le PDF du devis. Cet e-mail a été refusé : préparez-en un nouveau.",
+      });
+      expect(enfiler).not.toHaveBeenCalled();
+    });
+    it("messages à l'approbation : la ligne est déjà refusée, jamais « Refusez-le »", async () => {
+      const client = { ...devisRelu().client, contactEmail: "autre@client.test" };
+      const adresse = await sansMarqueur({ client }, PDF_CLE);
+      const pdf = await sansMarqueur({}, PDF_CLE.replace("001", "002"));
+      for (const { r } of [adresse, pdf]) {
+        expect(JSON.stringify(r)).toContain("Cet e-mail a été refusé : préparez-en un nouveau.");
+        expect(JSON.stringify(r)).not.toContain("Refusez-le");
+      }
     });
     it("adresse et PDF inchangés : part", async () => {
       const { r, enfiler } = await sansMarqueur({}, PDF_CLE);

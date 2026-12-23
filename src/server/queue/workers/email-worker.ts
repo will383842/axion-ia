@@ -109,6 +109,8 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
   }
 }
 
+const MOTIF_RETENUE_REBOND = "adresse en rebond définitif";
+
 /**
  * 🔴 2026-09-19 — LE FILET DU DÉPART, pour les sollicitations du réseau
  * d'apporteurs (relances J+2 / J+7, invitation, kit du dossier commencé).
@@ -137,7 +139,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promi
     return verdict.motif === "oppose"
       ? "la personne s'est opposée aux sollicitations"
       : verdict.motif === "rebond_dur"
-        ? "adresse en rebond définitif"
+        ? MOTIF_RETENUE_REBOND
         : verdict.motif === "ecarte_effacement"
           ? "la personne a demandé l'effacement (mise à l'écart de tout envoi)"
           : "désabonnement";
@@ -380,6 +382,13 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
+            // Même alerte que la retenue pour rebond des autres gabarits : la personne n'a rien reçu.
+            if (
+              motif === MOTIF_RETENUE_REBOND &&
+              !estSollicitationSoumiseAOpposition(template, payload)
+            ) {
+              await signalerRetenueRebondAuDepart(to, template);
+            }
             if (job.id) {
               await marquerAnnule(job.id, trace);
             } else {

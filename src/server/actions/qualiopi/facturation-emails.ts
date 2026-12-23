@@ -42,6 +42,7 @@ import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import {
   emailDevisEnAttente,
   GABARIT_DEVIS_ENVOI,
+  GABARIT_RELANCE_DEVIS_CLIENT,
 } from "@/server/qualiopi/devis/email-devis-en-attente";
 import {
   SELECT_SIGNATURES_PIECE,
@@ -55,6 +56,8 @@ const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR");
 
 const MSG_RENVOI_DEJA_GARE =
   "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
+const MSG_RENVOI_RELANCE_EN_ATTENTE =
+  "Une relance de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. Si elle est encore à valider, approuvez-la ou refusez-la ; si elle est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
 const MSG_RENVOI_MAIN_PROPRE =
   "Ce devis a été remis en main propre : aucun e-mail n'est parti et aucun lien de signature n'existe. Pour l'envoyer par e-mail, créez une nouvelle version avec « Corriger et renvoyer ».";
 const MSG_ENVOI_EN_COURS = "Un envoi de ce devis est déjà en cours, réessayez dans un instant.";
@@ -241,7 +244,15 @@ export async function envoyerDevisEmailAction(
 
       // 🔴 B2, PR 4 — un e-mail de ce devis attend déjà (« à valider », ou « approuvé » depuis peu) :
       // pas de second renvoi. Même règle que l'envoi et la remise en main propre (module partagé).
-      if (await emailDevisEnAttente(tx, devis.id)) return { error: MSG_RENVOI_DEJA_GARE };
+      let gabaritEnAttente: string | undefined;
+      if (await emailDevisEnAttente(tx, devis.id, { surLigne: (g) => (gabaritEnAttente = g) })) {
+        return {
+          error:
+            gabaritEnAttente === GABARIT_RELANCE_DEVIS_CLIENT
+              ? MSG_RENVOI_RELANCE_EN_ATTENTE
+              : MSG_RENVOI_DEJA_GARE,
+        };
+      }
 
       const pieceId = devis.documentGenereId;
       const renvoiAvecLien = pieceId !== null && devis.statut === "envoye";
