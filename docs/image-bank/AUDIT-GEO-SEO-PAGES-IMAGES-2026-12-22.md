@@ -27,104 +27,104 @@ La version 2027 est celle qui est servie en français (`src/lib/refonte/pages.ts
 
 ### A. Technique
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| HTTPS | RÉUSSI (code) | HSTS dans `next.config.ts:35` ; en ligne : NON VÉRIFIABLE |
-| Code 200 | NON VÉRIFIABLE | réseau refusé ; slug inconnu = 404 (`fiche`, `notFound()`) |
-| Canonique unique | RÉUSSI | `fiche:132`, `liste:99-116` |
-| Robots `index`, `max-image-preview:large` | RÉUSSI | `fiche:177-179`, `liste:129` |
-| Un seul H1 | RÉUSSI | `corps:78` ; vues : `_v2027/Corps.tsx` par `Heros2027` |
-| H1 complet et lisible | **ÉCHOUÉ** | coupe à 60 signes (`utils/title.ts`), 11 fiches, § 3.1 |
-| Hiérarchie des titres | RÉUSSI | un H2 par section, un H3 dans « À propos » (`corps:181-191`) |
-| Langue | RÉUSSI | `lang` = langue de la page (`src/app/[locale]/layout.tsx:400`), `inLanguage: fr-FR` dans le JSON-LD |
-| Aucune adresse `/en/` annoncée | RÉUSSI | `fiche:137`, `liste` (`isEnLocaleDisabled`), `plan` (`EN_ENABLED`) |
-| Anglais dans le JSON-LD | **ÉCHOUÉ** (mineur) | `WebSite.inLanguage` cite `en-US` (`graphe`, `buildWebSite`) |
-| Pagination | RÉUSSI | chaque page est sa propre canonique ; page trop grande = 404 (`liste:197`) |
-| Adresses `?module=` | RÉUSSI | canonique propre, filtres fins en `noindex` (`filtres.ts`, `vueIndexable`) |
-| Vues sans image annoncées au plan | NON VÉRIFIABLE | la page passe en `noindex` si 0 image, le plan ne compte pas (`plan:201`) ; dépend de la base |
-| Redirections | RÉUSSI | 308 des anciens hubs, 301 des images retirées (`src/lib/galerie/redirections-g9-3.ts`) |
-| Images cachées (41) en `noindex` et hors du plan | RÉUSSI | `src/server/image-bank/indexabilite.ts:56-70`, `plan:215` |
-| Images cachées non liées ailleurs | **ÉCHOUÉ** | `image-bank.service.ts:285` ne filtre que les retirées : elles peuvent paraître dans « Images voisines » |
+| Point                                            | Verdict             | Preuve                                                                                                   |
+| ------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------- |
+| HTTPS                                            | RÉUSSI (code)       | HSTS dans `next.config.ts:35` ; en ligne : NON VÉRIFIABLE                                                |
+| Code 200                                         | NON VÉRIFIABLE      | réseau refusé ; slug inconnu = 404 (`fiche`, `notFound()`)                                               |
+| Canonique unique                                 | RÉUSSI              | `fiche:132`, `liste:99-116`                                                                              |
+| Robots `index`, `max-image-preview:large`        | RÉUSSI              | `fiche:177-179`, `liste:129`                                                                             |
+| Un seul H1                                       | RÉUSSI              | `corps:78` ; vues : `_v2027/Corps.tsx` par `Heros2027`                                                   |
+| H1 complet et lisible                            | **ÉCHOUÉ**          | coupe à 60 signes (`utils/title.ts`), 11 fiches, § 3.1                                                   |
+| Hiérarchie des titres                            | RÉUSSI              | un H2 par section, un H3 dans « À propos » (`corps:181-191`)                                             |
+| Langue                                           | RÉUSSI              | `lang` = langue de la page (`src/app/[locale]/layout.tsx:400`), `inLanguage: fr-FR` dans le JSON-LD      |
+| Aucune adresse `/en/` annoncée                   | RÉUSSI              | `fiche:137`, `liste` (`isEnLocaleDisabled`), `plan` (`EN_ENABLED`)                                       |
+| Anglais dans le JSON-LD                          | **ÉCHOUÉ** (mineur) | `WebSite.inLanguage` cite `en-US` (`graphe`, `buildWebSite`)                                             |
+| Pagination                                       | RÉUSSI              | chaque page est sa propre canonique ; page trop grande = 404 (`liste:197`)                               |
+| Adresses `?module=`                              | RÉUSSI              | canonique propre, filtres fins en `noindex` (`filtres.ts`, `vueIndexable`)                               |
+| Vues sans image annoncées au plan                | NON VÉRIFIABLE      | la page passe en `noindex` si 0 image, le plan ne compte pas (`plan:201`) ; dépend de la base            |
+| Redirections                                     | RÉUSSI              | 308 des anciens hubs, 301 des images retirées (`src/lib/galerie/redirections-g9-3.ts`)                   |
+| Images cachées (41) en `noindex` et hors du plan | RÉUSSI              | `src/server/image-bank/indexabilite.ts:56-70`, `plan:215`                                                |
+| Images cachées non liées ailleurs                | **ÉCHOUÉ**          | `image-bank.service.ts:285` ne filtre que les retirées : elles peuvent paraître dans « Images voisines » |
 
 ### B. Image
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| AVIF et WebP | RÉUSSI | les 68 fiches ont `.webp`, `.avif` et `-thumb.webp` ; `next.config.ts:163` |
-| Dimensions des 68 fiches | RÉUSSI | mesurées sur les fichiers : 68 sur 68 exactes |
-| Dimensions des 133 anciennes | **ÉCHOUÉ** (semis) | 84 sur 133 différentes du fichier, dont 58 avec de mauvaises proportions (`semis:42`, annexe A) ; valeur en base : NON VÉRIFIABLE |
-| Poids | RÉUSSI pour les 68 | toutes sous 200 Ko ; 67 images sur 377 au-dessus dans le dossier, 341 Ko au plus |
-| `alt` en français, unique | RÉUSSI | aucun doublon exact |
-| `alt` de 30 à 125 signes (charte § 13.5) | **ÉCHOUÉ** | 28 fiches de 146 à 250 signes, § 3.2 |
-| Nom de fichier | RÉUSSI | descriptif, en français, identique au slug |
-| Image principale prioritaire, sans `lazy` | RÉUSSI | `fiche:297`, `corps:126` |
-| Vignette | **ÉCHOUÉ** (anciennes) | 72 des 133 anciennes n'ont pas de `-thumb.webp`, donc pas de `thumbnailUrl` (`seo:236`) |
-| Plan d'images complet | RÉUSSI (code) | même règle que la page (`plan:215`) ; plafond de 1 000 lignes (`plan:119`) ; contenu réel NON VÉRIFIABLE |
-| `og:image` présente | RÉUSSI | `fiche:150-158` |
-| Taille déclarée de `og:image` | **ÉCHOUÉ** | toujours « 1200 × 630 » (`fiche:154`) ; vrai pour 14 des 68 images seulement |
-| Crédit XMP dans le fichier | **ÉCHOUÉ** | absent des 28 WebP de `banque-2026-12`, présent dans les 40 autres |
-| Crédit XMP dans le JPG téléchargé | **ÉCHOUÉ** | gardé seulement pour les droits réservés (`telecharger/route.ts:153-168`) : le JPG d'une image CC BY le perd |
+| Point                                     | Verdict                | Preuve                                                                                                                            |
+| ----------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| AVIF et WebP                              | RÉUSSI                 | les 68 fiches ont `.webp`, `.avif` et `-thumb.webp` ; `next.config.ts:163`                                                        |
+| Dimensions des 68 fiches                  | RÉUSSI                 | mesurées sur les fichiers : 68 sur 68 exactes                                                                                     |
+| Dimensions des 133 anciennes              | **ÉCHOUÉ** (semis)     | 84 sur 133 différentes du fichier, dont 58 avec de mauvaises proportions (`semis:42`, annexe A) ; valeur en base : NON VÉRIFIABLE |
+| Poids                                     | RÉUSSI pour les 68     | toutes sous 200 Ko ; 67 images sur 377 au-dessus dans le dossier, 341 Ko au plus                                                  |
+| `alt` en français, unique                 | RÉUSSI                 | aucun doublon exact                                                                                                               |
+| `alt` de 30 à 125 signes (charte § 13.5)  | **ÉCHOUÉ**             | 28 fiches de 146 à 250 signes, § 3.2                                                                                              |
+| Nom de fichier                            | RÉUSSI                 | descriptif, en français, identique au slug                                                                                        |
+| Image principale prioritaire, sans `lazy` | RÉUSSI                 | `fiche:297`, `corps:126`                                                                                                          |
+| Vignette                                  | **ÉCHOUÉ** (anciennes) | 72 des 133 anciennes n'ont pas de `-thumb.webp`, donc pas de `thumbnailUrl` (`seo:236`)                                           |
+| Plan d'images complet                     | RÉUSSI (code)          | même règle que la page (`plan:215`) ; plafond de 1 000 lignes (`plan:119`) ; contenu réel NON VÉRIFIABLE                          |
+| `og:image` présente                       | RÉUSSI                 | `fiche:150-158`                                                                                                                   |
+| Taille déclarée de `og:image`             | **ÉCHOUÉ**             | toujours « 1200 × 630 » (`fiche:154`) ; vrai pour 14 des 68 images seulement                                                      |
+| Crédit XMP dans le fichier                | **ÉCHOUÉ**             | absent des 28 WebP de `banque-2026-12`, présent dans les 40 autres                                                                |
+| Crédit XMP dans le JPG téléchargé         | **ÉCHOUÉ**             | gardé seulement pour les droits réservés (`telecharger/route.ts:153-168`) : le JPG d'une image CC BY le perd                      |
 
 ### C. Données structurées
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| `ImageObject` : adresse, nom, description, légende, taille, format, langue | RÉUSSI | `seo:183-240` |
-| `license`, `acquireLicensePage`, `creditText`, `copyrightNotice`, `creator` | RÉUSSI | `seo:132-145` ; absents à raison pour logos et droits réservés |
-| `datePublished`, `dateModified` | RÉUSSI (code) | `seo:241-243` ; fiabilité : voir lot 6 |
-| `representativeOfPage`, `primaryImageOfPage`, `mainEntity` | RÉUSSI | `seo:198`, `graphe` (`buildWebPage`) |
-| `thumbnailUrl` | RÉUSSI pour les 68, **ÉCHOUÉ** pour 72 anciennes | voir B |
-| Texte gravé dans l'image (`text`) | **ÉCHOUÉ** pour les 68 | `texteImage` existe dans les fiches mais `semerFiches` ne l'écrit pas (`semis:1002-1019`) |
-| `BreadcrumbList` = fil visible | RÉUSSI | même liste pour les deux (`FilAriane.tsx`) |
-| Rubrique dans le fil | **ÉCHOUÉ** | absente pour `proposition` et `graphique`, soit 55 des 68 fiches (`hub-contenu.ts`, `CONTEXTE_MODULE_FR`) |
-| `FAQPage` = questions visibles | RÉUSSI | même liste (`Faq.tsx`) ; 3 ou 4 questions propres par fiche, plus une question de licence commune |
-| Auteur de la `FAQPage` | **ÉCHOUÉ** (mineur) | le fondateur est déclaré auteur de toutes les FAQ (`src/lib/seo.ts`, `buildFaqJsonLd`), alors que la page signe « Axion IA SAS » |
-| `Organization` cohérente | **ÉCHOUÉ** | « Axion-IA » (`graphe:27`) contre « Axion-IA.com » (`src/lib/seo.ts:1322`), même `@id` ; sur la liste, un troisième nom, « Axion IA SAS » (`seo:125`) |
-| `speakable` pointe du vrai contenu | **ÉCHOUÉ** | vise `.image-about` et `.image-description`, absents de la version 2027 (`corps`) ; propriété non prévue sur `ImageObject` par schema.org |
-| `ImageObject` de la liste | **ÉCHOUÉ** (mineur) | sans `name` ni `thumbnailUrl` (`graphe`, `itemListElementDe`) |
-| Champs vides | RÉUSSI | champs absents omis, pas écrits vides |
+| Point                                                                       | Verdict                                          | Preuve                                                                                                                                                |
+| --------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ImageObject` : adresse, nom, description, légende, taille, format, langue  | RÉUSSI                                           | `seo:183-240`                                                                                                                                         |
+| `license`, `acquireLicensePage`, `creditText`, `copyrightNotice`, `creator` | RÉUSSI                                           | `seo:132-145` ; absents à raison pour logos et droits réservés                                                                                        |
+| `datePublished`, `dateModified`                                             | RÉUSSI (code)                                    | `seo:241-243` ; fiabilité : voir lot 6                                                                                                                |
+| `representativeOfPage`, `primaryImageOfPage`, `mainEntity`                  | RÉUSSI                                           | `seo:198`, `graphe` (`buildWebPage`)                                                                                                                  |
+| `thumbnailUrl`                                                              | RÉUSSI pour les 68, **ÉCHOUÉ** pour 72 anciennes | voir B                                                                                                                                                |
+| Texte gravé dans l'image (`text`)                                           | **ÉCHOUÉ** pour les 68                           | `texteImage` existe dans les fiches mais `semerFiches` ne l'écrit pas (`semis:1002-1019`)                                                             |
+| `BreadcrumbList` = fil visible                                              | RÉUSSI                                           | même liste pour les deux (`FilAriane.tsx`)                                                                                                            |
+| Rubrique dans le fil                                                        | **ÉCHOUÉ**                                       | absente pour `proposition` et `graphique`, soit 55 des 68 fiches (`hub-contenu.ts`, `CONTEXTE_MODULE_FR`)                                             |
+| `FAQPage` = questions visibles                                              | RÉUSSI                                           | même liste (`Faq.tsx`) ; 3 ou 4 questions propres par fiche, plus une question de licence commune                                                     |
+| Auteur de la `FAQPage`                                                      | **ÉCHOUÉ** (mineur)                              | le fondateur est déclaré auteur de toutes les FAQ (`src/lib/seo.ts`, `buildFaqJsonLd`), alors que la page signe « Axion IA SAS »                      |
+| `Organization` cohérente                                                    | **ÉCHOUÉ**                                       | « Axion-IA » (`graphe:27`) contre « Axion-IA.com » (`src/lib/seo.ts:1322`), même `@id` ; sur la liste, un troisième nom, « Axion IA SAS » (`seo:125`) |
+| `speakable` pointe du vrai contenu                                          | **ÉCHOUÉ**                                       | vise `.image-about` et `.image-description`, absents de la version 2027 (`corps`) ; propriété non prévue sur `ImageObject` par schema.org             |
+| `ImageObject` de la liste                                                   | **ÉCHOUÉ** (mineur)                              | sans `name` ni `thumbnailUrl` (`graphe`, `itemListElementDe`)                                                                                         |
+| Champs vides                                                                | RÉUSSI                                           | champs absents omis, pas écrits vides                                                                                                                 |
 
 ### D. Contenu et qualité
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| Texte propre à chaque image | RÉUSSI | aucune paire au-dessus de 15 %, § 3.4 |
-| Texte propre d'au moins 300 mots | **ÉCHOUÉ** pour 28 des 68 | § 3.2 ; 241 anciennes fiches versionnées aussi, annexe B |
-| Réponse directe en tête | RÉUSSI | le résumé vient juste sous le H1 (`corps:79-83`) |
-| Première phrase de la description | facultatif | 68 sur 68 commencent par une question ; le résumé, au-dessus, répond déjà |
-| Formules répétées | **ÉCHOUÉ** (mineur) | « Écrivez-nous pour en parler » dans 16 fiches, « Racontez-nous votre situation par la page de contact » dans 12, « Il travaille avec vos logiciels actuels » dans 6 |
-| Date, auteur, licence visibles | RÉUSSI | `corps:84-108`, section « Licence et citation » |
-| Date de mise à jour juste | **ÉCHOUÉ** (mineur) | comparaison à la milliseconde (`corps:100`) : une fiche neuve affiche « Publié le » et « Mis à jour le » le même jour |
-| Liens vers les pages de service | RÉUSSI pour 66 des 68 | les 2 pages « apporteur » n'ont que `/fr/contact` ; la page ajoute toujours la Journée IA et le contact (`fiche`) |
-| Retour des pages de service vers l'image | **ÉCHOUÉ** | seules les pages villes le font (`LienImageVille.tsx`) ; rien sur audit, formations, mise en place, Journée IA |
-| Images voisines proches du sujet | **ÉCHOUÉ** | tri par « mise en avant » puis date, jamais par sujet (`image-bank.service.ts:272`) : 38 des 68 fiches sont dans `proposition` et montreront presque les mêmes 8 images |
+| Point                                    | Verdict                   | Preuve                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Texte propre à chaque image              | RÉUSSI                    | aucune paire au-dessus de 15 %, § 3.4                                                                                                                                   |
+| Texte propre d'au moins 300 mots         | **ÉCHOUÉ** pour 28 des 68 | § 3.2 ; 241 anciennes fiches versionnées aussi, annexe B                                                                                                                |
+| Réponse directe en tête                  | RÉUSSI                    | le résumé vient juste sous le H1 (`corps:79-83`)                                                                                                                        |
+| Première phrase de la description        | facultatif                | 68 sur 68 commencent par une question ; le résumé, au-dessus, répond déjà                                                                                               |
+| Formules répétées                        | **ÉCHOUÉ** (mineur)       | « Écrivez-nous pour en parler » dans 16 fiches, « Racontez-nous votre situation par la page de contact » dans 12, « Il travaille avec vos logiciels actuels » dans 6    |
+| Date, auteur, licence visibles           | RÉUSSI                    | `corps:84-108`, section « Licence et citation »                                                                                                                         |
+| Date de mise à jour juste                | **ÉCHOUÉ** (mineur)       | comparaison à la milliseconde (`corps:100`) : une fiche neuve affiche « Publié le » et « Mis à jour le » le même jour                                                   |
+| Liens vers les pages de service          | RÉUSSI pour 66 des 68     | les 2 pages « apporteur » n'ont que `/fr/contact` ; la page ajoute toujours la Journée IA et le contact (`fiche`)                                                       |
+| Retour des pages de service vers l'image | **ÉCHOUÉ**                | seules les pages villes le font (`LienImageVille.tsx`) ; rien sur audit, formations, mise en place, Journée IA                                                          |
+| Images voisines proches du sujet         | **ÉCHOUÉ**                | tri par « mise en avant » puis date, jamais par sujet (`image-bank.service.ts:272`) : 38 des 68 fiches sont dans `proposition` et montreront presque les mêmes 8 images |
 
 ### E. GEO (être cité par les IA)
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| Texte servi par le serveur | RÉUSSI | composants serveur, FAQ en `<details>`, JSON-LD dans le HTML |
-| Passages courts citables | RÉUSSI | résumé, légende, réponses de FAQ courtes |
-| Description lisible par blocs | **ÉCHOUÉ** (mineur) | 130 à 200 mots en un seul paragraphe pour 40 fiches (`corps:188`), contraire à la charte V2 et V3 |
-| Questions propres à l'image | RÉUSSI | 3 à 4 par fiche |
-| Nom « Axion-IA.com » dans les 68 fiches | RÉUSSI | aucune occurrence d'« Axion-IA » seul |
-| Nom dans les anciennes fiches et le code | **ÉCHOUÉ** | 210 des 241 fiches versionnées ; liens « Axion-IA à … » (`image-liens.service.ts:25`) |
-| `robots.txt` et robots d'IA | RÉUSSI (code) | règle commune, seuls 3 collecteurs bloqués (`src/app/robots.ts`) ; blocage éventuel du pare-feu : NON VÉRIFIABLE |
-| `llms.txt` | RÉUSSI (code) | cite la galerie, la licence et le plan d'images ; `llms-full.txt` cite rubriques et images phares |
-| Légende et crédit à reprendre | RÉUSSI | crédit complet à copier (`corps`, bloc `gg-code`) |
-| Licence affichée juste | **ÉCHOUÉ** | « CC BY » posé sur toute image hors logo (`grille`, `GrilleImages2027`) |
+| Point                                    | Verdict             | Preuve                                                                                                           |
+| ---------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Texte servi par le serveur               | RÉUSSI              | composants serveur, FAQ en `<details>`, JSON-LD dans le HTML                                                     |
+| Passages courts citables                 | RÉUSSI              | résumé, légende, réponses de FAQ courtes                                                                         |
+| Description lisible par blocs            | **ÉCHOUÉ** (mineur) | 130 à 200 mots en un seul paragraphe pour 40 fiches (`corps:188`), contraire à la charte V2 et V3                |
+| Questions propres à l'image              | RÉUSSI              | 3 à 4 par fiche                                                                                                  |
+| Nom « Axion-IA.com » dans les 68 fiches  | RÉUSSI              | aucune occurrence d'« Axion-IA » seul                                                                            |
+| Nom dans les anciennes fiches et le code | **ÉCHOUÉ**          | 210 des 241 fiches versionnées ; liens « Axion-IA à … » (`image-liens.service.ts:25`)                            |
+| `robots.txt` et robots d'IA              | RÉUSSI (code)       | règle commune, seuls 3 collecteurs bloqués (`src/app/robots.ts`) ; blocage éventuel du pare-feu : NON VÉRIFIABLE |
+| `llms.txt`                               | RÉUSSI (code)       | cite la galerie, la licence et le plan d'images ; `llms-full.txt` cite rubriques et images phares                |
+| Légende et crédit à reprendre            | RÉUSSI              | crédit complet à copier (`corps`, bloc `gg-code`)                                                                |
+| Licence affichée juste                   | **ÉCHOUÉ**          | « CC BY » posé sur toute image hors logo (`grille`, `GrilleImages2027`)                                          |
 
 ### F. Harmonie
 
-| Point | Verdict | Preuve |
-| --- | --- | --- |
-| Marque dans les titres | RÉUSSI pour 65 des 68 | la marque n'est citée que dans les 2 pages « apporteur » (3 champs). La règle qui retire la marque ignore « .com » (`utils/title.ts:16`) |
-| Titres de 60 signes au plus | **ÉCHOUÉ** | 11 `title` et 2 `metaTitle`, § 3.1 |
-| Titres des vues `?module=` | **ÉCHOUÉ** (mineur) | 61 à 77 signes, marque comprise (`hub-contenu.ts`, `hub-contenu-vues.ts`) |
-| Descriptions de 150 à 160 signes | **ÉCHOUÉ** | 54 des 68 sous 150 : 28 très courtes (111 à 138), 26 entre 140 et 149, sans gravité |
-| Faux client, faux témoignage, « zéro erreur », pourcentage | RÉUSSI | aucun dans les 68 textes |
-| Promesses gravées dans l'image | **À TRANCHER** | § 3.5 |
-| Mots interdits côté clients | **À TRANCHER** | 2 pages « apporteur d'affaires », § 3.6 |
+| Point                                                      | Verdict               | Preuve                                                                                                                                   |
+| ---------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Marque dans les titres                                     | RÉUSSI pour 65 des 68 | la marque n'est citée que dans les 2 pages « apporteur » (3 champs). La règle qui retire la marque ignore « .com » (`utils/title.ts:16`) |
+| Titres de 60 signes au plus                                | **ÉCHOUÉ**            | 11 `title` et 2 `metaTitle`, § 3.1                                                                                                       |
+| Titres des vues `?module=`                                 | **ÉCHOUÉ** (mineur)   | 61 à 77 signes, marque comprise (`hub-contenu.ts`, `hub-contenu-vues.ts`)                                                                |
+| Descriptions de 150 à 160 signes                           | **ÉCHOUÉ**            | 54 des 68 sous 150 : 28 très courtes (111 à 138), 26 entre 140 et 149, sans gravité                                                      |
+| Faux client, faux témoignage, « zéro erreur », pourcentage | RÉUSSI                | aucun dans les 68 textes                                                                                                                 |
+| Promesses gravées dans l'image                             | **À TRANCHER**        | § 3.5                                                                                                                                    |
+| Mots interdits côté clients                                | **À TRANCHER**        | 2 pages « apporteur d'affaires », § 3.6                                                                                                  |
 
 ## 3. Pages à problème
 
@@ -134,69 +134,69 @@ Le préfixe `axion-ia-` est retiré partout.
 
 Résultat calculé avec la règle de `cleanImageTitle`.
 
-| Fiche | Champ | Ce qui sera affiché |
-| --- | --- | --- |
-| `journee-ia-audit-formation-entreprise` | H1 | Journée IA : un audit le matin, vos équipes formées |
-| `formation-intelligence-artificielle-equipes` | H1 | Formation IA des équipes : tout le monde, pas seulement |
-| `appels-offres-reponses-preparees-ia` | H1 | Appels d'offres : lire les pièces et préparer un brouillon |
-| `automatisation-devis-entreprise` | H1 | Devis automatisés : préparer vos propositions |
-| `automatisation-publication-contenus` | H1 | Publication de contenus : un calendrier éditorial qui se |
-| `commande-vocale-outils-entreprise-ia` | H1 | Commande vocale : dicter une demande à vos outils |
-| `sous-titrage-automatique-videos-ia` | H1 | Sous-titrage automatique : rendre vos vidéos lisibles |
-| `tri-traitement-emails-ia` | H1 | Tri des e-mails : une boîte de réception triée avant votre |
-| `conseil-ia-taches-avant-logiciels-banniere` | H1 | Conseil en IA pour PME : partir des tâches, pas |
-| `devenir-apporteur-affaires-banniere` | H1 | Apporteur d'affaires Axion-IA.com : présenter, nous |
-| `espace-travail-ia-tableau-de-bord-banniere` | H1 | Poste de travail avec tableau de bord : l'IA prépare |
-| `journee-ia-audit-matin-formation-apres-midi-banniere` | `<title>` | Déroulé de la Journée IA : qui fait quoi, matin |
-| `transformation-ia-plus-de-productivite-emails-relances-banniere` | `<title>` | Étude comptable : former l'équipe à trier ses e-mails |
+| Fiche                                                             | Champ     | Ce qui sera affiché                                        |
+| ----------------------------------------------------------------- | --------- | ---------------------------------------------------------- |
+| `journee-ia-audit-formation-entreprise`                           | H1        | Journée IA : un audit le matin, vos équipes formées        |
+| `formation-intelligence-artificielle-equipes`                     | H1        | Formation IA des équipes : tout le monde, pas seulement    |
+| `appels-offres-reponses-preparees-ia`                             | H1        | Appels d'offres : lire les pièces et préparer un brouillon |
+| `automatisation-devis-entreprise`                                 | H1        | Devis automatisés : préparer vos propositions              |
+| `automatisation-publication-contenus`                             | H1        | Publication de contenus : un calendrier éditorial qui se   |
+| `commande-vocale-outils-entreprise-ia`                            | H1        | Commande vocale : dicter une demande à vos outils          |
+| `sous-titrage-automatique-videos-ia`                              | H1        | Sous-titrage automatique : rendre vos vidéos lisibles      |
+| `tri-traitement-emails-ia`                                        | H1        | Tri des e-mails : une boîte de réception triée avant votre |
+| `conseil-ia-taches-avant-logiciels-banniere`                      | H1        | Conseil en IA pour PME : partir des tâches, pas            |
+| `devenir-apporteur-affaires-banniere`                             | H1        | Apporteur d'affaires Axion-IA.com : présenter, nous        |
+| `espace-travail-ia-tableau-de-bord-banniere`                      | H1        | Poste de travail avec tableau de bord : l'IA prépare       |
+| `journee-ia-audit-matin-formation-apres-midi-banniere`            | `<title>` | Déroulé de la Journée IA : qui fait quoi, matin            |
+| `transformation-ia-plus-de-productivite-emails-relances-banniere` | `<title>` | Étude comptable : former l'équipe à trier ses e-mails      |
 
 ### 3.2 Les 28 fiches faibles du lot `banque-2026-12`
 
 Mots = titre, résumé, légende, `alt`, description et FAQ propre. La cible de 300 mots vient de la consigne des autres lots ; ce n'est pas un seuil connu des moteurs.
 
-| Fiche | Mots | Description méta | `alt` |
-| --- | --- | --- | --- |
-| `assistant-ia-bras-droit-dirigeant` | 263 | 117 | 249 |
-| `journee-ia-audit-formation-entreprise` | 243 | 113 | 203 |
-| `audit-ia-gains-productivite-rentabilite` | 241 | 113 | 195 |
-| `maitrise-couts-entreprise-ia` | 235 | 115 | 205 |
-| `formation-intelligence-artificielle-equipes` | 237 | 133 | 186 |
-| `coaching-ia-dirigeants-entreprise` | 237 | 114 | 203 |
-| `appels-offres-reponses-preparees-ia` | 241 | 116 | 180 |
-| `automatisation-devis-entreprise` | 237 | 115 | 158 |
-| `automatisation-publication-contenus` | 227 | 123 | 164 |
-| `commande-vocale-outils-entreprise-ia` | 226 | 122 | 146 |
-| `crm-ia-suivi-clients-banniere` | 240 | 124 | 162 |
-| `sous-titrage-automatique-videos-ia` | 213 | 112 | 157 |
-| `tri-traitement-emails-ia` | 235 | 114 | 179 |
-| `chatbot-ia-site-web-visiteurs` | 228 | 122 | 156 |
-| `referencement-seo-geo-visible-google-ia` | 244 | 131 | 170 |
-| `associations-benevoles-ia-banniere` | 253 | 127 | 247 |
-| `associations-benevoles-ia-carre` | 252 | 114 | 247 |
-| `batiment-devis-chantier-ia-banniere` | 242 | 111 | 235 |
-| `batiment-devis-chantier-ia-carre` | 250 | 112 | 235 |
-| `bras-droit-ia-assistant-banniere` | 247 | 121 | 238 |
-| `bras-droit-ia-assistant-carre` | 250 | 126 | 234 |
-| `conseil-ia-taches-avant-logiciels-banniere` | 284 | 127 | 250 |
-| `conseil-ia-taches-avant-logiciels-carre` | 271 | 138 | 245 |
-| `devenir-apporteur-affaires-banniere` | 257 | 137 | 244 |
-| `devenir-apporteur-affaires-carre` | 250 | 129 | 245 |
-| `salaries-heures-rendues-ia-banniere` | 265 | 116 | 233 |
-| `salaries-heures-rendues-ia-carre` | 256 | 122 | 244 |
-| `espace-travail-ia-tableau-de-bord-banniere` | 253 | 113 | 246 |
+| Fiche                                         | Mots | Description méta | `alt` |
+| --------------------------------------------- | ---- | ---------------- | ----- |
+| `assistant-ia-bras-droit-dirigeant`           | 263  | 117              | 249   |
+| `journee-ia-audit-formation-entreprise`       | 243  | 113              | 203   |
+| `audit-ia-gains-productivite-rentabilite`     | 241  | 113              | 195   |
+| `maitrise-couts-entreprise-ia`                | 235  | 115              | 205   |
+| `formation-intelligence-artificielle-equipes` | 237  | 133              | 186   |
+| `coaching-ia-dirigeants-entreprise`           | 237  | 114              | 203   |
+| `appels-offres-reponses-preparees-ia`         | 241  | 116              | 180   |
+| `automatisation-devis-entreprise`             | 237  | 115              | 158   |
+| `automatisation-publication-contenus`         | 227  | 123              | 164   |
+| `commande-vocale-outils-entreprise-ia`        | 226  | 122              | 146   |
+| `crm-ia-suivi-clients-banniere`               | 240  | 124              | 162   |
+| `sous-titrage-automatique-videos-ia`          | 213  | 112              | 157   |
+| `tri-traitement-emails-ia`                    | 235  | 114              | 179   |
+| `chatbot-ia-site-web-visiteurs`               | 228  | 122              | 156   |
+| `referencement-seo-geo-visible-google-ia`     | 244  | 131              | 170   |
+| `associations-benevoles-ia-banniere`          | 253  | 127              | 247   |
+| `associations-benevoles-ia-carre`             | 252  | 114              | 247   |
+| `batiment-devis-chantier-ia-banniere`         | 242  | 111              | 235   |
+| `batiment-devis-chantier-ia-carre`            | 250  | 112              | 235   |
+| `bras-droit-ia-assistant-banniere`            | 247  | 121              | 238   |
+| `bras-droit-ia-assistant-carre`               | 250  | 126              | 234   |
+| `conseil-ia-taches-avant-logiciels-banniere`  | 284  | 127              | 250   |
+| `conseil-ia-taches-avant-logiciels-carre`     | 271  | 138              | 245   |
+| `devenir-apporteur-affaires-banniere`         | 257  | 137              | 244   |
+| `devenir-apporteur-affaires-carre`            | 250  | 129              | 245   |
+| `salaries-heures-rendues-ia-banniere`         | 265  | 116              | 233   |
+| `salaries-heures-rendues-ia-carre`            | 256  | 122              | 244   |
+| `espace-travail-ia-tableau-de-bord-banniere`  | 253  | 113              | 246   |
 
 ### 3.3 Paires bannière et carré (6 paires, 12 pages)
 
 Ce sont les pages les plus proches entre elles : même visuel, même sujet, deux adresses. Elles risquent de se concurrencer. Leurs titres parlent du format (« visuel carré », « bannière »), que personne ne cherche.
 
-| Paire | Texte commun | Similarité des `alt` | Même mot-clé principal |
-| --- | --- | --- | --- |
-| `devenir-apporteur-affaires-` | 12,5 % | 0,76 | oui |
-| `bras-droit-ia-assistant-` | 12,1 % | 0,77 | oui, et aussi `assistant-ia-bras-droit-dirigeant` |
-| `associations-benevoles-ia-` | 11,7 % | 0,78 | oui |
-| `salaries-heures-rendues-ia-` | 10,3 % | 0,72 | non |
-| `batiment-devis-chantier-ia-` | 9,9 % | 0,67 | oui |
-| `conseil-ia-taches-avant-logiciels-` | moins de 5 % | moins de 0,6 | non |
+| Paire                                | Texte commun | Similarité des `alt` | Même mot-clé principal                            |
+| ------------------------------------ | ------------ | -------------------- | ------------------------------------------------- |
+| `devenir-apporteur-affaires-`        | 12,5 %       | 0,76                 | oui                                               |
+| `bras-droit-ia-assistant-`           | 12,1 %       | 0,77                 | oui, et aussi `assistant-ia-bras-droit-dirigeant` |
+| `associations-benevoles-ia-`         | 11,7 %       | 0,78                 | oui                                               |
+| `salaries-heures-rendues-ia-`        | 10,3 %       | 0,72                 | non                                               |
+| `batiment-devis-chantier-ia-`        | 9,9 %        | 0,67                 | oui                                               |
+| `conseil-ia-taches-avant-logiciels-` | moins de 5 % | moins de 0,6         | non                                               |
 
 ### 3.4 Mesure des doublons
 
@@ -236,36 +236,36 @@ Chaque lot est indépendant et tient dans une PR. Les tests cités comme « nouv
 
 **Lot 1. Textes des 28 fiches, avant l'import**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Raccourcir les 11 `title` et 2 `metaTitle` du § 3.1 à 60 signes, phrase entière | `docs/image-bank/banque-2026-12/fiches.json`, `docs/image-bank/banque-services-2026-12/fiches.json` | nouveau cas dans `src/server/image-bank/__tests__/galerie-perfection-fiches.spec.ts` : pour les 4 lots, `cleanImageTitle(x) === x` sur `title` et `metaTitle` |
-| Ramener les 28 `alt` à 30-125 signes ; mettre le détail visuel dans la description | `banque-2026-12/fiches.json` | même test : longueur de `alt` |
-| Porter les 28 `metaDescription` à 140-160 signes | idem | même test : longueur |
-| Enrichir les 28 textes à 300 mots, avec un métier, un exemple et une 4e question propres. Ne rien inventer | idem | même test : 300 mots au moins, et la garde de ressemblance déjà présente reste verte |
-| Remplacer « visuel carré » et « bannière » dans les titres par le sujet | idem | relecture |
+| Quoi faire                                                                                                 | Fichiers                                                                                            | Preuve                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Raccourcir les 11 `title` et 2 `metaTitle` du § 3.1 à 60 signes, phrase entière                            | `docs/image-bank/banque-2026-12/fiches.json`, `docs/image-bank/banque-services-2026-12/fiches.json` | nouveau cas dans `src/server/image-bank/__tests__/galerie-perfection-fiches.spec.ts` : pour les 4 lots, `cleanImageTitle(x) === x` sur `title` et `metaTitle` |
+| Ramener les 28 `alt` à 30-125 signes ; mettre le détail visuel dans la description                         | `banque-2026-12/fiches.json`                                                                        | même test : longueur de `alt`                                                                                                                                 |
+| Porter les 28 `metaDescription` à 140-160 signes                                                           | idem                                                                                                | même test : longueur                                                                                                                                          |
+| Enrichir les 28 textes à 300 mots, avec un métier, un exemple et une 4e question propres. Ne rien inventer | idem                                                                                                | même test : 300 mots au moins, et la garde de ressemblance déjà présente reste verte                                                                          |
+| Remplacer « visuel carré » et « bannière » dans les titres par le sujet                                    | idem                                                                                                | relecture                                                                                                                                                     |
 
 **Lot 2. Droits et crédit**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| N'afficher « CC BY » que si l'image n'est ni un logo ni sous droits réservés : appeler `estSousDroitsReserves(img)` | `src/app/[locale]/galerie/_v2027/commun.tsx` | nouveau test de rendu : image `all-rights-reserved` sans « CC BY », image `cc-by-4.0` avec |
-| Écrire le crédit XMP dans les 28 WebP | `scripts/image-bank/ecrire-xmp.mts`, `public/images/`, `docs/image-bank/credit-xmp-public-images.manifeste.json` | étendre aux 28 le cas XMP de `lots-transfo-archi.spec.ts` |
-| Garder le crédit XMP dans le JPG téléchargé des images CC BY aussi | `src/app/[locale]/galerie/[slug]/telecharger/route.ts` (l. 153) | nouveau cas à côté de `droits-reserves-telechargement.spec.ts` : le JPG d'une image CC BY contient titulaire et licence |
+| Quoi faire                                                                                                          | Fichiers                                                                                                         | Preuve                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| N'afficher « CC BY » que si l'image n'est ni un logo ni sous droits réservés : appeler `estSousDroitsReserves(img)` | `src/app/[locale]/galerie/_v2027/commun.tsx`                                                                     | nouveau test de rendu : image `all-rights-reserved` sans « CC BY », image `cc-by-4.0` avec                              |
+| Écrire le crédit XMP dans les 28 WebP                                                                               | `scripts/image-bank/ecrire-xmp.mts`, `public/images/`, `docs/image-bank/credit-xmp-public-images.manifeste.json` | étendre aux 28 le cas XMP de `lots-transfo-archi.spec.ts`                                                               |
+| Garder le crédit XMP dans le JPG téléchargé des images CC BY aussi                                                  | `src/app/[locale]/galerie/[slug]/telecharger/route.ts` (l. 153)                                                  | nouveau cas à côté de `droits-reserves-telechargement.spec.ts` : le JPG d'une image CC BY contient titulaire et licence |
 
 **Lot 3. Images voisines**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Exclure les images cachées (`SANS_IMAGES_MASQUEES`) | `src/server/image-bank/services/image-bank.service.ts` (`findRelatedImages`) | nouveau test : une image de `IMAGES_MASQUEES` n'est jamais rendue |
-| Classer par proximité : même famille ou thème, même sous-module, mots-clés communs, puis rubrique ; départager de façon stable par le slug | idem, `src/content/galerie/classement.ts` | nouveau test : deux fiches de familles différentes n'ont pas la même liste ; chaque image visible d'un jeu d'essai est liée par au moins une autre |
+| Quoi faire                                                                                                                                 | Fichiers                                                                     | Preuve                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exclure les images cachées (`SANS_IMAGES_MASQUEES`)                                                                                        | `src/server/image-bank/services/image-bank.service.ts` (`findRelatedImages`) | nouveau test : une image de `IMAGES_MASQUEES` n'est jamais rendue                                                                                  |
+| Classer par proximité : même famille ou thème, même sous-module, mots-clés communs, puis rubrique ; départager de façon stable par le slug | idem, `src/content/galerie/classement.ts`                                    | nouveau test : deux fiches de familles différentes n'ont pas la même liste ; chaque image visible d'un jeu d'essai est liée par au moins une autre |
 
 **Lot 4. Une seule entité**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Nommer l'`Organization` et le `WebSite` « Axion-IA.com » | `graphe` (l. 27 et libellés de secours) | nouveau cas dans `hub-graph.spec.ts` et `g9-6-donnees-structurees.spec.tsx` : un seul nom par `@id`, égal à celui de `buildOrganizationJsonLd` |
-| Sur la liste, réduire `creator` à `{ "@id": … }`, comme la fiche | `graphe` (`buildGalleryHubGraph`) | même test ; adapter le cas existant qui attend le créateur |
-| Remplacer « Axion-IA à … » par « Axion-IA.com à … » | `src/server/image-bank/services/image-liens.service.ts` (l. 25) | `image-faq-liens-fiche.spec.ts` |
+| Quoi faire                                                       | Fichiers                                                        | Preuve                                                                                                                                         |
+| ---------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nommer l'`Organization` et le `WebSite` « Axion-IA.com »         | `graphe` (l. 27 et libellés de secours)                         | nouveau cas dans `hub-graph.spec.ts` et `g9-6-donnees-structurees.spec.tsx` : un seul nom par `@id`, égal à celui de `buildOrganizationJsonLd` |
+| Sur la liste, réduire `creator` à `{ "@id": … }`, comme la fiche | `graphe` (`buildGalleryHubGraph`)                               | même test ; adapter le cas existant qui attend le créateur                                                                                     |
+| Remplacer « Axion-IA à … » par « Axion-IA.com à … »              | `src/server/image-bank/services/image-liens.service.ts` (l. 25) | `image-faq-liens-fiche.spec.ts`                                                                                                                |
 
 **Décisions attendues du propriétaire** (rien à coder avant)
 
@@ -277,59 +277,59 @@ Chaque lot est indépendant et tient dans une PR. Les tests cités comme « nouv
 
 **Lot 5. Données structurées de la fiche**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Faire viser à `speakable` des éléments présents (`h1`, `[data-en-bref]`, `figcaption`) sur `WebPage`, et le retirer d'`ImageObject` | `graphe`, `seo` | nouveau test : chaque sélecteur déclaré trouve un élément dans le HTML rendu de la version 2027 |
-| Déclarer la taille réelle de `og:image` | `fiche` (l. 150-158) | nouveau test sur `generateMetadata` : image 1080 × 1080 déclarée 1080 × 1080 |
-| Écrire `texteImage` dans `embeddedText` à la création | `semis` (`semerFiches`) ; sinon `docs/image-bank/transcriptions.json` pour les 36 fiches absentes | tests `seed-images-fiches-*.spec.ts` : `embeddedText` présent. Attention : ce texte devient visible et porte les slogans du § 3.5 |
-| Donner la bonne signature à la FAQ : `authorId` = l'`Organization`, sauf photo du fondateur | `src/components/pages-2027/socle/Faq.tsx`, `corps` | nouveau test de rendu |
-| Ajouter `name` et `thumbnailUrl` aux images de la liste | `graphe`, `liste` (`versHubImage`) | `hub-graph.spec.ts` |
-| Retirer `en-US` de `WebSite.inLanguage` tant que l'anglais est coupé | `graphe` | `hub-graph.spec.ts` |
-| Comparer les dates au jour, pas à la milliseconde | `corps` (l. 100) | nouveau test de rendu : mêmes jours, une seule date |
+| Quoi faire                                                                                                                          | Fichiers                                                                                          | Preuve                                                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Faire viser à `speakable` des éléments présents (`h1`, `[data-en-bref]`, `figcaption`) sur `WebPage`, et le retirer d'`ImageObject` | `graphe`, `seo`                                                                                   | nouveau test : chaque sélecteur déclaré trouve un élément dans le HTML rendu de la version 2027                                   |
+| Déclarer la taille réelle de `og:image`                                                                                             | `fiche` (l. 150-158)                                                                              | nouveau test sur `generateMetadata` : image 1080 × 1080 déclarée 1080 × 1080                                                      |
+| Écrire `texteImage` dans `embeddedText` à la création                                                                               | `semis` (`semerFiches`) ; sinon `docs/image-bank/transcriptions.json` pour les 36 fiches absentes | tests `seed-images-fiches-*.spec.ts` : `embeddedText` présent. Attention : ce texte devient visible et porte les slogans du § 3.5 |
+| Donner la bonne signature à la FAQ : `authorId` = l'`Organization`, sauf photo du fondateur                                         | `src/components/pages-2027/socle/Faq.tsx`, `corps`                                                | nouveau test de rendu                                                                                                             |
+| Ajouter `name` et `thumbnailUrl` aux images de la liste                                                                             | `graphe`, `liste` (`versHubImage`)                                                                | `hub-graph.spec.ts`                                                                                                               |
+| Retirer `en-US` de `WebSite.inLanguage` tant que l'anglais est coupé                                                                | `graphe`                                                                                          | `hub-graph.spec.ts`                                                                                                               |
+| Comparer les dates au jour, pas à la milliseconde                                                                                   | `corps` (l. 100)                                                                                  | nouveau test de rendu : mêmes jours, une seule date                                                                               |
 
 **Lot 6. Fiabilité du semis**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Ne plus réécrire une image inchangée. En portée « toutes », `update` touche les 133 lignes : `updatedAt` bouge, donc `lastmod`, « Mis à jour le », `dateModified` et l'adresse `?v=…` des images sans empreinte. Il remet aussi `isPublished` à vrai | `semis` (l. 1178 et 1226) | étendre `tests/unit/seo/seed-images-nepas-ecraser.spec.ts` : un 2e passage n'appelle aucun `update` |
-| Lire les dimensions dans le fichier, pas dans le slug | `semis` (`DIMENSIONS`) | nouveau test : dimensions du semis = dimensions des 133 fichiers |
-| Corriger les lignes déjà en base, après lecture : largeur, hauteur, orientation, ratio | script de correction à blanc puis appliqué, sauvegarde avant | relevé avant et après ; la mise à jour doit laisser les autres colonnes intactes |
-| Produire les 72 vignettes manquantes et remplir `thumbnailPath` | `public/images/`, `semis` | test : chaque image du semis a ses 3 fichiers |
+| Quoi faire                                                                                                                                                                                                                                           | Fichiers                                                     | Preuve                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Ne plus réécrire une image inchangée. En portée « toutes », `update` touche les 133 lignes : `updatedAt` bouge, donc `lastmod`, « Mis à jour le », `dateModified` et l'adresse `?v=…` des images sans empreinte. Il remet aussi `isPublished` à vrai | `semis` (l. 1178 et 1226)                                    | étendre `tests/unit/seo/seed-images-nepas-ecraser.spec.ts` : un 2e passage n'appelle aucun `update` |
+| Lire les dimensions dans le fichier, pas dans le slug                                                                                                                                                                                                | `semis` (`DIMENSIONS`)                                       | nouveau test : dimensions du semis = dimensions des 133 fichiers                                    |
+| Corriger les lignes déjà en base, après lecture : largeur, hauteur, orientation, ratio                                                                                                                                                               | script de correction à blanc puis appliqué, sauvegarde avant | relevé avant et après ; la mise à jour doit laisser les autres colonnes intactes                    |
+| Produire les 72 vignettes manquantes et remplir `thumbnailPath`                                                                                                                                                                                      | `public/images/`, `semis`                                    | test : chaque image du semis a ses 3 fichiers                                                       |
 
 Le déclenchement automatique du semis après une mise en ligne n'apparaît dans aucun passage enregistré du workflow (0 sur 26). Le risque ci-dessus est donc endormi, mais revient au premier lancement en portée « toutes ». Pour l'import des 68 fiches, utiliser `nouvelles-seulement`.
 
 **Lot 7. Liens internes**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Ajouter la rubrique au fil et le bloc « En lien » pour `proposition` et `graphique` | `src/app/[locale]/galerie/hub-contenu.ts` (`CONTEXTE_MODULE_FR`), ou lien selon `angle.offre` de la fiche | `g9-6-donnees-structurees.spec.tsx` : 4 niveaux pour `module=proposition` |
+| Quoi faire                                                                                                             | Fichiers                                                                                                            | Preuve                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ajouter la rubrique au fil et le bloc « En lien » pour `proposition` et `graphique`                                    | `src/app/[locale]/galerie/hub-contenu.ts` (`CONTEXTE_MODULE_FR`), ou lien selon `angle.offre` de la fiche           | `g9-6-donnees-structurees.spec.tsx` : 4 niveaux pour `module=proposition`                                                                           |
 | Ajouter 3 ou 4 images de la galerie, indexables et liées, sur audit, formations, mise en place, Journée IA et coaching | pages de service, nouveau composant sur le modèle de `LienImageVille.tsx`, `src/server/image-bank/liens-croises.ts` | nouveau test : chaque page de service rend au moins un lien vers une fiche indexable ; aucun vers une image cachée. Poids de page sous les cliquets |
 
 **Lot 8. Harmonie des textes**
 
-| Quoi faire | Fichiers | Preuve |
-| --- | --- | --- |
-| Règle unique : pas de marque dans le titre d'une image, sauf logos ; retirer aussi « Axion-IA.com » en fin de titre | `src/server/image-bank/utils/title.ts` | test unitaire : « X — Axion-IA.com » devient « X » |
-| Ramener les titres des vues à 60 signes, marque comprise (retirer « licence CC BY », gardé dans la description) | `hub-contenu.ts`, `hub-contenu-vues.ts` | `hub-textes.spec.tsx` : longueur de `buildHubTitle` |
+| Quoi faire                                                                                                           | Fichiers                                                 | Preuve                                                   |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
+| Règle unique : pas de marque dans le titre d'une image, sauf logos ; retirer aussi « Axion-IA.com » en fin de titre  | `src/server/image-bank/utils/title.ts`                   | test unitaire : « X — Axion-IA.com » devient « X »       |
+| Ramener les titres des vues à 60 signes, marque comprise (retirer « licence CC BY », gardé dans la description)      | `hub-contenu.ts`, `hub-contenu-vues.ts`                  | `hub-textes.spec.tsx` : longueur de `buildHubTitle`      |
 | Remplacer « Axion-IA » seul par « Axion-IA.com » dans les anciennes fiches en base, après avoir compté les cas réels | requête en lecture, puis chaîne `galerie-reecriture.yml` | `scripts/image-bank/controle-en-ligne.mjs` ou compte à 0 |
-| Couper la description en paragraphes de 2 ou 3 phrases à l'affichage | `corps` (l. 188) | nouveau test de rendu : plusieurs `<p>`, même texte |
-| Varier ou retirer les formules d'appel répétées : la page a déjà ses boutons | `fiches.json` des lots `transfo` et `archi` | test : aucune phrase identique dans plus de 3 fiches |
+| Couper la description en paragraphes de 2 ou 3 phrases à l'affichage                                                 | `corps` (l. 188)                                         | nouveau test de rendu : plusieurs `<p>`, même texte      |
+| Varier ou retirer les formules d'appel répétées : la page a déjà ses boutons                                         | `fiches.json` des lots `transfo` et `archi`              | test : aucune phrase identique dans plus de 3 fiches     |
 
 ### Facultatif
 
 Leur effet sur les moteurs ou les IA est faible ou non établi.
 
-| Point | Fichiers | Pourquoi facultatif |
-| --- | --- | --- |
-| Garder ou non `FAQPage` | `corps` | Plusieurs sources indiquent que Google n'affiche plus de résultat enrichi FAQ depuis le 07/05/2026 ([résumé](https://www.elementera.com/blog/google-has-removed-faq-rich-results)). Le balisage reste valide : aucune urgence |
-| Enrichir `llms.txt` | `src/app/_llms/` | D'après des [comptes rendus du guide de Google](https://www.searchenginejournal.com/googles-new-ai-search-guide-calls-aeo-and-geo-still-seo/575026/), Google ne s'en sert pas. L'effet sur les autres IA n'est pas établi |
-| Enrichir les 241 anciennes fiches à 300 mots | base, `galerie-reecriture.yml` | Aucun seuil de mots connu. Commencer par les pages qui ont déjà des impressions |
-| Retirer `image:title`, `image:caption`, `image:license` des images d'épingle | `plan` (l. 152) | Balises abandonnées par Google, sans danger |
-| Compter les images avant d'annoncer une vue dans le plan | `plan`, `vues-indexables.ts` | Utile seulement si une vue est vide |
-| Prévoir plus de 1 000 images dans le plan | `plan` (l. 119) | Le volume actuel est loin du plafond |
-| Commencer la description par une réponse plutôt qu'une question | `fiches.json` | Le résumé répond déjà juste au-dessus |
-| Retirer `keywords` et `accessibilityControl` | `fiche`, `seo` | Pas d'effet connu |
-| Mettre à jour `docs/image-bank/README.md` (hubs, anglais, compteurs) | ce fichier | Documentation interne |
+| Point                                                                        | Fichiers                       | Pourquoi facultatif                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Garder ou non `FAQPage`                                                      | `corps`                        | Plusieurs sources indiquent que Google n'affiche plus de résultat enrichi FAQ depuis le 07/05/2026 ([résumé](https://www.elementera.com/blog/google-has-removed-faq-rich-results)). Le balisage reste valide : aucune urgence |
+| Enrichir `llms.txt`                                                          | `src/app/_llms/`               | D'après des [comptes rendus du guide de Google](https://www.searchenginejournal.com/googles-new-ai-search-guide-calls-aeo-and-geo-still-seo/575026/), Google ne s'en sert pas. L'effet sur les autres IA n'est pas établi     |
+| Enrichir les 241 anciennes fiches à 300 mots                                 | base, `galerie-reecriture.yml` | Aucun seuil de mots connu. Commencer par les pages qui ont déjà des impressions                                                                                                                                               |
+| Retirer `image:title`, `image:caption`, `image:license` des images d'épingle | `plan` (l. 152)                | Balises abandonnées par Google, sans danger                                                                                                                                                                                   |
+| Compter les images avant d'annoncer une vue dans le plan                     | `plan`, `vues-indexables.ts`   | Utile seulement si une vue est vide                                                                                                                                                                                           |
+| Prévoir plus de 1 000 images dans le plan                                    | `plan` (l. 119)                | Le volume actuel est loin du plafond                                                                                                                                                                                          |
+| Commencer la description par une réponse plutôt qu'une question              | `fiches.json`                  | Le résumé répond déjà juste au-dessus                                                                                                                                                                                         |
+| Retirer `keywords` et `accessibilityControl`                                 | `fiche`, `seo`                 | Pas d'effet connu                                                                                                                                                                                                             |
+| Mettre à jour `docs/image-bank/README.md` (hubs, anglais, compteurs)         | ce fichier                     | Documentation interne                                                                                                                                                                                                         |
 
 Référence officielle pour la licence des images : [métadonnées d'image, Google](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata). Le balisage doit être présent à chaque endroit où l'image paraît, ce que le site fait déjà.
 
@@ -347,66 +347,66 @@ Référence officielle pour la licence des images : [métadonnées d'image, Goog
 
 Préfixe `axion-ia-` retiré. « réel » = fichier du dépôt ; « semis » = valeur écrite par `DIMENSIONS`.
 
-| Image | Réel | Semis |
-| --- | --- | --- |
-| `audit-entreprise-metro-gagner-temps-reduire-couts-affiche` | 1536 × 1024 | 1080 × 1920 |
-| `audit-ia-avantage-competitif-decisions-resultats-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre` | 1536 × 1024 | 1200 × 1200 |
-| `audit-ia-entreprise-prete-intelligence-artificielle-banniere` | 1774 × 887 | 1920 × 1080 |
-| `audit-ia-levier-croissance-mesurable-cartographie-roi-banniere` | 1774 × 887 | 1920 × 1080 |
-| `audit-ia-methode-5-etapes-analyse-roi-recommandations-infographie` | 1704 × 923 | 1200 × 1600 |
-| `audit-ia-plus-valeur-moins-perte-performances-decuplees-carre` | 1536 × 1024 | 1200 × 1200 |
-| `audit-ia-solutions-artisans-commercants-tpe-pme-eti-banniere` | 1774 × 887 | 1920 × 1080 |
-| `audit-ia-transformer-defis-opportunites-leviers-valeur-banniere` | 1774 × 887 | 1920 × 1080 |
-| `audit-ia-votre-avance-concurrents-benchmark-carre` | 1536 × 1024 | 1200 × 1200 |
-| `audit-ia-vous-gagnez-temps-argent-zero-perte-100-gain-carre` | 1536 × 1024 | 1200 × 1200 |
-| `audit-processus-automatiser-temps-couts-productivite-infographie` | 1254 × 1254 | 1200 × 1600 |
-| `automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre` | 1536 × 1024 | 1200 × 1200 |
-| `automatisation-ia-benefices-concrets-mesurables-durables-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `boite-mail-liberte-automatisation-emails-ia-affiche` | 1448 × 1086 | 1080 × 1920 |
-| `comparatif-actions-humaines-vs-automatisation-ia-7-etapes-infographie` | 1024 × 1536 | 1200 × 1600 |
-| `dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie` | 1024 × 1536 | 1200 × 1600 |
-| `dirigeant-1to1-moins-stress-clarte-performance-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `dirigeant-1to1-moins-subir-plus-piloter-impact-durable-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `dirigeant-1to1-reprendre-controle-journee-avant-apres-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `dirigeant-1to1-temps-plus-grand-atout-liberer-sablier-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `equipe-1to1-tous-profils-manager-rh-marketing-ops-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `equipe-ia-service-humain-12-personnes-photo-groupe` | 1536 × 1024 | 1920 × 1080 |
-| `facturation-automatique-flux-ia-tva-zero-saisie-infographie` | 900 × 1600 | 1200 × 1600 |
-| `flux-facturation-ia-zero-saisie-manuelle-infographie` | 900 × 1600 | 1200 × 1600 |
-| `formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `formation-ia-comprendre-creer-transformer-humaine-augmentee-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `formation-ia-moins-stress-clarte-une-journee-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `formation-ia-vous-gagnez-concretement-5-benefices-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `generation-contenu-6-formats-4-minutes-brief-ia-infographie` | 900 × 1600 | 1200 × 1600 |
-| `gestion-stocks-prevision-j45-commandes-automatiques-ia-infographie` | 900 × 1600 | 1200 × 1600 |
-| `graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz` | 1536 × 1024 | 1200 × 900 |
-| `graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz` | 1536 × 1024 | 1200 × 900 |
+| Image                                                                    | Réel        | Semis       |
+| ------------------------------------------------------------------------ | ----------- | ----------- |
+| `audit-entreprise-metro-gagner-temps-reduire-couts-affiche`              | 1536 × 1024 | 1080 × 1920 |
+| `audit-ia-avantage-competitif-decisions-resultats-banniere`              | 1536 × 1024 | 1920 × 1080 |
+| `audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre`          | 1536 × 1024 | 1200 × 1200 |
+| `audit-ia-entreprise-prete-intelligence-artificielle-banniere`           | 1774 × 887  | 1920 × 1080 |
+| `audit-ia-levier-croissance-mesurable-cartographie-roi-banniere`         | 1774 × 887  | 1920 × 1080 |
+| `audit-ia-methode-5-etapes-analyse-roi-recommandations-infographie`      | 1704 × 923  | 1200 × 1600 |
+| `audit-ia-plus-valeur-moins-perte-performances-decuplees-carre`          | 1536 × 1024 | 1200 × 1200 |
+| `audit-ia-solutions-artisans-commercants-tpe-pme-eti-banniere`           | 1774 × 887  | 1920 × 1080 |
+| `audit-ia-transformer-defis-opportunites-leviers-valeur-banniere`        | 1774 × 887  | 1920 × 1080 |
+| `audit-ia-votre-avance-concurrents-benchmark-carre`                      | 1536 × 1024 | 1200 × 1200 |
+| `audit-ia-vous-gagnez-temps-argent-zero-perte-100-gain-carre`            | 1536 × 1024 | 1200 × 1200 |
+| `audit-processus-automatiser-temps-couts-productivite-infographie`       | 1254 × 1254 | 1200 × 1600 |
+| `automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre`     | 1536 × 1024 | 1200 × 1200 |
+| `automatisation-ia-benefices-concrets-mesurables-durables-banniere`      | 1536 × 1024 | 1920 × 1080 |
+| `boite-mail-liberte-automatisation-emails-ia-affiche`                    | 1448 × 1086 | 1080 × 1920 |
+| `comparatif-actions-humaines-vs-automatisation-ia-7-etapes-infographie`  | 1024 × 1536 | 1200 × 1600 |
+| `dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie`  | 1024 × 1536 | 1200 × 1600 |
+| `dirigeant-1to1-moins-stress-clarte-performance-photo-banniere`          | 1536 × 1024 | 1920 × 1080 |
+| `dirigeant-1to1-moins-subir-plus-piloter-impact-durable-photo-banniere`  | 1536 × 1024 | 1920 × 1080 |
+| `dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere`   | 1536 × 1024 | 1920 × 1080 |
+| `dirigeant-1to1-reprendre-controle-journee-avant-apres-photo-banniere`   | 1536 × 1024 | 1920 × 1080 |
+| `dirigeant-1to1-temps-plus-grand-atout-liberer-sablier-photo-banniere`   | 1536 × 1024 | 1920 × 1080 |
+| `equipe-1to1-tous-profils-manager-rh-marketing-ops-photo-banniere`       | 1536 × 1024 | 1920 × 1080 |
+| `equipe-ia-service-humain-12-personnes-photo-groupe`                     | 1536 × 1024 | 1920 × 1080 |
+| `facturation-automatique-flux-ia-tva-zero-saisie-infographie`            | 900 × 1600  | 1200 × 1600 |
+| `flux-facturation-ia-zero-saisie-manuelle-infographie`                   | 900 × 1600  | 1200 × 1600 |
+| `formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere`             | 1536 × 1024 | 1920 × 1080 |
+| `formation-ia-comprendre-creer-transformer-humaine-augmentee-banniere`   | 1536 × 1024 | 1920 × 1080 |
+| `formation-ia-moins-stress-clarte-une-journee-photo-banniere`            | 1536 × 1024 | 1920 × 1080 |
+| `formation-ia-vous-gagnez-concretement-5-benefices-banniere`             | 1536 × 1024 | 1920 × 1080 |
+| `generation-contenu-6-formats-4-minutes-brief-ia-infographie`            | 900 × 1600  | 1200 × 1600 |
+| `gestion-stocks-prevision-j45-commandes-automatiques-ia-infographie`     | 900 × 1600  | 1200 × 1600 |
+| `graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz`                | 1536 × 1024 | 1200 × 900  |
+| `graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz`         | 1536 × 1024 | 1200 × 900  |
 | `graphique-ia-maintenant-attendre-explorer-integrer-dominer-infographie` | 1536 × 1024 | 1200 × 1600 |
-| `graphique-performance-ia-kpi-20-60-pourcent-dataviz` | 1536 × 1024 | 1200 × 900 |
-| `graphique-processus-5-etapes-timeline-infographie` | 1672 × 941 | 1200 × 1600 |
-| `icone-app-fond-creme` | 1254 × 1254 | 500 × 200 |
-| `icone-app-fond-creme-500px` | 500 × 500 | 500 × 200 |
-| `icone-app-transparent` | 1024 × 1024 | 500 × 200 |
-| `intervention-ia-france-toutes-regions-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `logo-horizontal-fond-blanc` | 1672 × 941 | 500 × 200 |
-| `logo-horizontal-fond-blanc-500px` | 500 × 281 | 500 × 200 |
-| `logo-horizontal-fond-blanc-bordure-orange` | 1920 × 819 | 500 × 200 |
-| `logo-horizontal-transparent` | 1024 × 1024 | 500 × 200 |
-| `lyon-formation-ia-presquile-fourviere-se-former-banniere` | 1535 × 1024 | 1920 × 1080 |
-| `paris-consultante-tour-eiffel-performance-28-pourcent-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `paris-formation-ia-haussmann-se-former-comprendre-agir-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `paris-ia-reussite-entreprise-sacre-coeur-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `paris-tour-eiffel-services-ia-carte-france-carre` | 1536 × 1024 | 1200 × 1200 |
-| `proposition-booster-productivite-equipes-automatiser-affiche` | 1536 × 1024 | 1080 × 1920 |
-| `proposition-ia-pour-tous-artisans-tpe-pme-banniere` | 1774 × 887 | 1920 × 1080 |
-| `proposition-ia-simplifie-interventions-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `proposition-outdoor-formations-audit-implementations-affiche` | 1600 × 983 | 1080 × 1920 |
-| `proposition-showroom-mur-services-formations-audit-photo` | 1600 × 983 | 1920 × 1080 |
-| `proposition-solutions-ia-chaque-realite-5-secteurs-banniere` | 1774 × 887 | 1920 × 1080 |
-| `proposition-temps-vers-argent-croissance-photo-banniere` | 1536 × 1024 | 1920 × 1080 |
-| `publicite-outdoor-ia-rapporte-concretement-productivite-affiche` | 1600 × 983 | 1080 × 1920 |
+| `graphique-performance-ia-kpi-20-60-pourcent-dataviz`                    | 1536 × 1024 | 1200 × 900  |
+| `graphique-processus-5-etapes-timeline-infographie`                      | 1672 × 941  | 1200 × 1600 |
+| `icone-app-fond-creme`                                                   | 1254 × 1254 | 500 × 200   |
+| `icone-app-fond-creme-500px`                                             | 500 × 500   | 500 × 200   |
+| `icone-app-transparent`                                                  | 1024 × 1024 | 500 × 200   |
+| `intervention-ia-france-toutes-regions-photo-banniere`                   | 1536 × 1024 | 1920 × 1080 |
+| `logo-horizontal-fond-blanc`                                             | 1672 × 941  | 500 × 200   |
+| `logo-horizontal-fond-blanc-500px`                                       | 500 × 281   | 500 × 200   |
+| `logo-horizontal-fond-blanc-bordure-orange`                              | 1920 × 819  | 500 × 200   |
+| `logo-horizontal-transparent`                                            | 1024 × 1024 | 500 × 200   |
+| `lyon-formation-ia-presquile-fourviere-se-former-banniere`               | 1535 × 1024 | 1920 × 1080 |
+| `paris-consultante-tour-eiffel-performance-28-pourcent-banniere`         | 1536 × 1024 | 1920 × 1080 |
+| `paris-formation-ia-haussmann-se-former-comprendre-agir-banniere`        | 1536 × 1024 | 1920 × 1080 |
+| `paris-ia-reussite-entreprise-sacre-coeur-banniere`                      | 1536 × 1024 | 1920 × 1080 |
+| `paris-tour-eiffel-services-ia-carte-france-carre`                       | 1536 × 1024 | 1200 × 1200 |
+| `proposition-booster-productivite-equipes-automatiser-affiche`           | 1536 × 1024 | 1080 × 1920 |
+| `proposition-ia-pour-tous-artisans-tpe-pme-banniere`                     | 1774 × 887  | 1920 × 1080 |
+| `proposition-ia-simplifie-interventions-photo-banniere`                  | 1536 × 1024 | 1920 × 1080 |
+| `proposition-outdoor-formations-audit-implementations-affiche`           | 1600 × 983  | 1080 × 1920 |
+| `proposition-showroom-mur-services-formations-audit-photo`               | 1600 × 983  | 1920 × 1080 |
+| `proposition-solutions-ia-chaque-realite-5-secteurs-banniere`            | 1774 × 887  | 1920 × 1080 |
+| `proposition-temps-vers-argent-croissance-photo-banniere`                | 1536 × 1024 | 1920 × 1080 |
+| `publicite-outdoor-ia-rapporte-concretement-productivite-affiche`        | 1600 × 983  | 1080 × 1920 |
 
 ## Annexe B : anciennes fiches dont le texte propre fait moins de 300 mots (241 sur 241)
 
