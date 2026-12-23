@@ -78,7 +78,7 @@ export const CAEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Caen ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients dans le bassin Caen la Mer ?",
@@ -114,7 +114,7 @@ export const CAEN_COPY: VilleCopy = {
           "Le campus plateau Nord (UCN, ENSICAEN, GANIL, GREYC IA/cybersécurité) produit un écosystème recherche-industrie propice aux déploiements IA avancés — nos audits s'ancrent dans cette réalité locale.",
           "Nos consultants se déplacent sur l'ensemble du bassin Caen la Mer : hypercentre, EffiScience, plateau Nord, ZAC Presqu'île, Hérouville-Saint-Clair, Mondeville, Colombelles, Ifs et communes environnantes.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux caennais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [

@@ -88,7 +88,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Parmi ses 152 membres, les TPE et PME sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
           "Le CRIANN (Centre Régional Informatique et Numérique de Normandie) offre une infrastructure calcul HPC/IA régionale — contexte favorable aux déploiements IA exigeants pour les PME du bassin.",
           "Nos consultants se déplacent en présentiel au Havre et dans le bassin Seine Estuaire (Gonfreville-l'Orcher, Montivilliers, Harfleur, Octeville-sur-Mer, Sainte-Adresse), avec kick-off et restitution toujours sur site.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -163,7 +163,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un audit Big Four ou un cabinet de conseil industriel classique ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, aucun devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données industrielles. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis clair, établi après un premier échange gratuit. Méthode condensée, démos sur vos vraies données industrielles. Et surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour vous solliciter ?",
@@ -988,7 +988,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel au Havre ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre industriel.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre industriel.",
     },
     {
       q: "Avez-vous des références clients au Havre ou en Seine Estuaire ?",
