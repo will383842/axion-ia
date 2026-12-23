@@ -17,6 +17,7 @@ vi.mock("../hubs-type-lecture", () => ({
 }));
 
 import { MAX_URLS_PAR_PURGE } from "@/server/cache/revalidate-and-purge";
+import { listPublishedMembers } from "../collaborateurs";
 import { revaliderPagesEquipeApresMiseEnLigne } from "../revalider";
 
 describe("revaliderPagesEquipeApresMiseEnLigne", () => {
@@ -38,6 +39,22 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     expect(new Set(chemins).size).toBe(chemins.length);
     expect(r.cheminsRevalides).toEqual(chemins);
     expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
+  });
+
+  it("lecture de la base en échec : aucune étiquette expirée, l'erreur remonte", async () => {
+    const panne = new Error("base en panne");
+    vi.mocked(listPublishedMembers).mockRejectedValueOnce(panne);
+    await expect(revaliderPagesEquipeApresMiseEnLigne()).rejects.toBe(panne);
+    expect(revalidateTagMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("lecture réussie : l'étiquette est expirée, après la lecture", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
+    expect(vi.mocked(listPublishedMembers).mock.invocationCallOrder[0]!).toBeLessThan(
+      revalidateTagMock.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("les plans du site sont dans les 30 PREMIERS chemins (le plafond de purge coupe la fin)", async () => {

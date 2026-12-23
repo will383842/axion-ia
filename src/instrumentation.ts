@@ -30,6 +30,19 @@ export async function register() {
         err instanceof Error ? err.message : String(err),
       );
     }
+    // Pages d'équipe pré-rendues VIDES sur la base factice : recalcul lancé en arrière-plan,
+    // sans `await` (le serveur n'écoute pas encore pendant `register()`).
+    try {
+      const { demarrerRecalculEquipeAuDemarrage } =
+        await import("@/server/equipe/recalcul-au-demarrage");
+      demarrerRecalculEquipeAuDemarrage();
+    } catch (err) {
+      console.error(
+        "[equipe:recalcul-demarrage] démarrage impossible (le serveur démarre quand même) :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+
     // Ouverture automatique des vagues : une mise en ligne repart du plancher du code, on fait relire la base au
     // serveur dès qu'il écoute. Sans `await` : le démarrage n'attend pas.
     const { reconcilierAuDemarrage } =
