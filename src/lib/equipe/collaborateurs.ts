@@ -188,7 +188,7 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
 export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
-  /** Page provisoire (avatar, prénom, lieu) : `noindex`, jamais dans le plan du site ni les `llms`. */
+  /** Page générique (avatar, prénom, lieu) : indexée, au plan du site et dans les `llms`, sauf coupe-circuit. */
   | { type: "provisoire"; fiche: FicheProvisoirePublique }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
   | { type: "deplace"; slug: string }

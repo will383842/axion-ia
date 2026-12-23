@@ -1,3 +1,5 @@
+import { familleVisuelle, prefixeFait } from "@/lib/knowledge/visuel-fiche";
+
 /**
  * Textes de la base de connaissances v2027 (maquettes `maquette-connaissances.html` et `maquette-connaissances-fiche.html`).
  * Les fiches viennent de la base ; ici : le cadre éditorial. Aucun prix, aucune durée.
@@ -66,7 +68,8 @@ export function familleFiche2027(
   slug: string,
 ): "reglement" | "chiffre" | "territoire" | "repere" | null {
   if (type !== "industry_use_case") return null;
-  const famille = /^kb-fact-([a-z]+(?:-[a-z]+)*)-\d+/.exec(slug)?.[1];
+  // Une seule lecture de l'identifiant d'un fait dans tout le site : `prefixeFait`.
+  const famille = prefixeFait(slug);
   if (!famille) return null;
   if (famille === "ai-act") return "reglement";
   if (famille === "roi-ia") return "chiffre";
@@ -74,26 +77,25 @@ export function familleFiche2027(
   return "repere";
 }
 
-const LIBELLE_FAMILLE_2027 = {
-  reglement: "Règlement",
-  chiffre: "Fiche chiffre",
-  territoire: "Territoire",
-  repere: LIBELLE_PAR_DEFAUT_2027,
-} as const;
-
+/**
+ * Libellé d'une fiche. Fiche importée : sa famille visuelle (`familleVisuelle`, le même libellé que sa rubrique), sauf
+ * la famille des chiffres qui garde « Fiche chiffre ». Autre fiche : son type.
+ */
 /** `defaut` : libellé d'un type absent de `TYPE_FICHE_2027` (la page de recherche écrit « Fiche »). */
 export function libelleType2027(
   type: string,
   slug: string,
   defaut: string = LIBELLE_PAR_DEFAUT_2027,
 ): string {
-  const famille = familleFiche2027(type, slug);
-  if (famille) return LIBELLE_FAMILLE_2027[famille];
+  if (familleFiche2027(type, slug)) {
+    const famille = familleVisuelle(slug, type);
+    return famille.cle === "chiffre" ? "Fiche chiffre" : famille.libelle;
+  }
   return TYPE_FICHE_2027[type] ?? defaut;
 }
 
 /** Nombre de fiches mises en avant en haut de la première page. */
-export const NB_A_LIRE_EN_PREMIER = 6;
+export const NB_A_LIRE_EN_PREMIER = 5;
 
 export const MENTION_IA_FICHE_2027 =
   "Fiche rédigée avec l’aide d’une IA générative, puis relue avant publication.";
