@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "La demande d'acompte part-elle sans contrôle ?",
-      "reponse": "Non, la demande d'acompte attend qu'une personne la vérifie avant l'envoi. Le montant proposé reprend ce qui est écrit au devis signé. Vous contrôlez le nom, la somme et la référence de la commande, puis vous envoyez ou vous corrigez."
+      "reponse": "Non, la demande d'acompte attend qu'une personne la vérifie avant l'envoi. Le montant proposé reprend ce qui est écrit au devis signé. Vous contrôlez le nom, la somme et la référence de la commande, puis vous envoyez ou vous corrigez. Pour un contrat signé chez un particulier, demandez d'abord à votre avocat quand l'encaisser."
     },
     {
       "question": "Et si mes outils ne communiquent pas entre eux ?",
