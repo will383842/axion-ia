@@ -38,6 +38,7 @@ import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
+import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/carte-partage";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
@@ -101,11 +102,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
   const frHreflang = `${siteUrl}/fr/galerie/${locale === "fr" ? tr.slug : otherSlug}`;
 
-  // OG image: slug-based → public image, UUID-based → CDN og variant
+  // Image de partage. Format que les réseaux couperaient → carte 1200 × 630, image entière sur marges unies ;
+  // sinon le vrai fichier. Réservé à `og:image` / `twitter:image` : la page et le JSON-LD gardent le vrai fichier.
   const isSlugBased = tr.image.filePath && !tr.image.filePath.startsWith("/image-bank");
-  const ogImageUrl = isSlugBased
-    ? `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`
-    : `${cdnUrl}/image-bank/${tr.image.id}/og.webp`;
+  const partage = seraitRecadree(tr.image.width, tr.image.height)
+    ? {
+        url: urlCartePartage(siteUrl, tr.slug, imageVersionFor(tr.image)),
+        width: CARTE_PARTAGE.largeur,
+        height: CARTE_PARTAGE.hauteur,
+        type: "image/jpeg",
+      }
+    : isSlugBased
+      ? {
+          url: `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`,
+          // Taille réelle du fichier servi.
+          ...(tr.image.width && tr.image.height
+            ? { width: tr.image.width, height: tr.image.height }
+            : {}),
+          type: typeMimeImage(tr.image.fileFormat, tr.image.filePath),
+        }
+      : // Variante `og.webp` de l'import, déjà à 1200 × 630.
+        { url: `${cdnUrl}/image-bank/${tr.image.id}/og.webp`, width: 1200, height: 630 };
 
   // Keywords (E-E-A-T / pertinence) — primary + secondary enrichis.
   // Fiche où paraît le fondateur : les mots-clés de la base parlent d'une prestation, ils ne sont pas repris.
@@ -156,24 +173,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       locale: locale === "fr" ? "fr_FR" : "en_US",
       url: `${siteUrl}/${locale}/${segment}/${tr.slug}`,
-      images: [
-        {
-          url: ogImageUrl,
-          // Taille réelle : celle du fichier servi pour une image de la galerie ; 1200 × 630
-          // seulement pour la variante `og.webp` du CDN, qui est bien à cette taille.
-          ...(isSlugBased && tr.image.width && tr.image.height
-            ? { width: tr.image.width, height: tr.image.height }
-            : { width: 1200, height: 630 }),
-          ...(isSlugBased ? { type: typeMimeImage(tr.image.fileFormat, tr.image.filePath) } : {}),
-          alt: tr.alt,
-        },
-      ],
+      images: [{ ...partage, alt: tr.alt }],
     },
     twitter: {
       card: "summary_large_image",
       title: tr.ogTitle ?? tr.title,
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
-      images: [ogImageUrl],
+      images: [partage.url],
     },
     // Garde-fou anti-doorway / anti-thin : on n'expose à l'index Google QUE les
     // pages qui portent un contenu unique et substantiel (description OU résumé
