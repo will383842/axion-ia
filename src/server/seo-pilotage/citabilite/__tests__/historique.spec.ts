@@ -55,6 +55,34 @@ describe("historique de l'étalonnage", () => {
     expect(phraseRapport(apres)).toMatch(/indéterminé/);
   });
 
+  it("moins de 3 mois de recul : la phrase ne conclut pas", () => {
+    const un = historiser(calcule("sans_effet"), undefined, "2026-12");
+    expect(un.phraseRapport).toMatch(/pas encore 3 mois/);
+    expect(un.phraseRapport).not.toMatch(/aucun critère/);
+  });
+
+  it("base illisible : la tâche échoue sans écraser l'historique", async () => {
+    const upsert = vi.fn(async () => ({}));
+    await expect(
+      tacheCitabilite({
+        prisma: {
+          siteRoute: { findMany: vi.fn(async () => [{ pathRendered: "/fr/a" }]) },
+          geoPanelReponse: { findMany: vi.fn(async () => []) },
+          contentGenConfig: {
+            upsert,
+            findUnique: vi.fn(async () => {
+              throw new Error("panne");
+            }),
+          },
+        } as never,
+        lireHtml: async () => "<html><body><main><h1>T</h1></main></body></html>",
+        env: { CITABILITE_ENABLED: "true" },
+        attendre: async () => undefined,
+      }),
+    ).rejects.toThrow("panne");
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
   it("la tâche ne perd pas l'historique quand le panel est illisible", async () => {
     const upsert = vi.fn(async (_a: { update: { value: { etalonnage?: Etalonnage } } }) => ({}));
     await tacheCitabilite({

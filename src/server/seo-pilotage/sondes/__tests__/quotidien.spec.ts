@@ -94,6 +94,17 @@ describe("sondes quotidiennes", () => {
     expect(appels.some((a) => a.includes("googleapis"))).toBe(false);
   });
 
+  it("un jour ordinaire ne perd pas la pagination en défaut relevée le mardi", async () => {
+    const { valeur } = await passer("2026-12-23", {
+      ...HEBDO,
+      exploration: { statut: "signale", paginationSans404: ["/sitemap/villes-9.xml"] },
+    });
+    expect(valeur["exploration"]).toMatchObject({
+      statut: "signale",
+      paginationSans404: ["/sitemap/villes-9.xml"],
+    });
+  });
+
   it("le mardi, tout est refait", async () => {
     const { valeur } = await passer("2026-12-22", { crux: { statut: "ok", gardé: true } });
     expect(valeur["crux"]).not.toEqual({ statut: "ok", gardé: true });

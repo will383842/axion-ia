@@ -188,7 +188,8 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
 
   const moyenne = Math.round(notes.reduce((s, n) => s + n.score, 0) / notes.length);
   // Le bloc précédent porte l'historique : un panel illisible ou trop maigre ne l'efface pas.
-  const precedent = (await lireNotesCitabilite(prisma).catch(() => null))?.etalonnage;
+  // Base illisible : on lève (rien n'est écrit) plutôt que d'écraser l'historique.
+  const precedent = (await lireNotesCitabilite(prisma))?.etalonnage;
   const courant = await lireEtalonnageCitations(prisma, notes, maintenant);
   const etalonnage = courant
     ? historiser(courant, precedent, enJour(maintenant).slice(0, 7))

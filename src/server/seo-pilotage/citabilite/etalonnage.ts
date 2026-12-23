@@ -129,6 +129,10 @@ export function phraseRapport(e: Etalonnage): string {
     return `Étalonnage de la citabilité : indéterminé (moins de ${N_MIN_PAGES} pages citées ou non citées ; ${e.pagesCitees} citée(s) sur ${e.pages}).`;
   }
   const p = e.proposesAuRetrait ?? [];
+  const recul = Math.max(0, ...Object.values(e.historique ?? {}).map((h) => h.length));
+  if (p.length === 0 && recul < MOIS_SANS_EFFET) {
+    return "Étalonnage de la citabilité : pas encore 3 mois de recul, aucune conclusion sur les critères sans effet.";
+  }
   return p.length === 0
     ? "Étalonnage de la citabilité : aucun critère sans effet sur 3 mois."
     : `Étalonnage de la citabilité : sans effet depuis 3 mois : ${p.join(", ")} (retrait proposé, décision de Will).`;

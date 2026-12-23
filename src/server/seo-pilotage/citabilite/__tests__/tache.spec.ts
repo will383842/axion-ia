@@ -20,7 +20,7 @@ function faux(routes: string[] = ["/fr/page-a", "/fr/page-b"]) {
     panel,
     prisma: {
       siteRoute: { findMany },
-      contentGenConfig: { upsert },
+      contentGenConfig: { upsert, findUnique: vi.fn().mockResolvedValue(null) },
       geoPanelReponse: { findMany: panel },
     } as never,
   };

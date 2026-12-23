@@ -309,7 +309,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const video = await hebdo(complet, precedent?.["video"], () => sondeVideo({ fetcher, hote }));
   const revalider = revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]);
   const corps = new Map<string, string>();
-  const exploration = await sans(() =>
+  const explore = await sans(() =>
     sondeExploration({
       fetcher,
       hote,
@@ -323,12 +323,17 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
-  if ("defautsConfirmes" in exploration && exploration.defautsConfirmes.length > 0) {
+  if ("defautsConfirmes" in explore && explore.defautsConfirmes.length > 0) {
     const alerter = deps.alerter ?? alerteParDefaut;
-    await alerter(exploration.defautsConfirmes, exploration.recontroleAbandonnes).catch(
-      () => undefined,
-    );
+    await alerter(explore.defautsConfirmes, explore.recontroleAbandonnes).catch(() => undefined);
   }
+  // La pagination « dernière page + 1 » n'est sondée que le mardi : son défaut reste au relevé.
+  const gardes = (precedent?.["exploration"] as { paginationSans404?: unknown } | undefined)
+    ?.paginationSans404;
+  const exploration =
+    !complet && "paginationSans404" in explore && Array.isArray(gardes) && gardes.length > 0
+      ? { ...explore, statut: "signale" as const, paginationSans404: gardes as string[] }
+      : explore;
 
   const prives = await sans(() =>
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
