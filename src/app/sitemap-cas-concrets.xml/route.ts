@@ -12,6 +12,7 @@ import { planCasConcrets, xmlPlan } from "@/lib/cas-concrets/plan";
 import type { EtatPublication } from "@/lib/cas-concrets/publication";
 import { etatSituations, planSituations } from "@/lib/cas-concrets/situations-publication";
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,10 +25,7 @@ export async function GET(req?: Request): Promise<Response> {
   } catch (err) {
     // Jamais 404 ni un plan réduit : le moteur repassera.
     console.error("[sitemap-cas-concrets] base illisible :", err);
-    return new Response("Service indisponible", {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "Retry-After": "600" },
-    });
+    return reponseSitemap503();
   }
   const entrees = [...planCasConcrets(etat), ...planSituations(etatSituations(etat))];
   if (entrees.length === 0) return new Response("Not found", { status: 404 });
