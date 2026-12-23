@@ -178,11 +178,11 @@ export async function CorpsPresse2027({
               />
             </Link>
             <a className="pv pv-com" href="#communiques">
-              <span className="pv-k">{PREUVES.communique.cle}</span>
+              <span className="pv-k">{PREUVES.communique.cle}</span>{" "}
               <b>{PREUVES.communique.valeur}</b>
             </a>
             <a className="pv pv-parus" href="#parutions">
-              <span className="pv-k">{PREUVES.parutions.cle}</span>
+              <span className="pv-k">{PREUVES.parutions.cle}</span>{" "}
               <b>{PREUVES.parutions.valeur}</b>
             </a>
           </figure>
