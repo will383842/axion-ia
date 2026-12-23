@@ -179,9 +179,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "geo-tpe-rural",
     cat: "general",
-    q: "Et pour les artisans, les TPE ou les PME en zone rurale\u00a0?",
+    q: "Et pour les artisans, les TPE et les PME en zone rurale\u00a0?",
     reponse: [
-      "Oui, sans réserve. Artisans, commerçants, TPE comme PME sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
+      "Oui, sans réserve. Artisans, commerçants, TPE, PME, associations et collectivités sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
       "Quand le terrain est indispensable, parce qu’il faut voir un atelier, un poste de production ou réunir toute l’équipe, l’intervention sur site reste évidemment possible.",
       "Concrètement, un artisan ou un commerçant ne démarre pas par un chantier lourd.",
     ],
@@ -255,7 +255,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’Axion-IA.com\u00a0?",
     reponse: [
       "Axion-IA.com est une start-up française de l’IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
-      "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
+      "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur deux niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
       "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations et le coaching. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
     ],
     points: [
@@ -290,14 +290,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quelles sont les prestations d’Axion-IA.com\u202f?",
     reponse: [
       "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l’offre Axion-IA.com compte aujourd’hui cinq prestations, et c’est cette liste qui fait foi.",
-      "Les Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L’Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l’entreprise et le périmètre. La Mise en place de l’IA met en production les automatisations retenues, à la livraison. Les Sites web IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.",
+      "Les Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L’Audit IA cartographie vos process et chiffre les opportunités, sur deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. La Mise en place de l’IA met en production les automatisations retenues, à la livraison. Les Sites web IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.",
       "Ces cinq prestations sont indépendantes : rien n’oblige à les enchaîner dans cet ordre.",
     ],
     points: [
       "Cinq prestations aujourd’hui, et non plus trois modules",
       "Formations IA : 4 heures à 2 journées, en intra, 2 à 15 participants",
       "Coaching IA : une journée, une seule personne, sur son poste",
-      "Audit IA sur quatre niveaux ; Mise en place de l’IA livrée en production",
+      "Audit IA sur deux niveaux ; Mise en place de l’IA livrée en production",
       "Sites web IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
     ],
     chiffres: [
@@ -306,7 +306,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "prestations au catalogue",
       },
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit IA",
       },
       {
@@ -906,12 +906,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
       "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
-      "Il existe plusieurs niveaux, calibrés sur la taille et le périmètre.",
+      "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
       "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
-      "Plusieurs niveaux : sur place (TPE), Ciblé, Stratégique",
+      "Deux niveaux : audit ciblé (un service), audit stratégique (plusieurs services)",
       "Livrable écrit, plus une restitution",
       "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
     ],
@@ -921,7 +921,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "opportunités IA identifiées",
       },
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit",
       },
     ],
@@ -929,7 +929,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Cadrage du périmètre",
         detail:
-          "Un échange, en visio ou par téléphone, gratuit et sans engagement, fixe le niveau et le périmètre : une TPE entière, un département, plusieurs services ou un groupe multi-BU.",
+          "Un échange, en visio ou par téléphone, gratuit et sans engagement, fixe le niveau et le périmètre : un seul service, ou plusieurs services.",
       },
       {
         titre: "Cartographie des processus",
@@ -1159,7 +1159,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les modèles ouverts hébergés chez vous demandent du matériel et restent en retrait des meilleurs modèles propriétaires sur certaines tâches. On mesure l’écart sur vos cas réels avant de trancher.",
       },
       {
-        titre: "Ce n’est pas réservé aux grands comptes",
+        titre: "Ce n’est pas une question de taille",
         detail:
           "Le critère n’est pas votre taille mais la sensibilité de vos données. Un cabinet de quelques personnes qui manipule des dossiers médicaux ou juridiques est concerné avant une PME industrielle.",
       },
@@ -1286,7 +1286,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "La mise en place de l’IA est-elle adaptée aux TPE et aux PME\u202f?",
     reponse: [
-      "Oui, et c’est souvent plus simple qu’en grande entreprise : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
+      "Oui, et c’est souvent simple : peu de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
       "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
       "Aucune compétence technique n’est requise pour démarrer, et il n’y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches.",
     ],
@@ -1311,7 +1311,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux entreprises structurées",
         detail:
-          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme la PME organisée en plusieurs services. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
+          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme la PME de plusieurs services, l’association ou la collectivité. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
       },
       {
         titre: "Un pilote n’est pas un déploiement",
@@ -1435,13 +1435,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "pricing",
     q: "Combien coûte un projet IA en TPE ou en PME\u00a0?",
     reponse: [
-      "Une journée de coaching IA, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA d’une journée sur site, calibré pour une PME, ou les niveaux ciblé et stratégique : le montant dépend de l’effectif, du périmètre et du format. Seule la Journée IA a un prix fixe : {journee-ia}.",
+      "Une journée de coaching IA, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA, ciblé ou stratégique : le montant dépend de l’effectif, du périmètre et du format. Seule la Journée IA a un prix fixe : {journee-ia}.",
       "L’implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d’usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d’intégrations et de connexions à vos outils change tout. Une PME démarre presque toujours par une seule journée, pas par un programme.",
     ],
     points: [
       "Cinq prestations, chacune chiffrée sur devis ; la Journée IA à prix fixe",
       "Formats collectifs facturés par groupe de 2 à 15 participants, jamais par personne",
-      "Coaching IA et audit sur site : le ticket d’entrée d’une PME",
+      "Coaching IA et Journée IA : le ticket d’entrée d’une PME",
       "Implémentation chiffrée au périmètre, après cadrage écrit",
     ],
     chiffres: [
@@ -1823,7 +1823,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Combien de temps dure un audit IA\u00a0?",
     reponse: [
-      "Les niveaux supérieurs sont des missions.",
+      "Les deux niveaux d’audit, ciblé et stratégique, sont des missions.",
       "Les entretiens sont planifiés au fil de l’eau, sans gel d’activité.",
     ],
     points: ["Charge interne de 6 à 15 h cumulées selon le niveau, sans gel d’activité"],
@@ -1836,8 +1836,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [
       {
         titre: "Cadrage et entretiens",
-        detail:
-          "Cadrage du périmètre puis entretiens terrain : de trois entretiens pour un audit Ciblé à trente pour l’audit Stratégique le plus étendu, plus la collecte documentaire.",
+        detail: "Cadrage du périmètre puis entretiens terrain, plus la collecte documentaire.",
       },
       {
         titre: "Cartographie et scoring",
@@ -1846,15 +1845,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       },
       {
         titre: "Plan d’exécution et restitution",
-        detail:
-          "Remise du plan chiffré et atelier de restitution — en comité de direction pour une PME.",
+        detail: "Remise du plan chiffré et atelier de restitution, devant la direction.",
       },
     ],
     nuances: [
       {
-        titre: "Une journée sur site n’est pas une version au rabais",
+        titre: "La Journée IA n’est pas un niveau d’audit",
         detail:
-          "L’audit sur place couvre toute l’activité d’une TPE ou d’une petite entreprise. Ce n’est pas un extrait d’un audit plus long : c’est le format calibré pour une entreprise de 1 à 19 salariés.",
+          "La plupart des organisations commencent par elle, dans leurs locaux : l’audit du matin fixe les priorités, la formation de l’après-midi met les équipes au travail. L’audit ciblé ou stratégique convient quand une analyse plus poussée est nécessaire.",
       },
     ],
     liees: ["audit-ia-definition", "livrables-audit-ia", "audit-ia-tpe-pme"],
@@ -1865,27 +1863,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que contient le rapport d’un audit IA\u00a0?",
     reponse: [
       "Le rapport d’audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d’usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l’architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C’est un document fait pour arbitrer, pas un rapport théorique.",
-      "Son volume suit le niveau d’audit : 8 à 15 pages pour l’audit sur place d’une TPE, jusqu’à 60 à 80 pages pour l’audit Stratégique le plus étendu.",
+      "Son volume suit le niveau d’audit et le périmètre fixé par le devis écrit.",
     ],
     points: [
       "Cartographie des processus et des points de friction",
       "Cas d’usage priorisés, chacun avec ROI et temps gagné estimés",
       "Outils et architecture recommandés, cadrés RGPD et souveraineté",
-      "Feuille de route séquencée : de 8-15 à 60-80 pages selon le niveau",
+      "Feuille de route séquencée",
       "Annexes selon le format : consignes testés, quick-wins, roadmap, gouvernance",
     ],
     chiffres: [
       {
         valeur: "5",
         legende: "blocs dans le rapport",
-      },
-      {
-        valeur: "8-15 p.",
-        legende: "pour l’audit sur place",
-      },
-      {
-        valeur: "60-80 p.",
-        legende: "pour l’audit Stratégique le plus étendu",
       },
       {
         valeur: "3-5",
@@ -1902,7 +1892,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux techniciens",
         detail:
-          "Le rapport est écrit pour être lu par un dirigeant, un COMEX ou un conseil d’administration selon le niveau. Le détail technique reste en annexe.",
+          "Le rapport est écrit pour être lu par un dirigeant, une équipe de direction ou un conseil d’administration. Le détail technique reste en annexe.",
       },
       {
         titre: "Ce n’est pas un rapport figé",
@@ -3499,12 +3489,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     points: ["Un premier échange fixe le bon niveau, avant le devis"],
     chiffres: [
       {
-        valeur: "1-19",
-        legende: "salariés pour l’audit TPE",
+        valeur: "2",
+        legende: "niveaux d’audit : ciblé, stratégique",
       },
       {
         valeur: "2-4",
-        legende: "services en Stratégique PME",
+        legende: "services en audit stratégique",
       },
     ],
     etapes: [
@@ -3528,7 +3518,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un forfait unique",
         detail:
-          "Quatre niveaux existent selon la taille et le périmètre. L’audit d’une TPE et celui d’une PME multi-services ne mobilisent pas le même travail.",
+          "Deux niveaux existent selon le périmètre : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Ils ne mobilisent pas le même travail.",
       },
     ],
     liees: ["audit-ia-definition", "cout-audit-ia-entreprise", "premier-diagnostic-ia"],
@@ -3559,7 +3549,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "AI Act pris en compte",
       },
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit possibles",
       },
     ],
@@ -3571,9 +3561,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’intérêt n’est pas de recevoir une note mais de savoir quelle étape est bloquante : les données, les compétences ou la conformité.",
       },
       {
-        titre: "Ce n’est pas réservé aux grandes entreprises",
+        titre: "Ce n’est pas une question de taille",
         detail:
-          "Une TPE a une maturité IA, comme une PME. L’audit sur place d’une journée couvre exactement ce même terrain, à l’échelle d’une petite structure.",
+          "Une TPE a une maturité IA, comme une PME. Les cinq dimensions sont les mêmes ; seul le périmètre à regarder change.",
       },
       {
         titre: "Ce n’est pas une prestation distincte",
@@ -3589,18 +3579,17 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Combien coûte un audit IA pour une entreprise\u00a0?",
     reponse: [
       "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché.",
-      "Ce qui fait varier le montant, ce n’est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d’entretiens terrain, la profondeur des livrables, et la présence ou non d’un volet gouvernance. Un département simple traité à distance et un groupe multi-BU ne mobilisent pas le même travail.",
-      "Pour les groupes très grands, une phase de cadrage précède le devis afin de figer le périmètre.",
+      "Ce qui fait varier le montant, ce n’est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d’entretiens terrain, la profondeur des livrables, et la présence ou non d’un volet gouvernance. Un service simple traité à distance et plusieurs services regardés ensemble ne mobilisent pas le même travail.",
+      "Un échange précède toujours le devis, afin de figer le périmètre.",
     ],
     points: [
       "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
-      "Audit sur place pour une TPE : une journée dans vos locaux",
-      "Audit Ciblé : un département",
-      "Audits Stratégiques : plusieurs services ou plusieurs sites",
+      "Audit ciblé : un service",
+      "Audit stratégique : plusieurs services",
     ],
     chiffres: [
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux tarifés",
       },
     ],
@@ -3609,7 +3598,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un forfait unique",
         detail:
-          "Quatre niveaux existent, du format TPE d’une journée à l’audit transverse multi-BU. Un montant annoncé sans périmètre défini ne veut rien dire.",
+          "Deux niveaux existent : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Un montant annoncé sans périmètre défini ne veut rien dire.",
       },
       {
         titre: "Un tarif d’entrée n’est pas le prix final",
