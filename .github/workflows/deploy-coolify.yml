@@ -552,6 +552,10 @@ jobs:
     # Même créneau que le build : sauté quand `precheck` saute le créneau.
     needs: precheck
     if: needs.precheck.outputs.go == 'true'
+    # Calquée sur celle du `build` : un run dont le build est évincé n'occupe pas une machine pour rien.
+    concurrency:
+      group: typecheck-${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.relance != true) && '-manuel' || '' }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

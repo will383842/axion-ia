@@ -436,3 +436,19 @@ exec jq -r "$filtre" "$FIXTURES/$f"
     expect(precheck([{ message: "Not Found" }])).toBe("go=false");
   });
 });
+
+describe("typecheck · concurrence calquée sur celle du build", () => {
+  const bloc = (nom: string) =>
+    /\n {4}concurrency:\n {6}group: (.*)\n {6}cancel-in-progress: (.*)\n(?! {6}queue)/.exec(
+      job(nom),
+    );
+
+  it("même règle, groupe à part", () => {
+    const b = bloc("build");
+    const t = bloc("typecheck");
+    expect(b?.[2]).toBe("false");
+    expect(t?.[2]).toBe("false");
+    expect(t?.[1]).toBe(b?.[1]?.replace(/^build-/, "typecheck-"));
+    expect(t?.[1]).toMatch(/^typecheck-/);
+  });
+});
