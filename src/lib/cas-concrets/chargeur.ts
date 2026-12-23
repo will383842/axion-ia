@@ -26,7 +26,7 @@ const redirectionsBrutes: unknown = require("../../content/cas-concrets/redirect
 export const SOURCE_CATALOGUE = {
   depot: "will383842/axion-plans-prive",
   branche: "main",
-  commit: "a5009b1c0",
+  commit: "f476b23e5",
   dossier: "guide/v2/cas/final",
   copieLe: "2026-12-22",
 } as const;

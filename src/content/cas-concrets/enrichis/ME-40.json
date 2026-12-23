@@ -1,0 +1,111 @@
+{
+  "id": "ME-40",
+  "requete_principale": "arrivée d'un client à l'hôtel",
+  "titre_question": "Préparer l'arrivée d'un client à l'hôtel avec l'IA ?",
+  "meta_description": "Préparer l'arrivée d'un client à l'hôtel avec l'IA : heure, demandes et fiche pour l'équipe avant sa venue. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer l'arrivée d'un client à l'hôtel en lui envoyant un message, puis en résumant sa réponse sur une fiche. Axion-IA.com met en place ces envois avec les TPE et les PME ; la réception relit les réponses aux questions avant l'envoi.",
+  "definition": "Préparer l'arrivée d'un client à l'hôtel consiste à connaître avant sa venue son heure prévue et ses demandes, pour que la chambre et l'accueil suivent.",
+  "intertitres": {
+    "gain": "Des demandes connues avant le comptoir",
+    "demonstration": "Une réponse reçue, quatre points triés",
+    "situation": "Le lit bébé découvert trop tard",
+    "moyen": "Du message envoyé à la fiche",
+    "conditions": "Ce que le message ne règle pas",
+    "validation": "Qui répond à la question du client ?",
+    "questions": "Vos questions sur le message d'avant séjour"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA envoie le message prévu, lit la réponse, remplit la fiche d'arrivée et prépare un brouillon pour chaque question.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 juin 2027. Famille Caron, chambre 12, attendue le jeudi 17 juin.",
+      "Réponse reçue : « Nous arriverons vers 22 h. Un lit bébé, merci. Pas de dîner. »",
+      "« Le petit-déjeuner est-il possible à 7 h ? »",
+      "Repères de l'hôtel : réception ouverte jusqu'à 21 h, petit-déjeuner dès 7 h 30."
+    ],
+    "traitement": [
+      "Arrivée après la fermeture : accès tardif à organiser.",
+      "Chaque question reçoit un brouillon, non envoyé.",
+      "Un couchage demandé est à installer dans la chambre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche d'arrivée de la famille Caron",
+      "colonnes": ["Point", "Demande du client", "Préparation", "État"],
+      "lignes": [
+        ["Arrivée", "Vers 22 h", "Accès tardif", "À préparer"],
+        ["Couchage", "Lit bébé", "Lit à installer, chambre 12", "À préparer"],
+        ["Dîner", "Non", "Aucun couvert", "Noté"],
+        ["Petit-déjeuner", "À 7 h ?", "Brouillon : dès 7 h 30", "À relire"]
+      ]
+    },
+    "lecture": "L'arrivée dépasse d'une heure la fermeture de la réception : un accès tardif est à organiser. La réponse sur le petit-déjeuner attend votre relecture avant de partir."
+  },
+  "prerequis": [
+    "Des réservations enregistrées avec la date et un moyen d'écrire.",
+    "Vos services proposés et leurs horaires écrits au même endroit.",
+    "Une personne de la réception qui consulte les fiches chaque jour."
+  ],
+  "limites": [
+    "Un client qui réserve le jour même peut arriver avant d'avoir lu le message.",
+    "La fiche reprend ce que le client écrit : un changement de train non signalé reste invisible.",
+    "Trop de questions dans un seul message découragent la réponse : gardez celles qui changent l'accueil."
+  ],
+  "questions_longues": [
+    {
+      "question": "À quel moment envoyer le message avant le séjour ?",
+      "reponse": "Le message avant séjour s'envoie assez tôt pour préparer la chambre, mais assez près de la date pour que le client connaisse son horaire. Deux ou trois jours avant est un point de départ à ajuster. Les réservations de dernière minute peuvent recevoir une version très courte."
+    },
+    {
+      "question": "Que se passe-t-il si le client ne répond pas ?",
+      "reponse": "Si le client ne répond pas, sa fiche indique que l'heure et les demandes restent inconnues. Rien n'est supposé à sa place. La réception l'accueille comme d'habitude, ou l'appelle quand un point compte vraiment, par exemple une arrivée possible après la fermeture de l'accueil."
+    },
+    {
+      "question": "Peut-on proposer le dîner ou le petit-déjeuner ?",
+      "reponse": "Le dîner ou le petit-déjeuner peuvent être proposés dans le message, avec les horaires et les prix que vous fournissez. Restez sur une ou deux propositions liées au séjour. Le client accepte ou refuse librement, et sa réponse apparaît sur la fiche que l'équipe consulte avant sa venue."
+    },
+    {
+      "question": "Comment sont traitées les réponses en langue étrangère ?",
+      "reponse": "Une réponse en langue étrangère peut être résumée en français sur la fiche, avec le message d'origine conservé à côté. Vérifiez les points sensibles, comme une heure ou un nombre de personnes, avant d'agir. Le brouillon de réponse peut être préparé dans la langue du client."
+    },
+    {
+      "question": "La fiche convient-elle à un gîte sans réception ?",
+      "reponse": "La fiche convient à un gîte ou à une location sans réception, où la personne qui accueille la consulte sur son téléphone. Elle sert surtout à convenir de l'heure de remise des clés et à préparer le couchage. Les horaires et les consignes sont alors ceux de votre logement."
+    }
+  ],
+  "image": {
+    "alt": "Fiche d'arrivée fictive : venue vers 22 h, mise en couleur, lit bébé demandé et pas de dîner.",
+    "legende": "Données fictives : une arrivée tardive se prépare à l'avance.",
+    "lignes": [
+      ["Arrivée", "Vers 22 h"],
+      ["Couchage", "Lit bébé"],
+      ["Dîner", "Non"]
+    ],
+    "decisive": 0
+  },
+  "textes_reecrits": {
+    "titre": "L'heure et les demandes connues avant l'arrivée",
+    "resume_court": "Un message avant le séjour recueille l'heure et les demandes du client, réunies sur une fiche pour l'équipe.",
+    "ce_que_ca_change": "La réception peut installer un lit ou organiser un accès tardif avant la venue, et proposer un service au bon moment, sans interroger longuement au comptoir.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Le client arrive tard avec un enfant endormi. La personne à l'accueil cherche sa réservation, découvre qu'il faut un lit bébé, puis part fouiller la réserve. Pendant ce temps, d'autres voyageurs fatigués attendent leur clé dans le hall.",
+    "moyen": "Avant le séjour, un message part à partir de la réservation. La réponse alimente une fiche qui classe l'heure, les demandes et les questions. L'équipe la consulte, et les brouillons attendent la réception.",
+    "etapes": [
+      "Vous choisissez les questions et services proposés",
+      "Le message et la fiche sont réglés ensemble",
+      "Le client répond avant sa venue",
+      "La réception relit les réponses et prépare l'arrivée"
+    ],
+    "validation_humaine": "La réception relit et envoie chaque réponse rédigée, organise les préparatifs et gère les imprévus au comptoir.",
+    "formation_associee": "Votre équipe apprend à lire la fiche et à proposer un service."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null
+}

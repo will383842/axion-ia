@@ -1,0 +1,109 @@
+{
+  "id": "ME-30",
+  "requete_principale": "suivre les cotisations d'une association",
+  "titre_question": "Suivre les cotisations d'une association avec l'IA ?",
+  "meta_description": "Suivre les cotisations d'une association avec l'IA : rappels préparés, dépenses saisies et bilan des actions. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les cotisations d'une association, à préparer les rappels et à composer le bilan des actions. Axion-IA.com met en place ce suivi avec les associations ; le trésorier relit chaque rappel et chaque bilan avant envoi.",
+  "definition": "Suivre les cotisations d'une association consiste à savoir, pour chaque adhérent, ce qui est réglé, ce qui reste attendu et quel rappel a déjà été envoyé.",
+  "intertitres": {
+    "gain": "Voir qui n'a pas encore réglé",
+    "demonstration": "Cotisations et dépenses d'une association de quartier",
+    "situation": "Un trésorier bénévole qui hésite à relancer",
+    "moyen": "Du paiement saisi au bilan",
+    "conditions": "Des saisies faites à temps",
+    "validation": "Qui relit les rappels et le bilan ?",
+    "questions": "Vos questions de trésorier bénévole"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche les paiements de la liste des adhérents, prépare les rappels et rassemble les dépenses saisies pour le bilan.",
+  "demonstration": {
+    "entree": [
+      "40 adhérents, cotisation de 30 € chacun : 30 ont réglé.",
+      "Atelier musique : budget 300 €, dépenses saisies 240 €, factures rangées.",
+      "Fête de quartier : budget 500 €, dépenses saisies 520 €, factures rangées."
+    ],
+    "traitement": [
+      "Reste attendu = cotisations prévues − cotisations reçues.",
+      "Une dépense au-dessus du budget est mise en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi d'une association de quartier",
+      "colonnes": ["Poste", "Prévu", "Saisi", "À noter"],
+      "lignes": [
+        ["Cotisations", "1 200 €", "900 €", "10 rappels à relire"],
+        ["Atelier musique", "300 €", "240 €", "Factures rangées"],
+        ["Fête de quartier", "500 €", "520 €", "20 € de plus"]
+      ]
+    },
+    "lecture": "Il reste 300 € de cotisations à recevoir et dix rappels à relire. La fête dépasse son budget de 20 € : le bilan le montrera avec les factures correspondantes."
+  },
+  "prerequis": [
+    "Une liste d'adhérents à jour avec le montant attendu.",
+    "Les dépenses saisies avec leur facture ou leur ticket.",
+    "Un trésorier disponible pour relire les messages avant envoi."
+  ],
+  "limites": [
+    "Un paiement en espèces non saisi fait préparer un rappel pour une personne qui a déjà réglé.",
+    "Le bilan ne reprend que les actions notées : un atelier oublié n'y figurera pas.",
+    "Le bilan additionne des dépenses : une personne doit encore y raconter ce que l'action a apporté."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment relancer un adhérent sans le vexer ?",
+      "reponse": "Pour relancer sans vexer, préparez un message court et amical qui rappelle le montant et la manière de régler. Le trésorier le relit et peut l'adapter à la situation connue de la personne. Si un rappel se fait mieux de vive voix, le trésorier retire le message de l'envoi."
+    },
+    {
+      "question": "Que faire des adhérents qui paient en espèces ?",
+      "reponse": "Les paiements en espèces sont saisis par le trésorier, le jour même, avec le nom de l'adhérent. La ligne passe alors en réglé et aucun rappel n'est préparé pour elle. Vérifiez la liste avant chaque envoi, surtout après une séance où plusieurs personnes ont payé sur place."
+    },
+    {
+      "question": "Les dons peuvent-ils être remerciés par le même outil ?",
+      "reponse": "Oui, un don peut déclencher un message simple de remerciement, préparé puis relu par un bénévole avant son envoi. Ajoutez une phrase sur l'action soutenue, que seul un membre peut écrire avec justesse. La liste des remerciements envoyés évite d'écrire deux fois à la même personne."
+    },
+    {
+      "question": "Comment se prépare le bilan demandé par la mairie ?",
+      "reponse": "Le bilan demandé par la mairie se compose à partir des dépenses et des actions déjà saisies dans l'année. Vous ajoutez quelques lignes sur ce qui s'est passé et ce qui reste à faire. Le trésorier relit les chiffres face aux factures avant de l'envoyer."
+    },
+    {
+      "question": "Les bénévoles doivent-ils changer leurs habitudes ?",
+      "reponse": "Les bénévoles gardent l'essentiel de leurs habitudes, mais notent chaque dépense et chaque action au même endroit. Une photo du ticket prise au moment de l'achat suffit souvent. Présentez la règle en réunion et désignez une personne qui aide les moins à l'aise au début."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives : cotisations, atelier musique et fête de quartier, cette dernière en couleur.",
+    "legende": "Données fictives : la fête dépasse son budget.",
+    "lignes": [
+      ["Cotisations", "900 sur 1 200 €"],
+      ["Atelier", "240 sur 300 €"],
+      ["Fête", "520 sur 500 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Cotisations suivies et bilan des actions préparé",
+    "resume_court": "Cotisations, rappels et dépenses sont suivis, puis repris dans un bilan des actions relu par le trésorier.",
+    "ce_que_ca_change": "Le trésorier voit qui n'a pas réglé et ce qui a été dépensé, et part d'un bilan déjà préparé plutôt que d'une pile de tickets.",
+    "ligne_des_comptes": "Cotisations et dépenses",
+    "situation_depart": "En mars, des adhérents n'ont pas payé et le trésorier, bénévole, hésite à relancer. En novembre, la mairie demande un bilan et il faut retrouver les factures en un week-end.",
+    "moyen": "Les cotisations et les dépenses sont saisies dans un fichier unique. Les rappels sont préparés depuis la liste, et le bilan reprend les actions et les dépenses enregistrées.",
+    "etapes": [
+      "Le trésorier fixe cotisations et postes",
+      "Le suivi et les messages sont réglés avec vous",
+      "Les bénévoles saisissent actions et dépenses",
+      "Le trésorier relit rappels et bilan"
+    ],
+    "validation_humaine": "Le trésorier relit chaque rappel et chaque bilan avant envoi.",
+    "formation_associee": "Votre équipe apprend à suivre cotisations, dépenses et actions au même endroit.",
+    "secteurs": ["association culturelle", "association de quartier"]
+  },
+  "a_verifier_droit": null
+}

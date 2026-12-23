@@ -1,0 +1,111 @@
+{
+  "id": "CV-34",
+  "requete_principale": "proposer un complément au comptoir",
+  "titre_question": "Proposer un complément au comptoir avec l'IA ?",
+  "meta_description": "Proposer un complément au comptoir avec l'IA, d'après vos tickets, votre marge et votre stock. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à proposer un complément au comptoir, en repérant les articles souvent achetés ensemble, disponibles en stock et classés par marge. Axion-IA.com met en place cet affichage avec les TPE et les PME ; le vendeur choisit d'en parler ou non.",
+  "definition": "Proposer un complément au comptoir consiste à suggérer, pendant la vente, un article utile à l'achat en cours, que le client reste libre de refuser.",
+  "intertitres": {
+    "gain": "Penser à l'article qui manque au client",
+    "demonstration": "Une peinture, trois compléments affichés",
+    "situation": "Un rouleau oublié, puis acheté ailleurs",
+    "moyen": "Des tickets passés à l'écran du vendeur",
+    "conditions": "Quand les tickets en disent trop peu",
+    "validation": "Le vendeur garde-t-il la main ?",
+    "questions": "Vos questions sur les ventes complémentaires"
+  },
+  "forme": "document",
+  "role_ia": "L'IA repère dans les tickets les articles achetés avec le produit en cours, écarte ceux qui manquent en stock et classe le reste par marge.",
+  "demonstration": {
+    "entree": [
+      "Vente en cours : un pot de peinture pour mur.",
+      "Sur 40 tickets avec ce pot : rouleau 24, ruban 18, enduit 14, bâche 9.",
+      "Marge HT : rouleau 4 €, ruban 2 €, enduit 6 €, bâche 3 €.",
+      "Stock : rouleau 12, ruban 0, enduit 5, bâche 8."
+    ],
+    "traitement": [
+      "Écarter tout article absent du stock.",
+      "Classer le reste par marge et afficher trois articles au plus."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : compléments proposés avec un pot de peinture",
+      "colonnes": ["Article", "Tickets communs", "Marge HT", "Stock", "Affichage"],
+      "lignes": [
+        ["Enduit", "14 sur 40", "6 €", "5", "1er"],
+        ["Rouleau", "24 sur 40", "4 €", "12", "2e"],
+        ["Bâche", "9 sur 40", "3 €", "8", "3e"],
+        ["Ruban", "18 sur 40", "2 €", "0", "Écarté"]
+      ]
+    },
+    "lecture": "L'enduit passe en tête grâce à sa marge, même si le rouleau revient plus souvent. Le ruban est écarté faute de stock. Le vendeur choisit selon le chantier du client."
+  },
+  "prerequis": [
+    "Des tickets qui détaillent chaque article vendu, pas un total.",
+    "Un stock mis à jour après les ventes et les livraisons.",
+    "La marge de chaque article, connue et tenue à jour."
+  ],
+  "limites": [
+    "Un article souvent acheté avec un autre n'est pas forcément utile au client qui se trouve devant vous.",
+    "Avec peu de ventes, les associations repérées reposent sur quelques tickets et peuvent tromper le vendeur.",
+    "Un stock faux affiche un article absent du rayon et met le vendeur en difficulté devant le client."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le vendeur doit-il proposer chaque article affiché ?",
+      "reponse": "Non, le vendeur choisit ce qu'il propose : les articles affichés lui servent seulement d'aide-mémoire. Une question sur le chantier vaut mieux qu'une liste récitée. S'il apprend que le mur est déjà préparé, il laisse l'enduit de côté et parle seulement de ce qui reste utile."
+    },
+    {
+      "question": "Que faire sans historique de ventes détaillé ?",
+      "reponse": "Sans historique détaillé, les compléments peuvent venir d'une liste établie avec vos vendeurs, article par article. Ils connaissent les oublis fréquents au comptoir. Cette liste sert de départ, puis elle est confrontée aux tickets dès que la caisse enregistre le détail de chaque produit vendu."
+    },
+    {
+      "question": "Pourquoi ne pas classer seulement par marge ?",
+      "reponse": "Un classement fondé seulement sur la marge peut mettre en avant un article sans rapport avec le besoin du client. L'exemple part donc des achats communs, puis classe par marge. Vous pouvez fixer un minimum de tickets partagés avant qu'un article puisse apparaître à l'écran."
+    },
+    {
+      "question": "Peut-on aussi proposer des compléments sur un devis ?",
+      "reponse": "Des compléments peuvent aussi être proposés au moment de préparer un devis, si vos devis détaillent les articles. La personne qui chiffre voit la suggestion et choisit de l'ajouter comme ligne en option. Le client distingue ainsi ce qui a été demandé de ce que vous suggérez."
+    },
+    {
+      "question": "Comment savoir si les suggestions sont bien choisies ?",
+      "reponse": "La qualité des suggestions se juge d'abord avec les vendeurs, qui signalent les propositions absurdes ou oubliées. Notez aussi les articles refusés et la raison donnée par le client. Revoyez la liste à chaque changement de saison, car les besoins au comptoir ne sont pas les mêmes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Les quatre articles fictifs du tableau ; l'enduit, affiché en premier, est mis en couleur.",
+    "legende": "Données fictives : trois compléments affichés, un article écarté.",
+    "lignes": [
+      ["Enduit", "1er"],
+      ["Rouleau", "2e"],
+      ["Bâche", "3e"],
+      ["Ruban", "Écarté"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Au comptoir, les compléments utiles affichés au vendeur",
+    "resume_court": "Au comptoir ou au devis, quelques compléments s'affichent d'après vos ventes passées, la marge et le stock.",
+    "ce_que_ca_change": "Le vendeur a sous les yeux les articles souvent oubliés. Il peut en parler au bon moment, sans devoir tout retenir pendant une affluence.",
+    "ligne_des_comptes": "Chiffre d'affaires et marge",
+    "situation_depart": "Le client achète sa peinture et repart. Le soir, il découvre qu'il lui manque un rouleau et de quoi reboucher un trou, puis les achète ailleurs. Au comptoir, la file d'attente était longue et le vendeur n'y a pas pensé.",
+    "moyen": "Vos tickets sont analysés pour repérer les articles achetés ensemble. Pendant la vente, l'écran montre quelques compléments en stock, classés selon la marge. Sans historique exploitable, on part d'une liste établie avec les vendeurs.",
+    "etapes": [
+      "Vous transmettez l'historique de vos ventes",
+      "Les achats fréquemment associés sont repérés",
+      "Vos vendeurs corrigent la liste des compléments",
+      "Le vendeur propose l'article ou s'en abstient"
+    ],
+    "validation_humaine": "Le vendeur choisit de proposer ou non, selon le besoin du client.",
+    "formation_associee": "Votre équipe apprend à proposer un article utile sans forcer."
+  },
+  "a_verifier_droit": null
+}

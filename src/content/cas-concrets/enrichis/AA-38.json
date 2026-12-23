@@ -1,0 +1,112 @@
+{
+  "id": "AA-38",
+  "requete_principale": "pistes d'aides pour un projet",
+  "titre_question": "Chercher des pistes d'aides pour un projet avec l'IA ?",
+  "meta_description": "Chercher des pistes d'aides pour un projet avec l'IA : liens officiels, pièces à réunir, personne chargée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut chercher des pistes d'aides pour un projet et préparer une liste avec les liens officiels et les pièces à réunir. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous vérifiez chaque piste et déposez vous-même le dossier.",
+  "definition": "Des pistes d'aides pour un projet sont des dispositifs qui semblent correspondre à votre activité et à votre investissement, et qui restent à vérifier auprès de l'organisme.",
+  "intertitres": {
+    "gain": "Des pistes à vérifier, rassemblées",
+    "demonstration": "Un atelier, trois pages à examiner",
+    "situation": "Un projet lancé sans avoir cherché",
+    "moyen": "De la description du projet aux liens",
+    "conditions": "Pourquoi une piste peut échouer",
+    "validation": "Qui choisit les pistes à creuser ?",
+    "questions": "Vos questions sur la recherche d'aides"
+  },
+  "forme": "document",
+  "role_ia": "L'IA compare la description du projet aux dispositifs publiés, résume chaque piste et note les pièces à réunir et la vérification à faire.",
+  "demonstration": {
+    "entree": [
+      "Projet fictif : atelier de menuiserie, 6 personnes, achat d'une machine au printemps.",
+      "Claire vérifie. Pages officielles fictives repérées : « Cap Atelier » (matériel, devis demandé), « Élan Local » (équipement d'artisans, devis et effectif demandés), « Vert Bureau » (locaux de bureaux)."
+    ],
+    "traitement": [
+      "Une page qui vise le matériel ou les artisans devient une piste.",
+      "Chaque ligne, même écartée, porte la mention « à vérifier auprès de l'organisme »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pistes pour la machine d'un atelier",
+      "colonnes": ["Dispositif fictif", "Lien officiel", "Pièces à réunir", "Vérifie", "État"],
+      "lignes": [
+        ["Cap Atelier", "Joint", "Devis machine", "Claire", "À vérifier auprès de l'organisme"],
+        ["Élan Local", "Joint", "Devis et effectif", "Claire", "À vérifier auprès de l'organisme"],
+        [
+          "Vert Bureau",
+          "Joint",
+          "Aucune",
+          "Claire",
+          "Écartée (bureaux), à vérifier auprès de l'organisme"
+        ]
+      ]
+    },
+    "lecture": "Deux pistes sont retenues et une page est écartée, car elle vise des bureaux. Chaque ligne renvoie à sa page officielle. L'organisme décide, et vous déposez vous-même le dossier."
+  },
+  "prerequis": [
+    "Une description courte du projet, avec son calendrier.",
+    "Votre activité, votre effectif et votre commune.",
+    "Une personne chargée de vérifier chaque piste retenue."
+  ],
+  "limites": [
+    "Une page publiée peut être ancienne ou fermée : ouvrez le lien avant de préparer un dossier.",
+    "Un dispositif peu décrit en ligne peut manquer dans la liste, même s'il paraît proche du projet.",
+    "Une piste repérée ne dit pas que votre entreprise sera retenue par l'organisme."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une piste de la liste est-elle acquise ?",
+      "reponse": "Non, une piste de la liste n'est jamais acquise. Elle signale qu'un dispositif paraît proche de votre projet. L'organisme concerné examine ensuite le dossier et décide. Avant d'y passer du temps, ouvrez la page officielle et appelez le contact indiqué."
+    },
+    {
+      "question": "Que faut-il décrire pour lancer la recherche ?",
+      "reponse": "Pour lancer la recherche, décrivez le projet en quelques lignes : ce que vous voulez acheter ou développer, où, avec combien de personnes et à quel moment. Un devis ou un plan aide à préciser. Évitez les formules vagues, qui ramènent trop de résultats."
+    },
+    {
+      "question": "La recherche peut-elle être relancée plus tard ?",
+      "reponse": "Oui, la recherche peut être relancée à la fréquence que vous choisissez, car les pages publiées changent. La nouvelle liste signale ce qui est apparu ou disparu depuis le passage précédent. Gardez la date de chaque vérification en face de la ligne."
+    },
+    {
+      "question": "Qui prépare et dépose le dossier ?",
+      "reponse": "Vous préparez et déposez le dossier vous-même, avec l'aide de votre conseil habituel si besoin. La liste vous donne pour chaque piste le lien officiel et les pièces repérées sur la page. L'organisme peut en demander d'autres après un premier échange."
+    },
+    {
+      "question": "Pourquoi une page est-elle écartée de la liste ?",
+      "reponse": "Une page est écartée quand son objet ne correspond pas à votre projet, comme des locaux de bureaux pour une machine d'atelier. La raison est notée sur la ligne. Vous pouvez la remettre dans la liste si vous pensez que le tri s'est trompé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux des trois pages fictives ; celle écartée pour les bureaux est mise en couleur.",
+    "legende": "Données fictives : une page hors sujet est écartée.",
+    "lignes": [
+      ["Cap Atelier", "À vérifier"],
+      ["Vert Bureau", "Écartée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des pistes d'aides à vérifier pour votre projet",
+    "resume_court": "Liste de pistes pour un projet, avec page officielle, pièces à réunir et personne chargée de vérifier.",
+    "ce_que_ca_change": "Vous partez d'une liste courte au lieu d'une recherche dispersée. Chaque piste indique sa page officielle, les pièces repérées et la personne qui vérifie.",
+    "ligne_des_comptes": "Investissements",
+    "situation_depart": "Vous préparez l'achat d'une machine pour l'atelier. Un confrère parle d'une aide, sans savoir son nom. Entre deux chantiers, vous ouvrez quelques pages au hasard, puis vous abandonnez, faute de temps pour les comparer et noter toutes les pièces demandées.",
+    "moyen": "Vous décrivez le projet. Les pages publiées sont comparées à cette description, les pistes proches sont résumées avec leur lien, et les pages hors sujet sont écartées avec la raison du tri. Vous relisez toute la liste avant d'agir.",
+    "etapes": [
+      "Vous décrivez votre projet",
+      "La recherche est réglée avec vous",
+      "Une personne vérifie chaque piste",
+      "Vous déposez vous-même le dossier"
+    ],
+    "validation_humaine": "Vous choisissez les pistes à creuser. L'organisme décide, et c'est vous qui déposez le dossier.",
+    "formation_associee": "Votre équipe apprend à décrire un projet et à vérifier une piste."
+  },
+  "a_verifier_droit": null
+}

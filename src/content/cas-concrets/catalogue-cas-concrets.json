@@ -1842,7 +1842,7 @@
       "industrie",
       "cabinet",
       "services aux entreprises",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "organisme de formation"
     ],
     "tailles": ["2_a_10", "11_a_50", "51_a_250"],
@@ -1960,7 +1960,7 @@
       "transport",
       "services à la personne",
       "immobilier (baux, mandats)",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "agriculture"
     ],
     "tailles": ["personne_seule", "couple", "2_a_10", "11_a_50"],
@@ -3474,7 +3474,7 @@
       "société de maintenance",
       "gestion locative",
       "cabinet",
-      "vente en ligne (abonnements)",
+      "vente en ligne (livraisons régulières)",
       "enseignement"
     ],
     "tailles": ["personne_seule", "couple", "2_a_10", "11_a_50"],
