@@ -1,0 +1,201 @@
+{
+  "slug": "clients-qui-exigent-des-preuves",
+  "requete_principale": "exigences d'un gros client",
+  "titre_question": "Exigences d'un gros client : que faire ?",
+  "meta_description": "Exigences d'un gros client : listez chaque demande, réunissez vos preuves à jour, préparez l'audit et dites clairement ce qui reste à mettre en place.",
+  "reponse_directe": "Face aux exigences d'un gros client, commencez par lister chaque demande, puis notez si la réponse est prête, à revoir ou à écrire. Axion-IA.com aide les TPE et les PME à ranger réponses et preuves avec l'IA ; vous validez tout ce qui part.",
+  "definition": "Une exigence client est une preuve, une réponse ou une règle qu'un acheteur demande à son fournisseur pour commencer ou continuer à travailler avec lui.",
+  "intro": "Un message arrive avec un fichier joint : des dizaines de questions sur la qualité, la sécurité et l'environnement, des attestations à fournir, parfois une visite annoncée. Vous voulez ce contrat, et votre équipe a déjà ses journées pleines.\n\nUne partie des réponses existe sans doute chez vous : dans un ancien questionnaire, un classeur ou la tête d'un collègue. Le premier travail consiste à les retrouver, puis à repérer franchement ce qui manque.",
+  "signaux": [
+    "Vous recopiez d'anciennes réponses sans savoir si elles sont encore vraies.",
+    "Vous cherchez une attestation la veille de l'envoi et trouvez une version périmée.",
+    "Vous laissez un questionnaire de côté parce qu'une seule personne sait le remplir.",
+    "Vous découvrez plusieurs versions d'une même consigne avant une visite.",
+    "Vous ne savez pas quoi répondre quand un client demande comment vos équipes utilisent l'IA."
+  ],
+  "parties": [
+    {
+      "intertitre": "Répondre sans repartir d'une page blanche",
+      "texte": "Lisez le questionnaire en entier avant d'écrire. Séparez les questions déjà traitées ailleurs de celles qui sont nouvelles. Pour chacune, désignez la personne qui sait et peut confirmer.\n\nUne réponse ancienne doit être relue avant de repartir. Ne déclarez que ce qui est réellement en place. Quand une règle manque, dites-le, avec ce que vous comptez faire.\n\nConservez ensuite la version envoyée, avec sa date et le nom du client. Au questionnaire suivant, vous saurez ce qui a déjà été déclaré et ce qui a changé depuis.",
+      "cas": [
+        {
+          "id": "AO-10",
+          "slug": "questionnaires-clients-remplis-une-fois",
+          "phrase": "Vous pré-remplissez chaque nouveau questionnaire avec des réponses que vous avez validées, et les questions jamais vues ressortent à part pour être traitées."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ranger les preuves avant qu'on les demande",
+      "texte": "Un acheteur veut voir ce que vous avez déjà fait et vérifier que vos pièces sont valables. Réunissez au même endroit vos références, vos attestations clients, vos photos et vos pièces administratives.\n\nIndiquez pour chaque document sa date de validité et la personne qui le renouvelle. Pour une référence, vérifiez que le client accepte d'être cité.",
+      "cas": [
+        {
+          "id": "AO-11",
+          "slug": "references-et-certificats-en-un-clic",
+          "phrase": "Vous demandez en mots courants des références proches du besoin du client et retrouvez les attestations, les photos et les montants correspondants."
+        },
+        {
+          "id": "AO-04",
+          "slug": "pieces-administratives-toujours-a-jour",
+          "phrase": "Vous rangez vos pièces administratives au même endroit, avec leur date de validité et un rappel avant chaque échéance à préparer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer la visite tout au long de l'année",
+      "texte": "Un audit se prépare mal en quelques soirées. Partez du cahier des charges du client et dressez la liste des preuves attendues. Déposez les relevés au fil des jours, au lieu de les reconstituer.\n\nVérifiez aussi les consignes affichées. La version visible à l'atelier doit être la bonne, et les anciennes doivent disparaître des lieux de consultation.\n\nDemandez à un collègue de retrouver trois preuves au hasard. S'il cherche longtemps, le classement est à revoir avant la visite.",
+      "cas": [
+        {
+          "id": "SP-09",
+          "slug": "preuves-pour-les-audits-des-distributeurs-pretes",
+          "phrase": "Fournisseur agroalimentaire, vous classez relevés, analyses et attestations selon chaque cahier des charges et ouvrez un dossier déjà prêt le jour de l'audit."
+        },
+        {
+          "id": "OC-47",
+          "slug": "documents-qualite-a-jour-avant-l-audit",
+          "phrase": "Vous donnez à chaque document qualité une version en vigueur, un responsable et une date de revue, avec l'historique des changements sous la main."
+        }
+      ]
+    },
+    {
+      "intertitre": "Expliquer vos règles sur l'IA et les données",
+      "texte": "Certains clients veulent savoir ce que deviennent leurs informations. Faites la liste des outils réellement utilisés, y compris ceux que chacun a choisis seul.\n\nÉcrivez ensuite ce qui est permis, ce qui ne l'est pas et qui a été formé. Si la demande renvoie à un contrat ou à un texte, montrez-la à votre avocat.",
+      "cas": [
+        {
+          "id": "AO-28",
+          "slug": "equipe-formee-ia-preuve-client",
+          "phrase": "Vous présentez au client une page claire sur les outils utilisés, les règles à suivre et les personnes formées dans votre équipe."
+        }
+      ]
+    },
+    {
+      "intertitre": "Traiter les écarts jusqu'au bout",
+      "texte": "Après une visite, le client attend souvent des corrections. Une liste rangée dans un document que personne ne rouvre ne prouve rien.\n\nAttribuez chaque point à une personne, avec une date et une action. Vérifiez sur place avant de clore. Vous pouvez alors montrer ce qui est corrigé et ce qui reste ouvert.",
+      "cas": [
+        {
+          "id": "AO-26",
+          "slug": "defauts-suivis-jusqu-a-la-correction",
+          "phrase": "Vous suivez chaque défaut relevé avec un responsable, une date et une relance, jusqu'à ce que la correction soit vérifiée sur le terrain."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier un questionnaire avant de le remplir",
+    "entree": "Une entreprise fictive de nettoyage reçoit un questionnaire de 120 questions. Avant de rédiger, elle classe chacune : réponse prête, réponse à revoir ou réponse à écrire.",
+    "tableau": {
+      "titre": "Exemple fictif : tri d'un questionnaire client avant de répondre",
+      "colonnes": ["Thème", "Questions", "Prêtes", "À revoir", "À écrire"],
+      "lignes": [
+        ["Qualité", "50", "35", "10", "5"],
+        ["Sécurité", "40", "20", "12", "8"],
+        ["Environnement", "30", "10", "8", "12"],
+        ["Total", "120", "65", "30", "25"]
+      ]
+    },
+    "lecture": "L'entreprise sait où porter son effort : 30 réponses à vérifier et 25 à écrire. Les 65 réponses prêtes restent à relire avant l'envoi. L'environnement, avec 12 réponses à écrire, est à ouvrir en premier."
+  },
+  "premier_pas": "Lundi, prenez le dernier questionnaire ou cahier des charges reçu. Recopiez chaque demande sur une ligne. Ajoutez trois colonnes : où se trouve la preuve, qui la connaît et jusqu'à quelle date elle vaut.\n\nEntourez les lignes sans preuve. Appelez ensuite votre contact chez le client pour confirmer la date attendue et les points qu'il regarde en priorité. Notez sa réponse.\n\nAvant la fin de la semaine, confiez chaque ligne entourée à une personne, avec une date. Prévenez le client des points qui ne seront pas prêts, plutôt que de les découvrir avec lui.",
+  "limites": [
+    "L'IA ne crée pas une preuve qui n'existe pas : une règle jamais appliquée reste à mettre en place avant de la déclarer.",
+    "L'IA ne décide pas si vous devez accepter une demande du client ; ce choix vous revient, avec votre avocat pour les engagements écrits.",
+    "L'IA peut rapprocher deux questions à tort ou reprendre une réponse dépassée : une personne compétente relit avant chaque envoi.",
+    "L'acheteur garde sa décision, même devant un dossier complet et bien présenté."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que répondre quand une exigence n'est pas encore remplie ?",
+      "reponse": "Dites clairement que le point n'est pas encore en place, puis décrivez ce que vous faites aujourd'hui. Proposez une action, un responsable et une date que vous pouvez tenir. Demandez au client s'il accepte cette réponse en attendant. Une déclaration inexacte peut vous mettre en difficulté lors de la visite."
+    },
+    {
+      "question": "Par quoi commencer quand le questionnaire est très long ?",
+      "reponse": "Commencez par les questions qui bloquent la suite du dossier, après avoir demandé au client lesquelles comptent le plus. Reprenez ensuite vos réponses déjà validées. Répartissez le reste entre les personnes qui connaissent chaque sujet. Gardez une relecture d'ensemble, pour éviter que deux réponses se contredisent."
+    },
+    {
+      "question": "L'IA peut-elle remplir le questionnaire toute seule ?",
+      "reponse": "L'IA peut pré-remplir les questions proches de réponses que vous avez déjà validées. Elle ne sait pas si vos pratiques ont changé depuis. Une personne doit donc relire chaque réponse, traiter les questions nouvelles et confirmer les pièces jointes. Rien ne part sans votre validation."
+    },
+    {
+      "question": "Comment préparer un audit sans arrêter le travail ?",
+      "reponse": "Étalez la préparation sur l'année au lieu de tout réunir la semaine de la visite. Fixez un court moment régulier pour déposer les relevés, vérifier les dates et remplacer les anciennes consignes. Confiez chaque famille de preuves à une personne. La veille, il reste surtout à relire."
+    },
+    {
+      "question": "Que faire si une seule personne connaît toutes les réponses ?",
+      "reponse": "Demandez à cette personne de noter ses réponses et l'endroit où se trouvent les preuves, à partir du dernier dossier envoyé. Faites relire ce classement par un collègue, qui tente ensuite de répondre seul à quelques questions. Chaque blocage montre une information à écrire. Cela protège aussi ses congés."
+    },
+    {
+      "question": "Faut-il accepter toutes les demandes du client ?",
+      "reponse": "Vous pouvez discuter une demande avant de l'accepter, surtout si elle coûte cher ou dépasse votre activité. Demandez ce qu'elle doit prouver et proposez la preuve dont vous disposez. Comparez l'effort à ce que le contrat représente pour vous. Pour tout engagement écrit, consultez votre avocat."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif du tri d'un questionnaire client : 65 questions prêtes, 30 à revoir et 25 à écrire.",
+    "legende": "Exemple type : trier les questions avant de rédiger les réponses.",
+    "lignes": [
+      ["Prêtes", "65 questions"],
+      ["À revoir", "30 questions"],
+      ["À écrire", "25 questions"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AO-10",
+      "slug": "questionnaires-clients-remplis-une-fois"
+    },
+    {
+      "code": "AO-11",
+      "slug": "references-et-certificats-en-un-clic"
+    },
+    {
+      "code": "SP-09",
+      "slug": "preuves-pour-les-audits-des-distributeurs-pretes"
+    },
+    {
+      "code": "AO-28",
+      "slug": "equipe-formee-ia-preuve-client"
+    },
+    {
+      "code": "AO-26",
+      "slug": "defauts-suivis-jusqu-a-la-correction"
+    },
+    {
+      "code": "OC-47",
+      "slug": "documents-qualite-a-jour-avant-l-audit"
+    },
+    {
+      "code": "AO-04",
+      "slug": "pieces-administratives-toujours-a-jour"
+    },
+    {
+      "code": "IS-33",
+      "slug": "preuves-de-securite-avant-de-signer"
+    },
+    {
+      "code": "AO-24",
+      "slug": "liste-prestataires-et-acces-aux-donnees"
+    },
+    {
+      "code": "PI-50",
+      "slug": "donnees-carbone-pretes-pour-vos-clients"
+    },
+    {
+      "code": "AA-39",
+      "slug": "attestations-des-partenaires-suivies-a-date"
+    },
+    {
+      "code": "ME-35",
+      "slug": "lot-retrouve-de-la-matiere-au-client"
+    },
+    {
+      "code": "IS-20",
+      "slug": "utiliser-ia-sans-livrer-dossiers-clients"
+    },
+    {
+      "code": "AO-22",
+      "slug": "registre-donnees-personnelles-a-jour"
+    }
+  ]
+}
