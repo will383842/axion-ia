@@ -474,9 +474,9 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         nameFr: "Présentation de Claude devant une salle nombreuse",
         nameEn: "Claude presented to a large audience",
         altFr:
-          "Formateur IA expert Axion-IA.com en atelier — la qualification des intervenants est l'un des 7 critères du Référentiel National Qualité Qualiopi.",
+          "Un intervenant debout près d'un écran présente l'outil Claude à un public nombreux, assis de dos dans une salle",
         altEn:
-          "Expert Axion-IA.com AI trainer in workshop — trainer qualification is one of the 7 criteria of the Qualiopi National Quality Framework.",
+          "A speaker standing next to a screen presents the Claude tool to a large seated audience seen from behind",
         width: 1536,
         height: 1024,
         slot: "grid",
@@ -560,13 +560,12 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/audit-segments-entreprise-v2.webp",
-        nameFr: "Audit IA en entreprise par taille — TPE, PME & organisations multi-sites",
-        nameEn:
-          "Enterprise AI audit by company size — small business, SME & multi-site organisation",
+        nameFr: "Audit IA en entreprise par taille — TPE, artisans, commerçants, PME",
+        nameEn: "Enterprise AI audit by company size — small businesses and SMEs",
         altFr:
-          "Infographie « À qui s'adressent nos audits ? » : TPE et artisans, PME et organisations multi-sites, avec la durée de chacun",
+          "Infographie « À qui s'adressent nos audits ? » : une colonne TPE et une colonne PME, avec la durée de chacune",
         altEn:
-          "Axion-IA.com enterprise AI audit by company size: small businesses, artisans and retailers (1 on-site day), SMEs (2 days to several weeks), multi-site organisations — duration, price and scope tailored to each profile.",
+          "Axion-IA.com AI audit by company size, in two columns: small businesses, artisans and retailers (1 on-site day) and SMEs (2 days to several weeks).",
         width: 1536,
         height: 1024,
       },

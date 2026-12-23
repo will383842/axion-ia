@@ -46,8 +46,8 @@ export const HOME_IMAGES: Record<string, HomeImage> = {
   ),
   "why-04-meme-expert": img(
     "why-04-meme-expert",
-    "Un intervenant concentré sur son poste de travail",
-    "A consultant focused at their workstation",
+    "Un homme en pull sombre réfléchit, la main au menton, devant son ordinateur portable",
+    "A man in a dark sweater thinking, hand on chin, in front of his laptop",
   ),
   "why-05-votre-rythme": img(
     "why-05-votre-rythme",
