@@ -28,12 +28,12 @@ vi.mock("@/lib/prisma", () => ({
 
 const PIECES = [
   {
-    filename: "Fiche-des-commissions-Axion-IA.pdf",
+    filename: "Fiche-des-commissions-Axion-IA.com.pdf",
     r2Key: "k/fiche.pdf",
     contentType: "application/pdf",
   },
   {
-    filename: "Livret-apporteur-Axion-IA.pdf",
+    filename: "Livret-apporteur-Axion-IA.com.pdf",
     r2Key: "k/livret.pdf",
     contentType: "application/pdf",
   },

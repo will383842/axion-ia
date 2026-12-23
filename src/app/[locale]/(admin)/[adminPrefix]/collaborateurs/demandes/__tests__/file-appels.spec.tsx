@@ -177,3 +177,29 @@ describe("écran « À appeler maintenant » : rendu", () => {
     expect(h).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
   });
 });
+
+describe("demandes de test : repliées, jamais perdues", () => {
+  const vraie = carte({ id: "v", entreprise: "Vraie Société" });
+  const essai = carte({ id: "t", entreprise: "Société Essai", test: true });
+
+  it("les vraies restent dans la liste ; les tests sont dans un bloc replié, avec leur nombre et leur nom", () => {
+    const h = rendre(file({ aAppeler: [essai, vraie] }));
+    const [liste, repli = ""] = h.split("<details");
+    expect(liste).toContain("Vraie Société");
+    expect(liste).not.toContain("Société Essai");
+    expect(repli).toContain("Demandes de test (1) : Société Essai");
+    expect(repli).toContain("Voir la fiche");
+    expect(h).not.toContain("<details open");
+  });
+
+  it("seulement des tests : la phrase de liste vide, et le bloc replié", () => {
+    const h = rendre(file({ chezApporteur: [{ ...essai, section: "chez_apporteur" }] }));
+    expect(h).toContain("Aucun client à appeler");
+    expect(h).toContain("Demandes de test (1)");
+    expect(h).not.toContain("Chez un apporteur");
+  });
+
+  it("aucun test : aucun bloc", () => {
+    expect(rendre(file({ aAppeler: [vraie] }))).not.toContain("<details");
+  });
+});

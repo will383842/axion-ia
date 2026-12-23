@@ -121,9 +121,9 @@ describe("ordre, liens et textes", () => {
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.every((x) => x.startsWith(BASE))).toBe(true);
   });
-  it("les trois boutons : Faire ma page web, Récupérer mes visuels, Mes cartes et fiches", () => {
+  it("les trois boutons : Créer ma page web, Récupérer mes visuels, Mes cartes et fiches", () => {
     expect(ETAPES_POUR_DEMARRER.map((e) => e.bouton)).toEqual([
-      "Faire ma page web",
+      "Créer ma page web",
       "Récupérer mes visuels",
       "Mes cartes et fiches",
     ]);

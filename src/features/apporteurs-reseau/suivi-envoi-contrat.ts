@@ -19,7 +19,7 @@ import type { EmailLogStatus } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
-import { DOCUMENTS_ANNEXES } from "./documents-joints";
+import { DOCUMENTS_ANNEXES, memeFichierJoint } from "./documents-joints";
 import { lireContratEnvoyeLeUn } from "./contrat-envoye-le";
 import { PREFIXE_JOB_RAPPEL_DOSSIER } from "./passage-quotidien";
 
@@ -76,7 +76,10 @@ export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
 
 /** Nom de fichier joint → libellé de la console ; un fichier inconnu garde son nom. */
 export function libellePiece(nomFichier: string): string {
-  return DOCUMENTS_ANNEXES.find((d) => d.nomFichier === nomFichier)?.libelleConsole ?? nomFichier;
+  return (
+    DOCUMENTS_ANNEXES.find((d) => memeFichierJoint(nomFichier, d.nomFichier))?.libelleConsole ??
+    nomFichier
+  );
 }
 
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */

@@ -8,7 +8,12 @@
  */
 
 import { PIECE_AVENANT_PAR_NOM } from "./avenant/noms-pieces";
-import { DOCUMENTS_ANNEXES, NOM_CONTRAT_APPORTEUR, NOM_CONTRAT_SIGNE } from "./documents-joints";
+import {
+  DOCUMENTS_ANNEXES,
+  NOM_CONTRAT_APPORTEUR,
+  NOM_CONTRAT_SIGNE,
+  memeFichierJoint,
+} from "./documents-joints";
 
 export type PieceJointeLien =
   | { etat: "lien"; href: string }
@@ -28,12 +33,11 @@ export interface ContexteLienPiece {
 }
 
 export function lienPieceJointe(nomFichier: string, c: ContexteLienPiece): PieceJointeLien {
-  const contrat =
-    nomFichier === NOM_CONTRAT_SIGNE
-      ? "signe"
-      : nomFichier === NOM_CONTRAT_APPORTEUR
-        ? "apporteur"
-        : null;
+  const contrat = memeFichierJoint(nomFichier, NOM_CONTRAT_SIGNE)
+    ? "signe"
+    : memeFichierJoint(nomFichier, NOM_CONTRAT_APPORTEUR)
+      ? "apporteur"
+      : null;
   if (contrat) {
     return c.peutOuvrirContrat
       ? { etat: "lien", href: `${c.base}/apporteurs/${c.apporteurId}/contrat?quel=${contrat}` }
@@ -50,7 +54,7 @@ export function lienPieceJointe(nomFichier: string, c: ContexteLienPiece): Piece
         }
       : { etat: "reserve" };
   }
-  const annexe = DOCUMENTS_ANNEXES.find((d) => d.nomFichier === nomFichier);
+  const annexe = DOCUMENTS_ANNEXES.find((d) => memeFichierJoint(nomFichier, d.nomFichier));
   if (annexe) {
     return c.peutOuvrirDocuments
       ? { etat: "lien", href: `${c.base}/apporteurs/documents/${annexe.id}` }

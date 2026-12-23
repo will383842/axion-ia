@@ -388,6 +388,26 @@ describe("sections et cartes", () => {
     expect(f.nombreAAppeler).toBe(1);
   });
 
+  it("une demande de test ne se rassemble jamais avec une vraie de la même entreprise", () => {
+    const f = construireFileAppels(
+      [
+        entree({
+          id: "t",
+          entreprise: "Atelier",
+          test: true,
+          promesseClientAt: paris("2026-12-08T15:00"),
+        }),
+        entree({ id: "v", entreprise: "Atelier", promesseClientAt: paris("2026-12-08T17:40") }),
+      ],
+      NOW,
+    );
+    expect(f.aAppeler.map((c) => [c.id, c.test, c.demandes])).toEqual([
+      ["t", true, 1],
+      ["v", false, 1],
+    ]);
+    expect(f.nombreAAppeler).toBe(1);
+  });
+
   it("le plus en retard d'abord ; le compteur de la pastille ne compte que les heures dépassées parmi les vraies", () => {
     const f = construireFileAppels(
       [

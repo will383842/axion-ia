@@ -60,7 +60,7 @@ describe("le guide de démarrage", () => {
   });
 
   it("le nom montré à l'apporteur est sûr", () => {
-    expect(NOM_FICHIER_GUIDE).toMatch(/^[A-Za-z0-9-]+\.pdf$/);
+    expect(NOM_FICHIER_GUIDE).toMatch(/^[A-Za-z0-9-]+-Axion-IA\.com\.pdf$/);
   });
 });
 

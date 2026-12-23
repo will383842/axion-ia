@@ -97,9 +97,14 @@ describe("phrase des pièces jointes", () => {
 });
 
 describe("correspondance nom de fichier vers identifiant (copie sans dépendance serveur)", () => {
-  it("reste identique à DOCUMENTS_ANNEXES", () => {
+  it("reste identique à DOCUMENTS_ANNEXES, anciens noms (sans « .com ») compris", () => {
     expect(ID_ANNEXE_PAR_NOM_FICHIER).toEqual(
-      Object.fromEntries(DOCUMENTS_ANNEXES.map((d) => [d.nomFichier, d.id])),
+      Object.fromEntries(
+        DOCUMENTS_ANNEXES.flatMap((d) => [
+          [d.nomFichier, d.id],
+          [d.nomFichier.replace("Axion-IA.com", "Axion-IA"), d.id],
+        ]),
+      ),
     );
   });
 });

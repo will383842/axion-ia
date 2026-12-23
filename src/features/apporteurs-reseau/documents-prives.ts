@@ -31,9 +31,9 @@ type EtatPage = "modifiable" | "a_verifier" | "signe" | "neutre";
 export const PREFIXE_DOCUMENTS_APPORTEURS = "documents-apporteurs/";
 
 export const CLE_R2_FICHE_COMMISSIONS = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-des-commissions.pdf`;
-export const NOM_FICHIER_FICHE_COMMISSIONS = "Fiche-des-commissions-Axion-IA.pdf";
+export const NOM_FICHIER_FICHE_COMMISSIONS = "Fiche-des-commissions-Axion-IA.com.pdf";
 export const CLE_R2_LIVRET = `${PREFIXE_DOCUMENTS_APPORTEURS}livret-apporteur.pdf`;
-export const NOM_FICHIER_LIVRET = "Livret-apporteur-Axion-IA.pdf";
+export const NOM_FICHIER_LIVRET = "Livret-apporteur-Axion-IA.com.pdf";
 export const CLE_R2_GUIDE = `${PREFIXE_DOCUMENTS_APPORTEURS}guide-demarrage-apporteur.pdf`;
 /**
  * La FICHE LOI IA : quatrième annexe des e-mails de l'apporteur, même famille que les trois

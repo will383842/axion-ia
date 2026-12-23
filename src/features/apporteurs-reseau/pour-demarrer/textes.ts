@@ -16,7 +16,7 @@ export const TITRE_POUR_DEMARRER = "Pour démarrer";
 
 /** Les trois étapes, dans l'ordre où elles sont montrées : la page d'abord (photo et nom en dépendent). */
 export const ETAPES_POUR_DEMARRER: readonly TexteEtape[] = [
-  { cle: "page", phrase: "Publiez votre page sur le site.", bouton: "Faire ma page web" },
+  { cle: "page", phrase: "Publiez votre page sur le site.", bouton: "Créer ma page web" },
   { cle: "reseaux", phrase: "Photos et bannières à votre nom.", bouton: "Récupérer mes visuels" },
   { cle: "carte", phrase: "Cartes et fiches prêtes à imprimer.", bouton: "Mes cartes et fiches" },
 ];
@@ -30,7 +30,7 @@ export const TEXTES_POUR_DEMARRER = {
   dAbord: "Faites d'abord votre page web.",
   /** Le bandeau des écrans 2 et 3 et de « Ma page web » : une phrase, un bouton, identique partout. */
   bandeau: "Faites d'abord votre page web.",
-  boutonBandeau: "Faire ma page web",
+  boutonBandeau: "Créer ma page web",
 } as const;
 
 /** Toutes les phrases visibles, dans l'ordre (titre, puis chaque étape). */

@@ -72,10 +72,7 @@ export default async function DocumentsApporteursPage({
                 {d.versionCourante !== null ? (
                   <span>Version en cours : {d.versionCourante}</span>
                 ) : d.versionne ? (
-                  <span>
-                    Aucune version enregistrée : les envois faits jusqu&apos;ici ne disent pas
-                    quelle version a été reçue
-                  </span>
+                  <span>Pas encore de version numérotée</span>
                 ) : (
                   <span>Fichier unique, sans historique de versions</span>
                 )}

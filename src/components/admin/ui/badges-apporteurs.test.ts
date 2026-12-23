@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { badgeApporteurs } from "./badges-apporteurs";
+import { badgeApporteurs, libelleElementsATraiter } from "./badges-apporteurs";
 import { buildAdminNav } from "@/lib/admin-nav";
 
 const BASE = "/fr/p";
@@ -32,7 +32,7 @@ describe("pastilles du menu « Apporteurs d'affaires »", () => {
   it("virements à faire sur « Commissions apporteurs »", () => {
     expect(badgeApporteurs(`${BASE}/apporteurs/commissions`, BASE, c)).toMatchObject({
       count: 1,
-      label: "virements à faire",
+      label: "virement à faire",
     });
   });
   it("à zéro, ou sans compteurs : aucune pastille", () => {
@@ -86,5 +86,23 @@ describe("DS-20 : pastille « À appeler » sur Candidats (console V10 seulement
       count: 3,
       label: "pièces de vigilance déposées",
     });
+  });
+});
+
+describe("accord au singulier", () => {
+  const zero = { presentations: 0, pieces: 0, virements: 0 };
+  it.each([
+    ["/apporteurs/a-traiter", { aTraiter: 1 }, "élément à traiter"],
+    ["/apporteurs/entreprises", { presentations: 1 }, "présentation à traiter"],
+    ["/apporteurs/entreprises", { propositions: 1 }, "rendez-vous proposé à traiter"],
+    ["/apporteurs", { pieces: 1 }, "pièce de vigilance déposée"],
+    ["/contacts/commercial", { aAppeler: 1 }, "candidat à appeler"],
+    ["/apporteurs/commissions", { virements: 1 }, "virement à faire"],
+  ])("%s : un seul", (suffixe, compte, label) => {
+    expect(badgeApporteurs(`${BASE}${suffixe}`, BASE, { ...zero, ...compte })?.label).toBe(label);
+  });
+  it("bulle d'un onglet ou d'une section", () => {
+    expect(libelleElementsATraiter(1)).toBe("1 élément à traiter");
+    expect(libelleElementsATraiter(2)).toBe("2 éléments à traiter");
   });
 });

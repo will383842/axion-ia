@@ -27,6 +27,11 @@ export function phrasePiecesJointes(annexesJointes: unknown): string | null {
 
 /** Nom du fichier joint → identifiant de l'annexe (même liste, test annexes-envoi-du-lien). */
 export const ID_ANNEXE_PAR_NOM_FICHIER: Readonly<Record<string, string>> = {
+  "Fiche-des-commissions-Axion-IA.com.pdf": "fiche-commissions",
+  "Livret-apporteur-Axion-IA.com.pdf": "livret",
+  "Guide-de-demarrage-apporteur-Axion-IA.com.pdf": "guide-demarrage",
+  "Fiche-Loi-IA-Axion-IA.com.pdf": "fiche-loi-ia",
+  // Anciens noms : tâches déjà en file au moment de la mise en ligne.
   "Fiche-des-commissions-Axion-IA.pdf": "fiche-commissions",
   "Livret-apporteur-Axion-IA.pdf": "livret",
   "Guide-de-demarrage-apporteur-Axion-IA.pdf": "guide-demarrage",
