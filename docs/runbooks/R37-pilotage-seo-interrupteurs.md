@@ -112,6 +112,13 @@ ligne « fait » apparaît avant de passer au suivant.
    semaines de mesures propres : `CONTENT_PILOTAGE_ALERTES` (e-mail),
    `INDEXATION_CANONIQUE_ALERT_ENABLED` (Telegram), `CONTROLE_PUBLICATION_ENABLED` (Telegram), `SOURCES_SITE_INDEXNOW_ENABLED` (IndexNow).
 
+## Données horaires (`GSC_HORAIRE_ENABLED`, worker) : pas encore posable par le workflow
+
+Toutes les 3 h, Search Console heure par heure (3 derniers jours, partielles comprises), montrée
+dans « Santé » avec les mises en ligne (`SEO_JOURNAL_DEPLOIEMENTS_ENABLED` pour les repères).
+Éteint par défaut. Il n'est pas encore dans la liste de `coolify-drapeau.yml` (ajout à faire,
+avec sa garde de cible « worker ») : d'ici là, il ne se pose qu'à la main dans Coolify.
+
 ## Cohérence du plan (`SEO_COHERENCE_PLAN_ENABLED`) : à savoir au premier allumage
 
 - **Premier contrôle** : aucun contrôle précédent n'existe, donc toutes les incohérences sont « nouvelles ».
