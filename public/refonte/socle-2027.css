@@ -30,8 +30,11 @@
   --s-2: 1rem;
   --s-3: 1.5rem;
   --s-4: 2rem;
+  --s-5: 2.5rem;
   --s-6: 3rem;
+  --s-7: 4rem;
   --s-8: 5rem;
+  --s-9: 6rem;
   /* Rythme vertical (pages modèles, 19/12) : 40 px au téléphone, 72 px au plus à l'ordinateur ; entre deux bandes,
      le vide ne dépasse donc jamais 80 px au téléphone ni 144 px à l'ordinateur (seuils 120 / 160 px). */
   --sec-v: clamp(2.5rem, 1.5rem + 2.6vw, 4.5rem);

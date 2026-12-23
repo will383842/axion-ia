@@ -81,10 +81,15 @@ const LIBELLE_FAMILLE_2027 = {
   repere: LIBELLE_PAR_DEFAUT_2027,
 } as const;
 
-export function libelleType2027(type: string, slug: string): string {
+/** `defaut` : libellé d'un type absent de `TYPE_FICHE_2027` (la page de recherche écrit « Fiche »). */
+export function libelleType2027(
+  type: string,
+  slug: string,
+  defaut: string = LIBELLE_PAR_DEFAUT_2027,
+): string {
   const famille = familleFiche2027(type, slug);
   if (famille) return LIBELLE_FAMILLE_2027[famille];
-  return TYPE_FICHE_2027[type] ?? LIBELLE_PAR_DEFAUT_2027;
+  return TYPE_FICHE_2027[type] ?? defaut;
 }
 
 /** Nombre de fiches mises en avant en haut de la première page. */

@@ -92,7 +92,6 @@ describe("garde de source", () => {
     "payment-link.tsx",
     "payment-receipt.tsx",
     "podcast-demande-recue.tsx",
-    "qualiopi-convocation.tsx",
     "questionnaire-avant-audit-confirmation.tsx",
     "questionnaire-avant-audit-relance.tsx",
     "questionnaire-avant-audit.tsx",
