@@ -1152,7 +1152,9 @@ function UnifiedContactFormBody({
             </p>
           )}
         </div>
-        <div className="grid gap-1.5">
+        {/* `content-start` : sans lui, la cellule s'étire à la hauteur de sa voisine (aide sous le
+            téléphone) et le champ « Ville » descend d'environ 20 px. */}
+        <div className="grid content-start gap-1.5">
           <Label htmlFor="unified-ville">
             {t.ville}
             <Req />
