@@ -29,7 +29,7 @@ export async function GET(req: Request, { params }: RouteContext) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
-  const items = await listPublicEntriesForFeed(loc);
+  const items = await listPublicEntriesForFeed(loc, undefined, { syndication: true });
 
   const xml = buildRssXml({
     items,

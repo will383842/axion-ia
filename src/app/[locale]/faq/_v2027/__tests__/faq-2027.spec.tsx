@@ -21,7 +21,13 @@ import { REFONTE } from "@/lib/refonte/pages";
 import * as contenu from "../contenu-2027";
 import { QUESTIONS_FAQ, THEMES_FAQ } from "../contenu-faq-2027";
 import { QUESTIONS, THEMES, decouperReponse, estFicheCorpus } from "../donnees-2027";
-import { jsonLdAiAct, jsonLdFiche, jsonLdHub, jsonLdThematique } from "../jsonld-2027";
+import {
+  jsonLdAiAct,
+  jsonLdFiche,
+  jsonLdHub,
+  jsonLdThematique,
+  questionsVisiblesHub,
+} from "../jsonld-2027";
 import { descriptionFiche } from "../meta-2027";
 import { CorpsAiAct2027 } from "../CorpsAiAct";
 import { CorpsFiche2027 } from "../CorpsFiche";
@@ -208,13 +214,31 @@ describe("hub", () => {
     for (const q of QUESTIONS) expect(hrefs, q.id).toContain(`/fr/faq/${q.id}`);
     for (const t of THEMES) expect(hrefs, t.slug).toContain(`/fr/faq/par-thematique/${t.slug}`);
   });
-  it("aucun FAQPage (réponses invisibles), CollectionPage + ItemList + BreadcrumbList", () => {
-    expect(lesFaqPage(html)).toHaveLength(0);
+  it("FAQPage = les seules questions à réponse VISIBLE (cartes « pour démarrer »), texte identique ; CollectionPage + ItemList + BreadcrumbList", () => {
+    const faq = lesFaqPage(html);
+    expect(faq).toHaveLength(1);
+    const entrees = faq[0]!["mainEntity"] as Array<{
+      name: string;
+      acceptedAnswer: { text: string };
+    }>;
+    const visibles = questionsVisiblesHub();
+    expect(visibles.map((v) => v.id)).toEqual([...contenu.HUB.depart]);
+    expect(entrees.map((e) => e.name)).toEqual(visibles.map((v) => v.q));
+    const cartes = [...html.matchAll(/<article><h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p>/g)].map(
+      (m) => ({
+        q: texteDe(m[1]!),
+        r: texteDe(m[2]!),
+      }),
+    );
+    // Texte du JSON-LD = texte de la carte, au caractère près (espaces insécables compris).
+    expect(entrees.map((e) => ({ q: e.name, r: e.acceptedAnswer.text }))).toEqual(cartes);
+    // Jamais une question de l'index (réponse absente de la page) dans le FAQPage.
+    expect(entrees.length).toBeLessThan(QUESTIONS.length);
     const types = jsonLd(html).map((n) => n["@type"]);
     expect(types).toContain("CollectionPage");
     expect(types).toContain("BreadcrumbList");
     expect(html).toContain('"@type":"ItemList"');
-    expect(jsonLdHub()).toHaveLength(1);
+    expect(jsonLdHub()).toHaveLength(2);
   });
   it("premier échange : micro-ligne lue de PREMIER_CONTACT, jamais une durée", () => {
     expect(texteDe(html).replace(/\s+/g, " ").toLowerCase()).toContain(
@@ -317,7 +341,12 @@ describe("fiches", () => {
       expect(d.length, q.id).toBeGreaterThan(40);
       expect(d.length, q.id).toBeLessThanOrEqual(200);
     }
-    expect(jsonLdFiche(FICHES[0]!, "x")).toHaveLength(2);
+    // WebPage, FAQPage et Person de l'auteur (rebranché).
+    expect(jsonLdFiche(FICHES[0]!, "x").map((n) => n["@type"])).toEqual([
+      "WebPage",
+      "FAQPage",
+      "Person",
+    ]);
   });
 });
 

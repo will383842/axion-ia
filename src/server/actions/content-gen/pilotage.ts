@@ -25,6 +25,10 @@ import {
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
 import {
+  lireAmeliorations,
+  type AmeliorationsEcran,
+} from "@/server/seo-pilotage/ameliorations/rapports";
+import {
   lireBingSemaines,
   lireIndexNowJours,
   lireRobotsIa,
@@ -75,6 +79,7 @@ import {
   lireDepenses,
   lireTaches,
 } from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
+import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -118,6 +123,12 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   return lireIndexation({ prisma, redis });
 }
 
+/** Onglet « Google » : rapports « Améliorations » (O9-r), éteint par défaut. */
+export async function chargerAmeliorationsSeo(): Promise<AmeliorationsEcran> {
+  await requireAdmin();
+  return lireAmeliorations({ prisma });
+}
+
 /** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
 export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
   await requireAdmin();
@@ -156,6 +167,7 @@ export async function chargerAujourdhui(
     etalonnage,
     journalMotifs,
     valeurs,
+    horaire,
   ] = await Promise.all([
     lireDecisions(prisma),
     chargerIndexationSeo().catch(() => null),
@@ -181,8 +193,9 @@ export async function chargerAujourdhui(
     lireEtalonnage(prisma, maintenant),
     lireJournalMotifs(prisma),
     lireAlertesValeur(prisma),
+    lireHoraire(prisma, maintenant),
   ]);
-  return construireAujourdhui({
+  const vue = construireAujourdhui({
     motifs:
       journalMotifs === null
         ? null
@@ -198,6 +211,7 @@ export async function chargerAujourdhui(
     etalonnage,
     ...(valeurs === undefined ? {} : { valeurs }),
   });
+  return horaire === null ? vue : { ...vue, horaire };
 }
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */

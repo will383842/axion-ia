@@ -65,8 +65,8 @@
       "reponse": "Quand le retard devient un vrai problème, le message ne suffit plus : le responsable appelle le client lui-même. Il propose une autre heure, un autre jour ou une solution de dépannage. Fixez à l'avance le seuil et les clients sensibles, pour que l'appel ne soit pas oublié."
     },
     {
-      "question": "Le client peut-il répondre au message reçu ?",
-      "reponse": "Oui, le client peut répondre au message si vous choisissez un numéro ou une adresse suivis par le bureau. Indiquez-le dans le message type. La réponse arrive à une personne, qui peut changer l'heure avec le chauffeur à son prochain arrêt ou reporter la livraison à un autre jour."
+      "question": "À qui arrive la réponse d'un client prévenu du retard ?",
+      "reponse": "La réponse d'un client prévenu du retard arrive au numéro ou à l'adresse que vous avez choisis, suivis par le bureau. Indiquez-le dans le message type. Une personne la lit, puis change l'heure avec le chauffeur à son prochain arrêt ou reporte la livraison à un autre jour."
     }
   ],
   "chiffre_public": null,

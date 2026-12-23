@@ -71,9 +71,9 @@ export function Suivi2027({
 
   return (
     <Vue feuille="formateur-suivi" classe="fd">
-      <Link href={FORMATEUR_BASE_PATH} className="fv-retour">
+      <Link href={`${FORMATEUR_BASE_PATH}/seances`} className="fv-retour">
         <Picto nom="fleche" />
-        Mes séances
+        Accompagnements
       </Link>
       <header className="fd-hero">
         <span className="fd-portrait" aria-hidden="true">
