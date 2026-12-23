@@ -142,7 +142,7 @@ async function lireAlertes(db: PrismaClient, mois: string) {
   };
 }
 
-async function lireAttendu(db: PrismaClient, moisComplet: boolean): Promise<string[]> {
+async function lireAttendu(db: PrismaClient): Promise<string[]> {
   const [propositions, motifs] = await Promise.all([
     db.seoModification.count({ where: { etat: "proposee" } }),
     db.seoOpportunite.count({ where: { etat: "ouverte", detecteur: "m" } }),
@@ -152,11 +152,6 @@ async function lireAttendu(db: PrismaClient, moisComplet: boolean): Promise<stri
     attendu.push(`Valider ou refuser ${propositions} proposition(s) de correction dans la console`);
   }
   if (motifs > 0) attendu.push(`Valider ${motifs} correction(s) d'indexation dans la console`);
-  if (!moisComplet) {
-    attendu.push(
-      "Rien à faire sur les chiffres manquants : signalez-le seulement s'ils persistent",
-    );
-  }
   return attendu;
 }
 
@@ -185,7 +180,7 @@ export async function lireDonneesMensuelles(
     sur(() => lireDepensesEntreUsd(db, debut, apresFin)),
   ]);
   const jours = google?.jours ?? { mesures: 0, attendus: b.jours };
-  const attendu = await sur(() => lireAttendu(db, jours.mesures >= jours.attendus));
+  const attendu = await sur(() => lireAttendu(db));
   return {
     mois,
     compare,

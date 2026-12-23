@@ -154,7 +154,7 @@ function blocs(d: DonneesMensuelles): Array<{ titre: string; lignes: string[] }>
     attendu.push(...borner(d.alertes.ouvertes));
   }
   return [
-    { titre: "Vos objectifs", lignes: objectifs },
+    { titre: "Vos objectifs (28 derniers jours mesurés)", lignes: objectifs },
     { titre: "Le mois en chiffres", lignes: lignesMois(d) },
     { titre: "3 hausses (pages)", lignes: lignesVariations(d, d.hausses) },
     { titre: "3 baisses (pages)", lignes: [...lignesVariations(d, d.baisses), ...shas] },
