@@ -15,16 +15,17 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
-import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { REFONTE } from "@/lib/refonte/pages";
 
 import * as contenu from "../contenu-2027";
-import { CorpsActivite2027 } from "../CorpsActivite";
+import { CorpsActivite2027, enBrefActivite } from "../CorpsActivite";
 import { CorpsHub2027 } from "../CorpsHub";
 import { CorpsSecteur2027 } from "../CorpsSecteur";
+import { metaActivite, titreActivite } from "../meta-2027";
 import { jsonLdHub, jsonLdSecteur } from "../jsonld-2027";
 
 const DOSSIER = resolve(__dirname, "..");
@@ -85,7 +86,7 @@ const toutes = [
   ...activites.map((x) => ({
     nom: `${x.s.slug}/${x.a.slug}`,
     html: x.html,
-    depuis: ["", "-final"].map((y) => repere(`secteur-${x.s.slug}-${x.a.slug}${y}`)),
+    depuis: ["", "-final", "-collee"].map((y) => repere(`secteur-${x.s.slug}-${x.a.slug}${y}`)),
   })),
 ];
 
@@ -177,16 +178,10 @@ describe("pages rendues", () => {
     for (const { s, html } of [...fiches, ...activites.slice(0, 5)]) {
       const t = norm(texteDe(html));
       expect(t, s.slug).toContain(prix);
-      // fiches : formule du registre des faits (11/12), telle que les maquettes ; activité : phrase de la source partagée
-      if (html.includes('class="nuit"')) {
-        expect(t, s.slug).toContain(
-          norm(
-            `Au moins ${formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true })} HT de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
-          ),
-        );
-      } else {
-        expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
-      }
+      // Fiches et activités : la phrase commune ENTIÈRE, avec sa réserve (décision du 23/12/2026), jamais retapée.
+      expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.phrase));
+      expect(t, s.slug).toContain(norm("hors heures de dépassement ; conditions : CGV art. 47.10"));
+      expect(t, s.slug).not.toContain(norm("Sinon, la journée est remboursée intégralement"));
       expect(t, s.slug).toContain(norm(REGLE_REMBOURSEMENT.condition));
     }
     expect(texteDe(hub)).not.toContain(prix);
@@ -381,5 +376,74 @@ describe("interrupteur et poids", () => {
     ].map((m) => (m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1])));
     expect(tailles.length).toBeGreaterThan(20);
     for (const px of tailles) expect(px).toBeGreaterThanOrEqual(16);
+  });
+});
+
+describe("secteur × activité : finition au niveau de la fiche", () => {
+  const nomDe = (x: (typeof activites)[number]) => `${x.s.slug}/${x.a.slug}`;
+
+  it("titres sans saut de niveau (H1, H2, puis H3) et H1 à l'échelle de la fiche", () => {
+    for (const x of activites) {
+      const niveaux = [...x.html.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]));
+      expect(niveaux[0], nomDe(x)).toBe(1);
+      niveaux.reduce((avant, n) => {
+        expect(n - avant, nomDe(x)).toBeLessThanOrEqual(1);
+        return n;
+      });
+      expect(x.html, nomDe(x)).toContain('<h1 class="sc-h1 long" id="hero-heading">');
+    }
+  });
+
+  it("aucune couleur en dur : ni dans les sources de _v2027, ni dans le HTML des 50 pages", () => {
+    const couleur = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
+    for (const f of readdirSync(DOSSIER).filter((n) => /\.tsx$/.test(n)))
+      expect(sansCommentaires(lire(f)), f).not.toMatch(couleur);
+    for (const x of activites)
+      for (const m of x.html
+        .replace(/<style[\s\S]*?<\/style>/g, "")
+        .matchAll(/\b(?:fill|stroke|style|color)="([^"]*)"/g))
+        expect(m[1], nomDe(x)).not.toMatch(couleur);
+  });
+
+  it("titre ≤ 60 signes, description ≤ 150 signes, propres à chaque page ; canonique vers la fiche, noindex", async () => {
+    const titres = new Set<string>();
+    for (const x of activites) {
+      const m = await metaActivite(x.s.slug, x.a.slug);
+      const titre = (m.title as { absolute: string }).absolute;
+      titres.add(titre);
+      expect(titre, nomDe(x)).toBe(titreActivite(x.a.nom, x.s.dans));
+      expect(titre.length, titre).toBeLessThanOrEqual(60);
+      expect(m.description!.length, m.description!).toBeLessThanOrEqual(150);
+      expect(trouverInterdits(`${titre}. ${m.description}`), nomDe(x)).toEqual([]);
+      expect(String(m.alternates?.canonical), nomDe(x)).toMatch(
+        new RegExp(`/fr/secteurs/${x.s.slug}$`),
+      );
+      expect(m.robots, nomDe(x)).toEqual({ index: false, follow: true });
+    }
+    expect(titres.size).toBe(50);
+  });
+
+  it("« En bref » : trois phrases, 50 mots au plus, visible et propre à la page", () => {
+    const vus = new Set<string>();
+    for (const x of activites) {
+      const t = enBrefActivite(x.s, x.a);
+      vus.add(t);
+      expect(mots(t), nomDe(x)).toBeLessThanOrEqual(50);
+      expect(t, nomDe(x)).not.toMatch(/\bia\b/);
+      expect(t.replaceAll("Axion-IA.com", "").match(/\./g), nomDe(x)).toHaveLength(3);
+      expect(norm(texteDe(x.html)), nomDe(x)).toContain(norm(t));
+    }
+    expect(vus.size).toBe(50);
+  });
+
+  it("visuel d'en-tête, fil à quatre niveaux, liens vers le secteur parent et vers l'offre", () => {
+    for (const x of activites) {
+      expect(x.html, nomDe(x)).toContain('class="sf-tb" aria-hidden="true"');
+      expect(x.html, nomDe(x)).toContain('<ol class="sc-fil long">');
+      expect(liens(x.html), nomDe(x)).toContain(`/fr/secteurs/${x.s.slug}`);
+      expect(liens(x.html), nomDe(x)).toContain(`/fr${x.a.href}`);
+      // Classes du premier jet, sans règle dans les feuilles (flèche géante, héros empilé à l'ordinateur).
+      expect(x.html, nomDe(x)).not.toMatch(/class="sc-(?:hero|lien|nuit|btn-p)[ "]/);
+    }
   });
 });

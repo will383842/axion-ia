@@ -15,6 +15,7 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => {
         ordre.push("verrou");

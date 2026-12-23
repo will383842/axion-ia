@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   validesSurJustificatif,
   libelleValideSurJustificatif,
@@ -13,7 +12,10 @@ import {
   listerRegistreEnDefautPage,
 } from "@/features/apporteurs-reseau/controle-registre";
 import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { demanderPageConsole } from "@/lib/admin/curseur-console";
+import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +24,13 @@ const LIBELLE: Record<string, string> = {
   fermee: "Fermée au registre",
   introuvable: "Introuvable au registre",
 };
+
+const DATE = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "Europe/Paris",
+});
 
 export default async function RegistreApporteursPage({
   params,
@@ -40,6 +49,10 @@ export default async function RegistreApporteursPage({
     compterRegistreEnDefaut(),
   ]);
   const lignes = page.lignes;
+  // Le nom vient du dossier de la personne : lu seulement si le rôle y a droit.
+  const noms = peutVoirLesEchanges(acces.role)
+    ? await nomsAffichables(lignes.map((l) => l.apporteurId))
+    : new Map<string, string>();
   // Justificatif conforme = SIREN validé : « introuvable » ne s'affiche plus (l'état reste en base).
   const valides = await validesSurJustificatif(
     lignes.filter((l) => l.etat === "introuvable").map((l) => l.apporteurId),
@@ -62,7 +75,7 @@ export default async function RegistreApporteursPage({
               className="flex flex-wrap items-center gap-[var(--space-admin-3)]"
             >
               <Link href={`/fr/${adminPrefix}/apporteurs/${l.apporteurId}`} className="underline">
-                Apporteur {l.apporteurId.slice(0, 8)}
+                {noms.get(l.apporteurId) ?? `Apporteur ${l.apporteurId.slice(0, 8)}`}
               </Link>
               {valides.has(l.apporteurId) ? (
                 <AdminBadge tone="success" dot>
@@ -72,7 +85,7 @@ export default async function RegistreApporteursPage({
                 <>
                   <AdminBadge>{LIBELLE[l.etat] ?? l.etat}</AdminBadge>
                   <span>
-                    depuis le {jourParis(l.etatDepuis)} ({l.consecutifs} contrôle
+                    depuis le {DATE.format(l.etatDepuis)} ({l.consecutifs} contrôle
                     {l.consecutifs > 1 ? "s" : ""})
                   </span>
                 </>
@@ -101,4 +114,29 @@ export default async function RegistreApporteursPage({
       </AdminCard>
     </AdminPageShell>
   );
+}
+
+/** « Prénom Nom » par apporteur. Illisible ou en panne : absent, l'écran garde l'ancien libellé. */
+async function nomsAffichables(ids: string[]): Promise<Map<string, string>> {
+  const noms = new Map<string, string>();
+  if (ids.length === 0) return noms;
+  try {
+    const gens = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, prenom: true, nom: true },
+    });
+    for (const g of gens) {
+      try {
+        const parties = [decryptPii(g.prenom), decryptPii(g.nom)];
+        if (parties.includes(PII_DECRYPT_PLACEHOLDER)) continue;
+        const complet = parties.join(" ").trim();
+        if (complet) noms.set(g.id, complet);
+      } catch {
+        // Ligne illisible : ancien libellé. Rien au journal (donnée personnelle).
+      }
+    }
+  } catch {
+    // Lecture impossible : la liste reste, sans les noms.
+  }
+  return noms;
 }

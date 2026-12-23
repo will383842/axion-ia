@@ -24,6 +24,7 @@
  */
 
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { prisma } from "@/lib/prisma";
 
 // ── Mapping vertical (ServiceSector) → ImageAsset.module ────────────────────
@@ -135,7 +136,7 @@ export async function assignHeroImage(
       isActive: true,
       isAiGenerated: false,
       deletedAt: null,
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
     };
     if (imageModule) where["module"] = imageModule;
 

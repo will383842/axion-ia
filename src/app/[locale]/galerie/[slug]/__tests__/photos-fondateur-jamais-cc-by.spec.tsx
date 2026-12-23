@@ -44,6 +44,15 @@ vi.mock("next/image", () => ({
 vi.mock("react-dom", () => ({ default: { preload: vi.fn() }, preload: vi.fn() }));
 vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true }));
 
+/** Octets servis à la place du fichier du dépôt, quand un test le demande. */
+let fichierForce: Buffer | null = null;
+vi.mock("node:fs/promises", async (original) => {
+  const reel = await original<typeof import("node:fs/promises")>();
+  const readFile = async (...a: Parameters<typeof reel.readFile>) =>
+    fichierForce ?? reel.readFile(...a);
+  return { ...reel, default: { ...reel, readFile }, readFile };
+});
+
 import ImageDetailPublicPage from "../page";
 
 vi.mock("@/lib/refonte/choix", () => ({
@@ -65,6 +74,8 @@ vi.mock("@/lib/galerie/filet-slug-g9-3", () => ({
 }));
 
 import { GET } from "../telecharger/route";
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageWatermarkService } from "@/server/image-bank/services/image-watermark.service";
 import { GrilleImages2027 } from "../../_v2027/commun";
 import { GalleryGrid as Grille } from "@/components/galerie/GalleryGrid";
 import { PressImageCarousel } from "@/components/sections/PressImageCarousel";
@@ -169,8 +180,102 @@ beforeEach(() => {
   bd.findMany.mockReset().mockResolvedValue([]);
 });
 
+// Écrits en dur : un slug retiré ou renommé dans la liste doit faire rougir.
 it("la liste couvre les sept mises en situation", () => {
-  expect(SEPT).toHaveLength(7);
+  expect(SEPT).toEqual([
+    "axion-ia-williams-jullin-discussion-atelier-bureau",
+    "axion-ia-williams-jullin-echange-atelier-ceramique",
+    "axion-ia-williams-jullin-journee-ia-sante",
+    "axion-ia-williams-jullin-plans-atelier-menuiserie",
+    "axion-ia-williams-jullin-presentation-ia-controle-qualite-industrie",
+    "axion-ia-williams-jullin-reunion-dirigeant",
+    "axion-ia-williams-jullin-visite-atelier-industriel-tablette",
+  ]);
+});
+
+describe("filigrane et slug traduit", () => {
+  const slug = "axion-ia-williams-jullin-reunion-dirigeant";
+  const traduit = "founder-meeting-with-a-manager";
+
+  it("filigrane activé : il annonce les droits réservés, et le fichier aussi", async () => {
+    const filigrane = vi.spyOn(imageWatermarkService, "apply");
+    const t = lignePour(slug);
+    bd.ligne = () => ({ ...t.image, watermarkEnabled: true, translations: [{ slug }] });
+    const res = await GET(
+      new Request(`https://axion-ia.com/fr/galerie/${slug}/telecharger`) as never,
+      {
+        params: Promise.resolve({ locale: "fr" as const, slug }),
+      },
+    );
+    expect(res.status).toBe(200);
+    expect(filigrane).toHaveBeenCalledOnce();
+    expect(filigrane.mock.calls[0]![1]?.text).toMatch(/tous droits réservés/);
+    const xmp = (await sharp(Buffer.from(await res.arrayBuffer())).metadata()).xmp?.toString(
+      "utf8",
+    );
+    expect(xmp).toContain("Tous droits réservés");
+    expect(xmp).not.toMatch(LIBRE);
+    filigrane.mockRestore();
+  });
+
+  it.each([false, true])("slug traduit : page sans CC BY (refonte : %s)", async (nouvelle) => {
+    const t = lignePour(traduit);
+    bd.findFirst.mockResolvedValue({ ...t, image: { ...t.image, slug } });
+    bd.nouvelle = nouvelle;
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({
+        params: Promise.resolve({ locale: "fr" as const, slug: traduit }),
+      })) as ReactNode,
+    );
+    expect(html).toContain("Tous droits réservés");
+    expect(html).not.toMatch(LIBRE);
+    expect(html).not.toMatch(/"license"|acquireLicensePage/);
+  });
+
+  it("slug traduit : fichier téléchargé et badges sans CC BY", async () => {
+    const t = lignePour(traduit);
+    // Le fichier porte le nom de l'image, pas celui de la traduction.
+    bd.ligne = () => ({
+      ...t.image,
+      slug,
+      filePath: `images/${slug}.webp`,
+      translations: [{ slug: traduit }],
+    });
+    const res = await GET(
+      new Request(`https://axion-ia.com/fr/galerie/${traduit}/telecharger?format=jpeg`) as never,
+      { params: Promise.resolve({ locale: "fr" as const, slug: traduit }) },
+    );
+    const xmp = (await sharp(Buffer.from(await res.arrayBuffer())).metadata()).xmp?.toString(
+      "utf8",
+    );
+    expect(xmp).toContain("Tous droits réservés");
+    expect(xmp).not.toMatch(LIBRE);
+    const liste = [{ ...t.image, slug, translations: [t] }] as never;
+    for (const html of [
+      renderToStaticMarkup(<GrilleImages2027 images={liste} />),
+      renderToStaticMarkup(<Grille images={liste} locale="fr" variant="compact" />),
+      renderToStaticMarkup(<PressImageCarousel images={liste} locale="fr" />),
+    ]) {
+      expect(html).not.toMatch(LIBRE);
+    }
+  });
+});
+
+describe.each(SEPT)("%s, fichier illisible qui annonce « CC BY »", (slug) => {
+  it("jamais servi", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const t = lignePour(slug);
+    bd.ligne = () => ({ ...t.image, filePath: "images/illisible.webp", translations: [{ slug }] });
+    fichierForce = Buffer.from("pas une image <dc:rights>CC BY 4.0</dc:rights>");
+    const res = await GET(
+      new Request(`https://axion-ia.com/fr/galerie/${slug}/telecharger`) as never,
+      {
+        params: Promise.resolve({ locale: "fr" as const, slug }),
+      },
+    );
+    fichierForce = null;
+    expect(res.status).toBe(422);
+  });
 });
 
 describe.each(SEPT)("%s, en cc-by-4.0 en base", (slug) => {
@@ -202,13 +307,13 @@ describe("les autres images", () => {
 
   it("un logo en cc-by-4.0 en base garde la règle des logos", () => {
     const logo = { slug: "logo-x", module: "logo", licenseType: "cc-by-4.0" };
-    expect(licenceAffichee(logo)).toBe("cc-by-4.0");
-    expect(estSousLicenceLibre(logo)).toBe(true);
+    expect(licenceAffichee(logo)).toBe("all-rights-reserved-press");
+    expect(estSousLicenceLibre(logo)).toBe(false);
   });
 
   it("page d'un logo : aucune licence, mention du logo inchangée", async () => {
     const html = await page("logo-x", false, "logo");
-    expect(html).toContain("Logo Axion IA : tous droits réservés.");
+    expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
     expect(html).not.toMatch(/"license"|acquireLicensePage|creativecommons/);
   });
 });
