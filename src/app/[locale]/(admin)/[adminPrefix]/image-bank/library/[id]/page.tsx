@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { licenceAffichee } from "@/server/image-bank/droits-reserves";
 import { resolveAdminThumbSrc } from "@/server/image-bank/utils/paths";
 import { ImageDetailV2 } from "./_v2/ImageDetailV2";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -51,7 +52,8 @@ export default async function ImageDetailPage({ params }: PageProps) {
         fileFormat: image.fileFormat,
         width: image.width,
         height: image.height,
-        licenseType: image.licenseType,
+        // Ce que le site affiche : un logo est réservé même si sa ligne dit encore CC BY.
+        licenseType: licenceAffichee(image) ?? image.licenseType,
         copyrightHolder: image.copyrightHolder,
         sourceType: image.sourceType,
         aiModel: image.aiModel,

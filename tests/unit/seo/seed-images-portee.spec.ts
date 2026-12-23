@@ -155,7 +155,9 @@ describe("workflow image-bank-seed.yml", () => {
 
   it("l'essai à blanc lance le script pour toutes les portées, avec --a-blanc", () => {
     const e = etape("Exécuter le semis");
-    expect(condition(e)).toBe("inputs.portee != 'corriger-dimensions'");
+    expect(condition(e)).toBe(
+      "inputs.portee != 'corriger-dimensions' && inputs.retablir_run == ''",
+    );
     expect(e).toContain("A_BLANC: ${{ inputs.dry_run == 'true' && '--a-blanc' || '' }}");
     expect(e).toContain("--portee=$PORTEE $A_BLANC");
     expect(condition(etape("Copier seed-images.cjs"))).toBeUndefined();

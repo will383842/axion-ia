@@ -43,6 +43,15 @@ export function estPhotoDuFondateur(image: {
 }
 
 /**
+ * Règle de NOM d'un dépôt d'image, la même que le semis (`toujoursReservee` de
+ * `scripts/seed-images.cjs`, copié seul dans le conteneur : il ne peut pas la lire ici).
+ * Test croisé : `src/server/image-bank/__tests__/depot-console-photo-fondateur.spec.ts`.
+ */
+export function estNomDePhotoDuFondateur(slug: string): boolean {
+  return /(^|-)williams-jullin-/.test(slug);
+}
+
+/**
  * Vrai si le FICHIER est un portrait du fondateur servi hors de la galerie (`/illustrations/…`), d'après
  * son nom : les pages et le plan d'images des services ne le déclarent alors jamais en CC BY.
  */

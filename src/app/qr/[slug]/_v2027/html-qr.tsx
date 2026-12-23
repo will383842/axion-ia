@@ -21,6 +21,7 @@ import {
   EMAIL,
   H1,
   KICK,
+  LOGO,
   PHRASE,
   PIED,
   TITRE,
@@ -72,7 +73,10 @@ export function htmlQrInactif(slug: string): string {
     `<link rel="stylesheet" href="${FEUILLE_SOCLE_2027}"/>` +
     `<link rel="stylesheet" href="${feuillePage2027("landings-portes")}"/>` +
     `<script type="application/ld+json">${jsonLd(slug)}</script></head>` +
-    `<body><div class="p27" data-refonte="2027" data-page="${CLE_PAGE}"><main>` +
+    `<body><div class="p27" data-refonte="2027" data-page="${CLE_PAGE}">` +
+    `<header class="lp-tete"><div class="p27-in"><a class="lp-logo" href="${echappe(LOGO.href)}">` +
+    `<img src="${echappe(LOGO.src)}" alt="${echappe(LOGO.alt)}" width="${LOGO.largeur}" height="${LOGO.hauteur}"/>` +
+    `</a></div></header><main>` +
     `<section class="lp-hero" aria-labelledby="lp-h1"><div class="p27-in"><p class="lp-kick">${echappe(KICK)}</p>` +
     `<h1 id="lp-h1" class="p27-h p27-h--1 p27-h--large">${titre}</h1><p class="lp-lead">${echappe(PHRASE)}</p>` +
     `<a class="p27-btn lp-cta" href="${echappe(BOUTONS.principal.href)}">${echappe(BOUTONS.principal.libelle)}</a>` +

@@ -68,6 +68,13 @@ describe("FAQ d'une image à droits réservés", () => {
   it("le logo garde sa question « logo »", () => {
     const items = buildImageFaqItems({ ...args, objetReserve: "logo", locale: "fr" });
     expect(items.at(-1)?.question).toBe("Puis-je réutiliser ce logo ?");
+    const fiche = buildImageFaqItems({
+      ...args,
+      objetReserve: "logo",
+      locale: "fr",
+      faqFiche: FICHE_CC_BY,
+    });
+    expect(JSON.stringify(fiche)).not.toMatch(/CC BY/);
   });
 
   it("une image sous CC BY garde « Oui, réutilisable »", () => {
@@ -94,6 +101,17 @@ describe("création d'une image : URL de licence", () => {
     );
     expect(bd.creees[0]).toHaveProperty("licenseUrl", null);
     expect(JSON.stringify(bd.creees[0])).not.toContain("creativecommons");
+  });
+
+  it("un logo n'entre jamais en CC BY, même demandé", async () => {
+    await imageBankService.create(
+      { ...(base as object), module: "logo", licenseType: "cc-by-4.0" } as never,
+      traduction,
+    );
+    expect(bd.creees[0]).toMatchObject({
+      licenseType: "all-rights-reserved-press",
+      licenseUrl: null,
+    });
   });
 
   it("sans choix : licence CC BY 4.0 par défaut, inchangée", async () => {
