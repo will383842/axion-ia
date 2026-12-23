@@ -3,7 +3,9 @@
  * à la bonne page, puis les fiches comme des fiches de classeur, l'onglet coloré selon leur type.
  * Corps SERVEUR, aucun JavaScript client. Mêmes fiches, même découpage (48 par page), mêmes adresses et même 404
  * hors bornes que `KbListingView` ; les 48 fiches restent toutes liées et la chaîne précédent / suivant est gardée
- * (GEO-088). Style : `public/refonte/pages/connaissances-page.css` (classes `kp-`).
+ * (GEO-088). Sous le titre de la liste : les rubriques (ancres vers les groupes de la page) ; les fiches sont regroupées
+ * par famille. Style : `public/refonte/pages/connaissances-page.css` (classes `kp-`) et, pour les rubriques et les
+ * bandeaux de famille, `connaissances-visuel.css` (classes `kv-`).
  */
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,8 +20,21 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { extractKeyFact } from "@/lib/knowledge/article-enrich";
 import { countPublicKbEntries, fetchPublicKbList } from "@/lib/knowledge/public-fetch";
 import { titreAffichable } from "@/lib/knowledge/titre-affichable";
+import {
+  extraitPropre,
+  familleVisuelle,
+  nomCourtSource,
+  texteAffichable,
+} from "@/lib/knowledge/visuel-fiche";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { kbFilItems, kbPagePath } from "../../../_views/fil-kb";
+import {
+  FeuilleVisuel2027,
+  GroupesFamille,
+  PictoFamille,
+  Rubriques,
+  grouperParFamille,
+} from "../../../_v2027/visuel";
 import {
   brefKbPage2027,
   descriptionMetaKbPage2027,
@@ -39,7 +54,12 @@ interface Fiche {
   type: string;
   publishedAt: Date | null;
   readingTime: number | null;
+  /** Nom de la première source citée (pied de la carte) ; absent ou `null` : pas de source affichée. */
+  source?: string | null;
 }
+
+/** Titre d'une fiche à l'écran et dans le JSON-LD : jamais coupé au milieu d'un mot, nom de marque complet. */
+const titreFiche = (f: Fiche): string => texteAffichable(titreAffichable(f.title));
 
 function Fleche({ retour = false }: { retour?: boolean }) {
   return (
@@ -61,15 +81,6 @@ function Fleche({ retour = false }: { retour?: boolean }) {
   );
 }
 
-function dateCourte(d: Date): string {
-  return d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 function CarteFiche({ f, rang, vedette }: { f: Fiche; rang: number; vedette: boolean }) {
   const o = onglet2027(f.type, f.slug);
   const fait = vedette
@@ -85,23 +96,23 @@ function CarteFiche({ f, rang, vedette }: { f: Fiche; rang: number; vedette: boo
         <span className="kp-rang" aria-hidden="true">
           {rang}
         </span>
+        <PictoFamille famille={familleVisuelle(f.slug, f.type)} taille={16} />
         {o.nom}
       </p>
       <div className="kp-corps">
         {fait ? <p className="kp-nb">{fait.value}</p> : null}
-        <h3 className="kp-ft">
+        <h4 className="kp-ft">
           <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-            {titreAffichable(f.title)}
+            {titreFiche(f)}
           </Link>
-        </h3>
-        {vedette && !fait && f.excerpt ? <p className="kp-chapo">{f.excerpt}</p> : null}
+        </h4>
+        {vedette && !fait && f.excerpt ? (
+          <p className="kp-chapo">{texteAffichable(extraitPropre(f.excerpt, 160))}</p>
+        ) : null}
+        {/* Pied : la source, pas la date (la même sur toutes les fiches d'un import). */}
         <p className="kp-meta">
+          {f.source ? <span>Source : {texteAffichable(nomCourtSource(f.source))}</span> : null}
           {f.readingTime ? <span>{f.readingTime} min</span> : null}
-          {f.publishedAt ? (
-            <time dateTime={f.publishedAt.toISOString().slice(0, 10)}>
-              {dateCourte(f.publishedAt)}
-            </time>
-          ) : null}
         </p>
       </div>
     </article>
@@ -138,15 +149,14 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
       items.map((f) => [onglet2027(f.type, f.slug).nom, onglet2027(f.type, f.slug)]),
     ).values(),
   ];
-  const parType = new Map<string, number>();
-  for (const f of items) {
-    const nom = onglet2027(f.type, f.slug).nom;
-    parType.set(nom, (parType.get(nom) ?? 0) + 1);
-  }
+  const groupes = grouperParFamille(items);
+  const rangDe = new Map(items.map((f, i) => [f.slug, i]));
+  const estVedette = (f: Fiche) => (rangDe.get(f.slug) ?? 1) % PAS_VEDETTE === 0;
 
   return (
     <CadrePage2027 cle="connaissances">
       <FeuillePage2027 cle="connaissances-page" />
+      <FeuilleVisuel2027 />
       <link rel="prev" href={precedent} />
       {suivant ? <link rel="next" href={suivant} /> : null}
       <JsonLd
@@ -165,7 +175,7 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
             ...(maj ? { dateModified: maj.toISOString().slice(0, 10) } : {}),
             hasPart: items.slice(0, 12).map((f) => ({
               "@type": "Article",
-              headline: f.title,
+              headline: titreFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
               ...(f.publishedAt ? { datePublished: f.publishedAt.toISOString() } : {}),
             })),
@@ -179,7 +189,7 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
             itemListElement: items.map((f, i) => ({
               "@type": "ListItem",
               position: debut + i + 1,
-              name: f.title,
+              name: titreFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
             })),
           },
@@ -220,7 +230,7 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
                   {debut + 1}
                 </p>
                 <p className="kp-devant-t">
-                  {premiere ? titreAffichable(premiere.title) : "La base se remplit"}
+                  {premiere ? titreFiche(premiere) : "La base se remplit"}
                 </p>
                 <p className="kp-devant-l">
                   <i />
@@ -257,27 +267,23 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
           <p className="kp-bref" data-en-bref>
             {bref}
           </p>
-          {parType.size > 0 ? (
-            <ul className="kp-compte" aria-label="Types de fiche sur cette page">
-              {[...parType].map(([nom, n]) => (
-                <li key={nom}>
-                  <b>{n}</b> {nom.toLowerCase()}
-                  {n > 1 && !/s$/.test(nom) ? "s" : ""}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <Rubriques groupes={groupes} />
         </div>
         {items.length === 0 ? (
           <p className="kp-vide">Aucune fiche sur cette page pour le moment.</p>
         ) : (
-          <ol className="kp-grille" start={debut + 1}>
-            {items.map((f, i) => (
-              <li key={f.slug} className={i % PAS_VEDETTE === 0 ? "kp-large" : undefined}>
-                <CarteFiche f={f} rang={debut + i + 1} vedette={i % PAS_VEDETTE === 0} />
-              </li>
-            ))}
-          </ol>
+          <GroupesFamille
+            groupes={groupes}
+            classeGrille="kp-grille"
+            classeLi={(f) => (estVedette(f) ? "kp-large" : undefined)}
+            rendre={(f) => (
+              <CarteFiche
+                f={f}
+                rang={debut + (rangDe.get(f.slug) ?? 0) + 1}
+                vedette={estVedette(f)}
+              />
+            )}
+          />
         )}
         <nav className="kp-pages" aria-label="Pagination des connaissances">
           <Link className="kp-pg kp-pg--voisin" rel="prev" href={precedent} prefetch={false}>

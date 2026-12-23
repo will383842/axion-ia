@@ -1,3 +1,4 @@
+import { familleVisuelle } from "@/lib/knowledge/visuel-fiche";
 import { LIBELLE_PAR_DEFAUT_2027, familleFiche2027 } from "../../../_v2027/contenu-2027";
 
 /**
@@ -60,5 +61,8 @@ const ONGLETS_FAMILLE = {
 
 export function onglet2027(type: string, slug: string): { nom: string; teinte: string } {
   const famille = familleFiche2027(type, slug);
-  return famille ? ONGLETS_FAMILLE[famille] : (ONGLETS_2027[type] ?? ONGLET_PAR_DEFAUT);
+  if (!famille) return ONGLETS_2027[type] ?? ONGLET_PAR_DEFAUT;
+  // Familles mêlées (audit, formation, mise en place, sites) : le libellé de leur famille visuelle, onglet sable.
+  if (famille === "repere") return { nom: familleVisuelle(slug, type).libelle, teinte: "sable" };
+  return ONGLETS_FAMILLE[famille];
 }

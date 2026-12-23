@@ -48,6 +48,18 @@ const rendre = async (page: number) =>
 afterEach(() => vi.unstubAllEnvs());
 
 describe("connaissances v2027, page N", () => {
+  it("rubriques : chaque pastille est une ancre vers un groupe de la page ; les comptes font le total", async () => {
+    const html = await rendre(2);
+    const nav = html.match(/<nav class="kv-rub"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const ancres = [...nav.matchAll(/href="#(famille-[a-z-]+)"/g)].map((m) => m[1]);
+    expect(ancres.length).toBeGreaterThanOrEqual(2);
+    for (const a of ancres) expect(html).toContain(`<section id="${a}"`);
+    const total = [...nav.matchAll(/<b>(\d+)</g)].reduce((n, m) => n + Number(m[1]), 0);
+    expect(total).toBe(48);
+    // Groupes repliables au doigt, ouverts d'emblée : tout le contenu est visible et dans le HTML.
+    expect(html.match(/<details open="">/g)?.length).toBe(ancres.length);
+  });
+
   it("un seul H1 qui porte le numéro ; réponse courte de 30 à 45 mots", async () => {
     const html = await rendre(2);
     const h1 = html.match(/<h1[\s\S]*?<\/h1>/g) ?? [];
@@ -118,12 +130,13 @@ describe("connaissances v2027, page N", () => {
   it("onglet : famille des fiches importées, type des autres, « Repère » à défaut", () => {
     expect(onglet2027("industry_use_case", "kb-fact-ai-act-001-fr").nom).toBe("Règlement");
     expect(onglet2027("industry_use_case", "kb-fact-roi-ia-001-fr").nom).toBe("Chiffre");
-    expect(onglet2027("industry_use_case", "kb-fact-web-001-fr").nom).toBe("Repère");
+    expect(onglet2027("industry_use_case", "kb-fact-web-001-fr").nom).toBe("Site web");
+    expect(onglet2027("industry_use_case", "kb-fact-inconnue-001-fr").nom).toBe("Repère");
     expect(onglet2027("industry_use_case", "autre").nom).toBe("Exemple");
     expect(onglet2027("type_inconnu", "autre").nom).toBe("Repère");
   });
 
-  it("titre coupé en base : carte et tiroir sans mot coupé, ItemList inchangé", async () => {
+  it("titre coupé en base : carte, tiroir et ItemList sans mot coupé", async () => {
     const f = fiches[48]!;
     const avant = f.title;
     f.title =
@@ -133,7 +146,9 @@ describe("connaissances v2027, page N", () => {
       const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
       expect(visible).not.toContain("gouvernance des don");
       expect(visible.match(/>Un audit IA comprend cinq dimensions…</g)).toHaveLength(2);
-      expect(html).toContain("gouvernance des don…");
+      // JSON-LD compris : le nom d'un ListItem est le titre affichable.
+      expect(html).not.toContain("gouvernance des don");
+      expect(html).toContain('"name":"Un audit IA comprend cinq dimensions…"');
     } finally {
       f.title = avant;
     }

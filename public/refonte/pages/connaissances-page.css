@@ -571,6 +571,7 @@
 /* ---------- Chercher, puis l'appel ---------- */
 .p27 .kp-chercher {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 .p27 .kp-chercher .p27-h--2 {
