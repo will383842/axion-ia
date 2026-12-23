@@ -98,13 +98,24 @@ describe("fusion d'un thème kb-fact (P-dc-3)", () => {
 
   const allume = { KB_FACT_FUSION_THEMES: "ai-act" };
 
-  it("page de thème non publique : erreur dans la transaction, aucune fiche archivée", async () => {
-    const { prisma, tx, ecritures } = fauxPrisma(12, { pagePublique: false });
-    await expect(fusionnerThemeKb(prisma, allume)).rejects.toThrow(/pas publique/);
+  it("page de thème non publique : transaction annulée, aucune fiche archivée, le seed continue", async () => {
+    const { prisma, brut, tx, ecritures } = fauxPrisma(12, { pagePublique: false });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    expect(await fusionnerThemeKb(prisma, allume)).toEqual({ theme: "ai-act", fusionnees: 0 });
+    expect(log.mock.calls.join("\n")).toMatch(/^::warning::.*pas publique/);
+    log.mockRestore();
+    // L'erreur sort bien de la transaction : c'est elle qui annule les écritures.
+    await expect(brut.$transaction.mock.results[0]!.value).rejects.toThrow(/pas publique/);
     expect(ecritures.filter((e) => e.startsWith("archive") || e.startsWith("301"))).toEqual([]);
     expect(tx.knowledgeEntry.findFirst.mock.calls[0]![0]).toMatchObject({
       where: { id: "theme", status: "published", audience: "public", publishedAt: {} },
     });
+  });
+
+  it("toute autre erreur de la transaction remonte (jamais avalée)", async () => {
+    const { prisma, tx } = fauxPrisma(12);
+    tx.knowledgeEntry.upsert.mockRejectedValueOnce(new Error("base coupée"));
+    await expect(fusionnerThemeKb(prisma, allume)).rejects.toThrow("base coupée");
   });
 
   it("second passage : le contenu en place n'est jamais écrasé ; rien de manquant n'est archivé", async () => {

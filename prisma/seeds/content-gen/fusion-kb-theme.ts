@@ -91,6 +91,13 @@ export interface BilanFusion {
   readonly fusionnees: number;
 }
 
+/** Page de thème retirée, embarguée ou non publique : état voulu en console, pas une panne. */
+class PageThemeNonPublique extends Error {}
+
+/**
+ * Regroupe un thème. Page de thème non publique : tout est annulé, un avertissement part et le seed
+ * continue (sinon retirer la page en console ferait échouer chaque seed). Toute autre erreur remonte.
+ */
 export async function fusionnerThemeKb(
   prisma: PrismaClient,
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -130,7 +137,7 @@ export async function fusionnerThemeKb(
     wordCount: texte.split(/\s+/).length,
   };
 
-  const fusionnees = await prisma.$transaction(
+  const transaction = prisma.$transaction(
     async (tx) => {
       const page = await tx.knowledgeEntry.upsert({
         where: { slug: `kb-${slug}` },
@@ -152,7 +159,7 @@ export async function fusionnerThemeKb(
         select: { id: true },
       });
       if (!visible) {
-        throw new Error(
+        throw new PageThemeNonPublique(
           `[seed-kb-facts] thème ${theme} : la page de thème n'est pas publique, aucun regroupement.`,
         );
       }
@@ -192,5 +199,11 @@ export async function fusionnerThemeKb(
     },
     { timeout: 60_000 },
   );
-  return { theme, fusionnees };
+  try {
+    return { theme, fusionnees: await transaction };
+  } catch (err) {
+    if (!(err instanceof PageThemeNonPublique)) throw err;
+    console.log(`::warning::${err.message}`);
+    return { theme, fusionnees: 0 };
+  }
 }

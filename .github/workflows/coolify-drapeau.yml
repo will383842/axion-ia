@@ -215,6 +215,9 @@ on:
           # Pilotage SEO, lus par le SITE et par le WORKER : cible « les-deux ». true | false. ÉTEINT par défaut.
           - "GSC_APPARENCES_ARCHIVE_ENABLED"
           - "JSONLD_VALIDATEUR_ENABLED"
+          # P-dc-3 : regroupe les fiches kb-fact d'UN thème en une page (301). Lu par le seed content-gen, dans le
+          # conteneur du WORKER : cible « worker ». Valeur : ai-act, ou vide pour retirer. ÉTEINT par défaut.
+          - "KB_FACT_FUSION_THEMES"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
           # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
@@ -407,6 +410,9 @@ jobs:
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          if [ "$CLE" = "KB_FACT_FUSION_THEMES" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
           if [ "$CLE" = "KB_FACT_REDIRECTIONS_ESSAI" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
@@ -494,6 +500,8 @@ jobs:
             [[ "$VALEUR" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "::error::Entier de 1 à 20 attendu"; exit 1; }
           elif [ "$CLE" = "CONTENT_PLAN_365_AVANCE_JOURS" ]; then
             [[ "$VALEUR" =~ ^([0-9]|[12][0-9]|30)$ ]] || { echo "::error::Entier de 0 à 30 attendu"; exit 1; }
+          elif [ "$CLE" = "KB_FACT_FUSION_THEMES" ]; then
+            [[ "$VALEUR" =~ ^(ai-act)?$ ]] || { echo "::error::ai-act, ou vide pour retirer"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_STOCKAGE" ]; then
             [[ "$VALEUR" =~ ^(volume|r2)$ ]] || { echo "::error::volume ou r2"; exit 1; }
           elif [ "$CLE" = "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI" ]; then
