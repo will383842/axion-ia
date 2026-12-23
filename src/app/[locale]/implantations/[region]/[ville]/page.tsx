@@ -44,6 +44,9 @@ import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
 import { fmtPopulation } from "@/lib/intl";
 
 import { getRegion } from "@/content/regions";
+import { sourcePopulationVille, sourceSecteurs } from "@/content/sources-locales";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { type Ville, isVilleIndexable } from "@/content/villes";
 import { villesPrerenduesAuBuild } from "@/content/villes/prerendu";
 import { resolveVilleWithCopy } from "@/content/villes/resolve-with-copy";
@@ -206,6 +209,7 @@ export default async function VillePage({ params }: Props) {
   const description = descriptionVille(ville);
   const secteurs = secteursDeLaVille(ville);
   const enBref = enBrefVille(ville, region, secteurs);
+  const secteurSource = sourceSecteurs(ville);
   // Fiche locale sourcée (lot 1 : dix villes) : chaque bloc n'apparaît que si la fiche existe.
   const fiche = ficheLocale(ville.slug);
   const faq = [...faqVille(ville), ...(fiche ? fiche.faqLocale : [])];
@@ -298,6 +302,7 @@ export default async function VillePage({ params }: Props) {
                   {libelleDepartement(ville)} · {region.nameFr}
                 </span>
               </div>
+              <SourceChiffre source={sourcePopulationVille(ville.inseeCode)} />
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Cta
                   href={lienRendezVous(depuisVille(ville.slug, "haut")) as never}
@@ -363,6 +368,7 @@ export default async function VillePage({ params }: Props) {
                 <p key={p.slice(0, 32)}>{p}</p>
               ))}
             </div>
+            {secteurSource ? <SourceChiffre source={secteurSource} /> : null}
             <p className="mt-6 text-base">
               <Link
                 href={CHEMIN_JOURNEE_IA}
@@ -519,6 +525,8 @@ export default async function VillePage({ params }: Props) {
       </section>
 
       <BlocAvis portee={porteeVille(ville.slug, ville.departement)} />
+
+      <SignaturePageLocale />
     </>
   );
 }

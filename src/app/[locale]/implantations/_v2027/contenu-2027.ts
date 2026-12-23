@@ -6,6 +6,8 @@
  * `journee-ia-locale` fournit les textes déjà testés (longueurs, unicité, mots interdits).
  */
 
+import { DATE_MAJ_IMPLANTATIONS } from "@/content/villes/journee-ia-locale";
+
 export const CHEMIN_IMPLANTATIONS = "/implantations";
 
 /** Nombre de villes principales sur le hub (hors Grenoble : jamais citée dans le maillage). */
@@ -139,4 +141,4 @@ export const TACHES_EXEMPLES = [
   "Veille réglementaire",
 ] as const;
 
-export const DATE_MAJ_ISO = "2026-12-17";
+export const DATE_MAJ_ISO = DATE_MAJ_IMPLANTATIONS;

@@ -7,6 +7,9 @@
  */
 
 import type { Metadata } from "next";
+import { SOURCE_POPULATIONS_REGIONS } from "@/content/sources-locales";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -253,6 +256,8 @@ export default async function ImplantationsHub({ params }: Props) {
             </li>
           ))}
         </ul>
+        <SourceChiffre source={SOURCE_POPULATIONS_REGIONS} />
+        <SignaturePageLocale />
       </Section>
 
       {/* ── Villes principales (les autres : via leur région et le sitemap) ── */}
