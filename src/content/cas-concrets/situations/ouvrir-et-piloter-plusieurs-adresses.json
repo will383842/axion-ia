@@ -74,7 +74,7 @@
     },
     {
       "intertitre": "Fixer des règles communes de prix et d'achat",
-      "texte": "Quand chaque site décide seul, les clients et les fournisseurs en profitent au hasard. Écrivez les règles de remise et les exceptions permises. Regroupez ensuite les achats identiques.\n\nLaissez une marge de décision au responsable, et demandez-lui d'expliquer ses exceptions.",
+      "texte": "Quand chaque site décide seul, deux clients peuvent obtenir des remises différentes et les achats se dispersent. Écrivez les règles de remise et les exceptions permises. Regroupez ensuite les achats identiques.\n\nLaissez une marge de décision au responsable, et demandez-lui d'expliquer ses exceptions.",
       "cas": [
         {
           "id": "G-06",
@@ -113,7 +113,7 @@
       "colonnes": ["Poste du mois", "Agence A", "Agence B", "B moins A"],
       "lignes": [
         ["Ventes", "40 000 €", "40 000 €", "0 €"],
-        ["Achats", "8 000 €", "11 000 €", "+3 000 €"],
+        ["Achats, pertes comprises", "8 000 €", "11 000 €", "+3 000 €"],
         ["Salaires", "18 000 €", "19 000 €", "+1 000 €"],
         ["Loyer et charges", "6 000 €", "5 000 €", "−1 000 €"],
         ["Reste", "8 000 €", "5 000 €", "−3 000 €"]

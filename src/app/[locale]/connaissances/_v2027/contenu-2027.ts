@@ -22,7 +22,7 @@ export const FAQ_CONNAISSANCES_2027 = [
   },
   {
     q: "Comment trouver une fiche ?",
-    r: "Par la recherche, par type de fiche (chiffre, méthode, comparatif, définition) ou en parcourant la liste, du plus récent au plus ancien. Les fiches liées se trouvent au bas de chaque page.",
+    r: "Par la recherche, ou en parcourant la liste, du plus récent au plus ancien. Chaque fiche indique son type : chiffre, méthode, comparatif ou définition. Les fiches liées se trouvent au bas de chaque page.",
   },
   {
     q: "Peut-on citer une fiche ?",

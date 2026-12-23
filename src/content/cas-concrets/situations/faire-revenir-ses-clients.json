@@ -95,9 +95,9 @@
       ],
       "lignes": [
         ["Mme Arnal", "5 octobre 2026", "6 mois", "5 avril 2027", "22 mars 2027"],
-        ["M. Brun", "12 janvier 2027", "3 mois", "12 avril 2027", "29 mars 2027"],
-        ["M. Diallo", "2 novembre 2026", "6 mois", "2 mai 2027", "18 avril 2027"],
-        ["Mme Costa", "20 septembre 2026", "12 mois", "20 septembre 2027", "6 septembre 2027"]
+        ["M. Brun", "13 janvier 2027", "3 mois", "13 avril 2027", "30 mars 2027"],
+        ["M. Diallo", "3 novembre 2026", "6 mois", "3 mai 2027", "19 avril 2027"],
+        ["Mme Costa", "21 septembre 2026", "12 mois", "21 septembre 2027", "7 septembre 2027"]
       ]
     },
     "lecture": "Mme Arnal reçoit le premier message, le 22 mars. M. Brun est venu plus récemment, mais son délai court le fait passer avant M. Diallo. Mme Costa attend septembre. Le mécanicien relit chaque message avant l'envoi."
@@ -141,9 +141,9 @@
     "legende": "Exemple type : écrire à chaque client avant sa date conseillée.",
     "lignes": [
       ["Mme Arnal", "22/03/2027"],
-      ["M. Brun", "29/03/2027"],
-      ["M. Diallo", "18/04/2027"],
-      ["Mme Costa", "06/09/2027"]
+      ["M. Brun", "30/03/2027"],
+      ["M. Diallo", "19/04/2027"],
+      ["Mme Costa", "07/09/2027"]
     ],
     "decisive": 0
   },

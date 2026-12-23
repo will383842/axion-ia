@@ -178,7 +178,7 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
+    expect(externes).toEqual([]);
   });
 
   it("la FAQ visible est exactement le FAQPage (8 questions en haut, 6 remises en bas, même texte)", async () => {

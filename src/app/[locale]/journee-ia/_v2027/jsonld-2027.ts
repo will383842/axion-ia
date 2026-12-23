@@ -31,7 +31,7 @@ import { FAQ_RETROUVEE_JOURNEE } from "./faq-retrouvee-2027";
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
-const DESCRIPTION_SERVICE = `Audit IA et formation des équipes en une journée, dans vos locaux, partout en France : l’audit de vos tâches le matin, la formation des équipes l’après-midi (une attestation par personne, article 4 de l’AI Act), le point du soir, puis un rapport chiffré en heures et en euros. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (conditions : CGV art. 47.10).`;
+const DESCRIPTION_SERVICE = `Audit IA et formation des équipes en une journée, dans vos locaux, partout en France : l’audit de vos tâches le matin, la formation des équipes l’après-midi (une attestation par personne), le point du soir, puis un rapport chiffré en heures et en euros. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (conditions : CGV art. 47.10).`;
 
 /** Les trois nœuds, dans l'ordre : Service, WebPage, FAQPage. */
 export function jsonLdJourneeIa2027() {

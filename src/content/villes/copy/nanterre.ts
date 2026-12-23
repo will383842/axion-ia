@@ -40,8 +40,8 @@ export const NANTERRE_COPY: VilleCopy = {
       en: "Interventions collectives à Nanterre pour équipes opérationnelles et managers — adaptées aux secteurs finance, conseil et R&D présents sur ZAC Seine Arche. Formats demi-journée ou journée. Détail sur /interventions.",
     },
     implementation: {
-      fr: "Implémentation IA à Nanterre : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation et intégration SI pour ETI et PME du bassin Puteaux–Courbevoie–Rueil-Malmaison. Détail sur /implementations.",
-      en: "Implémentation IA à Nanterre : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation et intégration SI pour ETI et PME du bassin Puteaux–Courbevoie–Rueil-Malmaison. Détail sur /implementations.",
+      fr: "Implémentation IA à Nanterre : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation et intégration SI pour PME du bassin Puteaux–Courbevoie–Rueil-Malmaison. Détail sur /implementations.",
+      en: "Implémentation IA à Nanterre : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation et intégration SI pour PME du bassin Puteaux–Courbevoie–Rueil-Malmaison. Détail sur /implementations.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 dirigeant à Nanterre : sessions individuelles pour DG, Dir. Transformation ou fondateurs — cadrage stratégie IA, priorisation, gouvernance. Tarif public dès {{price:intervention-dirigeants|flat}}. Détail sur /un-a-un.",
@@ -421,8 +421,8 @@ export const NANTERRE_COPY: VilleCopy = {
       a: "Oui. Nous intervenons sur site chez le client à Nanterre, en présentiel dans vos locaux, que vous soyez sur ZAC Seine Arche, La Défense ou ailleurs dans le 92. Les formats hybrides (présentiel + distanciel) sont possibles selon le programme retenu.",
     },
     {
-      q: "Une ETI multi-sites avec siège à Nanterre peut-elle déployer l'IA progressivement ?",
-      a: "Oui. Notre approche pour les ETI commence par un audit de gouvernance IA, puis un pilote sur un périmètre restreint avant déploiement multi-sites. Cela inclut la formation des managers et la conformité AI Act. L'implémentation démarre à {{price:impl-poc|entry}} ; le périmètre ETI est cadré en amont.",
+      q: "Une entreprise multi-sites avec siège à Nanterre peut-elle déployer l'IA progressivement ?",
+      a: "Oui. Notre approche pour les entreprises multi-sites commence par un audit de gouvernance IA, puis un pilote sur un périmètre restreint avant déploiement multi-sites. Cela inclut la formation des managers et la conformité AI Act. L'implémentation démarre à {{price:impl-poc|entry}} ; le périmètre multi-sites est cadré en amont.",
     },
     {
       q: "Quel délai entre la prise de contact et le premier audit à Nanterre ?",

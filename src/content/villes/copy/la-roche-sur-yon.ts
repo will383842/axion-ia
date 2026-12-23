@@ -237,7 +237,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à La Roche-sur-Yon ?",
-      a: `Pour une TPE, PME ou ETI yonnaise, l'Audit sur place est planifiable sous 5 à 7 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour une TPE ou PME yonnaise, l'Audit sur place est planifiable sous 5 à 7 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Couvrez-vous les communes proches de La Roche-sur-Yon ?",
