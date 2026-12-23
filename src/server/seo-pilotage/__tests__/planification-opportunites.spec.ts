@@ -69,6 +69,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "etalonnage-marque",
       "motifs-jour",
       "propositions-motifs",
+      "gsc-horaire",
       "plans-du-site",
     ]);
     expect(noms.slice(0, 8)).toEqual([
