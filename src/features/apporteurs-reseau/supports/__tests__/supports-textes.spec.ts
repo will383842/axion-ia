@@ -156,7 +156,7 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
   const audit = ficheAudit();
   it("S05 : « Former vos équipes à l'IA », trois niveaux, cachet 4 h à 2 jours, durées, métiers et secteurs, aucun montant", () => {
     expect(form.hero.avant + form.hero.accent).toBe("Former vos équipes à l’IA");
-    expect(form.hero.chapo).toBe("Sur site, avec vos vrais dossiers. Partout en France.");
+    expect(form.hero.chapo).toBe("Sur site, avec vos propres dossiers. Partout en France.");
     expect(form.cartes.map((c) => c.titre)).toEqual(["Générale", "Par métier", "Par secteur"]);
     expect(DONNEES_FORMATION.cachet).toEqual({ grand: "4 h", petit: "à 2 jours" });
     expect(DONNEES_FORMATION.titreCartes).toEqual({

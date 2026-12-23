@@ -36,7 +36,7 @@ export const PRESTATIONS_HUB: readonly PrestationHub[] = [
     href: SERVICE_BY_ID.formations.href,
     pilule: "Formations IA",
     titre: "Formations IA",
-    texte: "Vos équipes apprennent l’IA sur vos vrais cas, pas sur des exemples de manuel.",
+    texte: "Vos équipes apprennent l’IA sur vos propres cas, pas sur des exemples de manuel.",
     lien: "Voir les formations",
   },
   {
