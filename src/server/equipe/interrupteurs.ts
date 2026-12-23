@@ -408,7 +408,7 @@ export async function ecrireInterrupteurEquipe(
  * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
  */
 export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
-  "La réception « appel » ne fonctionne que si « equipe.garde_demandes » et « equipe.appel_reception » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) et « Demandes de clients : réception sous le régime appel » (equipe.appel_reception) sont allumés ensemble : sans le premier, aucune offre ne naît.";
 
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
@@ -553,7 +553,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:
-      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; le nouvel e-mail « page en ligne » part à la mise en ligne",
+      "la personne utilise la nouvelle « Ma page » : questions avec exemples, brouillon, aperçu avant la mise en ligne, puis « C'est bon pour moi » ou refus ; le nouvel e-mail « page en ligne » part à la mise en ligne",
     eteint:
       "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail « page en ligne » part comme aujourd'hui",
   },
@@ -666,7 +666,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.examenPages]: {
     nom: "Examen des pages avant mise en ligne",
     allume:
-      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; son avis CONSEILLE et ne bloque pas la mise en ligne",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },

@@ -21,6 +21,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => {
   let tampon: string[] = [];
   const tx = {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => {
         tampon.push("reviewQueue.updateMany");
@@ -37,6 +38,7 @@ vi.mock("@/lib/prisma", () => {
   };
   return {
     prisma: {
+      factCheckClaim: { findMany: async () => [] },
       reviewQueue: {
         findUnique: (a: unknown) => reviewFindUnique(a),
         updateMany: (a: unknown) => reviewUpdateMany(a),

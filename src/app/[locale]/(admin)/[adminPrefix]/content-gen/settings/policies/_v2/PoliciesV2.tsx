@@ -196,13 +196,12 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
               <input
                 type="checkbox"
                 name="publicationAutoBlog"
-                defaultChecked={cfg.publicationAutoBlog !== false}
+                defaultChecked={cfg.publicationAutoBlog === true}
               />{" "}
-              Publication automatique des articles du BLOG (allumée par défaut). Un article du blog
+              Publication automatique des articles du BLOG (éteinte par défaut). Un article du blog
               qui passe le fond (marque, faits sourcés, interdits, prix) se publie sans relecture
-              humaine, à la cadence habituelle. Décochez pour couper : les articles du blog
-              reviennent alors en relecture. Les réseaux sociaux et les e-mails ne sont pas
-              concernés.
+              humaine, à la cadence habituelle. Décoché : les articles du blog attendent une
+              relecture. Les réseaux sociaux et les e-mails ne sont pas concernés.
             </label>
           </div>
 
