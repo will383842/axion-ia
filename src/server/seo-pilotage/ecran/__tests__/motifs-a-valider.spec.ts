@@ -52,6 +52,8 @@ describe("A1 : pas de « Valider la correction » à tort", () => {
     expect(motifsAValider([serieM("m", 100, 50)], corr, serieM("total", 1000, 500))).toEqual([]);
   });
   it("total stable : la baisse du motif compte", () => {
-    expect(motifsAValider([serieM("m", 100, 50)], corr, serieM("total", 1000, 990))).toHaveLength(1);
+    expect(motifsAValider([serieM("m", 100, 50)], corr, serieM("total", 1000, 990))).toHaveLength(
+      1,
+    );
   });
 });

@@ -59,8 +59,7 @@ function series(releve: ReadonlyArray<SerieLue>): SerieMotif[] {
 /** Total inspecté par jour, TOUS les codes (« indexé » compris). */
 function totalInspecte(releve: ReadonlyArray<SerieLue>): SerieMotif {
   const m = new Map<string, number>();
-  for (const s of releve)
-    for (const p of s.points) m.set(p.date, (m.get(p.date) ?? 0) + p.nombre);
+  for (const s of releve) for (const p of s.points) m.set(p.date, (m.get(p.date) ?? 0) + p.nombre);
   return { motif: "total", points: [...m].map(([jour, adresses]) => ({ jour, adresses })) };
 }
 
