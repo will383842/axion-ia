@@ -39,7 +39,7 @@ import {
   licenceAffichee,
   mentionDroitsReserves,
 } from "@/server/image-bank/droits-reserves";
-import { estNomDePhotoDuFondateur } from "@/content/galerie/photos-fondateur";
+import { photoDuFondateurAuDepot } from "@/content/galerie/photos-fondateur";
 
 // Dossiers sources Axion-IA → module DB auto-détecté
 const SOURCE_FOLDERS = [
@@ -124,11 +124,11 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
     const slugFiche = slugifyAscii(meta.title);
     // Une photo du fondateur (nom du titre) n'est jamais CC BY, quel que soit le choix : le
     // formulaire propose « CC BY 4.0 » par défaut.
-    const licenceChoisie = estNomDePhotoDuFondateur(slugFiche)
+    const licenceChoisie = photoDuFondateurAuDepot(slugFiche)
       ? LICENCE_TOUS_DROITS_RESERVES
       : meta.licenseType;
     // Un logo (dossier « Logos ») est toujours réservé, même sans choix de licence.
-    const licence = estNomDePhotoDuFondateur(slugFiche)
+    const licence = photoDuFondateurAuDepot(slugFiche)
       ? LICENCE_TOUS_DROITS_RESERVES
       : licenceAffichee({
           slug: slugFiche,
