@@ -637,6 +637,15 @@ export async function runSeoPilotageJob(
       return { issue: "fait", tache };
     }
     if (tache === "hote") {
+      // R14 : greffé sur la tâche quotidienne de l'hôte, avec son propre interrupteur.
+      try {
+        const { tacheCloudflareDerive } =
+          await import("@/server/seo-pilotage/cloudflare-derive/tache");
+        const d = await tacheCloudflareDerive({ prisma });
+        if (d.issue === "fait") console.log(`[seo-pilotage-worker] cloudflare-derive : ${d.etat}`);
+      } catch {
+        console.warn("[seo-pilotage-worker] cloudflare-derive : relevé impossible");
+      }
       const { tacheHote } = await import("@/server/seo-pilotage/hote/tache");
       const b = await tacheHote({ prisma });
       if (b.issue === "saute") return { issue: "saute", motif: b.motif };

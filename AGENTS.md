@@ -427,6 +427,11 @@ n'est faite, et un repli qui reçoit une charge incompatible rend des champs vid
 5 tentatives. Un job reporté apparaît « bloqué en file » dans l'alarme de santé des e-mails pendant
 la fenêtre de mise en ligne : c'est attendu.
 
+### Retour arrière du site, sur demande (R15)
+
+`scripts/ops/retour-arriere.sh <SHA>` (essai à blanc ; `--appliquer` pour agir), procédure :
+`docs/runbooks/retour-arriere-mise-en-ligne.md`. Refuse si une migration sépare les deux versions.
+
 ### ⛔ Worker d'e-mails : jamais de retour arrière sous la PR #2057 (réponses écrites à la main)
 
 Depuis #2057, le worker envoie les réponses écrites à la main (`submission-reply`, `candidature-reponse`) sous un verrou Redis `verrou:envoi-reponse:<gabarit>:<replyId>` et pose un marqueur `envoye:envoi-reponse:<gabarit>:<replyId>` dès que le relais a accepté. Un worker plus ancien ne lit ni l'un ni l'autre et ne relit pas l'état de la ligne : il renvoie tout job qu'il reprend. Exemple : réponse partie, écriture `sent` en échec, job reporté de 60 s ; l'ancien worker le reprend et la personne reçoit l'e-mail deux fois.

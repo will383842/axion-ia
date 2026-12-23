@@ -53,7 +53,9 @@ const QUEUE_NAME = "content-psi-monitor";
  * renouvellements échouent pendant le run — solution la plus simple et la plus
  * sûre (pas de plomberie `job.extendLock` manuelle à entretenir).
  */
-const PSI_JOB_LOCK_DURATION_MS = 30 * 60_000;
+// Doublée pour le relevé « bureau » (ALL-PSI) : 30 appels au lieu de 15.
+const PSI_JOB_LOCK_DURATION_MS = 60 * 60_000;
+const CLE_PSI_BUREAU = "seo:psi-bureau";
 
 /** 15 URLs stratégiques mesurées chaque lundi (top business + 3 pSEO pilotes). */
 const TARGET_URLS: ReadonlyArray<string> = [
@@ -105,13 +107,50 @@ interface PsiSample {
 }
 
 /**
+ * ALL-PSI : relevé « bureau » des mêmes pages, ÉTEINT sans `PSI_BUREAU_ENABLED="true"`.
+ * Gardé à part (`seo:psi-bureau`) : dans `WebVitalSample`, il se mêlerait aux mesures mobiles
+ * des visiteurs que lisent la console et l'alerte de budget. Pas d'alerte.
+ */
+async function releverBureau(apiKey: string): Promise<void> {
+  if (process.env.PSI_BUREAU_ENABLED !== "true") return;
+  const mesures: Array<{ url: string; metrique: string; valeur: number }> = [];
+  for (const url of TARGET_URLS) {
+    const psi = await fetchPsi(url, apiKey, "DESKTOP");
+    if (psi) {
+      for (const s of parsePsi(new URL(url).pathname, psi)) {
+        if (s.metric !== "INP")
+          mesures.push({ url: s.url, metrique: s.metric, valeur: s.labValue });
+      }
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  console.log(`[content-psi-monitor] bureau : ${mesures.length} mesure(s)`);
+  // Rien de lu : on garde le relevé précédent.
+  if (mesures.length === 0) return;
+  const value = { leJour: new Date().toISOString().slice(0, 10), mesures };
+  try {
+    await prisma.contentGenConfig.upsert({
+      where: { key: CLE_PSI_BUREAU },
+      update: { value },
+      create: { key: CLE_PSI_BUREAU, value, description: "PageSpeed bureau, dernier relevé" },
+    });
+  } catch (err) {
+    console.warn("[content-psi-monitor] relevé bureau non gardé :", err);
+  }
+}
+
+/**
  * Query PSI API pour une URL en mobile strategy. Throttle 1 req/sec par
  * IP côté Google (donc OK pour 15 URLs séquentielles avec await between).
  */
-async function fetchPsi(url: string, apiKey: string): Promise<PsiResponse | null> {
+async function fetchPsi(
+  url: string,
+  apiKey: string,
+  strategie: "MOBILE" | "DESKTOP" = "MOBILE",
+): Promise<PsiResponse | null> {
   const endpoint = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
   endpoint.searchParams.set("url", url);
-  endpoint.searchParams.set("strategy", "MOBILE");
+  endpoint.searchParams.set("strategy", strategie);
   endpoint.searchParams.set("category", "PERFORMANCE");
   endpoint.searchParams.set("key", apiKey);
   // PSI peut bloquer 30-60s en froid. Timeout 90s.
@@ -325,6 +364,8 @@ async function processJob(_job: Job): Promise<void> {
       168, // 7 jours en heures
     );
   }
+
+  await releverBureau(apiKey);
 }
 
 let workerInstance: Worker | null = null;

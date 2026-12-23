@@ -851,3 +851,26 @@ export function alertesRendu(
     },
   ];
 }
+
+/** R14 : instantané `seo:cloudflare-derive` déjà lu. Des NOMS de réglages seulement, jamais de valeur. */
+export interface DeriveCloudflareLue {
+  readonly leJour?: string;
+  readonly etat?: string;
+  readonly ecarts?: readonly string[];
+}
+
+export function alertesCloudflareDerive(s: DeriveCloudflareLue | null, maintenant: Date): Alerte[] {
+  if (s?.etat !== "ecart" || !s.ecarts?.length) return [];
+  const t = Date.parse(`${s.leJour ?? ""}T00:00:00Z`);
+  if (!Number.isFinite(t) || maintenant.getTime() - t > 8 * 86_400_000) return [];
+  const noms = s.ecarts.map((n) => n.replace(/[^a-z0-9_]/g, "_").slice(0, 40)).sort();
+  return [
+    {
+      cle: `cloudflare-derive:${noms.join("+")}`,
+      titre: "Un réglage Cloudflare a changé",
+      quoi: `Réglage(s) différent(s) de la référence : ${noms.join(", ")}.`,
+      action:
+        "Ouvrir Cloudflare et comparer à la référence du dépôt privé. Si le changement est voulu, mettre la référence à jour (dépôt privé puis variable CLOUDFLARE_DERIVE_REFERENCE du worker).",
+    },
+  ];
+}
