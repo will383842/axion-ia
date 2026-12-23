@@ -66,6 +66,11 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "veille-docs-google": 31 * 24 * H,
   // Toutes les 20 min, même marge que `rattrapage-gsc`.
   "pages-temoins": 1 * H,
+  // Lundi 08 h 07.
+  "stats-exploration-gsc": 7 * 24 * H,
+  "sondeur-robots": 24 * H,
+  // Cinq passages de nuit : 22 h au plus entre le dernier et le suivant.
+  "coherence-plan": 24 * H,
 };
 
 /** P-mesure-2 : avec l'archive jour × type, le relevé des apparences est attendu chaque jour. */

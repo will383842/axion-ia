@@ -149,6 +149,19 @@ describe("P-mesure-2 : cadence des apparences avec l'archive", () => {
   });
 });
 
+describe("V2-2 battement : tâches éteintes par défaut", () => {
+  const taches = ["stats-exploration-gsc", "sondeur-robots", "coherence-plan"];
+  it("surveillées", () => {
+    for (const t of taches) expect(CADENCES_MS[t], t).toBeGreaterThan(0);
+  });
+  it("éteintes, elles restent planifiées et leur passage sauté compte : pas de fausse alerte", () => {
+    // Le worker écrit un passage pour toute tâche prise, même sautée.
+    const passages = Object.fromEntries(taches.map((t) => [t, apres(400).toISOString()]));
+    const retard = tachesEnRetard(apres(420), passages, T0.toISOString()).map((r) => r.tache);
+    for (const t of taches) expect(retard).not.toContain(t);
+  });
+});
+
 describe("V2-2 battement : interrupteur et Redis", () => {
   it("éteint par défaut : valeur exacte « true » seulement", () => {
     expect(battementActif({})).toBe(false);
