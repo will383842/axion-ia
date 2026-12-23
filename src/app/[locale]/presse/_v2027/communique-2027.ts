@@ -47,7 +47,8 @@ export const TUILES_SALLE: ReadonlyArray<{
   { href: "/contact", titre: "Nous écrire", detail: "Une question, une interview" },
 ];
 export const MICRO_VISUELS = {
-  avant: "Visuels libres de droits (licence CC BY 4.0), crédit « © Axion-IA.com ». ",
+  avant:
+    "Visuels réutilisables sous licence CC BY 4.0, hors logos et images réservées, crédit « © Axion-IA.com ». ",
   lien: { href: "/galerie", texte: "Voir la banque d’images" },
 } as const;
 

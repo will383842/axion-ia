@@ -387,7 +387,7 @@ export const TEXTES: ReadonlyArray<TexteACopier> = [
 ];
 export const RESUME_REPLI = "Lire le texte";
 
-export const TITRE_VISUELS = { avant: "Des visuels ", accent: "libres de droits" } as const;
+export const TITRE_VISUELS = { avant: "Des visuels ", accent: "réutilisables" } as const;
 export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: string }> = [
   {
     href: "/galerie",

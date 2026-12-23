@@ -22,7 +22,7 @@ const INVITE_FR =
   /réutilis|reprenez|reprendre|\breprises?\b|CC BY|Creative Commons|adapter|libres? de droits/i;
 const INVITE_EN = /reus|CC BY|Creative Commons|royalty-free|freely|free use/i;
 
-const EXCLUSION_FR = /images? à droits réservés/;
+const EXCLUSION_FR = /images? (à droits réservés|réservées)/;
 const EXCLUSION_EN =
   /reserved[- ]rights images|images? with reserved rights|reserved-rights images/i;
 
