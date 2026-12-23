@@ -40,7 +40,11 @@ export function QuestionnaireComplet({
         </h1>
         <p className="text-fg-soft mt-3 text-[19px]">{TEXTES.accueilLigne}</p>
         {erreur ? (
-          <p className="bg-terracotta-soft mt-5 rounded-2xl p-4 text-[18px] font-semibold">
+          <p
+            id="nojs-erreur"
+            role="alert"
+            className="bg-terracotta-soft mt-5 rounded-2xl p-4 text-[18px] font-semibold"
+          >
             {MESSAGES_ERREUR[erreur]}
           </p>
         ) : null}
@@ -53,12 +57,13 @@ export function QuestionnaireComplet({
                 <label htmlFor={`nojs-${q.id}`} className="block text-[20px] font-bold">
                   {i + 1}. {q.titre}
                 </label>
-                <p className="text-fg-soft mt-1 text-[18px]">
+                <p id={`nojs-aide-${q.id}`} className="text-fg-soft mt-1 text-[18px]">
                   {q.aide ?? TEXTES.aideParDefaut}
                   {q.puces.length > 0 ? ` (${q.puces.join(", ")})` : ""}
                 </p>
                 <textarea
                   id={`nojs-${q.id}`}
+                  aria-describedby={`nojs-aide-${q.id}${erreur === "vide" ? " nojs-erreur" : ""}`}
                   name={`reponse_${q.id}`}
                   rows={3}
                   maxLength={5000}

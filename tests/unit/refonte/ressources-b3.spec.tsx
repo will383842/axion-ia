@@ -287,7 +287,9 @@ describe("rendu serveur : guides", () => {
     expect(html).toContain("Dans ce guide");
     expect(html).toContain("Insee Première");
     expect(html).toContain("Commencer petit.");
-    expect(html).toContain("Guide rédigé avec l’aide d’une IA générative");
+    expect(html).toContain(
+      "Guide rédigé avec l’aide d’une IA générative, puis contrôlé avant publication.",
+    );
     expect(html).toContain('href="/fr/guides/precedent"');
     expect(html).toContain('"@type":"Article"');
     expect(html).not.toContain("/fr/fr/");

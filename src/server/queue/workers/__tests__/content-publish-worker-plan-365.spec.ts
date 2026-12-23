@@ -525,7 +525,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    policies({ publicationAutoBlog: true });
     etatLecture.impossible = false;
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -539,7 +539,19 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     for (const k of CLES) delete process.env[k];
   });
 
-  it("interrupteur absent (allumé), preuve des faits : aucune garde de relecture ne retient", async () => {
+  it("réglage absent ou vide (éteint) : relecture obligatoire", async () => {
+    for (const v of [undefined, {}]) {
+      cgUpdateMock.mockClear();
+      readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+        k === "policies" ? (v ?? def) : def,
+      );
+      reviewFindMock.mockResolvedValue(blog());
+      await lancer({ action: "publier", verdict: publiable });
+      expect(codes()).toContain("relecture_humaine_obligatoire");
+    }
+  });
+
+  it("interrupteur allumé, preuve des faits : aucune garde de relecture ne retient", async () => {
     reviewFindMock.mockResolvedValue(blog());
     await lancer({ action: "publier", verdict: publiable });
     for (const refus of ["relecture_humaine_obligatoire", "relecture_humaine_plan_365"]) {

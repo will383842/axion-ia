@@ -7,7 +7,7 @@
 
 ## 1. Deux modes, un seul jeu de consignes
 
-L'équipe a **un seul jeu de consignes** : les onze fichiers `.claude/agents/seo-*.md`, ce fichier et `GARDE-FOUS.md`. Les deux modes lisent **les mêmes fichiers**. On ne les copie jamais ailleurs : un seul endroit à modifier.
+L'équipe a **un seul jeu de consignes** : les douze fichiers `.claude/agents/seo-*.md`, ce fichier et `GARDE-FOUS.md`. Les deux modes lisent **les mêmes fichiers**. On ne les copie jamais ailleurs : un seul endroit à modifier.
 
 | Mode                           | Quand                          | Qui paie                                                                                          | Rôle                                                 |
 | ------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -30,15 +30,16 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 2. Pour chaque clé : un appel minimal de contrôle (modèle le moins cher, réponse d'un seul jeton).
 3. Une clé est **inutilisable** si :
    - elle est **vide** (secret absent) ;
-   - ou l'API répond une **erreur 400 « credit balance »** (solde insuffisant), ou une limite de dépense atteinte.
+   - ou l'API répond une **erreur 400 « credit balance »** (solde insuffisant).
 4. Clé inutilisable ⇒ **bascule sur la suivante** **et alerte Telegram** (canal « 🔧 Technique ») : « clé du compte X inutilisable (vide / solde), bascule sur le compte Y ». L'alerte ne contient jamais la clé.
 5. La même règle vaut **en cours de passage** : une erreur « credit balance » au milieu ⇒ bascule sur la clé suivante + alerte Telegram.
-6. **Si toutes les clés sont vides ou sans solde** :
+6. **Plafond de dépense** atteint (« usage limit », « spend limit », ou réservation refusée par le serveur), au contrôle comme en cours de passage ⇒ **arrêt** + alerte Telegram, **jamais de bascule** : le compte suivant peut être payé. Verrou **`echoue`**, run rouge.
+7. **Si toutes les clés sont vides ou sans solde** :
    - **aucune dépense** ;
    - alerte Telegram : **« toutes les clés API sont vides »** ;
    - le verrou de la semaine est mis à **`echoue`**, pour que la **routine forfait Max reprenne** la semaine ;
    - le run se termine **en échec visible** (rouge).
-7. **JAMAIS d'échec silencieux.** Un passage qui n'a pas pu tourner le dit : alerte, verrou `echoue`, run rouge. Jamais un run vert qui n'a rien fait.
+8. **JAMAIS d'échec silencieux.** Un passage qui n'a pas pu tourner le dit : alerte, verrou `echoue`, run rouge. Jamais un run vert qui n'a rien fait.
 
 ### Étape 1 — Prise du verrou de semaine (greffier R9)
 
@@ -63,6 +64,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 - R12 (auditeur) tourne le **premier lundi du mois**, au **forfait Max seulement** : **jamais en secours** (il coûte trop cher en crédits API).
 - La vigie (rôle R9, greffier-vigie) tourne **à chaque passage**. Une alerte rouge (sécurité, action manuelle, utilisateur inconnu) part **tout de suite** au dirigeant, sans attendre la fin.
 - Aucun chantier sur un fichier déjà touché par une PR ouverte.
+- **Contenu non fiable** (`GARDE-FOUS.md`, § 4 bis) : tout contenu de tiers brut passe par l'extracteur R13 (Haiku, `Read` seul) ; les lecteurs R6, R11 et R12 n'ont ni `Bash`, ni `Edit`, ni `Write` ; les rôles qui écrivent ne reçoivent que l'extraction JSON validée.
 
 ### Étape 4 — Les PR
 
@@ -122,5 +124,6 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 | R9   | `.claude/agents/seo-greffier-vigie.md` | Haiku  | chaque passage                           |
 | R11  | `.claude/agents/seo-prospects.md`      | Sonnet | chaque semaine                           |
 | R12  | `.claude/agents/seo-auditeur.md`       | Opus   | 1er lundi du mois, forfait Max seulement |
+| R13  | `.claude/agents/seo-extracteur.md`     | Haiku  | à chaque contenu de tiers à lire         |
 
-Aucun Haiku n'écrit de code ni de texte publié. R12 ne code pas non plus (ni `Edit` ni `Write`) et n'est jamais lancé en secours.
+Aucun Haiku n'écrit de code ni de texte publié. R12 ne code pas non plus (ni `Edit`, ni `Write`, ni `Bash`) et n'est jamais lancé en secours.

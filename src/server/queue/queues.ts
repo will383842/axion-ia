@@ -22,11 +22,13 @@ import {
   PATTERN_SEO_ANALYTIQUE_HORAIRE,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_ENRICHIS_SERIE,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_JSONLD_VALIDATEUR,
+  PATTERN_SEO_PLANS_DU_SITE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
@@ -42,6 +44,7 @@ import {
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
+  PATTERN_SEO_ENTITE,
   PATTERN_SEO_SONDES,
   PATTERN_CHAINE_ANALYSE,
   PATTERN_CHAINE_SUIVI,
@@ -539,6 +542,20 @@ export const avisQueue: Queue<AvisJobData> | null = connection
 
 /** Cadence du balayage des invitations d'avis : tous les jours à 9 h, heure de Paris. */
 export const PATTERN_BALAYAGE_AVIS = "0 9 * * *";
+
+/** Ouverture automatique des vagues de cas concrets (`workers/cas-concrets-vagues-worker.ts`). */
+export const casConcretsVaguesQueue: Queue | null = connection
+  ? new Queue("cas-concrets-vagues", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+export const PATTERN_VAGUES_CAS_CONCRETS = "*/10 * * * *";
 
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
@@ -1878,6 +1895,18 @@ export async function bootRepeatableJobs(): Promise<void> {
       { type: "dossiers" },
       { repeat: { pattern: "*/15 * * * *" }, jobId: "crm-sync-dossiers-cron" },
     );
+
+    // ── Réseau apporteurs (V2-24) — drapeau fermé ⇒ le passage ne lit rien ──
+    await crmSyncQueue.removeRepeatable(
+      "reseau",
+      { pattern: "7-59/15 * * * *" },
+      "crm-sync-reseau-cron",
+    );
+    await crmSyncQueue.add(
+      "reseau",
+      { type: "reseau" },
+      { repeat: { pattern: "7-59/15 * * * *" }, jobId: "crm-sync-reseau-cron" },
+    );
   }
 
   // ── Lot L4 — intégration au vivier à J+30 ────────────────────────────────
@@ -2052,6 +2081,21 @@ export async function bootRepeatableJobs(): Promise<void> {
     );
   }
 
+  // ── Cas concrets — horloge de l'ouverture automatique des vagues, toutes les 10 minutes ──
+  if (casConcretsVaguesQueue) {
+    for (const existing of await casConcretsVaguesQueue.getRepeatableJobs()) {
+      await casConcretsVaguesQueue.removeRepeatableByKey(existing.key);
+    }
+    await casConcretsVaguesQueue.add(
+      "passage",
+      {},
+      {
+        repeat: { pattern: PATTERN_VAGUES_CAS_CONCRETS, tz: "Europe/Paris" },
+        jobId: "cas-concrets-vagues-cron",
+      },
+    );
+  }
+
   // ── Chantier « Avis » (L8) — balayage quotidien des invitations, 9 h Paris ──
   // Purge EXHAUSTIVE d'abord (un seul répétable, cadence à jour), puis ajout. Interrupteurs
   // `avis.demandes.*` éteints par défaut : le passage sort sans rien lire ni envoyer.
@@ -2104,6 +2148,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
+      // P-ia-13 : mensuelle, à la fin (un ancien worker ignore le nom). Éteinte par `ENTITE_SONDE_ENABLED`.
+      { tache: "entite", pattern: PATTERN_SEO_ENTITE, tz: FUSEAU_SEO_PILOTAGE },
       { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 24 : à la FIN (un ancien worker ignore les noms). Éteintes par défaut.
       { tache: "ingestion-gsc-types", pattern: PATTERN_SEO_GSC_TYPES, tz: FUSEAU_SEO_PILOTAGE },
@@ -2182,6 +2228,10 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_ANALYTIQUE_HORAIRE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // N13 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+      { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
+      // P-sitemap-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
+      { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.
@@ -2961,6 +3011,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "formation-crons.offres-fraicheur",
         pattern: "15 8 * * 1",
         jobId: "formation-crons-offres-fraicheur-cron",
+      },
+      // N2 — fin d'annonce à `validThrough` : URL_UPDATED à Google, quotidien 08:30 UTC.
+      // Inerte tant que `OFFRES_FIN_NOTIFIER_ENABLED` n'est pas à true.
+      {
+        type: "formation-crons.offres-fin-annonce",
+        pattern: "30 8 * * *",
+        jobId: "formation-crons-offres-fin-annonce-cron",
       },
       // Rappels d'entretien — J-1 et H-1, TOUTES LES 5 MINUTES.
       //

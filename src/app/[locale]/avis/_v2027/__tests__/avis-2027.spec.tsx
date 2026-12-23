@@ -65,6 +65,7 @@ const hub = (agg: unknown = null, liste = trois) =>
     <CorpsHub2027
       avis={liste}
       total={liste.length}
+      totalPublies={liste.length}
       page={1}
       pages={1}
       agg={agg as never}

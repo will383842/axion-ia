@@ -82,7 +82,6 @@ jobs:
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
           COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
           CALENDLY_API_TOKEN: ${{ secrets.CALENDLY_API_TOKEN }}
-          CALENDLY_API_TOKEN_BRUT: ${{ secrets.CALENDLY_API_TOKEN }}
         run: |
           set -euo pipefail
           # 🔑 Le secret peut porter un retour chariot de fin (posé depuis PowerShell :
@@ -95,7 +94,7 @@ jobs:
               exit 1
             fi
           done
-          echo "Secrets présents. Longueur du jeton Calendly après nettoyage : ${#CALENDLY_API_TOKEN} (brut : ${#CALENDLY_API_TOKEN_BRUT}). Premiers octets bruts (en-tête JWT publique) : $(printf '%s' "$CALENDLY_API_TOKEN_BRUT" | head -c 4 | od -An -tx1)"
+          echo "Secrets présents."
 
       - name: Sonder le jeton contre l'API Calendly (lecture seule)
         env:
