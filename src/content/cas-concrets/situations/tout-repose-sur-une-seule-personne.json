@@ -103,7 +103,7 @@
         ["Accueillir au comptoir", "4", "100", "Pas urgent"]
       ]
     },
-    "lecture": "Quatre tâches sur cinq ne peuvent être faites que par une personne, soit 33 fois par mois. Les devis et les commandes en représentent 28 : on les écrit en premier. L'accueil, pourtant très fréquent, a déjà quatre personnes."
+    "lecture": "Quatre tâches sur cinq ne peuvent être faites que par une seule personne, soit 33 fois par mois. Les devis et les commandes en représentent 28 : on les écrit en premier. L'accueil, pourtant très fréquent, a déjà quatre personnes."
   },
   "premier_pas": "Lundi, prenez une feuille et écrivez les tâches qui vous inquiètent si une personne manque demain. Pour chacune, notez qui sait la faire et combien de fois elle revient dans le mois.\n\nEntourez celles qu'une seule personne maîtrise. Choisissez la plus fréquente et demandez à cette personne une demi-heure cette semaine pour vous la montrer. Un collègue prend des notes puis essaie seul.\n\nVendredi, relisez ces notes avec les deux personnes et fixez le créneau de la semaine suivante.",
   "limites": [

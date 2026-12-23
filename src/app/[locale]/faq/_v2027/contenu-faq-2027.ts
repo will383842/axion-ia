@@ -434,14 +434,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Utilisez-vous Zapier, Make ou des plateformes no-code\u00a0?",
     reponse: [
       "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production — Node.js, Python, TypeScript, infrastructures cloud-native — directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l’accès à vos données.",
-      "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et conformité AI Act native — traçabilité des actions, versioning git, tests automatisés.",
+      "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et traçabilité des actions, versioning git, tests automatisés.",
       "Make, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu’une bascule vers du custom reste faisable. C’est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
     ],
     points: [
       "Par défaut : du code custom livré dans vos systèmes, pas dans une plateforme louée",
       "Vous possédez le code, les workflows et la documentation",
       "Appels API directs, sans saut d’entrée-sortie entre chaque étape",
-      "Conformité AI Act native : traçabilité, versioning git, tests automatisés",
+      "Traçabilité, versioning git, tests automatisés",
       "n8n, Make, Zapier, Bubble, Airtable : uniquement sur demande explicite",
     ],
     chiffres: [
@@ -483,7 +483,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     points: [
       "Devis détaillé valable 30 jours : la commande est ferme à la signature",
-      "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
+      "Un prix connu avant de commencer : devis écrit après un échange, règlement par virement",
       "Devis établis hors taxes — la TVA française à 20 % s’ajoute sur la facture",
       "Prestation reportable une fois sans frais en cas d’imprévu",
     ],
@@ -511,9 +511,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     nuances: [
       {
-        titre: "Ce n’est pas un contrat récurrent",
+        titre: "Le prix se décide sur devis, après un échange",
         detail:
-          "Chaque prestation est un livrable autonome, sans engagement de durée. Seuls les formats explicitement récurrents — coaching régulier, maintenance — reposent sur un contrat, et c’est écrit au devis.",
+          "Vous savez ce que vous payez avant de commencer : chaque prestation est chiffrée sur devis, après un échange. Quand un format revient dans le temps, coaching régulier ou maintenance, son rythme et sa durée sont écrits au devis.",
       },
       {
         titre: "Ce n’est pas de la régie",
@@ -762,54 +762,38 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "ai-act-2026",
     cat: "general",
-    q: "AI Act\u00a0: quelles obligations pour les entreprises qui utilisent l’IA\u00a0?",
+    q: "Formez-vous nos équipes à bien utiliser l’IA\u00a0?",
     reponse: [
-      "L’AI Act européen est entré en vigueur en 2024 et son application est échelonnée de 2025 à 2027. Il classe les systèmes d’IA par niveau de risque et fait porter des exigences différentes selon cette classification.",
-      "Pour une entreprise qui utilise de l’IA générative sans la développer, trois articles reviennent le plus souvent. L’article 4 porte sur la maîtrise de l’IA par les équipes (applicable depuis février 2025, réécrit en juillet 2026 par le règlement (UE) 2026/1744) : il vise des mesures adaptées au contexte, la formation étant l’une d’elles, pas une formation imposée à chacun. L’article 5 : ne pas recourir aux pratiques interdites (depuis février 2025). L’article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés (en principe depuis le 2 août 2026). Les exigences « haut risque » (recrutement, suivi des salariés…) sont reportées au 2 décembre 2027 (annexe III). S’y ajoutent les obligations RGPD, qui continuent de s’appliquer pleinement aux données traitées.",
-      "Axion-IA.com peut aider à mettre en place des dispositifs techniques : étiquetage des contenus générés, traçabilité des traitements, versionnage. C’est un travail technique, pas une prestation juridique — la qualification exacte de vos systèmes et l’analyse de vos obligations relèvent de votre conseil.",
+      "Oui. Nous formons vos équipes à bien utiliser l’IA. La Journée IA comprend la formation de vos équipes l’après-midi, jusqu’à 15 personnes, avec une attestation par personne.",
+      "La formation se passe dans vos locaux, partout en France, avec vos outils habituels : chacun travaille sur ses propres tâches. Un kit règles d’usage de l’IA est inclus dans la Journée IA : des règles écrites, communes à toute l’équipe.",
+      "Des formations IA en entreprise existent aussi, sur devis écrit, après un échange. Ce n’est pas une prestation juridique : l’analyse de vos obligations relève de votre conseil.",
     ],
     points: [
-      "Entré en vigueur en 2024, application échelonnée de 2025 à 2027",
-      "Les systèmes d’IA sont classés par niveau de risque",
-      "Article 4 : maîtrise de l’IA par les équipes (réécrit en 2026)",
-      "Article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler hypertrucages et certains textes d’intérêt public générés",
-      "Haut risque : reporté au 2 décembre 2027 (annexe III)",
-      "Le RGPD continue de s’appliquer en parallèle",
+      "Formation de la Journée IA : jusqu’à 15 personnes",
+      "Une attestation par personne",
+      "Dans vos locaux, sur les tâches de chacun",
+      "Un kit règles d’usage de l’IA, inclus dans la Journée IA",
+      "Le RGPD continue de s’appliquer à vos données",
     ],
     chiffres: [
       {
-        valeur: "2024",
-        legende: "entrée en vigueur",
+        valeur: "15",
+        legende: "personnes formées par Journée IA, au plus",
       },
       {
-        valeur: "02/02/2025",
-        legende: "maîtrise de l’IA et pratiques interdites",
-      },
-      {
-        valeur: "02/08/2026",
-        legende: "transparence (art. 50)",
-      },
-      {
-        valeur: "02/12/2027",
-        legende: "haut risque, après report",
+        valeur: "1",
+        legende: "attestation par personne",
       },
     ],
     etapes: [],
     nuances: [
       {
         titre: "Ce n’est pas une prestation juridique",
-        detail:
-          "Axion-IA.com met en place les dispositifs techniques : étiquetage, traçabilité, versionnage. La qualification de vos systèmes et l’analyse de vos obligations relèvent de votre conseil juridique.",
+        detail: "L’analyse de vos obligations relève de votre conseil juridique.",
       },
       {
-        titre: "Toutes les obligations ne visent pas tout le monde",
-        detail:
-          "Le règlement gradue les obligations selon le rôle tenu — fournisseur du système ou entreprise qui l’utilise — et selon le niveau de risque. Utiliser un assistant du marché n’emporte pas les mêmes exigences que publier un système à haut risque.",
-      },
-      {
-        titre: "L’échéance n’est pas unique",
-        detail:
-          "L’application est échelonnée de 2025 à 2027, étape par étape. Il n’y a pas une date unique à laquelle tout devient exigible d’un coup.",
+        titre: "Pas seulement des diapositives",
+        detail: "Des formations concrètes : chacun travaille sur ses propres tâches.",
       },
     ],
     liees: ["rgpd-ia", "ia-droit-auteur-contenu", "risques-ia-entreprise"],
@@ -1393,7 +1377,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que se passe-t-il après la mise en place de l’IA\u202f?",
     reponse: [
       "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
-      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire, sur devis, après un échange.",
+      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré à part, sur devis, après un échange : vous savez ce que vous payez avant de lancer.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
@@ -1403,15 +1387,15 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "engagement de durée imposé",
+        legende: "maintenance imposée",
       },
     ],
     etapes: [],
     nuances: [
       {
-        titre: "La maintenance reste un choix",
+        titre: "La suite se décide sur devis, après un échange",
         detail:
-          "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
+          "Le contrat de maintenance est optionnel et se souscrit sur devis, après un échange. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
       },
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
@@ -1480,14 +1464,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce que le RGPD implique pour les projets IA\u00a0?",
     reponse: [
       "Le RGPD ne crée pas de régime spécial pour l’IA : il applique aux projets IA les mêmes obligations qu’à tout traitement de données personnelles. Cinq points reviennent systématiquement — une base légale pour chaque traitement, l’information des personnes concernées, le respect de leurs droits (accès, rectification, effacement), des durées de conservation définies, et des mesures de sécurité proportionnées au risque.",
-      "Deux réflexes propres à l’IA s’y ajoutent. D’abord, savoir où partent les données : un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer. Ensuite, ne pas confondre RGPD et AI Act : le second ajoute ses propres obligations, notamment l’information du public sur les contenus générés par IA (article 50).",
+      "Un réflexe propre à l’IA s’y ajoute : savoir où partent les données. Un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer.",
       "Axion-IA.com intègre ces exigences dans ses implémentations et conclut, le cas échéant, un accord de sous-traitance au titre de l’article 28. La qualification de vos traitements, elle, relève de votre responsable de traitement et se valide avec votre conseil. La CNIL reste l’autorité de contrôle compétente.",
     ],
     points: [
       "Mêmes obligations que pour tout traitement : pas de régime spécial IA",
       "Base légale, information, droits, durées de conservation, sécurité",
       "Un assistant en ligne est un traitement : hébergeur et transferts à encadrer",
-      "RGPD et AI Act sont deux textes distincts, à traiter en parallèle",
       "Accord de sous-traitance RGPD quand Axion-IA.com traite pour votre compte",
     ],
     chiffres: [
@@ -1500,10 +1483,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "le contrat de sous-traitance",
       },
       {
-        valeur: "art. 50",
-        legende: "transparence AI Act",
-      },
-      {
         valeur: "CNIL",
         legende: "autorité de contrôle",
       },
@@ -1514,11 +1493,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         titre: "Le RGPD n’interdit pas l’IA",
         detail:
           "Il encadre la donnée personnelle, pas la technologie. Beaucoup d’usages courants — synthèse de documents internes, rédaction, veille — n’en manipulent quasiment pas.",
-      },
-      {
-        titre: "RGPD et AI Act ne se recouvrent pas",
-        detail:
-          "L’un protège les personnes sur leurs données, l’autre encadre les systèmes d’IA eux-mêmes. Les deux se traitent en parallèle, pas l’un à la place de l’autre.",
       },
       {
         titre: "Cette page n’est pas un avis juridique",
@@ -3211,23 +3185,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Oui dans la plupart des cas, mais la protection ne suit pas automatiquement. Les principaux outils autorisent l’usage commercial des contenus que vous générez — cela se vérifie dans leurs conditions du moment, qui évoluent. En revanche, en France comme dans l’Union européenne, le droit d’auteur suppose une création originale portant l’empreinte d’une personne : un contenu purement généré, sans apport humain, n’est pas automatiquement protégé.",
       "Deux points de vigilance en découlent. Un contenu non protégé peut être repris librement par un concurrent, ce qui compte pour une signature éditoriale, un slogan ou un visuel de marque. Et une sortie trop proche d’une œuvre existante — style reconnaissable, composition, formulation — reste une prise de risque, même si l’outil ne l’a pas signalée.",
-      "Trois réflexes suffisent le plus souvent : relire et réécrire pour y mettre votre valeur ajoutée, vérifier les ressemblances sur les contenus exposés publiquement, et informer le lecteur quand la loi l’exige — l’AI Act prévoit cette transparence à l’article 50. Pour un enjeu contractuel ou de marque, la question se tranche avec votre conseil.",
+      "Trois réflexes suffisent le plus souvent : relire et réécrire pour y mettre votre valeur ajoutée, vérifier les ressemblances sur les contenus exposés publiquement, et informer le lecteur quand un contenu est généré par l’IA. Pour un enjeu contractuel ou de marque, la question se tranche avec votre conseil.",
     ],
     points: [
       "Usage commercial généralement autorisé, à vérifier dans les conditions du moment",
       "Un contenu purement généré n’est pas automatiquement protégé",
       "Ce qui n’est pas protégé peut être repris par un concurrent",
       "Vigilance sur les ressemblances avec des œuvres existantes",
-      "Transparence sur les contenus générés : AI Act, article 50",
+      "Transparence sur les contenus générés",
     ],
     chiffres: [
       {
         valeur: "3",
         legende: "réflexes avant publication",
-      },
-      {
-        valeur: "art. 50",
-        legende: "transparence AI Act",
       },
       {
         valeur: "UE",
@@ -3528,7 +3498,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Qu’est-ce qu’un audit de maturité IA d’entreprise\u00a0?",
     reponse: [
-      "C’est l’évaluation de votre point de départ, avant toute décision d’investissement. Un audit de maturité IA regarde cinq choses : les outils d’IA déjà utilisés dans l’entreprise, y compris les usages informels que personne n’a déclarés ; le niveau réel des équipes ; la qualité et l’accessibilité de vos données ; les processus automatisables ; et votre conformité, RGPD comme AI Act 2026.",
+      "C’est l’évaluation de votre point de départ, avant toute décision d’investissement. Un audit de maturité IA regarde cinq choses : les outils d’IA déjà utilisés dans l’entreprise, y compris les usages informels que personne n’a déclarés ; le niveau réel des équipes ; la qualité et l’accessibilité de vos données ; les processus automatisables ; et le respect du RGPD.",
       "Il en sort une photographie objective de votre situation et les prochaines étapes prioritaires. L’intérêt est d’éviter deux erreurs symétriques : investir dans des outils que personne n’utilisera parce que le niveau des équipes n’y est pas, ou lancer une automatisation sur des données trop dispersées pour être exploitables.",
       "Chez Axion-IA.com, cette évaluation n’est pas une prestation séparée : elle constitue la première phase de l’audit IA, quel que soit le niveau retenu. Les entretiens terrain et la collecte documentaire servent d’abord à situer votre maturité, avant de scorer les opportunités par ROI estimé et complexité technique. Un échange, en visio ou par téléphone, gratuit, permet de dimensionner le périmètre à couvrir.",
     ],
@@ -3543,10 +3513,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "5",
         legende: "dimensions évaluées",
-      },
-      {
-        valeur: "2026",
-        legende: "AI Act pris en compte",
       },
       {
         valeur: "2",
@@ -3915,12 +3881,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est la conception et le déploiement d’une solution IA calée sur vos processus, et non sur ceux d’un logiciel du marché : automatisation d’un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.",
       "Le déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Pas d’effet tunnel : vous voyez la solution prendre forme à chaque sprint.",
-      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. La maintenance reste optionnelle, sur devis, après un échange.",
+      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Le prix est fixé sur devis, après un échange, et la maintenance reste optionnelle.",
     ],
     points: [
       "Une solution calée sur vos processus, pas un outil générique adapté",
       "Sprints courts, démos régulières, validation métier à chaque étape",
-      "Code et documentation livrés, équipes formées, maintenance optionnelle sur devis",
+      "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
     chiffres: [
       {
@@ -3952,7 +3918,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Un outil du marché vous demande d’adapter vos process aux siens. Ici, c’est l’inverse : la solution se construit à partir de votre façon de travailler et de vos contraintes.",
       },
       {
-        titre: "Ce n’est pas un contrat récurrent",
+        titre: "Le prix est sur devis, après un échange",
         detail:
           "Le projet est cadré et devisé, le code vous est livré avec sa documentation. Un contrat de maintenance existe, mais il reste optionnel.",
       },
@@ -4193,9 +4159,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les fonctions IA sont branchées sur vos contenus et vos données métier. Un widget générique répond à tout le monde pareil ; ici, il répond depuis votre périmètre.",
       },
       {
-        titre: "Ce n’est pas un accès payant à notre plateforme",
+        titre: "Le site est à vous, pas loué sur notre plateforme",
         detail:
-          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous. Aucun contrat récurrent n’est imposé pour que le site continue de tourner.",
+          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous : le site continue de tourner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "Ce n’est pas forcément une refonte",
@@ -4255,7 +4221,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un logiciel Axion-IA.com loué",
         detail:
-          "Vous ne payez pas de redevance pour accéder à votre propre outil. Code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous.",
+          "L’outil est à vous : code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "IA-native ne veut pas dire tout automatique",

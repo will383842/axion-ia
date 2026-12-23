@@ -31,7 +31,7 @@ export async function GET(
     // Refonte 2027 : page habillée derrière la clé « landing-qr » (éteinte = texte actuel, inchangé). Statut 404 gardé.
     if (await pageNouvelle("landing-qr", "fr")) {
       const { htmlQrInactif } = await import("./_v2027/html-qr");
-      return new Response(htmlQrInactif(), {
+      return new Response(htmlQrInactif(slug), {
         status: 404,
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
       });

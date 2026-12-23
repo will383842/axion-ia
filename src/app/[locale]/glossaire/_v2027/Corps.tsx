@@ -52,7 +52,7 @@ export function CorpsGlossaire2027() {
         }
         bref={
           <p data-en-bref>
-            {`Comprendre les mots, c’est décider plus vite et piloter vos projets d’IA sans dépendre de personne. Axion-IA.com explique ${NB_TERMES} termes, de l’agent IA à l’AI Act : une définition claire, un exemple concret, les limites à connaître.`}
+            {`Comprendre les mots, c’est décider plus vite et piloter vos projets d’IA sans dépendre de personne. Axion-IA.com explique ${NB_TERMES} termes : une définition claire, un exemple concret, les limites à connaître.`}
           </p>
         }
         droite={<VisuelAZ />}

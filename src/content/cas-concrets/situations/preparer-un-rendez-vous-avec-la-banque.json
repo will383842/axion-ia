@@ -121,7 +121,12 @@
           "Liste des factures",
           "Relancer les factures échues"
         ],
-        ["Remboursements actuels", "18 000 € par an", "1 500 € par mois", "Joindre l'échéancier"],
+        [
+          "Remboursements actuels",
+          "18 000 € par an",
+          "Échéancier : 1 500 € par mois",
+          "Joindre l'échéancier"
+        ],
         ["Prêt demandé", "30 000 €", "50 000 € moins 20 000 € d'apport", "Joindre le devis machine"]
       ]
     },

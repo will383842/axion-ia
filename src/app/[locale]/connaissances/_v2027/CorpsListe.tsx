@@ -140,9 +140,8 @@ export function CorpsConnaissances2027({
           { nom: "Accueil", href: "/" },
           ...kbFilItems(page).map((i) => ({ nom: i.label, href: i.href })),
         ]}
-        retour={
-          page > 1 ? { nom: "Connaissances", href: "/connaissances" } : { nom: "Accueil", href: "" }
-        }
+        // Première page : pas de lien de retour, il répéterait l'« Accueil » du fil d'Ariane.
+        {...(page > 1 ? { retour: { nom: "Connaissances", href: "/connaissances" } } : {})}
         titre={{ avant: "Base de connaissances IA\u00a0: ", accent: "des repères pour décider" }}
         bref={BREF_CONNAISSANCES_2027}
         bas={

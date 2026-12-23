@@ -324,62 +324,18 @@
 .p27.cs .cs-ex .p27-h--2 {
   font-size: clamp(1.7rem, 1rem + 2.4vw, 3rem);
 }
-.p27 .cs-defile {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  /* Une ombre au bord tant qu'il reste des colonnes à voir ; elle s'efface au bout du défilement. */
-  background:
-    linear-gradient(to right, var(--color-paper) 40%, transparent) left / 40px 100% no-repeat local,
-    linear-gradient(to left, var(--color-paper) 40%, transparent) right / 40px 100% no-repeat local,
-    linear-gradient(to right, color-mix(in srgb, var(--color-mocha) 30%, transparent), transparent) left / 14px 100%
-      no-repeat scroll,
-    linear-gradient(to left, color-mix(in srgb, var(--color-mocha) 30%, transparent), transparent) right / 14px 100%
-      no-repeat scroll;
-}
+/* Le tableau prend les styles des pages de cas (`.cc-tab`, dont la fiche par ligne sur téléphone). */
 .p27 .cs-tab {
-  width: 100%;
-  min-width: 620px;
-  border-collapse: collapse;
-  font-size: var(--fs-small);
   line-height: 1.4;
 }
-.p27 .cs-tab caption {
-  padding: 4px 0 var(--s-2);
-  font-size: var(--fs-h3);
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: left;
-}
-.p27 .cs-tab th,
-.p27 .cs-tab td {
-  padding: 0.75rem;
-  border-top: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-.p27 .cs-tab th {
-  font-weight: 800;
-}
-.p27 .cs-tab thead th {
-  border-top: 0;
-  background: var(--color-sand);
-}
-.p27 .cs-tab thead th:first-child {
-  border-radius: 12px 0 0 12px;
-}
-.p27 .cs-tab thead th:last-child {
-  border-radius: 0 12px 12px 0;
-}
-.p27 .cs-tab tbody tr:first-child > * {
-  border-top: 0;
-}
 @media (max-width: 699px) {
-  /* Le titre reste lisible en entier pendant que le tableau défile. */
-  .p27 .cs-tab caption {
-    position: sticky;
-    left: 0;
-    width: calc(100vw - 2 * var(--gutter) - 2 * var(--s-2) - 2px);
+  /* Une case vide (ligne de total) ne montre pas un nom de colonne seul ; elle reste dans le tableau lu à voix haute. */
+  .p27 .cs-tab tbody td:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (min-width: 900px) {
