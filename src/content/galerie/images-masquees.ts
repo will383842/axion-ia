@@ -20,11 +20,12 @@
  * ne sont pas visés, ni les pourcentages qui décrivent une entreprise fictive dans un écran
  * d'exemple (marge, répartition, avancement).
  *
- * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` n'est PAS cachée ici : son « 80 % » est
- * hors cadre dans le fichier actuel ; elle sera cachée avec #4555, qui le rend visible.
+ * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` est cachée depuis que le fichier montre le
+ * visuel entier (#4555) : son « 80 % » y est désormais lisible.
  *
- * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; deux d'entre elles
- * (personnalisation « 2847 visiteurs », veille des marchés publics) sont recachées le 23/12.
+ * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; trois d'entre elles
+ * (personnalisation « 2847 visiteurs », veille des marchés publics, recrutement « 80 % ») sont
+ * recachées le 23/12.
  *
  * Retour arrière : retirer la ligne (la page redevient indexable si elle l'est
  * par ailleurs). Aucune donnée en base n'est touchée.
@@ -375,6 +376,11 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     slug: `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
     motif: "chiffres-sans-source",
     detail: `« Gain de productivité +45% » (écran)`,
+  },
+  {
+    slug: `${A}recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere`,
+    motif: "chiffres-sans-source",
+    detail: `« 80% des tâches automatisées »`,
   },
   // — Vrais acheteurs publics cités dans un écran inventé (même décision) —
   {

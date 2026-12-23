@@ -68,6 +68,7 @@ import {
   versReservationProvisoire,
 } from "./regle-attribution";
 import { finDeProtection } from "./regles";
+import type { FiltrePresentations } from "./filtre-siren";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { finReservation, optionsFenetre, regleDe, type FenetrePage } from "./regle-attribution";
@@ -778,6 +779,11 @@ function filtreOnglet(onglet: OngletPresentations) {
   }
 }
 
+/** CRM5 : ajoute le SIREN à un filtre d'onglet ; sans SIREN, le filtre est rendu tel quel. */
+function avecSiren(where: Prisma.PresentationEntrepriseWhereInput, siren: string | undefined) {
+  return siren ? { AND: [where, { siren }] } : where;
+}
+
 /**
  * Une page de présentations (IMP-20a) : curseur sur `(recueAt, id)`, au plus 100 lignes, et la page dit
  * s'il y a une suite. Fin du plafond silencieux de 300 lignes.
@@ -786,6 +792,7 @@ function filtreOnglet(onglet: OngletPresentations) {
 export async function lirePresentationsPage(
   onglet: OngletPresentations,
   requete: RequetePage,
+  filtreDemande?: FiltrePresentations,
 ): Promise<PageCurseur<PresentationVue>> {
   const croissant = onglet === "a-traiter";
   const apres = croissant
@@ -793,7 +800,15 @@ export async function lirePresentationsPage(
     : apresDateDecroissante("recueAt", requete.apres);
   const filtre = filtreOnglet(onglet);
   const lues = await prisma.presentationEntreprise.findMany({
-    where: apres ? { AND: [filtre, { OR: apres }] } : filtre,
+    where: apres
+      ? {
+          AND: [
+            filtre,
+            { OR: apres },
+            ...(filtreDemande?.siren ? [{ siren: filtreDemande.siren }] : []),
+          ],
+        }
+      : avecSiren(filtre, filtreDemande?.siren),
     orderBy: [{ recueAt: croissant ? "asc" : "desc" }, { id: "asc" }],
     take: requete.take,
     include: { apporteur: { select: { prenom: true, nom: true } } },
@@ -851,11 +866,16 @@ async function vuesPresentations(lignes: LignePresentation[]): Promise<Presentat
   }));
 }
 
-export async function compterParOnglet(): Promise<Record<OngletPresentations, number>> {
+export async function compterParOnglet(
+  filtreDemande?: FiltrePresentations,
+): Promise<Record<OngletPresentations, number>> {
+  const siren = filtreDemande?.siren;
   const [a, p, t] = await Promise.all([
-    prisma.presentationEntreprise.count({ where: filtreOnglet("a-traiter") }),
-    prisma.presentationEntreprise.count({ where: filtreOnglet("protegees") }),
-    prisma.presentationEntreprise.count(),
+    prisma.presentationEntreprise.count({ where: avecSiren(filtreOnglet("a-traiter"), siren) }),
+    prisma.presentationEntreprise.count({ where: avecSiren(filtreOnglet("protegees"), siren) }),
+    siren
+      ? prisma.presentationEntreprise.count({ where: { siren } })
+      : prisma.presentationEntreprise.count(),
   ]);
   return { "a-traiter": a, protegees: p, toutes: t };
 }

@@ -175,6 +175,8 @@ const CRM_SYNC_ALERT_LABELS: Record<CrmSyncAlertKind, string> = {
   reconcile_gap: "Enregistrements source sans ligne d'outbox",
   reconcile_failed: "Échec du batch de réconciliation",
   scan_capped: "Balayage d'abonnés plafonné — un optout CRM peut être raté",
+  reseau_canal: "Réseau apporteurs — envoi au CRM en panne",
+  reseau_refus: "Réseau apporteurs — envoi à vérifier (refus, anomalie ou retrait)",
 };
 
 const MD_V2_RESERVED = /[_*[\]()~`>#+\-=|{}.!\\]/g;

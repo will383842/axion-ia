@@ -447,6 +447,8 @@ describe("réception des réponses", () => {
     const c = (await r0.json()) as Record<string, unknown>;
     expect(c["motif"]).toBe("trop_de_reponses");
     expect(String(c["message"])).not.toMatch(/connexion/i);
+    expect(String(c["message"])).toContain("transmettez-le à l'équipe Axion-IA.com.");
+    expect(String(c["message"])).not.toMatch(/interlocuteur|Axion IA/);
     expect(base.e).toHaveLength(ENVOIS_MAX_PAR_QUESTIONNAIRE);
     const r = await enregistrerReponse(q as never, {
       mode: "emp",

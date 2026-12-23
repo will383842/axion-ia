@@ -23,6 +23,13 @@
   padding-top: 16px;
   padding-bottom: 32px;
 }
+/* La coupe se fait au bord de l'écran, pas au bord de la colonne : elle rognait les ombres et la barre du bas. */
+.p27[data-page="questionnaire-client"] .sh {
+  overflow-x: clip;
+}
+.p27[data-page="questionnaire-client"] .mn > main {
+  overflow-x: visible;
+}
 .p27[data-page="questionnaire-client"] .ft {
   background: var(--color-sand);
 }
@@ -149,8 +156,8 @@
 .esp .qc h1:focus-visible {
   outline: none;
 }
-/* Relecture : même titre que le reste du site (Manrope 800). */
-.esp .qc .q-relecture h1 {
+/* Relecture, et formulaire sans JavaScript : même titre que le reste du site (Manrope 800). */
+.esp .qc :is(.q-relecture, noscript) h1 {
   font: 800 clamp(2rem, 1.3rem + 3vw, 3rem) / 1.05 var(--font-sans);
   letter-spacing: -0.03em;
   color: var(--color-mocha);
