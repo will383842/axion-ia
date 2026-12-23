@@ -11,6 +11,7 @@
  */
 
 import type { GeneratorOutput } from "../generators/types";
+import { detecterAnciensSlogans } from "@/lib/contenu/interdits-publication";
 import type { InterditSurface } from "@/lib/contenu/interdits-publication";
 import type { DoctrineCheckResult } from "./doctrine-check";
 import {
@@ -157,6 +158,26 @@ export function fautesFormulesRefusees(
         champ: c.champ,
         extrait: c.texte.slice(0, 80),
       });
+    }
+  }
+  return fautes;
+}
+
+/**
+ * Anciens slogans : faute dure SEULEMENT pour un contenu NEUF (`nouveauContenu: true`, passé par le
+ * chemin de création du worker). Sans l'option, ou pour une régénération d'article existant : aucune
+ * faute. Décision de Will : les contenus déjà publiés ne sont jamais re-contrôlés pour ces slogans.
+ */
+export function fautesAnciensSlogans(
+  output: SortiePourSurface,
+  opts: { readonly nouveauContenu?: boolean } = {},
+): FauteDure[] {
+  if (opts.nouveauContenu !== true) return [];
+  const fautes: FauteDure[] = [];
+  for (const [champ, valeur] of Object.entries(surfaceDepuisSortie(output))) {
+    if (!valeur) continue;
+    for (const d of detecterAnciensSlogans(valeur)) {
+      fautes.push({ code: "ancien-slogan", champ, extrait: d.extrait });
     }
   }
   return fautes;

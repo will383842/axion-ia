@@ -67,6 +67,10 @@ export default async function FicheDemandePage({
     () => false,
   );
   const blocAppel = blocAppelOuvert ? await lireBlocAppel(id).catch(() => null) : null;
+  // La question à l'apporteur part par e-mail : son bouton suit l'interrupteur des e-mails de suivi.
+  const questionOuverte =
+    blocAppel !== null &&
+    (await interrupteurEquipeActif(CLES_EQUIPE.emailsDemandeAppel).catch(() => false));
 
   return (
     <AdminPageShell width="wide">
@@ -103,7 +107,7 @@ export default async function FicheDemandePage({
 
       {blocAppelOuvert ? (
         blocAppel ? (
-          <BlocAppel donnees={blocAppel} role={acces.role} />
+          <BlocAppel donnees={blocAppel} role={acces.role} questionOuverte={questionOuverte} />
         ) : (
           <section id="appel" className="mb-6">
             <h2 className="mb-2 text-lg font-semibold">Appel</h2>

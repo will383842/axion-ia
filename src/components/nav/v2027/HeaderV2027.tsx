@@ -3,7 +3,9 @@ import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { FeuilleNav2027 } from "./FeuilleNav2027";
 import { MobileNav } from "./MobileNav";
 import { NavLink } from "./NavLink";
@@ -24,6 +26,7 @@ import {
   TOUTES_RESSOURCES,
   description,
   descriptionCourte,
+  filtrer,
   libelle,
   libelleAccessible,
   type LienNav,
@@ -51,6 +54,12 @@ export async function HeaderV2027() {
   const locale = await getLocale();
   const isFr = locale === "fr";
   const l = (x: LienNav) => libelle(x, isFr);
+  // « Cas concrets » : même condition que le pied (anciens cas, ou hub de la refonte 2027).
+  const ressources = filtrer(RESSOURCES_MENU, {
+    isFr,
+    avis: false,
+    cas: CAS_CONCRETS_AFFICHES || casConcretsAllumes(),
+  });
 
   // Seul montant de l'en-tête — source unique des prix (« 1 490 € HT »).
   // formatTierPrice reste la source ; l'espace fine insécable (U+202F) est remplacée par l'insécable simple
@@ -163,10 +172,10 @@ export async function HeaderV2027() {
               label={groupeRessources}
               panelLabel={groupeRessources}
               etroit
-              hrefs={[...RESSOURCES_MENU.map((r) => r.href), TOUTES_RESSOURCES.href]}
+              hrefs={[...ressources.map((r) => r.href), TOUTES_RESSOURCES.href]}
             >
               <ul className="nv-plist nv-rgrid">
-                {RESSOURCES_MENU.map(ligne)}
+                {ressources.map(ligne)}
                 <li>
                   <Link href={TOUTES_RESSOURCES.href as never} className="nv-all">
                     <b>
@@ -328,7 +337,7 @@ export async function HeaderV2027() {
                       {groupeRessources} <Ico n="chev" zone="nv" className="nv-chv" />
                     </summary>
                     <ul className="nv-d-grid">
-                      {RESSOURCES_MENU.map((r, i) => (
+                      {ressources.map((r, i) => (
                         <li key={r.id}>
                           <Link href={r.href as never}>
                             <Ico n={r.icone as NomIcone} zone="nv" className={icones[i % 5]} />

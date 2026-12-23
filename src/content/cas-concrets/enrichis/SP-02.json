@@ -1,0 +1,108 @@
+{
+  "id": "SP-02",
+  "requete_principale": "grouper les achats de matériaux",
+  "titre_question": "Comment grouper les achats de matériaux avec l'IA ?",
+  "meta_description": "Comment grouper les achats de matériaux avec l'IA : commandes de chantiers réunies, prix comparés, lignes à regrouper. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à grouper les achats de matériaux en rapprochant les commandes de vos chantiers et en comparant les prix payés. Axion-IA.com met en place ce comparatif avec les PME ; votre responsable des achats décide des regroupements et des fournisseurs.",
+  "definition": "Grouper les achats de matériaux consiste à réunir les besoins de plusieurs chantiers pour les négocier ou les commander ensemble, au lieu de traiter chaque commande séparément.",
+  "intertitres": {
+    "gain": "Comparer avant la prochaine commande",
+    "demonstration": "Un carrelage, trois prix différents",
+    "situation": "Chaque conducteur chez son fournisseur",
+    "moyen": "Des bons de commande au comparatif",
+    "conditions": "Quand comparer les prix trompe",
+    "validation": "Qui choisit le fournisseur ?",
+    "questions": "Vos questions sur les achats groupés"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les commandes de chaque chantier, rapproche les libellés proches, compare les prix unitaires et signale les achats à regrouper.",
+  "demonstration": {
+    "entree": [
+      "Carrelage gris 60 × 60, commandes de mars.",
+      "Chantier Lilas : 120 m² à 22 € HT, fournisseur Ardal.",
+      "Chantier Verdun : 80 m² à 27 € HT, fournisseur Bastide.",
+      "Chantier Pasteur : 60 m² à 25 € HT, fournisseur Ardal."
+    ],
+    "traitement": [
+      "Total HT = quantité × prix unitaire HT.",
+      "Même référence sur plusieurs chantiers : achat à regrouper."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : un même carrelage sur trois chantiers",
+      "colonnes": ["Chantier", "Quantité", "Fournisseur", "Prix HT au m²", "Total HT"],
+      "lignes": [
+        ["Lilas", "120 m²", "Ardal", "22 €", "2 640 €"],
+        ["Verdun", "80 m²", "Bastide", "27 €", "2 160 €"],
+        ["Pasteur", "60 m²", "Ardal", "25 €", "1 500 €"]
+      ]
+    },
+    "lecture": "Le même carrelage est payé de 22 € à 27 € HT le mètre carré. Les 260 m² totalisent 6 300 € HT : une base pour demander un prix groupé au prochain achat."
+  },
+  "prerequis": [
+    "Les bons de commande ou factures fournisseurs de vos chantiers.",
+    "Une liste des familles de matériaux à suivre en priorité.",
+    "Un responsable des achats qui valide les rapprochements de références."
+  ],
+  "limites": [
+    "Deux prix ne se comparent pas si l'un comprend la livraison sur chantier et pas l'autre.",
+    "Un achat groupé peut encombrer le dépôt ou arriver trop tôt pour le planning d'un chantier.",
+    "Des libellés très différents d'un fournisseur à l'autre peuvent empêcher de reconnaître le même produit."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA reconnaît-elle un produit nommé différemment selon le fournisseur ?",
+      "reponse": "L'IA propose de rapprocher des libellés différents, mais elle peut confondre deux produits voisins ou manquer un rapprochement évident. Les rapprochements douteux sont présentés à votre responsable des achats. Une table de correspondances se construit ensuite, à partir de ce qu'il confirme et de ce qu'il refuse."
+    },
+    {
+      "question": "Faut-il retirer aux conducteurs de travaux le droit de commander ?",
+      "reponse": "Non, les conducteurs de travaux peuvent continuer à commander selon la règle que vous fixez. Le comparatif leur montre le prix déjà obtenu ailleurs dans l'entreprise avant de valider. Pour les familles que vous jugez sensibles, vous pouvez demander un passage par le responsable des achats."
+    },
+    {
+      "question": "Que comparer en plus du prix unitaire des matériaux ?",
+      "reponse": "Comparez aussi la livraison, le délai, le conditionnement, les reprises et la qualité constatée sur chantier. Un prix bas chez un fournisseur qui livre en retard peut coûter cher en attente. Ces éléments se notent à côté du prix, puis votre responsable des achats pèse l'ensemble."
+    },
+    {
+      "question": "Peut-on commencer avec des factures en PDF ?",
+      "reponse": "Oui, des factures en PDF peuvent servir de point de départ, avec les bons de commande quand vous en avez. La lecture doit être contrôlée sur un échantillon, car une quantité ou une unité mal lue fausse la comparaison. Commencez par une seule famille de matériaux, puis élargissez."
+    },
+    {
+      "question": "Comment préparer la demande de prix au fournisseur ?",
+      "reponse": "La demande de prix peut être préparée à partir des quantités réunies pour les chantiers concernés, avec les dates de besoin. Votre responsable des achats la relit, ajoute les conditions souhaitées, puis l'envoie au fournisseur choisi. La réponse reçue se reporte dans le comparatif."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif des prix hors taxes d'un carrelage sur trois chantiers, Verdun en couleur.",
+    "legende": "Données fictives : Verdun paie le prix le plus haut.",
+    "lignes": [
+      ["Lilas", "22 € HT/m²"],
+      ["Verdun", "27 € HT/m²"],
+      ["Pasteur", "25 € HT/m²"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les achats de matériaux de tous les chantiers comparés et regroupés",
+    "resume_court": "Les commandes des chantiers sont réunies, les prix comparés et les achats groupables signalés au responsable des achats.",
+    "ce_que_ca_change": "Vous voyez quand plusieurs chantiers achètent le même produit à des prix différents. La discussion avec le fournisseur s'appuie sur les quantités réunies.",
+    "situation_depart": "Chaque conducteur de travaux commande chez son fournisseur habituel, au tarif du jour. Personne ne voit que trois chantiers achètent le même carrelage à des prix différents, ni qu'une commande commune aurait pu être demandée.",
+    "moyen": "Les commandes et factures de chaque chantier alimentent un tableau unique. Les références proches y sont rapprochées, les quantités additionnées, les prix unitaires placés côte à côte. Écarts et besoins communs sont surlignés pour la personne chargée des achats.",
+    "etapes": [
+      "Vous désignez les familles de matériaux à suivre.",
+      "Axion-IA.com met en place avec vous la lecture et le comparatif.",
+      "Les conducteurs consultent les prix obtenus avant de commander.",
+      "Le responsable des achats choisit les regroupements et les fournisseurs."
+    ],
+    "validation_humaine": "Le responsable des achats valide les rapprochements, décide des regroupements et retient les fournisseurs.",
+    "formation_associee": "Votre équipe apprend à réunir les besoins des chantiers et à comparer des offres."
+  },
+  "a_verifier_droit": null
+}

@@ -4,6 +4,13 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { codeMotif } from "../motifs/codes";
+import {
+  CLE_CONFIG_FAMILLES,
+  FAMILLES_URL,
+  lireEtat,
+  tauxDe,
+  type TauxFamille,
+} from "../inspection/echantillon-familles";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { canoniqueDivergente, lireEnrichisBrut, type ResumeEnrichi } from "../inspection/enrichis";
 import { diagnostiquer, type CauseGoogle, type Recette } from "../diagnostic";
@@ -22,7 +29,20 @@ export interface GroupeType {
   readonly total: number;
   readonly nonIndexees: number;
 }
+export interface FamillesEcran {
+  /** Lundi de la semaine de l'échantillon en cours. */
+  readonly semaine: string;
+  readonly lignes: {
+    famille: string;
+    courante: TauxFamille;
+    /** Dernière semaine close, ou `null`. */
+    precedente: TauxFamille | null;
+  }[];
+}
+
 export interface IndexationEcran {
+  /** P-dc-7 : absent ou `null` tant qu'aucun échantillon par famille n'existe. */
+  readonly familles?: FamillesEcran | null;
   readonly total: number;
   readonly parCouverture: GroupeCouverture[];
   readonly parType: GroupeType[];
@@ -90,7 +110,29 @@ export function classerCouverture(
   return "autre";
 }
 
-type Lecteur = Pick<PrismaClient, "gscInspection">;
+type Lecteur = Pick<PrismaClient, "gscInspection"> &
+  Partial<Pick<PrismaClient, "contentGenConfig">>;
+
+async function lireFamilles(prisma: Lecteur): Promise<FamillesEcran | null> {
+  try {
+    const ligne = await prisma.contentGenConfig?.findUnique({
+      where: { key: CLE_CONFIG_FAMILLES },
+    });
+    const etat = lireEtat(ligne?.value);
+    if (!etat) return null;
+    const avant = etat.historique.at(-1)?.familles;
+    return {
+      semaine: etat.semaine,
+      lignes: FAMILLES_URL.filter((f) => etat.familles[f.nom] || avant?.[f.nom]).map((f) => ({
+        famille: f.nom,
+        courante: tauxDe(etat.familles[f.nom]?.releves ?? []),
+        precedente: avant?.[f.nom] ?? null,
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
 
 export async function lireIndexation(o: {
   readonly prisma: Lecteur;
@@ -196,6 +238,7 @@ export async function lireIndexation(o: {
     canoniquesDivergentes: divergentes.slice(0, 100),
     enrichis,
     diagnostics,
+    familles: await lireFamilles(o.prisma),
   };
 }
 

@@ -43,7 +43,8 @@ describe.skipIf(!sortie)("tableau SEO", () => {
       "| Route | Title | Description | H1 ancien → nouveau | H2 (nouveau) | FAQ ancien → nouveau | JSON-LD nouveau | Liens /fr distincts |",
       "|---|---|---|---|---|---|---|---|",
     ];
-    const hub = renderToStaticMarkup(await CorpsHub2027());
+    const { carteHubSites } = await import("../CarteHubSites");
+    const hub = renderToStaticMarkup(<CorpsHub2027 carte={await carteHubSites()} />);
     l.push(
       `| /fr/sites-web-augmentes | inchangé : ${HUB_TITRE_META} | **réécrite** (mot-clé principal, FICHE-SEO § A) : ${HUB_DESCRIPTION_META} | identique : ${h1(HUB_H1)} | ${h2(hub)} | ancienne FAQ du composant → ${faqHub().length} | ${types(jsonLdHub2027())} | ${liens(hub)} |`,
     );

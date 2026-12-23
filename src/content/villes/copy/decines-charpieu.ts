@@ -9,9 +9,9 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
   pitchEn:
     "À Décines-Charpieu, dans l'est lyonnais, Axion-IA.com accompagne les TPE et PME de l'industrie, de la logistique et de l'événementiel. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leurs tâches administratives et à fiabiliser leurs processus, du devis à la facturation, sans complexité technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent un cas marginal. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Décines-Charpieu pour accompagner les TPE et PME locales. Autour du Groupama Stadium, du Parc d'activités de la Soie et des entreprises de l'événementiel et de la logistique, nous réalisons des audits opérationnels, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain, sans jargon ni dépendance technologique imposée.",
   seoHook: "événementiel, logistique & industrie",
   ecosystemFr:
     "Décines-Charpieu s'inscrit dans la dynamique de l'est lyonnais, marquée par le Groupama Stadium et l'écosystème événementiel qui l'entoure, le Parc d'activités de la Soie et la proximité du quartier d'affaires de la Part-Dieu. La commune mêle PME industrielles, prestataires logistiques, artisans et commerces de proximité. Ce tissu de TPE et PME, souvent en croissance mais peu outillé en IA, trouve dans Axion-IA.com un partenaire pragmatique pour automatiser les tâches répétitives, structurer la relation client et gagner du temps sur l'administratif quotidien.",
@@ -234,7 +234,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Décines-Charpieu ?",
-      a: "Nous accompagnons en priorité les TPE et PME : industrie, logistique, événementiel, commerce et artisanat. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
+      a: "Nous accompagnons en priorité les TPE et PME : industrie, logistique, événementiel, commerce et artisanat. Notre approche est calibrée pour des structures aux ressources limitées qui veulent un retour rapide.",
     },
     {
       q: "Par quoi commence une mission IA à Décines-Charpieu ?",

@@ -1,0 +1,110 @@
+{
+  "id": "NV-15",
+  "requete_principale": "mensualiser les contrats d'un paysagiste",
+  "titre_question": "Mensualiser les contrats d'un paysagiste avec l'IA ?",
+  "meta_description": "Mensualiser les contrats d'un paysagiste avec l'IA : montant annuel réparti sur douze mois et travaux d'hiver à proposer. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider à mensualiser les contrats d'un paysagiste avec ses entreprises clientes et à préparer à l'avance des propositions de travaux d'hiver. Axion-IA.com met en place ce travail avec les TPE et les PME ; vous choisissez les contrats et validez chaque proposition.",
+  "definition": "Mensualiser les contrats d'un paysagiste consiste à répartir le montant annuel de l'entretien d'espaces verts en douze factures mensuelles égales, au lieu de facturer chaque passage.",
+  "intertitres": {
+    "gain": "Des rentrées aussi quand les tondeuses sont rangées",
+    "demonstration": "Trois entreprises clientes, douze mois chacune",
+    "situation": "L'hiver, les salaires et peu de factures",
+    "moyen": "Des passages prévus à la mensualité",
+    "conditions": "Les contrats qui se prêtent mal au lissage",
+    "validation": "Qui choisit les propositions à envoyer ?",
+    "questions": "Vos questions sur l'entretien au mois"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule le montant annuel et la mensualité, rattache les notes de chantier à chaque client et prépare les propositions.",
+  "demonstration": {
+    "entree": [
+      "Entreprise Alba : 8 passages par an à 450 € HT.",
+      "Hôtel des Pins : 12 passages à 400 € HT.",
+      "Entrepôts Rivoire : 6 passages à 500 € HT.",
+      "Notes d'équipe : haie à réduire chez Alba, clôture abîmée chez Rivoire, rien aux Pins."
+    ],
+    "traitement": [
+      "Montant annuel = passages × prix du passage.",
+      "Mensualité = montant annuel ÷ 12. Travaux notés : « Travaux à chiffrer » ; sinon : « Rien à chiffrer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : mensualités et travaux d'hiver de trois entreprises",
+      "colonnes": ["Entreprise cliente", "Annuel HT", "Par mois HT", "Travaux notés", "État"],
+      "lignes": [
+        ["Alba", "3 600 €", "300 €", "Haie", "Travaux à chiffrer"],
+        ["Hôtel des Pins", "4 800 €", "400 €", "Aucun", "Rien à chiffrer"],
+        ["Entrepôts Rivoire", "3 000 €", "250 €", "Clôture", "Travaux à chiffrer"]
+      ]
+    },
+    "lecture": "Les trois contrats font 11 400 € HT par an, soit 950 € HT par mois ; la mensualité la plus élevée est celle de l'Hôtel des Pins. La haie d'Alba et la clôture de Rivoire restent à chiffrer."
+  },
+  "prerequis": [
+    "La liste des contrats d'entreprises avec leurs passages prévus.",
+    "Un prix par passage, écrit et à jour, pour chaque client.",
+    "Des notes d'équipe, même courtes, prises chez chaque client."
+  ],
+  "limites": [
+    "Un entretien dont le nombre de passages change beaucoup d'une année à l'autre se lisse mal.",
+    "Une note de chantier vague ne suffit pas à chiffrer des travaux sans retourner voir sur place.",
+    "La mensualité change les dates de facturation, pas le montant total prévu pour l'année."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles entreprises clientes passer d'abord au paiement mensuel ?",
+      "reponse": "Les premières entreprises à passer au paiement mensuel sont celles dont les passages sont réguliers d'une année à l'autre. Leur montant annuel se calcule sans discussion sur les quantités. Commencez par quelques contrats, regardez comment la facturation se déroule, puis décidez d'élargir ou non."
+    },
+    {
+      "question": "Comment présenter la mensualité à une entreprise cliente ?",
+      "reponse": "La mensualité se présente avec le calcul visible : nombre de passages, prix de chacun, total annuel puis douze parts égales. Le client compare avec ce qu'il paie aujourd'hui. Faites relire votre modèle d'avenant par votre conseil habituel avant de le proposer."
+    },
+    {
+      "question": "Que faire si un passage s'ajoute en cours d'année ?",
+      "reponse": "Un passage ajouté en cours d'année se note à part, avec sa date et son prix convenu. Vous voyez avec l'entreprise cliente comment il sera facturé, sans toucher au calcul de départ. Le tableau garde les passages prévus et les passages en plus sur des lignes distinctes."
+    },
+    {
+      "question": "Les équipes peuvent-elles repérer des travaux d'hiver ?",
+      "reponse": "Les équipes peuvent repérer des travaux d'hiver en notant ce qu'elles voient pendant la saison : une haie trop haute, une clôture abîmée, un muret fendu. Quelques mots dictés sur place suffisent pour s'en souvenir. Vous relisez ces notes à l'automne et gardez celles qui méritent une visite et un chiffrage."
+    },
+    {
+      "question": "La prévision de trésorerie d'hiver reste-t-elle utile ?",
+      "reponse": "La prévision de trésorerie d'hiver reste utile, car la mensualité ne couvre pas à elle seule toutes les dépenses. Elle place semaine par semaine les mensualités attendues, les travaux acceptés, les salaires et les achats. Vous voyez ce qui manque et pouvez en parler à votre banque."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de trois mensualités hors taxes ; la plus élevée, celle de l'Hôtel des Pins, est en couleur.",
+    "legende": "Données fictives : trois contrats d'entretien répartis sur douze mois.",
+    "lignes": [
+      ["Alba", "300 € HT"],
+      ["Hôtel des Pins", "400 € HT"],
+      ["Rivoire", "250 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des contrats d'entretien au mois et des travaux d'hiver proposés",
+    "resume_court": "Les contrats d'entreprises sont répartis sur douze mois et les notes de saison servent à proposer des travaux d'hiver.",
+    "ce_que_ca_change": "Une partie des rentrées est répartie sur toute l'année. Vous préparez aussi l'hiver avec des travaux proposés à partir de ce que vos équipes ont vu.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Chez un paysagiste de vingt-deux personnes, tout le monde court de mars à octobre. L'entretien est facturé au passage. En janvier, les salaires tombent, les factures se font rares et le compte passe à découvert.",
+    "moyen": "Le montant annuel des passages prévus est calculé pour chaque entreprise cliente, puis réparti sur douze mois. Les notes prises sur place deviennent des propositions à relire. Une prévision montre l'hiver semaine par semaine.",
+    "etapes": [
+      "Vous choisissez les contrats d'entreprises à mensualiser",
+      "Les calculs et la prévision sont préparés",
+      "Vos équipes notent les travaux à proposer",
+      "Vous relisez chaque proposition à l'automne"
+    ],
+    "validation_humaine": "Vous faites relire votre modèle d'avenant, puis validez chaque proposition avant son envoi.",
+    "formation_associee": "Votre équipe apprend à noter chez le client les travaux à proposer.",
+    "secteurs": ["paysagiste"]
+  },
+  "a_verifier_droit": null
+}

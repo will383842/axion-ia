@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { FOUNDER } from "@/lib/brand";
-import { SITE_URL } from "@/lib/seo";
+import { urlCarteParDefaut } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
@@ -18,8 +18,12 @@ import {
   extractSources,
   sourcesToCitations,
 } from "@/lib/knowledge/article-enrich";
-import { AppelFinal2027, Feuille2027, dateLongue } from "../../../actualites/_v2027/commun";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
+import { AppelFinal2027, Feuille2027, dateLongue, typoFr } from "../../../actualites/_v2027/commun";
 import { MENTION_IA_FICHE_2027, libelleType2027 } from "../../_v2027/contenu-2027";
+
+/** Au-delà, le H1 quitte la grande taille (feuille `actualites-connaissances.css`). */
+const TITRE_LARGE_MAX = 60;
 
 /** Chiffre-clé d'une fiche liée (tuile de fiche chiffre), comme sur la liste. */
 function faitLiee(f: { type: string; title: string; excerpt: string | null }) {
@@ -35,7 +39,9 @@ export type FicheDetail = NonNullable<Awaited<ReturnType<typeof fetchPublicKbByS
  */
 export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
   const slug = entry.slug;
-  const typeLabel = libelleType2027(String(entry.type));
+  // Affichage seulement : le JSON-LD garde `entry.title`.
+  const titre = titreAffichable(entry.title);
+  const typeLabel = libelleType2027(String(entry.type), slug);
   const fait = extractKeyFact({ type: entry.type, title: entry.title, excerpt: entry.excerpt });
   const sources = extractSources(entry.body);
   const citations = sourcesToCitations(sources);
@@ -63,8 +69,8 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
     updatedAt: entry.updatedAt,
     section: "Connaissances IA",
     urlSegment: "connaissances",
-    imageUrl: `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`,
-    imageAlt: entry.title,
+    imageUrl: urlCarteParDefaut(`/connaissances/${slug}`),
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),
@@ -82,14 +88,19 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Connaissances", href: "/connaissances" },
-                { nom: entry.title, href: `/connaissances/${slug}` },
+                { nom: entry.title, nomVisible: titre, href: `/connaissances/${slug}` },
               ]}
             />
             <Link className="ac-retour" href="/fr/connaissances" prefetch={false}>
               ‹ Connaissances
             </Link>
             <p className="ac-type">{typeLabel}</p>
-            <Titre niveau={1} texte={entry.title} id="hero-heading" large />
+            <Titre
+              niveau={1}
+              texte={typoFr(titre)}
+              id="hero-heading"
+              large={titre.length <= TITRE_LARGE_MAX}
+            />
             {fait ? (
               <div className="ac-chiffre">
                 <p className="ac-nb">{fait.value}</p>
@@ -193,14 +204,16 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
             {liees.map((f) => (
               <li key={f.slug}>
                 <article className="ac-tuile">
-                  <p className="ac-cat">{libelleType2027(f.type)}</p>
+                  <p className="ac-cat">{libelleType2027(f.type, f.slug)}</p>
                   {faitLiee(f) ? <p className="ac-nb">{faitLiee(f)?.value}</p> : null}
                   <h3 className="ac-t">
                     <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-                      {f.title}
+                      {typoFr(titreAffichable(f.title))}
                     </Link>
                   </h3>
-                  {!faitLiee(f) && f.excerpt ? <p className="ac-chapo">{f.excerpt}</p> : null}
+                  {!faitLiee(f) && f.excerpt ? (
+                    <p className="ac-chapo">{typoFr(f.excerpt)}</p>
+                  ) : null}
                 </article>
               </li>
             ))}
@@ -209,7 +222,7 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
       ) : null}
 
       <AppelFinal2027
-        titre={{ avant: "Et dans ", accent: "votre entreprise", apres: " ?" }}
+        titre={{ avant: "Et dans ", accent: "votre entreprise", apres: "\u00a0?" }}
         depuis="connaissances-fiche"
       />
     </CadrePage2027>

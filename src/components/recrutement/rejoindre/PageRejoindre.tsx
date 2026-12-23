@@ -59,7 +59,8 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
         className="py-8 sm:py-10"
         aria-labelledby="rejoindre-regions-titre"
       >
-        <Container className="max-w-5xl">
+        {/* Largeur courante du site : le panneau de la carte y prend la même taille qu'à l'accueil. */}
+        <Container>
           <h2 id="rejoindre-regions-titre" className={`text-fg mb-4 ${T_H2} font-semibold`}>
             Qui est dans votre région ?
           </h2>

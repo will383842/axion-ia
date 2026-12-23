@@ -34,7 +34,7 @@ export function CorpsHubVide2027() {
           {REGLES.map((r) => (
             <li key={r.t}>
               <b>{r.t}</b>
-              <span className="av-tel-non">{r.d}</span>
+              <span>{r.d}</span>
             </li>
           ))}
         </ul>

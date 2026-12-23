@@ -3,7 +3,7 @@ import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import type { NomPicto2027 } from "./icones-2027";
 
-export const TITRE_RESSOURCES_2027 = "Ressources IA en libre accès pour dirigeants · Axion-IA.com";
+export const TITRE_RESSOURCES_2027 = "Ressources IA gratuites pour dirigeants · Axion-IA.com";
 export const DESCRIPTION_RESSOURCES_2027 =
   "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. En libre accès. Pour agir : la Journée IA.";
 
@@ -81,7 +81,7 @@ export const TOUTES_2027: ReadonlyArray<{
   },
   {
     href: "/fr/faq/ai-act-2026",
-    titre: "AI Act : former vos équipes (article 4)",
+    titre: "Former vos équipes à bien utiliser l’IA",
     teinte: "gr-tt-mocha",
     picto: "balance",
   },

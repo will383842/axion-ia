@@ -1,0 +1,112 @@
+{
+  "id": "ME-09",
+  "requete_principale": "décliner une annonce immobilière",
+  "titre_question": "Décliner une annonce immobilière avec l'IA ?",
+  "meta_description": "Décliner une annonce immobilière avec l'IA : un texte tiré de la fiche du bien, puis adapté à chaque support. Extrait fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à décliner une annonce immobilière : elle rédige un extrait depuis la fiche du bien, puis l'adapte à vos supports. Axion-IA.com met en place cette aide avec les TPE et les PME ; l'agence relit, complète et publie.",
+  "definition": "Décliner une annonce immobilière consiste à reprendre la description d'un même bien pour chaque support, en changeant la longueur et la présentation sans changer les faits.",
+  "intertitres": {
+    "gain": "Partir d'un texte déjà préparé",
+    "demonstration": "Une fiche de bien, trois extraits",
+    "situation": "Le même logement réécrit trois fois",
+    "moyen": "De la visite aux différents supports",
+    "conditions": "Ce que la fiche doit contenir",
+    "validation": "Qui relit avant la mise en ligne ?",
+    "questions": "Vos questions sur les textes d'agence"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rédige un premier extrait à partir des seuls éléments de la fiche, puis en prépare une version adaptée à chaque support.",
+  "demonstration": {
+    "entree": [
+      "Fiche remplie après la visite : appartement de trois pièces au deuxième étage.",
+      "Notes : séjour au sud, balcon, cuisine ouverte, rue calme près du marché.",
+      "Supports choisis : site (texte long), portail A (texte court), portail B (liste)."
+    ],
+    "traitement": [
+      "Chaque extrait reprend uniquement ce qui figure dans la fiche.",
+      "La longueur et la présentation changent selon le support choisi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : extraits d'une annonce pour trois supports",
+      "colonnes": ["Support", "Forme", "Extrait proposé"],
+      "lignes": [
+        [
+          "Site",
+          "Long",
+          "Cet appartement de trois pièces se trouve au deuxième étage. Il offre un séjour au sud, un balcon et une cuisine ouverte. La rue est calme, près du marché."
+        ],
+        ["Portail A", "Court", "Trois pièces avec balcon, séjour au sud, rue calme."],
+        ["Portail B", "Liste", "Balcon, cuisine ouverte, marché à proximité."]
+      ]
+    },
+    "lecture": "Vous obtenez trois extraits de travail et non des annonces complètes. Le négociateur et le vendeur les relisent, puis l'agence complète chaque texte avant toute publication."
+  },
+  "prerequis": [
+    "Une fiche remplie pendant ou juste après la visite.",
+    "Quelques textes passés qui montrent le ton de l'agence.",
+    "La liste des supports et la longueur souhaitée pour chacun."
+  ],
+  "limites": [
+    "Une fiche presque vide donne un texte pauvre, car l'outil ne doit rien inventer sur le logement.",
+    "L'extrait préparé n'est pas une annonce prête à publier : l'agence le complète avant la mise en ligne.",
+    "Les impressions de visite non notées, comme la vue ou le bruit, n'apparaissent dans aucune version."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'annonce préparée peut-elle embellir le logement à tort ?",
+      "reponse": "Une annonce préparée depuis la fiche peut tout de même forcer le trait avec des adjectifs trop flatteurs. Demandez un ton sobre et comparez chaque phrase avec vos notes. Si un détail ne figure pas dans la fiche, retirez-le avant de montrer le texte au vendeur."
+    },
+    {
+      "question": "Toutes les annonces de l'agence vont-elles se ressembler ?",
+      "reponse": "Les annonces d'une agence se ressemblent quand les fiches disent toutes la même chose. Notez ce qui distingue chaque logement : la lumière, un rangement, la proximité d'un commerce. Le texte part de ces détails, et le négociateur ajoute sa propre phrase à la relecture."
+    },
+    {
+      "question": "Faut-il remplir une fiche différente pour chaque support ?",
+      "reponse": "Non, une seule fiche suffit pour préparer les différentes versions du texte. Indiquez une fois les caractéristiques du logement, puis choisissez les supports. Chaque version reprend la même base avec sa longueur propre. Si la fiche change, faites préparer de nouveau les versions et relisez-les toutes."
+    },
+    {
+      "question": "Les photos servent-elles à rédiger le texte du bien ?",
+      "reponse": "Les photos servent à compléter la fiche, pas à rédiger directement le texte : elles rappellent par exemple une cuisine ouverte ou un balcon oubliés. Quand un élément vient seulement d'une photo, vérifiez-le sur place ou auprès du vendeur, puis ajoutez-le à la fiche."
+    },
+    {
+      "question": "Que faire quand le vendeur demande une autre formulation ?",
+      "reponse": "Quand le vendeur demande une autre formulation, le négociateur corrige d'abord la version longue. Les versions courtes sont ensuite préparées à partir de ce texte corrigé. Vous évitez ainsi qu'un ancien mot reste sur un support. Relisez chaque version avant de remplacer le texte en ligne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois extraits fictifs d'annonce : la version longue pour le site est mise en couleur.",
+    "legende": "Données fictives : une fiche, trois longueurs de texte.",
+    "lignes": [
+      ["Site", "Long"],
+      ["Portail A", "Court"],
+      ["Portail B", "Liste"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "De la fiche du bien aux textes pour chaque support",
+    "resume_court": "Un extrait est rédigé depuis la fiche du bien, puis adapté à vos supports avant relecture par l'agence et le vendeur.",
+    "ce_que_ca_change": "Vous partez d'un texte déjà préparé depuis la fiche. Le négociateur le relit et l'ajuste au lieu de réécrire trois fois la même description.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Au retour d'une visite, le négociateur a ses notes sur le logement. Il écrit un texte pour le site, puis le raccourcit pour chaque portail, souvent entre deux appels et un autre rendez-vous.",
+    "moyen": "La fiche du bien sert de base, et les photos aident à la vérifier. Un texte long est rédigé dans le ton de l'agence, puis décliné à la longueur de chaque support. Rien n'est publié automatiquement.",
+    "etapes": [
+      "Le négociateur remplit la fiche du bien",
+      "La rédaction et les versions sont réglées avec vous",
+      "Le négociateur et le vendeur relisent",
+      "L'agence complète puis publie l'annonce"
+    ],
+    "validation_humaine": "Le négociateur et le vendeur relisent le texte, puis l'agence complète l'annonce avant de publier.",
+    "formation_associee": "Votre équipe apprend à écrire un texte fidèle à la fiche du bien."
+  },
+  "a_verifier_droit": null
+}

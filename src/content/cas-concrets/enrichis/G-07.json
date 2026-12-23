@@ -1,0 +1,111 @@
+{
+  "id": "G-07",
+  "requete_principale": "comparer deux boulangeries",
+  "titre_question": "Comment comparer deux boulangeries avec l'IA ?",
+  "meta_description": "Comment comparer deux boulangeries avec l'IA : ventes, matières, invendus, heures et énergie par magasin. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à comparer deux boulangeries avec la même méthode, à partir de leurs totaux de ventes, matières, invendus, heures et énergie. Axion-IA.com met en place ce comparatif avec les TPE et les PME ; vous allez vérifier sur place.",
+  "definition": "Comparer deux boulangeries consiste à placer côte à côte les totaux de chaque magasin, calculés de la même façon, pour chercher d'où viennent leurs écarts.",
+  "intertitres": {
+    "gain": "Comprendre pourquoi un magasin rapporte moins",
+    "demonstration": "Cinq totaux, deux magasins côte à côte",
+    "situation": "Mêmes recettes, résultats très différents",
+    "moyen": "Une même méthode pour les deux",
+    "conditions": "Quand les totaux trompent",
+    "validation": "Vous allez vérifier sur place",
+    "questions": "Vos questions sur le comparatif"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA calcule les totaux de chaque magasin sur la même période, mesure les écarts et propose une question à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Boulangeries fictives, septembre 2026, totaux par magasin, montants hors taxes, invendus comptés au coût des matières.",
+      "Centre : ventes 30 000 €, matières 9 000 €, invendus 900 €, 600 heures, énergie 1 500 €.",
+      "Gare : ventes 30 000 €, matières 10 500 €, invendus 2 100 €, 660 heures, énergie 1 500 €."
+    ],
+    "traitement": [
+      "Écart = total Gare − total Centre.",
+      "Chaque écart différent de zéro reçoit une question."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : deux boulangeries en septembre",
+      "colonnes": ["Total du mois", "Centre", "Gare", "Écart", "À vérifier"],
+      "lignes": [
+        ["Ventes HT", "30 000 €", "30 000 €", "0 €", "Rien"],
+        ["Matières HT", "9 000 €", "10 500 €", "+1 500 €", "Les pesées ?"],
+        ["Invendus HT", "900 €", "2 100 €", "+1 200 €", "La dernière fournée ?"],
+        ["Heures totales", "600", "660", "+60", "Les horaires d'ouverture ?"],
+        ["Énergie HT", "1 500 €", "1 500 €", "0 €", "Rien"]
+      ]
+    },
+    "lecture": "À ventes égales, la Gare utilise plus de matières et jette davantage. Commencez par regarder la dernière fournée et les pesées, sur place, avant de conclure."
+  },
+  "prerequis": [
+    "Les ventes et les achats de chaque magasin, mois par mois.",
+    "Un relevé des invendus noté chaque soir dans les deux.",
+    "Le total des heures et de l'énergie pour chaque adresse."
+  ],
+  "limites": [
+    "Des invendus notés dans un magasin et pas dans l'autre rendent la comparaison fausse.",
+    "Un stock acheté en fin de mois gonfle les matières sans avoir encore été utilisé.",
+    "Les invendus peuvent expliquer une partie des matières : n'additionnez pas les deux écarts."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on comparer deux magasins aux clientèles différentes ?",
+      "reponse": "Deux magasins aux clientèles différentes peuvent être comparés, à condition de lire les écarts avec ce contexte. Un magasin de gare et un magasin de quartier ne vendent pas aux mêmes heures. Le comparatif ne tranche pas : il indique où regarder, et vous jugez ce qui dépend de vous."
+    },
+    {
+      "question": "Comment noter les invendus sans y passer la soirée ?",
+      "reponse": "Les invendus peuvent se noter en fin de journée par grandes familles : pains, viennoiseries, pâtisseries, snacking. Une quantité par famille suffit pour commencer. Utilisez la même feuille et la même règle de valeur dans les deux magasins, sinon l'écart reflète la méthode plutôt que la réalité."
+    },
+    {
+      "question": "Sur quelle période comparer les deux adresses ?",
+      "reponse": "La comparaison se fait sur la même période dans les deux magasins, par exemple un mois complet. Signalez les jours de fermeture, les travaux ou un événement proche de l'une des adresses. Regardez ensuite plusieurs mois avant de changer une organisation à cause d'un seul écart."
+    },
+    {
+      "question": "Comment présenter le comparatif aux deux équipes ?",
+      "reponse": "Le comparatif se présente aux équipes comme une liste de questions sur les magasins, avec des totaux par adresse et aucun chiffre par personne. Demandez ce que chacun observe au moment de la dernière fournée. Les explications les plus utiles viennent souvent de ceux qui ferment la boutique."
+    },
+    {
+      "question": "Que faire une fois la cause trouvée ?",
+      "reponse": "Une fois la cause trouvée, changez une seule chose à la fois, par exemple la quantité de la dernière fournée. Notez la date du changement. Le comparatif du mois suivant montre si l'écart bouge. Gardez aussi un œil sur les ruptures en fin de journée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois écarts fictifs entre deux boulangeries ; celui des matières, le plus élevé, est en couleur.",
+    "legende": "Données fictives : mêmes ventes, des écarts à expliquer.",
+    "lignes": [
+      ["Matières", "+1 500 €"],
+      ["Invendus", "+1 200 €"],
+      ["Heures", "+60"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos deux boulangeries comparées avec la même méthode",
+    "resume_court": "Les totaux de chaque magasin sont calculés pareil, et chaque écart devient une question à vérifier sur place.",
+    "ce_que_ca_change": "Vous voyez quels totaux séparent vos deux magasins et par quelle question pratique commencer, au lieu de chercher la cause au hasard entre le loyer, les horaires et la clientèle.",
+    "ligne_des_comptes": "Marge par magasin",
+    "situation_depart": "Vous avez deux boulangeries, les mêmes recettes et les mêmes prix. L'une vous fait bien vivre, l'autre à peine. Vous soupçonnez le loyer, puis les horaires, puis la clientèle, sans avoir jamais mis leurs chiffres du mois côte à côte.",
+    "moyen": "Les ventes, les matières, les invendus, les heures et l'énergie sont réunis en totaux par magasin, sur la même période. Les écarts sont mis en évidence, avec une question pratique pour chacun. Le loyer se compare à part.",
+    "etapes": [
+      "Vous donnez les totaux des magasins",
+      "Le comparatif mensuel est réglé ensemble",
+      "Vos équipes observent les points signalés",
+      "Vous choisissez quoi changer"
+    ],
+    "validation_humaine": "Vous vérifiez sur place avant de décider d'un changement dans un magasin.",
+    "formation_associee": "Votre équipe apprend à lire les écarts entre deux magasins.",
+    "secteurs": ["boulangerie", "restauration", "coiffure", "pressing"]
+  },
+  "a_verifier_droit": null
+}

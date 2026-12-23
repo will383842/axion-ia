@@ -43,8 +43,8 @@ const VILLE_COPY: VilleCopy = {
       en: "Formation collective à Villenave-d'Ornon pour PME girondines : automatisation devis-relances pour artisans BTP, suivi parcellaire et chai pour propriétés viticoles, synchronisation ERP-CRM pour PME de la zone d'activités. Code custom livré. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation d'agents IA à Villenave-d'Ornon pour PME-ETI de Bordeaux Métropole : tri automatique des emails clients, OCR factures fournisseurs, génération de fiches techniques produit (notamment vigne-vin). Tarifs publics, devis sur cadrage.",
-      en: "Implémentation d'agents IA à Villenave-d'Ornon pour PME-ETI de Bordeaux Métropole : tri automatique des emails clients, OCR factures fournisseurs, génération de fiches techniques produit (notamment vigne-vin). Tarifs publics, devis sur cadrage.",
+      fr: "Implémentation d'agents IA à Villenave-d'Ornon pour PME de Bordeaux Métropole : tri automatique des emails clients, OCR factures fournisseurs, génération de fiches techniques produit (notamment vigne-vin). Tarifs publics, devis sur cadrage.",
+      en: "Implémentation d'agents IA à Villenave-d'Ornon pour PME de Bordeaux Métropole : tri automatique des emails clients, OCR factures fournisseurs, génération de fiches techniques produit (notamment vigne-vin). Tarifs publics, devis sur cadrage.",
     },
     unAUn: {
       fr: "Accompagnement 1-à-1 à Villenave-d'Ornon pour dirigeants de TPE et PME : 4 sessions de coaching IA appliquées à votre métier (viticulture, BTP, commerce, libéral). À partir de {{price:intervention-dirigeants|flat}}.",
@@ -239,7 +239,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux Axion-IA.com accompagne-t-il à Villenave-d'Ornon ?",
-      a: "Principalement les TPE-PME viticoles (AOC Graves, Pessac-Léognan), les artisans BTP, les commerçants et entreprises de la zone d'activités, les professions libérales et les acteurs de la filière vigne-vin liés à l'ISVV. Pas de spécialisation grands groupes.",
+      a: "Principalement les TPE-PME viticoles (AOC Graves, Pessac-Léognan), les artisans BTP, les commerçants et entreprises de la zone d'activités, les professions libérales et les acteurs de la filière vigne-vin liés à l'ISVV.",
     },
     {
       q: "Quel délai pour démarrer une mission à Villenave-d'Ornon ?",

@@ -63,7 +63,7 @@ export const FAQ_2027 = [
   },
   {
     q: "Par où commencer avec l’IA dans une entreprise ?",
-    r: "Par vos tâches, pas par un outil. La cartographie les passe en revue et les classe.",
+    r: "Pour commencer avec l’IA dans une entreprise, partez de vos tâches, pas d’un outil. La cartographie les passe en revue service par service, les classe par gain, et le rapport les chiffre en heures et en euros.",
   },
   {
     q: "Que reçoit-on à la fin ?",
@@ -80,7 +80,7 @@ export const FAQ_2027 = [
 ] as const;
 
 export const SUITE_2027 = [
-  { nom: "L’accueil d’Axion-IA.com", href: "/fr" },
+  { nom: "L’audit IA", href: "/fr/audit" },
   { nom: "La Journée IA", href: "/fr/journee-ia" },
   { nom: "Les guides pour dirigeants", href: "/fr/guides" },
   { nom: "Les outils IA", href: "/fr/stack-ia" },

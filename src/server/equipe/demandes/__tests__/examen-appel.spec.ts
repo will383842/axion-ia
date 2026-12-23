@@ -14,6 +14,7 @@ const controler = vi.hoisted(() => vi.fn());
 vi.mock("../controles-contact", () => ({ controlerEtReserverContact: controler }));
 
 import { CONTROLE_EN_EXAMEN as DEPUIS_APPEL } from "../appel-equipe";
+import { CONTROLE_EXAMEN_OUVERT } from "../declaration-tranchee";
 import {
   CONTROLE_EN_EXAMEN,
   MOTIF_EXAMEN_MAX,
@@ -196,6 +197,7 @@ describe("constante partagée", () => {
   it("la ligne en examen vaut « doute », et c'est la même constante des deux côtés", () => {
     expect(CONTROLE_EN_EXAMEN).toBe("doute");
     expect(DEPUIS_APPEL).toBe(CONTROLE_EN_EXAMEN);
+    expect(CONTROLE_EXAMEN_OUVERT).toBe(CONTROLE_EN_EXAMEN);
   });
 });
 
@@ -805,5 +807,56 @@ describe("courrier à l'apporteur après une clôture « non retenu »", () => {
     expect((r as { message: string }).message).toContain("n'est pas parti");
     expect(alerte).toHaveBeenCalledWith(D, L1);
     expect(m.traceesTx).toHaveLength(1);
+  });
+});
+
+describe("décision « maintenir » communiquée à l'apporteur", () => {
+  it("maintenir → un seul appel, avec la ligne examinée, APRÈS la transaction", async () => {
+    const m = monter(enExamen());
+    let apresTransaction = false;
+    const base = m.deps.db.$transaction;
+    m.deps.db.$transaction = (async (fn: never, o: never) => {
+      const r = await (base as never as (f: never, o: never) => Promise<unknown>)(fn, o);
+      apresTransaction = true;
+      return r;
+    }) as never;
+    const decision = vi.fn(async () => {
+      expect(apresTransaction).toBe(true);
+      return "mis-en-file";
+    });
+    const r = await cloreExamen(cloture(), { ...m.deps, decisionMaintenue: decision }, chemin);
+    expect(r).toMatchObject({ ok: true });
+    expect(decision).toHaveBeenCalledTimes(1);
+    expect(decision).toHaveBeenCalledWith({ demandeId: D, ligneId: L1 });
+  });
+
+  it("ne pas retenir, ou clôture refusée → jamais appelée", async () => {
+    const decision = vi.fn(async () => "mis-en-file");
+    const m = monter(enExamen());
+    const r = await cloreExamen(
+      cloture({ decision: "ne_pas_retenir" }),
+      { ...m.deps, decisionMaintenue: decision },
+      chemin,
+    );
+    expect(r).toMatchObject({ ok: true });
+    const clos = monter();
+    const refuse = await cloreExamen(
+      cloture(),
+      { ...clos.deps, decisionMaintenue: decision },
+      chemin,
+    );
+    expect(refuse).toMatchObject({ ok: false });
+    expect(decision).not.toHaveBeenCalled();
+  });
+
+  it("une erreur de l'envoi laisse la clôture réussie", async () => {
+    const m = monter(enExamen());
+    const decision = vi.fn(async () => {
+      throw new Error("file muette");
+    });
+    const r = await cloreExamen(cloture(), { ...m.deps, decisionMaintenue: decision }, chemin);
+    expect(decision).toHaveBeenCalledTimes(1);
+    expect(r).toMatchObject({ ok: true, message: "Appel maintenu." });
+    expect(m.revalider).toHaveBeenCalledTimes(1);
   });
 });

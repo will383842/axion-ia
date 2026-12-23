@@ -20,16 +20,16 @@ export async function GET(
   const horsConsole = await refuserSiHorsConsole(params);
   if (horsConsole) return horsConsole;
   const session = await auth();
-  if (!session?.user?.id) return new NextResponse("Unauthorized", { status: 401 });
+  if (!session?.user?.id) return new NextResponse("Non connecté.", { status: 401 });
   const role = (session.user as { role?: string }).role;
-  if (!peutEngager(role, "contresigner")) return new NextResponse("Forbidden", { status: 403 });
+  if (!peutEngager(role, "contresigner")) return new NextResponse("Accès refusé.", { status: 403 });
 
   const { documentId } = await params;
   const sha = new URL(req.url).searchParams.get("version");
   const cible = await cleAServir(documentId, sha);
-  if (!cible) return new NextResponse("Not found", { status: 404 });
+  if (!cible) return new NextResponse("Document introuvable.", { status: 404 });
   const flux = await fluxTelechargementR2(cible.cle).catch(() => null);
-  if (!flux) return new NextResponse("File unavailable", { status: 404 });
+  if (!flux) return new NextResponse("Fichier indisponible. Réessayez plus tard.", { status: 404 });
 
   return new NextResponse(flux, {
     headers: {

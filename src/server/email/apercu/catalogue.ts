@@ -769,9 +769,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-rappel-offre": {
     categorie: "recrutement",
     quand:
-      "Rappel avant la fin de l'offre (A2) — règle « appel réel », aucun émetteur : rien ne part",
+      "Rappel avant la fin de l'offre, si le collaborateur l'a demandé (A2) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-coordonnees": {
     categorie: "recrutement",
@@ -818,16 +818,16 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-question-declaration": {
     categorie: "recrutement",
     quand:
-      "Une question de l'équipe sur une déclaration d'appel (A10a) — règle « appel réel », aucun émetteur : rien ne part",
+      "Une question de l'équipe sur une déclaration d'appel (A10a), posée depuis la fiche de la demande — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-decision-declaration": {
     categorie: "recrutement",
     quand:
-      "La décision de l'équipe sur une déclaration d'appel (A10b) — règle « appel réel », aucun émetteur : rien ne part",
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-client-essai": {
     categorie: "recrutement",

@@ -1,0 +1,111 @@
+{
+  "id": "PI-22",
+  "requete_principale": "seuil d'alerte de stock",
+  "titre_question": "Calculer un seuil d'alerte de stock avec l'IA ?",
+  "meta_description": "Calculer un seuil d'alerte de stock avec l'IA : ventes par jour, délai fournisseur et réserve, article par article. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut proposer un seuil d'alerte de stock pour chaque article, à partir de ses ventes, du délai de son fournisseur et d'une réserve. Axion-IA.com met en place cette alerte avec les TPE et les PME ; l'acheteur décide ensuite de commander.",
+  "definition": "Un seuil d'alerte de stock est la quantité restante à laquelle un article doit être signalé à l'acheteur, pour commander avant que le rayon soit vide.",
+  "intertitres": {
+    "gain": "Commander avant le rayon vide",
+    "demonstration": "Quatre articles, un sous son seuil",
+    "situation": "Le café habituel manque en rayon",
+    "moyen": "Des ventes à l'alerte de l'acheteur",
+    "conditions": "Ce qui fausse le seuil calculé",
+    "validation": "Qui passe la commande fournisseur ?",
+    "questions": "Vos questions sur les seuils d'article"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule un seuil par article d'après les ventes et le délai, le compare au stock saisi et alerte l'acheteur quand il faut commander.",
+  "demonstration": {
+    "entree": [
+      "Lundi 6 septembre 2027, ventes moyennes par jour, en unités : café 6, filtres 4, tasses 2, sucre 3.",
+      "Délai fournisseur en jours d'ouverture : café 5, filtres 3, tasses 10, sucre 2.",
+      "Réserve choisie : café 10, filtres 8, tasses 6, sucre 4.",
+      "Stock saisi : café 34, filtres 45, tasses 30, sucre 25."
+    ],
+    "traitement": [
+      "Seuil = ventes par jour × délai + réserve.",
+      "Stock au seuil ou dessous : « à commander » ; moins de cinq au-dessus : « à surveiller »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : seuils de quatre articles au 6 septembre",
+      "colonnes": ["Article", "Calcul du seuil", "Seuil", "Stock", "État"],
+      "lignes": [
+        ["Café", "6 × 5 + 10", "40", "34", "À commander"],
+        ["Filtres", "4 × 3 + 8", "20", "45", "Suffisant"],
+        ["Tasses", "2 × 10 + 6", "26", "30", "À surveiller"],
+        ["Sucre", "3 × 2 + 4", "10", "25", "Suffisant"]
+      ]
+    },
+    "lecture": "Le café, à 34 pour un seuil de 40, déclenche l'alerte. Les tasses, quatre unités au-dessus de leur seuil de 26, sont à surveiller, car l'écart est inférieur à cinq."
+  },
+  "prerequis": [
+    "Des entrées et des sorties de stock saisies au jour le jour.",
+    "Le délai habituel connu pour chaque fournisseur et chaque article.",
+    "Un acheteur désigné pour recevoir les alertes et commander."
+  ],
+  "limites": [
+    "Un stock affiché différent du stock réel fausse l'alerte : comptez régulièrement les articles sensibles.",
+    "Un nouvel article sans historique n'a pas de base de calcul : fixez son seuil à la main.",
+    "Une promotion ou un événement non signalé peut vider un rayon plus vite que prévu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le seuil d'un article reste-t-il le même toute l'année ?",
+      "reponse": "Non, le seuil d'un article suit ses ventes et le délai du fournisseur, qui changent avec les saisons. Revoyez-le avant une période forte, une promotion ou une fermeture du fournisseur. Vous pouvez aussi garder une valeur fixe pour les articles très réguliers."
+    },
+    {
+      "question": "Comment choisir la réserve d'un article ?",
+      "reponse": "La réserve d'un article se choisit d'après le risque que vous acceptez : ventes irrégulières, fournisseur peu ponctuel, produit difficile à remplacer. Dans l'exemple, elle couvre un à trois jours de vente ; ajustez-la après les premières alertes. Une réserve trop large immobilise de l'argent en rayon."
+    },
+    {
+      "question": "Que faire si le fournisseur livre en retard ?",
+      "reponse": "Un fournisseur qui livre souvent en retard oblige à relever le délai utilisé dans le calcul, donc le seuil. Notez la date de commande et la date de réception pour voir le délai réel. Pour une commande en cours, appelez-le avant que le rayon se vide."
+    },
+    {
+      "question": "Faut-il surveiller tous les articles de la boutique ?",
+      "reponse": "Non, surveillez d'abord les articles dont l'absence fait perdre une vente ou bloque un service. Les produits peu vendus peuvent rester au comptage habituel. Étendez ensuite la liste si les premières alertes sont utiles et si la saisie du stock suit."
+    },
+    {
+      "question": "L'alerte tient-elle compte des commandes déjà passées ?",
+      "reponse": "L'alerte peut tenir compte d'une commande en cours si celle-ci est enregistrée avec sa quantité et sa date prévue. Sans cette saisie, elle signale de nouveau un article déjà commandé. Indiquez aussi les livraisons partielles, pour éviter un second achat inutile."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Stocks fictifs de quatre articles face à leur seuil ; le café est mis en couleur.",
+    "legende": "Données fictives : le café est passé sous son seuil.",
+    "lignes": [
+      ["Café", "34 / seuil 40"],
+      ["Filtres", "45 / seuil 20"],
+      ["Tasses", "30 / seuil 26"],
+      ["Sucre", "25 / seuil 10"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une alerte d'achat avant que l'article phare manque",
+    "resume_court": "Chaque article suivi reçoit un seuil adapté à ses ventes et au délai fournisseur, et l'acheteur est alerté quand il faut commander.",
+    "ce_que_ca_change": "L'acheteur est prévenu pendant qu'une commande normale reste possible. Il voit aussi quels autres articles approchent de leur seuil, et peut regrouper ceux d'un même fournisseur.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Samedi, un client demande le café qu'il prend chaque mois. Le rayon est vide et la réserve aussi. L'équipe l'apprend devant lui, appelle aussitôt le fournisseur, puis paie un transport express pour recevoir quelques cartons avant mardi prochain.",
+    "moyen": "Les ventes et le stock viennent de votre caisse ou de votre tableau. Le seuil de chaque article est recalculé avec les ventes, le délai et la réserve, puis comparé au stock saisi. Au seuil ou dessous, l'acheteur est alerté.",
+    "etapes": [
+      "L'acheteur indique délais, réserves et articles clés",
+      "Les seuils sont réglés avec vous",
+      "L'acheteur reçoit une alerte par article",
+      "L'acheteur décide de la commande"
+    ],
+    "validation_humaine": "L'acheteur décide de commander, choisit la quantité et revoit les seuils à chaque saison.",
+    "formation_associee": "Votre équipe apprend à régler un seuil et à préparer une commande."
+  },
+  "a_verifier_droit": null
+}
