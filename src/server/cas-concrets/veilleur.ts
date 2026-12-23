@@ -45,7 +45,7 @@ export async function passerVeilleur(deps: DepsVeilleur): Promise<boolean> {
 /** Démarré par `instrumentation.ts`. Premier passage après une heure, jamais à la construction. */
 export function demarrerVeilleur(): void {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return;
-  const dejaDits = new Set<string>();
+  const dejaDits = new Map<string, boolean>();
   setInterval(() => {
     void (async () => {
       const [{ prisma }, { redis }, { alerterCasConcrets }] = await Promise.all([
@@ -62,8 +62,8 @@ export function demarrerVeilleur(): void {
           }),
         // Redis en panne : la mémoire du processus évite la répétition, l'alerte part quand même.
         reserver: async (cle) => {
-          if (dejaDits.has(cle)) return false;
-          dejaDits.add(cle);
+          if (dejaDits.get(cle)) return false;
+          dejaDits.set(cle, true);
           try {
             return (await redis.set(cle, "1", "EX", 2 * 24 * 3600, "NX")) !== null;
           } catch {
@@ -71,7 +71,7 @@ export function demarrerVeilleur(): void {
           }
         },
         liberer: async (cle) => {
-          dejaDits.delete(cle);
+          dejaDits.set(cle, false);
           await redis.del(cle).catch(() => undefined);
         },
         alerter: alerterCasConcrets,

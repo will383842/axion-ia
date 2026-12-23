@@ -45,3 +45,14 @@ PR 2 : `src/server/cas-concrets/{ouverture,reconcilier-au-demarrage}.ts`,
 - Suite de tests complète, couverture, Gate B (Playwright, poids du bundle : aucun composant client modifié).
 - En production : passage du démarrage sur `127.0.0.1`, présence de `REVALIDATE_SECRET`, purge Cloudflare réelle.
 - Le plan d'images ne liste aucune vague fermée : non contrôlé.
+
+---
+
+# Routine 3 : complément après la reprise du pilote (23/12/2026)
+
+Ajouté sur `claude/geo-ouverture-auto-3`, au-dessus de `0dcdaecc` (avec `-2` fusionnée) :
+
+- `src/server/cas-concrets/veilleur.ts` : le `Set.delete` comptait comme une suppression et rendait rouges 3 tests de
+  `tests/unit/ci/rgpd-les-suppressions-ne-font-que-baisser.spec.ts`. **Le même défaut est sur
+  `claude/geo-ouverture-auto` (PR 4614, `6dc57494`)** : à reporter là-bas.
+- `src/server/cas-concrets/__tests__/horloge-route.spec.ts` : l'horloge contre la vraie route du site.
