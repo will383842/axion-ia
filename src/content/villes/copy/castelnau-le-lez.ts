@@ -240,7 +240,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Castelnau-le-Lez ?",
-      a: "Nous accompagnons en priorité les TPE et PME des services spécialisés (23,6 % des établissements locaux), du commerce de détail et de l'hôtellerie-restauration (21,4 %), ainsi que les acteurs du numérique présents dans le secteur Eurêka. Les ETI sont accompagnées plus marginalement.",
+      a: "Nous accompagnons en priorité les TPE et PME des services spécialisés (23,6 % des établissements locaux), du commerce de détail et de l'hôtellerie-restauration (21,4 %), ainsi que les acteurs du numérique présents dans le secteur Eurêka.",
     },
     {
       q: "Comment Axion-IA.com respecte-t-il le RGPD à Castelnau-le-Lez ?",

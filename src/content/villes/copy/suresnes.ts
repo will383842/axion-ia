@@ -131,7 +131,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Nous faisons les deux. UX/UI, design mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, search sémantique, génération de contenu) forment une seule prestation. Pour les TPE suresnoises — qui représentent près des deux tiers du tissu local avec moins de dix salariés — nous livrons des sites légers et autonomes ; pour les agences et ETI, des plateformes SaaS sur mesure.",
+            a: "Nous faisons les deux. UX/UI, design mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, search sémantique, génération de contenu) forment une seule prestation. Pour les TPE suresnoises — qui représentent près des deux tiers du tissu local avec moins de dix salariés — nous livrons des sites légers et autonomes ; pour les agences et PME, des plateformes SaaS sur mesure.",
           },
         ],
         guarantees:
@@ -217,7 +217,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             q: "Do you handle UX/UI, mobile and e-commerce, or only AI?",
-            a: "We do both. UX/UI, mobile-first design, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, content generation) form a single engagement. For Suresnes micro-businesses — nearly two thirds of the local fabric with fewer than ten staff — we deliver light, autonomous sites; for agencies and mid-caps, custom SaaS platforms.",
+            a: "We do both. UX/UI, mobile-first design, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, content generation) form a single engagement. For Suresnes micro-businesses — nearly two thirds of the local fabric with fewer than ten staff — we deliver light, autonomous sites; for agencies and SMEs, custom SaaS platforms.",
           },
         ],
         guarantees:

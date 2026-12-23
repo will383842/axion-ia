@@ -4,8 +4,11 @@
  * Audit blog/RAG du 24/10/2026 : des articles sortaient sur des sujets qui ne
  * visent pas la cible d'Axion-IA (décideur d'une organisation, de la TPE à
  * l'administration, qui entend parler d'IA sans savoir par où commencer) : luxe,
- * « devenir formateur », sujets sans rapport avec l'IA. Les ETI, les grands groupes
- * et le secteur public ne sont PAS écartés : le public est toutes les organisations.
+ * « devenir formateur », sujets sans rapport avec l'IA.
+ *
+ * Public visé : TPE et PME, associations, collectivités, administrations. Un
+ * mot-clé qui vise explicitement une autre taille d'entreprise (`hors_public`)
+ * n'est pas retenu pour un NOUVEAU sujet, sauf s'il cite aussi le public visé.
  *
  * Module PUR (aucun import, aucune base, aucun réseau) : il ne fait que rendre un
  * verdict sur un mot-clé. Il n'écrit, ne supprime et ne déplace rien ; c'est
@@ -15,7 +18,8 @@
  * (`quality/dedup-guard`, `dedup/`, `paires-similaires`, `anti-duplicate-check`).
  */
 
-export type RaisonSujetEcarte = "luxe" | "devenir_formateur" | "grenoble" | "sans_lien_ia";
+export type RaisonSujetEcarte =
+  "luxe" | "devenir_formateur" | "grenoble" | "hors_public" | "sans_lien_ia";
 
 export type VerdictSujet =
   { readonly accepte: true } | { readonly accepte: false; readonly raison: RaisonSujetEcarte };
@@ -51,6 +55,18 @@ const DEVENIR_FORMATEUR = mots(
 
 const GRENOBLE = mots("grenoble");
 
+/** Mention explicite d'une taille d'entreprise autre que celle du public visé. */
+const AUTRE_TAILLE = mots(
+  "eti|entreprises? de taille intermediaire|grands? groupes?|grandes? entreprises?|grands? comptes?(?! rendus?)|cac ?40|comex",
+);
+
+/** Mention du public visé : elle l'emporte sur `AUTRE_TAILLE`. */
+const PUBLIC_VISE = mots(
+  "tpe|pme|artisans?|commercants?|independants?|associations?|federations?|collectivites?|mairies?|administrations?|" +
+    "petites? (?:(?:et |ou )?(?:moyennes?|grandes?) )*entreprises?|micro ?entreprises?|auto ?entrepreneurs?|" +
+    "professions? liberales?|hopita(?:l|ux)|secteur public|organismes? publics?",
+);
+
 /**
  * Lien avec l'IA ou l'automatisation. Volontairement large : le vivier contient
  * légitimement des sujets de la verticale « site web augmenté » (SEO, AEO,
@@ -77,6 +93,10 @@ export function evaluerSujetCible(mot: string): VerdictSujet {
   if (GRENOBLE.test(t)) return { accepte: false, raison: "grenoble" };
   if (DEVENIR_FORMATEUR.test(t)) return { accepte: false, raison: "devenir_formateur" };
   if (LUXE.test(t)) return { accepte: false, raison: "luxe" };
+  // Avant `sans_lien_ia` : le plan 365 n'ignore que cette dernière raison.
+  if (AUTRE_TAILLE.test(t) && !PUBLIC_VISE.test(t)) {
+    return { accepte: false, raison: "hors_public" };
+  }
 
   if (!LIEN_IA.test(t)) return { accepte: false, raison: "sans_lien_ia" };
   return { accepte: true };

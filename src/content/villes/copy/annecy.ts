@@ -47,15 +47,15 @@ export const ANNECY_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Annecy: bespoke sessions for executives and managers in outdoor/sport, precision mechanics, Haute-Savoie SMEs and the Lake Geneva basin. Grounded in Annecy's industrial fabric, Outdoor Sports Valley and Geneva proximity.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI annéciennes — site vitrine pour marques outdoor (Outdoor Sports Valley) et mécanique de précision Mont-Blanc Industries, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Annecy SMEs and mid-caps — showcase site for outdoor brands (Outdoor Sports Valley) and Mont-Blanc Industries precision engineering, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises annéciennes — site vitrine pour marques outdoor (Outdoor Sports Valley) et mécanique de précision Mont-Blanc Industries, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Annecy SMEs — showcase site for outdoor brands (Outdoor Sports Valley) and Mont-Blanc Industries precision engineering, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Annecy (74) dans vos locaux, dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les entreprises, ETI et grandes entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in technologique, vos équipes restent autonomes.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Annecy (74) dans vos locaux, dans le bassin annécien, la Vallée de l'Arve et le secteur transfrontalier jusqu'à Genève. Nous accompagnons les entreprises savoyardes — équipementiers outdoor, industries de précision, services B2B — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Tarifs publics, aucun lock-in technologique, vos équipes restent autonomes.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Annecy (74) at your premises across the Annecy basin, the Vallée de l'Arve and the cross-border area up to Geneva. We support micro-businesses, SMEs, mid-caps and large enterprises in Savoie — outdoor equipment makers, precision industry, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no tech lock-in, your teams stay autonomous.",
+    "Axion-IA.com is an AI company that intervenes in Annecy (74) at your premises across the Annecy basin, the Vallée de l'Arve and the cross-border area up to Geneva. We support micro-businesses and SMEs in Savoie — outdoor equipment makers, precision industry, B2B services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. Public pricing, no tech lock-in, your teams stay autonomous.",
 
   seoHook: "décolletage, tech & tourisme lacustre",
 
@@ -275,7 +275,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Nos consultants adaptent chaque session aux réalités métier locales — terminologie technique outdoor, culture Qualité industrie, enjeux transfrontaliers — sans session générique recyclée.",
           "Formation collective calibrée pour les PME industrielles et de service du bassin : jusqu'à une centaine de collaborateurs en interaction sur une journée.",
           "Format Conférence adapté aux plénières d'entreprise à Annecy (salles Bonlieu, centres de congrès, espaces collaboratifs French Tech in The Alps).",
-          "Format Dirigeants pour les comités de direction des PME/ETI annéciennes souhaitant cadrer leur stratégie IA en huis-clos.",
+          "Format Dirigeants pour les comités de direction des PME annéciennes souhaitant cadrer leur stratégie IA en huis-clos.",
           "Couverture géographique étendue : Annecy, Annecy-le-Vieux, Cran-Gevrier, Seynod, Meythet, Pringy, Rumilly, Vallée de l'Arve.",
         ],
         methodology: [
@@ -367,7 +367,7 @@ export const ANNECY_COPY: VilleCopy = {
           "Our consultants adapt each session to local professional realities — outdoor technical vocabulary, industrial quality culture, cross-border challenges — no recycled generic session.",
           "Group format calibrated for industrial and service SMEs in the basin: up to about a hundred staff in interaction over a day.",
           "Talk format adapted to corporate plenaries in Annecy (Bonlieu spaces, congress centres, French Tech in The Alps collaborative spaces).",
-          "Executives format for SME/mid-cap executive committees wishing to frame their AI strategy in camera.",
+          "Executives format for SME executive committees wishing to frame their AI strategy in camera.",
           "Extended coverage: Annecy, Annecy-le-Vieux, Cran-Gevrier, Seynod, Meythet, Pringy, Rumilly, Vallée de l'Arve.",
         ],
         methodology: [
@@ -516,7 +516,7 @@ export const ANNECY_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Annecy ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME sur quelques mois, une mission ETI sur plusieurs mois, un grand programme sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME sur quelques mois, un grand programme sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -603,7 +603,7 @@ export const ANNECY_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Annecy take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -634,7 +634,7 @@ export const ANNECY_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA 1-to-1 Axion-IA.com à Annecy accompagne individuellement les dirigeants et cadres des PME outdoor/sport, de la mécanique de précision et du tissu industriel de Haute-Savoie. À partir de {{price:intervention-dirigeants|flat}} pour les TPE, chaque programme est bâti autour de vos cas d'usage réels — gestion de catalogues produits outdoor, documentation technique de précision, développement commercial grand compte ou pilotage RH en PME. Vous progressez à votre rythme, sans théorie superflue.",
         whyHere: [
-          "Annecy concentre des PME et ETI industrielles de précision (décolletage, mécatronique) dont les dirigeants ont des agendas très contraints : le coaching 1-to-1 s'adapte à leur rythme, en visio ou en présentiel à Annecy ou dans la Vallée de l'Arve.",
+          "Annecy concentre des PME industrielles de précision (décolletage, mécatronique) dont les dirigeants ont des agendas très contraints : le coaching 1-to-1 s'adapte à leur rythme, en visio ou en présentiel à Annecy ou dans la Vallée de l'Arve.",
           "Les acteurs du cluster Outdoor Sports Valley (Salomon, Mavic, sous-traitants) ont des besoins IA spécifiques sur la documentation produit, la gestion supply chain et le marketing B2B à l'international — le coaching individuel cible ces enjeux précisément.",
           "La proximité de Genève (40 km) attire des cadres franco-suisses qui bénéficient d'un coaching 1-to-1 flexible en français ou en anglais, adapté aux contraintes du bassin transfrontalier.",
           "Les fondateurs et managers de la French Tech in The Alps - Annecy qui intègrent l'IA dans leur produit ou leur service trouvent dans le coaching individuel un accélérateur adapté à leur stade de croissance.",
@@ -726,7 +726,7 @@ export const ANNECY_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Annecy individually supports executives and managers at outdoor/sport SMEs, precision mechanics firms and the industrial fabric of Haute-Savoie. Starting from {{price:intervention-dirigeants|compact}} excl. VAT for micro-businesses, each programme is built around your real use cases — outdoor product catalogue management, precision technical documentation, key-account business development or HR management in an SME. You progress at your own pace, without superfluous theory.",
         whyHere: [
-          "Annecy concentrates precision industrial SMEs and mid-caps (machining, mechatronics) whose executives have very constrained agendas: 1-to-1 coaching adapts to their rhythm, by video or in person in Annecy or the Arve Valley.",
+          "Annecy concentrates precision industrial SMEs (machining, mechatronics) whose executives have very constrained agendas: 1-to-1 coaching adapts to their rhythm, by video or in person in Annecy or the Arve Valley.",
           "Outdoor Sports Valley cluster players (Salomon, Mavic, subcontractors) have specific AI needs around product documentation, supply-chain management and international B2B marketing — individual coaching targets these challenges precisely.",
           "Geneva proximity (40 km) attracts Franco-Swiss managers who benefit from flexible 1-to-1 coaching in French or English, adapted to cross-border basin constraints.",
           "French Tech in The Alps - Annecy founders and managers integrating AI into their product or service find in individual coaching an accelerator suited to their growth stage.",
@@ -995,7 +995,7 @@ export const ANNECY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Annecy ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans le bassin industriel d'Annecy et la Vallée de l'Arve ?",

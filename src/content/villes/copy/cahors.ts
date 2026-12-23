@@ -227,7 +227,7 @@ export const CAHORS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une mission Axion-IA.com à Cahors ?",
-      a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tous les tarifs sont publics sur axion-ia.com — pas de package opaque ni d'abonnement caché.",
+      a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tous les tarifs sont publics sur axion-ia.com — pas de package opaque ni de frais cachés.",
     },
     {
       q: "Quels délais d'intervention sur Cahors et le Grand Cahors ?",
