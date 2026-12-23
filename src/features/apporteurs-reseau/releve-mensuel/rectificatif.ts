@@ -37,18 +37,31 @@ export const MESSAGE_ATTENTES_PERDUES =
 /**
  * Une reprise de l'apporteur a-t-elle été détachée de son autofacture depuis la coupure
  * (`libererReprisesBloquees`, tracé au journal) ? Le recalcul ne la verrait plus sur la pièce.
+ * Une reprise dont l'avoir est émis à la coupure ou après n'a jamais compté dans le mois (même borne
+ * que `calcul.ts`) : son détachement est sans effet. Pièce d'avoir inconnue : elle reste retenue.
  */
 async function repriseDetacheeDepuis(apporteurId: string, coupure: Date): Promise<boolean> {
   // Une reprise détachée garde son numéro d'avoir : la recherche au journal suit l'index de la cible.
   const reprises = await prisma.commissionApporteur.findMany({
     where: { apporteurId, avoirNumero: { not: null } },
-    select: { id: true },
+    select: { id: true, avoirNumero: true },
   });
   if (reprises.length === 0) return false;
+  const posterieurs = await prisma.pieceAutofactureApporteur.findMany({
+    where: {
+      apporteurId,
+      numero: { in: reprises.flatMap((r) => (r.avoirNumero ? [r.avoirNumero] : [])) },
+      emiseAt: { gte: coupure },
+    },
+    select: { numero: true },
+  });
+  const horsMois = new Set(posterieurs.map((p) => p.numero));
+  const comptees = reprises.filter((r) => !r.avoirNumero || !horsMois.has(r.avoirNumero));
+  if (comptees.length === 0) return false;
   const trace = await prisma.activityLog.findFirst({
     where: {
       targetType: "commission_apporteur",
-      targetId: { in: reprises.map((r) => r.id) },
+      targetId: { in: comptees.map((r) => r.id) },
       action: "commission_apporteur.reprise_liberee",
       createdAt: { gte: coupure },
     },

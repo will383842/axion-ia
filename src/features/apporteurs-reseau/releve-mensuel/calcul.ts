@@ -450,7 +450,8 @@ function minEcheance(courante: string, c: CommissionLue): string {
 
 /**
  * Reste à virer TTC d'une pièce dont un avoir n'a pas le régime de TVA de la facture : même formule
- * que le virement (`aVirerPartielCents`). `null` si tous les régimes sont égaux : le HT suffit.
+ * que le virement (`aVirerPartielCents`). `null` si tous les régimes sont égaux, ou si celui de la
+ * facture est inconnu (pièce absente) : le HT suffit.
  */
 function resteTtcSiRegimesMeles(
   ctx: Contexte,
@@ -459,7 +460,8 @@ function resteTtcSiRegimesMeles(
   reprises: readonly CommissionLue[],
   suspenduesCents: readonly number[],
 ): number | null {
-  const facture = ctx.pieces.get(numero)?.regimeTva ?? null;
+  const facture = ctx.pieces.get(numero)?.regimeTva;
+  if (facture === undefined) return null;
   const avoir = (n: string) => ctx.pieces.get(n)?.regimeTva ?? facture;
   if (reprises.every((r) => avoir(r.avoirNumero!) === facture)) return null;
   return aVirerPartielCents(

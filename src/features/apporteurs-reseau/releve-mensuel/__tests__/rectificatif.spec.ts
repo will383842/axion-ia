@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   pdf: vi.fn(),
   reprises: vi.fn(),
   trace: vi.fn(),
+  avoirs: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -23,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: m.updateMany,
     },
     commissionApporteur: { findMany: m.reprises },
+    pieceAutofactureApporteur: { findMany: m.avoirs },
     activityLog: { findFirst: m.trace },
     apporteurReseau: {
       findUnique: async () => ({ prenom: "Alex", nom: "Fictif", denomination: null }),
@@ -98,6 +100,7 @@ beforeEach(() => {
   m.entree.mockResolvedValue(entree([commissionNouvelle()]));
   m.reprises.mockResolvedValue([]);
   m.trace.mockResolvedValue(null);
+  m.avoirs.mockResolvedValue([]);
   m.create.mockResolvedValue({ id: "id-1" });
   m.updateMany.mockResolvedValue({ count: 1 });
   m.pdf.mockImplementation(async (_c: unknown, cle: string) => ({
@@ -234,6 +237,43 @@ describe("mois que l'historique ne permet plus de recalculer : refus avant toute
       targetId: { in: ["rep-1"] },
       action: "commission_apporteur.reprise_liberee",
       createdAt: { gte: new Date(contenuOriginal.coupureAt) },
+    });
+  });
+
+  describe("reprise détachée : la date d'émission de l'avoir décide", () => {
+    const coupure = new Date(contenuOriginal.coupureAt);
+    type Filtre = { apporteurId: string; numero: { in: string[] }; emiseAt: { gte: Date } };
+    const piecesEnBase = (pieces: Array<{ numero: string; emiseAt: Date }>) =>
+      m.avoirs.mockImplementation(async ({ where }: { where: Filtre }) =>
+        pieces.filter(
+          (p) =>
+            where.apporteurId === "a1" &&
+            where.numero.in.includes(p.numero) &&
+            p.emiseAt >= where.emiseAt.gte,
+        ),
+      );
+    beforeEach(() => {
+      m.reprises.mockResolvedValue([{ id: "rep-1", avoirNumero: "AV-1" }]);
+      m.trace.mockResolvedValue({ id: "t1" });
+    });
+
+    it.each([
+      ["après la coupure", 3_600_000],
+      ["exactement à la coupure", 0],
+    ])("avoir émis %s : rectificatif accepté", async (_, ecart) => {
+      piecesEnBase([{ numero: "AV-1", emiseAt: new Date(coupure.getTime() + ecart) }]);
+      const r = await etablirRectificatif("id-0", MAINTENANT);
+      expect(r).toMatchObject({ ok: true });
+    });
+
+    it.each([
+      ["émis avant la coupure", [{ numero: "AV-1", emiseAt: new Date(coupure.getTime() - 1) }]],
+      ["dont la pièce est introuvable", []],
+    ])("avoir %s : toujours refusé", async (_, pieces) => {
+      piecesEnBase(pieces);
+      const r = await etablirRectificatif("id-0", MAINTENANT);
+      expect(r).toEqual({ ok: false, message: MESSAGE_REPRISE_DETACHEE });
+      sansEcriture();
     });
   });
 
