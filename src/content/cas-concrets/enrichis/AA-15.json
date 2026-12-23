@@ -1,0 +1,110 @@
+{
+  "id": "AA-15",
+  "requete_principale": "encours client avant commande",
+  "titre_question": "Voir l'encours client avant commande avec l'IA ?",
+  "meta_description": "Voir l'encours client avant commande avec l'IA : montant dû, retards et promesses réunis sur une page. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour vérifier l'encours client avant commande, l'IA peut additionner les factures non réglées, signaler les retards et afficher les paiements promis. Axion-IA.com met en place ce contrôle avec les PME ; l'équipe note les promesses et le dirigeant décide d'accepter ou non la commande.",
+  "definition": "L'encours client est le total des factures qu'un client ne vous a pas encore réglées à une date donnée, qu'elles soient déjà en retard ou pas encore échues.",
+  "intertitres": {
+    "gain": "Savoir avant de dire oui",
+    "demonstration": "Trois clients commandent, deux sont signalés",
+    "situation": "Quand la réponse se cherche au téléphone",
+    "moyen": "Comment la page du matin se construit",
+    "conditions": "Ce qui fausse le montant affiché",
+    "validation": "Qui accepte la nouvelle commande ?",
+    "questions": "Vos questions sur l'encours client"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche les factures ouvertes des paiements reçus, additionne ce que chaque client doit et signale les retards à la commande.",
+  "demonstration": {
+    "entree": [
+      "8 avril : trois clients veulent commander. Montants TTC.",
+      "Bati Ouest : 1 200 € échus le 10 mars, 800 € le 25 mars.",
+      "Atelier Roux : 950 € à échéance du 30 avril.",
+      "Menuiserie Sol : 2 000 € échus le 31 mars, 500 € reçus, solde promis le 12 avril.",
+      "Appels : Léa pour Bati Ouest, Marc pour Menuiserie Sol."
+    ],
+    "traitement": [
+      "Encours = factures ouvertes − paiements reçus.",
+      "Retard = reste dû dont l'échéance est passée.",
+      "Une commande d'un client en retard est signalée, jamais bloquée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : encours de trois clients au 8 avril",
+      "colonnes": ["Client", "Encours TTC", "Dont en retard", "Promesse", "Qui appelle"],
+      "lignes": [
+        ["Bati Ouest", "2 000 €", "2 000 €", "Aucune", "Léa"],
+        ["Atelier Roux", "950 €", "0 €", "—", "Personne"],
+        ["Menuiserie Sol", "1 500 €", "1 500 €", "12 avril", "Marc"]
+      ]
+    },
+    "lecture": "Bati Ouest et Menuiserie Sol sont en retard : leurs commandes sont signalées. Seule Menuiserie Sol a promis une date. Vous décidez d'accepter, d'attendre ou de demander d'abord un règlement."
+  },
+  "prerequis": [
+    "Les factures clients saisies dès leur envoi, avec leur échéance.",
+    "Les paiements reçus, notés ou importés depuis la banque chaque jour.",
+    "Des exports possibles depuis votre logiciel de facturation ou vos fichiers.",
+    "Une personne désignée pour noter chaque promesse de paiement."
+  ],
+  "limites": [
+    "Un paiement arrivé mais pas encore saisi gonfle l'encours et peut vexer un bon payeur.",
+    "Une promesse faite au comptoir et jamais notée n'apparaît pas sur la page du matin.",
+    "La page montre les sommes dues, mais ne juge pas la solidité financière d'un client."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'encours client est-il visible par les commerciaux ?",
+      "reponse": "Oui, l'encours client peut être montré aux commerciaux si vous le décidez. Chacun peut ne voir que ses propres clients, avec le montant dû et la dernière promesse notée. Les droits d'accès sont fixés avec vous avant la mise en route, puis revus quand une personne change de poste."
+    },
+    {
+      "question": "La commande d'un client en retard est-elle bloquée ?",
+      "reponse": "Non, la commande d'un client en retard est signalée, elle n'est pas bloquée. La personne qui la saisit voit le montant dû, l'ancienneté du retard et la promesse éventuelle. Vous fixez ensuite la règle de la maison : accord du dirigeant, acompte demandé ou livraison comme d'habitude."
+    },
+    {
+      "question": "Peut-on réunir des exports de logiciels différents ?",
+      "reponse": "Oui, des exports de logiciels différents peuvent être réunis si chacun permet d'extraire le client, le montant, l'échéance et les paiements. Cela se vérifie sur vos vrais fichiers avant de commencer. Un même client écrit de deux façons doit être rapproché une fois, avec votre accord."
+    },
+    {
+      "question": "Que faire quand un client promet de payer plus tard ?",
+      "reponse": "Notez la promesse de paiement avec sa date, son montant et le nom de la personne qui l'a reçue. Elle apparaît alors à côté de l'encours. Si la date passe sans règlement, la ligne remonte dans la liste et vous choisissez de rappeler le client ou de mettre sa prochaine commande en attente."
+    },
+    {
+      "question": "Comment traiter un avoir ou un paiement partiel ?",
+      "reponse": "Un avoir ou un paiement partiel doit être rattaché à la facture concernée pour que le reste dû soit juste. Quand le rattachement n'est pas évident, la ligne est signalée au lieu d'être calculée au hasard. La personne qui tient la facturation tranche, et l'encours est recalculé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur la consultation de l'encours avant une commande.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Encours fictif de trois clients ; la ligne Bati Ouest, 2 000 € dus, est mise en couleur.",
+    "legende": "Données fictives : un retard sans promesse ressort en couleur.",
+    "lignes": [
+      ["Bati Ouest", "2 000 €"],
+      ["Atelier Roux", "950 €"],
+      ["Menuiserie Sol", "1 500 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Ce que chaque client doit, sous les yeux au moment de la commande",
+    "resume_court": "À chaque nouvelle commande, l'équipe voit ce que le client doit déjà, ses retards et ses promesses de paiement.",
+    "ce_que_ca_change": "Vous acceptez une commande en sachant ce que le client doit déjà. La personne qui tient la facturation n'a plus à recomposer la réponse dans deux fichiers pendant que le client attend au téléphone.",
+    "situation_depart": "Le client est au téléphone et veut repasser commande. « Il nous doit combien ? » La responsable cherche dans deux fichiers, on accepte sans certitude, et l'on découvre le soir que ce client a quatre factures en retard.",
+    "moyen": "Chaque matin, les factures ouvertes et les règlements sont rapprochés client par client. Les promesses notées par l'équipe s'ajoutent, les gros montants passent en haut et un retard s'affiche à la commande.",
+    "etapes": [
+      "Vous choisissez les données et les personnes autorisées",
+      "Factures et paiements sont réunis avec vous",
+      "L'équipe saisit chaque promesse de paiement",
+      "Vous décidez du sort de chaque commande signalée"
+    ],
+    "validation_humaine": "L'équipe saisit les promesses, et vous décidez si la commande est acceptée.",
+    "formation_associee": "Votre équipe apprend à noter une promesse et à suivre sa date."
+  }
+}

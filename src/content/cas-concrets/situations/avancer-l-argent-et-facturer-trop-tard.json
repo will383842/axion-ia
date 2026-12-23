@@ -1,0 +1,266 @@
+{
+  "slug": "avancer-l-argent-et-facturer-trop-tard",
+  "requete_principale": "avancer l'argent pour ses clients",
+  "titre_question": "Avancer l'argent pour ses clients : que faire ?",
+  "meta_description": "Avancer l'argent pour ses clients : demandez l'acompte avant d'acheter, facturez les longues missions par étapes et envoyez la facture finale dès la fin.",
+  "reponse_directe": "Pour moins avancer l'argent pour ses clients, un dirigeant peut agir à trois moments : l'acompte avant les achats, les factures d'étape pendant le travail, la facture finale dès la fin. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "definition": "Avancer l'argent pour ses clients, c'est payer les fournitures, les salaires ou les sous-traitants d'un travail avant d'avoir reçu le règlement de la personne qui l'a commandé.",
+  "intro": "L'équipe a terminé, les fournitures sont payées, les salaires aussi. Pourtant, rien n'est arrivé sur le compte. Vous avez avancé l'argent, et vous attendez.\n\nL'avance se creuse à trois moments. Au départ, quand aucun acompte n'est demandé. En cours de route, quand rien n'est facturé avant la fin. Après la fin, quand la facture ou le règlement tarde.\n\nOn ne les traite pas de la même façon. Commencez par savoir, ligne par ligne, à quel moment vous en êtes.",
+  "signaux": [
+    "Vous finissez un chantier et la facture attend le prochain moment calme au bureau.",
+    "Vous payez les matériaux avant d'avoir demandé le moindre acompte au client.",
+    "Vous attendez la fin d'une mission de plusieurs mois pour envoyer la première facture.",
+    "Vous ne savez pas dire quelles factures partiront cette semaine.",
+    "Vous payez vos sous-traitants avant que le client ait réglé quoi que ce soit."
+  ],
+  "parties": [
+    {
+      "intertitre": "Demander l'argent avant de l'avancer",
+      "texte": "Regardez vos prochaines commandes. Pour chacune, notez ce que vous paierez avant le premier règlement du client : fournitures, sous-traitants, heures de l'équipe.\n\nSi votre devis prévoit un acompte, demandez-le au moment convenu ; sinon, posez la question pour les prochains, avec votre expert-comptable. Pour un contrat signé chez un particulier, vérifiez d'abord avec votre avocat quand vous pouvez l'encaisser.",
+      "cas": [
+        {
+          "id": "CV-11",
+          "slug": "encaissez-l-acompte-des-la-signature",
+          "phrase": "À la signature, la commande est ouverte et la facture d'acompte préparée ; vous la vérifiez et l'envoyez avant d'acheter les matériaux."
+        },
+        {
+          "id": "MC-14",
+          "slug": "inscriptions-paiements-places-libres-club",
+          "phrase": "Dans un club, vous réunissez inscriptions et paiements dès le début de saison, et les places libérées peuvent être proposées à d'autres personnes."
+        },
+        {
+          "id": "SP-32",
+          "slug": "dossiers-de-voyage-suivis-jusqu-au-retour",
+          "phrase": "En agence de voyages, chaque dossier rappelle les paiements attendus et les confirmations manquantes, pour encaisser avant de régler les prestataires."
+        }
+      ]
+    },
+    {
+      "intertitre": "Envoyer la facture quand le travail s'arrête",
+      "texte": "Une facture non envoyée ne sera pas réglée. Décidez qui signale la fin d'un travail, par quel moyen, et qui relit la facture.\n\nUn message court depuis le chantier suffit pour commencer : nom du client, travail terminé, suppléments, pièces posées. La personne au bureau complète avec le devis.",
+      "cas": [
+        {
+          "id": "AA-09",
+          "slug": "facturez-des-que-le-travail-est-fini",
+          "phrase": "Dès qu'une prestation est marquée terminée, vous recevez une facture tirée du devis signé, prête à relire et à envoyer."
+        },
+        {
+          "id": "ME-05",
+          "slug": "bon-d-intervention-signe-sur-place",
+          "phrase": "Le client signe le bon à l'écran une fois l'intervention finie, et le bureau prépare la facture sans attendre un papier en fin de semaine."
+        },
+        {
+          "id": "ME-47",
+          "slug": "cloture-de-projet-et-facture-finale",
+          "phrase": "En agence ou bureau d'études, un bilan compare le prévu et le réalisé avant la facture finale, heures supplémentaires comprises."
+        },
+        {
+          "id": "NV-58",
+          "slug": "encaissez-toutes-vos-dates-tournee-frais-compris",
+          "phrase": "Pour une compagnie en tournée, la facture de solde et les frais prévus au contrat sont prêts au lendemain de la représentation."
+        }
+      ]
+    },
+    {
+      "intertitre": "Découper les longues missions en étapes facturées",
+      "texte": "Sur un travail de plusieurs mois, attendre la fin oblige à tout avancer. Relisez le contrat et repérez les étapes qui peuvent être facturées.\n\nNotez l'avancement à date fixe. Faites accepter les suppléments par écrit avant de les oublier.",
+      "cas": [
+        {
+          "id": "ME-01",
+          "slug": "factures-d-avancement-au-fil-du-chantier",
+          "phrase": "Sur vos chantiers, l'avancement de chaque lot et les avenants acceptés préparent la facture intermédiaire, que vous relisez avant envoi."
+        },
+        {
+          "id": "NV-41",
+          "slug": "desserrez-votre-decouvert-suivant-argent-chaque-chantier",
+          "phrase": "Vos conducteurs relèvent l'avancement à date fixe, et vous lisez chantier par chantier l'argent déjà sorti et l'argent rentré."
+        },
+        {
+          "id": "MC-18",
+          "slug": "permis-suivis-honoraires-factures-a-temps",
+          "phrase": "En architecture, les pièces réclamées pour un permis sont repérées, afin que vos honoraires puissent être facturés à la date prévue."
+        }
+      ]
+    },
+    {
+      "intertitre": "Fixer un calendrier pour ce qui revient",
+      "texte": "Forfaits mensuels, maintenance, espaces vendus, dépôts en boutique, matériel partagé : ces sommes reviennent souvent et s'oublient facilement.\n\nDonnez à chacune une date de facturation. Gardez à côté la preuve utile : contrat, bon de dépôt, relevé d'heures ou justificatif.",
+      "cas": [
+        {
+          "id": "AA-10",
+          "slug": "factures-recurrentes-a-la-bonne-date",
+          "phrase": "Chaque contrat régulier propose sa facture à la date convenue, avec un récapitulatif où vous pouvez la modifier ou la suspendre."
+        },
+        {
+          "id": "SP-67",
+          "slug": "espaces-publicitaires-suivis-jusqu-a-la-facture",
+          "phrase": "Dans un média, chaque ordre de publicité reste relié à sa diffusion, sa facture et son justificatif, jusqu'à l'envoi."
+        },
+        {
+          "id": "NV-44",
+          "slug": "encaissez-plus-vite-ventes-depot-chez-boutiques",
+          "phrase": "Pour vos dépôts en boutique, un message mensuel demande les ventes, et la réponse prépare la facture que vous validez."
+        },
+        {
+          "id": "NV-70",
+          "slug": "encaissez-plus-tot-grace-aux-heures-reelles",
+          "phrase": "En coopérative de matériel, la photo du compteur rattache les heures à chaque adhérent, et le trésorier valide un relevé par trimestre."
+        }
+      ]
+    },
+    {
+      "intertitre": "Suivre chaque facture jusqu'au règlement",
+      "texte": "La facture envoyée reste à suivre. Notez sa date d'envoi, son échéance, son montant et la dernière nouvelle reçue.\n\nÀ l'échéance, vérifiez qu'aucun litige n'est ouvert, puis écrivez ou appelez. Pour un désaccord sérieux, voyez votre expert-comptable ou votre avocat avant d'agir.",
+      "cas": [
+        {
+          "id": "MC-16",
+          "slug": "acomptes-et-soldes-d-evenement-suivis",
+          "phrase": "Pour vos événements, vous voyez quels acomptes et soldes réclamer ; en cas d'annulation, vous relisez le contrat et décidez de la suite."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Calculer l'argent avancé sur quatre travaux",
+    "entree": "Une métallerie fictive note, pour quatre travaux, l'argent déjà payé moins l'argent reçu du client. Escalier : 4 200 € moins 1 000 €. Verrière : 3 600 € moins 1 200 €. Garde-corps : 1 900 € moins 500 €. Portail : 800 €, rien reçu.",
+    "tableau": {
+      "titre": "Exemple fictif : l'argent avancé sur quatre travaux de métallerie",
+      "colonnes": ["Travail", "Argent avancé", "Moment", "Action de lundi"],
+      "lignes": [
+        ["Escalier", "3 200 €", "Après la fin, pas facturé", "Facturer"],
+        ["Verrière", "2 400 €", "En cours, étape finie", "Facturer l'étape"],
+        ["Garde-corps", "1 400 €", "Après la fin, facture échue", "Relancer"],
+        ["Portail", "800 €", "Au départ, sans acompte", "Demander l'acompte"]
+      ]
+    },
+    "lecture": "La métallerie avance 7 800 € au total, dont 3 200 € pour l'escalier. Chaque moment appelle une action : l'acompte au départ, la facture d'étape en cours de route, la facture ou la relance après la fin."
+  },
+  "premier_pas": "Lundi, ouvrez votre agenda et vos messages des dernières semaines. Écrivez chaque travail en cours ou terminé sur une ligne : client, sommes déjà payées, acompte reçu, montant prévu au devis.\n\nAjoutez une colonne : facture envoyée ou non. Préparez d'abord les factures manquantes, en commençant par les plus gros montants.\n\nPour les factures déjà parties, notez l'échéance. Appelez les clients dont la date est passée.\n\nEnfin, choisissez la personne qui signalera désormais la fin de chaque travail, et le jour où vous relirez cette liste.",
+  "limites": [
+    "L'IA ne fait pas payer un client : elle prépare la facture ou le message, et le règlement dépend toujours de lui.",
+    "L'IA ne devine pas un travail terminé que personne ne signale, ni un supplément jamais noté.",
+    "L'IA ne tranche pas un litige et ne dit pas vos droits : voyez votre expert-comptable ou votre avocat.",
+    "Une personne relit et valide chaque facture, chaque relance et chaque calcul avant qu'il parte chez un client."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Faut-il d'abord facturer ou d'abord relancer ?",
+      "reponse": "Facturez d'abord les travaux terminés, puis relancez les factures échues, car un client ne règle pas une facture qu'il n'a pas reçue. Commencez par le plus gros montant de chaque liste. Si une facture échue pèse sur vos prochaines dépenses, appelez ce client le jour même, sauf si un désaccord est en cours."
+    },
+    {
+      "question": "Comment éviter d'avancer les achats d'un gros chantier ?",
+      "reponse": "Avancer moins d'argent sur les achats se prépare dès le devis, avec un acompte et des étapes de facturation convenus avec le client. Demandez l'acompte avant de commander les fournitures. Si votre devis ne prévoit rien, parlez-en à votre expert-comptable avant de proposer de nouvelles conditions à vos prochains clients."
+    },
+    {
+      "question": "Quand découper une longue mission en plusieurs factures ?",
+      "reponse": "Une longue mission se découpe en plusieurs factures avant la signature, quand vous préparez le devis. Choisissez des étapes que le client peut constater, comme une livraison ou un lot terminé. Notez l'avancement à date fixe, puis préparez la facture de l'étape. Pour un contrat déjà signé, parlez-en à votre expert-comptable."
+    },
+    {
+      "question": "Faut-il attendre la fin du mois pour facturer ?",
+      "reponse": "Mieux vaut facturer un travail dès qu'il est terminé et que les quantités sont vérifiées, plutôt que d'attendre la fin du mois. Si votre contrat prévoit un autre rythme, suivez-le. Regrouper les factures peut sembler pratique, mais les travaux du début du mois attendent alors plusieurs semaines avant même de partir."
+    },
+    {
+      "question": "Que faire si le client tarde à dire que le travail est fini ?",
+      "reponse": "Proposez au client un rendez-vous court pour regarder le travail ensemble. Notez ce qui est terminé, ce qui reste à reprendre et la date prévue pour chaque point. Envoyez-lui cette liste le jour même. Si un désaccord apparaît, suspendez les relances automatiques et voyez la suite avec votre avocat."
+    },
+    {
+      "question": "Comment savoir combien d'argent vous avancez à un client ?",
+      "reponse": "L'argent avancé à un client se calcule en ajoutant les achats, les sous-traitants et les heures déjà payés, puis en retirant les sommes reçues. Faites ce calcul pour vos travaux les plus lourds, à date fixe. Vous voyez alors où demander un acompte ou envoyer une facture en premier."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de l'argent avancé sur quatre travaux ; l'escalier, 3 200 €, est l'avance la plus élevée.",
+    "legende": "Exemple type : l'argent avancé, travail par travail.",
+    "lignes": [
+      ["Escalier", "3 200 €"],
+      ["Verrière", "2 400 €"],
+      ["Garde-corps", "1 400 €"],
+      ["Portail", "800 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-11",
+      "slug": "encaissez-l-acompte-des-la-signature"
+    },
+    {
+      "code": "NV-13",
+      "slug": "faites-financer-chantiers-par-echeancier-dans-chaque"
+    },
+    {
+      "code": "ME-01",
+      "slug": "factures-d-avancement-au-fil-du-chantier"
+    },
+    {
+      "code": "AA-09",
+      "slug": "facturez-des-que-le-travail-est-fini"
+    },
+    {
+      "code": "ME-05",
+      "slug": "bon-d-intervention-signe-sur-place"
+    },
+    {
+      "code": "AA-10",
+      "slug": "factures-recurrentes-a-la-bonne-date"
+    },
+    {
+      "code": "ME-47",
+      "slug": "cloture-de-projet-et-facture-finale"
+    },
+    {
+      "code": "MC-16",
+      "slug": "acomptes-et-soldes-d-evenement-suivis"
+    },
+    {
+      "code": "MC-18",
+      "slug": "permis-suivis-honoraires-factures-a-temps"
+    },
+    {
+      "code": "SP-67",
+      "slug": "espaces-publicitaires-suivis-jusqu-a-la-facture"
+    },
+    {
+      "code": "NV-41",
+      "slug": "desserrez-votre-decouvert-suivant-argent-chaque-chantier"
+    },
+    {
+      "code": "SP-32",
+      "slug": "dossiers-de-voyage-suivis-jusqu-au-retour"
+    },
+    {
+      "code": "MC-14",
+      "slug": "inscriptions-paiements-places-libres-club"
+    },
+    {
+      "code": "NV-58",
+      "slug": "encaissez-toutes-vos-dates-tournee-frais-compris"
+    },
+    {
+      "code": "NV-44",
+      "slug": "encaissez-plus-vite-ventes-depot-chez-boutiques"
+    },
+    {
+      "code": "NV-70",
+      "slug": "encaissez-plus-tot-grace-aux-heures-reelles"
+    },
+    {
+      "code": "NV-25",
+      "slug": "recuperez-vos-retenues-garantie-leur-date-liberation"
+    },
+    {
+      "code": "NV-15",
+      "slug": "remplissez-hiver-avec-contrats-mensualises-travaux-vendus"
+    },
+    {
+      "code": "SP-26",
+      "slug": "banquets-et-groupes-suivis-jusqu-au-paiement"
+    },
+    {
+      "code": "MC-26",
+      "slug": "cautions-suivies-retenues-justifiees"
+    }
+  ]
+}

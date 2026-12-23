@@ -15,6 +15,7 @@ import {
   enregistrerModeleAction,
   reinitialiserModeleAction,
 } from "@/features/apporteurs-reseau/actions-modeles-emails";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 export interface ModeleAffiche {
   gabarit: string;
@@ -38,7 +39,7 @@ function Modele({ m }: { m: ModeleAffiche }) {
 
   const voir = () =>
     demarrer(async () => {
-      const r = await apercuModeleAction({ gabarit: m.gabarit, objet, texte });
+      const r = await appelSur(() => apercuModeleAction({ gabarit: m.gabarit, objet, texte }));
       if (r.ok) {
         setApercu({ sujet: r.sujet, apercu: r.apercu });
         setRetour(null);
@@ -46,13 +47,13 @@ function Modele({ m }: { m: ModeleAffiche }) {
     });
   const sauver = () =>
     demarrer(async () => {
-      const r = await enregistrerModeleAction({ gabarit: m.gabarit, objet, texte });
+      const r = await appelSur(() => enregistrerModeleAction({ gabarit: m.gabarit, objet, texte }));
       setRetour(r);
       if (r.ok) setEnregistre(true);
     });
   const revenir = () =>
     demarrer(async () => {
-      const r = await reinitialiserModeleAction({ gabarit: m.gabarit });
+      const r = await appelSur(() => reinitialiserModeleAction({ gabarit: m.gabarit }));
       setRetour(r);
       if (r.ok) {
         setEnregistre(false);

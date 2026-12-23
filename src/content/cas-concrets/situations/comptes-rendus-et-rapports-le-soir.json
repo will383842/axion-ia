@@ -1,0 +1,162 @@
+{
+  "slug": "comptes-rendus-et-rapports-le-soir",
+  "requete_principale": "compte rendu d'intervention",
+  "titre_question": "Compte rendu d'intervention : comment finir avant le soir ?",
+  "meta_description": "Compte rendu d'intervention : notez sur place avec une trame courte, laissez l'IA préparer le texte, puis relisez avant l'envoi au client.",
+  "reponse_directe": "Pour ne plus rédiger un compte rendu d'intervention le soir, commencez par dicter sur place quelques points toujours identiques, avant de quitter le client. Axion-IA.com aide les TPE et les PME à transformer ces notes avec l'IA ; l'auteur relit et signe.",
+  "definition": "Un compte rendu d'intervention est un document court qui dit ce qui a été fait chez un client, ce qui a été constaté et ce qui reste à faire.",
+  "intro": "La journée est finie, le véhicule est garé, et il reste les notes à mettre au propre. Quelques mots sur un carnet, des photos dans le téléphone, une mesure retenue de tête : tout doit devenir un document lisible.\n\nÉcrit tard, le texte perd des détails. Le client attend, le bureau ne sait pas quoi facturer et la question revient au téléphone. La solution commence sur place, avant de repartir, avec peu de mots.\n\nIl ne s'agit pas d'écrire davantage. Il s'agit de noter une seule fois, au bon moment, ce que le client, le bureau et vos collègues auront besoin de retrouver.",
+  "signaux": [
+    "Vous rédigez vos comptes rendus après le dîner, de mémoire.",
+    "Vous cherchez dans votre téléphone quelle photo correspond à quel client.",
+    "Des clients vous relancent pour savoir ce qui a été fait.",
+    "Vous attendez le texte d'un collègue pour préparer la facture.",
+    "Vos comptes rendus changent de forme selon la personne qui les écrit."
+  ],
+  "parties": [
+    {
+      "intertitre": "Saisir les faits avant de repartir",
+      "texte": "La mémoire est la plus fraîche devant le client. Gardez une trame courte : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Dictez-les dans cet ordre, à l'arrêt, avec vos mots.\n\nPrenez une photo utile par point important et dites à voix haute ce qu'elle montre. Ce qui n'a pas été vérifié se dit aussi.\n\nAu début, la trame paraît contraignante. Après quelques interventions, vous saurez quelles rubriques servent vraiment et lesquelles retirer. Une trame courte et suivie vaut mieux qu'un long formulaire laissé vide.",
+      "cas": [
+        {
+          "id": "OC-37",
+          "slug": "rapports-rediges-a-partir-de-notes",
+          "phrase": "Vos notes, photos et mesures sont rassemblées dans un rapport à votre format habituel, que vous relisez, corrigez et signez avant l'envoi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Classer les images par zone et par date",
+      "texte": "Sur un chantier, les photos s'accumulent vite et se ressemblent. Annoncez la pièce ou la zone avant de photographier, puis signalez les réserves et ce qui bloque la suite.\n\nAvant diffusion, retirez les images floues, évitez de montrer des personnes et vérifiez les noms et les mesures. Seul ce texte relu part au client et aux autres métiers.\n\nGardez chaque version envoyée au même endroit, avec le nom du chantier. Quand une question revient plus tard, vous retrouvez ce qui a été constaté ce jour-là, sans fouiller dans les conversations du téléphone.",
+      "cas": [
+        {
+          "id": "ME-02",
+          "slug": "compte-rendu-de-chantier-par-photos",
+          "phrase": "Vos photos et remarques dictées forment un compte rendu de chantier daté, classé par zone, avec réserves, points bloquants et prochaines étapes."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder la mémoire de chaque visite commerciale",
+      "texte": "Après un rendez-vous, une promesse oubliée peut coûter la confiance du client. Dictez à l'arrêt ce qui a été demandé, ce que vous avez annoncé et la prochaine action, avec sa date.\n\nDistinguez bien ce que le client a confirmé de ce qu'il envisage. La personne qui reprend le dossier sait alors où il en est sans vous appeler.\n\nDécidez aussi qui suit les actions créées. Une action sans nom reste souvent en attente. Une courte relecture, à jour fixe, permet de voir les rappels promis qui ne sont pas encore faits.",
+      "cas": [
+        {
+          "id": "CV-20",
+          "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
+          "phrase": "Votre message vocal après visite est mis au propre et rangé dans la fiche du client, avec les actions à mener déjà créées."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer le bilan périodique sans recopier",
+      "texte": "Certains rapports reviennent à date fixe : audience, ventes, campagnes. Choisissez pour chaque client les quelques chiffres qui comptent et la source de chacun, puis gardez la même trame d'une fois sur l'autre.\n\nVérifiez ce qui surprend avant de commenter. Un mauvais résultat se dit clairement, avec la suite que vous proposez.\n\nSignalez aussi une donnée manquante au lieu de la remplacer par une estimation. Votre client sait alors ce qui est mesuré, ce qui ne l'est pas encore et quand vous y reviendrez.",
+      "cas": [
+        {
+          "id": "SP-51",
+          "slug": "rapports-clients-prepares-avec-leurs-chiffres",
+          "phrase": "Si vous dirigez une agence, les chiffres de chaque client sont réunis avec un commentaire préparé, auquel vous ajoutez votre lecture."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Passer d'une dictée en vrac à des rubriques claires",
+    "entree": "Un technicien d'une entreprise fictive dicte : « Arrivé 9 heures, fuite sous l'évier, joint usé changé, essai sans fuite, meuble gonflé, parti 11 heures, client veut un prix pour le meuble. »",
+    "tableau": {
+      "titre": "Exemple fictif : une dictée de dépannage rangée en rubriques",
+      "colonnes": ["Rubrique", "Texte préparé", "Contrôle avant envoi"],
+      "lignes": [
+        ["Demande", "Fuite sous l'évier", "Nom et adresse du client"],
+        ["Travail fait", "Joint usé remplacé", "Référence de la pièce"],
+        ["Résultat", "Essai sans fuite", "Essai bien effectué"],
+        ["Constat", "Meuble gonflé", "Photo jointe"],
+        ["Durée sur place", "De 9 h à 11 h, soit 2 h", "Heures à facturer"],
+        ["Reste à faire", "Prix demandé pour le meuble", "Qui prépare le devis"]
+      ]
+    },
+    "lecture": "La durée se vérifie : de 9 h à 11 h, il y a 2 h. La dictée ne donne ni nom ni référence : le document les laisse à compléter. La demande de prix devient une action à confier."
+  },
+  "premier_pas": "Lundi, écrivez sur une petite carte huit rubriques : lieu, demande, constat, travail fait, pièces, résultat, reste à faire, heures. Gardez-la dans le véhicule ou dans votre téléphone.\n\nAprès chaque intervention, dictez dans cet ordre avec la dictée déjà présente sur votre téléphone. Relisez les premiers textes avant de repartir et notez ce qui manque souvent. Ajustez ensuite la carte.\n\nVendredi, demandez au bureau quelle information lui a fait défaut pour facturer ou répondre. Ajoutez-la à la carte seulement si elle revient souvent.",
+  "limites": [
+    "L'IA ne sait pas ce qu'elle n'a pas reçu : un essai non dicté ou une mesure absente doit rester vide.",
+    "L'IA peut mal entendre un nom, un chiffre ou une référence : l'auteur relit tout avant de signer.",
+    "L'IA ne juge ni la qualité du travail ni la cause d'une panne : ce constat reste celui de la personne sur place.",
+    "Pour la valeur d'un document en cas de désaccord, adressez-vous à votre avocat ou à votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que mettre dans un compte rendu d'intervention ?",
+      "reponse": "Un compte rendu d'intervention gagne à contenir la date, le lieu, la demande, le constat, le travail fait, les pièces utilisées, le résultat, le reste à faire et les heures. Ajoutez les photos utiles. Pour les mentions propres à votre métier, demandez à votre conseil habituel."
+    },
+    {
+      "question": "Comment obtenir des comptes rendus de toute l'équipe ?",
+      "reponse": "Donnez à toute l'équipe la même trame courte et demandez la dictée avant de quitter le client. Expliquez à quoi sert le texte : facturer, répondre au client, préparer la visite suivante. Relisez ensemble quelques exemples au début, puis retirez les rubriques que personne n'utilise."
+    },
+    {
+      "question": "Peut-on dicter quand le réseau ne passe pas ?",
+      "reponse": "Une note vocale et des photos peuvent souvent être enregistrées sur le téléphone, puis envoyées quand le réseau revient. Testez ce point sur un lieu mal couvert, avec vos appareils, avant de changer vos habitudes. Gardez aussi la carte des rubriques pour écrire quelques mots si nécessaire."
+    },
+    {
+      "question": "Comment éviter que l'IA invente des détails ?",
+      "reponse": "Demandez que le texte reprenne seulement ce qui figure dans vos notes et marque clairement les rubriques vides. Comparez ensuite les noms, les mesures et les heures avec la réalité. La personne qui est intervenue fait cette relecture, car elle seule peut repérer une phrase fausse."
+    },
+    {
+      "question": "Mon client impose son propre modèle, est-ce gênant ?",
+      "reponse": "Le modèle de votre client peut servir de trame si vous le fournissez dès le départ. Repérez les rubriques à remplir et ajoutez-les à votre carte de dictée. Vérifiez la mise en page sur un premier document, puis soumettez-le au client avant d'en préparer d'autres sur cette base."
+    },
+    {
+      "question": "Quand envoyer le compte rendu au client ?",
+      "reponse": "Envoyez le compte rendu dès qu'il est relu par la personne intervenue, pendant que le client se souvient de la visite. Réglez en interne les points douteux avant l'envoi. Transmettez en même temps au bureau les heures et les pièces, pour que la facture se prépare sur les mêmes informations."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois rubriques tirées d'une dictée de dépannage ; la ligne du travail fait est mise en avant.",
+    "legende": "Exemple type : une dictée courte devient des rubriques à relire.",
+    "lignes": [
+      ["Demande", "Fuite sous évier"],
+      ["Travail fait", "Joint remplacé"],
+      ["Durée", "2 h"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "OC-37",
+      "slug": "rapports-rediges-a-partir-de-notes"
+    },
+    {
+      "code": "CV-20",
+      "slug": "compte-rendu-de-rendez-vous-dicte-et-classe"
+    },
+    {
+      "code": "ME-02",
+      "slug": "compte-rendu-de-chantier-par-photos"
+    },
+    {
+      "code": "SP-51",
+      "slug": "rapports-clients-prepares-avec-leurs-chiffres"
+    },
+    {
+      "code": "OC-39",
+      "slug": "suivis-remplis-en-dictant-mains-occupees"
+    },
+    {
+      "code": "OC-07",
+      "slug": "compte-rendu-de-reunion-suivi-d-effet"
+    },
+    {
+      "code": "JC-33",
+      "slug": "diagnostics-et-rapports-depuis-vos-modeles"
+    },
+    {
+      "code": "ME-29",
+      "slug": "registre-des-champs-dicte-et-justificatifs-prets"
+    },
+    {
+      "code": "MC-35",
+      "slug": "comptes-rendus-veterinaires-dictes-actes-factures"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027, pages « niveau » (/audit/cible, /audit/strategique-pme, /audit/strategique-eti) : corps SERVEUR, aucun
+ * Audit IA v2027, pages « niveau » (/audit/cible, /audit/strategique-pme) : corps SERVEUR, aucun
  * JavaScript client. Fichier à part de `Corps.tsx` (hub, repris par une autre équipe) : le héros est propre à chaque
  * niveau (titre de gain, visuel de `visuels-niveau.tsx`, composition mobile à part) et la feuille
  * `public/refonte/pages/audit-niveau.css` s'ajoute à `audit.css` sans la modifier. Le reste du gabarit, les ancres,
@@ -11,7 +11,11 @@ import { Fragment, type CSSProperties } from "react";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { Actions2027, Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import {
+  Actions2027,
+  FeuilleMaillage2027,
+  Maillage2027,
+} from "@/components/pages-2027/maillage/Maillage2027";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
@@ -252,7 +256,10 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
         </div>
       </section>
 
+      {/* Une seule feuille « maillage » pour les deux blocs (elle n'est plus dédoublonnée par React). */}
+      <FeuilleMaillage2027 />
       <Actions2027
+        feuille={false}
         id="t-formats"
         titre={{ avant: "Choisir un ", accent: "format" }}
         actions={n.formats.map((f) => ({
@@ -317,6 +324,7 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
       </section>
 
       <Maillage2027
+        feuille={false}
         termes={termesPourOffre("audit", n.glossaire)}
         secteurs={CLIENT_SECTORS}
         villes={getVillesCitablesMaillage().slice(0, 48)}

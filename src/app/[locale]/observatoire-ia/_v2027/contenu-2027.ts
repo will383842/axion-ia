@@ -8,8 +8,10 @@ import {
   STUDY_SECTOR_COUNT,
 } from "@/content/observatoire/study";
 import { BAROMETER_QUESTIONS } from "@/content/observatoire/questions";
+import { DATE_MAJ_OBSERVATOIRE_2027 } from "@/content/dates-editoriales-pages";
 
-export const MAJ_OBSERVATOIRE_2027 = "2026-12-19";
+/** Date montrée par `<time>` ET rendue au `dateModified` du JSON-LD : une seule source (`dates-editoriales-pages.ts`). */
+export const MAJ_OBSERVATOIRE_2027 = DATE_MAJ_OBSERVATOIRE_2027;
 export const NB_QUESTIONS = BAROMETER_QUESTIONS.length;
 
 export const TITRE_OBSERVATOIRE_2027 = "Observatoire de l’IA en entreprise · Axion-IA.com";

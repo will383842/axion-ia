@@ -24,7 +24,9 @@ import { CorpsEtatJeton2027 } from "../CorpsDonner";
 import { CorpsFacette2027 } from "../CorpsFacette";
 import { CorpsFiche2027 } from "../CorpsFiche";
 import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
+import { REGLES } from "../contenu-2027";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { META_PAGE_A_JETON } from "../meta-2027";
 
@@ -118,6 +120,35 @@ describe("hub", () => {
   });
 });
 
+describe("textes lisibles au téléphone (23/12)", () => {
+  it("les quatre règles gardent leur phrase d'explication à toutes les largeurs", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
+      for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
+  });
+  it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      expect(html).toContain("aucun avis mis en avant pour sa note.");
+      expect(html).not.toMatch(/aucun avis (?:n’est )?mis en avant(?! pour sa note)/i);
+    }
+  });
+  it("texte long et texte court d'une facette sont séparés par une espace", () => {
+    // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
+    expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
+    const facette = renderToStaticMarkup(
+      <CorpsFacette2027
+        etiquette="Avis"
+        titre={{ avant: "Avis à ", accent: "Lyon" }}
+        intro="Phrase longue."
+        nom="Lyon"
+        chemin="/avis/ville/lyon"
+        avis={trois}
+        total={3}
+      />,
+    );
+    expect(facette).toContain('Phrase longue.</span> <span class="avm-tel">');
+  });
+});
+
 describe("facette et fiche", () => {
   it("facette : chronologique, sans note moyenne, un H1", () => {
     const html = renderToStaticMarkup(
@@ -125,7 +156,6 @@ describe("facette et fiche", () => {
         etiquette="Avis par ville"
         titre={{ avant: "Avis clients à ", accent: "Lyon" }}
         intro="x"
-        introTel="y"
         nom="Lyon"
         chemin="/avis/ville/lyon"
         avis={trois}
@@ -135,6 +165,37 @@ describe("facette et fiche", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).not.toContain("AggregateRating");
     expect(html).toContain("CollectionPage");
+    // La liste est plafonnée à 48 avis : le lien n'annonce pas de nombre.
+    expect(html).toMatch(/href="#av-liste">Lire les avis<\/a>/);
+    // Famille « avis et presse » (22/12) : clé et feuilles propres, les trois liens de maillage, un seul bouton plein.
+    expect(html).toContain('data-page="avis-facette"');
+    for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
+      expect(html).toContain(`href="${lien}"`);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
+    expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
+  });
+  it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {
+    const rendu = (genre: "ville" | "departement" | "secteur" | "service") =>
+      renderToStaticMarkup(
+        <CorpsFacette2027
+          genre={genre}
+          repere="38"
+          etiquette="Avis"
+          titre={{ avant: "Avis clients du ", accent: "département 38" }}
+          intro="x"
+          nom="Département 38"
+          chemin="/avis/departement/38"
+          avis={trois}
+          total={3}
+        />,
+      );
+    const scenes = (["ville", "departement", "secteur", "service"] as const).map((g) => {
+      const html = rendu(g);
+      expect(html).toContain(`avq-hero--${g}`);
+      expect(html).not.toContain('class="p27-nuit');
+      return html.slice(html.indexOf('<svg class="avq-svg"'), html.indexOf("</svg>"));
+    });
+    expect(new Set(scenes).size).toBe(4);
   });
   it("fiche : Review en JSON-LD, texte complet, jamais de note moyenne", () => {
     const html = renderToStaticMarkup(
@@ -151,6 +212,25 @@ describe("facette et fiche", () => {
     expect(html).toContain("Commentaire de l’avis numéro 1");
     expect(html).not.toContain("AggregateRating");
     expect(html).toContain("Merci pour votre retour.");
+    expect(html).toContain('data-page="avis-fiche"');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).not.toContain('class="p27-nuit');
+    // La note affichée en grand est celle de CET avis (4), jamais une moyenne.
+    expect(html).toMatch(/class="avf-note-n"><b>4<\/b>/);
+  });
+  it("fiche : la prestation garde « IA » en majuscules dans la phrase d'appui", () => {
+    const html = renderToStaticMarkup(
+      <CorpsFiche2027
+        r={avis(1, { offre: "journee_ia" })}
+        slug="avis-1"
+        ville={null}
+        contexte={null}
+        facettes={[]}
+        similaires={[]}
+      />,
+    );
+    expect(html).toContain(" pour journée IA");
+    expect(html).not.toContain("journée ia");
   });
 });
 
@@ -249,11 +329,32 @@ describe("garde-fous", () => {
       expect(readFileSync(resolve(PAGES, f), "utf8"), f).toContain(`pageNouvelle("${cle}"`);
     }
   });
-  it("la feuille de style existe et ne contient aucun hex", () => {
-    const css = readFileSync(
-      resolve(DOSSIER, "../../../../../public/refonte/pages/avis.css"),
-      "utf8",
+  it("les feuilles de style existent et ne contiennent ni hex ni rgba", () => {
+    for (const f of ["avis", "avis-famille", "avis-facette", "avis-fiche", "avis-jeton"]) {
+      const css = readFileSync(
+        resolve(DOSSIER, `../../../../../public/refonte/pages/${f}.css`),
+        "utf8",
+      );
+      expect(css, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(css, f).not.toMatch(/rgba?\(/);
+    }
+  });
+  it("pages à jeton : aucune image ni feuille venue d'ailleurs, la clé suit le public", () => {
+    const client = renderToStaticMarkup(
+      <CorpsJeton2027 etiquette="Avis clients" titre="t" intro="x">
+        <form />
+      </CorpsJeton2027>,
     );
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    const collaborateur = renderToStaticMarkup(
+      <CorpsJeton2027 genre="collaborateur" etiquette="Avis" titre="t" intro="x">
+        <form />
+      </CorpsJeton2027>,
+    );
+    expect(client).toContain('data-page="avis-donner"');
+    expect(collaborateur).toContain('data-page="avis-collaborateur"');
+    for (const html of [client, collaborateur]) {
+      expect(html).not.toMatch(/<img|<a /);
+      expect(html.match(/<h1/g)).toHaveLength(1);
+    }
   });
 });

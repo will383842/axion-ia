@@ -1,0 +1,251 @@
+{
+  "slug": "ouvrir-et-piloter-plusieurs-adresses",
+  "requete_principale": "piloter plusieurs établissements",
+  "titre_question": "Piloter plusieurs établissements : que faire ?",
+  "meta_description": "Piloter plusieurs établissements : comptez chaque adresse de la même façon, repérez les écarts chaque mois et gardez la main sur vos prix et achats.",
+  "reponse_directe": "Pour piloter plusieurs établissements, commencez par compter ventes, achats et salaires de la même façon dans chaque adresse, puis comparez ces chiffres chaque mois. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; le dirigeant décide des corrections.",
+  "definition": "Piloter plusieurs établissements, c'est suivre chaque adresse avec les mêmes chiffres et les mêmes règles, pour comparer leurs résultats puis décider quoi corriger.",
+  "intro": "La première adresse tournait sous vos yeux. Avec la deuxième, vous n'êtes plus partout. Les habitudes divergent, les chiffres arrivent tard, et vous découvrez les écarts quand ils ont déjà coûté.\n\nOuvrir et piloter demandent deux choses simples : un plan clair avant l'ouverture, puis une mesure commune après. Sans elle, chaque responsable raconte une histoire différente et vous arbitrez à l'intuition.",
+  "signaux": [
+    "Vous apprenez qu'une adresse perd de l'argent seulement quand le comptable présente les comptes.",
+    "Vous entendez deux explications opposées sur le même écart, sans pouvoir les vérifier.",
+    "Vous découvrez qu'un client obtient un autre prix en changeant d'agence.",
+    "Vous passez vos soirées à recopier les chiffres de chaque site dans un seul fichier.",
+    "Vous commandez pour un site une fourniture qui dort dans la réserve de l'autre."
+  ],
+  "parties": [
+    {
+      "intertitre": "Cadrer l'ouverture de la nouvelle adresse",
+      "texte": "Avant de signer des commandes, écrivez les étapes, leur responsable et leur date. Mettez le budget en face, poste par poste. Notez ce qui dépend d'un fournisseur ou d'une autorisation.\n\nRelisez ce plan chaque semaine. Une étape en retard se voit tôt, et vous choisissez quoi déplacer.",
+      "cas": [
+        {
+          "id": "MV-05",
+          "slug": "deuxieme-adresse-ouverte-a-la-date-prevue",
+          "phrase": "Vous suivez sur un seul plan les tâches, les fournisseurs et les dépenses de l'ouverture, avec une liste de contrôle prête pour la veille."
+        }
+      ]
+    },
+    {
+      "intertitre": "Compter chaque adresse de la même façon",
+      "texte": "Deux chiffres calculés différemment ne se comparent pas. Fixez avec votre comptable une liste courte : ventes, achats, salaires, loyer et pertes. Décidez comment partager les frais communs.\n\nÉcrivez la règle sur une page. Tant qu'elle n'est pas claire, discuter des écarts ne sert à rien.",
+      "cas": [
+        {
+          "id": "PI-43",
+          "slug": "deux-boutiques-comparees-marge-par-marge",
+          "phrase": "Vous voyez chaque mois, boutique par boutique, ventes, achats, salaires et pertes selon une règle de partage que vous avez validée."
+        },
+        {
+          "id": "AA-54",
+          "slug": "comptes-de-plusieurs-societes-reunis",
+          "phrase": "Vos sociétés présentent leurs chiffres de la même façon, et les prêts entre elles sont rapprochés avant que vous décidiez d'investir."
+        },
+        {
+          "id": "SP-06",
+          "slug": "deux-ateliers-compares-avec-la-meme-mesure",
+          "phrase": "Vos deux ateliers comptent rebuts, arrêts et heures de la même manière, et une page montre les écarts en euros chaque lundi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chercher d'où vient l'écart",
+      "texte": "Une marge plus faible a souvent une cause précise : un achat trop cher, des pertes, des horaires mal placés ou un panier plus petit. Ouvrez le détail ligne par ligne.\n\nDemandez au responsable du site sa lecture. Il connaît le quartier, l'équipe et les imprévus du mois.",
+      "cas": [
+        {
+          "id": "G-05",
+          "slug": "deux-adresses-budget-suivi-chaque-mois",
+          "phrase": "Vous comparez chaque mois le réel à un budget simple par adresse, avec le plus gros écart expliqué à temps pour corriger."
+        },
+        {
+          "id": "SP-17",
+          "slug": "boutiques-comparees-produit-par-produit",
+          "phrase": "Vous recevez chaque lundi les écarts entre boutiques, produit par produit, avec une action proposée que vos directeurs de magasin commentent."
+        },
+        {
+          "id": "SP-25",
+          "slug": "marge-par-plat-comparee-entre-restaurants",
+          "phrase": "Vous comparez la marge d'un même plat entre vos restaurants, à partir des achats et des recettes, puis décidez avec les chefs."
+        },
+        {
+          "id": "OR-34",
+          "slug": "marge-de-chaque-point-de-vente-comparee",
+          "phrase": "Chaque responsable compare sa marge à celle de magasins semblables, et sait par quel poste commencer parmi les achats, les pertes ou les horaires."
+        }
+      ]
+    },
+    {
+      "intertitre": "Fixer des règles communes de prix et d'achat",
+      "texte": "Quand chaque site décide seul, deux clients peuvent obtenir des remises différentes et les achats se dispersent. Écrivez les règles de remise et les exceptions permises. Regroupez ensuite les achats identiques.\n\nLaissez une marge de décision au responsable, et demandez-lui d'expliquer ses exceptions.",
+      "cas": [
+        {
+          "id": "G-06",
+          "slug": "memes-remises-dans-toutes-les-agences",
+          "phrase": "Vos agences appliquent les mêmes règles de remise, et toute exception demande un accord avant que le devis parte chez le client."
+        },
+        {
+          "id": "G-18",
+          "slug": "deux-societes-meme-carton-deux-prix",
+          "phrase": "Vous voyez les produits que vos deux sociétés paient à des prix différents, et préparez la négociation avec vos volumes réunis."
+        },
+        {
+          "id": "MC-03",
+          "slug": "pieces-achetees-en-double-deux-ateliers",
+          "phrase": "En réparation automobile, vos ateliers voient la pièce déjà en rayon chez l'autre avant de commander, puis le chef d'atelier confirme le transfert."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire circuler ce qui marche",
+      "texte": "Une adresse trouve souvent la bonne idée avant les autres. Elle reste chez elle faute de canal. Proposez un moyen simple de la remonter, par écrit ou à la voix.\n\nRépondez à chaque message, testez l'idée, puis décidez si elle vaut pour tous. Un problème signalé par plusieurs sites mérite d'être traité une seule fois.",
+      "cas": [
+        {
+          "id": "OR-33",
+          "slug": "bonne-idee-d-un-magasin-partagee",
+          "phrase": "Vos magasins font remonter leurs idées et leurs problèmes, les messages semblables sont regroupés, et vous décidez chaque mois des suites."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Comparer deux agences qui vendent autant",
+    "entree": "Une entreprise de dépannage fictive a deux agences. Elle relève les mêmes postes sur un mois, avec la même règle de calcul pour les deux.",
+    "tableau": {
+      "titre": "Exemple fictif : un mois de deux agences comparé poste par poste",
+      "colonnes": ["Poste du mois", "Agence A", "Agence B", "B moins A"],
+      "lignes": [
+        ["Ventes", "40 000 €", "40 000 €", "0 €"],
+        ["Achats, pertes comprises", "8 000 €", "11 000 €", "+3 000 €"],
+        ["Salaires", "18 000 €", "19 000 €", "+1 000 €"],
+        ["Loyer et charges", "6 000 €", "5 000 €", "−1 000 €"],
+        ["Reste", "8 000 €", "5 000 €", "−3 000 €"]
+      ]
+    },
+    "lecture": "Les deux agences vendent 40 000 €, mais B garde 3 000 € de moins. Les achats pèsent 3 000 € de plus : c'est la ligne à ouvrir d'abord, pour voir si l'écart vient d'un prix, de pertes ou de pièces en réserve."
+  },
+  "premier_pas": "Lundi, prenez le dernier mois complet. Tracez une colonne par adresse et cinq lignes : ventes, achats, salaires, loyer et pertes. Remplissez avec vos factures, vos relevés et vos fiches de paie.\n\nMarquez les chiffres que vous avez dû estimer. Entourez le plus gros écart. Puis appelez le responsable du site concerné et demandez-lui ce qui s'est passé, avant de tirer une conclusion.",
+  "limites": [
+    "L'IA ne sait pas pourquoi un site va mal : elle montre des écarts, et vos responsables apportent l'explication du terrain.",
+    "L'IA ne décide ni d'ouvrir, ni de fermer, ni de changer un prix : ces choix restent les vôtres.",
+    "L'IA dépend des saisies de chaque site : des pertes non notées ou des factures mal rangées faussent la comparaison."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Quels chiffres suivre pour chaque adresse ?",
+      "reponse": "Suivez d'abord les ventes, les achats, les salaires, le loyer et les pertes de chaque adresse. Cinq lignes bien tenues valent mieux qu'un long tableau rempli à moitié. Ajoutez ensuite une mesure propre à votre métier, comme le panier moyen en magasin ou les heures passées en atelier."
+    },
+    {
+      "question": "Comment comparer deux sites très différents ?",
+      "reponse": "Comparez chaque site d'abord à son propre budget, puis aux autres avec prudence. Une adresse de centre-ville et une adresse de zone commerciale n'ont ni le même loyer ni la même clientèle. Regroupez les sites qui se ressemblent, et notez à part les événements du mois, comme des travaux ou une absence."
+    },
+    {
+      "question": "Faut-il attendre d'avoir de bons chiffres pour ouvrir une deuxième adresse ?",
+      "reponse": "Vérifiez au moins que la première adresse dégage une marge que vous comprenez avant d'en ouvrir une autre. Sachez aussi qui la fera tourner quand vous serez ailleurs. Préparez un budget et un plan pour la nouvelle, puis relisez-les avec votre expert-comptable avant de vous engager."
+    },
+    {
+      "question": "Comment garder les mêmes prix partout sans brider les équipes ?",
+      "reponse": "Écrivez peu de règles, claires, et prévoyez les exceptions dès le départ. Le responsable de site garde une marge de décision dans des limites connues. Au-delà, il demande un accord avant d'envoyer son devis. Relisez chaque mois les exceptions accordées : elles montrent souvent une règle à ajuster."
+    },
+    {
+      "question": "Les responsables de site vont-ils le vivre comme une surveillance ?",
+      "reponse": "Le suivi est mieux accepté quand il porte sur les sites et les postes, pas sur les personnes. Montrez à chaque responsable ses propres chiffres avant toute réunion. Laissez-le les corriger et les expliquer. Décidez avec lui d'une seule action pour le mois suivant, puis regardez ensemble ce qu'elle donne."
+    },
+    {
+      "question": "Que faire si les logiciels diffèrent d'un site à l'autre ?",
+      "reponse": "Commencez par exporter les mêmes informations de chaque logiciel dans un seul tableau. Vous n'avez pas besoin de tout changer pour comparer. Notez qui fait l'export, quel jour, et ce qui manque. Si la recopie devient lourde, voyez alors si relier les outils vaut la peine."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif d'un mois de deux agences : l'agence B vend autant que la A mais garde moins, surtout à cause des achats.",
+    "legende": "Exemple type : à ventes égales, les achats expliquent l'écart.",
+    "lignes": [
+      ["Achats", "+3 000 €"],
+      ["Salaires", "+1 000 €"],
+      ["Loyer et charges", "−1 000 €"],
+      ["Reste", "−3 000 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "MV-05",
+      "slug": "deuxieme-adresse-ouverte-a-la-date-prevue"
+    },
+    {
+      "code": "PI-43",
+      "slug": "deux-boutiques-comparees-marge-par-marge"
+    },
+    {
+      "code": "SP-17",
+      "slug": "boutiques-comparees-produit-par-produit"
+    },
+    {
+      "code": "AA-54",
+      "slug": "comptes-de-plusieurs-societes-reunis"
+    },
+    {
+      "code": "G-05",
+      "slug": "deux-adresses-budget-suivi-chaque-mois"
+    },
+    {
+      "code": "G-06",
+      "slug": "memes-remises-dans-toutes-les-agences"
+    },
+    {
+      "code": "SP-06",
+      "slug": "deux-ateliers-compares-avec-la-meme-mesure"
+    },
+    {
+      "code": "SP-25",
+      "slug": "marge-par-plat-comparee-entre-restaurants"
+    },
+    {
+      "code": "OR-34",
+      "slug": "marge-de-chaque-point-de-vente-comparee"
+    },
+    {
+      "code": "G-18",
+      "slug": "deux-societes-meme-carton-deux-prix"
+    },
+    {
+      "code": "OR-33",
+      "slug": "bonne-idee-d-un-magasin-partagee"
+    },
+    {
+      "code": "MC-03",
+      "slug": "pieces-achetees-en-double-deux-ateliers"
+    },
+    {
+      "code": "NV-38",
+      "slug": "ouvrez-second-site-sans-doubler-equipe-bureau"
+    },
+    {
+      "code": "G-07",
+      "slug": "comparer-deux-magasins-ecarts-de-marge"
+    },
+    {
+      "code": "G-23",
+      "slug": "renforts-entre-sites-avant-interim"
+    },
+    {
+      "code": "SP-29",
+      "slug": "trois-hotels-suivis-chaque-matin"
+    },
+    {
+      "code": "OR-31",
+      "slug": "promotion-lundi-tous-les-magasins-prets"
+    },
+    {
+      "code": "OR-32",
+      "slug": "ecarts-du-reseau-corriges-avant-les-clients"
+    },
+    {
+      "code": "OR-36",
+      "slug": "demandes-reparties-entre-les-agences"
+    },
+    {
+      "code": "MC-13",
+      "slug": "echeances-trois-agences-clients-gardes"
+    }
+  ]
+}

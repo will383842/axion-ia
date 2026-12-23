@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
 import { basculerPointCarte } from "@/server/actions/equipe/collaborateurs";
 
 export function PointCarteSwitch({
@@ -32,7 +33,7 @@ export function PointCarteSwitch({
           const suivant = e.target.checked;
           demarrer(async () => {
             setErreur(null);
-            const r = await basculerPointCarte(id, suivant, version);
+            const r = await appelSurErreur(() => basculerPointCarte(id, suivant, version));
             if (r.ok) {
               setValeur(suivant);
               router.refresh();

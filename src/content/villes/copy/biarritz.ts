@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BIARRITZ_COPY: VilleCopy = {
   pitchFr:
-    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
+    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes.",
   pitchEn:
-    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes, les ETI en complément.",
+    "Biarritz (64), station balnéaire emblématique de la Côte basque, vit du tourisme haut de gamme, de la thalassothérapie, de l'hôtellerie de luxe, de l'événementiel et de la culture surf. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME biarrotes.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tourisme premium, thalasso & surf",
   ecosystemFr:
     "Biarritz concentre une économie de services tournée vers le tourisme premium : hôtellerie de luxe, thalassothérapie, restauration, événementiel et commerces, complétée par l'écosystème surf. Le tissu est dominé par les TPE et PME saisonnières, avec quelques ETI hôtelières.",
@@ -230,7 +230,7 @@ export const BIARRITZ_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Biarritz et dans le BAB ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Biarritz, Anglet, Bayonne et sur toute la Côte basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Biarritz, Anglet, Bayonne et sur toute la Côte basque. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les hôtels et palaces de Biarritz ?",

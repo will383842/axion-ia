@@ -74,7 +74,7 @@ describe("faits du guide : lus dans la source, jamais retapés", () => {
     expect(T.hero.titre).toBe(`Guide IA entreprise · ${GUIDE_IA_PAGES} pages`);
   });
 
-  it("13 outils (4 + 9), 7 parties au sommaire (4 + 3), 4 aperçus, 4 parcours, 6 questions", () => {
+  it("13 outils (4 + 9), 7 parties au sommaire (4 + 3), 4 aperçus, 2 parcours (TPE, PME), 6 questions", () => {
     expect(contenu.OUTILS).toHaveLength(13);
     expect(contenu.OUTILS_VISIBLES).toHaveLength(4);
     expect(contenu.OUTILS_AUTRES).toHaveLength(9);
@@ -82,7 +82,7 @@ describe("faits du guide : lus dans la source, jamais retapés", () => {
     expect(contenu.CHAPITRES_VISIBLES).toHaveLength(4);
     expect(contenu.CHAPITRES_AUTRES).toHaveLength(3);
     expect(contenu.APERCUS).toHaveLength(4);
-    expect(contenu.PROFILS).toHaveLength(4);
+    expect(contenu.PROFILS.map((p) => p.nom)).toEqual(["TPE", "PME"]);
     expect(contenu.FAQ_VISIBLES).toHaveLength(6);
   });
 });
@@ -145,15 +145,14 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual([
-      "https://www.insee.fr/fr/statistiques/9025878",
-      "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    ]);
+    expect(externes).toEqual(["https://www.insee.fr/fr/statistiques/9025878"]);
   });
 
-  it("un seul bouton d'appel, vers /fr/appel avec depuis", () => {
-    const appels = [...rendu().matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=guide-ia"]);
+  it("un seul bouton d'appel, vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {
+    const html = rendu();
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel"]);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=guide-ia"');
   });
 
   it("la FAQ visible est exactement le FAQPage (6 questions, même texte)", () => {

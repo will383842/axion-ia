@@ -1,0 +1,109 @@
+{
+  "id": "SP-36",
+  "requete_principale": "attente au déchargement",
+  "titre_question": "Comment facturer l'attente au déchargement avec l'IA ?",
+  "meta_description": "Suivre et facturer l'attente au déchargement avec l'IA, ainsi que le stockage et la manutention. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer la facturation de l'attente au déchargement, du stockage et des manutentions en comparant vos relevés aux conditions convenues avec chaque client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable commercial valide les lignes.",
+  "definition": "L'attente au déchargement est le temps pendant lequel votre véhicule et votre chauffeur restent immobilisés chez le destinataire au-delà de la durée convenue avec le client.",
+  "intertitres": {
+    "gain": "Le service rendu apparaît, ligne par ligne",
+    "demonstration": "Trois prestations relevées, trois lignes à valider",
+    "situation": "Quand le service rendu devient un cadeau",
+    "moyen": "Du relevé sur le quai à la ligne",
+    "conditions": "Sans heures notées, rien à compter",
+    "validation": "Qui décide de facturer ou d'offrir ?",
+    "questions": "Vos questions sur les prestations annexes"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les relevés des conditions convenues avec chaque client et prépare les lignes, sans envoyer de facture.",
+  "demonstration": {
+    "entree": [
+      "Client Durand : une heure sur place incluse, puis 45 € par heure d'attente.",
+      "Stockage : sept jours inclus, puis 3 € par palette et par jour.",
+      "Manutention spéciale : 80 €. Tous les prix sont hors taxes.",
+      "Chauffeur : arrivée à 8 h, départ à 11 h.",
+      "Entrepôt : 10 palettes gardées 12 jours, une manutention spéciale."
+    ],
+    "traitement": [
+      "Retirer la part incluse de chaque relevé.",
+      "Chiffrer le reste au prix convenu."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prestations annexes à facturer au client Durand",
+      "colonnes": ["Prestation", "Relevé", "Inclus", "À facturer", "Montant HT"],
+      "lignes": [
+        ["Attente", "3 h sur place", "1 h", "2 h", "90 €"],
+        ["Stockage", "10 palettes, 12 jours", "7 jours", "10 palettes, 5 jours", "150 €"],
+        ["Manutention", "1", "Aucune", "1", "80 €"]
+      ]
+    },
+    "lecture": "Les trois lignes représentent 320 € hors taxes. Le responsable commercial vérifie les heures notées, puis valide chaque ligne ou la retire avant qu'elle figure sur la facture de ce client."
+  },
+  "prerequis": [
+    "Les conditions convenues avec chaque client, écrites et faciles à retrouver.",
+    "Une heure d'arrivée et de départ notée à chaque livraison.",
+    "Les entrées et sorties de palettes datées à l'entrepôt.",
+    "Un responsable qui valide les lignes avant la facture."
+  ],
+  "limites": [
+    "Une heure d'arrivée notée de mémoire le soir sera fragile si le client la conteste ensuite.",
+    "Une prestation absente des conditions convenues est listée à part, sans prix, pour en discuter avec le client.",
+    "Des conditions différentes d'un client à l'autre doivent être tenues à jour, sinon les lignes sont fausses."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mon client va-t-il contester l'attente facturée ?",
+      "reponse": "Un client peut contester une ligne d'attente, surtout si elle le surprend. Une heure d'arrivée et de départ notée sur place vous donne un point de départ précis. Annoncez la règle convenue avant la première facture, et joignez le relevé à la ligne quand le client le demande."
+    },
+    {
+      "question": "Peut-on offrir l'attente à un bon client ?",
+      "reponse": "Offrir l'attente à un bon client reste votre choix : le responsable commercial retire simplement la ligne. Le relevé est conservé, et le geste devient visible. Vous pouvez alors le mentionner au client, et vérifier en fin de période si ce cadeau revient trop souvent."
+    },
+    {
+      "question": "Que faire si rien n'est prévu pour le stockage ?",
+      "reponse": "Un stockage non prévu avec le client se note quand même, sans être chiffré automatiquement. La liste vous montre ce que ce service représente en jours et en palettes. Vous pouvez ensuite en parler au client, convenir d'un prix pour la suite ou décider de continuer à l'offrir."
+    },
+    {
+      "question": "Comment les chauffeurs notent-ils leurs heures sans perdre de temps ?",
+      "reponse": "Les chauffeurs peuvent noter deux gestes seulement : arrivé et reparti, depuis le téléphone ou un message court. L'heure s'enregistre au moment du geste. Un motif d'un mot aide ensuite à comprendre l'attente. Testez avec quelques tournées avant de généraliser à toute l'équipe."
+    },
+    {
+      "question": "Mon logiciel de transport peut-il fournir les heures ?",
+      "reponse": "Un logiciel de transport qui enregistre déjà les arrivées et les départs peut fournir ces heures. On vérifie d'abord qu'elles correspondent au terrain, et pas seulement au planning prévu. Si les données manquent ou ne sortent pas de l'outil, un relevé simple les complète."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur l'attente, le stockage ou la manutention laissés hors facture.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois prestations fictives à facturer : attente, stockage et manutention ; le stockage, 150 €, est en couleur.",
+    "legende": "Données fictives : trois lignes à valider pour un client.",
+    "lignes": [
+      ["Attente", "90 €"],
+      ["Stockage", "150 €"],
+      ["Manutention", "80 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Attentes, stockage et manutentions relevés puis proposés à la facture",
+    "resume_court": "Les temps d'attente, les jours de stockage et les manutentions sont relevés et préparés en lignes selon chaque client.",
+    "ce_que_ca_change": "Vous voyez les prestations relevées pour chaque client et choisissez ce que vous facturez ou offrez. Le détail relevé sur place aide aussi le client à comprendre ce qu'il paie.",
+    "situation_depart": "Le chauffeur a attendu trois heures au déchargement, l'entrepôt a gardé des palettes plus que prévu, une manutention spéciale a eu lieu. Personne ne l'a noté au bon endroit, donc rien de tout cela n'apparaît sur la facture du client.",
+    "moyen": "Les heures d'attente, les durées de stockage et les manutentions sont notées à la source, comparées aux conditions de chaque client, puis les lignes à facturer sont préparées.",
+    "etapes": [
+      "Le responsable commercial rassemble les conditions de chaque client",
+      "Axion-IA.com met en place le relevé et les lignes",
+      "Chauffeurs et caristes notent les heures sur place",
+      "Le responsable valide chaque ligne avant la facture"
+    ],
+    "validation_humaine": "Le responsable commercial valide chaque ligne, avec une attention particulière pour les clients importants.",
+    "formation_associee": "Votre équipe apprend à noter une attente et à la facturer."
+  }
+}

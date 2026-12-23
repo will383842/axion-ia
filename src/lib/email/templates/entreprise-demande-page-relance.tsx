@@ -37,7 +37,7 @@ export const COPY_RELANCE_PAGE = {
     texte: (quand: string) =>
       `Vous avez écrit à Axion-IA.com${quand ? ` le ${quand}` : ""}. Nous serions heureux d'en parler avec vous.`,
     suite:
-      "Le plus simple : choisissez un créneau pour un Diagnostic IA, en visio ou par téléphone.",
+      "Le plus simple : choisissez un créneau pour un échange gratuit, en visio ou par téléphone.",
     depuis: "email-relance-page-1",
   },
   j7: {
@@ -50,7 +50,7 @@ export const COPY_RELANCE_PAGE = {
       "Si votre projet est toujours d'actualité, répondez simplement à cet e-mail ou choisissez un créneau :",
     depuis: "email-relance-page-2",
   },
-  cta: "Réserver un appel (45 min, gratuit)",
+  cta: "Réserver un appel (gratuit)",
   question: "Une simple question ? Répondez à cet e-mail.",
   reference: (id: string) => `Référence : ${id}`,
 } as const;

@@ -26,7 +26,7 @@ const PRESENTATION = [
 const REPONSE_COURTE =
   "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une start-up française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
 const ZONE =
-  "Nous intervenons partout en France, outre-mer compris. Les données sont hébergées dans l’Union européenne.";
+  "Nous intervenons partout en France. Les données sont hébergées dans l’Union européenne.";
 
 /** Année (4 chiffres) lue dans une période fournie, pour le repère « Parcours depuis ». */
 function anneeDe(periode: string): number | undefined {

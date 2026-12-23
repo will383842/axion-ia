@@ -405,7 +405,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un petit cabinet ou à une étude ?",
-        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve autant de tâches à alléger qu’une grande structure : courriers, relances, tri des pièces, gestion des échéances.",
+        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve lui aussi des tâches à alléger : courriers, relances, tri des pièces, gestion des échéances.",
       },
       {
         q: "Faut-il changer de logiciel métier ?",
@@ -835,7 +835,7 @@ export const ACTIVITES_2027 = [
 export const HUB_2027 = {
   titreMeta: "L’IA par secteur : ce qu’elle change · Axion-IA.com",
   descriptionMeta:
-    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA prépare dans la journée. Choisissez votre secteur et voyez par où commencer.",
+    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que vous y gagnez, et ce que l’IA prépare pour vous. Choisissez votre secteur et voyez par où commencer.",
 } as const;
 
 /** Date de mise à jour affichée (maquettes) : une date fixe, relue à chaque révision du contenu. */

@@ -22,14 +22,14 @@ import type { VilleCopy } from "./types";
 
 export const MONTREUIL_COPY: VilleCopy = {
   pitchFr:
-    "Montreuil (93) concentre le siège mondial d'Ubisoft, le siège de l'AFD et de BNP Paribas Personal Finance, un site Capgemini majeur et un tissu numérique dense dans le Bas-Montreuil. Axion-IA.com intervient sur site dans cette 4e ville d'Île-de-France, des TPE créatives aux grandes directions numériques et financières.",
+    "Montreuil (93) concentre le siège mondial d'Ubisoft, le siège de l'AFD et de BNP Paribas Personal Finance, un site Capgemini majeur et un tissu numérique dense dans le Bas-Montreuil. Axion-IA.com intervient sur site dans cette 4e ville d'Île-de-France, des TPE créatives aux PME numériques et financières.",
   pitchEn:
-    "Montreuil (93) is home to Ubisoft's global HQ, AFD and BNP Paribas Personal Finance headquarters, a major Capgemini site and a dense digital fabric in the Bas-Montreuil district. Axion-IA.com delivers on site in this 4th largest Île-de-France city, from creative micro-businesses to large digital and financial leadership teams.",
+    "Montreuil (93) is home to Ubisoft's global HQ, AFD and BNP Paribas Personal Finance headquarters, a major Capgemini site and a dense digital fabric in the Bas-Montreuil district. Axion-IA.com delivers on site in this 4th largest Île-de-France city, from creative micro-businesses to digital and financial SMEs.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Montreuil : nous cartographions les cas automatisables dans votre structure et chiffrons le ROI. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des studios indépendants du Bas-Montreuil aux grandes directions numériques et financières.",
-      en: "Operational AI audit in Montreuil: we map automatable use cases in your organisation and quantify the ROI. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Bas-Montreuil studios to large digital and financial leadership teams.",
+      fr: "Audit IA opérationnel à Montreuil : nous cartographions les cas automatisables dans votre structure et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des studios indépendants du Bas-Montreuil aux PME numériques et financières.",
+      en: "Operational AI audit in Montreuil: we map automatable use cases in your organisation and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from independent Bas-Montreuil studios to digital and financial SMEs.",
     },
     interventions: {
       fr: "Interventions IA à Montreuil : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur leurs outils IA, configurés pour leur travail réel.",
@@ -44,15 +44,15 @@ export const MONTREUIL_COPY: VilleCopy = {
       en: "Individual 1-to-1 AI coaching in Montreuil: executive or manager support on your real use cases — gaming, finance, digital, consulting. On-site or remote sessions, pace adjusted to your schedule.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI montreuilloises — site vitrine pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Montreuil SMEs/mid-caps — showcase site for Bas-Montreuil gaming studios and social-economy players, interactive customer space for banking and finance (AFD, BNP PF), business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME montreuilloises — site vitrine pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Montreuil SMEs — showcase site for Bas-Montreuil gaming studios and social-economy players, interactive customer space for banking and finance (AFD, BNP PF), business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montreuil (93) dans vos locaux — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons les entreprises, ETI et grandes entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Montreuil (93) dans vos locaux — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons les entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Montreuil (93) at your premises — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses, SMEs, mid-caps and large enterprises (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Montreuil (93) at your premises — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses and SMEs (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, jeu & banque, finance",
   topSectorsNaf: [
@@ -77,11 +77,11 @@ export const MONTREUIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Montreuil ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans le secteur numérique ou jeu vidéo à Montreuil ?",
-      a: "Oui. Le Bas-Montreuil concentre des structures numériques et créatives avec lesquelles nous travaillons : studios indépendants, agences digitales, équipes IT de grands groupes.",
+      a: "Oui. Le Bas-Montreuil concentre des structures numériques et créatives avec lesquelles nous travaillons : studios indépendants, agences digitales, équipes IT d'entreprises.",
     },
     {
       q: "Pouvez-vous intervenir pour des équipes financières à Montreuil ?",
@@ -107,20 +107,20 @@ export const MONTREUIL_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des studios indépendants et agences numériques du Bas-Montreuil aux grandes directions financières et IT de Montreuil.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. L'audit se fait sur devis, à la mesure de votre structure : studios indépendants et agences numériques du Bas-Montreuil, commerces, associations de l'économie sociale, collectivités.",
         whyHere: [
           "Montreuil concentre un tissu B2B sectorisé exceptionnel pour sa taille : numérique (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), conseil IT et ESS — tous secteurs pour lesquels l'IA opérationnelle génère un ROI mesurable rapide.",
           "Le Bas-Montreuil est notre zone d'intervention principale en Seine-Saint-Denis : nos consultants connaissent les contraintes des équipes créatives (jeu vidéo, médias), des directions IT et des back-offices financiers présents dans ce quartier.",
           "Nos consultants se déplacent sur l'ensemble de la commune et des communes limitrophes : Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil, Bagnolet, Vincennes, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux montreuillois, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement structurant pour les grandes directions IT ou financières dont les workflows sont documentés dans des systèmes CRM ou ERP.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement structurant pour les directions IT ou financières dont les workflows sont documentés dans des systèmes CRM ou ERP.",
           },
           {
             step: "Kick-off sur site",
@@ -146,13 +146,13 @@ export const MONTREUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, studios créatifs, agences et petites structures du Bas-Montreuil jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, agences digitales, cabinets de conseil et entreprises de services de quelques dizaines à 250 collaborateurs implantées à Montreuil.",
           },
@@ -172,11 +172,11 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Montreuil ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Il n'y a pas de durée standard. Elle varie avec votre métier et le nombre de processus à étudier : un studio de jeu vidéo et une association de l'économie sociale ne partent pas du même point. Nous la décidons avec vous pendant le brief de cadrage initial, avant tout démarrage.",
           },
           {
             q: "Quel ROI puis-je attendre pour une grande direction IT ou financière à Montreuil ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables : reporting, traitement de dossiers, qualification de données, rédaction de documents réglementaires. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Aucun gain n'est annoncé avant l'analyse. Pour le reporting, le traitement de dossiers, la qualification de données ou la rédaction de documents réglementaires, le livrable indique ce qui peut être automatisé, le gain estimé tâche par tâche et ce qu'il vaut mieux traiter en premier dans votre organisation.",
           },
           {
             q: "Mes données financières ou métier restent-elles confidentielles ?",
@@ -199,7 +199,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Bas-Montreuil studios to large financial and IT leadership teams.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. The audit is quoted to fit your structure: independent studios and digital agencies in Bas-Montreuil, shops, social-economy associations, local authorities.",
         whyHere: [
           "Montreuil packs an exceptional sectorised B2B fabric for its size: digital (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), IT consulting and social economy — all sectors where operational AI delivers measurable ROI fast.",
           "Bas-Montreuil is our primary intervention zone in Seine-Saint-Denis: our consultants are familiar with the constraints of creative teams (gaming, media), IT departments and financial back-offices present in this district.",
@@ -238,13 +238,13 @@ export const MONTREUIL_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Bas-Montreuil freelancers, creative studios, agencies and small structures up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, web agencies, consulting firms and service companies from a few dozen to 250 staff in Montreuil.",
           },
@@ -264,11 +264,11 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Montreuil?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "There is no standard duration. It varies with your trade and the number of processes to study: a video game studio and a social-economy association do not start from the same place. We decide it with you during the initial framing brief, before anything begins.",
           },
           {
             q: "What ROI can I expect for a large IT or financial department in Montreuil?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows: reporting, case processing, data qualification, regulatory document drafting. The deliverable details exact figures for your case.",
+            a: "No gain is announced before the analysis. For reporting, case processing, data qualification or the drafting of regulatory documents, the deliverable states what can be automated, the estimated gain task by task and what is best tackled first in your organisation.",
           },
           {
             q: "Does my financial or business data stay confidential?",
@@ -298,8 +298,8 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Montreuil est un terrain d'intervention régulier pour Axion-IA.com en banlieue est de Paris : équipes numériques Bas-Montreuil, directions financières, équipes IT et structures ESS représentent une part significative de nos sessions.",
           "Toute la commune et les communes limitrophes couvertes en présentiel : Bas-Montreuil, Croix de Chavaux, Bagnolet, Vincennes, Romainville, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "Le format collectif (1 journée) est calibré pour les structures montreuillaises de quelques personnes à une centaine de collaborateurs — studios créatifs, agences digitales, PME de services.",
-          "Le format Conférence convient aux plénières d'entreprise (auditoriums grands groupes, espaces de conférence Bas-Montreuil, incubateurs).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI financières ou numériques implantées à Montreuil.",
+          "Le format Conférence convient aux plénières d'entreprise (auditoriums d'entreprise, espaces de conférence Bas-Montreuil, incubateurs).",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME financières ou numériques implantées à Montreuil.",
           "Vocabulaire ajusté à votre secteur dominant : jeu vidéo, finance, numérique, conseil, ESS. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -390,8 +390,8 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Montreuil is a regular intervention ground for Axion-IA.com in Paris eastern suburbs: Bas-Montreuil digital teams, financial directorates, IT teams and social economy structures represent a significant share of our sessions.",
           "Full commune and neighbouring areas covered in person: Bas-Montreuil, Croix de Chavaux, Bagnolet, Vincennes, Romainville, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "The one-day format is calibrated for Montreuil structures from a few people to about a hundred staff — creative studios, digital agencies, service SMEs.",
-          "The Talk format suits corporate plenaries (large-group auditoriums, Bas-Montreuil conference spaces, incubators).",
-          "The Executives format enables in-camera framing for financial or digital mid-cap executive committees in Montreuil.",
+          "The Talk format suits corporate plenaries (company auditoriums, Bas-Montreuil conference spaces, incubators).",
+          "The Executives format enables in-camera framing for financial or digital SME executive committees in Montreuil.",
           "Vocabulary adjusted to your dominant sector: gaming, finance, digital, consulting, social economy. No recycled generic session.",
         ],
         methodology: [
@@ -539,7 +539,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Montreuil ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -626,7 +626,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Montreuil take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -900,7 +900,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
           {
             q: "Vous travaillez pour le gaming, le créatif et la finance ?",
-            a: "Oui : plateformes interactives, portails, recherche sémantique, RAG et agents pour studios (Ubisoft), créatifs du Bas-Montreuil et grands comptes finance (AFD, BNP Paribas Personal Finance). Hébergement UE, RGPD strict.",
+            a: "Oui : plateformes interactives, portails, recherche sémantique, RAG et agents pour studios (Ubisoft), créatifs du Bas-Montreuil et acteurs finance (AFD, BNP Paribas Personal Finance). Hébergement UE, RGPD strict.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -986,7 +986,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
           {
             q: "Do you work for gaming, creative and finance?",
-            a: "Yes: interactive platforms, portals, semantic search, RAG and agents for studios (Ubisoft), Bas-Montreuil creatives and finance large accounts (AFD, BNP Paribas Personal Finance). EU hosting, strict GDPR.",
+            a: "Yes: interactive platforms, portals, semantic search, RAG and agents for studios (Ubisoft), Bas-Montreuil creatives and finance players (AFD, BNP Paribas Personal Finance). EU hosting, strict GDPR.",
           },
           {
             q: "Can you augment an existing site without rebuilding it?",

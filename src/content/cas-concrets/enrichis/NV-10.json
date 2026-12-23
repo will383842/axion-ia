@@ -1,0 +1,107 @@
+{
+  "id": "NV-10",
+  "requete_principale": "pertes de plants en pépinière",
+  "titre_question": "Suivre les pertes de plants en pépinière avec l'IA ?",
+  "meta_description": "Suivre les pertes de plants en pépinière avec l'IA : plants jetés, donnés ou bradés dictés chaque soir. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les pertes de plants en pépinière : elle classe les notes dictées chaque soir et les rapproche des achats et de la caisse. Axion-IA.com met ce suivi en place avec les TPE et les PME ; le gérant valide les commandes.",
+  "definition": "Les pertes de plants en pépinière sont les plants achetés puis jetés, donnés ou vendus à prix réduit, qui rapportent moins que prévu ou rien du tout.",
+  "intertitres": {
+    "gain": "Savoir ce qui part à la benne",
+    "demonstration": "Une semaine de mai, famille par famille",
+    "situation": "Des chariots qui partent sans trace",
+    "moyen": "De la dictée du soir au tableau",
+    "conditions": "Ce qui brouille les comptes",
+    "validation": "Qui fixe les baisses de prix ?",
+    "questions": "Vos questions sur les plants invendus"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA transcrit la dictée du soir, range chaque quantité par famille, la rapproche des achats et de la caisse et prépare le tableau.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 18 mai, achats : 400 géraniums, 300 plants de tomates, 150 vivaces.",
+      "Caisse, plein prix : 270 géraniums, 250 tomates, 120 vivaces.",
+      "Dictées du soir : géraniums 40 bradés, 70 jetés ou donnés ; tomates 30 et 20 ; vivaces 10 et 12.",
+      "Même semaine l'an passé : 45 géraniums jetés ou donnés."
+    ],
+    "traitement": [
+      "Chaque quantité dictée est rattachée à sa famille ; le reste des achats est encore en serre.",
+      "Le tableau place en tête la famille la plus jetée ou donnée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : plants d'une semaine de mai en serre",
+      "colonnes": ["Famille", "Achetés", "Vendus plein prix", "Bradés", "Jetés ou donnés"],
+      "lignes": [
+        ["Géraniums", "400", "270", "40", "70"],
+        ["Tomates", "300", "250", "30", "20"],
+        ["Vivaces", "150", "120", "10", "12"]
+      ]
+    },
+    "lecture": "Les géraniums ressortent : 70 jetés ou donnés, contre 45 l'an passé. Avant la prochaine commande, le gérant voit cet écart et peut réduire la quantité."
+  },
+  "prerequis": [
+    "Les achats de plants enregistrés par famille et par fournisseur.",
+    "Une caisse qui permet de retrouver les ventes par famille.",
+    "Une personne en serre qui dicte une minute chaque soir."
+  ],
+  "limites": [
+    "Une soirée sans dictée laisse un vide, et la famille paraît moins touchée qu'en réalité.",
+    "La météo change fortement les ventes d'un printemps à l'autre : comparez les deux années avec prudence."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire les soirs où personne ne dicte rien ?",
+      "reponse": "Les soirs sans dictée apparaissent comme des jours sans note dans le tableau, et non comme des jours sans perte. Désignez un remplaçant pour les absences et liez la dictée à la fermeture de la serre. Une estimation ajoutée le lendemain doit être marquée comme telle."
+    },
+    {
+      "question": "Puis-je encore donner des plants à mes bons clients ?",
+      "reponse": "Oui, vous pouvez continuer à donner des plants à vos bons clients, car ce geste commercial reste votre décision. Le noter permet seulement de savoir ce qu'il représente sur la saison. Dictez le plant donné comme les autres, sans avoir besoin de nommer la personne."
+    },
+    {
+      "question": "Les baisses de prix à date fixe habituent-elles les clients à attendre ?",
+      "reponse": "Des baisses de prix à date fixe peuvent habituer certains clients à attendre, et c'est à surveiller. Choisissez les familles concernées et le nombre d'étapes, puis observez les ventes au plein prix. Si elles reculent avant chaque baisse, changez les dates ou limitez la règle."
+    },
+    {
+      "question": "Faut-il noter chaque plant variété par variété ?",
+      "reponse": "Non, noter les pertes par famille de plantes suffit pour commencer, par exemple géraniums, tomates et vivaces. Un détail trop fin décourage la dictée du soir. Ajoutez la variété ou le fournisseur seulement pour les familles qui pèsent, quand cette précision peut changer la commande suivante."
+    },
+    {
+      "question": "La dictée fonctionne-t-elle avec le bruit de la serre ?",
+      "reponse": "La dictée peut fonctionner en serre, mais le bruit ou l'arrosage peuvent gêner la transcription des quantités. La personne relit le résumé avant de le valider et corrige un nombre mal compris. Faites un essai sur place au départ, avec le téléphone qui servira chaque soir."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois familles de plants fictives, jetés ou donnés sur achetés ; les géraniums sont mis en couleur.",
+    "legende": "Données fictives : les géraniums pèsent le plus dans les pertes.",
+    "lignes": [
+      ["Géraniums", "70 sur 400"],
+      ["Tomates", "20 sur 300"],
+      ["Vivaces", "12 sur 150"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les plants jetés, donnés ou bradés, notés chaque soir",
+    "resume_court": "Les plants jetés, donnés ou bradés sont notés chaque soir, et la commande suivante se prépare avec ces chiffres.",
+    "ce_que_ca_change": "Vous préparez vos commandes en voyant ce qui a fini jeté ou bradé, et vous décidez vos baisses de prix à l'avance.",
+    "situation_depart": "Dans une pépinière-jardinerie de quinze personnes, les ventes montent mais la marge brute baisse. Fin mai, des chariots de plants invendus partent à la benne, des promotions se décident dans l'allée et rien n'est noté : l'écart n'apparaît qu'à l'inventaire.",
+    "moyen": "Chaque soir, la responsable de serre dicte ce qui a été jeté, donné ou bradé. Ces notes sont rapprochées des achats et de la caisse, puis réunies chaque semaine par famille et par fournisseur.",
+    "etapes": [
+      "Le gérant fixe les règles de baisse de prix",
+      "La responsable de serre dicte les pertes",
+      "Les notes sont rapprochées des achats et ventes",
+      "Le gérant lit le tableau avant de commander"
+    ],
+    "validation_humaine": "Le gérant fixe les règles de baisse de prix et valide les commandes.",
+    "formation_associee": "Votre équipe apprend à dicter chaque soir les pertes du jour."
+  },
+  "a_verifier_droit": null
+}

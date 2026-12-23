@@ -82,6 +82,15 @@
   font-size: 0.9375rem;
   color: var(--color-fg-soft);
 }
+.p27 .fp-aide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 /* Le trajet du lien */
 .p27 .fp-trajet {
   display: grid;

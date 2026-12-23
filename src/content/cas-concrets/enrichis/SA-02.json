@@ -1,0 +1,117 @@
+{
+  "id": "SA-02",
+  "requete_principale": "reproposer un créneau annulé",
+  "titre_question": "Reproposer un créneau annulé au cabinet avec l'IA ?",
+  "meta_description": "Reproposer un créneau annulé avec l'IA : rappels sans détail médical et liste d'attente triée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à reproposer un créneau annulé en repérant, dans la liste d'attente, les patients disponibles et en préparant le message. Axion-IA.com met en place rappels et propositions avec les petits cabinets ; la secrétaire valide chaque proposition avant envoi.",
+  "definition": "Reproposer un créneau annulé consiste à offrir une consultation devenue libre à une personne qui attendait une date plus proche et peut venir à cette heure.",
+  "intertitres": {
+    "gain": "Une place libre proposée à temps",
+    "demonstration": "Un créneau libéré, trois patients en attente",
+    "situation": "Le patient ne vient pas",
+    "moyen": "Du rappel à la proposition",
+    "conditions": "Quand le créneau reste vide",
+    "validation": "Qui choisit le patient prévenu ?",
+    "questions": "Vos questions sur les rappels"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA envoie les rappels au texte choisi, lit les annulations, classe la liste d'attente selon la règle et prépare la proposition.",
+  "demonstration": {
+    "entree": [
+      "Mardi 8 septembre, 9 h. Rappel envoyé pour jeudi 10 à 10 h 40.",
+      "Réponse reçue : « J'annule. »",
+      "Liste d'attente, par ordre d'inscription : M. Blanc, Mme Caron, M. Noël.",
+      "M. Blanc vient seulement l'après-midi ; Mme Caron et M. Noël, le jeudi matin."
+    ],
+    "traitement": [
+      "Disponibilité compatible exigée.",
+      "Ensuite, ordre d'inscription sur la liste d'attente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : proposition du créneau libéré le 10 septembre",
+      "colonnes": ["Patient", "Disponibilité", "État"],
+      "lignes": [
+        ["M. Blanc", "Après-midi seulement", "Non compatible"],
+        ["Mme Caron", "Jeudi matin", "Proposition à valider"],
+        ["M. Noël", "Jeudi matin", "En attente"]
+      ]
+    },
+    "lecture": "Le premier inscrit ne peut pas venir le matin. La proposition pour Mme Caron est prête : la secrétaire la relit, puis l'envoie. Si Mme Caron refuse, M. Noël est le suivant."
+  },
+  "prerequis": [
+    "Un agenda tenu à jour, annulations et déplacements compris.",
+    "Une liste d'attente avec les disponibilités de chaque patient.",
+    "Un texte de rappel neutre, choisi par le cabinet."
+  ],
+  "limites": [
+    "Une annulation faite la veille au soir laisse peu de chances de trouver une personne disponible.",
+    "Les patients qui ne lisent pas les messages doivent être repérés et appelés par le secrétariat.",
+    "La règle de priorité ne juge pas l'urgence médicale, qui reste l'affaire du cabinet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que contient le rappel envoyé au patient ?",
+      "reponse": "Le rappel envoyé au patient contient la date, l'heure, le cabinet et la façon de confirmer ou d'annuler, sans motif de consultation ni détail médical. Faites relire le texte par l'équipe. Pour les règles sur les données des patients, demandez l'avis de votre conseil habituel."
+    },
+    {
+      "question": "Comment choisir la règle de priorité de la liste ?",
+      "reponse": "La règle de priorité de la liste se choisit avec le praticien et la secrétaire : ordre d'inscription, disponibilité ou situation signalée par le cabinet. Écrivez-la simplement. Le praticien peut toujours décider de faire passer une personne avant les autres, quel que soit son rang."
+    },
+    {
+      "question": "Que se passe-t-il si personne ne répond ?",
+      "reponse": "Si personne ne répond, le créneau reste libre et la secrétaire voit les propositions restées sans suite. Elle peut appeler la personne suivante ou laisser la place disponible. Fixez un délai de réponse court et clair, pour éviter que deux patients acceptent la même heure."
+    },
+    {
+      "question": "La prise de rendez-vous en ligne est-elle remplacée ?",
+      "reponse": "La prise de rendez-vous en ligne n'est pas forcément remplacée : les rappels et la liste d'attente peuvent s'appuyer sur votre agenda actuel quand il le permet. Cela se vérifie au départ. Si votre outil propose déjà des rappels, commencez par regarder ce qu'il sait faire."
+    },
+    {
+      "question": "Comment suivre les absences sans prévenir ?",
+      "reponse": "Les absences sans prévenir se suivent en notant dans l'agenda chaque personne attendue et non venue. Le praticien peut regarder chaque mois les jours et les horaires concernés, puis ajuster le moment des rappels. Cette liste sert à organiser l'accueil, pas à juger les patients."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "Chaque semaine, 6 à 10 patients sur 100 ne se présenteraient pas à leur rendez-vous, selon les enquêtes citées en 2023 par l’Académie nationale de médecine.",
+    "valeur": "6 à 10 %",
+    "periode": "publié en 2023 (années des enquêtes non précisées)",
+    "source": "Académie nationale de médecine",
+    "titre": "Rendez-vous non honorés",
+    "url": "https://www.academie-medecine.fr/?p=1000050649",
+    "publie_le": "2023-01-27",
+    "consulte_le": "2026-12-22",
+    "extrait": "Plusieurs enquêtes suggèrent que chaque semaine 6 à 10 % des patients ne se présentent pas à leur rendez-vous"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois patients fictifs en liste d'attente pour un créneau libéré ; la ligne Caron, à valider, est en couleur.",
+    "legende": "Données fictives : la proposition attend la secrétaire.",
+    "lignes": [
+      ["Blanc", "Non compatible"],
+      ["Caron", "À valider"],
+      ["Noël", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les créneaux annulés reproposés aux patients qui attendent",
+    "resume_court": "Un rappel sans détail médical, une réponse simple, et la place libérée proposée à une personne de la liste d'attente.",
+    "ce_que_ca_change": "Une annulation reçue à temps peut donner une date plus proche à une personne qui attend, sans éplucher la liste à la main.",
+    "situation_depart": "Mardi, 15 h 20. La personne attendue à 15 h n'est pas venue et n'a rien signalé. Au secrétariat, une bonne dizaine de patients espèrent une date plus proche, inscrits sur une feuille que personne n'a le temps de reprendre.",
+    "moyen": "Chaque rappel part par message avec une réponse simple : confirmer ou annuler. Après une annulation, la liste d'attente est parcourue selon votre règle, et un message de proposition est préparé pour la personne retenue.",
+    "etapes": [
+      "Le cabinet choisit le texte et le moment",
+      "Les rappels sont reliés à l'agenda",
+      "La secrétaire valide et traite les exceptions",
+      "Le praticien revoit les règles chaque mois"
+    ],
+    "validation_humaine": "La secrétaire valide chaque proposition de créneau et garde la main sur les cas particuliers.",
+    "formation_associee": "Votre équipe apprend à régler les rappels et à reproposer un créneau libéré."
+  },
+  "a_verifier_droit": null
+}

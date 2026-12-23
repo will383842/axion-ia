@@ -250,8 +250,19 @@ async function main() {
       },
       {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
-        mesureEffets: async (d) =>
-          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
+        // `SEO_MESURE_PR_ENABLED`, et son échec ne touche pas la mesure des modifications.
+        mesureEffets: async (d) => {
+          const r = await (
+            await import("@/server/seo-pilotage/actions/mesure-tache")
+          ).tacheMesureEffets(d);
+          try {
+            await (await import("@/server/seo-pilotage/mesure-pr/tache")).tacheMesurePr(d);
+          } catch {
+            console.warn("[seo-pilotage-worker] mesure-pr en échec");
+          }
+          return r;
+        },
         // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
         volumesMotsCles: async ({ prisma }) => {
           const [{ tacheVolumesMotsCles }, bing] = await Promise.all([

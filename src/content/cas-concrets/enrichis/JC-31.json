@@ -1,0 +1,110 @@
+{
+  "id": "JC-31",
+  "requete_principale": "échéances de marques et brevets",
+  "titre_question": "Suivre les échéances de marques et brevets avec l'IA ?",
+  "meta_description": "Suivre les échéances de marques et brevets avec l'IA : dates réunies, rappels et messages clients à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un cabinet à suivre les échéances de marques et brevets, en préparant les rappels et les messages aux clients. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le conseil relit chaque date et décide des actions.",
+  "definition": "Les échéances de marques et brevets sont les dates qu'un cabinet suit, titre par titre, pour préparer un renouvellement, un paiement ou une réponse à un office.",
+  "intertitres": {
+    "gain": "Voir arriver le dossier sans réponse",
+    "demonstration": "Trois titres, trois actions différentes",
+    "situation": "Des centaines de dates à tenir",
+    "moyen": "Du portefeuille au rappel",
+    "conditions": "Une date fausse reste fausse",
+    "validation": "Le conseil confirme avant d'agir",
+    "questions": "Vos questions sur le portefeuille de titres"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les dates du portefeuille, compte les jours restants, déclenche les rappels internes et prépare les messages clients à relire.",
+  "demonstration": {
+    "entree": [
+      "Lundi 2 novembre 2026, portefeuille d'un cabinet fictif.",
+      "Marque Alpha : renouvellement le 30 novembre, client resté sans réponse.",
+      "Brevet Delta : paiement le 14 décembre, accord du client reçu.",
+      "Dessin Lys : renouvellement le 15 février 2027, pas encore proposé."
+    ],
+    "traitement": [
+      "Jours restants = date d'échéance − date du jour.",
+      "Règle choisie par le cabinet : sans réponse à moins de 30 jours, le conseil appelle.",
+      "Titre pas encore proposé : message préparé ; accord reçu : paiement à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances suivies au 2 novembre 2026",
+      "colonnes": ["Titre", "Échéance", "Jours restants", "État"],
+      "lignes": [
+        ["Marque Alpha", "30 novembre", "28", "Client à appeler"],
+        ["Brevet Delta", "14 décembre", "42", "Paiement à confirmer"],
+        ["Dessin Lys", "15 février 2027", "105", "Message à relire"]
+      ]
+    },
+    "lecture": "La marque Alpha arrive en tête : il reste 28 jours et le client n'a pas répondu ; le conseil l'appelle. Le paiement du brevet Delta reste à confirmer et le message Lys à relire."
+  },
+  "prerequis": [
+    "La liste des titres avec leurs dates, relue titre par titre.",
+    "Les règles de rappel choisies par le cabinet, mises par écrit.",
+    "Un contact à jour chez chaque client du portefeuille."
+  ],
+  "limites": [
+    "Une date mal reprise au départ produit des rappels réguliers mais faux, sans alerte particulière.",
+    "Un changement signalé par courrier et non saisi laisse le portefeuille en retard sur le dossier.",
+    "Le suivi ne donne aucun avis sur le droit du client ni sur la démarche à mener."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment reprendre un portefeuille de titres déjà existant ?",
+      "reponse": "Un portefeuille de titres existant se reprend à partir de vos fichiers, puis chaque date est comparée à la pièce du dossier. Ce contrôle demande du soin et une personne qui connaît le métier. Les lignes douteuses restent marquées à vérifier, sans rappel envoyé au client."
+    },
+    {
+      "question": "L'IA calcule-t-elle seule les dates des titres ?",
+      "reponse": "L'IA ne doit pas décider seule des dates d'un titre : elle reprend celles du portefeuille et les règles que le cabinet lui fournit. Toute date nouvelle reste à relire avant de servir. Un écart entre deux sources est signalé, et le conseil tranche."
+    },
+    {
+      "question": "Que se passe-t-il quand un client ne répond pas ?",
+      "reponse": "Quand un client ne répond pas, le dossier remonte au conseil à la date de rappel choisie par le cabinet. Il appelle, note l'échange et fixe la suite. Le titre reste affiché tant qu'aucune décision n'est inscrite, pour qu'il ne sorte pas de la liste."
+    },
+    {
+      "question": "Comment noter qu'un client abandonne un titre ?",
+      "reponse": "Un titre que le client souhaite abandonner est noté comme tel, avec la date de sa réponse et la pièce correspondante. Les messages de proposition cessent après la relecture du conseil. Gardez la ligne consultable : un client peut reposer la question plus tard."
+    },
+    {
+      "question": "Qu'apporte ce suivi par rapport à un agenda partagé ?",
+      "reponse": "Un agenda partagé affiche des dates, tandis que ce suivi relie chaque date à un titre, un client, un état et un message préparé. La liste montre aussi les réponses attendues. Pour un petit portefeuille tenu par une personne, l'agenda peut suffire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois titres fictifs ; la marque Alpha, à 28 jours de son échéance, est mise en couleur.",
+    "legende": "Données fictives : un client sans réponse ressort en tête.",
+    "lignes": [
+      ["Marque Alpha", "28 jours"],
+      ["Brevet Delta", "42 jours"],
+      ["Dessin Lys", "105 jours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dates de marques, brevets et dessins réunies dans une seule liste",
+    "resume_court": "Les dates de chaque titre sont réunies, les rappels préparés et les messages aux clients relus par le cabinet avant envoi.",
+    "ce_que_ca_change": "Le cabinet voit quels titres approchent et quels clients n'ont pas répondu, et peut préparer chaque proposition de renouvellement plus tôt.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Chaque marque, brevet ou dessin a ses dates de renouvellement, de paiement et de réponse aux offices. Le cabinet en suit des centaines, avec des particularités selon le pays. Un rappel manqué peut mettre le client en difficulté.",
+    "moyen": "Les titres et leurs dates sont réunis dans un portefeuille. Des rappels, aux délais choisis par le cabinet, alertent l'équipe, et un message de proposition est préparé pour le client, à relire avant envoi.",
+    "etapes": [
+      "Le cabinet fournit ses titres et ses règles",
+      "Le portefeuille et les rappels sont réglés avec vous",
+      "Une personne du cabinet vérifie les dates reprises",
+      "Le conseil confirme la suite avec le client"
+    ],
+    "validation_humaine": "Le conseil relit chaque date, confirme les paiements et décide des actions.",
+    "formation_associee": "Votre équipe apprend à relire une échéance et à prévenir le client."
+  },
+  "a_verifier_droit": null
+}

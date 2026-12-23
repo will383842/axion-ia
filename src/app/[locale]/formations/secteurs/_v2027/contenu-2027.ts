@@ -15,7 +15,11 @@ export const CONFIG_SECTEURS: ConfigListe = {
   depuis: "formations-secteurs",
   nomFil: "Par secteur",
   nomJsonLd: "Formations IA par secteur",
-  h1: { avant: "Formation IA par secteur : ", accent: "vos dossiers", apres: " traités plus vite" },
+  h1: {
+    avant: "Formation IA par secteur\u00a0: ",
+    accent: "vos dossiers",
+    apres: " traités plus vite",
+  },
   h1Texte: "Formation IA par secteur : vos dossiers traités plus vite",
   chip: (n) => `${n} secteurs · par groupe, sur devis`,
   appui: "Votre secteur, ses documents, ses contraintes : la même équipe produit plus.",

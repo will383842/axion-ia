@@ -85,7 +85,7 @@ describe("méta besoin + ville", () => {
     expect(m).toContain("Journée IA");
     expect(m).toContain("formation");
     expect(m).toContain("intégration");
-    expect(m).toMatch(/toutes tailles|toutes organisations|TPE, PME, ETI/);
+    expect(m).toMatch(/toutes tailles|toutes organisations|TPE, PME, associations/);
     expect(m.split(e.nom).length - 1).toBe(1);
     expect(m).not.toMatch(INTERDITS);
     expect(contientInterditV3(m)).toBe(false);

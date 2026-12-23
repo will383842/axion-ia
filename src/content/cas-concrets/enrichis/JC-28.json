@@ -1,0 +1,111 @@
+{
+  "id": "JC-28",
+  "requete_principale": "honoraires d'un dossier comptable",
+  "titre_question": "Revoir les honoraires d'un dossier comptable avec l'IA ?",
+  "meta_description": "Revoir les honoraires d'un dossier comptable avec l'IA : temps prévus, temps passés et lettre à discuter. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à revoir les honoraires d'un dossier comptable en rapprochant temps prévus, temps passés et montant convenu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'expert-comptable fixe le montant, relit la lettre et l'envoie.",
+  "definition": "Les honoraires d'un dossier comptable sont le prix convenu entre le cabinet et son client pour une liste de travaux et un volume d'heures prévu.",
+  "intertitres": {
+    "gain": "Parler prix avec des faits en main",
+    "demonstration": "Quatre clients, deux honoraires à rediscuter",
+    "situation": "Le client a grandi, pas le prix",
+    "moyen": "Des temps saisis au projet de lettre",
+    "conditions": "Ce qui brouille la comparaison",
+    "validation": "Qui arrête le prix proposé au client ?",
+    "questions": "Vos questions sur les honoraires du cabinet"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche les temps prévus et passés, calcule un montant de repère et prépare un projet de lettre à relire.",
+  "demonstration": {
+    "entree": [
+      "Heures prévues puis passées sur l'année : Boulangerie Lise 30 et 42, Garage Nord 40 et 41.",
+      "Atelier Vals 25 et 35 ; Fleurs Mona 20 prévues, saisie incomplète.",
+      "Honoraires annuels HT : Lise 2 400 €, Nord 3 200 €, Vals 2 000 €, Mona 1 600 €.",
+      "Tarif horaire retenu par le cabinet : 80 € HT."
+    ],
+    "traitement": [
+      "Repère = honoraires + heures en plus × 80 € HT.",
+      "Moins de 5 heures d'écart : montant inchangé.",
+      "Saisie incomplète : aucun calcul."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : honoraires de quatre dossiers sur une année",
+      "colonnes": ["Client", "Heures prévues / passées", "Actuel HT", "Repère HT", "Suite"],
+      "lignes": [
+        ["Boulangerie Lise", "30 / 42", "2 400 €", "3 360 €", "Lettre à relire"],
+        ["Garage Nord", "40 / 41", "3 200 €", "3 200 €", "Inchangé"],
+        ["Atelier Vals", "25 / 35", "2 000 €", "2 800 €", "Lettre à relire"],
+        ["Fleurs Mona", "20 / incomplet", "1 600 €", "Non calculé", "Temps à vérifier"]
+      ]
+    },
+    "lecture": "Deux projets de lettre attendent la relecture : Lise, avec 960 € HT de plus au repère, et Vals, avec 800 € HT de plus. Le montant reste à votre choix."
+  },
+  "prerequis": [
+    "Des temps saisis par client, même dans un simple tableur.",
+    "La lettre de mission actuelle de chaque client, en fichier lisible.",
+    "Un tarif horaire de référence choisi par le cabinet."
+  ],
+  "limites": [
+    "Des temps saisis de mémoire en fin de mois faussent l'écart, dans un sens comme dans l'autre.",
+    "Une année exceptionnelle chez un client, comme un changement de logiciel, peut gonfler les heures passées.",
+    "Le montant de repère ne dit rien de la relation avec le client ni de ce qu'il acceptera."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si les temps du cabinet sont mal saisis ?",
+      "reponse": "Des temps mal saisis rendent la comparaison trompeuse : corrigez-les avant de parler prix. Commencez par quelques dossiers et demandez aux collaborateurs de noter chaque semaine le temps passé. Le nombre de pièces traitées donne un second repère pour juger si l'écart est crédible."
+    },
+    {
+      "question": "Comment annoncer une hausse d'honoraires à un client fidèle ?",
+      "reponse": "Une hausse d'honoraires s'annonce mieux avec des faits simples que le client reconnaît. Montrez ce qui a changé depuis le début de la mission : pièces plus nombreuses, demandes nouvelles, temps passé. Proposez aussi une autre voie, par exemple réduire certains travaux ou lui confier une partie de la préparation."
+    },
+    {
+      "question": "Faut-il revoir tous les dossiers la même année ?",
+      "reponse": "Les dossiers du cabinet n'ont pas à être revus tous en même temps. Commencez par ceux où l'écart entre temps prévu et temps passé est le plus net, ou dont l'activité a beaucoup changé. Les autres peuvent suivre au fil de l'année, selon le calendrier que vous choisissez."
+    },
+    {
+      "question": "L'IA fixe-t-elle le prix de la mission ?",
+      "reponse": "L'IA ne fixe pas le prix de la mission : elle calcule un repère à partir de la règle que vous lui donnez. Vous pouvez retenir un montant plus bas, étaler la hausse ou ne rien changer. Le projet de lettre reprend seulement le montant que vous avez choisi."
+    },
+    {
+      "question": "Comment repérer le travail demandé hors mission ?",
+      "reponse": "Le travail hors mission se repère quand les temps sont notés avec un intitulé précis, et non sous le seul nom du client. Prévoyez une ligne pour les demandes ponctuelles. Vous voyez alors si l'écart vient de la mission elle-même ou de services à proposer à part."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif d'honoraires : trois lignes du tableau, le repère de la Boulangerie Lise mis en couleur.",
+    "legende": "Données fictives : des honoraires à rediscuter avant d'envoyer la lettre.",
+    "lignes": [
+      ["Lise", "3 360 € HT"],
+      ["Nord", "Inchangé"],
+      ["Vals", "2 800 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos honoraires comparés chaque année au travail réellement fourni",
+    "resume_court": "Temps prévus, temps passés et montant convenu sont rapprochés client par client, avec un projet de lettre à discuter.",
+    "ce_que_ca_change": "Vous abordez la discussion sur le prix avec des faits : les dossiers qui débordent apparaissent, et vous choisissez lesquels rediscuter.",
+    "ligne_des_comptes": "Chiffre d'affaires, marge par client",
+    "situation_depart": "Le dossier d'un client a été chiffré à son arrivée. Depuis, ce client a ouvert une seconde boutique, envoie plus de pièces et appelle souvent. La lettre de mission n'a pas changé, et le cabinet travaille davantage au même prix.",
+    "moyen": "Les temps saisis et la lettre actuelle de chaque client sont réunis une fois par an. L'IA signale les écarts, applique votre règle de calcul et prépare un projet de lettre pour les dossiers à rediscuter.",
+    "etapes": [
+      "Vous choisissez les travaux à mesurer",
+      "Le tableau par client est réglé avec vous",
+      "Les collaborateurs vérifient leurs temps",
+      "Vous fixez le montant et discutez avec le client"
+    ],
+    "validation_humaine": "L'expert-comptable fixe le montant proposé, relit la lettre et mène la discussion avec le client.",
+    "formation_associee": "Votre équipe apprend à comparer le prévu au réel avant de proposer."
+  },
+  "a_verifier_droit": null
+}

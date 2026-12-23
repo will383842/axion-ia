@@ -1,5 +1,6 @@
 /**
- * Audit IA, version 2027 : TOUT le texte des quatre pages (hub, niveau ×3, demande) en un seul endroit.
+ * Audit IA, version 2027 : TOUT le texte des quatre pages (hub, niveau ×2, demande) en un seul endroit.
+ * Deux niveaux seulement (décision de Will du 22/12) : audit ciblé, un service ; audit stratégique, plusieurs services.
  *
  * Source : maquettes `19-audit/maquette-audit-{hub,niveau,demande}.html` + `FICHE-SEO.md` (dépôt des plans).
  * Ce fichier ne lit PAS les anciens contenus (`audit-detail-configs.ts`, composants `Audit*`). Les faits sont LUS :
@@ -32,13 +33,13 @@ export const CHEMIN_DEMANDE = "/audit/demande";
 // ── Hub : /fr/audit ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const HUB = {
-  titreMeta: "Audit IA en entreprise : où gagner du temps",
+  titreMeta: "Audit IA PME : où gagner du temps avec l’IA",
   descriptionMeta:
-    "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Ciblé, stratégique ou multi-sites, sur devis.",
+    "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Audit ciblé ou stratégique, sur devis.",
   ogAlt:
     "Audit IA en entreprise : les tâches que l’IA peut prendre, chiffrées en heures et en euros.",
   h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " du temps." },
-  appui: "Les tâches que l’IA peut prendre, chiffrées.",
+  appui: "Pour les PME : les tâches que l’IA peut prendre, chiffrées.",
   enBrefTitre: "L’audit en bref",
   enBref:
     "L’audit IA d’Axion-IA.com repère les tâches que l’IA peut prendre dans votre entreprise, association ou collectivité, les classe et les chiffre en heures et en euros. La plupart commencent par la Journée IA, dans vos locaux ; l’audit approfondi se chiffre sur devis écrit.",
@@ -95,13 +96,6 @@ export const HUB = {
         href: "/fr/audit/strategique-pme",
         hauteur: 2,
       },
-      {
-        pill: "Toute l’organisation",
-        nom: "Audit multi-sites",
-        texte: "Plusieurs sites, des règles communes.",
-        href: "/fr/audit/strategique-eti",
-        hauteur: 3,
-      },
     ],
   },
   remis: {
@@ -134,7 +128,7 @@ export const HUB = {
     },
     {
       q: "Audit IA approfondi ou Journée IA : lequel choisir ?",
-      r: `Pour la plupart des organisations, commencez par la Journée IA : l’audit du matin fixe vos priorités, la formation de l’après-midi met vos équipes au travail. Un audit approfondi convient quand un service, plusieurs services ou plusieurs sites demandent une analyse plus poussée. Un échange gratuit aide à trancher.`,
+      r: `Pour la plupart des organisations, commencez par la Journée IA : l’audit du matin fixe vos priorités, la formation de l’après-midi met vos équipes au travail. Un audit approfondi convient quand un service, ou plusieurs services, demandent une analyse plus poussée. Un échange gratuit aide à trancher.`,
     },
     {
       q: "Un audit IA se fait-il sur site ou à distance ?",
@@ -160,9 +154,9 @@ export const HUB = {
   },
 } as const;
 
-// ── Niveau : gabarit partagé par /audit/cible, /audit/strategique-pme, /audit/strategique-eti ───────────────────────
+// ── Niveau : gabarit partagé par /audit/cible et /audit/strategique-pme ─────────────────────────────────────────────
 
-export type CleNiveau = "cible" | "strategique-pme" | "strategique-eti";
+export type CleNiveau = "cible" | "strategique-pme";
 
 export interface Niveau {
   cle: CleNiveau;
@@ -194,7 +188,7 @@ export interface Niveau {
   /** V3b : formats de l'ancienne page, un bouton chacun vers `/audit/demande?objet=…` (objet de la configuration d'origine). */
   formats: { nom: string; libelle: string; objet: string }[];
   /** Famille de termes du glossaire (`termesPourOffre("audit", …)`). */
-  glossaire: "cible" | "strategique-pme" | "strategique-eti";
+  glossaire: "cible" | "strategique-pme";
 }
 
 const FICHE_NIVEAU = {
@@ -310,12 +304,12 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     glossaire: "strategique-pme",
     formats: [
       {
-        nom: "De 20 à 50 salariés",
+        nom: "Quelques services",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-20-50",
       },
       {
-        nom: "De 50 à 250 salariés",
+        nom: "Toute l’entreprise",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-50-250",
       },
@@ -406,114 +400,9 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     serviceDescription:
       "Audit IA de plusieurs services d’une entreprise, d’une association ou d’une collectivité, sur site ou à distance, partout en France : cartes par service, classement commun, feuille de route chiffrée présentée à la direction. Sur devis écrit.",
   },
-  "strategique-eti": {
-    cle: "strategique-eti",
-    glossaire: "strategique-eti",
-    formats: [
-      {
-        nom: "Un ou deux sites, une ou deux activités",
-        libelle: "Écrire un message",
-        objet: "audit-strategique-eti-base",
-      },
-      {
-        nom: "Plusieurs activités, plusieurs sites",
-        libelle: "Demander un cadrage",
-        objet: "audit-strategique-eti-bespoke",
-      },
-    ],
-    chemin: "/audit/strategique-eti",
-    hrefDemande: "/fr/audit/demande?objet=audit-strategique-eti",
-    nomCourt: "Audit multi-sites",
-    titreMeta: "Audit IA multi-sites : plan et règles communes · Axion-IA.com",
-    descriptionMeta:
-      "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
-    ogAlt: "Audit IA multi-sites : décider avec un plan chiffré, sur devis.",
-    h1: {
-      avant: "Un même ",
-      accent: "cap",
-      apres: " pour tous vos sites : l’audit IA multi-sites.",
-    },
-    appui: "Plusieurs métiers, plusieurs sites : un cadre commun pour arbitrer.",
-    pastilles: ["Plusieurs sites", "Sur site ou à distance", "Sur devis"],
-    enBref:
-      "L’audit IA multi-sites aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis.",
-    choix: {
-      titre: { avant: "Plusieurs sites, une ", accent: "gouvernance" },
-      elements: [
-        "Un audit par activité",
-        "Une comparaison entre sites",
-        "Un dossier par opportunité",
-        "Un plan d’investissement",
-        "Une charte d’usage de l’IA",
-        "Un comité de pilotage",
-      ],
-    },
-    remis: {
-      pieces: [
-        "La cartographie par activité",
-        "Les dossiers d’opportunité",
-        "Le plan d’investissement",
-      ],
-      detail: [
-        {
-          terme: "La cartographie par activité",
-          def: "Chaque activité et chaque site regardés avec la même grille, pour comparer ce qui se ressemble et repérer ce qui se répète d’un site à l’autre.",
-        },
-        {
-          terme: "Les dossiers d’opportunité",
-          def: "Un dossier par opportunité : gain estimé, complexité, outil pressenti, cadre RGPD, risques. Chacun peut être présenté seul à une instance de décision.",
-        },
-        {
-          terme: "Le plan d’investissement",
-          def: "Les chantiers dans l’ordre, leur coût de mise en œuvre, la charte d’usage de l’IA et l’organisation de pilotage proposée à la direction.",
-        },
-      ],
-    },
-    etapes: {
-      titre: { avant: "Trois étapes vers ", accent: "votre plan d’investissement" },
-      liste: [
-        "Cadrage avec la direction générale",
-        "Cartographie par activité et classement",
-        "Plan d’investissement et restitution",
-      ],
-    },
-    faqTitre: { avant: "Questions sur l’audit ", accent: "multi-sites" },
-    faq: [
-      {
-        q: "À qui s’adresse l’audit multi-sites ?",
-        r: "Aux organisations qui comptent plusieurs métiers ou plusieurs sites et dont la direction doit arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Il se distingue de l’audit stratégique par la comparaison entre activités et par la gouvernance proposée.",
-      },
-      {
-        q: "Que contient la charte d’usage de l’IA ?",
-        r: "Les règles que la direction fixe pour tous : outils autorisés, données qui ne sortent pas, validation humaine des résultats, personnes à prévenir. Elle est rédigée avec vous à partir de vos pratiques, puis remise avec le plan d’investissement.",
-      },
-      {
-        q: "Peut-on commencer par un seul site ?",
-        r: "Oui. Le devis écrit fixe le périmètre : un premier site ou une première activité peut servir de modèle, puis le même cadre s’étend aux autres. Un échange gratuit permet de choisir le point de départ.",
-      },
-      {
-        q: "Qui présente le plan à la direction ?",
-        r: "Un spécialiste de l’équipe Axion-IA.com présente le plan en atelier de restitution, avec les dossiers d’opportunité et le plan d’investissement. Vous gardez la décision, ligne par ligne.",
-      },
-    ],
-    pourQui: [
-      {
-        terme: "Organisations concernées",
-        def: "Entreprises, groupements, fédérations, associations et collectivités qui comptent plusieurs métiers ou plusieurs sites, avec une direction qui doit arbitrer.",
-      },
-      {
-        terme: "Ce que la direction y gagne",
-        def: "Un cadre commun, des dossiers prêts à décider et une charte d’usage, avant d’engager un budget.",
-      },
-    ],
-    fin: { avant: "Un plan pour ", accent: "décider", apres: ", chiffres en main\u202f?" },
-    serviceType: "Audit IA multi-sites",
-    serviceDescription:
-      "Audit IA pour les organisations à plusieurs métiers ou plusieurs sites (entreprises, groupements, associations, collectivités), sur site ou à distance, partout en France : cartographie par activité, dossier par opportunité, plan d’investissement et charte d’usage. Sur devis écrit.",
-  },
 };
 
-export const ORDRE_NIVEAUX: CleNiveau[] = ["cible", "strategique-pme", "strategique-eti"];
+export const ORDRE_NIVEAUX: CleNiveau[] = ["cible", "strategique-pme"];
 
 export const NIVEAU_COMMUN = {
   profondeurLabel: "Les marches du niveau",
@@ -549,7 +438,7 @@ export const DEMANDE = {
     titre: { avant: "Plutôt en ", accent: "parler" },
     k: "Au téléphone ou en visio",
     carte: "Réserver un appel",
-    href: "/fr/appel?depuis=audit-demande-alternative",
+    href: "/fr/appel",
   },
   faqTitre: { avant: "Avant ", accent: "d’envoyer" },
   faq: [
@@ -563,7 +452,7 @@ export const DEMANDE = {
     },
     {
       q: "Une association ou une collectivité peut-elle demander un audit ?",
-      r: "Oui. L’audit s’adresse aux entreprises, associations, collectivités et organisations, de la plus petite à la plus grande. Indiquez votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
+      r: "Oui. L’audit s’adresse aux entreprises, aux associations et aux collectivités. Indiquez votre secteur et ce que vous aimeriez regarder en priorité : nous adaptons le niveau d’audit et le devis à votre situation, sans engagement de votre part.",
     },
     {
       q: "Que deviennent les informations que j’indique ?",
