@@ -87,7 +87,7 @@ export function jsonLdVille(ville: VilleLocale, region: RegionLocale) {
     description: descriptionVille(ville),
     ville,
     region,
-    wikidataUrl: wikidataVilleUrl(ville.nameFr),
+    wikidataUrl: wikidataVilleUrl(ville.slug),
     filAriane: [
       { name: "Accueil", href: "/" },
       { name: "Implantations", href: CHEMIN_IMPLANTATIONS },
