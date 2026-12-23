@@ -61,6 +61,7 @@
 | [R31](./R31-disaster-region-down.md)                                 | Disaster total région Hetzner (Nuremberg down)                                 | Sur incident très rare — bascule Falkenstein/Helsinki via snapshot                                   |
 | [R34](./R34-rattrapage-chiffrement-details-adaptation.md)            | Rattrapage art. 9 — chiffrer la précision de santé des anciens positionnements | Une fois, puis après toute restauration d'un dump antérieur au passage                               |
 | [R35](./R35-dossier-de-session-rouvrir-mot-de-passe-interrupteur.md) | Dossier de session Qualiopi — rouvrir, mot de passe, interrupteur de secours   | Correction d'un dossier clos · mot de passe à poser · 5 essais/h atteints · blocage légitime en prod |
+| [R39](./R39-import-images-interrupteur.md)                           | Import automatique des nouvelles images                                        | Allumer ou éteindre · import manqué · alerte `import-images-alerte`                                  |
 
 ## Procédures transverses
 

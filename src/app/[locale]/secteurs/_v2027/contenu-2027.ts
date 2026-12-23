@@ -405,7 +405,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un petit cabinet ou à une étude ?",
-        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve autant de tâches à alléger qu’une grande structure : courriers, relances, tri des pièces, gestion des échéances.",
+        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve lui aussi des tâches à alléger : courriers, relances, tri des pièces, gestion des échéances.",
       },
       {
         q: "Faut-il changer de logiciel métier ?",

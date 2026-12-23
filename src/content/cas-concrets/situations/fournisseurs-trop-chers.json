@@ -1,0 +1,266 @@
+{
+  "slug": "fournisseurs-trop-chers",
+  "requete_principale": "réduire le coût des achats",
+  "titre_question": "Réduire le coût des achats : que faire ?",
+  "meta_description": "Réduire le coût des achats : comparez vos prix à la même unité, contrôlez chaque livraison et facture, puis réclamez ce que vos fournisseurs doivent.",
+  "reponse_directe": "Pour réduire le coût des achats, comparez d'abord les prix de vos articles les plus commandés, à la même unité et transport compris, puis vérifiez que les factures suivent les commandes. Axion-IA.com aide les TPE et les PME à préparer ce contrôle avec l'IA.",
+  "definition": "Le coût des achats est tout ce que vos fournitures vous coûtent réellement : le prix payé, remises déduites, plus le transport et les erreurs non réclamées.",
+  "intro": "Le prix affiché par un fournisseur ne dit qu'une partie de l'histoire. Il faut ajouter le port, retirer la remise et compter ce qui arrive abîmé, manquant ou facturé de travers.\n\nDans une petite entreprise, ces informations sont dispersées entre tarifs, bons de livraison, courriels et factures. Celui qui commande n'est pas toujours celui qui paie. Rapprocher ces pièces est le travail que l'IA peut préparer pour vous.",
+  "signaux": [
+    "Vous commandez chez le même fournisseur sans avoir comparé son tarif depuis longtemps.",
+    "Vous réglez des factures sans savoir si toute la marchandise est arrivée.",
+    "Vous entendez parler d'une remise de fin d'année que personne n'a suivie.",
+    "Vous découvrez un manque dans un carton plusieurs semaines après la livraison.",
+    "Vous voyez deux personnes acheter le même article à des prix différents."
+  ],
+  "parties": [
+    {
+      "intertitre": "Mettre les offres à la même unité",
+      "texte": "Un lot de cinquante et un lot de cent ne se comparent pas d'un coup d'œil. Ramenez chaque prix à la pièce, au kilo ou au mètre, port compris.\n\nCommencez par les articles qui pèsent le plus. Vérifiez qu'il s'agit bien du même produit avant de conclure.",
+      "cas": [
+        {
+          "id": "PI-25",
+          "slug": "prix-des-fournisseurs-compares-article-par-article",
+          "phrase": "Vous négociez avec les tarifs de vos principaux articles ramenés à la même unité, et une alerte vous signale chaque hausse."
+        },
+        {
+          "id": "AA-48",
+          "slug": "devis-fournisseurs-compares-cote-a-cote",
+          "phrase": "Vous envoyez une seule demande à plusieurs fournisseurs et comparez leurs prix, délais et conditions dans un même tableau."
+        },
+        {
+          "id": "SA-13",
+          "slug": "commandes-comparees-avant-de-commander",
+          "phrase": "En officine, vous mettez remises, minimums et port face aux ventes réelles, pour commander sans remplir le rayon pour l'année."
+        }
+      ]
+    },
+    {
+      "intertitre": "Réunir des volumes commandés chacun de son côté",
+      "texte": "Plusieurs sites, chantiers ou sociétés achètent souvent les mêmes fournitures sans le savoir. Additionnez ces quantités avant de parler au fournisseur.\n\nUn volume réuni donne un sujet de discussion. Il ne promet aucune remise : le fournisseur reste libre de sa réponse.",
+      "cas": [
+        {
+          "id": "SP-02",
+          "slug": "achats-de-materiaux-compares-entre-chantiers",
+          "phrase": "Vous voyez ce que chaque chantier paie pour les mêmes matériaux et quelles commandes pourraient être passées ensemble."
+        },
+        {
+          "id": "G-18",
+          "slug": "deux-societes-meme-carton-deux-prix",
+          "phrase": "Vous rapprochez, produit par produit, les prix payés par vos deux sociétés et préparez la discussion avec leur volume réuni."
+        },
+        {
+          "id": "OR-35",
+          "slug": "achats-groupes-au-prix-negocie",
+          "phrase": "Dans un groupement, vous suivez les conditions négociées et repérez les adhérents qui achètent en dehors de l'accord."
+        }
+      ]
+    },
+    {
+      "intertitre": "Contrôler ce qui est confirmé, livré et facturé",
+      "texte": "L'écart se glisse entre la commande et le paiement. Vérifiez trois moments : la confirmation du fournisseur, l'arrivée de la marchandise et la facture.\n\nPlus un écart est vu tôt, plus la discussion est simple, avec la commande et la photo sous les yeux.",
+      "cas": [
+        {
+          "id": "TR-04",
+          "slug": "accuses-de-commande-ecarts-reperes",
+          "phrase": "Vous êtes prévenu dès qu'un accusé de commande change le prix, la quantité ou la date que vous aviez demandés."
+        },
+        {
+          "id": "SP-35",
+          "slug": "reception-des-marchandises-controlee-a-l-arrivee",
+          "phrase": "Votre cariste compare à l'arrivée le reçu au commandé, photographie chaque anomalie et permet de prévenir aussitôt le fournisseur."
+        },
+        {
+          "id": "AA-22",
+          "slug": "payez-seulement-ce-que-vous-recevez",
+          "phrase": "Vous ne traitez que les factures qui s'écartent de la commande ou de la livraison, avant de décider de réclamer."
+        },
+        {
+          "id": "AA-18",
+          "slug": "factures-fournisseurs-lues-des-l-arrivee",
+          "phrase": "Vos factures fournisseurs sont lues dès leur arrivée et prêtes à valider, à temps pour les remises de paiement rapide."
+        }
+      ]
+    },
+    {
+      "intertitre": "Réclamer ce qui vous revient",
+      "texte": "Une erreur constatée ne rapporte rien tant qu'elle n'est pas réclamée puis déduite. Gardez une liste unique des sommes attendues, avec la preuve et la date.\n\nRelisez chaque courrier avant envoi. Si le désaccord porte sur vos droits, voyez votre avocat.",
+      "cas": [
+        {
+          "id": "AA-49",
+          "slug": "reclamation-fournisseur-montee-sans-effort",
+          "phrase": "Vous réunissez commande, photos et échanges dans un dossier, avec un courrier de réclamation clair à relire et à envoyer."
+        },
+        {
+          "id": "AA-24",
+          "slug": "recuperez-avoirs-et-remises-promis",
+          "phrase": "Vous gardez la trace de chaque avoir ou remise promis, avec son montant et un rappel pour le réclamer."
+        },
+        {
+          "id": "NV-01",
+          "slug": "encaissez-remises-fin-annee-que-fournisseurs-doivent",
+          "phrase": "Vous suivez chaque remise de fin d'année palier par palier, et recevez la lettre prête avec le détail des factures."
+        }
+      ]
+    },
+    {
+      "intertitre": "Juger vos fournisseurs et vos envois à l'extérieur",
+      "texte": "Un prix bas peut coûter cher s'il entraîne des retards et des corrections. Notez des faits datés plutôt que des impressions.\n\nFaites le même examen pour la sous-traitance : ce qui part dehors alors qu'une machine attend chez vous mérite une question.",
+      "cas": [
+        {
+          "id": "PI-45",
+          "slug": "fournisseurs-juges-sur-des-faits",
+          "phrase": "Vous arrivez en discussion avec une page de faits datés sur les livraisons, les quantités, les factures et les prix."
+        },
+        {
+          "id": "NV-02",
+          "slug": "gardez-atelier-travail-que-machines-peuvent-faire",
+          "phrase": "Vous comparez, avant chaque envoi, la charge de vos machines, le prix du confrère et votre coût à l'atelier."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Comparer trois offres avec le port",
+    "entree": "Une entreprise fictive achète 1 000 boîtes par an. Le fournisseur A livre sans frais. B demande dix livraisons à 30 € et C douze livraisons à 50 €.",
+    "tableau": {
+      "titre": "Exemple fictif : coût annuel de mille boîtes chez trois fournisseurs",
+      "colonnes": [
+        "Fournisseur",
+        "Prix par boîte",
+        "Achat des boîtes",
+        "Port par an",
+        "Coût total"
+      ],
+      "lignes": [
+        ["A", "4,00 €", "4 000 €", "0 €", "4 000 €"],
+        ["B", "3,80 €", "3 800 €", "300 €", "4 100 €"],
+        ["C", "3,70 €", "3 700 €", "600 €", "4 300 €"]
+      ]
+    },
+    "lecture": "Le fournisseur C affiche la boîte la moins chère, mais revient le plus cher : 4 300 € contre 4 000 € chez A, soit 300 € d'écart. Avant de choisir, vérifiez la qualité, les délais et les conditions de chacun."
+  },
+  "premier_pas": "Lundi, prenez vos factures fournisseurs des trois derniers mois. Listez les dix articles qui vous coûtent le plus. Notez pour chacun le fournisseur, le prix à l'unité et les frais de port.\n\nChoisissez un article et demandez un prix à un autre fournisseur, pour la même quantité. Puis sortez une livraison récente et comparez bon de commande, bon de livraison et facture, ligne par ligne.",
+  "limites": [
+    "L'IA peut confondre deux articles proches : une personne qui connaît le produit confirme qu'ils sont vraiment équivalents.",
+    "L'IA ne choisit pas votre fournisseur : la qualité, la confiance et le dépannage un soir d'urgence restent votre jugement.",
+    "L'IA prépare une réclamation, mais une personne la relit, l'envoie et décide jusqu'où poursuivre le désaccord.",
+    "L'IA travaille sur les pièces reçues : sans bon de livraison noté à l'arrivée, un manque reste difficile à prouver."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment savoir si mon fournisseur est vraiment trop cher ?",
+      "reponse": "Comparez le coût complet du même article, à quantité égale, chez au moins deux fournisseurs. Ajoutez le port, retirez les remises et tenez compte des erreurs passées. Un tarif plus élevé peut se justifier par une livraison rapide ou régulière. Vous décidez alors en sachant ce que vous payez."
+    },
+    {
+      "question": "Faut-il regrouper tous ses achats chez un seul fournisseur ?",
+      "reponse": "Un fournisseur unique donne plus de volume à négocier, mais vous rend aussi plus dépendant. Gardez une autre source pour les articles sans lesquels votre travail s'arrête. Regroupez plutôt les fournitures courantes, faciles à remplacer. Revoyez ce choix quand les prix, les délais ou la qualité changent."
+    },
+    {
+      "question": "Comment demander une baisse sans abîmer la relation ?",
+      "reponse": "Présentez des faits plutôt qu'un reproche : vos quantités de l'année, le prix payé, une autre offre comparable et les écarts constatés. Demandez ce que le fournisseur peut proposer : prix, port, remise ou fréquence de livraison. Laissez-lui le temps de répondre, puis confirmez l'accord par écrit."
+    },
+    {
+      "question": "L'IA peut-elle comparer des tarifs reçus en formats différents ?",
+      "reponse": "L'IA peut lire des tarifs reçus en PDF, en tableaux ou en courriels et les ramener dans un même tableau. Les unités, les lots et les remises demandent une vérification, surtout la première fois. Contrôlez quelques lignes sur les documents d'origine avant de vous servir du résultat."
+    },
+    {
+      "question": "Que faire quand une livraison est incomplète ?",
+      "reponse": "Notez le manque avant de ranger la marchandise, photographiez le colis et le bon de livraison, puis prévenez le fournisseur par écrit. Demandez un complément ou un avoir. Gardez cette ligne dans une liste jusqu'à la fin. Pour les conditions qui s'appliquent, relisez votre contrat avec votre avocat."
+    },
+    {
+      "question": "Qui doit contrôler les factures dans une petite entreprise ?",
+      "reponse": "La personne qui a commandé ou reçu la marchandise sait le mieux si la facture est juste. Confiez-lui la vérification des écarts, et à une autre personne le paiement. Si vous êtes seul, réservez un moment fixe chaque semaine et comparez les trois pièces avant de régler."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif du coût annuel de mille boîtes chez trois fournisseurs ; le fournisseur A revient le moins cher.",
+    "legende": "Exemple type : comparer le coût complet, port compris.",
+    "lignes": [
+      ["Fournisseur A", "4 000 €"],
+      ["Fournisseur B", "4 100 €"],
+      ["Fournisseur C", "4 300 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-25",
+      "slug": "prix-des-fournisseurs-compares-article-par-article"
+    },
+    {
+      "code": "AA-48",
+      "slug": "devis-fournisseurs-compares-cote-a-cote"
+    },
+    {
+      "code": "AA-22",
+      "slug": "payez-seulement-ce-que-vous-recevez"
+    },
+    {
+      "code": "AA-18",
+      "slug": "factures-fournisseurs-lues-des-l-arrivee"
+    },
+    {
+      "code": "AA-24",
+      "slug": "recuperez-avoirs-et-remises-promis"
+    },
+    {
+      "code": "NV-01",
+      "slug": "encaissez-remises-fin-annee-que-fournisseurs-doivent"
+    },
+    {
+      "code": "TR-04",
+      "slug": "accuses-de-commande-ecarts-reperes"
+    },
+    {
+      "code": "SP-35",
+      "slug": "reception-des-marchandises-controlee-a-l-arrivee"
+    },
+    {
+      "code": "AA-49",
+      "slug": "reclamation-fournisseur-montee-sans-effort"
+    },
+    {
+      "code": "PI-45",
+      "slug": "fournisseurs-juges-sur-des-faits"
+    },
+    {
+      "code": "SP-02",
+      "slug": "achats-de-materiaux-compares-entre-chantiers"
+    },
+    {
+      "code": "G-18",
+      "slug": "deux-societes-meme-carton-deux-prix"
+    },
+    {
+      "code": "OR-35",
+      "slug": "achats-groupes-au-prix-negocie"
+    },
+    {
+      "code": "SA-13",
+      "slug": "commandes-comparees-avant-de-commander"
+    },
+    {
+      "code": "NV-02",
+      "slug": "gardez-atelier-travail-que-machines-peuvent-faire"
+    },
+    {
+      "code": "NV-50",
+      "slug": "preservez-marge-presse-retours-temps-avoirs-controles"
+    },
+    {
+      "code": "OC-02",
+      "slug": "relances-fournisseurs-deja-redigees"
+    },
+    {
+      "code": "AA-19",
+      "slug": "factures-envoyees-a-la-bonne-personne"
+    },
+    {
+      "code": "NV-53",
+      "slug": "achetez-coupes-au-bon-prix-sachant-ce"
+    }
+  ]
+}

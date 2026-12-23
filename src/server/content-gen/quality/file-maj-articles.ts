@@ -202,7 +202,7 @@ function problemesDeFaq(html: string): string[] {
 }
 
 /** Au moins un tableau avec en-tête et 3 lignes de contenu. */
-function aUnTableauUtile(html: string): boolean {
+export function aUnTableauUtile(html: string): boolean {
   return [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].some((m) => {
     const tableau = m[1] ?? "";
     if (!/<thead\b/i.test(tableau)) return false;

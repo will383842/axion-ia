@@ -96,14 +96,9 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("les cinq clés sont posées et éteintes", () => {
-    for (const k of [
-      "landing-annonce",
-      "landing-tour",
-      "landing-qr",
-      "porte-formateur",
-      "porte-apporteur",
-    ] as const)
+  it("la clé des annonces est allumée (lot 5), les quatre autres restent éteintes", () => {
+    expect(REFONTE.pages["landing-annonce"]).toBe("nouvelle");
+    for (const k of ["landing-tour", "landing-qr", "porte-formateur", "porte-apporteur"] as const)
       expect(REFONTE.pages[k]).toBe("ancienne");
   });
 
