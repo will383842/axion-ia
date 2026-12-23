@@ -540,6 +540,11 @@ export async function enregistrerPaiementFactureAction(
   const parsed = EnregistrerPaiementSchema.safeParse(rawInput);
   if (!parsed.success) return { error: "Entrée invalide." };
   const input = parsed.data;
+  // Comparaison en JOURS de Paris : un paiement d'aujourd'hui reste accepté quelle que soit
+  // l'heure portée par la saisie (et le jour UTC peut encore être la veille).
+  if (dayKeyInParis(input.paidAt) > dayKeyInParis(new Date())) {
+    return { error: "La date de paiement ne peut pas être dans le futur." };
+  }
 
   try {
     const result = await enregistrerPaiementFacture({

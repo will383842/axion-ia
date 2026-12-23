@@ -10,26 +10,48 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const m = vi.hoisted(() => ({
   encaisseAvant: 0,
   transmettre: vi.fn(),
+  statut: "emise",
+  avoirs: 0,
+  /** Paiements relus dans la transaction ; `null` = un seul, de `encaisseAvant`. */
+  paiements: null as null | { amountCents: number; paidAt: Date | null }[],
+  ordre: [] as string[],
+  update: vi.fn(async (_args: unknown) => ({})),
+  emettre: vi.fn(async (..._args: unknown[]) => null),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
+    $queryRaw: vi.fn(async (sql: TemplateStringsArray) => {
+      m.ordre.push(sql.join("?"));
+      return [];
+    }),
     factureFormation: {
-      findUniqueOrThrow: vi.fn(async () => ({
-        id: "f-210",
-        statut: "emise",
-        montantTtcCents: 180000,
-        montantHtCents: 150000,
-        dossierFinancementId: null,
-        avoirDeId: null,
-      })),
-      aggregate: vi.fn(async () => ({ _sum: { montantTtcCents: 0 } })),
-      update: vi.fn(async () => ({})),
+      findUniqueOrThrow: vi.fn(async () => {
+        m.ordre.push("lecture");
+        return {
+          id: "f-210",
+          statut: m.statut,
+          montantTtcCents: 180000,
+          montantHtCents: 150000,
+          dossierFinancementId: null,
+          avoirDeId: null,
+        };
+      }),
+      aggregate: vi.fn(async () => ({ _sum: { montantTtcCents: m.avoirs } })),
+      update: (args: unknown) => m.update(args),
     },
     payment: {
-      create: vi.fn(async () => ({ id: "p-1" })),
+      create: vi.fn(async () => {
+        m.ordre.push("create");
+        return { id: "p-1" };
+      }),
       findUnique: vi.fn(async () => null),
-      aggregate: vi.fn(async () => ({ _sum: { amountCents: m.encaisseAvant } })),
+      findMany: vi.fn(
+        async () =>
+          m.paiements ?? [
+            { amountCents: m.encaisseAvant, paidAt: new Date("2026-10-20T10:00:00Z") },
+          ],
+      ),
     },
   };
   return {
@@ -45,6 +67,11 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
   logQualiopiActivity: vi.fn(),
 }));
 
+vi.mock("@/server/partners-sync/producteurs/facturation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/partners-sync/producteurs/facturation")>()),
+  emettreFaitPaiement: (...a: unknown[]) => m.emettre(...a),
+}));
+
 vi.mock("./transmission-remboursement-opco", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./transmission-remboursement-opco")>()),
   preparerTransmissionRemboursementOpco: (...a: unknown[]) => m.transmettre(...a),
@@ -52,17 +79,18 @@ vi.mock("./transmission-remboursement-opco", async (importOriginal) => ({
 
 import { enregistrerPaiementFacture } from "./facture-libre";
 
-const encaisser = (montantCents: number) =>
+const encaisser = (montantCents: number, paidAt = new Date("2026-10-20T10:00:00Z")) =>
   enregistrerPaiementFacture({
     factureId: "f-210",
     montantCents,
-    paidAt: new Date("2026-10-20T10:00:00Z"),
+    paidAt,
     mode: "manual_wire",
     recordedByAdminId: "admin",
   });
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Object.assign(m, { statut: "emise", avoirs: 0, paiements: null, ordre: [] });
   m.transmettre.mockResolvedValue({ statut: "preparee", to: "compta@acme.test" });
 });
 
@@ -87,4 +115,80 @@ describe("encaissement → pièces de remboursement OPCO", () => {
     const r = await encaisser(180000);
     expect(r.statut).toBe("payee");
   });
+});
+
+const jour = (j: string) => new Date(`2026-10-${j}T10:00:00Z`);
+const paiement = (amountCents: number, j: string | null) => ({
+  amountCents,
+  paidAt: j === null ? null : jour(j),
+});
+const solde = (j: string) => ({
+  where: { id: "f-210" },
+  data: { statut: "payee", paidAt: jour(j) },
+});
+
+describe("date de solde de la facture", () => {
+  it("🔴 verrou de la facture AVANT toute lecture et avant la création du paiement", async () => {
+    await encaisser(1000);
+    expect(m.ordre.slice(0, 3)).toEqual([
+      'SELECT id FROM "factures_formation" WHERE id = ?::uuid FOR UPDATE',
+      "lecture",
+      "create",
+    ]);
+  });
+
+  it("🔴 saisie en désordre : le dernier saisi, plus ancien, ne date pas le solde", async () => {
+    m.paiements = [paiement(100000, "20"), paiement(80000, "05")];
+    await encaisser(80000, jour("05"));
+    expect(m.update).toHaveBeenCalledWith(solde("20"));
+  });
+
+  it("1 centime manquant : partiellement payée, sans date ; puis soldée à la bonne date", async () => {
+    m.paiements = [paiement(179999, "20")];
+    const r = await encaisser(179999);
+    expect(r).toMatchObject({ statut: "partiellement_payee", resteACents: 1 });
+    expect(m.update).toHaveBeenLastCalledWith({
+      where: { id: "f-210" },
+      data: { statut: "partiellement_payee" },
+    });
+
+    m.statut = "partiellement_payee";
+    m.paiements = [paiement(179999, "20"), paiement(1, "22")];
+    await encaisser(1, jour("22"));
+    expect(m.update).toHaveBeenLastCalledWith(solde("22"));
+  });
+
+  it("dû réduit par un avoir : la date SAISIE est gardée (limite assumée)", async () => {
+    m.avoirs = -80000;
+    m.paiements = [paiement(100000, "20"), paiement(1000, "05")];
+    const r = await encaisser(1000, jour("05"));
+    expect(r.statut).toBe("payee");
+    expect(m.update).toHaveBeenCalledWith(solde("05"));
+  });
+
+  it("repli : des paiements sans date → la plus tardive des dates connues", async () => {
+    m.paiements = [paiement(100000, null), paiement(30000, "18"), paiement(50000, "09")];
+    await encaisser(50000, jour("09"));
+    expect(m.update).toHaveBeenCalledWith(solde("18"));
+  });
+
+  it("repli : aucune date connue → la date saisie", async () => {
+    m.paiements = [paiement(180000, null)];
+    await encaisser(1000, jour("07"));
+    expect(m.update).toHaveBeenCalledWith(solde("07"));
+  });
+
+  it.each([0, -80000])(
+    "🔴 facture déjà payée (avoirs %i) : paiement créé et émis, facture NON mise à jour",
+    async (avoirs) => {
+      m.statut = "payee";
+      m.avoirs = avoirs;
+      m.paiements = [paiement(1000, "25")];
+      const r = await encaisser(1000, jour("25"));
+      expect(r).toEqual({ paymentId: "p-1", statut: "payee", resteACents: 0 });
+      expect(m.ordre).toContain("create");
+      expect(m.emettre).toHaveBeenCalledWith(expect.anything(), "p-1");
+      expect(m.update).not.toHaveBeenCalled();
+    },
+  );
 });

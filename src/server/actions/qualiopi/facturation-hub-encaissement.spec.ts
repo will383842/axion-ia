@@ -15,7 +15,7 @@
  * précisément ce que le SSOT existe pour empêcher.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { etat } = vi.hoisted(() => ({ etat: { role: "admin" as string } }));
 const mockEnregistrerPaiement = vi.fn();
@@ -104,6 +104,42 @@ describe("enregistrerPaiementFactureAction — habilitation « facturer »", () 
       expect(res, `${role} a été bloqué à tort`).toEqual({
         data: { paymentId: "p-1", statut: "payee", resteACents: 0 },
       });
+      expect(mockEnregistrerPaiement).toHaveBeenCalled();
+    },
+  );
+});
+
+describe("enregistrerPaiementFactureAction — date de paiement, en jours de Paris", () => {
+  beforeEach(() => {
+    vi.stubEnv("DATABASE_URL", "postgresql://test:test@localhost:5432/test");
+    mockEnregistrerPaiement.mockReset();
+    mockEnregistrerPaiement.mockResolvedValue({
+      paymentId: "p-1",
+      statut: "payee",
+      resteACents: 0,
+    });
+    connecteComme("admin");
+    // 0 h 45 à Paris le 15 juin ; en UTC, encore le 14.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-06-14T22:45:00.000Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("🔴 demain est refusé, en français, sans rien écrire", async () => {
+    const res = await enregistrerPaiementFactureAction({
+      ...paiement,
+      paidAt: new Date("2026-06-16T00:00:00.000Z"),
+    });
+    expect(res).toEqual({ error: "La date de paiement ne peut pas être dans le futur." });
+    expect(mockEnregistrerPaiement).not.toHaveBeenCalled();
+  });
+
+  it.each(["2026-06-14T22:30:00.000Z", "2026-06-15T00:00:00.000Z"])(
+    "aujourd'hui (%s) est accepté",
+    async (iso) => {
+      const res = await enregistrerPaiementFactureAction({ ...paiement, paidAt: new Date(iso) });
+      expect(res).toHaveProperty("data");
       expect(mockEnregistrerPaiement).toHaveBeenCalled();
     },
   );
