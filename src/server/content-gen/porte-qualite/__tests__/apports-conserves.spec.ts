@@ -7,7 +7,8 @@ import { contenuValide, contexteValide } from "./fixtures";
 
 const B =
   "<!--apport:B--><p>Selon l'<a href=\"https://www.insee.fr/x\">Insee</a> (2025), 18 % des PME utilisent l'IA.</p><!--/apport-->";
-const C = "<!--apport:C--><p>L'AI Act concerne l'employeur.</p><!--/apport-->";
+const C =
+  "<!--apport:C--><p>L'AI Act concerne l'employeur qui fait utiliser un outil d'IA à ses équipes.</p><!--/apport-->";
 const AVEC = `<h1>T</h1>${B}${C}`;
 const SANS = AVEC.replace(/<!--[\s\S]*?-->/g, "");
 const r = REGLAGES_PAR_DEFAUT;
