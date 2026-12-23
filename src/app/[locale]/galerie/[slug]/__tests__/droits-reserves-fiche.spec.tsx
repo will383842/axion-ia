@@ -100,8 +100,9 @@ function traduction(licenseType: string) {
   };
 }
 
-async function rendre(licenseType: string) {
-  bd.findFirst.mockResolvedValue(traduction(licenseType));
+async function rendre(licenseType: string, sansFaqFiche = false) {
+  const tr = traduction(licenseType);
+  bd.findFirst.mockResolvedValue(sansFaqFiche ? { ...tr, faq: null } : tr);
   const html = renderToStaticMarkup(
     (await ImageDetailPublicPage({
       params: Promise.resolve({ locale: "fr" as const, slug: SLUG }),
@@ -145,5 +146,17 @@ describe("fiche d'une image à droits réservés", () => {
     expect(visible).toContain("CC BY 4.0");
     expect(visible).toContain("Réutilisez cette image librement");
     expect(visible).toContain("Licence et citation");
+  });
+
+  it("la valeur « cc-by-4.0 » de la base n'est jamais affichée en brut : « CC BY 4.0 »", async () => {
+    const { visible, jsonld } = await rendre("cc-by-4.0", true);
+    expect(visible + jsonld).not.toContain("cc-by-4.0");
+    // « Utilisation » et la FAQ (visible et JSON-LD).
+    expect(jsonld).toContain("sous licence CC BY 4.0");
+    expect(visible).toContain("sous licence CC BY 4.0");
+    // La ligne « Licence » des détails.
+    expect(visible).toMatch(
+      /<a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"[^>]*>CC BY 4\.0<\/a>/,
+    );
   });
 });

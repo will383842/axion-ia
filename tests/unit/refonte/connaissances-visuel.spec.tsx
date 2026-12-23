@@ -555,7 +555,7 @@ describe("balises de la fiche", () => {
     expect(fait.lastIndexOf("Axion-IA") + "Axion-IA".length).toBe(152);
     const { meta, titre, description } = await balises(ficheImportee("kb-fact-form-900-fr", fait));
     controler(titre, description, "près de la coupe");
-    expect(titre).toBe("Pour les équipes de terrain, la formation de chez…");
+    expect(titre).toBe("Pour les équipes de terrain, la formation… · Axion-IA.com");
     expect(description).toMatch(
       /^Pour les équipes de terrain, la formation de chez Axion-IA\.com cible .* du métier…$/,
     );

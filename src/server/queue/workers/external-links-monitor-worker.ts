@@ -25,6 +25,10 @@ import { resolve } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { sendTelegram } from "@/lib/telegram";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import {
+  rafraichirExtraits,
+  sourcesAvecExtraitActif,
+} from "@/server/content-gen/links/extraits-sources";
 import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 import {
   isCompetitorDomain,
@@ -349,6 +353,19 @@ export async function runExternalLinksMonitor(): Promise<MonitorRunStats> {
       brokenPercent: brokenPercent.toFixed(4),
     }),
   );
+
+  // Réglage « sources avec extrait » (éteint par défaut) : une erreur ne casse pas le passage.
+  if (sourcesAvecExtraitActif(process.env)) {
+    try {
+      const bilan = await rafraichirExtraits();
+      console.log(JSON.stringify({ event: "external_links_extraits", ...bilan }));
+    } catch (err) {
+      console.warn(
+        "[external-links-monitor] extraits non rafraîchis (non bloquant):",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
 
   return runStats;
 }

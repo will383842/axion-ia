@@ -71,7 +71,8 @@ export interface PageImage {
    * Origine du fichier — GEO-037 (audit GEO/AEO 2026-08-14).
    *
    * `own` (défaut) : production Axion-IA.com. Le fichier ET les droits sont à nous,
-   * la licence CC BY 4.0 déclarée aux sitemaps images est donc exacte.
+   * la licence CC BY 4.0 déclarée aux sitemaps images est donc exacte. Exception : les portraits
+   * du fondateur (`estFichierPhotoDuFondateur`), tous droits réservés, n'en déclarent aucune.
    *
    * `unsplash` : photo tierce curée puis servie depuis notre domaine. Le
    * FICHIER est chez nous, le DROIT reste au photographe (CGU Unsplash §9,
