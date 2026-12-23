@@ -85,10 +85,13 @@ describe("verifierTexteMeta", () => {
       verifierTexteMeta("metaDescription", "En 3 étapes.", "Guide en 3 étapes claires.").ok,
     ).toBe(true);
   });
-  it("refuse « Grenoble »", () => {
-    expect(verifierTexteMeta("metaTitle", "Formation IA", "Formation IA à Grenoble")).toEqual({
+  it("refuse un interdit (« Qualiopi »), plus « Grenoble » (siège, lot S4)", () => {
+    expect(verifierTexteMeta("metaTitle", "Formation IA", "Formation IA Qualiopi")).toEqual({
       ok: false,
       motif: "interdit",
+    });
+    expect(verifierTexteMeta("metaTitle", "Formation IA", "Formation IA à Grenoble")).toEqual({
+      ok: true,
     });
   });
   it("refuse un champ hors liste blanche, un texte vide, inchangé ou trop long", () => {
