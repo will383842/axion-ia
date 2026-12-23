@@ -144,7 +144,7 @@ export interface QuestionApporteur {
 export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Faut-il une entreprise pour devenir collaborateur Axion-IA.com ?",
-    r: "Oui : le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
+    r: "Oui : vous intervenez comme indépendant (micro-entreprise ou société) et le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
   },
   {
     q: "Quand suis-je payé ?",
