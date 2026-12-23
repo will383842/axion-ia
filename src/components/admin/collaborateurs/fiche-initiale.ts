@@ -35,6 +35,8 @@ export function ficheInitiale(
     photoKind: m.photoKind,
     photoConsent: m.photoConsentAt !== null,
     photoUrl256: m.photoUrl256,
+    photoValidee: Boolean(m.photoValideeAt),
+    photoARefaire: m.photoEtat === "a_refaire",
     questionnaireVersion: m.questionnaireVersion,
     categoryAnswers: m.categoryAnswers,
     departementAPreciser: lieuAPreciser(m.categoryAnswers),
