@@ -55,7 +55,7 @@
     },
     {
       "question": "Comment la personne envoie-t-elle son ticket ?",
-      "reponse": "La personne peut photographier son ticket avec son téléphone et le déposer dans le dossier prévu, ou répondre au message avec la photo. Le montant et la date lus sur l'image sont comparés au débit. Un écart laisse la ligne ouverte pour vérification."
+      "reponse": "La personne qui a payé peut photographier son ticket avec son téléphone et le déposer dans le dossier prévu, ou répondre au message avec la photo. Le montant et la date lus sur l'image sont comparés au débit. Un écart laisse la ligne ouverte pour vérification."
     },
     {
       "question": "Que se passe-t-il si deux débits ont le même montant ?",

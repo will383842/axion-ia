@@ -53,15 +53,15 @@
   "questions_longues": [
     {
       "question": "Puis-je me fier à la réponse pour décider ?",
-      "reponse": "Oui, vous pouvez vous fier à la réponse après avoir regardé la source et la date affichées avec chaque chiffre. Ouvrez la facture quand le montant vous surprend. Pour un sujet comptable ou fiscal, votre expert-comptable reste la référence avant toute décision importante."
+      "reponse": "Oui, vous pouvez vous fier à la réponse sur les sommes dues après avoir regardé la source et la date affichées avec chaque chiffre. Ouvrez la facture quand le montant vous surprend. Pour un sujet comptable ou fiscal, votre expert-comptable reste la référence avant toute décision importante."
     },
     {
-      "question": "Mes comptes ont souvent du retard, est-ce utile quand même ?",
+      "question": "La réponse de l'IA reste-t-elle utile avec des comptes en retard ?",
       "reponse": "Oui, la réponse reste utile avec des comptes en retard, à condition de lire la date de la dernière saisie, affichée à côté. Vous voyez ce qui est incertain et ce qu'il faut mettre à jour. Avant une relance, contrôlez le relevé bancaire des jours qui ne sont pas encore saisis."
     },
     {
-      "question": "Qui d'autre peut interroger ces chiffres ?",
-      "reponse": "Seules les personnes que vous autorisez peuvent interroger ces chiffres. Les accès peuvent être limités par sujet : un commercial voit par exemple ses clients, sans voir les fournisseurs. Décidez ces droits avant la mise en route et revoyez-les à chaque départ."
+      "question": "Qui d'autre peut interroger mes chiffres de ventes et d'impayés ?",
+      "reponse": "Seules les personnes que vous autorisez peuvent interroger vos chiffres de ventes et d'impayés. Les accès peuvent être limités par sujet : un commercial voit par exemple ses clients, sans voir les fournisseurs. Décidez ces droits avant la mise en route et revoyez-les à chaque départ."
     },
     {
       "question": "Peut-on poser des questions sur autre chose que les impayés ?",

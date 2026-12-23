@@ -45,12 +45,12 @@
   "limites": [
     "Un règlement non saisi crée un faux retard et peut vous faire appeler un bon payeur.",
     "Un client nouveau a trop peu d'historique pour que la tendance veuille dire quelque chose.",
-    "La veille signale des faits à vérifier ; elle ne note pas la solidité d'une entreprise."
+    "La veille sur vos clients signale des faits à vérifier ; elle ne note pas la solidité d'une entreprise."
   ],
   "questions_longues": [
     {
       "question": "Une alerte signifie-t-elle que le client ne paiera pas ?",
-      "reponse": "Non, une alerte signale seulement un changement à vérifier. Un litige sur une livraison, un nouveau comptable ou un oubli peuvent expliquer le retard. Appelez le client, demandez une date de règlement et notez sa réponse avant de changer quoi que ce soit."
+      "reponse": "Non, une alerte sur un client signale seulement un changement à vérifier. Un litige sur une livraison, un nouveau comptable ou un oubli peuvent expliquer le retard. Appelez le client, demandez une date de règlement et notez sa réponse avant de changer quoi que ce soit."
     },
     {
       "question": "Que dire au client quand son retard augmente ?",
@@ -58,15 +58,15 @@
     },
     {
       "question": "Peut-on suivre aussi ses fournisseurs importants ?",
-      "reponse": "Oui, la lecture des annonces officielles peut aussi couvrir vos fournisseurs importants. Les retards de paiement ne les concernent pas, mais une annonce peut vous pousser à prévoir une autre source. Choisissez une liste courte, celle des fournisseurs difficiles à remplacer."
+      "reponse": "Oui, la lecture des annonces officielles peut aussi couvrir vos fournisseurs importants. Le suivi des retards de paiement ne les concerne pas, mais une annonce peut vous pousser à prévoir une autre source. Choisissez une liste courte, celle des fournisseurs difficiles à remplacer."
     },
     {
       "question": "Comment régler le seuil qui déclenche un appel ?",
-      "reponse": "Le seuil d'appel se règle avec vous, à partir de vos habitudes de facturation. Vous pouvez retenir trois retards en hausse, comme dans l'exemple, ou ajouter un montant minimal. Ajustez la règle après quelques semaines si la liste vous paraît trop longue."
+      "reponse": "Le seuil d'appel se règle avec vous, à partir de vos habitudes de facturation. Vous pouvez retenir trois retards en hausse, comme dans l'exemple fictif, ou ajouter un montant minimal. Ajustez la règle après quelques semaines si la liste vous paraît trop longue."
     },
     {
       "question": "La veille bloque-t-elle les nouvelles commandes ?",
-      "reponse": "Non, la veille ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel. Si une annonce officielle concerne ce client, parlez-en à votre conseil habituel avant tout changement."
+      "reponse": "Non, la veille sur vos clients ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel. Si une annonce officielle concerne ce client, parlez-en à votre conseil habituel avant tout changement."
     }
   ],
   "chiffre_public": null,

@@ -3,7 +3,7 @@
   "requete_principale": "avancement du dossier comptable",
   "titre_question": "Montrer l'avancement du dossier comptable avec l'IA ?",
   "meta_description": "Montrer l'avancement du dossier comptable avec l'IA : réponses au client, documents retrouvés, conseils transmis. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut montrer à chaque client l'avancement du dossier comptable, retrouver ses documents et répondre sur le fonctionnement du cabinet, sans relecture à chaque message. Axion-IA.com met en place cet espace avec les TPE et les PME ; les demandes de conseil vont aux collaborateurs.",
+  "reponse_directe": "L'IA peut montrer à chaque client l'avancement du dossier comptable, retrouver ses documents et répondre sur le fonctionnement du cabinet, sans relecture à chaque message. Axion-IA.com installe cet espace en ligne avec les TPE et PME ; les demandes de conseil vont aux collaborateurs.",
   "definition": "L'avancement du dossier comptable indique au client l'étape où se trouve son travail au cabinet, les pièces reçues et celles que le cabinet attend encore.",
   "intertitres": {
     "gain": "Un client informé sans appeler",
@@ -47,12 +47,12 @@
   "limites": [
     "Si un collaborateur oublie de changer l'état du dossier, le client lit une information dépassée.",
     "Une question mal formulée peut mêler suivi et conseil : dans le doute, elle doit être transmise.",
-    "L'espace informe le client, mais ne remplace pas les rendez-vous où se discutent ses choix."
+    "L'espace client du cabinet informe le client, mais ne remplace pas les rendez-vous où se discutent ses choix."
   ],
   "questions_longues": [
     {
       "question": "Que répond l'espace à une demande de conseil ?",
-      "reponse": "L'espace ne donne aucun conseil au client : il lui indique que sa demande est transmise et à qui. Le collaborateur la reçoit avec le nom du dossier et la question telle qu'elle a été écrite. Il répond ensuite par le moyen habituel du cabinet, ou propose un rendez-vous."
+      "reponse": "L'espace client du cabinet comptable ne donne aucun conseil : il lui indique que sa demande est transmise et à qui. Le collaborateur la reçoit avec le nom du dossier et la question telle qu'elle a été écrite. Il répond ensuite par le moyen habituel du cabinet, ou propose un rendez-vous."
     },
     {
       "question": "Qui doit mettre à jour l'état d'un dossier ?",
@@ -60,15 +60,15 @@
     },
     {
       "question": "Et si le client ne veut pas d'espace en ligne ?",
-      "reponse": "Un client qui préfère appeler peut continuer à le faire, et l'accueil lui répond comme avant. La personne au téléphone consulte alors le même état de dossier, au lieu de chercher dans plusieurs endroits. L'espace ajoute un moyen d'obtenir l'information, sans en retirer aucun."
+      "reponse": "Un client qui préfère appeler son cabinet comptable peut continuer à le faire, et l'accueil lui répond comme avant. La personne au téléphone consulte alors le même état de dossier, au lieu de chercher dans plusieurs endroits. L'espace ajoute un moyen d'obtenir l'information, sans en retirer aucun."
     },
     {
       "question": "Les réponses sur le fonctionnement peuvent-elles être fausses ?",
-      "reponse": "Une réponse sur le fonctionnement peut être fausse si elle a été mal rédigée ou si une règle du cabinet a changé. Relisez la liste à chaque changement d'organisation. Prévoyez aussi un bouton pour signaler une réponse douteuse, traité par une personne nommée à l'avance."
+      "reponse": "Une réponse sur le fonctionnement du cabinet peut être fausse si elle a été mal rédigée ou si une règle du cabinet a changé. Relisez la liste à chaque changement d'organisation. Prévoyez aussi un bouton pour signaler une réponse douteuse, traité par une personne nommée à l'avance."
     },
     {
       "question": "Comment facturer un conseil demandé depuis l'espace ?",
-      "reponse": "Le conseil demandé depuis l'espace se facture selon les conditions que le cabinet a déjà convenues avec le client. Décidez à l'avance ce qui entre dans la mission courante. Le collaborateur prévient le client avant d'engager un travail en plus, pour éviter une mauvaise surprise."
+      "reponse": "Le conseil demandé depuis l'espace client se facture selon les conditions que le cabinet a déjà convenues avec le client. Décidez à l'avance ce qui entre dans la mission courante. Le collaborateur prévient le client avant d'engager un travail en plus, pour éviter une mauvaise surprise."
     }
   ],
   "chiffre_public": null,

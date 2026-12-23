@@ -46,12 +46,12 @@
   "limites": [
     "Un stock noté de mémoire peut faire commander trop peu : un produit manque alors le jour du buffet.",
     "Les quantités par personne changent avec l'heure, le public et la durée : ajustez-les.",
-    "La liste ne tient pas compte d'un conditionnement fournisseur tant qu'il n'est pas renseigné."
+    "La liste d'achats ne tient pas compte d'un conditionnement fournisseur tant qu'il n'est pas renseigné."
   ],
   "questions_longues": [
     {
       "question": "Faut-il saisir toutes ses recettes avant de commencer ?",
-      "reponse": "Non, il n'est pas nécessaire de saisir toutes vos recettes avant de commencer. Prenez d'abord les préparations les plus demandées, avec leurs quantités par personne. Les autres s'ajoutent au fil des demandes. Relisez chaque nouvelle fiche une fois, car une unité mal notée fausse tous les calculs suivants."
+      "reponse": "Non, il n'est pas nécessaire de saisir toutes vos recettes avant de commencer à calculer vos achats. Prenez d'abord les préparations les plus demandées, avec leurs quantités par personne. Les autres s'ajoutent au fil des demandes. Relisez chaque nouvelle fiche une fois, car une unité mal notée fausse tous les calculs suivants."
     },
     {
       "question": "Que devient la liste si le nombre d'invités change ?",
@@ -63,7 +63,7 @@
     },
     {
       "question": "Le calcul inclut-il les pertes en cuisine ?",
-      "reponse": "Le calcul inclut les pertes seulement si vous indiquez une marge de préparation pour les produits concernés. Des légumes à éplucher ne donnent pas leur poids d'achat dans l'assiette. Partez de ce que vous observez dans votre cuisine, puis corrigez après quelques réceptions comparées."
+      "reponse": "Le calcul des achats inclut les pertes seulement si vous indiquez une marge de préparation pour les produits concernés. Des légumes à éplucher ne donnent pas leur poids d'achat dans l'assiette. Partez de ce que vous observez dans votre cuisine, puis corrigez après quelques réceptions comparées."
     },
     {
       "question": "La liste d'achats peut-elle servir à établir le devis ?",

@@ -50,11 +50,11 @@
   "questions_longues": [
     {
       "question": "Que faire si un sous-traitant ne répond pas ?",
-      "reponse": "Quand un sous-traitant ne répond pas, la ligne reste ouverte avec la date de la demande. Une relance est préparée, et un appel est souvent plus rapide. Vous décidez ensuite de la suite avec ce partenaire, selon vos règles internes et votre conseil habituel."
+      "reponse": "Quand un sous-traitant ne répond pas à la demande d'attestation, la ligne reste ouverte avec la date de la demande. Une relance est préparée, et un appel est souvent plus rapide. Vous décidez ensuite de la suite avec ce partenaire, selon vos règles internes et votre conseil habituel."
     },
     {
       "question": "Que faire si le chantier est prolongé ?",
-      "reponse": "Quand un chantier est prolongé, saisissez la nouvelle date de fin : la comparaison est refaite pour chaque partenaire. Une attestation qui couvrait toute la durée prévue peut alors passer en « À redemander ». Sans cette mise à jour, la liste reste fausse et personne n'est prévenu."
+      "reponse": "Quand un chantier est prolongé, saisissez la nouvelle date de fin : la comparaison avec les attestations est refaite pour chaque partenaire. Une attestation qui couvrait toute la durée prévue peut alors passer en « À redemander ». Sans cette mise à jour, la liste reste fausse et personne n'est prévenu."
     },
     {
       "question": "Combien de temps avant le chantier faut-il demander ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Peut-on suivre aussi ses propres attestations ?",
-      "reponse": "Oui, vos propres attestations peuvent figurer dans la même liste, avec leur date de fin. Quand un client en demande une, vous la retrouvez au même endroit. La demande de renouvellement est préparée pour la personne qui s'en occupe chez vous."
+      "reponse": "Oui, vos propres attestations peuvent figurer dans la même liste que celles de vos sous-traitants, avec leur date de fin. Quand un client en demande une, vous la retrouvez au même endroit. La demande de renouvellement est préparée pour la personne qui s'en occupe chez vous."
     }
   ],
   "chiffre_public": null,

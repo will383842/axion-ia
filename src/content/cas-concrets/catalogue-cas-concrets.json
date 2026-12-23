@@ -16765,7 +16765,7 @@
     "situation_depart": "Pour aller plus vite, un collaborateur d'un cabinet copie un contrat entier dans un outil gratuit : noms, adresses, montants. Le résumé est bon. Personne ne sait où ces informations sont parties.",
     "tache": "Utiliser des outils d'IA sans livrer les informations des clients.",
     "moyen": "Des outils choisis et réglés par l'entreprise, une règle d'une page sur ce qui peut sortir, et le masquage des noms, adresses et coordonnées bancaires avant l'envoi. Le résultat est relu par une personne.",
-    "ce_que_ca_change": "L'équipe profite de l'IA sur ses vrais dossiers et traite plus d'affaires, avec un risque de fuite réduit. Vous pouvez dire à un client, clairement, comment ses informations sont protégées. Le masquage peut laisser passer un détail ; il s'ajoute au bon choix d'outil, il ne le remplace pas.",
+    "ce_que_ca_change": "L'équipe profite de l'IA sur ses propres dossiers et traite plus d'affaires, avec un risque de fuite réduit. Vous pouvez dire à un client, clairement, comment ses informations sont protégées. Le masquage peut laisser passer un détail ; il s'ajoute au bon choix d'outil, il ne le remplace pas.",
     "resultat": "Marge + Productivité",
     "ligne_des_comptes": "contentieux, chiffre d'affaires conservé",
     "gain_principal": "productivite",

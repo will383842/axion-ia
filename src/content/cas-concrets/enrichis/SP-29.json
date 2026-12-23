@@ -60,11 +60,11 @@
     },
     {
       "question": "L'alerte modifie-t-elle les tarifs en ligne ?",
-      "reponse": "Non, l'alerte ne modifie aucun tarif en ligne. Elle désigne une date et montre les chambres déjà réservées. Les dirigeants regardent le prix, la saison et ce qu'ils savent du quartier, puis changent eux-mêmes le tarif dans leur outil, ou le laissent."
+      "reponse": "Non, l'alerte de remplissage des hôtels ne modifie aucun tarif en ligne. Elle désigne une date et montre les chambres déjà réservées. Les dirigeants regardent le prix, la saison et ce qu'ils savent du quartier, puis changent eux-mêmes le tarif dans leur outil, ou le laissent."
     },
     {
-      "question": "Que montrent les heures de ménage sur la page ?",
-      "reponse": "Les heures de ménage apparaissent sur la page comme un total par hôtel, sur la même ligne que les chambres vendues. Aucun nom n'y figure et aucune réduction n'est proposée. Le total sert de repère pour lire la journée, avec ce que le responsable du lieu en sait."
+      "question": "Que montrent les heures de ménage sur la page du matin ?",
+      "reponse": "Les heures de ménage apparaissent sur la page du matin des hôtels comme un total par hôtel, sur la même ligne que les chambres vendues. Aucun nom n'y figure et aucune réduction n'est proposée. Le total sert de repère pour lire la journée, avec ce que le responsable du lieu en sait."
     },
     {
       "question": "Que faire quand un chiffre semble faux ?",

@@ -65,8 +65,8 @@
       "reponse": "Un arrêt impossible à la date prévue se reporte en choisissant tout de suite un nouveau créneau. Passé la date prévue, la machine s'affiche en retard tant que l'entretien n'est pas fait. Vous voyez ainsi le report au lieu de l'oublier, et vous choisissez la date selon les commandes en cours."
     },
     {
-      "question": "Ce calendrier prédit-il les pannes ?",
-      "reponse": "Ce calendrier ne prédit pas les pannes : il rappelle les entretiens et montre quelles machines reviennent souvent en réparation. Cette répétition invite à chercher une cause, avec la personne qui répare. Aucun capteur n'est supposé ici, seulement les dates et incidents que vous notez."
+      "question": "Le calendrier d'entretien prédit-il les pannes ?",
+      "reponse": "Le calendrier d'entretien ne prédit pas les pannes : il rappelle les entretiens et montre quelles machines reviennent souvent en réparation. Cette répétition invite à chercher une cause, avec la personne qui répare. Le calendrier n'utilise aucun capteur, seulement les dates et incidents que vous notez."
     }
   ],
   "chiffre_public": null,

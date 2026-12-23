@@ -65,11 +65,11 @@
     },
     {
       "question": "Comment l'équipe sait-elle qu'un devis vient d'être signé ?",
-      "reponse": "Les personnes désignées reçoivent un message dès que la signature est enregistrée, avec la référence, la date prévue et ce qu'elles ont à faire. Choisissez qui doit être prévenu pour chaque type de commande, afin d'éviter des messages que personne ne lit."
+      "reponse": "Les personnes désignées reçoivent un message dès que la signature du devis est enregistrée, avec la référence, la date prévue et ce qu'elles ont à faire. Choisissez qui doit être prévenu pour chaque type de commande, afin d'éviter des messages que personne ne lit."
     },
     {
       "question": "Peut-on commander les matériaux avant de recevoir l'acompte ?",
-      "reponse": "Oui, si vous le décidez, par exemple pour un délai de fournisseur long ou un client que vous connaissez bien. Le suivi montre alors que l'argent est avancé de votre côté. Gardez une trace de cette décision et surveillez le règlement."
+      "reponse": "Oui, les matériaux peuvent être commandés avant l'acompte si vous le décidez, par exemple pour un délai de fournisseur long ou un client que vous connaissez bien. Le suivi montre alors que l'argent est avancé de votre côté. Gardez une trace de cette décision et surveillez le règlement."
     }
   ],
   "chiffre_public": null,

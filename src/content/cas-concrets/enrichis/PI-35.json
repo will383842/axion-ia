@@ -65,11 +65,11 @@
     },
     {
       "question": "Qui reçoit les alertes d'argent quand le dirigeant est absent ?",
-      "reponse": "La personne que la direction a désignée comme remplaçante les reçoit. Fixez à l'avance ce qu'elle peut faire seule, comme appeler un client, et ce qui attend votre retour. Sinon le message arrive bien, mais personne n'ose agir à temps."
+      "reponse": "La personne que la direction a désignée comme remplaçante reçoit les alertes d'argent. Fixez à l'avance ce qu'elle peut faire seule, comme appeler un client, et ce qui attend votre retour. Sinon le message arrive bien, mais personne n'ose agir à temps."
     },
     {
-      "question": "Faut-il changer de logiciel pour recevoir ces alertes ?",
-      "reponse": "Non, pas forcément : on regarde d'abord ce que vos outils actuels permettent d'exporter ou de relier. Un fichier déposé régulièrement peut suffire pour démarrer. Si une information n'existe nulle part, il faudra d'abord décider qui la saisit, et à quel moment."
+      "question": "Faut-il changer de logiciel pour recevoir des alertes d'argent ?",
+      "reponse": "Non, recevoir des alertes d'argent ne demande pas forcément de changer de logiciel : on regarde d'abord ce que vos outils actuels permettent d'exporter ou de relier. Un fichier déposé régulièrement peut suffire pour démarrer. Si une information n'existe nulle part, il faudra d'abord décider qui la saisit, et à quel moment."
     }
   ],
   "chiffre_public": null,

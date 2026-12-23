@@ -10,7 +10,7 @@
     "demonstration": "Trois produits, trois alertes, un réassort",
     "situation": "Ce que le tour de rayon laisse passer",
     "moyen": "Des ventes et des dates aux alertes",
-    "conditions": "Sans dates saisies, pas d'alerte",
+    "conditions": "Sans dates saisies, pas d'alerte de péremption",
     "validation": "Qui retire et qui commande ?",
     "questions": "Vos questions sur les dates et ruptures"
   },

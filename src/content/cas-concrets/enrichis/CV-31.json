@@ -62,7 +62,7 @@
     },
     {
       "question": "Que faire d'un avis qui semble ne venir d'aucun client ?",
-      "reponse": "Un avis qui semble ne venir d'aucun client peut être signalé à la plateforme avec la fonction qu'elle prévoit. L'outil vous montre cet avis comme les autres, sans dire s'il est faux et sans le signaler à votre place. Vous le relisez, puis vous décidez vous-même de faire ou non ce signalement."
+      "reponse": "Un avis qui semble ne venir d'aucun client peut être signalé à la plateforme avec la fonction qu'elle prévoit. L'IA vous montre cet avis comme les autres, sans dire s'il est faux et sans le signaler à votre place. Vous le relisez, puis vous décidez vous-même de faire ou non ce signalement."
     },
     {
       "question": "Pourquoi écarter les détails donnés par le client lui-même ?",
@@ -73,7 +73,7 @@
       "reponse": "Les avis positifs méritent aussi un mot, quand vous avez le temps de le personnaliser. Une phrase de remerciement qui reprend le plat ou le service apprécié suffit. Variez les formulations : la même ligne copiée sous chaque commentaire se remarque vite et paraît automatique."
     },
     {
-      "question": "Comment donner à l'outil le ton de la maison ?",
+      "question": "Comment donner à l'IA le ton de la maison ?",
       "reponse": "Le ton de la maison se transmet avec quelques réponses que vous avez aimées et une courte liste de tournures à éviter. Dites si vous tutoyez, si la réponse porte un prénom et quelle longueur vous préférez. Corrigez les premiers brouillons, puis mettez la consigne à jour."
     }
   ],

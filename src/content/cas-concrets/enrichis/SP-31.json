@@ -52,11 +52,11 @@
   "questions_longues": [
     {
       "question": "Un départ tardif est-il vu tout de suite ?",
-      "reponse": "Un départ tardif apparaît dès que la réception l'enregistre dans le logiciel relié à la liste. La chambre descend alors dans l'ordre. Sans cette saisie, rien ne bouge. Convenez avec la réception de noter les prolongations au moment où le client les demande."
+      "reponse": "Un départ tardif apparaît dès que la réception l'enregistre dans le logiciel relié à la liste des chambres à préparer. La chambre descend alors dans l'ordre. Sans cette saisie, rien ne bouge. Convenez avec la réception de noter les prolongations au moment où le client les demande."
     },
     {
       "question": "Comment l'étage consulte-t-il la liste ?",
-      "reponse": "La liste se consulte à l'étage sur un appareil fourni par l'établissement, un par chariot ou un par niveau selon votre organisation. Un affichage à l'office peut aussi suffire. Testez une matinée avant de choisir, surtout si le réseau passe mal dans certains couloirs."
+      "reponse": "La liste des chambres à préparer se consulte à l'étage sur un appareil fourni par l'établissement, un par chariot ou un par niveau selon votre organisation. Un affichage à l'office peut aussi suffire. Testez une matinée avant de choisir, surtout si le réseau passe mal dans certains couloirs."
     },
     {
       "question": "Que se passe-t-il quand une arrivée est avancée ?",

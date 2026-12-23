@@ -64,7 +64,7 @@
     },
     {
       "question": "Le suivi convient-il aussi à un accident de véhicule ?",
-      "reponse": "Un accident de véhicule se suit de la même façon, avec une liste de pièces différente : constat, photos, coordonnées, devis du garage. Ajoutez la date d'immobilisation et le besoin d'un véhicule de remplacement, s'il y en a un. Chaque réponse attendue devient une ligne, avec son dernier envoi."
+      "reponse": "Un accident de véhicule se suit comme un autre sinistre, avec une liste de pièces différente : constat, photos, coordonnées, devis du garage. Ajoutez la date d'immobilisation et le besoin d'un véhicule de remplacement, s'il y en a un. Chaque réponse attendue devient une ligne, avec son dernier envoi."
     },
     {
       "question": "Comment l'équipe transmet-elle les photos prises sur place ?",

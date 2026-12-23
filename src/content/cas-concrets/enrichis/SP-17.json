@@ -60,7 +60,7 @@
     },
     {
       "question": "Quand un transfert entre magasins ne vaut-il pas le trajet ?",
-      "reponse": "Un transfert entre magasins ne vaut pas le trajet quand la marge en jeu reste faible face au temps de préparation et au transport. Regroupez les articles sur une même navette, ou attendez la semaine suivante. La page classe les propositions, mais le coût du trajet reste à votre appréciation."
+      "reponse": "Un transfert entre magasins ne vaut pas le trajet quand la marge en jeu reste faible face au temps de préparation et au transport. Regroupez les articles sur une même navette, ou attendez la semaine suivante. La comparaison classe les propositions, mais le coût du trajet reste à votre appréciation."
     },
     {
       "question": "La comparaison sert-elle aussi à préparer les réassorts ?",

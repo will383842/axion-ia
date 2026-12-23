@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "Le message part-il sans que vous le relisiez ?",
-      "reponse": "Oui, dans ce réglage le message part sans relecture individuelle, à partir du modèle que vous avez validé. Les demandes qui sortent du cadre peuvent être retenues pour une réponse à la main. Si vous préférez tout relire, l'envoi attend votre accord, et la réponse part plus tard."
+      "reponse": "Oui, le message part sans relecture individuelle si vous choisissez ce réglage, à partir du modèle que vous avez validé. Les demandes qui sortent du cadre peuvent être retenues pour une réponse à la main. Si vous préférez tout relire, l'envoi attend votre accord, et la réponse part plus tard."
     },
     {
       "question": "Et si le prospect ne choisit aucun créneau ?",

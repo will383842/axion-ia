@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Que faire d'une demande sans date connue ?",
-      "reponse": "Une demande sans date connue reste visible en fin de liste, avec la mention « non reçue ». Son responsable contacte l'organisme envisagé et note la réponse. Tant que rien n'est arrivé, aucune date n'est inventée, et la ligne rappelle qu'une information manque encore."
+      "reponse": "Une demande de formation sans date connue reste visible en fin de liste, avec la mention « non reçue ». Son responsable contacte l'organisme envisagé et note la réponse. Tant que rien n'est arrivé, aucune date n'est inventée, et la ligne rappelle qu'une information manque encore."
     },
     {
       "question": "Le suivi dépose-t-il les dossiers à notre place ?",
@@ -63,7 +63,7 @@
     },
     {
       "question": "Comment noter une demande reçue à la machine à café ?",
-      "reponse": "Une demande reçue à la machine à café se note en quelques mots dès le retour au poste : sujet, budget s'il est connu, responsable. Les cases vides se remplissent plus tard. Mieux vaut une ligne incomplète et visible qu'un besoin oublié jusqu'à l'année suivante."
+      "reponse": "Une demande de formation reçue à la machine à café se note en quelques mots dès le retour au poste : sujet, budget s'il est connu, responsable. Les cases vides se remplissent plus tard. Mieux vaut une ligne incomplète et visible qu'un besoin oublié jusqu'à l'année suivante."
     },
     {
       "question": "Peut-on suivre aussi les demandes refusées ou reportées ?",

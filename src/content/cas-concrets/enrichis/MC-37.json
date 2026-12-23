@@ -61,7 +61,7 @@
     },
     {
       "question": "L'IA commande-t-elle la farine à ma place ?",
-      "reponse": "Non, dans cet exemple, l'IA ne commande ni farine ni autre matière première. Elle propose un nombre de pièces à produire, que vous relisez. Une liste de commande peut être préparée à partir de vos recettes, mais elle reste un brouillon que vous modifiez et envoyez vous-même."
+      "reponse": "Non, l'IA ne commande ni farine ni autre matière première. Elle propose un nombre de pièces à produire, que vous relisez. Une liste de commande peut être préparée à partir de vos recettes, mais elle reste un brouillon que vous modifiez et envoyez vous-même."
     },
     {
       "question": "Que faire d'un produit souvent en rupture avant la fermeture ?",

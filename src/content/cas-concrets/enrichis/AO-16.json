@@ -50,8 +50,8 @@
   ],
   "questions_longues": [
     {
-      "question": "L'outil réécrit-il le texte de notre modèle ?",
-      "reponse": "Non, l'outil ne réécrit pas votre modèle : il ne touche qu'aux champs prévus, comme le nom ou la date de début. Le reste du texte reste celui fourni par votre entreprise. Toute autre modification se fait par vous, en dehors du remplissage."
+      "question": "L'IA réécrit-elle le texte de notre modèle de contrat ?",
+      "reponse": "Non, l'IA ne réécrit pas votre modèle : elle ne touche qu'aux champs prévus, comme le nom ou la date de début. Le reste du texte reste celui fourni par votre entreprise. Toute autre modification se fait par vous, en dehors du remplissage."
     },
     {
       "question": "Que se passe-t-il si la fiche est incomplète ?",

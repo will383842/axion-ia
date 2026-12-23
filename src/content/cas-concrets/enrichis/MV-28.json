@@ -53,11 +53,11 @@
   "questions_longues": [
     {
       "question": "Quand envoyer les invitations à un salon professionnel ?",
-      "reponse": "Les invitations à un salon professionnel s'envoient assez tôt pour que le contact puisse réserver son déplacement et son créneau. Dans l'exemple, la préparation commence environ six semaines avant l'ouverture. Ajustez selon vos clients : certains organisent leur visite longtemps à l'avance, d'autres se décident la dernière semaine."
+      "reponse": "Les invitations à un salon professionnel s'envoient assez tôt pour que le contact puisse réserver son déplacement et son créneau. La préparation peut commencer environ six semaines avant l'ouverture. Ajustez selon vos clients : certains organisent leur visite longtemps à l'avance, d'autres se décident la dernière semaine."
     },
     {
       "question": "L'IA envoie-t-elle seule les messages d'invitation ?",
-      "reponse": "Non, dans cet exemple, l'IA rédige les messages d'invitation et votre équipe les envoie après relecture. Vérifiez le nom, le besoin évoqué, la date et l'heure. Retirez toute allusion que le destinataire pourrait mal comprendre, et ajoutez une phrase personnelle quand vous connaissez bien la personne."
+      "reponse": "Non, l'IA rédige les messages d'invitation au salon et votre équipe les envoie après relecture. Vérifiez le nom, le besoin évoqué, la date et l'heure. Retirez toute allusion que le destinataire pourrait mal comprendre, et ajoutez une phrase personnelle quand vous connaissez bien la personne."
     },
     {
       "question": "Que faire quand un contact ne répond pas à l'invitation ?",

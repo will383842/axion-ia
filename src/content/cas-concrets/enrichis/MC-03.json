@@ -47,7 +47,7 @@
   "limites": [
     "Une pièce posée sans être notée reste affichée en rayon alors qu'elle n'y est plus.",
     "Deux références proches peuvent désigner des pièces non interchangeables : le chef d'atelier doit vérifier le véhicule.",
-    "Si le trajet entre les sites arrive trop tard, une livraison directe peut rester préférable."
+    "Si le transfert entre les sites arrive trop tard, une livraison directe peut rester préférable."
   ],
   "questions_longues": [
     {
@@ -60,7 +60,7 @@
     },
     {
       "question": "Faut-il inventorier les deux ateliers avant de démarrer ?",
-      "reponse": "Un inventaire complet des deux ateliers n'est pas indispensable pour démarrer. Comptez d'abord les pièces coûteuses et celles qui attendent depuis longtemps. Les factures et les ordres de réparation complètent ensuite le stock. Tant qu'une famille n'est pas comptée, vérifiez en rayon avant de commander."
+      "reponse": "Un inventaire complet des deux ateliers n'est pas indispensable pour démarrer un stock partagé. Comptez d'abord les pièces coûteuses et celles qui attendent depuis longtemps. Les factures et les ordres de réparation complètent ensuite le stock. Tant qu'une famille n'est pas comptée, vérifiez en rayon avant de commander."
     },
     {
       "question": "Que se passe-t-il si le stock affiché est faux ?",

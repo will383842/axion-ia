@@ -69,8 +69,8 @@
       "reponse": "La relance d'un client silencieux part d'un message préparé qui rappelle le contenu, la version envoyée et la date prévue pour la suite. Le chef de projet le relit et choisit son moment. Un appel peut valoir mieux quand l'imprimeur attend le fichier."
     },
     {
-      "question": "Ce suivi convient-il à des contenus publiés chaque jour ?",
-      "reponse": "Oui, le suivi peut convenir à des publications quotidiennes si le parcours reste très court. Regroupez une semaine de publications dans un seul envoi et un seul retour. Un parcours en cinq étapes pour une légende de trois lignes découragerait vite l'équipe."
+      "question": "Le suivi des validations convient-il à des contenus publiés chaque jour ?",
+      "reponse": "Oui, le suivi des validations peut convenir à des publications quotidiennes si le parcours reste très court. Regroupez une semaine de publications dans un seul envoi et un seul retour. Un parcours en cinq étapes pour une légende de trois lignes découragerait vite l'équipe."
     }
   ],
   "chiffre_public": null,
