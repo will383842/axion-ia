@@ -15,6 +15,7 @@
  */
 import { unstable_cache } from "next/cache";
 
+import { baseAbsente } from "./base-absente";
 import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
 import {
   generiquesIndexables,
@@ -76,15 +77,6 @@ async function lirePointsProvisoiresSansEchec(): Promise<
  * visite après la mise en ligne, au lieu de rester une heure sans carte.
  */
 export const REVALIDATE_SANS_BASE_S = 60;
-
-/**
- * La base est-elle ABSENTE (et non vide) ? Vrai pendant la construction de l'image sur GitHub Actions :
- * `DATABASE_URL` y vaut l'adresse factice « stub.invalid » (ADR 0026) et le client Prisma factice répond `[]` à
- * toute lecture. Ce n'est pas « aucune fiche publiée », c'est « on ne sait pas ».
- */
-export function baseAbsente(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
-}
 
 /**
  * Signale à Next que la page en cours de rendu a été faite sans la base (ou sur une lecture en échec) : sa durée

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { SIEGE } from "@/lib/equipe/siege";
+
 import { CarteFranceUnique } from "../CarteFranceUnique";
 
 const fiche = (slug: string, nom: string, departement: string, ville?: string) =>
@@ -65,6 +67,12 @@ describe("CarteFranceUnique : usages « vitrine »", () => {
         ),
       ];
     };
+    // Carte de référence : la ville du siège n'est écrite qu'une fois, dans la légende « Siège ».
+    const reference = rendre()[1]!;
+    expect(reference).toMatch(/intervient dans \d+ villes et \d+ régions(?! ;)/);
+    expect(reference).not.toContain("siège à");
+    expect(reference.split(SIEGE.ville)).toHaveLength(2);
+    expect(reference).toContain(`${SIEGE.libelle} · ${SIEGE.ville}`);
     for (const html of rendre()) {
       expect(compte(html, /class="cfu-pied"/g)).toBe(1);
       expect(html).toMatch(/<figure[^>]*data-pied=""/);

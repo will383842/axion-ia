@@ -433,3 +433,39 @@ test("clavier, pastilles et double-clic : + − 0, une pastille cadre son groupe
   expect(Math.abs(apres.x - vide.x)).toBeLessThan(1.5);
   expect(Math.abs(apres.y - vide.y)).toBeLessThan(1.5);
 });
+
+// Accueil : la carte en place dans sa section (`Corps.tsx`, bande `#france`), et non sur la page de démonstration.
+for (const ecranTest of [...ECRANS].reverse()) {
+  test(`accueil à ${ecranTest.nom} px : titre au-dessus de la carte, carte large, rien ne déborde`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: ecranTest.largeur, height: ecranTest.hauteur });
+    const reponse = await page.goto("/fr", { waitUntil: "domcontentloaded" });
+    expect(reponse?.status()).toBe(200);
+    const figure = page.locator("#france figure[data-carte-france-unique]");
+    await expect(figure).toHaveCount(1);
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toBeVisible();
+
+    // Une seule lecture pour les trois boîtes : un défilement entre deux mesures ne les décale pas.
+    const m = await page.evaluate(() => {
+      const boite = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const carte = boite("#france figure[data-carte-france-unique]");
+      return {
+        hautTitre: boite("#t-france").top,
+        hautCarte: carte.top,
+        largeurCarte: carte.width,
+        largeurBande: boite("#france .in").width,
+        largeurPage: document.documentElement.scrollWidth,
+        largeurFenetre: window.innerWidth,
+      };
+    });
+    expect(m.hautTitre, "le titre est au-dessus de la carte").toBeLessThan(m.hautCarte);
+    if (ecranTest.largeur >= 1000)
+      expect(m.largeurCarte, "la carte occupe la bande").toBeGreaterThanOrEqual(
+        0.8 * m.largeurBande,
+      );
+    else
+      expect(m.largeurPage, "aucun débordement horizontal").toBeLessThanOrEqual(m.largeurFenetre);
+  });
+}

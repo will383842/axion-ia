@@ -72,6 +72,14 @@ describe("écran tactile : les points s'affichent toujours", () => {
     for (const x of s) expect(x).toContain("[data-fiche]");
   });
 
+  it("vitrine : la zone de toucher d'un point fait 44 px, plus grande que la marque visible", () => {
+    const zone =
+      CSS_CARTE_PERSONNES.match(/\.cpers \.dot,\.cpers \.siege-dot\{([^}]*)\}/)?.[1] ?? "";
+    for (const r of ["position:absolute", "width:44px", "height:44px", "left:-22px", "top:-22px"])
+      expect(zone).toContain(r);
+    expect(CSS_CARTE_PERSONNES).toContain("--sz:26px");
+  });
+
   it.each(["vitrine", "hub"] as const)("%s, réglage éteint : aucun point masquable", (c) => {
     const { container } = render(CARTES[c](EQUIPE, false));
     expect(container.querySelectorAll("[data-fiche]")).toHaveLength(0);

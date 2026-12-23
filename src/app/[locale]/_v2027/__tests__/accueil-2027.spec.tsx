@@ -123,7 +123,11 @@ describe("accueil v2027 : valeurs interdites", () => {
     expect(src).not.toMatch(/10(?:\u00a0|&nbsp;|\s)jours ouvrés/);
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     const html = await rendu();
-    expect(html).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    // Espace fine insécable dans le nombre, espace insécable avant « € » : le montant ne se coupe jamais.
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€");
+    expect(prix).toMatch(/^\d\u202f\d{3}\u00a0€ HT$/);
+    expect(html).toContain(prix);
+    expect(html.replace(/<script[\s\S]*?<\/script>/g, " ")).not.toMatch(/\d €/);
   });
 
   it("aucune couleur « menthe » (D3), ni dans le code ni dans la feuille", () => {
@@ -196,7 +200,7 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(bento.match(/<li class="pc/g)).toHaveLength(6);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
-    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
   });
 
   it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {

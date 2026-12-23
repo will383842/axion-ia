@@ -104,11 +104,11 @@ function reference(): PropsCarteGenerique {
         id: v.slug,
         x: v.point.x,
         y: v.point.y,
-        libelle: siege ? `${SIEGE.libelle} · ${v.nom}` : v.nom,
+        libelle: siege ? SIEGE.libelle : v.nom,
         etat: siege ? ("present" as const) : ("neutre" as const),
         taille: siege ? 30 : 20,
         infobulle: false,
-        nom: siege ? `${SIEGE.libelle} · ${v.nom}` : v.nom,
+        nom: siege ? SIEGE.libelle : v.nom,
         // Les premières villes de la liste (les plus grandes) gardent leur nom en priorité.
         poids: siege ? 1000 : Math.max(0, 12 - i),
         ...(siege ? { nomToujours: true } : {}),
@@ -143,7 +143,7 @@ function reference(): PropsCarteGenerique {
     { libelle: nbRegions > 1 ? "régions" : "région", valeur: nbRegions },
   ];
   return {
-    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions ; siège à ${SIEGE.ville}`,
+    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions`,
     reperes,
     compteurs: nbVilles > 0 ? compteurs : [],
     legende: [

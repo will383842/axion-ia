@@ -42,10 +42,10 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
   interrupteurEquipeActif: async () => false,
 }));
 
+import { baseAbsente } from "../base-absente";
 import {
   REVALIDATE_CARTE_S,
   REVALIDATE_SANS_BASE_S,
-  baseAbsente,
   lireCarteCollaborateurs,
   lireEquipeAccueil,
 } from "../carte-source";
