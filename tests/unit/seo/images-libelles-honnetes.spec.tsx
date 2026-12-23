@@ -58,6 +58,9 @@ const INTERDITS: ReadonlyArray<RegExp> = [
   /témoignage/i,
   /testimonial/i,
   /vrais dossiers/i,
+  // IMAGES-131 : formule qui ne s'écrit plus.
+  /un seul interlocuteur/i,
+  /single point of contact/i,
 ];
 
 /** Emplois relus et légitimes : [page, champ, extrait exact retiré avant le contrôle]. */

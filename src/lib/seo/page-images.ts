@@ -1065,8 +1065,8 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
     images: [
       homeManifestImage(
         "why-04-meme-expert",
-        "Un seul interlocuteur, de l'audit à la mise en place — Axion-IA.com",
-        "A single point of contact, from audit to implementation — Axion-IA.com",
+        "Une personne concentrée devant son ordinateur portable — Axion-IA.com",
+        "A person focused on their laptop — Axion-IA.com",
       ),
       homeManifestImage(
         "why-05-votre-rythme",
