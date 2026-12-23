@@ -81,7 +81,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Montpellier cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles — des TPE numériques de Cap Omega aux ETI santé-biotech d'Euromédecine, en passant par les PME de l'agritech et les groupes IT comme Dell ou IBM implantés dans l'Hérault.",
+        hero: "L'audit IA Axion-IA.com à Montpellier cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Il est proposé sur devis à toutes les structures locales — TPE numériques de Cap Omega, PME de la santé et de la biotech à Euromédecine, PME de l'agritech, associations et collectivités de l'Hérault.",
         whyHere: [
           "Montpellier est l'un de nos pôles d'intervention prioritaires en Occitanie : tissu B2B dense (36 590 établissements actifs, 121 pour 1 000 habitants) avec une surreprésentation des secteurs santé, IT et agronomie qui concentrent nos cas clients.",
           "Cluster Euromédecine + CHU Montpellier + Sanofi R&D : nos auditeurs maîtrisent les contraintes réglementaires de la santé (HDS, MDR, données patients) et adaptent le périmètre IA en conséquence.",
@@ -120,13 +120,13 @@ export const MONTPELLIER_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et startups numériques de Cap Omega ou Cap Alpha jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME santé-biotech Euromédecine, studios jeux vidéo, agences IT, cabinets d'ingénierie de quelques dizaines à 250 collaborateurs.",
           },
@@ -146,7 +146,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Montpellier ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Nous ne pouvons pas répondre avant de vous connaître un peu. Une PME de la biotech et un studio de jeux vidéo montpelliérain n'ont pas les mêmes processus à étudier, ni en même quantité. C'est pourquoi la durée est fixée ensemble dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Gérez-vous les contraintes spécifiques de la santé (HDS, données patients) ?",
@@ -173,7 +173,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD et secteur santé (HDS sur demande), hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Montpellier maps what can be automated in your organization and quantifies the 12-24 month ROI. Four tiers cover every size — from Cap Omega digital micro-businesses to Euromédecine health-biotech mid-caps, through agritech SMEs and IT groups such as Dell and IBM established in the Hérault.",
+        hero: "Axion-IA.com's AI audit in Montpellier maps what can be automated in your organization and quantifies the 12-24 month ROI. It is offered on quote to all local organizations — Cap Omega digital micro-businesses, health and biotech SMEs at Euromédecine, agritech SMEs, associations and local authorities in the Hérault.",
         whyHere: [
           "Montpellier is one of our priority engagement hubs in Occitania: dense B2B fabric (36,590 active businesses, 121 per 1,000 inhabitants) with an over-representation of health, IT and agronomy sectors that concentrate our client cases.",
           "Euromédecine cluster + CHU Montpellier + Sanofi R&D: our auditors master health regulatory constraints (HDS, MDR, patient data) and adapt the AI scope accordingly.",
@@ -212,13 +212,13 @@ export const MONTPELLIER_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to freelancers, micro-firms and digital startups at Cap Omega or Cap Alpha up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for Euromédecine health-biotech SMEs, video-game studios, IT agencies, engineering firms from a few dozen to 250 staff.",
           },
@@ -238,7 +238,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Montpellier?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "We cannot answer before knowing you a little. A biotech SME and a Montpellier video game studio do not have the same processes to study, nor the same number of them. That is why the duration is set together at the initial framing brief, before we start.",
           },
           {
             q: "Do you handle healthcare-specific constraints (HDS, patient data)?",

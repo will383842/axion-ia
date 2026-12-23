@@ -1,0 +1,110 @@
+{
+  "id": "NV-21",
+  "requete_principale": "clients pros qui achètent moins",
+  "titre_question": "Repérer les clients pros qui achètent moins avec l'IA ?",
+  "meta_description": "Repérer les clients pros qui achètent moins avec l'IA : ventes comparées par rayon, prix relevés et comptes à appeler. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer les clients pros qui achètent moins en comparant les ventes de votre caisse par compte et par rayon, puis en proposant des gestes. Axion-IA.com met en place cette lecture avec les PME ; vous choisissez les prix et appelez les comptes.",
+  "definition": "Les clients pros qui achètent moins sont les comptes d'artisans ou d'entreprises dont les achats reculent d'une période à l'autre, parfois sur un seul rayon.",
+  "intertitres": {
+    "gain": "Cibler la riposte au bon endroit",
+    "demonstration": "Trois comptes, deux baisses à comprendre",
+    "situation": "Des ventes en recul, sans savoir pourquoi",
+    "moyen": "De la caisse à la liste d'appels",
+    "conditions": "Quand la comparaison trompe",
+    "validation": "Qui choisit les prix et appelle ?",
+    "questions": "Vos questions sur les comptes en baisse"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare les achats de chaque compte sur deux périodes, repère le rayon en recul et propose un geste à examiner.",
+  "demonstration": {
+    "entree": [
+      "Achats HT de mars à mai, puis de juin à août ; enseigne ouverte le 1er juin.",
+      "Bodin : 6 000 € puis 2 400 €, recul en visserie.",
+      "Garnier : 3 000 € puis 1 200 €, recul sur le bois.",
+      "Morel : 4 500 € puis 4 600 €, aucun rayon en recul.",
+      "Visserie moins chère en face ; votre magasin propose la découpe."
+    ],
+    "traitement": [
+      "Écart = achats de mars à mai moins achats de juin à août.",
+      "Un geste est proposé pour chaque baisse marquée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : achats de trois comptes professionnels",
+      "colonnes": ["Compte", "Mars à mai HT", "Juin à août HT", "Rayon en recul", "Geste proposé"],
+      "lignes": [
+        ["Bodin", "6 000 €", "2 400 €", "Visserie", "Revoir le prix"],
+        ["Garnier", "3 000 €", "1 200 €", "Bois", "Proposer la découpe"],
+        ["Morel", "4 500 €", "4 600 €", "Aucun", "Suivre"]
+      ]
+    },
+    "lecture": "Bodin achète 3 600 € HT de moins et Garnier 1 800 €. Avant de toucher à tous vos prix, vous pouvez appeler ces deux comptes et comprendre leur raison."
+  },
+  "prerequis": [
+    "Des ventes de caisse exportables avec la date et le rayon.",
+    "Des comptes professionnels identifiés sur les tickets ou les factures.",
+    "Un relevé de prix sur quelques articles que les pros achètent souvent."
+  ],
+  "limites": [
+    "Une baisse peut venir de la saison ou d'un chantier terminé, sans aucun lien avec la nouvelle enseigne.",
+    "Les achats payés sans numéro de compte ne peuvent pas être rattachés à un client précis.",
+    "Les prix relevés un jour donné changent ensuite, surtout pendant les promotions du magasin d'en face."
+  ],
+  "questions_longues": [
+    {
+      "question": "Et si la caisse ne distingue pas particuliers et professionnels ?",
+      "reponse": "Une caisse qui ne distingue pas les profils permet quand même de comparer les ventes par rayon et par jour. Les professionnels facturés sur un compte restent identifiables par leurs factures. Pour aller plus loin, proposez à vos artisans de donner leur nom de compte à chaque passage."
+    },
+    {
+      "question": "Comment relever les prix chez le concurrent ?",
+      "reponse": "Relevez les prix affichés en rayon ou sur le site public de l'enseigne, sur des articles strictement comparables. Notez la date, la marque, le format et le conditionnement, puis ramenez tous les prix hors taxes. Une boîte plus petite ou une autre qualité fausse la comparaison sans que cela se voie."
+    },
+    {
+      "question": "Faut-il aligner tous les prix du magasin ?",
+      "reponse": "Non, aligner tous vos prix n'est pas nécessaire pour répondre aux clients qui partent. La comparaison aide à choisir les articles surveillés de près par les artisans. Ailleurs, la découpe, la livraison sur chantier, le compte mensuel ou le conseil au comptoir peuvent compter davantage que quelques euros."
+    },
+    {
+      "question": "Quelle période comparer pour juger une baisse ?",
+      "reponse": "Comparez des périodes de même durée, et si possible la même saison de l'année précédente. L'exemple compare un printemps à un été : une partie de l'écart peut venir de la saison. L'IA calcule l'écart que vous demandez ; c'est vous qui savez si un chantier ou des congés l'expliquent."
+    },
+    {
+      "question": "Que dire à un artisan qui achète moins ?",
+      "reponse": "Appelez l'artisan pour comprendre son besoin avant de proposer une remise. Demandez ce qui a changé : le prix, les horaires, un produit manquant ou la livraison. La liste vous donne le rayon en recul, ce qui évite une conversation vague. Notez sa réponse pour la comparaison suivante."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois comptes fictifs avec leurs rayons ; la visserie du compte Bodin est mise en couleur.",
+    "legende": "Données fictives : la baisse du compte Bodin se situe en visserie.",
+    "lignes": [
+      ["Bodin", "Visserie"],
+      ["Garnier", "Bois"],
+      ["Morel", "Aucun recul"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos comptes professionnels en recul, rayon par rayon",
+    "resume_court": "Voyez quels comptes achètent moins depuis l'arrivée d'une enseigne, et sur quels rayons, avant de choisir les prix et les services à défendre.",
+    "ligne_des_comptes": "Chiffre d'affaires par type de client et marge brute",
+    "ce_que_ca_change": "Vous concentrez l'effort sur les comptes et les rayons qui reculent, au lieu de baisser les prix de tout le magasin à l'aveugle.",
+    "situation_depart": "Une grande enseigne a ouvert à trois kilomètres de votre magasin de bricolage. Trois mois plus tard, les ventes reculent. Vous pensez baisser tous les prix, sans savoir si manquent les particuliers du samedi ou les artisans du matin.",
+    "moyen": "Les ventes de la caisse sont comparées entre deux périodes, par rayon, par jour et par compte. Les prix relevés en face s'ajoutent. Vous recevez la liste des comptes en recul.",
+    "etapes": [
+      "Vous donnez accès aux ventes de la caisse",
+      "La comparaison est réglée avec vous",
+      "Votre équipe relève les prix des articles repères",
+      "Vous choisissez les prix et appelez les comptes"
+    ],
+    "validation_humaine": "Le dirigeant choisit les prix et appelle lui-même ses grands comptes.",
+    "formation_associee": "Votre équipe apprend à lire les ventes par rayon et à appeler un client."
+  },
+  "a_verifier_droit": null
+}

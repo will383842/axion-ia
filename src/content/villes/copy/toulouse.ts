@@ -75,7 +75,7 @@ export const TOULOUSE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE toulousaines aux divisions des grands groupes aérospatiaux du bassin.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Nous établissons un devis pour chaque audit : TPE toulousaines, PME de la filière aérospatiale, du numérique ou de l'agroalimentaire, associations et collectivités du bassin.",
         whyHere: [
           "Toulouse est la capitale européenne de l'aérospatiale : nos consultants connaissent les processus PLM, documentation technique et cycles de conformité qui caractérisent les acteurs de l'Aerospace Valley.",
           "Tissu numérique dense — French Tech Toulouse, IoT Valley à Labège, startups ESA BIC Sud France : nous auditons aussi bien les scale-ups IA émergentes que les sous-traitants Tier 1 et Tier 2 de la chaîne aéronautique.",
@@ -114,13 +114,13 @@ export const TOULOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, bureaux d'études, PME sous-traitantes ou agences IT toulousaines jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME du numérique (French Tech Toulouse), sous-traitants aéronautiques Tier 2/3, sociétés de services informatiques de quelques dizaines à 250 collaborateurs.",
           },
@@ -140,7 +140,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Toulouse ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage.",
+            a: "Documentation technique d'un sous-traitant aéronautique, support client d'un éditeur, commandes d'un producteur agroalimentaire : l'audit prend plus ou moins de temps selon votre activité et le nombre de processus à étudier. Nous calons avec vous cette durée dès le brief de cadrage, avant de commencer, et vous la validez.",
           },
           {
             q: "Gérez-vous les contraintes de confidentialité de l'industrie aérospatiale ?",
@@ -148,7 +148,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre pour une PME aéronautique toulousaine ?",
-            a: "Sur les audits Stratégique PME aéronautiques, le ROI identifié à 12 mois porte principalement sur la documentation technique (génération de rapports, traçabilité), la gestion des non-conformités et la veille fournisseurs. Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans l'aéronautique, l'audit regarde surtout la documentation technique (génération de rapports, traçabilité), la gestion des non-conformités et la veille fournisseurs. Le livrable dit quelles tâches automatiser dans votre entreprise, quel gain estimé attendre de chacune et dans quel ordre les traiter. Les chiffres viennent de votre activité, jamais d'une moyenne.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -167,7 +167,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, option infra locale pour données sensibles aérospatiales. Le plan d'action remis est portable — exécutable par tout intégrateur de l'Aerospace Valley ou par vos équipes en interne, sans contrat de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Toulouse micro-businesses to large aerospace group divisions in the greater basin.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your organisation and quantifies the 12-24 month return on investment. We draw up a quote for each audit: Toulouse micro-businesses, SMEs in aerospace, digital or agri-food, associations and local authorities in the greater basin.",
         whyHere: [
           "Toulouse is the European aerospace capital: our consultants understand PLM processes, technical documentation and compliance cycles specific to Aerospace Valley players.",
           "Dense digital fabric — French Tech Toulouse, IoT Valley at Labège, ESA BIC Sud France startups: we audit emerging AI scale-ups as well as Tier 1 and Tier 2 aerospace sub-contractors.",
@@ -206,13 +206,13 @@ export const TOULOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Toulouse freelancers, engineering offices, small sub-contractors or IT agencies up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for French Tech Toulouse digital SMEs, Tier 2/3 aerospace sub-contractors, IT services companies from a few dozen to 250 staff.",
           },
@@ -232,7 +232,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Toulouse?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            a: "Technical documentation at an aerospace sub-contractor, customer support at a software publisher, orders at an agri-food producer: the audit takes more or less time depending on your activity and the number of processes to study. We agree on this duration with you at the framing brief, before starting.",
           },
           {
             q: "Do you handle aerospace industry confidentiality constraints?",
@@ -240,7 +240,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect for a Toulouse aerospace SME?",
-            a: "On aerospace SME Strategic audits, identified 12-month ROI mainly targets technical documentation (report generation, traceability), non-conformance management and supplier monitoring. The deliverable details exact figures for your case.",
+            a: "In aerospace, the audit looks mainly at technical documentation (report generation, traceability), non-conformance management and supplier monitoring. The deliverable says which tasks to automate in your company, what estimated gain to expect from each and in what order to handle them. The figures come from your activity, never from an average.",
           },
           {
             q: "How does the final read-out work?",

@@ -74,23 +74,10 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   "src/content/keywords/h-notoriete.ts": 1,
   "src/content/keywords/i-geo.ts": 1,
   "src/content/keywords/m-positionnements.ts": 1,
-  // ── Générateurs de contenu : consignes de rédaction données au modèle. Dossier tenu par un autre
-  //    chantier, INTERDIT à cette PR (non modifié ici) ; à reprendre par ce chantier. ──
-  "src/server/content-gen/brand/guide-conviction.ts": 1,
-  "src/server/content-gen/generators/landing-ville-cas-usage.ts": 1,
+  // ── Générateurs de contenu : les consignes données au modèle ne portent plus d'ancien slogan. ──
   "src/server/content-gen/plan-365/titres-2027-donnees.ts": 2,
-  // « partenaire IA de bout en bout des … » dans le portrait de l'auteur donné au modèle.
-  "src/server/content-gen/brand/brand-voice.ts": 1,
-  "src/server/content-gen/generators/blog-article.ts": 1,
-  "src/server/content-gen/generators/blog-from-keywords.ts": 1,
-  "src/server/content-gen/generators/blog-from-title.ts": 1,
-  "src/server/content-gen/generators/comparison.ts": 1,
-  "src/server/content-gen/generators/faq-standalone.ts": 1,
-  "src/server/content-gen/generators/qa-derived.ts": 1,
-  // « cabinet IA opérationnel » dans les consignes données au modèle.
-  "src/server/content-gen/generators/guide-pilier.ts": 1,
-  "src/server/content-gen/generators/v7-phase8-generators.ts": 2,
-  "src/server/content-gen/generators/ville-hub-copy.ts": 3,
+  // Requête de recherche dans la base de connaissances (`kbRetrieve`), jamais un texte publié.
+  "src/server/content-gen/generators/ville-hub-copy.ts": 1,
 };
 
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;

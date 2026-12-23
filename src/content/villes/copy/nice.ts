@@ -78,7 +78,7 @@ export const NICE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles : TPE et PME du Vieux-Nice ou du quartier d'affaires Grand Arénas, ETI hôtelières et de services de la Côte d'Azur, sièges régionaux du bassin Sophia Antipolis.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Votre audit est établi sur devis, que vous soyez une TPE ou une PME du Vieux-Nice ou du quartier d'affaires Grand Arénas, un hôtel de la Côte d'Azur, une association ou une collectivité.",
         whyHere: [
           "Nice et sa métropole concentrent un tissu B2B dense : 16 327 établissements actifs, du petit commerce de la vieille ville aux centres R&D mondiaux d'Amadeus IT et d'IBM.",
           "Le bassin Sophia Antipolis — à 20 km de Nice — héberge le 1er technopôle européen avec Amadeus, IBM, SAP, Accenture, EURECOM : autant de directions IA que nous accompagnons régulièrement.",
@@ -117,13 +117,13 @@ export const NICE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets niçois jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour agences, cabinets d'expertise, hôtels indépendants, PME tech de quelques dizaines à 250 collaborateurs.",
           },
@@ -143,11 +143,11 @@ export const NICE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Nice ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs journées réparties sur quelques semaines. Nous calons le rythme avec vous dès le brief de cadrage.",
+            a: "Comptez avec deux éléments : la nature de votre activité et le nombre de processus à étudier. Un hôtel en pleine saison et une PME de la tech n'ont pas non plus les mêmes disponibilités. Nous fixons donc la durée ensemble dès le brief de cadrage, avant de commencer quoi que ce soit.",
           },
           {
             q: "Quel ROI puis-je attendre pour une PME niçoise ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente en général plusieurs équivalents temps plein gagnés sur les workflows automatisés (lecture factures, comptes-rendus, qualification leads). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Il varie d'une entreprise à l'autre, et c'est l'objet même de l'audit. À la fin, vous disposez d'un document qui nomme les tâches à automatiser (lecture de factures, comptes-rendus, qualification de leads), estime le gain attendu sur chacune et indique dans quel ordre avancer.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
@@ -170,7 +170,7 @@ export const NICE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout cabinet de la French Tech Côte d'Azur ou par vos équipes en interne, sans prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: Nice and Grand Arénas micro-businesses and SMEs, Côte d'Azur hospitality and services mid-caps, Sophia Antipolis regional R&D headquarters.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Your audit is drawn up on quote, whether you are a micro-business or SME in Vieux-Nice or the Grand Arénas business district, a Côte d'Azur hotel, an association or a local authority.",
         whyHere: [
           "Nice and its metro area hold a dense B2B fabric: 16,327 active businesses, from Old Town shops to the worldwide R&D centres of Amadeus IT and IBM.",
           "The Sophia Antipolis basin — 20 km from Nice — hosts Europe's leading tech park with Amadeus, IBM, SAP, Accenture, EURECOM: AI leadership we engage with regularly.",
@@ -209,12 +209,12 @@ export const NICE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail: "Suited to Nice freelancers, micro-firms and practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for agencies, accounting firms, independent hotels, tech SMEs from a few dozen to 250 staff.",
           },
@@ -234,11 +234,11 @@ export const NICE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Nice?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several days spread over a few weeks. We agree on the cadence at the framing brief.",
+            a: "Two elements count: the nature of your activity and the number of processes to study. A hotel in high season and a tech SME do not have the same availability either. So we set the duration together at the framing brief, before starting anything.",
           },
           {
             q: "What ROI can I expect for a Nice SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs saved on automated workflows (invoice reading, meeting minutes, lead qualification). The deliverable details exact figures for your case.",
+            a: "It varies from one company to the next, and that is the very purpose of the audit. At the end you have a document that names the tasks to automate (invoice reading, meeting minutes, lead qualification), estimates the gain expected on each and shows in what order to proceed.",
           },
           {
             q: "Does my data stay confidential during the audit?",

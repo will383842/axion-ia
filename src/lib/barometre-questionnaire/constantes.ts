@@ -22,8 +22,11 @@ export const SEUIL_PUBLICATION_REPONSES = 100;
 /** Conservation de chaque réponse brute, en mois après SON jour d'envoi. */
 export const CONSERVATION_MOIS = 24;
 
-/** Version du texte de consentement. Toute retouche, même d'une virgule, crée `barometre-q-v2`. */
-export const CONSENT_VERSION = "barometre-q-v2";
+/**
+ * Version du texte de consentement. Toute retouche, même d'une virgule, crée une nouvelle version (`barometre-q-v4`).
+ * v3 (22/12/2026) : nom de marque écrit « Axion-IA.com » ; le reste de la phrase est inchangé depuis la v2.
+ */
+export const CONSENT_VERSION = "barometre-q-v3";
 
 /** Version des libellés du questionnaire, écrite avec chaque réponse. */
 export const QUESTIONNAIRE_VERSION = "q-v5";

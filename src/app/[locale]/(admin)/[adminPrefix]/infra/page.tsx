@@ -16,6 +16,7 @@
 // modifier un outil → cliquer le lien externe et utiliser sa propre UI.
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { bingWmtGetUserSites, etatVerificationBing } from "@/lib/seo/bing-verification";
 import { InfraV2 } from "./_v2/InfraV2";
 
 export const dynamic = "force-dynamic";
@@ -316,6 +317,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
     hetznerBackup,
     hetznerServer,
     r2,
+    sitesBing,
   ] = await Promise.all([
     checkCoolify(),
     checkUptimeRobot(),
@@ -326,7 +328,12 @@ export default async function AdminInfraPage({ params }: PageProps) {
     checkHetznerBackups(),
     checkHetznerServer(),
     checkCloudflareR2(),
+    bingWmtGetUserSites(),
   ]);
+  const bing = etatVerificationBing(
+    sitesBing,
+    process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://axion-ia.com",
+  );
 
   const cards: Card[] = [
     {
@@ -444,10 +451,8 @@ export default async function AdminInfraPage({ params }: PageProps) {
       name: "Bing Webmaster Tools",
       role: "Indexation Bing/Copilot + sitemap + IndexNow",
       externalUrl: "https://www.bing.com/webmasters/home",
-      status: process.env["BING_SITE_VERIFICATION"] ? "ok" : "not-configured",
-      detail: process.env["BING_SITE_VERIFICATION"]
-        ? "Balise meta msvalidate.01 posée"
-        : "BING_SITE_VERIFICATION manquante",
+      status: bing.nonLu ? "unknown" : bing.ok ? "ok" : "not-configured",
+      detail: bing.detail,
       paid: "0 €",
     },
     {

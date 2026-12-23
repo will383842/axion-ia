@@ -15,6 +15,7 @@ import {
 } from "@/features/apporteurs-reseau/page-provisoire-regles";
 import { exclusionsDePage } from "@/features/apporteurs-reseau/page-provisoire-exclusions";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { baseAbsente } from "./base-absente";
 import type { PointCarteMembre } from "./collaborateurs";
 
 export interface FicheProvisoirePublique {
@@ -26,11 +27,6 @@ export interface FicheProvisoirePublique {
   /** Date de la contresignature (mois et année seuls affichés). */
   signeAt: Date;
   provisoireEnLigneAt: Date;
-}
-
-/** Même test que `collaborateurs.ts` (copié : ce module est importé par lui). */
-function isStubDatabase(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
 }
 
 function estTableAbsente(e: unknown): boolean {
@@ -65,7 +61,7 @@ export async function lireFicheProvisoire(
   slug: string,
   maintenant: Date = new Date(),
 ): Promise<FicheProvisoirePublique | null> {
-  if (isStubDatabase()) return null;
+  if (baseAbsente()) return null;
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire))) return null;
     const m = await prisma.teamMember.findFirst({
@@ -185,7 +181,7 @@ async function provisoiresVisibles(
   maintenant: Date,
   surCarte: boolean,
 ): Promise<Array<{ point: PointCarteMembre; fiche: FicheProvisoirePublique }>> {
-  if (isStubDatabase()) return [];
+  if (baseAbsente()) return [];
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire))) return [];
     if (surCarte && !(await interrupteurEquipeActif(CLES_EQUIPE.provisoireSurCarte))) return [];

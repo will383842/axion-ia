@@ -1,0 +1,115 @@
+{
+  "id": "NV-35",
+  "requete_principale": "marge par chantier",
+  "titre_question": "Comment suivre la marge par chantier avec l'IA ?",
+  "meta_description": "Suivre la marge par chantier avec l'IA : matière prévue et payée, travaux en plus à mettre en avenant. Exemple d'électricien sur données fictives.",
+  "reponse_directe": "L'IA peut calculer la marge par chantier en retirant du devis la matière payée et le travail, puis préparer un avenant pour chaque ajout dicté. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le gérant valide avant envoi.",
+  "definition": "La marge par chantier est ce qui reste du prix facturé au client une fois retirés les coûts de ce chantier, comme la matière et le travail.",
+  "intertitres": {
+    "gain": "Voir où part la marge de chaque chantier",
+    "demonstration": "Trois chantiers, deux avenants à valider",
+    "situation": "Plus de ventes, moins de résultat",
+    "moyen": "Du devis à la facture, chantier par chantier",
+    "conditions": "Ce que ces chiffres ne disent pas",
+    "validation": "Qui parle d'argent au client ?",
+    "questions": "Vos questions sur la marge des chantiers"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule la marge de chaque chantier, compare la matière prévue et payée, et prépare un avenant pour chaque ajout dicté.",
+  "demonstration": {
+    "entree": [
+      "Devis hors taxes : Martin 3 000 €, Leroy 5 000 €, Garcia 1 500 €.",
+      "Matière prévue : 1 100 €, 2 000 € et 500 €.",
+      "Matière payée : 1 250 €, 2 000 € et 640 €. Travail : 1 200 €, 1 800 € et 600 €.",
+      "Dictés avec photo : Martin, des prises ajoutées, 240 € ; Garcia, un éclairage ajouté, 180 €."
+    ],
+    "traitement": [
+      "Marge = devis − matière payée − travail.",
+      "Préparer un avenant par demande dictée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : marge et travaux en plus de trois chantiers",
+      "colonnes": [
+        "Chantier",
+        "Matière prévue HT",
+        "Matière payée HT",
+        "Marge HT avant avenant",
+        "Avenant HT"
+      ],
+      "lignes": [
+        ["Martin", "1 100 €", "1 250 €", "550 €", "240 € à valider"],
+        ["Leroy", "2 000 €", "2 000 €", "1 200 €", "Aucun"],
+        ["Garcia", "500 €", "640 €", "260 €", "180 € à valider"]
+      ]
+    },
+    "lecture": "Chez Garcia, il reste 260 € de marge : la matière a coûté 140 € de plus que prévu. Deux avenants, 420 € au total, attendent l'accord du gérant avant leur envoi."
+  },
+  "prerequis": [
+    "Des devis détaillés qui indiquent la matière prévue par chantier.",
+    "Des factures d'achat et des heures rattachées au bon chantier.",
+    "Des compagnons qui dictent chaque demande en plus avec une photo.",
+    "Un gérant disponible le soir pour valider les avenants préparés."
+  ],
+  "limites": [
+    "Des heures oubliées font paraître la marge meilleure qu'elle ne l'est : notez aussi le temps passé.",
+    "Un achat au comptoir sans nom de chantier fausse la comparaison entre la matière prévue et payée.",
+    "Un ajout posé avant l'accord du client est plus délicat à facturer, même s'il a été dicté ensuite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mes compagnons vont-ils oser parler d'un supplément au client ?",
+      "reponse": "Vos compagnons n'ont pas à négocier le supplément : ils signalent la demande en la dictant avec une photo. Le gérant valide l'avenant et l'envoie. La formation se fait sur leurs chantiers du moment, avec une phrase simple à dire au client qui demande un ajout."
+    },
+    {
+      "question": "Que faire si le client refuse de payer un ajout ?",
+      "reponse": "Un refus se discute mieux quand l'accord a été demandé avant de poser. L'avenant envoyé le soir sert à cela : le client lit ce qui s'ajoute et son prix. Attendez sa réponse pour les ajouts importants, et notez ce que vous décidez d'offrir."
+    },
+    {
+      "question": "Commander d'avance ne va-t-il pas remplir mon dépôt ?",
+      "reponse": "Commander d'avance d'après le devis limite la commande à ce que le chantier prévoit. Vérifiez d'abord ce qui reste en stock, puis commandez le manquant. Le surplus éventuel est noté et affecté au chantier suivant, pour qu'il ne s'accumule pas sans que personne le voie."
+    },
+    {
+      "question": "Pourquoi regarder des chantiers déjà terminés ?",
+      "reponse": "Les chantiers terminés montrent ce qui s'est réellement passé entre le prévu, le réalisé et le facturé. Une vingtaine permet de chercher des causes qui reviennent, comme des ajouts oubliés ou de la matière achetée au détail. Les chantiers en cours servent ensuite à corriger."
+    },
+    {
+      "question": "Que faut-il regarder au point de chaque mois ?",
+      "reponse": "Le point de chaque mois porte sur les chantiers finis, avec leur marge et leurs écarts. Cherchez les causes qui reviennent plutôt qu'un coupable : un devis trop court, des passages fréquents chez le grossiste, des ajouts non signalés. Choisissez ensuite une seule habitude à corriger."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique la baisse de marge d'une petite entreprise du bâtiment dans ce cas.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Marge hors taxes de trois chantiers fictifs ; la ligne Garcia, 260 €, est en couleur.",
+    "legende": "Données fictives : marge avant avenant, chantier par chantier.",
+    "lignes": [
+      ["Martin", "550 €"],
+      ["Leroy", "1 200 €"],
+      ["Garcia", "260 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivez chaque chantier du devis à la facture",
+    "resume_court": "Les demandes en plus sont préparées en avenants et la matière de chaque chantier est commandée d'après le devis.",
+    "ce_que_ca_change": "Vous voyez, pour chaque chantier, ce qui reste après la matière et le travail, et les ajouts à facturer. Vous corrigez vos achats et vos habitudes à partir de faits, chantier après chantier.",
+    "situation_depart": "Une entreprise d'électricité de huit personnes : les ventes montent depuis deux ans, le résultat recule. Les compagnons ajoutent des prises, « tant qu'on y est », vont chez le grossiste trois fois par semaine. Le gérant travaille plus.",
+    "moyen": "Le compte de résultat et vingt chantiers terminés sont repris : prévu, réalisé, facturé. Ensuite, chaque ajout dicté devient un avenant et la matière suit le devis.",
+    "etapes": [
+      "Axion-IA.com examine le résultat et vingt chantiers",
+      "Les compagnons dictent chaque ajout avec une photo",
+      "Le gérant valide l'avenant, envoyé le soir",
+      "La matière est commandée d'avance d'après le devis",
+      "La marge des chantiers finis est revue chaque mois"
+    ],
+    "validation_humaine": "Le gérant valide chaque avenant avant son envoi au client.",
+    "formation_associee": "Votre équipe apprend à dicter une demande en plus avec photo."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "id": "OC-53",
+  "requete_principale": "accueillir un prestataire sur site",
+  "titre_question": "Accueillir un prestataire sur site avec l'IA ?",
+  "meta_description": "Accueillir un prestataire sur site avec l'IA : adresse, horaire, contact, stationnement et accès au local réunis dans un message. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider à accueillir un prestataire sur site en préparant avant sa visite un message avec adresse, horaire, contact, stationnement et accès au local. Axion-IA.com met en place cette préparation ; une personne valide chaque visite et chaque accès avant l'envoi.",
+  "definition": "Accueillir un prestataire sur site consiste à lui indiquer où et quand se présenter, qui demander, où se garer et comment atteindre le local prévu.",
+  "intertitres": {
+    "gain": "Trouver la bonne porte à 8 heures",
+    "demonstration": "Une visite, un message à relire",
+    "situation": "Le réparateur devant un local fermé",
+    "moyen": "De la visite notée au message",
+    "conditions": "Ce que le message ne prévoit pas",
+    "validation": "Qui dit oui à la visite ?",
+    "questions": "Vos questions sur la venue des prestataires"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA reprend les informations de la visite, rédige le message au prestataire et signale celles qui manquent.",
+  "demonstration": {
+    "entree": [
+      "Visite notée par Karine : lundi 19 octobre à 8 h, réparation de la presse.",
+      "Adresse : 3 rue des Ateliers. Stationnement : cour arrière, place 4.",
+      "Accès au local technique : par la porte B. Contact sur place : non renseigné."
+    ],
+    "traitement": [
+      "Le message ne reprend que cinq informations pratiques.",
+      "Une information absente est signalée avant l'envoi.",
+      "Rien ne part sans validation de la visite et de l'accès."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : message préparé pour la visite du 19 octobre",
+      "colonnes": ["Information", "Contenu du message", "État"],
+      "lignes": [
+        ["Adresse", "3 rue des Ateliers", "Repris"],
+        ["Horaire", "19 octobre à 8 h", "Repris"],
+        ["Contact", "Non renseigné", "À compléter"],
+        ["Stationnement", "Cour arrière, place 4", "Repris"],
+        ["Accès", "Local technique, porte B", "Repris"]
+      ]
+    },
+    "lecture": "Karine indique le contact, relit, puis valide la visite et l'accès avant l'envoi. Les consignes de sécurité sont remises à part, par le responsable du site."
+  },
+  "prerequis": [
+    "Un agenda ou une liste des visites prévues, tenu à jour.",
+    "Les accès et le stationnement décrits une fois par local.",
+    "Une personne désignée pour chaque visite de prestataire."
+  ],
+  "limites": [
+    "Un local déplacé ou une porte condamnée non signalés rendent le message faux dès son envoi.",
+    "Le message ne prépare ni les pièces détachées ni la disponibilité de la machine à réparer.",
+    "Une visite prise au téléphone et jamais notée ne donne lieu à aucun message."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles informations mettre dans le message au prestataire ?",
+      "reponse": "Le message au prestataire contient cinq informations pratiques : l'adresse, l'horaire, la personne à demander, l'endroit où se garer et l'accès au local. Les consignes de sécurité n'y figurent pas : le responsable du site les remet à part. Un message court se relit sur un téléphone."
+    },
+    {
+      "question": "Comment préparer le message pour un dépannage urgent ?",
+      "reponse": "Pour un dépannage urgent, la visite se note en quelques mots : qui vient, quand et pour quel équipement. Le message se compose avec les informations déjà connues du local. Une personne le relit, valide la visite et l'accès, puis l'envoie au dépanneur avant son départ."
+    },
+    {
+      "question": "Et si l'horaire change la veille de la visite ?",
+      "reponse": "Un horaire qui change la veille se corrige dans la fiche de visite, puis un nouveau message est préparé. La personne chargée le relit et l'envoie. Elle prévient aussi le contact sur place, pour que quelqu'un soit bien présent à la nouvelle heure."
+    },
+    {
+      "question": "Peut-on réutiliser les accès d'un local d'une visite à l'autre ?",
+      "reponse": "Les indications d'accès d'un local se gardent et se reprennent à chaque nouvelle visite. Vous les décrivez une fois : porte, étage, repère visible. Relisez-les après des travaux ou un changement d'aménagement, car une ancienne indication envoie le visiteur au mauvais endroit."
+    },
+    {
+      "question": "Le prestataire peut-il répondre au message reçu ?",
+      "reponse": "Le prestataire peut répondre au message si vous l'envoyez depuis une adresse que quelqu'un consulte. Indiquez cette personne dans le texte. Ses questions, sur une livraison de pièces ou un véhicule encombrant par exemple, arrivent ainsi avant son déplacement et non sur le pas de la porte."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois informations fictives du message ; le contact, à compléter, est mis en couleur.",
+    "legende": "Données fictives : un contact manque avant l'envoi.",
+    "lignes": [
+      ["Horaire", "Repris"],
+      ["Contact", "À compléter"],
+      ["Accès", "Repris"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Avant sa venue, le prestataire sait où aller et qui demander",
+    "resume_court": "Avant la visite, un message réunit adresse, horaire, contact, stationnement et accès au local, puis part après validation.",
+    "ce_que_ca_change": "Le prestataire arrive avec les repères utiles et sait qui demander : l'intervention a plus de chances de commencer à l'heure prévue.",
+    "ligne_des_comptes": "Charges d'entretien et de réparation",
+    "situation_depart": "Le réparateur est là à 8 heures. Le responsable est en réunion, le local est fermé et personne ne sait qui l'attendait. Il repart à 9 h 30 sans avoir touché la machine, et le déplacement est quand même facturé.",
+    "moyen": "La visite est notée avec son horaire et son local. Un message est composé avec l'adresse, le contact, le stationnement et l'accès. Les informations manquantes sont signalées, et l'envoi attend toujours la décision d'une personne.",
+    "etapes": [
+      "La personne chargée note la visite",
+      "Le message est préparé avec les repères",
+      "Elle valide la visite et l'accès",
+      "Le message part au prestataire concerné"
+    ],
+    "validation_humaine": "Une personne valide chaque visite et chaque accès avant l'envoi du message.",
+    "formation_associee": "Votre équipe apprend à noter une visite et à relire le message."
+  },
+  "a_verifier_droit": null
+}

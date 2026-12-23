@@ -22,7 +22,9 @@
 #     seule fois ; le retour en brouillon n'est plus qu'un bonus (`|| true`). Sortie 0.
 # (2) Seuls les jobs `queued` étaient comptés : 6 PR prêtes à la même minute voyaient toutes 0.
 #     Nouvelle mesure : nombre de RUNS de CI lourde (« CI · Gates A + B », ci.yml) queued ou
-#     in_progress, événement pull_request, d'un autre commit. Plafond MAX_CI_LOURDES = 6.
+#     in_progress, événement pull_request, d'un autre commit. Plafond MAX_CI_LOURDES = 8
+#     (mesure du 22/12 à 23:43 UTC : 6 CI lourdes = 28 jobs sur 40, aucun job en file GitHub,
+#     15 PR prêtes en attente ; 8 CI ≈ 38 jobs).
 # (3) Pas de priorité : une PR portant le label `prioritaire` (lu par REST) n'est jamais freinée.
 # Reprise : quand une CI lourde se termine (workflow_run), le job `reprise` relance la CI
 # annulée de la plus ancienne PR prête portant `attente-file`, si le plafond le permet.
@@ -70,7 +72,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           SEUIL: '8'
-          MAX_CI_LOURDES: '6'
+          MAX_CI_LOURDES: '8'
         run: |
           set -uo pipefail
           # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
@@ -154,7 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          MAX_CI_LOURDES: '6'
+          MAX_CI_LOURDES: '8'
         run: |
           set -uo pipefail
           # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.

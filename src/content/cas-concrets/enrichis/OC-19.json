@@ -1,0 +1,118 @@
+{
+  "id": "OC-19",
+  "requete_principale": "promesses du dirigeant aux clients",
+  "titre_question": "Suivre les promesses du dirigeant aux clients avec l'IA ?",
+  "meta_description": "Suivre les promesses du dirigeant aux clients avec l'IA : sa boîte professionnelle, des tâches à confirmer, un rappel avant la date. Exemple fictif.",
+  "reponse_directe": "L'IA peut relever les promesses du dirigeant aux clients dans sa boîte professionnelle, à sa demande, et les proposer en tâches. Axion-IA.com met en place ce rappel ; le dirigeant confirme ou rejette chaque tâche proposée avant qu'elle soit suivie et rappelée.",
+  "definition": "Les promesses du dirigeant aux clients sont les engagements qu'il prend lui-même, comme envoyer un devis ou rappeler à une date, et qu'il doit ensuite tenir.",
+  "intertitres": {
+    "gain": "Tenir la parole donnée un vendredi soir",
+    "demonstration": "Cinq propositions, trois déjà confirmées",
+    "situation": "Un « lundi » qui dure trois semaines",
+    "moyen": "De la phrase écrite au rappel",
+    "conditions": "Quand un engagement échappe au relevé",
+    "validation": "Qui retient ou écarte la tâche ?",
+    "questions": "Vos questions sur les engagements tenus"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit la boîte professionnelle du dirigeant à sa demande, propose une tâche datée par engagement et rappelle celles confirmées.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 2 octobre. Le dirigeant demande le relevé de sa boîte professionnelle.",
+      "E-mails envoyés : « Devis Garnier lundi 5 », « Facture Roy le 6 », « Je vous rappelle le 7, Mme Blanc ».",
+      "Dicté après un appel : « Plan à Noé le 9. » Envoyé : « On déjeune un jour ? » Le dirigeant confirme les trois premiers et rejette le déjeuner."
+    ],
+    "traitement": [
+      "Toute promesse possible devient une tâche proposée.",
+      "Le dirigeant confirme ou rejette chaque proposition.",
+      "Seules les tâches confirmées sont rappelées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : engagements proposés le 2 octobre",
+      "colonnes": ["Engagement", "Échéance", "Source", "État"],
+      "lignes": [
+        ["Devis Garnier", "5 octobre", "E-mail envoyé", "Confirmé"],
+        ["Facture Roy", "6 octobre", "E-mail envoyé", "Confirmé"],
+        ["Rappel Mme Blanc", "7 octobre", "E-mail envoyé", "Confirmé"],
+        ["Plan à Noé", "9 octobre", "Note dictée", "À confirmer"],
+        ["Déjeuner", "Sans date", "E-mail envoyé", "Rejeté"]
+      ]
+    },
+    "lecture": "Trois tâches confirmées seront rappelées, le plan destiné à Noé attend une réponse et le déjeuner, sans date ni engagement ferme, est écarté par le dirigeant."
+  },
+  "prerequis": [
+    "Une boîte e-mail professionnelle utilisée pour écrire aux clients.",
+    "Quelques minutes pour confirmer ou rejeter les tâches proposées.",
+    "Le réflexe de dicter une promesse faite de vive voix."
+  ],
+  "limites": [
+    "Une promesse faite au téléphone et jamais dictée n'apparaît pas, car aucun appel n'est enregistré.",
+    "Une phrase vague, sans date ni action claire, peut être mal comprise ou passer inaperçue dans le relevé.",
+    "Le rappel signale l'échéance ; préparer le devis ou la facture reste un travail à faire ensuite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels messages sont lus pour retrouver les engagements ?",
+      "reponse": "Seuls les messages de la boîte professionnelle du dirigeant sont lus, à sa demande, pour y retrouver ses propres engagements. Les boîtes de l'équipe restent hors du dispositif. Vous pouvez aussi limiter le relevé aux messages envoyés ou à une période, par exemple la semaine écoulée."
+    },
+    {
+      "question": "Comment noter une promesse faite de vive voix ?",
+      "reponse": "Une promesse faite de vive voix se note en la dictant juste après la conversation : le nom, l'action et la date. Elle devient une tâche à confirmer comme les autres. Aucun appel n'est enregistré : seule votre phrase, prononcée après coup, entre dans la liste."
+    },
+    {
+      "question": "Ne vais-je pas crouler sous les tâches proposées ?",
+      "reponse": "Les tâches proposées ne comptent que si vous les confirmez : vous rejetez en un geste une formule de politesse ou une action déjà faite. Commencez par les devis, les factures et les rappels promis. La liste reste courte, et ce qui est écarté n'est pas rappelé."
+    },
+    {
+      "question": "Que devient un engagement dont la date change ?",
+      "reponse": "Un engagement dont la date change se corrige dans la liste : vous saisissez la nouvelle échéance, et le rappel suit cette date. Pensez à prévenir aussi le client. La tâche garde son libellé, ce qui permet de voir ce qui était promis au départ."
+    },
+    {
+      "question": "Qui envoie la facture promise au client ?",
+      "reponse": "La facture promise au client reste préparée et envoyée par vous, avec votre outil habituel. Le dispositif rappelle qu'elle est attendue à la date prévue. Une fois envoyée, marquez la tâche comme faite pour qu'elle quitte la liste et ne soit plus signalée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois engagements fictifs sur cinq ; le plan de Noé, à confirmer, est mis en couleur.",
+    "legende": "Données fictives : une promesse dictée attend encore sa confirmation.",
+    "lignes": [
+      ["Garnier", "Confirmé"],
+      ["Roy", "Confirmé"],
+      ["Noé", "À confirmer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos propres promesses relevées, confirmées par vous puis rappelées",
+    "resume_court": "À votre demande, les engagements écrits depuis votre boîte professionnelle ou dictés après un appel deviennent des tâches à confirmer.",
+    "ce_que_ca_change": "Vos engagements écrits ou dictés se retrouvent dans une seule liste, avec leur date, au lieu de rester enfouis dans la messagerie.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "« Je vous envoie le devis lundi. » La phrase part un vendredi soir, entre deux autres messages. Trois semaines plus tard, c'est le client qui relance, déçu. Le dirigeant avait pourtant bien l'intention d'envoyer ce devis à temps.",
+    "moyen": "La boîte professionnelle du dirigeant est lue à sa demande pour repérer ses propres promesses. Une promesse orale se dicte après coup, sans appel enregistré. Chaque engagement est proposé en tâche datée, puis rappelé si le dirigeant le confirme.",
+    "etapes": [
+      "Le dirigeant demande le relevé de sa boîte",
+      "Les engagements sont proposés avec leurs dates",
+      "Le dirigeant confirme ou rejette chacun",
+      "Un rappel précède chaque échéance retenue"
+    ],
+    "validation_humaine": "Le dirigeant confirme ou rejette chaque tâche proposée avant tout rappel.",
+    "formation_associee": "Le dirigeant apprend à dicter une promesse et à trier les propositions.",
+    "secteurs": [
+      "artisan",
+      "agence",
+      "bâtiment et travaux publics",
+      "négoce",
+      "services à la personne"
+    ]
+  },
+  "a_verifier_droit": null
+}
