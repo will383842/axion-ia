@@ -27,6 +27,7 @@ import {
   isLectureEmailPath,
 } from "./lib/csp";
 import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-url";
+import { reponseMaintenance } from "@/lib/maintenance/reponse";
 // « Voir en tant que » — module PUR (Web Crypto seulement).
 import {
   ENTETE_METHODE_EMPRUNT,
@@ -558,6 +559,9 @@ export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
   // le reste ; une adresse bien encodée (accentuée ou non) n'est pas touchée, et la
   // logique /en/* (301 vers /fr) s'applique ensuite telle quelle.
   if (cheminMalEncode(req.nextUrl.pathname)) return reponseEncodageInvalide();
+  // R16 : `MAINTENANCE_SITE="true"` (éteint par défaut) → 503 « revenez plus tard », sauf console.
+  const maintenance = reponseMaintenance(req.nextUrl);
+  if (maintenance) return maintenance;
   // « Voir en tant que » (B1, audit de sécurité du 2026-12-11) : sur l'espace emprunté, on ÉCRASE
   // l'en-tête interne de méthode avec une attestation signée de `req.method`, puis on rend la main
   // SANS rien d'autre (ni Auth.js, ni next-intl, ni redirection : la route est hors `[locale]`, ses
