@@ -131,6 +131,13 @@ describe("R15 : retour arrière", () => {
     rienEcrit(r.appels);
   });
 
+  it("lit la version en ligne sans passer par le cache du CDN", () => {
+    const r = lancer([sha["bon"]!, "--appliquer"], env());
+    const lectures = r.appels.split("\n").filter((l) => l.startsWith("curl -sI"));
+    expect(lectures.length).toBeGreaterThan(1);
+    for (const l of lectures) expect(l).toMatch(/\/fr\?retour=\d+/);
+  });
+
   it("applique : réétiquette l'image, déploie, sans jeton dans les arguments", () => {
     const r = lancer([sha["bon"]!, "--appliquer"], env());
     expect(r.sortie).toContain("servie");

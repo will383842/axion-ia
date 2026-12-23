@@ -27,7 +27,8 @@ done
 [[ "$cible" =~ ^[0-9a-f]{7,40}$ ]] || refus "usage : $0 <SHA> [--appliquer]"
 
 sha_en_ligne() {
-  curl -sI -m 20 "$SITE" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}'
+  # Paramètre unique : une page gardée par Cloudflare rendrait l'ancienne version (avant la purge).
+  curl -sI -m 20 "${SITE}?retour=$(date +%s)${RANDOM}" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}'
 }
 
 prod="$(sha_en_ligne || true)"
