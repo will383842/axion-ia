@@ -16,5 +16,6 @@ export async function metaPreferencesCookies2027(): Promise<Metadata> {
     description: DESCRIPTION_META,
     alternates: { fr: CHEMIN, en: "/cookie-preferences" },
   });
-  return { ...meta, title: { absolute: TITRE_META } };
+  // Page de réglage, sans contenu à indexer : `noindex, follow` (audit GEO du 22/12/2026, § 3.7).
+  return { ...meta, title: { absolute: TITRE_META }, robots: { index: false, follow: true } };
 }

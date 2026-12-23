@@ -26,13 +26,14 @@ import {
   TitreRdv,
 } from "./composants";
 import {
+  DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
   EN_BREF,
   FAQ,
   INDISPONIBLE,
+  NOM_FIL,
   PIED_FAQ,
   PORTES,
-  TITRE_META,
   type Porte,
 } from "./contenu-2027";
 import { jsonLdAppel2027 } from "./jsonld-2027";
@@ -60,7 +61,7 @@ export function CorpsAppel2027({
   const p = PORTES[porte];
   const fil = [
     { nom: "Accueil", href: "/" },
-    { nom: TITRE_META, href: "/appel" },
+    { nom: NOM_FIL, href: "/appel" },
   ];
   return (
     <CadrePage2027 cle="appel">
@@ -155,7 +156,9 @@ export function CorpsAppel2027({
               ))}
               <span className="sep">.</span>
             </p>
-            <p className="maj">Page mise à jour le {DATE_MAJ_LISIBLE}.</p>
+            <p className="maj">
+              Page mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.
+            </p>
           </div>
         </section>
       </div>

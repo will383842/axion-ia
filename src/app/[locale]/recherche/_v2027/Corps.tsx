@@ -77,7 +77,11 @@ export async function CorpsRecherche2027({ q }: { q?: string | undefined }) {
             <ul aria-label="Recherches proposées">
               {c.SUGGESTIONS.map((s) => (
                 <li key={s}>
-                  <Link href={`/fr/recherche?q=${encodeURIComponent(s)}`} prefetch={false}>
+                  <Link
+                    href={`/fr/recherche?q=${encodeURIComponent(s)}`}
+                    prefetch={false}
+                    rel="nofollow"
+                  >
                     {s}
                   </Link>
                 </li>

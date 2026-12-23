@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { normaliserNomMarqueDansSortie } from "@/server/content-gen/nom-marque-com";
 import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
@@ -534,6 +535,8 @@ async function executePublishPipeline(
   if (!output) {
     throw new Error(`ContentGenJob ${cgJob.id} has no outputJsonRaw`);
   }
+  // MIN-1 : « Axion-IA » seul devient « Axion-IA.com » (nouvelles générations ; jamais bloquant).
+  normaliserNomMarqueDansSortie(output);
 
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
