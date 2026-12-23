@@ -48,15 +48,8 @@ const SOURCES_FAUTIVES: Readonly<Record<string, number>> = {
   "src/lib/email/templates/autofacture-transmission.tsx": 2,
   "src/lib/email/templates/candidature-commercial-confirmee.tsx": 2,
   "src/lib/email/templates/devis-envoi.tsx": 2,
-  "src/lib/email/templates/formateur-contrat-travail.tsx": 1,
-  "src/lib/email/templates/formateur-contresignature.tsx": 1,
-  "src/lib/email/templates/formateur-convocation-j7.tsx": 1,
-  "src/lib/email/templates/formateur-magic-link.tsx": 1,
-  "src/lib/email/templates/formateur-mission-proposee.tsx": 1,
-  "src/lib/email/templates/formateur-rappel-j1.tsx": 1,
   "src/lib/email/templates/lead-apporteur-recu.tsx": 2,
   "src/lib/email/templates/lead-apporteur-relance.tsx": 2,
-  "src/lib/email/templates/qualiopi-adaptation-formateur.tsx": 1,
   "src/lib/email/templates/rappel-confirme.tsx": 2,
   "src/lib/email/templates/relance-devis-client.tsx": 1,
 };
@@ -65,8 +58,6 @@ const SOURCES_FAUTIVES: Readonly<Record<string, number>> = {
 const RENDUS_FAUTIFS: ReadonlySet<string> = new Set<string>([
   "candidature-recue@fr",
   "candidature-recue@en",
-  "formateur-magic-link@fr",
-  "formateur-magic-link@en",
   "devis-envoi@fr",
   "devis-envoi@en",
   "relance-devis-client@fr",
@@ -75,18 +66,6 @@ const RENDUS_FAUTIFS: ReadonlySet<string> = new Set<string>([
   "autofacture-transmission@en",
   // Ajoutés à la correction : le champ `*PrenomNom` porte le NOM COMPLET ; la charge
   // d'essai le traitait à tort en prénom, ce qui masquait ces gabarits.
-  "qualiopi-adaptation-formateur@fr",
-  "qualiopi-adaptation-formateur@en",
-  "formateur-mission-proposee@fr",
-  "formateur-mission-proposee@en",
-  "formateur-convocation-j7@fr",
-  "formateur-convocation-j7@en",
-  "formateur-rappel-j1@fr",
-  "formateur-rappel-j1@en",
-  "formateur-contresignature@fr",
-  "formateur-contresignature@en",
-  "formateur-contrat-travail@fr",
-  "formateur-contrat-travail@en",
 ]);
 
 /** Gabarits qui lèvent une erreur avec la charge sentinelle (nom@locale). */
