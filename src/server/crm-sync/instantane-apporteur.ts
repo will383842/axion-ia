@@ -1,7 +1,7 @@
 /**
  * La PHOTO d'un apporteur CONTRESIGNÉ, telle que la console l'enverra au CRM
  * (lot V2-23). Module PUR : aucune lecture, aucune écriture, aucun réseau, aucun
- * client Prisma. Aucun appelant pour l'instant.
+ * client Prisma. Seul appelant : `reseau-apporteur.ts` (V2-24).
  *
  * Six clés FERMÉES, construites champ par champ, jamais par recopie d'un objet :
  * aucun nom, e-mail, téléphone, IBAN, SIREN ni montant ne peut partir.
@@ -122,9 +122,10 @@ export function photoApporteur(
 
   const resilie = ligne.statut === "resilie";
   if (resilie && !ligne.resilieAt) return refus("resilie_sans_date");
-  // Un contrat encore « signe » mais daté comme résilié, sans aucune résiliation
-  // (en cours ou exécutée) : on ne devine pas qu'il est actif.
-  if (!resilie && ligne.resilieAt && !resiliation) return refus("statut_incoherent");
+  // Un contrat encore « signe » mais dont la résiliation est déjà exécutée, ou daté comme
+  // résilié sans aucune résiliation : on ne devine pas qu'il est actif.
+  if (!resilie && (resiliation ? resiliation.executeeAt : ligne.resilieAt))
+    return refus("statut_incoherent");
 
   const signeLe = jourParis(ligne.signeParSocieteAt);
   if (!signeLe) return refus("date_illisible");
@@ -150,6 +151,44 @@ export function photoApporteur(
       reference_externe: reference,
       type: estSociete(forme) ? "societe" : "particulier",
       statut: resilie ? "termine" : "actif",
+      contrat_signe_le: signeLe,
+      contrat_fin_le: finLe,
+    },
+  };
+}
+
+/**
+ * La DERNIÈRE photo d'un apporteur déjà transmis qui n'est plus candidat (V2-24, par exemple
+ * passé en « refuse » par un effacement) : statut « termine ». La fin n'est datée que par une
+ * date sûre (`resilieAt`) ; sinon `null`. Sans contresignature ou forme juridique connue : refus.
+ */
+export function photoRetiree(
+  ligne: LigneApporteur,
+  resiliation: LigneResiliation | null,
+): ResultatPhoto {
+  if (!ligne.signeParSocieteAt) return refus("pas_contresigne");
+  const reference = `site:apporteur:${ligne.id}`;
+  if (!REFERENCE.test(reference)) return refus("reference_invalide");
+  const forme = ligne.statutJuridique;
+  if (!forme) return refus("forme_juridique_absente");
+  if (!estStatutJuridique(forme)) return refus("forme_juridique_inconnue");
+  const signeLe = jourParis(ligne.signeParSocieteAt);
+  if (!signeLe) return refus("date_illisible");
+
+  let finLe: string | null = null;
+  const jour = ligne.resilieAt ? jourParis(ligne.resilieAt) : null;
+  if (jour) {
+    const propre = resiliation?.apporteurId === ligne.id ? resiliation : null;
+    const fin = propre?.fondement === "11.1" ? veille(jour) : jour;
+    if (fin >= signeLe) finLe = fin;
+  }
+
+  return {
+    ok: true,
+    photo: {
+      reference_externe: reference,
+      type: estSociete(forme) ? "societe" : "particulier",
+      statut: "termine",
       contrat_signe_le: signeLe,
       contrat_fin_le: finLe,
     },
