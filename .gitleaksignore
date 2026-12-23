@@ -17,6 +17,10 @@
 # QNC L03 (recueil du besoin) : AUTH_SECRET de TEST fictif injecté par vi.stubEnv dans lancement.spec.ts.
 d0d8c2a0ba94fd66beee226362789b8d0037b940:src/server/qualiopi/recueil/__tests__/lancement.spec.ts:generic-api-key:21
 
+# PR #4614 (ouverture des vagues de cas concrets) : FAUX POSITIF, nom d’un réglage en base écrit
+# dans un script de répétition locale, aucune valeur secrète. L’historique ne se réécrit pas.
+6dc57494151a38080cfb67ee5a924f0bde285af1:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:303
+
 # PR #1630 (disque du VPS) : FAUX POSITIF, clé de dédoublonnage d'alerte écrite en littéral
 # dans un test (etat-serveur.spec.ts), remplacée par une chaîne assemblée au commit suivant.
 # Le commit 16a5a9cf recopiait cette chaîne dans le commentaire ci-dessous : même faux
