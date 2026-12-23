@@ -1868,11 +1868,18 @@ interface LocalBusinessJsonLdInput {
  * appliquées automatiquement par `buildLocalBusinessJsonLd` (cf. commentaire
  * de la fonction) — à passer explicitement.
  */
+// Source : les créneaux de réservation (Calendly, heure de Paris). Si les
+// créneaux changent, changer ici et sur les fiches externes en même temps.
 export const DEFAULT_HEADQUARTERS_OPENING_HOURS = [
   {
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     opens: "09:00",
-    closes: "18:00",
+    closes: "19:00",
+  },
+  {
+    dayOfWeek: ["Saturday"],
+    opens: "09:00",
+    closes: "12:00",
   },
 ] as const;
 
