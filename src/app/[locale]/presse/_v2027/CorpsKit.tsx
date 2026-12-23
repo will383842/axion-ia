@@ -5,7 +5,6 @@
  * console, action serveur inchangée). La charte couleur en TXT n'est pas liée : le fichier actuel contient encore le bleu.
  */
 import {
-  ArrowRight,
   Download,
   Mail,
   Newspaper,
@@ -68,10 +67,6 @@ import { jsonLdKit2027 } from "./jsonld-2027";
 const BASE = "/refonte/pages/presse";
 const ICONES_REGLES = [Ruler, Maximize, Frame];
 
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
-
 export async function CorpsKitMedia2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -90,7 +85,7 @@ export async function CorpsKitMedia2027() {
             </p>
             <div className="pr-act">
               <a className="p27-btn" href="#logos">
-                {ACTIONS_HERO_KIT.voir} <Fleche />
+                {ACTIONS_HERO_KIT.voir}
               </a>
               <a className="pr-btn2" href="#contact">
                 <Mail aria-hidden="true" focusable="false" />
@@ -208,7 +203,7 @@ export async function CorpsKitMedia2027() {
             <p className="pr-role">{PORTE_PAROLE.role}</p>
             <div className="pr-act">
               <a className="p27-btn" href={PORTRAIT.fichier} download>
-                {PORTRAIT.bouton} <Fleche />
+                {PORTRAIT.bouton}
               </a>
             </div>
             <p className="pr-cond">{PORTRAIT.note}</p>
@@ -324,7 +319,7 @@ export async function CorpsKitMedia2027() {
           <p>{APPEL_FINAL_KIT.appui}</p>
           <div className="pr-act">
             <Link className="p27-btn" href={`/fr${CHEMIN}`} prefetch={false}>
-              Retour à la salle de presse <Fleche />
+              Retour à la salle de presse
             </Link>
           </div>
         </div>

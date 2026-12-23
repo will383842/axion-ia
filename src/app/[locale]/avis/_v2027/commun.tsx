@@ -63,7 +63,7 @@ export function HeroAvis({
       <Titre niveau={1} texte={titre} id="av-h1" large />
       <p data-en-bref className={introTel ? "av-tel-non" : undefined}>
         {intro}
-      </p>
+      </p>{" "}
       {introTel ? <p className="av-tel-seul">{introTel}</p> : null}
       {chiffres?.length ? (
         <ul className="av-chiffres">

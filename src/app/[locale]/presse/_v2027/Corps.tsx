@@ -8,7 +8,6 @@
  * CSS : `public/refonte/pages/presse.css` (statique, sous `.p27`).
  */
 import {
-  ArrowRight,
   Building2,
   Download,
   ExternalLink,
@@ -113,10 +112,6 @@ const FORMATS: ReactNode[] = [
   <Video key="v" aria-hidden="true" focusable="false" />,
 ];
 
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
-
 export async function CorpsPresse2027({
   filtres = SANS_FILTRE,
 }: { filtres?: FiltresCommuniques } = {}) {
@@ -152,7 +147,7 @@ export async function CorpsPresse2027({
             </div>
             <div className="pr-act">
               <Link className="p27-btn" href={`/fr${CHEMIN_KIT}`} prefetch={false}>
-                {ACTIONS_HERO_SALLE.kit} <Fleche />
+                {ACTIONS_HERO_SALLE.kit}
               </Link>
             </div>
             <details className="pr-pli pr-note" open>
@@ -183,11 +178,11 @@ export async function CorpsPresse2027({
               />
             </Link>
             <a className="pv pv-com" href="#communiques">
-              <span className="pv-k">{PREUVES.communique.cle}</span>
+              <span className="pv-k">{PREUVES.communique.cle}</span>{" "}
               <b>{PREUVES.communique.valeur}</b>
             </a>
             <a className="pv pv-parus" href="#parutions">
-              <span className="pv-k">{PREUVES.parutions.cle}</span>
+              <span className="pv-k">{PREUVES.parutions.cle}</span>{" "}
               <b>{PREUVES.parutions.valeur}</b>
             </a>
           </figure>
@@ -244,7 +239,7 @@ export async function CorpsPresse2027({
                   {c.dek ? <p>{c.dek}</p> : null}
                   <div className="pr-act">
                     <Link className="p27-btn" href={`/fr${CHEMIN}/${c.slug}`} prefetch={false}>
-                      {LIRE_COMMUNIQUE} <Fleche />
+                      {LIRE_COMMUNIQUE}
                     </Link>
                     {c.pdfUrl ? (
                       <a className="pr-btn2" href={c.pdfUrl} download>
@@ -309,7 +304,7 @@ export async function CorpsPresse2027({
             </ul>
             <div className="pr-act">
               <a className="p27-btn" href={mailto("Demande d’interview")}>
-                {ACTIONS_PORTE_PAROLE.interview} <Fleche />
+                {ACTIONS_PORTE_PAROLE.interview}
               </a>
               <a className="pr-btn2" href={PORTE_PAROLE_PLUS.portraitFichier} download>
                 <Download aria-hidden="true" focusable="false" />
@@ -372,7 +367,7 @@ export async function CorpsPresse2027({
           <p>{APPEL_FINAL_SALLE.appui}</p>
           <div className="pr-act">
             <a className="p27-btn" href={mailto(APPEL_FINAL_SALLE.objet)}>
-              {APPEL_FINAL_SALLE.bouton} <Fleche />
+              {APPEL_FINAL_SALLE.bouton}
             </a>
           </div>
           <p className="pr-cond pr-micro">{APPEL_FINAL_SALLE.micro}</p>
