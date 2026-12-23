@@ -271,12 +271,14 @@ export function alertesSitemaps(
 /** Instantané `exploration_sondeur_robots` (H8), déjà lu : des nombres et des dates seulement. */
 export interface SondeurRobotsLu {
   readonly mesureLe: string;
-  /** Googlebot vérifié : total et répartition (`null` : journal Caddy non lu). */
+  /** Googlebot vérifié : total et répartition (`null` : non vérifié ou aucun passage). */
   readonly googlebot: {
     readonly total: number;
     readonly page: number;
     readonly refus: number;
     readonly erreurs5xx: number;
+    /** Réponse Cloudflare tronquée : la part des pages n'est pas fiable. */
+    readonly partiel?: boolean;
   } | null;
   readonly bingRefus: number;
   readonly bingErreurs5xx: number;
@@ -302,7 +304,7 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
   if (maintenant.getTime() - t > FRAICHEUR_SONDEUR_ROBOTS_JOURS * 86_400_000) return [];
   const sortie: Alerte[] = [];
   const g = s.googlebot;
-  if (g && g.total >= PLANCHER_REQUETES_GOOGLEBOT) {
+  if (g && !g.partiel && g.total >= PLANCHER_REQUETES_GOOGLEBOT) {
     const partPages = g.page / g.total;
     if (partPages < SEUIL_PART_PAGES) {
       sortie.push({
@@ -320,7 +322,7 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
     sortie.push({
       cle: "robots-refus",
       titre: "Un moteur de recherche vérifié a reçu un refus ou une erreur",
-      quoi: `Dans le journal du serveur : ${refus} refus (403/429) et ${erreurs} erreur(s) serveur (5xx) servis à Googlebot ou Bingbot vérifiés.`,
+      quoi: `Dans les statistiques Cloudflare de la veille : ${refus} refus (403/429) et ${erreurs} erreur(s) serveur (5xx) servis à Googlebot ou Bingbot vérifiés.`,
       action:
         "Vérifier Cloudflare (Security Events, Bot Fight Mode) et les erreurs 5xx du site : un moteur qui se fait refuser réduit son exploration.",
     });

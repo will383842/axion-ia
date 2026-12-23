@@ -130,6 +130,8 @@ export interface MesureApresStockee {
   readonly verdict: Verdict | typeof NON_REEXPLOREE;
   readonly final: boolean;
   readonly retour?: string;
+  /** Date du dernier relevé (ISO), lue par le disjoncteur (P-autonomie-10). Absente des anciennes lignes. */
+  readonly mesureeLe?: string;
   /** Lot 28 : premier passage du robot à partir de la mise en ligne (ISO). Absent des anciennes lignes. */
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
@@ -428,6 +430,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       releves,
       verdict: v,
       final,
+      mesureeLe: maintenant.toISOString(),
       ...(retour ? { retour } : {}),
       ...(alerte !== undefined ? { alerte } : {}),
       ...(chiffre ? { verificateur: chiffre } : {}),

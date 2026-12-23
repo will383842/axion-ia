@@ -250,10 +250,17 @@ async function main() {
       },
       {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
+        // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
+        // `SEO_MESURE_PR_ENABLED`, et son échec ne touche pas la mesure des modifications.
         mesureEffets: async (d) => {
           const issue = await (
             await import("@/server/seo-pilotage/actions/mesure-tache")
           ).tacheMesureEffets(d);
+          try {
+            await (await import("@/server/seo-pilotage/mesure-pr/tache")).tacheMesurePr(d);
+          } catch {
+            console.warn("[seo-pilotage-worker] mesure-pr en échec");
+          }
           // K10-auto : corrections automatiques du jour, éteintes sans SEO_CORRECTIONS_AUTO_ENABLED.
           const { tacheCorrectionsAuto } =
             await import("@/server/seo-pilotage/corrections-auto/tache");
