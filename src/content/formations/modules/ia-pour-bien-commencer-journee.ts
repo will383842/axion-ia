@@ -616,7 +616,7 @@ export const IA_POUR_BIEN_COMMENCER_JOURNEE: EnrichissementFormation = [
             situation:
               "Un stagiaire recopie la liste générique du support au lieu d'écrire la sienne.",
             parade:
-              "Une question suffit : « citez-moi UN fichier précis de votre poste qui est dans cette liste ». S'il ne peut pas, la liste n'est pas la sienne — le faire repartir de ses vrais dossiers, ceux qu'il a ouverts cette semaine.",
+              "Une question suffit : « citez-moi UN fichier précis de votre poste qui est dans cette liste ». S'il ne peut pas, la liste n'est pas la sienne — le faire repartir de ses propres dossiers, ceux qu'il a ouverts cette semaine.",
           },
           {
             situation:
