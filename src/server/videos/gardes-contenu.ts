@@ -41,7 +41,10 @@ const PAS_UN_NOM =
   /^(?:ça|cela|ceci|ce|cet|cette|ces|c'est|celui.*|celle.*|ceux.*|il|elle|ils|elles|on|je|tu|vous|le|la|les|l['’].*|un|une|des|du|de|mon|ma|mes|ton|ta|tes|son|sa|ses|votre|vos|leur|leurs|chaque|chacune?|tout|toute|tous|toutes|rien|et|mais|donc|alors|puis|ensuite|sinon|enfin|maintenant|désormais|aujourd['’]hui|demain|total|prix|tarif|devis|offre|audits?|formations?|automatisations?|mise|accompagnement|prestations?|journée|atelier)$/iu;
 // AUD-L2e : noms relevés dans `content/pricing.ts`, `booking-catalog.ts`, `interventions-taxonomy.ts`,
 // `offre.ts` et `bras-droit-ia.ts`. Les formations « Claude … » et « IA … » sont écrites en entier :
-// « Claude » ou « IA » seuls désignent aussi des outils de tiers.
+// « Claude » ou « IA » seuls désignent aussi des outils de tiers. Les mots courants (dirigeant,
+// collaborateur, intégration, automatisation, maintenance, site web, conférence…) n'y sont pas, même
+// s'ils figurent dans nos offres : ils servent aussi à décrire un outil tiers, dont le prix serait
+// alors refusé à tort.
 const NOMS_DE_NOS_OFFRES = [
   "audits?",
   "diagnostics?",
@@ -50,21 +53,8 @@ const NOMS_DE_NOS_OFFRES = [
   "accompagnements?",
   "journ[ée]es?",
   "ateliers?",
-  "conf[ée]rences?",
-  "s[ée]minaires?",
-  "interventions?",
   "coaching",
   "1-to-1",
-  "dirigeants?",
-  "collaborateurs?",
-  "cibl[ée]",
-  "impl[ée]mentations?",
-  "int[ée]grations?",
-  "automatisations?",
-  "maintenance",
-  "codage",
-  "d[ée]veloppement web",
-  "sites? web",
   "bras droit",
   "vision ia",
   "pilote ia",
