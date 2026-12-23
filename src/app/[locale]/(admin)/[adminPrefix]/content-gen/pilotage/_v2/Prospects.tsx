@@ -11,8 +11,10 @@ import {
 import type { AdminTableColumn } from "@/components/admin/ui";
 import type {
   Compte,
+  CompteValeur,
   LignePage,
   LigneSansPassage,
+  LigneValeur,
   ProspectsEcran,
   Repartition,
 } from "@/server/seo-pilotage/ecran/prospects";
@@ -164,6 +166,54 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   );
 }
 
+const texteValeur = (c: CompteValeur): string =>
+  c === "masque" ? "masqué" : c === "indisponible" ? "indisponible" : nombre(c);
+
+function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
+  if (v.statut === "eteint") {
+    return (
+      <AdminEmptyState
+        title="Valeur par page pas encore allumée"
+        description="Le croisement des pages d'arrivée avec les devis et les signatures est éteint sur ce serveur. Rien n'est lu, rien n'est cassé."
+      />
+    );
+  }
+  if (v.statut === "indisponible") return <Indispo quoi="La valeur par page" />;
+  const colonnes: AdminTableColumn<LigneValeur>[] = [
+    { key: "page", header: "Page d'arrivée", cell: (l) => <code>{l.page}</code> },
+    { key: "t", header: "Rendez-vous tenus", align: "right", cell: (l) => texteValeur(l.tenus) },
+    { key: "d", header: "Avec un devis", align: "right", cell: (l) => texteValeur(l.devis) },
+    {
+      key: "s",
+      header: "Journées IA signées",
+      align: "right",
+      cell: (l) => texteValeur(l.signees),
+    },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="admin-meta-block">
+        90 derniers jours. Chaque personne compte une fois, sur sa première page d&apos;arrivée. «
+        Avec un devis » : parmi les rendez-vous tenus ; « signées » : parmi les devis. Seules les
+        fiches clients de la console sont lues. Pour protéger les personnes, un chiffre de 1 ou 2,
+        ou qui le ferait deviner par soustraction, est « masqué ». Aucun montant.
+      </p>
+      <AdminTable
+        columns={colonnes}
+        rows={[...v.lignes]}
+        getRowId={(l) => l.page}
+        caption="Rendez-vous, devis et Journées IA par page d'arrivée"
+        emptyState={
+          <AdminEmptyState
+            title="Aucune page à montrer"
+            description="Aucune page publique n'a amené au moins 3 personnes à un rendez-vous sur 90 jours."
+          />
+        }
+      />
+    </div>
+  );
+}
+
 function Contacts({ c }: { readonly c: ProspectsEcran["contacts"] }) {
   if (c.statut === "indisponible") return <Indispo quoi="Les demandes de contact" />;
   if (c.total === 0) {
@@ -193,6 +243,10 @@ export function Prospects({ donnees }: { readonly donnees: ProspectsEcran | null
       <section aria-labelledby="pro-rdv" className="space-y-3">
         <Titre id="pro-rdv">Rendez-vous reliés à leur page d&apos;arrivée</Titre>
         <RendezVous r={donnees.rendezVous} />
+      </section>
+      <section aria-labelledby="pro-valeur" className="space-y-3">
+        <Titre id="pro-valeur">Valeur par page d&apos;arrivée</Titre>
+        <Valeur v={donnees.valeur} />
       </section>
       <section aria-labelledby="pro-contacts" className="space-y-3">
         <Titre id="pro-contacts">Demandes de contact</Titre>

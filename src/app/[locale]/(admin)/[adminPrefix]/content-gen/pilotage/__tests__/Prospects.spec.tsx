@@ -4,12 +4,17 @@ import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { Prospects } from "../_v2/Prospects";
 
 const vide: ProspectsEcran = {
+  valeur: { statut: "eteint" },
   arrivees: { statut: "indisponible" },
   rendezVous: { statut: "eteint" },
   contacts: { statut: "ok", total: 0, parType: { statut: "ok", lignes: [] } },
 };
 
 const rempli: ProspectsEcran = {
+  valeur: {
+    statut: "ok",
+    lignes: [{ page: "/fr/journee-ia", tenus: 9, devis: "masque", signees: "indisponible" }],
+  },
   arrivees: {
     statut: "ok",
     calculeLe: "2026-12-08T03:00:00Z",
@@ -63,5 +68,32 @@ describe("onglet Prospects", () => {
 
   it("lecture impossible (null) : indisponible", () => {
     expect(renderToStaticMarkup(<Prospects donnees={null} />)).toContain("indisponible");
+  });
+});
+
+describe("P-mesure-9 : valeur par page d'arrivée", () => {
+  it("éteint : le dit, sans chiffre ni zéro", () => {
+    const h = renderToStaticMarkup(<Prospects donnees={vide} />);
+    expect(h).toContain("Valeur par page pas encore allumée");
+  });
+
+  it("allumé : cases masquées et indisponibles en clair, aucun montant", () => {
+    const h = renderToStaticMarkup(<Prospects donnees={rempli} />);
+    expect(h).toContain("/fr/journee-ia");
+    expect(h).toContain("Journées IA signées");
+    expect(h).toContain("masqué");
+    expect(h).toContain("indisponible");
+    expect(h).not.toContain("€");
+  });
+
+  it("illisible : indisponible ; aucune page : le dit", () => {
+    const panne = renderToStaticMarkup(
+      <Prospects donnees={{ ...vide, valeur: { statut: "indisponible" } }} />,
+    );
+    expect(panne).toContain("La valeur par page");
+    const aucune = renderToStaticMarkup(
+      <Prospects donnees={{ ...vide, valeur: { statut: "ok", lignes: [] } }} />,
+    );
+    expect(aucune).toContain("Aucune page à montrer");
   });
 });

@@ -11,8 +11,10 @@
 import { arriveeActive, cheminArriveeEstPublic } from "@/lib/arrivee";
 import {
   lireDemandesParType,
+  lireEntonnoirParPage,
   lireInstantanePagesArrivee,
   lireRendezVousParArrivee,
+  type LecteurEntonnoir,
   type LecteurProspects,
 } from "../lecture-unique/prospects";
 
@@ -21,6 +23,13 @@ export const PAGES_AFFICHEES = 10;
 export const FENETRE_JOURS = 28;
 /** Au-delà, l'instantané des pages d'arrivée est signalé comme ancien. */
 export const INSTANTANE_ANCIEN_JOURS = 3;
+/** P-mesure-9 : un devis arrive des semaines après le rendez-vous, d'où une période plus longue. */
+export const FENETRE_VALEUR_JOURS = 90;
+
+/** P-mesure-9 ; lu par le SITE seulement. `"true"` exact ; ÉTEINT par défaut. */
+export function valeurActive(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env["PROSPECTS_VALEUR_ENABLED"] === "true";
+}
 
 export type Compte = number | "moins_de_3" | "masque";
 
@@ -187,7 +196,39 @@ export type ContactsEcran =
       readonly parType: Repartition;
     };
 
+export type CompteValeur = number | "masque" | "indisponible";
+
+export interface LigneValeur {
+  readonly page: string;
+  readonly tenus: CompteValeur;
+  readonly devis: CompteValeur;
+  readonly signees: CompteValeur;
+}
+
+export type ValeurEcran =
+  | { readonly statut: "eteint" }
+  | { readonly statut: "indisponible" }
+  | { readonly statut: "ok"; readonly lignes: ReadonlyArray<LigneValeur> };
+
+/**
+ * Masque une ligne emboîtée (tenus ≥ devis ≥ signées) : toute case de 1 ou 2, et toute case qui,
+ * soustraite d'une case affichée à sa gauche, rendrait 1 ou 2.
+ */
+export function protegerEntonnoir(
+  valeurs: ReadonlyArray<number | null>,
+): ReadonlyArray<CompteValeur> {
+  const affichees: number[] = [];
+  return valeurs.map((v) => {
+    if (v === null) return "indisponible";
+    const petit = (n: number): boolean => n > 0 && n < SEUIL_PETITS_NOMBRES;
+    if (petit(v) || affichees.some((a) => petit(Math.abs(a - v)))) return "masque";
+    affichees.push(v);
+    return v;
+  });
+}
+
 export interface ProspectsEcran {
+  readonly valeur: ValeurEcran;
   readonly arrivees: ArriveesEcran;
   readonly rendezVous: RendezVousEcran;
   readonly contacts: ContactsEcran;
@@ -318,18 +359,54 @@ async function lireContacts(db: LecteurProspects, depuis: Date): Promise<Contact
   }
 }
 
+/**
+ * Aucune ligne de total ni « Autres » : rien ne permet de retrouver une page écartée (moins de
+ * 3 personnes, page privée) par soustraction. Ordre alphabétique : l'ordre ne dit rien des cases.
+ */
+async function lireValeur(
+  db: LecteurEntonnoir,
+  maintenant: Date,
+  env: Readonly<Record<string, string | undefined>>,
+): Promise<ValeurEcran> {
+  if (!valeurActive(env)) return { statut: "eteint" };
+  try {
+    const depuis = new Date(maintenant.getTime() - FENETRE_VALEUR_JOURS * 86_400_000);
+    const pages = await lireEntonnoirParPage(db, depuis);
+    return {
+      statut: "ok",
+      lignes: pages
+        .filter((p) => p.personnes >= SEUIL_PETITS_NOMBRES && cheminArriveeEstPublic(p.page))
+        .sort((a, b) => b.personnes - a.personnes || a.page.localeCompare(b.page))
+        .slice(0, PAGES_AFFICHEES)
+        .sort((a, b) => a.page.localeCompare(b.page))
+        .map((p) => {
+          const [tenus, devis, signees] = protegerEntonnoir([p.tenus, p.devis, p.signees]);
+          return {
+            page: p.page,
+            tenus: tenus ?? "masque",
+            devis: devis ?? "masque",
+            signees: signees ?? "masque",
+          };
+        }),
+    };
+  } catch {
+    return { statut: "indisponible" };
+  }
+}
+
 export async function lireProspects(deps: {
-  readonly prisma: LecteurProspects;
+  readonly prisma: LecteurProspects & LecteurEntonnoir;
   readonly maintenant?: Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
 }): Promise<ProspectsEcran> {
   const maintenant = deps.maintenant ?? new Date();
   const depuis = new Date(maintenant.getTime() - FENETRE_JOURS * 86_400_000);
   const env = deps.env ?? process.env;
-  const [arrivees, rendezVous, contacts] = await Promise.all([
+  const [valeur, arrivees, rendezVous, contacts] = await Promise.all([
+    lireValeur(deps.prisma, maintenant, env),
     lireArrivees(deps.prisma, maintenant).catch((): ArriveesEcran => ({ statut: "indisponible" })),
     lireRendezVous(deps.prisma, depuis, env),
     lireContacts(deps.prisma, depuis),
   ]);
-  return { arrivees, rendezVous, contacts };
+  return { valeur, arrivees, rendezVous, contacts };
 }
