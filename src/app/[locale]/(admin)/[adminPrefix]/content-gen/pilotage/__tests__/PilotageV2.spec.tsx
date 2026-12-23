@@ -349,3 +349,36 @@ describe("P-mesure-2 : résultats enrichis", () => {
     expect(html).toContain("Affichages : dernière valeur 40, stable");
   });
 });
+
+describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
+  const avec = (enrichisInspection: Parameters<typeof PilotageV2>[0]["enrichisInspection"]) =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={base}
+        adminPrefix="admin"
+        onglet="google"
+        enrichisInspection={enrichisInspection}
+      />,
+    );
+  it("section absente sans interrupteur ; affichée sans l'archive des apparences", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+    const html = avec({
+      tronque: false,
+      jours: [
+        {
+          jour: "2026-12-02",
+          chemins: 7,
+          types: { FAQ: { pages: 3, elements: 5, valides: 4, erreurs: 1, avertissements: 0 } },
+        },
+      ],
+    });
+    expect(html).toContain("sec-enrichis");
+    expect(html).toContain("FAQ");
+    expect(html).toContain("7 pages");
+    expect(html).toContain("02/12/2026");
+  });
+  it("illisible : « Indisponible », pas un zéro ; série vide : état vide", () => {
+    expect(avec(null)).toContain("Indisponible");
+    expect(avec({ jours: [], tronque: false })).toContain("Pas encore de relevé");
+  });
+});

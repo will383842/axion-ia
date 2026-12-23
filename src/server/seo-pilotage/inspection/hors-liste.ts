@@ -37,6 +37,7 @@ import {
   type LigneInspection,
   type ResultatInspection,
 } from "./rotation";
+import { archiveEnrichisActive, archiverEnrichis, type PrismaEnrichis } from "./enrichis-archive";
 
 export { estConforme };
 
@@ -134,7 +135,7 @@ export function choisirHorsListe(
 }
 
 export interface DepsHorsListe {
-  readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection">;
+  readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection"> & PrismaEnrichis;
   readonly magasinQuota: MagasinQuota;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
   readonly attendre: (ms: number) => Promise<void>;
@@ -232,6 +233,20 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
         bilan.ecrites++;
       } else {
         bilan.inchangees++;
+      }
+      // P-mesure-3 : éteint sans SEO_ENRICHIS_ARCHIVE_ENABLED ; jamais bloquant.
+      if (archiveEnrichisActive(env) && r.detailEnrichis) {
+        try {
+          await archiverEnrichis(
+            deps.prisma,
+            c.chemin,
+            maintenant(),
+            r.detailEnrichis,
+            apres.dernierPassageRobot,
+          );
+        } catch {
+          // best-effort
+        }
       }
       // Inventaire : à chaque inspection, même sans ligne d'historique (la date de contrôle avance).
       const quand = maintenant();

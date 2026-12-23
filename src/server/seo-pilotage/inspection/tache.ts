@@ -6,7 +6,8 @@ import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
 
 import { sendTelegram } from "@/lib/telegram";
 
-import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
+import { CLE_ENRICHIS, detaillerEnrichis, resumerEnrichis } from "./enrichis";
+import { depArchiveEnrichis, type PrismaEnrichis } from "./enrichis-archive";
 import {
   accesLignes,
   chargerCandidats,
@@ -39,6 +40,9 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
   return {
     etat: "ok",
     enrichis: resumerEnrichis(r.resultat?.richResultsResult),
+    detailEnrichis: detaillerEnrichis(
+      r.resultat?.richResultsResult as Parameters<typeof detaillerEnrichis>[0],
+    ),
     resultat: {
       verdict: s?.verdict?.slice(0, 40) ?? null,
       couverture: s?.coverageState?.slice(0, 200) ?? null,
@@ -90,6 +94,7 @@ export async function tacheInspection(deps: {
     noterEnrichis: async (chemin, r) => {
       await deps.redis.hset(CLE_ENRICHIS, chemin, JSON.stringify(r));
     },
+    ...depArchiveEnrichis(deps.prisma as PrismaEnrichis, maintenant),
     ...(alerteCanoniqueActive(process.env)
       ? {
           alerterCanonique: async (a) => {
