@@ -10,6 +10,22 @@ const nombre = (n: number | null): string =>
   n === null ? "—" : new Intl.NumberFormat("fr-FR").format(n);
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
+/** Jours définitifs en ligne pleine ; jours provisoires à part, raccordés au dernier définitif. */
+function seriesCourbe(jours: TypeEnrichi["jours"]) {
+  const definitifs = {
+    nom: "Affichages",
+    valeurs: jours.map((j) => (j.provisoire ? Number.NaN : j.impressions)),
+  };
+  if (!jours.some((j) => j.provisoire)) return [definitifs];
+  const provisoires = {
+    nom: "Provisoire",
+    valeurs: jours.map((j, i) =>
+      j.provisoire || jours[i + 1]?.provisoire ? j.impressions : Number.NaN,
+    ),
+  };
+  return [definitifs, provisoires];
+}
+
 /** Nombre de types tracés en courbe (les plus affichés). */
 const COURBES_MAX = 4;
 
@@ -64,7 +80,7 @@ export function ResultatsEnrichis({ donnees }: { readonly donnees: VueApparences
           <AdminCourbe
             key={t.type}
             titre={`${t.type} : affichages par jour`}
-            series={[{ nom: "Affichages", valeurs: t.jours.map((j) => j.impressions) }]}
+            series={seriesCourbe(t.jours)}
             etiquettes={t.jours.map((j) => jourFr(j.jour).slice(0, 5))}
             vide="Aucune donnée par jour."
           />

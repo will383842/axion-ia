@@ -9,6 +9,7 @@ import {
   type VueApparences,
 } from "@/server/seo-pilotage/lecture-unique/apparences";
 import { prisma } from "@/lib/prisma";
+import { archiveApparencesActive } from "@/server/seo-pilotage/ingestion/apparences-archive";
 import { requireAdmin } from "./_auth";
 import { exigerAdministrateur } from "@/server/equipe-garde";
 import {
@@ -197,6 +198,7 @@ export async function chargerAujourdhui(
     depenses,
     etalonnage,
     ...(valeurs === undefined ? {} : { valeurs }),
+    ...(archiveApparencesActive() ? { apparencesQuotidiennes: true } : {}),
   });
 }
 

@@ -227,3 +227,29 @@ describe("passagesDepuisTravaux", () => {
     expect(r.find((x) => x.cle === "sondes")).toBeUndefined();
   });
 });
+
+describe("P-mesure-2 : cadence des apparences affichée", () => {
+  const ligne = (e: EntreeAujourdhui) => {
+    const v = construireAujourdhui(e);
+    if (v.taches.etat !== "ok") throw new Error("tâches attendues");
+    return v.taches.lignes.find((l) => l.cle === "apparences-gsc")!;
+  };
+  it("chaque mardi sans l'archive, chaque jour avec", () => {
+    expect(ligne(sain).cadence).toBe("chaque mardi");
+    expect(ligne({ ...sain, apparencesQuotidiennes: true }).cadence).toBe("chaque jour");
+  });
+  it("avec l'archive, un arrêt de plusieurs jours est signalé", () => {
+    const e: EntreeAujourdhui = {
+      ...sain,
+      taches: [
+        {
+          cle: "apparences-gsc",
+          dernier: { quand: "2026-11-28T07:27:00.000Z", issue: "fait", motif: null },
+        },
+      ],
+    };
+    const ids = (x: EntreeAujourdhui) => construireAujourdhui(x).problemes.map((p) => p.id);
+    expect(ids(e)).not.toContain("arret-apparences-gsc");
+    expect(ids({ ...e, apparencesQuotidiennes: true })).toContain("arret-apparences-gsc");
+  });
+});

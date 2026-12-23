@@ -6,7 +6,13 @@
  * Alerte Telegram (salon technique, `MONITORING_ALERT`), une par tâche et par jour (clé de dédup).
  * Des noms de tâche et des durées seulement : aucune URL, aucune donnée.
  */
-import { CHAMP_DEPUIS, CLE_PASSAGES, messageBattement, tachesEnRetard } from "./cadences";
+import {
+  cadencesAllumees,
+  CHAMP_DEPUIS,
+  CLE_PASSAGES,
+  messageBattement,
+  tachesEnRetard,
+} from "./cadences";
 
 export * from "./cadences";
 
@@ -60,7 +66,7 @@ export async function tacheBattement(deps: DepsBattement): Promise<IssueBattemen
   const passages: Record<string, string> = {};
   for (const [k, v] of Object.entries(tout)) if (k !== CHAMP_DEPUIS) passages[k] = v;
 
-  const retard = tachesEnRetard(maintenant, passages, depuis);
+  const retard = tachesEnRetard(maintenant, passages, depuis, cadencesAllumees(deps.env));
   const jour = maintenant.toISOString().slice(0, 10);
   let envoyees = 0;
   for (const r of retard) {
