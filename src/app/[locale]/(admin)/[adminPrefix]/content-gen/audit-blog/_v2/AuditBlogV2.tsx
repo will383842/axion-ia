@@ -38,10 +38,7 @@ interface Props {
 }
 
 /** Catégories pour lesquelles on montre le trafic Search Console. */
-const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>([
-  "grenoble",
-  "tres-courts",
-]);
+const AVEC_TRAFIC: ReadonlySet<CategorieAudit> = new Set<CategorieAudit>(["tres-courts"]);
 
 function Geste({
   adminPrefix,
@@ -196,9 +193,9 @@ export function AuditBlogV2({ adminPrefix, audit }: Props): React.ReactElement {
         <p className="admin-meta-block">
           Aucune action en masse, aucune suppression. « Retirer de Google » rend l&apos;article non
           indexé sans le dépublier ; « Archiver » le dépublie. Les deux se défont : bouton «
-          Restaurer » dans Publications, puis nouvelle promotion. Les listes « Grenoble » et « moins
-          de {SEUIL_MOTS_COURT} mots » n&apos;ont volontairement aucun bouton : la décision est
-          celle de Will, avec le trafic Search Console sous les yeux.
+          Restaurer » dans Publications, puis nouvelle promotion. La liste « moins de{" "}
+          {SEUIL_MOTS_COURT} mots » n&apos;a volontairement aucun bouton : la décision est celle de
+          Will, avec le trafic Search Console sous les yeux.
           {audit.gscDisponible
             ? ""
             : " Search Console n'a pas répondu depuis ce serveur : le trafic est affiché « — »."}

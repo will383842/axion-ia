@@ -99,6 +99,7 @@ export async function CorpsFormations2027() {
               height={320}
               unoptimized
               priority
+              fetchPriority="high"
             />
             <nav className="fm-fan" aria-label="Les trois familles de formations">
               <a href="#generales">

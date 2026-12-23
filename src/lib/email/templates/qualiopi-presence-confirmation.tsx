@@ -10,11 +10,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom?: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation?: string;
   /** Date de début, déjà formatée en toutes lettres (ex. « lundi 26 octobre 2026 »). */
   dateDebutFormation?: string;
@@ -67,8 +70,8 @@ export function QualiopiPresenceConfirmationEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.stagiairePrenomNom ? ` ${p.stagiairePrenomNom}` : ""}, la formation{" "}
-        <strong>{p.titreFormation}</strong> débute le {p.dateDebutFormation}.
+        {salutation({ prenom: p.prenom }, "fr")} la formation <strong>{p.titreFormation}</strong>{" "}
+        débute le {p.dateDebutFormation}.
         {relance ? " Nous n'avons pas encore reçu votre réponse." : ""}
       </Text>
       <Text style={emailStyles.paragraphStyle}>
