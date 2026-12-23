@@ -44,7 +44,12 @@ export async function revaliderFicheEquipe(
   // Priorité de purge : la fiche, ses photos et le plan du site d'abord (RGPD : un retrait doit purger
   // l'edge), jamais noyés par les autres fiches du type (plafond de 30 URLs par appel).
   const resultat = await revalidateAndPurge(
-    cheminsPublicsFiche(slug, [...hubs, ...extras]),
+    cheminsPublicsFiche(slug, [
+      ...hubs,
+      ...extras,
+      // L10 : sans cela, le plan garderait 24 h un avis contraire à celui de la page de département.
+      ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
+    ]),
     revalidatePath,
     "equipe",
   );
