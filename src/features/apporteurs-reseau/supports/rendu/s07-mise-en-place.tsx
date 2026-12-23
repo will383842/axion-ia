@@ -104,6 +104,7 @@ export const COUPES_S07: Readonly<Record<string, readonly string[]>> = {
   "Un cas d’usage prioritaire": ["Un cas d’usage", "prioritaire"],
   "Plusieurs cas, équipes formées": ["Plusieurs cas, équipes", "formées"],
   "Déploiement transverse": ["Déploiement", "transverse"],
+  "Plusieurs services": ["Plusieurs", "services"],
   "Grand programme": ["Grand", "programme"],
   "Nous choisissons un cas d’usage prioritaire avec vous.": [
     "Nous choisissons un cas",
