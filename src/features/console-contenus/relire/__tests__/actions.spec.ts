@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   reject: vi.fn(),
   edits: vi.fn(),
   formeSeule: vi.fn(),
+  forcer: vi.fn(),
   set: vi.fn(),
   del: vi.fn(),
   rafraichir: vi.fn(),
@@ -26,11 +27,13 @@ vi.mock("@/server/actions/content-gen/review", () => ({
   rejectReview: h.reject,
   requestEdits: h.edits,
   approveReviewFormeSeule: h.formeSeule,
+  approveReviewEnForcant: h.forcer,
 }));
 
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "@/server/actions/content-gen/review-errors";
 import {
   approuverDepuisConsole,
+  approuverEnForcantDepuisConsole,
   demanderModifsDepuisConsole,
   ecarterDepuisConsole,
 } from "../actions";
@@ -53,6 +56,13 @@ describe("enveloppes de la page « À relire »", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.auth.mockResolvedValue({ user: { role: "admin" } });
+  });
+
+  it("« Approuver quand même » : le motif saisi part à l'action, son refus s'affiche", async () => {
+    h.forcer.mockResolvedValue({ ok: false, message: "Écrivez le motif." });
+    await approuverEnForcantDepuisConsole(form({ id: "r1", motif: "Vu avec la source" }));
+    expect(h.forcer).toHaveBeenCalledWith("r1", "Vu avec la source", undefined);
+    expect(dernierMessage()).toMatchObject({ ok: false, message: "Écrivez le motif." });
   });
 
   it("rôle lecture : refusé, aucune action appelée", async () => {

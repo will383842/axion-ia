@@ -139,7 +139,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   }
   async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReviewEnForcant(id, empreinteVue(formData));
+    return approveReviewEnForcant(id, String(formData.get("motif") ?? ""), empreinteVue(formData));
   }
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -444,9 +444,24 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             <FormulaireAvecRefus action={approveEnForcant}>
               <p className="admin-meta-block">
                 Publie tout de suite, sans tenir compte de la porte qualité (ni la forme, ni le
-                fond). Seuls les interdits de publication de la marque restent bloquants. Votre nom
-                et la date sont notés sur la fiche.
+                fond). Restent bloquants : les interdits de publication de la marque et un fait
+                contredit par la vérification. Votre nom, la date et votre motif sont notés au
+                journal d&apos;activité.
               </p>
+              <div className="admin-field">
+                <label htmlFor="motif-forcer" className="admin-label">
+                  Motif (obligatoire, 10 à 500 caractères)
+                </label>
+                <textarea
+                  id="motif-forcer"
+                  name="motif"
+                  className="admin-input"
+                  rows={3}
+                  required
+                  minLength={10}
+                  maxLength={500}
+                />
+              </div>
               {empreinteAffichee ? (
                 <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
               ) : null}

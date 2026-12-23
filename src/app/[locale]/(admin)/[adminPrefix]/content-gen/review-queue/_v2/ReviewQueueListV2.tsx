@@ -78,7 +78,7 @@ export async function ReviewQueueListV2({
   }
   async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReviewEnForcant(String(formData.get("id")));
+    return approveReviewEnForcant(String(formData.get("id")), String(formData.get("motif") ?? ""));
   }
   async function reject(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -203,6 +203,18 @@ export async function ReviewQueueListV2({
                           <span className="admin-meta">
                             Publie sans tenir compte de la porte qualité.{" "}
                           </span>
+                          <label htmlFor={`motif-forcer-${r.id}`} className="admin-label">
+                            Motif (obligatoire, 10 à 500 caractères)
+                          </label>
+                          <textarea
+                            id={`motif-forcer-${r.id}`}
+                            name="motif"
+                            className="admin-input"
+                            rows={2}
+                            required
+                            minLength={10}
+                            maxLength={500}
+                          />
                           <SubmitButton
                             variant="ghost"
                             pendingLabel="Publication…"

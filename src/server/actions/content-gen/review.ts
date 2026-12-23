@@ -80,7 +80,14 @@ import {
   type ColonnesVersion,
 } from "@/server/content-gen/correction/versions";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { notesApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import {
+  MESSAGE_MOTIF_FORCAGE,
+  MotifApprobationForceeSchema,
+  faitsContreditsDeLaSortie,
+  messageFaitsContredits,
+  notesApprobationForcee,
+} from "@/server/content-gen/approbation-forcee";
+import { separerCible } from "@/server/content-gen/shared/activity-log-writer";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
@@ -1676,12 +1683,16 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
  * « Approuver quand même » (C52, décision de Will du 22/12/2026) : approuve ET publie en ignorant TOUTE
  * la porte qualité (forme ET fond, note sous le seuil, fact-check). Même contrôle d'accès qu'`approveReview`
  * (administrateur connecté) et, comme la console, un rôle qui peut écrire. Le drapeau `forcer` part dans
- * la charge du job de publication : le worker ne re-bloque pas. Trace dans `reviewNotes` (aucune migration).
- * Restent refusés : une réécriture en cours, une fiche déjà traitée, un texte changé depuis l'affichage et
- * un interdit de publication (doctrine de surface : marque, droit, prix), qui n'est pas la porte qualité.
+ * la charge du job de publication : le worker ne re-bloque pas.
+ * AUD-L7 : motif écrit obligatoire ; motif, personne et date au journal d'activité, dans la même
+ * transaction que l'approbation (aucune migration).
+ * Restent refusés : une réécriture en cours, une fiche déjà traitée, un texte changé depuis l'affichage,
+ * un interdit de publication (doctrine de surface : marque, droit, prix) et un fait CONTREDIT par la
+ * vérification des faits (avant publication : sortie du job ; après : table `factcheck_claims`).
  */
 export async function approveReviewEnForcant(
   id: string,
+  motif: string,
   empreinteTexteVu?: string,
 ): Promise<ResultatAction> {
   const session = await requireAdmin();
@@ -1689,11 +1700,16 @@ export async function approveReviewEnForcant(
     return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
   }
   ReviewIdSchema.parse(id);
+  const motifValide = MotifApprobationForceeSchema.safeParse(motif);
+  if (!motifValide.success) return { ok: false, message: MESSAGE_MOTIF_FORCAGE };
   if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
   try {
     const review = await prisma.reviewQueue.findUnique({
       where: { id },
-      select: { status: true, job: { select: { contentType: true, outputJsonRaw: true } } },
+      select: {
+        status: true,
+        job: { select: { id: true, contentType: true, outputJsonRaw: true } },
+      },
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
@@ -1717,16 +1733,68 @@ export async function approveReviewEnForcant(
       };
     }
     const reviewedAt = new Date();
-    const res = await prisma.reviewQueue.updateMany({
-      where: { id, status: "pending", job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } } },
-      data: {
-        status: "approved",
-        reviewedBy: session.userId,
-        reviewNotes: notesApprobationForcee(reviewedAt),
-        reviewedAt,
-      },
-    });
-    if (res.count === 0) return ficheDejaTraitee();
+    let fait: boolean;
+    try {
+      fait = await prisma.$transaction(async (tx) => {
+        // Verrou de fiche d'abord ; texte et faits relus ensuite : un refus annule tout.
+        const res = await tx.reviewQueue.updateMany({
+          where: {
+            id,
+            status: "pending",
+            job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+          },
+          data: {
+            status: "approved",
+            reviewedBy: session.userId,
+            reviewNotes: notesApprobationForcee(reviewedAt),
+            reviewedAt,
+          },
+        });
+        if (res.count === 0) return false;
+        const frais = await tx.contentGenJob.findUnique({
+          where: { id: review.job.id },
+          select: { outputJsonRaw: true },
+        });
+        const texteFraisChange = refusTexteChange(empreinteTexteVu, frais?.outputJsonRaw);
+        if (texteFraisChange) throw new RefusApresVerrou(texteFraisChange);
+        const lignes = await tx.factCheckClaim.findMany({
+          where: { status: "contradicted", article: { generatedByJobId: review.job.id } },
+          select: { claim: true },
+        });
+        const contredits = [
+          ...faitsContreditsDeLaSortie(frais?.outputJsonRaw),
+          ...lignes.map((l) => l.claim),
+        ];
+        if (contredits.length > 0) {
+          throw new RefusApresVerrou(messageFaitsContredits(contredits));
+        }
+        // Journal DANS la transaction : pas d'approbation forcée sans sa trace.
+        const trace = separerCible(id, {
+          transition: "pending→approved",
+          reviewId: id,
+          jobId: review.job.id,
+          forcer: true,
+          motif: motifValide.data,
+          userId: session.userId,
+          le: reviewedAt.toISOString(),
+        });
+        await tx.activityLog.create({
+          data: {
+            adminUserId: session.userId,
+            action: "content-gen.review.approve-en-forcant",
+            targetType: "ReviewQueue",
+            targetId: trace.targetId,
+            changes: trace.changes as never,
+            createdAt: reviewedAt,
+          },
+        });
+        return true;
+      });
+    } catch (e) {
+      if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
+      throw e;
+    }
+    if (!fait) return ficheDejaTraitee();
     try {
       await enqueuePublish(id, true, true);
     } catch (e) {
@@ -1735,15 +1803,16 @@ export async function approveReviewEnForcant(
         userId: session.userId,
         reviewedAt,
         action: "approveReviewEnForcant.enqueue",
+        apresCompensation: () =>
+          logActivity({
+            session,
+            action: "content-gen.review.approve-en-forcant.annule",
+            targetType: "ReviewQueue",
+            targetId: id,
+            changes: { reviewId: id, raison: ERREUR_PUBLICATION_NON_ENFILEE },
+          }),
       });
     }
-    await logActivity({
-      session,
-      action: "content-gen.review.approve-en-forcant",
-      targetType: "ReviewQueue",
-      targetId: UUID_JOURNAL.test(id) ? id : null,
-      changes: { transition: "pending→approved", reviewId: id, forcer: true },
-    });
     revalidatePath(adminBase());
     return { ok: true };
   } catch (e) {

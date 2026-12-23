@@ -149,9 +149,10 @@ export async function approuverEnForcantDepuisConsole(formData: FormData): Promi
   const id = texte(formData, "id");
   if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const empreinte = texte(formData, "empreinteTexte");
+  const motif = texte(formData, "motif");
   await decider(
     id,
-    () => approveReviewEnForcant(id, empreinte || undefined),
+    () => approveReviewEnForcant(id, motif, empreinte || undefined),
     "Fiche approuvée en forçant : elle part en publication.",
   );
 }

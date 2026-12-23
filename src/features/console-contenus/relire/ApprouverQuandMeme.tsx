@@ -36,9 +36,22 @@ export function ApprouverQuandMeme({
         ) : null}
         <p>
           Cet article sera publié tout de suite, sans tenir compte de la porte qualité (ni la forme,
-          ni le fond). Seuls les interdits de publication de la marque restent bloquants. Votre nom
-          et la date sont notés sur la fiche.
+          ni le fond). Restent bloquants : les interdits de publication de la marque et un fait
+          contredit par la vérification. Votre nom, la date et votre motif sont notés au journal
+          d&apos;activité.
         </p>
+        <label htmlFor={`motif-forcer-${fiche.reviewId}`}>
+          Motif (obligatoire, 10 à 500 caractères)
+        </label>
+        <input
+          id={`motif-forcer-${fiche.reviewId}`}
+          name="motif"
+          type="text"
+          required
+          minLength={10}
+          maxLength={500}
+          className="cc-relire-motif"
+        />
         <SubmitButton
           className="cc-btn cc-btn-p cc-sm cc-relire-btn"
           pendingLabel="Publication…"

@@ -11,6 +11,10 @@ const activityLog = vi.fn();
 const queueAdd = vi.fn();
 const doctrine = vi.fn();
 const porteABlanc = vi.fn();
+const jobFindUnique = vi.fn();
+const claimFindMany = vi.fn();
+const journalTx = vi.fn();
+const MOTIF = "Chiffres revus à la main avec la source.";
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/lib/rate-limit", () => ({
@@ -23,7 +27,12 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: (a: unknown) => reviewUpdateMany(a),
     },
     $transaction: async (fn: (t: unknown) => Promise<unknown>) =>
-      fn({ reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) } }),
+      fn({
+        reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) },
+        contentGenJob: { findUnique: (a: unknown) => jobFindUnique(a) },
+        factCheckClaim: { findMany: (a: unknown) => claimFindMany(a) },
+        activityLog: { create: (a: unknown) => journalTx(a) },
+      }),
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -69,6 +78,9 @@ beforeEach(() => {
   reviewUpdateMany.mockResolvedValue({ count: 1 });
   queueAdd.mockResolvedValue({});
   doctrine.mockReturnValue([]);
+  jobFindUnique.mockResolvedValue({ outputJsonRaw: fiche().job.outputJsonRaw });
+  claimFindMany.mockResolvedValue([]);
+  journalTx.mockResolvedValue({});
 });
 
 describe("approveReviewEnForcant (C52)", () => {
@@ -79,7 +91,7 @@ describe("approveReviewEnForcant (C52)", () => {
     "approuve et publie une fiche retenue pour la %s, sans consulter la porte",
     async (_n, ids) => {
       porteABlanc.mockResolvedValue(retenue(ids));
-      expect(await approveReviewEnForcant("rev-1")).toEqual({ ok: true });
+      expect(await approveReviewEnForcant("rev-1", MOTIF)).toEqual({ ok: true });
       expect(porteABlanc).not.toHaveBeenCalled();
       const maj = reviewUpdateMany.mock.calls[0]![0] as {
         data: { status: string; reviewedBy: string; reviewNotes: string };
@@ -93,38 +105,89 @@ describe("approveReviewEnForcant (C52)", () => {
         { reviewQueueId: "rev-1", promoteToTier1: true, forcer: true },
         expect.anything(),
       );
-      expect((activityLog.mock.calls[0]![0] as { action: string }).action).toBe(
-        "content-gen.review.approve-en-forcant",
-      );
+      expect(journalTx.mock.calls[0]![0]).toMatchObject({
+        data: {
+          adminUserId: "u-1",
+          action: "content-gen.review.approve-en-forcant",
+          changes: { motif: MOTIF, userId: "u-1", le: expect.any(String), cibleId: "rev-1" },
+        },
+      });
     },
   );
 
   it("n'exige pas la note qualité : aucune condition de seuil dans l'écriture", async () => {
-    await approveReviewEnForcant("rev-1");
+    await approveReviewEnForcant("rev-1", MOTIF);
     const where = (reviewUpdateMany.mock.calls[0]![0] as { where: { job: object } }).where;
     expect(JSON.stringify(where)).not.toMatch(/qualityScore/);
   });
 
   it("garde les refus qui ne sont pas la porte : déjà traitée, interdit de publication, texte changé", async () => {
     reviewFindUnique.mockResolvedValue(fiche("approved"));
-    expect(await approveReviewEnForcant("rev-1")).toMatchObject({ ok: false });
+    expect(await approveReviewEnForcant("rev-1", MOTIF)).toMatchObject({ ok: false });
     reviewFindUnique.mockResolvedValue(fiche());
     doctrine.mockReturnValue([{ code: "marque", champ: "title", extrait: "x" }]);
-    expect(await approveReviewEnForcant("rev-1")).toMatchObject({
+    expect(await approveReviewEnForcant("rev-1", MOTIF)).toMatchObject({
       ok: false,
       message: expect.stringMatching(/Interdit de publication/),
     });
     doctrine.mockReturnValue([]);
-    expect(await approveReviewEnForcant("rev-1", "a".repeat(64))).toMatchObject({ ok: false });
+    expect(await approveReviewEnForcant("rev-1", MOTIF, "a".repeat(64))).toMatchObject({
+      ok: false,
+    });
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["absent", undefined],
+    ["vide", ""],
+    ["trop court", "trop bref"],
+    ["fait d'espaces", "   ok        "],
+    ["trop long", "x".repeat(501)],
+  ])("motif %s : refusé, rien d'écrit", async (_n, motif) => {
+    expect(await approveReviewEnForcant("rev-1", motif as string)).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/motif/),
+    });
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(queueAdd).not.toHaveBeenCalled();
+    expect(journalTx).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "avant publication",
+      () =>
+        jobFindUnique.mockResolvedValue({
+          outputJsonRaw: {
+            barrieresRelecture: [
+              {
+                code: "fact-check-claude",
+                detail: {
+                  contredites: 1,
+                  constats: [{ statut: "refutee", affirmation: "80 % des PME" }],
+                },
+              },
+            ],
+          },
+        }),
+    ],
+    ["après publication", () => claimFindMany.mockResolvedValue([{ claim: "80 % des PME" }])],
+  ])("fait contredit (%s) : refusé même avec motif, et cité", async (_n, preparer) => {
+    preparer();
+    expect(await approveReviewEnForcant("rev-1", MOTIF)).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/contredit « 80 % des PME »/),
+    });
+    expect(queueAdd).not.toHaveBeenCalled();
+    expect(journalTx).not.toHaveBeenCalled();
+  });
+
   it("contrôle d'accès : sans session ou en lecture seule, rien n'est écrit", async () => {
     authMock.mockResolvedValue(null);
-    await expect(approveReviewEnForcant("rev-1")).rejects.toThrow();
+    await expect(approveReviewEnForcant("rev-1", MOTIF)).rejects.toThrow();
     authMock.mockResolvedValue(session("reader"));
-    await expect(approveReviewEnForcant("rev-1")).rejects.toThrow();
+    await expect(approveReviewEnForcant("rev-1", MOTIF)).rejects.toThrow();
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });

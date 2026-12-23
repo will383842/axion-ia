@@ -331,7 +331,9 @@ describe("C50 : un refus de fond s'affiche, jamais de « Publier quand même »"
     expect(h).toContain("cc-relire-porte");
     expect(h).toMatch(/prix|fait/i);
     expect(h).not.toContain("Publier quand même");
-    expect(h).not.toContain('name="motif"');
+    // AUD-L7 : le seul champ de motif est celui, obligatoire, d'« Approuver quand même ».
+    expect(h.match(/name="motif"/g)).toHaveLength(1);
+    expect(h).toContain('id="motif-forcer-r9"');
   });
   it("aucune ligne, avec ou sans droit d'écrire, n'offre « Publier quand même »", () => {
     for (const peutEcrire of [true, false]) {
