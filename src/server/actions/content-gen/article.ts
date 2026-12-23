@@ -15,7 +15,10 @@ import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import type { IndexationTier, PublishStatus } from "../../../../prisma/generated/client";
+import { detecterAnciensSlogans, detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
+import { remplacerPassage } from "@/server/content-gen/publication/remplacer-hors-corps";
+import type { IndexationTier, Prisma, PublishStatus } from "../../../../prisma/generated/client";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
@@ -63,6 +66,20 @@ const UpdateArticleInputSchema = z
 // console française. On accepte « SUPPRIMER » ; « DELETE » reste toléré pour
 // ne casser aucun appel existant.
 const DeleteArticleConfirmationSchema = z.enum(["SUPPRIMER", "DELETE"]);
+
+const RemplacerPassageInputSchema = z
+  .object({
+    articleId: ArticleIdSchema,
+    champ: z.enum(["keyTakeaway", "faqJson", "expertQuoteText"]),
+    avant: z.string().min(1).max(20_000),
+    // Texte seul : les réponses des FAQ filles sont affichées en HTML.
+    apres: z
+      .string()
+      .min(1)
+      .max(20_000)
+      .refine((v) => v.trim().length > 0 && !/<[a-z/!]/i.test(v)),
+  })
+  .strict();
 
 function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen`;
@@ -117,6 +134,9 @@ export interface ArticleDetail {
   readonly qualityScore: number | null;
   readonly seoScore: number | null;
   readonly isNews: boolean;
+  readonly keyTakeaway: string | null;
+  readonly faqJson: unknown;
+  readonly expertQuoteText: string | null;
   readonly translation: {
     readonly id: string;
     readonly title: string;
@@ -149,6 +169,9 @@ export async function getArticleDetail(id: string): Promise<ArticleDetail | null
     qualityScore: a.qualityScore,
     seoScore: a.seoScore,
     isNews: a.isNews,
+    keyTakeaway: a.keyTakeaway,
+    faqJson: a.faqJson,
+    expertQuoteText: a.expertQuoteText,
     translation: t
       ? {
           id: t.id,
@@ -352,6 +375,145 @@ const MESSAGES_GESTE = {
   pas_archive: "Cet article n'est pas archivé : il n'y a rien à remettre en ligne.",
   pas_en_ligne: "Cet article n'est pas en ligne : il n'y a rien à dépublier.",
 } as const;
+
+// ============================================================
+// Remplacer un passage hors du corps (SLOG-8)
+// ============================================================
+
+export interface RemplacerPassageInput {
+  readonly articleId: string;
+  readonly champ: "keyTakeaway" | "faqJson" | "expertQuoteText";
+  readonly avant: string;
+  readonly apres: string;
+}
+
+const CONFLIT = "conflit_updated_at";
+
+/** Phrase de refus si le NOUVEAU texte porte un interdit ou un ancien slogan, sinon `null`. */
+function refusTexte(texte: string, actualite: boolean): string | null {
+  if (detecterAnciensSlogans(texte).length > 0) {
+    return "Refusé : le nouveau passage reprend un ancien slogan.";
+  }
+  const [interdit] = detecterInterdits(texte, {
+    actualite,
+    financementPublicAutorise: false,
+  });
+  return interdit
+    ? `Refusé : formulation interdite dans le nouveau passage (${interdit.extrait}).`
+    : null;
+}
+
+export async function remplacerPassageHorsCorps(
+  input: RemplacerPassageInput,
+): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  const verdict = RemplacerPassageInputSchema.safeParse(input);
+  if (!verdict.success) {
+    return {
+      ok: false,
+      message: "Valeurs invalides : remplissez les deux passages, en texte seul (sans balise).",
+    };
+  }
+  const { articleId, champ } = verdict.data;
+  // Une zone de texte envoie des fins de ligne « \r\n ».
+  const avant = verdict.data.avant.replace(/\r\n/g, "\n");
+  const apres = verdict.data.apres.replace(/\r\n/g, "\n");
+
+  try {
+    const article = await prisma.article.findUnique({
+      where: { id: articleId },
+      include: { translations: { where: { locale: "fr" }, take: 1 } },
+    });
+    if (!article) return { ok: false, message: MESSAGES_GESTE.introuvable };
+    const interdit = refusTexte(apres, article.isNews);
+    if (interdit) return { ok: false, message: interdit };
+
+    const ancienne: unknown = article[champ];
+    const remplacement = remplacerPassage(ancienne, avant, apres);
+    if (!remplacement.ok) {
+      return {
+        ok: false,
+        message:
+          remplacement.occurrences === 0
+            ? "Le passage actuel est introuvable dans ce champ. Copiez-le exactement."
+            : `Le passage actuel apparaît ${remplacement.occurrences} fois : allongez-le pour qu'il soit unique.`,
+      };
+    }
+
+    const filles = await prisma.$transaction(async (tx) => {
+      const ecrit = await tx.article.updateMany({
+        where: { id: articleId, updatedAt: article.updatedAt },
+        data: {
+          [champ]: remplacement.valeur as Prisma.InputJsonValue,
+          updatedAt: new Date(),
+        },
+      });
+      if (ecrit.count === 0) throw new Error(CONFLIT);
+
+      const changees: Array<{ slug: string; champ: string; ancienne: string; nouvelle: string }> =
+        [];
+      const faqs = await tx.fAQ.findMany({
+        where: { parentArticleId: articleId },
+        select: { id: true, slug: true, answerFr: true, answerEn: true },
+      });
+      for (const faq of faqs) {
+        const data: { answerFr?: string; answerEn?: string } = {};
+        for (const colonne of ["answerFr", "answerEn"] as const) {
+          const r = remplacerPassage(faq[colonne], avant, apres);
+          if (!r.ok) continue;
+          data[colonne] = r.valeur as string;
+          changees.push({
+            slug: faq.slug,
+            champ: colonne,
+            ancienne: faq[colonne],
+            nouvelle: data[colonne],
+          });
+        }
+        if (Object.keys(data).length > 0) await tx.fAQ.update({ where: { id: faq.id }, data });
+      }
+      return changees;
+    });
+
+    await logActivity({
+      session,
+      action: "content-gen.article.remplacer-passage",
+      targetType: "Article",
+      targetId: articleId,
+      changes: { champ, ancienne, nouvelle: remplacement.valeur, faqFilles: filles },
+    });
+
+    const slug = article.translations[0]?.slug;
+    if (slug) await purgerArticleRetire({ slug, isNews: article.isNews }, "article-passage");
+    try {
+      await revalidateAndPurge(
+        ["/fr/faq", ...new Set(filles.map((f) => `/fr/faq/${f.slug}`))],
+        (c) => revalidatePath(c),
+        "article-passage",
+      );
+    } catch (err) {
+      // Le texte est déjà écrit : une purge ratée ne doit pas faire croire à un échec.
+      console.warn("[article-passage] purge des FAQ échouée :", err);
+    }
+    if (slug && article.status === "published" && article.indexationTier === "tier_1_indexable") {
+      await pingIndexing(article.id, slug, article.isNews, "update");
+    }
+    revalidatePath(`${adminBase()}/publications`);
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof Error && e.message === CONFLIT) {
+      return {
+        ok: false,
+        message: "L'article a changé entre-temps : rechargez la page puis recommencez.",
+      };
+    }
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "remplacerPassageHorsCorps" },
+    });
+    throw e;
+  }
+}
 
 // ============================================================
 // Demote tier-1 → tier-2 (P0-10 D2)
