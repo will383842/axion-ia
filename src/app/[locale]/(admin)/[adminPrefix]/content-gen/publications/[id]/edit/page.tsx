@@ -12,6 +12,7 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getArticleDetail } from "@/server/actions/content-gen/article";
+import { textesFaq } from "@/server/content-gen/publication/remplacer-hors-corps";
 import { PublicationEditV2 } from "./_v2/PublicationEditV2";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,11 @@ export default async function ArticleEditPage({ params }: PageProps) {
         qualityScore: article.qualityScore,
         seoScore: article.seoScore,
         isNews: article.isNews,
+        updatedAt: article.updatedAt.toISOString(),
+        keyTakeaway: article.keyTakeaway,
+        faqTextes: textesFaq(article.faqJson),
+        expertQuoteText: article.expertQuoteText,
+        directAnswer: article.directAnswer,
         translation: {
           title: t.title,
           slug: t.slug,

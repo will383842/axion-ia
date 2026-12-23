@@ -155,7 +155,7 @@ const COACHING_CONFIGS: Record<IndividualCoachingSlug, CoachingConfig> = {
         titleFr: "Prise en main des outils IA essentiels",
         titleEn: "Hands-on with essential AI tools",
         descriptionFr:
-          "ChatGPT / Claude, extensions, transcripteurs — on apprend à les utiliser efficacement sur vos vrais cas.",
+          "ChatGPT / Claude, extensions, transcripteurs — on apprend à les utiliser efficacement sur vos propres cas.",
         descriptionEn:
           "ChatGPT / Claude, extensions, transcribers — we learn to use them effectively on your real cases.",
       },
@@ -388,7 +388,7 @@ export function IndividualCoachingPage({ slug, locale }: Props): ReactNode {
           titleEm={isFr ? "cas d'usage concret" : "concrete use case"}
           description={
             isFr
-              ? "Des compétences directement applicables sur vos vrais dossiers, travaillées ensemble."
+              ? "Des compétences directement applicables sur vos propres dossiers, travaillées ensemble."
               : "Skills directly applicable to your real files, worked on together."
           }
           contentClassName={TIGHT_X}

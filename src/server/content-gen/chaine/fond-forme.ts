@@ -117,6 +117,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "reprise-source-rss",
   "chiffre-sans-source-irreparable",
   "trop-de-phrases-retirees",
+  "autorite-sans-source",
   // Refus de forçage sous le seuil
   "interdit",
   "faits",
