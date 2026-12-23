@@ -122,7 +122,10 @@ export async function CorpsActualites2027() {
           { nom: "Actualités", href: "/actualites" },
         ]}
         retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Actualités IA pour dirigeants : ", accent: "ce qui sert vos résultats" }}
+        titre={{
+          avant: "Actualités IA pour dirigeants\u00a0: ",
+          accent: "ce qui sert vos résultats",
+        }}
         bref={BREF_ACTUALITES_2027}
         bas={
           <>
@@ -181,12 +184,12 @@ export async function CorpsActualites2027() {
 
       <Section fond="sable" id="dernieres" etiquette="t-dernieres">
         <Titre niveau={2} texte={{ avant: "Les dernières ", accent: "brèves" }} id="t-dernieres" />
-        {autres.length === 0 ? (
+        {breves.length === 0 ? (
           <p>
             La veille arrive : les premières brèves sont en préparation. En attendant, suivez le
             flux RSS ou lisez le blog.
           </p>
-        ) : (
+        ) : autres.length === 0 ? null : (
           <ul className="ac-grille ac-grille--3">
             {autres.map((b) => {
               const im = image(b);

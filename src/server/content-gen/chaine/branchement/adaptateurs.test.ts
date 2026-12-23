@@ -432,3 +432,44 @@ describe("sortieDepuisContenu : relecture obligatoire (C44)", () => {
     expect(r.chaine).not.toHaveProperty("relectureObligatoire");
   });
 });
+
+describe("questionsConnues (GEO-D)", () => {
+  const mc = sujet().motCle;
+  const mot = mc.split(/\s+/).find((m) => m.length > 4) ?? mc;
+  const requetes = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ requete: `comment utiliser ${mot} cas ${i} ?` }));
+
+  it("sans source : liste vide", () => {
+    expect(besoinDepuisSujetPlan365(sujet(), "j").strateg.questionsConnues).toEqual([]);
+  });
+
+  it("requêtes fournies : remplies, plafonnées à 20, origine et référence", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", { requetesSearchConsole: requetes(35) });
+    expect(b.strateg.questionsConnues).toHaveLength(20);
+    expect(b.strateg.questionsConnues[0]).toEqual({
+      question: `comment utiliser ${mot} cas 0 ?`,
+      origine: "search-console",
+      reference: `comment utiliser ${mot} cas 0 ?`,
+    });
+  });
+
+  it("écarte : hors question, sans mot commun, donnée personnelle, doublon", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", {
+      requetesSearchConsole: [
+        { requete: `${mot} prix logiciel` },
+        { requete: "comment cuire des pâtes ?" },
+        { requete: `comment utiliser ${mot} avec jean@exemple.fr ?` },
+        { requete: `comment utiliser ${mot} ?` },
+        { requete: `Comment utiliser ${mot}` },
+      ],
+      besoinsReserve: [
+        { id: "b1", question: `Quel coût pour ${mot} ?` },
+        { id: "b2", question: `Appelez le 06 12 34 56 78 pour ${mot}` },
+      ],
+    });
+    expect(b.strateg.questionsConnues.map((q) => [q.origine, q.question])).toEqual([
+      ["search-console", `comment utiliser ${mot} ?`],
+      ["autre-source", `Quel coût pour ${mot} ?`],
+    ]);
+  });
+});
