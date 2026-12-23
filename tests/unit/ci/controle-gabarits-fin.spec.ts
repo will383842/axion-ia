@@ -179,4 +179,29 @@ describe("journal en base", () => {
     });
     expect(posts(f)[0]).toBe(`${S}/api/internal/deploy-notify`);
   });
+
+  it("le même défaut de favicon n'alerte pas à chaque mise en ligne ; un nouveau défaut alerte", async () => {
+    const jouerAvec = async (ecarts: string[]) => {
+      const f = site({ "/favicon.ico": () => new Response("", { status: 404 }) });
+      const p = preparer();
+      writeFileSync(
+        p.precedent,
+        JSON.stringify({ sha: "aaaaaaaa", gabarits: {}, favicon: { urls: [], ecarts } }),
+      );
+      await executer({
+        ...p,
+        env: { ...env, CONTROLE_MISE_EN_LIGNE_ENABLED: "true" },
+        fetchImpl: f,
+        pauseMs: 0,
+        log: () => {},
+      });
+      return posts(f);
+    };
+    expect(await jouerAvec(["/favicon.ico : code 404"])).toEqual([
+      `${S}/api/internal/controle-mise-en-ligne`,
+    ]);
+    expect((await jouerAvec(["/icon.png?a1 : pas carrée"]))[0]).toBe(
+      `${S}/api/internal/deploy-notify`,
+    );
+  });
 });
