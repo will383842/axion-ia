@@ -37,6 +37,22 @@ const appliquer = (texte: string, regles: ReadonlyArray<Regle>): string =>
 // ─── Reformulations sûres (la phrase garde son sens) ─────────────────────────
 
 const REFORMULATIONS: ReadonlyArray<Regle> = [
+  // Marque et domaine.
+  [/(?<![\p{L}])Axion IA(?![\p{L}])/gu, "Axion-IA.com"],
+  [/\baxion-ia\.fr\b/gu, "axion-ia.com"],
+  // Parcours des consultants non prouvé.
+  [
+    /\b[Nn]os consultants sont d['’]anciens praticiens IA[^.!?]*/gu,
+    "Nous partons de vos outils et de vos tâches réelles",
+  ],
+  // Horizon chiffré de retour sur investissement.
+  [/(\bROI(?: (?:identifié|chiffré|quantifié|estimé))?) (?:à|sur|en) \d+ (?:mois|jours)/gu, "$1"],
+  // La phrase garde la liste des lieux.
+  [
+    /\best notre (?:zone|terrain) d['’]intervention(?: complet)?(?=\s*[:—])/gu,
+    "entre dans notre champ d'intervention",
+  ],
+  [/\bNos tarifs sont publics et calibrés\b/gu, "Le devis est calibré"],
   // Description de l'entreprise.
   [
     /\best (?:un )?cabinet d['’]architectes seniors en (?:intelligence artificielle|IA)\b/giu,
@@ -223,7 +239,7 @@ const DELAIS: ReadonlyArray<Regle> = [
 
 /** Morceaux devenus vides de sens une fois le délai retiré. */
 const MORCEAU_ORPHELIN =
-  /^(?:démarrage|engagement|intervention(?: possible| terrain)?|créneau|livré|planification|disponibilité)$/iu;
+  /^(?:démarrage|engagement|intervention(?: possible| terrain)?|créneau|livré|planification|disponibilité|premier rendez-vous)$/iu;
 
 function retirerSousN(phrase: string): string {
   if (!new RegExp(SOUS_N, "iu").test(phrase)) return phrase;
@@ -258,6 +274,9 @@ function retirerSousN(phrase: string): string {
     .filter(Boolean);
   if (
     mots.length < 3 ||
+    /:\s*[.!?]?$/u.test(sortie) ||
+    /(?:planifiée?s?|cadrée?s?|généralement)\.$/u.test(sortie) ||
+    /créneau prioritaire est (?:possible|disponible)/u.test(sortie) ||
     /^(?:après|puis|et)\b/iu.test(sortie) ||
     /\b(?:est|sont|en)\.?$/u.test(sortie)
   )
@@ -275,6 +294,42 @@ function sansDelai(phrase: string): string {
   if (!A_UN_DELAI.test(p)) return p;
   if (new RegExp(H2448, "iu").test(p)) return DELAI;
   return retirerSousN(p);
+}
+
+// ─── Délais chiffrés restants ────────────────────────────────────────────────
+
+const N_A_N = String.raw`\d+(?:\s?(?:à|-|–)\s?\d+)?`;
+/** « sous deux semaines », « sous quelques jours » : seul le complément tombe. */
+const VAGUE =
+  /\s+sous (?:deux|quelques) (?:semaines|jours)(?: ouvrés)?(?: en général| généralement)?/gu;
+const DANS_N_JOURS = new RegExp(
+  String.raw`,?\s+dans (?:un délai de|les) ${N_A_N} jours ouvr(?:és|ables)`,
+  "gu",
+);
+const EN_48_H = /\b(?:en|dans les) (?:24|48|72) ?h(?![\p{L}])/gu;
+/** La phrase annonce elle-même un délai d'intervention : remplacée en entier. */
+const DELAI_ANNONCE = new RegExp(
+  String.raw`[Dd]élai(?: standard| indicatif| d['’]accès)?[^.!?]{0,60}?${N_A_N} (?:jours|semaines)|: ${N_A_N} jours ouvrés|moins d['’]une semaine`,
+  "u",
+);
+/** Durée de réalisation annoncée en semaines (les « sprints de 2 semaines » restent). */
+const DUREE_EN_SEMAINES = new RegExp(
+  String.raw`(?:${N_A_N}|deux|trois) semaines (?:après|selon|entre)|(?:sur|prend généralement|comptez) \d+\s?(?:à|-|–)\s?\d+ semaines|: \d+\s?(?:à|-|–)\s?\d+ semaines|planification à ${N_A_N} semaines`,
+  "u",
+);
+const PLANIFICATION = /audit|session|intervention|planifi|kick-off/iu;
+
+function sansDelaiChiffre(phrase: string): string {
+  if (/\?\s*$/u.test(phrase)) return phrase;
+  if (DELAI_ANNONCE.test(phrase)) return DATE;
+  if (DUREE_EN_SEMAINES.test(phrase)) return PLANIFICATION.test(phrase) ? DATE : DELAI;
+  const sans = phrase
+    .replace(VAGUE, "")
+    .replace(DANS_N_JOURS, "")
+    .replace(/\bsuivant (?=la |le |l['’])/gu, "après ")
+    .replace(EN_48_H, "par écrit");
+  // Il ne reste qu'un début de phrase.
+  return sans !== phrase && /généralement\.$|^Premier rendez-vous\.$/u.test(sans) ? DATE : sans;
 }
 
 // ─── Tarifs « publics » d'offres sur devis ───────────────────────────────────
@@ -343,6 +398,7 @@ const PHRASES_RETIREES: ReadonlyArray<RegExp> = [
   /\b[Nn]ous avons (?:déjà )?(?:accompagné|animé)(?![\p{L}])/u,
   /\b[Pp]arce que nous connaissons\b/u,
   /\b\d[\d \u00a0\u202f]* des \d[\d \u00a0\u202f]* établissements\b/u,
+  /\bGains typiques\b/u,
 ];
 
 /** « Telle agglomération est notre terrain d'intervention… » : la phrase entière est remplacée. */
@@ -371,7 +427,7 @@ function sansGarantie(phrase: string): string {
 
 /** Pré-filtre : la quasi-totalité des chaînes n'a rien à nettoyer. */
 const A_EXAMINER =
-  /architectes|tarif|prix publics|grille|devis opaque|jeu de devis|12\s?(?:-|à)\s?24|contractuel|garanti|24\s?(?:-|–|à)\s?48|sous \d|interlocuteur|régulièrement|terrain|pôle|majorité|part (?:importante|significative)|grand nombre|nos clients|nous (?:y|avons|connaissons|accompagnons)|que nous|déploiements|cas que|établissements|entreprises|(?<![\p{L}])(?:nos|notre)(?![\p{L}])|récent|rodé|fréquent|lesquel|travaillons avec/iu;
+  /architectes|tarif|prix publics|grille|devis opaque|jeu de devis|12\s?(?:-|à)\s?24|contractuel|garanti|24\s?(?:-|–|à)\s?48|sous \d|interlocuteur|régulièrement|terrain|pôle|majorité|part (?:importante|significative)|grand nombre|nos clients|nous (?:y|avons|connaissons|accompagnons)|que nous|déploiements|cas que|établissements|entreprises|(?<![\p{L}])(?:nos|notre)(?![\p{L}])|récent|rodé|fréquent|lesquel|travaillons avec|jours ouvr|semaine|sous (?:deux|quelques)|(?:24|48|72) ?h|délai|praticiens|gains typiques|\bROI\b|Axion IA|axion-ia\.fr/iu;
 
 const DECOUPE_PHRASES = /(?<=[.!?])(?<!\b\p{Lu}\.)\s+(?=[\p{Lu}\p{N}«"(])/u;
 
@@ -387,7 +443,7 @@ export function nettoyerTexteVille(texte: string): string {
     }
     const p = TERRAIN_COMPLET.test(phrase)
       ? "Nous intervenons partout en France, dans vos locaux."
-      : sansGarantie(sansDelai(sansTarifsPublics(phrase)));
+      : sansGarantie(sansDelaiChiffre(sansDelai(sansTarifsPublics(phrase))));
     if (p && !phrases.includes(p)) phrases.push(p);
     else retirees += 1;
   }

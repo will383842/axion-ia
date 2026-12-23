@@ -53,6 +53,28 @@ const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
     "passé ou clients inventés",
     /(?:une grande (?:part|partie)|beaucoup) de nos (?:audits|missions|interventions|sessions)|nous avons (?:mené|réalisé)|(?:lesquels|lesquelles) nous travaillons|(?:cas|missions|profils clients) récent(?:s|es)(?![\p{L}])|particulièrement rodée?s|(?:cas|profils) les plus fréquents|profil le plus fréquent|nous travaillons avec|nos profils[^.]*surreprésentés|notre zone d['’]intervention|une grande part de (?:nos vitrines|notre activité)/iu,
   ],
+  ["anciens praticiens (non prouvé)", /anciens praticiens/iu],
+  ["gain chiffré « typique »", /gains typiques/iu],
+  [
+    "horizon de ROI",
+    /\bROI(?: (?:identifié|chiffré|quantifié|estimé))? (?:à|sur|en) \d+ (?:mois|jours)/iu,
+  ],
+  ["marque « Axion IA » ou ancien domaine", /Axion IA(?![\p{L}])|axion-ia\.fr/u],
+  [
+    "délai d'intervention en jours",
+    /(?:délai(?: standard| indicatif)?[^.!?]{0,60}?|dans les )\d+(?:\s?(?:à|-)\s?\d+)? jours ouvr/iu,
+  ],
+  [
+    "délai en semaines",
+    /(?:\d+(?:\s?(?:à|-)\s?\d+)?|deux|trois) semaines (?:après|selon|entre)|(?:sur|prend généralement|comptez) \d+\s?(?:à|-)\s?\d+ semaines|sous (?:deux|quelques) (?:semaines|jours)|moins d['’]une semaine|: \d+\s?(?:à|-)\s?\d+ semaines/iu,
+  ],
+  ["réponse « en 48 h »", /\b(?:en|dans les) (?:24|48|72) ?h(?![\p{L}])/iu],
+  ["jours ouvrés annoncés pour l'audit", /: \d+ jours ouvrés/iu],
+  ["ponctuation cassée par un retrait", /:\s*[.!?]/u],
+  [
+    "phrase réduite à son début",
+    /(?:généralement(?: planifiée?| cadrée?)?\.|^De la TPE à la PME\.|(?:^|[.!?] )Premier rendez-vous\.)/u,
+  ],
   ["formules bannies", /aucun gain garanti|qualiopi/iu],
 ];
 
@@ -102,12 +124,21 @@ describe("villes : aucune promesse non prouvée dans les textes français servis
     expect(changes).toEqual([]);
   });
 
+  it("garde les lieux quand il retire « notre zone d'intervention »", () => {
+    expect(
+      nettoyerTexteVille("Le bassin entier est notre zone d'intervention : Ifs, Mondeville."),
+    ).toBe("Le bassin entier entre dans notre champ d'intervention : Ifs, Mondeville.");
+  });
+
   it("laisse intactes les phrases justes, dont « temps perdu »", () => {
     for (const juste of [
       "Nous intervenons partout en France, dans vos locaux.",
       "Nous regardons avec vous le temps perdu sur les devis et les relances.",
       "Itérations à distance avec des points réguliers et des démos.",
       "Toute la chaîne est hébergeable en UE et conforme RGPD et AI Act.",
+      "Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date.",
+      "Les implémentations sont jalonnées par sprints de 2 semaines avec un livrable à chaque jalon.",
+      "Le format approfondi (2 jours) se déroule sur deux journées consécutives.",
     ])
       expect(nettoyerTexteVille(juste)).toBe(juste);
   });
