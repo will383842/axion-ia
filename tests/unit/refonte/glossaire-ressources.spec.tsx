@@ -64,6 +64,7 @@ const SOURCES_FAMILLE = [
   `${A}/glossaire/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/_v2027/meta-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/Corps.tsx`,
+  `${A}/glossaire/[slug]/_v2027/HerosFiche.tsx`,
   `${A}/glossaire/[slug]/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/meta-2027.ts`,
   `${A}/ressources/_v2027/Corps.tsx`,
@@ -224,6 +225,16 @@ describe("rendu serveur du glossaire", () => {
       for (const m of html.matchAll(/href="\/fr\/glossaire\/([a-z0-9-]+)"/g)) {
         expect(slugs.has(m[1] ?? ""), `${t.slug} -> ${m[1]}`).toBe(true);
       }
+    }
+  });
+
+  it("premier écran de la fiche : bouton d'appel vers /fr/appel, insécable avant les deux-points du h1", async () => {
+    const { CorpsFiche2027 } = await import(`@/app/[locale]/glossaire/[slug]/_v2027/Corps`);
+    for (const t of ALL_GLOSSARY_TERMS_EXTENDED) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 slug={t.slug} />);
+      const heros = html.match(/<section[^>]*class="gf-hero"[\s\S]*?<\/section>/)?.[0] ?? "";
+      expect(heros, t.slug).toMatch(/<a [^>]*href="\/fr\/appel\?depuis=glossaire-fiche"/);
+      expect(heros, t.slug).toMatch(/\u00a0: <em[^>]*>définition simple<\/em><\/h1>/);
     }
   });
 

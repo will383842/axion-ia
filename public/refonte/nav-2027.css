@@ -1540,6 +1540,10 @@
   font-weight: 700;
   margin-top: 8px !important;
   color: var(--txt);
+  /* Slogan unique (trois phrases) : largeur de lecture bornée, retours à la ligne équilibrés, aucun débordement. */
+  max-width: 36ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .pd-ident .pd-regions {
   max-width: 36ch;

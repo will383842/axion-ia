@@ -8,6 +8,7 @@ import {
   defaultSystemRules,
 } from "@/server/chatbot/generation/system-prompt";
 import { DEFAULT_TENANT_SETTINGS } from "@/server/chatbot/constants";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import type { ResolvedTenant } from "@/server/chatbot/tenant";
 import type { RetrievedChunk } from "@/server/chatbot/retrieval/hybrid-search";
 
@@ -76,9 +77,7 @@ describe("T-07 assembleSystemPrompt", () => {
 
   it("porte le message principal, la Journée IA et le rendez-vous gratuit de 45 minutes", () => {
     const p = defaultRules();
-    expect(p).toContain(
-      "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
-    );
+    expect(p).toContain(SLOGAN_AXION_LONG);
     expect(p).toContain("La Journée IA");
     expect(p).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
     // La durée est un fait fourni : la règle anti-invention reste présente.
