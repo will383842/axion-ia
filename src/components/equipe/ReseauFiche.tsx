@@ -79,13 +79,10 @@ export function ReseauFiche({
           : [],
       );
   // Jamais un nombre de régions : il ferait croire à une zone limitée.
-  const compteurs: CompteurCarte[] =
-    avecMembres && carte
-      ? [
-          { libelle: carte.total > 1 ? "personnes" : "personne", valeur: carte.total },
-          { libelle: categories.length > 1 ? "rôles" : "rôle", valeur: categories.length },
-        ]
-      : [{ libelle: villes.length > 1 ? "villes" : "ville", valeur: villes.length }];
+  // Jamais non plus un nombre de personnes ou de rôles : la carte montre l'équipe, elle ne la compte pas.
+  const compteurs: CompteurCarte[] = avecMembres
+    ? []
+    : [{ libelle: villes.length > 1 ? "villes" : "ville", valeur: villes.length }];
   const legende: LegendeCarte[] = avecMembres
     ? [
         ...categories.map(({ categorie }) => ({

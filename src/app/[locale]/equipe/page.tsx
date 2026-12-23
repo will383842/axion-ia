@@ -38,7 +38,6 @@ import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { dateMajHub } from "@/lib/equipe/date-maj-hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { pastilleHub } from "@/lib/equipe/accords-hub";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
@@ -119,15 +118,6 @@ export default async function HubEquipePage({ params }: Props) {
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
   const pointsCarte = carte.total;
-  const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
-  // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
-  const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
-  // Pastille : les personnes PLACÉES sur la carte (pas les fiches listées), et les lieux où elles sont.
-  // Le nombre et l'accord viennent des mêmes personnes ; sans point placé, la pastille reprend la liste.
-  const { nombre: nbCollaborateurs, accords: accordsPastille } = pastilleHub(
-    carte.amas.flatMap((a) => a.personnes).map((f) => f.accord),
-    fichesCompteur.map((f) => f.accord),
-  );
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -152,8 +142,6 @@ export default async function HubEquipePage({ params }: Props) {
               fiches: g.fiches.filter((f) => !f.estDirigeantPrincipal),
             }))
             .filter((g) => g.fiches.length > 0),
-          nbCollaborateurs,
-          nbVilles,
           carte:
             pointsCarte > 0 ? (
               <CarteHub
@@ -185,9 +173,6 @@ export default async function HubEquipePage({ params }: Props) {
         motAccent="équipe"
         reponse={HUB_REPONSE}
         majIso={dateMaj}
-        nbCollaborateurs={nbCollaborateurs}
-        accordsCollaborateurs={accordsPastille}
-        nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"
         appelPlausible="plausible-event-name=Appel+clic plausible-event-depuis=equipe-hub"

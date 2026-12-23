@@ -198,7 +198,7 @@ describe("les cartes qui passent leurs propres compteurs ne comptent jamais les 
     {
       nom: "ReseauFiche, avec membres",
       rendre: () => renderToStaticMarkup(<ReseauFiche carte={membres} />),
-      libelles: ["personnes", "rôle"],
+      libelles: [],
     },
     {
       nom: "ReseauFiche, sans membre",
