@@ -50,7 +50,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/request-ip", () => ({ getClientIp: vi.fn(async () => "127.0.0.1") }));
 
-const FAUTIF = { title: "Siège", excerpt: null, body: "<p>Nous sommes certifiés Qualiopi.</p>" };
+const FAUTIF = { title: "Siège", excerpt: null, body: "<p>Le mot Qualiopi figure ici.</p>" };
 const ID = "7d444840-9dc0-11d1-b245-5ffdce74fad2";
 
 beforeEach(() => {
@@ -157,7 +157,7 @@ describe("ingest", () => {
     type: "help_article",
     domain: "commercial",
     title: "Siège",
-    body: "<p>Nous sommes certifiés Qualiopi.</p>",
+    body: "<p>Le mot Qualiopi figure ici.</p>",
     source: { factoryId: "f1" },
   };
   it("fiche destinée au public fautive : rejetée, texte de refus tracé", async () => {
