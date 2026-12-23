@@ -13,7 +13,10 @@ import {
   type SuiviArrivee,
 } from "@/server/calendly/choix-rendez-vous";
 
+import type { ConfigRendezVous } from "@/server/calendly/types-reservables";
+
 import { CorpsAppel2027 } from "./Corps";
+import { CorpsPrive2027 } from "./CorpsPrive";
 import type { Porte } from "./contenu-2027";
 
 /** La valeur de `?rdv=` qui désigne la porte 2 (alias accepté, canonisé vers `/fr/appel`). */
@@ -69,6 +72,31 @@ export async function rendreAppel2027({
       jours={dispo && dispo.ok ? dispo.days : null}
       parametresCreneau={parametresDeLaPorte(porte, depuis, suivi)}
       suiteDesPortes={suite ? `?${suite}` : ""}
+      locale={locale}
+    />
+  );
+}
+
+/** Les rendez-vous privés (apporteur, salon, formateur, tour) : même source de créneaux, libellés du type. */
+export async function rendrePrive2027({
+  locale,
+  config,
+  resolu,
+  parametresCreneau,
+}: {
+  locale: string;
+  config: ConfigRendezVous;
+  resolu: ChoixResolu;
+  /** `rdv=…&depuis=…&j=…` : déjà calculés par la page (jeton vérifié). */
+  parametresCreneau: string;
+}): Promise<ReactNode> {
+  const dispo = resolu.url ? await fetchAvailableSlots({ schedulingUrl: resolu.url }) : null;
+  return (
+    <CorpsPrive2027
+      config={config}
+      dureeMinutes={resolu.dureeMinutes}
+      jours={dispo && dispo.ok ? dispo.days : null}
+      parametresCreneau={parametresCreneau}
       locale={locale}
     />
   );
