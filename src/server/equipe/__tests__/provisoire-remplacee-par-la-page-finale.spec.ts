@@ -73,7 +73,11 @@ vi.mock("@/lib/prisma", () => {
     },
     apporteurPageProvisoireAccord: { findUnique: async () => null, findMany: async () => [] },
     apporteurResiliation: { findFirst: async () => null, findMany: async () => [] },
-    teamPageRefus: { findMany: async () => [], findFirst: async () => null },
+    teamPageRefus: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      findUnique: async () => null,
+    },
     communeGeo: { findUnique: async () => null },
     city: { findFirst: async () => null },
     authorProfile: { findUnique: async () => null },
@@ -81,6 +85,12 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  }),
+}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => v,
   encryptPii: (v: string) => v,
