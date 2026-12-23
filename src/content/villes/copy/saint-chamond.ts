@@ -240,7 +240,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs de Saint-Chamond accompagnez-vous le plus ?",
-      a: "Principalement les entreprises industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Les ETI peuvent aussi nous solliciter en complément, mais notre cœur de cible reste les structures de 1 à 50 salariés.",
+      a: "Principalement les entreprises industrielles de la vallée du Gier — mécanique, fonderie, plasturgie, sous-traitance auto — ainsi que les transporteurs, les commerces du centre-ville et les cabinets libéraux. Notre cœur de cible reste les structures de 1 à 50 salariés.",
     },
     {
       q: "Comment Axion-IA.com gère-t-il le RGPD à Saint-Chamond ?",

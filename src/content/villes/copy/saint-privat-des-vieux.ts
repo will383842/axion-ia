@@ -9,9 +9,9 @@ export const SAINT_PRIVAT_DES_VIEUX_COPY: VilleCopy = {
   pitchEn:
     "Saint-Privat-des-Vieux (30), commune résidentielle de l'agglomération d'Alès aux portes des Cévennes. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et sous-traitance industrielle. Axion-IA.com couvre les activités professionnelles du bassin du bassin alésien.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Privat-des-Vieux (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et sous-traitants industriels du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Privat-des-Vieux (30). Nous accompagnons les TPE et PME locales : entreprises de services, commerçants, artisans BTP, professions libérales et sous-traitants industriels du bassin alésien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Privat-des-Vieux (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et sous-traitants industriels du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Privat-des-Vieux (30). Nous accompagnons les TPE et PME locales : entreprises de services, commerçants, artisans BTP, professions libérales et sous-traitants industriels du bassin alésien. Audit sur place sur mesure.",
   seoHook: "artisanat & sous-traitance industrielle",
   ecosystemFr:
     "Saint-Privat-des-Vieux (~5 700 hab) est une commune résidentielle d'Alès Agglomération, aux portes des Cévennes. Services aux entreprises, commerces, professions libérales, artisanat BTP et sous-traitance industrielle héritière du bassin minier reconverti. Cadre de vie entre garrigue et Cévennes.",
