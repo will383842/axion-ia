@@ -204,9 +204,25 @@ describe("anomalies : rien à envoyer", () => {
     ".debut@exemple.invalid",
     "fin.@exemple.invalid",
     "personne@exemple",
+    "prenom,nom@exemple.invalid",
+    "<personne@exemple.invalid>",
+    "personne(note)@exemple.invalid",
+    "personne@-exemple.invalid",
+    "personne@exemple;autre.invalid",
+    "person\u200bne@exemple.invalid",
+    "personne\u007f@exemple.invalid",
+    "personne€@exemple.invalid",
+    `personne@${"a".repeat(64)}.invalid`,
     `${"a".repeat(240)}@exemple.invalid`,
-  ])("e-mail que le CRM refuserait (%s)", (personneEmail) => {
+  ])("e-mail refusé avant l'envoi (%s)", (personneEmail) => {
     expect(anomalie({ personneEmail })).toEqual({ motif: "invalide", champ: "personneEmail" });
+  });
+
+  it("domaine accentué accepté, forme composée ou décomposée", () => {
+    for (const forme of ["NFC", "NFD"] as const) {
+      const personneEmail = "personne@société.invalid".normalize(forme);
+      expect(contenu({ personneEmail }).corps.contact.email).toBe(personneEmail);
+    }
   });
 
   it("e-mail courant accepté, avec point, plus et sous-domaine", () => {
