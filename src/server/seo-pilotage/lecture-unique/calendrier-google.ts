@@ -22,7 +22,7 @@ import {
   type EvenementVisibilite,
   type JourClics,
 } from "./baisse-expliquee";
-import { lireDeploiementsEntre } from "../../deploiement/journal";
+import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { lireClicsGoogleParJour } from "./clics-google";
 import { lireIndexNowJours } from "./ia-bing";
 import { lireIncidentsStockes, type IncidentGoogle } from "../incidents-google";
