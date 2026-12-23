@@ -638,7 +638,7 @@ export const NICE_COPY: VilleCopy = {
           {
             step: "Entretien de positionnement",
             detail:
-              "Un échange de cadrage de 45 minutes (à distance ou sur site) pour cerner votre profil exact : secteur, niveau IA actuel, objectifs prioritaires (gains de productivité, prise de décision, délégation, communication), rythme souhaité et langue de travail.",
+              "Un échange de cadrage (à distance ou sur site) pour cerner votre profil exact : secteur, niveau IA actuel, objectifs prioritaires (gains de productivité, prise de décision, délégation, communication), rythme souhaité et langue de travail.",
           },
           {
             step: "Plan d'apprentissage personnalisé",

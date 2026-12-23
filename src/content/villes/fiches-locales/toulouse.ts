@@ -142,7 +142,7 @@ export const FICHE_TOULOUSE: FicheLocale = {
       "Toulouse pèse 16 880 établissements employeurs privés et 247 636 salariés au 31 décembre 2025 (Urssaf). Un chiffre détonne : 28 établissements de fabrication de matériels de transport rassemblent 30 964 salariés, soit peu d’établissements pour de très gros effectifs, à l’opposé du reste du tissu. Les activités scientifiques et techniques réunissent 57 104 salariés dans 3 913 établissements ; le commerce compte 3 011 établissements, l’hébergement-restauration 14 533 salariés, les autres services 12 787. L’information et la communication comptent 922 établissements et 18 944 salariés ; l’agroalimentaire, 221 établissements.",
     ecosysteme:
       "Aerospace Valley, dont le site met en avant les filières aéronautique, espace et drones en Occitanie et en Nouvelle-Aquitaine, est un pôle de compétitivité. L’Université de Toulouse réunit les universités et établissements de la ville, ce qui aide à situer l’offre de formation locale. Le site de l’aéroport Toulouse-Blagnac invite à découvrir les destinations, suivre les vols et réserver son parking. Aucune société privée n’est nommée ici : un nom d’entreprise placé près de notre offre ressemblerait à une référence client que nous n’avons pas.",
-    zone: "Toulouse Métropole regroupe 37 communes et 832 348 habitants, de Blagnac à Tournefeuille en passant par Colomiers, Balma, Cugnaux, Saint-Orens-de-Gameville, Quint-Fonsegrives et L'Union. Pas de bureau toulousain : la journée se tient dans vos locaux. Le Diagnostic IA offert, 45 minutes, fixe l’adresse comme la date. L’audit du matin dure de 2 à 4 h selon l’entreprise, la formation de l’après-midi 4 h, pour 15 personnes au plus.",
+    zone: "Toulouse Métropole regroupe 37 communes et 832 348 habitants, de Blagnac à Tournefeuille en passant par Colomiers, Balma, Cugnaux, Saint-Orens-de-Gameville, Quint-Fonsegrives et L'Union. Pas de bureau toulousain : la journée se tient dans vos locaux. Le premier échange gratuit fixe l’adresse comme la date. L’audit du matin dure de 2 à 4 h selon l’entreprise, la formation de l’après-midi 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -151,7 +151,7 @@ export const FICHE_TOULOUSE: FicheLocale = {
     },
     {
       q: "Venez-vous à Colomiers, Blagnac ou Saint-Jory ?",
-      a: "Oui, dans les 37 communes de Toulouse Métropole, dont Colomiers, Blagnac, Balma, Cugnaux et Saint-Jory. Nous n’avons pas de bureau à Toulouse : audit et formation se déroulent chez vous, dans la salle que vous choisissez, quel que soit le quartier ou la zone d’activités. Le Diagnostic IA offert de 45 minutes sert à convenir de la date, de l’adresse et du nombre de participants, sans réservation préalable.",
+      a: "Oui, dans les 37 communes de Toulouse Métropole, dont Colomiers, Blagnac, Balma, Cugnaux et Saint-Jory. Nous n’avons pas de bureau à Toulouse : audit et formation se déroulent chez vous, dans la salle que vous choisissez, quel que soit le quartier ou la zone d’activités. Le premier échange gratuit sert à convenir de la date, de l’adresse et du nombre de participants, sans réservation préalable.",
     },
     {
       q: "Quel poids pour le travail de bureau à Toulouse ?",

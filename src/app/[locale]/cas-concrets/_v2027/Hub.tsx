@@ -265,12 +265,12 @@ export function HubCasConcrets(d: DonneesHub) {
             />
           ))}
           {filtree(vue.filtres) ? (
-            <Link className="ch-retirer" href="/fr/cas-concrets#cas" prefetch={false}>
+            <Link className="ch-retirer" href="/fr/cas-concrets#resultats" prefetch={false}>
               {HUB.filtres.retirer}
             </Link>
           ) : null}
         </div>
-        <p className="ch-compte" role="status">
+        <p id="resultats" className="ch-compte" role="status">
           <b>{d.total}</b> {d.total > 1 ? "cas concrets" : "cas concret"}
           {vue.noms.length > 0 ? ` · ${vue.noms.join(" · ")}` : ""}
           {d.pages > 1 ? ` · page ${vue.page} sur ${d.pages}` : ""}

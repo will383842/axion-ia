@@ -69,7 +69,9 @@ export default async function AuditRequest({ params }: Props) {
     },
     {
       icon: Building2,
-      label: isFr ? "PME → grands groupes" : "SME → large groups",
+      label: isFr
+        ? "TPE, PME, associations, collectivités"
+        : "Small businesses, non-profits, local authorities",
     },
     {
       icon: Clock,

@@ -154,8 +154,8 @@ describe.each(CAS)("$nom", (cas) => {
     const net = (t: string) =>
       t
         .replace(/Score IA TPE-PME/g, "Score IA")
-        .replace(prixJourneeIa("fr"), "le prix")
-        .replace(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
+        .replaceAll(prixJourneeIa("fr"), "le prix")
+        .replaceAll(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
         .replace(/à partir de \d+ (?:répondants|réponses)/g, "dès un seuil")
         .replace(cas.cle === "questionnaire-barometre" ? /TPE et PME/g : /$^/g, "entreprises");
     for (const c of chaines) expect(trouverInterdits(net(c)), c).toEqual([]);

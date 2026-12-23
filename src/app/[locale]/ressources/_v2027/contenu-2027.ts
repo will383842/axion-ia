@@ -3,7 +3,7 @@ import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import type { NomPicto2027 } from "./icones-2027";
 
-export const TITRE_RESSOURCES_2027 = "Ressources IA en libre accès pour dirigeants · Axion-IA.com";
+export const TITRE_RESSOURCES_2027 = "Ressources IA gratuites pour dirigeants · Axion-IA.com";
 export const DESCRIPTION_RESSOURCES_2027 =
   "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. En libre accès. Pour agir : la Journée IA.";
 

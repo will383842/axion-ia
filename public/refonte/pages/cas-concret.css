@@ -339,6 +339,24 @@
   color: var(--color-mocha-fg);
 }
 
+/*
+ * Contour de focus : ivoire sur les fonds brique et mocha (la brique du socle n'y tranche pas), brique dans les cartes
+ * claires posées sur ces bandes. Le décalage laisse voir le fond entre l'élément et son contour.
+ */
+.p27 .p27-sec--mocha :focus-visible,
+.p27 .p27-sec--brique :focus-visible,
+.p27.cc--vitrine .cc-gain-g :focus-visible,
+.p27 .cc-duo .cc-main :focus-visible,
+.p27 .cc-tache :focus-visible {
+  outline-color: var(--color-mocha-fg);
+  outline-offset: 4px;
+}
+.p27 .p27-sec--mocha :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible,
+.p27 .p27-sec--brique :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible {
+  outline-color: var(--color-terracotta);
+  outline-offset: 3px;
+}
+
 /* 1. Le gain */
 .p27 .cc-gain-g {
   display: grid;
@@ -1481,6 +1499,15 @@
   }
   .p27 .cc-tb--ligne {
     font-size: 1.3125rem;
+  }
+}
+/* 768 à 1 023 px : la tuile du gain s'élargit et son texte se réduit, « Rentabilité » y tient d'un seul tenant. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .p27 .cc-visuel--tableau {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1.4fr);
+  }
+  .p27 .cc-tb--gain {
+    font-size: 1.0625rem;
   }
 }
 

@@ -200,6 +200,12 @@ export interface DepsExamen {
     ligneId: string;
     faits: string;
   }) => Promise<"envoye" | "deja" | "retenu" | "echec">;
+  /**
+   * Décision « maintenir » communiquée à l'apporteur (A10b), APRÈS la transaction. Derrière l'interrupteur des e-mails de
+   * suivi des demandes d'appel ; ne lève jamais d'échec visible : l'examen est écrit. Un envoi impossible est tracé et
+   * rejoué par le passage des demandes (`decision-maintenue.ts`). « ne pas retenir » a son courrier.
+   */
+  readonly decisionMaintenue?: (e: { demandeId: string; ligneId: string }) => Promise<unknown>;
   /** Prévient l'équipe d'un courrier non parti : identifiants seulement. */
   readonly alerterCourrierNonParti?: (demandeId: string, ligneId: string) => Promise<unknown>;
   readonly maintenant: () => Date;
@@ -256,6 +262,8 @@ export function depsExamenParDefaut(
     maintenant: () => new Date(),
     courrierNonRetenu: async (e) =>
       (await import("./courrier-examen-defavorable")).envoyerCourrierExamen(e),
+    decisionMaintenue: async (e) =>
+      (await import("./decision-maintenue")).envoyerDecisionMaintenue(e),
     alerterCourrierNonParti: async (demandeId, ligneId) =>
       (await import("./courrier-examen-defavorable")).signalerCourrierExamenNonParti(
         demandeId,
@@ -870,6 +878,13 @@ export async function cloreExamen(
       } catch {
         // L'équipe verra le rejeu échouer : l'examen est écrit.
       }
+    }
+  }
+  if (e.decision === "maintenir" && d.decisionMaintenue) {
+    try {
+      await d.decisionMaintenue({ demandeId: e.demandeId, ligneId: e.ligneId });
+    } catch {
+      // L'examen est écrit : on ne le défait pas.
     }
   }
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));

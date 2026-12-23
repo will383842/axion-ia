@@ -306,7 +306,7 @@ Les marges de progression sont concrètes pour les acteurs de la filière :
 - **Industrialiser les preuves de concept** : passer de pilotes isolés à des déploiements maîtrisés en qualité et maintenance, avec mesure de la valeur.
 - **Sécuriser la conformité dès la conception** : intégrer AI Act, exigences d'homologation et RGPD en amont (privacy et safety by design) pour éviter les blocages tardifs.
 - **Accompagner l'électrification et la décarbonation** : l'IA peut soutenir l'optimisation énergétique des process et la transformation industrielle liée au véhicule électrique.
-- **Renforcer les sous-traitants** : les TPE, PME et ETI de la sous-traitance peuvent gagner en compétitivité via le contrôle qualité automatisé et la maintenance prédictive, à condition d'un cadrage adapté à leurs moyens.
+- **Renforcer les sous-traitants** : les TPE et PME de la sous-traitance peuvent gagner en compétitivité via le contrôle qualité automatisé et la maintenance prédictive, à condition d'un cadrage adapté à leurs moyens.
 
 Un accompagnement structuré (audit des cas d'usage, cadrage réglementaire, feuille de route) permet de prioriser les chantiers à fort retour et de maîtriser les risques propres au secteur.
 `,
@@ -513,7 +513,7 @@ La pression réglementaire et la recherche d'efficacité convergent : les projet
 
 L'agriculture française demeure la première puissance agricole de l'Union européenne, avec environ 17 % de la production de l'UE et une production agricole évaluée à 89,3 milliards d'euros en 2024 (hors subventions). Le tissu productif repose sur un grand nombre d'exploitations : 416 346 exploitations étaient en activité en 2020 sur le territoire national (métropole et départements d'outre-mer), majoritairement de petite et moyenne taille. Ce secteur recouvre des réalités hétérogènes — grandes cultures, viticulture, arboriculture, maraîchage, élevage bovin, ovin, porcin et avicole — ainsi qu'un réseau dense de coopératives et d'agro-équipementiers.
 
-Pour les TPE et PME agricoles (exploitations familiales, jeunes installés) comme pour les structures plus importantes (coopératives, ETI agro-équipement), la pression économique, la volatilité des marchés, la transition agroécologique et les contraintes de main-d'œuvre poussent à rechercher des gains de productivité et de précision. Dans ce contexte, l'intelligence artificielle est présentée par les pouvoirs publics comme un levier au service de la souveraineté alimentaire et de la compétitivité de la « ferme France ».
+Pour les TPE et PME agricoles (exploitations familiales, jeunes installés) comme pour les structures plus importantes (coopératives, groupements de producteurs), la pression économique, la volatilité des marchés, la transition agroécologique et les contraintes de main-d'œuvre poussent à rechercher des gains de productivité et de précision. Dans ce contexte, l'intelligence artificielle est présentée par les pouvoirs publics comme un levier au service de la souveraineté alimentaire et de la compétitivité de la « ferme France ».
 
 ## Usages IA déployés en production
 
@@ -540,7 +540,7 @@ Tout projet IA agricole s'inscrit dans plusieurs cadres :
 
 ## Opportunités identifiées
 
-Les opportunités sont concrètes pour les TPE et PME agricoles d'abord, puis les coopératives, et en complément les ETI agro-équipement : réduction et optimisation des intrants, amélioration des rendements et de la qualité, allègement de la charge administrative et réglementaire, et anticipation des risques sanitaires et climatiques. Le rôle d'un cabinet de conseil consiste à qualifier les cas d'usage réellement matures, à sécuriser la conformité (PAC, traçabilité, AI Act, RGPD), à structurer la gouvernance des données et à dimensionner des déploiements proportionnés aux moyens de l'exploitation, en gardant l'humain au centre de la décision.
+Les opportunités sont concrètes pour les TPE et PME agricoles d'abord, puis les coopératives et les groupements de producteurs : réduction et optimisation des intrants, amélioration des rendements et de la qualité, allègement de la charge administrative et réglementaire, et anticipation des risques sanitaires et climatiques. Le rôle d'un cabinet de conseil consiste à qualifier les cas d'usage réellement matures, à sécuriser la conformité (PAC, traçabilité, AI Act, RGPD), à structurer la gouvernance des données et à dimensionner des déploiements proportionnés aux moyens de l'exploitation, en gardant l'humain au centre de la décision.
 `,
     sources: [
       "https://agriculture.gouv.fr/pac-politique-agricole-commune",
@@ -600,7 +600,7 @@ L'**accessibilité** numérique et physique des dispositifs (sites d'inscription
 
 ## Opportunités identifiées
 
-Pour les TPE, PME et ETI du secteur, plusieurs leviers se dégagent. La structuration des données (CRM, plateforme événementielle, outils de billetterie) conditionne tout projet IA fiable ; un audit préalable permet d'éviter les usages non conformes. Les gains les plus accessibles concernent l'automatisation de la relation participant (chatbots, e-mails personnalisés), l'optimisation tarifaire pour l'hôtellerie d'affaires et l'amélioration du matchmaking sur salons. La mise en conformité RGPD et AI Act, loin d'être un frein, devient un argument commercial vis-à-vis de clients corporate sensibles à la protection des données. Une démarche progressive — cadrage, expérimentation sur un périmètre limité, puis industrialisation — limite le risque et préserve les budgets contraints du secteur.
+Pour les TPE et PME du secteur, plusieurs leviers se dégagent. La structuration des données (CRM, plateforme événementielle, outils de billetterie) conditionne tout projet IA fiable ; un audit préalable permet d'éviter les usages non conformes. Les gains les plus accessibles concernent l'automatisation de la relation participant (chatbots, e-mails personnalisés), l'optimisation tarifaire pour l'hôtellerie d'affaires et l'amélioration du matchmaking sur salons. La mise en conformité RGPD et AI Act, loin d'être un frein, devient un argument commercial vis-à-vis de clients corporate sensibles à la protection des données. Une démarche progressive — cadrage, expérimentation sur un périmètre limité, puis industrialisation — limite le risque et préserve les budgets contraints du secteur.
 `,
     sources: [
       "https://www.unimev.fr/tout-savoir-sur-le-secteur/bilans-etudes/",

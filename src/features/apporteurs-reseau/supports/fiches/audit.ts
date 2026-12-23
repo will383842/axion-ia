@@ -70,13 +70,13 @@ export const DONNEES_AUDIT: DonneesAudit = {
   ],
   etapesTitre: { avant: "Comment ", accent: "ça se passe" },
   etapes: [
-    "Vous décrivez votre contexte lors du Diagnostic IA gratuit de 45 minutes.",
+    "Vous décrivez votre contexte lors d’un premier échange gratuit.",
     "Nous calibrons la formule adaptée à votre taille.",
     "Nous menons l’audit, puis nous vous restituons le rapport.",
   ],
   bande: [
-    { grand: "45", petit: " min", libelle: "Diagnostic IA gratuit, sans engagement" },
-    { grand: "1 ", petit: "contact", libelle: "Le même, du premier échange à la restitution" },
+    { grand: "Gratuit", libelle: "Le premier échange, sans engagement" },
+    { grand: "Rapport", libelle: "Plan d’action chiffré et restitution orale" },
     { grand: "Sur devis", libelle: "Aucun montant affiché" },
   ],
 };

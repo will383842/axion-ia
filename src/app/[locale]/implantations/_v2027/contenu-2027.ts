@@ -31,7 +31,7 @@ export const HUB = {
   /** Meta description et description de la WebPage : sans délai de remise du rapport (le prix est un jeton). */
   descriptionMeta:
     "La Journée IA se tient dans vos locaux, partout en France : audit le matin, vos équipes formées l’après-midi, rapport chiffré ensuite. {{PRIX}}.",
-  mentionsLegales: "Mentions légales : AXION IA SAS · siège social à Grenoble (38).",
+  mentionsLegales: "Axion-IA.com · siège social à Grenoble (38) · interventions partout en France.",
 } as const;
 
 /** Ordre des treize régions sur le hub (maquette 37). */
@@ -102,7 +102,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Pour quelles organisations ?",
-    r: "Entreprises, associations, collectivités, administrations et organisations : TPE, PME, ETI et grands groupes.",
+    r: "TPE, PME, associations, collectivités et administrations.",
   },
   {
     q: "Comment réserver ?",
