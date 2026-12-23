@@ -9,9 +9,9 @@ export const MERIGNAC_COPY: VilleCopy = {
   pitchEn:
     "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses TPE et PME : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants aéronautiques et de défense, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "aéronautique-défense & tertiaire",
   ecosystemFr:
     "Mérignac concentre l'un des plus importants pôles aéronautique-défense de France : Dassault Aviation y assemble le Rafale, Thales y déploie ses activités, autour d'un dense réseau de sous-traitants industriels. L'aéroport de Bordeaux-Mérignac, le parc d'activités du Phare et le cluster Aerospace Valley irriguent ce tissu, complété par la grande zone commerciale Mérignac-Soleil et de nombreuses ESN. Ce mélange d'industrie de pointe et de services en fait un terrain riche pour l'automatisation IA et les agents métier.",
@@ -238,7 +238,7 @@ export const MERIGNAC_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE et PME de Mérignac en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mérignac. Nous adaptons les formats aux ateliers, ESN et commerces. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mérignac. Nous adaptons les formats aux ateliers, ESN et commerces.",
     },
     {
       q: "Quels services pour les commerces de Mérignac-Soleil ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Vienne (38), cité gallo-romaine de la vallée du Rhône célèbre pour son théâtre antique et son festival Jazz à Vienne, conjugue tourisme patrimonial, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale au sud de Lyon. Son tissu est porté par des TPE et PME locales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME viennoises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vienne (38) auprès des TPE et PME : tourisme et patrimoine, hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique de la vallée du Rhône. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   seoHook: "tourisme patrimonial & vallée du Rhône",
   ecosystemFr:
     "Vienne, au sud de Lyon sur les rives du Rhône, s'appuie sur un patrimoine antique exceptionnel (théâtre romain, temple d'Auguste) et le festival Jazz à Vienne, moteurs d'un tourisme culturel fort. Le tissu économique mêle hôtellerie-restauration, commerce de centre-ville, artisanat, agroalimentaire et logistique fluviale et routière le long de l'axe rhodanien. Cette diversité de TPE et PME, entre patrimoine et corridor logistique, offre un terrain fertile pour une IA appliquée à l'accueil, à la vente et à la gestion.",
@@ -124,14 +124,14 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis à Vienne ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Une vitrine pour un commerce du centre-ville est cadrée plus vite qu'une plateforme SaaS métier pour une ETI de l'Espace Saint-Germain ou un opérateur logistique de Salaise-Sablons.",
+            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Une vitrine pour un commerce du centre-ville est cadrée plus vite qu'une plateforme SaaS métier pour une PME de l'Espace Saint-Germain ou un opérateur logistique de Salaise-Sablons.",
           },
           {
             q: "Mes données et mon site restent-ils sous mon contrôle ?",
             a: "Oui. Code et données vous appartiennent, hébergement en Union européenne par défaut et conformité RGPD. Pas de verrou éditeur : vous pouvez faire évoluer ou reprendre votre site avec n'importe quel prestataire de la région Auvergne-Rhône-Alpes ou en interne, sans dépendance à Axion-IA.com.",
           },
           {
-            q: "Travaillez-vous avec les ETI tertiaires et logistiques de l'agglomération ?",
+            q: "Travaillez-vous avec les PME tertiaires et logistiques de l'agglomération ?",
             a: "Oui. Pour les sociétés d'ingénierie et de services de l'Espace Saint-Germain (Ingerop, Saint-Gobain et la centaine d'entreprises du pôle) comme pour les acteurs du port fluvial Vienne Sud de Salaise-Sablons (~860 000 t/an), nous développons des plateformes SaaS métier : suivi de flux, qualification de dossiers, portails clients avec IA documentaire.",
           },
         ],
@@ -210,14 +210,14 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "What are the lead times for a quote in Vienne?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase site for a city-centre shop is scoped faster than a business SaaS platform for an Espace Saint-Germain mid-cap or a Salaise-Sablons logistics operator.",
+            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase site for a city-centre shop is scoped faster than a business SaaS platform for an Espace Saint-Germain SME or a Salaise-Sablons logistics operator.",
           },
           {
             q: "Do my data and site stay under my control?",
             a: "Yes. Code and data are yours, hosting in the European Union by default and GDPR compliance. No vendor lock-in: you can evolve or take over your site with any Auvergne-Rhône-Alpes provider or in-house, with no dependency on Axion-IA.com.",
           },
           {
-            q: "Do you work with the tertiary and logistics mid-caps of the agglomeration?",
+            q: "Do you work with the tertiary and logistics SMEs of the agglomeration?",
             a: "Yes. For the engineering and service firms of the Espace Saint-Germain (Ingerop, Saint-Gobain and the hundred-odd companies of the hub) as well as the Vienne Sud river port operators at Salaise-Sablons (~860,000 t/year), we develop business SaaS platforms: flow tracking, case qualification, client portals with document AI.",
           },
         ],
@@ -246,7 +246,7 @@ export const VIENNE_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
-      a: "Non. Nous priorisons les TPE puis les PME de Vienne ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
+      a: "Non. Nous priorisons les TPE puis les PME de Vienne. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Vienne ?",
