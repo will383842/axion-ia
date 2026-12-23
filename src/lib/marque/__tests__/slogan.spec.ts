@@ -67,6 +67,8 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   // Texte alternatif ANGLAIS (langue désactivée) de l'image de fin : un test l'exige identique à celui de
   // `page-images.ts`, interdit à cette PR. À changer avec lui, dans les deux fichiers à la fois.
   "src/app/[locale]/a-propos/page.tsx": 1,
+  // Motif de DÉTECTION des anciens slogans (contrôle d'un contenu neuf), pas une signature.
+  "src/lib/contenu/interdits-publication.ts": 1,
   // Exemple dans un commentaire de code ; fichier interdit à cette PR.
   "src/lib/seo.ts": 1,
   // Requêtes de recherche visées (champ `keyword`), pas une description d'Axion-IA.com. La requête est la
@@ -74,17 +76,20 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   "src/content/keywords/h-notoriete.ts": 1,
   "src/content/keywords/i-geo.ts": 1,
   "src/content/keywords/m-positionnements.ts": 1,
-  // ── Générateurs de contenu : consignes de rédaction données au modèle. Dossier tenu par un autre
-  //    chantier, INTERDIT à cette PR (non modifié ici) ; à reprendre par ce chantier. ──
+  // ── Générateurs de contenu : les consignes données au modèle ne portent plus d'ancien slogan. ──
   "src/server/content-gen/plan-365/titres-2027-donnees.ts": 2,
-  // Règle donnée au modèle (« l'IA prépare, vous validez » : rien ne part sans accord) ; ce n'est
-  // pas une signature de marque.
-  "src/server/content-gen/brand/guide-conviction.ts": 1,
-  "src/server/content-gen/generators/ville-hub-copy.ts": 3,
+  // Requête de recherche dans la base de connaissances (`kbRetrieve`), jamais un texte publié.
+  "src/server/content-gen/generators/ville-hub-copy.ts": 1,
 };
 
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;
 const EST_UN_TEST = /(?:^|\/)(?:__tests__|__mocks__|__snapshots__)\/|\.(?:spec|test)\.[a-z]+$/;
+
+// Dossier témoin que `tests/unit/ci/page-admin-sans-garde-de-session.spec.ts` crée puis efface dans
+// `src/` : les deux tests peuvent tourner en même temps, et le lire après son effacement ferait échouer
+// celui-ci (ENOENT). Rien d'autre n'est exclu ici.
+const DOSSIER_TEMOIN_EPHEMERE =
+  "src/app/[locale]/(admin)/[adminPrefix]/temoin-de-garde-de-session/";
 
 function fichiersDeSrc(): string[] {
   return readdirSync(join(RACINE, "src"), { recursive: true, withFileTypes: true })
@@ -92,7 +97,10 @@ function fichiersDeSrc(): string[] {
     .map((e) => relative(RACINE, join(e.parentPath, e.name)).split(sep).join("/"))
     .filter(
       (chemin) =>
-        chemin !== SOURCE && chemin !== EXCEPTION_PAGE_IMAGES && !EST_UN_TEST.test(chemin),
+        chemin !== SOURCE &&
+        chemin !== EXCEPTION_PAGE_IMAGES &&
+        !chemin.startsWith(DOSSIER_TEMOIN_EPHEMERE) &&
+        !EST_UN_TEST.test(chemin),
     );
 }
 

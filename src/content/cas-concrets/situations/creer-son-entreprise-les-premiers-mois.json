@@ -77,7 +77,7 @@
   ],
   "exemple": {
     "intertitre": "Tester votre prix selon les jours vraiment facturés",
-    "entree": "Une paysagiste fictive vise 2 200 € de revenu par mois. Elle compte 1 800 € de dépenses, un montant supposé que son expert-comptable doit vérifier. Elle cherche donc à couvrir 4 000 € chaque mois, avant toute marge de sécurité.",
+    "entree": "Une paysagiste fictive vise 2 200 € de revenu par mois. Elle compte 1 800 € de dépenses hors taxes, cotisations comprises, un montant supposé que son expert-comptable doit vérifier. Elle cherche donc à couvrir 4 000 € chaque mois, avant toute marge de sécurité.",
     "tableau": {
       "titre": "Exemple fictif : prix minimum par jour selon les jours facturés",
       "colonnes": ["Jours facturés par mois", "Somme à couvrir", "Prix minimum par jour"],
@@ -89,7 +89,7 @@
     },
     "lecture": "À 200 € par jour, elle doit facturer 20 jours pleins. Si les devis, les trajets et la prospection ne lui en laissent que 16, il lui faut au moins 250 €. Le nombre de jours réalistes pèse autant que le tarif."
   },
-  "premier_pas": "Lundi, prenez une feuille. Écrivez le revenu que vous visez, puis chaque dépense du mois. Additionnez. Comptez les jours que vous pourrez vraiment facturer, en retirant les devis, les trajets et l'administratif. Divisez la somme par ces jours.\n\nFaites relire ce calcul par votre expert-comptable. Au dos, notez dix personnes à contacter et appelez les trois premières. Enfin, bloquez dans votre agenda un créneau chaque vendredi pour les pièces, les factures et le compte.",
+  "premier_pas": "Lundi, prenez une feuille. Écrivez le revenu que vous visez, puis chaque dépense du mois, cotisations comprises. Additionnez. Comptez les jours que vous pourrez vraiment facturer, en retirant les devis, les trajets et l'administratif. Divisez la somme par ces jours.\n\nFaites relire ce calcul par votre expert-comptable. Au dos, notez dix personnes à contacter et appelez les trois premières. Enfin, bloquez dans votre agenda un créneau chaque vendredi pour les pièces, les factures et le compte.",
   "limites": [
     "L'IA ne sait pas si votre offre plaira : seuls les appels, les devis et les premières ventes le montrent.",
     "L'IA ne choisit pas votre statut et ne tient pas votre comptabilité : voyez ces sujets avec votre expert-comptable.",
@@ -108,11 +108,11 @@
     },
     {
       "question": "Comment fixer son prix sans connaître son marché ?",
-      "reponse": "Calculez d'abord le minimum qui couvre vos dépenses et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
+      "reponse": "Calculez d'abord le minimum hors taxes qui couvre vos dépenses, cotisations comprises, et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
     },
     {
       "question": "Faut-il acheter un logiciel dès le premier mois ?",
-      "reponse": "Un logiciel acheté trop tôt n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir."
+      "reponse": "Un logiciel acheté trop tôt n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir, factures électroniques comprises."
     },
     {
       "question": "Comment trouver ses premiers clients quand on démarre ?",

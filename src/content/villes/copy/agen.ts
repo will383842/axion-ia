@@ -230,7 +230,7 @@ export const AGEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com accompagne-t-il les TPE et PME agroalimentaires d'Agen ?",
-      a: "Oui, l'agroalimentaire est notre cible prioritaire à Agen : conserveries, coopératives fruitières, transformation du pruneau, négoce et logistique fraîche. Nous travaillons d'abord avec les TPE et PME, l'accompagnement des ETI restant marginal.",
+      a: "Oui, l'agroalimentaire est notre cible prioritaire à Agen : conserveries, coopératives fruitières, transformation du pruneau, négoce et logistique fraîche. Nous travaillons d'abord avec les TPE et PME.",
     },
     {
       q: "Quels gains IA pour une conserverie ou coopérative agenaise ?",

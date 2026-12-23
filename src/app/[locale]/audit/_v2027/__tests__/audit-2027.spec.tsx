@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -127,13 +128,15 @@ describe("rendu des trois pages", () => {
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni heure, durée, nombre de pages", async () => {
     for (const [nom, html] of Object.entries(await toutes())) {
-      const t = texteDe(html);
-      expect(sansPrixEnDur(trouverInterdits(t)), nom).toEqual([]);
+      expect(sansPrixEnDur(trouverInterdits(texteDe(sansLibelleSiege(html)))), nom).toEqual([]);
+      const t = texteDe(horsCarte(html));
+      expect(t, nom).not.toMatch(/Grenoble/);
       expect(t, nom).not.toMatch(
         /\d+\s?h\s?\d{2}|\b\d+\s?h\b|\d\s?min\b|minutes|\d+ à \d+ semaines/i,
       );
       expect(t, nom).not.toMatch(/48 h|24-48|France & international|PME →/);
-      expect(t, nom).not.toMatch(/\bPME\b/);
+      // Hub : « PME » est le mot-clé de l'ancienne page, remis dans le title, le chapeau et les questions du bas.
+      if (nom !== "hub") expect(t, nom).not.toMatch(/\bPME\b/);
       expect(t, nom).not.toMatch(/outre-mer|étranger|1[\s\u00a0\u202f]?690/i);
     }
   });
@@ -206,9 +209,9 @@ describe("rendu des trois pages", () => {
     }
   });
 
-  it("la FAQ visible est exactement le FAQPage (hub 7, niveau 4, demande 4)", async () => {
+  it("la FAQ visible est exactement le FAQPage (hub 7 + 4 remises en bas, niveau 4, demande 4)", async () => {
     const attendu: Record<string, number> = {
-      hub: 7,
+      hub: 11,
       cible: 4,
       "strategique-pme": 4,
     };
@@ -368,5 +371,32 @@ describe("niveaux : reprise de la maquette du 19/12", () => {
     expect(cible).toContain("Un niveau d’audit pour chaque enjeu");
     expect(cible).toContain("Un service plus productif");
     expect(cible).toContain("chiffres en main");
+  });
+});
+
+describe("refonte GEO lot 3 : questions remises et mot-clé de l'ancienne page (hub)", () => {
+  it("title : « Audit IA PME », 60 caractères au plus avec la marque ; chapeau du H1 : « PME »", async () => {
+    expect(contenu.HUB.titreMeta).toMatch(/^Audit IA PME/);
+    expect(`${contenu.HUB.titreMeta} · Axion-IA.com`.length).toBeLessThanOrEqual(60);
+    const html = await hub();
+    const apresH1 = html.slice(html.indexOf("</h1>"), html.indexOf("</h1>") + 400);
+    expect(texteDe(apresH1)).toContain(contenu.HUB.appui);
+    expect(contenu.HUB.appui).toMatch(/\bPME\b/);
+  });
+
+  it("les 4 questions de l'ancienne page sont en bas, dans un seul bloc replié, après le dernier écran", async () => {
+    const html = await hub();
+    const bloc = html.slice(html.indexOf("data-faq-retrouvee"));
+    expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="appel-final"'));
+    for (const q of [
+      "Combien coûte un audit IA pour une PME",
+      "Comment démarre un audit IA avec Axion-IA.com",
+      "Axion-IA.com peut-elle facturer en France",
+      "Que faire si je ne sais pas par où commencer avec l’IA",
+    ]) {
+      expect(texteDe(bloc), q).toContain(q);
+    }
+    expect(bloc.match(/<summary data-faq-q="">/g)).toHaveLength(4);
+    expect(bloc).toMatch(/<details class="p27-faq-plus-groupe"><summary>/);
   });
 });

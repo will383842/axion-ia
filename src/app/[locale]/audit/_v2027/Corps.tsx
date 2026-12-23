@@ -14,6 +14,7 @@ import { type CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
@@ -23,6 +24,7 @@ import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService"
 import { fichesGaleriePourService } from "@/server/image-bank/liens-croises";
 import { CLE_HUB, FIL_HUB, HUB, PRIX_HT } from "./contenu-2027";
 import { jsonLdAuditHub2027 } from "./jsonld-2027";
+import { FAQ_RETROUVEE_AUDIT, SUJET_FAQ_RETROUVEE_AUDIT } from "./faq-retrouvee-2027";
 import { Appel, EnBref, FaqMq, Fil, Maj, Nuit } from "./pieces";
 
 const FEUILLE = "audit";
@@ -67,7 +69,7 @@ export async function CorpsAuditHub2027() {
               </span>{" "}
               du temps.
             </h1>
-            <p className="appui">Les tâches que l’IA peut prendre, chiffrées.</p>
+            <p className="appui">{HUB.appui}</p>
             <Appel depuis="audit-hero" />
             <EnBref titre={HUB.enBrefTitre} texte={HUB.enBref} />
           </div>
@@ -571,19 +573,6 @@ export async function CorpsAuditHub2027() {
       </section>
       <section className="band sable" id="france" aria-labelledby="t-fr">
         <div className="in fm-france">
-          {fiches.length > 0 ? (
-            <div className="au-carte-fr">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : (
-            <img
-              src="/refonte/pages/audit/carte-france-fond.svg"
-              alt=""
-              width="1000"
-              height="1215"
-              loading="lazy"
-            />
-          )}
           <div>
             <h2 className="h2" id="t-fr">
               Partout en <em className="acc">France</em>
@@ -605,6 +594,14 @@ export async function CorpsAuditHub2027() {
               </Link>
             </p>
           </div>
+          {/* Une carte s'affiche toujours : sans fiche publiée, la carte de référence (villes et siège). */}
+          <div className="au-carte-fr">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
+          </div>
         </div>
       </section>
       <section className="band" id="questions" aria-labelledby="t-faq">
@@ -614,7 +611,7 @@ export async function CorpsAuditHub2027() {
               Avant de <em className="acc">demander</em> un audit
             </h2>
           </div>
-          <FaqMq questions={HUB.faq} />
+          <FaqMq questions={HUB.faq} enPlus={FAQ_RETROUVEE_AUDIT} />
           <Maj />
         </div>
       </section>
@@ -632,6 +629,7 @@ export async function CorpsAuditHub2027() {
         liens={HUB.fin.liens}
         depuis="audit-fin"
       />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_AUDIT} questions={FAQ_RETROUVEE_AUDIT} />
       <JsonLd graphe={[...jsonLdAuditHub2027()]} />
     </CadrePage2027>
   );

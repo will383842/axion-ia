@@ -120,7 +120,7 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour recevoir un devis ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme SaaS ETI ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme SaaS PME ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
           },
           {
             q: "Faites-vous de l'e-commerce et du mobile, ou seulement de l'IA ?",
@@ -206,7 +206,7 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             q: "How fast do I get a quote?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity, after an initial framing call. For a micro-business showcase site the scope is priced quickly; for a mid-cap SaaS platform or a hospital portal we take the time for a prior workshop in Pontoise.",
+            a: "The quote is delivered from 24 to 48 hours depending on project complexity, after an initial framing call. For a micro-business showcase site the scope is priced quickly; for an SME SaaS platform or a hospital portal we take the time for a prior workshop in Pontoise.",
           },
           {
             q: "Do you do e-commerce and mobile, or only AI?",

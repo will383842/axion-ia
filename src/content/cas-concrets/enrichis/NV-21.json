@@ -1,21 +1,21 @@
 {
   "id": "NV-21",
-  "requete_principale": "clients pros qui achètent moins",
-  "titre_question": "Repérer les clients pros qui achètent moins avec l'IA ?",
-  "meta_description": "Repérer les clients pros qui achètent moins avec l'IA : ventes comparées par rayon, prix relevés et comptes à appeler. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer les clients pros qui achètent moins en comparant les ventes de votre caisse par compte et par rayon, puis en proposant des gestes. Axion-IA.com met en place cette lecture avec les PME ; vous choisissez les prix et appelez les comptes.",
-  "definition": "Les clients pros qui achètent moins sont les comptes d'artisans ou d'entreprises dont les achats reculent d'une période à l'autre, parfois sur un seul rayon.",
+  "requete_principale": "quand un concurrent s'installe",
+  "titre_question": "Quand un concurrent s'installe, réagir avec l'IA ?",
+  "meta_description": "Garder ses clients quand un concurrent s'installe, avec l'IA : ventes avant et après, rayons touchés, comptes à appeler. Exemple fictif.",
+  "reponse_directe": "Pour garder ses clients quand un concurrent s'installe, l'IA peut comparer vos ventes avant et après son ouverture, par rayon et par compte. Axion-IA.com met en place cette lecture avec les PME ; vous choisissez les prix à revoir et les clients à appeler.",
+  "definition": "Garder ses clients quand un concurrent s'installe consiste à mesurer quels rayons et quels comptes reculent depuis son ouverture, puis à répondre par le prix ou le service.",
   "intertitres": {
     "gain": "Cibler la riposte au bon endroit",
-    "demonstration": "Trois comptes, deux baisses à comprendre",
-    "situation": "Des ventes en recul, sans savoir pourquoi",
-    "moyen": "De la caisse à la liste d'appels",
+    "demonstration": "Avant et après l'ouverture d'en face",
+    "situation": "Une enseigne ouvre à trois kilomètres",
+    "moyen": "Vos ventes et les prix relevés en face",
     "conditions": "Quand la comparaison trompe",
     "validation": "Qui choisit les prix et appelle ?",
-    "questions": "Vos questions sur les comptes en baisse"
+    "questions": "Vos questions sur la concurrence locale"
   },
   "forme": "controle",
-  "role_ia": "L'IA compare les achats de chaque compte sur deux périodes, repère le rayon en recul et propose un geste à examiner.",
+  "role_ia": "L'IA compare les achats avant et après l'ouverture du concurrent, repère le rayon en recul et propose un geste à examiner.",
   "demonstration": {
     "entree": [
       "Achats HT de mars à mai, puis de juin à août ; enseigne ouverte le 1er juin.",
@@ -63,12 +63,12 @@
       "reponse": "Non, aligner tous vos prix n'est pas nécessaire pour répondre aux clients qui partent. La comparaison aide à choisir les articles surveillés de près par les artisans. Ailleurs, la découpe, la livraison sur chantier, le compte mensuel ou le conseil au comptoir peuvent compter davantage que quelques euros."
     },
     {
-      "question": "Quelle période comparer pour juger une baisse ?",
-      "reponse": "Comparez des périodes de même durée, et si possible la même saison de l'année précédente. L'exemple compare un printemps à un été : une partie de l'écart peut venir de la saison. L'IA calcule l'écart que vous demandez ; c'est vous qui savez si un chantier ou des congés l'expliquent."
+      "question": "Quand commencer la comparaison après l'ouverture ?",
+      "reponse": "Attendez d'avoir au moins quelques semaines de ventes après l'ouverture du concurrent, car les premiers jours peuvent surtout attirer des curieux. Comparez ensuite des périodes de même durée, et si possible la même saison de l'année précédente, pour ne pas prendre un creux saisonnier pour un départ de clients."
     },
     {
-      "question": "Que dire à un artisan qui achète moins ?",
-      "reponse": "Appelez l'artisan pour comprendre son besoin avant de proposer une remise. Demandez ce qui a changé : le prix, les horaires, un produit manquant ou la livraison. La liste vous donne le rayon en recul, ce qui évite une conversation vague. Notez sa réponse pour la comparaison suivante."
+      "question": "Que défendre quand on ne peut pas baisser ses prix ?",
+      "reponse": "Quand vos prix ne peuvent pas baisser, regardez les services que l'enseigne d'en face ne propose pas : découpe, conseil, livraison sur chantier, compte mensuel. La liste indique le rayon en recul de chaque compte. Vous pouvez alors appeler l'artisan avec une proposition précise, et noter sa réponse."
     }
   ],
   "chiffre_public": null,
@@ -91,11 +91,11 @@
   "publie_le": null,
   "modifie_le": null,
   "textes_reecrits": {
-    "titre": "Vos comptes professionnels en recul, rayon par rayon",
+    "titre": "Vos ventes comparées avant et après l'arrivée d'une enseigne",
     "resume_court": "Voyez quels comptes achètent moins depuis l'arrivée d'une enseigne, et sur quels rayons, avant de choisir les prix et les services à défendre.",
     "ligne_des_comptes": "Chiffre d'affaires par type de client et marge brute",
     "ce_que_ca_change": "Vous concentrez l'effort sur les comptes et les rayons qui reculent, au lieu de baisser les prix de tout le magasin à l'aveugle.",
-    "situation_depart": "Une grande enseigne a ouvert à trois kilomètres de votre magasin de bricolage. Trois mois plus tard, les ventes reculent. Vous pensez baisser tous les prix, sans savoir si manquent les particuliers du samedi ou les artisans du matin.",
+    "situation_depart": "Une grande enseigne a ouvert à trois kilomètres de votre magasin de bricolage. Trois mois plus tard, les ventes reculent. Vous pensez baisser tous les prix, sans savoir qui vient moins : les particuliers du samedi ou les artisans du matin.",
     "moyen": "Les ventes de la caisse sont comparées entre deux périodes, par rayon, par jour et par compte. Les prix relevés en face s'ajoutent. Vous recevez la liste des comptes en recul.",
     "etapes": [
       "Vous donnez accès aux ventes de la caisse",

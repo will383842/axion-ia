@@ -4,12 +4,11 @@
 import type { Metadata } from "next";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
-import { CarteStyleApporteurs } from "@/components/carte-france/CarteStyleApporteurs";
 import { CarteHub } from "@/components/equipe/hub-maquette/CarteHub";
+import { CarteRegions } from "@/components/recrutement/rejoindre/CarteRegions";
 import { HubShell } from "@/components/equipe/hub-maquette/HubShell";
-import { REGIONS } from "@/content/regions";
 import type { Categorie, FichePublique } from "@/lib/equipe";
-import { projeter } from "@/lib/equipe/geo";
+import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
 
 export const metadata: Metadata = {
   title: "Carte de France de référence (démonstration interne)",
@@ -66,7 +65,19 @@ const FICHES: FichePublique[] = [
 
 const hrefDemo = (slug: string) => `#${slug}`;
 
-const METROPOLE = REGIONS.filter((r) => r.type === "metropole");
+/** Les mêmes fiches fictives, comptées par région (carte « Qui est dans votre région ? » des apporteurs). */
+const PRESENCE = composerPresenceRegions(
+  FICHES.map((f) => ({
+    slug: f.slug,
+    category: f.categorie,
+    showOnMap: true,
+    firstName: f.nom,
+    departmentCode: f.departement ?? null,
+    afficherVille: true,
+    citySlug: null,
+    locationLabel: f.ville ?? null,
+  })),
+);
 
 export default function DemoCartePage() {
   return (
@@ -91,22 +102,10 @@ export default function DemoCartePage() {
           <CarteFranceUnique usage="reference" />
         </section>
         <section aria-label="Carte des régions (apporteurs)" data-demo="apporteurs">
-          <CarteStyleApporteurs
-            ariaLabel="Carte de France : régions avec un collaborateur déjà présent"
-            reperes={METROPOLE.flatMap((r, i) => {
-              const p = projeter(r.geo.lat, r.geo.lon);
-              return p
-                ? [{ slug: r.slug, x: p.x, y: p.y, present: i % 3 === 0, libelle: r.nameFr }]
-                : [];
-            })}
-            pastilles={METROPOLE.map((r, i) => ({
-              slug: r.slug,
-              nom: r.nameFr,
-              etat: i % 3 === 0 ? ("present" as const) : ("libre" as const),
-            }))}
-            personnes={[]}
-            legende
-          />
+          <CarteRegions presence={PRESENCE} />
+        </section>
+        <section aria-label="Carte des régions" data-demo="regions">
+          <CarteFranceUnique usage="regions" sansListes />
         </section>
         <section aria-label="Carte du hub" data-demo="hub">
           <HubShell type="general">

@@ -126,7 +126,7 @@ const INTERVENTIONS_FR: VilleServiceCopyLocale = {
     "Toute la commune et l'intercommunalité Plaine Commune couverts en présentiel : Plaine Saint-Denis, Stade de France, centre-ville, Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte.",
     "Le format collectif (1 journée) est calibré pour les structures dyonisiennes de quelques personnes à une centaine de collaborateurs — PME logistiques, studios créatifs, agences, associations.",
     "Le format Conférence convient aux plénières d'entreprise dans les espaces événementiels de la Plaine ou du Stade de France.",
-    "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI logistiques et audiovisuelles implantées à Saint-Denis.",
+    "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME logistiques et audiovisuelles implantées à Saint-Denis.",
     "Vocabulaire ajusté à votre secteur dominant : logistique, audiovisuel, BTP, services publics, ESS. Pas de session générique recyclée.",
   ],
   methodology: [
@@ -274,7 +274,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
   faq: [
     {
       q: "Combien de temps dure une implémentation Axion-IA.com à Saint-Denis ?",
-      a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois. Le SOW signé en cadrage fixe le calendrier précis.",
+      a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois. Le SOW signé en cadrage fixe le calendrier précis.",
     },
     {
       q: "Le tarif est-il fixe ou au temps passé ?",
@@ -481,16 +481,16 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
 // === EXPORT ===
 export const SAINT_DENIS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Denis (93) abrite le Stade de France, le hub Grand Paris Express Pleyel (lignes 15/16/17) et la Plaine Saint-Denis — 200 ha de reconversion industrielle en cluster audiovisuel, logistique et tech. Axion-IA.com intervient sur site dans cette ville de 149 000 habitants, des TPE de l'ESS aux grandes directions logistiques et créatives de l'intercommunalité Plaine Commune.",
+    "Saint-Denis (93) abrite le Stade de France, le hub Grand Paris Express Pleyel (lignes 15/16/17) et la Plaine Saint-Denis — 200 ha de reconversion industrielle en cluster audiovisuel, logistique et tech. Axion-IA.com intervient sur site dans cette ville de 149 000 habitants, des TPE de l'ESS aux PME logistiques et créatives de l'intercommunalité Plaine Commune.",
   // EN locale désactivée (proxy 301 → FR) — miroir FR
   pitchEn:
-    "Saint-Denis (93) abrite le Stade de France, le hub Grand Paris Express Pleyel (lignes 15/16/17) et la Plaine Saint-Denis — 200 ha de reconversion industrielle en cluster audiovisuel, logistique et tech. Axion-IA.com intervient sur site dans cette ville de 149 000 habitants, des TPE de l'ESS aux grandes directions logistiques et créatives de l'intercommunalité Plaine Commune.",
+    "Saint-Denis (93) abrite le Stade de France, le hub Grand Paris Express Pleyel (lignes 15/16/17) et la Plaine Saint-Denis — 200 ha de reconversion industrielle en cluster audiovisuel, logistique et tech. Axion-IA.com intervient sur site dans cette ville de 149 000 habitants, des TPE de l'ESS aux PME logistiques et créatives de l'intercommunalité Plaine Commune.",
 
   seoHook: "logistique, transport & audiovisuel, médias",
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Saint-Denis : nous cartographions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des structures ESS et studios audiovisuels de la Plaine aux grandes directions logistiques et BTP présentes en Seine-Saint-Denis.",
-      en: "Audit IA opérationnel à Saint-Denis : nous cartographions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des structures ESS et studios audiovisuels de la Plaine aux grandes directions logistiques et BTP présentes en Seine-Saint-Denis.",
+      fr: "Audit IA opérationnel à Saint-Denis : nous cartographions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des structures ESS et studios audiovisuels de la Plaine aux PME logistiques et BTP présentes en Seine-Saint-Denis.",
+      en: "Audit IA opérationnel à Saint-Denis : nous cartographions ce qui peut être automatisé dans votre organisation et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des structures ESS et studios audiovisuels de la Plaine aux PME logistiques et BTP présentes en Seine-Saint-Denis.",
     },
     interventions: {
       fr: "Interventions IA à Saint-Denis : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur leurs outils IA, configurés pour leur travail réel — en entrepôt, en studio, sur chantier Grand Paris ou en bureau.",
@@ -511,7 +511,7 @@ export const SAINT_DENIS_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Denis (93) dans vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons les entreprises, ETI et grandes entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Denis (93) dans vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte). Nous accompagnons les entreprises dyonisiennes (logistique, audiovisuel, BTP Grand Paris, services publics, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
 
   topSectorsNaf: [
     "Logistique, Transport & Distribution",
@@ -531,7 +531,7 @@ export const SAINT_DENIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Saint-Denis ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise).",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
     },
     {
       q: "Pouvez-vous intervenir dans des entrepôts logistiques ou sur des chantiers Grand Paris ?",

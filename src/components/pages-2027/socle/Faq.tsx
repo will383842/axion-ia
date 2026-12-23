@@ -18,6 +18,7 @@ export function Faq({
   autresApres,
   auteurId,
   rendu,
+  enPlus = [],
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
@@ -29,6 +30,11 @@ export function Faq({
   auteurId?: string;
   /** Voir `FaqListe` : mise en forme du texte affiché. Les mots restent ceux du JSON-LD. */
   rendu?: ((texte: string) => ReactNode) | undefined;
+  /**
+   * Questions affichées plus bas dans la page par `FaqRetrouvee` (bloc « Autres questions ») : ajoutées au MÊME
+   * FAQPage, jamais affichées ici. Une seule FAQPage par page, égale à ce qui est visible.
+   */
+  enPlus?: ReadonlyArray<QuestionFaq>;
 }) {
   return (
     <>
@@ -43,7 +49,7 @@ export function Faq({
         <JsonLd
           graphe={[
             buildFaqJsonLd({
-              items: questions.map((x) => ({ question: x.q, answer: x.r })),
+              items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
               ...(auteurId ? { authorId: auteurId } : {}),
             }),
           ]}
