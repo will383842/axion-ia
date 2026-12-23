@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
   findUnique: vi.fn(),
-  update: vi.fn(),
+  updateMany: vi.fn(),
   getJob: vi.fn(),
   requireAdminWrite: vi.fn(),
   revalidatePath: vi.fn(),
@@ -18,7 +18,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailLog: {
       findUnique: (...a: unknown[]) => d.findUnique(...a),
-      update: (...a: unknown[]) => d.update(...a),
+      updateMany: (...a: unknown[]) => d.updateMany(...a),
     },
   },
 }));
@@ -39,7 +39,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   d.requireAdminWrite.mockResolvedValue({ userId: "u1" });
   d.findUnique.mockResolvedValue(LIGNE);
-  d.update.mockResolvedValue({});
+  d.updateMany.mockResolvedValue({ count: 1 });
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -51,8 +52,8 @@ describe("renvoyerEmailAction", () => {
     expect(r).toEqual({ ok: true, jobId: "job-42" });
     expect(d.getJob).toHaveBeenCalledWith("job-42");
     expect(retry).toHaveBeenCalledTimes(1);
-    expect(d.update).toHaveBeenCalledWith({
-      where: { id: ID },
+    expect(d.updateMany).toHaveBeenCalledWith({
+      where: { id: ID, status: "failed" },
       data: { status: "pending", failedAt: null },
     });
   });
@@ -60,6 +61,8 @@ describe("renvoyerEmailAction", () => {
   it("exige un administrateur en écriture avant tout", async () => {
     d.requireAdminWrite.mockRejectedValue(new Error("interdit"));
     await expect(renvoyerEmailAction({ id: ID })).rejects.toThrow("interdit");
+    // La garde passe AVANT la lecture de la ligne.
+    expect(d.findUnique).not.toHaveBeenCalled();
     expect(d.getJob).not.toHaveBeenCalled();
   });
 
@@ -75,7 +78,7 @@ describe("renvoyerEmailAction", () => {
     const r = await renvoyerEmailAction({ id: ID });
     expect(r.ok).toBe(false);
     expect((r as { error: string }).error).toContain("purgé");
-    expect(d.update).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
   });
 
   it("ne rejoue pas un job qui n'est pas en échec côté BullMQ", async () => {
@@ -89,5 +92,54 @@ describe("renvoyerEmailAction", () => {
   it("refuse un identifiant qui n'est pas un UUID", async () => {
     const r = await renvoyerEmailAction({ id: "pas-un-uuid" });
     expect(r).toEqual({ ok: false, error: "Identifiant invalide." });
+  });
+
+  it.each(["opco-suivi-entreprise", "facture-pieces-remboursement-opco"])(
+    "%s en sommeil : refus, sans écriture ni appel à la file",
+    async (template) => {
+      vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+      d.findUnique.mockResolvedValue({ ...LIGNE, template });
+      const r = await renvoyerEmailAction({ id: ID });
+      expect(r).toEqual({ ok: false, error: "Cet e-mail est désactivé pour le moment." });
+      expect(d.getJob).not.toHaveBeenCalled();
+      expect(d.updateMany).not.toHaveBeenCalled();
+      vi.unstubAllEnvs();
+    },
+  );
+
+  it("écrit « en attente » AVANT de reprendre le job", async () => {
+    const retry = vi.fn().mockResolvedValue(undefined);
+    d.getJob.mockResolvedValue({ getState: async () => "failed", retry });
+    await renvoyerEmailAction({ id: ID });
+    expect(d.updateMany.mock.invocationCallOrder[0]!).toBeLessThan(
+      retry.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("second clic : la ligne n'est plus à revendiquer, le job n'est pas repris", async () => {
+    const retry = vi.fn();
+    d.getJob.mockResolvedValue({ getState: async () => "failed", retry });
+    d.updateMany.mockResolvedValue({ count: 0 });
+    const r = await renvoyerEmailAction({ id: ID });
+    expect(r).toEqual({ ok: false, error: "Un renvoi est déjà en cours pour cet envoi." });
+    expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("reprise refusée par la file : la ligne redevient « échec »", async () => {
+    const retry = vi.fn().mockRejectedValue(new Error("redis"));
+    d.getJob.mockResolvedValue({ getState: async () => "failed", retry });
+    const r = await renvoyerEmailAction({ id: ID });
+    expect(r).toEqual({ ok: false, error: "Le renvoi n'a pas pu être lancé : réessayez." });
+    expect(d.updateMany).toHaveBeenLastCalledWith({
+      where: { id: ID, status: "pending" },
+      data: { status: "failed", failedAt: expect.any(Date) },
+    });
+  });
+
+  it("n'écrit jamais l'adresse du destinataire dans le journal du conteneur", async () => {
+    d.getJob.mockResolvedValue({ getState: async () => "failed", retry: async () => {} });
+    await renvoyerEmailAction({ id: ID });
+    expect(console.warn).toHaveBeenCalled();
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain(LIGNE.recipient);
   });
 });
