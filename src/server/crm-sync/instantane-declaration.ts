@@ -86,8 +86,11 @@ const CHIFFRE = /enc:v\d+:/;
 
 /** Plus stricte que la saisie du site : ponctuation réservée et points en trop refusés. */
 const LOCAL = String.raw`[^\s@.,;:<>()[\]\\"]+`;
-const LIBELLE = String.raw`[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?`;
+const LIBELLE = String.raw`[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?`;
 const EMAIL = new RegExp(`^${LOCAL}(?:\\.${LOCAL})*@${LIBELLE}(?:\\.${LIBELLE})+$`, "u");
+
+/** Caractères invisibles (copier-coller) et symboles que le CRM refuse dans une adresse. */
+const HORS_ADRESSE = /(?![$+<=>^`|~])[\p{C}\p{S}]/u;
 
 const GRAPHEMES = new Intl.Segmenter("fr", { granularity: "grapheme" });
 
@@ -137,7 +140,8 @@ export function instantaneDeclaration(
   if (!nom) return refus("vide", "personneNom");
   const email = net(e.personneEmail);
   if (!email) return refus("vide", "personneEmail");
-  if (email.length > 254 || !EMAIL.test(email)) return refus("invalide", "personneEmail");
+  if (email.length > 254 || !EMAIL.test(email) || HORS_ADRESSE.test(email))
+    return refus("invalide", "personneEmail");
 
   const adresse = couper(net(e.adresse), 300);
   const telephone = net(e.personneTelephone);
