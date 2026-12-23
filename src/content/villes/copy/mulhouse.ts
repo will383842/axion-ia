@@ -80,7 +80,7 @@ export const MULHOUSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Mulhouse ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans les entreprises industrielles du bassin Haut-Rhin ?",
@@ -120,7 +120,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           "Position trinationale maîtrisée : nos audits intègrent les contraintes RGPD transfrontalières France-Suisse-Allemagne, la sélection de modèles IA compatibles souveraineté et la gestion des flux de données vers Bâle ou Fribourg.",
           "Nos consultants se déplacent sur l'ensemble du bassin mulhousien : Mulhouse intra-muros, Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim et les zones industrielles.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux mulhousiens, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [

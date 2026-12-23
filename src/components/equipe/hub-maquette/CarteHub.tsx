@@ -202,7 +202,11 @@ function CarteTracee({
         </fieldset>
       ) : null}
 
-      <div className="cg">
+      {/* La colonne de la légende (18rem) n'a de place qu'à la grande taille : ailleurs elle réduirait la carte à zéro. */}
+      <div
+        className="cg"
+        style={taille === "grande" ? undefined : { gridTemplateColumns: "minmax(0,1fr)" }}
+      >
         <div className="cw">
           <div className="cmap">
             {/* La scène de la carte de référence (même dessin, même zoom, mêmes gestes que partout) dans le

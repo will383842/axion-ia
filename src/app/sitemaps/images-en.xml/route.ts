@@ -4,6 +4,7 @@
 // 99 % identique à `sitemap-images-fr.xml/route.ts` mais LANG = "en".
 // Voir doc complète dans ce fichier-là.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -35,7 +36,7 @@ export const revalidate = 3600;
 // /en/gallery/ qui sont 301 vers /fr/galerie/ (gap audit V-11 P1-2 résolu).
 const EN_LOCALE_ENABLED = process.env["EN_LOCALE_ENABLED"] === "true";
 
-function emptySitemapResponse(): Response {
+function emptySitemapResponse(req?: Request): Response {
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -44,13 +45,11 @@ function emptySitemapResponse(): Response {
 >
 </urlset>
 `;
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-      "X-Sitemap-Disabled-Reason": "en-locale-disabled",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
+    "X-Sitemap-Disabled-Reason": "en-locale-disabled",
   });
 }
 
@@ -112,9 +111,9 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
   }
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   if (!EN_LOCALE_ENABLED) {
-    return emptySitemapResponse();
+    return emptySitemapResponse(req);
   }
   let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
   try {
@@ -192,11 +191,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }

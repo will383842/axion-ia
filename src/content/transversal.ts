@@ -600,7 +600,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       nuances: [
         {
-          title: "Ce n'est pas un contrat récurrent",
+          title: "Le prix se décide sur devis, après un échange",
           detail:
             "Chaque prestation est un livrable autonome, sans engagement de durée. Seuls les formats explicitement récurrents — coaching régulier, maintenance — reposent sur un contrat, et c'est écrit au devis.",
         },
@@ -619,7 +619,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How does billing work?",
       answer:
-        "Fixed quote + bank transfer + invoice (EU VAT regime according to client residence). No recurring contract, no long-term commitment.",
+        "Fixed quote + bank transfer + invoice (EU VAT regime according to client residence). Price set in a written quote, after a first call; what we deliver is yours.",
     },
   },
   {
@@ -1555,10 +1555,10 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Contrat de maintenance optionnel, sur devis",
         "Un écart au cahier des charges signé est corrigé sans surcoût",
       ],
-      facts: [{ figure: "0", label: "contrat récurrent obligatoire" }],
+      facts: [{ figure: "0", label: "maintenance imposée" }],
       nuances: [
         {
-          title: "Ce n'est pas un contrat récurrent déguisé",
+          title: "Ce qui est livré est à vous",
           detail:
             "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s'arrête : la solution vous appartient et continue de fonctionner.",
         },
@@ -4208,7 +4208,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Un outil du marché vous demande d'adapter vos process aux siens. Ici, c'est l'inverse : la solution se construit à partir de votre façon de travailler et de vos contraintes.",
         },
         {
-          title: "Ce n'est pas un contrat récurrent",
+          title: "Le prix est sur devis, après un échange",
           detail:
             "Le projet est cadré et devisé, le code vous est livré avec sa documentation. Un contrat de maintenance existe, mais il reste optionnel.",
         },
@@ -4476,7 +4476,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Les fonctions IA sont branchées sur vos contenus et vos données métier. Un widget générique répond à tout le monde pareil ; ici, il répond depuis votre périmètre.",
         },
         {
-          title: "Ce n'est pas un accès payant à notre plateforme",
+          title: "Le site est à vous, pas loué sur notre plateforme",
           detail:
             "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous. Aucun contrat récurrent n'est imposé pour que le site continue de tourner.",
         },
@@ -4543,7 +4543,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un logiciel Axion-IA.com loué",
           detail:
-            "Vous ne payez pas de redevance pour accéder à votre propre outil. Code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous.",
+            "L'outil est à vous : code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous. Le prix est fixé sur devis, après un échange.",
         },
         {
           title: "IA-native ne veut pas dire tout automatique",

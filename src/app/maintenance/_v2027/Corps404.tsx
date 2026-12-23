@@ -10,6 +10,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import {
   ACCUEIL_404,
@@ -122,7 +123,11 @@ export function Corps404_2027() {
         <ul className="err-tuiles">
           {CHEMINS_404.map((c) => (
             <li key={c.href}>
-              <Link className="err-tuile" href={c.href} prefetch={false}>
+              <Link
+                className={`err-tuile ${c.depuis ? classeEvenementAppel(c.depuis) : ""}`.trim()}
+                href={c.href}
+                prefetch={false}
+              >
                 <span className="err-pic">{PICTOS[c.picto]}</span>
                 <b>{c.libelle}</b>
               </Link>

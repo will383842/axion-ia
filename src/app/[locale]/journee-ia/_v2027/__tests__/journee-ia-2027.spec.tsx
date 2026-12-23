@@ -161,11 +161,16 @@ describe("rendu du corps", () => {
     expect(bras / html.length).toBeLessThan(0.5);
   });
 
-  it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel avec depuis", async () => {
+  it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels).toHaveLength(3);
-    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=journee-ia-/);
+    for (const a of appels) expect(a).toBe("/fr/appel");
+    for (const depuis of ["journee-ia-heros", "journee-ia-recevez", "journee-ia-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {
@@ -178,7 +183,7 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
+    expect(externes).toEqual([]);
   });
 
   it("la FAQ visible est exactement le FAQPage (8 questions en haut, 6 remises en bas, même texte)", async () => {

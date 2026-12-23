@@ -41,11 +41,12 @@ const REASONS: ReadonlyArray<Reason> = [
   },
   {
     icon: Unlock,
-    titleFr: "Vous payez une fois",
-    titleEn: "You pay once",
+    titleFr: "Un prix connu d'avance",
+    titleEn: "A price known upfront",
     bodyFr:
-      "Vous payez une fois, c'est à vous. Aucune redevance ne tourne en arrière-plan, aucune maintenance imposée.",
-    bodyEn: "You pay once, it's yours. No fee runs in the background, no imposed maintenance.",
+      "Le prix est fixé sur devis, après un échange, avant de démarrer. Ce qui est installé est à vous, sans maintenance imposée.",
+    bodyEn:
+      "The price is set by written quote, after a conversation, before kick-off. What we install is yours, with no imposed maintenance.",
   },
   {
     icon: Workflow,
@@ -89,8 +90,8 @@ export function ImplementationWhyChooseUs({ isFr }: ImplementationWhyChooseUsPro
       titleTail="."
       description={
         isFr
-          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code qui vous appartient, et toute la chaîne IA maîtrisée de bout en bout."
-          : "What sets us apart from a classic agency and from a no-code stack alike: code you own, and the whole AI chain mastered end to end."
+          ? "Ce qui nous distingue d'une agence classique comme d'un assemblage no-code : du code qui vous appartient, un prix fixé sur devis après un échange, et toute la chaîne IA maîtrisée de bout en bout."
+          : "What sets us apart from a classic agency and from a no-code stack alike: code you own, a price set by written quote after a conversation, and the whole AI chain mastered end to end."
       }
     >
       <ul className="grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
