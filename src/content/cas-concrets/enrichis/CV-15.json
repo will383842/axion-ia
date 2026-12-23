@@ -1,0 +1,111 @@
+{
+  "id": "CV-15",
+  "requete_principale": "rédiger une proposition commerciale",
+  "titre_question": "Rédiger une proposition commerciale avec l'IA ?",
+  "meta_description": "Rédiger une proposition commerciale avec l'IA : vos notes de rendez-vous deviennent un texte à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rédiger une proposition commerciale à partir de vos notes de rendez-vous, avec les besoins du client et votre présentation. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez, fixez le prix et envoyez.",
+  "definition": "Rédiger une proposition commerciale consiste à écrire ce que vous avez compris du besoin d'un client, ce que vous proposez pour y répondre, à quelles dates et à quel prix.",
+  "intertitres": {
+    "gain": "Une proposition écrite tant que tout est frais",
+    "demonstration": "Des notes en vrac, une proposition structurée",
+    "situation": "Quand la proposition part une semaine après",
+    "moyen": "Des notes au texte à relire",
+    "conditions": "Ce que vos notes doivent contenir",
+    "validation": "Qui décide du prix ?",
+    "questions": "Vos questions sur la proposition commerciale"
+  },
+  "forme": "document",
+  "role_ia": "L'IA classe vos notes en rubriques, rédige le texte dans votre présentation et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Note : « M. Petit veut former son accueil, six personnes. »",
+      "Note : « Gêne : réponses au téléphone différentes d'une personne à l'autre. »",
+      "Note : « Deux demi-journées, plutôt en mars, dans leurs locaux. »",
+      "Note : « Budget pas évoqué. Il attend le texte vendredi. »"
+    ],
+    "traitement": [
+      "Chaque rubrique reprend uniquement ce qui figure dans vos notes.",
+      "Le prix reste vide tant que vous ne l'avez pas fixé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : proposition préparée à partir de notes",
+      "colonnes": ["Rubrique", "Texte préparé", "État"],
+      "lignes": [
+        ["Besoin", "Vos réponses au téléphone changent d'une personne à l'autre", "À relire"],
+        ["Public", "Une formation pour vos six personnes de l'accueil", "À relire"],
+        ["Déroulé", "Deux demi-journées dans vos locaux", "À relire"],
+        ["Calendrier", "Mars, jours à convenir", "À préciser"],
+        ["Prix HT", "Laissé vide", "À fixer"]
+      ]
+    },
+    "lecture": "La proposition reprend la gêne dite par M. Petit dès la première rubrique. Deux points vous attendent avant vendredi : les jours de mars et le prix hors taxes."
+  },
+  "prerequis": [
+    "Des notes écrites ou dictées juste après le rendez-vous.",
+    "Une ou deux de vos propositions qui vous ont plu.",
+    "La description à jour de vos prestations et de leurs limites.",
+    "Un moment réservé pour relire avant l'envoi."
+  ],
+  "limites": [
+    "Si les notes ne disent pas le besoin du client, le texte produit reste général et fade.",
+    "Un nom, une date ou un engagement mal dicté peut passer dans le document sans relecture.",
+    "Une réponse soumise à un cahier des charges détaillé demande un travail plus structuré que celui-ci."
+  ],
+  "questions_longues": [
+    {
+      "question": "La proposition rédigée par l'IA sonne-t-elle impersonnelle ?",
+      "reponse": "Une proposition rédigée par l'IA sonne impersonnelle quand les notes sont pauvres. Notez les mots du client, sa gêne précise et ce qu'il espère. Le texte les reprend, et vous ajustez le ton. Retirez toute phrase que vous n'auriez pas dite pendant le rendez-vous."
+    },
+    {
+      "question": "Que dicter juste après un rendez-vous commercial ?",
+      "reponse": "Dictez après le rendez-vous qui est le client, ce qui le gêne, ce qu'il attend, les dates évoquées et ce que vous avez promis. Ajoutez vos doutes à part, pour qu'ils ne figurent pas dans le texte. Quelques phrases claires suffisent pour un premier jet."
+    },
+    {
+      "question": "Peut-on reprendre la trame d'une ancienne proposition ?",
+      "reponse": "Une ancienne proposition peut servir de trame pour l'ordre des rubriques, la présentation et le ton. Son contenu propre à l'autre client doit être retiré. Relisez les noms, les montants et les dates : c'est là qu'un reste d'ancien document se remarque le plus."
+    },
+    {
+      "question": "Comment éviter qu'un engagement jamais pris apparaisse dans la proposition ?",
+      "reponse": "Un engagement jamais pris s'évite en demandant que le texte reprenne seulement les notes et vos prestations décrites. Relisez ensuite chaque promesse de délai, de contenu ou de service. En cas de doute sur une formule, demandez l'avis de votre conseil habituel avant envoi."
+    },
+    {
+      "question": "Les notes clients restent-elles confidentielles avec l'IA ?",
+      "reponse": "Avec l'IA, la confidentialité des notes clients dépend de l'outil retenu et de ses réglages, à vérifier avant de commencer. Évitez d'y mettre des informations sensibles sans rapport avec l'offre. Décidez qui peut lire les comptes rendus, les brouillons et les propositions déjà envoyées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le délai entre un rendez-vous et l'envoi d'une proposition.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois rubriques d'une proposition fictive ; le prix reste à fixer par vous.",
+    "legende": "Données fictives : le prix attend votre décision.",
+    "lignes": [
+      ["Besoin", "À relire"],
+      ["Calendrier", "À préciser"],
+      ["Prix", "À fixer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos notes de rendez-vous deviennent une proposition à relire",
+    "resume_court": "Vos notes dictées deviennent une proposition dans votre présentation, avec les mots du client, à relire.",
+    "ce_que_ca_change": "La proposition peut partir tant que l'échange est frais, avec les mots du client. Vous ne partez plus d'une page blanche, et vous gardez votre attention pour le fond et le prix.",
+    "situation_depart": "Le rendez-vous s'est très bien passé mardi. La proposition part le mardi suivant, rédigée à 22 h à partir de souvenirs flous et d'un ancien fichier, avec le nom d'un autre client oublié en page trois. Entre-temps, l'élan est retombé.",
+    "moyen": "Après l'entretien, vous écrivez ou dictez ce que vous avez entendu. Ces éléments sont rangés par rubrique, puis rédigés selon la trame de vos documents. Les informations absentes sont listées au lieu d'être devinées.",
+    "etapes": [
+      "Vous remettez à Axion-IA.com vos meilleures propositions",
+      "Le modèle et la prise de notes sont préparés avec vous",
+      "La personne du rendez-vous dicte ses notes",
+      "Elle relit, fixe le prix et envoie"
+    ],
+    "validation_humaine": "Vous relisez et envoyez ; le fond et le prix restent vos décisions.",
+    "formation_associee": "Votre équipe apprend à dicter ses notes et à relire une proposition."
+  },
+  "a_verifier_droit": null
+}

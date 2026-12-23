@@ -72,7 +72,7 @@ export function faqLocalisee(prenom: string, slug: string, lieu: LieuFaq): Quest
         slug,
         0,
         (s) =>
-          `${prenom} accompagne les dirigeants de TPE, de PME, d'ETI, d'associations et de fédérations ${aVille(ville)}${secteurGeo}. Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise. Elle débouche sur des solutions concrètes : ${s}. La Journée IA se prolonge par la formation de votre équipe.`,
+          `${prenom} accompagne les dirigeants de TPE, de PME, d'associations et de fédérations ${aVille(ville)}${secteurGeo}. Tout commence par la Journée IA d'Axion-IA.com, qui analyse votre entreprise. Elle débouche sur des solutions concrètes : ${s}. La Journée IA se prolonge par la formation de votre équipe.`,
       ),
       origine: "locale",
     });

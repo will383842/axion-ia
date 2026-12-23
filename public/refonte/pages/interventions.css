@@ -35,8 +35,40 @@
   font-size: clamp(2.25rem, 0.6rem + 7.5vw, 4.5rem);
   max-width: 14ch;
 }
+/* Deux colonnes : le titre partage la largeur avec l'image. Corps réduit et mesure élargie, pour qu'un début long
+   (« Vision IA stratégique : ») tienne sur une ligne sans rejeter les deux-points au début de la suivante. */
+@media (min-width: 900px) {
+  .p27 .iv-hero-in .p27-h--1 {
+    font-size: clamp(2.75rem, 0.5rem + 4vw, 4rem);
+    max-width: 17ch;
+  }
+}
 .p27 .iv-hero--demande .p27-h--1 {
   max-width: 12ch;
+}
+/* Demande : la colonne de texte est étroite (5/12). Corps réduit, et l'accent « en quelques mots » d'un seul tenant
+   sur sa ligne, comme la maquette (à 1 024 px le titre tombait sur quatre lignes). */
+@media (min-width: 1000px) {
+  .p27 .iv-hero--demande .p27-h--1 {
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+    max-width: none;
+  }
+}
+.p27 .iv-hero--demande .p27-acc {
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  /* L'accent ne se coupe pas entre deux lignes (« plus / productif »). */
+  .p27 .iv-hero-in .p27-acc {
+    white-space: nowrap;
+  }
+}
+/* Colonne de texte serrée : les deux boutons restent sur une ligne. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .p27 .iv-act .p27-btn,
+  .p27 .iv-act .iv-btn-s {
+    padding-inline: 1.25rem;
+  }
 }
 .p27 .iv-hero .p27-fil a {
   display: inline-flex;
@@ -118,7 +150,7 @@
 .p27 .iv-act {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-3);
+  gap: var(--s-2);
   align-items: center;
   margin-top: var(--s-4);
 }
@@ -126,8 +158,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--s-5);
+  min-height: 56px;
+  padding: 0 1.75rem;
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
@@ -152,6 +184,8 @@
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
+  border-radius: var(--radius-card);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--color-mocha) 45%, transparent);
 }
 
 /* Pictogramme rond, commun aux listes */
@@ -174,7 +208,7 @@
 .p27 .iv-pics {
   display: grid;
   gap: var(--s-3);
-  margin: var(--s-5) 0 0;
+  margin: 2.5rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -215,11 +249,20 @@
   color: var(--color-fg-soft);
 }
 
+/* Quatre colonnes : cases étroites, le pictogramme passe au-dessus du texte (maquette), titres sur une ligne. */
+@media (min-width: 1024px) {
+  .p27 .iv-pics li {
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+}
+
 /* Tuiles : formats proposés, ou autres façons de nous joindre */
 .p27 .iv-tuiles {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
-  margin: var(--s-5) 0 0;
+  margin: 2.5rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -272,9 +315,19 @@
   display: grid;
   gap: var(--s-3);
   max-width: 860px;
-  margin: var(--s-5) 0 0;
+  margin: 2.5rem 0 0;
   padding: 0;
   list-style: none;
+}
+/* Déroulé court (sans pause) : deux colonnes à l'ordinateur, comme la maquette ; le programme horaire reste en fil. */
+@media (min-width: 900px) {
+  .p27 .iv-tl:not(:has(.iv-pause)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+  .p27 .iv-tl:not(:has(.iv-pause)) li {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
 }
 .p27 .iv-tl li {
   display: grid;
@@ -316,9 +369,9 @@
 .p27 .iv-vs {
   display: grid;
   gap: var(--s-3);
-  margin-top: var(--s-5);
+  margin-top: 2.5rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .p27 .iv-vs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-4);
@@ -353,7 +406,8 @@
   line-height: 1.4;
 }
 .p27 .iv-case a {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   min-height: 24px;
   color: var(--color-terracotta-deep);
   text-decoration: underline;
@@ -376,7 +430,7 @@
   color: var(--color-fg-soft);
 }
 .p27 .iv-retour {
-  margin: var(--s-5) 0 0;
+  margin: 2.5rem 0 0;
 }
 
 /* Repli téléphone des questions au-delà de la troisième (<details class="tel-pli">, sans JavaScript) */
@@ -390,7 +444,7 @@
   justify-content: center;
   gap: var(--s-2);
   min-height: 48px;
-  padding-inline: var(--s-5);
+  padding-inline: 2.5rem;
   border: 2px solid currentColor;
   border-radius: var(--radius-pill);
   font-weight: 800;
@@ -424,7 +478,7 @@
 @media (min-width: 1000px) {
   .p27 .iv-demande {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--s-7);
+    gap: 4rem;
   }
 }
 .p27 .iv-formulaire {
@@ -481,11 +535,58 @@
     grid-template-columns: 4.5rem minmax(0, 1fr);
   }
 }
+/* 320 px : la tuile (pictogramme, texte, flèche) dépassait de l'écran de 8 à 21 px. */
+@media (max-width: 400px) {
+  .p27 .iv-tuile {
+    gap: var(--s-2);
+    padding: var(--s-2);
+  }
+  .p27 .iv-tt {
+    overflow-wrap: break-word;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .p27 .iv-tuile {
     transition: none;
   }
   .p27 .iv-tuile:hover {
     transform: none;
+  }
+}
+
+/* Formulaire réel (composant client inchangé, balisé en Tailwind) : même règle que les autres formulaires 2027.
+   Texte d'aide, libellés et messages d'erreur à 16 px ; erreur dans le rouge brique lisible (contraste AA sur papier,
+   le rouge vif d'origine était à 12 px et sous 4,5:1) ; bascules « Ajouter des détails » à 44 px. */
+.p27 .iv-formulaire :is(.text-xs, .text-sm, [class*="text-[11px]"], [class*="text-[12px]"], [class*="text-[12.5px]"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[0."]) {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.p27 .iv-formulaire [role="alert"].text-accent-red {
+  color: var(--color-error);
+  font-weight: 700;
+}
+.p27 .iv-formulaire button[aria-controls] {
+  min-height: 44px;
+}
+/* Rangée de champs : un message d'erreur sous un champ n'étire plus les rangées du champ voisin (liste décalée). */
+.p27 .iv-formulaire .grid.gap-1\.5 {
+  align-content: start;
+}
+
+/* Finition : phrases d'appui sans mot seul en dernière ligne. */
+.p27 .iv-appui,
+.p27 .iv-bref p,
+.p27 .iv-pics div > span,
+.p27 .iv-tt > span,
+.p27 .iv-tl .iv-s {
+  text-wrap: pretty;
+}
+/* Demande, quatre tuiles sur une rangée : cases étroites, pictogramme au-dessus du texte (hauteurs régulières). */
+@media (min-width: 1100px) {
+  .p27 .iv-tuiles--4 .iv-tuile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding: var(--s-3);
   }
 }

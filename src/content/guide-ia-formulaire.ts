@@ -135,10 +135,11 @@ export const FORM_REF_REINSCRIPTION = "newsletter-reinscription-email";
 // v2 (25/09) : « Vous vous étiez désabonné(e) » → « Vous aviez quitté » (décision de Will :
 // pas d'écriture inclusive, une forme neutre). Aucune v1 n'a été enregistrée en production.
 // v3 (26/09) : la cadence annoncée devient « 1 à 2 e-mails par mois » (décision de Will).
-export const VERSION_REINSCRIPTION = "lettre-reinscription-email-v3-2026-09-26";
+// v4 (22/12) : le nom de marque est écrit « Axion-IA.com » en entier (charte § 0).
+export const VERSION_REINSCRIPTION = "lettre-reinscription-email-v4-2026-12-22";
 export const TEXTE_REINSCRIPTION: Record<LocaleFormulaire, string> = {
-  fr: "Vous aviez quitté la lettre d'Axion-IA. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
-  en: "You had left Axion-IA's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
+  fr: "Vous aviez quitté la lettre d'Axion-IA.com. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
+  en: "You had left Axion-IA.com's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
 };
 
 /** Libellé du lien vers la politique, et son chemin localisé. */

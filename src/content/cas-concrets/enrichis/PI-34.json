@@ -1,0 +1,108 @@
+{
+  "id": "PI-34",
+  "requete_principale": "entretien des machines d'atelier",
+  "titre_question": "Planifier l'entretien des machines d'atelier avec l'IA ?",
+  "meta_description": "Planifier l'entretien des machines d'atelier avec l'IA : échéances, retards et pannes répétées réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer l'entretien des machines d'atelier en calculant les prochaines dates et en repérant les retards et les pannes répétées. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; vous fixez ensuite chaque intervention avec l'atelier.",
+  "definition": "L'entretien des machines d'atelier regroupe les vérifications, nettoyages et remplacements de pièces prévus à intervalles choisis pour limiter les pannes et garder chaque équipement en état.",
+  "intertitres": {
+    "gain": "Voir la révision avant la panne",
+    "demonstration": "Trois machines, une révision déjà dépassée",
+    "situation": "La date restée dans le cahier",
+    "moyen": "De l'intervalle choisi à la prochaine date",
+    "conditions": "Là où le calendrier reste aveugle",
+    "validation": "Qui choisit le créneau d'arrêt ?",
+    "questions": "Vos questions sur le suivi des machines"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA calcule la prochaine date de chaque machine, classe les retards, compte les pannes notées et propose un ordre de passage.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 5 avril 2027.",
+      "Compresseur : tous les 3 mois, dernier entretien le 18 décembre 2026, 3 pannes depuis janvier.",
+      "Presse : tous les 6 mois, dernier le 12 octobre 2026, 1 panne.",
+      "Scie : tous les 12 mois, dernier le 15 juin 2026, aucune panne."
+    ],
+    "traitement": [
+      "Date prévue = dernier entretien + intervalle.",
+      "Dépassée : en retard ; sous 14 jours : à planifier ; sinon : plus tard."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : calendrier d'entretien de trois machines au 5 avril",
+      "colonnes": ["Machine", "Date prévue", "Pannes depuis janvier", "État"],
+      "lignes": [
+        ["Compresseur", "18 mars 2027", "3", "En retard"],
+        ["Presse", "12 avril 2027", "1", "À planifier"],
+        ["Scie", "15 juin 2027", "0", "Plus tard"]
+      ]
+    },
+    "lecture": "Le compresseur a 18 jours de retard et cumule trois pannes : il passe en premier. Vous choisissez avec l'atelier un créneau pour lui, puis un pour la presse."
+  },
+  "prerequis": [
+    "La liste des machines avec l'intervalle d'entretien choisi.",
+    "La date du dernier entretien connu, même relevée à la main.",
+    "Une façon simple de noter chaque panne et intervention."
+  ],
+  "limites": [
+    "Une panne réparée sur le moment et jamais notée fausse le compte des machines qui récidivent.",
+    "Le calendrier rappelle des dates, mais ne détecte pas l'usure d'une pièce entre deux passages."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment choisir l'intervalle d'entretien d'une machine ?",
+      "reponse": "L'intervalle d'entretien d'une machine se choisit d'après la notice du fabricant, son usage réel et les pannes déjà notées. Une machine très sollicitée peut demander des passages rapprochés. Revoyez ce rythme avec la personne qui l'entretient, plutôt que de recopier le même pour tout l'atelier."
+    },
+    {
+      "question": "Que faire sans historique des anciennes pannes ?",
+      "reponse": "Sans historique des anciennes pannes, le calendrier peut démarrer avec la seule date du dernier entretien connu. Demandez aux opérateurs les incidents dont ils se souviennent, en les marquant comme approximatifs. Les pannes notées à partir de maintenant donneront peu à peu une base plus solide."
+    },
+    {
+      "question": "Les opérateurs peuvent-ils signaler une panne depuis l'atelier ?",
+      "reponse": "Les opérateurs peuvent signaler une panne depuis l'atelier avec un formulaire court sur téléphone, ou une note dictée. La machine, la date et le symptôme suffisent au départ. Le signalement rejoint l'historique ; une personne désignée complète ensuite la réparation effectuée et les pièces changées."
+    },
+    {
+      "question": "Que faire si la production ne permet pas l'arrêt prévu ?",
+      "reponse": "Un arrêt impossible à la date prévue se reporte en choisissant tout de suite un nouveau créneau. Passé la date prévue, la machine s'affiche en retard tant que l'entretien n'est pas fait. Vous voyez ainsi le report au lieu de l'oublier, et vous choisissez la date selon les commandes en cours."
+    },
+    {
+      "question": "Ce calendrier prédit-il les pannes ?",
+      "reponse": "Ce calendrier ne prédit pas les pannes : il rappelle les entretiens et montre quelles machines reviennent souvent en réparation. Cette répétition invite à chercher une cause, avec la personne qui répare. Aucun capteur n'est supposé ici, seulement les dates et incidents que vous notez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Calendrier fictif de trois machines d'atelier ; le compresseur, en retard, est mis en couleur.",
+    "legende": "Données fictives : le compresseur passe en premier.",
+    "lignes": [
+      ["Compresseur", "En retard"],
+      ["Presse", "À planifier"],
+      ["Scie", "Plus tard"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un entretien prévu pour chaque machine de l'atelier",
+    "resume_court": "Chaque machine a son calendrier, ses rappels et son historique, et les pannes qui reviennent sont mises en évidence.",
+    "ce_que_ca_change": "Les entretiens à venir ou en retard se voient dans une seule liste, avec les machines qui reviennent en réparation. Vous choisissez quand arrêter, au lieu de subir le calendrier de la panne.",
+    "ligne_des_comptes": "Charges externes (entretien et réparations)",
+    "situation_depart": "Lundi matin, en pleine commande urgente, la fraiseuse de l'atelier s'arrête. Sa révision était prévue six mois plus tôt. La date figurait bien dans un vieux cahier rangé près de l'établi, que personne n'avait rouvert depuis le printemps dernier.",
+    "moyen": "Chaque équipement reçoit un intervalle d'entretien et un historique. Les prochaines dates sont calculées, les retards remontent en tête de liste et les pannes répétées sont comptées. L'atelier complète les interventions réalisées pour préparer la date suivante.",
+    "etapes": [
+      "Vous listez les machines et leurs intervalles d'entretien",
+      "Le calendrier et les rappels sont réglés ensemble",
+      "L'atelier note pannes et interventions",
+      "Vous fixez avec lui les créneaux d'arrêt"
+    ],
+    "validation_humaine": "Vous ajustez le plan d'entretien et choisissez les créneaux avec l'atelier.",
+    "formation_associee": "La formation apprend à suivre le plan et à noter une panne."
+  },
+  "a_verifier_droit": null
+}

@@ -104,6 +104,7 @@ describe("le formulaire court ne promet plus d'appel", () => {
   });
 
   it("nouvelle version du consentement : la preuve pointe vers le nouveau texte", () => {
-    expect(LEAD_APPORTEUR_CONSENT_VERSION).toBe("lead-apporteur-facebook-v3-2026-10-07");
+    expect(LEAD_APPORTEUR_CONSENT_VERSION).toBe("lead-apporteur-facebook-v4-2026-12-23");
+    expect(FORMULAIRE.consent).toContain("qu'Axion-IA.com m'écrive");
   });
 });

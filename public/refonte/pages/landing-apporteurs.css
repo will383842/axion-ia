@@ -579,3 +579,34 @@
 .p27 #espace:not(:has(.lap-duo)) .lap-lead2 {
   margin-bottom: 0;
 }
+
+/* Libellé du bouton principal : la marque « Axion-IA.com » ne se coupe pas après son trait d'union ; sur deux lignes
+   (téléphone), le libellé est centré et équilibré. */
+.p27 .lap-lib {
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+.p27 .lap-nb {
+  white-space: nowrap;
+}
+/* Phrases d'appui : pas de mot seul sur la dernière ligne. */
+.p27 .lap-lead,
+.p27 .lap-lead2,
+.p27 .lap-prudence,
+.p27 .lap-detail,
+.p27 .lap-ct,
+.p27 .lap-src,
+.p27 .lap-etapes p {
+  text-wrap: pretty;
+}
+.p27 .lap-lead2 {
+  text-wrap: balance;
+}
+/* Deux colonnes (dès 768 px) : le montant se cale sur sa colonne. À 768 px, à 26vw, « HT » passait sous l'illustration. */
+@media (min-width: 768px) {
+  .p27 .lap-gros {
+    font-size: clamp(5rem, 10.5vw, 9.5rem);
+  }
+}

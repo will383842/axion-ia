@@ -1,0 +1,111 @@
+{
+  "id": "SA-29",
+  "requete_principale": "matériel prêté chez les patients",
+  "titre_question": "Suivre le matériel prêté chez les patients avec l'IA ?",
+  "meta_description": "Suivre le matériel prêté chez les patients avec l'IA : livraisons, vérifications prévues et reprises à planifier. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut suivre le matériel prêté chez les patients : lieu de chaque appareil, date de vérification prévue et reprise à organiser. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe confirme chaque besoin et fixe les reprises.",
+  "definition": "Le matériel prêté chez les patients regroupe les appareils livrés à domicile, comme un lit médicalisé ou une pompe, qui doivent ensuite revenir au dépôt.",
+  "intertitres": {
+    "gain": "Savoir où dort chaque appareil",
+    "demonstration": "Quatre appareils, une reprise à organiser",
+    "situation": "Un lit resté au salon",
+    "moyen": "Du scan à la liste des reprises",
+    "conditions": "Quand la liste ne suit plus",
+    "validation": "Qui confirme la fin du besoin ?",
+    "questions": "Vos questions sur le matériel à domicile"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les livraisons, les retours et les dates connues, puis signale les appareils à reprendre, à vérifier ou à confirmer.",
+  "demonstration": {
+    "entree": [
+      "Au 9 mars. Lit L-12, dossier A : besoin terminé, signalé le 6.",
+      "Pompe P-04, dossier B : vérification prévue le 12 mars.",
+      "Concentrateur C-07, dossier C : vérification prévue le 20 juin.",
+      "Fauteuil F-03, dossier D : fin notée le 9 mars, sans nouvelle."
+    ],
+    "traitement": [
+      "Besoin terminé : reprise à planifier.",
+      "Vérification dans les 7 jours : à vérifier ; plus tard : en place.",
+      "Date de fin atteinte sans nouvelle : à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre appareils à domicile au 9 mars",
+      "colonnes": ["Appareil", "Dossier", "Date repère", "État"],
+      "lignes": [
+        ["Lit L-12", "A", "Fin signalée le 6 mars", "À reprendre"],
+        ["Pompe P-04", "B", "Vérification le 12 mars", "À vérifier"],
+        ["Concentrateur C-07", "C", "Vérification le 20 juin", "En place"],
+        ["Fauteuil F-03", "D", "Fin notée le 9 mars", "À confirmer"]
+      ]
+    },
+    "lecture": "Le lit attend sa reprise depuis trois jours et la pompe doit être vérifiée dans trois jours. Pour le fauteuil, un appel tranchera avant d'envoyer le livreur."
+  },
+  "prerequis": [
+    "Une liste du parc avec un repère unique par appareil.",
+    "Un moyen simple de noter chaque livraison et chaque retour.",
+    "Les dates de vérification prévues, réunies dans un seul fichier."
+  ],
+  "limites": [
+    "Un retour non scanné laisse l'appareil affiché chez le patient alors qu'il est déjà au dépôt.",
+    "Une fin de besoin que personne ne signale reste invisible jusqu'à la date de fin notée.",
+    "Le suivi ne dit rien de l'état technique d'un appareil, qui reste à examiner sur place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il étiqueter tout le parc avant de démarrer ?",
+      "reponse": "Le parc n'a pas besoin d'être étiqueté en entier pour démarrer le suivi. Commencez par les appareils les plus coûteux ou les plus demandés, avec un repère lisible sur chacun. Le reste peut être étiqueté au fil des retours au dépôt, quand l'appareil est de toute façon entre vos mains."
+    },
+    {
+      "question": "Comment apprend-on qu'un patient n'utilise plus un appareil ?",
+      "reponse": "La fin d'usage d'un appareil s'apprend par un signalement de l'équipe, de la famille ou par la date de fin notée. L'IA place alors la ligne à part. Une personne de votre équipe confirme le besoin avant tout passage, pour ne pas reprendre un appareil encore utile."
+    },
+    {
+      "question": "Les livreurs peuvent-ils scanner depuis leur téléphone ?",
+      "reponse": "Les livreurs peuvent scanner depuis un téléphone si chaque appareil porte un code et si l'outil retenu le permet. Le geste doit rester court : lire le code, choisir livraison ou retour. Prévoyez une saisie à la main pour les endroits sans réseau ou les étiquettes abîmées."
+    },
+    {
+      "question": "Que faire d'un appareil introuvable dans la liste ?",
+      "reponse": "Un appareil introuvable se recherche à partir de sa dernière ligne connue : date, dossier et personne qui l'a livré. Appelez avant de le déclarer perdu. Une fois retrouvé, corrigez la ligne et notez ce qui a manqué, souvent un retour déposé sans lecture du code."
+    },
+    {
+      "question": "Le suivi aide-t-il avant d'acheter un nouveau lit ?",
+      "reponse": "Le suivi aide à décider d'un achat en montrant les lits en place, à reprendre et disponibles au dépôt. Avant de commander, vérifiez les reprises qui peuvent avancer. La décision reste la vôtre : une liste ne prévoit pas les demandes qui arriveront la semaine suivante."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de matériel à domicile : trois lignes du tableau, le lit à reprendre mis en couleur.",
+    "legende": "Données fictives : un lit attend d'être repris au domicile.",
+    "lignes": [
+      ["Lit", "À reprendre"],
+      ["Pompe", "À vérifier"],
+      ["Fauteuil", "À confirmer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque appareil prêté suivi de la livraison au retour",
+    "resume_court": "Livraisons, retours et vérifications prévues sont réunis dans une liste qui fait ressortir les appareils à reprendre.",
+    "ce_que_ca_change": "Vous voyez quels appareils peuvent revenir et lesquels sont à vérifier, avant de chercher au dépôt ou de commander.",
+    "ligne_des_comptes": "Immobilisations, stocks, chiffre d'affaires",
+    "situation_depart": "Un patient n'a plus besoin de son lit médicalisé depuis des jours, mais personne ne l'a noté au dépôt. Une autre famille attend le même modèle. L'équipe téléphone, feuillette les bons de livraison et ne sait plus qui a quoi.",
+    "moyen": "À la livraison et au retour, le code de l'appareil est lu. L'IA relie ces passages à vos dates de fin et de vérification, puis prépare la liste des reprises et des points à confirmer.",
+    "etapes": [
+      "Vous listez le parc et les dates prévues",
+      "La lecture des codes est réglée avec vous",
+      "Les livreurs notent chaque remise et retour",
+      "Le responsable fixe les reprises avec l'équipe"
+    ],
+    "validation_humaine": "Votre équipe confirme la fin du besoin avant tout passage ; le responsable logistique fixe la date de reprise.",
+    "formation_associee": "Votre équipe apprend à noter le matériel à la livraison et au retour."
+  },
+  "a_verifier_droit": null
+}
