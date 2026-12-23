@@ -70,6 +70,8 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+import { alerteApparencesActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
@@ -129,7 +131,11 @@ export interface DepsAlertes {
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">>;
+    Partial<
+      Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">
+    > &
+    /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
+    Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
   readonly envoyer: (m: {
     to: string;
@@ -548,7 +554,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
   }
 
+  // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
+  const apparences = alerteApparencesActive(env)
+    ? await lireApparencesBrutes(d.prisma, maintenant)
+    : null;
+
   return [
+    ...alertesApparences(apparences, maintenant),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),

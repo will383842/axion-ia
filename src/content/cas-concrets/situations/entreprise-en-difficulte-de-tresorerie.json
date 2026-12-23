@@ -88,7 +88,7 @@
     },
     {
       "intertitre": "Payer au bon moment, sans erreur évitable",
-      "texte": "Quand l'argent est compté, l'ordre et la date des paiements prennent de l'importance. Rassemblez les factures approuvées avec leur échéance, vérifiez les avoirs que vos fournisseurs vous doivent et contrôlez tout changement de coordonnées bancaires par un appel.\n\nSi un paiement vous paraît impossible à tenir, parlez-en rapidement à votre expert-comptable.",
+      "texte": "Quand l'argent est compté, l'ordre et la date des paiements prennent de l'importance. Rassemblez les factures approuvées avec leur échéance, vérifiez les avoirs que vos fournisseurs vous doivent et contrôlez tout changement de coordonnées bancaires par un appel.\n\nSi un paiement vous paraît impossible à tenir, appelez le jour même votre expert-comptable ou votre avocat : plus la question est posée tôt, plus il reste de choix.",
       "cas": [
         {
           "id": "AA-24",

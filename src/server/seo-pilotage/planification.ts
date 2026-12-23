@@ -59,6 +59,8 @@ export const PASSAGES_LIENS_PAR_JOUR = 6;
 export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
 /** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
 export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
+/** Avec l'archive jour × type (P-mesure-2) : tous les jours à 07 h 27. Allumée par `GSC_APPARENCES_ARCHIVE_ENABLED`. */
+export const PATTERN_SEO_APPARENCES_QUOTIDIEN = "27 7 * * *";
 /** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
 export const PATTERN_SEO_HOTE = "27 7 * * *";
 /** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
