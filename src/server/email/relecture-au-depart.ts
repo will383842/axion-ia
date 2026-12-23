@@ -22,6 +22,8 @@
  * Le code F17 l'est sur son échéance.
  */
 
+import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
+import { messageDelaiClientRelanceRefusee } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import {
   aUnRetrait,
@@ -60,10 +62,18 @@ import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/repons
 import {
   rendreLienPrecedent,
   ligneDuLien,
+  empreinteJeton,
+  jetonDuLienSignature,
 } from "@/server/qualiopi/documents/signature/lien-precedent";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { prisma } from "@/lib/prisma";
 import { VARIANTES_VALIDEES_A_PART } from "@/server/email/textes-formateurs-a-valider";
+import * as Sentry from "@sentry/nextjs";
+import { sendTelegram } from "@/lib/telegram";
+import {
+  MOTIF_RELANCE_DEVIS_INTROUVABLE,
+  motifRelanceDevisSansObjet,
+} from "@/server/qualiopi/devis/relance-devis-sans-objet";
 import { blocageCumule } from "@/server/qualiopi/documents/signature/echecs-cumules";
 import { estTexteValide } from "@/server/email/textes-valides";
 import { lireTextesValides } from "@/server/email/textes-valides-lecture";
@@ -706,6 +716,78 @@ const relireCodeDevis: LecteurAuDepart = async (job) => {
   }
 };
 
+const FORME_NUMERO_DEVIS = /^[A-Za-z0-9._-]{1,40}$/;
+
+/** Alerte interne : une relance munie de son lien disparaît parce que son devis est introuvable. */
+function alerterRelanceSansDevis(payload: unknown): void {
+  const corps =
+    payload !== null && typeof payload === "object" && !Array.isArray(payload)
+      ? (payload as Record<string, unknown>)
+      : {};
+  const n = corps.numero;
+  const numero = typeof n === "string" && FORME_NUMERO_DEVIS.test(n) ? `Devis ${n}` : "Un devis";
+  // La phrase sur le lien n'est vraie que si la relance en portait un : jamais d'URL ni de jeton ici.
+  const portaitUnLien =
+    (corps.lienSignatureALEnvoi !== undefined && corps.lienSignatureALEnvoi !== null) ||
+    (typeof corps.signatureUrl === "string" && corps.signatureUrl.length > 0);
+  const texte = portaitUnLien
+    ? `${numero} : e-mail de relance NON envoyé, devis introuvable ou non lié au départ. L'ancien lien du client a été révoqué et le lien neuf n'a été remis à personne : renvoyez le devis depuis sa fiche.`
+    : `${numero} : relance non envoyée : devis introuvable.`;
+  try {
+    Sentry.captureMessage(texte, {
+      level: "error",
+      tags: { action: "relanceDevisSansDevisAuDepart" },
+    });
+  } catch {
+    // Une alerte qui échoue ne change pas l'issue.
+  }
+  sendTelegram({ tag: "AUTO", body: `🔴 ${texte}` }).catch(() => {});
+}
+
+/**
+ * Le lien de signature porté par la relance est-il encore vivant ? Lecture seule, par l'empreinte du
+ * jeton. ⛔ Ni le lien ni le jeton ne sortent d'ici : motif fixe, aucun journal. Sans lien de
+ * signature lisible (devis classique, adresse inattendue) : rien à dire, la garde au rendu juge.
+ */
+async function motifLienDeRelanceMort(payload: unknown, maintenant: Date): Promise<string | null> {
+  const jeton = jetonDuLienSignature(champ(payload, "signatureUrl"));
+  if (jeton === null) return null;
+  const ligne = await prisma.documentSignatureToken.findUnique({
+    where: { tokenHash: empreinteJeton(jeton) },
+    select: { revokedAt: true, expiresAt: true, usedAt: true },
+  });
+  if (ligne === null) return "le lien de signature de cette relance est inconnu";
+  if (ligne.revokedAt !== null) return "le lien de signature de cette relance a été révoqué";
+  if (ligne.usedAt !== null) return "le lien de signature de cette relance a déjà servi";
+  if (ligne.expiresAt.getTime() <= maintenant.getTime()) {
+    return "le lien de signature de cette relance a expiré";
+  }
+  return null;
+}
+
+/**
+ * Relance de devis (B3) : la relance est-elle encore utile AU DÉPART ? Même module que
+ * l'approbation (`motifRelanceDevisSansObjet`) : signé, refusé, accepté, périmé, remplacé, remis
+ * en main propre → retenue SILENCIEUSE (légitime).
+ * Une ERREUR de lecture n'est PAS une retenue : elle remonte (`echecAuDepart` : nouveaux essais,
+ * puis journal clos en échec), car le jeton neuf a déjà révoqué l'ancien lien. Un devis
+ * introuvable / non lié retient ET lève une alerte (jamais de jeton, d'adresse ni de nom).
+ */
+const relireRelanceDevisClient: LecteurAuDepart = async (job) => {
+  if (job.entityType !== "Devis" || !job.entityId) {
+    alerterRelanceSansDevis(job.payload);
+    return "devis non lié à la relance — retenu par prudence";
+  }
+  const maintenant = new Date();
+  const motif = await motifRelanceDevisSansObjet(prisma, job.entityId, maintenant);
+  if (motif === MOTIF_RELANCE_DEVIS_INTROUVABLE) alerterRelanceSansDevis(job.payload);
+  if (motif !== null) return motif;
+  // Délai demandé par le client entre l'approbation et l'envoi.
+  const fin = (await delaisClientActifs(prisma, maintenant, [job.entityId])).get(job.entityId);
+  if (fin !== undefined) return messageDelaiClientRelanceRefusee(fin);
+  return motifLienDeRelanceMort(job.payload, maintenant);
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Règle « appel réel » (lot S3) — gabarits de `emetteurs-appel.ts`, relus au départ.
 //
@@ -979,6 +1061,7 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F17, relireCodeSignature],
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
+  ["relance-devis-client", relireRelanceDevisClient],
   // Règle « appel réel » (lot S3) : relus juste avant l'envoi. Les noms viennent de `demande-appel-noms.ts`.
   [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(regleRappelOffre)],
