@@ -73,6 +73,18 @@ export function typesJsonLd(html: string): string[] {
 
 export const nombre = (types: string[], t: string): number => types.filter((x) => x === t).length;
 
+/**
+ * Feuilles de PAGE écrites dans un HTML rendu, dans l'ordre : la valeur de chaque `data-feuille` (`<style>` en ligne,
+ * ou `<link>` de repli). Une feuille de page n'est plus dédoublonnée par React : écrite deux fois, elle apparaît deux fois.
+ */
+export const feuillesDe = (html: string): string[] =>
+  [...html.matchAll(/<(?:style|link)\b[^>]*\bdata-feuille="([^"]+)"/g)].map((m) => m[1] ?? "");
+
+/** Valeurs présentes plus d'une fois (chacune citée une fois). */
+export const doublons = (valeurs: string[]): string[] => [
+  ...new Set(valeurs.filter((v, i) => valeurs.indexOf(v) !== i)),
+];
+
 export function texteVisible(html: string): string {
   return decoder(
     html
