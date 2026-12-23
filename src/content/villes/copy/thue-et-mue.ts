@@ -61,7 +61,7 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Thue et Mue  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE et PME) et la complexité de vos processus métier.",
     },
     {
       q: "Intervenez-vous sur site à Thue et Mue ?",

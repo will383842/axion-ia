@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
   pitchFr:
-    "Montigny-le-Bretonneux, ville centrale de Saint-Quentin-en-Yvelines (78), concentre sièges d'entreprises tech, université UVSQ, PME tertiaires et tissu d'innovation. Axion-IA.com y intervient pour les scale-ups, grands comptes tertiaires et structures de recherche-formation du bassin SQY.",
+    "Montigny-le-Bretonneux, ville centrale de Saint-Quentin-en-Yvelines (78), concentre sièges d'entreprises tech, université UVSQ, PME tertiaires et tissu d'innovation. Axion-IA.com y intervient pour les scale-ups, PME tertiaires et structures de recherche-formation du bassin SQY.",
   pitchEn:
-    "Montigny-le-Bretonneux, ville centrale de Saint-Quentin-en-Yvelines (78), concentre sièges d'entreprises tech, université UVSQ, PME tertiaires et tissu d'innovation. Axion-IA.com y intervient pour les scale-ups, grands comptes tertiaires et structures de recherche-formation du bassin SQY.",
+    "Montigny-le-Bretonneux, ville centrale de Saint-Quentin-en-Yvelines (78), concentre sièges d'entreprises tech, université UVSQ, PME tertiaires et tissu d'innovation. Axion-IA.com y intervient pour les scale-ups, PME tertiaires et structures de recherche-formation du bassin SQY.",
   directAnswerFr:
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montigny-le-Bretonneux (78) au cœur de Saint-Quentin-en-Yvelines. Nous accompagnons les scale-ups tech, sièges d'entreprises tertiaires, structures universitaires UVSQ et PME de l'agglomération sur leurs cas IA — diagnostic chiffré, plan d'action concret, automatisations métier.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Montigny : diagnostic adapté aux scale-ups tech et sièges d'entreprises tertiaires SQY. ROI chiffré sur back-office, CRM, support client. 4 niveaux du Sur place à Stratégique ETI.",
-      en: "Audit IA à Montigny : diagnostic adapté aux scale-ups tech et sièges d'entreprises tertiaires SQY. ROI chiffré sur back-office, CRM, support client. 4 niveaux du Sur place à Stratégique ETI.",
+      fr: "Audit IA à Montigny : diagnostic adapté aux scale-ups tech et sièges d'entreprises tertiaires SQY. ROI chiffré sur back-office, CRM, support client. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Audit IA à Montigny : diagnostic adapté aux scale-ups tech et sièges d'entreprises tertiaires SQY. ROI chiffré sur back-office, CRM, support client. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
     },
     interventions: {
       fr: "Interventions IA sur site à Montigny : sessions sur 1 à plusieurs journées dans vos bureaux SQY. Vos équipes tech, commerciales et back-office repartent autonomes sur des outils IA configurés métier.",
@@ -54,7 +54,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           "Projets web & SaaS du bassin SQY : sièges automobiles et mobilité (Nissan West Europe rue Jean-Pierre Timbaud, voisinage du Technocentre Renault et de la Software République à Guyancourt), services type Bouygues Energies & Services et Hertz France, PME tertiaires du Pas du Lac.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour les portails clients et applications métier des sièges montignaciens.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois — adapté aussi bien aux scale-ups cyber/mobilité qu'aux laboratoires et services de l'UVSQ.",
-          "Place forte cybersécurité de SQY : hébergement UE strict, chaîne IA souveraine RGPD, exigences de sécurité applicative tenues dès la conception — un vrai atout face aux directions sécurité des grands comptes du territoire.",
+          "Place forte cybersécurité de SQY : hébergement UE strict, chaîne IA souveraine RGPD, exigences de sécurité applicative tenues dès la conception — un vrai atout face aux directions sécurité des entreprises du territoire.",
         ],
         methodology: [
           {
@@ -115,7 +115,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
             a: "Oui. Nous concevons et augmentons sites web, applications et plateformes SaaS avec IA intégrée à Montigny-le-Bretonneux et dans tout Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Trappes, Élancourt, Vélizy). Kick-off en présentiel à Montigny, par exemple dans vos locaux du Pas du Lac, puis itérations à distance.",
           },
           {
-            q: "Travaillez-vous avec les sièges et grands comptes implantés à Montigny et dans le bassin SQY ?",
+            q: "Travaillez-vous avec les sièges et entreprises implantés à Montigny et dans le bassin SQY ?",
             a: "Oui. Le territoire concentre des sièges et centres majeurs — Nissan West Europe et Bouygues Energies & Services à Montigny, Hertz France, l'écosystème du Technocentre Renault et de la Software République à Guyancourt. Nous livrons pour ces profils des portails clients, applications métier et plateformes SaaS IA-native branchées sur leur SI, avec design system d'entreprise.",
           },
           {
@@ -238,7 +238,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les sièges d'entreprises tertiaires ?",
-      a: "Pour les sièges d'entreprises à Montigny et SQY, nous proposons des formats adaptés : audit stratégique ETI, interventions par direction (DSI, finance, RH, marketing), implémentation par chantier prioritaire, coaching CODIR. Durée 1 jour à plusieurs semaines selon le scope.",
+      a: "Pour les sièges d'entreprises à Montigny et SQY, nous proposons des formats adaptés : audit stratégique, interventions par direction (DSI, finance, RH, marketing), implémentation par chantier prioritaire, coaching CODIR. Durée 1 jour à plusieurs semaines selon le scope.",
     },
     {
       q: "Comment se déroule une mission à Montigny-le-Bretonneux ?",
