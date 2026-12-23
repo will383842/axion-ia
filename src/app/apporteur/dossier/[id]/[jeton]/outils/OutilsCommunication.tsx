@@ -37,6 +37,17 @@ const BOUTON =
 const BOUTON_CLAIR =
   "border-terracotta-deep text-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-5 text-[16px] font-bold";
 
+const ECHEC_TELECHARGEMENT =
+  "Le téléchargement n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
+
+function EchecTelechargement() {
+  return (
+    <p role="alert" className="text-danger text-[16px] font-semibold">
+      {ECHEC_TELECHARGEMENT}
+    </p>
+  );
+}
+
 function telecharger(blob: Blob, nom: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -63,6 +74,16 @@ function PieceImage({
   ressources: Ressources | null;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [echec, setEchec] = useState(false);
+  const enregistrer = async () => {
+    if (!ref.current) return;
+    setEchec(false);
+    try {
+      telecharger(await enPng(ref.current), nomFichier);
+    } catch {
+      setEchec(true);
+    }
+  };
   useEffect(() => {
     if (ressources && ref.current) dessiner(ref.current, ressources);
   }, [dessiner, ressources]);
@@ -71,14 +92,10 @@ function PieceImage({
       <p className="font-semibold">{libelle}</p>
       <canvas ref={ref} className="bg-ink h-auto w-full rounded-lg" aria-label={libelle} />
       <p className="text-fg-soft text-[14px]">{aide}</p>
-      <button
-        type="button"
-        disabled={!ressources}
-        className={BOUTON}
-        onClick={async () => ref.current && telecharger(await enPng(ref.current), nomFichier)}
-      >
+      <button type="button" disabled={!ressources} className={BOUTON} onClick={enregistrer}>
         ↓ Télécharger
       </button>
+      {echec ? <EchecTelechargement /> : null}
     </li>
   );
 }
@@ -96,7 +113,9 @@ function Texte({
   html?: string;
 }) {
   const [copie, setCopie] = useState(false);
+  const [refusee, setRefusee] = useState(false);
   const copier = async () => {
+    setRefusee(false);
     try {
       if (html && "ClipboardItem" in window) {
         await navigator.clipboard.write([
@@ -112,6 +131,7 @@ function Texte({
       setTimeout(() => setCopie(false), 2500);
     } catch {
       setCopie(false);
+      setRefusee(true);
     }
   };
   return (
@@ -126,6 +146,12 @@ function Texte({
       <button type="button" className={BOUTON_CLAIR} onClick={copier} aria-live="polite">
         {copie ? "✓ Copié" : "Copier"}
       </button>
+      {refusee ? (
+        <p role="alert" className="text-danger text-[16px] font-semibold">
+          Votre navigateur a refusé la copie. Sélectionnez le texte ci-dessus, puis copiez-le à la
+          main.
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -141,7 +167,7 @@ export function OutilsCommunication({
   const [ressources, setRessources] = useState<Ressources | null>(null);
   const [erreur, setErreur] = useState(false);
   const [accord, setAccord] = useState<Accord>("m");
-  const [archive, setArchive] = useState<"repos" | "en_cours">("repos");
+  const [archive, setArchive] = useState<"repos" | "en_cours" | "echec">("repos");
 
   useEffect(() => {
     chargerRessources().then(setRessources, () => setErreur(true));
@@ -189,9 +215,11 @@ export function OutilsCommunication({
       fichiers.push(
         await png("logo/axion-ia-logo-1024.png", (x) => dessinerLogo(x, ressources, 1024)),
       );
-      const svg = await fetch("/images/axion-ia-logo-vectoriel-couleur.svg").then((r) =>
-        r.arrayBuffer(),
-      );
+      const svg = await fetch("/images/axion-ia-logo-vectoriel-couleur.svg").then((r) => {
+        // Une page d'erreur ne doit jamais entrer dans l'archive à la place du logo.
+        if (!r.ok) throw new Error("logo");
+        return r.arrayBuffer();
+      });
       fichiers.push({ nom: "logo/axion-ia-logo.svg", octets: new Uint8Array(svg) });
       const textes = [
         `BIO INSTAGRAM\n${bioInstagram(accord)}`,
@@ -207,8 +235,9 @@ export function OutilsCommunication({
         new Blob([zip], { type: "application/zip" }),
         "axion-ia-outils-de-communication.zip",
       );
-    } finally {
       setArchive("repos");
+    } catch {
+      setArchive("echec");
     }
   };
 
@@ -263,6 +292,7 @@ export function OutilsCommunication({
       >
         {archive === "en_cours" ? "Préparation…" : "↓ Tout télécharger (images, logo et textes)"}
       </button>
+      {archive === "echec" ? <EchecTelechargement /> : null}
 
       <section className="grid gap-3">
         <h2 className="font-serif text-[22px] font-medium">À votre nom</h2>

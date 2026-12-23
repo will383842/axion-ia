@@ -1,0 +1,110 @@
+{
+  "id": "PI-37",
+  "requete_principale": "classer ses clients par marge",
+  "titre_question": "Comment classer ses clients par marge avec l'IA ?",
+  "meta_description": "Classer ses clients par marge avec l'IA : ventes, coûts rattachés et dépendance sur une page. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "Pour classer ses clients par marge, l'IA peut rapprocher les ventes des coûts rattachés à chacun et montrer qui pèse vraiment dans votre marge. Axion-IA.com construit cette page avec les TPE et les PME ; le dirigeant interprète et décide des actions.",
+  "definition": "La marge d'un client est ce qui reste de ses achats chez vous, une fois retirés les coûts que vous avez choisi de lui rattacher selon une règle écrite.",
+  "intertitres": {
+    "gain": "Mettre vos efforts au bon endroit",
+    "demonstration": "Quatre clients, deux classements différents",
+    "situation": "Quand le plus bruyant paraît le meilleur",
+    "moyen": "Des factures à la page de classement",
+    "conditions": "Ce qui peut fausser le classement",
+    "validation": "Qui décide après la lecture ?",
+    "questions": "Vos questions sur la marge par client"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA regroupe les ventes et les coûts par client, calcule chaque marge, classe les lignes et signale la dépendance.",
+  "demonstration": {
+    "entree": [
+      "Ventes HT de l'année : Alpha 60 000 €, Bruno 25 000 €, Cadet 10 000 €, Delta 5 000 €.",
+      "Achats rattachés : Alpha 45 000 €, Bruno 12 000 €, Cadet 6 000 €, Delta 2 500 €.",
+      "Livraisons et reprises rattachées : Alpha 9 000 €, Bruno 1 000 €, Cadet 2 500 €, Delta 500 €."
+    ],
+    "traitement": [
+      "Marge = ventes − achats rattachés − livraisons et reprises.",
+      "Classement par marge, de la plus élevée à la plus faible.",
+      "Part des ventes : ventes du client sur 100 € vendus."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : classement de quatre clients par marge sur un an",
+      "colonnes": ["Client", "Ventes HT", "Coûts rattachés", "Marge HT", "Part des ventes"],
+      "lignes": [
+        ["Bruno", "25 000 €", "13 000 €", "12 000 €", "25 € sur 100"],
+        ["Alpha", "60 000 €", "54 000 €", "6 000 €", "60 € sur 100"],
+        ["Delta", "5 000 €", "3 000 €", "2 000 €", "5 € sur 100"],
+        ["Cadet", "10 000 €", "8 500 €", "1 500 €", "10 € sur 100"]
+      ]
+    },
+    "lecture": "Alpha achète le plus, mais Bruno laisse deux fois sa marge. Alpha pèse pourtant 60 € sur 100 € vendus : vous dépendez beaucoup de lui, un point à peser avant toute décision."
+  },
+  "prerequis": [
+    "Des factures de vente avec le client et les produits notés.",
+    "Des achats ou des coûts que l'on peut relier aux ventes.",
+    "Une règle écrite pour les coûts partagés entre plusieurs clients."
+  ],
+  "limites": [
+    "Un coût oublié, comme les retours ou les déplacements, peut faire paraître un client bien plus rentable.",
+    "Une seule année peut tromper quand une commande exceptionnelle ou un incident isolé pèse sur un client.",
+    "La marge affichée n'est pas le résultat comptable : votre expert-comptable reste la référence pour celui-ci."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on calculer la marge par client sans comptabilité détaillée ?",
+      "reponse": "Oui, on peut calculer une marge approchée avec les factures de vente, les achats principaux et quelques coûts faciles à rattacher. La page dit alors ce qui manque. Commencez par vos plus gros clients, puis ajoutez les déplacements et les retours quand vous les notez régulièrement."
+    },
+    {
+      "question": "Un client à faible marge doit-il être abandonné ?",
+      "reponse": "Non, un client à faible marge n'est pas forcément à abandonner. Il peut remplir une période creuse, ouvrir un secteur ou acheter davantage plus tard. Regardez d'abord ce qui consomme sa marge : remise, petites livraisons ou reprises. Une discussion sur les conditions suffit parfois."
+    },
+    {
+      "question": "Comment répartir un coût commun à plusieurs clients ?",
+      "reponse": "Un coût commun se répartit avec une règle simple, choisie par vous et écrite une fois : par livraison, par heure passée ou selon les ventes. Gardez la même règle d'une période à l'autre pour comparer. Quand la répartition serait trop arbitraire, laissez ce coût à part."
+    },
+    {
+      "question": "La même page peut-elle classer les produits ou les zones ?",
+      "reponse": "Oui, la même page peut classer les produits ou les zones si chaque vente porte cette information. Les produits non identifiés sont alors réunis dans une ligne à compléter. Croisez avec les clients : un produit peu rentable en moyenne peut l'être beaucoup chez un seul d'entre eux."
+    },
+    {
+      "question": "À quel rythme refaire le classement des clients ?",
+      "reponse": "Le classement des clients peut être refait à chaque trimestre, ou plus souvent si vos ventes bougent vite. Comparez toujours des périodes de même longueur, et la même saison quand votre activité en dépend. Notez les décisions prises pour voir ensuite quels clients ont changé de place."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le classement des clients selon leur marge.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Classement fictif de quatre clients par marge ; Bruno, en tête, passe devant Alpha.",
+    "legende": "Données fictives : le plus gros acheteur n'est pas premier.",
+    "lignes": [
+      ["Bruno", "12 000 €"],
+      ["Alpha", "6 000 €"],
+      ["Delta", "2 000 €"],
+      ["Cadet", "1 500 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez quels clients et produits laissent vraiment de la marge",
+    "resume_court": "Une page classe clients, produits et zones par ventes et par marge, avec leur évolution et votre dépendance à quelques-uns.",
+    "ce_que_ca_change": "Vous pouvez porter vos efforts commerciaux là où la marge se fait, revoir les conditions qui l'entament et mesurer votre dépendance à quelques clients.",
+    "situation_depart": "Vous pensez que vos meilleurs clients sont ceux qui parlent le plus fort. Celui qui appelle chaque jour demande des livraisons urgentes et des reprises, tandis qu'un client discret commande sans histoire. Vous accordez pourtant vos meilleures remises au premier.",
+    "moyen": "Vos factures de vente et vos coûts sont réunis, puis rattachés à chaque client selon une règle écrite avec vous. La page classe les clients, les produits ou les zones, et garde le détail de chaque montant.",
+    "etapes": [
+      "Vous transmettez vos ventes et vos coûts",
+      "La règle de calcul et la page sont construites avec vous",
+      "Vous relisez le classement et ses lignes incomplètes",
+      "Vous décidez des actions commerciales à mener"
+    ],
+    "validation_humaine": "La direction interprète le classement et décide seule des actions.",
+    "formation_associee": "Votre équipe apprend à lire le classement et à revoir ses priorités."
+  },
+  "a_verifier_droit": null
+}

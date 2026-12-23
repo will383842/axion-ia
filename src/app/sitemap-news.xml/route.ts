@@ -26,6 +26,7 @@
 // regen automatiquement quand on dépublie/publie une actu (fenêtre 48h
 // glissante).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -175,7 +176,7 @@ export async function listRecentNewsEntries(): Promise<NewsEntry[]> {
     .slice(0, NEWS_SITEMAP_MAX_URLS);
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let merged: Awaited<ReturnType<typeof listRecentNewsEntries>>;
   try {
     merged = await listRecentNewsEntries();
@@ -211,10 +212,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, stale-while-revalidate=600, stale-if-error=604800",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, stale-while-revalidate=600, stale-if-error=604800",
   });
 }

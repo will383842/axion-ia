@@ -325,6 +325,7 @@ export function SceneDecor({
     <svg
       className={`cc-scene cc-scene--${scene}${classe ? ` ${classe}` : ""}`}
       viewBox="0 0 480 360"
+      preserveAspectRatio="xMidYMid slice"
       width="480"
       height="360"
       xmlns="http://www.w3.org/2000/svg"

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
   pitchFr:
-    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
+    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes.",
   pitchEn:
-    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
+    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "services, santé & numérique nord Lyon",
   ecosystemFr:
     "Caluire-et-Cuire est une commune résidentielle aisée adossée à l'économie lyonnaise : services aux entreprises, santé et professions libérales, numérique et commerces de proximité. Le tissu est dominé par les TPE/PME de services et les indépendants.",
@@ -230,7 +230,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Caluire-et-Cuire et dans la Métropole de Lyon ?",
-      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion IA intervient partout en France, dans vos locaux, y compris à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les professions de santé et libérales ?",

@@ -106,7 +106,7 @@ function getVerticaleSentence(
   if (isFr) {
     switch (verticale) {
       case "audits":
-        return `Audits IA réalisables dans le tissu économique de ${villeName} — PME, ETI, grands groupes et TPE inclus.`;
+        return `Audits IA réalisables dans le tissu économique de ${villeName} — TPE, PME, associations et collectivités.`;
       case "implementations":
         return `Projets d'implémentation IA typiques pour les organisations de ${villeName} et de son bassin économique.`;
       case "interventions":
@@ -121,7 +121,7 @@ function getVerticaleSentence(
   }
   switch (verticale) {
     case "audits":
-      return `AI audits feasible in the ${villeName} economic fabric — micro-businesses, SMEs, mid-caps and large groups included.`;
+      return `AI audits feasible in the ${villeName} economic fabric — micro-businesses, SMEs, associations and local authorities included.`;
     case "implementations":
       return `Typical AI implementation projects for organisations in ${villeName} and its economic area.`;
     case "interventions":

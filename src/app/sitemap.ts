@@ -212,7 +212,7 @@ type ServiceVillesKey =
 
 type PathnameKey = keyof typeof routing.pathnames;
 
-const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
+export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   // Vidéos du studio (lot W3, ADR 0070) : la galerie répond 404 tant qu'aucune vidéo n'est
   // publiée. Elle est annoncée par `sitemap-videos.xml`, qui est lui-même 404 dans ce cas ;
   // la déclarer ici ferait figurer une URL 404 dans pages.xml.
@@ -1630,7 +1630,8 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     const enRaw = row.translations.find((t) => t.locale === "en");
     const en = enRaw && communiqueIndexable({ pdfUrl, body: enRaw.body }) ? enRaw : undefined;
     // `publishedAt` peut être null (brouillon promu) → fallback createdAt.
-    const lastMod = (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10);
+    // P-technique-9 : date ET heure réelles (tronquée au jour, une reprise le jour même passait inaperçue).
+    const lastMod = (row.publishedAt ?? row.createdAt).toISOString();
     const frUrl = `${SITE_URL}/fr/presse/${fr.slug}`;
     const enUrl = en ? `${SITE_URL}/en/press/${en.slug}` : undefined;
     const langs: Record<string, string> = { fr: frUrl, "x-default": frUrl };

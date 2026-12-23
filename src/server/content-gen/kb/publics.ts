@@ -1,9 +1,11 @@
 /**
  * Fiches de PUBLIC des rédacteurs automatiques (derrière `CONTENU_GUIDE_CONVICTION_V1`).
  *
- * 32 publics, tous ouverts, sans ordre de priorité : TPE, PME, ETI, grands groupes,
- * administrations et services de l'État, collectivités, hôpitaux, enseignement et recherche
- * publics, mais aussi les fonctions (DRH, DSI, DAF…) et les prescripteurs. Chaque contenu
+ * 32 publics, tous ouverts, sans ordre de priorité : TPE et PME de tous les métiers,
+ * associations, fédérations, administrations, collectivités, hôpitaux, enseignement et recherche
+ * publics, mais aussi les fonctions (DRH, DSI, DAF…) et les prescripteurs. Depuis le 22/12, les
+ * fiches « ETI » et « grand groupe » restent en place (identifiants stables) mais ne sont plus
+ * choisies par défaut : voir `public-du-job.ts`. Chaque contenu
  * parle à UN public précis, avec ses mots, et à UN secteur (cf. `sector-pain-matrix.ts`).
  *
  * Données PUBLIABLES : vouvoiement, aucun chiffre, aucun montant, aucune fiche qui ferme

@@ -1,4 +1,4 @@
-// Limoges (87085) — data économique enrichie sourcée V3 multi-taille.
+// Limoges (87085) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 — ville n°28.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -284,7 +284,7 @@ export const LIMOGES_ECONOMIC_DATA: VilleEconomicData = {
   // Cognac à ~135 km, Saint-Pourçain à ~150 km. Champ honnêtement vide.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // EPV : Bernardaud, Haviland et Royal Limoges sont notoirement
   // labellisés EPV (porcelaine de Limoges = savoir-faire d'excellence).

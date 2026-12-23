@@ -120,7 +120,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels mécatroniques et aéronautiques valentinois ?",
-            a: "Oui, pour les TPE, PME et ETI dans la lignée de Crouzet, de l'avionique hélicoptères de Thales et de SKF Aerospace : portails de pièces, catalogues techniques multilingues, configurateurs et recherche sémantique sur vos références. La couche IA s'appuie sur vos propres données, hébergées en UE.",
+            a: "Oui, pour les TPE et PME dans la lignée de Crouzet, de l'avionique hélicoptères de Thales et de SKF Aerospace : portails de pièces, catalogues techniques multilingues, configurateurs et recherche sémantique sur vos références. La couche IA s'appuie sur vos propres données, hébergées en UE.",
           },
           {
             q: "Pouvez-vous développer une plateforme SaaS pour une scale-up de Rovaltain ou de la French Tech Valence-Romans ?",
@@ -206,7 +206,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Valence's mechatronics and aerospace manufacturers?",
-            a: "Yes, for SMEs and mid-caps in the wake of Crouzet, Thales helicopter avionics and SKF Aerospace: parts portals, multilingual technical catalogues, configurators and semantic search over your references. The AI layer relies on your own data, hosted in the EU.",
+            a: "Yes, for SMEs in the wake of Crouzet, Thales helicopter avionics and SKF Aerospace: parts portals, multilingual technical catalogues, configurators and semantic search over your references. The AI layer relies on your own data, hosted in the EU.",
           },
           {
             q: "Can you develop a SaaS platform for a Rovaltain or French Tech Valence-Romans scale-up?",

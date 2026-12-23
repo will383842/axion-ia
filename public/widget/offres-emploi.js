@@ -51,7 +51,7 @@
 
   var iframe = document.createElement("iframe");
   iframe.src = src;
-  iframe.title = locale === "en" ? "Axion-IA job openings" : "Offres d'emploi Axion-IA";
+  iframe.title = locale === "en" ? "Axion-IA.com job openings" : "Offres d'emploi Axion-IA.com";
   iframe.loading = "lazy";
   iframe.setAttribute("scrolling", "no");
   iframe.style.width = "100%";
@@ -83,7 +83,7 @@
     creditLink.target = "_blank";
     creditLink.rel = "noopener"; // PAS de nofollow → lien suivi (dofollow)
     creditLink.textContent =
-      locale === "en" ? "Job openings by Axion-IA" : "Offres d'emploi par Axion-IA";
+      locale === "en" ? "Job openings by Axion-IA.com" : "Offres d'emploi par Axion-IA.com";
     creditLink.style.cssText = "color:#c24a1b;text-decoration:none"; // terracotta SSOT
     credit.appendChild(creditLink);
     script.parentNode.insertBefore(credit, script);

@@ -17,10 +17,11 @@ import type { Facette } from "@/lib/cas-concrets/facettes";
 import { FACETTES_GAIN } from "@/lib/cas-concrets/facettes";
 import { adresseListe, type CarteCas, type Filtres } from "@/lib/cas-concrets/liste";
 import { MENTION_EXEMPLE, jsonLdListe } from "@/lib/cas-concrets/seo";
+import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import type { Gain } from "@/lib/cas-concrets/types";
 import { SITE_URL } from "@/lib/site-url";
 
-import { GrilleCartes, PictoGain } from "./blocs";
+import { GrilleCartes, PictoGain, type LienSituation } from "./blocs";
 import { titreVue, type VueListe } from "./meta";
 import { SceneDecor } from "./scenes";
 import {
@@ -33,6 +34,7 @@ import {
   OFFRES,
   PIED,
   dateLisible,
+  SITUATIONS_VISIBLES,
 } from "./textes";
 
 /** Une valeur de filtre, avec le nombre de cas qu'elle donnerait et l'adresse qui la pose ou la retire. */
@@ -57,6 +59,8 @@ export interface DonneesHub {
   /** Nombre de cas publiés par gain (tuiles du premier écran). */
   parGain: Readonly<Record<Gain, number>>;
   dateModification: string;
+  /** Situations ouvertes à proposer (vide tant que les situations sont éteintes). */
+  situations?: ReadonlyArray<LienSituation>;
 }
 
 /** Scène de la tuile de chaque gain : cinq lieux de travail différents. */
@@ -128,6 +132,23 @@ function Groupe({ groupe, ouvert }: { groupe: GroupeFiltre; ouvert: boolean }) {
 function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
   if (pages <= 1) return null;
   const adresse = (p: number) => `/fr${adresseListe(vue.filtres, p)}`;
+  // Première page, page courante et ses voisines, dernière ; à chaque saut de plus d'une page, aussi le milieu du
+  // trou, pour que les pages lointaines restent à peu de clics. « … » (null) quand au moins deux pages restent
+  // masquées ; un trou d'une seule page montre son numéro.
+  const reperes = [...new Set([1, vue.page - 1, vue.page, vue.page + 1, pages])]
+    .filter((p) => p >= 1 && p <= pages)
+    .sort((a, b) => a - b);
+  const montrees = reperes.flatMap((p, i) => {
+    const avant = reperes[i - 1];
+    return avant !== undefined && p - avant > 2 ? [Math.round((avant + p) / 2), p] : [p];
+  });
+  const numeros: Array<number | null> = [];
+  for (const [i, p] of montrees.entries()) {
+    const avant = montrees[i - 1];
+    if (avant !== undefined && p - avant === 2) numeros.push(avant + 1);
+    else if (avant !== undefined && p - avant > 2) numeros.push(null);
+    numeros.push(p);
+  }
   return (
     <nav className="ch-pages" aria-label={HUB.pagination.nom}>
       {vue.page > 1 ? (
@@ -141,20 +162,26 @@ function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
         </Link>
       ) : null}
       <ol>
-        {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-          <li key={p}>
-            {p === vue.page ? (
-              <span className="ch-page" aria-current="page">
-                {p}
-              </span>
-            ) : (
-              <Link className="ch-page" href={adresse(p)} prefetch={false}>
-                <span className="ch-sr">Page </span>
-                {p}
-              </Link>
-            )}
-          </li>
-        ))}
+        {numeros.map((p, i) =>
+          p === null ? (
+            <li key={`saut-${i}`} className="ch-saut" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li key={p}>
+              {p === vue.page ? (
+                <span className="ch-page" aria-current="page">
+                  {p}
+                </span>
+              ) : (
+                <Link className="ch-page" href={adresse(p)} prefetch={false}>
+                  <span className="ch-sr">Page </span>
+                  {p}
+                </Link>
+              )}
+            </li>
+          ),
+        )}
       </ol>
       {vue.page < pages ? (
         <Link
@@ -171,6 +198,20 @@ function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
 }
 
 const filtree = (f: Filtres): boolean => Boolean(f.gain || f.secteur || f.fonction || f.taille);
+
+function ListeSituations({ liens }: { liens: ReadonlyArray<LienSituation> }) {
+  return (
+    <ul className="ch-situations">
+      {liens.map((s) => (
+        <li key={s.slug}>
+          <Link href={`/fr${cheminSituation(s.slug)}`} prefetch={false}>
+            {s.titre}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function HubCasConcrets(d: DonneesHub) {
   const { vue } = d;
@@ -265,12 +306,12 @@ export function HubCasConcrets(d: DonneesHub) {
             />
           ))}
           {filtree(vue.filtres) ? (
-            <Link className="ch-retirer" href="/fr/cas-concrets#cas" prefetch={false}>
+            <Link className="ch-retirer" href="/fr/cas-concrets#resultats" prefetch={false}>
               {HUB.filtres.retirer}
             </Link>
           ) : null}
         </div>
-        <p className="ch-compte" role="status">
+        <p id="resultats" className="ch-compte" role="status">
           <b>{d.total}</b> {d.total > 1 ? "cas concrets" : "cas concret"}
           {vue.noms.length > 0 ? ` · ${vue.noms.join(" · ")}` : ""}
           {d.pages > 1 ? ` · page ${vue.page} sur ${d.pages}` : ""}
@@ -283,6 +324,19 @@ export function HubCasConcrets(d: DonneesHub) {
         <Pagination vue={vue} pages={d.pages} />
         {!estHub ? <p className="ch-exemple ch-exemple--bas">{MENTION_EXEMPLE}.</p> : null}
       </Section>
+
+      {estHub && d.situations && d.situations.length > 0 ? (
+        <Section fond="peche" id="situations" etiquette="ch-t-situations">
+          <Titre niveau={2} id="ch-t-situations" texte={HUB.situations.titre} />
+          <ListeSituations liens={d.situations.slice(0, SITUATIONS_VISIBLES)} />
+          {d.situations.length > SITUATIONS_VISIBLES ? (
+            <details className="ch-situations-autres">
+              <summary>{HUB.situations.autres}</summary>
+              <ListeSituations liens={d.situations.slice(SITUATIONS_VISIBLES)} />
+            </details>
+          ) : null}
+        </Section>
+      ) : null}
 
       {estHub ? (
         <>

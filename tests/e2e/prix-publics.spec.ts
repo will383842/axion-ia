@@ -124,8 +124,8 @@ function retirerConditionsNonTarifaires(t: string): string {
  *   `prixJourneeTtcEur()`), réponse de la FAQ et son JSON-LD FAQPage ;
  * - « Moins de 100 € HT par personne formée, pour un groupe de 15 » : 1 490 € / 15 = 99,33 €,
  *   arrondi à la dizaine strictement supérieure (`plafondParPersonne()`) ;
- * - « devis de mise en place recommandée dans votre rapport, au moins 5 000 € HT hors
- *   abonnements… » : seuil de la déduction d'une automatisation ou d'une intégration
+ * - « devis de mise en place recommandée dans votre rapport, au moins 5 000 € HT sur la
+ *   mise en service seulement » : seuil de la déduction d'une automatisation ou d'une intégration
  *   (`SEUIL_DEVIS_DEDUCTION_EUR`, CGV art. 47.7) ;
  * - « 45 semaines × 35 €/h = 15 750 € HT par an, avant déduction des abonnements » : exemple
  *   fictif de gains identifiés chez le CLIENT (10 h × 45 sem. × 35 €/h), `exempleCalcul()`.
@@ -137,7 +137,7 @@ const APOS = "(?:’|'|&#x27;|&#39;|\\\\+u2019)";
 const PHRASES_JOURNEE_IA: RegExp[] = [
   new RegExp(`soit 1 788 € TTC, pour jusqu${APOS}à 15 personnes`, "g"),
   /Moins de 100 € HT par personne form(?:é|\\+u00e9|&eacute;)e, pour un groupe de 15/g,
-  /devis de mise en place recommand(?:é|\\+u00e9|&eacute;)e dans votre rapport, au moins 5 000 € HT hors abonnements/g,
+  /devis de mise en place recommand(?:é|\\+u00e9|&eacute;)e dans votre rapport, au moins 5 000 € HT sur la mise en service seulement/g,
   /45 semaines × 35 €\/h = 15 750 € HT par an, avant d(?:é|\\+u00e9|&eacute;)duction des abonnements/g,
 ];
 
@@ -205,7 +205,7 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
   const P1 = "La Journée IA coûte 1 490 € HT, soit 1 788 € TTC, pour jusqu’à 15 personnes formées.";
   const P2 = "Moins de 100 € HT par personne formée, pour un groupe de 15.";
   const P3 =
-    "devis de mise en place recommandée dans votre rapport, au moins 5 000 € HT hors abonnements, hébergement et maintenance";
+    "devis de mise en place recommandée dans votre rapport, au moins 5 000 € HT sur la mise en service seulement";
   const P4 =
     "15 semaines… 45 semaines × 35 €/h = 15 750 € HT par an, avant déduction des abonnements.";
 

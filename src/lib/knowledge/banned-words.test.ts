@@ -106,7 +106,7 @@ describe("doctrine à l'entrée (audit knowledge 08/11/2026)", () => {
     expect(r.fieldViolations.map((v) => v.code)).toContain("grenoble");
   });
 
-  it("ne bloque ni ne signale la cible ETI : le public est toutes les organisations", () => {
+  it("ne bloque pas un fait sourcé qui nomme les ETI (titre d'une étude citée)", () => {
     const texte = "Baromètre Bpifrance Le Lab — Dirigeants de PME et ETI";
     const r = verifierDoctrineTraduction({ title: texte });
     expect(r.valid).toBe(true);

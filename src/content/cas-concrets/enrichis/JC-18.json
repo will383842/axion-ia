@@ -1,0 +1,107 @@
+{
+  "id": "JC-18",
+  "requete_principale": "réponses de contrat validées",
+  "titre_question": "Retrouver les réponses de contrat validées avec l'IA ?",
+  "meta_description": "Retrouver les réponses de contrat validées avec l'IA : question posée, réponse datée ou renvoi à votre avocat. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut retrouver les réponses de contrat validées par votre avocat ou juriste et les proposer à vos équipes avec leur date. Axion-IA.com met en place cet accès avec les TPE et les PME ; toute question nouvelle ou sensible leur est transmise.",
+  "definition": "Les réponses de contrat validées sont les positions déjà écrites par votre avocat ou juriste sur les demandes courantes des clients, que vos équipes peuvent réutiliser dans un cas semblable.",
+  "intertitres": {
+    "gain": "Répondre au client sans reposer la question",
+    "demonstration": "Trois questions de commerciaux, une transmise",
+    "situation": "La même clause, demandée deux fois",
+    "moyen": "De la consultation passée à la réponse",
+    "conditions": "Les questions qui sortent du cadre",
+    "validation": "Qui valide une réponse nouvelle ?",
+    "questions": "Vos questions sur les réponses réutilisées"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA rapproche la question posée des réponses enregistrées, propose celle qui correspond avec sa date, et transmet les autres au juriste.",
+  "demonstration": {
+    "entree": [
+      "Réponses validées par Me Roche : décaler une livraison d'une semaine, avec l'avenant modèle (12 mars 2026) ; payer en trois échéances dès 3 000 € HT (4 février 2026).",
+      "Questions des commerciaux : décaler une livraison d'une semaine ; payer 4 500 € HT en trois échéances ; accorder une exclusivité."
+    ],
+    "traitement": [
+      "Une réponse n'est proposée que si la question correspond.",
+      "Sinon, la question part chez Me Roche, sans réponse automatique."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois questions de contrat posées par des commerciaux",
+      "colonnes": ["Question", "Réponse proposée", "Validée le", "État"],
+      "lignes": [
+        ["Décaler la livraison", "Oui, avec l'avenant modèle", "12 mars 2026", "Proposée"],
+        ["4 500 € HT en trois échéances", "Oui, dès 3 000 € HT", "4 février 2026", "Proposée"],
+        ["Accorder une exclusivité", "Aucune", "Sans objet", "Transmise"]
+      ]
+    },
+    "lecture": "Deux questions obtiennent une réponse datée, à vérifier par rapport au dossier du client. La demande d'exclusivité part chez Me Roche : rien n'est promis au client avant son retour."
+  },
+  "prerequis": [
+    "Des réponses écrites, validées et datées par votre avocat ou juriste.",
+    "Vos modèles de clauses et vos règles internes réunis.",
+    "Un avocat ou juriste désigné pour recevoir les nouvelles questions."
+  ],
+  "limites": [
+    "Une réponse ancienne peut ne plus convenir : sa date aide à la revoir, sans le faire seule.",
+    "Deux demandes proches en apparence peuvent différer : le commercial doit décrire le cas précis du client.",
+    "Sans réponses écrites au départ, l'outil a peu à proposer et transmet presque tout."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si la réponse proposée ne colle pas au dossier ?",
+      "reponse": "La réponse proposée qui ne colle pas au dossier doit être écartée et la question transmise à votre avocat ou juriste. Décrivez ce qui diffère : montant, type de client, durée ou demande inhabituelle. La réponse reçue pourra ensuite compléter la liste, avec sa date et son cadre d'usage."
+    },
+    {
+      "question": "Comment préparer les anciennes consultations pour les réutiliser ?",
+      "reponse": "Les anciennes consultations se préparent en les réunissant, puis en isolant chaque question avec la réponse donnée et sa date. Votre avocat ou juriste relit cette liste avant son ouverture aux équipes. Commencez par les demandes qui reviennent le plus souvent, et laissez de côté les dossiers trop particuliers."
+    },
+    {
+      "question": "Les commerciaux voient-ils toutes les consultations de l'avocat ?",
+      "reponse": "Non, les commerciaux voient seulement les réponses que vous décidez d'ouvrir à l'équipe. Les dossiers sensibles, les litiges en cours ou les échanges confidentiels peuvent rester hors de l'outil. Fixez ces règles d'accès dès le départ, avec votre avocat ou juriste, puis revoyez-les quand l'équipe change."
+    },
+    {
+      "question": "Comment retirer une réponse qui n'est plus valable ?",
+      "reponse": "Une réponse qui n'est plus valable se retire par la personne désignée, qui la suspend dès qu'elle a un doute. La date de validation aide à repérer les plus anciennes. Prévoyez une revue à un rythme choisi avec votre avocat ou juriste, et après chaque changement de vos conditions de vente."
+    },
+    {
+      "question": "Que reçoit le commercial quand sa question est transmise ?",
+      "reponse": "Le commercial dont la question est transmise voit qu'aucune réponse validée n'existe encore et que sa question est arrivée chez l'avocat ou le juriste. Il peut annoncer au client qu'un retour suivra, sans avancer de position. La date du retour dépend de la personne consultée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois questions fictives de commerciaux ; la demande d'exclusivité, transmise à l'avocat, est mise en couleur.",
+    "legende": "Données fictives : une question nouvelle part chez l'avocat.",
+    "lignes": [
+      ["Livraison", "Proposée"],
+      ["Paiement", "Proposée"],
+      ["Exclusivité", "Transmise"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les réponses de contrat déjà validées à portée de vos équipes",
+    "resume_court": "Vos équipes retrouvent les réponses de contrat déjà validées et datées ; les questions nouvelles ou sensibles vont à l'avocat ou au juriste.",
+    "ce_que_ca_change": "Une vente peut avancer sur une question déjà tranchée, et votre avocat ou juriste reçoit surtout les demandes nouvelles. La réponse obtenue reste disponible, avec sa date, pour le commercial suivant.",
+    "situation_depart": "Jeudi, un commercial est chez son client, qui demande à décaler la livraison. Il ignore s'il peut accepter. La vente attend trois jours l'avocat, qui avait déjà répondu à la même demande en mars et facture de nouveau.",
+    "moyen": "Les réponses de votre avocat ou juriste, vos modèles et vos règles internes sont réunis dans un accès interne. La question posée est comparée à ces contenus, qui sont les seuls à servir pour répondre.",
+    "etapes": [
+      "Vous réunissez les réponses déjà données",
+      "L'avocat ou juriste relit la liste",
+      "L'accès est réglé avec vous",
+      "Les équipes posent leurs questions",
+      "Les nouvelles réponses validées s'ajoutent"
+    ],
+    "validation_humaine": "Votre avocat ou juriste valide les réponses et traite toute question nouvelle ou sensible.",
+    "formation_associee": "Votre équipe apprend à poser une question précise et à tenir les réponses à jour."
+  },
+  "a_verifier_droit": null
+}

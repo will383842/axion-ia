@@ -70,6 +70,8 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+import { alerteApparencesActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
@@ -129,7 +131,11 @@ export interface DepsAlertes {
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">>;
+    Partial<
+      Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">
+    > &
+    /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
+    Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
   readonly envoyer: (m: {
     to: string;
@@ -432,12 +438,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     });
     const v = ligne?.value as {
       mesureLe?: unknown;
-      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      verification?: {
+        robots?: Array<Record<string, unknown>>;
+        incomplets?: unknown;
+      } | null;
       ttfb?: { p75Ms?: unknown } | null;
       robotsTxt?: { modifieLe?: unknown } | null;
     } | null;
     if (!v || typeof v.mesureLe !== "string") return null;
-    const robots = v.caddy?.robots ?? null;
+    const robots = v.verification?.robots ?? null;
     const g = robots?.find((r) => r["robot"] === "googlebot");
     const b = robots?.find((r) => r["robot"] === "bingbot");
     const type = (r: Record<string, unknown> | undefined, k: string): number =>
@@ -450,6 +459,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             page: type(g, "page"),
             refus: Number(g["refus"] ?? 0),
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+            partiel: Number(v.verification?.incomplets ?? 0) > 0,
           }
         : null,
       bingRefus: Number(b?.["refus"] ?? 0),
@@ -548,7 +558,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
   }
 
+  // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
+  const apparences = alerteApparencesActive(env)
+    ? await lireApparencesBrutes(d.prisma, maintenant)
+    : null;
+
   return [
+    ...alertesApparences(apparences, maintenant),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
