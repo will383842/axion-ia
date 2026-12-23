@@ -30,6 +30,7 @@ import {
   imprimeParId,
   lienFichierInterne,
 } from "@/content/imprimes";
+import { reglesDuSite } from "../../../tests/unit/refonte/outils/liens";
 
 const RACINE = path.resolve(__dirname, "../../..");
 const TRAME = "trame-echange-apporteur";
@@ -141,6 +142,10 @@ describe("le fichier interne arrive dans l'image Docker, et seulement par la rou
   it("aucune réécriture ni redirection de next.config ne sert private/", () => {
     const config = readFileSync(path.join(RACINE, "next.config.ts"), "utf8");
     expect(config).not.toMatch(/["'`/]private\//);
+    // Les redirections vivent dans `src/lib/redirections/regles-next.ts` ; `rewrites` reste dans next.config.
+    for (const r of reglesDuSite()) {
+      expect(`${r.source} ${r.destination}`).not.toMatch(/\/private\//);
+    }
   });
 });
 

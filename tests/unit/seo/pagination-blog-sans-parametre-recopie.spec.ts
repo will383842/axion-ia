@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { cibleRedirectionPaginationBlog as cible } from "@/lib/blog/redirection-pagination";
+import { reglesDuSite } from "../refonte/outils/liens";
 
 const q = (s: string) => new URLSearchParams(s);
 const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -48,5 +49,8 @@ describe("branchement", () => {
   it("le proxy appelle la fonction ; l'ancienne règle de next.config (qui recopiait le paramètre) a disparu", () => {
     expect(lire("src/proxy.ts")).toContain("cibleRedirectionPaginationBlog(");
     expect(lire("next.config.ts")).not.toMatch(/destination: "\/:locale\/blog\/page\/:num"/);
+    expect(
+      reglesDuSite().filter((r) => /^\/(?:fr|en|:locale)\/blog\/page\/:num/.test(r.destination)),
+    ).toEqual([]);
   });
 });

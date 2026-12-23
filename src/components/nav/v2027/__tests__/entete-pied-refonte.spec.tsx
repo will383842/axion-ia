@@ -22,6 +22,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { REFONTE } from "@/lib/refonte/pages";
 import { LIGNE_INFO_AXION, SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { sourcesDeRedirection } from "../../../../../tests/unit/refonte/outils/liens";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
 
@@ -413,16 +414,8 @@ describe("chaque lien mène à une route qui existe", () => {
   });
 
   it("🔴 aucun lien du registre ne pointe vers une adresse qui redirige (sources de redirection interdites)", () => {
-    const tout = readFileSync("next.config.ts", "utf8");
-    const debut = tout.indexOf("async redirects()");
-    const config = tout.slice(
-      debut,
-      tout.indexOf("async headers()", debut) > 0
-        ? tout.indexOf("async headers()", debut)
-        : undefined,
-    );
-    expect(debut).toBeGreaterThan(0);
-    const sources = [...config.matchAll(/source:\s*"(\/[^"]*)"/g)].map((m) => m[1]!);
+    const sources = sourcesDeRedirection();
+    expect(sources.length).toBeGreaterThan(0);
     // Sources de redirection connues et sûres à relire : celles qui sont exactes (sans motif) et permanentes.
     const INTERDITES = [
       "/espace-formateur",
