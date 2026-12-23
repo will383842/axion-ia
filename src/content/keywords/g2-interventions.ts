@@ -2,7 +2,7 @@
  * Keyword Seeds — MODE G PHASE 2
  * Module : interventions-formations
  * Cibles : tpe | pme | eti | ecole-privee | organisme-formation
- * Généré le 2026-05-20 par le Keyword Strategist Axion-IA
+ * Généré le 2026-05-20 par le Keyword Strategist Axion-IA.com
  *
  * ~15 seeds × 5 cibles = 75 seeds.
  * Distribution : D1 transactionnel (3-4) · D2 bénéfice (3-4) · D3 informationnel (3-4) · D4 AEO (3-4)
@@ -63,7 +63,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Votre agence IA pour former votre équipe — même 2 personnes",
       metaTitle: "Agence IA : formation équipe TPE sur site",
       metaDescription:
-        "Axion-IA forme les équipes de petites entreprises à l'IA générative : session 4h sur vos propres cas métier. Groupe de 2 à 15 personnes.",
+        "Axion-IA.com forme les équipes de petites entreprises à l'IA générative : session 4h sur vos propres cas métier. Groupe de 2 à 15 personnes.",
       h2Variants: [
         "Ce que change une demi-journée d'IA sur vos outils du quotidien",
         "Nous adaptons chaque session aux cas réels de votre structure",
@@ -95,7 +95,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Un expert IA directement dans vos locaux — pour votre TPE",
       metaTitle: "Cabinet IA · intervention sur site TPE France",
       metaDescription:
-        "Axion-IA se déplace dans vos locaux pour former vos équipes à l'IA. Format 4h ou 1 jour, exercices sur vos propres dossiers. Devis sous 48h.",
+        "Axion-IA.com se déplace dans vos locaux pour former vos équipes à l'IA. Format 4h ou 1 jour, exercices sur vos propres dossiers. Devis sous 48h.",
       h2Variants: [
         "L'intervention sur site : pourquoi ça change tout pour une TPE",
         "Déroulé type d'une session 4h chez vous",
@@ -127,7 +127,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Formation IA TPE : calculez votre retour sur investissement réel",
       metaTitle: "ROI formation IA petite entreprise — calcul concret",
       metaDescription:
-        "Une session formation IA de 4h représente combien d'heures économisées ? Calculateur ROI + retours d'expérience TPE avec Axion-IA.",
+        "Une session formation IA de 4h représente combien d'heures économisées ? Calculateur ROI + retours d'expérience TPE avec Axion-IA.com.",
       h2Variants: [
         "Méthode de calcul ROI formation IA adaptée aux TPE",
         "Exemples chiffrés : avant / après pour 5 métiers TPE courants",
@@ -163,7 +163,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h2Variants: [
         "5 tâches que l'IA gère à votre place dès aujourd'hui",
         "Session 4h : ce que maîtrisent les artisans en fin de journée",
-        "Témoignages de TPE artisanales formées par Axion-IA",
+        "Témoignages de TPE artisanales formées par Axion-IA.com",
       ],
     },
     variables: {
@@ -352,11 +352,11 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Cabinet IA dédié PME : formation sur site, sans jargon, avec vos cas",
-      metaTitle: "Cabinet IA · formation PME sur site — Axion-IA",
+      metaTitle: "Cabinet IA · formation PME sur site — Axion-IA.com",
       metaDescription:
-        "Axion-IA, cabinet IA B2B : intervention sur site dans votre PME. Formateurs experts, exercices sur vos propres dossiers. Devis 24h.",
+        "Axion-IA.com, cabinet IA B2B : intervention sur site dans votre PME. Formateurs experts, exercices sur vos propres dossiers. Devis 24h.",
       h2Variants: [
-        "Ce qui distingue Axion-IA des formateurs IA généralistes",
+        "Ce qui distingue Axion-IA.com des formateurs IA généralistes",
         "Déroulé type d'une session 2 jours pour une équipe PME de 15 personnes",
       ],
     },
@@ -383,7 +383,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Former votre département RH à l'IA — résultats dès J+1",
-      metaTitle: "Formation IA département RH PME — Axion-IA",
+      metaTitle: "Formation IA département RH PME — Axion-IA.com",
       metaDescription:
         "Tri CV, entretiens, onboarding : nos formateurs IA spécialisés RH forment votre équipe sur vos outils SIRH réels. Session 1 ou 2 jours.",
       h2Variants: [
@@ -578,14 +578,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Programme de formation IA pour ETI : montée en compétences à l'échelle",
-      metaTitle: "Formation IA ETI — programme multi-équipes sur site",
+      h1: "Programme de formation IA : montée en compétences à l'échelle",
+      metaTitle: "Formation IA — programme multi-équipes sur site",
       metaDescription:
-        "Axion-IA déploie des programmes IA sur mesure pour les ETI : sessions multi-sites, formats 1j à 3j+, cas réels par département. ROI mesuré.",
+        "Axion-IA.com déploie des programmes IA sur mesure : sessions multi-sites, formats 1j à 3j+, cas réels par département. ROI mesuré.",
       h2Variants: [
         "Déployer la formation IA sur 3 sites en 6 semaines : comment ça marche",
-        "Formats adaptés aux ETI : parcours modulaires par département",
-        "Gouvernance IA ETI : comment éviter la dispersion des usages",
+        "Formats adaptés aux grandes PME : parcours modulaires par département",
+        "Gouvernance IA : comment éviter la dispersion des usages",
       ],
     },
     variables: {
@@ -610,12 +610,12 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Cabinet IA spécialisé ETI : accélérez votre transformation IA",
-      metaTitle: "Cabinet IA · transformation ETI par la formation",
+      h1: "Cabinet IA : accélérez la transformation IA de votre entreprise",
+      metaTitle: "Cabinet IA · transformation IA par la formation",
       metaDescription:
-        "Axion-IA accompagne les ETI dans leur transformation IA : audit des besoins, plan de formation sur mesure, déploiement multi-équipes. Cadrage offert.",
+        "Axion-IA.com accompagne votre transformation IA : audit des besoins, plan de formation sur mesure, déploiement multi-équipes. Cadrage offert.",
       h2Variants: [
-        "Diagnostic préalable : cartographier les besoins IA de votre ETI",
+        "Diagnostic préalable : cartographier les besoins IA de votre entreprise",
         "Plan de formation IA sur 3 à 6 mois pour 50 à 500 collaborateurs",
         "Change management IA : gérer la résistance et pérenniser les usages",
       ],
@@ -642,10 +642,10 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Plan de montée en compétences IA pour votre ETI — Axion-IA",
-      metaTitle: "Plan montée compétences IA ETI — Axion-IA",
+      h1: "Plan de montée en compétences IA pour vos équipes — Axion-IA.com",
+      metaTitle: "Plan montée en compétences IA des équipes — Axion-IA.com",
       metaDescription:
-        "Axion-IA construit votre plan de formation IA sur mesure : cartographie des métiers, niveaux de départ, séquençage des sessions. Livrable en 2 semaines.",
+        "Axion-IA.com construit votre plan de formation IA sur mesure : cartographie des métiers, niveaux de départ, ordre des sessions. Livrable en 2 semaines.",
       h2Variants: [
         "Comment cartographier les besoins IA de chaque département",
         "Séquencer les sessions pour ne pas impacter la production",
@@ -674,14 +674,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA et performance ETI : chiffres réels et leviers prioritaires",
-      metaTitle: "Impact IA sur performance ETI — données 2026",
+      h1: "IA et performance des équipes : chiffres réels et leviers",
+      metaTitle: "Impact IA sur la performance des équipes — données 2026",
       metaDescription:
-        "Études de cas ETI françaises : comment la formation IA a amélioré la productivité de 25 à 40 % sur les fonctions support en 90 jours.",
+        "Études de cas d'entreprises françaises : comment la formation IA a amélioré la productivité de 25 à 40 % sur les fonctions support en 90 jours.",
       h2Variants: [
-        "Benchmark : performance des ETI françaises après formation IA",
-        "Les 3 fonctions où l'IA performe le plus vite en ETI",
-        "Gouvernance et mesure : comment piloter l'impact IA à l'échelle ETI",
+        "Benchmark : performance des entreprises après formation IA",
+        "Les 3 fonctions où l'IA performe le plus vite en entreprise",
+        "Gouvernance et mesure : comment piloter l'impact IA à l'échelle",
       ],
     },
     variables: {
@@ -706,12 +706,12 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Déployer l'IA en ETI sans disruption : méthode Axion-IA",
-      metaTitle: "Déployer l'IA en ETI sans disruption — méthode",
+      h1: "Déployer l'IA sans disruption : méthode Axion-IA.com",
+      metaTitle: "Déployer l'IA sans disruption — méthode",
       metaDescription:
         "Comment former 200 collaborateurs à l'IA sans impacter la production ? Séquençage, change management, quick wins par département. Méthode éprouvée.",
       h2Variants: [
-        "Les 4 erreurs classiques lors d'un déploiement IA en ETI",
+        "Les 4 erreurs classiques lors d'un déploiement IA en entreprise",
         "Séquencer les formations pour préserver la continuité de service",
         "Change management IA : comment embarquer les managers intermédiaires",
       ],
@@ -738,13 +738,13 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Former votre CODIR à l'IA : session 1 jour décideurs ETI",
-      metaTitle: "Formation IA CODIR ETI — session dirigeants 1 jour",
+      h1: "Former votre CODIR à l'IA : session 1 jour pour décideurs",
+      metaTitle: "Formation IA CODIR — session dirigeants 1 jour",
       metaDescription:
         "Formez votre comité de direction à l'IA en 1 journée : enjeux stratégiques, cas d'usage par fonction, décisions à prendre. Session confidentielle sur site.",
       h2Variants: [
         "Ce qu'un CODIR doit comprendre de l'IA en 2026",
-        "Programme type d'une journée IA pour dirigeants ETI",
+        "Programme type d'une journée IA pour dirigeants",
         "Après la session : les 5 décisions stratégiques à prendre rapidement",
       ],
     },
@@ -770,14 +770,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Former toute une ETI à l'IA : rentable ou non ? Chiffres réels.",
-      metaTitle: "Rentabilité formation IA ETI complète — analyse",
+      h1: "Former toute une entreprise à l'IA : rentable ? Chiffres réels.",
+      metaTitle: "Rentabilité d'une formation IA à grande échelle — analyse",
       metaDescription:
-        "Former 200 personnes à l'IA sur 6 semaines : coût réel, gains mesurés, délai de retour sur investissement. Analyse chiffrée pour décideurs ETI.",
+        "Former 200 personnes à l'IA sur 6 semaines : coût réel, gains mesurés, délai de retour sur investissement. Analyse chiffrée pour décideurs.",
       h2Variants: [
         "Coût total d'un programme de formation IA pour 200 personnes",
         "Gains mesurés à 3, 6 et 12 mois après déploiement",
-        "À quel seuil la formation IA devient-elle rentable en ETI ?",
+        "À quel seuil la formation IA devient-elle rentable ?",
       ],
     },
     variables: {
@@ -807,9 +807,9 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Conférencier IA pour votre école : masterclass inspirante et actionnable",
-      metaTitle: "Conférencier IA école privée — masterclass Axion-IA",
+      metaTitle: "Conférencier IA école privée — masterclass Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient en conférence dans votre école de commerce, d'ingénieurs ou de design : IA générative, enjeux 2026, cas concrets par filière. Devis",
+        "Axion-IA.com intervient en conférence dans votre école de commerce, d'ingénieurs ou de design : IA générative, enjeux 2026, cas concrets par filière. Devis",
       h2Variants: [
         "Thèmes de conférence IA disponibles pour les grandes écoles",
         "Format masterclass 2h ou demi-journée avec ateliers pratiques",
@@ -839,9 +839,9 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Module IA clé en main pour intégrer l'IA dans votre programme Grande École",
-      metaTitle: "Module IA programme Grande École — Axion-IA",
+      metaTitle: "Module IA programme Grande École — Axion-IA.com",
       metaDescription:
-        "Axion-IA co-conçoit le module IA de votre programme d'ingénieurs ou de management : contenus, exercices, évaluations. Accréditable RNCP.",
+        "Axion-IA.com co-conçoit le module IA de votre programme d'ingénieurs ou de management : contenus, exercices, évaluations. Accréditable RNCP.",
       h2Variants: [
         "Structure type d'un module IA de 15h pour une grande école",
         "Compétences visées et référentiel pédagogique 2026",
@@ -871,11 +871,11 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formateur IA pour votre école de management : expertise terrain, sans jargon",
-      metaTitle: "Formateur IA école de management — Axion-IA",
+      metaTitle: "Formateur IA école de management — Axion-IA.com",
       metaDescription:
-        "Axion-IA fournit des formateurs IA praticiens pour vos cours de management : prompt engineering, automatisation, éthique IA. Conventions signées sous 48h.",
+        "Axion-IA.com fournit des formateurs IA praticiens pour vos cours de management : prompt engineering, automatisation, éthique IA. Convention sous 48h.",
       h2Variants: [
-        "Profil des formateurs Axion-IA : practitioners et non théoriciens",
+        "Profil des formateurs Axion-IA.com : practitioners et non théoriciens",
         "Modules IA disponibles pour les programmes de management",
         "Processus de convention et d'intégration dans votre grille horaire",
       ],
@@ -1066,10 +1066,10 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Votre organisme de formation prêt pour l'IA — Axion-IA vous accompagne",
-      metaTitle: "Agence IA pour organismes de formation — Axion-IA",
+      h1: "Votre organisme de formation prêt pour l'IA — Axion-IA.com vous accompagne",
+      metaTitle: "Agence IA pour organismes de formation — Axion-IA.com",
       metaDescription:
-        "Formation formateurs, intégration d'outils IA dans vos LMS, automatisation de la conception pédagogique. Axion-IA, cabinet IA B2B spécialisé OF.",
+        "Formation formateurs, intégration d'outils IA dans vos LMS, automatisation de la conception pédagogique. Axion-IA.com, cabinet IA B2B spécialisé OF.",
       h2Variants: [
         "Les 4 chantiers IA prioritaires pour un organisme de formation",
         "Comment intégrer des outils IA dans votre LMS sans tout recoder",
@@ -1101,7 +1101,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "IA en organisme de formation : ROI concret et rapide",
       metaTitle: "ROI IA organisme de formation — calcul concret",
       metaDescription:
-        "Un OF qui automatise sa conception pédagogique avec l'IA économise 15 à 25h par module. Calculateur ROI + études de cas OF formés par Axion-IA.",
+        "Un OF qui automatise sa conception pédagogique avec l'IA économise 15 à 25h par module. Calculateur ROI + études de cas OF formés par Axion-IA.com.",
       h2Variants: [
         "Calcul ROI : conception pédagogique, animation, administratif",
         "Études de cas : 3 OF qui ont réduit leurs coûts grâce à l'IA",
@@ -1231,12 +1231,12 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 1,
     injection: {
       h1: "Formation IA sur site — intervenants experts dans toute la France",
-      metaTitle: "Formation IA sur site France — Axion-IA",
+      metaTitle: "Formation IA sur site France — Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient dans toute la France pour former vos équipes à l'IA : formats 4h, 1 jour, 2 jours, 3 jours+. Devis sous 48h.",
+        "Axion-IA.com intervient dans toute la France pour former vos équipes à l'IA : formats 4h, 1 jour, 2 jours, 3 jours+. Devis sous 48h.",
       h2Variants: [
         "Pourquoi la formation sur site change les résultats",
-        "Toutes les cibles : TPE, PME, ETI, écoles, organismes de formation",
+        "Toutes les cibles : TPE, PME, écoles, organismes de formation",
         "Prendre contact et obtenir un devis en moins de 24h",
       ],
     },
@@ -1264,11 +1264,11 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Cabinet IA B2B : interventions & formations pour vos équipes",
       metaTitle: "Cabinet IA · interventions formations entreprises",
       metaDescription:
-        "Axion-IA, cabinet IA B2B premium : formations sur site, interventions en entreprises, conférences. TPE, PME, ETI, écoles. Résultats mesurables dès J+1.",
+        "Axion-IA.com, cabinet IA B2B premium : formations sur site, interventions en entreprises, conférences. TPE, PME, écoles. Résultats mesurables dès J+1.",
       h2Variants: [
         "Ce qui distingue un cabinet IA d'une agence formation généraliste",
         "Nos formats d'intervention : de la conférence au programme multi-mois",
-        "Témoignages d'entreprises formées par Axion-IA",
+        "Témoignages d'entreprises formées par Axion-IA.com",
       ],
     },
     variables: {
@@ -1292,10 +1292,10 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Agence IA spécialisée formation professionnelle continue : Axion-IA",
-      metaTitle: "Agence IA formation pro continue — Axion-IA",
+      h1: "Agence IA spécialisée formation professionnelle continue : Axion-IA.com",
+      metaTitle: "Agence IA formation pro continue — Axion-IA.com",
       metaDescription:
-        "Axion-IA propose des formations IA continues pour les équipes d'entreprise : sessions sur site, résultats mesurés. Devis 24h.",
+        "Axion-IA.com propose des formations IA continues pour les équipes d'entreprise : sessions sur site, résultats mesurés. Devis 24h.",
       h2Variants: [
         "Formation IA éligible au plan de développement des compétences",
         "Comment financer votre formation IA",
@@ -1426,7 +1426,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h2Variants: [
         "Pourquoi le présentiel sur vos cas réels génère 3× plus d'adoption",
         "Cas où le distanciel synchrone est suffisant",
-        "Le blended learning : meilleur des deux mondes pour les ETI",
+        "Le blended learning : meilleur des deux mondes pour les entreprises",
       ],
     },
     variables: {
@@ -1438,7 +1438,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-presentiel-vs-ligne",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "D4 AEO · argument différenciateur Axion-IA · schema.org FAQPage",
+    note: "D4 AEO · argument différenciateur Axion-IA.com · schema.org FAQPage",
   },
 
   {
@@ -1453,10 +1453,10 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Formation IA entreprise : résultats concrets attendus",
       metaTitle: "Résultats formation IA équipes — chiffres réels",
       metaDescription:
-        "+2h/jour économisées par collaborateur, –30 % de tâches répétitives, 90 % d'adoption à 30 jours : les résultats réels des équipes formées par Axion-IA.",
+        "+2h/jour économisées par collaborateur, –30 % de tâches répétitives, 90 % d'adoption à 30 jours : les résultats réels des équipes formées par Axion-IA.com.",
       h2Variants: [
         "Les 5 KPIs que nos clients mesurent après une formation IA",
-        "Avant / après : récits de 3 équipes formées à l'IA par Axion-IA",
+        "Avant / après : récits de 3 équipes formées à l'IA par Axion-IA.com",
         "Comment mesurer l'impact d'une formation IA sur votre équipe",
       ],
     },
@@ -1482,7 +1482,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation Prompt Engineering en entreprise : pratique, opérationnelle, dès J+1",
-      metaTitle: "Formation prompt engineering entreprise — Axion-IA",
+      metaTitle: "Formation prompt engineering entreprise — Axion-IA.com",
       metaDescription:
         "Maîtrisez le prompt engineering en une demi-journée : structure, chaînes de prompts, cas métier réels. Formation sur site pour équipes 2 à 15 personnes.",
       h2Variants: [
@@ -1501,7 +1501,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/interventions-formations/",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "Longue traîne transactionnel · compétence phare des formations Axion-IA",
+    note: "Longue traîne transactionnel · compétence phare des formations Axion-IA.com",
   },
 
   {
@@ -1533,7 +1533,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     urlCible: "/fr/blog/certifications-ia-professionnelles-france-2026",
     canonicalParent: "/fr/interventions-formations/",
     source: "manuel",
-    note: "D3 informationnel · trafic SEO long-term · passerelle vers formation Axion-IA",
+    note: "D3 informationnel · trafic SEO long-term · passerelle vers formation Axion-IA.com",
   },
 
   {
@@ -1577,12 +1577,12 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Formation IA sur site à Paris, Lyon, Bordeaux, Marseille — Axion-IA",
-      metaTitle: "Formation IA sur site Paris Lyon Bordeaux — Axion-IA",
+      h1: "Formation IA sur site à Paris, Lyon, Bordeaux, Marseille — Axion-IA.com",
+      metaTitle: "Formation IA sur site Paris Lyon Bordeaux — Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient dans toute la France : Paris, Lyon, Bordeaux, Marseille, Nantes, Toulouse. Formation IA sur site pour vos équipes. Devis en 24h.",
+        "Axion-IA.com intervient dans toute la France : Paris, Lyon, Bordeaux, Marseille, Nantes, Toulouse. Formation IA sur site pour vos équipes. Devis en 24h.",
       h2Variants: [
-        "Villes couvertes par Axion-IA pour les formations IA sur site",
+        "Villes couvertes par Axion-IA.com pour les formations IA sur site",
         "Modalités d'intervention en régions",
         "Comment réserver une session IA dans votre ville",
       ],
@@ -1652,7 +1652,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h2Variants: [
         "Pourquoi l'IA est le meilleur point d'entrée dans le numérique pour une TPE",
         "3 exemples de transformation numérique IA réussie par des TPE",
-        "Par où commencer : le diagnostic gratuit Axion-IA pour TPE",
+        "Par où commencer : le diagnostic gratuit Axion-IA.com pour TPE",
       ],
     },
     variables: {
@@ -1714,7 +1714,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA 2 jours pour vos commerciaux PME — résultats immédiats",
-      metaTitle: "Formation IA 2j équipe commerciale PME — Axion-IA",
+      metaTitle: "Formation IA 2j équipe commerciale PME — Axion-IA.com",
       metaDescription:
         "2 jours pour transformer les pratiques de votre équipe commerciale avec l'IA : prospection, rédaction d'offres, suivi CRM, relances. Sur vos vrais outils.",
       h2Variants: [
@@ -1746,9 +1746,9 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA pour PME industrielle : formez vos équipes sur vos vrais process",
-      metaTitle: "Formation IA PME industrielle — Axion-IA",
+      metaTitle: "Formation IA PME industrielle — Axion-IA.com",
       metaDescription:
-        "Maintenance prédictive, rédaction de rapports qualité, gestion des plannings : Axion-IA forme les équipes de PME industrielles à l'IA sur leurs outils",
+        "Maintenance prédictive, rédaction de rapports qualité, gestion des plannings : Axion-IA.com forme les équipes de PME industrielles à l'IA sur leurs outils",
       h2Variants: [
         "5 cas d'usage IA concrets pour une PME industrielle",
         "Formation sur site en atelier : nos formateurs s'adaptent à votre environnement",
@@ -1779,7 +1779,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Atelier IA pour PME : aucune compétence technique requise, 100 % pratique",
-      metaTitle: "Atelier IA pratique PME — sans technique — Axion-IA",
+      metaTitle: "Atelier IA pratique PME — sans technique — Axion-IA.com",
       metaDescription:
         "Vos équipes PME sans background technique peuvent maîtriser l'IA en 1 jour. Nos ateliers partent de zéro et arrivent à des cas opérationnels réels.",
       h2Variants: [
@@ -1810,7 +1810,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Mesurer l'efficacité d'une formation IA en PME : la méthode Axion-IA",
+      h1: "Mesurer l'efficacité d'une formation IA en PME : la méthode Axion-IA.com",
       metaTitle: "Mesurer efficacité formation IA PME — méthode",
       metaDescription:
         "Taux d'adoption, temps économisé, satisfaction : comment mesurer concrètement l'impact d'une formation IA en PME. Grille d'évaluation à télécharger.",
@@ -1845,14 +1845,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Former les équipes IT de votre ETI à l'IA : au-delà du ChatGPT",
-      metaTitle: "Formation IA équipes IT ETI — DSI Axion-IA",
+      h1: "Former vos équipes IT à l'IA : au-delà du ChatGPT",
+      metaTitle: "Formation IA équipes IT — DSI Axion-IA.com",
       metaDescription:
-        "Pour les DSI et équipes IT d'ETI : formation IA avancée (RAG, agents, API LLM, gouvernance données). 1 à 2 jours sur vos architectures réelles.",
+        "Pour les DSI et équipes IT : formation IA avancée (RAG, agents, API LLM, gouvernance données). 1 à 2 jours sur vos architectures réelles.",
       h2Variants: [
         "Ce que les équipes IT apprennent en formation IA avancée",
         "Gouvernance IA pour le DSI : contrôle des usages et sécurité",
-        "De l'expérimentation au déploiement : structurer l'IA dans le SI ETI",
+        "De l'expérimentation au déploiement : structurer l'IA dans le SI",
       ],
     },
     variables: {
@@ -1877,14 +1877,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "ETI de services formée à l'IA : ROI réel mesuré à 6 mois",
-      metaTitle: "ROI formation IA ETI services — 6 mois de données",
+      h1: "Entreprise de services formée à l'IA : ROI réel mesuré à 6 mois",
+      metaTitle: "ROI formation IA services — 6 mois de données",
       metaDescription:
-        "Étude de cas : ETI de services (250 personnes) après 6 mois de déploiement IA. –20 % de charge administrative, +18 % de productivité sur les missions",
+        "Étude de cas : services, 250 personnes, 6 mois après le déploiement IA. –20 % de charge administrative, +18 % de productivité sur les missions",
       h2Variants: [
-        "Avant / après : l'ETI de conseil de 250 personnes",
+        "Avant / après : l'entreprise de conseil de 250 personnes",
         "Les 3 leviers IA qui ont généré le plus de valeur",
-        "Extrapoler ce ROI à votre ETI : calculateur en ligne",
+        "Extrapoler ce ROI à votre entreprise : calculateur en ligne",
       ],
     },
     variables: {
@@ -1910,14 +1910,14 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Budget formation IA pour 100 collaborateurs en ETI : fourchette réelle",
-      metaTitle: "Budget formation IA 100 personnes ETI — 2026",
+      h1: "Budget formation IA pour 100 collaborateurs : fourchette réelle",
+      metaTitle: "Budget formation IA 100 personnes — 2026",
       metaDescription:
-        "Former 100 collaborateurs à l'IA en ETI : fourchette budgétaire, coût par personne et ROI attendu. Réponse chiffrée 2026.",
+        "Former 100 collaborateurs à l'IA : fourchette budgétaire, coût par personne et ROI attendu. Réponse chiffrée 2026.",
       h2Variants: [
         "Fourchette de coût pour former 100 personnes à l'IA",
-        "Options de financement pour les ETI",
-        "À quel budget allouer pour une transformation IA durable en ETI",
+        "Options de financement pour les entreprises",
+        "À quel budget allouer pour une transformation IA durable",
       ],
     },
     variables: {
@@ -1942,12 +1942,12 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Formation IA pour ETI banque et assurance : conformité et performance",
-      metaTitle: "Formation IA ETI banque assurance — Axion-IA",
+      h1: "Formation IA pour la banque et l'assurance : conformité",
+      metaTitle: "Formation IA banque et assurance — Axion-IA.com",
       metaDescription:
-        "Axion-IA forme les ETI du secteur bancaire et assurantiel : traitement de dossiers, conformité RGPD/AI Act, automatisation sans risque.",
+        "Axion-IA.com forme les équipes de la banque et de l'assurance : traitement de dossiers, conformité RGPD/AI Act, automatisation sans risque.",
       h2Variants: [
-        "Cas d'usage IA dans les ETI banque et assurance",
+        "Cas d'usage IA dans la banque et l'assurance",
         "Conformité réglementaire et IA : ce que les équipes doivent maîtriser",
         "Programme de formation IA adapté aux contraintes du secteur financier",
       ],
@@ -1980,9 +1980,9 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et design : formez vos étudiants créatifs à l'IA générative",
-      metaTitle: "Formation IA école design créativité — Axion-IA",
+      metaTitle: "Formation IA école design créativité — Axion-IA.com",
       metaDescription:
-        "Midjourney, DALL-E, Stable Diffusion, Firefly : Axion-IA forme les étudiants en design à l'IA générative. Session 4h à 2 jours, intégrée à votre programme.",
+        "Midjourney, DALL-E, Stable Diffusion, Firefly : Axion-IA.com forme les étudiants en design à l'IA générative. Sessions de 4h à 2 jours, au programme.",
       h2Variants: [
         "L'IA générative pour les designers : opportunité ou menace ?",
         "Programme type pour une école de design : IA créative en 2 jours",
@@ -2015,7 +2015,7 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
       h1: "Conférence IA pour étudiants en droit : enjeux, outils et métiers de demain",
       metaTitle: "Conférence IA étudiants droit école privée",
       metaDescription:
-        "LegalTech, IA et droit, AI Act : Axion-IA intervient dans les écoles de droit pour sensibiliser les futurs juristes aux enjeux et outils IA.",
+        "LegalTech, IA et droit, AI Act : Axion-IA.com intervient dans les écoles de droit pour sensibiliser les futurs juristes aux enjeux et outils IA.",
       h2Variants: [
         "Comment l'IA transforme les métiers du droit",
         "AI Act et étudiants en droit : ce qu'ils doivent maîtriser avant de sortir diplômés",
@@ -2114,9 +2114,9 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formez vos ingénieurs pédagogiques à l'IA — productivité ×2 sur la conception",
-      metaTitle: "Formation IA ingénieurs pédagogiques OF — Axion-IA",
+      metaTitle: "Formation IA ingénieurs pédagogiques OF — Axion-IA.com",
       metaDescription:
-        "Axion-IA forme vos ingénieurs pédagogiques à l'IA : conception assistée, storyboards, quiz générés, personnalisation apprenants. Session 1 à 2 jours.",
+        "Axion-IA.com forme vos ingénieurs pédagogiques à l'IA : conception assistée, storyboards, quiz générés, personnalisation apprenants. Session 1 à 2 jours.",
       h2Variants: [
         "Ce que l'IA change dans le métier d'ingénieur pédagogique",
         "Programme 2 jours pour ingénieurs pédagogiques : cas réels de votre OF",

@@ -89,7 +89,9 @@ describe("carte des personnes (usage « collaborateurs »)", () => {
 
   it("jamais le mot « apporteur », ni dans le titre, ni dans un aria-label, ni dans la légende", () => {
     expect(html.toLowerCase()).not.toContain("apporteur");
-    expect(html).toContain('aria-label="Carte de France : 2 personnes');
+    expect(html).toContain(
+      'aria-label="Carte de France : l&#x27;équipe d&#x27;Axion-IA.com intervient dans toute la France"',
+    );
   });
 
   it("le siège a son point, sa petite fiche (responsable, « Siège · Grenoble », lien) et un symbole plein en légende", () => {
@@ -145,6 +147,52 @@ describe("carte des personnes (usage « collaborateurs »)", () => {
     const css = /<style[^>]*>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
     expect(css.length).toBeGreaterThan(500);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b(?![-\w])/);
+  });
+});
+
+describe("jamais le nombre de personnes ni de rôles de l'équipe", () => {
+  const formatrice = fiche("noa", "Noa", "33", { ville: "Bordeaux", categorie: "developpeur" });
+  const ouverte = fiche("sam", "Sam", "31", {
+    ville: "Toulouse",
+    roleOuvert: {
+      slug: "role-fictif",
+      libelle: "Rôle fictif",
+      libellePluriel: "Fonctions fictives",
+      jeton: "ochre",
+      forme: "rond",
+    },
+  });
+  const EQUIPES: ReadonlyArray<[string, FichePublique[]]> = [
+    ["aucune personne", []],
+    ["une personne", [fiche("ana", "Ana", "29", { ville: "Brest" })]],
+    [
+      "plusieurs personnes, plusieurs rôles",
+      [
+        fiche("ana", "Ana", "29", { ville: "Brest" }),
+        fiche("zoe", "Zoé", "59", { ville: "Lille" }),
+        formatrice,
+        ouverte,
+      ],
+    ],
+  ];
+
+  it.each(EQUIPES)("%s : ni dans le texte, ni dans les aria-label", (_nom, equipe) => {
+    const boite = document.createElement("div");
+    boite.innerHTML = rendre(equipe);
+    boite.querySelectorAll("style").forEach((s) => s.remove());
+    const lus = [...boite.querySelectorAll("[aria-label], [title]")].flatMap((e) => [
+      e.getAttribute("aria-label") ?? "",
+      e.getAttribute("title") ?? "",
+    ]);
+    for (const texte of [boite.textContent ?? "", ...lus])
+      expect(texte).not.toMatch(/\d+\s*(?:personne|rôle|collaborat)/i);
+    // Le nombre et son libellé étaient dans deux balises (`dt`, `dd`) : aucun compteur, aucune boîte vide.
+    expect(boite.querySelector("dl, dt, dd, .cfu-tete")).toBeNull();
+    // La légende nomme les rôles, sans effectif entre parenthèses.
+    const legende = boite.querySelector('[aria-label="Légende de la carte"]')?.textContent ?? "";
+    expect(legende).toContain(SIEGE.libelle);
+    expect(legende).not.toMatch(/\d/);
+    if (equipe.includes(ouverte)) expect(legende).toContain("Fonctions fictives");
   });
 });
 

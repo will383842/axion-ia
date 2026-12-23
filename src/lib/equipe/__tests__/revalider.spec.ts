@@ -48,6 +48,13 @@ describe("revaliderFicheEquipe", () => {
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
 
+  it("départements vides hors de Google : publier ou retirer une fiche revalide le plan, drapeau allumé", async () => {
+    vi.stubEnv("DEPARTEMENTS_VIDES_NOINDEX_ENABLED", "true");
+    await revaliderFicheEquipe("camille");
+    vi.unstubAllEnvs();
+    expect(m.revalidateAndPurge.mock.calls[0]![0]).toContain("/sitemap/implantations.xml");
+  });
+
   it("place les chemins supplémentaires en 6e position, juste après la page de Williams", async () => {
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];

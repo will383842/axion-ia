@@ -294,6 +294,13 @@
   border-radius: 12px;
   background: var(--color-sand);
 }
+@media (max-width: 767px) {
+  /* Téléphone : le lecteur PDF intégré se réduit à son repli, inutile de lui réserver un écran entier. */
+  .p27 .cm-pdf object {
+    height: 440px;
+    min-height: 0;
+  }
+}
 .p27 .cm-a4 {
   width: min(220px, 60%);
   aspect-ratio: 1 / 1.414;

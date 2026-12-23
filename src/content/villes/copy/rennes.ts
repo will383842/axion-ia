@@ -660,7 +660,7 @@ export const RENNES_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils dev), vos livrables réels et les réalités du bassin rennais.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : documentation technique, analyse qualité agroalimentaire, qualification de leads, rapports industriels.",
           },

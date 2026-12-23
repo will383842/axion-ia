@@ -120,40 +120,39 @@ const CAS: ReadonlyArray<Cas> = [
     props: presence(membre("ana", "38"), membre("luc", "29")),
     titre:
       /^Carte de France : des collaborateurs déjà présents, des places libres dans toute la France$/,
-    libelles: ["personnes", "places libres"],
+    libelles: ["places libres"],
   },
   {
     nom: "presence, un seul collaborateur",
     props: presence(membre("ana", "38")),
     titre:
       /^Carte de France : un collaborateur déjà présent, des places libres dans toute la France$/,
-    libelles: ["personne", "places libres"],
+    libelles: ["places libres"],
   },
   {
     nom: "presence, une seule place libre",
     props: presence(...unParRegion(NB_METROPOLE - 1)),
     titre:
       /^Carte de France : des collaborateurs déjà présents, une place libre dans toute la France$/,
-    libelles: ["personnes", "place libre"],
+    libelles: ["place libre"],
   },
   {
     nom: "presence, aucune place libre",
     props: presence(...unParRegion(NB_METROPOLE)),
     titre: /^Carte de France : des collaborateurs déjà présents dans toute la France$/,
-    libelles: ["personnes", "place libre"],
+    libelles: ["place libre"],
   },
   {
     nom: "collaborateurs, une personne",
     props: collaborateurs(fiche("ana", "38")),
-    titre: /^Carte de France : 1 personne d'Axion-IA\.com, qui intervient dans toute la France$/,
-    libelles: ["personne", "rôle"],
+    titre: /^Carte de France : l'équipe d'Axion-IA\.com intervient dans toute la France$/,
+    libelles: [],
   },
   {
     nom: "collaborateurs, trois régions dont l'outre-mer",
     props: collaborateurs(fiche("ana", "38"), fiche("luc", "29"), fiche("lia", "974")),
-    titre:
-      /^Carte de France : 3 personnes d'Axion-IA\.com, qui interviennent dans toute la France$/,
-    libelles: ["personnes", "rôle"],
+    titre: /^Carte de France : l'équipe d'Axion-IA\.com intervient dans toute la France$/,
+    libelles: [],
   },
 ];
 
@@ -199,7 +198,7 @@ describe("les cartes qui passent leurs propres compteurs ne comptent jamais les 
     {
       nom: "ReseauFiche, avec membres",
       rendre: () => renderToStaticMarkup(<ReseauFiche carte={membres} />),
-      libelles: ["personnes", "rôle"],
+      libelles: [],
     },
     {
       nom: "ReseauFiche, sans membre",
