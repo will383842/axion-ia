@@ -233,6 +233,9 @@ describe("équipe SEO/GEO : consignes communes", () => {
       expect(t).toMatch(/compte B/);
       expect(t).toMatch(/3e compte/);
       expect(t).toMatch(/credit balance/);
+      // Un plafond de dépense arrête, il ne fait jamais passer à un compte qui peut être payé.
+      expect(t).toMatch(/\*\*plafond de dépense\*\*[^\n]*\*\*arrêt\*\*[^\n]*jamais de bascule/i);
+      expect(t).not.toMatch(/limite de dépense atteinte/);
       expect(t).toMatch(/Telegram/);
       expect(t).toContain("toutes les clés API sont vides");
       expect(t).toMatch(/`echoue`/);

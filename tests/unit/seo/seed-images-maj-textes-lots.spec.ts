@@ -687,6 +687,35 @@ describe("maj-textes-lots : un texte retouché à la main n'est jamais écrasé"
     );
   });
 
+  it("une FAQ vidée à la main n'est jamais réécrite, avec la vraie liste des anciens textes", async () => {
+    const anciens = JSON.parse(
+      readFileSync(join(process.cwd(), "docs/image-bank/anciens-textes.json"), "utf8"),
+    );
+    for (const vide of [null, []]) {
+      const db = fausseBase();
+      for (const e of LOTS) {
+        const { keywordsPrimary, keywordsSecondary, ...textes } = structuredClone(e.fiche);
+        Object.assign(db.images.get(e.slug), { keywordsPrimary, keywordsSecondary });
+        Object.assign(db.traductions.get(`img-${e.slug}`), textes, { faq: vide });
+      }
+      expect(await maj(db, LOTS, { anciens })).toMatchObject({ retouchees: N, modifiees: 0 });
+      expect(db.ecritures).toEqual([]);
+    }
+  });
+
+  it("aucune empreinte de valeur vide dans anciens-textes.json", () => {
+    const anciens = JSON.parse(
+      readFileSync(join(process.cwd(), "docs/image-bank/anciens-textes.json"), "utf8"),
+    ) as Record<string, Record<string, string[]>>;
+    const vides = [null, [], ""].map((v) => seed.empreinteTexte(v));
+    const fautes = Object.entries(anciens).flatMap(([slug, champs]) =>
+      Object.entries(champs)
+        .filter(([, es]) => es.some((e) => vides.includes(e)))
+        .map(([c]) => `${slug} · ${c}`),
+    );
+    expect(fautes).toEqual([]);
+  });
+
   it("le workflow copie anciens-textes.json à côté du script", () => {
     const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
     expect(y).toContain("docker cp /tmp/anciens-textes.json '$CONTAINER':/tmp/anciens-textes.json");
@@ -863,6 +892,26 @@ describe("maj-textes-lots : sortie du script", () => {
     const db = fausseBase();
     expect(await sortie(db, { SEED_FICHES_FILE: casse })).toContain(1);
     expect(db.ecritures).toEqual([]);
+  });
+
+  it("fiche retouchée à la main : sortie 0, à l'aller comme au retour arrière", async () => {
+    const db = fausseBase();
+    const sauvegarde = sauvegardeNeuve();
+    db.traductions.get(`img-${LOTS[0]!.slug}`).faq = null;
+    expect(await sortie(db, { SEED_SAUVEGARDE: sauvegarde })).toEqual([]);
+    db.traductions.get(`img-${LOTS[1]!.slug}`).alt = "retouché après le passage";
+    const exit = vi.mocked(process.exit);
+    await seed.seed(db, "maj-textes-lots", { retablir: sauvegarde });
+    expect(exit).not.toHaveBeenCalled();
+    expect(db.traductions.get(`img-${LOTS[2]!.slug}`).alt).toBe("ancien alt");
+  });
+
+  it("retour arrière sans aucune fiche en base : sortie 1", async () => {
+    const sauvegarde = sauvegardeNeuve();
+    await sortie(fausseBase(), { SEED_SAUVEGARDE: sauvegarde });
+    const vide = fausseBase({ sansImage: LOTS.map((e) => e.slug) });
+    await seed.seed(vide, "maj-textes-lots", { retablir: sauvegarde });
+    expect(vi.mocked(process.exit)).toHaveBeenCalledWith(1);
   });
 
   it("n'affiche plus « 133 images » pour cette portée", async () => {

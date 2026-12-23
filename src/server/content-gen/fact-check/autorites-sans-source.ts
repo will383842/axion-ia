@@ -10,7 +10,9 @@
  *
  * AUD-L3b : seul le fond grave retient. Un organisme ou un texte seulement MENTIONNÉ (« conforme
  * au RGPD », « contactez Bpifrance ») ne déclenche rien : il faut un verbe d'affirmation dans la
- * phrase (liste `AFFIRMATION`). Limite connue : « doit » n'en fait pas partie.
+ * phrase (liste `AFFIRMATION`). « doit » ne compte que dans une phrase qui s'ouvre sur un texte
+ * (« Depuis la loi…, chaque employeur doit… »). « conforme au RGPD » est une simple mention.
+ * Les verbes « fixe », « permet »… ne comptent que placés juste après la référence.
  */
 
 export interface MotifAutorite {
@@ -53,6 +55,42 @@ const AFFIRMATION = mot(
   ].join("|"),
 );
 
+/** « Depuis la loi…, » : le texte ouvre la phrase et l'obligation suit. */
+const OUVERTURE_TEXTE = new RegExp(
+  String.raw`(?<=(?:^|[.!?…])[\s«"“(]{0,4})(?:depuis|en\s+vertu|en\s+application|conformément)\s+(?:(?:de|à)\s+)?(?:(?:la|le|les|au|aux|du|des)\s+|l['’]\s*)(?:(?:nouveaux?|nouvelles?|récente?s?)\s+)?(?:lois?|décrets?|règlements?(?!\s+(?:intérieur|de|des|du)${F})|RGPD|(?:AI|IA)\s+Act)${F}`,
+  "iu",
+);
+const OBLIGATION = mot(
+  [
+    "doit|doivent|devez|devons|devra|devront|faut|faudra",
+    "(?:est|sont|êtes|sommes)\\s+(?:désormais\\s+)?tenu(?:e|s|es)?",
+  ].join("|"),
+);
+
+/** Verbes d'un texte ou d'un organisme ; ils ne comptent que juste après lui. */
+const VERBE_DE_TEXTE = [
+  "punit|punissent|punira|puni(?:e|s|es)?",
+  String.raw`(?<!(?:prix|poste|tarif|montant|taux|date|ligne)\s)fix(?:e|es|ent|era|eront|é|ée|és|ées)`,
+  "cré(?:e|es|ent|era|eront|é|ée|és|ées)",
+  "établi(?:t|ssent|ra|ront|e|s|es)?",
+  "permet(?:tent|tra|tront)?",
+  String.raw`(?:entre|entrent|entrera|entreront|(?:est|sont)\s+entrée?s?)\s+en\s+(?:vigueur|application)`,
+].join("|");
+/** Appliqué à la suite de la référence : même proposition, une incise entre virgules admise. */
+const VERBE_APRES = new RegExp(
+  String.raw`^[^,.!?;:]{0,60}?(?:,[^,.!?;:]{0,60},[^,.!?;:]{0,20}?)?${D}(?:${VERBE_DE_TEXTE})${F}`,
+  "iu",
+);
+
+/**
+ * « conforme au RGPD » : une mention, pas une affirmation sur le texte. Elle reste lue quand la
+ * phrase la dit obligatoire, ou enchaîne sur « , qui… ».
+ */
+const MENTION_CONFORME = new RegExp(
+  String.raw`(?<!obligatoire\s+d['’]être\s)${D}conformes?\s+(?:au|aux|à\s+la|à\s+l['’])\s*(?:RGPD|lois?|décrets?|règlements?(?:\s+(?:européens?|général))?|(?:AI|IA)\s+Act)${F}(?!\s+(?:est|devient)\s+(?:désormais\s+)?obligatoire)(?!(?:\s+[\p{L}\p{N}-]+){0,4}\s*,\s*(?:qui|lequel|laquelle)${F})`,
+  "giu",
+);
+
 const EUROPE = ["europa.eu"];
 const DROIT_DONNEES = ["cnil.fr", "europa.eu", "legifrance.gouv.fr"];
 /** Sources qui valent pour un texte de droit (loi, décret, règlement, RGPD). */
@@ -71,7 +109,7 @@ export const MOTIFS_AUTORITE: ReadonlyArray<MotifAutorite> = [
     nom: "selon-nom-propre",
     famille: "generique",
     re: mot(
-      String.raw`(?:[Ss]elon|[Dd]['’]après)\s+(?:(?:la|le|les)\s+|l['’]\s*)?(?!Axion|Williams|RGPD|Code|Loi|Règlement|Décret|(?:AI|IA)\s+Act)\p{Lu}[\p{L}&.-]+`,
+      String.raw`(?:[Ss]elon|[Dd]['’]après)\s+(?:(?:la|le|les)\s+|l['’]\s*)?(?!Axion|Williams|RGPD|(?:Code|Loi|Règlement|Décret)(?![\p{L}\p{N}_])|(?:AI|IA)\s+Act)\p{Lu}[\p{L}&.-]+`,
       "u",
     ),
   },
@@ -91,6 +129,15 @@ export const MOTIFS_AUTORITE: ReadonlyArray<MotifAutorite> = [
     ),
   },
   {
+    // « Nos études montrent » : une étude maison sans source liée est aussi à retenir.
+    nom: "notre-etude",
+    famille: "generique",
+    re: new RegExp(
+      `${D}(?:notre|nos)\\s+(?:${RECENT}\\s+)?(?:${ETUDES})${F}${PAS_UN_SERVICE}[^.!?]{0,60}?${D}${VERBE}`,
+      "iu",
+    ),
+  },
+  {
     nom: "experts-qui-affirment",
     famille: "generique",
     re: new RegExp(
@@ -103,6 +150,7 @@ export const MOTIFS_AUTORITE: ReadonlyArray<MotifAutorite> = [
     famille: "generique",
     re: mot(String.raw`il\s+est\s+(?:prouvé|démontré|établi)\s+qu(?:e|['’]\p{L}+)`),
   },
+  { nom: "texte-en-ouverture", famille: "texte", domaines: DROIT, re: OUVERTURE_TEXTE },
   {
     nom: "loi",
     famille: "texte",
@@ -162,11 +210,29 @@ export const MOTIFS_AUTORITE: ReadonlyArray<MotifAutorite> = [
   },
 ];
 
+/** Vrai si un verbe de `VERBE_DE_TEXTE` suit l'une des références. */
+function verbeApresReference(phrase: string, motifs: ReadonlyArray<MotifAutorite>): boolean {
+  return motifs.some((m) =>
+    [...phrase.matchAll(new RegExp(m.re.source, `${m.re.flags}g`))].some((r) =>
+      VERBE_APRES.test(phrase.slice(r.index + r[0].length, r.index + r[0].length + 180)),
+    ),
+  );
+}
+
 /** Motifs présents dans une phrase. Une question n'affirme rien. */
 export function motifsAutorite(phrase: string): ReadonlyArray<MotifAutorite> {
   if (phrase.trim().endsWith("?")) return [];
-  const affirme = AFFIRMATION.test(phrase);
-  return MOTIFS_AUTORITE.filter((m) => (m.famille === "generique" || affirme) && m.re.test(phrase));
+  const sansMentions = phrase.replace(MENTION_CONFORME, " ");
+  const references = MOTIFS_AUTORITE.filter(
+    (m) => m.famille !== "generique" && m.re.test(sansMentions),
+  );
+  const affirme =
+    AFFIRMATION.test(sansMentions) ||
+    (OUVERTURE_TEXTE.test(sansMentions) && OBLIGATION.test(sansMentions)) ||
+    verbeApresReference(sansMentions, references);
+  return MOTIFS_AUTORITE.filter((m) =>
+    m.famille === "generique" ? m.re.test(phrase) : affirme && references.includes(m),
+  );
 }
 
 const hoteDe = (url: string): string => {
