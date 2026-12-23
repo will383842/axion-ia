@@ -207,6 +207,71 @@ describe("tachePlansDuSiteIndex", () => {
       "seo-plans-index:orphelin:/sitemap-presse.xml",
     ]);
   });
+  it("défaut qui dure : une seule alerte, ré-armée après correction", async () => {
+    const lignes: Record<string, { statut: number; xml: string }> = {
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 200, xml: "<urlset></urlset>" },
+    };
+    const m = monde(lignes);
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const passer = (jour: string) =>
+      tachePlansDuSiteIndex({
+        ...m,
+        env: ENV,
+        base: "https://exemple.test",
+        alerter,
+        maintenant: () => new Date(`${jour}T10:00:00Z`),
+      });
+    await passer("2026-12-16");
+    await passer("2026-12-17");
+    expect(alerter).toHaveBeenCalledTimes(1);
+    lignes["/a.xml"] = { statut: 200, xml: plein };
+    await passer("2026-12-18");
+    lignes["/a.xml"] = { statut: 200, xml: "<urlset></urlset>" };
+    await passer("2026-12-19");
+    expect(alerter).toHaveBeenCalledTimes(2);
+  });
+  it("alerte non partie : retentée le lendemain", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 200, xml: "<urlset></urlset>" },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => false);
+    for (const jour of ["2026-12-16", "2026-12-17"]) {
+      await tachePlansDuSiteIndex({
+        ...m,
+        env: ENV,
+        base: "https://exemple.test",
+        alerter,
+        maintenant: () => new Date(`${jour}T10:00:00Z`),
+      });
+    }
+    expect(alerter).toHaveBeenCalledTimes(2);
+  });
+  it("plan d'actualités vide par nature, retiré de l'index : ni « perdu » ni « à retirer »", async () => {
+    const lignes: Record<string, { statut: number; xml: string }> = {
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml", "/sitemap-news.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+      "/sitemap-news.xml": { statut: 200, xml: plein },
+    };
+    const m = monde(lignes);
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const commun = {
+      ...m,
+      env: ENV,
+      base: "https://exemple.test",
+      alerter,
+      plansGoogle: async () => ["https://exemple.test/sitemap-news.xml"],
+    };
+    await tachePlansDuSiteIndex({ ...commun, maintenant: () => new Date("2026-12-18T10:00:00Z") });
+    lignes["/sitemap-index.xml"] = { statut: 200, xml: idx("/a.xml") };
+    lignes["/sitemap-news.xml"] = { statut: 200, xml: "<urlset></urlset>" };
+    const r = await tachePlansDuSiteIndex({
+      ...commun,
+      maintenant: () => new Date("2026-12-19T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ issue: "fait", anomalies: 0 });
+  });
   it("Search Console illisible : le détecteur se tait", async () => {
     const m = monde({
       "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
