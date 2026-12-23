@@ -234,6 +234,8 @@ function urlsSources(
 /**
  * Phrases qui invoquent une autorité sans source rattachée. Couvertes : un paragraphe qui porte un
  * lien du catalogue, ou une référence nommée dont le domaine figure dans les sources de l'article.
+ * Les intertitres n'affirment rien. Un champ hors du corps est aussi couvert quand un paragraphe
+ * sourcé du corps porte les mêmes motifs.
  */
 function autoritesSansSource(
   bodyHtml: string,
@@ -242,18 +244,23 @@ function autoritesSansSource(
 ): string[] {
   // Une fin de bloc (intertitre, cellule…) termine la phrase : sinon elle se colle à la suivante.
   const blocs = retirerSectionSourcesPlateforme(bodyHtml)
+    .replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/gi, " ")
     .replace(/<(p|li)(\s[^>]*)?>([\s\S]*?)<\/\1>/g, (bloc, _b, _a, contenu: string) =>
       aUnLienCatalogue(contenu) ? " " : bloc,
     )
-    .split(/<\/(?:p|li|h[1-6]|td|th|blockquote|div|figcaption)>|<br\s*\/?>/i)
+    .split(/<\/(?:p|li|td|th|blockquote|div|figcaption)>|<br\s*\/?>/i)
     .map(texteNu);
   const sources = texteSource(bodyHtml);
-  const textes = [...blocs, ...champs.filter((c) => !sources.includes(c))];
-  const phrases = textes.flatMap((t) =>
+  const nonCouvertes = (t: string): string[] =>
     extraireAffirmationsAutorite(t)
       .map((c) => c.sentence)
-      .filter((p) => !sources.includes(p) && !couverteParLesSources(motifsAutorite(p), urls)),
-  );
+      .filter((p) => !sources.includes(p) && !couverteParLesSources(motifsAutorite(p), urls));
+  const dansLeCorpsSource = (p: string): boolean =>
+    motifsAutorite(p).every((m) => m.re.test(sources));
+  const phrases = [
+    ...blocs.flatMap(nonCouvertes),
+    ...champs.flatMap((c) => nonCouvertes(c).filter((p) => !dansLeCorpsSource(p))),
+  ];
   return [...new Set(phrases)];
 }
 
@@ -346,7 +353,14 @@ export function controlerFaitsAvantPublication(
   }
 
   // 5. Autorité invoquée sans source, avec ou sans chiffre : relecture humaine.
-  const autorites = autoritesSansSource(bodyHtml, champs, urlsSources(bodyHtml, entree.output));
+  const titres = [entree.output["title"], entree.output["metaTitle"]]
+    .filter((v): v is string => typeof v === "string")
+    .map(texteNu);
+  const autorites = autoritesSansSource(
+    bodyHtml,
+    champs.filter((c) => !titres.includes(c)),
+    urlsSources(bodyHtml, entree.output),
+  );
   if (autorites.length > 0) {
     return {
       action: "retenir",

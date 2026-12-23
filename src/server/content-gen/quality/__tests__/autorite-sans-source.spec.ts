@@ -87,3 +87,75 @@ describe("affirmations d'autorité sans source", () => {
     expect(extraireAffirmationsAutorite(texte)).toHaveLength(2);
   });
 });
+
+describe("AUD-L3b : seul le fond grave retient", () => {
+  const avecSources = (url: string) => ({ sourcesFactCheck: [{ url }] });
+
+  it.each([
+    "https://www.cnil.fr/fr/rgpd-de-quoi-parle-t-on",
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    "https://www.legifrance.gouv.fr/loda/id/x",
+  ])("le règlement général sur la protection des données est couvert par %s", (url) => {
+    const corps =
+      "<p>Le règlement général sur la protection des données impose un registre des traitements.</p>";
+    expect(decider(corps).action).toBe("retenir");
+    expect(decider(corps, avecSources(url)).action).toBe("publier");
+  });
+
+  it.each([
+    ["La loi impose ce suivi.", "https://www.service-public.fr/x"],
+    ["Le décret précise les obligations.", "https://travail-emploi.gouv.fr/x"],
+    ["Selon le RGPD, ce registre est obligatoire.", "https://www.cnil.fr/fr/x"],
+  ])("texte couvert par une source officielle : %s", (phrase, url) => {
+    expect(decider(`<p>${phrase}</p>`, avecSources(url)).action).toBe("publier");
+  });
+
+  it("ignore le titre, la méta de titre et les intertitres", () => {
+    const d = decider("<h2>Ce que dit la loi sur l'IA</h2><p>Texte.</p>", {
+      title: "Ce que dit la loi sur l'IA",
+      metaTitle: "Ce que dit la loi sur l'IA",
+    });
+    expect(d.action).toBe("publier");
+  });
+
+  it("accepte un champ si un paragraphe sourcé du corps porte le même motif", () => {
+    const corps = `<p>La loi impose ce suivi. ${lien}</p>`;
+    const extra = {
+      metaDescription: "Ce que la loi impose aux entreprises.",
+      faq: [{ question: "Que dit la loi ?", answer: "La loi oblige à tenir ce suivi." }],
+    };
+    expect(decider(corps, extra).action).toBe("publier");
+    expect(decider("<p>Texte.</p>", extra)).toMatchObject(retenu);
+    // Un autre motif n'est pas couvert.
+    expect(
+      decider(corps, { faq: [{ question: "?", answer: "Des études montrent un gain." }] }),
+    ).toMatchObject(retenu);
+  });
+
+  it.each([
+    "Notre outil est conforme au RGPD.",
+    "La démarche reste conforme à la loi.",
+    "Contactez Bpifrance.",
+    "Vous pouvez demander une estimation à Bpifrance.",
+    "Selon vos choix, l'outil reste conforme au RGPD.",
+    "Relisez vos dernières enquêtes de satisfaction.",
+    "Analysez vos dernières enquêtes.",
+    "Partagez nos nouveaux rapports publiés chaque mois.",
+    "Selon Williams, il faut commencer petit.",
+  ])("simple mention : %s", (phrase) => {
+    expect(motifsAutorite(phrase)).toEqual([]);
+    expect(decider(`<p>${phrase}</p>`).action).toBe("publier");
+  });
+
+  it.each([
+    "L'étude montre un gain de confort.",
+    "Le baromètre révèle une hausse.",
+    "Il est prouvé que cette méthode fidélise.",
+    "Une récente enquête va dans ce sens.",
+    "Le RGPD oblige à informer vos clients.",
+    "La CNIL recommande de limiter la collecte.",
+    "Bpifrance estime que le mouvement s'accélère.",
+  ])("affirmation : %s", (phrase) => {
+    expect(decider(`<p>${phrase}</p>`)).toMatchObject(retenu);
+  });
+});
