@@ -131,7 +131,7 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
     ],
   },
   {
-    q: "Acceptez-vous les interviews écrites, audio, vidéo et podcast ?",
+    q: "Acceptez-vous les interviews écrites, audio, vidéo et podcast\u202f?",
     r: [
       `Oui. ${FOUNDER.fullName} répond en français et en anglais, par écrit, par téléphone ou en visio, en vidéo comme en podcast. Écrivez à `,
       { href: mailto("Demande presse"), texte: EMAIL_PRESSE },
@@ -139,25 +139,25 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
     ],
   },
   {
-    q: "Puis-je reprendre vos visuels et vos textes ?",
+    q: "Puis-je reprendre vos visuels et vos textes\u202f?",
     r: [
       "Oui, sauf les photos du fondateur : tous droits réservés, reproduction sur accord écrit préalable. Les logos en vectoriel, la charte couleur et les textes prêts à reprendre sont dans le ",
       { href: CHEMIN_KIT, texte: "kit média" },
       ". Les images de la ",
       { href: "/galerie", texte: "galerie" },
-      " sont sous licence CC BY 4.0, avec la mention « © Axion-IA.com », hors logos et images à droits réservés.",
+      " sont sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com\u00a0», hors logos et images à droits réservés.",
     ],
   },
   {
-    q: "Proposez-vous des exclusivités ?",
+    q: "Proposez-vous des exclusivités\u202f?",
     r: [
       "Oui, sous réserve de réciprocité éditoriale. Écrivez à ",
       { href: mailto("Exclusivité"), texte: EMAIL_PRESSE },
-      " avec l’objet « Exclusivité », en précisant votre média et votre sujet. Les conditions se fixent ensemble, média par média, par écrit et avant toute publication.",
+      " avec l’objet «\u00a0Exclusivité\u00a0», en précisant votre média et votre sujet. Les conditions se fixent ensemble, média par média, par écrit et avant toute publication.",
     ],
   },
   {
-    q: "Une information sur vous est fausse : que faire ?",
+    q: "Une information sur vous est fausse\u00a0: que faire\u202f?",
     r: [
       "Écrivez-nous depuis la page ",
       { href: "/corrections", texte: "Corrections" },
@@ -172,7 +172,7 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
 
 /** Final de la maquette : « Une question ? Nous écrire. », une seule action (pas de second lien vers le kit). */
 export const APPEL_FINAL_SALLE = {
-  titre: { avant: "Une question ? Nous ", accent: "écrire", apres: "." },
+  titre: { avant: "Une question\u202f? Nous ", accent: "écrire", apres: "." },
   appui: `${FOUNDER.fullName} répond lui-même aux journalistes.`,
   bouton: "Écrire au porte-parole",
   micro: "Écrit, voix, vidéo, podcast.",
@@ -192,11 +192,11 @@ export const ACTIONS_HERO_SALLE = {
 /** Texte de reprise du héros (maquette). Le prix est LU de `pricing.ts`. */
 export const HERO_PITCH_DEBUT =
   "La salle de presse d’Axion-IA.com réunit faits, communiqué et porte-parole. Axion-IA.com aide entreprises, associations et collectivités à gagner du temps et de la rentabilité, avec l’IA appliquée à leurs propres tâches.";
-export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix : ${PRIX_HT} (conditions : CGV).`;
+export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix\u00a0: ${PRIX_HT} (conditions\u00a0: CGV).`;
 export const HERO_NOTE = {
   titre: "À savoir pour les lecteurs",
   texte:
-    "Texte libre de reprise, avec la mention « Axion-IA.com ». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
+    "Texte libre de reprise, avec la mention «\u00a0Axion-IA.com\u00a0». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
 } as const;
 export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
 export const LEGENDE_PREUVES = "Portrait du porte-parole, logo, communiqué et parutions";
@@ -334,7 +334,7 @@ export const TITRE_PORTRAIT = { avant: "Le ", accent: "portrait" } as const;
 export const PORTRAIT = {
   fichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
   bouton: "Télécharger le portrait (JPG)",
-  note: "Tous droits réservés : reproduction sur accord écrit préalable. Mention : « © Axion-IA.com ». Format carré, 2 048 × 2 048 px.",
+  note: "Tous droits réservés : reproduction sur accord écrit préalable. Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
 } as const;
 
 export const TITRE_TEXTES = {
@@ -393,7 +393,7 @@ export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: 
     href: "/galerie",
     titre: "Voir la banque d’images",
     texte:
-      "Licence CC BY 4.0, avec la mention « © Axion-IA.com — axion-ia.com ». Hors logos et images à droits réservés.",
+      "Licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com — axion-ia.com\u00a0». Hors logos et images à droits réservés.",
   },
   { href: CHEMIN, titre: "Salle de presse", texte: "Faits, communiqués datés, porte-parole." },
 ];
@@ -412,7 +412,7 @@ export const CONTACT_CONFIDENTIALITE = {
 } as const;
 
 export const APPEL_FINAL_KIT = {
-  titre: { avant: "Besoin des faits ", accent: "à citer", apres: " ?" },
+  titre: { avant: "Besoin des faits ", accent: "à citer", apres: "\u202f?" },
   appui: "La salle de presse réunit les faits, les communiqués datés et le porte-parole.",
 } as const;
 
@@ -481,7 +481,7 @@ export const COUVERTURE = {
 export const BANQUE = {
   titre: { avant: "La banque d’", accent: "images", apres: " Axion-IA.com" },
   texte:
-    "Visuels sous licence CC BY 4.0, avec la mention « © Axion-IA.com — axion-ia.com ». Hors logos et images à droits réservés.",
+    "Visuels sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com — axion-ia.com\u00a0». Hors logos et images à droits réservés.",
   bouton: "Voir la galerie",
 } as const;
 

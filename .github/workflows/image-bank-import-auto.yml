@@ -104,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$CLE" ] && [ -n "$HOTE" ] \
-            || { echo "::error::Secret HETZNER_SSH_KEY ou HETZNER_HOST absent."; exit 1; }
+            || { echo "::error::Secret HETZNER_SSH_KEY absent."; exit 1; }
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           (umask 077; printf '%s\n' "$CLE" > ~/.ssh/id_rsa)
           ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null

@@ -85,6 +85,9 @@ export const REFONTE = {
     // l'autre éteinte donnerait des liens internes en 404 (test : tests/unit/refonte/cas-usage-sitemap-plan.spec.ts).
     "cas-usage-hub": "nouvelle",
     "cas-usage": "nouvelle",
+    // Cas concrets 2027 (hub, vues filtrées, pages de cas). Seuls les cas d'une vague publiée sont publics
+    // (`src/lib/cas-concrets/vagues-config.ts`).
+    "cas-concrets": "nouvelle",
     // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
     avis: "nouvelle",
     "avis-fiche": "nouvelle",
@@ -151,6 +154,25 @@ export const REFONTE = {
     "appel-reporter": "nouvelle",
     "presse-communique": "ancienne",
     "preferences-cookies": "nouvelle",
+    // Allumage lot 4 : carrières et candidatures (#4427), puis apporteurs et départements (#4422).
+    // ⚠ `carrieres` et `carriere-offre` vont ensemble (mêmes cartes d'offre), `carriere-postuler` et
+    // `candidature-spontanee` aussi.
+    carrieres: "nouvelle",
+    "carriere-offre": "nouvelle",
+    "carriere-postuler": "nouvelle",
+    "candidature-spontanee": "nouvelle",
+    "carrieres-widget": "nouvelle",
+    "carrieres-widget-builder": "nouvelle",
+    "completer-candidature": "nouvelle",
+    "candidature-supprimer": "nouvelle",
+    "apporteur-dossier": "nouvelle",
+    "apporteur-commissions": "nouvelle",
+    "apporteur-video": "nouvelle",
+    "apporteur-video-merci": "nouvelle",
+    // Livres : pages 2027 prêtes, laissées éteintes.
+    livres: "ancienne",
+    "livre-fiche": "ancienne",
+    departement: "nouvelle",
   },
 } as const;
 
