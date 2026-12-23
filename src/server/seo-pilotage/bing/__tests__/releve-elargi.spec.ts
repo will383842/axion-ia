@@ -103,7 +103,7 @@ describe("alertesBing", () => {
     expect(a.map((x) => x.cle)).toEqual([
       "bing-cle-revoquee",
       "bing-quota-80",
-      "bing-reglages-2026-12",
+      "bing-reglages-2026-12-GetBlockedUrls",
     ]);
     expect(alertesBing({ ...vide, quotaRestant: 30, plafond: 100 })).toEqual([]);
   });
@@ -122,7 +122,84 @@ describe("lireAlertesBing", () => {
       { BING_RELEVE_ELARGI_ENABLED: "true" },
     );
   it("un relevé mensuel ancien n'alerte plus", async () => {
-    expect((await lire("2026-12")).map((a) => a.cle)).toEqual(["bing-reglages-2026-12"]);
+    expect((await lire("2026-12")).map((a) => a.cle)).toEqual([
+      "bing-reglages-2026-12-GetBlockedUrls",
+    ]);
     expect(await lire("2026-09")).toEqual([]);
+  });
+});
+
+describe("texte et garde du quota", () => {
+  const q = { cleRefusee: null, quotaRestant: 10, plafond: 100, mensuel: null };
+  it("« s'arrête seul » seulement quand la garde est allumée", () => {
+    expect(alertesBing({ ...q, gardeActive: true })[0]?.action).toContain("s'arrête seul");
+    expect(alertesBing({ ...q, gardeActive: false })[0]?.action).not.toContain("s'arrête seul");
+  });
+});
+
+describe("lireAlertesBing, clé et quota", () => {
+  const lire = (motifs: Record<string, number>, env: Record<string, string>, debut?: number) =>
+    lireAlertesBing(
+      {
+        seoMotifJour: {
+          findMany: async () =>
+            Object.entries(motifs).map(([motif, nombre]) => ({
+              date: new Date("2026-12-23T00:00:00Z"),
+              motif,
+              nombre,
+            })),
+        },
+        contentGenConfig: {
+          findUnique: async (a: { where: { key: string } }) =>
+            debut !== undefined && a.where.key === "seo:bing-quota-debut"
+              ? { value: { jour: "2026-12-23", restantJour: debut } }
+              : null,
+        },
+      } as never,
+      MAINTENANT,
+      { BING_RELEVE_ELARGI_ENABLED: "true", ...env },
+    );
+  it("clé refusée sans aucun autre relevé : alerte", async () => {
+    expect((await lire({ cle_refusee: 1 }, {})).map((a) => a.cle)).toEqual(["bing-cle-revoquee"]);
+  });
+  it("quota : la garde allumée se lit dans l'environnement", async () => {
+    const env = { BING_QUOTA_PLAFOND_JOUR: "100", BING_QUOTA_GARDE_ENABLED: "true" };
+    const a = await lire({ quota_soumission_jour: 10 }, env, 100);
+    expect(a[0]?.action).toContain("s'arrête seul");
+  });
+  it("plafond incohérent : aucune fausse alerte de quota", async () => {
+    const env = { BING_QUOTA_PLAFOND_JOUR: "10000" };
+    expect(await lire({ quota_soumission_jour: 90 }, env, 100)).toEqual([]);
+  });
+});
+
+describe("relevé mensuel partiel", () => {
+  it("le mois reste ouvert tant qu'un réglage manque, et seuls les manquants sont relus", async () => {
+    vi.stubEnv("BING_RELEVE_ELARGI_ENABLED", "true");
+    let garde: unknown = null;
+    const prisma = {
+      seoMotifJour: { upsert: () => null },
+      contentGenConfig: {
+        findUnique: async () => (garde ? { value: garde } : null),
+        upsert: async (x: { update: { value: unknown } }) => void (garde = x.update.value),
+      },
+    } as never;
+    let panne = true;
+    const lus: string[] = [];
+    const lecture = lire({
+      reglage: async (m) => {
+        lus.push(m);
+        return panne && m === "GetSiteRoles" ? null : [m];
+      },
+    });
+    const passer = () => tacheBingElargi({ prisma, lire: lecture, pages: [] });
+    await passer();
+    panne = false;
+    lus.length = 0;
+    await passer();
+    expect(lus).toEqual(["GetSiteRoles"]);
+    lus.length = 0;
+    await passer();
+    expect(lus).toEqual([]);
   });
 });

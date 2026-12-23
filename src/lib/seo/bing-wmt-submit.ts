@@ -31,6 +31,7 @@
 // arrivé, et c'est exactement le genre de rouge qui use une garde utile.)
 
 import { cleBingRefusee, plafondDeclare, planifierEnvoiBing } from "./bing-wmt-quota";
+import { memoriserDebutQuota } from "./bing-wmt-quota-memoire";
 
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
 const DEFAULT_SITE_URL = "https://axion-ia.com";
@@ -115,7 +116,13 @@ export async function submitUrlsToBingDetaille(
       return { configured: true, submitted: 0, failed: urls.length, echecs };
     }
     if (garde) {
-      const plan = planifierEnvoiBing(urls.length, garde, plafondDeclare());
+      const debut = await memoriserDebutQuota(garde);
+      const plan = planifierEnvoiBing(urls.length, garde, plafondDeclare(), debut);
+      if (plan.incoherent) {
+        console.warn(
+          `[bing-submit] ${context} — BING_QUOTA_PLAFOND_JOUR incohérent avec le quota réel : ignoré`,
+        );
+      }
       if (plan.alerte) {
         console.warn(
           `[bing-submit] ${context} — quota Bing à surveiller : ${plan.envoyer} envoyée(s), ${plan.retenues} retenue(s)`,

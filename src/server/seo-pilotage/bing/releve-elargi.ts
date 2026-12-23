@@ -49,6 +49,8 @@ export interface InstantaneMensuelBing {
   readonly empreintes: Readonly<Record<string, string>>;
   readonly comptes: Readonly<Record<string, number>>;
   readonly changements: ReadonlyArray<string>;
+  /** Réglages pas encore lus ce mois-ci : relus au passage suivant. */
+  readonly manquants?: ReadonlyArray<string>;
 }
 
 export function bingElargiActif(
@@ -105,16 +107,24 @@ export async function tacheBingElargi(deps: {
   const mois = date.toISOString().slice(0, 7);
   const ligne = await deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_MENSUEL_BING } });
   const avant = (ligne?.value ?? null) as unknown as InstantaneMensuelBing | null;
-  if (avant?.mois === mois) return;
+  const reprise = avant?.mois === mois ? avant : null;
+  if (reprise && !reprise.manquants?.length) return;
+  const aLire = reprise
+    ? REGLAGES_BING.filter((m) => reprise.manquants?.includes(m))
+    : REGLAGES_BING;
 
   const empreintes: Record<string, string> = { ...(avant?.empreintes ?? {}) };
-  const comptes: Record<string, number> = {};
-  const changements: string[] = [];
+  const comptes: Record<string, number> = { ...(reprise?.comptes ?? {}) };
+  const changements: string[] = [...(reprise?.changements ?? [])];
+  const manquants: string[] = [];
   let lues = 0;
-  for (const m of REGLAGES_BING) {
+  for (const m of aLire) {
     const v = await deps.lire.reglage(m);
     // Lecture indisponible : l'ancienne empreinte reste, aucun faux changement.
-    if (v === null || v === undefined) continue;
+    if (v === null || v === undefined) {
+      manquants.push(m);
+      continue;
+    }
     lues++;
     const h = createHash("sha256").update(canonique(v)).digest("hex").slice(0, 32);
     if (!SANS_ALERTE.has(m) && empreintes[m] && empreintes[m] !== h) changements.push(m);
@@ -122,23 +132,26 @@ export async function tacheBingElargi(deps: {
     if (Array.isArray(v)) comptes[m] = v.length;
   }
 
-  const requetes = ((await deps.lire.requetes()) ?? []).slice(0, ECHANTILLON);
-  const pages = deps.pages.slice(0, ECHANTILLON);
-  for (const m of METHODES_PAGE_REQUETE) {
-    for (let i = 0; i < ECHANTILLON; i++) {
-      const page = pages[i] ?? "";
-      const query = requetes[i] ?? "";
-      if (m === "GetPageQueryStats" ? !page : !query) continue;
-      if (m === "GetQueryPageDetailStats" && !page) continue;
-      const r = await deps.lire.pageRequete(m, { page, query });
-      if (r === null) break;
-      lues++;
-      comptes[m] = (comptes[m] ?? 0) + r.length;
+  // Méthodes page × requête : au premier passage du mois seulement.
+  if (!reprise) {
+    const requetes = ((await deps.lire.requetes()) ?? []).slice(0, ECHANTILLON);
+    const pages = deps.pages.slice(0, ECHANTILLON);
+    for (const m of METHODES_PAGE_REQUETE) {
+      for (let i = 0; i < ECHANTILLON; i++) {
+        const page = pages[i] ?? "";
+        const query = requetes[i] ?? "";
+        if (m === "GetPageQueryStats" ? !page : !query) continue;
+        if (m === "GetQueryPageDetailStats" && !page) continue;
+        const r = await deps.lire.pageRequete(m, { page, query });
+        if (r === null) break;
+        lues++;
+        comptes[m] = (comptes[m] ?? 0) + r.length;
+      }
     }
   }
   if (lues === 0) return;
 
-  const value = { mois, empreintes, comptes, changements };
+  const value = { mois, empreintes, comptes, changements, manquants };
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_MENSUEL_BING },
     update: { value },

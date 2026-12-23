@@ -10,6 +10,37 @@ const sem = (debut: string, visites: number, source = "bing"): SemaineSources =>
   lignes: [{ source: source as never, visites, reservations: null, formulaires: null }],
 });
 
+const sem7 = (debut: string, visites: number): SemaineSources => ({
+  ...sem(debut, visites),
+  fin: new Date(Date.parse(debut) + 6 * 86_400_000).toISOString().slice(0, 10),
+});
+
+function stubPlausible(visites: number) {
+  vi.stubEnv("SOURCES_TRAFIC_ENABLED", "true");
+  vi.stubEnv("PLAUSIBLE_API_KEY", "k");
+  vi.stubEnv("PLAUSIBLE_SITE_ID", "s");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({ results: [{ dimensions: ["Bing", ""], metrics: [visites] }] }),
+    ),
+  );
+}
+
+async function passage(jour: string, historique: SemaineSources[]) {
+  let ecrit: { historique: SemaineSources[] } | undefined;
+  await tacheSourcesTrafic({
+    maintenant: new Date(`${jour}T10:00:00Z`),
+    prisma: {
+      contentGenConfig: {
+        findUnique: async () => ({ value: { historique } }),
+        upsert: async (a: { update: { value: never } }) => void (ecrit = a.update.value),
+      },
+    } as never,
+  });
+  return ecrit?.historique ?? [];
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -30,10 +61,7 @@ describe("historique hebdomadaire (R18)", () => {
     vi.stubEnv("SOURCES_TRAFIC_ENABLED", "true");
     vi.stubEnv("PLAUSIBLE_API_KEY", "k");
     vi.stubEnv("PLAUSIBLE_SITE_ID", "s");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ results: [] })),
-    );
+    stubPlausible(3);
     let ecrit: { historique: SemaineSources[] } | undefined;
     await tacheSourcesTrafic({
       maintenant: new Date("2026-12-21T10:00:00Z"),
@@ -44,7 +72,32 @@ describe("historique hebdomadaire (R18)", () => {
         },
       } as never,
     });
-    expect(ecrit?.historique.map((s) => s.debut)).toEqual(["2026-12-07", "2026-12-14"]);
+    expect(ecrit?.historique.map((s) => [s.debut, s.lignes[0]?.visites])).toEqual([
+      ["2026-12-07", 4],
+      ["2026-12-14", 3],
+    ]);
+  });
+
+  it("premier passage : la semaine précédente est gardée aussi", async () => {
+    stubPlausible(3);
+    const h = await passage("2026-12-21", []);
+    expect(h.map((s) => s.debut)).toEqual(["2026-12-07", "2026-12-14"]);
+  });
+
+  it("passages à des jours différents : jamais deux semaines qui se chevauchent", async () => {
+    stubPlausible(3);
+    const h = await passage("2026-12-23", [sem7("2026-12-07", 4), sem7("2026-12-14", 5)]);
+    expect(h.map((s) => [s.debut, s.fin, s.lignes[0]?.visites])).toEqual([
+      ["2026-12-07", "2026-12-13", 4],
+      ["2026-12-16", "2026-12-22", 3],
+    ]);
+  });
+
+  it("écran : périmé au-delà de 15 jours", () => {
+    const h = [sem7("2026-12-07", 4)];
+    const le = (j: string) => construireSourcesEcran(h, null, new Date(`${j}T10:00:00Z`)).perime;
+    expect(le("2026-12-28")).toBe(false);
+    expect(le("2026-12-29")).toBe(true);
   });
 });
 
@@ -53,10 +106,11 @@ describe("Apple et écran", () => {
     expect(classerSource("", "https://www.apple.com/x")).toBe("apple");
     expect(classerSource("Direct / None", "")).toBeNull();
   });
-  it("une courbe par source, coupure (NaN) avant le premier relevé absent", () => {
+  it("une courbe par source, source absente d'une semaine relevée comptée 0", () => {
     const e = construireSourcesEcran(
       [sem("2026-12-07", 4), sem("2026-12-14", 6, "ia:claude")],
       [{ date: new Date("2026-12-15T00:00:00Z"), nombre: 7 }],
+      new Date("2026-12-16T00:00:00Z"),
     );
     expect(e.semaines).toEqual(["2026-12-07", "2026-12-14"]);
     expect(e.series).toEqual([
@@ -64,6 +118,6 @@ describe("Apple et écran", () => {
       { source: "ia:claude", visites: [0, 6] },
     ]);
     expect(e.robotsApple).toBe(7);
-    expect(construireSourcesEcran([], null).robotsApple).toBeNull();
+    expect(construireSourcesEcran([], null, new Date()).robotsApple).toBeNull();
   });
 });

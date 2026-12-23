@@ -7,11 +7,17 @@ import type { SemaineSources } from "./types";
 /** Deux ans de semaines. */
 export const SEMAINES_MAX = 104;
 
+export const seChevauchent = (
+  a: Pick<SemaineSources, "debut" | "fin">,
+  b: Pick<SemaineSources, "debut" | "fin">,
+): boolean => a.debut <= b.fin && a.fin >= b.debut;
+
+/** La semaine ajoutée remplace celles qu'elle recouvre, même en partie. */
 export function ajouterSemaine(
   historique: ReadonlyArray<SemaineSources>,
   semaine: SemaineSources,
 ): SemaineSources[] {
-  return [...historique.filter((s) => s.debut !== semaine.debut), semaine]
+  return [...historique.filter((s) => !seChevauchent(s, semaine)), semaine]
     .sort((a, b) => a.debut.localeCompare(b.debut))
     .slice(-SEMAINES_MAX);
 }
@@ -21,12 +27,19 @@ export interface SourcesEcran {
   readonly series: ReadonlyArray<{ readonly source: string; readonly visites: number[] }>;
   /** Passages d'Applebot sur 7 jours (relevé des robots) ; `null` = illisible ou sans relevé. */
   readonly robotsApple: number | null;
+  /** Dernière semaine gardée terminée depuis plus de 15 jours. */
+  readonly perime: boolean;
 }
+
+export const PEREMPTION_SOURCES_JOURS = 15;
 
 export function construireSourcesEcran(
   historique: ReadonlyArray<SemaineSources>,
   applebot: ReadonlyArray<{ readonly date: Date; readonly nombre: number }> | null,
+  maintenant: Date,
 ): SourcesEcran {
+  const fin = historique[historique.length - 1]?.fin;
+  const jour = Date.parse(maintenant.toISOString().slice(0, 10));
   const sources = [...new Set(historique.flatMap((s) => s.lignes.map((l) => l.source)))].sort();
   return {
     semaines: historique.map((s) => s.debut),
@@ -36,6 +49,7 @@ export function construireSourcesEcran(
     })),
     robotsApple:
       applebot && applebot.length > 0 ? applebot.reduce((t, l) => t + l.nombre, 0) : null,
+    perime: fin !== undefined && jour - Date.parse(fin) > PEREMPTION_SOURCES_JOURS * 86_400_000,
   };
 }
 
@@ -63,7 +77,11 @@ export async function lireSourcesEcran(
     } catch {
       apple = null;
     }
-    return construireSourcesEcran(Array.isArray(h) ? (h as SemaineSources[]) : [], apple);
+    return construireSourcesEcran(
+      Array.isArray(h) ? (h as SemaineSources[]) : [],
+      apple,
+      maintenant,
+    );
   } catch {
     return null;
   }

@@ -324,11 +324,28 @@ export function construireReleveBing(
   lignes: ReadonlyArray<LigneMotifLue>,
   maintenant: Date,
 ): ReleveBingEcran {
-  const jours = lignes.map((l) => jourIso(l.date.getTime())).sort();
+  // `cle_refusee` n'est pas une lecture : elle ne date rien et ne rend rien frais.
+  const jours = lignes
+    .filter((l) => l.motif !== "cle_refusee")
+    .map((l) => jourIso(l.date.getTime()))
+    .sort();
   const dernierReleve = jours[jours.length - 1] ?? null;
   const dernier: Record<string, number> = {};
   for (const l of lignes) {
     if (jourIso(l.date.getTime()) === dernierReleve) dernier[l.motif] = l.nombre;
+  }
+  // L'état de la clé vaut s'il est récent et pas plus vieux que la dernière lecture.
+  const ancien = (j: string) =>
+    debutJour(jourIso(maintenant.getTime())) - debutJour(j) > PEREMPTION_ROBOTS_JOURS * MS_JOUR;
+  delete dernier["cle_refusee"];
+  const cle = lignes
+    .filter((l) => l.motif === "cle_refusee")
+    .sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+  if (cle) {
+    const j = jourIso(cle.date.getTime());
+    if (!ancien(j) && (dernierReleve === null || j >= dernierReleve)) {
+      dernier["cle_refusee"] = cle.nombre;
+    }
   }
   const liens = lignes
     .filter((l) => l.motif === "liens_entrants")
@@ -337,10 +354,7 @@ export function construireReleveBing(
   return {
     etat: dernierReleve === null ? "vide" : "ok",
     dernierReleve,
-    perime:
-      dernierReleve === null ||
-      debutJour(jourIso(maintenant.getTime())) - debutJour(dernierReleve) >
-        PEREMPTION_ROBOTS_JOURS * MS_JOUR,
+    perime: dernierReleve === null || ancien(dernierReleve),
     dernier,
     liens,
   };

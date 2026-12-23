@@ -7,7 +7,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { Alerte } from "../alertes/detecteurs";
 import { alertesSourcesTrafic } from "./alertes";
-import { ajouterSemaine } from "./historique";
+import { ajouterSemaine, seChevauchent } from "./historique";
 import { lireSourcesTrafic } from "./releve";
 import type { SemaineSources } from "./types";
 
@@ -39,12 +39,12 @@ export async function tacheSourcesTrafic(deps: {
   });
   const avant = (ligne?.value as { historique?: unknown } | null)?.historique;
   let historique = Array.isArray(avant) ? (avant as SemaineSources[]) : [];
-  // La semaine précédente comble un trou, sans remplacer un relevé déjà gardé.
+  historique = ajouterSemaine(historique, resultat.courante);
+  // La semaine précédente comble un trou, sans remplacer ni recouvrir un relevé déjà gardé.
   const p = resultat.precedente;
-  if (p && historique.length > 0 && !historique.some((s) => s.debut === p.debut)) {
+  if (p && !historique.some((s) => seChevauchent(s, p))) {
     historique = ajouterSemaine(historique, p);
   }
-  historique = ajouterSemaine(historique, resultat.courante);
   const json = JSON.parse(
     JSON.stringify({ calculeLe: maintenant.toISOString(), ...resultat, historique }),
   ) as object;

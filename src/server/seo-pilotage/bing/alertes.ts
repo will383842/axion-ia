@@ -3,7 +3,8 @@
  * Donnée absente : aucune alerte. Des noms de méthodes et des nombres seulement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { plafondDeclare, SEUIL_ALERTE_QUOTA } from "@/lib/seo/bing-wmt-quota";
+import { plafondCoherent, plafondDeclare, SEUIL_ALERTE_QUOTA } from "@/lib/seo/bing-wmt-quota";
+import { CLE_QUOTA_DEBUT, debutConnu } from "@/lib/seo/bing-wmt-quota-memoire";
 import type { Alerte } from "../alertes/detecteurs";
 import { lireReleveBing } from "../lecture-unique/ia-bing";
 import { bingElargiActif, CLE_MENSUEL_BING, type InstantaneMensuelBing } from "./releve-elargi";
@@ -12,6 +13,8 @@ export interface ReleveBingPourAlertes {
   readonly cleRefusee: number | null;
   readonly quotaRestant: number | null;
   readonly plafond: number | null;
+  /** `BING_QUOTA_GARDE_ENABLED` allumé : l'envoi s'arrête seul à 90 %. */
+  readonly gardeActive?: boolean;
   readonly mensuel: Pick<InstantaneMensuelBing, "mois" | "changements"> | null;
 }
 
@@ -34,13 +37,16 @@ export function alertesBing(r: ReleveBingPourAlertes): Alerte[] {
         cle: "bing-quota-80",
         titre: "Quota de soumission Bing presque épuisé",
         quoi: `${Math.round(part * 100)} % du quota de soumission du jour est consommé.`,
-        action: "Rien à soumettre à la main aujourd'hui ; à 90 % l'envoi s'arrête seul.",
+        action: r.gardeActive
+          ? "Rien à soumettre à la main aujourd'hui ; à 90 % l'envoi s'arrête seul."
+          : "Rien à soumettre à la main aujourd'hui. La garde de quota est éteinte (`BING_QUOTA_GARDE_ENABLED`) : l'envoi ne s'arrête pas seul.",
       });
     }
   }
   if (r.mensuel && r.mensuel.changements.length > 0) {
     sortie.push({
-      cle: `bing-reglages-${r.mensuel.mois}`,
+      // Un réglage lu plus tard dans le mois (relevé partiel) doit alerter à son tour.
+      cle: `bing-reglages-${r.mensuel.mois}-${r.mensuel.changements.join("+")}`,
       repetitionS: 40 * 24 * 3600,
       titre: "Un réglage a changé chez Bing",
       quoi: `Réglages différents du mois précédent : ${r.mensuel.changements.join(", ")}.`,
@@ -58,14 +64,24 @@ export async function lireAlertesBing(
   if (!bingElargiActif(env)) return [];
   try {
     const releve = await lireReleveBing(prisma as never, maintenant);
-    // Relevé illisible ou périmé : on se tait.
+    // Relevé illisible ou périmé : on se tait. La clé refusée a sa propre fraîcheur.
     const dernier = (m: string) => (releve && !releve.perime ? (releve.dernier[m] ?? null) : null);
+    const restant = dernier("quota_soumission_jour");
+    let plafond = plafondDeclare(env);
+    if (plafond !== null && restant !== null) {
+      const repere = await prisma.contentGenConfig.findUnique({ where: { key: CLE_QUOTA_DEBUT } });
+      // Plafond incohérent : pas de pourcentage inventé.
+      if (!plafondCoherent(plafond, restant, debutConnu(repere?.value, maintenant).jour)) {
+        plafond = null;
+      }
+    }
     const snap = await prisma.contentGenConfig.findUnique({ where: { key: CLE_MENSUEL_BING } });
     const mensuel = (snap?.value ?? null) as unknown as InstantaneMensuelBing | null;
     return alertesBing({
-      cleRefusee: dernier("cle_refusee"),
-      quotaRestant: dernier("quota_soumission_jour"),
-      plafond: plafondDeclare(env),
+      cleRefusee: releve?.dernier["cle_refusee"] ?? null,
+      quotaRestant: restant,
+      plafond,
+      gardeActive: env["BING_QUOTA_GARDE_ENABLED"] === "true",
       // Seul le relevé du mois en cours alerte : un instantané figé ne revient pas sans fin.
       mensuel:
         mensuel?.mois === maintenant.toISOString().slice(0, 7) && Array.isArray(mensuel.changements)

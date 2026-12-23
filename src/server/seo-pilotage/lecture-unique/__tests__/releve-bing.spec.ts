@@ -21,4 +21,23 @@ describe("construireReleveBing", () => {
     expect(r.liens).toEqual([{ jour: "2026-12-21", nombre: 5 }]);
     expect(r.perime).toBe(false);
   });
+
+  it("`cle_refusee` ne compte ni pour la date ni pour la fraîcheur", () => {
+    const r = construireReleveBing(
+      [l("2026-12-23", "cle_refusee", 0), l("2026-12-15", "plans_total", 3)],
+      M,
+    );
+    expect(r.dernierReleve).toBe("2026-12-15");
+    expect(r.perime).toBe(true);
+    expect(r.dernier).toEqual({ plans_total: 3, cle_refusee: 0 });
+  });
+  it("clé refusée seule : signalée sans dater de relevé ; un refus ancien est oublié", () => {
+    const seul = construireReleveBing([l("2026-12-23", "cle_refusee", 1)], M);
+    expect(seul).toMatchObject({ etat: "vide", dernierReleve: null, dernier: { cle_refusee: 1 } });
+    const ancien = construireReleveBing(
+      [l("2026-12-10", "cle_refusee", 1), l("2026-12-23", "plans_total", 3)],
+      M,
+    );
+    expect(ancien.dernier).toEqual({ plans_total: 3 });
+  });
 });

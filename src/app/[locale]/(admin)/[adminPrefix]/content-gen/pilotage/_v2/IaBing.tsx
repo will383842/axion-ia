@@ -242,12 +242,12 @@ function CompteursBing({
   return (
     <AdminCard>
       <h3 className="text-base font-semibold">{titre}</h3>
-      {donnees.etat === "vide" ? (
+      {donnees.dernier["cle_refusee"] === 1 ? (
+        <AdminFeu etat="alerte" libelle="Clé Bing refusée" />
+      ) : donnees.etat === "vide" ? (
         <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
       ) : donnees.perime ? (
         <AdminFeu etat="perime" />
-      ) : donnees.dernier["cle_refusee"] === 1 ? (
-        <AdminFeu etat="alerte" libelle="Clé Bing refusée" />
       ) : !lignes.some(([cle]) => cle in donnees.dernier) ? (
         <AdminFeu etat="indisponible" />
       ) : (
@@ -320,24 +320,27 @@ export function SourcesTraficBloc({ donnees }: { readonly donnees: SourcesEcran 
         {donnees.semaines.length === 0 ? (
           <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
         ) : (
-          groupes.map((g) =>
-            g.series.length > 0 ? (
-              <div key={g.nom}>
-                <AdminCourbe
-                  titre={g.nom}
-                  series={g.series.map((s) => ({ nom: nomSource(s.source), valeurs: s.visites }))}
-                  etiquettes={donnees.semaines.map(jourCourt)}
-                  vide="Pas encore de relevé."
-                />
-                <p className="admin-meta-block">
-                  Dernière semaine :{" "}
-                  {g.series
-                    .map((s) => `${nomSource(s.source)} ${nombre(s.visites[derniere] ?? 0)}`)
-                    .join(", ")}
-                </p>
-              </div>
-            ) : null,
-          )
+          [
+            donnees.perime ? <AdminFeu key="perime" etat="perime" /> : null,
+            ...groupes.map((g) =>
+              g.series.length > 0 ? (
+                <div key={g.nom}>
+                  <AdminCourbe
+                    titre={g.nom}
+                    series={g.series.map((s) => ({ nom: nomSource(s.source), valeurs: s.visites }))}
+                    etiquettes={donnees.semaines.map(jourCourt)}
+                    vide="Pas encore de relevé."
+                  />
+                  <p className="admin-meta-block">
+                    Dernière semaine :{" "}
+                    {g.series
+                      .map((s) => `${nomSource(s.source)} ${nombre(s.visites[derniere] ?? 0)}`)
+                      .join(", ")}
+                  </p>
+                </div>
+              ) : null,
+            ),
+          ]
         )}
         <p className="admin-meta-block">
           Apple : passages du robot Applebot sur 7 jours :{" "}
