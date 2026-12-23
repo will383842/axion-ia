@@ -228,6 +228,16 @@ describe.each(OUVERTES)("page %s", (slug) => {
     ).toEqual(t.lignes.map((l) => l.map(plat)));
   });
 
+  it("sur téléphone, chaque ligne est une fiche : le nom de la colonne devant chaque valeur, rôles gardés", () => {
+    const t = s.exemple.tableau;
+    expect(html).toMatch(/<table [^>]*class="cc-tab cs-tab" role="table"/);
+    const corps = html.slice(html.indexOf("<tbody"), html.indexOf("</tbody>"));
+    expect(
+      [...corps.matchAll(/<td role="cell" data-col="([^"]*)"/g)].map((x) => plat(decoder(x[1]!))),
+    ).toEqual(t.lignes.flatMap(() => t.colonnes.slice(1).map(plat)));
+    expect(corps.match(/<th scope="row" role="rowheader"/g)).toHaveLength(t.lignes.length);
+  });
+
   it("aucun lien vers un cas non publié ni vers une situation fermée", () => {
     const publies = new Set(PUBLIES.map((c) => c.slug));
     const liens = [...html.matchAll(/href="\/fr\/cas-concrets\/([^"]+)"/g)].map((m) => m[1]!);
@@ -335,5 +345,14 @@ describe("libellés et feuille", () => {
         .replace(/\([^)]*\)/g, "")
         .split(","))
         expect(sel.trim(), sel).toMatch(/^\.p27/);
+  });
+});
+
+describe("feuille des situations : le tableau tient dans l'écran", () => {
+  const css = readFileSync(path.join(RACINE, "public/refonte/pages/cas-situation.css"), "utf8");
+
+  it("aucune largeur imposée ni défilement horizontal qui mettrait des colonnes hors écran", () => {
+    expect(css).not.toMatch(/min-width:\s*\d{3,}px;/);
+    expect(css).not.toMatch(/overflow-x:\s*(auto|scroll)/);
   });
 });

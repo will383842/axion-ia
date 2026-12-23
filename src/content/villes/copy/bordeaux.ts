@@ -24,14 +24,14 @@ import type { VilleCopy } from "./types";
 
 export const BORDEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Bordeaux concentre le 2e pôle aéronautique-défense de France (Dassault, Thales, Safran, ArianeGroup), la capitale mondiale du vin (8 AOC, Cité du Vin, INSEEC Wine MBA), un hub numérique actif (French Tech Bordeaux, Inria, Cdiscount) et le campus universitaire PTPG, le plus étendu hors Île-de-France. Axion-IA.com peut y intervenir sur site, des TPE viticoles aux ETI de défense.",
+    "Bordeaux concentre le 2e pôle aéronautique-défense de France (Dassault, Thales, Safran, ArianeGroup), la capitale mondiale du vin (8 AOC, Cité du Vin, INSEEC Wine MBA), un hub numérique actif (French Tech Bordeaux, Inria, Cdiscount) et le campus universitaire PTPG, le plus étendu hors Île-de-France. Axion-IA.com peut y intervenir sur site, des TPE viticoles aux PME de défense.",
   pitchEn:
-    "Bordeaux hosts France's second aeronautics-defence hub (Dassault, Thales, Safran, ArianeGroup), the world wine capital (8 AOCs, Cité du Vin, INSEEC Wine MBA), an active digital cluster (French Tech Bordeaux, Inria, Cdiscount HQ) and the PTPG university campus, the largest outside Île-de-France. Axion-IA.com delivers on site, from wine-sector micro-businesses to mid-cap defence firms.",
+    "Bordeaux hosts France's second aeronautics-defence hub (Dassault, Thales, Safran, ArianeGroup), the world wine capital (8 AOCs, Cité du Vin, INSEEC Wine MBA), an active digital cluster (French Tech Bordeaux, Inria, Cdiscount HQ) and the PTPG university campus, the largest outside Île-de-France. Axion-IA.com delivers on site, from wine-sector micro-businesses to SME defence firms.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Bordeaux : nous cartographions ce qui peut être automatisé chez vous — de la chaîne logistique aéronautique aux processus de négoce viticole — et chiffrons le ROI à 12-24 mois. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Bordeaux: we map what can be automated at your company — from aerospace supply-chain to wine-trade processes — and quantify the 12-24 month ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel à Bordeaux : nous cartographions ce qui peut être automatisé chez vous — de la chaîne logistique aéronautique aux processus de négoce viticole — et chiffrons le ROI à 12-24 mois. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Bordeaux: we map what can be automated at your company — from aerospace supply-chain to wine-trade processes — and quantify the 12-24 month ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Bordeaux : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes avec des outils IA configurés pour leur travail réel.",
@@ -42,19 +42,19 @@ export const BORDEAUX_COPY: VilleCopy = {
       en: "AI implementation in Bordeaux: we deploy AI into your existing tools (ERP, CRM, email, viticulture management software, aerospace-specific systems) with contractually-costed ROI. No dependency created, your teams stay in control.",
     },
     unAUn: {
-      fr: "Coaching IA individuel 1-to-1 à Bordeaux : séances sur mesure pour dirigeants et cadres de l'aéronautique/spatial, du viti-vinicole, de la French Tech Bordeaux et des ETI de Gironde. Ancré sur les réalités des filières aéronautique (Aerospace Valley), viticole et numérique.",
-      en: "1-to-1 AI coaching in Bordeaux: bespoke sessions for executives and managers in aerospace/space, wine, French Tech Bordeaux and Gironde mid-caps. Grounded in the realities of Bordeaux's aerospace (Aerospace Valley), viticulture and digital sectors.",
+      fr: "Coaching IA individuel 1-to-1 à Bordeaux : séances sur mesure pour dirigeants et cadres de l'aéronautique/spatial, du viti-vinicole, de la French Tech Bordeaux et des PME de Gironde. Ancré sur les réalités des filières aéronautique (Aerospace Valley), viticole et numérique.",
+      en: "1-to-1 AI coaching in Bordeaux: bespoke sessions for executives and managers in aerospace/space, wine, French Tech Bordeaux and Gironde SMEs. Grounded in the realities of Bordeaux's aerospace (Aerospace Valley), viticulture and digital sectors.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI girondines — site vitrine pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Gironde SMEs and mid-caps — showcase site for wine estates and export trading, B2B client portal for Aerospace Valley sub-contractors, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME girondines — site vitrine pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Gironde SMEs — showcase site for wine estates and export trading, B2B client portal for Aerospace Valley sub-contractors, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Bordeaux (33063) et dans l'ensemble de la Métropole bordelaise (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). Nous accompagnons les entreprises, ETI et grandes entreprises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : aéronautique-défense (Aerospace Valley), viticulture, numérique (French Tech Bordeaux), santé-recherche (campus Carreire), conseil et services B2B. Aucun lock-in technologique, tarifs publics affichés.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Bordeaux (33063) et dans l'ensemble de la Métropole bordelaise (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). Nous accompagnons les entreprises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : aéronautique-défense (Aerospace Valley), viticulture, numérique (French Tech Bordeaux), santé-recherche (campus Carreire), conseil et services B2B. Aucun lock-in technologique, tarifs publics affichés.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Bordeaux (33063) and across the Bordeaux Métropole (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). We support micro-businesses, SMEs, mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: aerospace-defence (Aerospace Valley), viticulture, digital (French Tech Bordeaux), health-research (Carreire campus), consulting and B2B services. No tech lock-in, public pricing displayed.",
+    "Axion-IA.com is an AI company that intervenes in Bordeaux (33063) and across the Bordeaux Métropole (Mérignac, Pessac, Talence, Le Bouscat, Bègles, Lormont). We support micro-businesses and SMEs on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: aerospace-defence (Aerospace Valley), viticulture, digital (French Tech Bordeaux), health-research (Carreire campus), consulting and B2B services. No tech lock-in, public pricing displayed.",
 
   seoHook: "aéronautique, viticole & deeptech",
 
@@ -512,7 +512,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Bordeaux ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -599,7 +599,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Bordeaux take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -628,12 +628,12 @@ export const BORDEAUX_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA.com à Bordeaux accompagne individuellement les dirigeants et cadres de l'aéronautique/spatial (Aerospace Valley), du négoce viticole, de la French Tech Bordeaux et des ETI de Gironde. À partir de {{price:intervention-dirigeants|flat}} pour les TPE, chaque programme est bâti autour de vos cas d'usage réels — qualification d'appels d'offres aéronautiques, documentation viti-vinicole, développement produit numérique, pilotage commercial ETI. Vous progressez à votre rythme, sans théorie superflue.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Bordeaux accompagne individuellement les dirigeants et cadres de l'aéronautique/spatial (Aerospace Valley), du négoce viticole, de la French Tech Bordeaux et des PME de Gironde. À partir de {{price:intervention-dirigeants|flat}} pour les TPE, chaque programme est bâti autour de vos cas d'usage réels — qualification d'appels d'offres aéronautiques, documentation viti-vinicole, développement produit numérique, pilotage commercial en PME. Vous progressez à votre rythme, sans théorie superflue.",
         whyHere: [
           "Bordeaux concentre des ingénieurs et cadres de l'aéronautique (Dassault, Thales, Safran, ArianeGroup) avec des agendas très contraints et des besoins IA précis (documentation technique, qualification AO, reporting). Le coaching 1-to-1 s'adapte à leur réalité sans passer par des formations collectives.",
           "Le tissu viti-vinicole bordelais (négociants, châteaux, coopératives, courtiers) a des besoins IA spécifiques — génération de fiches techniques, gestion des clients export, marketing digital. Le coaching individuel cible ces enjeux précisément.",
           "La French Tech Bordeaux et le hub H7 concentrent des fondateurs et managers qui veulent intégrer l'IA dans leur produit ou service numérique — le coaching 1-to-1 est plus efficace que toute formation collective à ce stade.",
-          "Les cadres des ETI de Gironde (Euratlantique, Bordeaux Aéroparc, Cité Numérique Bègles) souhaitant piloter leur montée en compétence IA individuellement trouvent dans ce format un accompagnement adapté à leurs contraintes d'agenda.",
+          "Les cadres des PME de Gironde (Euratlantique, Bordeaux Aéroparc, Cité Numérique Bègles) souhaitant piloter leur montée en compétence IA individuellement trouvent dans ce format un accompagnement adapté à leurs contraintes d'agenda.",
           "Séances flexibles : 100 % visio ou présentiel dans vos locaux bordelais (Mérignac, Pessac, Bègles, Euratlantique, Cité Numérique). Aucun déplacement imposé.",
           "Aucun lock-in : vous repartez avec votre plan d'action et votre autonomie — sans dépendance vis-à-vis d'Axion-IA.com.",
         ],
@@ -720,12 +720,12 @@ export const BORDEAUX_COPY: VilleCopy = {
           "Aucun engagement de durée minimum : vous pilotez le programme séance par séance. Confidentialité stricte. Aucun lock-in : vous repartez avec votre feuille de route personnalisée et votre pleine autonomie.",
       },
       en: {
-        hero: "Axion-IA.com's 1-to-1 AI coaching in Bordeaux individually supports executives and managers in aerospace/space (Aerospace Valley), wine trade, French Tech Bordeaux and Gironde mid-caps. Starting from {{price:intervention-dirigeants|compact}} excl. VAT for micro-businesses, each programme is built around your real use cases — aerospace RFP qualification, wine-sector documentation, digital product development, mid-cap commercial management. You progress at your own pace, without superfluous theory.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Bordeaux individually supports executives and managers in aerospace/space (Aerospace Valley), wine trade, French Tech Bordeaux and Gironde SMEs. Starting from {{price:intervention-dirigeants|compact}} excl. VAT for micro-businesses, each programme is built around your real use cases — aerospace RFP qualification, wine-sector documentation, digital product development, SME commercial management. You progress at your own pace, without superfluous theory.",
         whyHere: [
           "Bordeaux concentrates aerospace engineers and managers (Dassault, Thales, Safran, ArianeGroup) with very constrained agendas and precise AI needs (technical documentation, RFP qualification, reporting). 1-to-1 coaching adapts to their reality without group training.",
           "The Bordeaux wine trade (négociants, châteaux, cooperatives, brokers) has specific AI needs — technical sheet generation, export client management, digital marketing. Individual coaching targets these challenges precisely.",
           "French Tech Bordeaux and the H7 hub concentrate founders and managers wanting to integrate AI into their digital product or service — 1-to-1 coaching is more effective than any group training at this stage.",
-          "Gironde mid-cap managers (Euratlantique, Bordeaux Aéroparc, Cité Numérique Bègles) wishing to individually steer their AI upskilling find in this format an accompaniment suited to their agenda constraints.",
+          "Gironde SME managers (Euratlantique, Bordeaux Aéroparc, Cité Numérique Bègles) wishing to individually steer their AI upskilling find in this format an accompaniment suited to their agenda constraints.",
           "Flexible sessions: 100% video or in person at your Bordeaux offices (Mérignac, Pessac, Bègles, Euratlantique, Cité Numérique). No imposed travel.",
           "No lock-in: you leave with your action plan and full autonomy — no dependency on Axion-IA.com.",
         ],
@@ -991,7 +991,7 @@ export const BORDEAUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Bordeaux ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre bordelais.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre bordelais.",
     },
     {
       q: "Axion-IA.com intervient-il dans toute la Métropole bordelaise ?",

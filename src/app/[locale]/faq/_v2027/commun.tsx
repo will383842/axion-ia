@@ -1,5 +1,5 @@
 /**
- * Éléments communs aux corps FAQ et AI Act v2027 : composants SERVEUR, aucun JavaScript client.
+ * Éléments communs aux corps FAQ et « Former vos équipes » v2027 : composants SERVEUR, aucun JavaScript client.
  * Les adresses sont écrites SANS préfixe de locale ; `adresse()` pose `/fr` (une seule locale, jamais de 301 par clic).
  */
 import Link from "next/link";
@@ -69,7 +69,7 @@ export function AppelFinal({
   depuis: string;
   titre?: TexteAccent;
   appui?: string;
-  /** Image de nuit sous le bloc (maquette 24-faq) ; absente de la page AI Act. */
+  /** Image de nuit sous le bloc (maquette 24-faq) ; absente de la page « Former vos équipes ». */
   visuel?: boolean;
 }) {
   return (
@@ -101,7 +101,7 @@ export function AppelFinal({
   );
 }
 
-/** Mention « contenu rédigé avec l'aide de l'IA » (article 50 du règlement européen), lien vers la Transparence IA. */
+/** Mention « contenu rédigé avec l'aide de l'IA », lien vers la Transparence IA. */
 export function MentionIA({
   quiSommesNous = false,
   repliable = false,

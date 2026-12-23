@@ -85,7 +85,7 @@
     },
     {
       "intertitre": "Traiter la commande sans tout recopier",
-      "texte": "Recopier une commande dans la facture, le stock puis la comptabilité prend des mains et crée des erreurs. Dessinez le trajet d'une commande, étape par étape.\n\nMarquez chaque recopie. Ce sont les points à relier en premier, avec une liste des anomalies à contrôler.",
+      "texte": "Recopier une commande dans la facture, le stock puis la comptabilité prend du temps et crée des erreurs. Dessinez le trajet d'une commande, étape par étape.\n\nMarquez chaque recopie. Ce sont les points à relier en premier, avec une liste des anomalies à contrôler.",
       "cas": [
         {
           "id": "ME-13",
@@ -133,7 +133,7 @@
   "limites": [
     "L'IA ne rend pas un produit rentable : si le prix ne couvre pas les coûts, le calcul le montre sans le corriger.",
     "L'IA ne choisit ni vos prix ni vos canaux de vente : vous décidez, avec votre connaissance des clients.",
-    "L'IA peut se tromper dans une fiche ou une traduction : une personne relit avant la mise en ligne.",
+    "L'IA peut se tromper dans une fiche ou une traduction : avant la mise en ligne, relisez un échantillon de chaque lot et toutes les fiches sensibles.",
     "L'IA travaille avec vos relevés : des frais oubliés donnent une marge trop belle."
   ],
   "chiffres_publics": [],
@@ -167,8 +167,8 @@
     "alt": "Tableau fictif de la vente d'une lampe : la plateforme laisse 14 € et le site 12 € malgré une commission plus faible.",
     "legende": "Exemple type : la commission seule ne dit pas la marge.",
     "lignes": [
-      ["Reste sur le site", "12 €"],
-      ["Reste plateforme", "14 €"]
+      ["Reste : votre site", "12 €"],
+      ["Reste : plateforme", "14 €"]
     ],
     "decisive": 1
   },

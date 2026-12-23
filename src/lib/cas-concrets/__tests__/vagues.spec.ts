@@ -31,17 +31,36 @@ const vague = (nom: string, cas: string[], publiee = false): Vague => ({
 });
 const verifier = (v: Vague[], regles = REGLES) => verifierVagues(v, catalogue, regles);
 
+/* L'attendu se lit dans la configuration : un allumage ne demande pas de réécrire ces tests. */
+const PUBLIEES = VAGUES.filter((v) => v.publiee);
+const ETEINTES = VAGUES.filter((v) => !v.publiee);
+const EN_LIGNE = PUBLIEES.flatMap((v) => [...v.cas]);
+/** Une vraie date : AAAA-MM-JJ, qui existe au calendrier. */
+const vraieDate = (d: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  !Number.isNaN(Date.parse(d)) &&
+  new Date(d).toISOString().startsWith(d);
+
 describe("configuration réelle des vagues", () => {
   it("respecte toutes les règles", () => {
     expect(verifier([...VAGUES])).toEqual([]);
   });
 
-  it("treize vagues dans l'ordre : la vague 1 publiée avec ses 40 cas, les autres seulement proposées", () => {
+  it("treize vagues, publiées dans l'ordre sans trou, la première comprise", () => {
     expect(VAGUES.map((v) => v.nom)).toEqual(
       Array.from({ length: 13 }, (_, i) => `vague-${i + 1}`),
     );
-    expect(VAGUES.map((v) => v.publiee)).toEqual([true, ...Array<boolean>(12).fill(false)]);
-    expect(idsPublies(VAGUES)).toHaveLength(40);
+    expect(PUBLIEES.length).toBeGreaterThanOrEqual(1);
+    expect(VAGUES.map((v) => v.publiee)).toEqual(VAGUES.map((_, i) => i < PUBLIEES.length));
+    expect(idsPublies(VAGUES)).toEqual(EN_LIGNE);
+  });
+
+  it("chaque vague publiée porte une vraie date, jamais antérieure à celle de la précédente", () => {
+    for (const v of PUBLIEES) expect(vraieDate(v.date), `${v.nom} : ${v.date}`).toBe(true);
+    const dates = PUBLIEES.map((v) => v.date);
+    expect(dates).toEqual([...dates].sort());
+    expect(vraieDate("2027-02-30")).toBe(false);
+    expect(vraieDate("")).toBe(false);
   });
 
   it("les remarques de droit levées sont exactement celles des cas inscrits dans une vague", () => {
@@ -166,12 +185,15 @@ describe("ce qui est public", () => {
   const deuxVagues = [vague("v1", [a!, b!], true), vague("v2", [c!], false)];
   const slug = (id: string) => parId.get(id)!.slug;
 
-  it("état réel : clé allumée, les 40 cas de la vague 1 sont publics, les autres répondent 404", () => {
+  it("état réel : clé allumée, les cas des vagues publiées sont publics, les autres répondent 404", () => {
     expect(valeurCleCasConcrets()).toBe("nouvelle");
     expect(casConcretsAllumes()).toBe(true);
-    expect(casPublies().map((x) => x.id)).toEqual([...VAGUES[0]!.cas]);
-    expect(casPublieParSlug(slug(VAGUES[0]!.cas[0]!))?.id).toBe(VAGUES[0]!.cas[0]);
-    expect(casPublieParSlug(slug(b!))).toBeNull();
+    expect(casPublies().map((x) => x.id)).toEqual(EN_LIGNE);
+    for (const v of PUBLIEES) expect(casPublieParSlug(slug(v.cas[0]!))?.id).toBe(v.cas[0]);
+    for (const v of ETEINTES)
+      for (const id of v.cas) expect(casPublieParSlug(slug(id)), `${v.nom} ${id}`).toBeNull();
+    const horsVague = libres.find((id) => !VAGUES.some((v) => v.cas.includes(id)));
+    if (horsVague) expect(casPublieParSlug(slug(horsVague))).toBeNull();
   });
 
   it("la clé se lit avec repli sur « ancienne »", () => {
@@ -227,17 +249,16 @@ describe("ce qui est public", () => {
     ).toMatch(/sans contenu enrichi publiable/);
   });
 
-  it("chaque cas de la vague 1 a un contenu enrichi publiable", () => {
+  it("chaque cas en ligne a un contenu enrichi publiable", () => {
     const prets = idsPretsAPublier();
-    for (const id of VAGUES[0]!.cas) expect(prets, id).toContain(id);
+    for (const id of EN_LIGNE) expect(prets, id).toContain(id);
   });
 
-  it("les treize vagues sont publiables, 517 cas, dans l'ordre (2 à 13 restent éteintes)", () => {
+  it("les treize vagues sont publiables, 517 cas, dans l'ordre", () => {
     const toutes = VAGUES.map((v) => ({ ...v, publiee: true }));
     const attendus = VAGUES.flatMap((v) => [...v.cas]);
     expect(attendus).toHaveLength(517);
     expect(casPublies({ allume: true, vagues: toutes }).map((x) => x.id)).toEqual(attendus);
-    expect(VAGUES.slice(1).every((v) => !v.publiee)).toBe(true);
   });
 
   it("un cas publié porte ses textes réécrits et ses questions longues", () => {
