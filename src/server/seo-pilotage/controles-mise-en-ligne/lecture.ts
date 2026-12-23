@@ -27,20 +27,22 @@ const Releve = z.object({
 
 export type ReleveControle = z.infer<typeof Releve>;
 
-/** Les 30 derniers, le plus récent en tête ; `[]` = pas encore de contrôle, `null` = illisible. */
+/**
+ * Les 30 derniers, le plus récent en tête ; `[]` = pas encore de contrôle, `null` = illisible.
+ * Illisible aussi quand le relevé LE PLUS RÉCENT ne se lit pas : montrer le précédent le ferait
+ * passer pour l'état de la version en ligne. Une ancienne ligne illisible est seulement écartée.
+ */
 export async function lireJournalControles(
   prisma: Pick<PrismaClient, "setting">,
 ): Promise<ReleveControle[] | null> {
   try {
     const ligne = await prisma.setting.findUnique({ where: { key: CLE_JOURNAL_CONTROLES } });
-    const entrees = (ligne?.value as { entrees?: unknown } | null)?.entrees;
-    if (!Array.isArray(entrees)) return [];
-    return entrees
-      .flatMap((e) => {
-        const lu = Releve.safeParse(e);
-        return lu.success ? [lu.data] : [];
-      })
-      .slice(0, CONTROLES_GARDES);
+    if (!ligne) return [];
+    const entrees = (ligne.value as { entrees?: unknown } | null)?.entrees;
+    if (!Array.isArray(entrees)) return null;
+    const lus = entrees.map((e) => Releve.safeParse(e));
+    if (lus[0] && !lus[0].success) return null;
+    return lus.flatMap((lu) => (lu.success ? [lu.data] : [])).slice(0, CONTROLES_GARDES);
   } catch {
     return null;
   }

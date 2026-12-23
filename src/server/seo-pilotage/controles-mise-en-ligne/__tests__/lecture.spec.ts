@@ -22,11 +22,19 @@ describe("lecture du journal des contrôles après mise en ligne", () => {
     expect(CLE_JOURNAL_CONTROLES).toBe("seo_controles_mise_en_ligne");
   });
 
-  it("garde 30 relevés au plus et écarte les lignes illisibles", async () => {
-    const entrees = [{ sha: 4 }, ...Array.from({ length: 35 }, (_, n) => entree(n))];
+  it("garde 30 relevés au plus et écarte les anciennes lignes illisibles", async () => {
+    const entrees = [entree(0), { sha: 4 }, ...Array.from({ length: 34 }, (_, n) => entree(n + 1))];
     const lu = await lireJournalControles(base({ entrees }) as never);
     expect(lu).toHaveLength(30);
     expect(lu![0]!.sha).toBe("sha0");
+  });
+
+  it.each([
+    ["aucun relevé lisible", { entrees: [{ sha: 4 }] }],
+    ["le plus récent illisible", { entrees: [{ sha: 4 }, entree(1)] }],
+    ["valeur sans liste", { entrees: "x" }],
+  ])("%s : `null`, jamais « pas encore de contrôle » ni un ancien « en règle »", async (_n, v) => {
+    expect(await lireJournalControles(base(v) as never)).toBeNull();
   });
 
   it("base en panne : `null`, jamais un journal vide", async () => {
