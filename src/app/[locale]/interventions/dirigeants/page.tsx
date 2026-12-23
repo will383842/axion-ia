@@ -291,13 +291,13 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
                       id: "confidentiel",
                       question: "C'est vraiment confidentiel ?",
                       answer:
-                        "Oui, le coaching IA 1-to-1 est strictement confidentiel : vous êtes en tête-à-tête avec votre interlocuteur, sur vos vrais dossiers, y compris stratégiques. Aucune donnée n'est partagée ni réutilisée en dehors de la journée. Un point confidentialité est fait au début, pour décider avec vous de ce qui peut être confié à l'IA.",
+                        "Oui, le coaching IA 1-to-1 est strictement confidentiel : vous êtes en tête-à-tête avec votre interlocuteur, sur vos propres dossiers, y compris stratégiques. Aucune donnée n'est partagée ni réutilisée en dehors de la journée. Un point confidentialité est fait au début, pour décider avec vous de ce qui peut être confié à l'IA.",
                     },
                     {
                       id: "choisir",
                       question: "Dirigeant ou collaborateur : quelle formule choisir ?",
                       answer:
-                        "Pour choisir entre la formule dirigeant et la formule collaborateur, la question est : stratégie ou pratique ? La journée dirigeant est stratégique : elle porte sur votre marché, vos priorités et vos décisions. Le coaching collaborateur est pratique : une journée au poste de la personne, sur ses vrais dossiers. Un premier échange gratuit permet de trancher.",
+                        "Pour choisir entre la formule dirigeant et la formule collaborateur, la question est : stratégie ou pratique ? La journée dirigeant est stratégique : elle porte sur votre marché, vos priorités et vos décisions. Le coaching collaborateur est pratique : une journée au poste de la personne, sur ses propres dossiers. Un premier échange gratuit permet de trancher.",
                     },
                     {
                       id: "repars",

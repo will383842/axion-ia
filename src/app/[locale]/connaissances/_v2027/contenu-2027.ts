@@ -98,4 +98,4 @@ export function libelleType2027(
 export const NB_A_LIRE_EN_PREMIER = 5;
 
 export const MENTION_IA_FICHE_2027 =
-  "Fiche rédigée avec l’aide d’une IA générative, puis relue avant publication.";
+  "Fiche rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.";
