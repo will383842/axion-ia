@@ -145,7 +145,7 @@ const MOTS_TRANSACTION =
   /\b(tarifs?|devis|prix\s+d['e]\s?(?:un|une|le|la|l')|combien\s+co[uû]te\s+(?:un|une|le|la))\b/i;
 const MOTS_MARQUE = /axion[\s-]?ia/i;
 const VILLES =
-  /(?<![\p{L}])(?:à|a|en|sur)\s+(?:Lyon|Paris|Marseille|Lille|Toulouse|Nantes|Bordeaux|Strasbourg|Rennes|Montpellier|Nice)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:à|a|en|sur)\s+(?:Lyon|Paris|Marseille|Lille|Toulouse|Nantes|Bordeaux|Strasbourg|Rennes|Montpellier|Nice|Grenoble)(?![\p{L}])/iu;
 
 /** Pré-classement simple (I-4) : une PROPOSITION. « fixer ses prix » n'est pas transactionnel. */
 export function proposerIntention(question: string): BesoinPropose["intentionProposee"] {
