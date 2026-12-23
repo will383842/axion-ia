@@ -321,7 +321,7 @@ export interface Questionnaire {
 /**
  * SOURCE UNIQUE des longueurs minimales de la saisie v2 : le schéma Zod (serveur), le compteur sous le champ et les
  * messages d'erreur les lisent ici, jamais recopiées. Elles sont courtes exprès : la personne donne la matière.
- * Les minimums d'`indexabilite.ts` (complétude de la fiche) et de l'examen (texte rédigé) sont d'autres bornes.
+ * La complétude (`indexabilite.ts`) et l'examen avant mise en ligne (`examen/bornes.ts`) les lisent aussi.
  */
 export const MINIMUMS_MA_PAGE_V2 = {
   presentation: 40,

@@ -105,4 +105,19 @@ describe("updateClientAction — identité de salutation du contact", () => {
     // Les autres clés ne changent pas.
     expect(changes["notes"]).toBe("une note");
   });
+
+  it("le journal dit que l'identité du contact a été vidée, sans aucune valeur", async () => {
+    m.definir.mockResolvedValue({ contactId: "c1", cree: false, identiteVidee: true });
+    await updateClientAction({ id: ID, contactNom: "Bruno Martin" });
+    const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
+    expect(changes["identiteContactVidee"]).toBe(true);
+    expect(JSON.stringify(changes)).not.toMatch(/Léa|Dupont|madame/);
+  });
+
+  it("identité conservée : le journal n'en dit rien", async () => {
+    m.definir.mockResolvedValue({ contactId: "c1", cree: false });
+    await updateClientAction({ id: ID, contactNom: "Léa Dupont" });
+    const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
+    expect(changes).not.toHaveProperty("identiteContactVidee");
+  });
 });

@@ -281,6 +281,7 @@ const CODES_ATTENDUS: string[] = [
   "apporteur_changement_iban_oppose",
   "email_envois_retardes_limite",
   "positionnement_hors_delai",
+  "devis_relance_retenue_lien",
   "email_retenu_rebond_dur",
   "email_retenu_desabonne",
   "email_retenu_oppose",
@@ -449,6 +450,7 @@ describe("ALERTE_CATALOGUE", () => {
   it.each([
     "email_corbeille_indisponible",
     "positionnement_hors_delai",
+    "devis_relance_retenue_lien",
     "email_retenu_rebond_dur",
     "email_retenu_desabonne",
     "email_retenu_oppose",

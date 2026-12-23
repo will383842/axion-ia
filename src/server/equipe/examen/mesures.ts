@@ -4,7 +4,7 @@
  */
 import {
   FAQ_REPONSE_MAX_MOTS,
-  FAQ_REPONSE_MIN_MOTS,
+  FAQ_REPONSE_MIN_CARACTERES,
   META_MAX,
   MOTS_PARAGRAPHE_MAX,
   MOTS_PHRASE_MAX,
@@ -147,7 +147,7 @@ export function constatsDeMesures(
   if (m.motsParReponseFaq.some((n) => n > FAQ_REPONSE_MAX_MOTS)) {
     c.push({ code: "geo_reponse_faq_longue", section: null });
   }
-  if (m.motsParReponseFaq.some((n) => n < FAQ_REPONSE_MIN_MOTS)) {
+  if (e.reponsesFaq.some((r) => r.trim().length < FAQ_REPONSE_MIN_CARACTERES)) {
     c.push({ code: "geo_reponse_faq_courte", section: null });
   }
   return c;

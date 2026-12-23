@@ -335,11 +335,15 @@ describe("photo en attente", () => {
           resultat: "garde-photo_a_valider",
         }),
       );
-      expect(t).toContain("depuis l'écran « À valider »");
+      expect(t).toContain("depuis l'écran « À valider », liste « Photos à examiner »");
       expect(t).not.toContain("Valider et mettre en ligne");
       expect(t).not.toContain("bouton photo");
       expect(t).not.toContain(CONSEILS);
     }
+  });
+  it("page d'une fiche : un lien mène à la file des photos", () => {
+    const h = rendre("bloquee", x(), { photo: { aRefaire: true, surAValider: false } });
+    expect(h).toContain('a-valider?file=photos-a-valider"');
   });
   it("sur « À valider », photo simplement en attente : le texte habituel reste", () => {
     const t = texte(rendre("bloquee", x(), { photo: { aRefaire: false, surAValider: true } }));

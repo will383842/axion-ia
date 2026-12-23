@@ -856,7 +856,8 @@ export async function masquerPagesProvisoiresInvisibles(
         // Page visible et point inchangé, ou déjà masquée : le geste de la personne rafraîchit tout de même le cache.
         if (apporteurId === undefined) continue;
       }
-      await revalider(m.slug, zone);
+      // `false` : le cache n'a pas été expiré, le passage quotidien reprendra.
+      if ((await revalider(m.slug, zone)) === false) await noterRevalidationAFaire(m.id);
     } catch (err) {
       signalerErreurReseau("page provisoire : point de carte non mis à jour", err);
     }

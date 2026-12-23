@@ -90,9 +90,14 @@ describe("evaluerCompletude", () => {
     expect(r.manque.join(" ")).toMatch(/1 élément/);
   });
 
-  it("présentation de 299 caractères ou compétences vides : ne comptent pas", () => {
-    const r = evaluerCompletude(membre({ bioMd: "x".repeat(299), skills: ["a", " ", "b"] }));
+  it("présentation de 39 caractères ou compétences vides : ne comptent pas", () => {
+    const r = evaluerCompletude(membre({ bioMd: "x".repeat(39), skills: ["a", " ", "b"] }));
     expect(r.elementsPropres).toBe(0);
+  });
+
+  it("AU25 : une présentation au minimum de « Ma page » compte", () => {
+    const r = evaluerCompletude(membre({ bioMd: "x".repeat(40) }));
+    expect(r.elements).toContain("presentation");
   });
 
   it("l'exemple concret exige une réponse de catégorie marquée « exemple » d'au moins 120 caractères", () => {

@@ -20,6 +20,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { NextIntlClientProvider, useLocale } from "next-intl";
 import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 
 const ChatWidgetLazy = dynamic(
@@ -33,6 +34,7 @@ const ChatWidgetLazy = dynamic(
 interface WidgetConfig {
   enabled: boolean;
   pages: string[];
+  messages?: Record<string, unknown>;
 }
 
 /** Canary par page : ["*"] ou vide = toutes les pages ; sinon préfixes autorisés. */
@@ -64,6 +66,7 @@ function scheduleIdle(cb: () => void): () => void {
 }
 
 export function ChatWidgetMount() {
+  const locale = useLocale();
   const [config, setConfig] = React.useState<WidgetConfig | null>(null);
 
   // Pilotage 100 % RUNTIME (aucune dépendance build-time, car le build est
@@ -76,7 +79,7 @@ export function ChatWidgetMount() {
   React.useEffect(() => {
     let cancelled = false;
     const cancelIdle = scheduleIdle(() => {
-      fetch("/api/chatbot/widget-config")
+      fetch(`/api/chatbot/widget-config?locale=${locale}`)
         .then((r) => (r.ok ? (r.json() as Promise<WidgetConfig>) : null))
         .then((c) => {
           if (!cancelled && c) setConfig(c);
@@ -87,9 +90,9 @@ export function ChatWidgetMount() {
       cancelled = true;
       cancelIdle();
     };
-  }, []);
+  }, [locale]);
 
-  if (!config?.enabled) return null;
+  if (!config?.enabled || !config.messages) return null;
   if (!isPageAllowed(config.pages)) return null;
   // Un widget de support sur une page dont l'URL est un secret : la
   // conversation, comme toute capture d'écran qu'un stagiaire enverrait, porte
@@ -97,5 +100,9 @@ export function ChatWidgetMount() {
   if (urlPorteUnSecret(typeof window === "undefined" ? null : window.location.pathname)) {
     return null;
   }
-  return <ChatWidgetLazy />;
+  return (
+    <NextIntlClientProvider locale={locale} messages={config.messages}>
+      <ChatWidgetLazy />
+    </NextIntlClientProvider>
+  );
 }
