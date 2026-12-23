@@ -127,7 +127,7 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
  *
  * Jamais de repli sur la réponse brute de la personne. Une LECTURE en échec (panne passagère) remonte : l'ISR garde
  * la page précédente, rien n'est mis en cache. Une fiche impossible à COMPOSER rend la version générique (prénom et
- * département seuls), ou `null` si elle n'existe pas : page introuvable.
+ * département seuls), ou `null` si elle n'existe pas : hors des moteurs, renvoi vers le formulaire.
  */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
@@ -547,7 +547,8 @@ export default async function PublicAuthorPage({ params }: Props) {
     // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
     if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
     const composee = await ficheDuMembre(slug, resolu.membre);
-    if (!composee) notFound();
+    // Adresse qui a été en ligne : jamais 404, même renvoi 307 que les autres fiches non affichables.
+    if (!composee) redirect(CIBLE_REPLI);
     const { fiche, contenu } = composee;
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);

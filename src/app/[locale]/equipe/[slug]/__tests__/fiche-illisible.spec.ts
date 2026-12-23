@@ -33,6 +33,9 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  redirect: (u: string) => {
+    throw new Error(`REDIRECT:${u}`);
+  },
 }));
 
 import { generateMetadata } from "../page";
@@ -104,7 +107,7 @@ describe("fiche publiée illisible", () => {
     expect(JSON.stringify(journal.mock.calls)).not.toContain(BRUT);
   });
 
-  it("composition impossible et pas de version générique : page hors des moteurs, introuvable", async () => {
+  it("composition impossible et pas de version générique : page hors des moteurs", async () => {
     h.composer.mockImplementationOnce(() => {
       throw new TypeError(BRUT);
     });
