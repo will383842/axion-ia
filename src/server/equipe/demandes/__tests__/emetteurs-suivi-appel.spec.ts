@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   validation: false,
   corbeilleMuette: false,
   journalMuet: false,
+  /** Fiche de l'apporteur retirée du réseau : `envoyer` refuse. */
+  ficheRetiree: false,
   garees: [] as string[],
   /** Demandes lues une par une (offres réellement examinées). */
   lues: 0,
@@ -77,6 +79,7 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   // Même contrat que la file : un `jobId` déjà vu n'est pas remis en file.
   envoyer: async (e: { gabarit: string; jobId: string; payload: Record<string, unknown> }) => {
+    if (h.ficheRetiree) return "fiche-retiree";
     if (h.validation) {
       h.garees.push(e.jobId);
       return "en-validation";
@@ -107,6 +110,7 @@ beforeEach(() => {
   h.validation = false;
   h.corbeilleMuette = false;
   h.journalMuet = false;
+  h.ficheRetiree = false;
   h.garees.length = 0;
   h.lues = 0;
   h.offres = [{ id: DEMANDE, apporteurId: APPORTEUR }];
@@ -252,5 +256,10 @@ describe("interrupteur allumé : un envoi, pas de doublon", () => {
     expect(h.envois).toHaveLength(1);
     expect(h.envois[0]!.payload).toMatchObject({ decision: "Maintenu.", motif: "Cohérent." });
     expect(await emettreDecisionDeclaration(APPEL, "", "x")).toBe("ignore");
+  });
+
+  it("A10b : apporteur retiré du réseau → retenu, pas une panne à rejouer", async () => {
+    h.ficheRetiree = true;
+    expect(await emettreDecisionDeclaration(APPEL, "Maintenu.", "Cohérent.")).toBe("retenu");
   });
 });

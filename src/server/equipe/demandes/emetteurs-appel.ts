@@ -583,7 +583,8 @@ export async function emettreQuestionDeclaration(
 
 /**
  * A10b. La décision de la console sur une déclaration d'appel : `decision` et `motif` sont des textes écrits pour
- * l'apporteur. Un seul e-mail par ligne du journal (`jobId` stable).
+ * l'apporteur. Un seul e-mail par ligne du journal (`jobId` stable). Un envoi impossible est tracé et rejoué par l'appelant
+ * (`decision-maintenue.ts`).
  */
 export async function emettreDecisionDeclaration(
   appelId: string,
@@ -606,7 +607,8 @@ export async function emettreDecisionDeclaration(
     entityId: d.apporteurId,
     jobId: jobIdDecisionDeclaration(d.appel.id),
   });
-  return aussiResultat(r);
+  // Retiré du réseau : un refus voulu, pas une panne (rien à tracer ni à rejouer).
+  return r === "fiche-retiree" ? "retenu" : aussiResultat(r);
 }
 
 export type { Ligne as LigneAppel };

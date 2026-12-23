@@ -838,7 +838,7 @@ export const VAGUES: ReadonlyArray<Vague> = [
   {
     nom: "vague-1",
     publiee: true,
-    date: "2026-12-22",
+    date: "2026-12-23",
     cas: [
       "IS-15",
       "MC-19",
