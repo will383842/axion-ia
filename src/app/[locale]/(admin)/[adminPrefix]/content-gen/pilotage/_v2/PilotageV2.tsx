@@ -508,6 +508,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
   ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
   ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
   ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_pas_csv:
+    "Format non reconnu : ce fichier n'est pas un CSV (classeur Excel, archive, PDF ou page web). Télécharger le fichier CSV depuis l'outil, puis le déposer : rien n'a été écrit.",
   ia_colonnes_google:
     "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
   ia_colonnes_bing:

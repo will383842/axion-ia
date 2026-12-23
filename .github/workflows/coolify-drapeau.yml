@@ -186,6 +186,7 @@ on:
           - "SEO_ALERTES_TELEGRAM_ENABLED"
           - "SEO_ALERTES_VALEUR_ENABLED"
           - "SEO_EMPREINTES_ENABLED"
+          - "SEO_DOSSIER_BING_IA_ENABLED"
           - "SEO_INVENTAIRE_ENABLED"
           - "SEO_PAGES_TEMOINS_ENABLED"
           - "SEO_ROBOTS_DIFF_ENABLED"
@@ -483,6 +484,7 @@ jobs:
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "DEPARTEMENTS_VIDES_NOINDEX_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+          if [ "$CLE" = "SEO_DOSSIER_BING_IA_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
