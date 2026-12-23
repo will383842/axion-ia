@@ -30,6 +30,8 @@ function monde(mode: unknown = { mode: "marche" }) {
     sha: "sha-1",
     routeAbsente: false,
     casse: new Set<string>(),
+    /** Réponse 200 de la route qui refuse d'ouvrir. */
+    refus: null as string | null,
     lignes: [{ key: CLE_OUVERTURE_AUTO, value: mode }] as LigneReglage[],
     posts: [] as string[],
     messages: [] as string[],
@@ -51,12 +53,15 @@ function monde(mode: unknown = { mode: "marche" }) {
       if (init?.method === "POST") {
         const { action } = JSON.parse(String(init.body)) as { action: string };
         m.posts.push(action);
+        if (action === "ouvrir" && m.refus)
+          return Response.json({ attendre: m.refus }, { headers: entetes });
         if (action === "ouvrir") {
           const v = VAGUES.find((x) => !ouvertes().includes(x))!;
           m.lignes.push({
             key: cleVague(v.nom),
             value: { date: "2026-12-23", ouverteLe: m.heure.toISOString() },
           });
+          return Response.json({ ouverte: v.nom, reconciliation: null }, { headers: entetes });
         }
         return new Response("{}", { headers: entetes });
       }
@@ -231,6 +236,88 @@ describe("horloge : une journée en marche", () => {
     w.m.heure = paris(8, 0);
     await passerHorloge(w.deps);
     expect(w.m.posts).toEqual([]);
+  });
+
+  it("contrôle annulé après un vert : l'ancien vert n'ouvre plus, le contrôle est refait", async () => {
+    await w.jusqua(paris(7, 50), paris(5, 30));
+    const vrai = w.deps.fetch;
+    let instable = true;
+    w.deps.fetch = (async (u: string | URL, i?: RequestInit) => {
+      const r = await vrai(u as string, i);
+      if (instable && String(u).endsWith(CHEMIN_PLAN)) w.m.sha = "sha-2";
+      return r;
+    }) as typeof fetch;
+    // Une mise en ligne arrive : le site change de version pendant le contrôle demandé.
+    w.m.memoire.set(
+      "cas-concrets:horloge:etat",
+      JSON.stringify({
+        ...JSON.parse(w.m.memoire.get("cas-concrets:horloge:etat")!),
+        aRefaire: true,
+      }),
+    );
+    w.m.heure = paris(8, 0);
+    expect(await passerHorloge(w.deps)).toBe("controle-annule");
+    expect(w.m.posts).toEqual([]);
+    instable = false;
+    await w.jusqua(paris(8, 10), paris(8, 10));
+    expect(w.m.posts).toEqual(["reconcilier"]);
+    await w.jusqua(paris(8, 20), paris(8, 20));
+    expect(w.m.posts).toEqual(["reconcilier", "ouvrir"]);
+  });
+
+  it("site injoignable de 08:00 à 11:00 : rattrapage dès son retour", async () => {
+    await w.jusqua(paris(7, 50), paris(5, 30));
+    w.m.routeAbsente = true;
+    await w.jusqua(paris(11, 0), paris(8, 0));
+    expect(w.m.posts).toEqual([]);
+    w.m.routeAbsente = false;
+    await w.jusqua(paris(17, 50), paris(11, 10));
+    expect(w.m.posts).toEqual(["ouvrir"]);
+    expect(w.m.controles).toBe(4); // 05:30, 07:30, rattrapage, après l'ouverture
+  });
+
+  it("la route refuse d'ouvrir en répondant 200 : un seul message, avec la raison", async () => {
+    w.m.refus = "vague-2 ne respecte pas les règles de publication : rien n'est ouvert";
+    await w.jusqua(paris(9, 0), paris(5, 30));
+    expect(w.m.messages).toEqual([
+      "Cas concrets : la vague 2 n'a pas pu s'ouvrir. Raison : vague 2 ne respecte pas les règles de publication : rien n'est ouvert. Les pages en ligne restent en ligne. Nouvel essai dans 10 minutes.",
+    ]);
+  });
+
+  it("vague déjà ouverte par un autre passage : pas d'alerte", async () => {
+    w.m.refus = "vague-2 est déjà ouverte";
+    await w.jusqua(paris(8, 0), paris(5, 30));
+    expect(w.m.messages).toEqual([]);
+  });
+
+  it("rouge à chaque fois sur une page différente : une alerte de blocage", async () => {
+    const vrai = w.deps.fetch;
+    let n = 0;
+    w.deps.fetch = (async (u: string | URL, i?: RequestInit) => {
+      const r = await vrai(u as string, i);
+      if (!String(u).endsWith(CHEMIN_PLAN)) return r;
+      n++;
+      return new Response((await r.text()).replace(/\/fr\/cas-concrets\/a/, n % 2 ? "/x" : "$&"), {
+        status: n % 2 ? 200 : 500,
+        headers: r.headers,
+      });
+    }) as typeof fetch;
+    await w.jusqua(paris(9, 0), paris(5, 30));
+    expect(w.m.posts).not.toContain("ouvrir");
+    expect(w.m.messages.filter((x) => x.includes("pages différentes"))).toHaveLength(1);
+  });
+
+  it("contrôles toujours annulés : une alerte, aucune ouverture", async () => {
+    const vrai = w.deps.fetch;
+    w.deps.fetch = (async (u: string | URL, i?: RequestInit) => {
+      const r = await vrai(u as string, i);
+      if (!String(u).endsWith(CHEMIN_HUB)) return r;
+      return new Response(await r.text(), { headers: { "x-axion-build-sha": "sha-ancien" } });
+    }) as typeof fetch;
+    await w.jusqua(paris(12, 0), paris(5, 30));
+    expect(w.m.posts).toEqual([]);
+    expect(w.m.messages).toHaveLength(1);
+    expect(w.m.messages[0]).toContain("deux versions du site répondent en même temps");
   });
 
   it("un message qui ne part pas est retenté", async () => {

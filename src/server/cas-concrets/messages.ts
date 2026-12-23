@@ -83,8 +83,28 @@ export const messageEssaiAttendrait = (vague: string | null, motif: string): str
   `Cas concrets, essai : ${vague ? `la ${nomLisible(vague)} attendrait` : "rien ne s'ouvrirait"}. ` +
   `Raison : ${motifLisible(motif)}. Rien n'a été ouvert.`;
 
-export const messageEchecOuverture = (vague: string): string =>
+export const messageControlesAnnules = (): string =>
+  "Cas concrets : le contrôle n'aboutit pas, deux versions du site répondent en même temps. " +
+  "Les pages en ligne restent en ligne. Rien ne s'ouvre tant que cela dure.";
+
+export function messageRougeInstable(e: {
+  base: string;
+  exemple: Defaut | null;
+  enAttente: string | null;
+}): string {
+  return (
+    "Cas concrets : ouverture bloquée. Les contrôles échouent, sur des pages différentes à chaque fois. " +
+    (e.exemple
+      ? `Dernier exemple : ${adresse(e.base, e.exemple.url)} : ${motifLisible(e.exemple.motif)}. `
+      : "") +
+    "Les pages en ligne restent en ligne." +
+    (e.enAttente ? ` La ${nomLisible(e.enAttente)} attend.` : "")
+  );
+}
+
+export const messageEchecOuverture = (vague: string, motif: string | null = null): string =>
   `Cas concrets : la ${nomLisible(vague)} n'a pas pu s'ouvrir. ` +
+  (motif ? `Raison : ${motifLisible(motif)}. ` : "") +
   "Les pages en ligne restent en ligne. Nouvel essai dans 10 minutes.";
 
 export const MESSAGE_CONTROLE_ARRETE =

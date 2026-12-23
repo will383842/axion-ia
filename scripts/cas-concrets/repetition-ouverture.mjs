@@ -50,7 +50,11 @@ function locale(nom, protocoles) {
   return u;
 }
 
+if (process.platform === "win32") refuser("à lancer sous Linux (cloud), pas sous Windows.");
 const base = locale("DATABASE_URL", ["postgresql:", "postgres:"]);
+// Avant toute écriture : un tunnel vers une vraie base vise aussi 127.0.0.1. Le nom doit dire qu'elle est jetable.
+if (!/repetition/i.test(base.pathname))
+  refuser("DATABASE_URL : le nom de la base doit contenir « repetition » (base jetable).");
 const redis = locale("REDIS_URL", ["redis:"]);
 // Next lit ces fichiers et comblerait les variables absentes (vraies clés Cloudflare, Telegram…).
 for (const f of [".env", ".env.local", ".env.production", ".env.production.local"])

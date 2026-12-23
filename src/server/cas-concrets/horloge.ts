@@ -35,11 +35,13 @@ import {
   type ResultatControle,
 } from "./controle-en-ligne";
 import {
+  messageControlesAnnules,
   messageDefauts,
   messageEchecOuverture,
   messageEssaiAttendrait,
   messageEssaiOuvrirait,
   messageOuverte,
+  messageRougeInstable,
 } from "./messages";
 
 export const ROUTE_VAGUES = "/api/internal/cas-concrets/vagues";
@@ -143,6 +145,8 @@ export function controleDu(e: {
   etat: EtatHorloge;
   /** Instant de la dernière ouverture écrite en base. */
   derniereOuverture: string | null;
+  /** Une vague s'ouvrirait maintenant si le contrôle vert était récent. */
+  attendControleRecent: boolean;
 }): boolean {
   const { maintenant, mode, controle, etat } = e;
   const depuisEssai = maintenant.getTime() - etat.dernierEssai;
@@ -169,6 +173,8 @@ export function controleDu(e: {
         (aParis(debut).jour === jour && minutesAParis(debut) < c)),
   );
   if (manque) return true;
+
+  if (e.attendControleRecent && depuisEssai >= ENTRE_RELANCES_MS) return true;
 
   return (
     mode !== "arret" &&
@@ -197,7 +203,10 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   const url = new URL(ROUTE_VAGUES, deps.base).href;
   const entetes = { "x-revalidate-secret": deps.secret };
 
-  async function demander(action: "ouvrir" | "reconcilier"): Promise<boolean> {
+  /** `null` = refusée ou sans réponse ; sinon le corps de la réponse. */
+  async function demander(
+    action: "ouvrir" | "reconcilier",
+  ): Promise<Record<string, unknown> | null> {
     try {
       const r = await deps.fetch(url, {
         method: "POST",
@@ -205,11 +214,15 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
         body: JSON.stringify({ action }),
         signal: AbortSignal.timeout(DELAI_ROUTE_MS),
       });
-      if (!r.ok) journal(`route : « ${action} » refusée (${r.status})`);
-      return r.ok;
+      if (!r.ok) {
+        journal(`route : « ${action} » refusée (${r.status})`);
+        return null;
+      }
+      const corps: unknown = await r.json().catch(() => null);
+      return typeof corps === "object" && corps !== null ? (corps as Record<string, unknown>) : {};
     } catch {
       journal(`route : « ${action} » sans réponse`);
-      return false;
+      return null;
     }
   }
 
@@ -275,6 +288,24 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   const effectives = () => fusionner(deps.vagues, lignes, () => {});
   const prochaine = () => effectives().find((v) => !v.publiee) ?? null;
 
+  /** Tout est réuni pour ouvrir, sauf que le contrôle vert a vieilli (site ou worker arrêté le matin). */
+  function attendControleRecent(): boolean {
+    const controle = lireControle(valeur(CLE_CONTROLE));
+    if (mode === "arret" || !controle?.vert) return false;
+    const maintenant = deps.maintenant();
+    const essayer = (c: Controle) =>
+      "ouvrir" in
+      prochaineOuverture({
+        mode: { mode: "marche" },
+        maintenant,
+        vagues: deps.vagues,
+        lignes,
+        controle: c,
+      });
+    const instant = maintenant.toISOString();
+    return !essayer(controle) && essayer({ ...controle, debut: instant, fin: instant });
+  }
+
   let issue: IssuePassage = "sans-controle";
   let confirmes: Defaut[] = [];
   let resultat: ResultatControle | null = null;
@@ -286,6 +317,7 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
       controle: lireControle(valeur(CLE_CONTROLE)),
       etat,
       derniereOuverture,
+      attendControleRecent: attendControleRecent(),
     })
   ) {
     const controler = () =>
@@ -304,11 +336,12 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
     }
 
     if (r.annule) {
-      etat = { ...etat, annules: etat.annules + 1 };
+      // Le vert précédent ne vaut plus : la version du site a changé depuis.
+      etat = { ...etat, annules: etat.annules + 1, aRefaire: true };
       issue = "controle-annule";
     } else {
       // Sans version ou sans dernière vague, un résultat ne vaut pas un contrôle vert.
-      if (!r.sha || !r.derniereVague)
+      if (!r.sha || r.sha === "inconnue" || r.derniereVague === "aucune")
         r = {
           ...r,
           vert: false,
@@ -325,7 +358,7 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
         fin: r.fin,
         sha: r.sha ?? "",
         vert: r.vert,
-        derniereVague: r.derniereVague ?? "",
+        derniereVague: r.derniereVague,
         pages: r.pages,
         defauts: r.defauts,
       };
@@ -362,6 +395,27 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   }
 
   if (mode === "arret") return issue;
+
+  // Blocages que la confirmation par adresse ne voit pas : sans message, rien ne s'ouvrirait en silence.
+  if (etat.annules >= PASSAGES_AVANT_ALERTE)
+    await prevenir(`annules:${jour}`, messageControlesAnnules());
+  if (
+    mode === "marche" &&
+    resultat &&
+    etat.rouges >= PASSAGES_AVANT_ALERTE &&
+    confirmes.length === 0
+  )
+    await prevenir(
+      `instable:${jour}`,
+      messageRougeInstable({
+        base: deps.base,
+        exemple: resultat.defauts[0] ?? null,
+        enAttente: prochaine()?.nom ?? null,
+      }),
+    );
+
+  // Contrôle à refaire (mise en ligne, contrôle annulé) : aucune décision sur un ancien résultat.
+  if (etat.aRefaire) return issue;
 
   const entree = () => ({
     maintenant: deps.maintenant(),
@@ -419,8 +473,13 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
     // Le bouton « Arrêter » a pu être pressé pendant le contrôle : relu juste avant de demander.
     const frais = await deps.lireReglages();
     if (lireMode(frais.find((l) => l.key === CLE_OUVERTURE_AUTO)?.value) !== "marche") return issue;
-    if (!(await demander("ouvrir")))
-      await prevenir(`echec-ouverture:${jour}`, messageEchecOuverture(decision.ouvrir));
+    const reponse = await demander("ouvrir");
+    if (typeof reponse?.["ouverte"] === "string") return issue;
+    // La route répond 200 avec un motif quand elle refuse d'ouvrir.
+    const motif = typeof reponse?.["attendre"] === "string" ? reponse["attendre"] : null;
+    if (motif?.endsWith("est déjà ouverte")) return issue;
+    if (motif) journal(`route : ouverture refusée : ${motif}`);
+    await prevenir(`echec-ouverture:${jour}`, messageEchecOuverture(decision.ouvrir, motif));
   }
   return issue;
 }

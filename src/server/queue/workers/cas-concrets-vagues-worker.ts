@@ -17,11 +17,11 @@ export async function traiterPassageVagues(_job?: Job): Promise<void> {
     return;
   }
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return;
-  const [{ prisma }, { redis }, { sendTelegram }, { passerHorloge }, { VAGUES }, etat] =
+  const [{ prisma }, { redis }, { alerterCasConcrets }, { passerHorloge }, { VAGUES }, etat] =
     await Promise.all([
       import("@/lib/prisma"),
       import("@/lib/redis"),
-      import("@/lib/telegram"),
+      import("@/server/cas-concrets/alerter"),
       import("@/server/cas-concrets/horloge"),
       import("@/lib/cas-concrets/vagues-config"),
       import("@/lib/cas-concrets/ouverture-etat"),
@@ -55,7 +55,7 @@ export async function traiterPassageVagues(_job?: Job): Promise<void> {
         await redis.del(cle);
       },
     },
-    alerter: (body) => sendTelegram({ tag: "MONITORING", body }),
+    alerter: alerterCasConcrets,
     journal: (m) => console.warn(`[cas-concrets-vagues] ${m}`),
   });
   if (issue !== "sans-controle") console.log(`[cas-concrets-vagues] ${issue}`);

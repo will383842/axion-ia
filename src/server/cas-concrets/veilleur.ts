@@ -48,10 +48,10 @@ export function demarrerVeilleur(): void {
   const dejaDits = new Set<string>();
   setInterval(() => {
     void (async () => {
-      const [{ prisma }, { redis }, { sendTelegram }] = await Promise.all([
+      const [{ prisma }, { redis }, { alerterCasConcrets }] = await Promise.all([
         import("@/lib/prisma"),
         import("@/lib/redis"),
-        import("@/lib/telegram"),
+        import("./alerter"),
       ]);
       await passerVeilleur({
         maintenant: () => new Date(),
@@ -74,7 +74,7 @@ export function demarrerVeilleur(): void {
           dejaDits.delete(cle);
           await redis.del(cle).catch(() => undefined);
         },
-        alerter: (body) => sendTelegram({ tag: "MONITORING", body }),
+        alerter: alerterCasConcrets,
       });
     })().catch((err: unknown) => {
       console.error(

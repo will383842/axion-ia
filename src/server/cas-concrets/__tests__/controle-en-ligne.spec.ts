@@ -232,7 +232,7 @@ describe("chaque panne est rouge", () => {
 
   it("zéro page lue", async () => {
     const { resultat } = await controler(site(), { ouvertes: [] });
-    expect(resultat).toMatchObject({ vert: false, pages: 0, derniereVague: null });
+    expect(resultat).toMatchObject({ vert: false, pages: 0, derniereVague: "aucune" });
     expect(resultat.defauts).toEqual([{ url: BASE, motif: "aucune page ouverte lue" }]);
   });
 
@@ -242,7 +242,8 @@ describe("chaque panne est rouge", () => {
     }) as unknown as typeof fetch;
     const { resultat } = await controler(site(), { fetch: panne });
     expect(resultat.vert).toBe(false);
-    expect(resultat.sha).toBeNull();
+    // Une chaîne, jamais null : sinon ce rouge serait refusé à l'écriture et l'ancien vert resterait valable.
+    expect(resultat.sha).toBe("inconnue");
     expect(resultat.defauts).toContainEqual({ url: BASE, motif: "aucune page ouverte lue" });
   });
 
@@ -254,6 +255,38 @@ describe("chaque panne est rouge", () => {
     }));
     const { resultat } = await controler(site(), { ouvertes });
     expect(resultat.defauts).toHaveLength(50);
+  });
+
+  it("une page fermée qui répond n'est jamais cachée par la limite de 50", async () => {
+    const ouvertes = Array.from({ length: 80 }, (_, i) => ({
+      url: `${HUB}/absent-${i}`,
+      vague: "vague-1",
+      type: "cas" as const,
+    }));
+    const { resultat } = await controler(
+      { ...site(), [FERMEE]: { corps: page(FERMEE) } },
+      { ouvertes },
+    );
+    expect(resultat.defauts).toContainEqual({
+      url: FERMEE,
+      motif: "page fermée : répond 200 au lieu de 404",
+    });
+  });
+
+  it("trop de pages de liste : rouge, dit une seule fois", async () => {
+    const pages = site();
+    pages[HUB] = {
+      corps:
+        pages[HUB]!.corps +
+        Array.from({ length: 120 }, (_, i) => `<a href="${HUB}/liste/page-${i + 3}">p</a>`).join(
+          "",
+        ),
+    };
+    for (let i = 0; i < 120; i++) pages[`${HUB}/liste/page-${i + 3}`] = { corps: "" };
+    const { resultat } = await controler(pages);
+    expect(resultat.defauts).toEqual([
+      { url: HUB, motif: "trop de pages de liste : liens non vérifiés" },
+    ]);
   });
 });
 
