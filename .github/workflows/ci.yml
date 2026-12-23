@@ -1033,6 +1033,10 @@ jobs:
     # Le verdict ne porte PAS la condition « brouillon » des morceaux (relecture Opus) :
     # `skipped` compterait comme réussi. En brouillon, « Refus en brouillon » le rend rouge.
     if: ${{ !cancelled() && github.event_name != 'push' }}
+    permissions:
+      contents: read
+      pull-requests: read # GARDE-ARGENT : fichiers et commentaires de la PR
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -1069,6 +1073,18 @@ jobs:
           fi
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/checkout@v6
+      # GARDE-ARGENT, ÉTEINTE par défaut (vars.GARDE_ARGENT = « true ») : une PR qui touche la dépense des agents
+      # attend un verdict de relecture posé sur son commit de tête. Ici, dans un contexte DÉJÀ exigé : une étape
+      # rouge retient la fusion automatique sans toucher à la protection de `main`. Relancer les jobs en échec
+      # après le verdict suffit (le script relit la PR à chaque passage).
+      - name: GARDE-ARGENT (verdict de relecture exigé)
+        if: vars.GARDE_ARGENT == 'true' && github.event_name == 'pull_request' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/ci/garde-argent.sh
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: pnpm/action-setup@v5
         with:

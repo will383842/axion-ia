@@ -33,7 +33,7 @@ const TOUT_LE_TEXTE = [
   contenu.VSL_FORMULAIRE.annonceEtape(1),
 ]
   .join("\n")
-  .replace(VSL_CONSENT_TEXTE, ""); // texte versionné (v5) : sa propre garde
+  .replace(VSL_CONSENT_TEXTE, ""); // texte versionné (v6) : sa propre garde
 
 describe("le texte de la page VSL apporteurs", () => {
   it("témoin : on lit bien un texte conséquent", () => {
@@ -57,9 +57,14 @@ describe("le texte de la page VSL apporteurs", () => {
     expect(TOUT_LE_TEXTE).not.toMatch(motif);
   });
 
-  it("le texte de la case de consentement (v5) ne dit ni « candidature » ni « inscription »", () => {
+  it("le texte de la case de consentement (v6) ne dit ni « candidature » ni « inscription »", () => {
     expect(VSL_CONSENT_TEXTE).not.toMatch(/candidat|inscri/i);
     expect(VSL_CONSENT_TEXTE).toContain("si je ne termine pas ma demande");
+  });
+
+  it("le texte de la case nomme « Axion-IA.com » en entier, jamais « Axion-IA » seul", () => {
+    expect(VSL_CONSENT_TEXTE).toContain("Axion-IA.com");
+    expect(VSL_CONSENT_TEXTE).not.toMatch(/Axion-IA(?!\.com)/i);
   });
 
   it("l'ancre technique `#candidater` est gardée : aucun lien déjà publié ne casse", () => {

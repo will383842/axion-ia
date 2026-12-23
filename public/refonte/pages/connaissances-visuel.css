@@ -1,0 +1,821 @@
+/*
+ * Base de connaissances v2027, version visuelle (liste, page N, fiche) : FICHIER STATIQUE, écrit dans la page quand
+ * elle est rendue, après la feuille de la famille (`actualites-connaissances.css`), qu'il complète sans la modifier.
+ * Règles sous `.p27`, jetons de globals.css, aucun hex, aucun rgba. Texte de 16 px au moins ; cibles tactiles de
+ * 44 px ; rien ne déborde à 320 px ; aucun mouvement hors `prefers-reduced-motion: no-preference`. Préfixe `kv-`.
+ */
+
+/* ---------- Teintes de famille (charte § 5.4 : pictogramme à 3:1 au moins sur sa bulle, texte courant en --color-fg) ---------- */
+.p27 .kv-t--reglement {
+  --kv-fond: var(--color-sand-deep);
+  --kv-bulle: var(--color-mocha);
+  --kv-trait: var(--color-mocha-fg);
+}
+.p27 .kv-t--chiffre {
+  --kv-fond: var(--color-pep-or-soft);
+  --kv-bulle: var(--color-pep-or);
+  --kv-trait: var(--color-fg);
+}
+.p27 .kv-t--territoire {
+  --kv-fond: var(--color-pep-vert-soft);
+  --kv-bulle: var(--color-pep-vert);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--audit {
+  --kv-fond: var(--color-terracotta-soft);
+  --kv-bulle: var(--color-terracotta-deep);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--formation {
+  --kv-fond: var(--color-pep-prune-soft);
+  --kv-bulle: var(--color-pep-prune);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--accompagnement {
+  --kv-fond: var(--color-pep-mandarine-soft);
+  --kv-bulle: var(--color-pep-mandarine-deep);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--mise-en-place {
+  --kv-fond: var(--color-pep-anis-soft);
+  --kv-bulle: var(--color-pep-anis);
+  --kv-trait: var(--color-fg);
+}
+.p27 .kv-t--site-web {
+  --kv-fond: var(--color-pep-framboise-soft);
+  --kv-bulle: var(--color-pep-framboise);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--methode {
+  --kv-fond: var(--color-pep-creme-abricot);
+  --kv-bulle: var(--color-terracotta);
+  --kv-trait: var(--color-paper);
+}
+.p27 .kv-t--repere {
+  --kv-fond: var(--color-paper);
+  --kv-bulle: var(--color-pep-safran);
+  --kv-trait: var(--color-ink);
+}
+
+/* ---------- Communs ---------- */
+.p27 .kv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.p27 .kv-picto {
+  display: block;
+  flex: none;
+}
+.p27 .kv-bulle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--kv-bulle, var(--color-terracotta-soft));
+  color: var(--kv-trait, var(--color-terracotta-deep));
+}
+
+/* ---------- Tuile de fiche ---------- */
+.p27 .kv-grille,
+.p27 .kv-une {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .kv-grille > li,
+.p27 .kv-une > li {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .p27 .kv-grille,
+  .p27 .kv-une {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .p27 .kv-une > li:first-child {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .kv-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .kv-grille--4,
+  .p27 .kv-une {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .kv-une > li:first-child {
+    grid-row: span 2;
+  }
+}
+.p27 .kv-tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: var(--s-3);
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 6px 0 var(--kv-bulle, var(--color-terracotta));
+}
+.p27 .kv-tuile--chiffre {
+  background: var(--kv-fond, var(--color-paper));
+}
+.p27 .kv-tuile p {
+  margin: 0;
+}
+.p27 .kv-tete {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.p27 .kv-fam {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.p27 .kv-nb {
+  color: var(--color-terracotta);
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-tt {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.p27 .kv-tt a {
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .kv-tt a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.p27 .kv-tt a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .kv-tt a:focus-visible {
+  outline: none;
+}
+.p27 .kv-tt a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.p27 .kv-chapo {
+  color: var(--color-fg-soft);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.p27 .kv-pied {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.p27 .kv-pied span {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .kv-tuile--article {
+  box-shadow: inset 0 6px 0 var(--color-terracotta);
+}
+.p27 .kv-tuile--article .kv-fam {
+  color: var(--color-terracotta-deep);
+}
+
+/* Grande tuile de la mise en avant : écran court et fort, sur mocha (charte § 6). */
+.p27 .kv-tuile--une {
+  justify-content: flex-end;
+  min-height: 16rem;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  border-color: var(--color-mocha);
+  box-shadow: none;
+}
+.p27 .kv-tuile--une .kv-bulle {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .kv-deco {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  color: color-mix(in srgb, var(--color-pep-safran) 55%, var(--color-mocha));
+}
+.p27 .kv-tuile--une .kv-tete {
+  margin-bottom: auto;
+}
+.p27 .kv-tuile--une .kv-nb {
+  color: var(--color-pep-or-light);
+  font-size: clamp(3.25rem, 2rem + 6vw, 6rem);
+}
+.p27 .kv-tuile--une .kv-tt {
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+  line-height: 1.2;
+}
+.p27 .kv-tuile--une .kv-chapo,
+.p27 .kv-tuile--une .kv-pied {
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .kv-tuile--une .kv-pied {
+  margin-top: 0;
+}
+.p27 .kv-tuile--une .kv-pied span {
+  color: var(--color-pep-or-light);
+}
+/* Téléphone : le grand pictogramme (112 px) chevaucherait un libellé long. Décor : il s'efface. */
+@media (max-width: 639px) {
+  .p27 .kv-deco {
+    display: none;
+  }
+}
+
+/* Téléphone : tuiles compactes (2 à 3 lignes et la source). Le texte entier reste dans la page. */
+@media (max-width: 639px) {
+  .p27 .kv-tuile:not(.kv-tuile--une) {
+    gap: 0.375rem;
+    padding: 18px 16px 14px;
+    border-radius: 18px;
+  }
+  .p27 .kv-tuile:not(.kv-tuile--une) .kv-bulle {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .p27 .kv-tuile:not(.kv-tuile--une) .kv-tt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .p27 .kv-groupe .kv-chapo {
+    display: none;
+  }
+  .p27 .kv-tuile:not(.kv-tuile--une) .kv-nb {
+    font-size: 2rem;
+  }
+  .p27 .kv-tuile--une {
+    min-height: 13rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27 .kv-tuile,
+  .p27 .kv-rub-a {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .p27 .kv-tuile:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 6px 0 var(--kv-bulle, var(--color-terracotta)),
+      0 12px 24px color-mix(in srgb, var(--color-mocha) 12%, transparent);
+  }
+  .p27 .kv-tuile--une:hover {
+    box-shadow: 0 16px 32px color-mix(in srgb, var(--color-mocha) 28%, transparent);
+  }
+  .p27 .kv-rub-a:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- Rubriques ---------- */
+.p27 .kv-rub-sec {
+  padding-block: var(--s-3);
+}
+.p27 .kv-rub ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .kv-rub-a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 5px 8px 5px 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--kv-fond, var(--color-paper));
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.p27 .kv-rub-a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .kv-rub-a .kv-bulle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.p27 .kv-rub-a b {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+
+@media (max-width: 639px) {
+  .p27 .kv-rub ul {
+    gap: 8px;
+  }
+  .p27 .kv-rub-a {
+    gap: 6px;
+    padding: 5px 6px;
+  }
+  .p27 .kv-rub-a .kv-bulle,
+  .p27 .kv-rub-a b {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    padding-inline: 0;
+  }
+}
+
+/* ---------- Groupes par famille ---------- */
+.p27 .kv-groupes {
+  display: grid;
+  gap: var(--s-4);
+  margin: var(--s-3) 0 0;
+}
+.p27 .kv-groupe {
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-total-h, 4.5rem) + 1rem);
+}
+.p27 .kv-bandeau {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  /* À droite : la place du bouton « Replier », posé sur le bandeau. */
+  padding: 10px 9.5rem 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 20px;
+  background: var(--kv-fond, var(--color-paper));
+  color: var(--color-fg);
+}
+.p27 .kv-bandeau h3 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.p27 .kv-compte {
+  margin-left: auto;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Bouton de repli : un libellé simple, hors du titre. Remonté sur le bas du bandeau (44 px + 10 px de marge). */
+.p27 .kv-plier {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin: -54px 12px 10px auto;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 .kv-plier::-webkit-details-marker {
+  display: none;
+}
+.p27 .kv-plier::after {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 4px 4px 4px;
+  border-right: 3px solid var(--color-terracotta);
+  border-bottom: 3px solid var(--color-terracotta);
+  transform: rotate(45deg);
+}
+.p27 .kv-groupe details[open] > .kv-plier::after {
+  margin: 4px 4px 0 4px;
+  transform: rotate(-135deg);
+}
+.p27 .kv-groupe details[open] > .kv-plier .kv-plier-ferme,
+.p27 .kv-groupe details:not([open]) > .kv-plier .kv-plier-ouvert {
+  display: none;
+}
+/* Téléphone étroit : le nombre de fiches passe sous le titre, sur la ligne du bouton. */
+@media (max-width: 479px) {
+  .p27 .kv-bandeau {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-right: 12px;
+  }
+  .p27 .kv-bandeau h3 {
+    flex: 1 1 0;
+  }
+  .p27 .kv-compte {
+    display: flex;
+    align-items: center;
+    order: 3;
+    flex-basis: 100%;
+    min-height: 44px;
+    margin-left: 52px;
+  }
+}
+.p27 .kv-groupe .kv-grille,
+.p27 .kv-groupe .kp-grille {
+  margin-top: var(--s-2);
+}
+
+/* ---------- Recherche : le texte d'aide n'est jamais coupé au téléphone ---------- */
+@media (max-width: 479px) {
+  .p27[data-page="connaissances"] .kv-rech input {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- Fiche : en-tête en deux colonnes ---------- */
+.p27 .kv-top-g {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .kv-top-g > * {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .p27 .kv-top-g {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+.p27 .kv-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: var(--s-2) 0 0;
+  padding: 4px 18px 4px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.p27 .kv-pastille .kv-bulle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.p27[data-page="connaissances"] .kv-h1 .p27-h--1:not(.p27-h--large) {
+  max-width: 22ch;
+  margin-top: 0.75rem;
+  font-size: clamp(2rem, 1.1rem + 3.6vw, 3.5rem);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+}
+.p27[data-page="connaissances"] .kv-h1--moyen .p27-h--1:not(.p27-h--large) {
+  max-width: 30ch;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.625rem);
+  line-height: 1.1;
+}
+/* Titre rédigé à la main de plus de 110 caractères (une fiche importée n'en dépasse jamais 110). */
+.p27[data-page="connaissances"] .kv-h1--long .p27-h--1:not(.p27-h--large) {
+  max-width: 44ch;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.p27 .kv-by {
+  align-items: center;
+  margin-top: var(--s-1);
+}
+.p27 .kv-by a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+/* Carte d'identité du repère (charte D16 carte inclinée, D20 trame de points, § 12 chiffre clé). */
+.p27 .kv-id {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-radius: 28px;
+  box-shadow: 0 26px 50px -24px color-mix(in srgb, var(--color-terracotta-deep) 55%, transparent);
+}
+@media (min-width: 960px) {
+  .p27 .kv-id {
+    justify-self: end;
+    rotate: 1.5deg;
+  }
+}
+.p27 .kv-id-v {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 13rem;
+  padding: var(--s-3);
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--color-mocha) 16%, transparent) 1.5px,
+        transparent 2px
+      )
+      0 0 / 16px 16px,
+    var(--kv-fond, var(--color-sand));
+}
+.p27 .kv-id-v--picto {
+  min-height: 14rem;
+}
+.p27 .kv-id-v--chiffre {
+  background: var(--color-pep-creme-abricot);
+}
+.p27 .kv-id-nb {
+  margin: 0;
+  color: var(--color-terracotta);
+  font-size: clamp(3.5rem, 2rem + 6vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-id-nb--long {
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+  line-height: 1;
+}
+.p27 .kv-anneau {
+  flex: none;
+}
+.p27 .kv-anneau-fond {
+  stroke: var(--color-border);
+}
+.p27 .kv-anneau-part {
+  stroke: var(--color-terracotta);
+}
+.p27 .kv-id-bulle {
+  display: grid;
+  place-items: center;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 2.5rem;
+  background: var(--kv-bulle, var(--color-terracotta));
+  color: var(--kv-trait, var(--color-paper));
+  rotate: -4deg;
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-mocha) 14%, transparent);
+}
+.p27 .kv-id-c {
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+.p27 .kv-id-leg {
+  margin: 0 0 var(--s-2);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.p27 .kv-id-dl {
+  margin: 0;
+}
+.p27 .kv-id-dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+.p27 .kv-id-dl > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.p27 .kv-id-dl dt {
+  flex: none;
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+}
+.p27 .kv-id-dl dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Fiche : corps ---------- */
+.p27 .kv-col {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  max-width: 46rem;
+}
+.p27 .kv-col > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.p27 .kv-bref {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-terracotta-soft);
+  color: var(--color-ink);
+}
+.p27 .kv-bref h2,
+.p27 .kv-carte h2 {
+  margin: 0 0 0.5rem;
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.p27 .kv-bref p {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.05rem + 0.45vw, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.p27 .kv-pts h2 {
+  margin: 0 0 var(--s-2);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.p27 .kv-pts ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: kv-pt;
+}
+.p27 .kv-pts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: start;
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  counter-increment: kv-pt;
+}
+.p27 .kv-pts li::before {
+  content: counter(kv-pt);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .kv-pts li p {
+  margin: 0;
+  padding-top: 0.5rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.p27 .kv-ia p {
+  margin: 0;
+}
+.p27 .kv-ia .ac-lien {
+  color: var(--color-terracotta-deep);
+}
+
+/* ---------- Fiche : colonne Source et Prestation liée ---------- */
+.p27 .kv-carte {
+  padding: var(--s-3);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.p27 .kv-carte p {
+  margin: 0;
+}
+.p27 .kv-src ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .kv-src-nom {
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-src-a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-src-a svg {
+  flex: none;
+}
+.p27 .kv-src-date {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+}
+.p27 .kv-presta {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .kv-carte.kv-presta h2 {
+  color: var(--color-pep-or-light);
+}
+.p27 .kv-presta-nom {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27 .kv-presta p + p {
+  margin-top: 0.25rem;
+  color: var(--color-mocha-fg-muted);
+  font-size: 1rem;
+}
+.p27 .kv-presta-a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: var(--s-2);
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--color-terracotta-on-mocha);
+  border-radius: var(--radius-pill);
+  color: var(--color-mocha-fg);
+  font-weight: 800;
+  text-decoration: none;
+}
+.p27 .kv-presta-a:hover {
+  background: var(--color-terracotta-on-mocha);
+  color: var(--color-ink);
+}
