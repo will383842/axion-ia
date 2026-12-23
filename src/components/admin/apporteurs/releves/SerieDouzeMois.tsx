@@ -39,14 +39,15 @@ export function SerieDouzeMois({ points }: { points: readonly PointMois[] }) {
         ))}
       </div>
       <figcaption className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Facturé HT : autofactures émises chaque mois, avant avoirs. La dernière barre est le mois
-        des cartes. Terracotta : relevés préparés ; gris : calcul direct, indicatif. « En attente HT
-        » n&apos;est pas dans ce graphique.
+        Facturé HT : autofactures émises chaque mois. La dernière barre est le mois des cartes.
+        Terracotta : relevés déjà préparés, hors relevés correctifs, avant avoirs. Gris : calcul
+        direct, indicatif, hors lignes reprises par un avoir. « En attente HT » n&apos;est pas dans
+        ce graphique.
       </figcaption>
       <details className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
         <summary>Voir les montants mois par mois</summary>
         <table className="mt-[var(--space-admin-2)] w-full text-left">
-          <caption className="sr-only">Facturé HT par mois, avant avoirs</caption>
+          <caption className="sr-only">Facturé HT par mois</caption>
           <thead>
             <tr>
               <th scope="col">Mois</th>
