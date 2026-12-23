@@ -91,13 +91,7 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
     ],
-    salutationNomComplet: [
-      "roi-report",
-      "podcast-demande-recue",
-      "avis-recu",
-      "ressources-magic-link",
-      "recueil-besoin",
-    ],
+    salutationNomComplet: [],
     signatureDansLeCorps: [
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,

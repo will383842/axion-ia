@@ -21,6 +21,7 @@ export const envoyerEmailRecueil: PortEnvoi = async (d) => {
       "fr",
       {
         ...(d.nomDestinataire !== null ? { destinataireNom: d.nomDestinataire } : {}),
+        ...d.salutation,
         clientNom: d.raisonSociale,
         titreFormation: d.titreSession,
         lienQuestionnaire: d.url,

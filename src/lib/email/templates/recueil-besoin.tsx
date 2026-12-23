@@ -10,12 +10,11 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
-interface Payload {
-  /** Nom de la personne contactée (facultatif). */
-  destinataireNom?: string;
+interface Payload extends IdentiteSalutation {
   /** Raison sociale de l'entreprise. */
   clientNom?: string;
   /** Intitulé de l'action de formation. */
@@ -44,7 +43,6 @@ export function RecueilBesoinEmail({
   payload: Record<string, unknown>;
 }) {
   const p = payload as unknown as Payload;
-  const nom = texte(p.destinataireNom);
   const titre = texte(p.titreFormation) || "votre projet de formation";
   const client = texte(p.clientNom);
   const lien = texte(p.lienQuestionnaire);
@@ -62,7 +60,7 @@ export function RecueilBesoinEmail({
       ctaSecret
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{nom ? `Bonjour ${nom},` : "Bonjour,"}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, "fr")}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {relance
           ? `Nous n'avons pas encore reçu vos réponses pour « ${titre} »${client ? ` (${client})` : ""}.`
