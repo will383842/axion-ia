@@ -53,6 +53,36 @@ describe("construireGeoConcurrents : présence, avec/sans lien, part de voix", (
     expect(r.perime).toBe(false);
     expect(r.derniereReponse).toBe("2026-12-05");
   });
+  it("marque ajoutée après coup : jugée sur les seules réponses où elle a été cherchée", () => {
+    const noms = [...NOMS, { id: "beta", nom: "Beta Exemple" }];
+    const apres = construireReponseGardee({
+      date: "2026-12-06",
+      questionId: "Q5",
+      moteur: "openai",
+      question: "Question ?",
+      texte: "Beta Exemple et Alpha Exemple.",
+      urls: [],
+      config: lireConfigConcurrents({
+        actif: true,
+        concurrents: [
+          { id: "alpha", nom: "Alpha Exemple", domaines: [], alias: [] },
+          { id: "beta", nom: "Beta Exemple", domaines: [], alias: [] },
+        ],
+      }),
+    });
+    const r = construireGeoConcurrents(noms, [...reponses, apres], MAINTENANT);
+    if (r.etat !== "ok") throw new Error("attendu ok");
+    const par = (id: string) => r.entites.find((e) => e.id === id)!;
+    expect(par("beta")).toMatchObject({ presences: 1, presence: 1 });
+    expect(par("alpha").presence).toBeCloseTo(3 / 5);
+    // Part de voix sur des taux comparables : 1 / (0,4 axion + 0,6 alpha + 1 beta).
+    expect(par("beta").partDeVoix).toBeCloseTo(1 / (2 / 5 + 3 / 5 + 1));
+    const jamais = construireGeoConcurrents(noms, reponses, MAINTENANT);
+    expect(jamais.etat === "ok" && jamais.entites.find((e) => e.id === "beta")).toMatchObject({
+      presence: null,
+      partDeVoix: null,
+    });
+  });
   it("personne présent : part de voix null (jamais 0 ni NaN) ; aucune réponse : présence null", () => {
     const r = construireGeoConcurrents(NOMS, [rep("2026-12-05", "Rien.")], MAINTENANT);
     expect(

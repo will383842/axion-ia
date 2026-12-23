@@ -121,8 +121,8 @@ export function GeoConcurrentsBloc({ donnees, saisie, peutModifier }: Props) {
         <h3 className="text-base font-semibold">{titre}</h3>
         <p className="admin-meta-block">
           Sur {donnees.total} réponses des 28 derniers jours. Présent = nommé dans la réponse ou
-          lien cité sur son site. Part de voix = présences de la marque divisées par toutes les
-          présences suivies.
+          lien cité sur son site. Part de voix = présence de la marque divisée par la somme des
+          présences suivies ; une marque ajoutée après coup n&apos;est comptée que depuis son ajout.
           {donnees.derniereReponse ? ` Dernière réponse : ${jourFr(donnees.derniereReponse)}.` : ""}
         </p>
         {donnees.total === 0 ? (

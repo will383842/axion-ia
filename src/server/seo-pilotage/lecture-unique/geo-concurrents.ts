@@ -7,8 +7,9 @@
  * illisible. Une série dont la dernière réponse a plus de 5 jours est `perime`.
  *
  * Définitions : une entité est « présente » dans une réponse si son nom est écrit OU si un lien de son
- * domaine est cité. Présence = réponses où elle est présente / réponses gardées. Part de voix =
- * présences de l'entité / somme des présences de toutes les entités suivies (Axion-IA comprise).
+ * domaine est cité. Présence = réponses où elle est présente / réponses où elle a été CHERCHÉE (une marque
+ * ajoutée après coup n'est pas jugée sur les réponses antérieures). Part de voix = présence de l'entité /
+ * somme des présences (les taux) de toutes les entités suivies, Axion-IA comprise.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import {
@@ -39,9 +40,9 @@ export interface EntiteVoix {
   readonly avecLien: number;
   /** Présentes, nommées, sans aucun lien sur son domaine. */
   readonly sansLien: number;
-  /** Présences / réponses gardées ; `null` si aucune réponse. */
+  /** Présences / réponses où la marque a été cherchée ; `null` s'il n'y en a aucune. */
   readonly presence: number | null;
-  /** Présences / total des présences de toutes les entités ; `null` si personne n'est présent. */
+  /** Présence / somme des présences de toutes les entités ; `null` si personne ou jamais cherchée. */
   readonly partDeVoix: number | null;
 }
 
@@ -73,20 +74,23 @@ export function construireGeoConcurrents(
     let presences = 0;
     let avecLien = 0;
     let sansLien = 0;
+    let cherchees = 0;
     for (const r of fenetre) {
       const m = e.estAxion ? r.mentions.axion : r.mentions.concurrents.find((c) => c.id === e.id);
-      if (!m || !(m.texte || m.lien)) continue;
+      if (!m) continue;
+      cherchees += 1;
+      if (!(m.texte || m.lien)) continue;
       presences += 1;
       if (m.lien) avecLien += 1;
       else sansLien += 1;
     }
-    return { ...e, presences, avecLien, sansLien };
+    const presence = cherchees === 0 ? null : presences / cherchees;
+    return { ...e, presences, avecLien, sansLien, presence };
   });
-  const somme = brutes.reduce((s, e) => s + e.presences, 0);
+  const somme = brutes.reduce((s, e) => s + (e.presence ?? 0), 0);
   const entites: EntiteVoix[] = brutes.map((e) => ({
     ...e,
-    presence: fenetre.length === 0 ? null : e.presences / fenetre.length,
-    partDeVoix: somme === 0 ? null : e.presences / somme,
+    partDeVoix: somme === 0 || e.presence === null ? null : e.presence / somme,
   }));
   const triees = [...fenetre].sort((a, b) => b.date.localeCompare(a.date));
   const derniere = triees[0]?.date ?? null;
