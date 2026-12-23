@@ -3,6 +3,10 @@
 //
 //   sans session → la connexion ; rôle de lecture → refus écrit, aucune fiche montrée ;
 //   administrateur → une fiche créée reste un BROUILLON invisible, et sans accord écrit elle ne se publie pas.
+//
+// ⚠️ Pas de préfixe `equipe-` : il enverrait ce spec dans la tranche de `equipe-examen`, sur le même serveur. Une
+// visite de la console met l'interrupteur de l'examen en cache 30 s (éteint), et `equipe-examen`, qui l'allume
+// juste après, échouerait. Ici, la tranche 1 a son propre serveur et ne bascule pas cet interrupteur.
 import { expect, test } from "@playwright/test";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
