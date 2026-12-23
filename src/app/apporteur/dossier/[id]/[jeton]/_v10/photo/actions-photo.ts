@@ -15,6 +15,7 @@ import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -31,7 +32,7 @@ import { adresseResultat } from "./resultat";
 /** Au-delà, ce n'est plus une photo de profil (le navigateur la réduit avant l'envoi). */
 const OCTETS_MAX = 12 * 1024 * 1024;
 
-type Acces = { dossier: DossierPhoto; base: string };
+type Acces = { dossier: DossierPhoto; base: string; jeton: string };
 
 /** Lien, signature, mode restreint, V10 : sinon `null` (l'action ne fait rien et ne dit rien). */
 async function acces(fd: FormData): Promise<Acces | null> {
@@ -44,7 +45,14 @@ async function acces(fd: FormData): Promise<Acces | null> {
   return {
     dossier: { id: d.id, prenom: d.prenom, nom: d.nom },
     base: `/apporteur/dossier/${encodeURIComponent(d.id)}/${encodeURIComponent(jeton)}`,
+    jeton,
   };
+}
+
+/** La photo et son accord sont ceux de l'apporteur : même garde que « Ma page » (rien n'est écrit). */
+async function refuserEnEmprunt(a: Acces): Promise<void> {
+  if (await refusActeEnEmprunt(a.dossier.id, a.jeton, "consentement_publication"))
+    redirect(adresseResultat(a.base, { etat: "verification_indisponible", note: "emprunt" }));
 }
 
 async function tropDeDemandes(dossierId: string): Promise<boolean> {
@@ -68,6 +76,7 @@ function versLeResultat(base: string, r: ResultatPhotoAuto, note?: "retour"): ne
 export async function changerPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
+  await refuserEnEmprunt(a);
   // « Choisir » (galerie) et « Prendre » (appareil photo) : le fichier non vide, l'un ou l'autre.
   const fichiers = [fd.get("photo"), fd.get("photo_prise")].filter(
     (f): f is File => f instanceof File && f.size > 0,
@@ -94,6 +103,7 @@ export async function changerPhotoAction(fd: FormData): Promise<void> {
 export async function revenirPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
+  await refuserEnEmprunt(a);
   if (await tropDeDemandes(a.dossier.id))
     redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
   let r: ResultatPhotoAuto;
@@ -110,6 +120,7 @@ export async function revenirPhotoAction(fd: FormData): Promise<void> {
 export async function retirerPhotoAction(fd: FormData): Promise<void> {
   const a = await acces(fd);
   if (!a) redirect("/apporteur/dossier/retrouver");
+  await refuserEnEmprunt(a);
   if (await tropDeDemandes(a.dossier.id))
     redirect(adresseResultat(a.base, { etat: "verification_indisponible" }));
   let r: ResultatPhotoAuto;

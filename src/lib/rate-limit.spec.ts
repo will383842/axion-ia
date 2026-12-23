@@ -186,6 +186,65 @@ describe("🔴 D66-02 — ce qui se passe quand Redis tombe", () => {
     expect(r.panne).toBe(true);
   });
 
+  /** Limiteur en panne : la réponse porte des commandes en erreur. */
+  function commandesEnErreur(enErreur: (i: number) => boolean = () => true) {
+    const erreur = Object.assign(new Error("detail 203.0.113.9"), { name: "ErreurDeCommande" });
+    const zadd = vi.fn();
+    let n = 0;
+    const file = () => void n++;
+    mockRedis.pipeline.mockReturnValue({
+      zremrangebyscore: vi.fn(file),
+      zadd: zadd.mockImplementation(file),
+      zcard: vi.fn(file),
+      pexpire: vi.fn(file),
+      exec: vi.fn(async () =>
+        Array.from({ length: n }, (_, i) => (enErreur(i) ? [erreur, undefined] : [null, 0])),
+      ),
+    });
+  }
+
+  it.each([
+    ["checkRateLimit", checkRateLimit],
+    ["consulterRateLimit", consulterRateLimit],
+  ])("%s : des commandes en erreur sont une panne, dans les deux conduites", async (_n, fn) => {
+    commandesEnErreur();
+    const refus = await fn("test:commandes:203.0.113.9", {
+      limit: 5,
+      windowSec: 60,
+      surPanne: "refuser",
+    });
+    expect(refus).toMatchObject({ allowed: false, panne: true, remaining: 0 });
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+
+    vi.clearAllMocks();
+    commandesEnErreur();
+    const passe = await fn("test:commandes:203.0.113.9", { limit: 5, windowSec: 60 });
+    expect(passe).toMatchObject({ allowed: true, panne: true });
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+    // Ni l'erreur d'origine ni la clé complète ne partent dans le rapport.
+    const [err, contexte] = vi.mocked(Sentry.captureException).mock.calls[0]!;
+    expect((err as Error).message).toBe("rate-limit: commande en erreur (ErreurDeCommande)");
+    expect(JSON.stringify(contexte)).not.toContain("203.0.113.9");
+  });
+
+  it("une SEULE commande en erreur suffit : le compte n'est plus fiable", async () => {
+    commandesEnErreur((i) => i === 1);
+    const r = await checkRateLimit("test:partiel", {
+      limit: 5,
+      windowSec: 60,
+      surPanne: "refuser",
+    });
+    expect(r).toMatchObject({ allowed: false, panne: true });
+  });
+
+  it("`enregistrerTentative` signale des commandes en erreur, sans jeter", async () => {
+    commandesEnErreur();
+    await expect(
+      enregistrerTentative("test:commandes", { limit: 5, windowSec: 60 }),
+    ).resolves.toBeUndefined();
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+
   it("🔴 SIGNALE la panne, dans les deux conduites", async () => {
     // Le cœur du constat. Le `catch` d'origine était muet : ni Sentry, ni
     // console. Une ouverture de tous les compteurs du site ne laissait aucune

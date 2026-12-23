@@ -207,8 +207,8 @@ export function ligneRegle(l: LigneLue): LigneRegleAppel {
   return { ...l, apporteurAttendu: l.apporteurId, limiteCharge: l.appelJusquAt };
 }
 
-/** L'e-mail existe-t-il déjà (journal vivant, ou corbeille de validation) ? */
-async function dejaPresent(
+/** L'e-mail existe-t-il déjà (journal vivant, ou corbeille de validation) ? Partagé avec `decision-maintenue.ts`. Lève si la base est muette. */
+export async function dejaPresent(
   db: Pick<Db, "emailLog" | "emailOutbox">,
   jobId: string,
   gabarit: string,

@@ -38,7 +38,7 @@ const FAQS_BY_SERVICE: Record<
       id: "audit-paris",
       fr: {
         q: "Réalisez-vous des audits IA à Paris et en Île-de-France ?",
-        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. Quatre niveaux d'audit sont disponibles selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre, sur devis.",
+        a: "Oui. Nous intervenons à Paris et dans toute l'Île-de-France, dans vos locaux. L'audit ciblé regarde un service, l'audit stratégique en regarde plusieurs ; chacun se chiffre sur devis écrit, après un échange.",
       },
       en: {
         q: "Do you run AI audits in Paris and Greater Paris?",
@@ -141,7 +141,7 @@ const FAQS_BY_SERVICE: Record<
       id: "implementation-coverage",
       fr: {
         q: "Quelles régions sont les plus actives en implémentation IA ?",
-        a: "Île-de-France (sièges grandes entreprises, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (ETI familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges, scale-ups), Auvergne-Rhône-Alpes (industrie lyonnaise), Hauts-de-France (logistique Lille), Pays de la Loire (entreprises familiales Nantes-Cholet), Occitanie (aéronautique Toulouse). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active in AI implementation?",
@@ -154,7 +154,7 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-paris",
       fr: {
         q: "Développez-vous des plateformes IA à Paris et en Île-de-France ?",
-        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE, PME et ETI. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
+        a: "Oui, nous développons pour des entreprises de Paris et de toute l'Île-de-France. Nous intervenons aussi bien pour des startups que pour des TPE et des PME. Les projets se déroulent en mode hybride : kick-off et démos sur site, développement en sprint à distance.",
       },
       en: {
         q: "Do you build AI platforms in Paris and Greater Paris?",
@@ -187,7 +187,7 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-coverage",
       fr: {
         q: "Quelles régions sont les plus actives pour le développement de plateformes IA ?",
-        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (ETI Nantes). Nous intervenons dans toutes les régions, sur devis.",
+        a: "Île-de-France (sièges et scale-ups), Auvergne-Rhône-Alpes (industrie tech Lyon), Occitanie (SaaS Toulouse), Bretagne (industrie navale et agri-tech), Pays de la Loire (entreprises de Nantes). Nous intervenons dans toutes les régions, sur devis.",
       },
       en: {
         q: "Which regions are most active for AI platform development?",

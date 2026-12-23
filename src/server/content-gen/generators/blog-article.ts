@@ -4,8 +4,8 @@
  * Différences vs blog-from-keywords :
  * - primaryKeyword optionnel (synthétisé depuis anchorVilleSlug + templateVariant)
  * - Angle "mise en pratique / retour terrain" plutôt que ciblage keyword pur
- * - Audience B2B : toutes les organisations de France (TPE, PME, ETI, grands groupes,
- *   administrations) ; un public précis par article — format conseil opérationnel
+ * - Audience B2B : TPE et PME de tous les métiers, associations, fédérations, collectivités
+ *   et administrations ; un public précis par article — format conseil opérationnel
  *
  * ARCHITECTURE 3-APPELS (2026-06-25) — voir audit content-gen profond.
  * Le mono-appel JSON faisait écrire le modèle court (~400 mots, finish_reason
@@ -91,7 +91,7 @@ const MIN_WORD_COUNT = 850;
 // APPEL 1 — PLAN : produit l'ossature (métadonnées + FAQ + outline 8 sections).
 // PAS de bodyHtml ici (c'est l'appel 2 qui développe).
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
 - 100 % centré Axion-IA, ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce qu'Axion-IA fait concrètement (cas d'usage réels, bénéfices mesurables, exemples concrets signalés comme illustratifs).
@@ -130,12 +130,15 @@ const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   "section",
 );
 
-/** Libellé de public dans le sujet synthétisé : la taille réelle, jamais ramenée à « PME ». */
+/**
+ * Libellé de public dans le sujet synthétisé. Depuis le 22/12, on ne vise plus les ETI ni les
+ * grands groupes : ces deux valeurs (qui subsistent dans l'énumération) donnent un sujet « pour PME ».
+ */
 const LIBELLE_AUDIENCE_SUJET: Readonly<Record<string, string>> = {
   TPE: " pour TPE",
   PME: " pour PME",
-  ETI: " pour ETI",
-  GRANDE_ENTREPRISE: " pour grands groupes",
+  ETI: " pour PME",
+  GRANDE_ENTREPRISE: " pour PME",
 };
 
 function synthesizeTopic(input: GeneratorBaseInput): string {

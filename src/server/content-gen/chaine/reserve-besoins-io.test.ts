@@ -7,6 +7,7 @@ import {
   composerRequetesSearchConsole,
   enregistrerBesoins,
   lireRequetesSearchConsole,
+  lireSourcesQuestionsConnues,
   type DependancesAlimenterReserve,
   type PrismaReserveBesoins,
   type PrismaSearchConsole,
@@ -434,5 +435,37 @@ describe("alimenterReserveBesoins", () => {
     const { d } = dependances();
     const r = await alimenterReserveBesoins(d);
     expect(r.sourcesIndisponibles).toContain("search-console");
+  });
+});
+
+describe("lireSourcesQuestionsConnues", () => {
+  it("interrupteur éteint : aucune lecture (ni Search Console, ni réserve)", async () => {
+    const p = prismaFake();
+    const r = await lireSourcesQuestionsConnues(typeReserve(p) as never, { env: {} });
+    expect(r).toEqual({ requetesSearchConsole: [], besoinsReserve: [] });
+    expect(p.gscImportRun.findFirst).not.toHaveBeenCalled();
+    expect(p.contenuBesoin.findMany).not.toHaveBeenCalled();
+  });
+
+  it("allumé : lit les besoins « nouveau » et les requêtes déjà stockées", async () => {
+    const p = prismaFake({
+      run: { jour: new Date("2026-12-20") },
+      groupes: [{ requeteId: 1, _sum: { clics: 0, impressions: 40, positionSum: 400 } }],
+      textes: [{ id: 1, texte: "comment automatiser la facturation" }],
+    });
+    p.contenuBesoin.findMany.mockResolvedValue([
+      { id: "b1", question: "Quelle IA pour la facturation ?" },
+    ] as never);
+    const r = await lireSourcesQuestionsConnues(typeReserve(p) as never, {
+      env: ALLUME,
+      maintenant: () => new Date("2026-12-22T10:00:00Z"),
+    });
+    expect(r.requetesSearchConsole.map((q) => q.requete)).toEqual([
+      "comment automatiser la facturation",
+    ]);
+    expect(r.besoinsReserve).toHaveLength(1);
+    expect(p.contenuBesoin.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { statut: "nouveau" } }),
+    );
   });
 });

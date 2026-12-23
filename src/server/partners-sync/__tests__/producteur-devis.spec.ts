@@ -210,6 +210,90 @@ describe("REQ-INT-006 — la charge de devis.signe, calculée dans axionia", () 
   });
 });
 
+describe("AU9 — un devis à ligne négative ne sort jamais du contrat", () => {
+  const ligne = (designation: string, prixUnitaireHtCents: number) => ({
+    designation,
+    quantite: 1,
+    prixUnitaireHtCents,
+    offreCode: "AXI-OFF-004",
+  });
+
+  it.each(["formation", "un_a_un", "audit", "implementation", "site_web", null])(
+    "🔴 remise en ligne séparée (%s) : une seule ligne, au total du devis, à qualifier",
+    async (activite) => {
+      const { tx, outbox } = fauxTx([
+        devisAccepte({
+          activite,
+          montantTotalHtCents: 90_000,
+          lignes: [ligne("Prestation", 100_000), ligne("Remise", -10_000)],
+        }),
+      ]);
+      expect(await emettreDevisSigne(tx, DEVIS_ID)).not.toBeNull();
+
+      const charge = chargeEmise(outbox);
+      expect(fautes(SCHEMA_CHARGE, charge)).toEqual([]);
+      expect(charge.montantTotalHtCents).toBe(90_000);
+      expect(charge.lignes).toHaveLength(1);
+      expect(charge.lignes[0]).toMatchObject({
+        activite,
+        montantHtCents: 90_000,
+        jours: null,
+        offreCode: null,
+        prixReferenceHtCents: null,
+        commissionId: null,
+        commission: {
+          statut: "bloquee",
+          commissionId: null,
+          montantCents: null,
+          motifBlocage: "a_qualifier",
+          grilleVersion: GRILLE_VERSION,
+        },
+      });
+    },
+  );
+
+  it("une remise qui annule tout le devis : total nul, à qualifier, conforme", async () => {
+    const { tx, outbox } = fauxTx([
+      devisAccepte({
+        activite: "audit",
+        montantTotalHtCents: 0,
+        lignes: [ligne("Prestation", 10_000), ligne("Remise", -10_000)],
+      }),
+    ]);
+    await emettreDevisSigne(tx, DEVIS_ID);
+    const charge = chargeEmise(outbox);
+    expect(fautes(SCHEMA_CHARGE, charge)).toEqual([]);
+    expect(charge.lignes[0]?.commission.statut).toBe("bloquee");
+  });
+
+  it("🔴 un TOTAL négatif ne part pas : ni événement, ni signature annulée, un avertissement", async () => {
+    const avertir = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { tx, outbox } = fauxTx([
+      devisAccepte({
+        activite: "audit",
+        montantTotalHtCents: -5_000,
+        lignes: [ligne("Prestation", 10_000), ligne("Remise", -15_000)],
+      }),
+    ]);
+    expect(await emettreDevisSigne(tx, DEVIS_ID)).toBeNull();
+    expect(outbox.size).toBe(0);
+    expect(avertir).toHaveBeenCalledTimes(1);
+    expect(String(avertir.mock.calls[0]?.[0])).toContain(DEVIS_ID);
+    avertir.mockRestore();
+  });
+
+  it("le regroupement ne masque pas un total faux : la somme des lignes reste vérifiée", async () => {
+    const { tx, outbox } = fauxTx([
+      devisAccepte({
+        montantTotalHtCents: 100_000,
+        lignes: [ligne("Prestation", 100_000), ligne("Remise", -10_000)],
+      }),
+    ]);
+    await expect(emettreDevisSigne(tx, DEVIS_ID)).rejects.toBeInstanceOf(ChargeDevisSigneRefusee);
+    expect(outbox.size).toBe(0);
+  });
+});
+
 describe("REQ-INT-006 — un palier qui ne résout pas part NUL, avec son motif", () => {
   it("REQ-INT-006 : une activité sans entrée de grille (site web) → commissionId nul, motif a_qualifier", async () => {
     const { tx, outbox } = fauxTx([

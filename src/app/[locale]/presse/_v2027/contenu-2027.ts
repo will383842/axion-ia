@@ -34,7 +34,7 @@ export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
 
-export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, porte-parole";
+export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, contact";
 export const DESCRIPTION_META = `Journalistes : Axion-IA.com en ${NB_MOTS_PITCH} mots, faits à citer, communiqués datés, porte-parole en français et en anglais, contact presse.`;
 export const OG_IMAGE_ALT =
   "Salle de presse Axion-IA.com : faits à citer, communiqués datés et porte-parole.";
@@ -49,7 +49,7 @@ export const SURTITRE = "Journalistes · rédactions · podcasts";
 
 /** « En bref » citable (norme N10 : 40 mots au plus). */
 export const EN_BREF =
-  "Axion-IA.com, marque d’AXION IA SAS, start-up française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
+  "Axion-IA.com, start-up française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
 
 export const TITRE_PITCH = { avant: `Axion-IA.com en ${NB_MOTS_PITCH} `, accent: "mots" } as const;
 export const NOTE_PITCH_AVANT =
@@ -75,8 +75,8 @@ export interface Fait {
 export const FAITS: ReadonlyArray<Fait> = [
   {
     icone: "societe",
-    valeur: "AXION IA SAS",
-    texte: "Société par actions simplifiée française. Marque : Axion-IA.com. Numéro et siège :",
+    valeur: "Axion-IA.com",
+    texte: "Société par actions simplifiée française. Raison sociale, numéro et siège :",
     lien: { href: "/mentions-legales", libelle: "mentions légales" },
   },
   {
@@ -122,10 +122,10 @@ export interface QuestionPresse {
 }
 export const FAQ: ReadonlyArray<QuestionPresse> = [
   {
-    q: "Qui est derrière Axion-IA.com ?",
+    q: "Qui est derrière Axion-IA.com\u202f?",
     r: [
-      "Axion-IA.com est la marque d’AXION IA SAS, société par actions simplifiée française, qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. ",
-      `${FOUNDER.fullName} en est le fondateur et le dirigeant. Le numéro d’immatriculation et le siège figurent dans les `,
+      "Axion-IA.com est la marque d’une société par actions simplifiée française, qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. ",
+      `${FOUNDER.fullName} en est le fondateur et le dirigeant. La raison sociale, le numéro d’immatriculation et le siège figurent dans les `,
       { href: "/mentions-legales", texte: "mentions légales" },
       ", que vous pouvez citer telles quelles.",
     ],
@@ -439,6 +439,8 @@ export const TELECHARGER_PDF = "Télécharger le PDF";
 export const FAITS_LEGAUX = {
   titre: "Identité légale",
   raisonSociale: "Raison sociale",
+  /** La raison sociale ne s'écrit que dans les mentions légales et les CGV (audit GEO du 22/12/2026, S11). */
+  raisonSocialeLien: "Voir les mentions légales",
   immatriculation: "Immatriculation",
   siren: "SIREN",
   siege: "Siège social",

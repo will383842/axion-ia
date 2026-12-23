@@ -54,7 +54,7 @@ export default async function FileAttentePage({ params }: PageProps) {
       ) : null}
       <AdminCard as="section">
         <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
-          Prises en charge par Axion IA (en cours)
+          Prises en charge par Axion-IA.com (en cours)
         </h2>
         {prises.length === 0 ? (
           <p>Aucune prise en charge en cours.</p>
