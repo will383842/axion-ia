@@ -130,6 +130,14 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           </p>
         ) : (
           <>
+            {lecture.aRefaire && (
+              <p role="alert" className="text-sm text-[color:var(--color-admin-warning-fg)]">
+                <strong>Rappel : la lecture mensuelle de la Search Console est à faire.</strong>{" "}
+                {lecture.dernierPassage === null
+                  ? "Aucun passage enregistré."
+                  : `Dernier passage le ${jourFr(lecture.dernierPassage.le)}, il y a ${lecture.dernierPassage.ageJours} jours.`}
+              </p>
+            )}
             <p className="admin-meta-block">
               <AdminBadge tone={TONS_ETAT[lecture.global]}>
                 {libelleEtat(lecture.global)}

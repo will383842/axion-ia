@@ -187,6 +187,10 @@ export interface EtatLigne {
 export interface EtatLectureMensuelle {
   readonly global: EtatLecture;
   readonly lueLe: string | null;
+  /** Rappel (P-gsc-11) : date saisie au dernier dépôt, gardée même périmée. */
+  readonly dernierPassage: { readonly le: string; readonly ageJours: number } | null;
+  /** Vrai = aucune lecture valable : le passage mensuel est à refaire. */
+  readonly aRefaire: boolean;
   readonly lignes: ReadonlyArray<EtatLigne>;
 }
 
@@ -201,21 +205,22 @@ export function libelleEtat(etat: EtatLecture): string {
   }
 }
 
-/** Vrai si la fiche existe, est datée d'hier ou avant, et a moins de 35 jours. */
-function ficheValable(fiche: FicheMensuelle | null, aujourdhui: string): boolean {
-  if (fiche === null) return false;
+/** Âge de la fiche en jours ; `null` si absente, illisible ou datée du futur. */
+function ageFiche(fiche: FicheMensuelle | null, aujourdhui: string): number | null {
+  if (fiche === null) return null;
   const lue = jourMs(fiche.lueLe);
   const auj = jourMs(aujourdhui);
-  if (lue === null || auj === null) return false;
+  if (lue === null || auj === null) return null;
   const age = Math.floor((auj - lue) / JOUR_MS);
-  return age >= 0 && age < DELAI_NON_LU_JOURS;
+  return age >= 0 ? age : null;
 }
 
 export function etatLectureMensuelle(
   fiche: FicheMensuelle | null,
   aujourdhui: string,
 ): EtatLectureMensuelle {
-  const valable = fiche !== null && ficheValable(fiche, aujourdhui);
+  const age = ageFiche(fiche, aujourdhui);
+  const valable = fiche !== null && age !== null && age < DELAI_NON_LU_JOURS;
   const lignes: EtatLigne[] = CLES_LIGNES.map((cle) => {
     const libelle = LIBELLES_LIGNES[cle];
     const l = valable ? fiche.lignes[cle] : undefined;
@@ -232,5 +237,11 @@ export function etatLectureMensuelle(
     : lignes.some((l) => l.etat === "non_lu")
       ? "non_lu"
       : "rien_a_signaler";
-  return { global, lueLe: valable ? fiche.lueLe : null, lignes };
+  return {
+    global,
+    lueLe: valable ? fiche.lueLe : null,
+    dernierPassage: fiche !== null && age !== null ? { le: fiche.lueLe, ageJours: age } : null,
+    aRefaire: !valable,
+    lignes,
+  };
 }

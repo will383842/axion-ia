@@ -205,3 +205,24 @@ describe("textes produits", () => {
     expect(tout).not.toMatch(/GSC|HCU|GEO/);
   });
 });
+
+describe("rappel mensuel (P-gsc-11)", () => {
+  it("fiche périmée : le dernier passage reste affiché, avec l'alerte", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-30"), AUJOURDHUI);
+    expect(e.lueLe).toBeNull();
+    expect(e.dernierPassage).toEqual({ le: "2026-10-30", ageJours: 35 });
+    expect(e.aRefaire).toBe(true);
+  });
+  it("fiche récente : pas de rappel", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-31"), AUJOURDHUI);
+    expect(e.dernierPassage).toEqual({ le: "2026-10-31", ageJours: 34 });
+    expect(e.aRefaire).toBe(false);
+  });
+  it("aucune fiche, ou fiche datée du futur : rappel, sans dernier passage inventé", () => {
+    for (const f of [null, fiche("2026-12-10")]) {
+      const e = etatLectureMensuelle(f, AUJOURDHUI);
+      expect(e.dernierPassage).toBeNull();
+      expect(e.aRefaire).toBe(true);
+    }
+  });
+});
