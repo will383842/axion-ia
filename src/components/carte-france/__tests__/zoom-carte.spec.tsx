@@ -4,6 +4,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { useLayoutEffect, useRef } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import type { FichePublique } from "@/lib/equipe";
@@ -1284,5 +1285,26 @@ describe("feuille de la scène : taille constante à l'écran et formats", () =>
 
   it("mouvement réduit : aucune transition", () => {
     expect(CSS_SCENE).toMatch(/prefers-reduced-motion:reduce\)\{[\s\S]*transition:none!important/);
+  });
+});
+
+describe("moteur posé avant que les boutons puissent être cliqués", () => {
+  // Les effets de mise en page d'un enfant passent avant ceux de son parent : au moment où le parent regarde,
+  // l'écran n'est pas encore peint. Un moteur posé plus tard (effet passif) laisserait un clic se perdre.
+  it("la scène porte data-zoom-pret dès la mise en page, avant tout affichage", () => {
+    let pret: boolean | undefined;
+    function Parent() {
+      const ref = useRef<HTMLDivElement>(null);
+      useLayoutEffect(() => {
+        pret = ref.current?.querySelector("[data-cadre-carte]")?.hasAttribute("data-zoom-pret");
+      }, []);
+      return (
+        <div ref={ref}>
+          <Scene points={POINTS} />
+        </div>
+      );
+    }
+    render(<Parent />);
+    expect(pret).toBe(true);
   });
 });
