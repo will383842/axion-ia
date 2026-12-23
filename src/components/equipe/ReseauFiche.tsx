@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
+import { villesPhares } from "@/lib/equipe/villes-phares";
 import { CATEGORIES, type Categorie } from "@/lib/equipe";
 import type { PointCarte } from "@/lib/equipe/geo";
 import type { DonneesCarte } from "./carte-donnees";
@@ -38,7 +38,6 @@ export function ReseauFiche({
   ici?: PointCarte | null | undefined;
 }) {
   const villes = villesPhares();
-  const regions = nomsRegions();
   const avecMembres = Boolean(carte && carte.total > 0);
   if (villes.length === 0 && !avecMembres) return null;
   const metropole = carte ? carte.amas.filter((a) => a.outreMer === null) : [];
@@ -79,20 +78,14 @@ export function ReseauFiche({
             ]
           : [],
       );
+  // Jamais un nombre de régions : il ferait croire à une zone limitée.
   const compteurs: CompteurCarte[] =
     avecMembres && carte
       ? [
           { libelle: carte.total > 1 ? "personnes" : "personne", valeur: carte.total },
           { libelle: categories.length > 1 ? "rôles" : "rôle", valeur: categories.length },
-          {
-            libelle: carte.regions.length > 1 ? "régions" : "région",
-            valeur: carte.regions.length,
-          },
         ]
-      : [
-          { libelle: "villes", valeur: villes.length },
-          { libelle: "régions", valeur: regions.length },
-        ];
+      : [{ libelle: villes.length > 1 ? "villes" : "ville", valeur: villes.length }];
   const legende: LegendeCarte[] = avecMembres
     ? [
         ...categories.map(({ categorie }) => ({

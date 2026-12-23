@@ -465,11 +465,74 @@ export function depuisRegion(slug: string, emplacement: "haut" | "bas"): string 
 }
 
 /**
- * URL Wikidata de la commune, résolue depuis son article Wikipédia FR
- * (`Special:GoToLinkedPage`). Aucun identifiant Q n'est stocké dans les données : on
- * n'en invente pas. Émise DANS le nœud `City` (jamais sur l'entreprise).
+ * Identifiants Wikidata (slug de ville → `Q…`). Une entrée n'est admise qu'après
+ * vérification sur Wikidata : code INSEE (P374) égal à celui de la ville et nature
+ * « commune française ». Aucun identifiant n'est déduit de mémoire ; une ville absente
+ * n'émet pas de `sameAs` (omission, jamais invention).
+ * R23 : les 53 villes du plan du site, vérifiées le 23/12/2026 par requête SPARQL (code INSEE,
+ * nature et nom français identiques, une seule entité par ville).
  */
-export function wikidataVilleUrl(nomFr: string): string {
-  const titre = encodeURIComponent(nomFr.replace(/ /g, "_"));
-  return `https://www.wikidata.org/wiki/Special:GoToLinkedPage?site=frwiki&page=${titre}`;
+export const WIKIDATA_VILLES: Readonly<Record<string, string>> = {
+  "aix-en-provence": "Q47465",
+  amiens: "Q41604",
+  angers: "Q38380",
+  annecy: "Q50189",
+  argenteuil: "Q181946",
+  "asnieres-sur-seine": "Q191415",
+  aubervilliers: "Q205632",
+  "aulnay-sous-bois": "Q192773",
+  avignon: "Q6397",
+  besancon: "Q37776",
+  bordeaux: "Q1479",
+  "boulogne-billancourt": "Q172455",
+  brest: "Q12193",
+  caen: "Q41185",
+  cannes: "Q39984",
+  "clermont-ferrand": "Q42168",
+  colombes: "Q174002",
+  courbevoie: "Q189715",
+  dijon: "Q7003",
+  dunkerque: "Q45797",
+  grenoble: "Q1289",
+  "le-havre": "Q42810",
+  "le-mans": "Q1476",
+  lille: "Q648",
+  limoges: "Q45656",
+  lyon: "Q456",
+  marseille: "Q23482",
+  metz: "Q22690",
+  montelimar: "Q234270",
+  montpellier: "Q6441",
+  montreuil: "Q193370",
+  mulhouse: "Q79815",
+  nancy: "Q40898",
+  nantes: "Q12191",
+  nice: "Q33959",
+  nimes: "Q42807",
+  orleans: "Q6548",
+  paris: "Q90",
+  perpignan: "Q6730",
+  poitiers: "Q6616",
+  reims: "Q41876",
+  rennes: "Q647",
+  "romans-sur-isere": "Q239078",
+  rouen: "Q30974",
+  "saint-chamond": "Q235739",
+  "saint-denis": "Q131575588",
+  "saint-etienne": "Q42716",
+  strasbourg: "Q6602",
+  toulon: "Q44160",
+  toulouse: "Q7880",
+  tourcoing: "Q182481",
+  tours: "Q288",
+  villeurbanne: "Q582",
+};
+
+/**
+ * URL d'entité Wikidata de la commune (`https://www.wikidata.org/entity/Q…`), ou `null`
+ * si l'identifiant n'est pas vérifié. Émise DANS le nœud `City` (jamais sur l'entreprise).
+ */
+export function wikidataVilleUrl(slug: string): string | null {
+  const q = Object.hasOwn(WIKIDATA_VILLES, slug) ? WIKIDATA_VILLES[slug] : undefined;
+  return q && /^Q[1-9]\d*$/.test(q) ? `https://www.wikidata.org/entity/${q}` : null;
 }
