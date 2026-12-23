@@ -10,7 +10,6 @@ import {
 } from "./reserve-besoins";
 import type { BesoinPropose } from "./roles/chercheur-besoins";
 
-// Le nom de la ville du siège n'est jamais écrit en clair : il est construit ici.
 const VILLE = ["Gre", "noble"].join("");
 
 const ligne = (question: string): LigneReserve => ({
@@ -125,9 +124,15 @@ describe("validerQuestionDirigeant", () => {
   });
 
   it("applique les règles de marque du dépôt à la saisie", () => {
-    expect(validerQuestionDirigeant({ question: `Comment se former à l'IA à ${VILLE} ?` })).toEqual(
-      { ok: false, raison: "regle_de_marque" },
-    );
+    expect(
+      validerQuestionDirigeant({ question: `Comment se former à l'IA uniquement à ${VILLE} ?` }),
+    ).toEqual({ ok: false, raison: "regle_de_marque" });
+  });
+
+  it(`accepte « Comment se former à l'IA à ${VILLE} ? » : le siège peut être cité`, () => {
+    expect(
+      validerQuestionDirigeant({ question: `Comment se former à l'IA à ${VILLE} ?` }),
+    ).toMatchObject({ ok: true });
   });
 
   it("refuse un prix en euros dans la saisie (règle de marque)", () => {

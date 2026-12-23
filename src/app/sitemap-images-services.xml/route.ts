@@ -26,6 +26,7 @@ import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
@@ -121,9 +122,9 @@ const PAGES_REDIRIGEES = new Set([
 // servies par notre domaine mais restent la propriété du photographe : leur
 // déclarer une licence CC BY 4.0 reviendrait à accorder à des tiers un droit de
 // réutilisation qu'on ne détient pas — et Google Images affiche le badge
-// « Licensable » sur la foi de cette déclaration. Pour elles, la balise est
-// simplement OMISE : l'image reste indexable, elle n'est juste pas licenciée.
-// Même omission pour les portraits du fondateur : tous droits réservés (mentions légales).
+// « Licensable » sur la foi de cette déclaration. Pour elles, la balise porte la
+// licence Unsplash (IMAGES-125). Elle n'est OMISE que pour les portraits du
+// fondateur, tous droits réservés (mentions légales) : l'image reste indexable.
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 export function GET(): Response {
@@ -141,11 +142,18 @@ export function GET(): Response {
     const absPageUrl = `${SITE_URL}/fr${page.path === "/" ? "" : page.path}`;
     const imageBlocks = page.images.map((img) => {
       totalImages += 1;
-      const licenceLigne =
-        img.origin === "unsplash" || estFichierPhotoDuFondateur(img.src)
-          ? ""
-          : `
-      <image:license>${LICENSE_URL}</image:license>`;
+      // Photo Unsplash : sa licence d'origine. Portrait du fondateur : aucune balise.
+      // Autre image : CC BY 4.0.
+      const licence =
+        img.origin === "unsplash"
+          ? URL_LICENCE_UNSPLASH_SITE
+          : estFichierPhotoDuFondateur(img.src)
+            ? null
+            : LICENSE_URL;
+      const licenceLigne = licence
+        ? `
+      <image:license>${licence}</image:license>`
+        : "";
       return `    <image:image>
       <image:loc>${SITE_URL}${img.src}</image:loc>
       <image:title>${escapeXml(img.nameFr)}</image:title>
@@ -160,8 +168,7 @@ export function GET(): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- ${urlBlocks.length} pages de services — ${totalImages} images -->
-  <!-- CC BY 4.0 — © 2026 Axion-IA -->
-  <!-- Les photos tierces (Unsplash) sont indexables mais NON licenciées : voir GEO-037 -->
+  <!-- Images Axion-IA : CC BY 4.0, portraits du fondateur exceptés. Photos tierces : licence Unsplash (GEO-037) -->
 ${urlBlocks.join("\n")}
 </urlset>
 `;

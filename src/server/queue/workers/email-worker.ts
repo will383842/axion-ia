@@ -38,7 +38,13 @@ import {
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
-import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
+import {
+  cloturerJournal,
+  marquerAnnule,
+  noterTentativeEchouee,
+  noterIssueInconnue,
+} from "@/server/email/email-log";
+import { motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
@@ -440,6 +446,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (retenu) return { retenu: motifRetenu };
 
+      // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).
+      let transmissionTentee = false;
       try {
         // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
         // cite que les annexes réellement parties (une facultative omise au GET n'est pas promise).
@@ -498,6 +506,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           jetonNewsletter ??
           jetonOppositionPage ??
           (famille !== null && famille !== "A" ? jetonOpposition(to) : undefined);
+        transmissionTentee = true;
         const result = await sendEmail({
           to,
           subject,
@@ -577,6 +586,26 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         // attente », en CRÉAIT une autre. Un email livré au 2ᵉ essai laissait
         // un « échec » à vie dans la console ; un job mort en laissait cinq ; et
         // l'alarme « 3 e-mails en échec » comptait des lignes, pas des envois.
+        // W1-S6 — issue DOUTEUSE (l'e-mail a pu partir), testée AVANT `definitif`, au premier comme
+        // au dernier essai : la ligne reste « en attente » avec le marqueur, jamais « échec » (les
+        // renvois et les tâches planifiées reprennent les échecs), et le job n'est pas rejoué.
+        if (transmissionTentee && classerEchecEnvoi(errBrut) === "ambigu") {
+          await noterIssueInconnue({
+            template,
+            recipient: to,
+            locale,
+            marketing: marketing === true,
+            attempts,
+            error: motifIssueDouteuse(msg).slice(0, 2000),
+            ...(entityType ? { entityType } : {}),
+            ...(entityId ? { entityId } : {}),
+            ...(jobId ? { jobId } : {}),
+          });
+          // BullMQ lit ce nom : aucun nouvel essai. Code et pile d'origine conservés pour Sentry.
+          if (!(err instanceof Error)) throw new UnrecoverableError(msg);
+          err.name = "UnrecoverableError";
+          throw err;
+        }
         const tentativesMax = job.opts.attempts ?? 1;
         const definitif = attempts >= tentativesMax;
         if (!definitif) {
@@ -881,8 +910,8 @@ export type IssueEchecEnvoi = "rien_parti" | "ambigu";
 
 /**
  * Un nouvel essai automatique n'est permis que si l'erreur PROUVE que le relais n'a pas pris le
- * message ; tout le reste est ambigu (champs d'erreur de nodemailer 9.0.5 : `code`, `responseCode`,
- * `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
+ * message ; tout le reste est ambigu (champs d'erreur de nodemailer 10.6.7, version verrouillée :
+ * `code`, `responseCode`, `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
  */
 export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   if (!(e instanceof Error)) return "ambigu";
@@ -912,10 +941,21 @@ export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   ) {
     return "rien_parti";
   }
+  // 7. Pool à `maxRequeues: 0` (client.ts) : la connexion s'est fermée sans que l'envoi ait reçu de
+  //    réponse ni d'erreur, c'est-à-dire avant que le moindre octet du message soit lu (coupure à
+  //    l'accueil, ou à MAIL FROM sur une connexion réutilisée). Couple EXACT code + message ; le
+  //    pool rend le même à sa propre fermeture forcée, que client.ts ne fait que sans envoi en vol.
+  //    Éprouvé contre un faux relais (`email-worker.classer-echec-envoi-smtp.spec.ts`).
+  if (
+    x.code === "ECONNECTION" &&
+    x.message === "Reached maximum number of retries after connection was closed"
+  ) {
+    return "rien_parti";
+  }
   // Restent « ambigu » volontairement : « Unexpected socket close » (sans pool, elle peut survenir
   // après l'acceptation du message), `ECONNECTION` « Connection closed unexpectedly »,
   // `ETIMEDOUT` « Timeout », `ESOCKET` sans `syscall: "connect"` (certificats TLS compris),
-  // « Reached maximum number of retries after connection was closed ».
+  // « Reached maximum number of retries after connection was closed » SANS le code `ECONNECTION`.
   return "ambigu";
 }
 

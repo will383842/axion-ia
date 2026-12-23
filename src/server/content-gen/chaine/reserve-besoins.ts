@@ -10,7 +10,7 @@
  *    ne fait pas un besoin ;
  *  - aucune donnée personnelle (e-mail, téléphone, civilité + nom) n'entre dans la réserve :
  *    elle peut alimenter un prompt (RGPD, conception § 3 R1) ;
- *  - les règles de marque du dépôt s'appliquent aussi à la saisie (aucune ville d'implantation,
+ *  - les règles de marque du dépôt s'appliquent aussi à la saisie (aucune ville comme seule zone d'action,
  *    aucun lien de réservation, etc.) ;
  *  - deux questions identiques à la normalisation près ne créent qu'une ligne.
  */

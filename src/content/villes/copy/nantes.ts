@@ -667,7 +667,7 @@ export const NANTES_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils métier), vos livrables réels et vos contraintes sectorielles nantaises.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : lecture de bons de commande industriels, analyse qualité, génération de contenus produit, reporting agroalimentaire.",
           },

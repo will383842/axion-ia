@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { intertitreCategorie, motCompteurCollaborateurs } from "../accords-hub";
+import { intertitreCategorie } from "../accords-hub";
 import {
   cheminsMediasFiche,
   cheminsPublicsFiche,
@@ -144,22 +144,7 @@ describe("E3 : le nom de famille du dossier est refusé dans les textes libres",
   });
 });
 
-describe("E4 : accords du compteur et des intertitres", () => {
-  it("compteur : 1, plusieurs, féminin, mélange, neutre", () => {
-    expect(motCompteurCollaborateurs(["m"])).toBe("collaborateur");
-    expect(motCompteurCollaborateurs(["f"])).toBe("collaboratrice");
-    expect(motCompteurCollaborateurs(["n"])).toBe("collaboratrice ou collaborateur");
-    expect(motCompteurCollaborateurs(["f", "f"])).toBe("collaboratrices");
-    expect(motCompteurCollaborateurs(["f", "m"])).toBe("collaborateurs");
-    expect(motCompteurCollaborateurs(Array.from({ length: 200 }, () => "f" as const))).toBe(
-      "collaboratrices",
-    );
-    expect(
-      motCompteurCollaborateurs(
-        Array.from({ length: 200 }, (_, i) => (i ? "m" : "f") as "f" | "m"),
-      ),
-    ).toBe("collaborateurs");
-  });
+describe("E4 : accords des intertitres", () => {
   it("intertitres : singulier pour une personne, féminin si toutes", () => {
     const apporteur = { singulier: "Collaborateur", pluriel: "Collaborateurs" };
     expect(intertitreCategorie("apporteur", apporteur, ["f"])).toBe("Collaboratrice");

@@ -12,8 +12,6 @@ import { Container } from "@/components/layout/Container";
 import { preparerCarte } from "./carte-donnees";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 
-/** Le grand compteur n'a de sens qu'à partir de ce nombre de personnes. */
-const SEUIL_COMPTEUR = 5;
 const ID_TITRE = "accueil-equipe-titre";
 
 export function EquipePartoutEnFrance({
@@ -25,8 +23,6 @@ export function EquipePartoutEnFrance({
 }) {
   const carte = preparerCarte(fiches, [], { avecDirigeant: false });
   if (carte.total === 0) return null;
-  const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
-  const pluriel = carte.total > 1;
   return (
     <section
       id="equipe-france"
@@ -34,30 +30,16 @@ export function EquipePartoutEnFrance({
       className={`bg-bg py-14 md:py-24 lg:py-32 ${className}`.trim()}
     >
       <Container>
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h2
-              id={ID_TITRE}
-              className="text-fg text-[28px] leading-[1.06] font-extrabold tracking-[-0.03em] text-balance md:text-[40px] lg:text-5xl"
-            >
-              Votre interlocuteur Axion-IA.com près de chez vous
-            </h2>
-            <p className="text-fg-soft mt-4 max-w-xl text-lg leading-relaxed">
-              Touchez un point : voici la personne près de chez vous.
-            </p>
-          </div>
-          {carte.total >= SEUIL_COMPTEUR ? (
-            <p
-              className="bg-terracotta-soft text-terracotta-deep rounded-3xl px-6 py-4 text-center"
-              data-testid="equipe-france-chiffres"
-            >
-              <span className="block text-4xl leading-none font-extrabold">{carte.total}</span>
-              <span className="mt-1 block text-sm font-bold">
-                {pluriel ? "collaboratrices et collaborateurs" : "collaboratrice ou collaborateur"}
-                {nbVilles > 1 ? ` · ${nbVilles} villes` : ""}
-              </span>
-            </p>
-          ) : null}
+        <div className="mb-10">
+          <h2
+            id={ID_TITRE}
+            className="text-fg text-[28px] leading-[1.06] font-extrabold tracking-[-0.03em] text-balance md:text-[40px] lg:text-5xl"
+          >
+            Votre interlocuteur Axion-IA.com près de chez vous
+          </h2>
+          <p className="text-fg-soft mt-4 max-w-xl text-lg leading-relaxed">
+            Touchez un point : voici la personne près de chez vous.
+          </p>
         </div>
         <CarteFranceUnique usage="collaborateurs" fiches={fiches} idTitre={ID_TITRE} />
         <p className="mt-8 text-center">

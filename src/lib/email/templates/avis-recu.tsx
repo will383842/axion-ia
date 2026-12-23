@@ -14,17 +14,15 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
-interface Payload {
-  contactName?: string;
-}
+type Payload = IdentiteSalutation;
 
 const COPY = {
   fr: {
     title: "Merci pour votre avis",
     preview: "Il est relu avant publication — quelques jours. Rien à faire de votre côté.",
-    intro: (n?: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: "Merci d'avoir pris le temps de laisser votre avis. C'est court à écrire et long à mériter — nous y attachons de l'importance.",
     moderation:
       "Votre avis est relu avant publication, pour écarter les messages qui ne viennent pas d'un vrai client. Cette vérification prend quelques jours.",
@@ -35,7 +33,6 @@ const COPY = {
   en: {
     title: "Thank you for your review",
     preview: "It is checked before publication — a few days. Nothing to do on your side.",
-    intro: (n?: string) => (n ? `Hello ${n},` : "Hello,"),
     body: "Thank you for taking the time to leave a review. It is quick to write and slow to earn — we do not take it lightly.",
     moderation:
       "Your review is checked before publication, to filter out messages that do not come from a real customer. This takes a few days.",
@@ -60,7 +57,7 @@ export function AvisRecuEmail({
     <EmailLayout famille="B" preview={t.preview} title={t.title} locale={locale}>
       <Text style={emailStyles.paragraphStyle}>{t.body}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {t.intro(p.contactName)}
+        {salutation(p, locale)}
         <br />
         {t.moderation}
       </Text>
