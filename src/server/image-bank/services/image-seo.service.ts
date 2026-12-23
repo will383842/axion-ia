@@ -35,6 +35,7 @@ import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/
 import {
   estPhotoFondateur,
   estSousDroitsReserves,
+  licenceAffichee,
   mentionDroitsReserves,
 } from "../droits-reserves";
 
@@ -108,7 +109,7 @@ export function proprietesLicence(args: {
   const logo = imageEstUnLogo(image);
   // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
-  const reservee = estSousDroitsReserves(image);
+  const reservee = estSousDroitsReserves({ licenseType: licenceAffichee(image) });
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
