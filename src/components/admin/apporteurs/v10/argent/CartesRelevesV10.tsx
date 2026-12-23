@@ -2,7 +2,8 @@
  * Console V10 — Argent : les repères de la dernière période close, en cartes (lecture seule).
  * Mêmes chiffres que `CartesReleves` ; l'état (préparé ou non) est dit en mots.
  */
-import { eur, moisLisible } from "@/components/admin/apporteurs/releves/format";
+import { eur } from "@/components/admin/apporteurs/releves/format";
+import { notesCartes } from "@/components/admin/apporteurs/releves/libelles";
 import type { CartesStatistiques } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 
 function Carte({
@@ -30,23 +31,22 @@ function Carte({
 }
 
 export function CartesRelevesV10({ cartes }: { cartes: CartesStatistiques }): React.ReactElement {
-  const m = moisLisible(cartes.periode);
-  const note = cartes.source !== "releves" ? `${m} : non préparé (calcul direct, indicatif)` : m;
+  const notes = notesCartes(cartes);
   const ou = (c: number | null): string => (c === null ? "—" : eur(c));
   return (
     <div
       data-cartes-releves-v10
       className="grid gap-[var(--space-admin-3)] sm:grid-cols-2 lg:grid-cols-5"
     >
+      <Carte libelle="Apporteurs signés" valeur={cartes.apporteursSignes} note={notes.signes} />
+      <Carte libelle="Facturé HT" valeur={eur(cartes.facturesHtCents)} note={notes.factures} />
+      <Carte libelle="Viré TTC" valeur={ou(cartes.viresTtcCents)} note={notes.vires} />
+      <Carte libelle="En attente HT" valeur={ou(cartes.enAttenteHtCents)} note={notes.enAttente} />
       <Carte
-        libelle="Apporteurs signés"
-        valeur={cartes.apporteursSignes}
-        note={cartes.avecMouvement === null ? m : `${cartes.avecMouvement} avec mouvement en ${m}`}
+        libelle="Cumul de l'année HT"
+        valeur={ou(cartes.cumulAnneeHtCents)}
+        note={notes.cumul}
       />
-      <Carte libelle="Facturé HT" valeur={eur(cartes.facturesHtCents)} note={note} />
-      <Carte libelle="Viré TTC" valeur={ou(cartes.viresTtcCents)} note={m} />
-      <Carte libelle="En attente HT" valeur={ou(cartes.enAttenteHtCents)} note={m} />
-      <Carte libelle="Cumul de l'année HT" valeur={ou(cartes.cumulAnneeHtCents)} note={m} />
     </div>
   );
 }
