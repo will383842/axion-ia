@@ -250,8 +250,20 @@ async function main() {
       },
       {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
-        mesureEffets: async (d) =>
-          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        mesureEffets: async (d) => {
+          const issue = await (
+            await import("@/server/seo-pilotage/actions/mesure-tache")
+          ).tacheMesureEffets(d);
+          // K10-auto : corrections automatiques du jour, éteintes sans SEO_CORRECTIONS_AUTO_ENABLED.
+          const { tacheCorrectionsAuto } =
+            await import("@/server/seo-pilotage/corrections-auto/tache");
+          const c = await tacheCorrectionsAuto(d);
+          if (c.issue === "fait")
+            console.warn(
+              `[seo-pilotage] corrections-auto : ${c.retirees} retrait(s), ${c.remises} remise(s)`,
+            );
+          return issue;
+        },
         // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
         volumesMotsCles: async ({ prisma }) => {
           const [{ tacheVolumesMotsCles }, bing] = await Promise.all([
