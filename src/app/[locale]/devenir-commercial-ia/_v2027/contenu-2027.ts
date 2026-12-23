@@ -119,7 +119,8 @@ export const LIENS = {
 
 export const COMMISSIONS = {
   titre: { avant: "Votre ", accent: "commission" } as TexteAccent,
-  libelle: "sur chaque Journée IA payée",
+  /** « à titre indicatif » reste VISIBLE à côté du montant (Williams, 11/11/2026). */
+  libelle: "sur chaque Journée IA payée, à titre indicatif",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
     "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
