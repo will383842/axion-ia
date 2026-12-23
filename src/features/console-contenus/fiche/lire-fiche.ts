@@ -160,6 +160,7 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
     gabarit: gabaritPourJob(
       { contentType: jobLie?.contentType ?? type, inputPayload: jobLie?.inputPayload },
       html,
+      view.title,
     ),
     lienSite: `/fr/${route}/${slug}`,
   };
@@ -192,7 +193,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     tocItems: vue.tocItems,
     chapo: vue.chapo,
     tldr: vue.tldr,
-    gabarit: gabaritPourJob(job, vue.html),
+    gabarit: gabaritPourJob(job, vue.html, vue.titre),
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),

@@ -7,6 +7,7 @@ vi.mock("../actions", () => ({
   demanderModifsDepuisConsole: vi.fn(),
   publierQuandMemeDepuisConsole: vi.fn(),
   ecarterDepuisConsole: vi.fn(),
+  approuverEnForcantDepuisConsole: vi.fn(),
 }));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => (
@@ -184,6 +185,36 @@ describe("Liste", () => {
   });
 });
 
+describe("Bloques : « Approuver quand même » (C52)", () => {
+  it("raison sur place (un dépli, aucun nouvel onglet) et bouton pour qui peut écrire", () => {
+    const html = renderToStaticMarkup(
+      <Bloques
+        adminPrefix="px"
+        fiches={[FICHES[2]!]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire
+      />,
+    );
+    expect(html).toContain("Approuver quand même");
+    expect(html).toContain("Oui, approuver et publier");
+    expect(html).toContain("est sous le seuil de 60/100");
+    expect(html).not.toContain("_blank");
+  });
+  it("lecture seule : pas de bouton", () => {
+    const html = renderToStaticMarkup(
+      <Bloques
+        adminPrefix="px"
+        fiches={[FICHES[2]!]}
+        seuil={60}
+        maintenant={MAINTENANT}
+        peutEcrire={false}
+      />,
+    );
+    expect(html).not.toContain("Approuver quand même");
+  });
+});
+
 describe("Bloques", () => {
   const rendu = (peut: boolean) =>
     renderToStaticMarkup(
@@ -201,7 +232,7 @@ describe("Bloques", () => {
     expect(html).toContain("Voir pourquoi");
     expect(html).toContain("Écarter");
     expect(html).toMatch(/name="motif"[^>]*required|required[^>]*name="motif"/);
-    expect(html).not.toContain("Approuver");
+    expect(html).not.toMatch(/>Approuver</);
   });
   it("« Écarter » caché sans peutEcrire", () => {
     const html = rendu(false);

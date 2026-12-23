@@ -84,6 +84,9 @@ import { cn } from "@/lib/utils";
 
 // ---- Labels i18n ----------------------------------------------------------
 
+/** Effectifs proposés dans le formulaire : TPE, PME, puis un seul choix au-delà (la valeur « grande_entreprise » reste acceptée par le schéma, sans être proposée). */
+const EFFECTIFS_PROPOSES = COMPANY_SIZES.filter((s) => s !== "grande_entreprise");
+
 const LABELS = {
   fr: {
     formAriaLabel: "Formulaire de contact Axion-IA.com",
@@ -138,8 +141,8 @@ const LABELS = {
     companySizeOptions: {
       tpe: "TPE — 1 à 19",
       pme: "PME — 20 à 250",
-      eti: "ETI — 250 à 5 000",
-      grande_entreprise: "Grande entreprise — 5 000+",
+      eti: "Plus de 250 personnes",
+      grande_entreprise: "Plus de 5 000 personnes",
     },
     companySector: "Secteur d'activité",
     companySectorPlaceholder: "Industrie, retail, santé…",
@@ -237,7 +240,7 @@ const LABELS = {
     companySizeOptions: {
       tpe: "Small — 1 to 19",
       pme: "SME — 20 to 250",
-      eti: "Mid-cap — 250 to 5,000",
+      eti: "More than 250",
       grande_entreprise: "Enterprise — 5,000+",
     },
     companySector: "Sector",
@@ -801,7 +804,7 @@ function UnifiedContactFormBody({
               size="lg"
               className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
             >
-              Réserver un appel (45 min, gratuit)
+              Réserver un appel (gratuit)
             </Cta>
           </>
         ) : null}
@@ -1344,7 +1347,7 @@ function UnifiedContactFormBody({
                 className="border-border-strong bg-paper text-fg focus-visible:border-terracotta focus-visible:ring-terracotta/20 h-12 rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none"
               >
                 <option value="">{t.selectNone}</option>
-                {COMPANY_SIZES.map((s) => (
+                {EFFECTIFS_PROPOSES.map((s) => (
                   <option key={s} value={s}>
                     {t.companySizeOptions[s]}
                   </option>

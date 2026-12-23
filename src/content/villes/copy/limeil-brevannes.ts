@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LIMEIL_BREVANNES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Limeil-Brévannes, commune de 27 406 habitants du Val-de-Marne située à 16 km au sud-est de Paris. Notre cabinet intervient sur site auprès des entreprises du tissu local et des établissements de santé, notamment autour de l'hôpital Émile-Roux (AP-HP, gériatrie). Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), adaptées aux PME industrielles, services et commerces du secteur. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Limeil-Brévannes, commune de 27 406 habitants du Val-de-Marne située à 16 km au sud-est de Paris. Notre cabinet intervient sur site auprès des entreprises du tissu local et des établissements de santé, notamment autour de l'hôpital Émile-Roux (AP-HP, gériatrie). Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), adaptées aux PME industrielles, services et commerces du secteur.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Limeil-Brévannes, commune de 27 406 habitants du Val-de-Marne située à 16 km au sud-est de Paris. Notre cabinet intervient sur site auprès des entreprises du tissu local et des établissements de santé, notamment autour de l'hôpital Émile-Roux (AP-HP, gériatrie). Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), adaptées aux PME industrielles, services et commerces du secteur. Les ETI viennent en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Limeil-Brévannes, commune de 27 406 habitants du Val-de-Marne située à 16 km au sud-est de Paris. Notre cabinet intervient sur site auprès des entreprises du tissu local et des établissements de santé, notamment autour de l'hôpital Émile-Roux (AP-HP, gériatrie). Nous concevons des solutions IA sur-mesure en code custom (pas de no-code), adaptées aux PME industrielles, services et commerces du secteur.",
   directAnswerFr:
-    "À Limeil-Brévannes (Val-de-Marne, 27 406 habitants), Axion-IA.com cible en priorité les TPE et PME locales — commerces, services, sous-traitants industriels et établissements de santé (dont l'hôpital Émile-Roux de l'AP-HP). Nous intervenons partout en France, dans vos locaux. Les ETI sont accompagnées en complément. Le bassin couvre également Créteil, Bonneuil-sur-Marne, Valenton, Boissy-Saint-Léger, Villecresnes et Yerres.",
+    "À Limeil-Brévannes (Val-de-Marne, 27 406 habitants), Axion-IA.com cible en priorité les TPE et PME locales — commerces, services, sous-traitants industriels et établissements de santé (dont l'hôpital Émile-Roux de l'AP-HP). Nous intervenons partout en France, dans vos locaux. Le bassin couvre également Créteil, Bonneuil-sur-Marne, Valenton, Boissy-Saint-Léger, Villecresnes et Yerres.",
   directAnswerEn:
-    "À Limeil-Brévannes (Val-de-Marne, 27 406 habitants), Axion-IA.com cible en priorité les TPE et PME locales — commerces, services, sous-traitants industriels et établissements de santé (dont l'hôpital Émile-Roux de l'AP-HP). Nous intervenons partout en France, dans vos locaux. Les ETI sont accompagnées en complément. Le bassin couvre également Créteil, Bonneuil-sur-Marne, Valenton, Boissy-Saint-Léger, Villecresnes et Yerres.",
+    "À Limeil-Brévannes (Val-de-Marne, 27 406 habitants), Axion-IA.com cible en priorité les TPE et PME locales — commerces, services, sous-traitants industriels et établissements de santé (dont l'hôpital Émile-Roux de l'AP-HP). Nous intervenons partout en France, dans vos locaux. Le bassin couvre également Créteil, Bonneuil-sur-Marne, Valenton, Boissy-Saint-Léger, Villecresnes et Yerres.",
   seoHook: "PME services & santé",
   ecosystemFr:
     "Limeil-Brévannes s'insère dans le bassin sud-est francilien, à 16 km de Paris. La commune accueille l'hôpital Émile-Roux de l'AP-HP (spécialisé en gériatrie) et plusieurs employeurs industriels comme Sodern, Philips et Ommic SAS. Le bassin est connecté par les RN 19 et 406, le RER A (Boissy-Saint-Léger), le RER D (Créteil-Pompadour, Villeneuve-Saint-Georges), la ligne 8 du métro via Pointe du Lac et le téléphérique Câble 1. Communes limitrophes : Créteil, Bonneuil-sur-Marne, Valenton, Boissy-Saint-Léger, Yerres et Villecresnes.",
@@ -121,7 +121,7 @@ export const LIMEIL_BREVANNES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous du e-commerce et de l'UX/UI, ou seulement du développement IA ?",
-            a: "Les deux. Nous revendiquons l'UX/UI, le mobile-first, le e-commerce multi-CMS (WordPress, Shopify, headless) et le développement sur mesure, augmentés par l'IA. Une PME du Parc des entrepreneurs peut nous confier une boutique en ligne comme une ETI peut nous confier un SaaS IA-native complet.",
+            a: "Les deux. Nous revendiquons l'UX/UI, le mobile-first, le e-commerce multi-CMS (WordPress, Shopify, headless) et le développement sur mesure, augmentés par l'IA. Une PME du Parc des entrepreneurs peut nous confier une boutique en ligne comme un SaaS IA-native complet.",
           },
           {
             q: "Intervenez-vous à Limeil-Brévannes ?",
@@ -207,7 +207,7 @@ export const LIMEIL_BREVANNES_COPY: VilleCopy = {
           },
           {
             q: "Do you do e-commerce and UX/UI, or only AI development?",
-            a: "Both. We claim UX/UI, mobile-first, multi-CMS e-commerce (WordPress, Shopify, headless) and bespoke development, augmented by AI. An SME at the Parc des entrepreneurs can entrust us with an online store, just as a mid-cap can entrust us with a full AI-native SaaS.",
+            a: "Both. We claim UX/UI, mobile-first, multi-CMS e-commerce (WordPress, Shopify, headless) and bespoke development, augmented by AI. An SME at the Parc des entrepreneurs can entrust us with an online store or a full AI-native SaaS.",
           },
           {
             q: "How do your trips to Limeil-Brévannes work?",
@@ -243,7 +243,7 @@ export const LIMEIL_BREVANNES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux sont prioritaires à Limeil-Brévannes ?",
-      a: "TPE et PME en santé, services, commerce et sous-traitance industrielle (autour de Sodern, Philips, Ommic SAS) sont prioritaires. Les ETI viennent en complément.",
+      a: "TPE et PME en santé, services, commerce et sous-traitance industrielle (autour de Sodern, Philips, Ommic SAS) sont prioritaires.",
     },
     {
       q: "Axion-IA.com propose-t-il du no-code à Limeil-Brévannes ?",

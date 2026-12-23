@@ -218,10 +218,13 @@ export function FaqMp({
   id,
   questions,
   lienDevis = false,
+  enPlus = [],
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
   lienDevis?: boolean;
+  /** Questions affichées plus bas par `FaqRetrouvee` : ajoutées au MÊME FAQPage, jamais affichées ici. */
+  enPlus?: ReadonlyArray<QuestionFaq>;
 }) {
   const VISIBLES = 1;
   const dernier = questions.length - 1;
@@ -257,7 +260,11 @@ export function FaqMp({
         ) : null}
       </div>
       <JsonLd
-        graphe={[buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) })]}
+        graphe={[
+          buildFaqJsonLd({
+            items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
+          }),
+        ]}
       />
     </>
   );

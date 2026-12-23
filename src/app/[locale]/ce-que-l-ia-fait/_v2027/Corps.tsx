@@ -11,8 +11,9 @@ import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
-import { CONDITION, MICRO_APPEL, MentionProduction, PRIX_HT, REGLE_COURTE } from "./commun";
+import { CONDITION, MICRO_APPEL, MentionProduction, PRIX_HT_AFFICHE, REGLE_COURTE } from "./commun";
 import { SpriteHub } from "./sprites";
 import { FAQ, IMAGE_PARTAGE } from "./contenu-2027";
 import { jsonLdCasUsageHub2027 } from "./jsonld-2027";
@@ -108,7 +109,9 @@ export function CorpsCasUsageHub2027() {
       <section className="hb-sec hb-demo" id="demonstration" aria-labelledby="t-demo">
         <div className="in">
           <h2 className="hb-h2" id="t-demo">
-            {"Comment l’IA prépare-t-elle une tâche\u00a0?"}
+            {"Comment l’IA "}
+            <span className="cu-ins">prépare-t-elle</span>
+            {" une tâche\u00a0?"}
           </h2>
           <figure
             className="hb-dm"
@@ -348,7 +351,7 @@ export function CorpsCasUsageHub2027() {
               <div className="hb-tc-b">
                 <h3 className="hb-tc-t">
                   <Link href="/fr/ce-que-l-ia-fait/trier-les-e-mails" prefetch={false}>
-                    Trier vos e-mails
+                    Trier vos <span className="cu-ins">e-mails</span>
                   </Link>
                 </h3>
                 <p className="hb-tc-r">Messages classés, brouillons prêts.</p>
@@ -496,8 +499,6 @@ export function CorpsCasUsageHub2027() {
                 <li>
                   Pour les PME, des tâches qui reviennent chaque semaine, préparées pour vous.
                 </li>
-                <li>Pour les ETI, plusieurs équipes, des tâches communes à alléger.</li>
-                <li>Pour les grands groupes, des tâches précises, validées par vos équipes.</li>
                 <li>Pour les associations, plus de temps pour votre mission.</li>
                 <li>Pour les collectivités, plannings, appels d’offres et accueil du public.</li>
               </ul>
@@ -709,7 +710,7 @@ export function CorpsCasUsageHub2027() {
             <article className="hb-j">
               <h3 className="hb-h3 hb-j-t">La Journée IA</h3>
               <p className="hb-j-p">
-                <b>{PRIX_HT}</b>
+                <b>{PRIX_HT_AFFICHE}</b>
               </p>
               <div className="hb-j-g">
                 <span className="hb-pic" aria-hidden="true">
@@ -826,7 +827,7 @@ export function CorpsCasUsageHub2027() {
           <h2 className="hb-h2 hb-h2-c" id="t-appel">
             Parlons de votre tâche
           </h2>
-          <p className="hb-gain">L’IA prépare, vous validez.</p>
+          <p className="hb-gain">{SLOGAN_AXION_COURT}</p>
           <Link className="btn-p clair" href="/fr/appel?depuis=ce-que-l-ia-fait" prefetch={false}>
             {"Réserver un appel "}
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20">

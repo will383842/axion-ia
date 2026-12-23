@@ -36,6 +36,7 @@ import {
   type CompteurCout,
   type Correction,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import {
   compterMotsContenu,
@@ -82,12 +83,12 @@ export type ResultatRedaction =
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 export const PROMPT_REDACTEUR_SYSTEME = [
-  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
+  "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé (TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations), sans pourcentage ni priorité, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
-  'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> de 40 à 60 mots qui répond à la question du titre, compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
+  'Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Sous chaque H2 informatif : un premier paragraphe <p data-aeo="answer"> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).',
   'CONTRAT DE FAITS : tu n\'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href="URL du dossier">éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Les petits décomptes (3 étapes) restent permis.',
-  "FAQ : seulement des questions du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
-  "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Définis les termes, utilise une liste ou un tableau quand c'est le bon format.",
+  "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
+  "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
   "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML.",
   'Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s\'il y en a trois ou plus), avec <a href="/chemin"> exactement tel quel ; aucun autre lien interne.',
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
@@ -457,6 +458,7 @@ export async function redigerArticle(
     system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
     user: userRedaction(e),
     maxTokens: MAX_TOKENS_REDACTION,
+    schemaJson: schemaJsonDe(sortieSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -590,6 +592,7 @@ export async function reecrireSections(
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),
     maxTokens: toutesVisees ? MAX_TOKENS_REDACTION : MAX_TOKENS_REECRITURE,
+    schemaJson: schemaJsonDe(sortieReecritureSchema),
   });
   const lu = await lireJsonAvecUneCorrection(
     appel,
@@ -656,3 +659,5 @@ export async function reecrireSections(
     ...(gravesAvant.length > 0 ? { gravesAvant } : {}),
   };
 }
+
+export { sortieSchema as schemaSortieRedacteur, sortieReecritureSchema as schemaSortieReecriture };

@@ -32,9 +32,9 @@ const ROUTES = [
   {
     cle: "ai-act",
     chemin: "/fr/faq/ai-act-2026",
-    // Titre de la page livrée (contenu-2027.ts, AI_ACT.h1 ; verrouillé par faq-2027.spec.tsx) : le titre
-    // « Ce que l’AI Act change pour votre entreprise » est celui de l'ancienne page, plus de la refonte.
-    h1: "quelles obligations pour une entreprise",
+    // Titre de la page livrée (contenu-2027.ts, AI_ACT.h1 ; verrouillé par faq-2027.spec.tsx). L'adresse ne
+    // change pas ; la page ne cite plus le règlement.
+    h1: "Former vos équipes à bien utiliser l’IA",
   },
 ] as const;
 
@@ -83,6 +83,9 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
       test(`${route.chemin} · ${nom} (${largeur} px) : H1, robots, 0 erreur console, axe, liens, rien ne déborde, images non déformées`, async ({
         page,
       }) => {
+        // La première largeur vérifie en plus chaque lien de <main> (105 adresses distinctes sur /fr/faq, 5 à 6 s
+        // serveur au repos, plus sous quatre workers) : délai adapté à ce travail, les autres largeurs gardent 30 s.
+        if (largeur === LARGEURS[0].largeur) test.setTimeout(90_000);
         const erreurs: string[] = [];
         page.on("pageerror", (e) => erreurs.push(e.message));
         page.on("console", (m) => {
@@ -140,8 +143,13 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
 
         await axeSansErreur(page);
 
-        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première.
-        if (largeur === LARGEURS[0].largeur) await verifierLiensDuMain(page);
+        // Les liens ne dépendent pas de la largeur : contrôle une seule fois, à la première. `verifierLiensDuMain`
+        // allonge lui-même le délai de ce test selon le nombre de liens (/fr/faq en porte environ 90) et exige un
+        // statut < 400 pour CHAQUE lien : le nombre vérifié doit rester celui de la page.
+        if (largeur === LARGEURS[0].largeur) {
+          const verifies = await verifierLiensDuMain(page);
+          expect(verifies).toBeGreaterThan(0);
+        }
         expect(erreurs).toEqual([]);
       });
     }

@@ -139,7 +139,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
   const titleStr = isFr
-    ? "Diagnostic IA gratuit : par où commencer · Axion-IA.com"
+    ? "Un premier échange gratuit : par où commencer · Axion-IA.com"
     : "Book a call · your AI project · Axion-IA.com";
   return {
     ...(await buildProductMetadata({
@@ -158,8 +158,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       // retirée en même temps que ce raccourcissement — le cliquet exige que le
       // chiffre reste exact, il rougit donc si l'un bouge sans l'autre.
       description: isFr
-        ? "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes."
-        : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.com.",
+        ? "Vous ne savez plus par où commencer avec l’IA ? Un premier échange gratuit, en visio ou au téléphone : vous repartez avec des pistes concrètes."
+        : "A free first call, by video or phone: we take stock of your AI project with the Axion-IA.com team.",
       alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
       ...partageCarte("diagnostic-ia", SITE_URL),
@@ -259,10 +259,10 @@ export default async function AppelPage({ params, searchParams }: Props) {
   const jsonLd = buildServiceJsonLd({
     locale: locale as "fr" | "en",
     path: "/appel",
-    name: isFr ? "Diagnostic IA · Axion-IA.com" : "Diagnostic IA · Axion-IA.com",
+    name: isFr ? "Un premier échange gratuit · Axion-IA.com" : "A free first call · Axion-IA.com",
     description: isFr
-      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec un collaborateur d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
-      : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
+      ? "Un premier échange gratuit, en visioconférence Google Meet ou au téléphone, avec un collaborateur d’Axion-IA.com : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching."
+      : "A free first call, by Google Meet video or phone, with the Axion-IA.com team: we take stock of your need — audit, training, integration and automation, coaching.",
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd({
@@ -408,14 +408,14 @@ function ChoixDuRendezVous({
         <div className="mx-auto min-h-[14.25rem] max-w-3xl text-center min-[360px]:min-h-[12.2rem] min-[390px]:min-h-[11.3rem] sm:min-h-0">
           <p className="text-terracotta mb-2 inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase sm:text-xs">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            Visio ou téléphone · sans engagement
+            Visio ou téléphone · gratuit
           </p>
           <h1
             id="appel-hero-h1"
             className="text-fg text-[clamp(1.625rem,4vw,2.5rem)] leading-tight font-semibold tracking-tight"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Diagnostic IA gratuit : 45 minutes pour savoir par où commencer
+            Un premier échange gratuit pour savoir par où commencer
           </h1>
           <p className="text-fg-soft mt-3 text-[15px]">
             {locale === "fr" ? "Juste une question ? " : "Just a question? "}
@@ -440,19 +440,18 @@ function ChoixDuRendezVous({
               className="text-fg mt-4 text-2xl font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Diagnostic IA
+              Un premier échange gratuit
             </h2>
             <p className="text-terracotta-deep mt-1 text-sm font-semibold">
-              Gratuit · 45 minutes · Sans engagement
+              Gratuit · En visio ou au téléphone
             </p>
             <p className="text-fg mt-4 text-base font-medium">
-              Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
-              un collaborateur d’Axion-IA.com.
+              Un premier échange gratuit, en visio ou au téléphone, avec un collaborateur
+              d’Axion-IA.com.
             </p>
             <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
               Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
-              pistes concrètes pour savoir par où commencer. Sans engagement : vous décidez ensuite
-              de la suite.
+              pistes concrètes pour savoir par où commencer. Vous décidez ensuite de la suite.
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Sujets possibles">
               {["Audit", "Formation", "Intégration et automatisation", "Coaching"].map((sujet) => (
@@ -470,7 +469,7 @@ function ChoixDuRendezVous({
                 data-cta="appel_choix_diagnostic"
                 className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none max-[429px]:min-h-[3.8125rem]`}
               >
-                Réserver mon Diagnostic IA
+                Réserver un appel
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>

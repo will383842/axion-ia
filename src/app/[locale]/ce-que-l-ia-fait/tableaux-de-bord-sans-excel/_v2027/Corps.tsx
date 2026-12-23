@@ -17,6 +17,7 @@ import {
   MICRO_APPEL,
   MentionProduction,
   PRIX_HT,
+  PRIX_HT_AFFICHE,
   REGLE_COURTE,
 } from "../../_v2027/commun";
 import { SpriteTableau } from "./sprite";
@@ -620,7 +621,7 @@ export function CorpsTableauDeBord2027() {
               <p>
                 <b>AI Act.</b>
                 {
-                  " L’article 4 de l’AI Act demande de former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
+                  " Former les personnes qui utilisent une IA au travail\u00a0: c’est l’objet de l’après-midi de la Journée IA. "
                 }
                 <Link
                   className="cu-lien cu-lien--sf cu-lien--in"
@@ -703,7 +704,7 @@ export function CorpsTableauDeBord2027() {
                 </Link>
               </p>
               <p className="cu-tb-px__prix">
-                <b>{PRIX_HT}</b>
+                <b>{PRIX_HT_AFFICHE}</b>
               </p>
             </div>
             <div className="cu-tb-px__c">
@@ -838,7 +839,13 @@ export function CorpsTableauDeBord2027() {
               </p>
             </details>
             <details className="cu-q" name="faq">
-              <summary>{"Le commentaire écrit par l’IA est-il fiable\u00a0?"}</summary>
+              <summary>
+                <span>
+                  {"Le commentaire écrit par l’IA "}
+                  <span className="cu-ins">est-il</span>
+                  {" fiable\u00a0?"}
+                </span>
+              </summary>
               <p className="cu-q__r">
                 {
                   "Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page est mise à jour à partir de vos fichiers. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot."

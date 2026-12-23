@@ -53,17 +53,18 @@ describe("🔑 /appel montre le choix, puis le bon calendrier", () => {
     expect(page).toContain("<ChoixDuRendezVous");
   });
 
-  it("🔑 UN SEUL rendez-vous gratuit (règle r10 du Brain) : la carte « Diagnostic IA », 45 minutes", () => {
+  it("🔑 UN SEUL rendez-vous gratuit (règle r10 du Brain) : la carte « premier échange gratuit », sans durée", () => {
     const diag = page.indexOf('data-cta="appel_choix_diagnostic"');
     expect(diag).toBeGreaterThan(-1);
     // Plus de carte « Échange projet » : une seule carte, un seul bouton.
     expect(page).not.toContain('data-cta="appel_choix_projet"');
     expect(page).not.toContain("Échange projet");
     expect(page.match(/data-cta="appel_choix_/g)).toHaveLength(1);
-    expect(page).toContain("Diagnostic IA");
+    expect(page).toContain("Un premier échange gratuit");
+    expect(page).not.toContain("Diagnostic IA");
     // La durée de la carte est la promesse du site, écrite en dur : la durée lue chez
     // Calendly ne sert qu'à l'écran du calendrier.
-    expect(page).toContain("Gratuit · 45 minutes · Sans engagement");
+    expect(page).toContain("Visio ou téléphone · gratuit");
     // La carte unique porte le bouton PLEIN (couleur de marque).
     const bouton = page.slice(page.lastIndexOf("<a", diag), diag + 400);
     expect(bouton).toContain("bg-terracotta");
@@ -89,8 +90,8 @@ describe("🔑 /appel montre le choix, puis le bon calendrier", () => {
     expect(page).not.toContain("StickyMobileCta");
   });
 
-  it("la seule durée écrite est « 45 minutes » : jamais 15, 20 ni 30", () => {
-    expect(page).toContain("45 minutes");
+  it("aucune durée écrite pour le premier échange : ni 45, ni 15, 20, 30 minutes", () => {
+    expect(page).not.toMatch(/\b45 ?min/);
     expect(page).not.toMatch(/\b(15|20|30) ?min/);
     expect(page).not.toMatch(/quart d'heure|demi-heure/i);
   });

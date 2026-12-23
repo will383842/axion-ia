@@ -1,0 +1,110 @@
+{
+  "id": "MC-35",
+  "requete_principale": "repérer un acte non facturé",
+  "titre_question": "Vétérinaire : repérer un acte non facturé avec l'IA ?",
+  "meta_description": "Vétérinaire : repérer un acte non facturé avec l'IA en rapprochant notes dictées, actes cochés, devis et facture. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider un cabinet vétérinaire à repérer un acte non facturé en comparant la facture préparée aux notes dictées et aux actes cochés. Axion-IA.com met en place ce rapprochement ; le vétérinaire relit chaque document et décide seul des soins.",
+  "definition": "Repérer un acte non facturé consiste à comparer ce qui a été noté pendant la visite avec les lignes de la facture, pour voir ce qui manque.",
+  "intertitres": {
+    "gain": "Relire la facture avec les notes",
+    "demonstration": "Quatre actes notés, un manquant",
+    "situation": "La radio oubliée le soir venu",
+    "moyen": "De la dictée à la facture",
+    "conditions": "Quand l'écart passe inaperçu",
+    "validation": "Le dernier mot sur les documents",
+    "questions": "Vos questions sur les actes notés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA met en forme les notes dictées, propose les actes à cocher, puis compare ces actes au devis et à la facture préparée.",
+  "demonstration": {
+    "entree": [
+      "Notes dictées pour le chien Rex : consultation, radiographie, griffes, puce.",
+      "Devis HT : consultation 40 €, radiographie 60 €, griffes 15 €, puce 55 €.",
+      "Facture préparée : consultation 40 €, griffes 15 €, puce 55 €."
+    ],
+    "traitement": [
+      "Chaque acte noté doit avoir une ligne sur la facture.",
+      "Un acte sans ligne est signalé à l'équipe."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : actes notés et facture d'une visite",
+      "colonnes": ["Acte noté", "Devis HT", "Facture HT", "État"],
+      "lignes": [
+        ["Consultation", "40 €", "40 €", "Présent"],
+        ["Radiographie", "60 €", "Absente", "Signalé"],
+        ["Coupe des griffes", "15 €", "15 €", "Présent"],
+        ["Puce d'identification", "55 €", "55 €", "Présent"]
+      ]
+    },
+    "lecture": "La facture préparée totalise 110 € HT alors que le devis compte 170 € HT. La radiographie notée manque : l'équipe vérifie avant de remettre la facture au propriétaire."
+  },
+  "prerequis": [
+    "Une liste des actes du cabinet avec leurs tarifs hors taxes.",
+    "Des notes dictées pendant ou juste après chaque visite.",
+    "Un accès possible au logiciel de facturation, à vérifier."
+  ],
+  "limites": [
+    "Un acte que personne n'a dicté ni coché reste invisible, même s'il a été réalisé.",
+    "Un mot mal compris par la dictée peut faire proposer le mauvais acte à la relecture.",
+    "Le rapprochement signale un écart sans savoir si l'acte devait être facturé ou accordé sans frais."
+  ],
+  "questions_longues": [
+    {
+      "question": "La dictée comprend-elle le vocabulaire du cabinet ?",
+      "reponse": "La dictée comprend une partie du vocabulaire du cabinet. Testez-la avec les noms des actes, les abréviations de l'équipe, les noms d'animaux et les produits courants. Ajoutez les mots souvent mal compris à la liste de l'outil. Relisez chaque compte rendu, car un terme proche peut remplacer le bon sans alerte."
+    },
+    {
+      "question": "Que faire quand un acte est signalé absent ?",
+      "reponse": "Un acte signalé absent se vérifie d'abord dans les notes et auprès de la personne qui l'a saisi. S'il a bien été réalisé, ajoutez la ligne à la facture avant de la remettre. S'il a été accordé sans frais ou saisi par erreur, notez-le pour comprendre l'écart plus tard."
+    },
+    {
+      "question": "Le propriétaire reçoit-il un résumé de la visite ?",
+      "reponse": "Un résumé clair peut être préparé pour le propriétaire à partir des notes dictées. Le vétérinaire le relit et le corrige avant qu'il soit remis. Gardez des phrases simples et les consignes qu'il a choisies lui-même ; rien ne doit y être ajouté par la machine."
+    },
+    {
+      "question": "Comment préparer le devis d'un acte important ?",
+      "reponse": "Le devis d'un acte important se prépare en cochant les actes prévus dans la liste du cabinet, avec leurs tarifs hors taxes. Le vétérinaire ajuste les quantités et relit avant de l'expliquer. Après la visite, ce devis sert de point de comparaison avec la facture."
+    },
+    {
+      "question": "Ce rapprochement remplace-t-il la relecture de la facture ?",
+      "reponse": "Non, le rapprochement ne remplace pas la relecture de la facture par l'équipe. Il signale les actes notés qui n'y figurent pas, mais ne vérifie pas tout : une remise, une quantité ou un produit remis au comptoir peuvent demander un contrôle à la main."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre actes fictifs d'une visite vétérinaire ; la radiographie absente de la facture est en couleur.",
+    "legende": "Données fictives : une radiographie manque sur la facture.",
+    "lignes": [
+      ["Consultation", "Présente"],
+      ["Radiographie", "Signalée"],
+      ["Griffes", "Présentes"],
+      ["Puce", "Présente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des actes notés, rapprochés du devis et de la facture",
+    "resume_court": "Les notes dictées et les actes cochés sont comparés à la facture, et un acte absent est signalé à l'équipe.",
+    "ligne_des_comptes": "Chiffre d'affaires, actes facturés",
+    "ce_que_ca_change": "Un acte noté mais absent de la facture se voit avant la remise au propriétaire. Les comptes rendus dictés évitent de tout réécrire le soir.",
+    "situation_depart": "Le vétérinaire écrit son compte rendu entre deux animaux ou le soir, et le devis d'un acte important se rédige à la main. Le lendemain, une radiographie faite en urgence n'est pas sur la facture : elle figurait dans ses notes.",
+    "moyen": "Le vétérinaire dicte pendant la visite. Les notes sont mises en forme dans la fiche, les actes cochés servent au devis, puis sont comparés à la facture. Les écarts sont ensuite signalés à l'équipe.",
+    "etapes": [
+      "Le cabinet dresse la liste de ses actes courants",
+      "La dictée et le rapprochement sont réglés",
+      "Le vétérinaire relit chaque document",
+      "L'équipe traite les écarts signalés"
+    ],
+    "validation_humaine": "Le vétérinaire relit chaque document et décide seul des soins.",
+    "formation_associee": "L'équipe apprend à dicter, cocher les actes et traiter un écart."
+  },
+  "a_verifier_droit": null
+}

@@ -135,9 +135,9 @@ beforeEach(() => {
 });
 
 describe("interrupteur", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
+  it("les trois clés de la famille valent « nouvelle » (allumées, lot 3)", () => {
     for (const [cle] of PAGES)
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
   });
   it("chaque page.tsx porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
     for (const [cle, f] of PAGES) {
@@ -258,6 +258,9 @@ describe("rendu serveur de l'observatoire", () => {
     const { CorpsObservatoire2027 } = await import(`@/app/[locale]/observatoire-ia/_v2027/Corps`);
     const { STUDY_VARIABLES_MEASURED } = await import("@/content/observatoire/study");
     const html = sansFeuille(renderToStaticMarkup(await CorpsObservatoire2027({})));
+    // Audit GEO du 22/12/2026, § 3.5 : le bouton vise la cible finale, plus l'adresse qui répond 301.
+    expect(html).not.toContain("/observatoire-ia/participer");
+    expect(html).toContain('href="/fr/diagnostic#observatoire"');
     expect(h1(html)).toEqual(["L’Observatoire de l’IA dans les entreprises françaises 2026"]);
     expect(html).not.toContain("cx-phare");
     expect(html).not.toMatch(/xx\s?%/i);

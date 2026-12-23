@@ -1,0 +1,108 @@
+{
+  "id": "AA-26",
+  "requete_principale": "justificatif de frais en photo",
+  "titre_question": "Saisir un justificatif de frais en photo avec l'IA ?",
+  "meta_description": "Saisir un justificatif de frais en photo avec l'IA : montant relevé, affaire rattachée, plafond signalé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut lire un justificatif de frais en photo et préparer la ligne de note de frais, rattachée à la bonne affaire. Axion-IA.com met en place cette saisie avec les TPE et les PME ; le responsable approuve la note et regarde les dépassements.",
+  "definition": "Un justificatif de frais en photo est l'image d'un ticket ou d'un reçu, prise au moment de la dépense, qui sert à préparer la ligne de note de frais.",
+  "intertitres": {
+    "gain": "Le ticket saisi le jour même",
+    "demonstration": "Trois photos, trois lignes de frais",
+    "situation": "Les fins de mois au fond du sac",
+    "moyen": "De la photo à la note préparée",
+    "conditions": "Les photos que l'outil lit mal",
+    "validation": "Qui approuve la note du mois ?",
+    "questions": "Vos questions sur les tickets photographiés"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit sur chaque photo la date, le montant et le type de dépense, reprend l'affaire indiquée à l'envoi et compare au plafond fixé.",
+  "demonstration": {
+    "entree": [
+      "Photo 1 : péage, 3 mai, 18 € dont TVA 3 €, chantier Morin.",
+      "Photo 2 : repas, 4 mai, 22 € dont TVA 2 €, client Lenoir.",
+      "Photo 3 : parking, 4 mai, 12 € dont TVA 2 €, client Lenoir. Plafond repas : 20 €."
+    ],
+    "traitement": [
+      "Chaque photo donne une ligne, avec l'affaire indiquée à l'envoi.",
+      "Un montant au-dessus du plafond est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : note de frais préparée à partir de trois photos",
+      "colonnes": ["Dépense", "Affaire", "Montant", "TVA lue", "État"],
+      "lignes": [
+        ["Péage du 3 mai", "Morin", "18 €", "3 €", "Prête"],
+        ["Repas du 4 mai", "Lenoir", "22 €", "2 €", "Plafond dépassé"],
+        ["Parking du 4 mai", "Lenoir", "12 €", "2 €", "Prête"]
+      ]
+    },
+    "lecture": "La note totalise 52 € sur trois lignes. Le repas dépasse de 2 € le plafond fixé : il est signalé au responsable, qui décide selon vos règles internes."
+  },
+  "prerequis": [
+    "Des catégories de dépenses et des plafonds écrits par vous.",
+    "La liste des affaires ou des chantiers en cours.",
+    "Un moyen simple d'envoyer la photo depuis un téléphone."
+  ],
+  "limites": [
+    "Un ticket froissé, pâli ou coupé sur la photo peut donner un montant faux à corriger.",
+    "Une affaire mal indiquée à l'envoi place la dépense sur le mauvais client sans alerte.",
+    "Gardez les tickets papier : leur conservation et leur traitement comptable se décident avec votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le ticket est illisible sur la photo ?",
+      "reponse": "Un ticket illisible sur la photo est signalé comme tel, sans montant inventé. La personne reprend la photo à plat, avec une bonne lumière, ou saisit la somme à la main. La ligne reste marquée pour que le responsable sache qu'elle a été saisie ainsi."
+    },
+    {
+      "question": "Comment rattacher une dépense à la bonne affaire ?",
+      "reponse": "Pour rattacher une dépense, la personne choisit l'affaire dans la liste au moment d'envoyer la photo. Si elle hésite, elle laisse le champ vide et la ligne attend une précision. Le responsable voit les lignes sans affaire et demande laquelle indiquer."
+    },
+    {
+      "question": "Que faire d'une dépense payée sans aucun reçu ?",
+      "reponse": "Une dépense sans reçu est ajoutée à la main et marquée sans justificatif. La note la montre à part, avec la date, le motif et l'affaire. Le responsable décide de la suite selon vos règles internes, sans que l'outil tranche."
+    },
+    {
+      "question": "Faut-il une application sur chaque téléphone ?",
+      "reponse": "Une application n'est pas toujours nécessaire : une photo envoyée à une adresse dédiée ou déposée dans un dossier partagé peut suffire. Le choix dépend de vos outils et de ce que l'équipe utilise déjà. Essayez avec deux personnes avant d'élargir."
+    },
+    {
+      "question": "Comment retrouver les frais à refacturer à un client ?",
+      "reponse": "Les frais à refacturer se retrouvent en filtrant les lignes par affaire, quand la refacturation est prévue avec le client. La liste montre les lignes concernées avec leur photo. Vous choisissez celles à reporter sur la facture, après avoir vérifié ce qui a été convenu."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Note fictive de trois dépenses ; le repas au-dessus du plafond est mis en couleur.",
+    "legende": "Données fictives : le repas dépasse le plafond fixé.",
+    "lignes": [
+      ["Péage", "18 €"],
+      ["Repas", "22 €"],
+      ["Parking", "12 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque ticket photographié devient une ligne de note de frais",
+    "resume_court": "La photo d'un reçu prépare la ligne de frais, rattachée à l'affaire, avec les plafonds signalés.",
+    "ce_que_ca_change": "La note se remplit au fil des dépenses. Les frais d'un chantier ou d'un client lui sont rattachés, et vous les retrouvez sans fouiller un sac de tickets.",
+    "ligne_des_comptes": "Charges externes (déplacements)",
+    "situation_depart": "En fin de mois, le commercial vide son sac sur le bureau, recompose ses dépenses de mémoire et cherche un ticket de péage disparu. La comptabilité le relance deux fois, puis recopie chaque montant à la main dans un tableau.",
+    "moyen": "La photo arrive avec le nom de l'affaire. La date, le montant et la catégorie sont relevés, comparés à vos plafonds, puis placés dans la note du mois. Une photo douteuse est renvoyée à son auteur pour être reprise.",
+    "etapes": [
+      "Vous fixez plafonds et catégories",
+      "La saisie par photo est réglée avec vous",
+      "Chacun photographie son reçu",
+      "Le responsable approuve la note"
+    ],
+    "validation_humaine": "Selon vos règles internes, le responsable approuve la note du mois et regarde chaque dépassement signalé.",
+    "formation_associee": "Votre équipe apprend à photographier un reçu et à vérifier la ligne proposée."
+  },
+  "a_verifier_droit": null
+}

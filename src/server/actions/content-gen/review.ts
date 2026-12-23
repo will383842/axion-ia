@@ -79,6 +79,9 @@ import {
   lireVersions,
   type ColonnesVersion,
 } from "@/server/content-gen/correction/versions";
+import { peutEcrire } from "@/server/auth/habilitations";
+import { notesApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 
@@ -1665,6 +1668,86 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
     return { ok: true };
   } catch (e) {
     signalerUneFois(e, { tags: { area: "content-gen", action: "promoteToTier1" } });
+    throw e;
+  }
+}
+
+/**
+ * « Approuver quand même » (C52, décision de Will du 22/12/2026) : approuve ET publie en ignorant TOUTE
+ * la porte qualité (forme ET fond, note sous le seuil, fact-check). Même contrôle d'accès qu'`approveReview`
+ * (administrateur connecté) et, comme la console, un rôle qui peut écrire. Le drapeau `forcer` part dans
+ * la charge du job de publication : le worker ne re-bloque pas. Trace dans `reviewNotes` (aucune migration).
+ * Restent refusés : une réécriture en cours, une fiche déjà traitée, un texte changé depuis l'affichage et
+ * un interdit de publication (doctrine de surface : marque, droit, prix), qui n'est pas la porte qualité.
+ */
+export async function approveReviewEnForcant(
+  id: string,
+  empreinteTexteVu?: string,
+): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  if (!peutEcrire(session.role)) {
+    return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
+  }
+  ReviewIdSchema.parse(id);
+  if (empreinteMalFormee(empreinteTexteVu)) return { ok: false, message: MESSAGE_TEXTE_CHANGE };
+  try {
+    const review = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: { status: true, job: { select: { contentType: true, outputJsonRaw: true } } },
+    });
+    if (!review) throw new Error("review_not_found");
+    if (review.status !== "pending") return ficheDejaTraitee();
+    const enReecriture = await refusReecriture(id);
+    if (enReecriture) return { ok: false, message: enReecriture };
+    const texteChange = refusTexteChange(empreinteTexteVu, review.job?.outputJsonRaw);
+    if (texteChange) return { ok: false, message: texteChange };
+    const fautes = controlerSurfacePublication(
+      (review.job?.outputJsonRaw ?? {}) as Record<string, unknown>,
+      {
+        actualite: review.job?.contentType === "blog_from_rss",
+        financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+      },
+    ).filter(
+      (v) => !(v.code.startsWith("formule-refusee:") && !formuleRefuseeEstBloquante(v.code)),
+    );
+    if (fautes.length > 0) {
+      return {
+        ok: false,
+        message: `Interdit de publication dans le texte (${resumerViolations(fautes)}) : même en forçant, ce texte ne part pas.`,
+      };
+    }
+    const reviewedAt = new Date();
+    const res = await prisma.reviewQueue.updateMany({
+      where: { id, status: "pending", job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } } },
+      data: {
+        status: "approved",
+        reviewedBy: session.userId,
+        reviewNotes: notesApprobationForcee(reviewedAt),
+        reviewedAt,
+      },
+    });
+    if (res.count === 0) return ficheDejaTraitee();
+    try {
+      await enqueuePublish(id, true, true);
+    } catch (e) {
+      await annulerEtSignaler(e, {
+        id,
+        userId: session.userId,
+        reviewedAt,
+        action: "approveReviewEnForcant.enqueue",
+      });
+    }
+    await logActivity({
+      session,
+      action: "content-gen.review.approve-en-forcant",
+      targetType: "ReviewQueue",
+      targetId: UUID_JOURNAL.test(id) ? id : null,
+      changes: { transition: "pending→approved", reviewId: id, forcer: true },
+    });
+    revalidatePath(adminBase());
+    return { ok: true };
+  } catch (e) {
+    signalerUneFois(e, { tags: { area: "content-gen", action: "approveReviewEnForcant" } });
     throw e;
   }
 }

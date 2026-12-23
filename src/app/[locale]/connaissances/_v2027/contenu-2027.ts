@@ -6,7 +6,7 @@ export const TITRE_CONNAISSANCES_2027 = "Base de connaissances IA pour décideur
 export const TITRE_CONNAISSANCES_PAGE_2027 = "Base de connaissances IA";
 
 export const DESCRIPTION_CONNAISSANCES_2027 =
-  "Chiffres sourcés, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples.";
+  "Chiffres sourcés, méthodes et comparatifs sur l’IA, de l’artisan au dirigeant d’entreprise, d’association ou de collectivité. Des réponses simples.";
 
 export const BREF_CONNAISSANCES_2027 =
   "La base de connaissances d’Axion-IA.com rassemble des chiffres sourcés, des méthodes, des comparatifs et des définitions sur l’IA en entreprise, pour décider simplement. Chaque fiche cite ses sources et sa date de consultation.";
@@ -22,7 +22,7 @@ export const FAQ_CONNAISSANCES_2027 = [
   },
   {
     q: "Comment trouver une fiche ?",
-    r: "Par la recherche, par type de fiche (chiffre, méthode, comparatif, définition) ou en parcourant la liste, du plus récent au plus ancien. Les fiches liées se trouvent au bas de chaque page.",
+    r: "Par la recherche, ou en parcourant la liste, du plus récent au plus ancien. Chaque fiche indique son type : chiffre, méthode, comparatif ou définition. Les fiches liées se trouvent au bas de chaque page.",
   },
   {
     q: "Peut-on citer une fiche ?",
@@ -30,15 +30,21 @@ export const FAQ_CONNAISSANCES_2027 = [
   },
 ] as const;
 
-/** Libellés français du type de fiche (repris de l'ancienne page de fiche, sans changement). */
+/** Libellé d'une fiche dont ni le type ni la famille ne disent rien de plus précis. */
+export const LIBELLE_PAR_DEFAUT_2027 = "Repère";
+
+/** Libellés français du type de fiche (types publics de `KbType`). Type absent d'ici : « Repère ». */
 export const TYPE_FICHE_2027: Readonly<Record<string, string>> = {
+  article: "Article",
   industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
+  methodology: "Méthode",
   comparison: "Comparatif",
   faq: "Question fréquente",
   glossary_term: "Définition",
   tool_review: "Outils",
+  tool_card: "Outils",
   automation_recipe: "Automatisation",
   roi_calculator_template: "ROI",
   implementation_playbook: "Méthode",
@@ -48,7 +54,38 @@ export const TYPE_FICHE_2027: Readonly<Record<string, string>> = {
   competence_boost: "Compétence",
   fact: "Fiche chiffre",
 };
-export const libelleType2027 = (type: string): string => TYPE_FICHE_2027[type] ?? "Ressource";
+
+/**
+ * Nature d'une fiche importée (`prisma/seeds/content-gen/seed-kb-facts.ts`). L'import enregistre TOUTES ses fiches sous
+ * le même type, `industry_use_case` : le type seul étiquetait « Exemple concret » un article de l'AI Act. La vraie nature
+ * est dans l'identifiant du fait, repris par l'adresse (`kb-fact-ai-act-001-fr`). `null` : fiche non importée, son type
+ * est juste. Les familles mêlées (audit, formation, coaching, mise en place, sites) restent des repères.
+ */
+export function familleFiche2027(
+  type: string,
+  slug: string,
+): "reglement" | "chiffre" | "territoire" | "repere" | null {
+  if (type !== "industry_use_case") return null;
+  const famille = /^kb-fact-([a-z]+(?:-[a-z]+)*)-\d+/.exec(slug)?.[1];
+  if (!famille) return null;
+  if (famille === "ai-act") return "reglement";
+  if (famille === "roi-ia") return "chiffre";
+  if (famille === "ville") return "territoire";
+  return "repere";
+}
+
+const LIBELLE_FAMILLE_2027 = {
+  reglement: "Règlement",
+  chiffre: "Fiche chiffre",
+  territoire: "Territoire",
+  repere: LIBELLE_PAR_DEFAUT_2027,
+} as const;
+
+export function libelleType2027(type: string, slug: string): string {
+  const famille = familleFiche2027(type, slug);
+  if (famille) return LIBELLE_FAMILLE_2027[famille];
+  return TYPE_FICHE_2027[type] ?? LIBELLE_PAR_DEFAUT_2027;
+}
 
 /** Nombre de fiches mises en avant en haut de la première page. */
 export const NB_A_LIRE_EN_PREMIER = 6;

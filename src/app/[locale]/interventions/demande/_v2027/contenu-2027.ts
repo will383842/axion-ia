@@ -22,7 +22,7 @@ export const DEMANDE = {
     { icone: "equipe", libelle: "Nous lisons" },
     { icone: "courrier", libelle: "Nous répondons" },
   ],
-  titreAlternatives: { avant: "Vous préférez en ", accent: "parler", apres: " ?" },
+  titreAlternatives: { avant: "Vous préférez en ", accent: "parler", apres: "\u00a0?" },
   alternatives: [
     {
       href: "/fr/appel",

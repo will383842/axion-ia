@@ -27,6 +27,7 @@ export function Verification2027({ d }: { d: DonneesVerification }) {
     <Chassis
       cle="verifier-attestation"
       libelle="Vérification de document"
+      scene="attestation"
       feuillesEnPlus={["ressources-attestation"]}
     >
       <h1 className="surt">Vérification de document</h1>

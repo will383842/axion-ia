@@ -33,8 +33,8 @@ export const REFONTE = {
     "sites-web": "nouvelle",
     "sites-web-gabarit": "nouvelle",
     "formations-metiers": "nouvelle",
-    "formations-secteurs": "ancienne",
-    interventions: "ancienne",
+    "formations-secteurs": "nouvelle",
+    interventions: "nouvelle",
     "interventions-demande": "nouvelle",
     tarifs: "nouvelle",
     "a-propos": "nouvelle",
@@ -44,18 +44,18 @@ export const REFONTE = {
     "ai-act": "nouvelle",
     "guide-ia": "nouvelle",
     simulateur: "nouvelle",
-    "simulateur-tunnel": "ancienne",
+    "simulateur-tunnel": "nouvelle",
     secteurs: "nouvelle",
     secteur: "nouvelle",
     "secteur-activite": "ancienne",
     blog: "nouvelle",
-    "blog-rubrique": "ancienne",
-    "blog-facette": "ancienne",
+    "blog-rubrique": "nouvelle",
+    "blog-facette": "nouvelle",
     "blog-article": "nouvelle",
     glossaire: "nouvelle",
     "glossaire-fiche": "nouvelle",
     ressources: "nouvelle",
-    barometre: "ancienne",
+    barometre: "nouvelle",
     contact: "nouvelle",
     confirmation: "nouvelle",
     recherche: "nouvelle",
@@ -64,10 +64,10 @@ export const REFONTE = {
     methodologie: "nouvelle",
     transparence: "nouvelle",
     presse: "nouvelle",
-    comparatifs: "ancienne",
-    "comparatif-fiche": "ancienne",
-    observatoire: "ancienne",
-    implantations: "ancienne",
+    comparatifs: "nouvelle",
+    "comparatif-fiche": "nouvelle",
+    observatoire: "nouvelle",
+    implantations: "nouvelle",
     region: "ancienne",
     ville: "ancienne",
     "prestation-ville": "ancienne",
@@ -75,16 +75,21 @@ export const REFONTE = {
     aide: "nouvelle",
     "aide-article": "nouvelle",
     "plan-du-site": "nouvelle",
-    erreur: "ancienne",
-    actualites: "ancienne",
-    actualite: "ancienne",
-    connaissances: "ancienne",
+    erreur: "nouvelle",
+    actualites: "nouvelle",
+    actualite: "nouvelle",
+    connaissances: "nouvelle",
+    // `landing` n'est lue par AUCUNE route : chaque landing a sa propre clé (`landing-apporteurs`, `landing-annonce`,
+    // `landing-tour`, `landing-qr`). L'allumer ne changerait rien (test : tests/unit/refonte/landings-portes.spec.tsx).
     landing: "ancienne",
     "landing-apporteurs": "nouvelle",
     // ⚠ Ces deux clés DOIVENT avoir la même valeur : le hub lie les trois cas et chaque cas lie le hub. L'une allumée et
     // l'autre éteinte donnerait des liens internes en 404 (test : tests/unit/refonte/cas-usage-sitemap-plan.spec.ts).
-    "cas-usage-hub": "ancienne",
-    "cas-usage": "ancienne",
+    "cas-usage-hub": "nouvelle",
+    "cas-usage": "nouvelle",
+    // Cas concrets 2027 (hub, vues filtrées, pages de cas). Seuls les cas d'une vague publiée sont publics
+    // (`src/lib/cas-concrets/vagues-config.ts`).
+    "cas-concrets": "nouvelle",
     // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
     avis: "nouvelle",
     "avis-fiche": "nouvelle",
@@ -109,27 +114,30 @@ export const REFONTE = {
     corrections: "nouvelle",
     accessibilite: "nouvelle",
     "sous-processeurs": "nouvelle",
-    // Landings d'annonce, du Tour et des QR ; portes des espaces formateur et apporteur (toutes éteintes) :
-    "landing-annonce": "ancienne",
+    // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
+    retrouvez: "nouvelle",
+    // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour et des QR (éteintes) ; portes des
+    // espaces formateur (lot 10) et apporteur (lot 11) :
+    "landing-annonce": "nouvelle",
     "landing-tour": "ancienne",
     "landing-qr": "ancienne",
-    "porte-formateur": "ancienne",
+    "porte-formateur": "nouvelle",
     // Espace formateur connecté (coquille : menu, en-tête, onglets ; éteinte) :
-    "espace-formateur": "ancienne",
-    "porte-apporteur": "ancienne",
+    "espace-formateur": "nouvelle",
+    "porte-apporteur": "nouvelle",
     // Formulaires et pages isolées (B2, toutes éteintes) :
-    diagnostic: "ancienne",
-    "demande-devis": "ancienne",
-    podcast: "ancienne",
-    "memo-isere": "ancienne",
-    "visibilite-entreprise": "ancienne",
-    "confirmation-newsletter": "ancienne",
-    "questionnaire-barometre": "ancienne",
+    diagnostic: "nouvelle",
+    "demande-devis": "nouvelle",
+    podcast: "nouvelle",
+    "memo-isere": "nouvelle",
+    "visibilite-entreprise": "nouvelle",
+    "confirmation-newsletter": "nouvelle",
+    "questionnaire-barometre": "nouvelle",
     // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
     // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
     //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
-    //   vivier-opposition, appel-annuler, appel-reporter. Restent « ancienne » : portail et presse-communique
-    //   (404 des communiqués retirés, décision de Will).
+    //   vivier-opposition, appel-annuler, appel-reporter. Reste « ancienne » : portail.
+    //   presse-communique : allumée au lot 8 ; un communiqué retiré redirige vers la salle de presse, jamais de 404 (#4357).
     portail: "ancienne",
     "espace-ressources": "nouvelle",
     "verifier-attestation": "nouvelle",
@@ -146,8 +154,27 @@ export const REFONTE = {
     // Lot C4 : écrans à jeton du rendez-vous, communiqué, préférences cookies (toutes éteintes) :
     "appel-annuler": "nouvelle",
     "appel-reporter": "nouvelle",
-    "presse-communique": "ancienne",
+    "presse-communique": "nouvelle",
     "preferences-cookies": "nouvelle",
+    // Allumage lot 4 : carrières et candidatures (#4427), puis apporteurs et départements (#4422).
+    // ⚠ `carrieres` et `carriere-offre` vont ensemble (mêmes cartes d'offre), `carriere-postuler` et
+    // `candidature-spontanee` aussi.
+    carrieres: "nouvelle",
+    "carriere-offre": "nouvelle",
+    "carriere-postuler": "nouvelle",
+    "candidature-spontanee": "nouvelle",
+    "carrieres-widget": "nouvelle",
+    "carrieres-widget-builder": "nouvelle",
+    "completer-candidature": "nouvelle",
+    "candidature-supprimer": "nouvelle",
+    "apporteur-dossier": "nouvelle",
+    "apporteur-commissions": "nouvelle",
+    "apporteur-video": "nouvelle",
+    "apporteur-video-merci": "nouvelle",
+    // Livres : allumées ensemble au lot 9 (le hub lie chaque fiche).
+    livres: "nouvelle",
+    "livre-fiche": "nouvelle",
+    departement: "nouvelle",
   },
 } as const;
 

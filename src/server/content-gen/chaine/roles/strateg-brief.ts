@@ -51,6 +51,7 @@ import {
   type CompteurCout,
   type LectureJson,
 } from "./commun";
+import { schemaJsonDe } from "./schema-json";
 import {
   FORMATS_OBSERVES,
   GABARITS,
@@ -642,12 +643,12 @@ export const CONSIGNE_FORMES_STRATEG = [
 ].join("\n");
 
 export const SYSTEM_STRATEG = [
-  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
+  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs des TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles que le plan ne traite pas déjà ; moins si tu n'en as pas assez.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -789,6 +790,7 @@ export async function strategeBrief(
     system: systemComplet,
     user: construireUser(e, sansNotePlan),
     maxTokens: MAX_TOKENS_STRATEG,
+    schemaJson: schemaJsonDe(sortieSchema),
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
     maxLectures: 5,
@@ -1022,6 +1024,7 @@ async function redemanderBrief(
         encadrerDonnees("reponse-precedente", texteAvant.slice(0, PAGE_RELANCE_MAX_CARACTERES)),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(schema),
     });
     return lireJson(reponse.texte, schema, { preparer: normaliserFormeSortie });
   } catch (err) {
@@ -1100,6 +1103,7 @@ async function relancerAngle(
           ),
       ].join("\n\n"),
       maxTokens: MAX_TOKENS_STRATEG,
+      schemaJson: schemaJsonDe(sortieSchema),
     });
   } catch (err) {
     if (estAnnulationJob(err)) throw err;

@@ -7,7 +7,8 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 import { extractKeyFact, type KeyFact } from "@/lib/knowledge/article-enrich";
-import { AppelFinal2027, Feuille2027, Heros2027 } from "../../actualites/_v2027/commun";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
+import { AppelFinal2027, Feuille2027, Heros2027, typoFr } from "../../actualites/_v2027/commun";
 import { kbFilItems, kbPagePath } from "../_views/fil-kb";
 import {
   BREF_CONNAISSANCES_2027,
@@ -48,14 +49,14 @@ function Meta({ f }: { f: FicheListee }) {
 function Tuile({ f, fait, teinte }: { f: FicheListee; fait: KeyFact | null; teinte: string }) {
   return (
     <article className={`ac-tuile${teinte}`}>
-      <p className="ac-cat">{libelleType2027(f.type)}</p>
+      <p className="ac-cat">{libelleType2027(f.type, f.slug)}</p>
       {fait ? <p className="ac-nb">{fait.value}</p> : null}
       <h3 className="ac-t">
         <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-          {f.title}
+          {typoFr(titreAffichable(f.title))}
         </Link>
       </h3>
-      {!fait && f.excerpt ? <p className="ac-chapo">{f.excerpt}</p> : null}
+      {!fait && f.excerpt ? <p className="ac-chapo">{typoFr(f.excerpt)}</p> : null}
       <Meta f={f} />
     </article>
   );
@@ -140,10 +141,9 @@ export function CorpsConnaissances2027({
           { nom: "Accueil", href: "/" },
           ...kbFilItems(page).map((i) => ({ nom: i.label, href: i.href })),
         ]}
-        retour={
-          page > 1 ? { nom: "Connaissances", href: "/connaissances" } : { nom: "Accueil", href: "" }
-        }
-        titre={{ avant: "Base de connaissances IA : ", accent: "des repères pour décider" }}
+        // Première page : pas de lien de retour, il répéterait l'« Accueil » du fil d'Ariane.
+        {...(page > 1 ? { retour: { nom: "Connaissances", href: "/connaissances" } } : {})}
+        titre={{ avant: "Base de connaissances IA\u00a0: ", accent: "des repères pour décider" }}
         bref={BREF_CONNAISSANCES_2027}
         bas={
           <>
@@ -246,7 +246,9 @@ export function CorpsConnaissances2027({
           id="t-liste"
         />
         {items.length === 0 ? (
-          <p>Aucune fiche publiée pour le moment. Les premières arrivent prochainement.</p>
+          <p className="ac-vide">
+            Aucune fiche publiée pour le moment. Les premières arrivent prochainement.
+          </p>
         ) : (
           <ul className="ac-grille ac-grille--3">
             {reste.map((f) => (

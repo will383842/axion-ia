@@ -644,6 +644,12 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "Link2",
       group: "visibilite",
     },
+    {
+      href: `${base}/presence`,
+      label: "Présence du jour",
+      icon: "MessagesSquare",
+      group: "visibilite",
+    },
     // ── main (« Activité quotidienne ») — 3 pôles (refonte UX 2026-07-08) ───
     // ▸ VUE D'ENSEMBLE (ex-« Agenda & réservations »)
     //   Les pôles « agenda » (Calendrier/Réservations/Options 48h) et

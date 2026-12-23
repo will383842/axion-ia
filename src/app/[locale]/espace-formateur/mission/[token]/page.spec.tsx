@@ -76,17 +76,19 @@ describe("page de proposition (F23)", () => {
     expect(html).not.toMatch(/class="efa( |")|efa-m|espace-formateur-a\.css/);
     expect(html.startsWith('<div class="mx-auto max-w-2xl px-4 py-10">')).toBe(true);
   });
-  it("clé allumée : habillage du lot A, même contenu, un seul <h1>, aucune balise main", async () => {
-    const eteint = await rendu();
+  it("clé allumée : vue « billet » v2027, mêmes informations, un seul <h1>, aucune balise main", async () => {
     h.nouvelle = true;
     const html = await rendu();
     expect(html).toContain('class="p27"');
-    expect(html).toContain('class="efa efa-m"');
-    expect(html).toContain("espace-formateur-a.css");
+    expect(html).toContain('class="fv fm"');
+    expect(html).toContain("formateur-mission.css");
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).not.toMatch(new RegExp("<" + "main[\\s>]"));
+    // Mêmes informations que la page actuelle : montant rendu par le serveur, échéance, liberté de refuser.
     expect(html).toContain("700 € HT");
-    expect(html).toContain(eteint.slice(0, eteint.length));
+    expect(html).toContain("Réponse avant");
+    expect(html).toContain("libre d&#x27;accepter ou de refuser");
+    expect(html).toContain("Proposition de");
   });
   it("montre honoraires, échéance et liberté de refuser", async () => {
     const html = await rendu();

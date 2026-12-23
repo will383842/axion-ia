@@ -13,10 +13,11 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
-import { z, type ZodType, type ZodTypeDef } from "zod";
+import { z, type ZodType, type ZodTypeAny, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { estAnnulationJob } from "../est-annulation-job";
 import { CODES_FOND } from "../fond-forme";
+import { schemaJsonDe, type SchemaJson } from "./schema-json";
 
 export type RoleChaine =
   | "chercheur"
@@ -67,7 +68,8 @@ export const MAX_REECRITURES_FORME = 0;
  */
 export const PLAFOND_ROLE_USD: Readonly<Record<RoleChaine, number>> = {
   chercheur: 0.15,
-  strateg: 0.6,
+  /** 0.9 : Opus, 12 000 jetons, outils + DEUX appels (C34) ≈ 0,77 $ au maximum ; 0,6 ne laissait passer aucun appel. */
+  strateg: 0.9,
   collecteur: 1.0,
   redacteur: 0.9,
   expert: 0.6,
@@ -145,6 +147,17 @@ export interface RequeteModele {
   readonly outils?: ReadonlyArray<OutilWeb>;
   readonly maxRecherches?: number;
   readonly maxLectures?: number;
+  /**
+   * Schéma JSON de la réponse (C34), tiré du schéma zod du rôle par `schemaJsonDe` : envoyé dans
+   * `output_config.format` (sorties structurées). Absent : texte libre. zod relit toujours après coup.
+   */
+  readonly schemaJson?: SchemaJson;
+  /**
+   * URL admises comme sources en plus de celles renvoyées par les outils de l'appel 1 (ex. les URL des
+   * faits du collecteur que le vérificateur reçoit dans sa consigne). Sans elles, le filtre du code
+   * remettrait à `null` une source légitime.
+   */
+  readonly urlsAutorisees?: ReadonlyArray<string>;
 }
 
 export interface SourceLue {
@@ -163,6 +176,10 @@ export interface ReponseModele {
   readonly arret?: string | null;
   /** Codes d'erreur des lectures `web_fetch` échouées (jamais ignorées en silence), pour le diagnostic. */
   readonly erreursLecture?: ReadonlyArray<string>;
+  /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
+  readonly dejaMisEnForme?: boolean;
+  /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
+  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string }>;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
@@ -198,6 +215,36 @@ export function estimerCoutMax(
   );
 }
 
+/** Vrai si le rôle fait DEUX appels : des outils web ET un schéma (voir `sortie-structuree.ts`). */
+export function faitDeuxAppels(requete: Pick<RequeteModele, "outils" | "schemaJson">): boolean {
+  return (requete.outils?.length ?? 0) > 0 && requete.schemaJson !== undefined;
+}
+
+/** Marge (caractères) de la consigne de mise en forme et de la liste des URL de l'appel 2. */
+const MARGE_CONSIGNE_APPEL_2 = 3000;
+
+/**
+ * Coût MAXIMAL du 2e appel (mise en forme, SANS outil) : l'entrée reprend la consigne du rôle, le texte
+ * final de l'appel 1 (au plus `maxTokens` jetons) et les URL de ses sources ; la sortie est bornée par
+ * le MÊME `maxTokens`. Aucun frais fixe d'outil : recherches et lectures ne sont comptées qu'UNE fois,
+ * dans `estimerCoutMax` de l'appel 1. Rôle sans second appel : 0.
+ */
+export function estimerCoutSecondAppel(
+  modele: string,
+  requete: Pick<RequeteModele, "system" | "user" | "maxTokens" | "outils" | "schemaJson">,
+): number {
+  if (!faitDeuxAppels(requete)) return 0;
+  const t = TARIFS[modele] ?? { entree: 15, sortie: 75 };
+  const jetonsEntree =
+    (requete.system.length + requete.user.length + MARGE_CONSIGNE_APPEL_2) / 3 + requete.maxTokens;
+  return (jetonsEntree * t.entree + requete.maxTokens * t.sortie) / 1_000_000;
+}
+
+/** Coût maximal total d'un rôle : appel 1 (outils compris) + éventuel appel 2 (sans frais fixes). */
+export function estimerCoutMaxRole(modele: string, requete: RequeteModele): number {
+  return estimerCoutMax(modele, requete) + estimerCoutSecondAppel(modele, requete);
+}
+
 /** Appelle le modèle du rôle : modèle imposé, plafonds relus avant ET après l'appel. */
 export async function appelerRole(
   appel: AppelModele,
@@ -207,7 +254,8 @@ export async function appelerRole(
 ): Promise<ReponseModele> {
   const modele = MODELES_ROLES[role];
   if (!modeleAutorise(modele)) throw new Error(`Modèle non autorisé pour ${role}`);
-  const maxi = estimerCoutMax(modele, requete);
+  // Les deux appels d'un rôle à outils + schéma sont réservés d'avance (frais d'outils comptés une fois).
+  const maxi = estimerCoutMaxRole(modele, requete);
   if (
     compteur.epuise ||
     compteur.totalUsd + maxi > PLAFOND_COUT_CONTENU_USD ||
@@ -530,6 +578,9 @@ export async function lireJsonAvecUneCorrection<T>(
   // C37b : réponse COUPÉE (stop_reason max_tokens, ou accolade jamais fermée) : une seule relance bornée
   // qui demande la même réponse, plus courte et complète. Sans accolade du tout (vide, prose) : rien à
   // réparer, pas de relance payée.
+  // Déjà mis en forme par un 2e appel contraint : pas de redemande payante, la réparation de forme du
+  // code (lireJson) a déjà joué ; on rend l'échec tel quel (au plus 2 appels pour un rôle à outils).
+  if (reponse.dejaMisEnForme === true) return premiere;
   const tronquee = estReponseTronquee(reponse);
   if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
@@ -545,6 +596,7 @@ export async function lireJsonAvecUneCorrection<T>(
         encadrerDonnees("reponse-fautive", reponse.texte.slice(0, 40_000)),
       ].join("\n\n"),
       maxTokens,
+      schemaJson: schemaJsonDe(schema as ZodTypeAny),
     });
   } catch (e) {
     if (estAnnulationJob(e)) throw e;
@@ -708,7 +760,7 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",
   `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,
-  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
+  "Public : TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA.com s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
 
 // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif et
