@@ -69,7 +69,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           {
             step: "Conception UX/UI + architecture",
             detail:
-              "Maquettes mobiles-first et architecture de la plateforme : portail fournisseurs Airbus, configurateur de nacelles/cabine, catalogue technique ou e-commerce multi-CMS. On valide ergonomie et accessibilité sur vos vrais cas columérins, pas sur des gabarits.",
+              "Maquettes mobiles-first et architecture de la plateforme : portail fournisseurs Airbus, configurateur de nacelles/cabine, catalogue technique ou e-commerce multi-CMS. On valide ergonomie et accessibilité sur vos propres cas columérins, pas sur des gabarits.",
           },
           {
             step: "Développement IA-native",

@@ -5,6 +5,10 @@
  * relit les apporteurs, compare l'empreinte de leur photo à la dernière acquittée
  * (`crm_reseau_synchro`) et renvoie ce qui a changé ou date de plus de 7 jours.
  *
+ * Demande d'effacement : la marque durable `email_oppositions.effacement_demande_le` est relue
+ * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
+ * actuel part (« suspendu », ou « termine » si résilié).
+ *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais le corps envoyé,
  * un identifiant d'apporteur ni le secret.
  */
@@ -183,8 +187,11 @@ function aEnvoyer(item: AEnvoyer, maintenant: Date): boolean {
   return !item.retrait && maintenant.getTime() - s.acquitteLe.getTime() > RENVOI_APRES_MS;
 }
 
-/** Jamais essayés d'abord, puis le dernier essai le plus ancien. */
+/** Les « suspendu » d'abord ; puis les jamais essayés, puis le dernier essai le plus ancien. */
 function ordre(a: AEnvoyer, b: AEnvoyer): number {
+  const sa = a.photo.statut === "suspendu" ? 0 : 1;
+  const sb = b.photo.statut === "suspendu" ? 0 : 1;
+  if (sa !== sb) return sa - sb;
   const ta = a.suivi?.dernierEssaiLe?.getTime() ?? -1;
   const tb = b.suivi?.dernierEssaiLe?.getTime() ?? -1;
   return ta - tb || a.id.localeCompare(b.id);
@@ -198,6 +205,44 @@ async function lireResiliations(ids: string[]): Promise<Map<string, LigneResilia
   return new Map(lignes.map((r) => [r.apporteurId, r]));
 }
 
+/** La mise à l'écart n'a pas pu être lue : rien ne doit partir de ce passage. */
+class OppositionsIllisibles extends Error {}
+
+/**
+ * Parmi `ids`, les apporteurs qui ont demandé l'effacement : marque posée sur leur adresse
+ * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
+ * jamais d'ici.
+ */
+async function lireEcartes(ids: string[]): Promise<Set<string>> {
+  try {
+    const fiches = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, emailHash: true },
+    });
+    const changements = await prisma.apporteurChangementEmail.findMany({
+      where: { apporteurId: { in: ids }, statut: "confirmee" },
+      select: { apporteurId: true, ancienEmailHash: true },
+    });
+    const adresses = [
+      ...fiches.map((f) => [f.emailHash, f.id] as const),
+      ...changements.flatMap((c) =>
+        c.ancienEmailHash ? [[c.ancienEmailHash, c.apporteurId] as const] : [],
+      ),
+    ];
+    const marquees = await prisma.emailOpposition.findMany({
+      where: {
+        emailHash: { in: adresses.map(([e]) => e) },
+        effacementDemandeLe: { not: null },
+      },
+      select: { emailHash: true },
+    });
+    const empreintes = new Set(marquees.map((m) => m.emailHash));
+    return new Set(adresses.filter(([e]) => empreintes.has(e)).map(([, id]) => id));
+  } catch {
+    throw new OppositionsIllisibles();
+  }
+}
+
 /** Les photos à envoyer : candidats, puis apporteurs déjà transmis qui ne le sont plus. */
 async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies: number }> {
   const file: AEnvoyer[] = [];
@@ -209,8 +254,11 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     resiliation: LigneResiliation | null,
     suivi: Suivi | undefined,
     retrait: boolean,
+    ecarte = false,
   ) => {
-    const resultat = (retrait ? photoRetiree : photoApporteur)(ligne, resiliation);
+    const resultat = retrait
+      ? photoRetiree(ligne, resiliation)
+      : photoApporteur(ligne, resiliation, ecarte);
     if (!resultat.ok) {
       anomalies += 1;
       return;
@@ -245,10 +293,16 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       select: SELECT_SUIVI,
     });
     const parId = new Map(suivis.map((s) => [s.apporteurId, s]));
+    const ecartes = await lireEcartes(ids);
     for (const l of lignes) {
       candidats.add(l.id);
-      if (emiseDepuis(parId.get(l.id), maintenant)) continue;
-      ajouter(l, resiliations.get(l.id) ?? null, parId.get(l.id), false);
+      const suivi = parId.get(l.id);
+      if (emiseDepuis(suivi, maintenant)) continue;
+      const ecarte = ecartes.has(l.id);
+      // Demande d'effacement et jamais tenté : on ne l'apprend pas au CRM. Après un essai, même
+      // sans réponse, l'état actuel part.
+      if (ecarte && !suivi?.acquitteLe && !suivi?.dernierEssaiLe) continue;
+      ajouter(l, resiliations.get(l.id) ?? null, suivi, false, ecarte);
     }
     if (lignes.length < PAGE) break;
     apres = ids[ids.length - 1]!;
@@ -315,6 +369,7 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
 
   let conflits = 0;
   let retraits = 0;
+  let ecarte = 0;
   try {
     const config = configReseau();
     if (!config) {
@@ -341,6 +396,9 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
       if (issue.genre === "acquitte") {
         // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
         if (item.retrait) retraits += 1;
+        // Alerte quand une photo suspendue est nouvelle ou modifiée, pas à un renvoi identique.
+        if (item.photo.statut === "suspendu" && item.suivi?.empreinte !== item.empreinte)
+          ecarte += 1;
         await acquitter(item, maintenant, issue.code);
         bilan.acquittes += 1;
         continue;
@@ -372,6 +430,13 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     }
     return bilan;
   } catch (e) {
+    if (e instanceof OppositionsIllisibles) {
+      bilan.arret = "oppositions_illisibles";
+      console.error(`[crm-reseau] passage interrompu : ${bilan.arret}`);
+      // `nature` : une autre alerte de canal du même jour ne doit pas masquer celle-ci.
+      await alertCrmSync({ kind: "reseau_canal", nature: bilan.arret, detail: bilan.arret });
+      return bilan;
+    }
     const code = (e as { code?: unknown } | null)?.code;
     // Table pas encore migrée (fenêtre app/worker) : sortie propre, journalisée par le worker.
     if (code === "P2021") {
@@ -389,6 +454,7 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
       ["conflit", "conflits 409", conflits],
       ["anomalie", "anomalies", bilan.anomalies],
       ["retrait", "retraits envoyés", retraits],
+      ["ecarte", "suspendus après une demande d'effacement", ecarte],
       ["ignore", "ignorés", bilan.ignores],
     ]);
   }

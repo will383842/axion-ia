@@ -79,7 +79,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           {
             step: "Recette sur site",
             detail:
-              "Tests d'acceptation à Villemomble avec vous et vos équipes, sur vos vrais cas (une demande de devis BTP, une prise de RDV patient, une commande commerçant). Hébergement en UE provisionné, conformité RGPD vérifiée avant mise en ligne.",
+              "Tests d'acceptation à Villemomble avec vous et vos équipes, sur vos propres cas (une demande de devis BTP, une prise de RDV patient, une commande commerçant). Hébergement en UE provisionné, conformité RGPD vérifiée avant mise en ligne.",
           },
           {
             step: "Mise en ligne et transfert",

@@ -2,7 +2,7 @@
  * Ventes par apporteur (CRM10, partie 1) contre un vrai Postgres, avec le constat des challenges pour
  * témoin sur les seules Journées IA.
  *
- *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/ventes-reseau-postgres.spec.ts
+ *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/partners-sync/ventes-reseau-postgres.spec.ts
  *
  * `lireJournees` n'est pas exportée : elle est jouée par `recompterPrime` (mêmes commandes, mêmes
  * jours de paiement), et les montants par `netDeLaCommande`, la fonction dont elle tire son net.
