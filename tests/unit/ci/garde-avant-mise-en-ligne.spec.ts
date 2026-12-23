@@ -280,7 +280,7 @@ describe("garde · une seule migration, prod lisible", () => {
 });
 
 describe("worker · un lot plus récent est-il en ligne ?", () => {
-  function perime(statut: string) {
+  function perime(statut: string, prod = "1234567", healthz = prod) {
     const d = simuler();
     const sortie = join(d, "sortie");
     const traceGh = join(d, "trace-gh");
@@ -293,20 +293,26 @@ describe("worker · un lot plus récent est-il en ligne ?", () => {
         REPO: "o/r",
         GH_TOKEN: "faux",
         GITHUB_OUTPUT: sortie,
-        FAUSSE_PROD: "1234567",
+        FAUSSE_PROD: prod,
+        FAUSSE_PROD_HEALTHZ: healthz,
         FAUX_STATUT: statut,
         TRACE_GH: traceGh,
       },
       encoding: "utf8",
     });
     expect(r.status).toBe(0);
-    expect(lignes(traceGh)).toEqual([COMPARAISON]);
+    expect(lignes(traceGh)).toEqual(prod || healthz ? [COMPARAISON] : []);
     return readFileSync(sortie, "utf8").includes("saute=true");
   }
 
   it("compare `SHA...prod` : `ahead` = la prod est plus récente, worker sauté", () => {
     expect(perime("ahead")).toBe(true);
     expect(perime("behind")).toBe(false);
+  });
+
+  it("`/fr` muet : la version est lue sur healthz ; les deux muets : le worker part", () => {
+    expect(perime("ahead", "", "1234567")).toBe(true);
+    expect(perime("ahead", "", "")).toBe(false);
   });
 });
 
@@ -349,13 +355,21 @@ describe("fin de mise en ligne · la version servie est le commit attendu", () =
   const ETAPE = "Version servie après la mise en ligne";
   const SHA = "abcdef0123456789abcdef0123456789abcdef01";
 
-  /** `servis` : valeur de l'en-tête à chaque essai ; la dernière se répète. */
-  function verifier(servis: string[]) {
+  /**
+   * `servis` : valeur de l'en-tête de `/fr` à chaque essai ; la dernière se répète.
+   * `healthz` : valeur servie par `/api/healthz` (« - » : pas d'en-tête).
+   */
+  function verifier(servis: string[], healthz = "-") {
     const d = simuler();
     const compteur = join(d, "essais");
     writeFileSync(
       join(d, "curl"),
       `#!/bin/bash
+case "$*" in
+  */api/healthz*)
+    [ "$HEALTHZ" != "-" ] && printf 'x-axion-build-sha: %s\\r\\n' "$HEALTHZ"
+    exit 0 ;;
+esac
 echo x >> "$COMPTEUR"
 read -ra S <<< "$SERVIS"
 i=$(( $(wc -l < "$COMPTEUR") - 1 ))
@@ -370,6 +384,7 @@ exit 0
         PATH: `${d}:${process.env.PATH}`,
         SHA,
         SERVIS: servis.join(" "),
+        HEALTHZ: healthz,
         COMPTEUR: compteur,
       },
       encoding: "utf8",
@@ -379,6 +394,18 @@ exit 0
 
   it("bon commit : vert au premier essai", () => {
     expect(verifier([SHA])).toEqual({ code: 0, essais: 1 });
+  });
+
+  it("`/fr` muet, healthz sert le bon commit : vert au premier essai", () => {
+    expect(verifier(["-"], SHA)).toEqual({ code: 0, essais: 1 });
+  });
+
+  it("`/fr` muet, healthz sert un autre commit : échec", () => {
+    expect(verifier(["-"], "1234567").code).toBe(1);
+  });
+
+  it("`/fr` sert un autre commit : healthz ne le couvre pas", () => {
+    expect(verifier(["1234567"], SHA).code).toBe(1);
   });
 
   it("redémarrage en cours : on réessaie, puis vert", () => {
@@ -493,6 +520,26 @@ exec jq -r "$filtre" "$FIXTURES/$f"
   it("reprises bornées : 3 au plus, tous déclencheurs confondus", () => {
     expect(precheck([PANNE], [PANNE, PANNE])).toBe("go=true");
     expect(precheck([PANNE], [PANNE, PANNE, PANNE])).toBe("go=false");
+  });
+
+  it("refus « version illisible » de precheck : repris si le marqueur a réussi, sinon compté", () => {
+    const refus = (marqueur: string) => ({
+      jobs: [
+        {
+          name: "Créneau de mise en ligne",
+          conclusion: "failure",
+          steps: [
+            etape("Bon créneau et quelque chose de nouveau ?", "failure"),
+            etape("Refus rejouable (version en ligne illisible)", marqueur),
+          ],
+        },
+      ],
+    });
+    expect(precheck([refus("success")])).toBe("go=true");
+    expect(precheck([refus("skipped")])).toBe("go=false");
+    // Les deux sortes de panne partagent le même plafond.
+    expect(precheck([PANNE, refus("success")], [PANNE])).toBe("go=true");
+    expect(precheck([PANNE, refus("success")], [PANNE, refus("success")])).toBe("go=false");
   });
 
   it("tout autre échec compte toujours", () => {

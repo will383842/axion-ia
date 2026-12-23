@@ -184,8 +184,9 @@ jobs:
           # Le dernier passage PLANIFIÉ a échoué sur ce même commit : on ne le rejoue pas
           # (sinon jusqu'à 144 échecs et notifications par jour si `main` ne compile plus).
           # Un nouveau commit, ou un lancement manuel, relance. Illisible = on continue.
-          # Exception : un run dont SEULE l'étape `garde` a échoué sur une panne passagère (étape
-          # marqueur réussie) ne compte pas, dans la limite de REPRISES_MAX reprises par commit ;
+          # Exception : un run dont le SEUL échec est une panne passagère (étape `garde` de `deploy`,
+          # ou refus « version illisible » de ce job ; étape marqueur du même job réussie) ne compte
+          # pas, dans la limite de REPRISES_MAX reprises par commit, les deux sortes confondues ;
           # au-delà, tous comptent (pas de boucle). Jobs illisibles = l'échec compte.
           REPRISES_MAX=3
           rates_cron=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
@@ -196,7 +197,7 @@ jobs:
           pannes=0
           for id in ${rates_cron} ${rates_push}; do
             passagere=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
-              --jq '[.jobs[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length == 1 and (.[0] | .name=="Trigger Coolify deploy" and ([.steps[] | select(.conclusion=="failure")] | length) == 1 and any(.steps[]; .name=="Panne passagère : reprise permise" and .conclusion=="success"))' 2>/dev/null) || passagere=""
+              --jq '[.jobs[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length == 1 and (.[0] | ([.steps[] | select(.conclusion=="failure")] | length) == 1 and ((.name=="Trigger Coolify deploy" and any(.steps[]; .name=="Panne passagère : reprise permise" and .conclusion=="success")) or (.name=="Créneau de mise en ligne" and any(.steps[]; .name=="Refus rejouable (version en ligne illisible)" and .conclusion=="success"))))' 2>/dev/null) || passagere=""
             if [ "${passagere}" = "true" ]; then pannes=$((pannes + 1)); else echecs=$((echecs + 1)); fi
           done
           if [ "${pannes}" -gt "${REPRISES_MAX}" ]; then echecs=$((echecs + pannes)); fi
@@ -208,10 +209,11 @@ jobs:
           esac
           # Version en ligne. Sans `-f` : un 503 de maintenance (R16) porte aussi l'en-tête. Trois tours,
           # deux adresses (`/api/healthz` reste servie en maintenance) : une panne passagère ne bloque pas.
+          # `?z=` : sans lui, le cache Cloudflare peut répondre à la place d'un site en panne.
           # Tout ce qui n'est pas un SHA est « illisible » et n'est jamais recopié au journal.
           prod=""
           for tour in 1 2 3; do
-            for url in https://axion-ia.com/fr https://axion-ia.com/api/healthz; do
+            for url in "https://axion-ia.com/fr?z=$RANDOM" https://axion-ia.com/api/healthz; do
               prod=$(curl -sSI --max-time 15 "${url}" | tr -d '\r' \
                 | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2; exit}' || true)
               [[ "${prod}" =~ ^[0-9a-f]{7,40}$ ]] && break 2
@@ -238,17 +240,23 @@ jobs:
             esac
           else
             # Illisible malgré les 3 tours. Filet planifié : on saute (pas un échec toutes les 10 min).
-            # `push` et `relance` : REFUS net. Continuer sauterait la garde « une seule migration »
-            # en silence (relecture 412). Déblocage : lancement manuel, qui passe sans contrôle.
+            # `push` pendant un autre run : le site redémarre peut-être pour le lot précédent, le build
+            # part et l'étape `garde` du job `deploy` relira la version et les migrations.
+            # Sinon (`push` seul, `relance`) : REFUS net. Continuer sauterait la garde « une seule
+            # migration » en silence. Déblocage : lancement manuel, qui passe sans contrôle.
             if [ "${EVENT}" = "schedule" ]; then
               echo "::notice::Empreinte de la prod illisible : passage planifié sauté (lancement manuel possible)."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
             fi
-            echo "::error::Version en ligne illisible (/fr et /api/healthz) : la garde « une seule migration » ne peut pas être évaluée, mise en ligne refusée."
-            echo "::error::Vérifier que le site répond, puis lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
-            alerter_blocage "version en ligne illisible" "version illisible"
-            echo "refus=illisible" >> "$GITHUB_OUTPUT"
-            echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
+            if [ "${garde_reportee}" = "true" ]; then
+              echo "::warning::Version en ligne illisible pendant qu'un autre run est en cours : le build part, l'étape garde du job deploy relira la version et les migrations."
+            else
+              echo "::error::Version en ligne illisible (/fr et /api/healthz) : la garde « une seule migration » ne peut pas être évaluée, mise en ligne refusée."
+              echo "::error::Vérifier que le site répond, puis lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
+              alerter_blocage "version en ligne illisible" "version illisible"
+              echo "refus=illisible" >> "$GITHUB_OUTPUT"
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 1
+            fi
           fi
           # UNE SEULE migration par mise en ligne (décision de Will, 2026-12-13). On compare les
           # dossiers prisma/migrations/* de la prod et de ce commit. Plus d'une nouvelle migration
@@ -1081,9 +1089,14 @@ jobs:
           set -euo pipefail
           servi=""
           for essai in 1 2 3 4 5 6 7 8 9 10; do
-            servi=$(curl -sI --max-time 20 "https://axion-ia.com/fr?z=$RANDOM" | tr -d '\r' \
-              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
-            if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]] && [[ "${SHA}" == "${servi}"* ]]; then
+            # `/fr`, puis `/api/healthz` (même en-tête) si `/fr` ne donne pas de SHA.
+            for chemin in fr api/healthz; do
+              servi=$(curl -sI --max-time 20 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
+                | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+              if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]]; then break; fi
+              servi=""
+            done
+            if [ -n "${servi}" ] && [[ "${SHA}" == "${servi}"* ]]; then
               echo "La prod sert bien ${servi} ✓"
               exit 0
             fi
@@ -1204,13 +1217,18 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -uo pipefail
-          prod=$(curl -sI --max-time 20 "https://axion-ia.com/fr?z=$RANDOM" | tr -d '\r' \
-            | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
-          case "${prod}" in
-            *[!0-9a-fA-F]*|"")
-              echo "::notice::Empreinte de la prod illisible : le worker est redéployé normalement."
-              exit 0 ;;
-          esac
+          # `/fr`, puis `/api/healthz` (même en-tête) si `/fr` ne donne pas de SHA.
+          prod=""
+          for chemin in fr api/healthz; do
+            prod=$(curl -sI --max-time 20 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
+              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+            if [[ "${prod}" =~ ^[0-9a-fA-F]{7,40}$ ]]; then break; fi
+            prod=""
+          done
+          if [ -z "${prod}" ]; then
+            echo "::notice::Empreinte de la prod illisible : le worker est redéployé normalement."
+            exit 0
+          fi
           statut=$(gh api "repos/${REPO}/compare/${SHA}...${prod}" --jq .status 2>/dev/null) || statut=""
           if [ "${statut}" = "ahead" ]; then
             echo "::notice::La prod sert ${prod}, plus récent que ${SHA} : le worker partira avec ce lot-là."

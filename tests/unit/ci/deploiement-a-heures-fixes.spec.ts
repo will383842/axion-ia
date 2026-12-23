@@ -93,7 +93,8 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(p).toContain("git/trees/${prod_complet}:prisma/migrations");
     expect(p).toMatch(/\[ "\$\{nb:-0\}" -gt 1 \]/);
     expect(p).toMatch(/nouvelles migrations[\s\S]*exit 1/);
-    // Alerte Telegram avant l'échec (sinon silencieux), et prod illisible laisse passer push/relance.
+    // Alerte Telegram avant l'échec (sinon silencieux). Prod illisible : le planifié est sauté, push et
+    // relance sont refusés, sauf un push pendant un autre run (cf. precheck-version-illisible.spec.ts).
     expect(p).toContain("/api/internal/deploy-notify");
     expect(p).toMatch(/if \[ "\$\{EVENT\}" = "schedule" \]; then\s*\n\s*echo "::notice::Empreinte/);
   });
