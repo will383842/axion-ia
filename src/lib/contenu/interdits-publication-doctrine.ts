@@ -29,6 +29,15 @@ const CONFORME = String.raw`(?:conformes?(?![a-z])|en conformite|en regle(?! gen
 const CONTEXTE_LEGAL =
   /(?<![a-z])(?:conformes?|conformite|loi|lois|rgpd|ai act|ia act|reglement|reglements|reglementation|legal|legale|obligations?|cnil)(?![a-z])/;
 
+// AUD-L2d : « conforme au cahier des charges » n'est pas une promesse de droit. La phrase n'est
+// permise que si CHAQUE « conforme » porte un complément et qu'aucun mot de droit, ni « conformité »,
+// ni « en règle » ne s'y trouve. « conforme » sans complément reste refusé.
+const COMPLEMENT = String.raw` (?:au(?! plus)|aux|(?:a|avec) (?:la |l'|les? |votre |vos |notre |nos |son |sa |ses |ce |cette |ces |un |une ))(?![a-z]*[0-9])`;
+const MOT_DE_DROIT = String.raw`(?<![a-z])(?:rgpd|lois?|cnil|ai act|ia act|reglements?|reglementations?|reglementaires?|normes?|obligations?|legal|legale|legales|legaux|juridiques?|droit|directives?|decrets?|nis ?2|dora|dsa|csrd|conformite|en regle)(?![a-z])`;
+const CONFORME_HORS_DROIT = new RegExp(
+  String.raw`^(?![\s\S]*${MOT_DE_DROIT})(?![\s\S]*(?<![a-z])conformes?(?![a-z])(?!${COMPLEMENT}))(?=[\s\S]*(?<![a-z])conformes?${COMPLEMENT})`,
+);
+
 /** Source publiée : « source : » suivi d'un texte, ou une adresse web. « selon … » ne suffit pas. */
 const SOURCE_PUBLIEE = /\bsources?\s?:\s?[^\s.,;!?)\]]|https?:\/\//i;
 /** Autre entreprise nommée : « Dupont Menuiserie », « la société Martin », « chez Microsoft ». */
@@ -63,6 +72,7 @@ export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
     ),
     saufNegation: "simple",
     exige: CONTEXTE_LEGAL,
+    excuse: CONFORME_HORS_DROIT,
     raison: "Promesse de conformité (délai ou garantie) : interdit. Aucune conformité promise.",
   },
   {

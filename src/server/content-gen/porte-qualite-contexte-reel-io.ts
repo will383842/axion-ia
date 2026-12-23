@@ -373,6 +373,38 @@ export async function libererIntentionReelle(jobId: string, cle: string): Promis
   }
 }
 
+/**
+ * B05 : après le REJET de fiches de relecture, rend les intentions réservées par leurs jobs (jobs
+ * annulés avec `review_rejected`). Ne lève jamais ; ne touche ni la réservation d'un autre job, ni
+ * une intention couverte.
+ */
+export async function libererIntentionsApresRejet(reviewIds: ReadonlyArray<string>): Promise<void> {
+  if (reviewIds.length === 0 || process.env.DATABASE_URL?.includes("stub.invalid")) return;
+  try {
+    const jobs = await prisma.contentGenJob.findMany({
+      where: {
+        reviewQueue: { id: { in: [...reviewIds] } },
+        status: "cancelled",
+        errorMessage: "review_rejected",
+      },
+      select: { id: true },
+    });
+    if (jobs.length === 0) return;
+    await prisma.contentIntention.updateMany({
+      where: { etat: "reservee", source: { in: jobs.map((j) => prefixeReservation(j.id)) } },
+      data: { etat: "libre" },
+    });
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_apres_rejet_echouee",
+        fiches: reviewIds.length,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
+}
+
 /** Phrase lisible pour le rapport d'un dépôt ou d'une réparation. */
 export function libelleDeclaration(i: IssueDeclaration): string {
   switch (i.issue) {

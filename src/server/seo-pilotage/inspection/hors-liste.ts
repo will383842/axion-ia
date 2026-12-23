@@ -37,6 +37,12 @@ import {
   type LigneInspection,
   type ResultatInspection,
 } from "./rotation";
+import {
+  archiveEnrichisActive,
+  archiverEnrichis,
+  avertirEchecArchive,
+  type PrismaEnrichis,
+} from "./enrichis-archive";
 
 export { estConforme };
 
@@ -134,7 +140,7 @@ export function choisirHorsListe(
 }
 
 export interface DepsHorsListe {
-  readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection">;
+  readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection"> & PrismaEnrichis;
   readonly magasinQuota: MagasinQuota;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
   readonly attendre: (ms: number) => Promise<void>;
@@ -152,6 +158,8 @@ export type IssueHorsListe =
       readonly echecs: number;
       /** Recopies dans l'inventaire en erreur (l'inspection, elle, a réussi). */
       readonly inventaireEchecs: number;
+      /** P-mesure-3 : adresses dont l'archive des résultats enrichis a échoué. */
+      readonly enrichisEchecs: number;
       readonly arret: ArretRotation;
     };
 
@@ -160,7 +168,14 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
   if (!inspectionHorsListeActive(env)) return { issue: "saute", motif: "eteint" };
   if (buildStub(env)) return { issue: "saute", motif: "build_stub" };
   const maintenant = deps.maintenant ?? (() => new Date());
-  const bilan = { inspectees: 0, ecrites: 0, inchangees: 0, echecs: 0, inventaireEchecs: 0 };
+  const bilan = {
+    inspectees: 0,
+    ecrites: 0,
+    inchangees: 0,
+    echecs: 0,
+    inventaireEchecs: 0,
+    enrichisEchecs: 0,
+  };
   const fin = (arret: ArretRotation): IssueHorsListe => ({ issue: "fait", ...bilan, arret });
 
   try {
@@ -232,6 +247,20 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
         bilan.ecrites++;
       } else {
         bilan.inchangees++;
+      }
+      // P-mesure-3 : éteint sans SEO_ENRICHIS_ARCHIVE_ENABLED ; jamais bloquant.
+      if (archiveEnrichisActive(env) && r.detailEnrichis) {
+        try {
+          await archiverEnrichis(
+            deps.prisma,
+            c.chemin,
+            maintenant(),
+            r.detailEnrichis,
+            apres.dernierPassageRobot,
+          );
+        } catch (err) {
+          if (bilan.enrichisEchecs++ === 0) avertirEchecArchive(err);
+        }
       }
       // Inventaire : à chaque inspection, même sans ligne d'historique (la date de contrôle avance).
       const quand = maintenant();

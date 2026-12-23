@@ -19,6 +19,7 @@ import {
   MESSAGE_CONTROLE_IMPOSSIBLE,
   messageDonneePrivee,
   MESSAGE_EXAMEN_NON_PRETE,
+  preparerRefusNouveau,
   refusExamen,
   refusProtection,
   type EtatExamenPourPublication,
@@ -151,5 +152,22 @@ describe("codesConseils : des codes, jamais un texte", () => {
         }),
       ),
     ).toEqual(["arb_ton"]);
+  });
+});
+
+describe("preparerRefusNouveau : seul un texte nouveau est refusé", () => {
+  const etat = (champ: string, texte: string) => ({
+    etatGardes: {
+      textesPersonne: [],
+      textesPage: [],
+      villePropre: null,
+      textesAffiches: [{ champ, texte }],
+    },
+  });
+  it("un champ renommé, au texte inchangé, passe", async () => {
+    d.dossier.mockResolvedValueOnce(etat("Compétences", "IA, 06 12 34 56 78"));
+    const controler = await preparerRefusNouveau("m", {} as never);
+    d.dossier.mockResolvedValueOnce(etat("Savoir-faire", "IA, 06 12 34 56 78"));
+    expect(await controler()).toBeNull();
   });
 });

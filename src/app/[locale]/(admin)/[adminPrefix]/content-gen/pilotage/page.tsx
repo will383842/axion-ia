@@ -11,6 +11,7 @@ import {
   chargerAujourdhui,
   chargerCalendrierGoogle,
   chargerResultatsEnrichis,
+  chargerEnrichisInspection,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerProspectsObjectifs,
@@ -149,6 +150,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     process.env["GSC_APPARENCES_ARCHIVE_ENABLED"] === "true"
       ? await chargerResultatsEnrichis().catch(() => null)
       : undefined;
+  // P-mesure-3 : bloc éteint (`undefined`) sans l'interrupteur d'archive.
+  const enrichisInspection =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    process.env["SEO_ENRICHIS_ARCHIVE_ENABLED"] === "true"
+      ? await chargerEnrichisInspection().catch(() => null)
+      : undefined;
   const motifs =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerMotifsSeo().catch(() => null)
@@ -263,6 +271,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}
+      enrichisInspection={enrichisInspection}
       requeteProspect={requeteProspect}
       marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}
