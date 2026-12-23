@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const meta: Metadata = pageLivresIndexable() ? base : { ...base, robots: "noindex, follow" };
-  // Refonte 2027 (clé « livres », à créer dans pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
+  // Refonte 2027 (clé « livres » de pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
   return (await pageACreerNouvelle("livres", locale)) ? avecApercuACreer("livres", meta) : meta;
 }
 
