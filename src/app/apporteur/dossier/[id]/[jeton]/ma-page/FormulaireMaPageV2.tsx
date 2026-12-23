@@ -220,6 +220,12 @@ function Question({
           {...lieErreur}
         />
       )}
+      {q.max > 120 && q.id !== "secteurs_choix" && !RE_PERIODE.test(q.id) ? (
+        // Petit écran seulement (CSS) : ni détection d'appareil, ni reconnaissance vocale.
+        <p className={`${aideCls} sm:hidden`} data-aide-micro="">
+          {T.dicter}
+        </p>
+      ) : null}
       {erreur ? (
         <p id={idErreur} role="alert" className="text-terracotta-deep mt-1 text-[18px] font-bold">
           {erreur}
