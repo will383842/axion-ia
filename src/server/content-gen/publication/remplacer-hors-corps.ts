@@ -115,3 +115,74 @@ export function remplacerPassage(
   une.champ.porteur[une.champ.cle] = remplacerA(une.champ.texte, une.i, avant, apres);
   return { ok: true, valeur: copie };
 }
+
+// Les fiches filles sont stockées après DOMPurify : « & » y est « &amp; » et l'espace
+// insécable « &nbsp; ». La comparaison se fait sur le texte décodé.
+const ENTITE = /&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos|nbsp));/gi;
+const NOMMEES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00a0",
+};
+
+/** Texte décodé, et pour chaque caractère décodé sa position dans le texte d'origine. */
+function decoderAvecPositions(texte: string): { decode: string; origine: number[] } {
+  let decode = "";
+  const origine: number[] = [];
+  let fin = 0;
+  const copier = (jusque: number): void => {
+    for (let i = fin; i < jusque; i++) {
+      decode += texte[i];
+      origine.push(i);
+    }
+  };
+  for (const m of texte.matchAll(ENTITE)) {
+    const [entite, hexa, decimal, nom] = m;
+    const code = hexa ? parseInt(hexa, 16) : Number(decimal);
+    if (!nom && code > 0x10ffff) continue;
+    const car = nom ? NOMMEES[nom.toLowerCase()]! : String.fromCodePoint(code);
+    copier(m.index);
+    decode += car;
+    for (let i = 0; i < car.length; i++) origine.push(m.index);
+    fin = m.index + entite.length;
+  }
+  copier(texte.length);
+  origine.push(texte.length);
+  return { decode, origine };
+}
+
+export const decoderTexte = (texte: string): string => decoderAvecPositions(texte).decode;
+
+const encoderTexte = (texte: string): string =>
+  texte
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("\u00a0", "&nbsp;");
+
+/**
+ * Remplace le passage dans une colonne de fiche fille, s'il y apparaît exactement une fois
+ * une fois les entités décodées ; `null` sinon. Le reste du texte stocké n'est pas réécrit.
+ * `html` : colonne affichée en HTML, le nouveau passage y est toujours encodé. Sinon il ne
+ * l'est que si le texte stocké porte déjà des entités.
+ */
+export function remplacerDansEncode(
+  texte: string,
+  avant: string,
+  apres: string,
+  html: boolean,
+): string | null {
+  const { decode, origine } = decoderAvecPositions(texte);
+  const passage = decoderTexte(avant);
+  const [i, ...autres] = positions(decode, passage);
+  if (i === undefined || autres.length > 0) return null;
+  const nouveau = decoderTexte(apres);
+  return (
+    texte.slice(0, origine[i]) +
+    (html || decode !== texte ? encoderTexte(nouveau) : nouveau) +
+    texte.slice(origine[i + passage.length])
+  );
+}

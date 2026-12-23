@@ -45,6 +45,7 @@ export default async function ArticleEditPage({ params }: PageProps) {
         keyTakeaway: article.keyTakeaway,
         faqTextes: textesFaq(article.faqJson),
         expertQuoteText: article.expertQuoteText,
+        directAnswer: article.directAnswer,
         translation: {
           title: t.title,
           slug: t.slug,

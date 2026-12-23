@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   article: { value: null as null | Record<string, unknown> },
   faqs: { value: [] as Array<Record<string, unknown>> },
   compte: { value: 1 },
+  lectures: [] as unknown[],
   ecritures: [] as Array<{ quoi: string; where: unknown; data: Record<string, unknown> }>,
   purges: [] as string[][],
   journal: [] as Array<Record<string, unknown>>,
@@ -35,9 +36,21 @@ vi.mock("@/lib/prisma", () => {
       },
     },
     fAQ: {
-      findMany: async () => h.faqs.value,
+      // Comme la vraie base : sans le bon `parentArticleId`, aucune fiche n'est rendue.
+      findMany: async (a: { where?: { parentArticleId?: string } }) => {
+        h.lectures.push(a.where);
+        return h.faqs.value.filter(
+          (f) => (f.parentArticleId ?? "art-1") === a.where?.parentArticleId,
+        );
+      },
       update: async (a: { where: unknown; data: Record<string, unknown> }) => {
         h.ecritures.push({ quoi: "faq", ...a });
+        return null;
+      },
+    },
+    articleTranslation: {
+      update: async (a: { where: unknown; data: Record<string, unknown> }) => {
+        h.ecritures.push({ quoi: "traduction", ...a });
         return null;
       },
     },
@@ -120,6 +133,7 @@ beforeEach(() => {
   h.faqs.value = [];
   h.compte.value = 1;
   h.ecritures.length = 0;
+  h.lectures.length = 0;
   h.purges.length = 0;
   h.journal.length = 0;
   h.journalEnPanne.value = false;
@@ -324,6 +338,90 @@ describe("remplacerPassageHorsCorps", () => {
   it("visiteur sans session : erreur, rien n'est écrit", async () => {
     h.session.value = false;
     await expect(geste()).rejects.toThrow("unauthorized");
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it("fiches filles limitées à l'article : parentArticleId dans findMany et update", async () => {
+    h.faqs.value = [
+      fille({ answerFr: "deux jours ouvrés" }),
+      fille({ id: "f2", slug: "autre", parentArticleId: "art-2", answerFr: "deux jours ouvrés" }),
+    ];
+    expect(await geste()).toMatchObject({ ok: true });
+    expect(h.lectures).toEqual([{ parentArticleId: "art-1" }]);
+    const ecrites = h.ecritures.filter((e) => e.quoi === "faq");
+    expect(ecrites.map((e) => e.where)).toEqual([{ id: "f1", parentArticleId: "art-1" }]);
+  });
+
+  it("fille stockée avec des entités (esperluette, espace insécable) : corrigée", async () => {
+    h.article.value = article({
+      faqJson: { faq: [{ question: "Qui ?", answer: "Achats & ventes\u00a0: deux jours." }] },
+    });
+    h.faqs.value = [fille({ answerFr: "<p>Achats &amp; ventes&nbsp;: deux jours.</p>" })];
+    const r = await geste({
+      avant: "Achats & ventes\u00a0: deux jours",
+      apres: "Achats & ventes\u00a0: trois jours",
+    });
+    expect(h.ecritures.find((e) => e.quoi === "faq")!.data).toEqual({
+      answerFr: "<p>Achats &amp; ventes&nbsp;: trois jours.</p>",
+    });
+    expect(r).toMatchObject({
+      ok: true,
+      message: expect.stringContaining("encore l'ancien passage : 0."),
+    });
+  });
+
+  it("entités : un passage en double dans la fille reste compté", async () => {
+    h.article.value = article({ faqJson: [{ question: "Qui ?", answer: "R&D ici." }] });
+    h.faqs.value = [fille({ answerFr: "R&amp;D ici, R&amp;D là." })];
+    const r = await geste({ avant: "R&D", apres: "Recherche" });
+    expect(h.ecritures.filter((e) => e.quoi === "faq")).toEqual([]);
+    expect(r).toMatchObject({
+      ok: true,
+      message: expect.stringContaining("encore l'ancien passage : 1."),
+    });
+  });
+
+  it.each([
+    ["directAnswer", "article"],
+    ["excerpt", "traduction"],
+  ])("champ %s : remplacé et journalisé", async (champ, table) => {
+    const texte = "La relecture prend deux jours.";
+    h.article.value = article({
+      directAnswer: texte,
+      translations: [{ id: "t1", slug: "mon-actu", excerpt: texte }],
+    });
+    const r = await geste({ champ, avant: "deux jours", apres: "trois jours" });
+    expect(r).toEqual({ ok: true, message: "Passage remplacé." });
+    const ecrit = h.ecritures.find((e) => e.quoi === table)!;
+    expect(ecrit.data[champ]).toBe("La relecture prend trois jours.");
+    expect(h.ecritures[0]!.where).toEqual({ id: "art-1", updatedAt: MAJ });
+    expect(h.journal[0]!.changes).toMatchObject({ champ, ancienne: texte });
+  });
+
+  it.each(["directAnswer", "excerpt"])("champ %s : mêmes refus", async (champ) => {
+    const texte = "deux jours, puis deux jours. Puis un mois.";
+    h.article.value = article({
+      directAnswer: texte,
+      translations: [{ id: "t1", slug: "mon-actu", excerpt: texte }],
+    });
+    for (const [avant, apres] of [
+      ["introuvable", "x"],
+      ["deux jours", "trois jours"],
+      ["un mois", "<b>un an</b>"],
+      ["un mois", "certifié Qualiopi"],
+    ] as const) {
+      expect(await geste({ champ, avant, apres })).toMatchObject({ ok: false });
+    }
+    expect(h.ecritures).toEqual([]);
+  });
+
+  it.each([
+    "L'IA prépare, une personne valide",
+    "l’ia PREPARE une personne valide",
+    "L'IA prépare et une personne valide",
+  ])("variante de l'ancien slogan refusée : %s", async (apres) => {
+    const r = await geste({ apres });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("slogan") });
     expect(h.ecritures).toEqual([]);
   });
 });

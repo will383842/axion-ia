@@ -32,6 +32,7 @@ interface ArticleData {
   keyTakeaway: string | null;
   faqTextes: string[];
   expertQuoteText: string | null;
+  directAnswer: string | null;
   translation: {
     title: string;
     slug: string;
@@ -210,8 +211,10 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Remplacer un passage hors du corps</h2>
         <p className="admin-meta-block">
-          Point clé, questions-réponses et citation d&apos;expert. Copiez le passage actuel depuis
-          les textes ci-dessous : il doit n&apos;apparaître qu&apos;une fois dans le champ choisi.
+          Point clé, questions-réponses, citation d&apos;expert, réponse directe et extrait (le
+          résumé « L&apos;essentiel » vient de la réponse directe, sinon de l&apos;extrait). Copiez
+          le passage actuel depuis les textes ci-dessous : il doit n&apos;apparaître qu&apos;une
+          fois dans le champ choisi.
         </p>
         {[
           { titre: "Point clé", textes: article.keyTakeaway ? [article.keyTakeaway] : [] },
@@ -220,6 +223,8 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
             titre: "Citation d'expert",
             textes: article.expertQuoteText ? [article.expertQuoteText] : [],
           },
+          { titre: "Réponse directe", textes: article.directAnswer ? [article.directAnswer] : [] },
+          { titre: "Extrait", textes: t.excerpt ? [t.excerpt] : [] },
         ].map(({ titre, textes }) => (
           <div key={titre} className="admin-field">
             <p className="admin-label">{titre}</p>
@@ -249,6 +254,8 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
               <option value="keyTakeaway">Point clé</option>
               <option value="faqJson">Questions-réponses</option>
               <option value="expertQuoteText">Citation d&apos;expert</option>
+              <option value="directAnswer">Réponse directe</option>
+              <option value="excerpt">Extrait</option>
             </select>
           </div>
           <div className="admin-field">

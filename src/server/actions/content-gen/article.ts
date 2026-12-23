@@ -25,6 +25,8 @@ import {
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import {
   compterOccurrences,
+  decoderTexte,
+  remplacerDansEncode,
   remplacerPassage,
   resteAncienPassage,
   textesFaq,
@@ -83,7 +85,7 @@ const DeleteArticleConfirmationSchema = z.enum(["SUPPRIMER", "DELETE"]);
 const RemplacerPassageInputSchema = z
   .object({
     articleId: ArticleIdSchema,
-    champ: z.enum(["keyTakeaway", "faqJson", "expertQuoteText"]),
+    champ: z.enum(["keyTakeaway", "faqJson", "expertQuoteText", "directAnswer", "excerpt"]),
     avant: z.string().min(1).max(20_000),
     // Texte seul : les réponses des FAQ filles sont affichées en HTML.
     apres: z
@@ -154,6 +156,7 @@ export interface ArticleDetail {
   readonly keyTakeaway: string | null;
   readonly faqJson: unknown;
   readonly expertQuoteText: string | null;
+  readonly directAnswer: string | null;
   readonly translation: {
     readonly id: string;
     readonly title: string;
@@ -190,6 +193,7 @@ export async function getArticleDetail(id: string): Promise<ArticleDetail | null
     keyTakeaway: a.keyTakeaway,
     faqJson: a.faqJson,
     expertQuoteText: a.expertQuoteText,
+    directAnswer: a.directAnswer,
     translation: t
       ? {
           id: t.id,
@@ -400,7 +404,7 @@ const MESSAGES_GESTE = {
 
 export interface RemplacerPassageInput {
   readonly articleId: string;
-  readonly champ: "keyTakeaway" | "faqJson" | "expertQuoteText";
+  readonly champ: "keyTakeaway" | "faqJson" | "expertQuoteText" | "directAnswer" | "excerpt";
   readonly avant: string;
   readonly apres: string;
   readonly majVue: string;
@@ -411,11 +415,18 @@ const CONFLIT = "conflit_updated_at";
 const LIMITE_QUESTION = 500;
 const COLONNES_FILLE = ["questionFr", "questionEn", "answerFr", "answerEn"] as const;
 
+/**
+ * Variante de l'ancien slogan refusée ici seulement (texte normalisé : sans accent, en
+ * minuscules). La liste partagée avec la génération n'est pas touchée.
+ */
+const VARIANTE_ANCIEN_SLOGAN = /\bl'ia prepare,? ?(?:et )?une personne valide/g;
+
 /** Anciens slogans et interdits trouvés dans un texte, avec l'expression exacte. */
 function fautes(texte: string, actualite: boolean): string[] {
   const normalise = normaliserPourControle(texte);
   const motifs = [
     ...MOTIFS_ANCIENS_SLOGANS_GENERATION.map((m) => ({ slogan: true, re: m.re })),
+    { slogan: true, re: VARIANTE_ANCIEN_SLOGAN },
     ...detecterInterdits(texte, { actualite, financementPublicAutorise: false }).map((d) => {
       const re = motifInterdit(d.code);
       return { slogan: false, re: new RegExp(re.source, `${re.flags}g`) };
@@ -487,7 +498,9 @@ export async function remplacerPassageHorsCorps(
       return { ok: false, message: "Cet article n'est pas publié : rien à corriger en ligne." };
     }
 
-    const ancienne: unknown = article[champ];
+    // Le résumé « L'essentiel » vient de `directAnswer`, sinon de `excerpt` (traduction FR).
+    const traduction = article.translations[0];
+    const ancienne: unknown = champ === "excerpt" ? traduction?.excerpt : article[champ];
     const contientAvant = compterOccurrences(apres, avant) > 0;
     if (contientAvant && compterOccurrences(ancienne, apres) > 0) {
       return { ok: false, message: "Déjà remplacé : ce champ porte déjà le nouveau passage." };
@@ -513,11 +526,18 @@ export async function remplacerPassageHorsCorps(
       const ecrit = await tx.article.updateMany({
         where: { id: articleId, updatedAt: new Date(majVue) },
         data: {
-          [champ]: remplacement.valeur as Prisma.InputJsonValue,
+          ...(champ === "excerpt" ? {} : { [champ]: remplacement.valeur as Prisma.InputJsonValue }),
           updatedAt: new Date(),
         },
       });
       if (ecrit.count === 0) throw new Error(CONFLIT);
+      // L'extrait est sur la traduction ; la garde `updatedAt` de l'article vaut pour lui.
+      if (champ === "excerpt") {
+        await tx.articleTranslation.update({
+          where: { id: traduction!.id },
+          data: { excerpt: remplacement.valeur as string },
+        });
+      }
 
       const changees: Array<{ slug: string; champ: string; ancienne: string; nouvelle: string }> =
         [];
@@ -543,23 +563,24 @@ export async function remplacerPassageHorsCorps(
         let reste = false;
         for (const colonne of COLONNES_FILLE) {
           const actuel = faq[colonne];
-          const dejaFait = contientAvant && compterOccurrences(actuel, apres) > 0;
-          const r = dejaFait ? null : remplacerPassage(actuel, avant, apres);
+          const question = colonne.startsWith("question");
+          const dejaFait =
+            contientAvant && compterOccurrences(decoderTexte(actuel), decoderTexte(apres)) > 0;
+          const nouvelle = dejaFait ? null : remplacerDansEncode(actuel, avant, apres, !question);
           let final = actuel;
-          if (
-            r?.ok &&
-            !(colonne.startsWith("question") && (r.valeur as string).length > LIMITE_QUESTION)
-          ) {
-            final = r.valeur as string;
+          if (nouvelle !== null && !(question && nouvelle.length > LIMITE_QUESTION)) {
+            final = nouvelle;
             data[colonne] = final;
             changees.push({ slug: faq.slug, champ: colonne, ancienne: actuel, nouvelle: final });
           }
-          if (resteAncienPassage(final, avant, apres)) reste = true;
+          if (resteAncienPassage(decoderTexte(final), decoderTexte(avant), decoderTexte(apres))) {
+            reste = true;
+          }
         }
         if (reste) restantes += 1;
         if (Object.keys(data).length > 0) {
           slugs.push(faq.slug);
-          await tx.fAQ.update({ where: { id: faq.id }, data });
+          await tx.fAQ.update({ where: { id: faq.id, parentArticleId: articleId }, data });
         }
       }
 
@@ -585,7 +606,7 @@ export async function remplacerPassageHorsCorps(
       return { slugs, restantes };
     });
 
-    const slug = article.translations[0]?.slug;
+    const slug = traduction?.slug;
     if (slug) await purgerArticleRetire({ slug, isNews: article.isNews }, "article-passage");
     try {
       await revalidateAndPurge(
