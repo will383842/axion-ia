@@ -11,11 +11,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { GET } from "@/app/sitemap-images-services.xml/route";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { estUrlPhotoUnsplash } from "@/lib/images/photo-unsplash";
 
 const LICENCE_UNSPLASH = "https://unsplash.com/license";
+const LICENCE_CC = "https://creativecommons.org/licenses/by/4.0/";
 const PROPRES_A_AXION = [
   "creator",
   "copyrightHolder",
@@ -125,5 +127,33 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
       (b) => !b.includes(`<image:license>${LICENCE_UNSPLASH}</image:license>`),
     );
     expect(fautes).toEqual([]);
+  });
+
+  it("trois cas de droits, dans le JSON-LD et dans le plan : Unsplash, fondateur, autre", async () => {
+    const attendue = (src: string) =>
+      estUnsplash(src) ? LICENCE_UNSPLASH : estFichierPhotoDuFondateur(src) ? null : LICENCE_CC;
+    const cas = new Set<string | null>();
+    const fautes: string[] = [];
+
+    for (const page of PAGE_IMAGES_MANIFEST) {
+      const graphe = buildPageImageGraphJsonLd({ locale: "fr", path: page.path });
+      for (const [i, noeud] of (graphe?.["@graph"] ?? []).entries()) {
+        const src = page.images[i]!.src;
+        const licence = (noeud as Record<string, unknown>)["license"] ?? null;
+        if (licence !== attendue(src)) fautes.push(`JSON-LD ${page.path} ${src}`);
+      }
+    }
+
+    const xml = await (await GET()).text();
+    for (const bloc of xml.match(/<image:image>[\s\S]*?<\/image:image>/g) ?? []) {
+      const loc = /<image:loc>([^<]+)<\/image:loc>/.exec(bloc)![1]!;
+      const src = loc.startsWith("https://images.") ? loc : new URL(loc).pathname;
+      const licence = /<image:license>([^<]*)<\/image:license>/.exec(bloc)?.[1] ?? null;
+      if (licence !== attendue(src)) fautes.push(`plan ${src}`);
+      cas.add(licence);
+    }
+
+    expect(fautes).toEqual([]);
+    expect(cas).toEqual(new Set([LICENCE_UNSPLASH, LICENCE_CC, null]));
   });
 });

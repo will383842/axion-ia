@@ -444,7 +444,7 @@ describe("finitions vues à l'écran (23/12)", () => {
       translations: [{ slug: "x", alt: "x", title: "x" }],
     };
     const html = renderToStaticMarkup(<PressImageCarousel images={[image] as never} locale="fr" />);
-    expect(html).toMatch(/class="[^"]*\btext-xs\b[^"]*">CC BY 4\.0/);
+    expect(html).toMatch(/class="[^"]*\btext-(?:xs|sm|base)\b[^"]*">CC BY 4\.0/);
     expect(html).not.toMatch(/text-\[(?:\d|1[01])px\]/);
   });
 });

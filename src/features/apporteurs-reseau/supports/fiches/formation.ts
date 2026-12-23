@@ -1,6 +1,6 @@
 import type { FicheTextes } from "../types";
 
-/** Un titre à mot d'accent : « Trois » + « niveaux » (italique) + « , un seul interlocuteur ». */
+/** Un titre à mot d'accent : « Trois » + « niveaux » (italique) + « , une équipe avec vous ». */
 export interface TitreAccent {
   avant: string;
   accent: string;
@@ -54,7 +54,7 @@ export function ficheFormation(): FicheTextes {
       avant: "Former vos équipes à ",
       accent: "l’IA",
       apres: "",
-      chapo: "Sur site, avec vos vrais dossiers. Partout en France.",
+      chapo: "Sur site, avec vos propres dossiers. Partout en France.",
       pastilles: [],
       arche: "",
     },
@@ -83,7 +83,7 @@ export function ficheFormation(): FicheTextes {
 export const DONNEES_FORMATION: DonneesFormation = {
   cachet: { grand: "4 h", petit: "à 2 jours" },
   titreLignes: [[{ texte: "Former vos équipes à" }], [{ texte: "l’IA", accent: true }]],
-  titreCartes: { avant: "Trois ", accent: "niveaux", apres: ", un seul interlocuteur" },
+  titreCartes: { avant: "Trois ", accent: "niveaux", apres: ", une équipe avec vous" },
   durees: [
     { nombre: "4", unite: "h", libelle: "Demi-journée" },
     { nombre: "1", unite: "jour", libelle: "Journée complète" },
@@ -121,7 +121,7 @@ export const DONNEES_FORMATION: DonneesFormation = {
   etapesTitre: { avant: "Comment ", accent: "ça se passe" },
   etapes: [
     "Nous choisissons l’outil et le niveau avec vous.",
-    "Nous formons vos équipes sur site, sur leurs vrais dossiers.",
+    "Nous formons vos équipes sur site, sur leurs propres dossiers.",
     "Chacun repart avec son dossier de travail.",
   ],
   devis: "Sur devis",

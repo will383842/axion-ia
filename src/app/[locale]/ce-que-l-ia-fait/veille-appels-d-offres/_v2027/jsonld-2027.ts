@@ -49,8 +49,8 @@ export function jsonLdVeilleAppelsOffres2027(): ReadonlyArray<Record<string, unk
     {
       "@type": "ImageObject",
       "@id": "https://axion-ia.com/fr/ce-que-l-ia-fait/veille-appels-d-offres#image",
-      url: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg",
-      contentUrl: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg",
+      url: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg?v=2",
+      contentUrl: "https://axion-ia.com/images/cas/veille-appels-d-offres-1200x630.jpg?v=2",
       encodingFormat: "image/jpeg",
       width: 1200,
       height: 630,

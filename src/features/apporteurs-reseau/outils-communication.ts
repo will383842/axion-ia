@@ -76,7 +76,7 @@ export const VISUELS: readonly Visuel[] = [
       [{ t: "on s'y met", i: true }],
       [{ t: "ensemble ?", i: true }],
     ],
-    sousTitre: "Des formations sur site, construites sur vos vrais dossiers. Parlons-en.",
+    sousTitre: "Des formations sur site, construites sur vos propres dossiers. Parlons-en.",
   },
   {
     cle: "audit",
@@ -169,7 +169,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Par où commencer",
     texte:
       "« L'IA, il faut s'y mettre… mais par où commencer ? » C'est une question que se posent beaucoup d'entreprises.\n\n" +
-      `Je suis ${collaborateur(a)}, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
+      `Je suis ${collaborateur(a)}, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs propres dossiers.\n\n` +
       "Si le sujet vous parle, écrivez-moi : je vous mets en relation.",
   },
   {
