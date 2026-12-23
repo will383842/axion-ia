@@ -8,9 +8,8 @@
  * des liens avec leur nom de ville.
  */
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
-import { FondFranceSombre } from "@/components/carte-france/CarteFranceUnique";
-import { ChargeurZoom } from "@/components/carte-france/ChargeurZoom";
-import type { PointZoom } from "@/components/carte-france/zoom-logique";
+import { SceneCarte } from "@/components/carte-france/CarteFranceUnique";
+import { pointsZoomDe } from "@/components/carte-france/points-zoom";
 import { preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import {
   COLLECTIVITES_OUTRE_MER,
@@ -168,18 +167,6 @@ function CarteTracee({
   const initial =
     filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
   const rangDe = new Map(d.amas.flatMap((a) => a.personnes).map((f, i) => [f.slug, i] as const));
-  // Points zoomables : la métropole, à la position de leur ville (même forme que la carte des pages vitrines).
-  const pointsZoom: PointZoom[] = d.amas
-    .filter((a) => a.outreMer === null)
-    .flatMap((a) =>
-      a.personnes.map((f) => ({
-        id: f.slug,
-        x: a.centre.x,
-        y: a.centre.y,
-        lieu: a.libelle,
-        ancre: a.ancre,
-      })),
-    );
   const nbNouveaux = d.amas.flatMap((a) => a.personnes).filter((f) => f.nouvelArrivant).length;
 
   return (
@@ -215,21 +202,33 @@ function CarteTracee({
         </fieldset>
       ) : null}
 
-      <div className="cg">
+      {/* La colonne de la légende (18rem) n'a de place qu'à la grande taille : ailleurs elle réduirait la carte à zéro. */}
+      <div
+        className="cg"
+        style={taille === "grande" ? undefined : { gridTemplateColumns: "minmax(0,1fr)" }}
+      >
         <div className="cw">
           <div className="cmap">
-            <div className="carte" data-cadre-carte="">
-              <FondFranceSombre className="fr" />
-              <PointsMetropole
-                donnees={d}
-                idCarte={idListe}
-                hrefFiche={hrefFiche}
-                miniFiches={miniFiches}
-                rangDe={rangDe}
-                siege={avecSiege}
-                fichesSiege={fichesSiege}
+            {/* La scène de la carte de référence (même dessin, même zoom, mêmes gestes que partout) dans le
+                cadre du hub : le cadre garde son fond, la scène fixe le format (1/1 en mobile, 4/3 au-delà). */}
+            <div className="carte" style={{ aspectRatio: "auto" }}>
+              <SceneCarte
+                decoratif
+                zone
+                classe="cfu-hub"
+                zoom={pointsZoomDe(d)}
+                couche={
+                  <PointsMetropole
+                    donnees={d}
+                    idCarte={idListe}
+                    hrefFiche={hrefFiche}
+                    miniFiches={miniFiches}
+                    rangDe={rangDe}
+                    siege={avecSiege}
+                    fichesSiege={fichesSiege}
+                  />
+                }
               />
-              {pointsZoom.length > 0 ? <ChargeurZoom points={pointsZoom} /> : null}
             </div>
             {afficherOutreMer ? (
               <EncartsOutreMer

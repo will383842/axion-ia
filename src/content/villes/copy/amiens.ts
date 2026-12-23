@@ -18,14 +18,14 @@ import type { VilleCopy } from "./types";
 
 export const AMIENS_COPY: VilleCopy = {
   pitchFr:
-    "Amiens concentre 4 149 établissements actifs, deux sites UNESCO, le 2e site mondial Procter & Gamble (Ariel/Dash) et Valeo Embrayages, centre mondial des transmissions hybrides. Axion-IA.com intervient sur site pour accompagner TPE, PME, ETI et grandes entreprises amiénoises dans leurs projets IA opérationnels.",
+    "Amiens concentre 4 149 établissements actifs, deux sites UNESCO, le 2e site mondial Procter & Gamble (Ariel/Dash) et Valeo Embrayages, centre mondial des transmissions hybrides. Axion-IA.com intervient sur site pour accompagner les TPE et PME amiénoises dans leurs projets IA opérationnels.",
   pitchEn:
-    "Amiens hosts 4,149 active businesses, two UNESCO sites, Procter & Gamble's 2nd global plant (Ariel/Dash) and Valeo Embrayages, the world centre for hybrid transmissions. Axion-IA.com deploys on site to support micro-businesses, SMEs, mid-caps and large enterprises in Amiens with their operational AI projects.",
+    "Amiens hosts 4,149 active businesses, two UNESCO sites, Procter & Gamble's 2nd global plant (Ariel/Dash) and Valeo Embrayages, the world centre for hybrid transmissions. Axion-IA.com deploys on site to support micro-businesses and SMEs in Amiens with their operational AI projects.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Amiens : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille — de l'artisan TPE aux grands sites industriels P&G et Valeo.",
-      en: "Operational AI audit in Amiens: we identify what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size — from micro-businesses to large industrial sites like P&G and Valeo.",
+      fr: "Audit IA opérationnel à Amiens : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — de l'artisan TPE aux grands sites industriels P&G et Valeo.",
+      en: "Operational AI audit in Amiens: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments) — from micro-businesses to large industrial sites like P&G and Valeo.",
     },
     interventions: {
       fr: "Interventions IA à Amiens : formats sur site d'une à plusieurs journées selon vos équipes, adaptés au tissu industriel et tertiaire amiénois. Vos collaborateurs repartent avec des outils IA installés sur leur poste.",
@@ -36,19 +36,19 @@ export const AMIENS_COPY: VilleCopy = {
       en: "AI implementation in Amiens: we deploy AI into your existing tools (CRM, ERP, email, CMMS) with contractually-costed ROI. Typical Amiens use cases: quality automation on production lines, industrial supplier management, pet nutrition R&D support. Your teams stay in control.",
     },
     unAUn: {
-      fr: "Coaching IA individuel 1-to-1 à Amiens : séances sur mesure pour dirigeants et cadres du tissu industriel, agroalimentaire et tertiaire de la Somme et des Hauts-de-France. Adapté aux PME manufacturières, à la logistique et aux ETI du bassin.",
-      en: "1-to-1 AI coaching in Amiens: bespoke sessions for executives and managers in manufacturing, agri-food and services businesses across the Somme and Hauts-de-France. Tailored to manufacturing SMEs, logistics and mid-caps in the basin.",
+      fr: "Coaching IA individuel 1-to-1 à Amiens : séances sur mesure pour dirigeants et cadres du tissu industriel, agroalimentaire et tertiaire de la Somme et des Hauts-de-France. Adapté aux PME manufacturières et à la logistique du bassin.",
+      en: "1-to-1 AI coaching in Amiens: bespoke sessions for executives and managers in manufacturing, agri-food and services businesses across the Somme and Hauts-de-France. Tailored to manufacturing SMEs and logistics in the basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI du bassin amiénois — site vitrine pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for SMEs and mid-caps in the Amiens basin — showcase site for manufacturing, agri-food and bioeconomy, suppliers and quality portal, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises du bassin amiénois — site vitrine pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for SMEs in the Amiens basin — showcase site for manufacturing, agri-food and bioeconomy, suppliers and quality portal, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Amiens (80) dans vos locaux. Nous accompagnons les entreprises, ETI et grandes entreprises du bassin amiénois — industrie manufacturière, R&D, bioéconomie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Amiens (80) dans vos locaux. Nous accompagnons les entreprises du bassin amiénois — industrie manufacturière, R&D, bioéconomie, commerce et services — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Amiens (80) at your premises. We support micro-businesses, SMEs, mid-caps and large enterprises in the Amiens basin — manufacturing, R&D, bioeconomy, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Amiens (80) at your premises. We support micro-businesses and SMEs in the Amiens basin — manufacturing, R&D, bioeconomy, trade and services — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "agro, mécanique & santé",
 
@@ -76,14 +76,14 @@ export const AMIENS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE artisanales du bassin amiénois aux sites industriels de grande envergure comme P&G ou Valeo Embrayages.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Le devis correspond à ce que vous êtes : TPE artisanale du bassin amiénois, PME industrielle ou logistique, association, collectivité.",
         whyHere: [
           "Amiens est une place industrielle de premier plan : P&G y opère son 2e site mondial (Ariel/Dash/Lenor), Valeo y dirige son centre mondial des transmissions hybrides — des grands comptes où l'IA de production et l'automatisation qualité ont un ROI massif.",
-          "Le tissu PME/ETI amiénois est dense et varié : distributeurs, prestataires de services industriels, cabinets conseils, sous-traitants aéronautiques en périphérie — autant de structures qui bénéficient d'un audit ciblé sur leurs processus métier.",
+          "Le tissu de PME amiénois est dense et varié : distributeurs, prestataires de services industriels, cabinets conseils, sous-traitants aéronautiques en périphérie — autant de structures qui bénéficient d'un audit ciblé sur leurs processus métier.",
           "La présence du pôle Bioeconomy For Change ouvre des cas IA spécifiques : analyse de données R&D, veille scientifique automatisée, gestion de projets bioéconomie multi-partenaires.",
           "Nestlé Purina PetCare Center Amiens, centre R&D européen, illustre les enjeux IA dans la recherche appliquée : automatisation documentaire, accélération des cycles test produit, gestion des données nutritionnelles.",
           "Nos consultants se déplacent sur site à Amiens dans vos locaux, en centre-ville comme sur les zones d'activités nord ou le Pôle Jules Verne. Restitutions toujours en présentiel.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer. Votre plan d'action reste exécutable avec n'importe quel prestataire après notre audit.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer. Votre plan d'action reste exécutable avec n'importe quel prestataire après notre audit.",
         ],
         methodology: [
           {
@@ -115,13 +115,13 @@ export const AMIENS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux artisans, indépendants et petites structures amiénoises jusqu'à une dizaine de collaborateurs — commerce, prestation de services, bureau d'études.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles et tertiaires de quelques dizaines à 250 collaborateurs — sous-traitants, distributeurs, prestataires industriels, cabinets.",
           },
@@ -141,11 +141,11 @@ export const AMIENS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Amiens ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Tout se joue sur le nombre de processus à étudier et sur votre activité. Dans une PME manufacturière amiénoise, observer un seul service ou plusieurs ne demande pas le même travail. La durée est donc arrêtée avec vous, dès le brief de cadrage initial et avant tout commencement.",
           },
           {
             q: "Votre méthode est-elle adaptée aux entreprises industrielles d'Amiens ?",
-            a: "Oui. Notre approche terrain s'adapte aux cultures industrielles : entretiens courts sur poste, démos sur données réelles de production ou de gestion fournisseurs, livrable orienté ROI opérationnel. Nous avons accompagné des PME manufacturières, des sous-traitants logistiques et des ETI de services industriels.",
+            a: "Oui. Notre approche terrain s'adapte aux cultures industrielles : entretiens courts sur poste, démos sur données réelles de production ou de gestion fournisseurs, livrable orienté ROI opérationnel. Nous avons accompagné des PME manufacturières, des sous-traitants logistiques et des PME de services industriels.",
           },
           {
             q: "Mes données industrielles restent-elles confidentielles ?",
@@ -157,7 +157,7 @@ export const AMIENS_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un cabinet conseil régional classique ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données plutôt que de longues études. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA généralistes. Devis détaillé, préparé après un premier échange gratuit. Méthode condensée, démos sur vos vraies données plutôt que de longues études. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il avoir déjà lancé des projets IA pour solliciter un audit ?",
@@ -168,7 +168,7 @@ export const AMIENS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Amiens micro-businesses and craft firms to large industrial sites such as P&G or Valeo Embrayages.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your company and quantifies the 12-24 month return on investment. The quote matches who you are: an Amiens craft firm or micro-business, an industrial or logistics SME, an association, a local authority.",
         whyHere: [
           "Amiens is a top-tier industrial hub: P&G operates its 2nd global plant here (Ariel/Dash/Lenor), Valeo runs its world centre for hybrid transmissions — large accounts where production AI and quality automation deliver massive ROI.",
           "The Amiens SME/mid-cap fabric is dense and varied: distributors, industrial service providers, consulting firms, aeronautics sub-contractors nearby — all structures that benefit from a targeted process audit.",
@@ -207,13 +207,13 @@ export const AMIENS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Amiens craft businesses, freelancers and small structures up to about ten staff — trade, services, design bureaux.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial and service SMEs of a few dozen to 250 staff — sub-contractors, distributors, industrial service providers, consulting firms.",
           },
@@ -233,11 +233,11 @@ export const AMIENS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Amiens?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            a: "It all comes down to the number of processes to study and your activity. In an Amiens manufacturing SME, observing a single department or several does not call for the same work. The duration is therefore agreed with you at the framing brief, before anything gets under way.",
           },
           {
             q: "Is your method adapted to Amiens' industrial companies?",
-            a: "Yes. Our field approach adapts to industrial cultures: short on-site interviews, demos on real production or supplier management data, ROI-oriented deliverable. We have accompanied manufacturing SMEs, logistics sub-contractors and industrial service mid-caps.",
+            a: "Yes. Our field approach adapts to industrial cultures: short on-site interviews, demos on real production or supplier management data, ROI-oriented deliverable. We have accompanied manufacturing SMEs, logistics sub-contractors and industrial service SMEs.",
           },
           {
             q: "Does my industrial data stay confidential?",
@@ -508,7 +508,7 @@ export const AMIENS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Amiens ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -595,7 +595,7 @@ export const AMIENS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Amiens take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -812,7 +812,7 @@ export const AMIENS_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente à Amiens des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Amiens, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS amiénois : industrie (Procter & Gamble, Valeo Embrayages — centre mondial des transmissions hybrides), tourisme (2 sites UNESCO), PME et ETI picardes.",
+          "Projets web & SaaS amiénois : industrie (Procter & Gamble, Valeo Embrayages — centre mondial des transmissions hybrides), tourisme (2 sites UNESCO), PME picardes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industrie & FMCG : plateformes métier, RAG, traçabilité et agents — ou tourisme & culture. On adapte la brique IA à votre secteur, hébergement UE, RGPD strict.",
@@ -898,7 +898,7 @@ export const AMIENS_COPY: VilleCopy = {
       en: {
         hero: "In Amiens, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Amiens kick-off, remote iterations.",
         whyHere: [
-          "Amiens web & SaaS projects: industry (Procter & Gamble, Valeo Embrayages — world centre for hybrid transmissions), tourism (2 UNESCO sites), Picardy SMEs and mid-caps.",
+          "Amiens web & SaaS projects: industry (Procter & Gamble, Valeo Embrayages — world centre for hybrid transmissions), tourism (2 UNESCO sites), Picardy SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Industry & FMCG: business platforms, RAG, traceability and agents — or tourism & culture. We adapt the AI brick to your sector, EU hosting, strict GDPR.",
@@ -987,7 +987,7 @@ export const AMIENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Amiens ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Intervenez-vous sur les zones industrielles d'Amiens (Pôle Jules Verne, zone nord) ?",
@@ -995,7 +995,7 @@ export const AMIENS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les grands sites industriels comme P&G ou Valeo à Amiens ?",
-      a: "Nos offres ETI et Grande entreprise sont calibrées pour les sites industriels majeurs du bassin amiénois — grands groupes manufacturiers, équipementiers, centres R&D. L'Audit Stratégique ETI étendu et le Grand programme multi-déploiement couvrent ces besoins en termes de gouvernance IA et de déploiement multi-sites.",
+      a: "Nos offres sont calibrées pour les sites industriels du bassin amiénois — industriels manufacturiers, équipementiers, centres R&D. L'audit stratégique, sur plusieurs services, couvre ces besoins en termes de gouvernance IA et de déploiement multi-sites.",
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Amiens ?",

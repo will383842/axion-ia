@@ -1,0 +1,111 @@
+{
+  "id": "NV-72",
+  "requete_principale": "proposer les surplus alimentaires",
+  "titre_question": "Association : proposer les surplus alimentaires avec l'IA ?",
+  "meta_description": "Proposer les surplus alimentaires avec l'IA : arrivages dictés au retour, quantités en liste et message aux associations voisines. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider une association à proposer les surplus alimentaires : elle liste les arrivages et prépare le message aux associations voisines. Axion-IA.com met en place ce suivi ; le responsable examine les produits, décide seul des répartitions et envoie le message.",
+  "definition": "Proposer les surplus alimentaires consiste à signaler à des associations voisines les produits reçus en trop, avec leur quantité et la date portée sur l'emballage.",
+  "intertitres": {
+    "gain": "Proposer le trop-plein tant qu'il est temps",
+    "demonstration": "Quatre arrivages, deux surplus à proposer",
+    "situation": "Des yaourts en trop, des voisins à court",
+    "moyen": "De la dictée au message préparé",
+    "conditions": "Ce qui bloque le message aux voisins",
+    "validation": "Qui décide de chaque répartition ?",
+    "questions": "Vos questions sur les surplus du matin"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA met en liste les arrivages dictés, soustrait le besoin du jour indiqué et rédige le message aux associations voisines.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre, retour de tournée. Un bénévole dicte les arrivages.",
+      "Magasin du centre : 60 yaourts, 20 salades. Magasin de la gare : 30 pains, 12 fromages.",
+      "Dates sur les emballages : yaourts et salades 9 septembre, pains 7, fromages 12.",
+      "Besoin du jour indiqué : 40 yaourts, 20 salades, 20 pains, 12 fromages."
+    ],
+    "traitement": [
+      "Surplus = quantité arrivée − besoin du jour.",
+      "La date la plus proche passe en tête du message.",
+      "Sans surplus, rien n'est proposé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : arrivages et surplus du 7 septembre",
+      "colonnes": ["Produit", "Arrivé", "Besoin", "Surplus", "État"],
+      "lignes": [
+        ["Pains", "30", "20", "10", "Message préparé"],
+        ["Yaourts", "60", "40", "20", "Message préparé"],
+        ["Salades", "20", "20", "0", "Gardées"],
+        ["Fromages", "12", "12", "0", "Gardés"]
+      ]
+    },
+    "lecture": "Le message préparé annonce 10 pains à la date du jour, puis 20 yaourts. Le responsable examine les produits, ajuste les quantités et l'envoie s'il le décide."
+  },
+  "prerequis": [
+    "Un téléphone disponible au retour de chaque tournée.",
+    "Le besoin de la distribution du jour, noté avant le tri.",
+    "Une liste des associations voisines et de la personne à joindre."
+  ],
+  "limites": [
+    "Un arrivage dicté à moitié donne un surplus faux : recomptez les caisses avant d'envoyer le message.",
+    "Si aucune association voisine ne peut venir chercher les produits, le message ne change rien à la situation.",
+    "La liste suit les quantités annoncées ; elle ne voit pas l'état des produits dans les caisses."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment un bénévole dicte-t-il un arrivage au retour ?",
+      "reponse": "Le bénévole dicte l'arrivage en phrases courtes : le magasin, le produit, la quantité et la date lue sur l'emballage. La liste s'affiche ensuite à l'écran. Il la relit avec les caisses sous les yeux et corrige une ligne avant que le responsable ne prépare la répartition."
+    },
+    {
+      "question": "Et si aucune association voisine ne répond au message ?",
+      "reponse": "Sans réponse d'une association voisine, le surplus reste inscrit dans la liste avec sa quantité et sa date. Le responsable choisit la suite : appeler directement une personne, élargir à un autre voisin ou garder les produits pour la distribution. Rien ne part de façon automatique."
+    },
+    {
+      "question": "À qui envoyer le message sur les surplus du jour ?",
+      "reponse": "Le message sur les surplus part aux associations voisines que vous avez choisies à l'avance. Gardez une liste courte, avec pour chacune un contact et ses jours de passage possibles. Le responsable retire ou ajoute un destinataire avant l'envoi, selon les produits et l'heure."
+    },
+    {
+      "question": "Des bénévoles peu à l'aise avec le téléphone peuvent-ils aider ?",
+      "reponse": "Des bénévoles peu à l'aise avec le téléphone peuvent aider sans le toucher : une seule personne dicte pendant que les autres trient et annoncent les quantités. Une courte prise en main suffit à désigner deux ou trois volontaires, pour que la liste ne repose pas sur une seule personne."
+    },
+    {
+      "question": "Que faire quand deux associations demandent les mêmes yaourts ?",
+      "reponse": "Quand deux associations demandent les mêmes yaourts, le responsable décide seul de la répartition. La liste montre la quantité disponible et ce qui a déjà été promis. Notez la part de chacune, puis prévenez-les : cela évite d'annoncer deux fois le même carton."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des surplus ; les vingt yaourts en trop sont en couleur.",
+    "legende": "Données fictives : le surplus de yaourts est à proposer aux voisins.",
+    "lignes": [
+      ["Pains", "10 en trop"],
+      ["Yaourts", "20 en trop"],
+      ["Salades", "0 en trop"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les arrivages du matin dictés, les surplus signalés aux voisins",
+    "resume_court": "Au retour de tournée, les arrivages sont dictés, les quantités mises en liste et un message préparé pour les associations voisines.",
+    "ce_que_ca_change": "Le trop-plein se voit dès le retour de tournée : le responsable peut le proposer aux associations voisines le jour même.",
+    "ligne_des_comptes": "Dons reçus en nature",
+    "situation_depart": "La tournée rentre avec des caisses dont personne ne connaissait le contenu. Les bénévoles trient debout et estiment au jugé. Des yaourts restent en trop pendant qu'une association à dix kilomètres en manque, faute d'avoir été prévenue à temps.",
+    "moyen": "Au retour, un bénévole dicte produits, quantités et dates. La liste compare chaque quantité au besoin du jour. Pour le surplus, un message est rédigé à l'attention des associations voisines, les dates les plus proches en premier.",
+    "etapes": [
+      "Vous notez le besoin de la distribution",
+      "Un bénévole dicte les arrivages au retour",
+      "La liste et le message sont préparés",
+      "Le responsable examine, répartit et envoie"
+    ],
+    "validation_humaine": "Le responsable examine les produits et décide seul de chaque répartition, puis de l'envoi du message.",
+    "formation_associee": "Votre équipe apprend à dicter les arrivages au retour de tournée."
+  },
+  "a_verifier_droit": null
+}

@@ -108,7 +108,7 @@ const VS_COMPARATOR_CONFIG = buildConfig(
   "vs_comparator",
   "Comparatif d'approches (sans marque)",
   `## Focus VS COMPARATOR — comparaison d'APPROCHES, JAMAIS de marque nommée
-Compare l'approche « cabinet de conseil IA opérationnel (Axion-IA) » à des
+Compare l'approche « accompagnement par Axion-IA.com » à des
 CATÉGORIES d'alternatives GÉNÉRIQUES — jamais une entreprise/marque/produit réel :
 équipe interne, solution SaaS générique, agence web classique, freelance IA,
 grand cabinet de conseil généraliste. Sur 6-8 critères (méthodologie, transparence
@@ -198,7 +198,7 @@ const GLOSSARY_TERM_CONFIG = buildConfig(
   `## Focus GLOSSARY TERM
 Définition complète d'un terme IA professionnel (300-500 mots) : définition
 courte (50 mots), définition étendue, exemple concret, related terms (3-5
-liens internes), FAQ × 4.`,
+liens internes), FAQ × 5 à 8.`,
   "/audit",
   "Audit IA pour votre entreprise",
 );
@@ -250,7 +250,7 @@ Règles strictes :
 - au moins 4 sources réelles distinctes, citées dans le texte, chacune avec un lien <a href> ;
 - pas de bandeau « exemple fictif » : le texte est un guide, pas une histoire ;
 - remplis la fiche contexte : secteur, taille d'entreprise, durée type, outils, étapes.
-FAQ × 4 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
+FAQ × 5 à 8 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
   "/audit",
   "Auditer votre situation",
 );

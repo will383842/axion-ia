@@ -570,8 +570,8 @@ export async function renderVilleServicePage({
             }
             description={
               isFr
-                ? "Réponses précises calibrées à votre ville et à votre type d'entreprise (TPE, PME, ETI, grande entreprise)."
-                : "Precise answers calibrated to your city and company size (micro, SME, mid-cap, large enterprise)."
+                ? "Réponses précises calibrées à votre ville et à votre type d'organisation (TPE, PME, association, collectivité)."
+                : "Precise answers calibrated to your city and company size (micro, SME, association, local authority)."
             }
             items={localeCopy.faq.map((f, idx) => ({
               id: `${ville.slug}-${service}-${idx}`,

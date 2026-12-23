@@ -1,0 +1,109 @@
+{
+  "id": "NV-43",
+  "requete_principale": "annoncer un supplément au client",
+  "titre_question": "Annoncer un supplément au client avec l'IA ?",
+  "meta_description": "Annoncer un supplément au client avec l'IA : photo à la réservation, prix et durée proposés avant la venue. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à annoncer un supplément au client avant sa venue, avec le prix et la durée tirés de votre grille. Axion-IA.com met en place ce circuit avec les TPE et les PME ; chaque prix avec supplément attend votre confirmation avant envoi.",
+  "definition": "Annoncer un supplément au client consiste à lui dire, avant de commencer, ce qui sera compté en plus du tarif habituel, pour quel travail et pour quelle durée.",
+  "intertitres": {
+    "gain": "Un prix dit avant, pas à la caisse",
+    "demonstration": "Trois demandes de toilettage, un supplément",
+    "situation": "Quand le supplément reste dans la gorge",
+    "moyen": "De la photo à la proposition",
+    "conditions": "Ce qu'une photo ne montre pas",
+    "validation": "Qui confirme le prix inhabituel ?",
+    "questions": "Vos questions sur le supplément annoncé"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit la demande et la photo, applique votre grille, envoie les prix habituels validés et retient tout supplément pour confirmation.",
+  "demonstration": {
+    "entree": [
+      "Nouba, caniche : photo avec des nœuds, dernier toilettage il y a quatre mois.",
+      "Filou, caniche, et Moka, bichon : photos d'un poil entretenu.",
+      "Grille, taxes comprises : caniche 50 € en 90 minutes, bichon 45 € en 75 minutes.",
+      "Démêlage : 30 € et 60 minutes en plus."
+    ],
+    "traitement": [
+      "Des nœuds visibles : ajouter le démêlage au tarif de base.",
+      "Supplément : attendre votre confirmation ; tarif habituel : envoyer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prix et durées proposés pour trois toilettages",
+      "colonnes": ["Animal", "Durée", "Prix", "Dont supplément", "État"],
+      "lignes": [
+        ["Nouba", "150 min", "80 €", "30 €", "À confirmer"],
+        ["Filou", "90 min", "50 €", "aucun", "Proposition envoyée"],
+        ["Moka", "75 min", "45 €", "aucun", "Proposition envoyée"]
+      ]
+    },
+    "lecture": "Nouba passe à 80 € et 150 minutes, démêlage compris. Vous confirmez avant que son maître reçoive la proposition, et vous réservez la bonne plage au lieu de déborder sur le rendez-vous suivant."
+  },
+  "prerequis": [
+    "Une grille écrite des tarifs, des durées et des suppléments.",
+    "Un moyen simple pour recevoir une photo et un message.",
+    "Un agenda où la durée de chaque rendez-vous se règle.",
+    "Quelques minutes par jour pour confirmer les prix inhabituels."
+  ],
+  "limites": [
+    "Des nœuds cachés sous le poil ou une photo sombre peuvent fausser la durée et le prix proposés.",
+    "Un animal agité le jour venu demande plus de temps, même avec une photo nette reçue avant.",
+    "Une grille jamais mise à jour annonce au client des tarifs que vous ne pratiquez plus."
+  ],
+  "questions_longues": [
+    {
+      "question": "La photo suffit-elle pour fixer le prix d'un toilettage ?",
+      "reponse": "Une photo donne une première estimation du toilettage, mais elle ne montre pas toujours les nœuds près de la peau. Précisez dans votre message que le prix sera revu à l'arrivée si le poil le demande. Vous en parlez alors avant de commencer, jamais après."
+    },
+    {
+      "question": "Et si le client trouve le supplément trop élevé ?",
+      "reponse": "Un client qui juge le supplément trop élevé peut refuser avant de venir, puisqu'il connaît déjà le prix. Vous pouvez lui expliquer le travail de démêlage, proposer une coupe plus courte ou annuler le rendez-vous. La discussion n'a plus lieu devant un animal déjà toiletté."
+    },
+    {
+      "question": "Comment faire avec les clients qui préfèrent téléphoner ?",
+      "reponse": "Les clients qui préfèrent téléphoner gardent cette habitude, sans photo à envoyer. Vous notez la race, l'état du poil et la date du dernier passage dans la fiche de l'animal. La proposition est ensuite préparée à partir de ces notes, puis confirmée par vous."
+    },
+    {
+      "question": "Ce principe convient-il à un coiffeur ou un cordonnier ?",
+      "reponse": "Oui, annoncer le supplément à partir d'une photo convient aux métiers où l'état de départ change la durée. Une coiffeuse demande une photo des cheveux, un cordonnier celle de la chaussure. La grille change, et la personne qui fait le travail garde le dernier mot."
+    },
+    {
+      "question": "Que se passe-t-il si le travail dépasse la durée réservée ?",
+      "reponse": "Un dépassement de la durée réservée reste possible, et vous prévenez alors le client dès que vous le constatez. Notez la durée réelle dans la fiche de l'animal : elle servira à la prochaine proposition. Si l'écart revient souvent, révisez la durée ou le supplément inscrits dans votre grille."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les suppléments annoncés après le travail.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois prix fictifs de toilettage ; celui de Nouba, avec démêlage, est en couleur.",
+    "legende": "Données fictives : le prix avec démêlage attend votre confirmation.",
+    "lignes": [
+      ["Nouba, nœuds", "80 €"],
+      ["Filou", "50 €"],
+      ["Moka", "45 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null,
+  "textes_reecrits": {
+    "titre": "Le supplément est annoncé avant la venue, avec la bonne durée",
+    "resume_court": "Une photo à la réservation permet de proposer le prix et la durée avant que le client vienne.",
+    "ce_que_ca_change": "Le temps réellement passé peut être compté, puisque le client connaît le prix avant de venir. La durée réservée correspond mieux au travail, et la discussion au moment de payer a moins de raisons d'exister.",
+    "situation_depart": "Vous travaillez sans aide dans votre salon de toilettage. Un chien très emmêlé arrive : une heure de plus que prévu. Vous n'osez pas annoncer le supplément une fois le travail fini, et le rendez-vous suivant attend à la porte.",
+    "moyen": "À la prise de rendez-vous, le client envoie une photo et dit la date du dernier passage. Votre grille sert à calculer prix et durée, puis la plage est réservée dans l'agenda. La fiche de chaque animal garde ses habitudes.",
+    "etapes": [
+      "Vous fixez tarifs, durées et suppléments",
+      "La réservation avec photo est mise en place",
+      "Le client envoie sa demande",
+      "Vous confirmez chaque supplément"
+    ],
+    "validation_humaine": "Vous confirmez chaque prix inhabituel avant qu'il parte au client.",
+    "formation_associee": "La formation vous apprend à tenir votre grille de suppléments à jour."
+  }
+}

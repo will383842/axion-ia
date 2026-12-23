@@ -30,8 +30,11 @@
   --s-2: 1rem;
   --s-3: 1.5rem;
   --s-4: 2rem;
+  --s-5: 2.5rem;
   --s-6: 3rem;
+  --s-7: 4rem;
   --s-8: 5rem;
+  --s-9: 6rem;
   /* Rythme vertical (pages modèles, 19/12) : 40 px au téléphone, 72 px au plus à l'ordinateur ; entre deux bandes,
      le vide ne dépasse donc jamais 80 px au téléphone ni 144 px à l'ordinateur (seuils 120 / 160 px). */
   --sec-v: clamp(2.5rem, 1.5rem + 2.6vw, 4.5rem);
@@ -274,6 +277,93 @@
   .p27 .p27-faq-autres > details {
     margin-top: 0;
   }
+}
+
+/*
+ * « Autres questions » (FaqRetrouvee) : questions de l'ancienne page, en bas de page, dans un seul bloc replié.
+ * Bande ivoire sous le dernier écran ; rien n'est caché en CSS, le repli est celui de <details>.
+ */
+.p27 .p27-faq-plus {
+  padding-block: var(--s-4);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border-top: 1px solid var(--color-border);
+}
+.p27 .p27-faq-plus-in {
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+.p27 .p27-faq-plus summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.p27 .p27-faq-plus summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .p27-faq-plus summary::after {
+  content: "+";
+  content: "+" / "";
+  flex: none;
+  line-height: 1;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-faq-plus details[open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+.p27 .p27-faq-plus-groupe > summary {
+  justify-content: flex-start;
+  padding: var(--s-1) var(--s-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-faq-plus-groupe > summary::after {
+  margin-left: auto;
+}
+.p27 .p27-faq-plus-nb {
+  flex: none;
+  min-width: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  line-height: 1.75rem;
+  text-align: center;
+}
+.p27 .p27-faq-plus-liste {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+.p27 .p27-faq-plus-liste > details {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--s-1) var(--s-3);
+}
+.p27 .p27-faq-plus-liste a {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .p27-faq-plus-liste > details > p {
+  margin: 0 0 var(--s-2);
+  max-width: 72ch;
+  font-size: var(--fs-small);
+  line-height: 1.6;
 }
 
 /* Fil d'Ariane */

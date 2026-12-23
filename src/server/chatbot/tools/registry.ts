@@ -108,12 +108,11 @@ export const chatbotTools = new ToolRegistry();
 chatbotTools.register<typeof RechercherOffresInputSchema._type>({
   name: "rechercher_offres",
   description:
-    "Recherche déterministe dans le catalogue d'offres Axion-IA par facettes " +
+    "Recherche déterministe dans le catalogue d'offres Axion-IA.com par facettes " +
     "(durée, effectif, sujet/outil, format, audience). Retourne des offres avec " +
     "leur lien FR ; le prix affiché est « Sur devis », sauf pour la Journée IA. " +
     "Utiliser pour toute demande de prestation par critères. Pour une question de " +
-    "budget ou de tarif : répondre « sur devis, parlons-en lors du rendez-vous " +
-    "gratuit de 45 minutes ».",
+    "budget ou de tarif : répondre « sur devis, après un échange ».",
   schema: RechercherOffresInputSchema,
   handler: (input, ctx) => rechercherOffres(input, ctx),
 });
@@ -131,7 +130,7 @@ chatbotTools.register<typeof CapturerLeadInputSchema._type>({
 chatbotTools.register<typeof ProposerRdvInputSchema._type>({
   name: "proposer_rdv",
   description:
-    "Renvoie le lien de prise de rendez-vous (Diagnostic IA, 45 min, ou réservation). " +
+    "Renvoie le lien de prise de rendez-vous (échange gratuit). " +
     "N'effectue aucune réservation serveur — oriente vers la page FR.",
   schema: ProposerRdvInputSchema,
   handler: async (input) => proposerRdv(input),

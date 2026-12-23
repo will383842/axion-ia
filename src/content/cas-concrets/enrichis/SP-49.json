@@ -1,0 +1,110 @@
+{
+  "id": "SP-49",
+  "requete_principale": "demandes hors contrat",
+  "titre_question": "Facturer les demandes hors contrat avec l'IA ?",
+  "meta_description": "Repérer les demandes hors contrat avec l'IA : chaque ajout du client est comparé à ce qui était prévu. Exemple d'agence sur données fictives.",
+  "reponse_directe": "L'IA peut repérer les demandes hors contrat en comparant chaque ajout du client avec ce qui était prévu, puis préparer une proposition d'avenant. Axion-IA.com met en place cette alerte avec les TPE et les PME ; votre chef de projet décide et relit avant envoi.",
+  "definition": "Les demandes hors contrat sont les ajouts, versions ou modifications qu'un client demande en cours de projet et que l'accord de départ ne prévoyait pas.",
+  "intertitres": {
+    "gain": "Dire oui en sachant ce que cela représente",
+    "demonstration": "Quatre demandes, deux hors contrat",
+    "situation": "Quand les petites retouches s'accumulent",
+    "moyen": "Comment chaque demande est comparée",
+    "conditions": "Un contrat flou, une alerte fragile",
+    "validation": "Offrir, facturer ou refuser ?",
+    "questions": "Vos questions sur les ajouts clients"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque demande notée au périmètre du contrat, signale les écarts et rédige une proposition d'avenant.",
+  "demonstration": {
+    "entree": [
+      "Contrat : maquette d'accueil, deux séries de retours, version mobile.",
+      "Ajouts au tarif de 70 € l'heure, hors taxes.",
+      "Demandes et temps estimés : couleur d'un bouton (deuxième série de retours), 1 h ; troisième série, 3 h.",
+      "Aussi : page Tarifs, 5 h ; version mobile, 4 h."
+    ],
+    "traitement": [
+      "Comparer chaque demande à la liste du contrat.",
+      "Chiffrer seulement ce qui dépasse."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes d'un client comparées au contrat",
+      "colonnes": ["Demande", "Au contrat", "Temps estimé", "À facturer HT", "Suite proposée"],
+      "lignes": [
+        ["Couleur d'un bouton", "Oui", "1 h", "0 €", "Faire"],
+        ["Troisième série", "Non", "3 h", "210 €", "Avenant à relire"],
+        ["Page Tarifs", "Non", "5 h", "350 €", "Avenant à relire"],
+        ["Version mobile", "Oui", "4 h", "0 €", "Faire"]
+      ]
+    },
+    "lecture": "Deux demandes sortent du contrat, pour 560 € hors taxes. Le chef de projet choisit de les offrir ou de les facturer, relit la proposition d'avenant et choisit le moment d'en parler."
+  },
+  "prerequis": [
+    "Un contrat ou un devis qui liste clairement ce qui est prévu.",
+    "Un seul endroit où toute l'équipe note les demandes reçues.",
+    "Un tarif convenu pour les travaux en plus du contrat.",
+    "Un chef de projet qui tranche rapidement après chaque alerte."
+  ],
+  "limites": [
+    "Une demande faite par téléphone et jamais notée ne sera ni comparée ni proposée en avenant.",
+    "Un contrat vague sur les retours ou les versions produit des alertes discutables, à relire avec prudence.",
+    "Le temps estimé reste une estimation : un ajout peut se révéler plus long une fois commencé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le client reçoit-il l'avenant sans intervention de ma part ?",
+      "reponse": "Le client ne reçoit rien sans votre chef de projet, qui relit la proposition d'avenant et choisit le moment de l'envoyer. Il peut corriger le temps estimé, changer le texte, offrir la demande ou ne rien envoyer. La décision et le ton du message restent les vôtres."
+    },
+    {
+      "question": "Et si mon contrat est flou sur les retours ?",
+      "reponse": "Un contrat flou rend l'alerte moins sûre, car la comparaison manque de repère. Commencez par écrire ce que vous entendez par une série de retours ou une version. Pour le projet en cours, clarifiez ce point avec le client, puis précisez-le dans vos prochaines offres."
+    },
+    {
+      "question": "Je travaille seul : ce suivi est-il utile ?",
+      "reponse": "Un indépendant peut tirer parti de ce suivi, car chaque heure donnée se prend sur les siennes. Notez chaque demande dès qu'elle arrive, même en une phrase. La comparaison vous montre ce qui dépasse, et vous décidez ensuite avec des éléments précis en main."
+    },
+    {
+      "question": "Comment annoncer un supplément sans fâcher mon client ?",
+      "reponse": "Un supplément passe mieux quand il est annoncé avant de commencer le travail, avec ce qu'il contient et le temps prévu. Reprenez ce que le contrat couvre, puis ce qui s'ajoute. Proposez aussi une autre voie, par exemple remplacer un élément prévu par le nouveau."
+    },
+    {
+      "question": "Les messages du client peuvent-ils être repris automatiquement ?",
+      "reponse": "Les messages écrits du client peuvent être repris si l'outil choisi y a accès, ce qui se vérifie avant de commencer. Décidez quelles boîtes ou conversations sont concernées, et informez votre équipe. Les demandes orales, elles, doivent toujours être notées par quelqu'un."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les heures non facturées au-delà du contrat en agence.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre demandes fictives d'un client ; la page Tarifs, 350 € hors contrat, est en couleur.",
+    "legende": "Données fictives : deux demandes dépassent le contrat.",
+    "lignes": [
+      ["Bouton", "0 €"],
+      ["3e série", "210 €"],
+      ["Page Tarifs", "350 €"],
+      ["Version mobile", "0 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque demande en plus est comparée à votre contrat",
+    "resume_court": "Chaque ajout demandé est comparé au contrat, et une proposition d'avenant est préparée avec le temps estimé.",
+    "ce_que_ca_change": "Vous pouvez voir qu'un projet déborde dès que la demande est notée, et non à la fin. Vous pouvez alors facturer, offrir ou refuser avec des éléments précis en main.",
+    "situation_depart": "Le client demande une petite modification, une autre, puis une version supplémentaire de la maquette, parfois dans un simple message le soir. Chacune paraît anodine, mais ensemble elles occupent des heures que l'agence n'avait ni prévues ni facturées au départ.",
+    "moyen": "Chaque demande notée est comparée à ce que prévoit le contrat. Si elle dépasse, le chef de projet est averti et une proposition d'avenant est rédigée avec le temps estimé.",
+    "etapes": [
+      "Le chef de projet résume ce que le contrat prévoit",
+      "Axion-IA.com met en place la comparaison et les alertes",
+      "L'équipe note chaque demande et son temps estimé",
+      "Le chef de projet décide d'offrir ou de facturer"
+    ],
+    "validation_humaine": "Le chef de projet décide quelles demandes offrir, facturer ou refuser, et relit tout avenant avant envoi.",
+    "formation_associee": "Votre équipe apprend à dire oui avec un avenant chiffré."
+  }
+}

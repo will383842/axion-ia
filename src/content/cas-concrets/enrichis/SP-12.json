@@ -1,0 +1,110 @@
+{
+  "id": "SP-12",
+  "requete_principale": "pertes par ligne en atelier",
+  "titre_question": "Suivre les pertes par ligne en atelier avec l'IA ?",
+  "meta_description": "Suivre les pertes par ligne en atelier avec l'IA : motif, heure et coût matière de chaque perte. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les pertes par ligne en atelier, à partir des motifs, des heures et des quantités notés au poste. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable de production analyse et décide.",
+  "definition": "Les pertes par ligne en atelier sont les produits déclassés ou jetés, rattachés à une ligne, une heure et un motif pour en chercher la cause.",
+  "intertitres": {
+    "gain": "Savoir quelle ligne regarder d'abord",
+    "demonstration": "Trois lignes, une journée de saisies",
+    "situation": "Des bacs pleins sans explication",
+    "moyen": "Du geste au poste au classement",
+    "conditions": "Ce qui brouille le classement des lignes",
+    "validation": "Qui décide de changer un réglage ?",
+    "questions": "Vos questions sur les pertes en atelier"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA classe les pertes saisies par ligne, les valorise avec vos coûts matière et signale les fiches auxquelles manque un motif.",
+  "demonstration": {
+    "entree": [
+      "Pertes notées le 9 mars.",
+      "Ligne 1 : 30 kg à 7 h puis 20 kg à 14 h, mauvais dosage.",
+      "Ligne 2 : 15 kg à 10 h, opercule raté.",
+      "Ligne 3 : 40 kg à 16 h, pot fendu.",
+      "Coût HT au kilo : ligne 1, 3 € ; ligne 2, 5 € ; ligne 3, 1 €."
+    ],
+    "traitement": [
+      "Valeur HT = kilos × coût au kilo.",
+      "Classement de la valeur la plus forte à la plus faible."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pertes du 9 mars sur trois lignes",
+      "colonnes": ["Ligne", "Motif", "Heure", "Kilos", "Valeur HT"],
+      "lignes": [
+        ["Ligne 1", "Mauvais dosage", "7 h et 14 h", "50 kg", "150 €"],
+        ["Ligne 2", "Opercule raté", "10 h", "15 kg", "75 €"],
+        ["Ligne 3", "Pot fendu", "16 h", "40 kg", "40 €"]
+      ]
+    },
+    "lecture": "La ligne 1 vient en tête avec 150 € HT sur 265 € HT. La ligne 3 perd davantage de kilos que la ligne 2, mais sa matière coûte moins cher."
+  },
+  "prerequis": [
+    "Une liste courte de motifs, choisie avec les équipes de production.",
+    "Un moyen de noter la perte au poste, sans détour.",
+    "Un coût matière connu pour chaque produit suivi."
+  ],
+  "limites": [
+    "Si les pertes sont notées de mémoire en fin de poste, les heures et les quantités deviennent approximatives.",
+    "Un motif « autre » trop utilisé empêche de voir la cause et demande à revoir la liste.",
+    "Le classement montre où chercher, mais il n'explique pas seul pourquoi la machine ou le réglage dérive."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment obtenir des saisies régulières pendant la production ?",
+      "reponse": "Des saisies régulières viennent d'un geste très court, placé là où la perte se produit. Proposez peu de motifs, avec des mots que l'équipe emploie déjà. Montrez ensuite aux opérateurs ce que leurs saisies ont permis de regarder, et rappelez que personne n'est désigné comme fautif."
+    },
+    {
+      "question": "Peut-on estimer les kilos sans balance au poste ?",
+      "reponse": "Oui, les kilos perdus peuvent être estimés au bac pour commencer. Choisissez un bac repère, pesez-le une fois plein, puis notez des bacs ou des demi-bacs. L'estimation reste approximative, mais elle permet de comparer les lignes. Une balance peut venir ensuite là où les pertes sont les plus fortes."
+    },
+    {
+      "question": "Faut-il classer les lignes en kilos ou en euros ?",
+      "reponse": "Les lignes gagnent à être lues dans les deux unités, en kilos et en euros hors taxes. Les kilos montrent le volume jeté, les euros montrent ce que la matière perdue vous coûte. Quand les deux classements diffèrent, commencez par la question que vous voulez résoudre aujourd'hui."
+    },
+    {
+      "question": "Que faire d'une perte notée avec un motif inconnu ?",
+      "reponse": "Une perte au motif inconnu reste comptée, mais elle est mise à part pour être précisée. Demandez à l'équipe concernée le jour même, tant que le souvenir est frais. Si le même cas revient, ajoutez un motif clair à la liste plutôt que de le laisser dans « autre »."
+    },
+    {
+      "question": "Comment vérifier qu'un changement de réglage a servi ?",
+      "reponse": "Un changement de réglage se juge en comparant des périodes de production semblables, sur la même ligne et le même produit. Notez la date du changement. Regardez ensuite le motif visé pendant plusieurs jours, car une seule journée peut tromper. Le responsable de production tire la conclusion avec l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives avec leurs pertes en euros hors taxes ; la ligne 1 est mise en couleur.",
+    "legende": "Données fictives : la ligne 1 vient en tête des pertes.",
+    "lignes": [
+      ["Ligne 1", "150 € HT"],
+      ["Ligne 2", "75 € HT"],
+      ["Ligne 3", "40 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pertes de fabrication suivies ligne par ligne",
+    "resume_court": "Chaque perte est notée avec son motif, et un tableau montre les lignes et les heures à regarder en premier.",
+    "ce_que_ca_change": "Vos équipes discutent d'une ligne, d'une heure et d'un motif précis. L'effort de correction part des pertes qui pèsent le plus en matière.",
+    "ligne_des_comptes": "Achats et stocks",
+    "situation_depart": "En fin de journée, plusieurs bacs de yaourts déclassés partent à la benne. Chacun sent qu'il y en a trop, sans savoir sur quelle ligne ni à quelle heure ils naissent. L'équipe du matin pense que cela vient de l'après-midi.",
+    "moyen": "L'opérateur choisit le motif et la quantité sur un écran au poste ; la ligne et l'heure sont reprises automatiquement. Toutes les saisies rejoignent un tableau, rapproché des coûts matière que vous fournissez pour chaque produit.",
+    "etapes": [
+      "Vous choisissez les motifs avec les équipes",
+      "La saisie au poste est mise en place",
+      "Les opérateurs notent chaque perte",
+      "Le responsable étudie le classement avec eux"
+    ],
+    "validation_humaine": "Le responsable de production analyse les causes avec les équipes et décide des changements.",
+    "formation_associee": "La formation apprend à mesurer une perte et à chercher sa cause."
+  },
+  "a_verifier_droit": null
+}

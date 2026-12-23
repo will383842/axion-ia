@@ -65,7 +65,7 @@ Pour les organismes d'assurance et les mutuelles, l'enjeu n'est pas seulement te
 - L'industrialisation des usages déjà éprouvés (fraude, gestion des sinistres simples, relation client) avec un cadre d'explicabilité et de supervision humaine.
 - L'auditabilité des modèles de scoring et de tarification, exigée à la fois par le RGPD (article 22) et par l'AI Act pour les systèmes à haut risque.
 
-Un cabinet d'audit et de conseil IA peut accompagner ces acteurs sur la cartographie des usages, l'évaluation de conformité réglementaire et l'implémentation maîtrisée, en articulant valeur opérationnelle et exigences de supervision.
+Axion-IA.com peut accompagner ces acteurs sur la cartographie des usages, l'évaluation de conformité réglementaire et l'implémentation maîtrisée, en articulant valeur opérationnelle et exigences de supervision.
 `,
     sources: [
       "https://www.franceassureurs.fr/nos-positions/lassurance-qui-protege/utilisation-responsable-ethique-intelligence-artificielle-assurance/",
@@ -369,7 +369,7 @@ La construction est un secteur fortement normé, ce qui structure tout projet IA
 
 ## Opportunités identifiées
 
-Pour un cabinet d'audit et de conseil, les opportunités se concentrent sur des cas d'usage à fort retour : fiabilisation du chiffrage et de la planification, réduction de la sinistralité par la détection visuelle de risques, et optimisation énergétique en lien avec la RE2020. La structure du tissu (majorité de TPE/PME) appelle des solutions sobres, intégrables aux outils métiers existants, et un accompagnement progressif. Un audit préalable permet d'identifier les usages réellement matures, d'écarter les promesses non étayées et de sécuriser la conformité (AI Act, RGPD) avant tout déploiement.
+Les opportunités se concentrent sur des cas d'usage à fort retour : fiabilisation du chiffrage et de la planification, réduction de la sinistralité par la détection visuelle de risques, et optimisation énergétique en lien avec la RE2020. La structure du tissu (majorité de TPE/PME) appelle des solutions sobres, intégrables aux outils métiers existants, et un accompagnement progressif. Un audit préalable permet d'identifier les usages réellement matures, d'écarter les promesses non étayées et de sécuriser la conformité (AI Act, RGPD) avant tout déploiement.
 `,
     sources: [
       "https://www.ffbatiment.fr/le-batiment-en-chiffres",
@@ -723,7 +723,7 @@ Enfin, les enjeux de sécurité (souveraineté, cloud de confiance, robustesse d
 
 Pour les administrations, l'IA offre des gains de productivité sur les tâches répétitives (traitement documentaire, synthèse, première réponse à l'usager) et une amélioration de la qualité de service. La condition de réussite tient à une gouvernance maîtrisée : cartographie des traitements, documentation de la logique décisionnelle, supervision humaine réelle et capable d'influer sur la décision, et information claire des usagers.
 
-Un cabinet de conseil accompagne ces organisations sur l'audit de conformité (AI Act, RGPD, CRPA), la qualification du niveau de risque des cas d'usage, la conception de dispositifs de transparence et de redevabilité, et l'implémentation outillée respectueuse de la doctrine d'usage de l'État. L'enjeu central reste l'équilibre entre efficacité du service public et protection des droits : la décision finale relève de l'agent, l'IA n'étant qu'un outil d'aide.
+Axion-IA.com accompagne ces organisations sur l'audit de conformité (AI Act, RGPD, CRPA), la qualification du niveau de risque des cas d'usage, la conception de dispositifs de transparence et de redevabilité, et l'implémentation outillée respectueuse de la doctrine d'usage de l'État. L'enjeu central reste l'équilibre entre efficacité du service public et protection des droits : la décision finale relève de l'agent, l'IA n'étant qu'un outil d'aide.
 `,
     sources: [
       "https://ia.numerique.gouv.fr/ressources/guide-dusage-de-lia/",

@@ -38,10 +38,7 @@ const CAS: Record<string, Record<string, unknown>> = {
   },
 };
 
-/**
- * [objet, html, texte] relevés sur `origin/main`, avant le champ `appel`. Html et texte recalés le 22/12/2026 :
- * seule la ligne du slogan change dans l'en-tête.
- */
+/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel` ; « equipe-fr » recalé (fiche 14 : bouton sans durée ; slogan du 22/12/2026 dans l'en-tête). */
 const AVANT: Record<string, readonly [string, string, string]> = {
   "simple-fr": [
     "a3c02864d3687f0c32a1656f6b0e96f67588485369f23f44ab1125e96ba400c3",
@@ -55,8 +52,8 @@ const AVANT: Record<string, readonly [string, string, string]> = {
   ],
   "equipe-fr": [
     "98c7fb9474f1142cc755a6d8d99d6c00ae984ff2dc2519e7d971c09340b7d32c",
-    "7f6a0bbd2e184bf20b7b4bf00ddfe7459ea5b96abdbfd837ce357cde57d8e8c3",
-    "943c8ae4d7995bcb093e91841ec00a54b518f0dec5ab5993a47c19b3b4ae0eff",
+    "d0842aea206acd5dba7c3d20b3f5f09d8b3588f049487db0c6cebe02c3828f1a",
+    "cc28818f551f106611d21a4c5733bf2c2ca79d36761d7a6c9bc12575b15a6e10",
   ],
   "equipe-en": [
     "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",

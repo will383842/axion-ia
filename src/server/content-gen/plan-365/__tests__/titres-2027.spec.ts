@@ -183,7 +183,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
       expect(s.angle).toMatch(/^Informer/);
-      expect(s.angle).toMatch(/l'IA prépare, vous validez/i);
+      expect(s.angle).toMatch(/rien n'est envoyé sans votre accord/i);
       expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/i);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
@@ -249,7 +249,10 @@ describe("liste prioritaire 2027 — données", () => {
       const avant = tous.slice(0, i).map((e) => ({ titre: e.question, slug: "" }));
       const r = preControleSujet(s, [], { financementPublicAutorise: false, enFile: avant });
       // Tout refus compte (doublon, règle de marque, financement…) : un titre écarté sans bruit est un trou.
-      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBeNull();
+      // Seule exception, déclarée : un titre de la liste vise une taille hors public (`sujet-cible.ts`).
+      const attendu =
+        s.id === "C495" ? "C495 : regle_de_marque question: hors_public" : (null as string | null);
+      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBe(attendu);
     }
   });
 });

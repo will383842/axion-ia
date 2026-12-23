@@ -33,7 +33,7 @@ describe("/audit/tpe-1-jour", () => {
 });
 
 describe("pages d'audit : aucun montant dans les métadonnées", () => {
-  for (const f of ["cible", "strategique-pme", "strategique-eti"]) {
+  for (const f of ["cible", "strategique-pme"]) {
     it(`/audit/${f} n'appelle plus formatAmount`, () => {
       const src = lire(`src/app/[locale]/audit/${f}/page.tsx`);
       expect(src).not.toContain("formatAmount");
