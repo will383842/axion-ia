@@ -115,6 +115,15 @@ export async function fusionnerThemeKb(
     retenues.map((f) => parSlug.get(f.slug)!),
   );
   const slug = `theme-${theme}`;
+  // Page de thème retirée (retour arrière) : `upsert` ne la republie pas, les 301 mèneraient à un 404.
+  const existante = await prisma.knowledgeEntry.findUnique({
+    where: { slug: `kb-${slug}` },
+    select: { status: true, deletedAt: true },
+  });
+  if (existante && (existante.status !== "published" || existante.deletedAt !== null)) {
+    console.warn(`[seed-kb-facts] thème ${theme} : page de thème retirée, aucun regroupement.`);
+    return { theme, fusionnees: 0 };
+  }
   const traduction = {
     title: intro.titre,
     body: html,

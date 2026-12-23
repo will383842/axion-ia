@@ -4,7 +4,10 @@ import { verifierDoctrineFiche } from "../../../src/lib/knowledge/banned-words";
 import { ALL_KB_FACTS } from "./seed-kb-facts";
 import { fusionnerThemeKb, INTRODUCTIONS, themeAFusionner } from "./fusion-kb-theme";
 
-function fauxPrisma(publiques: number) {
+function fauxPrisma(
+  publiques: number,
+  pageExistante: { status: string; deletedAt: Date | null } | null = null,
+) {
   const fiches = ALL_KB_FACTS.filter((f) => f.id.startsWith("ai-act-"))
     .slice(0, publiques)
     .map((f) => ({
@@ -31,7 +34,10 @@ function fauxPrisma(publiques: number) {
     },
   };
   const prisma = {
-    knowledgeEntry: { findMany: vi.fn(async () => fiches) },
+    knowledgeEntry: {
+      findMany: vi.fn(async () => fiches),
+      findUnique: vi.fn(async () => pageExistante),
+    },
     $transaction: vi.fn(async (f: (t: typeof tx) => Promise<unknown>) => f(tx)),
   };
   return { prisma: prisma as never, brut: prisma, ecritures };
@@ -72,6 +78,19 @@ describe("fusion d'un thème kb-fact (P-dc-3)", () => {
       0,
     );
     expect(brut.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("page de thème retirée ou archivée : rien n'est écrit (sinon 301 vers un 404)", async () => {
+    for (const page of [
+      { status: "archived", deletedAt: null },
+      { status: "published", deletedAt: new Date() },
+    ]) {
+      const { prisma, brut } = fauxPrisma(12, page);
+      expect((await fusionnerThemeKb(prisma, { KB_FACT_FUSION_THEMES: "ai-act" })).fusionnees).toBe(
+        0,
+      );
+      expect(brut.$transaction).not.toHaveBeenCalled();
+    }
   });
 
   it("introduction : 300 mots au moins, conforme à la doctrine, sans chiffre", () => {
