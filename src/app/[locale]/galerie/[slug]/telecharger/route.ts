@@ -213,7 +213,10 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
   if (!lu && jpegDemande) {
     return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
   }
+  // Repli : le fichier part tel quel, sans XMP réécrit.
+  let repli = false;
   const sansMention = () => {
+    repli = true;
     if (reservee)
       console.warn("[telecharger] image réservée remise sans mention de droits", image.id);
   };
@@ -299,6 +302,11 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
     }
   } else {
     sansMention();
+  }
+
+  // Jamais un fichier à l'ancienne licence pour une image réservée, même en repli.
+  if (repli && reservee && /creativecommons|CC[ -]BY/i.test(outputBuffer.toString("latin1"))) {
+    return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
   }
 
   if (compter) suivreTelechargement(image.id, variant, ipHash, reqHeaders.get("user-agent"));
