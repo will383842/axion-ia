@@ -27,6 +27,39 @@ const COLONNES = [
   "created_at",
   "updated_at",
 ];
+/** Définitions entières (type, longueur, nullabilité, défaut), espaces normalisés. */
+const DEFINITIONS_SQL = [
+  '"apporteur_id" UUID NOT NULL',
+  '"version" INTEGER NOT NULL DEFAULT 0',
+  '"empreinte" VARCHAR(64)',
+  '"empreinte_indicateurs" VARCHAR(64)',
+  '"emis_le" TIMESTAMPTZ(3)',
+  '"crm_vu_le" TIMESTAMPTZ(3)',
+  '"crm_empreinte" VARCHAR(64)',
+  '"acquitte_le" TIMESTAMPTZ(3)',
+  '"empreinte_refusee" VARCHAR(64)',
+  '"refuse_le" TIMESTAMPTZ(3)',
+  '"dernier_code" VARCHAR(32)',
+  '"dernier_essai_le" TIMESTAMPTZ(3)',
+  '"created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP',
+  '"updated_at" TIMESTAMPTZ(3) NOT NULL',
+];
+const DEFINITIONS_MODELE = [
+  'apporteurId String @id @map("apporteur_id") @db.Uuid',
+  "version Int @default(0)",
+  "empreinte String? @db.VarChar(64)",
+  'empreinteIndicateurs String? @map("empreinte_indicateurs") @db.VarChar(64)',
+  'emisLe DateTime? @map("emis_le") @db.Timestamptz(3)',
+  'crmVuLe DateTime? @map("crm_vu_le") @db.Timestamptz(3)',
+  'crmEmpreinte String? @map("crm_empreinte") @db.VarChar(64)',
+  'acquitteLe DateTime? @map("acquitte_le") @db.Timestamptz(3)',
+  'empreinteRefusee String? @map("empreinte_refusee") @db.VarChar(64)',
+  'refuseLe DateTime? @map("refuse_le") @db.Timestamptz(3)',
+  'dernierCode String? @map("dernier_code") @db.VarChar(32)',
+  'dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)',
+  'createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)',
+  'updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)',
+];
 const INTERDITE =
   /mail|courriel|(^|_)(nom|prenom|tel|telephone|adresse|siret|siren)(_|$)|iban|commission|montant|centimes|prix/i;
 
@@ -51,10 +84,33 @@ const instructions = (sql: string) =>
 const colonnesDuSql = (sql: string) =>
   [...sql.replace(/--.*$/gm, "").matchAll(/^\s*"(\w+)"\s+[A-Z]/gm)].map((m) => m[1] ?? "");
 
+const definitionsDuSql = (sql: string) =>
+  [...sql.replace(/--.*$/gm, "").matchAll(/^\s*("\w+"\s+[A-Z][^\n]*?),?$/gm)].map((m) =>
+    (m[1] ?? "").replace(/\s+/g, " "),
+  );
+
+const definitionsDuModele = (schema: string) =>
+  modele(schema)
+    .split("\n")
+    .map((l) => l.trim().replace(/\s+/g, " "))
+    .filter((l) => l !== "" && !l.startsWith("//") && !l.startsWith("@@"));
+
 describe("crm_reseau_synchro : une table technique", () => {
   it("le modèle et la migration portent exactement les mêmes colonnes attendues", () => {
     expect(colonnesDuModele(SCHEMA)).toEqual(COLONNES);
     expect(colonnesDuSql(SQL)).toEqual(COLONNES);
+  });
+
+  it("les types, longueurs et défauts sont ceux attendus, des deux côtés", () => {
+    expect(definitionsDuSql(SQL)).toEqual(DEFINITIONS_SQL);
+    expect(definitionsDuModele(SCHEMA)).toEqual(DEFINITIONS_MODELE);
+    expect(SQL).toContain('CONSTRAINT "crm_reseau_synchro_pkey" PRIMARY KEY ("apporteur_id")');
+  });
+
+  it("contre-témoin : une longueur changée d'un seul côté est vue", () => {
+    const sqlMute = SQL.replace("VARCHAR(64)", "VARCHAR(32)");
+    expect(sqlMute).not.toBe(SQL);
+    expect(definitionsDuSql(sqlMute)).not.toEqual(DEFINITIONS_SQL);
   });
 
   it("tout est facultatif sauf l'identifiant, le compteur (défaut 0) et les dates techniques", () => {
