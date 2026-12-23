@@ -26,6 +26,7 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS, getRegion } from "@/content/regions";
 import { getVillesByRegion } from "@/content/villes";
@@ -270,7 +271,8 @@ export default async function RegionPage({ params }: Props) {
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {principales.map((v) => (
                     <li key={v.slug}>
-                      <Link
+                      <LienSimple
+                        locale={locale}
                         href={`/implantations/${region.slug}/${v.slug}` as never}
                         data-cta-tracking="region_ville_principale"
                         data-source-ville={v.slug}
@@ -278,7 +280,7 @@ export default async function RegionPage({ params }: Props) {
                       >
                         {`La Journée IA ${aVille(v.nameFr)}`}
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
+                      </LienSimple>
                     </li>
                   ))}
                 </ul>
@@ -326,12 +328,13 @@ export default async function RegionPage({ params }: Props) {
                 <ul className="border-border/40 grid grid-cols-2 gap-x-3 gap-y-1 border-t px-5 py-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                   {liste.map((v) => (
                     <li key={v.slug}>
-                      <Link
+                      <LienSimple
+                        locale={locale}
                         href={`/implantations/${region.slug}/${v.slug}` as never}
                         className="text-fg hover:text-terracotta block truncate rounded-md px-2 py-1.5 text-[13px] font-semibold tracking-tight transition"
                       >
                         {v.nameFr}
-                      </Link>
+                      </LienSimple>
                     </li>
                   ))}
                 </ul>
