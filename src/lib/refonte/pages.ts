@@ -85,6 +85,9 @@ export const REFONTE = {
     // l'autre éteinte donnerait des liens internes en 404 (test : tests/unit/refonte/cas-usage-sitemap-plan.spec.ts).
     "cas-usage-hub": "nouvelle",
     "cas-usage": "nouvelle",
+    // Cas concrets 2027 (hub, vues filtrées, pages de cas). Seuls les cas d'une vague publiée sont publics
+    // (`src/lib/cas-concrets/vagues-config.ts`).
+    "cas-concrets": "nouvelle",
     // Avis (lot 46) : une clé par famille de pages, toutes éteintes.
     avis: "nouvelle",
     "avis-fiche": "nouvelle",

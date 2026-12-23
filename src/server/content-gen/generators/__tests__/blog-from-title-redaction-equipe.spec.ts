@@ -17,7 +17,7 @@ const plan = {
   metaDescription: "d",
   slug: "t",
   directAnswer: "r",
-  faq: [],
+  faq: Array.from({ length: 5 }, (_, i) => ({ q: `Question ${i} ?`, a: "Réponse." })),
   tags: [],
   keyTakeaway: "k",
   expertTake: "e",
