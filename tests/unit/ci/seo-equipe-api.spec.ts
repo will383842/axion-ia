@@ -1323,13 +1323,22 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     expect(CONFINE).toContain("timeout 10");
   });
 
+  it("--version : la réponse doit nommer Claude Code, un code 0 ne suffit pas", () => {
+    expect(CONFINE).toMatch(/case "\$version_claude" in\n\s+\*"Claude Code"\*\) ;;\n\s+\*\) ko "/);
+  });
+
   it("réglages laissés par un compte : remis à neuf SOUS l'uid de l'agent avant chaque lancement, contrôle fermé", () => {
     const r = CONFINE.slice(CONFINE.indexOf("reinitialiser() {"), CONFINE.indexOf("\nbinaire() {"));
     // Plus aucun processus de l'agent d'abord ; effacement et copie sous son uid ; contrôle, sinon échec.
     expect(r.indexOf("tuer || return 1")).toBeGreaterThan(-1);
     expect(r.indexOf("tuer || return 1")).toBeLessThan(r.indexOf("rm -rf"));
     expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system');
-    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all');
+    // Modes gardés : sans le bit d'exécution, git ignore les hooks husky (RELECTURE-391, point 4).
+    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --preserve=mode');
+    expect(CONFINE).not.toContain("--no-preserve=all");
+    expect(YAML.slice(YAML.indexOf("  confinement:"))).toContain(
+      "test -x /home/agent-seo/depot/.husky/_/pre-commit",
+    );
     expect(r).not.toMatch(/sudo -n rm/);
     expect(r).toMatch(/if ! controler_reglages; then\n[^\n]*::error::[^\n]*\n\s+return 1/);
     // HOME : tout sauf trois dossiers (une liste de noms oublierait .bashrc, .gitconfig…). Dépôt : liste rétablie.

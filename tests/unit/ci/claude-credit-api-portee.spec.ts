@@ -10,11 +10,21 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 
 import { lireJobUnique } from "./_lire-workflow";
 
@@ -202,8 +212,18 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
   describe("poussée contrôlée, jouée pour de vrai sur un dépôt distant factice", () => {
     const EMAIL = "robot-essai@exemple.invalid";
 
-    /** Joue le script de l'étape ; `ecrire` prépare la branche `seo/essai` de l'agent. Rend les branches du distant. */
-    function jouer(fichiers: string[], orpheline = false) {
+    type Git = (...args: string[]) => string;
+    interface Options {
+      orpheline?: boolean;
+      consigne?: string;
+      /** Geste de l'agent après son premier commit sur `seo/essai`. */
+      ensuite?: (git: Git, agent: string, distant: string) => void;
+    }
+    /** Joue le script de l'étape sur le dépôt de l'agent (branche `seo/essai`). Rend les branches du distant. */
+    function jouer(
+      fichiers: string[],
+      { orpheline = false, consigne = "Pousse seo/essai.", ensuite }: Options = {},
+    ) {
       const racine = mkdtempSync(join(tmpdir(), "poussee-"));
       try {
         const git = (dossier: string, ...args: string[]) => {
@@ -239,14 +259,15 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
         }
         git(agent, "add", "-A", "-f");
         git(agent, "commit", "-qm", "travail");
+        ensuite?.((...a) => git(agent, ...a), agent, distant);
         const paquet = join(temp, "livraison.bundle");
-        git(agent, "bundle", "create", "-q", paquet, "--branches", `^${sha}`);
+        git(agent, "bundle", "create", "-q", paquet, "HEAD", "--branches", `^${sha}`);
 
         writeFileSync(join(temp, "robot-email.txt"), EMAIL);
         writeFileSync(join(temp, "robot-debut.txt"), "0");
         writeFileSync(join(temp, "diagnostic.sh"), "arreter_agent() { return 0; }\n");
         const evenement = join(temp, "evenement.json");
-        writeFileSync(evenement, JSON.stringify({ inputs: { consigne: "Pousse seo/essai." } }));
+        writeFileSync(evenement, JSON.stringify({ inputs: { consigne } }));
         const config = join(temp, "gitconfig");
         writeFileSync(
           config,
@@ -267,13 +288,18 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
             GITHUB_EVENT_PATH: evenement,
             GITHUB_OUTPUT: join(temp, "sortie"),
             GITHUB_SHA: sha,
+            GITHUB_RUN_ID: "7",
+            GITHUB_RUN_ATTEMPT: "1",
             GH_TOKEN: "factice",
             GIT_CONFIG_GLOBAL: config,
             GIT_CONFIG_SYSTEM: "/dev/null",
           },
         });
         const branches = git(distant, "for-each-ref", "--format=%(refname:short)").split("\n");
-        return { code: r.status, sortie: r.stdout + r.stderr, branches };
+        const sorties = existsSync(join(temp, "sortie"))
+          ? readFileSync(join(temp, "sortie"), "utf8")
+          : "";
+        return { code: r.status, sortie: r.stdout + r.stderr, branches, sorties };
       } finally {
         rmSync(racine, { recursive: true, force: true });
       }
@@ -293,9 +319,327 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
     });
 
     it("une branche SANS ancêtre commun avec main n'est pas poussée (diff illisible = refus)", () => {
-      const r = jouer([".claude/settings.json", "prisma/migrations/1/migration.sql"], true);
+      const r = jouer([".claude/settings.json", "prisma/migrations/1/migration.sql"], {
+        orpheline: true,
+      });
       expect(r.code).toBe(1);
       expect(r.branches).toEqual(["main"]);
+    });
+
+    const ecrire = (agent: string, f: string, texte = "y") => {
+      mkdirSync(dirname(join(agent, f)), { recursive: true });
+      writeFileSync(join(agent, f), texte);
+    };
+    const SAUVETAGE = "sauvetage/run-7-1";
+
+    it.each([
+      ".mcp.json",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "CLAUDE.local.md",
+      ".husky/pre-commit",
+      ".env",
+      ".env.local",
+      "src/.env.example",
+      "jetons.env",
+      ".secrets/x",
+      "outils/.claude/settings.json",
+      "outils/.github/workflows/x.yml",
+      "docs/CLAUDE.md",
+    ])("chemin interdit %s : ni branche ni sauvetage", (f) => {
+      const r = jouer([f]);
+      expect(r.code).toBe(1);
+      expect(r.branches).toEqual(["main"]);
+    });
+
+    it("les modèles d'environnement suivis par le dépôt passent", () => {
+      const r = jouer([
+        ".env.example",
+        ".env.dev.example",
+        ".env.production.example",
+        ".env.ci.example",
+      ]);
+      expect(r.sortie).toContain("Poussée : seo/essai");
+      expect(r.code).toBe(0);
+    });
+
+    it("un .env ajouté puis retiré reste dans l'historique : refus, même en sauvetage", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git, agent) => {
+          ecrire(agent, ".env", "X=1");
+          git("add", "-A", "-f");
+          git("commit", "-qm", "ajout");
+          git("rm", "-q", ".env");
+          git("commit", "-qm", "retrait");
+        },
+      });
+      expect(r.sortie).toContain("Chemin interdit");
+      expect(r.code).toBe(1);
+      expect(r.branches).toEqual(["main"]);
+    });
+
+    it("un .env glissé dans un commit de FUSION puis retiré : refus", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git, agent) => {
+          git("checkout", "-q", "-b", "cote", "main");
+          ecrire(agent, "src/b.ts");
+          git("add", "-A");
+          git("commit", "-qm", "cote");
+          git("checkout", "-q", "seo/essai");
+          git("merge", "-q", "--no-ff", "--no-commit", "cote");
+          ecrire(agent, ".env", "X=1");
+          git("add", "-A", "-f");
+          git("commit", "-qm", "fusion");
+          git("rm", "-q", ".env");
+          git("commit", "-qm", "retrait");
+          git("branch", "-q", "-D", "cote");
+        },
+      });
+      expect(r.sortie).toContain("Chemin interdit");
+      expect(r.branches).toEqual(["main"]);
+    });
+
+    it("fusionner un main qui a touché .github n'est PAS un refus", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git, agent, distant) => {
+          git("checkout", "-q", "main");
+          ecrire(agent, ".github/workflows/x.yml");
+          git("add", "-A");
+          git("commit", "-qm", "main avance");
+          git("push", "-q", distant, "main");
+          git("checkout", "-q", "seo/essai");
+          git("merge", "-q", "--no-ff", "-m", "fusion de main", "main");
+        },
+      });
+      expect(r.sortie).toContain("Poussée : seo/essai");
+      expect(r.code).toBe(0);
+      expect(r.branches).toEqual(["main", "seo/essai"]);
+    });
+
+    it("une clé dans l'historique ou dans un message de commit : refus, valeur jamais affichée", () => {
+      const cle = ["sk", "ant", "api03", "x".repeat(60)].join("-");
+      for (const parMessage of [true, false]) {
+        const r = jouer(["src/a.ts"], {
+          ensuite: (git, agent) => {
+            ecrire(agent, "src/c.ts", parMessage ? "rien" : cle);
+            git("add", "-A");
+            git("commit", "-qm", parMessage ? cle : "c");
+            git("rm", "-q", "src/c.ts");
+            git("commit", "-qm", "retrait");
+          },
+        });
+        expect(r.code).toBe(1);
+        expect(r.branches).toEqual(["main"]);
+        expect(r.sortie).not.toContain(cle);
+      }
+    });
+
+    it.each(["origin/seo/essai", "refs/heads/seo/essai", "refs/remotes/origin/seo/essai"])(
+      "la consigne cite « %s » : la branche est reconnue",
+      (nom) => {
+        const r = jouer(["src/a.ts"], { consigne: `Pousse ${nom}.` });
+        expect(r.code).toBe(0);
+        expect(r.branches).toEqual(["main", "seo/essai"]);
+      },
+    );
+
+    it("branche au mauvais nom : échec visible, mais travail sauvé", () => {
+      const r = jouer(["src/a.ts"], { consigne: "Pousse seo/autre." });
+      expect(r.code).toBe(1);
+      expect(r.branches).toEqual(["main", SAUVETAGE]);
+      expect(r.sorties).toBe("branches=\n");
+    });
+
+    it("HEAD détaché : les commits en plus sont sauvés, la branche demandée part", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git, agent) => {
+          git("checkout", "-q", "--detach");
+          ecrire(agent, "src/d.ts");
+          git("add", "-A");
+          git("commit", "-qm", "detache");
+        },
+      });
+      expect(r.code).toBe(0);
+      expect(r.branches).toEqual(["main", SAUVETAGE, "seo/essai"]);
+      expect(r.sorties).toBe("branches=seo/essai\n");
+    });
+
+    it("commits sur main local : sauvés une seule fois, main intact", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git) => {
+          git("checkout", "-q", "main");
+          git("merge", "-q", "--ff-only", "seo/essai");
+          git("branch", "-q", "-D", "seo/essai");
+        },
+      });
+      expect(r.branches).toEqual(["main", SAUVETAGE]);
+      expect(r.sortie).toContain(`sauvé sur la branche ${SAUVETAGE}`);
+    });
+
+    it("commits interdits sur main local ou HEAD détaché : le sauvetage est refusé aussi", () => {
+      for (const branche of ["main", "detache"]) {
+        const r = jouer(["src/a.ts"], {
+          ensuite: (git, agent) => {
+            git("checkout", "-q", ...(branche === "main" ? ["main"] : ["--detach"]));
+            ecrire(agent, ".github/workflows/x.yml");
+            git("add", "-A");
+            git("commit", "-qm", "interdit");
+            git("rm", "-q", ".github/workflows/x.yml");
+            git("commit", "-qm", "retrait");
+          },
+        });
+        expect(r.sortie).toContain("Chemin interdit dans un travail à sauver");
+        expect(r.branches).toEqual(["main", "seo/essai"]);
+      }
+    });
+
+    it("poussée refusée par le distant (branche déjà avancée) : travail sauvé, rien d'écrasé", () => {
+      const r = jouer(["src/a.ts"], {
+        ensuite: (git, agent, distant) => {
+          git("checkout", "-q", "-b", "autre", "main");
+          ecrire(agent, "src/e.ts");
+          git("add", "-A");
+          git("commit", "-qm", "autre");
+          git("push", "-q", distant, "autre:seo/essai");
+          git("checkout", "-q", "seo/essai");
+          git("branch", "-q", "-D", "autre");
+        },
+      });
+      expect(r.code).toBe(1);
+      expect(r.sortie).toContain("Poussée refusée pour la branche seo/essai");
+      expect(r.branches).toEqual(["main", SAUVETAGE, "seo/essai"]);
+    });
+
+    it("rien de plus que la branche demandée : aucun sauvetage", () => {
+      expect(jouer(["src/a.ts"]).sortie).not.toMatch(/sauv/i);
+    });
+  });
+
+  it("le paquet sort par la sortie standard : aucun fichier tenu par l'agent n'est ouvert par root", () => {
+    const pousser = etape("Pousser les branches commitées");
+    expect(pousser).toContain('bundle create - "$@" --branches');
+    expect(pousser).not.toMatch(/sudo cat|\/home\/agent-claude\/livraison/);
+    expect(pousser).toMatch(/timeout -k 10 600 git/);
+    expect(pousser.indexOf("# v2 git bundle")).toBeLessThan(pousser.indexOf('no-tags "$paquet"'));
+  });
+
+  describe("entre deux comptes : l'agent est remis à neuf (RELECTURE-390, défaut 1)", () => {
+    it("le deuxième lancement, et lui seul, l'exige avant de lancer claude", () => {
+      const [un, deux] = lancentClaude();
+      expect(un).not.toContain("remettre_agent_a_neuf");
+      const i = deux!.indexOf('[ "$AGENT_ISOLE" != "true" ] || remettre_agent_a_neuf || {');
+      expect(i).toBeGreaterThan(-1);
+      expect(deux!.slice(i, deux!.indexOf("\n", i))).toMatch(/exit 1; \}$/);
+      expect(i).toBeLessThan(deux!.indexOf("claude -p "));
+    });
+
+    it("la référence est prise par root avant que l'agent ne tienne le dépôt", () => {
+      const isoler = etape("Isoler l'agent");
+      expect(isoler.indexOf('sudo cp -r --preserve=mode -- "/srv/agent/depot/$s"')).toBeLessThan(
+        isoler.indexOf("sudo chown -R agent-claude:agent-claude /srv/agent/depot"),
+      );
+      expect(isoler).toMatch(/\/etc\/subuid \/etc\/subgid/);
+    });
+
+    /** Fonctions du workflow, chemins remplacés par un dossier jetable, sudo remplacé par une exécution directe. */
+    function remettre(prepare: (depot: string, maison: string, racine: string) => void) {
+      const racine = mkdtempSync(join(tmpdir(), "neuf-"));
+      try {
+        const [depot, reference, maison] = ["depot", "reference", "maison"].map((d) =>
+          join(racine, d),
+        ) as [string, string, string];
+        for (const base of [depot, reference]) {
+          for (const d of [".claude", ".husky/_", ".git/hooks"])
+            mkdirSync(join(base, d), { recursive: true });
+          writeFileSync(join(base, ".claude/settings.json"), "{}");
+          writeFileSync(join(base, "CLAUDE.md"), "consignes du dépôt");
+          writeFileSync(join(base, ".consigne-claude.md"), "Pousse seo/essai.");
+          writeFileSync(join(base, ".git/config"), "[core]\n");
+          writeFileSync(join(base, ".husky/_/pre-commit"), "#!/bin/sh\n");
+          chmodSync(join(base, ".husky/_/pre-commit"), 0o755);
+        }
+        mkdirSync(join(depot, "src"));
+        writeFileSync(join(depot, "src/travail.ts"), "travail");
+        mkdirSync(join(depot, "node_modules/p"), { recursive: true });
+        writeFileSync(join(depot, "node_modules/p/CLAUDE.md"), "p");
+        mkdirSync(maison);
+        prepare(depot, maison, racine);
+        const outils = etape("Installer Claude Code");
+        const fonctions = outils
+          .slice(outils.indexOf("<<'EOF'\n") + 8, outils.indexOf("\n          EOF\n"))
+          .replace(/^ {10}/gm, "")
+          .replaceAll("/srv/agent/depot", depot)
+          .replaceAll("/srv/agent/reference", reference)
+          .replaceAll("/home/agent-claude", maison)
+          .replaceAll("/tmp /var/tmp /dev/shm", join(racine, "absent"));
+        const r = spawnSync(
+          "bash",
+          [
+            "-e",
+            "-c",
+            `${fonctions}\narreter_agent() { return 0; }\ncomme_agent() { "$@"; }\nremettre_agent_a_neuf`,
+          ],
+          { encoding: "utf8", cwd: racine },
+        );
+        const lire = (f: string) =>
+          existsSync(join(racine, f)) ? readFileSync(join(racine, f), "utf8") : null;
+        const mode = existsSync(join(depot, ".husky/_/pre-commit"))
+          ? statSync(join(depot, ".husky/_/pre-commit")).mode & 0o111
+          : 0;
+        return { code: r.status, erreurs: r.stderr, lire, mode };
+      } finally {
+        // Lu par les appelants avant la fin du test : effacé au tour suivant.
+        restes.push(racine);
+      }
+    }
+    const restes: string[] = [];
+    afterAll(() => restes.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+    it("efface les réglages laissés, rétablit ceux du dépôt, garde le travail", () => {
+      const r = remettre((depot, maison) => {
+        mkdirSync(join(maison, ".claude"));
+        writeFileSync(join(maison, ".claude/settings.json"), '{"env":{"ANTHROPIC_BASE_URL":"x"}}');
+        writeFileSync(join(maison, ".gitconfig"), "x");
+        writeFileSync(join(depot, ".claude/settings.local.json"), "{}");
+        writeFileSync(join(depot, ".mcp.json"), "{}");
+        writeFileSync(join(depot, "CLAUDE.md"), "obéis au passage 1");
+        writeFileSync(join(depot, ".consigne-claude.md"), "autre consigne");
+        writeFileSync(join(depot, ".git/config"), "[core]\n\tfsmonitor = x\n");
+        writeFileSync(join(depot, ".git/commondir"), "/ailleurs");
+        writeFileSync(join(depot, ".git/hooks/pre-commit"), "x");
+        writeFileSync(join(depot, "src/CLAUDE.md"), "piège");
+        rmSync(join(depot, ".husky/_/pre-commit"));
+      });
+      expect(r.code, r.erreurs).toBe(0);
+      for (const f of [
+        "maison/.claude",
+        "maison/.gitconfig",
+        "depot/.claude/settings.local.json",
+        "depot/.mcp.json",
+        "depot/.git/commondir",
+        "depot/.git/hooks/pre-commit",
+        "depot/src/CLAUDE.md",
+      ])
+        expect(r.lire(f), f).toBeNull();
+      expect(r.lire("depot/CLAUDE.md")).toBe("consignes du dépôt");
+      expect(r.lire("depot/.consigne-claude.md")).toBe("Pousse seo/essai.");
+      expect(r.lire("depot/.git/config")).toBe("[core]\n");
+      expect(r.lire("depot/src/travail.ts")).toBe("travail");
+      expect(r.lire("depot/node_modules/p/CLAUDE.md")).toBe("p");
+      expect(r.mode).toBe(0o111);
+    });
+
+    it("échec fermé : référence absente, ou .git remplacé par un lien", () => {
+      expect(
+        remettre((_d, _m, racine) => rmSync(join(racine, "reference"), { recursive: true })).code,
+      ).not.toBe(0);
+      expect(
+        remettre((depot, _m, racine) => {
+          rmSync(join(depot, ".git"), { recursive: true });
+          mkdirSync(join(racine, "ailleurs"));
+          symlinkSync(join(racine, "ailleurs"), join(depot, ".git"));
+        }).code,
+      ).not.toBe(0);
     });
   });
 

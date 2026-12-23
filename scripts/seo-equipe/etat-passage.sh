@@ -3,6 +3,7 @@
 #
 #   etat-passage.sh chiffrer      env SEMAINE RESTE_MOIS DEPENSE FIN TENTATIVE → une ligne chiffrée sur stdout
 #   etat-passage.sh dechiffrer    env ETAT TENTATIVE [PLAFOND_PASSAGE_USD]     → fichiers de $RUNNER_TEMP
+# Les deux lisent aussi GITHUB_RUN_ID (posé par le runner) : un état ne vaut que pour SON run.
 #
 # Fichiers écrits par `dechiffrer` : semaine, reste-mois-brut (reste du mois), depense-avant (déjà dépensé par les
 # comptes précédents), fin-passage (heure limite, époque) et, si PLAFOND_PASSAGE_USD est donné, reste-mois :
@@ -12,13 +13,22 @@
 # montants : il est donc chiffré (AES-256, clé dérivée de SEO_EQUIPE_JETON, que chaque job hors agent tient déjà).
 # Écrit en lettres a-p SEULEMENT : GitHub jette sans erreur une sortie de job qui contient la valeur d'un secret,
 # et les plafonds sont des secrets faits de quelques chiffres.
-# FERMÉ PAR DÉFAUT : état absent, illisible, d'une autre tentative ou épuisé = code 1, aucun lancement.
+# SCELLÉ : HMAC-SHA256 du texte chiffré (64 dernières lettres), vérifié AVANT de déchiffrer. AES-CBC seul se
+# laisse altérer sans erreur : un montant changé passerait.
+# FERMÉ PAR DÉFAUT : état absent, illisible, altéré, d'un autre run ou d'une autre tentative, ou épuisé = code 1.
 # Aucun montant affiché, jamais `set -x`, jeton jamais en argument.
 set -uo pipefail
 
 : "${SEO_EQUIPE_JETON:?}"
 RE_NB='^[0-9]+(\.[0-9]+)?$'
 AES=(openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:SEO_EQUIPE_JETON)
+
+# Sceau, en lettres a-p. perl : openssl ne prend la clé d'un HMAC qu'en argument (lisible dans la liste des processus).
+sceau() {
+  printf 'etat-passage v2 %s' "$1" |
+    perl -MDigest::SHA=hmac_sha256_hex -e 'local $/; print hmac_sha256_hex(<STDIN>, $ENV{SEO_EQUIPE_JETON})' 2>/dev/null |
+    tr '0-9a-f' 'a-p'
+}
 
 non() {
   echo "::error::État du passage : $1. Aucun lancement." >&2
@@ -31,25 +41,33 @@ valider() {
   [[ "$2" =~ $RE_NB && "$3" =~ $RE_NB ]] || non "montant invalide"
   [[ "$4" =~ ^[0-9]{10}$ ]] || non "heure limite invalide"
   [[ "$5" =~ ^[0-9]+$ ]] || non "tentative invalide"
+  [[ "$6" =~ ^[0-9]+$ ]] || non "identifiant de run invalide"
 }
 
 case "${1:-}" in
   chiffrer)
-    valider "${SEMAINE:-}" "${RESTE_MOIS:-}" "${DEPENSE:-}" "${FIN:-}" "${TENTATIVE:-}"
-    code="$(printf 'v1 %s %s %s %s %s' "$SEMAINE" "$RESTE_MOIS" "$DEPENSE" "$FIN" "$TENTATIVE" |
+    valider "${SEMAINE:-}" "${RESTE_MOIS:-}" "${DEPENSE:-}" "${FIN:-}" "${TENTATIVE:-}" "${GITHUB_RUN_ID:-}"
+    code="$(printf 'v2 %s %s %s %s %s %s' "$SEMAINE" "$RESTE_MOIS" "$DEPENSE" "$FIN" "$TENTATIVE" "$GITHUB_RUN_ID" |
       "${AES[@]}" -e 2>/dev/null | od -An -v -tx1 | tr -d ' \n' | tr '0-9a-f' 'a-p')" || non "chiffrement impossible"
     [ -n "$code" ] || non "chiffrement impossible"
-    printf '%s\n' "$code"
+    marque="$(sceau "$code")" || non "sceau impossible"
+    [ "${#marque}" = "64" ] || non "sceau impossible"
+    printf '%s%s\n' "$code" "$marque"
     ;;
 
   dechiffrer)
     : "${RUNNER_TEMP:?}"
     [[ "${ETAT:-}" =~ ^([a-p]{2})+$ ]] || non "absent ou illisible"
-    clair="$(printf '%b' "$(printf '%s' "$ETAT" | tr 'a-p' '0-9a-f' | sed 's/../\\x&/g')" |
+    [ "${#ETAT}" -gt 64 ] || non "absent ou illisible"
+    code="${ETAT:0:${#ETAT}-64}"
+    marque="$(sceau "$code")" || non "sceau impossible"
+    [ "${#marque}" = "64" ] && [ "$marque" = "${ETAT: -64}" ] || non "altéré, ou scellé avec un autre jeton"
+    clair="$(printf '%b' "$(printf '%s' "$code" | tr 'a-p' '0-9a-f' | sed 's/../\\x&/g')" |
       "${AES[@]}" -d 2>/dev/null | tr -d '\0')" || non "absent ou illisible"
-    read -r version semaine reste depense fin tentative surplus <<<"$clair"
-    [ "$version" = "v1" ] && [ -z "$surplus" ] || non "absent ou illisible"
-    valider "$semaine" "$reste" "$depense" "$fin" "$tentative"
+    read -r version semaine reste depense fin tentative run surplus <<<"$clair"
+    [ "$version" = "v2" ] && [ -z "$surplus" ] || non "absent ou illisible"
+    valider "$semaine" "$reste" "$depense" "$fin" "$tentative" "$run"
+    [ "$run" = "${GITHUB_RUN_ID:-}" ] || non "il vient d'un autre run"
     # « Re-run failed jobs » relancerait un compte seul, sans reprendre le verrou de la semaine : refus.
     [ "$tentative" = "${TENTATIVE:-}" ] ||
       non "il vient d'une autre tentative du run ; relancer TOUS les jobs, pas seulement ceux en échec"

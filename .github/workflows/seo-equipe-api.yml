@@ -9,7 +9,8 @@
 #
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
-# Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés (défaut « A » ; variable non créée).
+# Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés, dans l'ordre de cette liste (repli sur A seul si
+# la variable est absente ou illisible).
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # CONFINEMENT : l'agent `claude -p` tourne sous l'utilisateur dédié agent-seo (scripts/seo-equipe/agent-confine.sh),
 # sans sudo, docker, adm, lxd, cron ni at, avec sa propre copie du dépôt. Réglages de claude remis à neuf avant
@@ -21,7 +22,7 @@
 # « secours » par preparation → compte-a → compte-b → compte-c → bilan. Chaque job « compte-x » tourne sur SA
 # machine et ne cite que la clé du compte X : l'agent ne peut pas lire une clé absente de la machine. Le compte
 # suivant ne part que si le précédent est vide ou épuisé. Ordre fixe A, B, C. Entre deux jobs ne passent que des
-# oui/non et un état chiffré (scripts/seo-equipe/etat-passage.sh). Les étapes sans clé sont les MÊMES que celles
+# oui/non et un état chiffré et scellé, propre au run et à la tentative (scripts/seo-equipe/etat-passage.sh). Les étapes sans clé sont les MÊMES que celles
 # de « secours » (ancres YAML « & » et « * ») : une correction vaut pour les deux chemins.
 # ⛔ Jamais `secrets[...]`, `toJSON(secrets)` ni la clé d'un autre compte dans un job « compte-x », même dans un `if:`.
 # DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
@@ -989,7 +990,8 @@ jobs:
   # Aucune clé d'API, aucun agent, machine neuve. Tourne même si un compte a échoué ou si le run est annulé.
   bilan:
     needs: [preparation, compte-a, compte-b, compte-c]
-    if: always() && vars.SEO_EQUIPE_SECOURS == 'true' && vars.SEO_EQUIPE_JOB_PAR_COMPTE == 'true' && github.ref == 'refs/heads/main' && needs.preparation.result == 'success' && needs.preparation.outputs.pris == 'true'
+    # Le verrou pris est TOUJOURS rendu : ne dépend d'aucun interrupteur (éteint en plein passage, il resterait pris 3 h).
+    if: always() && needs.preparation.result == 'success' && needs.preparation.outputs.pris == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -999,6 +1001,8 @@ jobs:
 
       - name: Bilan et libération du verrou (fini ou echoue)
         id: bilan_comptes
+        # Même si la copie du dépôt a échoué : ses scripts manquent alors, l'état est dit illisible, le verrou est rendu.
+        if: always()
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
@@ -1031,7 +1035,7 @@ jobs:
                     case " $LANCES " in
                       *" true "*) motif="crédit épuisé sur tous les comptes autorisés" ;;
                       *) motif="toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend"
-                        bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : toutes les clés API sont vides : la routine forfait Max reprend (équipe SEO, secours arrêté sans dépense)." ;;
+                        bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : toutes les clés API sont vides : la routine forfait Max reprend (équipe SEO, secours arrêté sans dépense)." || true ;;
                     esac ;;
                 esac ;;
             esac
@@ -1076,6 +1080,10 @@ jobs:
 
       - name: Préparer (dossier factice) puis vérifier, doit réussir
         run: |
+          # `pnpm install` n'est pas lancé ici : un hook husky factice, exécutable, tient sa place.
+          mkdir -p .husky/_
+          [ -e .husky/_/pre-commit ] || printf '#!/bin/sh\nexit 0\n' > .husky/_/pre-commit
+          chmod 755 .husky/_/pre-commit
           printf '{}' > "$RUNNER_TEMP/dossier-factice.json"
           bash scripts/seo-equipe/agent-confine.sh preparer "$RUNNER_TEMP/dossier-factice.json"
           bash scripts/seo-equipe/agent-confine.sh verifier
@@ -1097,6 +1105,8 @@ jobs:
           for f in .claude/agents/seo-chef.md docs/equipe-seo-geo/CONSIGNE.md .git/config; do
             sudo -n cmp -s "$f" "/home/agent-seo/depot/$f" || { echo "::error::Fichier du dépôt non rétabli : $f"; exit 1; }
           done
+          # Les hooks restent exécutables, sinon git les ignore sans rien dire.
+          "${A[@]}" test -x /home/agent-seo/depot/.husky/_/pre-commit || { echo "::error::Hook husky non exécutable après reinitialiser."; exit 1; }
           # Contre-épreuve : un réglage que l'agent ne peut pas effacer (dossier root) doit faire échouer.
           sudo -n install -d -m 755 -o root -g root /home/agent-seo/.claude
           printf '{}' | sudo -n tee /home/agent-seo/.claude/settings.json >/dev/null

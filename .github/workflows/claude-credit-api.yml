@@ -7,17 +7,27 @@
 #   - P-autonomie-12, ÉTEINT PAR DÉFAUT (vars.CREDIT_API_AGENT_ISOLE = « true » pour l'allumer) : l'agent ne
 #     tient AUCUN jeton GitHub. Il tourne sous l'utilisateur `agent-claude` (ni sudo, ni docker, ni cron), dans
 #     `/srv/agent/depot`, $HOME du runner fermé ; il commite en local et l'étape « Pousser les branches
-#     commitées » pousse après contrôle (nom cité par la consigne, jamais `main`, aucun chemin sous `.github/`,
-#     `.claude/`, `prisma/migrations/`, `.env*`, `.secrets/`), depuis un paquet `git bundle` relu dans un dépôt
-#     neuf. Plus de cache pnpm ni de sauvetage dans ce mode. Éteint, rien ne change ;
+#     commitées » pousse après contrôle (nom cité par la consigne, jamais `main` ; aucun chemin interdit, dans TOUT
+#     l'historique de la branche : `.github/`, `.claude/`, `.husky/`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`,
+#     `prisma/migrations/`, `.secrets/`, `.env*` sauf les modèles suivis), depuis un paquet `git bundle` relu dans
+#     un dépôt neuf. Le travail commité ailleurs (HEAD détaché, `main` local, autre nom, poussée refusée) part sur
+#     `sauvetage/run-<id>`, après le MÊME contrôle. Plus de cache pnpm dans ce mode. Éteint, l'agent travaille comme
+#     avant ; seule différence, voulue : le jeton du job n'a plus que `pull-requests: read` ;
+#   - Choix du compte, dans tous les modes : on ne passe au compte suivant que si le premier est VIDE (clé absente,
+#     HTTP 401, ou 400 « credit balance »). Occupé ou en panne (429, 5xx, délai dépassé, autre code) : trois essais
+#     espacés, puis échec visible, sans bascule : les comptes suivants peuvent être payés ;
 #   - aucun pas après Claude ne reçoit de secret, SAUF la relance sur le compte suivant (rare : crédit épuisé) ;
 #     la sortie du modèle n'est jamais affichée.
 #   - P-autonomie-14, UN JOB PAR COMPTE, ÉTEINT PAR DÉFAUT (vars.CREDIT_API_JOB_PAR_COMPTE = « true » pour l'allumer) :
 #     le job « claude » est remplacé par compte-a → compte-b → compte-c → verdict-comptes. Chaque job « compte-x »
-#     ne cite que la clé du compte X, sur sa propre machine : l'agent, même avec sudo, n'y trouve pas les autres.
+#     ne cite que la clé du compte X, sur sa propre machine : l'agent n'y trouve pas les autres.
+#     EXIGE vars.CREDIT_API_AGENT_ISOLE = « true » : sinon chaque job « compte-x » refuse, en rouge, avant tout.
+#     ORDRE D'ALLUMAGE : 1. CREDIT_API_AGENT_ISOLE, essai à blanc ; 2. seulement ensuite CREDIT_API_JOB_PAR_COMPTE,
+#     essai à blanc. Extinction dans l'ordre inverse.
 #     Le suivant ne part que si le précédent est sans crédit ; deux lancements au plus, comme aujourd'hui ; ordre
 #     fixe A, B, C ; le champ « compte » de la demande n'est pas lu. Le compte suivant repart d'une copie neuve :
-#     il reçoit le nom des branches déjà poussées, le travail non commité est perdu.
+#     il reçoit le nom des branches déjà poussées, le travail non commité est perdu. « Re-run failed jobs » est refusé
+#     par les jobs qui suivent un compte déjà passé : relancer TOUS les jobs, ou un nouveau run.
 #     ⛔ Jamais `secrets[...]`, `toJSON(secrets)` ni la clé d'un autre compte dans un job « compte-x », même en `if:`.
 # Déclenchement MANUEL seulement, par le propriétaire du dépôt, depuis main. Plusieurs exécutions peuvent tourner en parallèle.
 # Ne JAMAIS activer le mode debug sur ce workflow, ni publier d'artefact.
@@ -44,7 +54,7 @@ on:
         options: [claude-sonnet-5-5, claude-opus-5-5]
         default: claude-sonnet-5-5
       compte:
-        description: "Compte API essayé en premier (le robot teste A, B et C et prend le premier qui a du crédit ; bascule automatique ensuite)"
+        description: "Repli seulement. Le robot essaie les comptes de COMPTES_ROBOT_AUTORISES (A par défaut), dans l'ordre de cette liste ; ce champ ne sert que si tous sont vides. Non lu quand il y a un job par compte."
         type: choice
         options: [A, B, C]
         default: A
@@ -163,7 +173,43 @@ jobs:
             id agent-claude >/dev/null 2>&1 || return 0
             # `kill` de bash (celui de procps refuse `--`) ; les zombies (stat Z) ne comptent pas.
             for _ in 1 2 3; do sudo -n -u agent-claude /bin/bash -c 'kill -s KILL -- -1' 2>/dev/null || true; sleep 1; done
-            ! ps -u agent-claude -o stat= 2>/dev/null | grep -qv '^Z'
+            # Par uid effectif (-u) ET réel (-U).
+            ! { ps -u agent-claude -o stat=; ps -U agent-claude -o stat=; } 2>/dev/null | grep -qv '^Z'
+          }
+          # Ce qu'un compte peut laisser au suivant : réglages, consignes, hooks et config git. La référence est
+          # copiée par root AVANT le premier lancement (étape « Isoler l'agent »), hors de portée d'écriture de l'agent.
+          REFERENCE_AGENT=/srv/agent/reference
+          REGLAGES_AGENT=(.claude .mcp.json CLAUDE.md CLAUDE.local.md AGENTS.md .husky .consigne-claude.md .git/config .git/config.worktree .git/commondir .git/hooks .git/info)
+          comme_agent() { sudo -n -u agent-claude -H env -i PATH=/usr/bin:/bin HOME=/home/agent-claude "$@"; }
+          # Avant de donner la clé du compte SUIVANT : HOME vidé, réglages du dépôt rétablis, SOUS l'uid de l'agent
+          # (jamais root dans un dossier qu'il tient), puis contrôlés. Au moindre doute : code 1, pas de lancement.
+          # Les commits et les fichiers de travail du premier passage restent.
+          remettre_agent_a_neuf() {
+            local s d=/srv/agent/depot h=/home/agent-claude reste
+            arreter_agent || return 1
+            [ -d "$REFERENCE_AGENT" ] && [ ! -L "$REFERENCE_AGENT" ] || return 1
+            comme_agent test -d "$d/.git" || return 1
+            if comme_agent test -L "$d/.git"; then return 1; fi
+            comme_agent chmod -R u+rwX "$h" >/dev/null 2>&1 || true
+            comme_agent find "$h" -mindepth 1 -delete >/dev/null 2>&1 || true
+            reste="$(comme_agent find "$h" -mindepth 1 -print -quit 2>/dev/null)" || return 1
+            [ -z "$reste" ] || return 1
+            comme_agent find /tmp /var/tmp /dev/shm -mindepth 1 -user agent-claude -delete >/dev/null 2>&1 || true
+            # Copies plus bas dans l'arbre : la CLI les lit aussi. Le dépôt n'en suit aucune.
+            comme_agent find "$d" \( -path "$d/node_modules" -o -path "$d/.git" \) -prune -o -path "$d/*/*" \
+              \( -name .claude -o -name .mcp.json -o -name CLAUDE.md -o -name CLAUDE.local.md -o -name AGENTS.md \) \
+              -prune -exec rm -rf -- {} + >/dev/null 2>&1 || return 1
+            for s in "${REGLAGES_AGENT[@]}"; do
+              comme_agent rm -rf --one-file-system -- "$d/$s" >/dev/null 2>&1 || return 1
+              if [ -e "$REFERENCE_AGENT/$s" ]; then
+                comme_agent cp -r --preserve=mode -- "$REFERENCE_AGENT/$s" "$d/$s" >/dev/null 2>&1 || return 1
+                comme_agent diff -r --no-dereference -q -- "$REFERENCE_AGENT/$s" "$d/$s" >/dev/null 2>&1 || return 1
+              elif comme_agent test -e "$d/$s" || comme_agent test -L "$d/$s"; then
+                return 1
+              fi
+            done
+            comme_agent mkdir -p "$h/tmp" || return 1
+            echo "Agent remis à neuf avant le compte suivant."
           }
           # Agent isolé : remplace le lanceur et la phrase de livraison du prompt.
           preparer_lanceur_isole() {
@@ -187,9 +233,21 @@ jobs:
           sudo useradd --create-home --user-group --shell /bin/bash agent-claude
           [ "$(id -nG agent-claude)" = "agent-claude" ] || { echo "::error::agent-claude appartient à d'autres groupes."; exit 1; }
           for f in /etc/cron.deny /etc/at.deny; do echo agent-claude | sudo tee -a "$f" >/dev/null; done
+          # Aucun sous-uid (useradd en attribue) : un processus lancé sous l'un d'eux échapperait à arreter_agent.
+          for f in /etc/subuid /etc/subgid; do [ ! -e "$f" ] || sudo sed -i -E "/^(agent-claude|$(id -u agent-claude)):/d" "$f"; done
           sudo mkdir -p /srv/agent
           sudo mv "$GITHUB_WORKSPACE" /srv/agent/depot
           mkdir -p "$GITHUB_WORKSPACE"
+          # Référence des réglages (root), prise AVANT que l'agent ne tienne le dépôt : sert à remettre_agent_a_neuf.
+          source "$RUNNER_TEMP/diagnostic.sh"
+          sudo install -d -m 755 -o root -g root "$REFERENCE_AGENT" "$REFERENCE_AGENT/.git"
+          for s in "${REGLAGES_AGENT[@]}"; do
+            if [ -e "/srv/agent/depot/$s" ] && [ ! -L "/srv/agent/depot/$s" ]; then
+              sudo cp -r --preserve=mode -- "/srv/agent/depot/$s" "$REFERENCE_AGENT/$s"
+            fi
+          done
+          sudo chown -R root:root "$REFERENCE_AGENT"
+          sudo chmod -R u=rwX,go=rX "$REFERENCE_AGENT"
           sudo chown -R agent-claude:agent-claude /srv/agent/depot
           sudo -u agent-claude mkdir -p /home/agent-claude/tmp
           chmod 700 "$HOME"
@@ -207,6 +265,7 @@ jobs:
           if sudo -u agent-claude test -r "$GITHUB_EVENT_PATH"; then echo "::error::L'agent lit le fichier d'événement."; exit 1; fi
           if sudo -u agent-claude test -w /var/run/docker.sock; then echo "::error::L'agent joint docker."; exit 1; fi
           if sudo -u agent-claude test -r "$RUNNER_TEMP/diagnostic.sh"; then echo "::error::L'agent lit RUNNER_TEMP."; exit 1; fi
+          if sudo -u agent-claude test -w "$REFERENCE_AGENT" || sudo -u agent-claude test -w /srv/agent; then echo "::error::L'agent écrit dans les réglages de référence."; exit 1; fi
           sudo -u agent-claude env PATH="$chemin" sh -c 'claude --version && pnpm --version' >/dev/null \
             || { echo "::error::claude ou pnpm introuvable pour l'agent."; exit 1; }
 
@@ -223,28 +282,57 @@ jobs:
         run: &script_choix |
           ordre=""; for n in $AUTORISES; do ordre="$ordre $n"; done
           case " $AUTORISES " in *" $DEMANDE "*) ;; *) DEMANDE="${AUTORISES%% *}"; echo "Compte demandé non autorisé pour le codage : on prend $DEMANDE." ;; esac
-          choisi=""
-          for n in $AUTORISES; do
-            v="CLE_$n"; k="${!v}"
-            if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt (secret ANTHROPIC_API_KEY_COMPTE_$n à créer)."; continue; fi
-            curl -s -o /dev/null -D "$RUNNER_TEMP/entetes-$n.txt" --max-time 30 https://api.anthropic.com/v1/messages \
+          # État d'un compte : « ok » (200), « vide » (clé absente, 401, ou 400 « credit balance »), sinon « occupe ».
+          # Le corps de la réponse n'est jamais affiché.
+          tester() {
+            local n="$1" v="CLE_$1" k entetes="$RUNNER_TEMP/entetes-$1.txt" corps="$RUNNER_TEMP/corps-$1.json" code org
+            k="${!v}"
+            if [ -z "$k" ]; then echo "Compte $n : clé absente du dépôt (secret ANTHROPIC_API_KEY_COMPTE_$n à créer)."; etat_compte=vide; return 0; fi
+            rm -f "$entetes" "$corps"
+            curl -s -o "$corps" -D "$entetes" --max-time 30 https://api.anthropic.com/v1/messages \
               -H "x-api-key: $k" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
               -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' || true
-            code=$(head -1 "$RUNNER_TEMP/entetes-$n.txt" 2>/dev/null | awk '{print $2}'); code="${code:-000}"
-            org=$(grep -i '^anthropic-organization-id:' "$RUNNER_TEMP/entetes-$n.txt" 2>/dev/null | awk '{print $2}' | tr -d '\r' || true)
+            code=$(head -1 "$entetes" 2>/dev/null | tr -d '\r' | awk '{print $2}'); code="${code:-000}"
+            org=$(grep -i '^anthropic-organization-id:' "$entetes" 2>/dev/null | awk '{print $2}' | tr -d '\r' || true)
             echo "Compte $n : HTTP $code, identifiant d'organisation Anthropic : ${org:-inconnu}"
-            eval "CODE_$n=$code"
-          done
+            etat_compte=occupe
+            case "$code" in
+              200) etat_compte=ok ;;
+              401) etat_compte=vide ;;
+              400) if grep -qi "credit balance" "$corps" 2>/dev/null; then etat_compte=vide; fi ;;
+            esac
+            rm -f "$corps"
+          }
+          # Un compte occupé ou en panne a peut-être du crédit : on ne le SAUTE jamais (le suivant peut être payé).
+          # Trois essais espacés, puis échec. Une fois un compte retenu, les suivants (bascule en cours de route) ne
+          # sont testés qu'une fois, et la liste s'arrête au premier compte occupé.
+          choisi=""; valides=""; occupe=""
           for n in $ordre; do
-            v="CODE_$n"; if [ "${!v:-}" = "200" ]; then choisi="$n"; break; fi
+            essais=3; [ -z "$choisi" ] || essais=1
+            for ((i = 1; i <= essais; i++)); do
+              tester "$n"
+              [ "$etat_compte" = "occupe" ] || break
+              if [ "$i" -lt "$essais" ]; then echo "Compte $n occupé ou en panne : nouvel essai."; sleep $((${ATTENTE_ESSAIS_S:-20} * i)); fi
+            done
+            case "$etat_compte" in
+              ok) valides="$valides $n"; [ -n "$choisi" ] || choisi="$n" ;;
+              occupe) occupe="$n"; break ;;
+            esac
           done
+          if [ -z "$choisi" ] && [ -n "$occupe" ]; then
+            echo "etat=occupe" >> "$GITHUB_OUTPUT"
+            echo "::error::Compte $occupe occupé ou en panne après trois essais : arrêt SANS passer à un autre compte (il a peut-être du crédit). Relancer plus tard."
+            exit 1
+          fi
           if [ -z "$choisi" ]; then
-            echo "::warning::Aucun compte ne répond 200 au test : on lance quand même avec le compte demandé ($DEMANDE) ; la bascule en cours d'exécution prendra le relais."
+            echo "etat=vide" >> "$GITHUB_OUTPUT"
+            echo "::warning::Tous les comptes testés ici sont vides ou sans clé ; compte de repli : $DEMANDE."
             choisi="$DEMANDE"
+          else
+            echo "etat=ok" >> "$GITHUB_OUTPUT"
           fi
           echo "Compte retenu : $choisi"
           echo "compte=$choisi" >> "$GITHUB_OUTPUT"
-          valides=""; for n in $ordre; do v="CODE_$n"; if [ "${!v:-}" = "200" ]; then valides="$valides $n"; fi; done
           echo "Comptes qui répondent 200 :${valides:- aucun}"
           echo "valides=${valides# }" >> "$GITHUB_OUTPUT"
 
@@ -344,6 +432,8 @@ jobs:
           f="$RUNNER_TEMP/execution-run2.json"
           source "$RUNNER_TEMP/diagnostic.sh"
           diagnostic_cle
+          # Agent isolé : rien de ce que le premier passage a laissé (réglages, hooks, consignes) n'est relu avec cette clé.
+          [ "$AGENT_ISOLE" != "true" ] || remettre_agent_a_neuf || { echo "::error::Agent non remis à neuf : le compte suivant n'est pas lancé."; echo "conclusion=failure" >> "$GITHUB_OUTPUT"; exit 1; }
           lanceur=(env -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT timeout 4200)
           livraison="pousse la branche demandée"
           [ "$AGENT_ISOLE" != "true" ] || preparer_lanceur_isole
@@ -366,8 +456,7 @@ jobs:
 
       # 22/12/2026 : deux robots (LOCAL-1D, C44 lot 1) ont fini sans rien pousser (tours épuisés, push refusé) et leur
       # travail est mort avec le runner. Ce filet pousse les commits restés en local sur sauvetage/run-<id> ; le Verdict l'ignore.
-      - &sauvetage
-        name: Sauvetage du travail non poussé
+      - name: Sauvetage du travail non poussé
         if: always() && vars.CREDIT_API_AGENT_ISOLE != 'true'
         env:
           CLAUDE_CODE_REMOTE: "true"
@@ -405,57 +494,131 @@ jobs:
           [ -n "$robot_email" ] || { echo "::error::Identité du robot introuvable : rien n'est poussé."; exit 1; }
           consigne=$(jq -r '.inputs.consigne // empty' "$GITHUB_EVENT_PATH")
           # Noms que la consigne cite, mot pour mot (pas une sous-chaîne : « seo/x-1 » ne vaut pas « seo/x-12 »).
-          jetons=$(grep -oE '[A-Za-z0-9][A-Za-z0-9._/-]*' <<<"$consigne" | sed -E 's#[./-]+$##' | sort -u)
+          # « origin/ », « refs/heads/ » et « refs/remotes/origin/ » retirés : la consigne peut citer « origin/seo/x ».
+          jetons=$(grep -oE '[A-Za-z0-9][A-Za-z0-9._/-]*' <<<"$consigne" | sed -E 's#[./-]+$##; s#^(refs/remotes/)?origin/##; s#^refs/heads/##' | sort -u)
           paquet="$RUNNER_TEMP/livraison.bundle"
           rm -f "$paquet"
+          # Paquet écrit sur la SORTIE STANDARD, dans un fichier du runner : aucun chemin tenu par l'agent n'est ouvert
+          # hors de son uid (ni lien, ni tube à suivre), et la durée est bornée.
+          faire_paquet() {
+            sudo -n -u agent-claude -H env -i PATH=/usr/bin:/bin HOME=/home/agent-claude GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+              timeout -k 10 600 git -C /srv/agent/depot -c core.fsmonitor=false -c core.hooksPath=/dev/null \
+              bundle create - "$@" --branches "^$GITHUB_SHA" 2>/dev/null > "$paquet"
+          }
           if [ -d /srv/agent/depot ]; then
-            sudo -u agent-claude -H env -i PATH=/usr/bin:/bin HOME=/home/agent-claude GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
-              git -C /srv/agent/depot -c core.fsmonitor=false -c core.hooksPath=/dev/null \
-              bundle create /home/agent-claude/livraison.bundle --branches "^$GITHUB_SHA" >/dev/null 2>&1 || true
+            # HEAD compris (commits sur un HEAD détaché) ; sans HEAD s'il ne désigne aucun commit. Échec = rien à livrer.
+            faire_paquet HEAD || faire_paquet || rm -f "$paquet"
             arreter_agent || { echo "::error::Des processus de l'agent survivent : rien n'est poussé."; exit 1; }
-            sudo cat /home/agent-claude/livraison.bundle > "$paquet" 2>/dev/null || rm -f "$paquet"
           fi
           zone="$RUNNER_TEMP/poussee"
           rm -rf "$zone"; git init -q "$zone"; cd "$zone"
           git fetch -q --no-tags "$depot" '+refs/heads/main:refs/remotes/origin/main'
           if [ -s "$paquet" ]; then
+            # Un fichier « gitdir: … » ferait lire un autre dépôt : seul un vrai paquet est ouvert.
+            case "$(head -c 15 "$paquet" | tr -d '\0')" in
+              "# v2 git bundle" | "# v3 git bundle") ;;
+              *) echo "::error::Paquet de l'agent illisible : rien n'est poussé."; exit 1 ;;
+            esac
             git fetch -q --no-tags "$paquet" '+refs/heads/*:refs/depot/*' || { echo "::error::Paquet de l'agent illisible : rien n'est poussé."; exit 1; }
+            if [ -n "$(git bundle list-heads "$paquet" HEAD 2>/dev/null)" ]; then
+              git fetch -q --no-tags "$paquet" '+HEAD:refs/tete/HEAD' || { echo "::error::Paquet de l'agent illisible : rien n'est poussé."; exit 1; }
+            fi
           fi
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
-          pousses=""; refus=0
+          pousses=""; refus=0; a_part=""; livres="refs/remotes/origin/main"; sauves=0
+          connus=$(git ls-remote --heads "$depot" 2>/dev/null | cut -f1 || true)
+
+          # Contrôle UNIQUE, pour une branche demandée comme pour un sauvetage : diff net ET historique (le dépôt est
+          # public : un fichier ajouté puis retiré reste lisible). « -c » : un ajout fait dans un commit de fusion est
+          # vu, les fichiers venus tels quels de main ne le sont pas. Tout échec de lecture = refus.
+          controler() {
+            local ref="$1" quoi="$2" p rc=0 chemins="$RUNNER_TEMP/chemins-branche" texte="$RUNNER_TEMP/historique-branche"
+            # Échec FERMÉ : une branche sans ancêtre commun avec main (« --orphan ») fait échouer le diff, et une
+            # liste vide passerait pour « aucun chemin interdit ».
+            if ! git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref" > "$chemins" 2>/dev/null; then
+              echo "::error::Diff illisible pour $quoi (aucun ancêtre commun avec main ?) : rien n'est poussé."; return 1
+            fi
+            if ! git log -c --format= --name-only --no-renames -z "refs/remotes/origin/main..$ref" >> "$chemins" 2>/dev/null; then
+              echo "::error::Historique illisible pour $quoi : rien n'est poussé."; return 1
+            fi
+            while IFS= read -r -d '' p; do
+              while [ "${p#$'\n'}" != "$p" ]; do p="${p#$'\n'}"; done
+              case "$p" in
+                # Modèles suivis par le dépôt (.gitignore), sans valeur : seuls noms « .env.* » admis.
+                .env.example | .env.dev.example | .env.production.example | .env.ci.example) continue ;;
+              esac
+              case "/$p/" in
+                */.github/* | */.claude/* | */.husky/* | */.secrets/* | */.mcp.json/* | */CLAUDE.md/* | */CLAUDE.local.md/* | */AGENTS.md/* | /prisma/migrations/* | */.env/* | */.env.* | *.env/*)
+                  echo "::error::Chemin interdit dans $quoi, historique compris (.github, .claude, .husky, CLAUDE.md, AGENTS.md, .mcp.json, prisma/migrations, .env*, .secrets) : rien n'est poussé."
+                  return 1 ;;
+              esac
+            done < "$chemins"
+            # Clé Anthropic ou jeton GitHub dans l'historique ou un message de commit : jamais sur un dépôt public.
+            if ! git log -c -p -U0 --format=%B --text --no-ext-diff --no-textconv --no-renames "refs/remotes/origin/main..$ref" > "$texte" 2>/dev/null; then
+              echo "::error::Historique illisible pour $quoi : rien n'est poussé."; return 1
+            fi
+            grep -aqE 'sk-ant-[A-Za-z0-9_-]{40,}|gh[oprsu]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}' "$texte" || rc=$?
+            rm -f "$texte"
+            [ "$rc" = "1" ] || { echo "::error::Valeur qui ressemble à une clé ou à un jeton dans $quoi : rien n'est poussé."; return 1; }
+          }
+          envoyer() {
+            GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+              git -c core.hooksPath=/dev/null push -q "$depot" "$1:refs/heads/$2" 2>/dev/null
+          }
+          du_robot() {
+            local ce ct
+            read -r ce ct < <(git log -1 --format='%ce %ct' "$1")
+            [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]
+          }
+          # Déjà livré (par ce run ou connu du dépôt distant) : rien à sauver.
+          deja_livre() {
+            local r
+            if grep -Fxq -- "$(git rev-parse "$1")" <<<"$connus"; then return 0; fi
+            for r in $livres; do if git merge-base --is-ancestor "$1" "$r" 2>/dev/null; then return 0; fi; done
+            return 1
+          }
+          # Filet : nom choisi ICI, jamais par l'agent ; le Verdict ignore « sauvetage/ ». Cinq branches au plus.
+          sauver() {
+            local b="sauvetage/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}${COMPTE_JOB:+-$COMPTE_JOB}"
+            [ "$sauves" -lt 5 ] || { echo "::error::Plus de cinq branches à sauver : les suivantes sont perdues."; return 0; }
+            controler "$1" "un travail à sauver" || return 0
+            sauves=$((sauves + 1))
+            [ "$sauves" = "1" ] || b="$b-$sauves"
+            if envoyer "$1" "$b"; then
+              livres="$livres $1"; echo "::warning::Travail non livré sauvé sur la branche $b"
+            else
+              echo "::error::Sauvetage impossible : ce travail est perdu."
+            fi
+          }
+
           while read -r ref; do
             b="${ref#refs/depot/}"
             [ "$b" = "main" ] && continue
-            read -r ce ct < <(git log -1 --format='%ce %ct' "$ref")
-            { [ "$ce" = "$robot_email" ] && [ "${ct:-0}" -ge "$debut" ]; } || continue
+            if ! du_robot "$ref"; then
+              deja_livre "$ref" || echo "::warning::Une branche locale n'est ni du robot de ce run ni connue du dépôt : elle n'est pas poussée."
+              continue
+            fi
             if ! [[ "$b" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$ ]] || [[ "$b" == *..* ]] || [[ "$b" == */ ]] || [[ "$b" == *.lock ]]; then
-              echo "::error::Nom de branche non conforme : rien n'est poussé pour cette branche."; refus=1; continue
+              echo "::error::Nom de branche non conforme : elle n'est pas poussée sous ce nom."; refus=1; a_part="$a_part $ref"; continue
             fi
             if ! grep -Fxq -- "$b" <<<"$jetons"; then
-              echo "::error::La branche $b n'est pas celle que la consigne demande : rien n'est poussé."; refus=1; continue
+              echo "::error::La branche $b n'est pas celle que la consigne demande : elle n'est pas poussée sous ce nom."; refus=1; a_part="$a_part $ref"; continue
             fi
-            # Échec FERMÉ : une branche sans ancêtre commun avec main (« --orphan ») fait échouer le diff, et une
-            # liste vide passerait pour « aucun chemin interdit ».
-            if ! git diff --name-only --no-renames -z "refs/remotes/origin/main...$ref" > "$RUNNER_TEMP/chemins-branche" 2>/dev/null; then
-              echo "::error::Diff illisible pour la branche $b (aucun ancêtre commun avec main ?) : rien n'est poussé."; refus=1; continue
-            fi
-            interdit=0
-            while IFS= read -r -d '' p; do
-              case "$p" in
-                .github/*|.claude/*|prisma/migrations/*|.secrets/*|.env|.env.*|*/.env|*/.env.*) interdit=1 ;;
-              esac
-            done < "$RUNNER_TEMP/chemins-branche"
-            if [ "$interdit" = "1" ]; then
-              echo "::error::Chemin interdit dans la branche $b (.github, .claude, prisma/migrations, .env*, .secrets) : rien n'est poussé."; refus=1; continue
-            fi
-            if GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
-                 git -c core.hooksPath=/dev/null push -q "$depot" "$ref:refs/heads/$b" 2>/dev/null; then
-              pousses="$pousses $b"; echo "Poussée : $b"
+            controler "$ref" "la branche $b" || { refus=1; continue; }
+            if envoyer "$ref" "$b"; then
+              pousses="$pousses $b"; livres="$livres $ref"; echo "Poussée : $b"
             else
-              echo "::error::Poussée refusée pour la branche $b."; refus=1
+              echo "::error::Poussée refusée pour la branche $b."; refus=1; a_part="$a_part $ref"
             fi
           done < <(git for-each-ref --format='%(refname)' refs/depot/)
+
+          # Le reste, sinon perdu avec la machine : branches mises à part, `main` local, HEAD détaché.
+          for ref in $a_part refs/depot/main refs/tete/HEAD; do
+            git rev-parse -q --verify "$ref" >/dev/null || continue
+            deja_livre "$ref" && continue
+            if du_robot "$ref"; then sauver "$ref"; else echo "::warning::Des commits locaux ne sont pas du robot de ce run : ils ne sont pas sauvés."; fi
+          done
           echo "branches=${pousses# }" >> "$GITHUB_OUTPUT"
           [ "$refus" = "0" ] || exit 1
 
@@ -539,10 +702,16 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       lance: ${{ steps.suite.outputs.lance }}
       debut: ${{ steps.suite.outputs.debut }}
+      tentative: ${{ steps.suite.outputs.tentative }}
       branches: ${{ steps.pousser.outputs.branches }}
     env:
       COMPTE_JOB: A
     steps:
+      # Première étape, avant tout : sans isolation, l'agent aurait sudo et le jeton du job.
+      - &exiger_isolement
+        name: Refuser si l'agent n'est pas isolé (CREDIT_API_AGENT_ISOLE)
+        run: |
+          [ "$AGENT_ISOLE" = "true" ] || { echo "::error::CREDIT_API_JOB_PAR_COMPTE est allumé sans CREDIT_API_AGENT_ISOLE = « true » : aucun compte n'est lancé. Allumer d'abord CREDIT_API_AGENT_ISOLE."; exit 1; }
       - *depot
       - *pnpm
       - &node_sans_cache
@@ -564,13 +733,12 @@ jobs:
         run: *script_choix
       - name: Claude (compte A)
         id: run1
-        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        # Compte vide : pas lancé, on passe au suivant. Occupé ou en panne : l'étape précédente a échoué, tout s'arrête.
         if: steps.choix.outputs.valides != ''
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
           COMPTE_DEMANDE: A
-          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
@@ -581,20 +749,22 @@ jobs:
         id: suite
         env:
           VALIDES: ${{ steps.choix.outputs.valides }}
+          ETAT: ${{ steps.choix.outputs.etat }}
           FICHIER: ${{ steps.run1.outputs.execution_file }}
         run: |
           suite=false; lance=true
           if [ -z "$VALIDES" ]; then
+            # La suite n'est donnée que sur un compte VIDE, jamais sur un compte occupé ou en panne.
+            [ "$ETAT" = "vide" ] || { echo "::error::Compte $COMPTE_JOB ni utilisable ni vide : aucun autre compte n'est lancé."; exit 1; }
             suite=true; lance=false
-            echo "Compte $COMPTE_JOB sans crédit ou injoignable : le job du compte autorisé suivant prend la suite."
+            echo "Compte $COMPTE_JOB vide ou sans clé : le job du compte autorisé suivant prend la suite."
           elif [ -n "$FICHIER" ] && [ -f "$FICHIER" ] && jq -e '
                any(.[]; .type == "result" and .is_error == true
                         and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$FICHIER" >/dev/null 2>&1; then
             suite=true
             echo "Crédit épuisé ou plafond atteint sur le compte $COMPTE_JOB : le job du compte autorisé suivant prend la suite."
           fi
-          { echo "suite=$suite"; echo "lance=$lance"; echo "debut=$(cat "$RUNNER_TEMP/robot-debut.txt")"; } >> "$GITHUB_OUTPUT"
-      - *sauvetage
+          { echo "suite=$suite"; echo "lance=$lance"; echo "debut=$(cat "$RUNNER_TEMP/robot-debut.txt")"; echo "tentative=$GITHUB_RUN_ATTEMPT"; } >> "$GITHUB_OUTPUT"
       - *pousser
       - &bilan_compte
         name: Bilan du compte (nombres seulement, aucun secret)
@@ -631,10 +801,25 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       lance: ${{ steps.suite.outputs.lance }}
       debut: ${{ steps.suite.outputs.debut }}
+      tentative: ${{ steps.suite.outputs.tentative }}
       branches: ${{ steps.pousser.outputs.branches }}
     env:
       COMPTE_JOB: B
     steps:
+      - *exiger_isolement
+      - name: Refuser une relance partielle du run
+        id: meme_tentative
+        env:
+          PRECEDENTS: ${{ needs.compte-a.result }}:${{ needs.compte-a.outputs.tentative }}
+        run: &script_tentative |
+          # « Re-run failed jobs » garderait les sorties d'un compte joué dans une AUTRE tentative (branches, départ).
+          for p in $PRECEDENTS; do
+            case "$p" in
+              skipped:*) ;;
+              "success:$GITHUB_RUN_ATTEMPT") ;;
+              *) echo "::error::Le compte précédent vient d'une autre tentative du run : relancer TOUS les jobs, pas seulement ceux en échec."; exit 1 ;;
+            esac
+          done
       - *depot
       - *pnpm
       - *node_sans_cache
@@ -672,20 +857,18 @@ jobs:
         run: *script_choix
       - name: Claude (compte B)
         id: run1
-        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        # Compte vide : pas lancé, on passe au suivant. Occupé ou en panne : l'étape précédente a échoué, tout s'arrête.
         if: steps.choix.outputs.valides != ''
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
           COMPTE_DEMANDE: B
-          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: *script_claude
       - *suite
-      - *sauvetage
       - *pousser
       - *bilan_compte
       - name: Verdict du compte B (échec s'il n'a rien produit)
@@ -716,10 +899,17 @@ jobs:
       suite: ${{ steps.suite.outputs.suite }}
       lance: ${{ steps.suite.outputs.lance }}
       debut: ${{ steps.suite.outputs.debut }}
+      tentative: ${{ steps.suite.outputs.tentative }}
       branches: ${{ steps.pousser.outputs.branches }}
     env:
       COMPTE_JOB: C
     steps:
+      - *exiger_isolement
+      - name: Refuser une relance partielle du run
+        id: meme_tentative
+        env:
+          PRECEDENTS: ${{ needs.compte-a.result }}:${{ needs.compte-a.outputs.tentative }} ${{ needs.compte-b.result }}:${{ needs.compte-b.outputs.tentative }}
+        run: *script_tentative
       - *depot
       - *pnpm
       - *node_sans_cache
@@ -741,20 +931,18 @@ jobs:
         run: *script_choix
       - name: Claude (compte C)
         id: run1
-        # Sans réponse 200 au test, ce compte n'est pas lancé : on passe au suivant.
+        # Compte vide : pas lancé, on passe au suivant. Occupé ou en panne : l'étape précédente a échoué, tout s'arrête.
         if: steps.choix.outputs.valides != ''
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
           COMPTE_DEMANDE: C
-          GH_TOKEN: ${{ vars.CREDIT_API_AGENT_ISOLE != 'true' && secrets.GITHUB_TOKEN || '' }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           CLAUDE_CODE_REMOTE: "true"
           MODELE: ${{ inputs.modele }}
           TOURS: ${{ inputs.tours_max }}
         run: *script_claude
       - *suite
-      - *sauvetage
       - *pousser
       - *bilan_compte
       - name: Verdict du compte C (échec s'il n'a rien produit)
@@ -784,5 +972,5 @@ jobs:
           case " $ISSUES " in
             *" failure:"* | *" cancelled:"*) echo "::error::Un compte a échoué : voir son job."; exit 1 ;;
             *" success:false "*) echo "Un compte est allé au bout." ;;
-            *) echo "::error::Aucun compte autorisé n'a pu finir (crédit épuisé, clé absente ou injoignable, deux lancements au plus)."; exit 1 ;;
+            *) echo "::error::Aucun compte autorisé n'a pu finir (crédit épuisé ou clé absente, deux lancements au plus)."; exit 1 ;;
           esac

@@ -183,10 +183,11 @@ preparer() {
   sudo -n rm -rf --one-file-system -- "$LIB_AGENT" || return 1
   sudo -n install -d -m 755 -o root -g root "$LIB_AGENT" "$REGLAGES_REF" || return 1
   sudo -n install -m 711 -o root -g root "$claude_src" "$CLAUDE_CONFINE" || return 1
+  # Modes gardés : sans le bit d'exécution, git ignore les hooks husky (.husky/_/*) sans rien dire.
   for s in "${REGLAGES_DEPOT[@]}"; do
     if [ -e "$GITHUB_WORKSPACE/$s" ] && [ ! -L "$GITHUB_WORKSPACE/$s" ]; then
       sudo -n mkdir -p -- "$(dirname "$REGLAGES_REF/$s")" || return 1
-      sudo -n cp -r --no-preserve=all -- "$GITHUB_WORKSPACE/$s" "$REGLAGES_REF/$s" || return 1
+      sudo -n cp -r --preserve=mode -- "$GITHUB_WORKSPACE/$s" "$REGLAGES_REF/$s" || return 1
     fi
   done
   sudo -n chown -R root:root "$REGLAGES_REF" || return 1
@@ -238,7 +239,7 @@ reinitialiser() {
     "${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system -- "$DEPOT/$s" >/dev/null 2>&1
     if [ -e "$REGLAGES_REF/$s" ]; then
       "${COMME_AGENT[@]}" /usr/bin/mkdir -p -- "$(dirname "$DEPOT/$s")" >/dev/null 2>&1
-      "${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1
+      "${COMME_AGENT[@]}" /usr/bin/cp -r --preserve=mode -- "$REGLAGES_REF/$s" "$DEPOT/$s" >/dev/null 2>&1
     fi
   done
   if ! controler_reglages; then
@@ -293,7 +294,7 @@ environ_lisible() {
 
 verifier() {
   ECHEC=0
-  local p d g agent_path node_bin claude_abs store uid_agent s
+  local p d g agent_path node_bin claude_abs store uid_agent s version_claude
   if ! id -u "$U" >/dev/null 2>&1; then
     ko "compte $U absent."
     return 1
@@ -408,8 +409,13 @@ verifier() {
   if ! claude_abs="$(binaire)" || [ -z "$claude_abs" ]; then
     ko "copie de claude en exécution seule absente, modifiée ou lisible par l'agent."
   else
-    "${COMME_AGENT[@]}" /usr/bin/timeout 60 /usr/bin/env -C "$DEPOT" PATH="$agent_path" CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 "$claude_abs" --version >/dev/null 2>&1 ||
+    # Un autre binaire (ou un lanceur) rendrait 0 sans être claude : son nom est exigé dans la réponse.
+    version_claude="$("${COMME_AGENT[@]}" /usr/bin/timeout 60 /usr/bin/env -C "$DEPOT" PATH="$agent_path" CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 "$claude_abs" --version 2>/dev/null)" ||
       ko "claude ne se lance pas sous $U."
+    case "$version_claude" in
+      *"Claude Code"*) ;;
+      *) ko "la copie de claude ne répond pas « Claude Code » à --version." ;;
+    esac
   fi
 
   # Clé dans l'environnement : illisible depuis la copie en exécution seule, lisible depuis un binaire ordinaire.

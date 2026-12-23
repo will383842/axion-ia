@@ -32,9 +32,12 @@ const WORKFLOWS = [
   ["claude-credit-api.yml", CREDIT, "CREDIT_API_JOB_PAR_COMPTE", "claude"],
 ] as const;
 
+// GitHub ignore la casse des noms de contexte et de secret : tout est lu en majuscules.
 const secretsDe = (t: string) => [
-  ...new Set([...t.matchAll(/secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]!)),
+  ...new Set([...t.matchAll(/secrets\s*\.\s*([A-Za-z0-9_]+)/gi)].map((m) => m[1]!.toUpperCase())),
 ];
+const TOUS_LES_SECRETS =
+  /secrets\s*\[|toJSON\(\s*secrets|secrets\s*\}\}|secrets\s*\.\s*\*|secrets:\s*inherit/i;
 const sansCommentaires = (t: string) =>
   t
     .split("\n")
@@ -56,10 +59,21 @@ describe.each(WORKFLOWS)("%s : la clé d'un seul compte par job", (_f, yaml, dra
       const job = sansCommentaires(jobDeplie(yaml, `compte-${X.toLowerCase()}`));
       const cles = secretsDe(job).filter((s) => /ANTHROPIC/.test(s));
       expect(cles).toEqual([`ANTHROPIC_API_KEY_COMPTE_${X}`]);
-      expect(job).not.toMatch(/secrets\s*\[|toJSON\(\s*secrets|secrets\s*\}\}|secrets:\s*inherit/i);
+      expect(job).not.toMatch(TOUS_LES_SECRETS);
       expect(job).not.toMatch(/\*\w+$/m); // tout renvoi est déplié : rien n'échappe à la lecture
     },
   );
+
+  it("l'en-tête du workflow (env commun à tous les jobs) ne cite aucun secret, quelle que soit la casse", () => {
+    const tete = sansCommentaires(yaml.slice(0, yaml.indexOf("\njobs:\n")));
+    expect(tete).toMatch(/^env:/m);
+    expect(secretsDe(tete)).toEqual([]);
+    expect(tete).not.toMatch(TOUS_LES_SECRETS);
+    // La lecture elle-même n'est pas aveugle à la casse.
+    expect(secretsDe("${{ Secrets.anthropic_api_key_compte_b }}")).toEqual([
+      "ANTHROPIC_API_KEY_COMPTE_B",
+    ]);
+  });
 
   it("les jobs sans agent ne citent aucune clé d'API", () => {
     const noms = yaml === SEO ? ["preparation", "bilan"] : ["verdict-comptes"];
@@ -254,11 +268,28 @@ describe.each(WORKFLOWS)("%s : bascule A → B → C entre jobs", (_f, yaml, dra
 describe("arrêts", () => {
   it("SEO : SEO_EQUIPE_SECOURS éteint n'ouvre aucun job, même drapeau neuf allumé", () => {
     const vars = { SEO_EQUIPE_JOB_PAR_COMPTE: "true" };
+    const prete = {
+      preparation: { result: "success", outputs: { pret: "true", pris: "true", comptes: "A" } },
+    };
+    for (const j of ["secours", "preparation", "compte-a"])
+      expect(evaluer(SEO, j, { vars, needs: prete }), j).toBe(false);
+    // Préparation sautée : aucun verrou pris, donc pas de bilan.
+    const sautee = { preparation: { result: "skipped", outputs: {} } };
+    expect(evaluer(SEO, "bilan", { vars, needs: sautee })).toBe(false);
+  });
+
+  it("SEO : un interrupteur éteint EN PLEIN passage n'empêche pas de rendre le verrou pris", () => {
     const needs = {
       preparation: { result: "success", outputs: { pret: "true", pris: "true", comptes: "A" } },
     };
-    for (const j of ["secours", "preparation", "compte-a", "bilan"])
-      expect(evaluer(SEO, j, { vars, needs }), j).toBe(false);
+    for (const vars of [
+      {},
+      { SEO_EQUIPE_JOB_PAR_COMPTE: "true" },
+      { SEO_EQUIPE_SECOURS: "true" },
+    ] as Record<string, string>[])
+      expect(evaluer(SEO, "bilan", { vars, needs })).toBe(true);
+    const pasPris = { preparation: { result: "success", outputs: {} } };
+    expect(evaluer(SEO, "bilan", { vars: {}, needs: pasPris })).toBe(false);
   });
 
   it("SEO : préparation non aboutie (verrou, plafond du mois, dossier) : aucun compte", () => {
@@ -308,6 +339,7 @@ const chiffrer = (e: Record<string, string> = {}) =>
     DEPENSE: "3.5000",
     FIN: dansUneHeure(),
     TENTATIVE: "1",
+    GITHUB_RUN_ID: "7",
     ...e,
   });
 function dechiffrer(etat: string, e: Record<string, string> = {}) {
@@ -316,6 +348,7 @@ function dechiffrer(etat: string, e: Record<string, string> = {}) {
     SEO_EQUIPE_JETON: JETON,
     RUNNER_TEMP: temp,
     TENTATIVE: "1",
+    GITHUB_RUN_ID: "7",
     PLAFOND_PASSAGE_USD: "40",
     ETAT: etat,
     ...e,
@@ -360,6 +393,8 @@ describe("etat-passage.sh : l'état passe d'un job à l'autre sans montant lisib
       "autre tentative (re-run partiel)",
       () => ({ etat: chiffrer().stdout.trim(), env: { TENTATIVE: "2" } }),
     ],
+    ["d'un autre run", () => ({ etat: chiffrer({ GITHUB_RUN_ID: "8" }).stdout.trim() })],
+    ["sceau absent", () => ({ etat: chiffrer().stdout.trim().slice(0, -64) })],
     ["passage déjà au plafond", () => ({ etat: chiffrer({ DEPENSE: "40" }).stdout.trim() })],
     ["mois épuisé", () => ({ etat: chiffrer({ RESTE_MOIS: "0" }).stdout.trim() })],
     ["plafond vide", () => ({ etat: chiffrer().stdout.trim(), env: { PLAFOND_PASSAGE_USD: "" } })],
@@ -372,6 +407,20 @@ describe("etat-passage.sh : l'état passe d'un job à l'autre sans montant lisib
       expect(r.lire("reste-mois")).toBeNull();
     },
   );
+
+  it("une seule lettre changée, où qu'elle soit : refus par le sceau, avant tout déchiffrement", () => {
+    const etat = chiffrer().stdout.trim();
+    for (const i of [0, 20, 40, etat.length - 65, etat.length - 64, etat.length - 1]) {
+      const faux = etat.slice(0, i) + (etat[i] === "a" ? "b" : "a") + etat.slice(i + 1);
+      const r = dechiffrer(faux);
+      expect(r.code, String(i)).toBe(1);
+      expect(r.sortie).toContain("altéré");
+    }
+  });
+
+  it("le jeton n'est jamais un argument de commande", () => {
+    expect(readFileSync(ETAT_SH, "utf8")).not.toMatch(/-hmac|-macopt|-k "?\$SEO|pass:/);
+  });
 
   it("refuse d'écrire un état mal formé", () => {
     for (const e of [{ DEPENSE: "" }, { RESTE_MOIS: "-1" }, { FIN: "demain" }, { SEMAINE: "x y" }])
@@ -470,8 +519,8 @@ describe("compte-x : cumul du coût, puis fin ou suite", () => {
 
 describe("bilan : un seul état rendu au verrou", () => {
   const script = scriptEtape(jobDeplie(SEO, "bilan"), "bilan_comptes");
-  const bilan = (env: Record<string, string>) =>
-    banc().lancer(script, {
+  const bilan = (env: Record<string, string>, avant = "") =>
+    banc().lancer(avant + script, {
       PLAFOND_PASSAGE_USD: "40",
       TELEGRAM_BOT_TOKEN: "t",
       TELEGRAM_CHAT_ID: "c",
@@ -533,6 +582,21 @@ describe("bilan : un seul état rendu au verrou", () => {
     expect(r.appels).toContain('"etat":"fini","cout_usd":0');
   });
 
+  it("copie du dépôt en échec (scripts absents) : l'étape tourne et rend le verrou quand même", () => {
+    const job = jobDeplie(SEO, "bilan");
+    const etape = job.slice(job.indexOf("id: bilan_comptes\n"));
+    expect(etape.slice(0, etape.indexOf("run: "))).toMatch(/\n +if: always\(\)\n/);
+    for (const e of [
+      { ISSUES: "success skipped skipped", TERMINES: "true  ", LANCES: "true  " },
+      { ISSUES: "success success success", TERMINES: "  ", LANCES: "false false false" },
+    ]) {
+      const vide = dossierNeuf();
+      const r = bilan(e, `cd "${vide}"\n`);
+      expect(r.code).toBe(1);
+      expect(r.appels).toContain('"etat":"echoue","cout_usd":40');
+    }
+  });
+
   it("état illisible : jamais « fini », verrou rendu quand même", () => {
     const r = bilan({
       ETAT_RECU: "",
@@ -576,14 +640,17 @@ describe("verifier-cles.sh : un compte à la fois", () => {
 
 describe("claude-credit-api.yml : suite et verdict", () => {
   const job = jobDeplie(CREDIT, "compte-b");
-  const suite = (resultat: unknown, valides = "B") => {
+  const jouerSuite = (resultat: unknown, valides = "B", etat = valides ? "ok" : "vide") => {
     const b = banc({ "robot-debut.txt": "1760000000\n", "f.json": JSON.stringify(resultat) });
     return b.lancer(scriptEtape(job, "suite"), {
       COMPTE_JOB: "B",
+      GITHUB_RUN_ATTEMPT: "1",
       VALIDES: valides,
+      ETAT: etat,
       FICHIER: valides ? path.join(b.temp, "f.json") : "",
-    }).outputs;
+    });
   };
+  const suite = (resultat: unknown, valides?: string) => jouerSuite(resultat, valides).outputs;
 
   it("crédit épuisé = suite ; toute autre issue = le compte garde la main", () => {
     const err = (t: string) => [{ type: "result", is_error: true, result: t }];
@@ -591,10 +658,64 @@ describe("claude-credit-api.yml : suite et verdict", () => {
       suite: "true",
       lance: "true",
       debut: "1760000000",
+      tentative: "1",
     });
     expect(suite(err("autre erreur"))).toMatchObject({ suite: "false", lance: "true" });
     expect(suite([{ type: "result", is_error: false }])).toMatchObject({ suite: "false" });
     expect(suite([], "")).toMatchObject({ suite: "true", lance: "false" });
+  });
+
+  it("compte ni utilisable ni vide : échec sans sortie, donc aucun autre compte", () => {
+    for (const etat of ["occupe", ""]) {
+      const r = jouerSuite([], "", etat);
+      expect(r.code).toBe(1);
+      expect(r.outputs).toEqual({});
+    }
+  });
+
+  it("sans CREDIT_API_AGENT_ISOLE : refus visible, première étape de chaque compte", () => {
+    for (const X of COMPTES) {
+      const j = jobDeplie(CREDIT, `compte-${X.toLowerCase()}`);
+      const etapes = j
+        .slice(j.indexOf("\n    steps:"))
+        .split(/\n {6}- /)
+        .slice(1);
+      const premiere = etapes[0]!.startsWith("#") ? etapes[1]! : etapes[0]!;
+      expect(premiere, X).toMatch(/^name: Refuser si l'agent n'est pas isolé/);
+      const script = scriptEtape(`id: refus\n${premiere}`, "refus");
+      expect(banc().lancer(script, { AGENT_ISOLE: "true" }).code).toBe(0);
+      for (const v of ["false", ""]) {
+        const r = banc().lancer(script, { AGENT_ISOLE: v });
+        expect(r.code).toBe(1);
+        expect(r.sortie).toContain("::error::");
+      }
+      expect(j).not.toMatch(/claude -p[\s\S]*secrets\.GITHUB_TOKEN[\s\S]*claude -p/);
+    }
+  });
+
+  it("relance partielle : un compte précédent d'une autre tentative fait refuser", () => {
+    for (const [X, cas] of [
+      ["b", { ok: ["success:2", "skipped:"], non: ["success:1", "success:", "failure:"] }],
+      [
+        "c",
+        {
+          ok: ["success:2 success:2", "skipped: success:2", "skipped: skipped:"],
+          non: ["success:2 success:1", "success:1 skipped:", "success:22 skipped:"],
+        },
+      ],
+    ] as const) {
+      const j = jobDeplie(CREDIT, `compte-${X}`);
+      expect(j.indexOf("id: meme_tentative")).toBeLessThan(j.indexOf("actions/checkout"));
+      const s = scriptEtape(j, "meme_tentative");
+      const code = (PRECEDENTS: string) =>
+        banc().lancer(s, { PRECEDENTS, GITHUB_RUN_ATTEMPT: "2" }).code;
+      for (const p of cas.ok) expect(code(p), p).toBe(0);
+      for (const p of cas.non) expect(code(p), p).toBe(1);
+    }
+    for (const X of COMPTES)
+      expect(texteJob(CREDIT, `compte-${X.toLowerCase()}`)).toContain(
+        "tentative: ${{ steps.suite.outputs.tentative }}",
+      );
   });
 
   it("verdict final : vert seulement si un compte est allé au bout", () => {
@@ -652,8 +773,115 @@ describe("claude-credit-api.yml : suite et verdict", () => {
   });
 
   it("chaque compte sauve son travail sur SA branche", () => {
-    expect(CREDIT.match(/sauvetage\/run-[^"]*\$\{COMPTE_JOB:\+-\$COMPTE_JOB\}/g)).toHaveLength(2);
+    expect(CREDIT.match(/sauvetage\/run-[^"]*\$\{COMPTE_JOB:\+-\$COMPTE_JOB\}/g)).toHaveLength(3);
     for (const X of COMPTES)
       expect(texteJob(CREDIT, `compte-${X.toLowerCase()}`)).toContain(`COMPTE_JOB: ${X}\n`);
+  });
+});
+
+// RELECTURE-406, point 1 : un compte occupé ou en panne a peut-être du crédit ; le suivant peut être payé.
+describe("claude-credit-api.yml : choix du compte (ancien job et un job par compte)", () => {
+  /** Faux curl : une réponse par appel et par compte (« 529 », « 200 », « 400:texte », « 000 » = délai dépassé). */
+  function choisir(
+    job: string,
+    reponses: Partial<Record<Compte, string[]>>,
+    autorises = "A B C",
+    demande = "A",
+  ) {
+    const b = banc();
+    writeFileSync(
+      path.join(b.temp, "bin", "curl"),
+      `#!/usr/bin/env bash
+while [ $# -gt 0 ]; do case "$1" in
+  -D) entetes="$2"; shift ;;
+  -o) corps="$2"; shift ;;
+  -H) case "$2" in "x-api-key: cle-"*) X="\${2#x-api-key: cle-}" ;; esac; shift ;;
+esac; shift; done
+echo "$X" >> "${b.temp}/appels"
+n=$(grep -c "^$X$" "${b.temp}/appels")
+r="$(sed -n "\${n}p" "${b.temp}/reponses-$X")"
+[ -n "$r" ] || r="$(tail -n 1 "${b.temp}/reponses-$X")"
+[ "\${r%%:*}" != "000" ] || exit 28
+printf 'HTTP/2 %s \\r\\nanthropic-organization-id: org\\r\\n' "\${r%%:*}" > "$entetes"
+printf '%s' "\${r#*:}" > "$corps"
+`,
+    );
+    writeFileSync(
+      path.join(b.temp, "bin", "sleep"),
+      `#!/usr/bin/env bash\necho "$1" >> "${b.temp}/attentes"\n`,
+    );
+    chmodSync(path.join(b.temp, "bin", "sleep"), 0o755);
+    const env: Record<string, string> = { AUTORISES: autorises, DEMANDE: demande };
+    for (const X of COMPTES) {
+      env[`CLE_${X}`] = reponses[X] ? `cle-${X}` : "";
+      writeFileSync(path.join(b.temp, `reponses-${X}`), (reponses[X] ?? []).join("\n") + "\n");
+    }
+    const r = b.lancer(scriptEtape(job, "choix"), env);
+    const lire = (f: string) =>
+      existsSync(path.join(b.temp, f))
+        ? readFileSync(path.join(b.temp, f), "utf8").trim().split("\n")
+        : [];
+    return { ...r, testes: lire("appels").join(""), attentes: lire("attentes") };
+  }
+  const ANCIEN = jobDeplie(CREDIT, "claude");
+  const CREDIT_VIDE = "400:Your credit balance is too low to access the Anthropic API.";
+
+  it.each(["529", "500", "429", "000", "403", "400:model: not found"])(
+    "A répond %s : trois essais espacés, échec, B jamais testé ni retenu",
+    (code) => {
+      const r = choisir(ANCIEN, { A: [code], B: ["200"], C: ["200"] });
+      expect(r.code).toBe(1);
+      expect(r.testes).toBe("AAA");
+      expect(r.attentes).toHaveLength(2);
+      expect(r.outputs).toEqual({ etat: "occupe" });
+      expect(r.sortie).toContain("::error::");
+    },
+  );
+
+  it("A occupé puis disponible : A est retenu", () => {
+    const r = choisir(ANCIEN, { A: ["529", "200"], B: ["200"] }, "A B");
+    expect(r.code).toBe(0);
+    expect(r.outputs).toMatchObject({ compte: "A", valides: "A B", etat: "ok" });
+  });
+
+  it.each([
+    ["clé refusée (401)", ["401"]],
+    ["crédit épuisé (400 « credit balance »)", [CREDIT_VIDE]],
+    ["clé absente", undefined],
+  ])("A vide, %s : B est retenu, sans attendre", (_n, a) => {
+    const r = choisir(ANCIEN, { ...(a ? { A: a } : {}), B: ["200"] }, "A B");
+    expect(r.code).toBe(0);
+    expect(r.outputs).toMatchObject({ compte: "B", valides: "B", etat: "ok" });
+    expect(r.attentes).toEqual([]);
+    expect(r.sortie).not.toContain("credit balance is too low");
+  });
+
+  it("A vide, B occupé : C n'est pas pris à la place de B", () => {
+    const r = choisir(ANCIEN, { A: ["401"], B: ["529"], C: ["200"] });
+    expect(r.code).toBe(1);
+    expect(r.testes).toBe("ABBB");
+  });
+
+  it("A disponible, B occupé : la bascule en cours de route ne saute pas B pour C", () => {
+    const r = choisir(ANCIEN, { A: ["200"], B: ["529"], C: ["200"] });
+    expect(r.outputs).toMatchObject({ compte: "A", valides: "A", etat: "ok" });
+    expect(r.testes).toBe("AB");
+  });
+
+  it("tous vides : le compte demandé reste le repli, comme avant", () => {
+    const r = choisir(ANCIEN, { A: ["401"], B: [CREDIT_VIDE] }, "A B", "B");
+    expect(r.code).toBe(0);
+    expect(r.outputs).toMatchObject({ compte: "B", valides: "", etat: "vide" });
+  });
+
+  it("un job par compte : A en 529 échoue, et l'échec de A n'ouvre ni B ni C", () => {
+    const r = choisir(jobDeplie(CREDIT, "compte-a"), { A: ["529"] }, "A");
+    expect(r.code).toBe(1);
+    const sorts = { A: "panne", B: "fini", C: "fini" } as const;
+    expect(chaine(CREDIT, "CREDIT_API_JOB_PAR_COMPTE", "A B C", sorts).lances).toBe("A");
+    expect(choisir(jobDeplie(CREDIT, "compte-a"), { A: ["401"] }, "A").outputs).toMatchObject({
+      etat: "vide",
+      valides: "",
+    });
   });
 });
