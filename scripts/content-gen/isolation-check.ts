@@ -23,6 +23,7 @@
  */
 
 import { execSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
@@ -704,6 +705,160 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
 ];
 
 /**
+ * Consommateurs ASSUMÉS du domaine, nommés un par un avec leur raison : jamais un dossier entier,
+ * pour que le consommateur suivant rougisse. Une entrée qui ne sert plus fait rougir aussi.
+ * « DETTE » : la dépendance est tenue, mais elle serait à déplacer.
+ */
+const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Console contenus (`/contenus`) : seconde interface du même pipeline, elle appelle ses actions, ses lectures et ses composants.
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page.tsx",
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page.tsx",
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page.tsx",
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/relire/page.tsx",
+  "src/features/console-contenus/__tests__/calendrier-donnees.spec.ts",
+  "src/features/console-contenus/accueil/lire-accueil.ts",
+  "src/features/console-contenus/calendrier-donnees.ts",
+  "src/features/console-contenus/calendrier-io.ts",
+  "src/features/console-contenus/campagnes/Cartes.tsx",
+  "src/features/console-contenus/campagnes/Recap.tsx",
+  "src/features/console-contenus/campagnes/__tests__/nouvelle-pure.spec.ts",
+  "src/features/console-contenus/campagnes/actions.ts",
+  "src/features/console-contenus/campagnes/lire-nouvelle.ts",
+  "src/features/console-contenus/campagnes/nouvelle-pure.ts",
+  "src/features/console-contenus/fiche/ApercuSite.tsx",
+  "src/features/console-contenus/fiche/DeplacerDate.tsx",
+  "src/features/console-contenus/fiche/__tests__/apercu-comme-le-site.spec.tsx",
+  "src/features/console-contenus/fiche/__tests__/lire-fiche.spec.ts",
+  "src/features/console-contenus/fiche/actions.ts",
+  "src/features/console-contenus/fiche/lire-fiche.ts",
+  "src/features/console-contenus/fiche/vue-depuis-job.ts",
+  "src/features/console-contenus/reglages/Pause.tsx",
+  "src/features/console-contenus/reglages/actions.ts",
+  "src/features/console-contenus/relire/ApprouverQuandMeme.tsx",
+  "src/features/console-contenus/relire/Liste.tsx",
+  "src/features/console-contenus/relire/__tests__/actions.spec.ts",
+  "src/features/console-contenus/relire/__tests__/relire.spec.tsx",
+  "src/features/console-contenus/relire/actions.ts",
+  "src/features/console-contenus/relire/donnees.ts",
+  // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
+  "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
+  "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",
+  "src/app/[locale]/guides/[slug]/_v2027/Corps.tsx",
+  "src/app/[locale]/guides/_v2027/CorpsListe.tsx",
+  "src/app/_llms/blog.ts",
+  "src/app/api/markdown/[type]/[slug]/route.ts",
+  "src/app/sitemap-images-blog.xml/route.ts",
+  "src/components/article-v2/CorpsArticle.tsx",
+  "src/components/content-gen/faq-page-unique.ts",
+  // Bibliothèques partagées du site : réutilisent des fonctions de lecture ou de filtrage du domaine. DETTE : `src/lib/` dépend ici du serveur.
+  "src/lib/blog/titre-page-ville.ts",
+  "src/lib/knowledge/public-fetch.ts",
+  "src/lib/knowledge/sans-source-interne.ts",
+  "src/lib/partenaires/placement.ts",
+  "src/lib/seo/indexabilite-plan.ts",
+  "src/lib/seo/titre-article-par-chemin.ts",
+  // Pilotage SEO : clients Search Console et Bing, fournisseurs Claude avec leur registre de dépense, sources d'opportunités et plan 365, réutilisés plutôt que recopiés.
+  "src/server/seo-pilotage/actions/__tests__/proposer-reel-rotation.spec.ts",
+  "src/server/seo-pilotage/actions/__tests__/proposer-reel.spec.ts",
+  "src/server/seo-pilotage/actions/__tests__/proposer-tache.spec.ts",
+  "src/server/seo-pilotage/actions/proposer-reel.ts",
+  "src/server/seo-pilotage/actions/proposer-tache.ts",
+  "src/server/seo-pilotage/alertes/tache.ts",
+  "src/server/seo-pilotage/ecran/indexation.ts",
+  "src/server/seo-pilotage/ecran/tendances-indexation.ts",
+  "src/server/seo-pilotage/equipe/depense/grille.ts",
+  "src/server/seo-pilotage/ingestion/__tests__/apparences-archive.spec.ts",
+  "src/server/seo-pilotage/ingestion/__tests__/types-recherche.spec.ts",
+  "src/server/seo-pilotage/ingestion/apparences-archive.ts",
+  "src/server/seo-pilotage/ingestion/apparences.ts",
+  "src/server/seo-pilotage/ingestion/horaire.ts",
+  "src/server/seo-pilotage/ingestion/types-recherche.ts",
+  "src/server/seo-pilotage/maj-propositions/__tests__/maj-propositions.spec.ts",
+  "src/server/seo-pilotage/maj-propositions/lecture.ts",
+  "src/server/seo-pilotage/maj-propositions/stockage.ts",
+  "src/server/seo-pilotage/maj-propositions/tache.ts",
+  "src/server/seo-pilotage/opportunites/__tests__/etalonnage-marque.spec.ts",
+  "src/server/seo-pilotage/opportunites/etalonnage-marque.ts",
+  "src/server/seo-pilotage/volumes-mots-cles/stockage.ts",
+  "src/server/seo-pilotage/volumes-mots-cles/tache.ts",
+  "src/server/seo-pilotage/volumes-mots-cles/volumes.ts",
+  // Équipe (pages des collaborateurs) : la consigne, l'appel au modèle et l'examen de ces pages vivent dans le domaine.
+  "src/server/equipe/chef/executer.ts",
+  "src/server/equipe/chef/refaire.ts",
+  "src/server/equipe/fiche-departement/__tests__/appel-recherche.spec.ts",
+  "src/server/equipe/fiche-departement/appel-recherche.ts",
+  "src/server/equipe/fiche-departement/plafonds.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-changer.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-refus.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-retrait-console.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-revenir.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-vision-indisponible.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/limite-jour.spec.ts",
+  "src/server/equipe/photo-auto/examen.ts",
+  // Clés Anthropic et leur rotation, partagées avec la banque d'images et la recherche Claude. DETTE : brique commune rangée dans le domaine.
+  "src/server/clients/claude-search.ts",
+  "src/server/image-bank/services/image-seo-enrichment.service.ts",
+  "src/server/image-bank/services/image-taxonomy-detector.service.ts",
+  "src/server/image-bank/services/image-translation.service.ts",
+  // Aide du worker des contenus (report borné d'une tâche). DETTE : code du pipeline rangé hors de `content-*-worker.ts`.
+  "src/server/queue/workers/lib-report-borne.ts",
+  // Worker du pilotage SEO : client Search Console partagé.
+  "src/server/queue/workers/seo-pilotage-worker.ts",
+  // Assistant et réalisations du site : lecture seule (filtre des documents internes, matrice des besoins par secteur).
+  "src/server/chatbot/tools/chercher-ressource.ts",
+  "src/server/realisations-concretes/selection.ts",
+  // Scripts et amorçages lancés à la main : indexation Google, liens de la base de connaissances, essai de la chaîne, revalidation après retouche d'images.
+  "prisma/seeds/image-bank/publier-photos-fondateur.run.ts",
+  "prisma/seeds/image-bank/retirer-mise-en-situation.run.ts",
+  "scripts/contenu/essai-chaine-souple.ts",
+  "scripts/seo/liens-kb-fact-retirees.ts",
+  "scripts/seo/notifier-offres-google.ts",
+  // Tests : ils importent le domaine pour le vérifier ou le simuler, rien ne part en production.
+  "src/app/[locale]/(admin)/[adminPrefix]/analytics/__tests__/redirections-visibilite.spec.ts",
+  "src/app/[locale]/__tests__/audit-pages-cibles-2026-12.spec.tsx",
+  "src/app/apporteur/dossier/[id]/[jeton]/ma-page/actions-v2-choix.spec.ts",
+  "src/lib/__tests__/alt-francais-pages-articles.spec.ts",
+  "src/lib/__tests__/faq-sans-qapage.spec.ts",
+  "src/lib/__tests__/image-alt-fr.spec.ts",
+  "src/lib/equipe/__tests__/logo-photo-etat-listes.spec.ts",
+  "src/lib/equipe/donnees/__tests__/indexabilite.spec.ts",
+  "src/lib/images/__tests__/image-json-ld.spec.ts",
+  "src/lib/knowledge/__tests__/kb-fact-retirees.spec.ts",
+  "src/lib/knowledge/extrait-affichable.test.ts",
+  "src/lib/knowledge/titre-affichable.test.ts",
+  "tests/unit/blog/dates-lisibles.spec.tsx",
+  "tests/unit/blog/faq-page-unique.spec.tsx",
+  "tests/unit/blog/gabarits-gardiens-structure.spec.tsx",
+  "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",
+  "tests/unit/blog/v2027-encarts-partenaires.spec.tsx",
+  "tests/unit/blog/v2027-gabarit-analyse.spec.tsx",
+  "tests/unit/blog/v2027-gabarit-chiffres.spec.tsx",
+  "tests/unit/blog/v2027-gabarit-faq.spec.tsx",
+  "tests/unit/blog/voisins-vignettes.spec.ts",
+  "tests/unit/console/content-gen-feedback-role.spec.ts",
+  "tests/unit/console/ecrans-lot-f2.spec.tsx",
+  "tests/unit/console/review-ecrans-lot-f1.spec.ts",
+  "tests/unit/content-gen/consignes-sans-faux-cas.spec.ts",
+  "tests/unit/contenu/essai-chaine-souple.spec.ts",
+  "tests/unit/refonte/blog.spec.tsx",
+  "tests/unit/seo/aucun-doublon-central.spec.ts",
+  "tests/unit/seo/auteur-articles-williams.spec.ts",
+  "tests/unit/seo/jsonld-pages-cles-champs-google.spec.ts",
+]);
+
+/**
+ * Fichiers de la branche P-gsc-12, pas encore fusionnée : consommateurs assumés d'avance. Leur
+ * ABSENCE n'est pas une entrée périmée. `adaptateur/site.ts` réutilise l'éligibilité à l'API
+ * Indexing, les tests des offres d'emploi et de la multipropriété aussi, et le client Search Console.
+ */
+const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
+  "src/features/admin-job-offers/__tests__/admin-job-offers.indexing.spec.ts",
+  "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
+  "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",
+  "src/server/seo-pilotage/adaptateur/site.ts",
+]);
+
+/**
  * Marqueurs textuels qui suggèrent que le fichier est content-gen
  * (au-delà du chemin). Détection complémentaire.
  */
@@ -719,6 +874,15 @@ function isPathAllowed(filePath: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
   return ALLOWED_PATTERNS.some((re) => re.test(normalized));
 }
+
+/**
+ * Une ligne qui crée une ARÊTE DE DÉPENDANCE (même règle que la garde qualiopi) : on surveille qui
+ * IMPORTE le domaine, pas qui le cite. La recherche du marqueur n'importe où dans le fichier
+ * donnait 248 signalements le jour où la garde a relu le dépôt, dont des commentaires, des URL de
+ * la console et des données. Ne pas tester `^\s*import` seul : un import multi-lignes porte son
+ * chemin sur la ligne `} from "…"`.
+ */
+const EST_ARETE = /\bfrom\s*["']|\brequire\s*\(|\bimport\s*\(|^\s*import\s+["']/;
 
 function looksLikeContentGen(filePath: string, content: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
@@ -739,62 +903,76 @@ function looksLikeContentGen(filePath: string, content: string): boolean {
   if (normalized === "prisma/schema.prisma") return false;
   // Skip src/env.ts (env vars content-gen sont attendus)
   if (normalized === "src/env.ts") return false;
-  return CONTENT_GEN_MARKERS.some((m) => content.includes(m));
+  return content
+    .split("\n")
+    .some((ligne) => EST_ARETE.test(ligne) && CONTENT_GEN_MARKERS.some((m) => ligne.includes(m)));
 }
 
-function listStagedFiles(): string[] {
-  try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACMR", {
-      encoding: "utf8",
-    });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
-function listAllTrackedFiles(): string[] {
-  try {
-    const out = execSync("git ls-files", { encoding: "utf8" });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
+/**
+ * Aucune erreur n'est avalée : un `git` en échec doit faire ÉCHOUER la garde. Le tampon par défaut
+ * (1 Mo) débordait sur ce dépôt, l'erreur devenait une liste vide et la garde annonçait
+ * « OK — 0 fichiers scannés » (cf. qualiopi, #2638).
+ */
+function listFiles(mode: "staged" | "all"): string[] {
+  const cmd =
+    mode === "staged" ? "git diff --cached --name-only -z --diff-filter=ACMR" : "git ls-files -z";
+  return execSync(cmd, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+    .split("\0")
+    .filter((s) => s.length > 0);
 }
 
 async function main(): Promise<void> {
   const mode = process.argv.includes("--staged") ? "staged" : "all";
-  const files = mode === "staged" ? listStagedFiles() : listAllTrackedFiles();
+  const files = listFiles(mode);
 
   const violations: Array<{ file: string; reason: string }> = [];
+  let lus = 0;
+  const assumes = new Set<string>();
 
   for (const f of files) {
     // Skip allowed paths (rapide)
     if (isPathAllowed(f)) continue;
     // Lookup marqueurs content-gen dans le contenu
     try {
-      const content = await import("node:fs").then((m) =>
-        m.promises.readFile(path.join(process.cwd(), f), "utf8"),
-      );
+      const content = await readFile(path.join(process.cwd(), f), "utf8");
+      lus += 1;
       if (looksLikeContentGen(f, content)) {
+        if (CONSOMMATEURS_ASSUMES.has(f) || CONSOMMATEURS_ATTENDUS.has(f)) {
+          assumes.add(f);
+          continue;
+        }
         violations.push({
           file: f,
           reason: "Contient marqueur content-gen mais hors zones dédiées (§ 4.1bis)",
         });
       }
-    } catch {
-      // unreadable / binary → skip
+    } catch (err) {
+      violations.push({ file: f, reason: `Illisible : ${(err as Error).message}` });
+    }
+  }
+
+  // En `--staged`, un lot sans fichier à lire est légitime ; sur tout le dépôt, c'est une panne.
+  if (mode === "all" && lus === 0) {
+    console.error("❌ [isolation-check] AUCUN fichier lu : la garde n'a rien vérifié.");
+    process.exit(1);
+  }
+
+  // La liste doit rétrécir : une entrée sans import rouvrirait la porte à un futur fichier.
+  if (mode === "all") {
+    const suivis = new Set(files);
+    for (const f of [...CONSOMMATEURS_ASSUMES, ...CONSOMMATEURS_ATTENDUS]) {
+      if (assumes.has(f) || (CONSOMMATEURS_ATTENDUS.has(f) && !suivis.has(f))) continue;
+      // Sans ce dépôt (petits dépôts des tests), une entrée absente ne dit rien.
+      if (!suivis.has("package.json")) continue;
+      violations.push({ file: f, reason: "Exception PÉRIMÉE : à retirer de la liste." });
     }
   }
 
   if (violations.length === 0) {
-    console.log(`✅ [isolation-check] OK — ${files.length} fichiers scannés, 0 violation.`);
+    console.log(
+      `✅ [isolation-check] OK — ${files.length} fichiers suivis, ${lus} lus, 0 violation, ` +
+        `${assumes.size} consommateurs assumés.`,
+    );
     process.exit(0);
   }
 
