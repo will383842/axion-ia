@@ -742,30 +742,23 @@ function looksLikeContentGen(filePath: string, content: string): boolean {
   return CONTENT_GEN_MARKERS.some((m) => content.includes(m));
 }
 
+function listGitFiles(command: string): string[] {
+  // `maxBuffer` : la sortie de `git ls-files` dépasse le 1 Mo par défaut
+  // d'`execSync`. Aucune erreur n'est avalée : un échec de git doit faire
+  // échouer la garde, pas la rendre verte sur une liste vide (AUD-ISOL-CG).
+  const out = execSync(command, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  return out
+    .split("\n")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 function listStagedFiles(): string[] {
-  try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACMR", {
-      encoding: "utf8",
-    });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
+  return listGitFiles("git diff --cached --name-only --diff-filter=ACMR");
 }
 
 function listAllTrackedFiles(): string[] {
-  try {
-    const out = execSync("git ls-files", { encoding: "utf8" });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
+  return listGitFiles("git ls-files");
 }
 
 async function main(): Promise<void> {
@@ -773,6 +766,11 @@ async function main(): Promise<void> {
   const files = mode === "staged" ? listStagedFiles() : listAllTrackedFiles();
 
   const violations: Array<{ file: string; reason: string }> = [];
+
+  if (files.length === 0) {
+    console.error("❌ [isolation-check] 0 fichier scanné : la garde ne vérifie rien.");
+    process.exit(1);
+  }
 
   for (const f of files) {
     // Skip allowed paths (rapide)
