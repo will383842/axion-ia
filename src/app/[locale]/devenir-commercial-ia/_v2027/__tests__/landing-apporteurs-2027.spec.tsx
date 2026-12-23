@@ -56,6 +56,28 @@ describe("source du texte", () => {
     for (const c of chaines) expect(trouverInterdits(c), c).toEqual([]);
   });
 
+  it("« à titre indicatif » près de chaque montant : premier écran, primes, commission, FAQ (23/12/2026)", async () => {
+    const html = await rendu();
+    const section = (debut: string) => {
+      const i = html.indexOf(debut);
+      expect(i, debut).toBeGreaterThan(-1);
+      return html.slice(i, html.indexOf("</section>", i));
+    };
+    for (const debut of ['class="lap-hero"', 'id="primes"']) {
+      const bloc = section(debut);
+      // Texte court (mobile) ET texte long (bureau) : la mention est visible aux deux largeurs.
+      for (const classe of ["lap-m", "lap-d"]) {
+        const m = bloc.match(new RegExp(`<span class="${classe}">([^<]*)</span>`));
+        expect(m?.[1], `${debut} ${classe}`).toMatch(/à titre indicatif/);
+      }
+    }
+    expect(html).toMatch(/aria-label="[^"]*€[^"]*à titre indicatif"/);
+    expect(texteDe(section('id="commission"'))).toContain("à titre indicatif");
+    expect(contenu.FAQ.find((f) => f.q.startsWith("Combien"))!.r).toMatch(/À titre indicatif/);
+    expect(contenu.HERO.court.length).toBeLessThanOrEqual(60);
+    expect(contenu.PRIMES.court.length).toBeLessThanOrEqual(60);
+  });
+
   it("aucun montant tapé dans les sources du corps : tout vient de pricing.ts ou de primes-2027.ts", () => {
     for (const f of SOURCES) {
       expect(sansCommentaires(lire(f)), f).not.toMatch(

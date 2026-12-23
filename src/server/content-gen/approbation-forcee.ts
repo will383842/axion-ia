@@ -5,7 +5,99 @@
  *
  * Trace : dans `reviewNotes` (champ existant, aucune migration). Ce n'est PAS une dérogation de
  * l'interdit de doctrine de surface (marque, droit, prix…) : il reste vérifié, voir l'action.
+ *
+ * AUD-L7 : un motif écrit est obligatoire, et un fait CONTREDIT par la vérification des faits ferme
+ * le forçage (le texte doit d'abord être corrigé). Forme, apport et doublon restent contournables.
  */
+
+import { z } from "zod";
+
+export const MOTIF_FORCAGE_MIN = 10;
+export const MOTIF_FORCAGE_MAX = 500;
+export const MESSAGE_MOTIF_FORCAGE = `Écrivez le motif : entre ${MOTIF_FORCAGE_MIN} et ${MOTIF_FORCAGE_MAX} caractères.`;
+
+export const SchemaMotifForcage = z
+  .string({ message: MESSAGE_MOTIF_FORCAGE })
+  .trim()
+  .min(MOTIF_FORCAGE_MIN, MESSAGE_MOTIF_FORCAGE)
+  .max(MOTIF_FORCAGE_MAX, MESSAGE_MOTIF_FORCAGE);
+
+const obj = (v: unknown): Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+const liste = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.map(obj) : []);
+const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+
+/**
+ * Faits que la vérification AVANT publication a marqués contredits, lus dans
+ * `outputJsonRaw.barrieresRelecture` : `fact-check-claude` (statut « refutee » ou compte
+ * `contredites`), `fidelite-kb` (nature « contradictoire ») et `fidelite-llm` (statut
+ * « contradiction »). Un fait non vérifié ou non étayé n'est pas contredit.
+ * Fiches enregistrées sans `detail` : le compte est lu dans le libellé.
+ * Après publication, les contradictions sont dans `FactCheckClaim` : voir `faits-dementis.ts`.
+ */
+export function faitsContredits(sortie: unknown): string[] {
+  const faits: string[] = [];
+  for (const barriere of liste(obj(sortie).barrieresRelecture)) {
+    const d = obj(barriere.detail);
+    const sansDetail = Object.keys(d).length === 0;
+    const libelle = texte(barriere.libelle);
+    const compteDuLibelle = (motif: RegExp): number =>
+      sansDetail ? Number(motif.exec(libelle)?.[1] ?? 0) : 0;
+    const avant = faits.length;
+    let annonces = 0;
+    if (barriere.code === "fact-check-claude") {
+      for (const c of liste(d.constats)) {
+        if (c.statut === "refutee") faits.push(texte(c.affirmation));
+      }
+      annonces =
+        typeof d.contredites === "number"
+          ? d.contredites
+          : compteDuLibelle(/(\d+) affirmation\(s\) contredite\(s\)/);
+    } else if (barriere.code === "fidelite-kb") {
+      for (const c of liste(d.constats)) {
+        if (c.nature === "contradictoire") faits.push(texte(c.phrase) || texte(c.affirmation));
+      }
+      annonces =
+        typeof d.contradictoires === "number"
+          ? d.contradictoires
+          : compteDuLibelle(/\((\d+) contredite\(s\)/);
+    } else if (barriere.code === "fidelite-llm") {
+      if (d.statut === "contradiction") {
+        for (const c of liste(d.citations)) faits.push(texte(c.extraitArticle));
+        annonces = 1;
+      } else if (sansDetail && libelle.startsWith("Contredit la base")) {
+        annonces = 1;
+      }
+    }
+    // Contradiction annoncée sans le détail de la phrase : on refuse quand même.
+    if (annonces > 0 && faits.length === avant) faits.push(libelle);
+  }
+  return [...new Set(faits.map((f) => f || "affirmation non précisée"))];
+}
+
+/** Marque d'un `detail` enregistré par la génération (lue par `analyserReserves`). */
+export const ORIGINE_DETAIL_GENERATION = "generation";
+
+/** Forme enregistrée par le worker de génération : `code`, `libelle`, et `detail` quand il existe. */
+export function barrieresAPersister(
+  barrieres: ReadonlyArray<{ code: string; libelle: string; detail?: Record<string, unknown> }>,
+): Array<Record<string, unknown>> {
+  return barrieres.map((b) => ({
+    code: b.code,
+    libelle: b.libelle,
+    ...(b.detail ? { detail: b.detail, origine: ORIGINE_DETAIL_GENERATION } : {}),
+  }));
+}
+
+/** Message du refus : dit quel fait est contredit (3 au plus, chacun raccourci). */
+export function messageFaitsContredits(faits: ReadonlyArray<string>): string {
+  const cites = faits
+    .slice(0, 3)
+    .map((f) => `« ${f.length > 200 ? `${f.slice(0, 200)}…` : f} »`)
+    .join(" ; ");
+  const reste = faits.length > 3 ? ` (et ${faits.length - 3} autre(s))` : "";
+  return `Approbation refusée : affirmation contredite par la vérification des faits : ${cites}${reste}. Corrigez d'abord le texte.`;
+}
 
 export const MARQUEUR_APPROBATION_FORCEE = "Approuvé en forçant par l'admin le ";
 

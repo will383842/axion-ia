@@ -1,6 +1,6 @@
 /**
- * C44 lot 2 : l'interrupteur du blog échoue FERMÉ. Seuls « ligne absente », « clé absente » et le
- * booléen `true` l'allument ; tout le reste (erreur de lecture, "false", null, 0…) l'éteint.
+ * L'interrupteur du blog échoue FERMÉ. Seul le booléen `true` l'allume ; réglage absent, vide, mal
+ * écrit ou illisible l'éteint (AUD-L6, P0-21).
  */
 import { describe, expect, it } from "vitest";
 import { blogSansRelectureHumaine, publicationAutoBlogActive } from "../publication-auto-blog";
@@ -9,10 +9,13 @@ const ok = (valeur: unknown, ligneAbsente = false) =>
   ({ lecture: "ok", valeur, ligneAbsente }) as const;
 
 describe("interrupteur publicationAutoBlog", () => {
-  it("allumé : ligne absente, clé absente, true", () => {
-    expect(publicationAutoBlogActive(ok({}, true))).toBe(true);
-    expect(publicationAutoBlogActive(ok({}))).toBe(true);
-    expect(publicationAutoBlogActive(ok({ autre: 1 }))).toBe(true);
+  it("éteint : réglage absent (ligne ou clé) ou vide", () => {
+    expect(publicationAutoBlogActive(ok({}, true))).toBe(false);
+    expect(publicationAutoBlogActive(ok({}))).toBe(false);
+    expect(publicationAutoBlogActive(ok({ autre: 1 }))).toBe(false);
+    expect(publicationAutoBlogActive(ok({ publicationAutoblog: true }))).toBe(false);
+  });
+  it("allumé : le booléen true seulement", () => {
     expect(publicationAutoBlogActive(ok({ publicationAutoBlog: true }))).toBe(true);
   });
   it("éteint : lecture impossible", () => {
@@ -29,8 +32,10 @@ describe("interrupteur publicationAutoBlog", () => {
     }
   });
   it("blogSansRelectureHumaine : type du blog seulement", () => {
-    expect(blogSansRelectureHumaine("blog_from_title", ok({}, true))).toBe(true);
-    expect(blogSansRelectureHumaine("comparison", ok({}, true))).toBe(false);
+    expect(blogSansRelectureHumaine("blog_from_title", ok({ publicationAutoBlog: true }))).toBe(
+      true,
+    );
+    expect(blogSansRelectureHumaine("comparison", ok({ publicationAutoBlog: true }))).toBe(false);
     expect(blogSansRelectureHumaine("blog_from_title", { lecture: "impossible" })).toBe(false);
   });
 });
