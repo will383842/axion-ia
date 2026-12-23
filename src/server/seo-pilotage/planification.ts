@@ -87,3 +87,5 @@ export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 /** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
+/** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
+export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
