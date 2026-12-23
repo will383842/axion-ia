@@ -177,6 +177,8 @@ describe.each([
     expect(image?.creditText).toBe("Axion-IA.com");
     expect(image).not.toHaveProperty("license");
     expect(image).not.toHaveProperty("acquireLicensePage");
+    // Ni la FAQ visible ni la FAQ structurée ne mettent un refus devant l'autorisation de presse.
+    expect(html).not.toMatch(/pas sans autorisation écrite/);
     // La réponse de la FAQ structurée est la phrase affichée.
     expect(html.split(MENTION_LOGO_DROITS_RESERVES).length).toBeGreaterThan(4);
   });

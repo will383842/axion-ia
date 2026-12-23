@@ -81,7 +81,7 @@ export function buildImageFaqItems(args: {
   licenseLabel: string;
   locale: ImageFaqLocale;
   faqFiche?: FaqFiche[] | null;
-  /** Mention de droits d'un logo ou d'une image réservée : la question de réutilisation y répond « Non », puis la cite. */
+  /** Mention de droits d'un logo ou d'une image réservée : la question de réutilisation la cite (précédée d'un « Non » pour une image réservée). */
   droitsReserves?: string | null;
   /** Objet de la question de refus : « logo » (défaut) ou « image » (image réservée, hors logo). */
   objetReserve?: "logo" | "image";
@@ -92,20 +92,23 @@ export function buildImageFaqItems(args: {
     const image = args.objetReserve === "image";
     // Image réservée ou logo : une réponse de fiche qui annonce une licence libre ou une réutilisation
     // serait fausse, on ne la reprend pas.
-    // Le refus vient en premier : une réponse citée seule (moteur, IA, lecteur d'écran) reste juste.
+    // Image réservée : le refus vient en premier, une réponse citée seule (moteur, IA, lecteur d'écran) reste juste.
+    // Logo : la mention seule. Elle autorise l'usage de presse et de citation : un « Non » devant la contredirait.
     const refus =
       locale === "en"
         ? {
             question: `Can I reuse ${image ? "this image" : "this logo"}?`,
-            answer: `No, not without written permission. ${droitsReserves}`,
+            answer: image
+              ? `No, not without written permission. ${droitsReserves}`
+              : droitsReserves,
           }
         : {
             question: `Puis-je réutiliser ${image ? "cette image" : "ce logo"} ?`,
-            answer: `Non, pas sans autorisation écrite. ${droitsReserves}`,
+            answer: image ? `Non, pas sans autorisation écrite. ${droitsReserves}` : droitsReserves,
           };
     const base = (faqFiche ?? [])
       .filter((q) => !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
-      // La même question posée par la fiche ne remplace jamais ce refus.
+      // La même question posée par la fiche ne remplace jamais cette réponse.
       .filter((q) => normaliser(q.question) !== normaliser(refus.question))
       .map((q) => ({ question: q.question, answer: q.reponse }));
     return sansDoublons([...base, refus]);

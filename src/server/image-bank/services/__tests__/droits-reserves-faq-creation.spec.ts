@@ -24,6 +24,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: { $transaction: async (cb: (t: typeof tx) => unknown) => cb(tx) } };
 });
 
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { DEFAULT_LICENSE_URL } from "../../constants";
 import { buildImageFaqItems, buildImageFaqJsonLd } from "../image-faq.service";
 import { imageBankService } from "../image-bank.service";
@@ -71,13 +72,29 @@ describe("FAQ d'une image à droits réservés", () => {
     expect(items.map((i) => i.question)).toContain("Où a-t-elle été prise ?");
   });
 
-  it("le logo garde sa question « logo »", () => {
-    const items = buildImageFaqItems({ ...args, objetReserve: "logo", locale: "fr" });
-    expect(items.at(-1)?.question).toBe("Puis-je réutiliser ce logo ?");
-    expect(items.at(-1)?.answer).toMatch(/^Non, pas sans autorisation écrite\. /);
+  const logo = {
+    attribution: MENTION_LOGO_DROITS_RESERVES,
+    licenseLabel: "Tous droits réservés",
+    droitsReserves: MENTION_LOGO_DROITS_RESERVES,
+    objetReserve: "logo" as const,
+  };
+
+  it("le logo répond par sa mention seule, sans « Non » qui la contredirait, en FR et en EN", () => {
+    for (const [locale, question] of [
+      ["fr", "Puis-je réutiliser ce logo ?"],
+      ["en", "Can I reuse this logo?"],
+    ] as const) {
+      const items = buildImageFaqItems({ ...logo, locale });
+      expect(items.at(-1)).toEqual({ question, answer: MENTION_LOGO_DROITS_RESERVES });
+      const json = buildImageFaqJsonLd({
+        pageUrl: "https://axion-ia.com/fr/galerie/x",
+        locale,
+        items,
+      });
+      expect(JSON.stringify(json)).not.toMatch(/pas sans autorisation|not without written/);
+    }
     const fiche = buildImageFaqItems({
-      ...args,
-      objetReserve: "logo",
+      ...logo,
       locale: "fr",
       faqFiche: FICHE_CC_BY,
     });
@@ -86,18 +103,14 @@ describe("FAQ d'une image à droits réservés", () => {
 
   it("la même question posée par la fiche ne remplace jamais le refus", () => {
     const items = buildImageFaqItems({
-      ...args,
-      objetReserve: "logo",
+      ...logo,
       locale: "fr",
       faqFiche: [
         { question: "Puis-je  réutiliser ce logo ?", reponse: "Demandez-nous." },
         { question: "Quelles sont ses couleurs ?", reponse: "Brique et ivoire." },
       ],
     });
-    expect(items.map((i) => i.answer)).toEqual([
-      "Brique et ivoire.",
-      `Non, pas sans autorisation écrite. ${MENTION}`,
-    ]);
+    expect(items.map((i) => i.answer)).toEqual(["Brique et ivoire.", MENTION_LOGO_DROITS_RESERVES]);
   });
 
   it("une image sous CC BY garde « Oui, réutilisable », jamais « Non »", () => {
