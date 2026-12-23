@@ -435,7 +435,14 @@ describe("D9 : l'adresse d'une page retirée est gardée par empreinte", () => {
     expect(db.redirections.map((r) => r["motif"])).toEqual(["retrait"]);
   });
 
-  it("fiche jamais publiée : aucune empreinte", async () => {
+  it("page provisoire mise en ligne, jamais publiée : empreinte notée, date remise à zéro", async () => {
+    db.membres.push(fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10") }));
+    await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(db.redirections.map((r) => r["motif"])).toEqual(["retrait"]);
+    expect(db.membres[0]!["provisoireEnLigneAt"]).toBeNull();
+  });
+
+  it("fiche jamais en ligne : aucune empreinte", async () => {
     db.membres.push(fiche({ publishedAt: null }));
     await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
     expect(db.redirections).toHaveLength(0);
