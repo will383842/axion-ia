@@ -1126,6 +1126,22 @@ export async function runSeoPilotageJob(
           `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
+      // R4 : aperçus de partage, une page par gabarit. Même interrupteur, panne isolée.
+      try {
+        const { tacheApercus } = await import("@/server/seo-pilotage/apercus/tache");
+        const a = await tacheApercus({ prisma });
+        if (a.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/apercus sauté : ${a.motif}`);
+        } else {
+          (a.enDefaut > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/apercus (${mode}) : ${a.pages} gabarit(s), ${a.enDefaut} en défaut, ${a.nonMesurees} non mesuré(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/apercus en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
       (b.alertes > 0 ? console.warn : console.log)(
         `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
