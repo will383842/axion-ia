@@ -94,8 +94,9 @@ describe("approuverEmailAction — e-mail en sommeil", () => {
       expect.objectContaining({ where: expect.objectContaining({ statut: "a_valider" }) }),
     );
     expect(h.enqueue).toHaveBeenCalledTimes(1);
-    expect(h.enqueue.mock.calls[0]?.[3] ?? h.enqueue.mock.calls[0]).toBeDefined();
-    expect(JSON.stringify(h.enqueue.mock.calls[0])).toContain('"bypassValidation":true');
+    const [gabarit, , , , options] = h.enqueue.mock.calls[0] ?? [];
+    expect(gabarit).toBe(SOMMEIL);
+    expect(options).toMatchObject({ bypassValidation: true });
   });
 
   it("autre gabarit, drapeau éteint : chemin inchangé", async () => {

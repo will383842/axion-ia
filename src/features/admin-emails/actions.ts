@@ -24,6 +24,7 @@ import {
 import { leverBlocageAdresse } from "@/server/email/rebond-dur";
 import { emailsQueue } from "@/server/queue/queues";
 import { verdictAvantEnvoi, type MotifRetenue } from "@/server/email/suppression";
+import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS } from "./query";
 
 /** Dire POURQUOI un message n'est pas reparti, en français, à l'écran. */
@@ -55,6 +56,8 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
   if (ligne.status !== "failed") {
     return { ok: false, error: "Seul un envoi en échec se rejoue." };
   }
+  // Un e-mail en sommeil ne repart pas : aucune écriture, la file n'est pas touchée.
+  if (gabaritEnSommeil(ligne.template)) return { ok: false, error: MESSAGE_EMAIL_EN_SOMMEIL };
   if (!ligne.jobId) {
     return {
       ok: false,
@@ -78,16 +81,30 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
     return { ok: false, error: `Le job est « ${etat} », pas en échec : rien à rejouer.` };
   }
 
-  await job.retry();
-  // La ligne repasse « en attente » : le worker la clôturera (« envoyé » ou,
-  // après ses nouveaux essais, « échec ») par `jobId`, sans en créer une autre.
-  await prisma.emailLog.update({
-    where: { id: ligne.id },
+  // La ligne repasse « en attente » AVANT la reprise du job : le worker la
+  // clôturera (« envoyé » ou, après ses nouveaux essais, « échec ») par `jobId`,
+  // sans en créer une autre. Écrite après, elle pouvait écraser cette clôture et
+  // rester « en attente » à vie. La condition `status: "failed"` fait aussi
+  // qu'un second clic ne relance rien.
+  const revendication = await prisma.emailLog.updateMany({
+    where: { id: ligne.id, status: "failed" },
     data: { status: "pending", failedAt: null },
   });
-  console.warn(
-    `[admin-emails] renvoi demandé : ${ligne.template} → ${ligne.recipient} (job ${ligne.jobId})`,
-  );
+  if (revendication.count === 0) {
+    return { ok: false, error: "Un renvoi est déjà en cours pour cet envoi." };
+  }
+  try {
+    await job.retry();
+  } catch {
+    await prisma.emailLog.updateMany({
+      where: { id: ligne.id, status: "pending" },
+      data: { status: "failed", failedAt: new Date() },
+    });
+    revalidatePath("/fr/[adminPrefix]/emails-envoyes", "page");
+    return { ok: false, error: "Le renvoi n'a pas pu être lancé : réessayez." };
+  }
+  // Jamais l'adresse du destinataire : ce journal n'est pas un endroit pour elle.
+  console.warn(`[admin-emails] renvoi demandé : ${ligne.template} (job ${ligne.jobId})`);
   revalidatePath("/fr/[adminPrefix]/emails-envoyes", "page");
   return { ok: true, jobId: ligne.jobId };
 }

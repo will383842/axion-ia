@@ -20,6 +20,9 @@
  * n'est mis en file). Les renvoyer ou non reste à décider par le fondateur le
  * jour du rallumage.
  *
+ * Les e-mails DÉJÀ en file au moment du sommeil sont arrêtés au départ par le
+ * worker : leur ligne de journal passe « annulée ».
+ *
  * Fonction PURE (lit seulement `process.env`) : atteinte par le worker, sans
  * import Next.
  */
