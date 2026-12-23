@@ -1,0 +1,115 @@
+/*
+ * Pages d'usage v2027 (portail stagiaire, espace ressources, vérification d'attestation) : la passe « grille qualité »
+ * du 22/12/2026. FICHIER STATIQUE, chargé APRÈS `espaces-connectes.css` et `portail.css`, qu'il ne modifie pas.
+ * Tout est sous `.esp`. Aucun hex, aucun rgba : jetons de globals.css. Aucun JavaScript.
+ * Ce qu'elle apporte : fond ivoire avec halo pêche (plus de gris sous le pied), deux zones à l'ordinateur
+ * (le contenu à gauche, la scène de la page à droite), vignette composée à part au téléphone, cartes à ombre pleine
+ * légèrement décalée, bandeau de tête illustré dans l'espace connecté.
+ */
+
+/* Fond : l'ancienne coquille posait un gris sous le pied quand la page est plus courte que l'écran. */
+.portail-layout:has(.esp) { background: var(--color-bg); }
+.esp .sh {
+  min-height: calc(100svh - 48px);
+  background:
+    radial-gradient(circle at 92% 6%, color-mix(in srgb, var(--color-pep-peche) 62%, transparent), transparent 44%),
+    radial-gradient(circle at 0% 78%, color-mix(in srgb, var(--color-pep-or-soft) 70%, transparent), transparent 38%),
+    var(--color-bg);
+}
+.esp .hd { position: relative; z-index: 2; }
+.esp .ft { position: relative; z-index: 1; }
+
+/* La scène : dimensions posées dans le SVG (400 × 320), jamais de saut de mise en page. */
+.esp .us-scene { display: block; height: auto; overflow: visible; font-family: var(--sans); }
+
+/* ── Écrans à jeton : deux zones ── */
+.esp .us-duo { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; display: grid; align-content: start; }
+.esp .us-duo > .mn { flex: none; padding-top: 8px; }
+.esp .us-vis { order: -1; display: flex; justify-content: center; padding: 14px 16px 0; }
+.esp .us-vis .us-scene { width: min(50vw, 196px); transform: rotate(-3deg); }
+
+/* Carte d'état : trait mocha, ombre pleine pêche décalée (même registre que la page des apporteurs). */
+.esp .us-duo .etat {
+  border: 2px solid var(--mocha);
+  border-radius: 24px;
+  box-shadow: 8px 8px 0 var(--color-pep-peche);
+  margin-top: 8px;
+}
+.esp .us-duo .et-t { font-size: clamp(1.625rem, 1.2rem + 2vw, 2.75rem); line-height: 1.1; letter-spacing: -0.025em; }
+.esp .us-duo .pt h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); line-height: 1.04; letter-spacing: -0.03em; }
+.esp .us-duo .pt h1 em { display: inline-block; transform: rotate(-2deg); transform-origin: left bottom; }
+.esp .us-duo .card {
+  border: 2px solid var(--mocha);
+  border-radius: 24px;
+  box-shadow: 8px 8px 0 var(--color-pep-peche);
+  padding: 22px;
+}
+.esp .us-duo .centre .micro {
+  display: inline-block; margin-top: 22px; padding: 8px 14px; border-radius: 999px;
+  background: var(--color-pep-or-soft); color: var(--mocha); font-weight: 700; transform: rotate(-1.5deg);
+}
+
+@media (min-width: 960px) {
+  .esp .us-duo {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center; align-content: center; gap: clamp(32px, 5vw, 80px);
+    padding: 40px 32px 64px;
+  }
+  .esp .us-duo > .mn { max-width: none; margin: 0; padding: 0; }
+  .esp .us-vis { order: 0; padding: 0; justify-content: center; }
+  .esp .us-vis .us-scene { width: 100%; max-width: 540px; transform: rotate(2deg); }
+  .esp .us-duo .etat { text-align: left; max-width: 34rem; margin: 0; padding: 40px 40px 36px; box-shadow: 12px 12px 0 var(--color-pep-peche); }
+  .esp .us-duo .etat .ico { margin: 0 0 20px; width: 68px; height: 68px; }
+  .esp .us-duo .et-l { margin: 14px 0 0; max-width: 42ch; font-size: 1.125rem; }
+  .esp .us-duo .et-a { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 28px; }
+  .esp .us-duo .etat .et-a .btn { width: auto; max-width: none; }
+  .esp .us-duo .pt p { font-size: 1.1875rem; max-width: 40ch; }
+  .esp .us-duo .card { max-width: 30rem; padding: 28px; box-shadow: 12px 12px 0 var(--color-pep-peche); }
+  .esp .us-duo .centre { margin-inline: 0; }
+}
+
+/* ── Espace connecté : bandeau de tête illustré ── */
+.esp .us-tete {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px;
+  padding: 18px 8px 18px 18px; border-radius: 24px; overflow: hidden;
+  background: var(--mocha); color: var(--color-mocha-fg);
+  border-bottom-right-radius: 64px;
+}
+.esp .us-tete h1 { color: var(--color-mocha-fg); }
+.esp .us-tete h1 em { color: var(--color-terracotta-on-mocha); }
+.esp .us-tete p { color: var(--color-mocha-fg); opacity: 1; }
+.esp .us-tete .surt { color: var(--color-mocha-fg-muted); }
+.esp .us-scene--tete { width: 112px; transform: rotate(4deg); margin: -6px 0; }
+@media (min-width: 960px) {
+  .esp .sh-stag .mn { max-width: 1040px; padding-top: 32px; }
+  .esp .us-tete { padding: 28px 28px 28px 36px; border-radius: 28px; border-bottom-right-radius: 96px; margin-bottom: 28px; }
+  .esp .us-tete h1 { font-size: clamp(2.25rem, 3.4vw, 3.25rem); }
+  .esp .us-scene--tete { width: 236px; margin: -22px 8px -22px 0; }
+  /* État de l'espace : un bandeau large (pictogramme, phrase, bouton) au lieu d'une petite carte perdue au milieu. */
+  .esp .sh-stag .etat {
+    max-width: none; margin: 0; text-align: left; padding: 26px 30px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 22px;
+    box-shadow: 10px 10px 0 var(--color-pep-peche); border: 2px solid var(--mocha); border-radius: 24px;
+  }
+  .esp .sh-stag .etat .ico { grid-row: 1 / span 2; margin: 0; }
+  .esp .sh-stag .etat .et-t { grid-column: 2; }
+  .esp .sh-stag .etat .et-l { grid-column: 2; margin: 6px 0 0; max-width: 56ch; }
+  .esp .sh-stag .etat .et-a { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+  .esp .sh-stag .etat .et-a .btn { width: auto; white-space: nowrap; }
+  .esp .sh-stag .grid2-bas { margin-top: 28px; }
+}
+
+/* Rouges hors charte des anciens composants du portail (suppression de données, erreurs) : jeton framboise. */
+.esp .text-red-600, .esp .text-red-700 { color: var(--color-pep-framboise); }
+.esp .border-red-200 { border-color: var(--color-pep-framboise); }
+.esp .hover\:bg-red-50:hover { background: var(--color-pep-framboise-soft); }
+
+/* Mouvement sobre : la scène se pose, puis ne bouge plus. Coupé si l'utilisateur le demande. */
+@media (prefers-reduced-motion: no-preference) {
+  .esp .us-vis .us-scene, .esp .us-scene--tete { animation: us-pose 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes us-pose {
+    from { opacity: 0; translate: 0 14px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+@media print { .esp .us-vis, .esp .us-scene--tete { display: none; } }

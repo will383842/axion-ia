@@ -1,0 +1,195 @@
+/*
+ * Espace formateur v2027, « Accompagnements individuels ». Idée visuelle : LE CARNET (page à spirale sur sable, une
+ * ligne de carnet par suivi). Fichier STATIQUE lié seulement quand la vue est rendue ; règles sous `.p27 .fs`.
+ * Aucun hex, aucun rgb : jetons de globals.css. Socle seul, brique = seule couleur d'action.
+ */
+.p27 .fs-hero {
+  display: grid;
+  gap: 18px;
+}
+.p27 .fs-hero-t {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.p27 .fs .fv-h1 {
+  font-size: clamp(2.125rem, 1.2rem + 4.2vw, 4rem);
+}
+.p27 .fs-phrase {
+  max-width: 44ch;
+  color: var(--color-fg-soft);
+  font-weight: 600;
+}
+.p27 .fs-creer {
+  width: 100%;
+}
+/* La page de carnet : sable, spirale à gauche, lignes tirées. */
+.p27 .fs-carnet {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 20px 14px 52px;
+  border-radius: 8px 26px 26px 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 30px,
+      var(--color-sand-deep) 30px 32px
+    ),
+    var(--color-sand);
+}
+.p27 .fs-carnet-spirale {
+  position: absolute;
+  inset: 10px auto 10px 12px;
+  width: 22px;
+  background: radial-gradient(circle at 50% 50%, var(--color-mocha) 0 5px, transparent 6px) 0 0 / 22px 26px
+    repeat-y;
+}
+.p27 .fs-carnet b {
+  font: 800 4rem / 0.9 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta);
+  font-variant-numeric: tabular-nums;
+}
+.p27 .fs-carnet > span:last-child {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.p27 .fs-liste {
+  display: grid;
+  gap: 12px;
+}
+.p27 .fs a.fs-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 16px;
+  border-radius: 8px var(--radius-card) var(--radius-card) 8px;
+  border-left: 8px solid var(--color-mocha);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-sand-deep);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .fs a.fs-ligne:hover {
+  border-left-color: var(--color-terracotta);
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+}
+.p27 .fs-ligne-c {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.p27 .fs-titre {
+  font: 800 1.1875rem / 1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.p27 .fs-qui {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-fg-soft);
+  font-weight: 600;
+}
+.p27 .fs-qui .fv-pic {
+  width: 20px;
+  height: 20px;
+  color: var(--color-terracotta);
+}
+.p27 .fs-compteurs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.p27 .fs-compteurs > span {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--color-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-fg-soft);
+}
+.p27 .fs-compteurs b {
+  font: 800 1.5rem / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+  color: var(--color-terracotta-deep);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .p27 .fs-hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    gap: 48px;
+  }
+  .p27 .fs-hero-t {
+    gap: 18px;
+  }
+  .p27 .fs-phrase {
+    font-size: 1.125rem;
+  }
+  .p27 .fs-creer {
+    width: auto;
+  }
+  .p27 .fs-carnet {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 4px;
+    min-height: 290px;
+    padding: 32px 32px 32px 84px;
+    border-radius: 12px 40px 40px 12px;
+    rotate: 2deg;
+  }
+  .p27 .fs-carnet-spirale {
+    inset: 18px auto 18px 22px;
+    width: 34px;
+    background-size: 34px 38px;
+    background-image: radial-gradient(circle at 50% 50%, var(--color-mocha) 0 8px, transparent 9px);
+  }
+  .p27 .fs-carnet b {
+    font-size: 9.5rem;
+  }
+  .p27 .fs-carnet > span:last-child {
+    font-size: 1.75rem;
+  }
+  .p27 .fs a.fs-ligne {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 24px;
+  }
+  .p27 .fs-ligne .fv-feuillet {
+    width: 88px;
+  }
+  .p27 .fs-compteurs {
+    grid-column: auto;
+    grid-template-columns: repeat(3, 118px);
+  }
+  .p27 .fs-titre {
+    font-size: 1.375rem;
+  }
+}
+/* Le bouton « Nouvelle séance » (composant existant) : bouton principal de la charte, sans toucher à son code. */
+.p27 .fs-creer > button {
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+.p27 .fs-creer > button:hover {
+  background: var(--color-terracotta-deep);
+}
+@media (max-width: 599px) {
+  .p27 .fs-creer > button {
+    width: 100%;
+  }
+}

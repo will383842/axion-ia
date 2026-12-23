@@ -1343,6 +1343,11 @@ async function processJobInterne(
         ? inputPayload["rssLink"]
         : undefined;
 
+    const rssItemPublishedAt =
+      contentType === "blog_from_rss" && typeof inputPayload["rssPubDate"] === "string"
+        ? inputPayload["rssPubDate"]
+        : undefined;
+
     // 2026-06-15 — Résout un éventuel ContentTemplate (éditable console
     // /content-gen/templates) pour ce contentType. Présent → override prompt ;
     // absent / DB indispo → null → fallback prompt code (zéro régression).
@@ -1767,6 +1772,7 @@ async function processJobInterne(
         ...(rssItemTitle ? { rssItemTitle } : {}),
         ...(rssItemSummary ? { rssItemSummary } : {}),
         ...(rssItemLink ? { rssItemLink } : {}),
+        ...(rssItemPublishedAt ? { rssItemPublishedAt } : {}),
       });
     };
     let output: GeneratorOutput;

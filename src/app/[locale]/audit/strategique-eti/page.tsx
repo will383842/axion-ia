@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-eti" : "/audit/strategic-eti",
     title: isFr
-      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA.com`
+      ? `Audit IA multi-sites : plan et règles communes · Axion-IA.com`
       : `Mid-cap Strategic AI audit · on request · Axion-IA.com`,
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-eti", en: "/audit/strategic-eti" },
@@ -56,7 +56,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
 
   // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
   if (await pageNouvelle("audit-niveau", locale)) {
-    const { CorpsAuditNiveau2027 } = await import("../_v2027/Corps");
+    const { CorpsAuditNiveau2027 } = await import("../_v2027/CorpsNiveau");
     return <CorpsAuditNiveau2027 cle="strategique-eti" />;
   }
   const loc = locale as Locale;
@@ -76,7 +76,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA ETI et grand groupe : plan et règles"
+      ? "Audit IA multi-sites : plan et règles communes"
       : "Mid-cap Strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,

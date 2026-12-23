@@ -146,11 +146,15 @@ describe("châssis des espaces connectés", () => {
       </Chassis>,
     );
 
-  it("la feuille du châssis d'abord, puis les feuilles en plus dans l'ordre donné", () => {
-    expect(rendu()).toEqual(["/refonte/pages/espaces-connectes.css"]);
+  it("la feuille du châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes", () => {
+    expect(rendu()).toEqual([
+      "/refonte/pages/espaces-connectes.css",
+      "/refonte/pages/pages-usage.css",
+    ]);
     expect(rendu(["ressources-attestation"])).toEqual([
       "/refonte/pages/espaces-connectes.css",
       "/refonte/pages/ressources-attestation.css",
+      "/refonte/pages/pages-usage.css",
     ]);
   });
 
@@ -166,6 +170,7 @@ describe("châssis des espaces connectés", () => {
       "/refonte/pages/espaces-connectes.css",
       "/refonte/pages/ressources-attestation.css",
       "/refonte/pages/portail.css",
+      "/refonte/pages/pages-usage.css",
     ]);
   });
 });

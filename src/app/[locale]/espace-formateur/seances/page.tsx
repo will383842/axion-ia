@@ -18,6 +18,8 @@ import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 import { CoquilleFormateur } from "../_coquille";
 import { HabillageFormateurB } from "../_habillage-b";
 
+import { pageNouvelle } from "@/lib/refonte/choix";
+
 export const dynamic = "force-dynamic";
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
@@ -31,6 +33,16 @@ const STATUT_CLASS: Record<string, string> = {
 export default async function SeancesPage(): Promise<React.ReactElement> {
   const { trainerId } = await requireFormateur();
   const sessions = await listMySessions(trainerId);
+
+  // Refonte 2027 : vue « carnet » derrière la clé « espace-formateur » (même liste, même bouton de création).
+  if (await pageNouvelle("espace-formateur", "fr")) {
+    const { Suivis2027 } = await import("./_v2027/Suivis");
+    return (
+      <CoquilleFormateur section="accompagnements">
+        <Suivis2027 sessions={sessions} />
+      </CoquilleFormateur>
+    );
+  }
 
   return (
     <CoquilleFormateur section="accompagnements">

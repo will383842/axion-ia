@@ -133,7 +133,7 @@ export const CONTENU = {
   miseEnPlace: {
     titre: "Des implémentations IA sur mesure",
     chapeau:
-      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. L’IA prépare, vous validez. Sur devis écrit, au forfait, si vous le décidez.",
+      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
     etiquette: "Exemple type",
     cartes: [
       {
@@ -199,7 +199,7 @@ export const CONTENU = {
     },
     {
       titre: "Rien ne part sans votre accord.",
-      texte: "L’IA prépare, vous validez avant chaque envoi chez un client.",
+      texte: "Vous validez ce que l’IA a préparé avant chaque envoi chez un client.",
       slot: "why-02-cinq-metiers",
     },
     {

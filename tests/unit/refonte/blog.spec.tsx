@@ -232,10 +232,19 @@ describe("rendu serveur du hub et des rubriques", () => {
     expect(html).not.toMatch(/\b(?:diagnostic ia|opco|cpf)\b/i);
   });
 
-  it("rubrique : un seul h1 (celui de la fiche SEO), articles de la rubrique seulement, FAQ = FAQPage", async () => {
+  it("rubrique : un seul h1 (titre de gain, brief du 22/12), articles de la rubrique seulement, FAQ = FAQPage", async () => {
     const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
     const html = renderToStaticMarkup(await CorpsRubrique2027({ slug: "blog-implementations-ia" }));
-    expect(h1(html)).toEqual(["Gagner du temps avec l’IA : les articles pratiques"]);
+    expect(h1(html)).toEqual(["Gagner du temps et de la marge avec l’IA"]);
+    // Le nom de la CollectionPage reste celui de la fiche SEO ; « En bref » reste la phrase citable, mot pour mot.
+    const page = jsonLd(html).find((g) => g["@type"] === "CollectionPage") as { name: string };
+    expect(page.name).toBe("Gagner du temps avec l’IA : les articles pratiques");
+    const rub = RUBRIQUES_BLOG_2027.find((r) => r.slug === "blog-implementations-ia");
+    expect(html).toContain(`data-en-bref="true">${rub?.bref}`);
+    expect(html).toContain("/refonte/pages/blog-rubrique.css");
+    // La mise en place se dit « sur devis, après un échange » ; un seul bouton plein dans le héros.
+    expect(texte(html)).toContain("sur devis, après un échange");
+    expect(html).toContain('class="p27-btn" href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).toContain('href="/fr/blog/repondre-appel-offres-avec-ia"');
     expect(html).not.toContain("ia-moins-de-10-salaries");
     expect(html).toContain('href="/fr/implementation"');
@@ -289,6 +298,37 @@ describe("rendu serveur des facettes et de l'article", () => {
     };
     expect(liste.itemListElement).toHaveLength(2);
     expect(texte(html)).toContain("2 articles");
+    expect(html).toContain("/refonte/pages/blog-facettes.css");
+  });
+
+  it("facette « taille » : seules les tailles du public sont proposées (TPE et PME)", async () => {
+    const { CorpsFacette2027 } = await import("@/app/[locale]/blog/_v2027/CorpsFacette");
+    const html = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="taille"
+        nom="PME"
+        chemin="/blog/taille/pme"
+        articles={cartes}
+        changer={[
+          { href: "/fr/blog/taille/tpe", libelle: "TPE" },
+          { href: "/fr/blog/taille/pme", libelle: "PME", courant: true },
+          { href: "/fr/blog/taille/eti", libelle: "ETI" },
+          { href: "/fr/blog/taille/grande-entreprise", libelle: "Grands groupes" },
+        ]}
+      />,
+    );
+    expect(html).toContain('href="/fr/blog/taille/tpe"');
+    expect(html).not.toMatch(/\bETI\b|grands groupes/i);
+    expect(html).not.toContain("/fr/blog/taille/eti");
+    expect(html).not.toContain("/fr/blog/taille/grande-entreprise");
+  });
+
+  it("rubriques et facettes : textes du 22/12 (ni « cas clients », ni abonnement, ni prix par mois)", async () => {
+    const { CorpsRubrique2027 } = await import("@/app/[locale]/blog/_v2027/CorpsRubrique");
+    for (const r of RUBRIQUES_BLOG_2027) {
+      const t = texte(renderToStaticMarkup(await CorpsRubrique2027({ slug: r.slug })));
+      expect(t, r.slug).not.toMatch(/cas clients?|abonnement|par mois|\bETI\b|grands groupes/i);
+    }
   });
 
   it("article : un h1 = le titre du générateur tel quel ; FAQ visible = FAQPage ; JSON-LD fourni par la page ; corps non modifié", async () => {

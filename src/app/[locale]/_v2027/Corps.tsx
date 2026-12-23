@@ -55,8 +55,18 @@ const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean
   { titre: "Chiffre d’affaires", texte: "Des demandes qui ne restent plus sans réponse." },
 ];
 
-/** Les six prestations de la grille bento (mêmes liens et mêmes textes que l'ItemList). `cle` = fichier de l'image. */
-const CARTES_OFFRE: ReadonlyArray<{ cle: string; href: string; titre: string; texte: string }> = [
+/**
+ * Les six prestations de la grille bento (mêmes liens et mêmes noms que l'ItemList). `cle` = fichier de l'image.
+ * Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
+ * L'audit IA approfondi est une offre à part : ni montant, ni durée, ni délai ; la Journée IA n'est pas cet audit.
+ */
+const CARTES_OFFRE: ReadonlyArray<{
+  cle: string;
+  href: string;
+  titre: string;
+  texte: string;
+  devis?: string;
+}> = [
   {
     cle: "journee-ia",
     href: "/fr/journee-ia",
@@ -66,20 +76,21 @@ const CARTES_OFFRE: ReadonlyArray<{ cle: string; href: string; titre: string; te
   {
     cle: "audit",
     href: "/fr/audit",
-    titre: "Audit IA",
-    texte: "Des résultats chiffrés\u00a0: heures, euros, priorités.",
+    titre: "Audit IA approfondi",
+    texte: "Savoir où votre entreprise gagne de la marge et du temps.",
+    devis: "Sur devis, après un échange",
   },
   {
     cle: "formations",
     href: "/fr/formations",
     titre: "Formations IA pour vos équipes",
-    texte: "Vos équipes formées, y compris sur l’AI\u00a0Act.",
+    texte: "Plus d’activité avec la même équipe, formée à bien utiliser l’IA.",
   },
   {
     cle: "mise-en-place",
     href: "/fr/implementation",
     titre: "Mise en place de l’IA",
-    texte: "L’IA branchée sur vos outils, au service de vos clients.",
+    texte: "Vos tâches répétitives automatisées, l’IA branchée sur vos outils.",
   },
   {
     cle: "coaching-ia",
@@ -209,6 +220,7 @@ export async function CorpsAccueil2027() {
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
+          <p className="f-seul">Chaque offre se prend seule, ou avec les autres.</p>
           <ul className="bento" role="list" aria-label="Nos 6 prestations">
             {CARTES_OFFRE.map((c, k) => (
               <li
@@ -234,6 +246,7 @@ export async function CorpsAccueil2027() {
                   </h3>
                   <p>{c.texte}</p>
                   {k === 0 ? <p className="pc-prix">{PRIX}</p> : null}
+                  {c.devis ? <p className="pc-devis">{c.devis}</p> : null}
                   <span className="pc-va" aria-hidden="true">
                     <svg aria-hidden="true" focusable="false">
                       <use href="#i-arrow" />
@@ -1671,7 +1684,7 @@ export async function CorpsAccueil2027() {
           </div>
           <div className="pied-eq">
             <p className="leg-a">
-              L’IA prépare, vous validez. Rien ne part sans votre accord.{" "}
+              Vous validez ce que l’IA prépare. Rien ne part sans votre accord.{" "}
               <Link className="lien-fl clair" href="/fr/implementation" prefetch={false}>
                 Mise en place de l’IA, sur devis
               </Link>

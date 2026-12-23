@@ -172,7 +172,7 @@ export function planNotificationResiliation(e: {
     return { ok: true, effetLe: minimum, immediat: false };
   }
   if (e.initiative !== "societe")
-    return { ok: false, message: "Ce fondement ne relève que d'Axion IA." };
+    return { ok: false, message: "Ce fondement ne relève que d'Axion-IA.com." };
   if (!motif) return { ok: false, message: "Indiquez le motif." };
   if (e.fondement === "11.2") {
     const m = e.miseEnDemeureLe;

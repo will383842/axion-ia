@@ -649,7 +649,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Un entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (industrie, agro, biotech, services), vos priorités et vos contraintes de confidentialité dans le bassin clermontois.",
+              "Un entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (industrie, agro, biotech, services), vos priorités et vos contraintes de confidentialité dans le bassin clermontois.",
           },
           {
             step: "Préparation sur-mesure",

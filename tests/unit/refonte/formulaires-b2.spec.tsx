@@ -65,6 +65,8 @@ interface Cas {
   dossier: string;
   contenu: Record<string, unknown>;
   rendu: () => string;
+  /** Feuille propre à la page (passe « grille qualité » du 22/12) ; absente = feuille de la famille. */
+  feuille?: string;
 }
 
 const CAS: Cas[] = [
@@ -88,6 +90,7 @@ const CAS: Cas[] = [
     dossier: "podcast",
     contenu: podcast,
     rendu: () => rendre(<CorpsPodcast2027 />),
+    feuille: "podcast",
   },
   {
     nom: "score",
@@ -105,6 +108,7 @@ const CAS: Cas[] = [
     dossier: "memo-isere",
     contenu: memo,
     rendu: () => rendre(<CorpsMemoIsere2027 />),
+    feuille: "memo-isere",
   },
   {
     nom: "visibilité entreprise",
@@ -150,8 +154,8 @@ describe.each(CAS)("$nom", (cas) => {
     const net = (t: string) =>
       t
         .replace(/Score IA TPE-PME/g, "Score IA")
-        .replace(prixJourneeIa("fr"), "le prix")
-        .replace(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
+        .replaceAll(prixJourneeIa("fr"), "le prix")
+        .replaceAll(prixJourneeIa("fr").replace(/\s+/g, " "), "le prix")
         .replace(/à partir de \d+ (?:répondants|réponses)/g, "dès un seuil")
         .replace(cas.cle === "questionnaire-barometre" ? /TPE et PME/g : /$^/g, "entreprises");
     for (const c of chaines) expect(trouverInterdits(net(c)), c).toEqual([]);
@@ -164,7 +168,11 @@ describe.each(CAS)("$nom", (cas) => {
     const html = cas.rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain('data-refonte="2027"');
-    expect(html).toContain("/refonte/pages/formulaires.css");
+    expect(html).toContain(`/refonte/pages/${cas.feuille ?? "formulaires"}.css`);
+    if (cas.feuille) {
+      const css = readFileSync(resolve(RACINE, `public/refonte/pages/${cas.feuille}.css`), "utf8");
+      expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+    }
     expect(html).not.toContain("<main");
   });
   it("aucun « use client », aucun prix ni durée tapés dans les sources de la version v2027", () => {
@@ -338,8 +346,9 @@ describe("interrupteur", () => {
       expect(src).not.toMatch(/^\s*import\s[^;]*?from\s*["'][^"']*_v2027/m);
     },
   );
-  it("les sept clés du lot B2 existent et valent « ancienne » (aucune page allumée par ce lot)", () => {
+  it("les sept clés du lot B2 existent : cinq allumées au lot 3, « diagnostic » et « questionnaire-barometre » à « ancienne »", () => {
     const src = readFileSync(resolve(RACINE, "src/lib/refonte/pages.ts"), "utf8");
+    const eteintes = ["diagnostic", "questionnaire-barometre"];
     for (const cle of [
       "diagnostic",
       "demande-devis",
@@ -348,7 +357,9 @@ describe("interrupteur", () => {
       "visibilite-entreprise",
       "confirmation-newsletter",
       "questionnaire-barometre",
-    ])
-      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"ancienne"`));
+    ]) {
+      const valeur = eteintes.includes(cle) ? "ancienne" : "nouvelle";
+      expect(src, cle).toMatch(new RegExp(`(?:"${cle}"|\\b${cle}):\\s*"${valeur}"`));
+    }
   });
 });

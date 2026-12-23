@@ -8,11 +8,14 @@ import type { ReactNode } from "react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
 import type { PageRefonte } from "@/lib/refonte/pages";
 
 export type Courant = "documents" | "ressources" | null;
 
 const FEUILLE_CHASSIS = "espaces-connectes";
+/** Scènes d'illustration : écrite en dernier. */
+const FEUILLE_USAGE = "pages-usage";
 
 function initiales(texte: string): string {
   const base = texte.split("@")[0] ?? texte;
@@ -32,8 +35,11 @@ export function Chassis({
   pied = "court",
   feuillesEnPlus = [],
   courrierSeulement,
+  scene,
   children,
 }: {
+  /** Illustration propre à la page (écrans sans menu) : à droite à l'ordinateur, vignette au téléphone. */
+  scene?: NomSceneUsage;
   cle: PageRefonte;
   libelle: string;
   /** Navigation « Mon espace » (deux entrées) : montrée seulement si `courant` est défini ou `avecNav`. */
@@ -52,8 +58,8 @@ export function Chassis({
 }) {
   const avecNav = courant !== null;
   // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
-  // châssis d'abord, puis les feuilles en plus dans l'ordre donné, sans celle du châssis ni répétition.
-  const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus])];
+  // châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes, sans répétition.
+  const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus, FEUILLE_USAGE])];
   return (
     <CadrePage2027 cle={cle}>
       {feuilles.map((f) => (
@@ -103,9 +109,20 @@ export function Chassis({
               ) : null}
             </div>
           </header>
-          <div className="mn" id="contenu">
-            {children}
-          </div>
+          {scene && !avecNav ? (
+            <div className="us-duo">
+              <div className="mn" id="contenu">
+                {children}
+              </div>
+              <div className="us-vis">
+                <SceneUsage nom={scene} />
+              </div>
+            </div>
+          ) : (
+            <div className="mn" id="contenu">
+              {children}
+            </div>
+          )}
           <footer className="ft">
             <div className="ft-in">
               {courrierSeulement ? (

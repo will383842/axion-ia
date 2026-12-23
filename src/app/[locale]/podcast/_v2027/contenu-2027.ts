@@ -4,8 +4,8 @@
  * (le code et le registre ne fixent pas la zone du podcast) : la ville se renseigne dans le formulaire.
  */
 export const CHEMIN = "/podcast";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-22";
+export const DATE_MAJ_LISIBLE = "22 décembre 2026";
 
 export const TITRE_META = "Podcast dirigeants : tournage chez vous · Axion-IA.com";
 export const DESCRIPTION_META =
@@ -17,6 +17,20 @@ export const APPUI = "Nous venons filmer un épisode avec vous.";
 export const EN_BREF =
   "Axion-IA.com vient tourner un épisode de podcast avec vous, dans vos locaux. Vous parlez de votre métier, de votre parcours et de votre entreprise. Vous repartez avec la vidéo et l’audio, libres d’usage. Aucun achat n’est demandé.";
 export const TITRE_FORMULAIRE = "Demander un tournage";
+export const BOUTON_HERO = "Demander un tournage";
+export const MICRO_HERO = "Aucun achat n’est demandé";
+export const ALT_VISUEL =
+  "Un bureau d’entreprise transformé en plateau : un micro, une caméra et le voyant d’enregistrement";
+export const TITRE_EN_BREF = "En bref";
+export const TITRE_COMPRIS = { avant: "Ce qui est ", accent: "compris" } as const;
+/** Où sert l'épisode (mêmes usages que `POURQUOI_PLUS`, une tuile chacun). */
+export const USAGES = [
+  { id: "site", nom: "Votre site" },
+  { id: "reseaux", nom: "Vos réseaux sociaux" },
+  { id: "recrutement", nom: "Le recrutement" },
+  { id: "commerce", nom: "Vos relations commerciales" },
+] as const;
+export const PISTE = "Piste";
 
 export const COMPRIS = [
   { titre: "Tournage dans vos locaux", icone: "etincelle" },

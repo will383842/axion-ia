@@ -95,8 +95,11 @@ describe("JPG d'une image à droits réservés", () => {
     expect(await jpg()).toContain("© 2026 Source — Tous droits réservés.");
   });
 
-  it("une image CC BY garde son régime : aucun XMP ajouté", async () => {
+  it("une image CC BY garde aussi son crédit XMP (titulaire et licence)", async () => {
     bd.image = image("CC BY 4.0");
-    expect(await jpg()).toBe("");
+    const xmp = await jpg();
+    expect(xmp).toContain("Axion IA SAS");
+    expect(xmp).toMatch(/creativecommons\.org\/licenses\/by/);
+    expect(xmp).not.toContain("Tous droits réservés");
   });
 });

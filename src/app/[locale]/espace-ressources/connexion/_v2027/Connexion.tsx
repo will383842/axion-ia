@@ -10,6 +10,7 @@ export function Connexion2027({ lienInvalide }: { lienInvalide: boolean }) {
     <Chassis
       cle="espace-ressources"
       libelle="Espace ressources"
+      scene="connexion"
       feuillesEnPlus={["ressources-attestation"]}
     >
       <header className="pt">
