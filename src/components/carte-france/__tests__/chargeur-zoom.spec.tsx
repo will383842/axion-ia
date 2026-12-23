@@ -65,6 +65,78 @@ describe("ChargeurZoom", () => {
     },
   );
 
+  it.each(["../attendre-carte", "../ZoomCarte"])(
+    "%s injoignable : aucun rejet non géré, le geste suivant réessaie, puis tout s'arrête",
+    async (morceau) => {
+      const rejet = vi.fn();
+      process.on("unhandledRejection", rejet);
+      const poses = vi.spyOn(EventTarget.prototype, "addEventListener");
+      try {
+        vi.resetModules();
+        const panne = vi.fn(() => {
+          throw new Error("ChunkLoadError");
+        });
+        vi.doMock(morceau, panne);
+        monter();
+        await attendre();
+        const cadre = screen.getByTestId("cadre");
+        fireEvent.pointerDown(cadre);
+        await attendre();
+        expect(panne).toHaveBeenCalled();
+        expect(screen.queryByText("îlot")).toBeNull();
+
+        // Le réseau revient : le geste suivant suffit.
+        if (morceau === "../ZoomCarte") vi.doMock(morceau, () => ({ default: () => <b>îlot</b> }));
+        else vi.doUnmock(morceau);
+        vi.resetModules();
+        fireEvent.pointerDown(cadre);
+        expect(await screen.findByText("îlot")).toBeTruthy();
+        expect(rejet).not.toHaveBeenCalled();
+
+        // Aucune fuite : un seul jeu d'écoutes sur le cadre, arrêté, et tout observateur débranché.
+        const signaux = poses.mock.calls
+          .filter((_, i) => poses.mock.contexts[i] === cadre)
+          .map(([, , o]) => (o as AddEventListenerOptions).signal!);
+        expect(signaux).toHaveLength(4);
+        expect(signaux.every((s) => s.aborted)).toBe(true);
+        for (const io of observateurs) expect(io.disconnect).toHaveBeenCalled();
+      } finally {
+        poses.mockRestore();
+        process.off("unhandledRejection", rejet);
+        vi.doUnmock("../attendre-carte");
+        vi.doMock("../ZoomCarte", () => ({ default: () => <b>îlot</b> }));
+        vi.resetModules();
+      }
+    },
+  );
+
+  it("page quittée avant l'arrivée de `attendre-carte` : aucun observateur n'est créé", async () => {
+    let livrer = () => {};
+    const attente = new Promise<void>((r) => (livrer = r));
+    const arrivee = vi.fn();
+    vi.resetModules();
+    vi.doMock("../attendre-carte", async (original) => {
+      await attente;
+      const vrai = await original<typeof import("../attendre-carte")>();
+      return {
+        attendreCarte: (...a: Parameters<typeof vrai.attendreCarte>) => {
+          arrivee();
+          vrai.attendreCarte(...a);
+        },
+      };
+    });
+    try {
+      const { unmount } = monter();
+      unmount();
+      livrer();
+      await vi.waitFor(() => expect(arrivee).toHaveBeenCalled());
+      expect(observateurs).toHaveLength(0);
+    } finally {
+      vi.doUnmock("../attendre-carte");
+      vi.resetModules();
+    }
+  });
+
   it("au démontage, l'observateur s'arrête", async () => {
     const { unmount } = monter();
     await vi.waitFor(() => expect(observateurs).toHaveLength(1));

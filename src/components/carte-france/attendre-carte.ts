@@ -8,24 +8,28 @@ import type { ComponentType } from "react";
 import type { PropsIlotZoom } from "./ChargeurZoom";
 
 /**
- * @param ecoute annulé au premier déclencheur (ici) ou au démontage (`ChargeurZoom`) : toutes les écoutes et
+ * Appelé au montage (sans geste : pose l'observateur) puis à chaque geste (charge l'îlot tout de suite).
+ * Un échec de chargement est absorbé : écoutes et observateur restent en place, le geste suivant réessaie.
+ * @param ecoute annulé quand l'îlot est chargé (ici) ou au démontage (`ChargeurZoom`) : toutes les écoutes et
  *   l'observateur s'arrêtent d'un coup.
- * @param interaction tenue dès la première interaction, même si elle a eu lieu avant l'arrivée de ce module.
  */
 export function attendreCarte(
   cadre: Element,
   poser: (ilot: () => ComponentType<PropsIlotZoom>) => void,
   ecoute: AbortController,
-  interaction: Promise<unknown>,
+  geste?: Event,
 ): void {
   const { signal } = ecoute;
   if (signal.aborted) return;
-  const charger = () => {
-    if (signal.aborted) return;
-    ecoute.abort();
-    void import("./ZoomCarte").then((m) => poser(() => m.default));
-  };
-  void interaction.then(charger);
+  const charger = () =>
+    void import("./ZoomCarte")
+      .then((m) => {
+        if (signal.aborted) return;
+        ecoute.abort();
+        poser(() => m.default);
+      })
+      .catch(() => {});
+  if (geste) return charger();
   if (typeof IntersectionObserver !== "undefined") {
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && charger(), {
       rootMargin: "200px",

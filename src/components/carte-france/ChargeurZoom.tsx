@@ -28,13 +28,14 @@ export function ChargeurZoom(props: PropsIlotZoom) {
     // L'ancre est toujours rendue dans le cadre de la carte (`CarteFranceUnique`).
     const cadre = repere.parentElement!;
     const ecoute = new AbortController();
-    const interaction = new Promise((tenir) => {
-      for (const e of ["pointerdown", "focusin", "keydown", "pointerenter"])
-        cadre.addEventListener(e, tenir, { signal: ecoute.signal, passive: true });
-    });
-    void import("./attendre-carte").then((m) =>
-      m.attendreCarte(cadre, setIlot, ecoute, interaction),
-    );
+    // Morceau injoignable (réseau coupé) : les écoutes restent posées, le geste suivant réessaie.
+    const essayer = (geste?: Event) =>
+      void import("./attendre-carte")
+        .then((m) => m.attendreCarte(cadre, setIlot, ecoute, geste))
+        .catch(() => {});
+    for (const e of ["pointerdown", "focusin", "keydown", "pointerenter"])
+      cadre.addEventListener(e, essayer, { signal: ecoute.signal, passive: true });
+    essayer();
     return () => ecoute.abort();
   }, []);
 
