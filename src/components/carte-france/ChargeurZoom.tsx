@@ -9,56 +9,48 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import type { PointZoom } from "./zoom-logique";
 
-type Ilot = ComponentType<{
+interface Props {
   points: ReadonlyArray<PointZoom>;
   ancreListes?: string | undefined;
   pageListes?: string | undefined;
-}>;
+}
 
-export function ChargeurZoom({
-  points,
-  ancreListes,
-  pageListes,
-}: {
-  points: ReadonlyArray<PointZoom>;
-  ancreListes?: string | undefined;
-  pageListes?: string | undefined;
-}) {
+/** Ce composant est recopié dans le code de chaque page à carte : le garder court (cliquet de poids public). */
+export function ChargeurZoom(props: Props) {
   const ancre = useRef<HTMLSpanElement>(null);
-  const [Ilot, setIlot] = useState<Ilot | null>(null);
+  const [Ilot, setIlot] = useState<ComponentType<Props> | null>(null);
 
   useEffect(() => {
     const cadre = ancre.current?.parentElement;
     if (!cadre) return;
-    let fait = false;
-    const charger = () => {
-      if (fait) return;
-      fait = true;
+    let io: IntersectionObserver | undefined;
+    // Annulé au premier déclencheur ou au démontage : toutes les écoutes sont retirées d'un coup.
+    const ecoute = new AbortController();
+    const { signal } = ecoute;
+    const arreter = () => {
+      ecoute.abort();
       io?.disconnect();
-      for (const e of ["pointerdown", "focusin", "keydown", "pointerenter"])
-        cadre.removeEventListener(e, charger);
+    };
+    const charger = () => {
+      if (signal.aborted) return;
+      arreter();
       void import("./ZoomCarte").then((m) => setIlot(() => m.default));
     };
-    const io =
-      typeof IntersectionObserver === "undefined"
-        ? null
-        : new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && charger(), {
-            rootMargin: "200px",
-          });
-    io?.observe(cadre);
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && charger(), {
+        rootMargin: "200px",
+      });
+      io.observe(cadre);
+    }
     for (const e of ["pointerdown", "focusin", "keydown", "pointerenter"])
-      cadre.addEventListener(e, charger, { once: true, passive: true });
-    return () => {
-      io?.disconnect();
-      for (const e of ["pointerdown", "focusin", "keydown", "pointerenter"])
-        cadre.removeEventListener(e, charger);
-    };
+      cadre.addEventListener(e, charger, { signal, passive: true });
+    return arreter;
   }, []);
 
   return (
     <>
       <span ref={ancre} hidden />
-      {Ilot ? <Ilot points={points} ancreListes={ancreListes} pageListes={pageListes} /> : null}
+      {Ilot ? <Ilot {...props} /> : null}
     </>
   );
 }

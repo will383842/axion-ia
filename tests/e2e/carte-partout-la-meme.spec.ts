@@ -107,8 +107,9 @@ for (const ecran of ECRANS) {
       }
       const carte = page.locator("[data-carte-presence]");
       await controler(page, carte, ecran);
-      await expect(carte.getByText("Déjà présent", { exact: true }).first()).toBeVisible();
-      await expect(carte.getByText("Place libre", { exact: true }).first()).toBeVisible();
+      const legende = carte.getByRole("list", { name: "Légende de la carte" });
+      await expect(legende.getByText("Déjà présent")).toBeVisible();
+      await expect(legende.getByText("Place libre")).toBeVisible();
       await expect(carte.getByRole("list", { name: "Outre-mer" })).toBeVisible();
       await expect(carte.locator('.pt[data-role="region"]')).toHaveCount(REGIONS_METROPOLE);
 

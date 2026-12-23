@@ -157,7 +157,11 @@ function presenceParRegion(
           { libelle: presentes > 1 ? "régions" : "région", valeur: presentes },
         ]
       : []),
-    { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
+    // À trois sur une ligne, le libellé court : « places libres » ferait déborder la page à 320 px.
+    {
+      libelle: `${gens.length > 0 ? "" : libres > 1 ? "places " : "place "}${libres > 1 ? "libres" : "libre"}`,
+      valeur: libres,
+    },
   ];
   return {
     titre: `Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`,

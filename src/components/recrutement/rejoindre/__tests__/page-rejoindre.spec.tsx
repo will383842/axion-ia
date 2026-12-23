@@ -72,6 +72,9 @@ describe("PageRejoindre", () => {
     expect(n(/class="fiche m"/g)).toBe(13);
     expect(h).toContain('aria-label="Outre-mer"');
     for (const l of ["Déjà présent", "Place libre"]) expect(h).toContain(`${l}</li>`);
+    // Compteurs : libellé court à trois sur une ligne (320 px), entier quand il est seul.
+    expect(h).toContain(">libres</dt>");
+    expect(rendu()).toContain(">places libres</dt>");
     // Plus aucun ancien repère : anneau pointillé non cliquable dans le dessin.
     expect(h).not.toContain('class="cfu-rep"');
   });
