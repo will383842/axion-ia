@@ -253,7 +253,9 @@ function enCarte(e: EntreeAppel, maintenant: Date): CarteTravail | null {
     section === "a_appeler"
       ? (e.promesseClientAt ?? s.debutTour ?? e.recueAt).getTime()
       : (s.finFenetre ?? e.recueAt).getTime();
-  return { carte, cle: cleClient(e), urgence, souhaits: e.souhaits };
+  // Une demande de test ne se rassemble jamais avec une vraie : une vraie ne finit pas repliée.
+  const cle = `${e.test ? "test|" : ""}${cleClient(e)}`;
+  return { carte, cle, urgence, souhaits: e.souhaits };
 }
 
 /**

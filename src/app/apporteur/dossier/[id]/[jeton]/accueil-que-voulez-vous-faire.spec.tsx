@@ -222,7 +222,7 @@ describe("accueil simplifié (fiches allumées)", () => {
     const html = await rendre();
     const t = texte(html);
     expect(html).toContain("data-pour-demarrer");
-    expect(t).toContain("Faire ma page web");
+    expect(t).toContain("Créer ma page web");
     expect(t).toContain("Récupérer mes visuels");
     expect(t).toContain("Mes cartes et fiches");
     expect(t).toContain("Après la page");
