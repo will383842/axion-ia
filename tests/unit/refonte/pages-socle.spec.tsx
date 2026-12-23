@@ -139,7 +139,10 @@ describe("interrupteur des pages", () => {
       "implantations",
       "actualite",
       "presse-communique",
-      // Allumage lot 4 : carrières et candidatures, apporteurs, départements (livres : éteints).
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
       "carriere-postuler",

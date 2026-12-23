@@ -2174,6 +2174,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "echantillon-familles",
         pattern: PATTERN_SEO_ECHANTILLON_FAMILLES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // P-obs-6 : à la FIN (un ancien worker ignore le nom). Éteint par `EXPLORATION_HORAIRE_ENABLED`.
       {
         tache: "analytique-horaire",
