@@ -194,7 +194,7 @@ jobs:
           # Fusion coupée en route (MERGE_HEAD) : ce que l'autre côté a changé depuis l'ancêtre commun est repris de LUI,
           # sinon le commit de fusion annulerait les réglages de main et tout le travail serait refusé.
           masquer_reglages() {
-            local d=/srv/agent/depot s f base nouveaux suivis=()
+            local d=/srv/agent/depot s f base ecart nouveaux suivis=()
             for s in "${REGLAGES_AGENT[@]}"; do case "$s" in .git/*) ;; *) suivis+=("$s") ;; esac; done
             git_agent() { comme_agent git -C "$d" -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotePath=false "$@"; }
             # Verrou laissé par un git tué en route : plus aucun processus de l'agent ne vit.
@@ -202,8 +202,15 @@ jobs:
             git_agent reset -q -- "${suivis[@]}" >/dev/null 2>&1 || return 1
             if comme_agent test -e "$d/.git/MERGE_HEAD"; then
               base="$(git_agent merge-base HEAD MERGE_HEAD 2>/dev/null)" && [ -n "$base" ] || return 1
-              git_agent diff --name-only --no-renames -z "$base" MERGE_HEAD -- "${suivis[@]}" |
-                git_agent --literal-pathspecs reset -q --pathspec-from-file=- --pathspec-file-nul MERGE_HEAD >/dev/null 2>&1 || return 1
+              # Rien à reprendre (cas courant) : surtout pas de « git reset MERGE_HEAD » sans chemin, il ramènerait la
+              # branche sur main et perdrait ses commits.
+              ecart=0; git_agent diff --quiet --no-renames "$base" MERGE_HEAD -- "${suivis[@]}" >/dev/null 2>&1 || ecart=$?
+              case "$ecart" in
+                0) ;;
+                1) git_agent diff --name-only --no-renames -z "$base" MERGE_HEAD -- "${suivis[@]}" |
+                     git_agent --literal-pathspecs reset -q --pathspec-from-file=- --pathspec-file-nul MERGE_HEAD >/dev/null 2>&1 || return 1 ;;
+                *) return 1 ;;
+              esac
             fi
             git_agent ls-files -z -- "${suivis[@]}" | git_agent update-index -z --no-skip-worktree --stdin || return 1
             git_agent diff --name-only --no-renames -z -- "${suivis[@]}" | git_agent update-index -z --skip-worktree --stdin || return 1

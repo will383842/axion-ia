@@ -1037,7 +1037,7 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
     });
 
     /** Fusion de main coupée par la fin du crédit : conflit sur src/a.ts, MERGE_HEAD présent. */
-    const fusionCoupee = (casser?: (depot: string) => void) => {
+    const fusionCoupee = (casser?: (depot: string) => void, mainToucheReglages = true) => {
       let d = "";
       const git = (...a: string[]) => {
         const r = spawnSync(
@@ -1056,8 +1056,10 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
         writeFileSync(join(depot, ".git/info/exclude"), ".consigne-claude.md\nnode_modules\n");
         mkdirSync(reference(".git/info"));
         cpSync(join(depot, ".git/info/exclude"), reference(".git/info/exclude"));
-        writeFileSync(join(depot, "CLAUDE.md"), "consignes anciennes");
-        writeFileSync(join(depot, ".claude/vieux.md"), "retiré par main");
+        if (mainToucheReglages) {
+          writeFileSync(join(depot, "CLAUDE.md"), "consignes anciennes");
+          writeFileSync(join(depot, ".claude/vieux.md"), "retiré par main");
+        }
         writeFileSync(join(depot, ".claude/branche.md"), "origine");
         cpSync(join(depot, ".claude/branche.md"), reference(".claude/branche.md"));
         git("add", "-A");
@@ -1068,11 +1070,13 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
         git("commit", "-qam", "branche");
         git("checkout", "-q", "main");
         // main = la référence.
-        writeFileSync(join(depot, "CLAUDE.md"), "consignes du dépôt");
-        writeFileSync(join(depot, "AGENTS.md"), "consignes récentes");
-        cpSync(join(depot, "AGENTS.md"), reference("AGENTS.md"));
+        if (mainToucheReglages) {
+          writeFileSync(join(depot, "CLAUDE.md"), "consignes du dépôt");
+          writeFileSync(join(depot, "AGENTS.md"), "consignes récentes");
+          cpSync(join(depot, "AGENTS.md"), reference("AGENTS.md"));
+          git("rm", "-q", ".claude/vieux.md");
+        }
         writeFileSync(join(depot, "src/travail.ts"), "main");
-        git("rm", "-q", ".claude/vieux.md");
         git("add", "-A");
         git("commit", "-qm", "main");
         git("checkout", "-q", "seo/x");
@@ -1096,6 +1100,21 @@ describe("Claude (crédit API) — portée de l'agent (P-autonomie-12)", () => {
         "src/travail.ts",
       ]);
       expect(git("show", "HEAD:.claude/branche.md").texte).toBe("déjà publié par la branche");
+    });
+
+    it("D2 : main n'a touché aucun réglage : la branche garde ses commits et la fusion reste en cours", () => {
+      // Liste de chemins vide : « git reset MERGE_HEAD » sans chemin ramènerait la branche sur main.
+      let avant = "";
+      const { r, git, ecrireDans } = fusionCoupee((depot) => {
+        avant = readFileSync(join(depot, ".git/refs/heads/seo/x"), "utf8").trim();
+      }, false);
+      expect(r.code, r.erreurs).toBe(0);
+      expect(git("rev-parse", "HEAD").texte).toBe(avant);
+      ecrireDans("src/travail.ts", "les deux");
+      expect(git("add", "-A").code).toBe(0);
+      expect(git("commit", "-qm", "fusion").code).toBe(0);
+      expect(git("rev-parse", "HEAD^1").texte).toBe(avant);
+      expect(git("rev-parse", "HEAD^2").texte).toBe(git("rev-parse", "main").texte);
     });
 
     it("D2 : MERGE_HEAD illisible : le compte suivant n'est pas lancé", () => {
