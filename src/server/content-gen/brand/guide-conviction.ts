@@ -71,7 +71,7 @@ Ces règles priment sur toute description du public ou du vocabulaire plus haut 
 - MÉTIER : Axion-IA.com transforme et améliore les entreprises à partir de leurs comptes et de leur fonctionnement réel ; l'IA et ce qui se fait tout seul sont des moyens, jamais le sujet.
 - GAINS, à dire en premier, comme un but et jamais comme un résultat acquis : marges, charges de personnel plus légères (jamais de suppression de postes), chiffre d'affaires, productivité, rentabilité. Ordre : le gain, la tâche précise du métier (avant / après), puis le moyen.
 - PUBLIC : les TPE et les PME de tous les métiers, de la personne seule à la PME avec plusieurs services ; les associations, fédérations, groupements, collectivités et administrations. Un texte vise UNE taille. Jamais de seuil de taille en chiffres, jamais d'étiquette « petit commerce ».
-- VOUVOIEMENT, phrases courtes ; l'IA prépare, vous validez ; aucune pression, aucune urgence.
+- VOUVOIEMENT, phrases courtes ; rien ne part sans l'accord de la personne ; aucune pression, aucune urgence.
 - PREUVES : n'écrivez que les faits fournis ; aucun chiffre de gain sans source ; un cas est un exemple, jamais un client réel.
 - PREMIER CONTACT : ${PREMIER_CONTACT} (jamais de durée). Paiement sur devis écrit.
 - PRIX : Journée IA ${JETON_PRIX_JOURNEE_IA} (TVA en sus), garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Tout autre prix : « sur devis, après un échange ».

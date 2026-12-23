@@ -45,9 +45,9 @@ const COACHINGS = [
 ];
 const TOUTES = COACHINGS.map((c) => ({ nom: c.config.slug, html: c.html }));
 
-describe("interrupteur : tout reste éteint, page.tsx importe _v2027 à la demande", () => {
-  it("clé « interventions » à « ancienne », « interventions-demande » à « nouvelle » (allumée, lot 2)", () => {
-    expect(REFONTE.pages.interventions).toBe("ancienne");
+describe("interrupteur : pages allumées, page.tsx importe _v2027 à la demande", () => {
+  it("clés « interventions » (lot 6) et « interventions-demande » (lot 2) à « nouvelle »", () => {
+    expect(REFONTE.pages.interventions).toBe("nouvelle");
     expect(REFONTE.pages["interventions-demande"]).toBe("nouvelle");
   });
   it.each([
