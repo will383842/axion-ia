@@ -34,6 +34,7 @@ import {
   lireEmailsDesEntites,
   type EmailsDEntite,
 } from "@/features/admin-emails/emails-des-entites";
+import { lireSirenFiltre } from "@/features/apporteurs-reseau/filtre-siren";
 import { lireFenetrePage } from "@/features/apporteurs-reseau/fenetre-page";
 import { lireReceptionAppel } from "@/features/apporteurs-reseau/reception-appel";
 import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
@@ -108,7 +109,11 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
-  const onglet = ONGLETS.find((o) => o.cle === sp.onglet)?.cle ?? "a-traiter";
+  // CRM5 : `?siren=` valide seulement ; l'onglet par défaut devient « Toutes ».
+  const siren = lireSirenFiltre(sp.siren);
+  const filtre = siren ? { siren } : undefined;
+  const onglet = ONGLETS.find((o) => o.cle === sp.onglet)?.cle ?? (siren ? "toutes" : "a-traiter");
+  const gardeFiltre = siren ? `&siren=${siren}` : "";
   const base = `/fr/${adminPrefix}/apporteurs/entreprises`;
   const rattrapage = sp.rattrapage === "1";
   /** Préfixe de la console : c'est lui qui porte le journal (`/emails-envoyes`). */
@@ -122,8 +127,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const { requete, curseurRefuse } = demanderPageConsole(sp.curseur);
   const [comptes, pagePresentations, apporteurs, propositions, reservationsOuvertes] =
     await Promise.all([
-      compterParOnglet(),
-      lirePresentationsPage(onglet, requete),
+      compterParOnglet(filtre),
+      lirePresentationsPage(onglet, requete, filtre),
       lireApporteursSignes(),
       validationActive ? lirePropositionsATraiter(maintenant) : Promise.resolve([]),
       validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
@@ -265,7 +270,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         options={ONGLETS.map((o) => ({
           value: o.cle,
           label: o.libelle,
-          href: `${base}?onglet=${o.cle}`,
+          href: `${base}?onglet=${o.cle}${gardeFiltre}`,
           count: comptes[o.cle],
         }))}
       />
@@ -276,8 +281,19 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         </p>
       ) : null}
 
+      {siren ? (
+        <p className="flex flex-wrap items-center gap-[var(--space-admin-3)] text-[length:var(--text-admin-sm)]">
+          <span>Entreprise filtrée : SIREN {siren.replace(/(\d{3})(?=\d)/g, "$1 ")}</span>
+          <Link href={`${base}?onglet=${onglet}`} className="underline">
+            Voir toutes les entreprises
+          </Link>
+        </p>
+      ) : null}
+
       {lignes.length === 0 ? (
-        <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          {siren ? "Aucune présentation pour ce SIREN dans cet onglet." : "Rien ici."}
+        </p>
       ) : (
         <div className="grid gap-[var(--space-admin-3)] lg:grid-cols-2">
           {lignes.map((p) => (
@@ -306,10 +322,10 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           suite={pagePresentations.suite}
           hrefSuite={
             pagePresentations.curseurSuivant
-              ? `${base}?onglet=${onglet}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
+              ? `${base}?onglet=${onglet}${gardeFiltre}&curseur=${encodeURIComponent(pagePresentations.curseurSuivant)}`
               : null
           }
-          hrefDebut={sp.curseur ? `${base}?onglet=${onglet}` : undefined}
+          hrefDebut={sp.curseur ? `${base}?onglet=${onglet}${gardeFiltre}` : undefined}
         />
       ) : null}
     </FournisseurConfirmation>

@@ -7,7 +7,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { bornesPeriode, moisPrecedent, periodePrecedente } from "./periode";
+import { bornesPeriode, debutAnnee, moisPrecedent, periodePrecedente } from "./periode";
 import type { Prisma, StatutReleveMensuel } from "../../../../prisma/generated/client";
 
 export type StatutReleveEcran = StatutReleveMensuel;
@@ -286,7 +286,7 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
       .filter((p) => !deReleves.has(p))
       .map(async (p) => {
         const { debut, coupure } = bornesPeriode(p);
-        const [f, a] = await Promise.all([
+        const [f, avoirsHtCents] = await Promise.all([
           prisma.commissionApporteur.aggregate({
             _sum: { montantCents: true },
             where: {
@@ -296,13 +296,9 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
               autofactureEmiseAt: { gte: debut, lt: coupure },
             },
           }),
-          prisma.pieceAutofactureApporteur.aggregate({
-            _sum: { totalHtCents: true },
-            where: { genre: "avoir", emiseAt: { gte: debut, lt: coupure } },
-          }),
+          sommeAvoirsHtCents({ gte: debut, lt: coupure }),
         ]);
         const facturesHtCents = f._sum.montantCents ?? 0;
-        const avoirsHtCents = Math.abs(a._sum.totalHtCents ?? 0);
         if (facturesHtCents > 0 || avoirsHtCents > 0) {
           direct.set(p, { facturesHtCents, avoirsHtCents });
         }
@@ -310,6 +306,9 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
   );
 
   const serie = construireSerie(periodes, deReleves, direct);
+  // Cumul de l'année : lu en base, jamais sur les seuls relevés du dernier mois (un apporteur sans
+  // relevé ce mois-là, résilié par exemple, garde ses factures de l'année).
+  const cumulAnneeHtCents = deReleves.has(derniere) ? await lireCumulAnneeHtCents(derniere) : null;
   const point = serie[serie.length - 1]!;
   const totaux = deReleves.get(derniere);
   const avecMouvement = totaux
@@ -343,12 +342,58 @@ export async function lireVueStatistiques(maintenant: Date = new Date()): Promis
       facturesHtCents: point.facturesHtCents,
       viresTtcCents: point.viresTtcCents,
       enAttenteHtCents: totaux ? totaux.enAttenteHtCents : null,
-      cumulAnneeHtCents: totaux ? totaux.cumulAnneeHtCents : null,
+      cumulAnneeHtCents,
       source: point.source,
     },
     serie,
     periodes: [...parPeriode.values()].sort((a, b) => b.periode.localeCompare(a.periode)),
   };
+}
+
+/**
+ * HT (valeur positive) des avoirs émis dans les bornes. Une pièce sans total figé (rattrapage) vaut
+ * la somme des valeurs absolues de ses commissions, comme `totauxPiece` de `calcul.ts`.
+ */
+async function sommeAvoirsHtCents(bornes: { gte: Date; lt: Date }): Promise<number> {
+  const pieces = await prisma.pieceAutofactureApporteur.findMany({
+    where: { genre: "avoir", emiseAt: bornes },
+    select: { numero: true, totalHtCents: true },
+    take: PLAFOND_LECTURE_PERIODE + 1,
+  });
+  exigerSousPlafond(pieces.length, "avoirs");
+  const sansTotal = pieces.filter((p) => p.totalHtCents === null).map((p) => p.numero);
+  const lignes = sansTotal.length
+    ? await prisma.commissionApporteur.findMany({
+        where: { avoirNumero: { in: sansTotal }, statut: { not: "annulee" } },
+        select: { montantCents: true },
+        take: PLAFOND_LECTURE_PERIODE + 1,
+      })
+    : [];
+  exigerSousPlafond(lignes.length, "lignes des avoirs sans total");
+  return (
+    pieces.reduce((s, p) => s + Math.abs(p.totalHtCents ?? 0), 0) +
+    lignes.reduce((s, l) => s + Math.abs(l.montantCents ?? 0), 0)
+  );
+}
+
+/** Factures moins avoirs, HT, tous apporteurs, du 1er janvier de l'année à la coupure du mois. */
+async function lireCumulAnneeHtCents(periode: string): Promise<number> {
+  const { coupure } = bornesPeriode(periode);
+  const bornes = { gte: debutAnnee(periode), lt: coupure };
+  const [f, avoirsHtCents] = await Promise.all([
+    prisma.commissionApporteur.aggregate({
+      _sum: { montantCents: true },
+      where: {
+        autofactureNumero: { not: null },
+        avoirNumero: null,
+        statut: { not: "annulee" },
+        // `majAt` : les plus anciennes autofactures n'ont pas de date d'émission.
+        OR: [{ autofactureEmiseAt: bornes }, { autofactureEmiseAt: null, majAt: bornes }],
+      },
+    }),
+    sommeAvoirsHtCents(bornes),
+  ]);
+  return (f._sum.montantCents ?? 0) - avoirsHtCents;
 }
 
 /**
