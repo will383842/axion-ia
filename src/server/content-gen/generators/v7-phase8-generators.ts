@@ -12,6 +12,7 @@
  * schema DefinedTerm, etc.).
  */
 
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
 import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -85,7 +86,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « ${FORMULE_SUR_DEVIS} » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
   "",

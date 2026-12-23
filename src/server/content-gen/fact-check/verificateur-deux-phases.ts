@@ -31,6 +31,7 @@ import {
   type AppelMessages,
   type ReponseMessages,
 } from "../clients/claude-search";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
 
 export const PLAFOND_RECHERCHES_ARTICLE = 6;
 /** Part des 6 recherches laissée à la phase A (le reste sert la phase B). */
@@ -345,8 +346,8 @@ export async function constituerDossierPreuves(
     {
       jobId: args.jobId,
       contentType: args.contentType,
-      system: SYSTEME_A,
-      user: `Sujet de l'article : « ${args.sujet.slice(0, 500)} »`,
+      system: `${SYSTEME_A}\n\n${CONSIGNE_DONNEES}`,
+      user: `Sujet de l'article :\n${encadrerDonnees("sujet", args.sujet.slice(0, 500))}`,
       recherchesMax: PLAFOND_RECHERCHES_PHASE_A,
       lecturesMax: 0,
       maxTokens: plafondSortie(MAX_PREUVES),
@@ -433,7 +434,10 @@ export async function verifierTexteFinal(
     ? actives
         .map(
           (p, i) =>
-            `Preuve ${i + 1} : ${p.affirmation} — « ${p.extrait} » (${p.titreSource}, ${p.url})`,
+            `Preuve ${i + 1} :\n${encadrerDonnees(
+              "preuve web",
+              `${p.affirmation} — « ${p.extrait} » (${p.titreSource}, ${p.url})`,
+            )}`,
         )
         .join("\n")
     : "(dossier vide)";
@@ -445,7 +449,7 @@ export async function verifierTexteFinal(
     {
       jobId: args.jobId,
       contentType: args.contentType,
-      system: SYSTEME_B,
+      system: `${SYSTEME_B}\n\n${CONSIGNE_DONNEES}`,
       user,
       recherchesMax: restant,
       lecturesMax: MAX_LECTURES_PAGE,

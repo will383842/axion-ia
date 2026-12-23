@@ -64,6 +64,7 @@ import {
 } from "./blog-from-rss-porte";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
 import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
@@ -258,7 +259,7 @@ export const blogFromRssGenerator: Generator = {
               ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
               : "",
             input.rssItemSummary
-              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
+              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${encadrerDonnees("actualité RSS", escapeLlmInput(input.rssItemSummary, { maxLen: 3000 }))}`
               : "",
           ]
             .filter(Boolean)
@@ -303,7 +304,11 @@ export const blogFromRssGenerator: Generator = {
       const consignePorte = porteQualiteActive()
         ? `\n${CONSIGNE_APPORTS_ACTUALITE}\nLe corps commence par un paragraphe <p> de 25 à 50 mots qui répond directement au titre (jamais une accroche de 2 ou 3 mots). Aucun Markdown (\`**\`, \`#\`) : uniquement du HTML.`
         : "";
-      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
+      // Un titre venu du flux est une donnée lue à l'extérieur : encadré comme le contenu.
+      const sujetPrompt = input.rssItemTitle
+        ? `donné par le titre de la source :\n${encadrerDonnees("titre RSS", safeTopic)}`
+        : `: "${safeTopic}".`;
+      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet ${sujetPrompt}
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 ${rssSection ? `\n${rssSection}\n` : ""}
@@ -320,11 +325,12 @@ ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)
 ## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×5], tags, keyTakeaway, expertTake }`;
 
-      const effectiveSystem = applySystemPromptOverride(
+      const systemeSansDonnees = applySystemPromptOverride(
         SYSTEM_PROMPT,
         input.templateOverride,
         "blog_from_rss",
       );
+      const effectiveSystem = `${systemeSansDonnees}\n\n${CONSIGNE_DONNEES}`;
       lastPromptHash = hashPrompt(
         effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
