@@ -205,8 +205,14 @@ export async function GET(
   //
   // Non bloquant comme avant (`void` + `catch`) : un compteur perdu ne doit
   // jamais faire échouer un téléchargement.
-  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}`.catch(
-    () => undefined,
+  // `::uuid` obligatoire : le paramètre part en texte et `id` est un UUID (sinon `uuid = text`,
+  // et le compteur ne bouge jamais). L'échec ne journalise que le code Postgres : aucune donnée.
+  void prisma.$executeRaw`UPDATE image_assets SET download_count = download_count + 1 WHERE id = ${image.id}::uuid`.catch(
+    (err: { code?: string; meta?: { code?: string } }) =>
+      console.warn(
+        "[telecharger] compteur non incrémenté",
+        err.meta?.code ?? err.code ?? "inconnu",
+      ),
   );
 
   const t = image.translations[0];
