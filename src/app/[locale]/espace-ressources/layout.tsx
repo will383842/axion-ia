@@ -26,7 +26,8 @@ import { RessourcesLogoutButton } from "@/components/espace-ressources/Ressource
 import { RESSOURCES_BASE_PATH } from "@/server/ressources/routes";
 
 export const metadata: Metadata = {
-  title: "Espace ressources — Axion-IA.com",
+  // Sans la marque : le gabarit de `[locale]/layout.tsx` ajoute déjà « · Axion-IA.com ».
+  title: "Espace ressources",
   robots: { index: false, follow: false },
 };
 
