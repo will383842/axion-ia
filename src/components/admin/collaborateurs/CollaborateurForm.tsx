@@ -126,6 +126,10 @@ let refusEnAttente: { id: string; message: string } | null = null;
 function garderRefus(id: string | undefined, message: string): void {
   if (id) refusEnAttente = { id, message };
 }
+/** Nouvelle action : un refus resté sans remontage (rien d'écrit) ne doit pas ressortir après elle. */
+function oublierRefus(): void {
+  refusEnAttente = null;
+}
 function reprendreRefus(id: string | undefined): string | null {
   const r = refusEnAttente;
   if (!id || r === null || r.id !== id) return null;
@@ -213,6 +217,7 @@ export function CollaborateurForm({
     message: string,
   ) =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
       setConseils(null);
@@ -237,6 +242,7 @@ export function CollaborateurForm({
 
   const enregistrer = () =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
       setConseils(null);
@@ -291,6 +297,7 @@ export function CollaborateurForm({
 
   const valider = () =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
       setConseils(null);

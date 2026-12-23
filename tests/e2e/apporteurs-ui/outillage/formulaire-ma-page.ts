@@ -56,7 +56,7 @@ export async function atteindre(page: Page, champ: Locator): Promise<Locator> {
 export const remplirChamp = async (page: Page, selecteur: string, valeur: string): Promise<void> =>
   (await atteindre(page, page.locator(selecteur))).fill(valeur);
 
-/** Présentation : 300 à 800 signes, en TROIS paragraphes courts (la charte limite un paragraphe à 40 mots). */
+/** Présentation en TROIS paragraphes courts (la charte limite un paragraphe à 40 mots) ; minimum : `MINIMUMS_MA_PAGE_V2`. */
 export const PRESENTATION_EN_TROIS_PARAGRAPHES = [
   "J'ai travaillé vingt ans auprès de dirigeants de petites entreprises.",
   "J'aime écouter les artisans de ma région et leur expliquer simplement ce que l'IA change dans leur quotidien.",

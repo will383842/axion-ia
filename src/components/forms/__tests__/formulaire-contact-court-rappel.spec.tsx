@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // ALLUMAGE-2 : formulaire court de /contact — rappel => téléphone obligatoire, focus du résumé à chaque envoi
 // invalide, nom limité à 80 caractères, refus serveur rattaché au champ fautif.
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -66,6 +67,19 @@ describe("FormulaireContactCourt — ALLUMAGE-2", () => {
     expect(document.activeElement).not.toBe(resume);
     envoyerFormulaire();
     expect(document.activeElement).toBe(resume);
+  });
+
+  it("résumé d'erreurs : la virgule est collée au nom de champ qui précède", () => {
+    render(<FormulaireContactCourt />);
+    envoyerFormulaire();
+    expect(document.getElementById("errsum")?.textContent).toBe(
+      "3 champs à corriger : votre nom, votre e-mail, votre message.",
+    );
+    // Une marge à droite du lien se lit comme un espace avant la virgule.
+    const css = readFileSync("public/refonte/pages/contact-recherche.css", "utf8");
+    const regle = css.match(/\.cr-errsum a \{([^}]*)\}/)?.[1] ?? "";
+    expect(regle).toContain("min-height: 44px");
+    expect(regle).not.toMatch(/padding|margin/);
   });
 
   it("un refus serveur qui désigne le téléphone s'affiche sur ce champ", async () => {
