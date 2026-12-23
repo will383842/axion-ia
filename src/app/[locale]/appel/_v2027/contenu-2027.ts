@@ -144,6 +144,13 @@ export const PRIVE = {
   confirmation: "Confirmation immédiate",
   equipe: "Vous posez vos questions, nous vous écoutons.",
   question: "Une question avant de réserver ?",
+  /** Écran 2 : les champs que seul le formulaire des rendez-vous privés porte. */
+  telephoneAide: "Pour vous joindre en cas d’imprévu.",
+  choisir: "Choisissez",
+  invites: "Inviter des collègues à ce rendez-vous",
+  accord:
+    "J’accepte qu’Axion-IA.com enregistre ces informations pour organiser ce rendez-vous et me recontacter à ce sujet.",
+  secours: { question: "Un problème avec ce formulaire ?", lien: "Réserver sur Calendly" },
 } as const;
 
 export const FAQ = [
