@@ -67,7 +67,7 @@ describe("mesure des textes", () => {
     expect(nbLignes("a\nb\nc", 80, 10.5)).toBe(3);
   });
   it("tailleGrand : « Sur devis » et « Rapport » tiennent sur UNE ligne dans la colonne", () => {
-    for (const grand of ["Sur devis", "Rapport", "45 min", "1 jour"]) {
+    for (const grand of ["Sur devis", "Rapport", "Gratuit", "1 jour"]) {
       const corps = tailleGrand(grand, 36);
       expect(corps).toBeGreaterThanOrEqual(18);
       expect(corps).toBeLessThanOrEqual(26);

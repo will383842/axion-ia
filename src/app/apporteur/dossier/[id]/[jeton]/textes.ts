@@ -13,7 +13,7 @@ export const ETAPES = ["Vous", "Votre activité", "Vos pièces", "Votre contrat"
 
 export const TEXTES = {
   marque: "Axion-IA.com",
-  surtitre: "Votre espace apporteur Axion IA",
+  surtitre: "Votre espace apporteur",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
   etapeNsur4: (n: number) => `Étape ${n} sur 4`,
   duree: "Environ 10 minutes · vous pouvez reprendre plus tard",
@@ -157,6 +157,9 @@ export const TEXTES = {
   invalideLigne: "Écrivez-nous : nous vous renvoyons le bon.",
   nousEcrire: "Nous écrire",
   trop: "Trop d'essais depuis cette connexion. Réessayez dans quelques minutes.",
+  // Limiteur en panne : la personne n'a fait aucun essai de trop, on ne le lui reproche pas.
+  panne:
+    "Nous n'avons pas pu enregistrer votre demande pour le moment. Réessayez dans quelques minutes.",
   erreurTitre: "Un souci est survenu",
   erreurLigne:
     "Votre saisie enregistrée est conservée. Réessayez dans quelques minutes, ou écrivez à",

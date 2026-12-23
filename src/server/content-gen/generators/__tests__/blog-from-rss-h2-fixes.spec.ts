@@ -52,10 +52,13 @@ describe("blog-from-rss — deux H2 fixes", () => {
     ).toHaveLength(2);
   });
 
-  it("la consigne cite les deux H2, interdit toujours la source, sans consigne « ne rien inventer » ajoutée", () => {
+  it("la consigne cite les deux H2, nomme et lie la source, sans consigne « ne rien inventer » ajoutée", () => {
     expect(SYSTEM_PROMPT_BASE).toContain("« Ce que ça change pour vous »");
     expect(SYSTEM_PROMPT_BASE).toContain("« Notre recommandation »");
-    expect(SYSTEM_PROMPT_BASE).toContain("INTERDICTION DE CITER LA SOURCE");
+    expect(SYSTEM_PROMPT_BASE).not.toContain("INTERDICTION DE CITER LA SOURCE");
+    expect(SYSTEM_PROMPT_BASE).toContain("Les 60 premiers mots disent");
+    expect(SYSTEM_PROMPT_BASE).toContain("350 à 600 mots");
+    expect(SYSTEM_PROMPT_BASE).toContain("5 questions");
   });
 });
 

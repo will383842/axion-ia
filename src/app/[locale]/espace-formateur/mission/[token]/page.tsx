@@ -35,10 +35,7 @@ import { PHRASE_LIBERTE } from "@/components/espace-formateur/mission-copy";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import { lirePropositionChiffree } from "@/server/qualiopi/formateurs-independants/proposition-chiffree";
 import { ROLE_FORMATEUR_LABELS, MODALITE_LABELS } from "@/server/formateur/collectif-labels";
-import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { pageNouvelle } from "@/lib/refonte/choix";
-
-import { HabillageA } from "../../_habillage-a";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +69,23 @@ export default async function Page({
       ? await lirePropositionChiffree(mission.id)
       : null;
   const refusLibre = mission !== null && (await refusLibrePour(mission.trainer.id));
+
+  // Refonte 2027 : vue « billet » derrière la clé « espace-formateur » (même lecture par jeton, mêmes composants).
+  const nouvelle = await pageNouvelle("espace-formateur", "fr");
+  if (nouvelle) {
+    const { Mission2027 } = await import("./_v2027/Mission");
+    return (
+      <Mission2027
+        token={token}
+        mission={mission}
+        chiffree={chiffree}
+        refusLibre={refusLibre}
+        motifMin={MOTIF_REFUS_MIN}
+        libelleStatut={mission !== null ? LIBELLE_STATUT_MISSION[mission.statut] : ""}
+        actionApresDelai={ecrireApresDelaiAction}
+      />
+    );
+  }
 
   const contenu = (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -227,15 +241,5 @@ export default async function Page({
     </div>
   );
 
-  // Refonte 2027 : habillage du lot A derrière la clé « espace-formateur » (éteinte = page inchangée).
-  if (await pageNouvelle("espace-formateur", "fr")) {
-    return (
-      <CadrePage2027 cle="espace-formateur">
-        <HabillageA actif variante="mission">
-          {contenu}
-        </HabillageA>
-      </CadrePage2027>
-    );
-  }
   return contenu;
 }

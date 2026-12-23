@@ -421,3 +421,15 @@ describe("justificatif d'immatriculation conforme : le critère", () => {
     expect(etat.alertes).toHaveLength(1);
   });
 });
+
+describe("message d'alerte « introuvable »", () => {
+  it("annonce le paiement en attente, sans suspension des commissions ni des avenants", async () => {
+    ajouter("a1");
+    ligne("a1", { etat: "introuvable", consecutifs: 1, dernierControleAt: jours(8) });
+    etat.registre.set("123456789", INTROUVABLE);
+    await controlerRegistreApporteurs(MAINT);
+    const message = String((etat.alertes[0] as { message: string }).message);
+    expect(message).toContain("Le paiement reste en attente tant que l'immatriculation");
+    expect(message).not.toMatch(/suspendues/);
+  });
+});

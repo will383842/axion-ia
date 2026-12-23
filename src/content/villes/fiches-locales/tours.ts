@@ -142,7 +142,7 @@ export const FICHE_TOURS: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Luynes, Villandry ou Saint-Pierre-des-Corps ?",
-      a: "Oui : les 22 communes de Tours Métropole Val de Loire sont toutes couvertes, de Ballan-Miré à Villandry. Aucun local tourangeau ne nous appartient ; nous venons dans vos murs. Date et adresse sont décidées au cours d’un entretien gratuit de 45 minutes, sans engagement.",
+      a: "Oui : les 22 communes de Tours Métropole Val de Loire sont toutes couvertes, de Ballan-Miré à Villandry. Aucun local tourangeau ne nous appartient ; nous venons dans vos murs. Date et adresse sont décidées au cours d’un entretien gratuit, sans engagement.",
     },
     {
       q: "Que cite-t-on à Tours comme institutions publiques ?",

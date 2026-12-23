@@ -7,15 +7,21 @@
 // apprend que ses réponses sont toujours sur son appareil : le brouillon local
 // n'est effacé qu'à l'écran « Merci, c'est reçu » (avis de l'architecte, C5).
 
+import { FicheVisuel } from "./_v2027/visuels";
 import { Coquille } from "./Coquille";
 import { ADRESSE_CONTACT, TEXTES_ERREUR } from "./textes";
 
 export default function ErreurQuestionnaire({ retry }: { error: Error; retry: () => void }) {
   return (
     <Coquille>
+      {/* Refonte 2027 : le dessin et les classes `qe-*` ne prennent effet que si la feuille du questionnaire v2027 est
+          déjà dans la page (l'écran qui a précédé l'erreur l'a chargée). Sinon : l'écran d'avant, inchangé. */}
+      <figure className="qe-fig hidden">
+        <FicheVisuel etat="erreur" />
+      </figure>
       <section
         aria-labelledby="erreur-titre"
-        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-7 sm:p-10"
+        className="qe bg-paper bg-halo-warm shadow-card rounded-3xl p-7 sm:p-10"
       >
         <h1
           id="erreur-titre"

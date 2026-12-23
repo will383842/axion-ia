@@ -26,6 +26,7 @@ import { analyserReserves } from "@/server/content-gen/fact-check/derogation-res
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
+import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
@@ -507,6 +508,10 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               Publier malgré les réserves
             </SubmitButton>
           </FormulaireAvecRefus>
+        ) : null}
+
+        {sousSeuil && estSuperAdmin && estEnAttente ? (
+          <BoutonRepasserPorte reviewId={review.id} />
         ) : null}
 
         {sousSeuil && estSuperAdmin && estEnAttente ? (
