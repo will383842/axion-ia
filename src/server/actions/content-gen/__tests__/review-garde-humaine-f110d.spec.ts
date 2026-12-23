@@ -18,6 +18,7 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => reviewUpdateMany(a),
       findUnique: (a: unknown) => reviewFindUnique(a),
@@ -128,6 +129,7 @@ describe("approuver pendant une réécriture", () => {
     reviewFindUnique
       .mockResolvedValueOnce({ job: { status: "needs_review", qualityScore: 80 } }) // seuil
       .mockResolvedValueOnce({ job: { status: "needs_review", qualityScore: 80 } }) // réécriture (avant)
+      .mockResolvedValueOnce({ job: {} }) // fait démenti (aucun)
       .mockResolvedValueOnce({ job: { status: "running", qualityScore: 80 } }) // seuil (après)
       .mockResolvedValueOnce({ job: { status: "running", qualityScore: 80 } }) // réécriture (après)
       .mockResolvedValueOnce({ status: "pending" });
