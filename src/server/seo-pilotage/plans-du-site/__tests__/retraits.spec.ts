@@ -223,6 +223,55 @@ describe("tâche", () => {
     expect(Object.keys(etat.exclus)).toEqual(["/fr/morte"]);
     expect(p.client.seoModification.create).toHaveBeenCalledTimes(1);
   });
+
+  const siteAvec = (chemin: string, pendant?: () => void) =>
+    (async (url: string) => {
+      if (url.endsWith("/sitemap-index.xml"))
+        return new Response(
+          "<sitemapindex><sitemap><loc>https://axion-ia.com/sitemap/pages.xml</loc></sitemap></sitemapindex>",
+        );
+      if (url.endsWith("/sitemap/pages.xml"))
+        return new Response(`<urlset><url><loc>https://axion-ia.com${chemin}</loc></url></urlset>`);
+      pendant?.();
+      return new Response("x", { status: 404 });
+    }) as unknown as typeof fetch;
+  const deuxPassages = async (p: ReturnType<typeof prisma>, f: typeof fetch) => {
+    for (const j of [0, 1])
+      await tacheRetraitsPlans({
+        prisma: p.client as never,
+        env,
+        fetchImpl: f,
+        base: "https://axion-ia.com",
+        maintenant: () => J(j),
+      });
+    return p.config.get(CLE_CONFIG_RETRAITS) as EtatRetraits;
+  };
+
+  it("adresse accentuée : ses clics (chemin décodé en base) la protègent", async () => {
+    const p = prisma();
+    p.config.set(CLE_CONFIG_RETRAITS, { ...ETAT_VIDE, mode: "auto" });
+    p.client.gscPageJour.groupBy = vi.fn(async () => [
+      { chemin: "/fr/été", _sum: { clics: 3 } },
+    ]) as never;
+    const etat = await deuxPassages(p, siteAvec("/fr/%C3%A9t%C3%A9"));
+    expect(etat.exclus).toEqual({});
+  });
+
+  it("annulation pendant le passage : elle n'est pas écrasée", async () => {
+    const p = prisma();
+    p.config.set(CLE_CONFIG_RETRAITS, { ...ETAT_VIDE, mode: "auto" });
+    let n = 0;
+    const f = siteAvec("/fr/morte", () => {
+      if (++n === 2)
+        p.config.set(CLE_CONFIG_RETRAITS, {
+          ...(p.config.get(CLE_CONFIG_RETRAITS) as EtatRetraits),
+          refuses: ["/fr/morte"],
+        });
+    });
+    const etat = await deuxPassages(p, f);
+    expect(etat.refuses).toEqual(["/fr/morte"]);
+    expect(etat.exclus).toEqual({});
+  });
 });
 
 describe("annulation en un clic", () => {
@@ -260,5 +309,36 @@ describe("annulation en un clic", () => {
     };
     expect(await annulerModification(tx as never, "m1", "admin")).toEqual({ ok: true });
     expect(valeur).toMatchObject({ exclus: {}, refuses: ["/fr/a"] });
+  });
+
+  it("adresse de plus de 120 caractères : c'est l'adresse entière qui revient au plan", async () => {
+    const { annulerModification } = await import("../../actions/annuler");
+    const longue = `/fr/blog/${"a".repeat(150)}`;
+    let valeur: unknown = {
+      ...ETAT_VIDE,
+      exclus: { [longue]: { motif: "erreur_404", retireLe: "x" } },
+    };
+    const tx = {
+      seoModification: {
+        findUnique: async () => ({
+          id: "m1",
+          cibleType: "plan",
+          cibleId: longue.slice(0, 120),
+          url: longue,
+          champ: "exclusion_plan",
+          etat: "appliquee",
+        }),
+        updateMany: async () => ({ count: 1 }),
+      },
+      contentGenConfig: {
+        findUnique: async () => ({ value: valeur }),
+        updateMany: async (a: { data: { value: unknown } }) => {
+          valeur = a.data.value;
+          return { count: 1 };
+        },
+      },
+    };
+    expect(await annulerModification(tx as never, "m1", "admin")).toEqual({ ok: true });
+    expect(valeur).toMatchObject({ exclus: {}, refuses: [longue] });
   });
 });

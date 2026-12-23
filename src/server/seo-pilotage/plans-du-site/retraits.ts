@@ -86,7 +86,7 @@ export function appliquerReleves(args: {
   const { etat, maintenant, clics, mode } = args;
   const suspects = { ...etat.suspects };
   const exclus = { ...etat.exclus };
-  const proposes = new Set(etat.proposes);
+  const proposes: Record<string, true> = Object.fromEntries(etat.proposes.map((c) => [c, true]));
   const retires: Array<{ chemin: string; motif: Motif }> = [];
   const propositions: Proposition[] = [];
   const reintegres: string[] = [];
@@ -97,7 +97,7 @@ export function appliquerReleves(args: {
     if (motif === "illisible") continue;
     if (motif === null) {
       delete suspects[chemin];
-      proposes.delete(chemin);
+      delete proposes[chemin];
       if (exclus[chemin]) {
         delete exclus[chemin];
         reintegres.push(chemin);
@@ -113,8 +113,8 @@ export function appliquerReleves(args: {
     if (maintenant.getTime() - Date.parse(vu.depuis) < ECART_MIN_MS) continue;
     const n = clics.get(chemin) ?? 0;
     if (n > 0 || mode !== "auto") {
-      if (!proposes.has(chemin)) {
-        proposes.add(chemin);
+      if (!proposes[chemin]) {
+        proposes[chemin] = true;
         propositions.push({ chemin, motif, clics: n });
       }
       continue;
@@ -123,11 +123,11 @@ export function appliquerReleves(args: {
     duJour += 1;
     exclus[chemin] = { motif, retireLe: maintenant.toISOString() };
     delete suspects[chemin];
-    proposes.delete(chemin);
+    delete proposes[chemin];
     retires.push({ chemin, motif });
   }
   return {
-    etat: { ...etat, suspects, exclus, proposes: [...proposes] },
+    etat: { ...etat, suspects, exclus, proposes: Object.keys(proposes) },
     retires,
     propositions,
     reintegres,

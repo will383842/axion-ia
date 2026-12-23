@@ -23,6 +23,7 @@ export interface TxAnnulation {
       id: string;
       cibleType: string;
       cibleId: string;
+      url?: string | null;
       champ: string;
       etat: string;
       avant: unknown;
@@ -51,7 +52,7 @@ export interface TxAnnulation {
 /** Retrait du plan (cible « plan ») : l'adresse revient au plan et passe en « refusée ». */
 async function annulerRetraitPlan(
   tx: TxAnnulation,
-  m: { id: string; cibleId: string },
+  m: { id: string; cibleId: string; url?: string | null },
   decidePar: string,
 ): Promise<ResultatAnnulation> {
   if (!tx.contentGenConfig) return { ok: false, motif: "champ_non_gere" };
@@ -63,9 +64,11 @@ async function annulerRetraitPlan(
   const where = { key: CLE_CONFIG_RETRAITS };
   const etat = lireEtatRetraits((await tx.contentGenConfig.findUnique({ where }))?.value);
   const exclus = { ...etat.exclus };
-  delete exclus[m.cibleId];
+  // `cibleId` est tronqué à 120 caractères ; l'adresse entière est dans `url`.
+  const chemin = m.url ?? m.cibleId;
+  delete exclus[chemin];
   const value = JSON.parse(
-    JSON.stringify({ ...etat, exclus, refuses: [...new Set([...etat.refuses, m.cibleId])] }),
+    JSON.stringify({ ...etat, exclus, refuses: [...new Set([...etat.refuses, chemin])] }),
   ) as object;
   await tx.contentGenConfig.updateMany({ where, data: { value } });
   return { ok: true };

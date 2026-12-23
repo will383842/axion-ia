@@ -13,7 +13,9 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { CLE_CONFIG_RETRAITS } from "@/lib/seo/plans-exclusions";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
+import { normaliserChemin } from "../donnees/chemins";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
+import { lireClicsParCheminTousTypes } from "../lecture-unique/clics-google";
 import { texteBorne, abandonner } from "./lecture";
 import {
   appliquerReleves,
@@ -115,7 +117,14 @@ async function adressesDuPlan(f: typeof fetch, base: string): Promise<string[]> 
 async function mesurer(deps: DepsRetraits, etat: EtatRetraits, maintenant: Date): Promise<void> {
   const lignes = await deps.prisma.seoModification.findMany({
     where: { origine: ORIGINE, cibleType: "plan", etat: { in: ["appliquee", "annulee"] } },
-    select: { id: true, cibleId: true, etat: true, appliqueeLe: true, mesureApres: true },
+    select: {
+      id: true,
+      cibleId: true,
+      url: true,
+      etat: true,
+      appliqueeLe: true,
+      mesureApres: true,
+    },
     take: 200,
   });
   for (const l of lignes) {
@@ -124,14 +133,16 @@ async function mesurer(deps: DepsRetraits, etat: EtatRetraits, maintenant: Date)
     const deja = (l.mesureApres ?? {}) as Record<string, string>;
     const fenetre = age >= 28 && !deja["j28"] ? "j28" : age >= 14 && !deja["j14"] ? "j14" : null;
     if (!fenetre) continue;
+    // `cibleId` est tronqué à 120 caractères ; l'adresse entière est dans `url`.
+    const chemin = l.url ?? l.cibleId;
     const insp = await deps.prisma.gscInspection.findFirst({
-      where: { chemin: l.cibleId, inspecteLe: { gt: l.appliqueeLe } },
+      where: { chemin: normaliserChemin(chemin) ?? chemin, inspecteLe: { gt: l.appliqueeLe } },
       orderBy: { inspecteLe: "desc" },
       select: { verdict: true },
     });
     const verdict = verdictRetrait({
       inspection: insp?.verdict ?? null,
-      reintegree: l.etat === "annulee" || !etat.exclus[l.cibleId],
+      reintegree: l.etat === "annulee" || !etat.exclus[chemin],
       perturbe: (await deps.perturbe?.(l.appliqueeLe, maintenant)) ?? false,
     });
     await deps.prisma.seoModification.update({
@@ -167,19 +178,20 @@ export async function tacheRetraitsPlans(deps: DepsRetraits): Promise<IssueRetra
     releves.push({ chemin, motif: await relever(f, `${base}${chemin}`) });
 
   const fautifs = releves.filter((r) => r.motif !== null).map((r) => r.chemin);
-  const sommes = fautifs.length
-    ? await deps.prisma.gscPageJour.groupBy({
-        by: ["chemin"],
-        where: {
-          chemin: { in: fautifs },
-          date: { gte: new Date(maintenant.getTime() - 28 * 86_400_000) },
-        },
-        _sum: { clics: true },
-      })
-    : [];
-  const clics = new Map(sommes.map((s) => [s.chemin, s._sum?.clics ?? 0]));
+  // La base range les chemins normalisés (décodés, en minuscules) ; le plan les donne encodés.
+  const normalise = new Map(fautifs.map((c) => [c, normaliserChemin(c) ?? c]));
+  const sommes = await lireClicsParCheminTousTypes(
+    deps.prisma,
+    [...new Set(normalise.values())],
+    new Date(maintenant.getTime() - 28 * 86_400_000),
+  );
+  const clics = new Map(fautifs.map((c) => [c, sommes.get(normalise.get(c)!) ?? 0]));
 
-  const r = appliquerReleves({ etat, releves, maintenant, clics, mode: etat.mode });
+  // Relu juste avant d'écrire : une annulation faite pendant les relevés ne doit pas être écrasée.
+  const frais = lireEtatRetraits(
+    (await deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_RETRAITS } }))?.value,
+  );
+  const r = appliquerReleves({ etat: frais, releves, maintenant, clics, mode: frais.mode });
 
   // Copie JSON pure : les types `readonly` ne sont pas des `InputJsonValue` pour Prisma.
   const valeur = JSON.parse(JSON.stringify(r.etat)) as object;
@@ -208,7 +220,7 @@ export async function tacheRetraitsPlans(deps: DepsRetraits): Promise<IssueRetra
         origine: ORIGINE,
         cibleType: "plan",
         etat: "appliquee",
-        cibleId: { in: r.reintegres },
+        url: { in: r.reintegres },
       },
       data: { etat: "annulee", annuleeLe: maintenant, annulePar: "reintegration" },
     });

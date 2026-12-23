@@ -184,3 +184,21 @@ export async function lireClicsGoogleParTypePageEtJour(
     clics: l._sum.clics ?? 0,
   }));
 }
+
+/**
+ * Clics par chemin (normalisé) depuis une date, TOUS types de recherche (web, image, Discover…) :
+ * P-sitemap-8 ne retire jamais du plan une page qui reçoit encore le moindre clic Google.
+ */
+export async function lireClicsParCheminTousTypes(
+  db: LecteurClicsGoogle,
+  chemins: ReadonlyArray<string>,
+  debut: Date,
+): Promise<Map<string, number>> {
+  if (chemins.length === 0) return new Map();
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["chemin"],
+    where: { chemin: { in: [...chemins] }, date: { gte: debut } },
+    _sum: { clics: true },
+  });
+  return new Map(lignes.map((l) => [l.chemin, l._sum?.clics ?? 0]));
+}
