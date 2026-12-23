@@ -15,6 +15,8 @@ import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { EDITORIAL_BASELINE_ISO, dateModifiedDeChemin } from "@/lib/seo/fraicheur";
 import { getPageImages, getRepresentativePageImage } from "@/lib/seo/page-images";
+import { creditImageUnsplash, estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
+import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 
@@ -2596,8 +2598,19 @@ export function buildImageGraphJsonLd({
   return {
     "@context": "https://schema.org",
     "@graph": images.map((img) => {
-      // Portrait du fondateur : tous droits réservés, jamais CC BY (mentions légales).
-      const reservee = estFichierPhotoDuFondateur(img.src);
+      // Trois cas de droits. 1. Photo Unsplash (IMAGES-125) : licence et crédit
+      // d'origine, jamais nos droits. 2. Portrait du fondateur : tous droits
+      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0.
+      const unsplash = estImageUnsplash(img.src);
+      const reservee = !unsplash && estFichierPhotoDuFondateur(img.src);
+      // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+      // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+      // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+      const organisation = {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: organizationName,
+      };
       return {
         "@type": "ImageObject",
         "@id": `${SITE_URL}${img.src}#image`,
@@ -2609,38 +2622,38 @@ export function buildImageGraphJsonLd({
         ...(typeof img.height === "number" ? { height: img.height } : {}),
         encodingFormat: img.encodingFormat ?? "image/png",
         representativeOfPage: img.representativeOfPage === true,
+        ...(unsplash
+          ? {
+              license: URL_LICENCE_UNSPLASH_SITE,
+              creditText: creditImageUnsplash(img.src, locale === "fr" ? "fr" : "en"),
+            }
+          : {}),
         // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
         // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
         // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-        ...(reservee
+        ...(unsplash || reservee
           ? {}
           : {
               license,
               acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
             }),
-        creator: {
-          "@type": "Organization",
-          // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-          // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-          // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-          "@id": `${SITE_URL}/#organization`,
-          name: organizationName,
-        },
-        copyrightHolder: {
-          "@type": "Organization",
-          // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-          // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-          // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-          "@id": `${SITE_URL}/#organization`,
-          name: organizationName,
-        },
-        copyrightNotice: `© ${organizationName} 2026 — ${
-          !reservee ? "CC BY 4.0" : locale === "fr" ? "Tous droits réservés" : "All rights reserved"
-        }`,
-        // creditText : exigé par Google dès qu'on déclare `license` +
-        // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
-        // warning « Champ creditText manquant ». Texte d'attribution lisible.
-        creditText: organizationName,
+        ...(unsplash
+          ? {}
+          : {
+              creator: organisation,
+              copyrightHolder: organisation,
+              copyrightNotice: `© ${organizationName} 2026 — ${
+                !reservee
+                  ? "CC BY 4.0"
+                  : locale === "fr"
+                    ? "Tous droits réservés"
+                    : "All rights reserved"
+              }`,
+              // creditText : exigé par Google dès qu'on déclare `license` +
+              // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
+              // warning « Champ creditText manquant ». Texte d'attribution lisible.
+              creditText: organizationName,
+            }),
         // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
         // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
         // au timestamp du build). Les pages galerie DB passent leur vraie date via

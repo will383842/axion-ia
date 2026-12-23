@@ -90,6 +90,9 @@ const OFFRE_BANC = {
   category: "ia",
   natureCollaboration: "freelance",
   employmentType: "CONTRACTOR",
+  // Un lieu : sans lui, une offre ne rend aucune annonce Google (#3857), et E01
+  // lit justement cette annonce. Une mission freelance n'y nomme que le pays.
+  city: "Lyon",
   // Une fourchette AFFICHÉE : sans la règle « formateur indépendant », Google
   // recevrait un `baseSalary` — c'est ce que le scénario E01 vérifie.
   salaryMin: 300,

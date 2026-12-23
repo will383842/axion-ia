@@ -444,6 +444,8 @@ async function envoyerProposition(args: {
       delaiReponse: libelleEcheance(echeance, now),
       infosPratiques: libelleInfosPratiques(session.dateDebut, now),
       ...(args.relance ? { relance: true } : {}),
+      // Salutation « Bonjour Prénom, », toutes variantes.
+      prenom: trainer.prenom,
       // M24 — la variante chiffrée salue au prénom (gabarit commun des formateurs).
       ...(chiffree !== null ? { ...chiffree, prenom: trainer.prenom } : {}),
     },

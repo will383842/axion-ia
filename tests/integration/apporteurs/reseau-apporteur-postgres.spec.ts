@@ -31,6 +31,8 @@ describe.skipIf(!jetable)("réseau apporteurs : écriture conditionnelle sur Pos
   let balayer: typeof import("@/server/crm-sync/reseau-apporteur").balayerReseauApporteurs;
   const id = randomUUID();
   const sansCle = randomUUID();
+  const chiffreFactice = `enc:v2:${"0".repeat(24)}:00:${"0".repeat(32)}`;
+  const ancienne = `ancienne-${id}`.slice(0, 64);
   const T0 = new Date("2026-12-23T12:00:00.000Z");
 
   beforeAll(async () => {
@@ -69,6 +71,8 @@ describe.skipIf(!jetable)("réseau apporteurs : écriture conditionnelle sur Pos
     vi.unstubAllGlobals();
     if (!prisma) return;
     await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: { in: [id, sansCle] } } });
+    await prisma.emailOpposition.deleteMany({ where: { emailHash: ancienne } });
+    // La ligne de changement d'adresse reste : la base interdit sa suppression.
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: [id, sansCle] } } });
     await prisma.$disconnect();
   });
@@ -109,5 +113,44 @@ describe.skipIf(!jetable)("réseau apporteurs : écriture conditionnelle sur Pos
       emisLe: plusTard,
       empreinte: "a".repeat(64),
     });
+  });
+
+  it("marque sur l'ancienne adresse puis retirée : « suspendu » puis « actif »", async () => {
+    const statuts: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        statuts.push((JSON.parse(init.body as string) as { statut: string }).statut);
+        return reponse();
+      }),
+    );
+    const plus = (heures: number) => new Date(T0.getTime() + heures * 3_600_000);
+    await prisma.apporteurChangementEmail.create({
+      data: {
+        apporteurId: id,
+        statut: "confirmee",
+        origine: "console",
+        // Format exigé par la contrainte CHECK ; valeurs factices, jamais déchiffrées ici.
+        ancienEmail: chiffreFactice,
+        nouvelEmail: chiffreFactice,
+        ancienEmailHash: ancienne,
+        nouvelEmailHash: id,
+        ancienMasque: "a***@exemple.invalid",
+        nouveauMasque: "b***@exemple.invalid",
+        confirmeeAt: T0,
+      },
+    });
+    await prisma.emailOpposition.create({
+      data: { emailHash: ancienne, effacementDemandeLe: T0 },
+    });
+    await balayer(plus(2));
+    expect(statuts).toEqual(["suspendu"]);
+
+    await prisma.emailOpposition.updateMany({
+      where: { emailHash: ancienne },
+      data: { effacementDemandeLe: null },
+    });
+    await balayer(plus(3));
+    expect(statuts).toEqual(["suspendu", "actif"]);
   });
 });

@@ -5,6 +5,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -20,7 +21,6 @@ const COPY = {
   fr: {
     title: "Paiement reçu",
     preview: (a: string) => `${a} encaissés. Ce message vaut reçu — à conserver.`,
-    intro: (n: string) => `Bonjour ${n},`,
     body: (n: string, a: string, d: string) =>
       `Nous avons bien reçu votre paiement de ${a} pour la facture ${n} le ${d}. Merci.`,
     nextDeposit:
@@ -33,7 +33,6 @@ const COPY = {
   en: {
     title: "Payment received",
     preview: (a: string) => `${a} received. This message is your receipt — keep it.`,
-    intro: (n: string) => `Hello ${n},`,
     body: (n: string, a: string, d: string) =>
       `We received your payment of ${a} for invoice ${n} on ${d}. Thank you.`,
     nextDeposit:
@@ -78,7 +77,7 @@ export function PaymentReceiptEmail({
         {t.body(p.invoiceNumber, p.amountTtc, p.paidAt)}
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {t.intro(p.contactName)} {next}
+        {salutationDeCharge(payload, locale)} {next}
       </Text>
     </EmailLayout>
   );
