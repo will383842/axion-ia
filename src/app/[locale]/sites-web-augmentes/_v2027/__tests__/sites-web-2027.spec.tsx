@@ -42,7 +42,8 @@ const sansPrix = (l: string[]) => l.filter((n) => !n.includes("1 490"));
 
 async function rendreHub() {
   const { CorpsHub2027 } = await import("../Corps");
-  return renderToStaticMarkup(await CorpsHub2027());
+  const { carteHubSites } = await import("../CarteHubSites");
+  return renderToStaticMarkup(<CorpsHub2027 carte={await carteHubSites()} />);
 }
 async function rendrePage(slug: (typeof SLUGS_GABARIT)[number]) {
   const { CorpsGabarit2027 } = await import("../Corps");
@@ -114,6 +115,11 @@ describe("hub rendu", () => {
     expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " "));
     expect(t).not.toMatch(/outre-mer|étranger|garanti|satisfait ou remboursé|offert|cadeau/i);
     expect(t).not.toMatch(/\b\d+\s?%/);
+  });
+
+  it("le fichier partagé avec les pages filles n'importe pas la carte (poids JavaScript de 14 pages)", () => {
+    const src = readFileSync(resolve(__dirname, "../Corps.tsx"), "utf8");
+    expect(src).not.toMatch(/from "@\/components\/carte-france/);
   });
 
   it("13 liens vers les pages filles, 10 villes, et les liens du corps de l'ancienne page gardés", async () => {
