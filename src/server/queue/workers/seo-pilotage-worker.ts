@@ -567,7 +567,7 @@ export async function runSeoPilotageJob(
       }
       // Des nombres seulement : jamais d'adresse IP ni de chemin.
       console.log(
-        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots} robot(s), ${b.ttfbMesures} mesure(s) TTFB`,
+        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots === null ? "robots non vérifiables" : `${b.robots} robot(s)`}, ${b.ttfbMesures} mesure(s) TTFB`,
       );
       return { issue: "fait", tache };
     }

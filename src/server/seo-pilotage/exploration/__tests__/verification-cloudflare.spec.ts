@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { lirePlagesOfficielles, oublierPlages, URL_PLAGES } from "../plages-robots";
+import {
+  lirePlagesOfficielles,
+  oublierPlages,
+  TAILLE_MAX_LISTE,
+  URL_PLAGES,
+} from "../plages-robots";
 import { verifierRobotsCloudflare } from "../verification-cloudflare";
 
 const IP_GOOGLE = "192.0.2.10";
@@ -112,6 +117,26 @@ describe("verifierRobotsCloudflare", () => {
     const r = await lancer(reseau(plein));
     expect(r).toMatchObject({ statut: "ok", incomplets: 2 });
   });
+
+  it("adresse absente ou illisible : indisponible, jamais un faux « 0 vérifié »", async () => {
+    for (const ip of ["", "masquée", undefined as unknown as string]) {
+      const r = await lancer(reseau([groupe(ip, GB, "/fr", 200, 50)]));
+      expect(r).toMatchObject({ statut: "indisponible" });
+    }
+  });
+
+  it("panne réseau : le motif ne reprend ni l'erreur, ni le jeton, ni une adresse", async () => {
+    const f = reseau([]);
+    const panne = vi.fn(async (url: unknown, init?: RequestInit) => {
+      if (init?.method === "POST") throw new Error(`jeton-secret refusé pour ${IP_FAUSSE}`);
+      return f(url, init);
+    });
+    const r = await lancer(panne as never, { ...ENV, CLOUDFLARE_API_TOKEN: "jeton-secret" });
+    expect(r).toEqual({
+      statut: "indisponible",
+      raison: "Cloudflare ne répond pas pour le moment.",
+    });
+  });
 });
 
 describe("lirePlagesOfficielles", () => {
@@ -127,5 +152,37 @@ describe("lirePlagesOfficielles", () => {
     expect(p?.googlebot).toContain("192.0.2.0/24");
     // Trop vieille : on ne vérifie plus avec.
     expect(await lirePlagesOfficielles(panne as never, new Date(t0 + 8 * 86_400_000))).toBeNull();
+  });
+
+  const T = new Date("2026-12-08T00:00:00Z");
+  const servir = (corps: string) => vi.fn(async () => new Response(corps));
+
+  it("refuse une liste dont une plage est illisible ou trop large (elle validerait un imitateur)", async () => {
+    const mauvaises = [
+      { ipv4Prefix: "0.0.0.0/0" },
+      { ipv4Prefix: "192.0.2.0/" },
+      { ipv4Prefix: "192.0.2.0" },
+      { ipv4Prefix: "192.0.2.0/33" },
+      { ipv4Prefix: "999.0.2.0/24" },
+      { ipv6Prefix: "::/0" },
+      { ipv6Prefix: "2001:db8::/129" },
+    ];
+    for (const m of mauvaises) {
+      oublierPlages();
+      const f = servir(JSON.stringify({ prefixes: [{ ipv4Prefix: "192.0.2.0/24" }, m] }));
+      expect(await lirePlagesOfficielles(f as never, T), JSON.stringify(m)).toBeNull();
+    }
+  });
+
+  it("refuse une liste tronquée ou trop lourde, et ne suit aucune redirection", async () => {
+    const bonne = JSON.stringify({ prefixes: [{ ipv4Prefix: "192.0.2.0/24" }] });
+    expect(await lirePlagesOfficielles(servir(bonne.slice(0, -3)) as never, T)).toBeNull();
+    const lourde = bonne + " ".repeat(TAILLE_MAX_LISTE);
+    expect(await lirePlagesOfficielles(servir(lourde) as never, T)).toBeNull();
+    const f = servir(bonne);
+    expect(await lirePlagesOfficielles(f as never, T)).not.toBeNull();
+    for (const c of f.mock.calls as unknown as Array<[string, RequestInit]>) {
+      expect(c[1].redirect).toBe("error");
+    }
   });
 });

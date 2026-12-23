@@ -6,11 +6,15 @@
  * moteur. `clientIP` est l'adresse réelle du visiteur vue par Cloudflare (celle que l'origine
  * reçoit dans `CF-Connecting-IP`).
  *
+ * Pourquoi l'adresse et pas le seul réseau (`clientAsn`) : le réseau de Bing est aussi celui des
+ * machines louées chez Microsoft Azure. Un imitateur hébergé là passerait pour Bingbot, et ses refus
+ * (voulus) déclencheraient l'alerte « moteur refusé ». Google et Bing publient des plages, pas un réseau.
+ *
  * DONNÉE PERSONNELLE : l'adresse, le chemin et la requête sont lus en mémoire, classés puis jetés ;
  * seuls des compteurs par robot sortent. Aucun écho du corps d'une réponse dans les motifs.
  */
 import { URL_GRAPHQL_CLOUDFLARE } from "../geo/robots-cloudflare";
-import { estAdresseOfficielle, lirePlagesOfficielles } from "./plages-robots";
+import { estAdresseLisible, estAdresseOfficielle, lirePlagesOfficielles } from "./plages-robots";
 import { classerRobotExploration, type RobotMoteur } from "./robots";
 
 const DELAI_MS = 20_000;
@@ -148,13 +152,26 @@ export async function verifierRobotsCloudflare(
       let total = 0;
       let refus = 0;
       let erreurs5xx = 0;
+      // Une même adresse revient sur des milliers de lignes : comparée une seule fois. En mémoire,
+      // le temps de cette boucle.
+      const officielles = new Map<string, boolean>();
       for (const g of groupes as Groupe[]) {
         const d = g.dimensions ?? {};
         const nombre = typeof g.count === "number" ? g.count : 0;
         const code = Number(d["edgeResponseStatus"]);
         if (nombre <= 0 || !Number.isInteger(code)) continue;
         if (classerRobotExploration(String(d["userAgent"] ?? "")) !== robot) continue;
-        if (!estAdresseOfficielle(robot, String(d["clientIP"] ?? ""), plages)) {
+        const ip = String(d["clientIP"] ?? "");
+        let officielle = officielles.get(ip);
+        if (officielle === undefined) {
+          // Champ masqué ou retiré par Cloudflare : tout serait « écarté », donc un faux « 0 vérifié ».
+          if (!estAdresseLisible(ip)) {
+            return indisponible("Cloudflare ne donne pas d'adresse exploitable.");
+          }
+          officielle = estAdresseOfficielle(robot, ip, plages);
+          officielles.set(ip, officielle);
+        }
+        if (!officielle) {
           ecartes += nombre;
           continue;
         }

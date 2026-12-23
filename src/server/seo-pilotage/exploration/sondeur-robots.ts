@@ -120,7 +120,8 @@ export type IssueSondeurRobots =
   | {
       readonly tache: "sondeur-robots";
       readonly issue: "fait";
-      readonly robots: number;
+      /** `null` : rien n'a pu être vérifié (≠ 0 robot vu). */
+      readonly robots: number | null;
       readonly ttfbMesures: number;
     };
 
@@ -185,7 +186,7 @@ export async function tacheSondeurRobots(deps: DepsSondeurRobots): Promise<Issue
   return {
     tache: t,
     issue: "fait",
-    robots: verification.statut === "ok" ? verification.robots.length : 0,
+    robots: verification.statut === "ok" ? verification.robots.length : null,
     ttfbMesures: ttfb.mesures,
   };
 }

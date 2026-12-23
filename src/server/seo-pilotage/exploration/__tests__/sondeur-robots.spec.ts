@@ -119,7 +119,7 @@ describe("tacheSondeurRobots", () => {
       pause: async () => undefined,
       maintenant: () => new Date("2026-12-08T07:47:00Z"),
     });
-    expect(r).toMatchObject({ issue: "fait", robots: 0 });
+    expect(r).toMatchObject({ issue: "fait", robots: null });
     const arg = (
       p.contentGenConfig.upsert.mock.calls[0] as unknown as [{ where: { key: string } }]
     )[0];
