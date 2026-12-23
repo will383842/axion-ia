@@ -198,6 +198,8 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
     },
   });
   // R17 : relevé mensuel, gardé à part ; sa panne ne change pas l'état de l'hôte et ne se dit pas.
+  // Interrupteur propre, ÉTEINT par défaut : `HOTE_ENABLED` déjà allumé ne doit pas le déclencher.
+  if (env["HOTE_SOUS_DOMAINES_ENABLED"] !== "true") return { issue: "fait", etat };
   await etapeSousDomaines(hote, {
     prisma: deps.prisma,
     env,
