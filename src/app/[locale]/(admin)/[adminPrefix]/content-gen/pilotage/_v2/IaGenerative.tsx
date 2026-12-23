@@ -9,7 +9,9 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import { AdminFeu } from "@/components/admin/ui/AdminFeu";
 import { AdminCourbe } from "@/components/admin/ui/charts";
 import { deposerIaGenerative } from "@/server/actions/content-gen/pilotage-ia-generative";
+import { TAILLE_MAX_OCTETS } from "@/server/seo-pilotage/ia-generative/lecture-csv";
 import type { LectureIa } from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import { ChampFichierBorne } from "./ChampFichierBorne";
 
 const nombre = (n: number | null): string =>
   n === null ? "—" : new Intl.NumberFormat("fr-FR").format(n);
@@ -38,11 +40,12 @@ export function IaGenerativeBloc({ source, donnees, peutDeposer }: Props) {
   const formulaire = peutDeposer ? (
     <form action={deposerIaGenerative} className="space-y-2">
       <input type="hidden" name="source" value={source} />
-      <label className="block text-sm">
+      <label className="block text-sm" htmlFor={`ia-fichier-${source}`}>
         Fichier CSV
-        <input
-          type="file"
+        <ChampFichierBorne
+          id={`ia-fichier-${source}`}
           name="fichier"
+          maxOctets={TAILLE_MAX_OCTETS}
           accept=".csv,text/csv,text/plain"
           required
           className="block w-full text-sm"

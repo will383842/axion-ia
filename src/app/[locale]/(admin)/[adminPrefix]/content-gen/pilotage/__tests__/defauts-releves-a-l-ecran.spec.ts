@@ -16,8 +16,8 @@ describe("Visibilité : défauts relevés à l'écran", () => {
   );
 
   it("lecture mensuelle : la date se choisit, et le refus dit qu'elle peut être en cause", () => {
-    expect(lire("EquipeSeo.tsx")).toMatch(/name="lueLe"\s+type="date"/);
-    expect(lire("PilotageV2.tsx")).toContain(
+    expect(lire("FormulaireLecture.tsx")).toMatch(/name="lueLe"\s+type="date"/);
+    expect(lire("FormulaireLecture.tsx")).toContain(
       "Lecture refusée, rien n'a été écrit : vérifier la date",
     );
   });

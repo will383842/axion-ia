@@ -55,7 +55,7 @@ const formulaire = (): FormData => {
 const ACTIONS: ReadonlyArray<readonly [string, () => Promise<unknown>]> = [
   ["validerMajArticle", () => validerMajArticle(formulaire())],
   ["refuserMajArticle", () => refuserMajArticle(formulaire())],
-  ["deposerLectureMensuelleSeo", () => deposerLectureMensuelleSeo(formulaire())],
+  ["deposerLectureMensuelleSeo", () => deposerLectureMensuelleSeo(null, formulaire())],
   ["annulerModificationSeo", () => annulerModificationSeo("m1")],
 ];
 
@@ -109,7 +109,7 @@ describe("pilotage SEO : écritures refusées sans droit d'écriture", () => {
     transaction.mockResolvedValue({ ok: true, cheminsARevalider: [] });
     await expect(refuserMajArticle(formulaire())).rejects.toThrow("NEXT_REDIRECT");
     expect(decider).toHaveBeenCalledOnce();
-    await expect(deposerLectureMensuelleSeo(formulaire())).rejects.toThrow("NEXT_REDIRECT");
+    await expect(deposerLectureMensuelleSeo(null, formulaire())).rejects.toThrow("NEXT_REDIRECT");
     expect(deposer).toHaveBeenCalledOnce();
     await annulerModificationSeo("m1");
     expect(transaction).toHaveBeenCalledOnce();

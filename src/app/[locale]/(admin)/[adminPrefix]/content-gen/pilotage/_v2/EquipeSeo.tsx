@@ -5,14 +5,7 @@ import { AdminBadge, AdminCard, AdminEmptyState, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
-import { deposerLectureMensuelleSeo } from "@/server/actions/content-gen/pilotage-lecture-mensuelle";
-import {
-  CLES_LIGNES,
-  LIBELLES_LIGNES,
-  QUESTIONS_COPILOT,
-  libelleEtat,
-  type EtatLecture,
-} from "@/server/seo-pilotage/ecran/lecture-manuelle";
+import { libelleEtat, type EtatLecture } from "@/server/seo-pilotage/ecran/lecture-manuelle";
 import {
   empreintesActif,
   lireCompteursEquipe,
@@ -25,6 +18,7 @@ import {
   type OngletGscLu,
   type PassageEquipe,
 } from "@/server/seo-pilotage/ecran/equipe";
+import { FormulaireLecture } from "./FormulaireLecture";
 
 const STATUTS: Readonly<
   Record<ApiGsc, { tone: "success" | "warning" | "destructive"; texte: string }>
@@ -42,7 +36,6 @@ const TONS_ETAT: Readonly<Record<EtatLecture, "success" | "warning" | "destructi
   alerte: "destructive",
   non_lu: "warning",
 };
-const CHAMP = "rounded border border-[color:var(--color-admin-border)] px-2 py-1 text-sm w-full";
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const dollars = (n: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(n);
@@ -148,46 +141,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
             </ul>
           </>
         )}
-        <form action={deposerLectureMensuelleSeo} className="space-y-3">
-          <label className="block text-sm">
-            Date de la lecture
-            <input name="lueLe" type="date" required defaultValue={aujourdhui} className={CHAMP} />
-          </label>
-          {CLES_LIGNES.map((cle) => (
-            <fieldset key={cle} className="space-y-1">
-              <legend className="text-sm font-medium">{LIBELLES_LIGNES[cle]}</legend>
-              <select
-                name={`statut_${cle}`}
-                aria-label={`Statut : ${LIBELLES_LIGNES[cle]}`}
-                defaultValue="non_lue"
-                className={CHAMP}
-              >
-                <option value="non_lue">Non lue</option>
-                <option value="rien_a_signaler">Rien à signaler</option>
-                <option value="a_signaler">À signaler (note obligatoire)</option>
-              </select>
-              <input
-                name={`note_${cle}`}
-                maxLength={1000}
-                placeholder="Note"
-                aria-label={`Note : ${LIBELLES_LIGNES[cle]}`}
-                className={CHAMP}
-              />
-            </fieldset>
-          ))}
-          {QUESTIONS_COPILOT.map((q, i) => (
-            <label key={q} className="block text-sm">
-              {q}
-              <input name={`copilot_${i}`} required maxLength={1000} className={CHAMP} />
-            </label>
-          ))}
-          <button
-            type="submit"
-            className="rounded bg-[color:var(--color-admin-accent)] px-3 py-1 text-sm font-semibold text-white"
-          >
-            Déposer la lecture
-          </button>
-        </form>
+        <FormulaireLecture aujourdhui={aujourdhui} />
       </section>
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
