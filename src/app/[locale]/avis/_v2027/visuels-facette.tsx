@@ -100,7 +100,7 @@ const Secteur = () => (
   </Cadre>
 );
 
-/** Prestation : le dossier de la prestation, ses étapes cochées et la note laissée par le client. */
+/** Prestation : le dossier de la prestation, ses étapes cochées et les étoiles encore VIDES (un dessin n'est jamais une note). */
 const Service = () => (
   <Cadre>
     <circle className="avq-f-safran" cx="392" cy="70" r="34" />
@@ -118,7 +118,7 @@ const Service = () => (
     {[0, 1, 2, 3, 4].map((i) => (
       <path
         key={i}
-        className="avq-f-brique"
+        className="avq-etoile"
         transform={`translate(${186 + i * 34} 222) scale(1.15)`}
         d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"
       />

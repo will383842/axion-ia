@@ -51,9 +51,17 @@ export function empreinteContenu(contenu: ContenuReleveV1): string {
   return sha256Hex(jsonCanonique(contenu));
 }
 
-/** Empreinte de contrôle avant envoi : le contenu SANS le report indicatif (D3). */
+/**
+ * Empreinte de contrôle avant envoi : le contenu SANS le report indicatif (D3) ni le motif des
+ * attentes d'autofacture (effacé à l'émission, il ne doit pas bloquer l'envoi d'un relevé préparé).
+ */
 export function empreinteControle(contenu: ContenuReleveV1): string {
   const { report, ...reste } = contenu;
   const { indicatif: _indicatif, ...reportSansIndicatif } = report;
-  return sha256Hex(jsonCanonique({ ...reste, report: reportSansIndicatif }));
+  const enAttenteAutofacture = reportSansIndicatif.enAttenteAutofacture.map(
+    ({ motif: _motif, ...ligne }) => ligne,
+  );
+  return sha256Hex(
+    jsonCanonique({ ...reste, report: { ...reportSansIndicatif, enAttenteAutofacture } }),
+  );
 }

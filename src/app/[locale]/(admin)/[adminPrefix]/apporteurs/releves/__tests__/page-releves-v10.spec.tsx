@@ -22,7 +22,7 @@ vi.mock("@/features/apporteurs-reseau/releve-mensuel/statistiques", async (orig)
         avecMouvement: 9,
         facturesHtCents: 950_000,
         viresTtcCents: 1_140_000,
-        enAttenteHtCents: null,
+        enAttenteHtCents: 420_000,
         cumulAnneeHtCents: 9_000_000,
         source: "releves",
       },
