@@ -1,0 +1,114 @@
+{
+  "id": "TR-01",
+  "requete_principale": "prélèvement client refusé",
+  "titre_question": "Suivre un prélèvement client refusé avec l'IA ?",
+  "meta_description": "Suivre un prélèvement client refusé avec l'IA : message poli, demandes de départ et motifs notés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer chaque prélèvement client refusé, préparer un message poli et signaler les prélèvements lancés après une demande de départ. Axion-IA.com met en place ce suivi avec les TPE et les PME ; seuls les messages déjà validés partent sans nouvel accord.",
+  "definition": "Un prélèvement client refusé est un paiement récurrent que la banque n'a pas pu encaisser, par exemple à cause d'une carte expirée ou d'un compte changé.",
+  "intertitres": {
+    "gain": "Des refus traités, des départs compris",
+    "demonstration": "Quatre adhérents, quatre suites au 6 octobre",
+    "situation": "Le 6 du mois, à l'accueil",
+    "moyen": "De l'inscription au départ de l'adhérent",
+    "conditions": "Quand il vaut mieux appeler l'adhérent",
+    "validation": "Qui décide d'un geste commercial ?",
+    "questions": "Vos questions sur les prélèvements refusés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les refus et les demandes de départ, prépare le message adapté, envoie les rappels validés et signale les incohérences.",
+  "demonstration": {
+    "entree": [
+      "6 octobre. Message « carte expirée » déjà validé par la gérante.",
+      "Nadia : prélèvement refusé, carte expirée.",
+      "Hugo : refus, motif : compte fermé.",
+      "Inès : départ demandé le 20 septembre, prélèvement lancé le 1er octobre.",
+      "Paul : refus, et message « Je veux arrêter. »"
+    ],
+    "traitement": [
+      "Carte expirée : message validé envoyé avec lien de mise à jour.",
+      "Compte fermé : message préparé, à valider.",
+      "Départ demandé : aucune relance, une personne de l'équipe traite."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre adhérents au 6 octobre",
+      "colonnes": ["Adhérent", "Situation", "Suite proposée", "Qui agit"],
+      "lignes": [
+        ["Nadia", "Carte expirée", "Message envoyé", "Automatique"],
+        ["Hugo", "Compte fermé", "Message prêt", "Gérante"],
+        ["Inès", "Prélevée après sa demande", "Vérifier le débit", "Gérante"],
+        ["Paul", "Veut arrêter", "Échange de départ", "Accueil"]
+      ]
+    },
+    "lecture": "Seul le message à Nadia part sans attendre. Inès a été prélevée après sa demande de départ : la gérante vérifie et traite ce cas en premier."
+  },
+  "prerequis": [
+    "Un outil de gestion ou un fichier qui note chaque état.",
+    "Les retours de la banque sur les prélèvements refusés, consultés régulièrement.",
+    "Des messages écrits à votre ton, pour chaque motif de refus.",
+    "Un responsable désigné pour les gestes commerciaux et les demandes de départ."
+  ],
+  "limites": [
+    "Une demande de départ faite à l'oral et jamais notée laisse le prélèvement repartir.",
+    "Un message automatique passe mal auprès d'une personne en difficulté : appelez-la plutôt.",
+    "Le suivi prépare les messages, mais ne règle pas un désaccord avec un adhérent : une personne s'en charge."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mes adhérents vont-ils mal prendre une relance automatique ?",
+      "reponse": "Une relance automatique a plus de chances d'être bien reçue si elle reste courte, polie et propose une solution simple, comme mettre à jour sa carte. Vous choisissez le ton et validez les textes avant tout envoi. Vous pouvez aussi en exclure certains adhérents, anciens ou mécontents, et les appeler vous-même."
+    },
+    {
+      "question": "Faut-il changer de logiciel de gestion ?",
+      "reponse": "Non, un changement de logiciel de gestion n'est pas la première étape. On regarde d'abord ce que votre outil actuel et votre banque permettent déjà : liste des refus, motifs, envoi de messages, suspension d'un prélèvement. Un autre outil n'est proposé que si un de ces points bloque."
+    },
+    {
+      "question": "Comment répondre à un adhérent qui annonce son départ ?",
+      "reponse": "Répondez à un adhérent qui annonce son départ par un message personnel, et non par une relance automatique. Notez la date de sa demande et le motif donné, puis regardez si un prélèvement est déjà programmé. Un court échange peut aussi révéler un horaire ou un service à corriger."
+    },
+    {
+      "question": "Peut-on relancer plusieurs fois le même prélèvement refusé ?",
+      "reponse": "Une nouvelle tentative après un prélèvement refusé se règle avec votre banque ou votre prestataire, qui fixent ce qu'ils permettent. De votre côté, limitez le nombre de messages et laissez un délai entre eux. Après le dernier sans réponse, une personne de l'équipe appelle l'adhérent et décide de la suite avec lui."
+    },
+    {
+      "question": "Que fait-on des motifs de départ notés ?",
+      "reponse": "Les motifs de départ notés se relisent à date fixe, par exemple en début de mois, avec l'équipe d'accueil. Regroupez ceux qui reviennent : horaires, prix, déménagement, matériel. Choisissez ensuite une seule chose à corriger, puis regardez les motifs suivants sans tirer de conclusion trop vite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les prélèvements clients refusés.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre adhérents fictifs au 6 octobre ; Inès, prélevée après sa demande de départ, est en couleur.",
+    "legende": "Données fictives : un prélèvement parti après la demande de départ.",
+    "lignes": [
+      ["Nadia", "Relancée"],
+      ["Hugo", "À valider"],
+      ["Inès", "À vérifier"],
+      ["Paul", "Échange"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "ligne_des_comptes": "Chiffre d'affaires des contrats récurrents, créances impayées",
+    "tache": "Suivre les contrats, les prélèvements refusés et les résiliations.",
+    "titre": "Prélèvements refusés et départs suivis dans une même liste",
+    "resume_court": "Refus de prélèvement, demandes de départ et motifs sont réunis dans une liste que votre équipe traite.",
+    "ce_que_ca_change": "Un refus est vu tôt, avec le message qui convient. Un prélèvement lancé après une demande de départ peut être repéré avant que la personne ne s'en plaigne, et les motifs notés montrent quoi corriger.",
+    "situation_depart": "Le 6 du mois, dans une petite salle de sport, la gérante trouve des prélèvements impayés. Une carte a expiré, un adhérent a changé de banque, un autre voulait arrêter sans le dire. Elle relance quand elle y pense.",
+    "moyen": "La fiche de l'adhérent, ouverte à la souscription, reçoit les retours de la banque et les demandes de départ. Chaque motif appelle un message adapté ; un prélèvement lancé après une demande de départ remonte en tête.",
+    "etapes": [
+      "Vous décrivez le parcours d'un adhérent",
+      "Les rappels et le suivi des départs sont réglés avec vous",
+      "L'équipe traite la liste des refus",
+      "Vous décidez des gestes et relisez les départs"
+    ],
+    "validation_humaine": "Les gestes commerciaux et les demandes de départ inhabituelles attendent votre décision.",
+    "formation_associee": "Votre équipe apprend à relancer sans braquer l'adhérent."
+  }
+}

@@ -157,7 +157,7 @@ export default async function ImplantationsHub({ params }: Props) {
                 shape="pill"
                 track="hub_cta_diagnostic"
               >
-                Réserver un Diagnostic IA
+                Réserver un premier échange gratuit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Cta>
               <Cta
@@ -292,18 +292,18 @@ export default async function ImplantationsHub({ params }: Props) {
               className="text-paper text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Votre Journée IA commence par 45 minutes gratuites
+              Votre Journée IA commence par un premier échange gratuit
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA gratuit et facultatif de 45 minutes, en visio ou par téléphone : une
-              première tâche chiffrée, et la date de votre journée fixée ensemble.
+              Premier échange gratuit et facultatif, en visio ou par téléphone : une première tâche
+              chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous("implantations-bas") as never}
               data-cta-tracking="hub_cta_final_diagnostic"
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver un Diagnostic IA
+              Réserver un premier échange gratuit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -312,7 +312,7 @@ export default async function ImplantationsHub({ params }: Props) {
 
       <StickyMobileCta
         href={lienRendezVous("implantations-bas")}
-        label="Réserver un Diagnostic IA"
+        label="Réserver un premier échange gratuit"
         track="hub-sticky-mobile"
         threshold={600}
       />

@@ -145,7 +145,7 @@ export default async function AiGuidePage({ params }: Props) {
     encodingFormat: "application/pdf",
     audience: {
       "@type": "BusinessAudience",
-      audienceType: "Dirigeants et responsables de PME, d'ETI et de grands groupes",
+      audienceType: "Dirigeants et responsables de TPE, de PME, d'associations et de collectivités",
     },
     associatedMedia: {
       "@type": "MediaObject",

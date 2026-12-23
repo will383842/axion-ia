@@ -82,7 +82,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com au Havre cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du commerce havrais aux grandes entreprises industrielles de la Zone Industrialo-Portuaire (ZIP). Le tissu économique havrais — logistique maritime, pétrochimie, aéronautique, automobile — présente des opportunités IA spécifiques : automatisation documentaire portuaire, maintenance prédictive, optimisation supply chain. Notre diagnostic les quantifie pour vous.",
+        hero: "L'audit IA Axion-IA.com au Havre cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. L'audit est proposé sur devis aux TPE du commerce havrais, aux PME de la Zone Industrialo-Portuaire (ZIP), aux associations et aux collectivités. Le tissu économique havrais — logistique maritime, pétrochimie, aéronautique, automobile — présente des opportunités IA spécifiques : automatisation documentaire portuaire, maintenance prédictive, optimisation supply chain. Notre diagnostic les quantifie pour vous.",
         whyHere: [
           "Le Havre concentre un tissu industriel B2B rare en France : logistique maritime (HAROPA Port, CMA CGM), pétrochimie (TotalEnergies, Yara, Chevron Oronite), aéronautique (Safran Nacelles), automobile (Renault Sandouville), emballage (Sidel) — autant de secteurs où l'IA apporte des gains mesurables sur documentation, maintenance prédictive et optimisation de flux.",
           "Nov@log, unique pôle de compétitivité logistique en France, est basé au Havre. Ses 152 membres TPE/PME/ETI sont précisément le cœur de cible de nos audits IA : automatisation des processus logistiques, traitement documentaire portuaire, optimisation TMS.",
@@ -121,13 +121,13 @@ export const LE_HAVRE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits commerces havrais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME logistiques, prestataires portuaires, agences, cabinets de quelques dizaines à 250 collaborateurs dans le bassin Seine Estuaire.",
           },
@@ -147,11 +147,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com au Havre ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage, sans imposer un planning prédéfini.",
+            a: "Un transporteur aura des liasses et des bons de livraison à nous montrer, un équipementier plutôt des rapports de maintenance. Votre activité et le nombre de processus à étudier fixent donc le temps nécessaire. Nous calons avec vous la durée dès le brief de cadrage, avant de commencer, sans imposer un planning prédéfini.",
           },
           {
             q: "Quel ROI identifier pour une PME logistique havraise ?",
-            a: "Sur les audits Stratégique PME dans le secteur logistique, les gains les plus fréquents portent sur le traitement documentaire (bons de livraison, CMR, liasses douanières), la qualification de leads transporteurs et la rédaction d'offres. Le livrable chiffre précisément les équivalents temps plein récupérables pour votre cas.",
+            a: "Le traitement documentaire (bons de livraison, CMR, liasses douanières), la qualification de leads transporteurs et la rédaction d'offres sont les premiers sujets à regarder dans ce métier. Pour chaque tâche à automatiser, le livrable donne le gain estimé dans votre entreprise, puis l'ordre des priorités. Rien n'est promis avant cette étude.",
           },
           {
             q: "Mes données industrielles restent-elles confidentielles pendant l'audit ?",
@@ -174,7 +174,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Le Havre maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Le Havre micro-businesses to large industrial enterprises in the Port Industrial Zone (ZIP). Le Havre's economic fabric — maritime logistics, petrochemicals, aeronautics, automotive — presents specific AI opportunities: port document automation, predictive maintenance, supply chain optimisation. Our diagnosis quantifies these for you.",
+        hero: "Axion-IA.com's AI audit in Le Havre maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The audit is offered on quote to Le Havre micro-businesses, SMEs in the Port Industrial Zone (ZIP), associations and local authorities. Le Havre's economic fabric — maritime logistics, petrochemicals, aeronautics, automotive — presents specific AI opportunities: port document automation, predictive maintenance, supply chain optimisation. Our diagnosis quantifies these for you.",
         whyHere: [
           "Le Havre hosts a rare B2B industrial fabric: maritime logistics (HAROPA Port, CMA CGM), petrochemicals (TotalEnergies, Yara, Chevron Oronite), aeronautics (Safran Nacelles), automotive (Renault Sandouville), packaging (Sidel) — sectors where AI delivers measurable gains on documentation, predictive maintenance and flow optimisation.",
           "Nov@log, France's only dedicated logistics competitiveness cluster, is headquartered in Le Havre. Its 152 SME/mid-cap members are precisely the core target of our AI audits: logistics process automation, port document processing, TMS optimisation.",
@@ -213,13 +213,13 @@ export const LE_HAVRE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Le Havre freelancers, micro-firms and small traders up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for logistics SMEs, port service providers, agencies and firms from a few dozen to 250 staff in the Seine Estuaire basin.",
           },
@@ -239,11 +239,11 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Le Havre?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, without imposing a preset schedule.",
+            a: "A haulier will have customs files and delivery notes to show us, an equipment maker maintenance reports instead. Your activity and the number of processes to study therefore set the time needed. We agree on the duration with you at the framing brief, before starting, without imposing a preset schedule.",
           },
           {
             q: "What ROI to expect for a Le Havre logistics SME?",
-            a: "On SME Strategic audits in the logistics sector, the most frequent gains relate to document processing (delivery notes, CMR, customs dossiers), carrier lead qualification and tender writing. The deliverable quantifies precisely the FTEs recoverable for your case.",
+            a: "Document processing (delivery notes, CMR, customs dossiers), carrier lead qualification and tender writing are the first subjects to look at in this trade. For each task to automate, the deliverable gives the estimated gain in your company, then the order of priorities. Nothing is promised before this study.",
           },
           {
             q: "Does my industrial data stay confidential during the audit?",
@@ -646,7 +646,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (logistique maritime, pétrochimie, aéronautique, services B2B), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",

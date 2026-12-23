@@ -51,7 +51,6 @@ export const ROUTES = {
   auditFlash: "/audit/tpe-1-jour",
   auditCible: "/audit/cible",
   auditStrategiquePme: "/audit/strategique-pme",
-  auditStrategiqueEti: "/audit/strategique-eti",
   auditDemande: "/audit/demande",
 
   // Module 4 — Accompagnement 1-to-1

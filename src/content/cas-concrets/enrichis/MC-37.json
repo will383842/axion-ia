@@ -1,0 +1,111 @@
+{
+  "id": "MC-37",
+  "requete_principale": "ajuster ses fournées",
+  "titre_question": "Ajuster ses fournées en boulangerie avec l'IA ?",
+  "meta_description": "Comment ajuster ses fournées en boulangerie avec l'IA : ventes, invendus et ruptures notés par produit. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une boulangerie à ajuster ses fournées en rapprochant ventes, invendus et ruptures pour proposer une quantité par produit. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'artisan relit chaque proposition et décide de la production.",
+  "definition": "Ajuster ses fournées consiste à revoir la quantité de chaque produit à fabriquer d'après ce qui s'est vendu, ce qui est resté et ce qui a manqué.",
+  "intertitres": {
+    "gain": "Décider la fournée avec des repères",
+    "demonstration": "Trois produits du samedi, trois quantités proposées",
+    "situation": "Des paniers pleins, des rayons vides",
+    "moyen": "Du comptage du soir à la proposition",
+    "conditions": "Les journées qui trompent le calcul",
+    "validation": "Qui fixe la quantité du jour ?",
+    "questions": "Vos questions sur les quantités à produire"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA compare les quantités produites, vendues et restantes, applique vos réserves et propose la prochaine fournée pour chaque produit suivi.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 12 mars 2027 : préparation du samedi 13.",
+      "Samedi 6 mars, baguettes : 120 produites, 102 vendues, 18 restantes.",
+      "Pains au chocolat : 60 produits, 51 vendus, 9 restants.",
+      "Pains complets : 30 produits, 30 vendus, plus aucun à 17 h.",
+      "Réserve ajoutée par l'artisan pour éviter de manquer : 6 baguettes, 3 pains au chocolat, 4 pains complets."
+    ],
+    "traitement": [
+      "S'il reste du produit : quantité proposée = quantité vendue + réserve.",
+      "En cas de rupture : quantité proposée = quantité produite + réserve."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quantités proposées pour le samedi 13 mars",
+      "colonnes": ["Produit", "Produit le 6", "Vendu", "Resté", "Proposé le 13"],
+      "lignes": [
+        ["Baguettes", "120", "102", "18", "108"],
+        ["Pains au chocolat", "60", "51", "9", "54"],
+        ["Pains complets", "30", "30", "0, rupture à 17 h", "34"]
+      ]
+    },
+    "lecture": "Les baguettes passent de 120 à 108 et les pains au chocolat de 60 à 54. Le pain complet, épuisé à 17 h, monte à 34. L'artisan peut corriger chaque nombre."
+  },
+  "prerequis": [
+    "Un comptage des invendus par produit, noté chaque soir.",
+    "Les quantités produites ou commandées, inscrites le matin même.",
+    "Les ventes par produit, issues de la caisse ou du carnet.",
+    "Une personne qui signale les ruptures et leur heure."
+  ],
+  "limites": [
+    "Une rupture ne dit pas combien de clients sont repartis sans le produit qu'ils voulaient.",
+    "Un marché, des vacances ou un orage peuvent changer les achats d'une journée à l'autre.",
+    "Avec un seul samedi de référence, la proposition reste fragile et demande votre regard de métier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il peser les invendus pour commencer le suivi ?",
+      "reponse": "Non, un comptage des invendus par produit suffit pour commencer le suivi. Notez le nombre de pièces restées à la fermeture et l'heure d'une rupture. Pour les produits vendus au poids, comme certains pains, choisissez une unité simple et gardez la même d'un jour à l'autre."
+    },
+    {
+      "question": "Comment tenir compte d'un samedi de marché ou de vacances ?",
+      "reponse": "Un samedi de marché ou de vacances se signale avec une mention simple sur la journée. La proposition le compare alors aux journées du même type, quand vous en avez déjà noté. S'il n'y en a aucune, elle le dit, et vous fixez la quantité d'après votre connaissance du quartier."
+    },
+    {
+      "question": "L'IA commande-t-elle la farine à ma place ?",
+      "reponse": "Non, dans cet exemple, l'IA ne commande ni farine ni autre matière première. Elle propose un nombre de pièces à produire, que vous relisez. Une liste de commande peut être préparée à partir de vos recettes, mais elle reste un brouillon que vous modifiez et envoyez vous-même."
+    },
+    {
+      "question": "Que faire d'un produit souvent en rupture avant la fermeture ?",
+      "reponse": "Un produit souvent en rupture mérite d'abord que l'heure de la dernière vente soit notée. Une rupture à 11 h et une rupture juste avant la fermeture n'appellent pas la même réponse. Augmentez par petits pas, observez les invendus des jours suivants, puis gardez la quantité qui vous convient."
+    },
+    {
+      "question": "Le suivi marche-t-il pour les plats préparés d'un traiteur ?",
+      "reponse": "Oui, le suivi des ventes et des invendus peut s'appliquer aux plats préparés d'un traiteur. Choisissez les plats qui reviennent régulièrement et comptez-les par portion. Les recettes du jour, fabriquées une seule fois, offrent peu de repères : la quantité reste alors votre estimation."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quantités fictives proposées pour trois produits d'une boulangerie ; la ligne du pain complet est mise en couleur.",
+    "legende": "Données fictives : le pain complet, en rupture le 6 mars, passe à 34.",
+    "lignes": [
+      ["Baguettes", "108"],
+      ["Pains au chocolat", "54"],
+      ["Pains complets", "34"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des fournées réglées d'après les ventes et les invendus",
+    "resume_court": "Ventes, invendus et ruptures sont réunis par produit pour proposer les prochaines quantités, que l'artisan relit et corrige.",
+    "ce_que_ca_change": "Vous préparez la fournée avec des repères par produit : ce qui est resté, ce qui a manqué et la quantité proposée, à comparer avec votre propre jugement avant de lancer la pâte.",
+    "ligne_des_comptes": "Achats de matières premières",
+    "situation_depart": "À la fermeture, des baguettes et des plats préparés restent sur les bras, alors que le pain complet manquait depuis le milieu de l'après-midi. Le lendemain, on refait presque la même fournée de mémoire, sans avoir noté ces écarts.",
+    "moyen": "Chaque soir, l'équipe note ce qui reste et ce qui a manqué. Ces notes rejoignent les ventes du jour. Avant la fabrication, une quantité est proposée pour chaque produit suivi, avec les chiffres qui l'expliquent.",
+    "etapes": [
+      "Vous choisissez les produits à suivre",
+      "Le suivi est réglé avec vous",
+      "L'équipe note invendus et ruptures",
+      "Vous relisez et fixez les quantités"
+    ],
+    "validation_humaine": "L'artisan fixe les quantités et choisit ce qui est mis en vente.",
+    "formation_associee": "Votre équipe apprend à noter les invendus et à lire les propositions."
+  },
+  "a_verifier_droit": null
+}

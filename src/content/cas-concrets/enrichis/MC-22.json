@@ -1,0 +1,113 @@
+{
+  "id": "MC-22",
+  "requete_principale": "cartes professionnelles au planning",
+  "titre_question": "Suivre les cartes professionnelles au planning avec l'IA ?",
+  "meta_description": "Suivre les cartes professionnelles au planning avec l'IA : dates de fin, qualifications et agents à vérifier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les cartes professionnelles au planning en comparant leur date de fin à chaque vacation, avec les qualifications demandées. Axion-IA.com met en place ce suivi avec les TPE et les PME de sécurité privée ; la responsable valide chaque affectation.",
+  "definition": "Suivre les cartes professionnelles au planning consiste à rapprocher la date de fin de la carte de chaque agent des vacations prévues, avant de confirmer son affectation.",
+  "intertitres": {
+    "gain": "Voir la carte périmée avant la vacation",
+    "demonstration": "Une nuit à couvrir, quatre agents",
+    "situation": "Un tableau géant vérifié à la main",
+    "moyen": "Des fiches agents au planning",
+    "conditions": "Ce que le planning ignore",
+    "validation": "Qui valide l'affectation ?",
+    "questions": "Vos questions sur le planning des agents"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA compare les fiches des agents à la vacation, écarte ou signale selon vos règles et propose des noms à valider.",
+  "demonstration": {
+    "entree": [
+      "Au 1er mars, vacation à préparer : nuit du 10 mars, Entrepôt Nord, qualification incendie demandée.",
+      "Karim : carte valable jusqu'au 5 mars, qualification incendie.",
+      "Léa : carte valable jusqu'en juin, qualification incendie, libre.",
+      "Marc : carte valable jusqu'en juin, sans qualification incendie.",
+      "Nadia : carte valable jusqu'en juin, qualification incendie, vacation le jour du 10 mars."
+    ],
+    "traitement": [
+      "Carte finie avant la vacation ou qualification absente : écarté.",
+      "Autre vacation le même jour : à vérifier selon vos règles."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : agents examinés pour la nuit du 10 mars",
+      "colonnes": ["Agent", "Carte", "Incendie", "Proposition"],
+      "lignes": [
+        ["Karim", "Fin le 5 mars", "Oui", "Écarté"],
+        ["Léa", "Valable jusqu'en juin", "Oui", "Proposée"],
+        ["Marc", "Valable jusqu'en juin", "Non", "Écarté"],
+        ["Nadia", "Valable jusqu'en juin", "Oui", "À vérifier"]
+      ]
+    },
+    "lecture": "Léa est proposée pour la nuit du 10 mars. La date de Karim signale aussi un renouvellement à suivre, et la responsable valide avant de diffuser."
+  },
+  "prerequis": [
+    "Les dates de fin des cartes, saisies et tenues à jour.",
+    "La liste des qualifications demandées pour chaque site client.",
+    "Vos règles d'enchaînement des vacations, écrites et validées.",
+    "Une responsable qui valide le planning avant sa diffusion."
+  ],
+  "limites": [
+    "Une date de carte mal saisie fausse la proposition, même quand le planning paraît complet.",
+    "Une indisponibilité annoncée de vive voix et non notée laisse proposer un agent absent.",
+    "Le planning applique vos règles saisies ; il ne dit pas si elles sont suffisantes ou correctes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand une carte approche de sa fin ?",
+      "reponse": "Une carte qui approche de sa date de fin fait apparaître une alerte, avec le délai de prévenance que vous avez choisi. La responsable relance l'agent et note où en est sa démarche. L'agent reste signalé sur le planning tant que la nouvelle date n'est pas saisie."
+    },
+    {
+      "question": "L'outil peut-il affecter un agent sans accord ?",
+      "reponse": "Non, l'outil propose des agents et la responsable choisit. Aucune affectation n'est diffusée sans sa validation. Elle tient compte de ce que les fiches ne disent pas, comme la connaissance du site, une demande du client ou une difficulté signalée par téléphone."
+    },
+    {
+      "question": "Comment remplacer un agent absent au dernier moment ?",
+      "reponse": "Un agent absent se remplace en relançant la recherche sur la vacation concernée, avec les mêmes critères de carte, de qualification et de disponibilité. La responsable appelle les personnes proposées pour confirmer. Les règles d'enchaînement des vacations restent à vérifier avant tout accord."
+    },
+    {
+      "question": "Pourquoi un agent est-il marqué « à vérifier » ?",
+      "reponse": "Un agent est marqué « à vérifier » quand sa fiche ne permet pas de trancher : une autre vacation le même jour, comme Nadia dans l'exemple, ou une date manquante. La raison s'affiche à côté du nom. La responsable appelle l'agent si besoin, puis le retient ou choisit quelqu'un d'autre."
+    },
+    {
+      "question": "Qui met à jour les dates des cartes ?",
+      "reponse": "La personne que vous désignez met à jour les dates des cartes, à partir du document présenté par l'agent. Fixez un point régulier pour contrôler la liste. Une fiche sans date de fin doit être signalée à vérifier, et non considérée comme valable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre agents fictifs pour une nuit ; la carte de Karim, finie avant, est en couleur.",
+    "legende": "Données fictives : une carte finit avant la vacation.",
+    "lignes": [
+      ["Karim", "Fin 5 mars"],
+      ["Léa", "Proposée"],
+      ["Marc", "Écarté"],
+      ["Nadia", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le planning des agents rapproché des cartes et des qualifications",
+    "resume_court": "Le planning signale les cartes proches de leur fin et propose des agents selon les qualifications et vos règles.",
+    "ce_que_ca_change": "La responsable voit les affectations à revoir pendant qu'elle prépare le planning. Ses vérifications partent d'une liste, au lieu d'un tableau à parcourir.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La responsable d'exploitation construit le planning sur un tableau géant. Pour chaque nuit, elle vérifie à la main la carte de l'agent, sa qualification pour le site et sa vacation précédente. Une date dépassée découverte la veille oblige à recommencer.",
+    "moyen": "Chaque fiche agent porte la date de fin de sa carte, ses qualifications et ses vacations. À la préparation, ces données sont comparées aux demandes du site. Chaque agent est proposé, écarté ou marqué à vérifier, avec la raison affichée.",
+    "etapes": [
+      "La responsable précise les besoins des sites",
+      "Les fiches et les alertes sont réglées",
+      "L'équipe tient les dates à jour",
+      "La responsable valide chaque planning"
+    ],
+    "validation_humaine": "La responsable valide chaque planning et reste seule à décider des affectations sensibles.",
+    "formation_associee": "Votre équipe apprend à préparer un planning et à le contrôler."
+  },
+  "a_verifier_droit": null
+}

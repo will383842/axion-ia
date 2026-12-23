@@ -1,0 +1,110 @@
+{
+  "id": "SP-19",
+  "requete_principale": "planning d'un magasin",
+  "titre_question": "Caler le planning d'un magasin sur l'affluence avec l'IA ?",
+  "meta_description": "Caler le planning d'un magasin sur l'affluence avec l'IA : nombre de personnes proposé par créneau, sans nom. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à préparer le planning d'un magasin en proposant, créneau par créneau, un nombre de personnes selon l'affluence passée, puis en le comparant aux souhaits recueillis. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le directeur affecte et valide.",
+  "definition": "Le planning d'un magasin calé sur l'affluence prévoit, pour chaque créneau, le nombre de personnes utile au regard des passages observés les semaines précédentes.",
+  "intertitres": {
+    "gain": "Préparer la semaine avant d'être pressé",
+    "demonstration": "Quatre créneaux d'un samedi fictif",
+    "situation": "La file du samedi, le mardi calme",
+    "moyen": "De l'affluence relevée au nombre proposé",
+    "conditions": "Les journées qui ne se ressemblent pas",
+    "validation": "Le directeur affecte les personnes",
+    "questions": "Vos questions sur les créneaux du magasin"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA calcule l'affluence moyenne de chaque créneau, propose un nombre de personnes et signale les créneaux où les souhaits manquent.",
+  "demonstration": {
+    "entree": [
+      "Préparation faite le 14 septembre pour le samedi 3 octobre 2026.",
+      "Passages moyens par heure des samedis précédents : 9 h-11 h 40, 11 h-14 h 90, 14 h-17 h 75, 17 h-19 h 60.",
+      "Repère du directeur : une personne pour 30 passages par heure.",
+      "Souhaits reçus : 2, 2, 3 et 2 personnes disponibles selon le créneau."
+    ],
+    "traitement": [
+      "Personnes proposées = passages par heure ÷ 30, arrondi au-dessus.",
+      "Disponibles inférieures au besoin : « Renfort à chercher »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : samedi 3 octobre, personnes proposées par créneau",
+      "colonnes": ["Créneau", "Passages par heure", "Proposées", "Disponibles", "État"],
+      "lignes": [
+        ["9 h-11 h", "40", "2", "2", "Couvert"],
+        ["11 h-14 h", "90", "3", "2", "Renfort à chercher"],
+        ["14 h-17 h", "75", "3", "3", "Couvert"],
+        ["17 h-19 h", "60", "2", "2", "Couvert"]
+      ]
+    },
+    "lecture": "Seul le créneau de 11 h à 14 h manque d'une personne. Le directeur le voit près de trois semaines avant et peut demander qui est disponible avant d'arrêter le planning."
+  },
+  "prerequis": [
+    "Les passages ou tickets de caisse par heure, sur plusieurs semaines.",
+    "Les souhaits de l'équipe recueillis avant la proposition du planning.",
+    "Un repère de passages par personne choisi par le directeur."
+  ],
+  "limites": [
+    "Une promotion, un événement local ou une météo inhabituelle peut rendre l'affluence passée peu parlante.",
+    "Les tickets de caisse ignorent les visiteurs repartis sans acheter : l'affluence réelle peut être plus forte."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où viennent les chiffres d'affluence du magasin ?",
+      "reponse": "Les chiffres d'affluence viennent d'un compteur d'entrées ou, à défaut, des tickets de caisse rangés par heure. Plusieurs semaines comparables donnent une moyenne plus parlante qu'une seule. Écartez les jours de fermeture partielle ou de travaux, qui faussent la lecture du créneau."
+    },
+    {
+      "question": "Comment tenir compte d'une promotion annoncée ?",
+      "reponse": "Une promotion annoncée se signale avant la proposition, avec ses dates et les créneaux attendus. Le directeur peut relever le nombre de passages prévu à partir d'une opération passée comparable. La proposition reste une estimation, qu'il ajuste selon sa connaissance du magasin."
+    },
+    {
+      "question": "L'IA choisit-elle quel vendeur travaille ?",
+      "reponse": "Non, l'IA propose seulement un nombre de personnes par créneau, sans aucun nom. Le directeur de magasin affecte lui-même les personnes en tenant compte des souhaits reçus. Il peut modifier le nombre proposé, déplacer un créneau ou laisser le planning tel quel."
+    },
+    {
+      "question": "Que faire quand un créneau manque de monde ?",
+      "reponse": "Un créneau qui manque de monde est signalé dès la préparation. Le directeur peut demander qui souhaite le prendre, déplacer une tâche de rayon vers un autre moment ou accepter l'écart. La décision reste la sienne, avec ce qu'il sait de son magasin."
+    },
+    {
+      "question": "Le repère de passages par personne est-il fixe ?",
+      "reponse": "Non, le repère de passages par personne n'est pas fixe : vous le choisissez et le changez. Un rayon avec du conseil demande un repère plus bas qu'un libre-service. Comparez la proposition avec plusieurs samedis vécus avant de vous y fier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Proposition fictive pour un samedi en quatre créneaux ; celui de 11 h à 14 h est mis en couleur.",
+    "legende": "Données fictives : un créneau manque d'une personne.",
+    "lignes": [
+      ["9-11 h", "2 sur 2"],
+      ["11-14 h", "2 sur 3"],
+      ["14-17 h", "3 sur 3"],
+      ["17-19 h", "2 sur 2"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le planning des vendeurs préparé d'après l'affluence du magasin",
+    "resume_court": "Un nombre de personnes est proposé par créneau d'après l'affluence passée, puis le directeur affecte lui-même l'équipe.",
+    "ce_que_ca_change": "Le planning se prépare tôt, avec les créneaux chargés et les créneaux calmes sous les yeux. Le directeur voit où il manque quelqu'un avant de l'arrêter.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Le samedi, les clients attendent à la caisse faute de monde ; le mardi après-midi, les vendeurs rangent des rayons déjà rangés. Le planning est refait à la main chaque semaine, souvent au dernier moment.",
+    "moyen": "Les passages des semaines passées et les promotions prévues servent à proposer un nombre de personnes pour chaque créneau. Ce nombre est ensuite comparé aux souhaits de l'équipe.",
+    "etapes": [
+      "La direction choisit ses repères",
+      "Le calcul par créneau est réglé ensemble",
+      "L'équipe indique ses souhaits",
+      "Le directeur affecte, ajuste et valide"
+    ],
+    "validation_humaine": "Le directeur de magasin affecte lui-même les personnes, ajuste et valide.",
+    "formation_associee": "Votre équipe apprend à préparer un planning selon l'affluence."
+  },
+  "a_verifier_droit": null
+}

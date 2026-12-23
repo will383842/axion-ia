@@ -36,7 +36,7 @@ interface Realisation {
 const SEGMENT_LABEL: Record<Segment, { fr: string; en: string }> = {
   TPE: { fr: "TPE", en: "Small business" },
   PME: { fr: "PME", en: "SME" },
-  ETI: { fr: "ETI & grands comptes", en: "Mid-cap & key accounts" },
+  ETI: { fr: "PME multi-sites", en: "Multi-site SME" },
 };
 
 // 8 réalisations web/SaaS — images de la banque Axion-IA.com existante.

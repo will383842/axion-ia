@@ -1,5 +1,4 @@
 /** Portraits du fondateur à télécharger (salle de presse et kit média v2027). Composant serveur. */
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -29,7 +28,7 @@ export function PhotosFondateur2027() {
               <figcaption>{ph.legende}</figcaption>
             </figure>
             <a className="p27-btn" href={ph.telechargement} download>
-              Télécharger <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />
+              Télécharger
             </a>
           </li>
         ))}

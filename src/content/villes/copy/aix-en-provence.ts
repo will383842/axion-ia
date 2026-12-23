@@ -80,7 +80,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure aixoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE indépendantes du Cours Mirabeau aux ETI industrielles du bassin (aérospatial, énergie, industrie, conseil). Restitution toujours en présentiel dans vos locaux, plan d'action remis en main propre.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure aixoise et chiffre le retour sur investissement à 12-24 mois. Son prix est fixé sur devis, des TPE indépendantes du Cours Mirabeau aux PME du bassin (aérospatial, énergie, industrie, conseil), sans oublier les associations et les collectivités. Restitution toujours en présentiel dans vos locaux, plan d'action remis en main propre.",
         whyHere: [
           "Aix-en-Provence est un pôle d'intervention prioritaire pour Axion-IA.com dans le quart sud-est : tissu dense d'activités scientifiques et techniques (6 242 établissements), PME industrielles bassin Marignane-Rousset, cabinets conseil et ingénierie en forte croissance.",
           "Proximité de clusters à forte intensité R&D (CEA Cadarache, ITER, Capenergies, Pôle SAFE) où les équipes d'ingénieurs ont les cas d'usage IA les plus complexes et les plus rentables.",
@@ -119,13 +119,13 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets aixois jusqu'à une dizaine de collaborateurs (conseil, juridique, santé, artisans du numérique).",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles du bassin Marignane-Rousset, les cabinets d'ingénierie Arbois et les agences de services B2B de quelques dizaines à 250 collaborateurs.",
           },
@@ -145,11 +145,11 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Aix-en-Provence ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est défini lors du brief de cadrage initial en fonction de votre agenda et de la complexité de votre organisation.",
+            a: "La durée est définie avec vous lors du brief de cadrage initial, donc avant de commencer. Elle tient compte de votre activité, du nombre de processus à étudier et de votre agenda. Une société de conseil du centre et un industriel des Milles n'ont pas la même organisation à nous faire découvrir.",
           },
           {
             q: "Quel ROI peut-on attendre pour une PME industrielle du bassin Aix-Marseille ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein libérés sur les tâches répétitives (rédaction de rapports techniques, qualification de leads, traitement de documents). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Le résultat dépend de la place que prennent les tâches répétitives dans vos journées. L'audit les relève (rédaction de rapports techniques, qualification de leads, traitement de documents), puis le livrable donne pour chacune un gain estimé et un rang de priorité. Vous avez alors de quoi décider, sans promesse faite avant l'heure.",
           },
           {
             q: "Mes données techniques (plans, données R&D) restent-elles confidentielles pendant l'audit ?",
@@ -172,7 +172,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Aix-en-Provence company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Aix micro-businesses to industrial mid-caps and large-group sites in the Aix-Marseille basin (aerospace, energy, microelectronics, B2B services). Read-out always in person at your premises, action plan handed over face to face.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Aix-en-Provence company and quantifies the 12-24 month return on investment. Its price is set on quote, from independent Aix micro-businesses to SMEs in the Aix-Marseille basin (aerospace, energy, microelectronics, business services), along with associations and local authorities. Read-out always in person at your premises, action plan handed over face to face.",
         whyHere: [
           "Aix-en-Provence is a priority engagement hub for Axion-IA.com in the south-east: dense scientific and technical activity fabric (6,242 establishments), industrial SMEs in the Marignane-Rousset basin, consulting and engineering firms in strong growth.",
           "Proximity to high R&D-intensity clusters (CEA Cadarache, ITER, Capenergies, Pôle SAFE) where engineering teams have the most complex and highest-ROI AI use cases.",
@@ -211,13 +211,13 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Aix freelancers, micro-firms and practices up to about ten staff (consulting, legal, health, digital crafts).",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial SMEs in the Marignane-Rousset basin, Arbois engineering firms and B2B services agencies from a few dozen to 250 staff.",
           },
@@ -237,11 +237,11 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Aix-en-Provence?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. The cadence is defined at the framing brief based on your schedule and organisation complexity.",
+            a: "The duration is defined with you at the initial framing brief, so before we start. It reflects your activity, the number of processes to study and your schedule. A consulting firm in the centre and a manufacturer in Les Milles do not have the same organisation to show us.",
           },
           {
             q: "What ROI can an industrial SME in the Aix-Marseille basin expect?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs freed on repetitive tasks (technical report writing, lead qualification, document processing). The deliverable details exact figures for your case.",
+            a: "The result depends on how much room repetitive tasks take up in your days. The audit records them (technical report writing, lead qualification, document processing), then the deliverable gives each one an estimated gain and a priority rank. You then have what you need to decide, with no promise made too early.",
           },
           {
             q: "Does my technical data (plans, R&D data) stay confidential during the audit?",
