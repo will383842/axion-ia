@@ -6,6 +6,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { CADENCES_MS } from "../../battement/cadences";
 import { TEMOINS } from "../../donnees-structurees/temoins";
 import { PAGES_STRATEGIQUES } from "../../inspection/priorites";
 import { CLE_RELEVE_TEMOINS, tachePagesTemoins, type ReleveTemoins } from "..";
@@ -66,6 +67,10 @@ function monde() {
 }
 
 describe("pages témoins", () => {
+  it("surveillée par le battement : un arrêt de la tâche se voit en deux heures", () => {
+    expect(CADENCES_MS["pages-temoins"]).toBe(3_600_000);
+  });
+
   it("éteinte : aucune requête, aucune lecture", async () => {
     const m = monde();
     const r = await tachePagesTemoins({

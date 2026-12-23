@@ -58,6 +58,8 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "analytique-horaire": 1 * H,
   "enrichis-serie": 24 * H,
   "plans-du-site": 24 * H,
+  // Toutes les 20 min, même marge que `rattrapage-gsc`.
+  "pages-temoins": 1 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";
