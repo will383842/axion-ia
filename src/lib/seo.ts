@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
@@ -1364,7 +1365,7 @@ export function buildOrganizationJsonLd({
         ...buildOffresOrganisation(SITE_URL, `${SITE_URL}/#organization`, 2),
       ],
     },
-    foundingDate: "2026",
+    ...(sansDateDeCreation() ? {} : { foundingDate: "2026" }),
     // Lieu de fondation : pays seulement (décision Williams 2026-11-08, cf.
     // `buildSiegePostalAddress`). La visibilité Paris / Île-de-France / toute la
     // France reste portée par `areaServed` + les pages pSEO villes/régions.
