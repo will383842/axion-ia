@@ -21,13 +21,15 @@ const { etat, lire } = vi.hoisted(() => {
     interrupteur: null as null | { value: unknown },
     /** `equipe.appel_reception` : `undefined` = même valeur que `interrupteur`. */
     appelReception: undefined as undefined | null | { value: unknown },
+    /** `equipe.e_mails_demande_appel` : e-mails de suivi (A2, A10a, A10b). */
+    suivi: null as null | { value: unknown },
     opposition: null as null | { id: string },
     apporteur: null as null | Record<string, unknown>,
     retrait: null as null | { remisLe: Date | null },
     preavis: null as null | { executeeAt: Date | null },
     demande: null as null | Record<string, unknown>,
     forcee: null as null | { id: string },
-    ligne: null as null | { controleAt: Date | null },
+    ligne: null as null | { controle: string; controleAt: Date | null },
     lectures: [] as string[],
   };
   /** Chaque lecture se note, et lève si `panne` la désigne : on prouve que l'erreur remonte, pas qu'elle est avalée. */
@@ -45,11 +47,13 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     siteSetting: {
       findUnique: async (a: { where: { key: string } }) =>
-        lire("interrupteur", () =>
-          a.where.key === "equipe.appel_reception" && etat.appelReception !== undefined
-            ? etat.appelReception
-            : etat.interrupteur,
-        )(),
+        a.where.key === "equipe.e_mails_demande_appel"
+          ? lire("suivi", () => etat.suivi)()
+          : lire("interrupteur", () =>
+              a.where.key === "equipe.appel_reception" && etat.appelReception !== undefined
+                ? etat.appelReception
+                : etat.interrupteur,
+            )(),
     },
     emailOpposition: { findUnique: lire("opposition", () => etat.opposition) },
     apporteurReseau: { findUnique: lire("apporteur", () => etat.apporteur) },
@@ -137,12 +141,13 @@ beforeEach(() => {
   etat.lectures = [];
   etat.interrupteur = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
   etat.appelReception = undefined;
+  etat.suivi = { value: { actif: true, depuis: "2026-12-18T10:00:00.000Z" } };
   etat.opposition = null;
   etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
   etat.retrait = null;
   etat.preavis = null;
   etat.forcee = null;
-  etat.ligne = { controleAt: null };
+  etat.ligne = { controle: "coherent", controleAt: null };
   etat.demande = {
     apporteurId: APPORTEUR,
     appelEtat: null,
@@ -156,11 +161,10 @@ beforeEach(() => {
 });
 
 describe("le registre porte un lecteur pour chaque gabarit relu", () => {
-  it("A1 à A9, A10a et C2 ont un lecteur ; A10b n'en a aucun (aucun arrêt)", () => {
-    for (const nom of [...A1_A9, NOM_APPEL_QUESTION_DECLARATION, NOM_APPEL_CLIENT_ESSAI]) {
+  it("les onze gabarits ont un lecteur", () => {
+    for (const nom of NOMS_APPEL_TOUS) {
       expect(RELECTURES_AU_DEPART.has(nom), nom).toBe(true);
     }
-    expect(RELECTURES_AU_DEPART.has(NOM_APPEL_DECISION_DECLARATION)).toBe(false);
     expect(NOMS_APPEL_TOUS).toHaveLength(11);
   });
 });
@@ -518,29 +522,89 @@ describe("A9 : aucun arrêt propre, mais les contrôles communs", () => {
   });
 });
 
-describe("A10a : ligne déjà tranchée", () => {
-  const job = (extra: Record<string, unknown> = {}): JobAuDepart => ({
-    template: NOM_APPEL_QUESTION_DECLARATION,
-    to: "dominique@exemple.fr",
-    entityType: "ApporteurReseau",
-    entityId: APPORTEUR,
-    payload: charge({ appelId: LIGNE, ...extra }),
+const jobDeclaration = (template: string, extra: Record<string, unknown> = {}): JobAuDepart => ({
+  template,
+  to: "dominique@exemple.fr",
+  entityType: "ApporteurReseau",
+  entityId: APPORTEUR,
+  payload: charge({ appelId: LIGNE, ...extra }),
+});
+const DECLARATIONS = [NOM_APPEL_QUESTION_DECLARATION, NOM_APPEL_DECISION_DECLARATION];
+
+describe("A2, A10a, A10b : interrupteur des e-mails de suivi relu au départ", () => {
+  const SUIVI = [N.rappelOffre, ...DECLARATIONS];
+
+  it.each(SUIVI)(
+    "%s : allumé → part ; éteint ou absent après la mise en file → retenu",
+    async (nom) => {
+      expect(await lancer(jobDeclaration(nom))).toBeNull();
+      for (const suivi of [{ value: { actif: false, depuis: null } }, null]) {
+        etat.suivi = suivi;
+        expect(await lancer(jobDeclaration(nom))).toMatch(/equipe\.e_mails_demande_appel » éteint/);
+      }
+    },
+  );
+
+  it.each(SUIVI)("%s : interrupteur illisible → LÈVE, jamais « éteint »", async (nom) => {
+    etat.panne = "suivi";
+    await expect(lancer(jobDeclaration(nom))).rejects.toThrow(/base muette/);
   });
 
-  it("non tranchée → part ; tranchée → retenu ; disparue → retenu", async () => {
-    expect(await lancer(job())).toBeNull();
-    etat.ligne = { controleAt: IL_Y_A_1H };
-    expect(await lancer(job())).toMatch(/déjà tranchée/);
-    etat.ligne = null;
-    expect(await lancer(job())).toMatch(/n'existe plus/);
+  it("les autres e-mails d'appel ne dépendent pas de cet interrupteur", async () => {
+    etat.suivi = null;
+    expect(await lancer(jobApporteur(N.offre))).toBeNull();
+    expect(etat.lectures).not.toContain("suivi");
+  });
+});
+
+describe("A10a et A10b : contrôles au départ", () => {
+  it.each(DECLARATIONS)(
+    "%s : apporteur opposé ou plus actif, ligne disparue → retenu",
+    async (nom) => {
+      etat.opposition = { id: "o1" };
+      expect(await lancer(jobDeclaration(nom))).toMatch(/opposé/);
+      etat.opposition = null;
+      etat.apporteur = { statut: "resilie", resilieAt: null, effaceLe: null };
+      expect(await lancer(jobDeclaration(nom))).toMatch(/n'est plus actif/);
+      etat.apporteur = { statut: "signe", resilieAt: null, effaceLe: null };
+      etat.retrait = { remisLe: null };
+      expect(await lancer(jobDeclaration(nom))).toMatch(/retrait/);
+      etat.retrait = null;
+      etat.ligne = null;
+      expect(await lancer(jobDeclaration(nom))).toMatch(/n'existe plus/);
+    },
+  );
+
+  it("ligne tranchée : la question est retenue, la décision part ; examen seulement ouvert : les deux partent", async () => {
+    for (const controle of ["coherent", "non_retenue"]) {
+      etat.ligne = { controle, controleAt: IL_Y_A_1H };
+      expect(await lancer(jobDeclaration(NOM_APPEL_QUESTION_DECLARATION))).toMatch(/déjà tranchée/);
+      expect(await lancer(jobDeclaration(NOM_APPEL_DECISION_DECLARATION))).toBeNull();
+    }
+    etat.ligne = { controle: "doute", controleAt: IL_Y_A_1H };
+    for (const nom of DECLARATIONS) expect(await lancer(jobDeclaration(nom)), nom).toBeNull();
   });
 
-  it("lecture en panne : lève ; ligne non désignée : échec franc", async () => {
-    etat.panne = "ligne";
-    await expect(lancer(job())).rejects.toThrow(/base muette/);
-    etat.panne = null;
-    await expect(lancer(job({ appelId: undefined }))).rejects.toThrow(/ligne du journal absente/);
+  it.each(
+    DECLARATIONS.flatMap((nom) =>
+      ["opposition", "apporteur", "retrait", "ligne"].map((lecture) => [nom, lecture] as const),
+    ),
+  )("%s : lecture « %s » en panne → lève", async (nom, lecture) => {
+    etat.panne = lecture;
+    await expect(lancer(jobDeclaration(nom))).rejects.toThrow(/base muette/);
   });
+
+  it.each(DECLARATIONS)(
+    "%s : ligne du journal ou apporteur non désigné → échec franc",
+    async (nom) => {
+      await expect(lancer(jobDeclaration(nom, { appelId: undefined }))).rejects.toThrow(
+        /ligne du journal absente/,
+      );
+      await expect(lancer({ ...jobDeclaration(nom), entityId: undefined })).rejects.toThrow(
+        /apporteur absent/,
+      );
+    },
+  );
 });
 
 describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
@@ -631,7 +695,7 @@ describe("C2 : contact, délai fini, client opposé, demande reprise", () => {
 });
 
 describe("charge inconnue ou ancienne : échec franc, pas de repli", () => {
-  const A_RELIRE = [...A1_A9, NOM_APPEL_QUESTION_DECLARATION, NOM_APPEL_CLIENT_ESSAI];
+  const A_RELIRE = [...NOMS_APPEL_TOUS];
 
   it.each(A_RELIRE)("%s : ancienne charge (sans `v`) → lève, avant toute lecture", async (nom) => {
     const job = jobApporteur(nom, { appelId: LIGNE });

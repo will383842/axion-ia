@@ -1,0 +1,107 @@
+{
+  "id": "MC-19",
+  "requete_principale": "honoraires par phase",
+  "titre_question": "Suivre ses honoraires par phase avec l'IA ?",
+  "meta_description": "Suivre ses honoraires par phase avec l'IA : heures comparées au budget, alerte et facture prête à valider. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à suivre vos honoraires par phase en comparant les heures saisies au budget et en préparant la facture des phases terminées. Axion-IA.com met en place ce suivi avec les agences et bureaux d'études ; l'associé valide factures et avenants.",
+  "definition": "Les honoraires par phase sont la rémunération d'une mission découpée en étapes, chacune avec son montant, son temps prévu et sa facturation propre.",
+  "intertitres": {
+    "gain": "Voir la phase qui dérape",
+    "demonstration": "Trois phases, une au-dessus du budget",
+    "situation": "Le temps passé reste dans les têtes",
+    "moyen": "Des heures saisies à la facture",
+    "conditions": "Sans saisie régulière, pas d'alerte",
+    "validation": "Qui valide la facture de phase ?",
+    "questions": "Vos questions sur le suivi des phases"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA additionne les heures saisies, les compare au budget de la phase, alerte en cas de dépassement et prépare la facture.",
+  "demonstration": {
+    "entree": [
+      "Maison Lenoir, honoraires : esquisse 2 000 € HT, avant-projet 4 000 € HT, dépôt du permis 1 500 € HT.",
+      "Temps prévu : 30 h, 60 h, 20 h.",
+      "Temps saisi : 28 h, 72 h, 8 h.",
+      "Esquisse facturée ; avant-projet terminé, non facturé ; dépôt en cours."
+    ],
+    "traitement": [
+      "Écart = heures saisies − heures prévues.",
+      "Phase terminée et non facturée : facture préparée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures et honoraires de trois phases d'un projet",
+      "colonnes": ["Phase", "Honoraires HT", "Prévu", "Saisi", "Suite"],
+      "lignes": [
+        ["Esquisse", "2 000 €", "30 h", "28 h", "Déjà facturée"],
+        ["Avant-projet", "4 000 €", "60 h", "72 h", "12 h de trop ; facture à valider"],
+        ["Dépôt du permis", "1 500 €", "20 h", "8 h", "En cours"]
+      ]
+    },
+    "lecture": "L'avant-projet a dépassé son budget de 12 heures. Sa facture de 4 000 € HT attend l'associé ; le dépôt, encore ouvert à 8 heures sur 20, reste à surveiller."
+  },
+  "prerequis": [
+    "Un montant et un nombre d'heures prévus pour chaque phase.",
+    "Une saisie du temps par projet, chaque jour ou chaque semaine.",
+    "Une règle claire pour dire qu'une phase est terminée."
+  ],
+  "limites": [
+    "Des heures saisies de mémoire en fin de mois faussent l'écart et retardent l'alerte.",
+    "Un budget de phase fixé trop bas signale des dépassements sans rien dire du travail fourni."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment éviter que la saisie du temps lasse l'équipe ?",
+      "reponse": "La saisie du temps lasse moins quand elle se limite au projet, à la phase et au nombre d'heures. Proposez une liste courte, remplie le jour même ou en fin de semaine. Montrez aussi à l'équipe à quoi servent ces heures, notamment pour préparer les prochains devis."
+    },
+    {
+      "question": "Que faire quand une phase dépasse ses heures prévues ?",
+      "reponse": "Une phase qui dépasse ses heures prévues demande d'abord d'en chercher la cause : demande nouvelle du client, reprise interne ou budget trop court. L'associé choisit ensuite d'ajuster le travail restant ou de proposer un avenant. La décision est plus simple tant que la phase est ouverte."
+    },
+    {
+      "question": "Comment savoir qu'une phase est prête à facturer ?",
+      "reponse": "Une phase est prête à facturer quand le critère choisi par l'agence est rempli, par exemple le dossier remis au client. La personne qui suit le projet la déclare terminée. La facture est alors préparée avec le montant prévu, puis présentée à l'associé avant tout envoi."
+    },
+    {
+      "question": "Le suivi des heures peut-il améliorer les prochains devis ?",
+      "reponse": "Oui, les heures réellement passées sur vos projets terminés donnent une base pour chiffrer les suivants. Comparez des missions de même nature, phase par phase. Si l'avant-projet dépasse souvent, revoyez son nombre d'heures ou précisez au client le nombre de versions comprises."
+    },
+    {
+      "question": "Peut-on suivre ainsi un projet déjà commencé ?",
+      "reponse": "Oui, un projet déjà commencé peut être suivi à partir d'aujourd'hui, avec une estimation des heures passées, notée comme telle. Indiquez les phases déjà facturées pour ne pas les préparer à nouveau. Les écarts deviennent fiables surtout sur les phases ouvertes après la mise en route."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (baromètre 2025 des agences d'architecture, ministère de la Culture) : aucun chiffre officiel trouvé sur le suivi des honoraires ou des heures par phase.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Heures fictives saisies et prévues sur trois phases ; l'avant-projet, au-dessus, est mis en couleur.",
+    "legende": "Données fictives : heures saisies sur heures prévues, par phase.",
+    "lignes": [
+      ["Esquisse", "28 h / 30 h"],
+      ["Avant-projet", "72 h / 60 h"],
+      ["Dépôt", "8 h / 20 h"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les heures suivies phase par phase, et chaque facture préparée",
+    "resume_court": "Les phases qui dépassent leurs heures sont signalées et la facture de chaque phase terminée est préparée.",
+    "ce_que_ca_change": "Vous voyez quels projets consomment plus que prévu pendant qu'il est temps d'agir. Les factures de phase risquent moins d'être oubliées, et vos devis s'appuient sur des heures réelles.",
+    "situation_depart": "L'agence facture par phases : esquisse, avant-projet, dépôt, consultation, chantier. Le temps passé n'est pas rapproché du temps prévu. Une facture part en retard, une autre est oubliée jusqu'à la fin du projet.",
+    "moyen": "Chacun note ses heures par projet et par phase. Le total est comparé au budget, et une alerte signale la phase qui le dépasse avant sa clôture.",
+    "etapes": [
+      "L'associé fixe le budget de chaque phase",
+      "Le suivi des heures et les alertes sont réglés ensemble",
+      "L'équipe saisit son temps par projet",
+      "L'associé valide les factures et les avenants"
+    ],
+    "validation_humaine": "L'associé valide chaque facture de phase et décide des avenants à proposer au client.",
+    "formation_associee": "La formation apprend à lire le résultat d'un projet, phase par phase."
+  },
+  "a_verifier_droit": null
+}

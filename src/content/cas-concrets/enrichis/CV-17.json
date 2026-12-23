@@ -1,0 +1,110 @@
+{
+  "id": "CV-17",
+  "requete_principale": "rendez-vous après un formulaire",
+  "titre_question": "Proposer un rendez-vous après un formulaire avec l'IA ?",
+  "meta_description": "Proposer un rendez-vous après un formulaire avec l'IA : message personnalisé et créneaux que vous ouvrez. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut proposer un rendez-vous après un formulaire : elle prépare un message personnalisé et l'envoie avec un lien vers vos créneaux ouverts. Axion-IA.com met en place cet envoi avec les TPE et les PME ; vous validez le modèle et les créneaux.",
+  "definition": "Proposer un rendez-vous après un formulaire consiste à répondre à une personne qui vient de laisser sa demande, avec des créneaux qu'elle peut réserver elle-même.",
+  "intertitres": {
+    "gain": "Une réponse pendant que la demande est fraîche",
+    "demonstration": "De la demande de stores au créneau réservé",
+    "situation": "Le rappel arrive après les autres",
+    "moyen": "Du formulaire à votre agenda",
+    "conditions": "Quand la réservation en ligne coince",
+    "validation": "Qui choisit les créneaux ouverts ?",
+    "questions": "Vos questions sur la réservation par le prospect"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit la demande, adapte votre modèle de message, l'envoie avec le lien de réservation et signale les cas particuliers.",
+  "demonstration": {
+    "entree": [
+      "Formulaire de Mme Lucas : « Je voudrais un devis pour deux stores, plutôt en fin de journée. »",
+      "Créneaux ouverts par l'artisan : mardi 9 mars 2027 à 17 h, jeudi 11 à 17 h 30, vendredi 12 à 9 h."
+    ],
+    "traitement": [
+      "Le message reprend la demande, sans annoncer de prix.",
+      "Seuls les créneaux ouverts sont proposés."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échange entre le formulaire et la réservation",
+      "colonnes": ["Étape", "Contenu", "État"],
+      "lignes": [
+        ["Demande", "Deux stores, en fin de journée", "Reçue"],
+        [
+          "Message",
+          "« Bonjour Mme Lucas, pour vos deux stores, choisissez un créneau avec ce lien : mardi 17 h, jeudi 17 h 30 ou vendredi 9 h. »",
+          "Envoyé"
+        ],
+        ["Réservation", "Jeudi 11 mars, 17 h 30", "Réservé"]
+      ]
+    },
+    "lecture": "Mme Lucas reçoit une réponse qui parle de ses stores et choisit elle-même son heure. Le créneau du jeudi entre dans l'agenda ; l'artisan prépare la visite."
+  },
+  "prerequis": [
+    "Un formulaire qui recueille le nom, le besoin et un contact.",
+    "Un agenda à jour, avec des créneaux ouverts à la réservation.",
+    "Un modèle de message relu et validé par vos soins."
+  ],
+  "limites": [
+    "Un prospect qui préfère le téléphone peut ignorer le lien : prévoyez qui le rappelle.",
+    "Un agenda rempli à moitié laisse réserver une heure déjà prise sur votre carnet papier.",
+    "Une demande confuse ou très technique mérite un appel avant de fixer une visite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le message part-il sans que vous le relisiez ?",
+      "reponse": "Oui, dans ce réglage le message part sans relecture individuelle, à partir du modèle que vous avez validé. Les demandes qui sortent du cadre peuvent être retenues pour une réponse à la main. Si vous préférez tout relire, l'envoi attend votre accord, et la réponse part plus tard."
+    },
+    {
+      "question": "Et si le prospect ne choisit aucun créneau ?",
+      "reponse": "Un prospect qui ne réserve pas reste visible dans la liste des demandes ouvertes. Une personne de l'équipe peut l'appeler ou lui écrire avec d'autres horaires. Décidez à l'avance du moment de ce rappel et du nombre de relances acceptables, pour ne pas insister inutilement."
+    },
+    {
+      "question": "Votre agenda peut-il se remplir n'importe comment ?",
+      "reponse": "Non, votre agenda ne reçoit que des réservations sur les créneaux que vous ouvrez. Vous choisissez les jours, la durée et, si besoin, les communes servies à chaque moment. Vous pouvez fermer une plage à tout instant, mais un rendez-vous déjà réservé doit être déplacé avec le client."
+    },
+    {
+      "question": "Peut-on signer le message du nom du commercial ?",
+      "reponse": "Oui, le message peut porter le nom du commercial ou de l'artisan qui fera la visite. Le texte, le ton et la signature sont les vôtres et se valident au départ. Indiquez aussi comment joindre une personne, pour celui qui ne veut pas réserver en ligne."
+    },
+    {
+      "question": "Que faire d'une demande hors de votre zone ?",
+      "reponse": "Une demande hors zone ne devrait pas recevoir de lien de réservation. Indiquez les communes servies, ou demandez le code postal dans le formulaire. La demande est alors signalée, et vous choisissez de refuser poliment, d'orienter la personne ailleurs ou de faire une exception."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Échange fictif en trois lignes : demande reçue, message envoyé, créneau du jeudi réservé, en couleur.",
+    "legende": "Données fictives : la personne choisit elle-même son créneau.",
+    "lignes": [
+      ["Demande", "Reçue"],
+      ["Message", "Envoyé"],
+      ["Jeudi, 17 h 30", "Réservé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une réponse au prospect avec vos créneaux à réserver",
+    "resume_court": "Le prospect reçoit un message qui reprend sa demande, avec un lien pour réserver un des créneaux que vous avez ouverts.",
+    "ce_que_ca_change": "La personne peut choisir une heure sans attendre votre appel, et sans échange de messages. Vous retrouvez la demande et le rendez-vous réservé pour préparer la visite.",
+    "situation_depart": "Un prospect remplit le formulaire un mardi soir, puis attend. L'artisan rappelle le jeudi, entre deux chantiers : la personne a déjà vu deux autres entreprises et ne sait plus bien ce qu'elle avait demandé. La visite ne se fixe pas.",
+    "moyen": "Le formulaire transmet le nom et le besoin. Le message est composé sur votre modèle, puis envoyé avec le lien vers l'agenda. Quand la personne réserve, le créneau choisi est bloqué dans votre agenda et vous en êtes informé.",
+    "etapes": [
+      "Vous ouvrez vos créneaux et validez le modèle de message",
+      "Le formulaire et l'agenda sont reliés avec vous",
+      "Le prospect réserve son créneau",
+      "Vous préparez ensuite le premier échange avec lui"
+    ],
+    "validation_humaine": "Vous validez le modèle de message et fixez vous-même les créneaux ouverts à la réservation.",
+    "formation_associee": "Votre équipe apprend à ouvrir ses créneaux et à préparer le premier échange."
+  },
+  "a_verifier_droit": null
+}

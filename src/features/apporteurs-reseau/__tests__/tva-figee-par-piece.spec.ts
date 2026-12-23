@@ -80,6 +80,7 @@ import {
   figerPiecesManquantes,
 } from "../tva-pieces";
 import { oublierLitigeDisponible } from "../litige";
+import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 // Petit détour : le mock Sentry est hoisté avant l'import du simulateur.
 function await_etat() {
@@ -342,6 +343,35 @@ describe("14. régime lu sur la pièce, jamais sur la fiche d'aujourd'hui", () =
       totalTvaCents: 10_000,
       totalTtcCents: 60_000,
     });
+  });
+
+  it("seuil de vigilance à l'émission : le cumul suit le régime au jour de `maintenant`, pas celui de l'horloge", async () => {
+    // Émission AVANT le passage à la TVA, cumul juste sous le seuil, aucune pièce de vigilance.
+    // L'horloge de la machine est après le passage : lue ici, elle compterait la TVA et bloquerait.
+    const pieces = vi.spyOn(h.prisma.pieceApporteur, "findMany").mockResolvedValue([]);
+    try {
+      const horsTva = SEUIL_VIGILANCE_CENTS - 1;
+      etat.apporteurs["APP1"] = FRANCHISE;
+      etat.changements.push(PASSAGE_TVA);
+      etat.lignes = [ligne("c1", "due", horsTva)];
+      expect(await facturerApporteur("APP1", MARDI)).toMatchObject({
+        ok: true,
+        totalCents: horsTva,
+      });
+      expect(etat.pieces[0]).toMatchObject({ regimeTva: "franchise_293b" });
+
+      // Même cumul, émission APRÈS le passage : la TVA compte, le seuil est franchi, rien ne part.
+      etat.pieces = [];
+      etat.lignes = [ligne("c2", "due", horsTva)];
+      expect(await facturerApporteur("APP1", APRES_PASSAGE)).toMatchObject({ ok: false });
+      expect(etat.lignes[0]).toMatchObject({
+        statut: "en_attente_vigilance",
+        autofactureNumero: null,
+      });
+      expect(etat.pieces).toHaveLength(0);
+    } finally {
+      pieces.mockRestore();
+    }
   });
 
   it("pièce de 500 € émise en franchise sans ligne figée, puis passage à la TVA : virement de 500 €, pas 600 €", async () => {

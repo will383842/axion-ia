@@ -45,7 +45,7 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "suivi",
           title: "Évolution",
           description:
-            "La mission s'arrête à la livraison. Ensuite, vous faites évoluer à la demande — sans abonnement ni maintenance imposée.",
+            "La mission s'arrête à la livraison. Ensuite, vous faites évoluer à la demande, sur devis, après un échange — sans maintenance imposée.",
         },
       ]
     : [
@@ -71,7 +71,7 @@ export function ImplementationMethodology({ isFr }: ImplementationMethodologyPro
           id: "suivi",
           title: "Evolution",
           description:
-            "The engagement ends at delivery. Then you evolve on demand — no subscription, no imposed maintenance.",
+            "The engagement ends at delivery. Then you evolve on demand, by written quote, after a conversation — no imposed maintenance.",
         },
       ];
 

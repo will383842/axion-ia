@@ -1,0 +1,194 @@
+{
+  "slug": "dossiers-incomplets-pieces-manquantes",
+  "requete_principale": "pièces manquantes au dossier",
+  "titre_question": "Pièces manquantes au dossier : que faire ?",
+  "meta_description": "Pièces manquantes au dossier : listez ce qui est attendu, demandez seulement ce qui manque, contrôlez chaque document reçu et suivez l'avancement.",
+  "reponse_directe": "Face aux pièces manquantes au dossier, écrivez d'abord la liste des documents attendus, cochez ceux reçus et lisibles, puis demandez uniquement le reste. Axion-IA.com aide les TPE et les PME à organiser cette collecte avec l'IA ; une personne contrôle chaque dossier.",
+  "definition": "Un dossier incomplet est un dossier auquel il manque au moins un document ou une information nécessaire, ou dont une pièce reçue ne correspond pas à la demande.",
+  "intro": "Le travail pourrait commencer, mais il manque une photo, un justificatif ou un accord écrit. Vous relancez, le client répond à moitié, et le dossier retourne sur la pile.\n\nLe temps se perd souvent entre deux messages. Personne ne sait exactement ce qui a été demandé, ce qui est arrivé et ce qui reste à obtenir.\n\nUne liste claire, tenue à un seul endroit, change la conversation : vous demandez une chose précise à une personne précise.",
+  "signaux": [
+    "Vous relancez un client sans pouvoir lui dire exactement quel document vous attendez.",
+    "Vous recevez des pièces par courriel, par message et sur papier, puis vous les cherchez.",
+    "Vous découvrez qu'un document est illisible au moment de vous en servir.",
+    "Vous reportez un rendez-vous ou un démarrage parce qu'il manque un seul papier.",
+    "Vous demandez deux fois la même pièce à un client qui l'avait déjà envoyée."
+  ],
+  "parties": [
+    {
+      "intertitre": "Annoncer les documents attendus dès le départ",
+      "texte": "Une liste envoyée tard provoque des allers-retours. Pour chaque type de dossier, écrivez les pièces vraiment nécessaires, et rien de plus.\n\nJoignez cette liste à la première demande, à la signature ou à la prise de rendez-vous. La personne sait quoi préparer, sous quel format et à qui le remettre.\n\nDistinguez ce qui est indispensable pour commencer de ce qui peut suivre. Une demande courte est plus facile à remplir qu'un long inventaire, et vous évitez de réclamer des documents que personne ne lira.",
+      "cas": [
+        {
+          "id": "CV-38",
+          "slug": "dossier-client-complet-des-le-premier-message",
+          "phrase": "Dès le premier message d'un client, un dossier s'ouvre, les éléments manquants lui sont demandés et son historique est joint pour le technicien."
+        },
+        {
+          "id": "CV-24",
+          "slug": "accueillez-le-client-des-la-signature",
+          "phrase": "À la signature, votre nouveau client reçoit la date de démarrage, la liste des documents à fournir et le nom de son contact."
+        },
+        {
+          "id": "SA-18",
+          "slug": "pieces-du-patient-reunies-avant-l-examen",
+          "phrase": "En imagerie ou en consultation, le patient reçoit sa liste à la réservation et le secrétariat voit la veille ce qui manque."
+        }
+      ]
+    },
+    {
+      "intertitre": "Réclamer la bonne pièce à la bonne personne",
+      "texte": "Un message vague reste souvent sans suite. Nommez le document, sa période et la façon de l'envoyer.\n\nFixez ensuite le rythme des rappels et arrêtez-les dès que la pièce arrive. Les situations délicates restent suivies par quelqu'un de votre équipe, par téléphone si cela convient mieux.\n\nDonnez aussi un moyen de répondre quand la pièce n'existe plus. La personne le signale, et vous cherchez une autre solution au lieu de répéter la même demande.",
+      "cas": [
+        {
+          "id": "ME-17",
+          "slug": "pieces-des-clients-reclamees-sans-effort",
+          "phrase": "Votre cabinet voit qui est à jour, tandis que chaque client dépose ses documents au même endroit et reçoit des rappels adaptés."
+        },
+        {
+          "id": "JC-23",
+          "slug": "pieces-comptables-collectees-sans-relances",
+          "phrase": "Chez l'expert-comptable, le client dépose ses pièces depuis son téléphone et reçoit une demande précise, facture manquante par facture manquante."
+        },
+        {
+          "id": "AA-27",
+          "slug": "justificatifs-manquants-reclames-jusqu-a-reception",
+          "phrase": "Les dépenses sans justificatif sont listées et la personne concernée est relancée tant qu'elle se souvient encore de l'achat."
+        }
+      ]
+    },
+    {
+      "intertitre": "Voir ce qui bloque chaque dossier",
+      "texte": "Une pile de dossiers ne dit pas lequel attend quoi. Donnez à chacun une étape, un responsable et un motif de blocage écrit en quelques mots.\n\nRelisez ce suivi à jour fixe. Traitez d'abord les dossiers qu'une seule pièce empêche d'avancer.\n\nQuand un collègue reprend un dossier, il lit la même ligne que vous et sait quoi faire, sans rappeler le client pour reconstituer l'histoire.",
+      "cas": [
+        {
+          "id": "SP-14",
+          "slug": "acquereurs-de-programme-suivis-jusqu-aux-cles",
+          "phrase": "En promotion immobilière, chaque acquéreur voit ses étapes et ses pièces à fournir, et votre équipe repère les retards sans les chercher."
+        },
+        {
+          "id": "JC-24",
+          "slug": "campagne-des-bilans-pilotee-par-dossier",
+          "phrase": "En saison des bilans, chaque dossier du cabinet affiche son étape, son responsable et son blocage, pour répartir le travail à temps."
+        }
+      ]
+    },
+    {
+      "intertitre": "Contrôler que le document reçu convient",
+      "texte": "Une pièce reçue n'est pas forcément utilisable. Vérifiez qu'elle est lisible, complète, au bon nom et sur la bonne période.\n\nQuand deux sources se contredisent, notez l'écart et confiez-le à la personne compétente. Ne corrigez jamais un chiffre sans savoir d'où il vient.\n\nContrôlez dès la réception. Un défaut vu le jour même se corrige plus simplement qu'un défaut découvert au moment de rendre le travail.",
+      "cas": [
+        {
+          "id": "JC-14",
+          "slug": "creances-declarees-classees-et-verifiees",
+          "phrase": "En étude de mandataire judiciaire, les créances déclarées sont classées par créancier et les écarts avec la comptabilité ressortent pour examen."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Voir quel dossier peut démarrer aujourd'hui",
+    "entree": "Une entreprise fictive de pose de stores prépare quatre chantiers. Elle compte les pièces attendues, puis celles qui sont reçues et lisibles.",
+    "tableau": {
+      "titre": "Exemple fictif : pièces encore attendues sur quatre chantiers de stores",
+      "colonnes": ["Chantier", "Attendues", "Reçues et lisibles", "Manquantes", "À demander"],
+      "lignes": [
+        ["A", "5", "5", "0", "Rien"],
+        ["B", "4", "3", "1", "Largeur de la baie"],
+        ["C", "6", "3", "3", "Photo, coloris, accord signé"],
+        ["D", "3", "1", "2", "Adresse de pose, photo"]
+      ]
+    },
+    "lecture": "Sur 18 pièces attendues, 12 sont reçues et lisibles : il en manque 6. Le chantier A peut démarrer. Le chantier B n'attend qu'une mesure, à demander en premier. Trois messages précis suffisent, un par client concerné."
+  },
+  "premier_pas": "Lundi, choisissez les cinq dossiers bloqués les plus anciens. Sur une feuille, écrivez pour chacun les pièces attendues, puis cochez celles que vous avez ouvertes et pu lire.\n\nPour chaque case vide, notez qui doit fournir la pièce. Appelez ou écrivez avec la liste exacte, puis inscrivez la date de votre demande.\n\nRepérez enfin le document qui manque le plus souvent : ajoutez-le à votre première demande.",
+  "limites": [
+    "L'IA peut lire un document de travers : une photo floue ou une écriture à la main demandent un contrôle humain complet.",
+    "L'IA ne décide pas qu'un document est valable ni qu'un dossier peut avancer : la personne responsable tranche.",
+    "L'IA n'obtient pas une pièce que son détenteur refuse ou ne retrouve pas : il reste à l'appeler.",
+    "Pour savoir quels documents une règle vous impose, demandez à votre expert-comptable ou à votre avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment réclamer une pièce sans lasser le client ?",
+      "reponse": "Envoyez un message court qui nomme uniquement les pièces encore attendues, avec la façon de les transmettre. Remerciez pour ce qui est déjà arrivé. Arrêtez les rappels dès réception. Si le silence dure, téléphonez : la personne n'a peut-être pas compris la demande, ou elle ne trouve pas le document."
+    },
+    {
+      "question": "Que faire quand un document envoyé est illisible ?",
+      "reponse": "Redemandez le document illisible tout de suite, en expliquant le problème en une phrase. Précisez ce qui doit se voir : la page entière, la date, le montant ou la signature. Proposez un autre moyen d'envoi, comme un scan ou une remise en main propre. Notez la pièce comme encore attendue."
+    },
+    {
+      "question": "Faut-il un espace de dépôt en ligne ?",
+      "reponse": "Un espace de dépôt aide surtout quand les dossiers sont nombreux et les pièces arrivent par plusieurs chemins. Pour quelques dossiers, un répertoire partagé et une liste peuvent suffire. Gardez toujours une solution pour les personnes peu à l'aise, et vérifiez qui peut voir chaque document avant de l'ouvrir."
+    },
+    {
+      "question": "Que peut faire l'IA sur un dossier incomplet ?",
+      "reponse": "L'IA peut comparer les pièces reçues à la liste attendue, signaler les manques et préparer le message à envoyer. Elle peut aussi classer les documents par dossier. Vous vérifiez son travail, surtout sur les pièces sensibles ou mal lisibles, puis vous décidez de la suite à donner."
+    },
+    {
+      "question": "Comment protéger les documents confiés par les clients ?",
+      "reponse": "Protégez les documents en limitant leur accès aux seules personnes qui traitent le dossier. Évitez les envois vers des boîtes personnelles et les copies dispersées. Demandez uniquement les pièces utiles. Pour les données de santé ou la durée de conservation, faites valider votre organisation par un professionnel compétent."
+    },
+    {
+      "question": "Qui doit suivre les dossiers incomplets dans l'équipe ?",
+      "reponse": "Désignez une personne responsable de chaque dossier, et une autre pour la remplacer en son absence. Cette personne connaît la liste attendue, contrôle les pièces reçues et décide des relances. Les autres lui transmettent ce qu'ils reçoivent, au même endroit, au lieu de le garder dans leur messagerie."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des pièces reçues sur les pièces attendues pour quatre chantiers de stores ; il en manque une seule au chantier B.",
+    "legende": "Exemple type : pièces reçues sur pièces attendues ; demander d'abord celle du chantier B.",
+    "lignes": [
+      ["Chantier A", "5 / 5"],
+      ["Chantier B", "3 / 4"],
+      ["Chantier C", "3 / 6"],
+      ["Chantier D", "1 / 3"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-38",
+      "slug": "dossier-client-complet-des-le-premier-message"
+    },
+    {
+      "code": "ME-17",
+      "slug": "pieces-des-clients-reclamees-sans-effort"
+    },
+    {
+      "code": "JC-23",
+      "slug": "pieces-comptables-collectees-sans-relances"
+    },
+    {
+      "code": "CV-24",
+      "slug": "accueillez-le-client-des-la-signature"
+    },
+    {
+      "code": "SP-14",
+      "slug": "acquereurs-de-programme-suivis-jusqu-aux-cles"
+    },
+    {
+      "code": "JC-14",
+      "slug": "creances-declarees-classees-et-verifiees"
+    },
+    {
+      "code": "JC-24",
+      "slug": "campagne-des-bilans-pilotee-par-dossier"
+    },
+    {
+      "code": "AA-27",
+      "slug": "justificatifs-manquants-reclames-jusqu-a-reception"
+    },
+    {
+      "code": "JC-10",
+      "slug": "formalites-apres-signature-suivies-jusqu-au-bout"
+    },
+    {
+      "code": "ME-22",
+      "slug": "dossiers-de-financement-complets-a-temps"
+    },
+    {
+      "code": "ME-04",
+      "slug": "dossier-sous-traitant-complet-avant-demarrage"
+    }
+  ]
+}

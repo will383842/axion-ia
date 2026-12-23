@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Chaville (92), commune résidentielle des Hauts-de-Seine nichée entre la forêt de Meudon et le bois de Fausses-Reposes sur l'axe Paris-Versailles, abrite un tissu dense de TPE et PME : commerce de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites activités tech. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME chavilloises, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaville (92) auprès des TPE et PME : commerces de proximité, services aux particuliers et aux entreprises, professions libérales, conseil et petites structures tech. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   seoHook: "services & professions libérales",
   ecosystemFr:
     "Chaville, commune résidentielle aisée des Hauts-de-Seine entre la forêt de Meudon et le bois de Fausses-Reposes, se situe sur l'axe stratégique Paris-Versailles. Son économie repose sur un commerce de proximité actif, des services aux particuliers et aux entreprises, de nombreuses professions libérales, du conseil indépendant et de petites activités tech portées par des cadres et entrepreneurs travaillant à Paris ou à La Défense. Ce tissu de TPE et PME de services constitue un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
@@ -246,7 +246,7 @@ export const CHAVILLE_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
-      a: "Non. Nous priorisons les TPE puis les PME de Chaville ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
+      a: "Non. Nous priorisons les TPE puis les PME de Chaville. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Chaville ?",

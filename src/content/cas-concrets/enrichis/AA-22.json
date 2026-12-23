@@ -1,0 +1,106 @@
+{
+  "id": "AA-22",
+  "requete_principale": "facture et bon de réception",
+  "titre_question": "Comparer facture et bon de réception avec l'IA ?",
+  "meta_description": "Comparer facture et bon de réception avec l'IA, commande comprise : écarts de quantité et de prix signalés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer chaque facture et bon de réception avec la commande, puis signaler les écarts de quantité ou de prix. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; l'acheteur décide, pour chaque écart, de réclamer ou d'accepter.",
+  "definition": "Comparer facture et bon de réception consiste à vérifier que les quantités facturées par un fournisseur correspondent aux quantités réellement reçues, au prix convenu à la commande.",
+  "intertitres": {
+    "gain": "Voir l'écart avant de régler",
+    "demonstration": "Trois articles, deux écarts à trancher",
+    "situation": "Huit reçus, dix facturés",
+    "moyen": "Trois documents mis face à face",
+    "conditions": "Quand un écart signalé est faux",
+    "validation": "Qui tranche sur un écart ?",
+    "questions": "Vos questions sur les écarts fournisseurs"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les trois documents, rapproche les lignes, calcule chaque écart et le présente à l'acheteur, sans payer ni contester à sa place.",
+  "demonstration": {
+    "entree": [
+      "Commande : 10 cartons de gants à 18 € HT, 20 rouleaux de film à 12 € HT, 5 caisses de vis à 40 € HT.",
+      "Bon de réception : 8 cartons de gants, 20 rouleaux, 5 caisses.",
+      "Facture : 10 cartons à 18 € HT, 20 rouleaux à 13 € HT, 5 caisses à 40 € HT."
+    ],
+    "traitement": [
+      "Attendu = quantité reçue × prix commandé.",
+      "Écart = montant facturé − montant attendu, signalé s'il n'est pas nul."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle d'une facture fournisseur de trois articles",
+      "colonnes": ["Article", "Attendu HT", "Facturé HT", "Écart HT", "État"],
+      "lignes": [
+        ["Gants", "144 €", "180 €", "36 €", "Quantité à vérifier"],
+        ["Film", "240 €", "260 €", "20 €", "Prix à vérifier"],
+        ["Vis", "200 €", "200 €", "0 €", "Conforme"]
+      ]
+    },
+    "lecture": "La facture totalise 640 € hors taxes pour 584 € attendus. L'acheteur examine les 56 € HT d'écart : deux cartons de gants manquants et le prix du film."
+  },
+  "prerequis": [
+    "Des commandes écrites, avec quantités et prix convenus hors taxes.",
+    "Une réception notée à l'arrivée, même sur une simple feuille.",
+    "Des factures fournisseurs disponibles en fichier ou en photo lisible."
+  ],
+  "limites": [
+    "Un carton compté trop vite à la réception crée un écart qui n'existe pas réellement.",
+    "Une référence écrite différemment d'un document à l'autre peut empêcher de rapprocher deux lignes identiques."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand il n'y a pas de bon de réception ?",
+      "reponse": "Sans bon de réception, la comparaison se limite à la commande et à la facture, donc les manquants passent inaperçus. Notez d'abord la réception, même simplement : date, article, quantité et nom de la personne. Une photo du bordereau annoté peut servir de point de départ."
+    },
+    {
+      "question": "Une livraison en plusieurs fois est-elle gérée ?",
+      "reponse": "Une livraison en plusieurs fois est gérée quand chaque arrivée est rattachée à la même commande. Les quantités reçues s'additionnent avant la comparaison avec la facture. Si le fournisseur facture avant le solde de la livraison, la ligne reste signalée et l'acheteur décide d'attendre."
+    },
+    {
+      "question": "Les petits écarts d'arrondi remontent-ils à l'acheteur ?",
+      "reponse": "Les petits écarts d'arrondi remontent seulement s'ils dépassent la tolérance que vous fixez. En dessous, la facture suit son circuit habituel. Choisissez un seuil bas au départ, puis regardez quelques semaines les lignes écartées avant de l'ajuster, pour ne pas laisser passer des hausses répétées."
+    },
+    {
+      "question": "La facture conforme est-elle payée automatiquement ?",
+      "reponse": "Non, une facture conforme n'est pas payée automatiquement : elle est préparée pour l'approbation selon vos règles internes. Le paiement reste déclenché par la personne habilitée chez vous. Le contrôle dit que les trois documents concordent, pas que la marchandise est de bonne qualité."
+    },
+    {
+      "question": "Comment réclamer un écart au fournisseur ?",
+      "reponse": "Un écart se réclame au fournisseur avec la ligne de commande, la réception notée et la ligne de facture côte à côte. L'IA peut préparer un message reprenant ces éléments. L'acheteur le relit, l'envoie, puis note la réponse : avoir, livraison complémentaire ou explication acceptée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif d'une facture sur trois articles ; l'écart sur les gants est mis en couleur.",
+    "legende": "Données fictives : deux écarts attendent la décision de l'acheteur.",
+    "lignes": [
+      ["Gants", "+36 € HT"],
+      ["Film", "+20 € HT"],
+      ["Vis", "0 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les factures fournisseurs comparées à ce que vous avez reçu",
+    "resume_court": "Chaque facture est comparée à la commande et à la réception, et les différences de quantité ou de prix vous sont signalées.",
+    "ce_que_ca_change": "Vous voyez avant de régler les quantités manquantes et les hausses de prix, puis vous choisissez de les réclamer ou non.",
+    "situation_depart": "Le fournisseur facture dix cartons de gants, huit sont arrivés. Le prix du film a monté d'un euro depuis la commande. Personne ne compare les documents, la facture est réglée et l'écart s'ajoute, sans bruit, à ceux des mois précédents.",
+    "moyen": "Chaque facture est mise face à la commande et au bon de réception, ligne par ligne. Les écarts remontent à l'acheteur ; les factures conformes sont préparées pour l'approbation selon vos règles internes habituelles.",
+    "etapes": [
+      "L'équipe note ce qui arrive à la réception",
+      "Le rapprochement des documents est réglé avec vous",
+      "L'acheteur examine les écarts signalés",
+      "Il réclame ou accepte chaque différence"
+    ],
+    "validation_humaine": "L'acheteur tranche sur chaque écart signalé et décide de réclamer ou d'accepter.",
+    "formation_associee": "Votre équipe apprend à compter à la réception et à réclamer un écart."
+  },
+  "a_verifier_droit": null
+}

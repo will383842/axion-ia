@@ -1,3 +1,4 @@
+import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/message-signature";
 import { texteRefus } from "@/server/equipe/photo-auto/textes";
 import type { EtatPhotoEspace, MotifRefusAuto } from "@/server/equipe/photo-auto/etats";
 
@@ -16,6 +17,7 @@ export function messageEtat(e: {
   if (e.note === "trop_lourde") return T.tropLourde;
   if (e.note === "aucune_precedente") return T.aucunePrecedente;
   if (e.note === "sans_fiche") return T.sansFiche;
+  if (e.note === "emprunt") return MESSAGE_ACTE_EMPRUNT;
   switch (e.etat) {
     case "sans_photo":
       return T.sansPhoto;

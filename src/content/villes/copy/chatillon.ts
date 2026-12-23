@@ -237,7 +237,7 @@ export const CHATILLON_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Châtillon ?",
-      a: `Pour une TPE, PME ou ETI implantée à Châtillon, l'Audit sur place est planifiable sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour une TPE ou PME implantée à Châtillon, l'Audit sur place est planifiable sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Couvrez-vous les communes proches de Châtillon ?",

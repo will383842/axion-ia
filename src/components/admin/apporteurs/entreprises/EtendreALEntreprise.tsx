@@ -11,13 +11,18 @@ import {
   etendreALEntrepriseAction,
 } from "@/features/apporteurs-reseau/actions-etablissement";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
+import { appelSur, appelSurEtat } from "@/features/apporteurs-reseau/appel-sur";
 
 import { useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function EtendreALEntreprise({ id }: { id: string }) {
-  const [etat, etendre, enCours] = useActionState(etendreALEntrepriseAction, INITIAL);
+  const [etat, etendre, enCours] = useActionState(
+    async (prec: EtatAction, fd: FormData): Promise<EtatAction> =>
+      appelSurEtat(() => etendreALEntrepriseAction(prec, fd)),
+    INITIAL,
+  );
   const [demande, setDemande] = useState(false);
   const [apercu, setApercu] = useState<Array<{ siret: string; raison: string }> | null>(null);
   const [erreurApercu, setErreurApercu] = useState<string | null>(null);
@@ -27,7 +32,7 @@ export function EtendreALEntreprise({ id }: { id: string }) {
   const demander = () =>
     lire(async () => {
       setErreurApercu(null);
-      const r = await apercuExtensionAction(id);
+      const r = await appelSur(() => apercuExtensionAction(id));
       if (r.ok) {
         setApercu(r.exclusions);
         setDemande(true);

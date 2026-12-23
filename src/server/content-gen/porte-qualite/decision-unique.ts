@@ -14,6 +14,7 @@
  */
 
 import { PREFIXE_CAUSE_LEGERE, causesB11 } from "./criteres/completude";
+import { evaluerNotesGeo } from "./criteres/geo";
 import { CRITERES_FORME_NON_BLOQUANTS, CRITERES_SOURCE_INDISPONIBLE_NOTEE } from "./criteres-forme";
 import type { ContenuPorte, ContextePorte, VerdictPorte } from "./types";
 
@@ -107,6 +108,15 @@ export function decider(
     if (c.id !== "B11" || c.statut !== "ok") continue;
     for (const p of c.preuves ?? []) {
       if (typeof p === "string" && p.startsWith(PREFIXE_CAUSE_LEGERE)) noter(p);
+    }
+  }
+
+  // Notes GEO (G1 à G8) : signal seulement, ajoutées aux notes de forme, jamais au fond (C67).
+  if (contenu) {
+    try {
+      for (const g of evaluerNotesGeo(contenu, contexte)) noter(libelle(g.id, g.raison));
+    } catch {
+      // un signal ne gêne jamais la décision
     }
   }
 

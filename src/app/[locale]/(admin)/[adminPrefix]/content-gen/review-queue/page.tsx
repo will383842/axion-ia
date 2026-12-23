@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ReviewQueueListV2 } from "./_v2/ReviewQueueListV2";
+import { ApprouveesEnAttente } from "./_v2/ApprouveesEnAttente";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,10 @@ export default async function ReviewQueuePage({ params, searchParams }: PageProp
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
-  return <ReviewQueueListV2 adminPrefix={adminPrefix} searchParams={sp} />;
+  return (
+    <>
+      <ApprouveesEnAttente adminPrefix={adminPrefix} />
+      <ReviewQueueListV2 adminPrefix={adminPrefix} searchParams={sp} />
+    </>
+  );
 }

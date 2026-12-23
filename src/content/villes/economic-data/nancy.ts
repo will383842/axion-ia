@@ -1,5 +1,5 @@
 // Nancy (54395, dépt 54 Meurthe-et-Moselle, région Grand Est) — data
-// économique enrichie sourcée V3 multi-taille.
+// économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18 — ville n°39 (dernière ville sprint).
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -326,7 +326,7 @@ export const NANCY_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans annuaire officiel cross-référencé par entreprise Nancy
   // confirmée, champ honnêtement vide pour respecter zéro invention.

@@ -1,0 +1,112 @@
+{
+  "id": "AO-49",
+  "requete_principale": "pièce modifiée par l'acheteur",
+  "titre_question": "Repérer une pièce modifiée par l'acheteur avec l'IA ?",
+  "meta_description": "Repérer une pièce modifiée par l'acheteur avec l'IA : versions comparées et questions sans réponse visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer une pièce modifiée par l'acheteur en comparant les documents de la plateforme à votre copie, puis en montrant les passages changés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous lisez chaque changement et choisissez vos questions.",
+  "definition": "Une pièce modifiée par l'acheteur est un document du marché remplacé ou ajouté après votre premier téléchargement, qui peut changer ce que votre offre doit contenir.",
+  "intertitres": {
+    "gain": "Répondre sur la version en cours",
+    "demonstration": "Un cahier des charges remplacé deux jours avant",
+    "situation": "Le complément que personne n'a ouvert",
+    "moyen": "De la copie téléchargée à l'alerte",
+    "conditions": "Les changements qui passent inaperçus",
+    "validation": "Qui lit chaque changement signalé ?",
+    "questions": "Vos questions sur le suivi du dossier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les pièces publiées à votre copie, montre les passages modifiés et range vos questions avec les réponses reçues.",
+  "demonstration": {
+    "entree": [
+      "Le 9 septembre ; dépôt prévu le 11.",
+      "Copie du 1er : cahier des charges, bordereau de prix, planning.",
+      "Nouveau cahier des charges le 9 : pose ramenée de six à cinq semaines. Le reste n'a pas changé.",
+      "Question sur les accès : réponse le 7. Sur les teintes : envoyée le 8, sans réponse."
+    ],
+    "traitement": [
+      "Chaque pièce publiée est comparée à la copie.",
+      "Les changements et les questions sans réponse passent en tête."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi du dossier de marché au 9 septembre",
+      "colonnes": ["Élément", "Constat", "État"],
+      "lignes": [
+        ["Cahier des charges", "Pose ramenée à cinq semaines", "À relire"],
+        ["Question sur les teintes", "Envoyée le 8", "Sans réponse"],
+        ["Question sur les accès", "Réponse le 7", "Reçue"],
+        ["Bordereau de prix", "Aucun changement", "Identique"],
+        ["Planning", "Aucun changement", "Identique"]
+      ]
+    },
+    "lecture": "Le cahier des charges modifié arrive en tête, deux jours avant le dépôt. Vous relisez le délai de pose, ajustez votre offre si besoin et suivez la question sur les teintes."
+  },
+  "prerequis": [
+    "Une copie datée des pièces que vous avez déjà téléchargées.",
+    "La liste des marchés que vous voulez suivre.",
+    "Un accès à la plateforme ou aux messages qu'elle envoie.",
+    "Une personne désignée pour lire les alertes chaque jour."
+  ],
+  "limites": [
+    "Si la plateforme bloque la lecture automatique, vous vous appuyez sur ses messages et sur vos visites.",
+    "Un plan scanné ou une image se compare mal : ouvrez vous-même les deux versions.",
+    "La comparaison montre ce qui a changé, mais pas les conséquences sur votre prix ou votre organisation."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le cahier des charges change avant le dépôt ?",
+      "reponse": "Un cahier des charges modifié avant le dépôt se relit d'abord sur les passages signalés, puis sur les prix, les délais et les quantités de votre offre. Notez chaque point à reprendre et la personne chargée de le faire. Refaites ensuite une dernière lecture de l'offre complète."
+    },
+    {
+      "question": "La surveillance fonctionne-t-elle sur toutes les plateformes ?",
+      "reponse": "Non, la surveillance ne fonctionne pas de la même façon sur toutes les plateformes, et certaines ne permettent pas la lecture automatique. On le vérifie au départ pour chacune de celles que vous utilisez. Quand la lecture est impossible, les messages reçus de la plateforme servent de point d'entrée."
+    },
+    {
+      "question": "Comment voir ce qui a changé dans un long document ?",
+      "reponse": "L'IA montre les passages modifiés d'un long document en comparant la nouvelle version à l'ancienne, paragraphe par paragraphe. Vous lisez l'avant et l'après côte à côte. Pour les tableaux, les plans et les images, ouvrez aussi les fichiers : la comparaison peut y manquer une différence."
+    },
+    {
+      "question": "Comment retrouver les réponses aux questions posées à l'acheteur ?",
+      "reponse": "Les réponses aux questions posées à l'acheteur sont rangées dans la même liste que les questions, avec leur date d'envoi et de réception. Une question restée sans réponse reste visible en tête. Si la réponse arrive par la plateforme, vérifiez qu'elle a bien été reliée à la bonne ligne."
+    },
+    {
+      "question": "Peut-on préparer une question à l'acheteur avec l'IA ?",
+      "reponse": "Oui, l'IA peut préparer une question à partir du passage qui vous semble flou, avec la page concernée. Vous la relisez, vous la reformulez si besoin, puis vous l'envoyez vous-même par la voie prévue dans le dossier. La question rejoint alors la liste de suivi."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau : le cahier à relire, en couleur, puis les questions sur les teintes et les accès.",
+    "legende": "Données fictives : le cahier des charges modifié est à relire.",
+    "lignes": [
+      ["Cahier", "À relire"],
+      ["Teintes", "Sans réponse"],
+      ["Accès", "Réponse reçue"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces changées par l'acheteur signalées, vos questions rangées",
+    "resume_court": "Les documents ajoutés ou remplacés par l'acheteur sont signalés, et vos questions sont rangées avec les réponses reçues.",
+    "ce_que_ca_change": "Vous travaillez sur les pièces en cours, et les passages changés vous sont montrés. Votre équipe sait quoi relire et quelle question attend encore.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Deux jours avant le dépôt prévu, l'acheteur publie un complément au cahier des charges. Personne dans votre équipe ne l'ouvre, et l'offre part sur l'ancienne version du dossier. Vos questions et leurs réponses, elles, restent dispersées dans plusieurs boîtes e-mail.",
+    "moyen": "Les pièces publiées sur la plateforme sont comparées à votre copie datée. Tout document ajouté ou remplacé est signalé avec ses passages changés. Vos questions et les réponses de l'acheteur tiennent dans une liste unique.",
+    "etapes": [
+      "Vous indiquez les marchés à suivre",
+      "La surveillance et la liste sont réglées avec vous",
+      "Votre équipe envoie ses questions à l'acheteur",
+      "Vous lisez chaque changement signalé"
+    ],
+    "validation_humaine": "Vous choisissez les questions à poser et vous lisez chaque modification signalée.",
+    "formation_associee": "Votre équipe apprend à suivre les questions et les changements d'un marché."
+  },
+  "a_verifier_droit": null
+}

@@ -31,6 +31,7 @@
 // gaté anti-vide (listé uniquement s'il émet ≥ 1 URL) — cohérence index↔route
 // garantie car les deux appellent le MÊME builder.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import sitemap from "@/app/sitemap";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 
@@ -54,7 +55,7 @@ function lastmodIso(lastModified: unknown): string {
   return new Date(0).toISOString();
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   // Réutilise le builder blog existant (default export metadata sitemap). Le
   // filtrage EN (`filterEnIfDisabled`) et les alternates hreflang sont déjà
   // appliqués côté builder → on sérialise tel quel.
@@ -105,10 +106,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

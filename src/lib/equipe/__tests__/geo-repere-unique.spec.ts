@@ -128,9 +128,15 @@ describe("un seul cadre pour le tracé et les points (CarteFranceUnique)", () =>
     const html = renderToStaticMarkup(
       createElement(CarteFranceUnique, { usage: "collaborateurs", fiches: [] }),
     );
-    expect(html).toContain(`aspect-ratio:${LARGEUR_CARTE} / ${HAUTEUR_CARTE}`);
+    const { CSS_SCENE } = await import("@/components/carte-france/scene-css");
+    // Le calque (seul élément transformé par le zoom) est au ratio du repère ; le tracé le remplit, et la couche
+    // de points est posée dans le même calque : les deux ne peuvent pas se décaler.
+    expect(CSS_SCENE).toContain(`width:calc(var(--hc) * ${LARGEUR_CARTE} / ${HAUTEUR_CARTE})`);
+    expect(CSS_SCENE).toContain(
+      ".cfu-calque>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none",
+    );
     expect(html).toMatch(
-      /<svg[^>]*class="absolute inset-0 block h-full w-full"[^>]*style="max-width:none"/,
+      /<div class="cfu-calque" data-calque=""><svg viewBox="0 0 1000 962"[\s\S]*?<\/svg><div class="couche">/,
     );
   });
 });

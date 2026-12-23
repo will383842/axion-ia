@@ -13,10 +13,16 @@ const HTML_BON = `<html><head><link rel="canonical" href="https://axion-ia.com/f
 function faux(routes: string[] = ["/fr/page-a", "/fr/page-b"]) {
   const findMany = vi.fn().mockResolvedValue(routes.map((p) => ({ pathRendered: p })));
   const upsert = vi.fn().mockResolvedValue({});
+  const panel = vi.fn().mockResolvedValue([]);
   return {
     findMany,
     upsert,
-    prisma: { siteRoute: { findMany }, contentGenConfig: { upsert } } as never,
+    panel,
+    prisma: {
+      siteRoute: { findMany },
+      contentGenConfig: { upsert },
+      geoPanelReponse: { findMany: panel },
+    } as never,
   };
 }
 
@@ -70,6 +76,23 @@ describe("tâche de citabilité (lot 9)", () => {
     expect(a.score).toBeLessThanOrEqual(100);
     // page-a : canonique sur elle-même + sitemap = critère « indexable » (10 pts)
     expect(a.score).toBeGreaterThanOrEqual(10);
+  });
+
+  it("joint l'étalonnage sur 90 jours de panel ; panel illisible : notes gardées", async () => {
+    const env = { CITABILITE_ENABLED: "true" };
+    const lireHtml = async () => HTML_BON;
+    const a = faux();
+    await tacheCitabilite({ prisma: a.prisma, lireHtml, maintenant: MAINTENANT, env });
+    expect(a.panel.mock.calls[0]![0].where.date.gte).toEqual(new Date("2026-09-08T09:00:00Z"));
+    const v = a.upsert.mock.calls[0]![0].update.value;
+    expect(v.etalonnage).toMatchObject({ etat: "insuffisant", pages: 2, pagesCitees: 0 });
+    expect(v.pages[0].criteres).toContain("indexable");
+
+    const b = faux();
+    b.panel.mockRejectedValue(new Error("panne"));
+    await tacheCitabilite({ prisma: b.prisma, lireHtml, maintenant: MAINTENANT, env });
+    expect(b.upsert.mock.calls[0]![0].update.value.pages).toHaveLength(2);
+    expect(b.upsert.mock.calls[0]![0].update.value.etalonnage).toBeUndefined();
   });
 
   it("une page illisible n'obtient jamais 0 : elle est comptée en échec et absente des notes", async () => {

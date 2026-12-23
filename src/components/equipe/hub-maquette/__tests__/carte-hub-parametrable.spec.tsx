@@ -45,6 +45,16 @@ describe("CarteHub paramétrable", () => {
     expect(container.querySelectorAll(".pt a.dot").length).toBe(1);
   });
 
+  it("vignette et moyenne : une seule colonne (celle de la légende réduisait la carte à 0 px sur PC)", () => {
+    const grille = (taille: "grande" | "moyenne" | "vignette") =>
+      render(
+        <CarteHub fiches={FICHES} taille={taille} jsonLd={false} />,
+      ).container.querySelector<HTMLElement>(".cg")!.style.gridTemplateColumns;
+    expect(grille("vignette")).toBe("minmax(0,1fr)");
+    expect(grille("moyenne")).toBe("minmax(0,1fr)");
+    expect(grille("grande")).toBe("");
+  });
+
   it("la vignette n'a ni filtres de rôle ni légende", () => {
     const { container } = render(<CarteHub fiches={FICHES} taille="vignette" jsonLd={false} />);
     expect(container.querySelector(".flt")).toBeNull();
