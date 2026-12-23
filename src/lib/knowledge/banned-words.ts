@@ -49,12 +49,15 @@ export function verifierDoctrineFiche(
   const out: ViolationFiche[] = detecterInterditsSurface(textes, {
     actualite: false,
     financementPublicAutorise: false, // OPCO / France Travail non citables dans la base (contrat qualiopi/config)
-  }).map((d) => ({
-    champ: d.champ,
-    code: d.code,
-    extrait: d.extrait,
-    raison: raisonInterdit(d.code),
-  }));
+  })
+    // Comportement gardé (AUD-L2) : des fiches nomment encore le « Diagnostic IA » (appel gratuit).
+    .filter((d) => d.code !== "ancienne-offre")
+    .map((d) => ({
+      champ: d.champ,
+      code: d.code,
+      extrait: d.extrait,
+      raison: raisonInterdit(d.code),
+    }));
 
   // Le public est les TPE et PME de tous les métiers, plus associations, fédérations,
   // groupements, collectivités et administrations. Aucun mot de taille n'est bloqué :

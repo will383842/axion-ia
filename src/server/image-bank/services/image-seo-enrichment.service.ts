@@ -34,7 +34,7 @@ import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
 import {
   extraitRefuse,
-  forbiddenClaimsFor,
+  extraitRefuseImage,
   type ForbiddenClaimsContext,
 } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
@@ -325,7 +325,7 @@ export class ImageSeoEnrichmentService {
       const t = r.embeddedTextCaption;
       const extrait =
         extraitRefuse(FORBIDDEN_PRODUCTION_MENTION, t) ??
-        extraitRefuse(forbiddenClaimsFor("embeddedTextCaption", contexte), t);
+        extraitRefuseImage("embeddedTextCaption", contexte, t);
       if (extrait !== null) {
         console.warn(
           `[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible : « ${extrait} »`,
@@ -351,7 +351,7 @@ export class ImageSeoEnrichmentService {
         throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
       }
       // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-      const extrait = extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur);
+      const extrait = extraitRefuseImage(nom, contexte, valeur);
       if (extrait !== null) {
         throw new Error(
           `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,

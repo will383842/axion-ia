@@ -51,7 +51,13 @@ export type CodeInterdit =
   | "frais-venue"
   | "multiple-garantie"
   | "seuil-garantie-euros"
-  | "preuve-sociale-vague";
+  | "preuve-sociale-vague"
+  | "faux-client"
+  | "promesse-conformite"
+  | "fausse-equipe-locale"
+  | "superlatif-marche"
+  | "ancienne-offre"
+  | "suppression-postes";
 
 export interface OptionsInterdits {
   /** Contenu d'actualité (RSS) : une citation d'un tiers est permise. */
@@ -84,6 +90,61 @@ export interface MotifInterdit {
   /** Condition qui désactive le motif. */
   readonly sauf?: "actualite" | "financement-public-autorise";
   readonly raison: string;
+  /** Le motif lit le texte AVEC ses majuscules et accents (noms propres), HTML retiré. */
+  readonly surBrut?: boolean;
+  /** Une phrase négative (« ne … pas », « aucun », « jamais ») ou une question n'est pas refusée. */
+  readonly saufNegation?: "simple" | "avec-sans";
+}
+
+/**
+ * Texte lisible qui garde majuscules et accents : balises retirées, espaces et apostrophes
+ * unifiées. Sert aux motifs `surBrut`.
+ */
+function texteBrut(t: string): string {
+  return (t ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&rsquo;|&#8217;|&apos;|&#39;/gi, "'")
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .normalize("NFC")
+    .replace(/[\s\u00a0\u202f]+/g, " ");
+}
+
+/** Vrai si la phrase qui mène à l'occurrence (occurrence comprise) est négative. */
+function estNegative(texte: string, debut: number, trouve: string, avecSans: boolean): boolean {
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])/i)
+      .pop() ?? "";
+  const phrase = `${avant}${trouve}`.toLowerCase();
+  if (/(?<![a-z])(?:ne |n'|pas(?![a-z])|jamais(?![a-z])|aucune?(?![a-z]))/.test(phrase))
+    return true;
+  return avecSans && /(?<![a-z])sans(?![a-z])/.test(phrase);
+}
+
+/** Vrai si la phrase qui suit l'occurrence se termine par « ? ». */
+function estQuestion(texte: string, fin: number): boolean {
+  return /^(?:[^.!?]|[.!?](?=[a-z0-9]))*\?/i.test(texte.slice(fin));
+}
+
+/** Occurrences d'un motif, sur le bon texte, négations écartées. */
+function occurrencesDe(
+  m: MotifInterdit,
+  normalise: string,
+  brut: string,
+): { texte: string; occ: RegExpMatchArray[] } {
+  const texte = m.surBrut ? brut : normalise;
+  let occ = [...texte.matchAll(m.re)];
+  const negation = m.saufNegation;
+  if (negation) {
+    occ = occ.filter(
+      (o) =>
+        !estNegative(texte, o.index ?? 0, o[0], negation === "avec-sans") &&
+        !estQuestion(texte, (o.index ?? 0) + o[0].length),
+    );
+  }
+  return { texte, occ };
 }
 
 /**
@@ -398,14 +459,15 @@ export function detecterInterdits(texte: string, opts: OptionsInterdits): Interd
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
+  const brut = texteBrut(texte);
   for (const m of TOUS_MOTIFS()) {
     if (!motifActif(m, opts)) continue;
-    const occ = [...normalise.matchAll(m.re)];
+    const { texte: lu, occ } = occurrencesDe(m, normalise, brut);
     if (occ.length === 0) continue;
     const premiere = occ[0]!;
     trouves.push({
       code: m.code,
-      extrait: extraitAutour(normalise, premiere.index ?? 0, premiere[0].length),
+      extrait: extraitAutour(lu, premiere.index ?? 0, premiere[0].length),
       occurrences: occ.length,
     });
   }
@@ -428,6 +490,23 @@ export function detecterInterditsSurface(
     }
   }
   return out;
+}
+
+/**
+ * Liste commune pour les DÉRIVÉS (vidéo, épingle, image, pages collaborateurs). `exclure` : les
+ * codes que le garde juge lui-même avec sa propre règle (Grenoble selon la page, Qualiopi ou
+ * financement selon les réglages). Rend le premier interdit restant, sinon `null`.
+ */
+export function premierInterditDerive(
+  texte: string,
+  exclure: ReadonlyArray<CodeInterdit> = [],
+  financementPublicAutorise = false,
+): InterditDetecte | null {
+  return (
+    detecterInterdits(texte, { actualite: false, financementPublicAutorise }).find(
+      (d) => !exclure.includes(d.code),
+    ) ?? null
+  );
 }
 
 /** Motifs de base + motifs de doctrine (fichier séparé). */

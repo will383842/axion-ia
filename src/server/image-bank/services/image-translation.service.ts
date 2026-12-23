@@ -24,11 +24,7 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
-import {
-  extraitRefuse,
-  forbiddenClaimsFor,
-  type ForbiddenClaimsContext,
-} from "../utils/forbidden-claims";
+import { extraitRefuseImage, type ForbiddenClaimsContext } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 /** Le client Anthropic est créé PAR APPEL, avec la clé retenue par la rotation 1→2→3. */
@@ -226,7 +222,7 @@ function normalizeAndValidate(
     // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
     const extrait =
       nom !== "slug" && typeof valeur === "string"
-        ? extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur)
+        ? extraitRefuseImage(nom, contexte, valeur)
         : null;
     if (extrait !== null) {
       throw new Error(

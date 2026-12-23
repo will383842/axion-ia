@@ -6,6 +6,7 @@ import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { LIBELLES_TOLERES_PERSONNE, motsInterdits } from "@/lib/equipe/garde-independance";
 import { GARANTIE_V3 } from "./consigne";
 import { detecterTutoiement } from "../quality/vouvoiement";
+import { premierInterditDerive } from "@/lib/contenu/interdits-publication";
 import {
   estJamaisAuModele,
   questionsEnvoyeesAuModele,
@@ -173,7 +174,9 @@ export function controlerSection(
   const interditsAmeliore = motsInterdits(amelioree, "public", {
     villePropre: opts.villePropre,
   }).filter((m) => !(LIBELLES_PERSONNE.has(m) && dansOrigine.has(m)));
-  if (interditsAmeliore.length > 0) {
+  // Liste commune du site (AUD-L2). Grenoble est jugé juste après, selon la ville de la personne.
+  const commun = premierInterditDerive(sansGarantie, ["grenoble"]);
+  if (interditsAmeliore.length > 0 || commun) {
     c.push("mot_interdit");
   }
   if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");

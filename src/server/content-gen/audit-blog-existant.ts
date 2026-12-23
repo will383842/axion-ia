@@ -133,6 +133,8 @@ const CODES_FAUX_CAS: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
   "temoignage-axion",
   "citation-temoin",
   "preuve-sociale-vague",
+  "faux-client",
+  "fausse-equipe-locale",
 ]);
 
 const CODES_PROMESSES: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
@@ -144,6 +146,10 @@ const CODES_PROMESSES: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
   "prix-barre",
   "multiple-garantie",
   "seuil-garantie-euros",
+  "promesse-conformite",
+  "superlatif-marche",
+  "ancienne-offre",
+  "suppression-postes",
 ]);
 
 /** Un article publié, tel que la page le charge. */

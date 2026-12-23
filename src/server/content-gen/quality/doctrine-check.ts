@@ -78,6 +78,12 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "multiple-garantie": "multiple-garantie",
   "seuil-garantie-euros": "seuil-garantie-euros",
   "preuve-sociale-vague": "preuve-sociale-vague",
+  "faux-client": "faux-client",
+  "promesse-conformite": "promesse-conformite",
+  "fausse-equipe-locale": "fausse-equipe-locale",
+  "superlatif-marche": "superlatif-marche",
+  "ancienne-offre": "ancienne-offre",
+  "suppression-postes": "suppression-postes",
 };
 
 const AXIONIA_KEYWORDS = [

@@ -6,6 +6,8 @@
  * pas de chiffres promis, Grenoble seulement sur sa propre fiche.
  */
 
+import { premierInterditDerive } from "@/lib/contenu/interdits-publication";
+
 /**
  * Montant en euros : « 490 € », « 1 490 € », « dès 490 euros », « 8 400 €/an »,
  * « €490 », « € 490 », « €8,400/year », « 8 k€ », « 8k€ ».
@@ -138,4 +140,20 @@ export function extraitRefuse(regex: RegExp, texte: string): string | null {
   const trouve = regex.exec(texte);
   if (!trouve) return null;
   return texte.slice(Math.max(0, trouve.index - 20), trouve.index + trouve[0].length + 20).trim();
+}
+
+/**
+ * Garde d'un champ de la galerie : les promesses ci-dessus, puis la liste commune du site
+ * (AUD-L2). Grenoble reste jugé par `forbiddenClaimsFor`, selon la fiche.
+ */
+export function extraitRefuseImage(
+  champ: string,
+  contexte: ForbiddenClaimsContext | undefined,
+  texte: string,
+): string | null {
+  return (
+    extraitRefuse(forbiddenClaimsFor(champ, contexte), texte) ??
+    premierInterditDerive(texte, ["grenoble"])?.extrait ??
+    null
+  );
 }
