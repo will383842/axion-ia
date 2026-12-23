@@ -333,7 +333,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         nameFr: "Formation IA : apprendre, expérimenter, innover",
         nameEn: "AI training: learn, experiment, innovate",
         altFr:
-          "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
+          "Affiche Axion-IA.com « Formation IA : apprendre, expérimenter, innover », avec un carnet, un stylo et un café",
         altEn:
           "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
         width: 1536,
@@ -486,7 +486,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         nameFr: "Formation IA : apprendre, expérimenter, innover",
         nameEn: "AI training: learn, experiment, innovate",
         altFr:
-          "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
+          "Affiche Axion-IA.com « Formation IA : apprendre, expérimenter, innover », avec un carnet, un stylo et un café",
         altEn:
           "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
         width: 1536,

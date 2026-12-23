@@ -754,7 +754,7 @@ export default async function FormationsHub({ params }: Props) {
                 {
                   src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
                   alt: isFr
-                    ? "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café"
+                    ? "Affiche Axion-IA.com « Formation IA : apprendre, expérimenter, innover », avec un carnet, un stylo et un café"
                     : "Axion-IA.com “Formation IA” poster with the words Apprendre, Expérimenter, Innover, next to a notebook, a pen and a cup of coffee",
                 },
                 {

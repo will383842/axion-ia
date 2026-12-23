@@ -157,7 +157,7 @@ export const FORMATION_GAMME_IMAGE: Record<FormationGamme, { src: string; altFr:
   claude: {
     src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
     altFr:
-      "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
+      "Affiche Axion-IA.com « Formation IA : apprendre, expérimenter, innover », avec un carnet, un stylo et un café",
   },
 };
 
@@ -198,7 +198,7 @@ const FORMATION_SCENE_PHOTOS: ReadonlyArray<{ src: string; altFr: string }> = [
   {
     src: "/images/axion-ia-atelier-pratique-ia-equipe-exercices-mains-dans-la-masse.avif",
     altFr:
-      "Affiche Axion-IA.com « Formation IA » avec les mots Apprendre, Expérimenter, Innover, à côté d'un carnet, d'un stylo et d'une tasse de café",
+      "Affiche Axion-IA.com « Formation IA : apprendre, expérimenter, innover », avec un carnet, un stylo et un café",
   },
   {
     src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
