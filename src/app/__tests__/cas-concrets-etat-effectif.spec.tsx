@@ -27,6 +27,11 @@ vi.mock("@/i18n/navigation", () => ({
   redirect: () => {},
   getPathname: () => "/",
 }));
+// Plancher figé : deux vagues ouvertes. Le test reste vrai quand le code les ouvre toutes.
+vi.mock("@/lib/cas-concrets/vagues-config", async (original) => {
+  const reel = await original<typeof import("@/lib/cas-concrets/vagues-config")>();
+  return { ...reel, VAGUES: reel.VAGUES.map((v, i) => ({ ...v, publiee: i < 2 })) };
+});
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => {} }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<object>()),

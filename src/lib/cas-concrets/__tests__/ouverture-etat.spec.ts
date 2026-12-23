@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   CLE_OUVERTURE_AUTO,
+  auPlusTot,
   cleVague,
   fusionner,
   lireMode,
@@ -34,6 +35,23 @@ const ligne = (nom: string, date: unknown = "2027-01-02", ouverteLe?: unknown): 
   value: { date, ouverteLe: ouverteLe ?? `${String(date)}T07:00:00.000Z` },
 });
 const publiees = (v: ReadonlyArray<Vague>) => v.filter((x) => x.publiee).map((x) => x.nom);
+
+describe("auPlusTot : la date annoncée dans la console", () => {
+  it("la date prévue quand elle est à venir", () => {
+    expect(auPlusTot(PLANCHER, new Date("2026-12-28T10:00:00Z"))).toBe("2027-01-02");
+  });
+  it("jamais une date passée : aujourd'hui, ou demain après la fermeture (18 h, Paris)", () => {
+    expect(auPlusTot(PLANCHER, new Date("2027-01-10T10:00:00Z"))).toBe("2027-01-10");
+    expect(auPlusTot(PLANCHER, new Date("2027-01-10T17:30:00Z"))).toBe("2027-01-11");
+  });
+  it("le lendemain de la dernière ouverture", () => {
+    const v = [vague("vague-1", true, "2027-01-31"), vague("vague-2", false, "2027-01-02")];
+    expect(auPlusTot(v, new Date("2027-01-31T10:00:00Z"))).toBe("2027-02-01");
+  });
+  it("tout est ouvert : rien à annoncer", () => {
+    expect(auPlusTot([vague("vague-1", true)], new Date())).toBeNull();
+  });
+});
 
 describe("lireMode", () => {
   it("absent, illisible ou inconnu = arret", () => {

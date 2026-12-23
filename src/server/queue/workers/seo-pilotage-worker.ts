@@ -115,6 +115,12 @@ export const TACHES_SEO_PILOTAGE = [
   "propositions-motifs",
   // P-gsc-4 : Search Console heure par heure, À LA FIN (un ancien worker l'ignore). Éteinte par `GSC_HORAIRE_ENABLED`.
   "gsc-horaire",
+  // P-dc-7 : échantillon « Explorée, non indexée » par famille d'URL, À LA FIN (un ancien worker
+  // l'ignore). Éteint par `INSPECTION_FAMILLES_ENABLED`.
+  "echantillon-familles",
+  // P-obs-6 : relevé horaire Cloudflare, À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `EXPLORATION_HORAIRE_ENABLED`.
+  "analytique-horaire",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -293,6 +299,19 @@ export async function runSeoPilotageJob(
       import("@/server/seo-pilotage/geo"),
     ]);
     const mode = await lireModePilotage(prisma);
+    if (tache === "analytique-horaire") {
+      const { tacheAnalytiqueHoraire } = await import("@/server/seo-pilotage/cloudflare/horaire");
+      const r = await tacheAnalytiqueHoraire({ prisma });
+      if (r.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ${tache} sauté : ${r.motif}`);
+        return { issue: "saute", motif: r.motif };
+      }
+      // Des nombres et un motif fixe seulement.
+      (r.raison ? console.warn : console.log)(
+        `[seo-pilotage-worker] ${tache} (${mode}) : ${r.heuresLues} heure(s) lue(s), ${r.heuresEnEchec} en échec, ${r.incomplets} incomplète(s)${r.raison ? ` : ${r.raison}` : ""}`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "recalcul") {
       const r = await recalcul.tacheRecalcul({ prisma });
       console.warn(
@@ -703,6 +722,33 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "echantillon-familles") {
+      // Interrupteur propre `INSPECTION_FAMILLES_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const [{ redis }, { inspectionFamillesActive, tacheEchantillonFamilles }, tacheInsp, quota] =
+        await Promise.all([
+          import("@/lib/redis"),
+          import("@/server/seo-pilotage/inspection/echantillon-familles"),
+          import("@/server/seo-pilotage/inspection/tache"),
+          import("@/server/seo-pilotage/inspection/quota"),
+        ]);
+      if (!inspectionFamillesActive()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheEchantillonFamilles({
+        prisma,
+        magasinQuota: quota.magasinQuotaRedis(redis),
+        inspecter: tacheInsp.inspecterAvecEtat,
+        attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] echantillon-familles sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] echantillon-familles (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
+          `${b.echecs} échec(s), ${b.restantes} restante(s), arrêt ${b.arret}`,
       );
       return { issue: "fait", tache };
     }

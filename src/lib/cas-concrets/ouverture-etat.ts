@@ -131,6 +131,21 @@ export const HEURE_DEBUT = 8;
 export const HEURE_FIN = 18;
 export const AGE_MAXIMAL_CONTROLE_MS = 3 * 60 * 60 * 1000;
 
+/** Le premier jour où la prochaine vague peut s'ouvrir : sa date, au plus une vague par jour, jamais dans le passé. */
+export function auPlusTot(vagues: ReadonlyArray<Vague>, maintenant: Date): string | null {
+  const prochaine = vagues.find((v) => !v.publiee);
+  if (!prochaine) return null;
+  const { jour, heure } = aParis(maintenant);
+  const lendemain = (j: string) =>
+    new Date(Date.parse(`${j}T12:00:00Z`) + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const jours = [
+    prochaine.date,
+    heure >= HEURE_FIN ? lendemain(jour) : jour,
+    ...vagues.filter((v) => v.publiee).map((v) => lendemain(v.date)),
+  ];
+  return jours.reduce((a, b) => (a > b ? a : b));
+}
+
 export interface EntreeProchaine {
   /** Valeur brute de `cas_concrets.ouverture_auto`. */
   mode: unknown;

@@ -2,6 +2,7 @@ import {
   CLE_CONTROLE,
   CLE_OUVERTURE_AUTO,
   PREFIXE_CLES_CAS_CONCRETS,
+  auPlusTot,
   fusionner,
   lireControle,
   lireMode,
@@ -18,6 +19,7 @@ export interface EtatOuverture {
   mode: ModeOuverture;
   ouvertes: ReadonlyArray<{ nom: string; date: string }>;
   total: number;
+  /** `date` : le premier jour où elle peut s'ouvrir. */
   prochaine: { nom: string; date: string } | null;
   controle: Controle | null;
 }
@@ -37,12 +39,13 @@ export async function lireEtatOuverture(): Promise<EtatOuverture> {
   const valeur = (cle: string) => lignes.find((l) => l.key === cle)?.value;
   const vagues = fusionner(VAGUES, lignes, () => {});
   const prochaine = vagues.find((v) => !v.publiee);
+  const date = auPlusTot(vagues, new Date());
   return {
     lu,
     mode: lireMode(valeur(CLE_OUVERTURE_AUTO)),
     ouvertes: vagues.filter((v) => v.publiee).map((v) => ({ nom: v.nom, date: v.date })),
     total: vagues.length,
-    prochaine: prochaine ? { nom: prochaine.nom, date: prochaine.date } : null,
+    prochaine: prochaine && date ? { nom: prochaine.nom, date } : null,
     controle: lireControle(valeur(CLE_CONTROLE)),
   };
 }
