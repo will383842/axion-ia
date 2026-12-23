@@ -40,7 +40,7 @@
     "resources": "Ressources",
     "company": "Axion-IA.com",
     "legal": "Informations légales",
-    "tagline": "Cabinet IA opérationnel",
+    "tagline": "Nous transformons votre entreprise. L’IA est le moyen.",
     "rights": "Tous droits réservés",
     "siteMap": "Plan du site",
     "linkedin": "LinkedIn",
@@ -49,12 +49,12 @@
   },
   "home": {
     "title": "Axion-IA.com",
-    "subtitle": "Cabinet IA opérationnel",
+    "subtitle": "Nous transformons votre entreprise. L’IA est le moyen.",
     "description": "Interventions, audit et implémentation IA pour entreprises.",
     "viewDesign": "Voir les tokens",
     "heroEyebrow": "Agence conseil IA pour les entreprises",
-    "heroTitlePart1": "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
-    "heroTitleEm": "Nous, si.",
+    "heroTitlePart1": "Plus de rentabilité, moins de charges.",
+    "heroTitleEm": "Mettez l’IA au travail chez vous.",
     "heroTitlePart2": "",
     "heroDescription": "Formation, coaching, audit, automatisation : on vous simplifie l'IA. Vous n'avez à vous soucier de rien.",
     "heroCtaPrimary": "Démarrer · {price}",
@@ -126,7 +126,7 @@
     "ctaBlockSecondary": "Parler à un intervenant",
     "heroProofLine": "100 % seniors — aucun junior · Résultats mesurables",
     "manifestoLine": "Pas de rapport de 80 pages. L'IA qui tourne dans vos outils, dès la semaine prochaine.",
-    "manifestoContext": "Cabinet IA opérationnel en France. TPE et PME.",
+    "manifestoContext": "Start-up française de l'IA en entreprise. TPE et PME.",
     "value4Headline": "Un expert dédié à votre dirigeant ou votre équipe — pour aller vite et bien",
     "value4Bullet1": "Sessions privées sur vos vrais documents, vos vraies décisions.",
     "value4Bullet2": "Cas réels, vos vrais documents, vos vraies décisions à automatiser ou éclairer avec l'IA.",
@@ -733,7 +733,7 @@
     "faq": {
       "q1": {
         "question": "Qui réalise l'Observatoire de l'IA 2026 ?",
-        "answer": "Axion-IA.com, cabinet IA opérationnel B2B, à partir des réponses de dirigeants et décideurs d'entreprises françaises."
+        "answer": "Axion-IA.com, start-up française de l'IA en entreprise, à partir des réponses de dirigeants et décideurs d'entreprises françaises."
       },
       "q2": {
         "question": "Comment les données sont-elles collectées ?",

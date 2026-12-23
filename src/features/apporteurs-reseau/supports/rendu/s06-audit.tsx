@@ -1,6 +1,6 @@
 // S06 « L'audit IA de votre entreprise » : la page dessinée d'après `S06-audit.html` (hero + cachet « 1 jour sur
-// place », quatre formules en deux fois deux cartes dans la bande safran, deux encadrés, frise, bande « 45 min /
-// 1 contact / Sur devis », contact avec anneau autour du QR, pied).
+// place », quatre formules en deux fois deux cartes dans la bande safran, deux encadrés, frise, bande « Gratuit /
+// Rapport / Sur devis », contact avec anneau autour du QR, pied).
 import { View } from "@react-pdf/renderer";
 
 import { mm } from "../fiche-pdf-primitives";

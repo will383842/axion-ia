@@ -85,6 +85,8 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
+  /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
+  emailsDemandeAppel: "equipe.e_mails_demande_appel",
   /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
@@ -673,6 +675,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.emailsDemandeAppel]: {
+    nom: "E-mails de suivi des demandes d'appel",
+    allume:
+      "deux e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé) et la décision de l'équipe quand elle maintient l'appel qu'il a noté ; un troisième, la question de l'équipe sur une déclaration d'appel, est prévu mais aucun écran ne l'envoie encore",
+    eteint: "aucun de ces e-mails ne part ; rien n'est mis en file",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

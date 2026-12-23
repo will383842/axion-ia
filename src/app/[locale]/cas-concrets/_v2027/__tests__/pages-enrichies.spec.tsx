@@ -99,7 +99,7 @@ const graphe = (html: string): Array<Record<string, unknown>> =>
     },
   );
 
-/** Chiffre public de TEST (aucun cas du lot A n'en a) : il ne sert qu'à prouver le rendu du bloc quand il existe. */
+/** Chiffre public de TEST : il ne sert qu'à prouver le rendu du bloc quand il existe. */
 const CHIFFRE_DE_TEST: ChiffrePublic = {
   phrase: "Phrase de test qui nomme sa source, selon l'Organisme de test.",
   valeur: "12,5 jours",
@@ -268,6 +268,8 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
       expect(html.match(/data-chiffre-public/g)).toHaveLength(1);
       expect(texte).toContain(chiffre.phrase.replace(/[ \t\r\n]+/g, " "));
       expect(decoder(html)).toContain(`href="${chiffre.url}"`);
+      expect(texte).toContain(textes.LIBELLES.source);
+      expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).toContain('"citation"');
     } else {
       expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
       expect(texte).not.toContain(textes.LIBELLES.source);
@@ -504,7 +506,7 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
     expect(html.match(/<h2[\s>]/g)).toHaveLength(7);
     expect(html.match(/<caption>/g)).toHaveLength(1);
     expect(html.match(/data-definition="true"/g)).toHaveLength(1);
-    expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
+    expect(html.match(/data-chiffre-public/g) ?? []).toHaveLength(enrichi.chiffre_public ? 1 : 0);
     for (const x of ["gain", "demonstration", "situation", "moyen", "conditions", "validation"])
       expect(html, x).toContain(`id="${x}"`);
     // Visuel avant texte : le premier écran porte son dessin, la démonstration son image.

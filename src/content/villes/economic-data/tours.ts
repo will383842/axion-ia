@@ -1,4 +1,4 @@
-// Tours (37261) — data économique enrichie sourcée V3 multi-taille.
+// Tours (37261) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°25.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -381,7 +381,7 @@ export const TOURS_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : la Touraine compte plusieurs entreprises labellisées
   // (cuir, soie, tonnellerie, gastronomie) mais sans cross-référence

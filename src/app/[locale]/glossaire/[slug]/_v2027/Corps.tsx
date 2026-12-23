@@ -14,8 +14,10 @@ import {
   isGlossaryTermIndexable,
 } from "@/content/glossary-extension";
 import { LIBELLES_FAQ_2027, offreFiche2027 } from "@/content/contenu-2027/glossaire-ressources";
-import { FeuillesGlossaire2027, Heros2027, NuitFinale2027, dateLisible } from "../../_v2027/commun";
-import { PICTO_FAMILLE, Picto2027, VisuelFamille } from "../../_v2027/Pictos";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FeuillesGlossaire2027, NuitFinale2027, dateLisible } from "../../_v2027/commun";
+import { PICTO_FAMILLE, Picto2027 } from "../../_v2027/Pictos";
+import { HerosFiche2027 } from "./HerosFiche";
 import { QUESTIONS_FAQ } from "../../../faq/_v2027/contenu-faq-2027";
 import { jsonLdFiche2027 } from "./jsonld-2027";
 
@@ -54,35 +56,22 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
   return (
     <CadrePage2027 cle="glossaire-fiche">
       <FeuillesGlossaire2027 />
+      <FeuillePage2027 cle="glossaire-fiche" />
       {isGlossaryTermIndexable(slug) ? (
         <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
       ) : null}
       <JsonLd graphe={jsonLdFiche2027(term, titre)} />
-      <Heros2027
-        fond="brique"
-        fil={[
-          { nom: "Accueil", href: "/" },
-          { nom: "Glossaire", href: "/glossaire" },
-          { nom: term.term, href: `/glossaire/${slug}` },
-        ]}
-        retour={{ nom: "Glossaire", href: "/glossaire" }}
-        haut={
-          <p>
-            <Link
-              className="gr-cap"
-              href={`/fr/glossaire#famille-${term.category}`}
-              prefetch={false}
-            >
-              <Picto2027 nom={PICTO_FAMILLE[term.category]} /> {categorie}
-            </Link>
-          </p>
-        }
+      <HerosFiche2027
+        slug={slug}
+        terme={term.term}
         titre={titre}
-        classeBref="gr-def"
-        droite={<VisuelFamille nom={PICTO_FAMILLE[term.category]} n={nbFamille} />}
-        brefAttrs={{ "data-aeo": "glossary-definition" }}
-        etiquetteBref={`Qu’est-ce que « ${term.term} » ?`}
-        bref={<p data-en-bref>{term.definition}</p>}
+        definition={term.definition}
+        famille={categorie}
+        ancreFamille={`famille-${term.category}`}
+        picto={PICTO_FAMILLE[term.category]}
+        rang={rang + 1}
+        total={nbFamille}
+        alias={term.aliases}
         maj={
           <>
             Mis à jour le{" "}

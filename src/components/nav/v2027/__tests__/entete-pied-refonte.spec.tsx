@@ -20,6 +20,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { REFONTE } from "@/lib/refonte/pages";
+import { LIGNE_INFO_AXION, SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
@@ -555,8 +556,9 @@ describe("pied de page — maquette v2027", () => {
       "Enregistré sous le numéro 84381100438. Cet enregistrement ne vaut pas agrément de l'État.",
     );
     expect(t).toContain("Prix hors taxes. Prestations réservées aux professionnels.");
-    expect(t).toContain("Partout en France, dans vos locaux : toutes nos régions");
-    expect(t).toContain("L’IA prépare, vous validez.");
+    expect(t).toContain(LIGNE_INFO_AXION);
+    expect(t).toContain(SLOGAN_AXION_LONG);
+    expect(t).not.toContain("prépare, vous validez");
     expect(t).toContain("contact@axion-ia.com");
     expect(t).toContain("Centre d’aide");
     expect(hrefs(analyser(pied).body)).toEqual(

@@ -59,7 +59,8 @@ describe("redirects() — un seul saut", () => {
     const r = await regles();
     expect(r.filter((x) => /^\/(?:(?:fr|en)\/)?ia-/.test(x.source))).toEqual([]);
     // 450 → 480 : +136 règles `/og/*` (anciens visuels de partage → /api/og), liste fermée.
-    expect(r.length).toBeLessThan(480);
+    // 480 → 500 : +5 règles des anciens cas concrets (liste fermée, `anciens-cas-concrets.ts`), refonte allumée.
+    expect(r.length).toBeLessThan(500);
   });
 
   it("l'offre, les prix, les apporteurs ne bougent pas", async () => {

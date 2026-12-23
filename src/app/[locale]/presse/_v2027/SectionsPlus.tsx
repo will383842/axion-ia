@@ -126,9 +126,8 @@ export function FiltresCommuniquesForm({ actif }: { actif: FiltresCommuniques })
 
 export async function IdentiteLegale() {
   const legal = await resolveLegalIdentity();
-  const lignes: Array<{ cle: string; valeur: string }> = [
-    { cle: FAITS_LEGAUX.raisonSociale, valeur: legal.legalName },
-  ];
+  // La raison sociale n'est pas écrite ici : elle ne figure que dans les mentions légales et les CGV (S11).
+  const lignes: Array<{ cle: string; valeur: string }> = [];
   if (legal.rcsVille && legal.siren) {
     lignes.push({
       cle: FAITS_LEGAUX.immatriculation,
@@ -142,6 +141,14 @@ export async function IdentiteLegale() {
   }
   return (
     <dl className="pr-legal" aria-label={FAITS_LEGAUX.titre}>
+      <div>
+        <dt>{FAITS_LEGAUX.raisonSociale}</dt>
+        <dd>
+          <Link href="/fr/mentions-legales" prefetch={false}>
+            {FAITS_LEGAUX.raisonSocialeLien}
+          </Link>
+        </dd>
+      </div>
       {lignes.map((l) => (
         <div key={l.cle}>
           <dt>{l.cle}</dt>
