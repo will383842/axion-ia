@@ -37,7 +37,6 @@ const tous = PAGE_IMAGES_MANIFEST.flatMap((m) =>
 );
 // Pages dont l'alt commençait par « Pilote personnellement » : réécrites ici.
 const REECRITES = [
-  "/cas-concrets",
   ...[
     "agents",
     "ia-custom",
@@ -62,8 +61,8 @@ const INTERDITS = [
 ];
 
 describe("alt du portrait du fondateur", () => {
-  it("couvre le cas concret et les huit pages d'implémentation", () => {
-    expect(alts.length).toBe(9);
+  it("couvre les huit pages d'implémentation", () => {
+    expect(alts.length).toBe(8);
   });
   it("aucun alt du site ne garde la formule « Pilote personnellement »", () => {
     expect(tous.filter((a) => /pilote personnellement/i.test(a.alt)).map((a) => a.path)).toEqual(

@@ -282,52 +282,11 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
 export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
   ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
-  // Images SEO-only (pas rendues en <Image> sur la page : le héro affiche des
-  // mini-cards CaseStudiesHeroSchema). Ce sont les photos « proof social » —
-  // équipe + portrait fondateur — réutilisées depuis la home pour exposer les
-  // références clients sur Google Images + AI Overviews. Aucun `slot` (aucune
-  // grille à filtrer côté page). Centralisées ici (2026-07-01) : avant, elles
-  // étaient déclarées inline dans la page ET absentes du sitemap images.
-  {
-    path: "/cas-concrets",
-    images: [
-      {
-        src: "/illustrations/cas-concrets-mid-1.avif",
-        nameFr: "Cas concrets Axion-IA.com — chaque mission, sa preuve opérationnelle",
-        nameEn: "Axion-IA.com case studies — each engagement with its operational proof",
-        altFr:
-          "Courbe de progression tracée à la main sur du papier quadrillé, avec une règle, un stylo et un carnet jaune",
-        altEn:
-          "A growth curve hand-drawn on graph paper with a ruler and pen beside it — illustrating Axion-IA.com client case studies.",
-        width: 1600,
-        height: 900,
-        slot: "inline",
-      },
-      {
-        src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA.com — proof social cas clients IA",
-        nameEn: "Axion-IA.com team — case studies social proof",
-        altFr:
-          "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
-        altEn:
-          "Axion-IA.com team in client case scoping session — French operational AI consultancy supporting SMEs, associations and local authorities with documented results.",
-        width: 1961,
-        height: 802,
-        representativeOfPage: true,
-      },
-      {
-        src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA.com et garant des cas clients",
-        nameEn: "Williams — Axion-IA.com founder, guarantor of client case studies",
-        altFr:
-          "Portrait de Williams Jullin, fondateur d'Axion-IA.com. Illustration de la page des cas concrets.",
-        altEn:
-          "Portrait of Williams, Axion-IA.com founder. The Axion-IA.com team delivers client AI missions.",
-        width: 800,
-        height: 1000,
-      },
-    ],
-  },
+  // Aucune image déclarée : la page servie (refonte 2027, `_v2027/Hub.tsx`) n'affiche que des
+  // dessins SVG, aucun des fichiers autrefois listés ici. Le plan des images saute une entrée vide
+  // et `buildPageImageGraphJsonLd` rend `null`. N'ajouter une image que si la page l'affiche
+  // (témoin : `tests/unit/seo/images-libelles-honnetes.spec.tsx`).
+  { path: "/cas-concrets", images: [] },
   // ===== Secteurs (hub /secteurs) =====
   // Image représentative rendue en <Image> à droite du h1 (Section `media`).
   // Réutilise le bandeau équipe (déjà servi statiquement sous /public, donc
@@ -343,7 +302,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in a sector scoping session — French operational AI consultancy supporting accounting, construction, healthcare, legal, retail, industry, HR and public sector with quantified business use cases.",
+          "Strip of teamwork scenes: colleagues in front of a screen, group discussions, an individual workstation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -362,19 +321,19 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
         altEn:
-          "Expert Axion-IA.com AI trainer presenting Claude to French SME team members — hands-on workshop on real business tools in operational AI training.",
+          "Classroom training session: the speaker at the back, a large seated audience, laptops open.",
         width: 1024,
         height: 768,
         slot: "grid",
       },
       {
         src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.png",
-        nameFr: "Équipe PME engagée en atelier formation IA",
-        nameEn: "Engaged SME team in AI training workshop",
+        nameFr: "Atelier de formation IA autour de tables",
+        nameEn: "AI training workshop around tables",
         altFr:
           "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
         altEn:
-          "Engaged SME team in AI training — learners in hands-on business automation workshop on their real tools, operational upskilling by Axion-IA.com.",
+          "About ten participants around tables with laptops, facing a trainer and a large screen.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -393,12 +352,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.png",
-        nameFr: "Bilan formation IA équipe autonome",
-        nameEn: "AI training review with autonomous team",
+        nameFr: "Présentation devant un grand écran",
+        nameEn: "Presentation in front of a large screen",
         altFr:
           "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé",
         altEn:
-          "AI training review — autonomous French corporate team on ChatGPT, Claude, Mistral and business automations, measured time savings after Axion-IA.com intervention.",
+          "A presenter standing in front of a giant screen, facing an audience seated on sofas in a converted loft.",
         width: 1024,
         height: 768,
         slot: "grid",
@@ -450,7 +409,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com",
         altEn:
-          "The Axion-IA.com team around a training table: SME executives and staff trained in operational AI.",
+          "About a dozen smiling people in terracotta sweaters, gathered on a sofa under the Axion-IA.com sign.",
         width: 1600,
         height: 1000,
         representativeOfPage: true,
@@ -486,8 +445,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/visibilite/equipe-entreprise-mise-en-lumiere-visibilite-axion-ia.avif",
-        nameFr: "Équipe d'entreprise présentée sur Axion-IA.com",
-        nameEn: "Client company team featured on Axion-IA.com",
+        nameFr: "Deux personnes à un bureau devant un ordinateur portable",
+        nameEn: "Two people at a desk in front of a laptop",
         altFr:
           "Un homme et une femme en tenue professionnelle se tapent dans la main à un bureau, devant un ordinateur portable",
         altEn: "A man and a woman in business attire high-five at a desk in front of a laptop.",
@@ -588,7 +547,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in AI audit scoping session — French operational AI consultancy for SMEs, associations and local authorities. Targeted and strategic audits.",
+          "Strip of teamwork scenes: colleagues in front of a screen, group discussions, an individual workstation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -948,7 +907,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in Targeted AI audit assignment — French operational AI consultancy specialized in AI diagnosis of a specific department (sales, HR, finance, operations) for small businesses and SMEs.",
+          "Strip of teamwork scenes: colleagues in front of a screen, group discussions, an individual workstation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -977,7 +936,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in an on-site AI audit session — French operational AI consultancy supporting small businesses, artisans and retailers in one full day on site, AI mapping, quick ROI.",
+          "Strip of teamwork scenes: colleagues in front of a screen, group discussions, an individual workstation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -1006,7 +965,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         altFr:
           "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel",
         altEn:
-          "Axion-IA.com team in SME strategic AI audit assignment — French operational AI consultancy supporting SMEs (10-250 employees) with exhaustive AI mapping, quantified ROI and 6-12 month roadmap.",
+          "Strip of teamwork scenes: colleagues in front of a screen, group discussions, an individual workstation.",
         width: 1961,
         height: 802,
         representativeOfPage: true,
@@ -1243,8 +1202,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameEn: "AI time-savings simulator — Axion-IA.com",
         altFr:
           "Horloge murale en bois au-dessus d'un bureau clair, avec une plante et une lampe blanche",
-        altEn:
-          "Wall clock above a bright desk — symbolising the hours returned to the team by an Axion-IA.com AI training.",
+        altEn: "Wooden wall clock above a bright desk, with a plant and a white lamp.",
         width: 1600,
         height: 1000,
         representativeOfPage: true,
@@ -1254,12 +1212,12 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         src: "/illustrations/roi/banner.avif",
         // Photo Unsplash curée localement — droits au photographe (GEO-037).
         origin: "unsplash",
-        nameFr: "Équipe qui retrouve du temps grâce à l'IA — Axion-IA.com",
-        nameEn: "Team regaining time thanks to AI — Axion-IA.com",
+        nameFr: "Collègues autour d'une table — Axion-IA.com",
+        nameEn: "Colleagues around a table — Axion-IA.com",
         altFr:
           "Plusieurs collègues discutent et rient devant leurs ordinateurs portables, autour d'une table dans un bureau lumineux",
         altEn:
-          "Three colleagues working together around a table in a bright office: the time freed by AI is reinvested in teamwork.",
+          "Colleagues talking and laughing over their laptops, around a table in a bright office.",
         width: 1600,
         height: 700,
         slot: "banner",
