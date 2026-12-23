@@ -21,13 +21,34 @@ import {
 import { enrichiParId } from "@/lib/cas-concrets/chargeur-enrichis";
 import { prochesDuCas } from "@/lib/cas-concrets/proches";
 import { casPublies, dateDernierePublication, datesDuCas } from "@/lib/cas-concrets/publication";
+import { idsDesCas } from "@/lib/cas-concrets/situations";
+import { situationsOuvertes } from "@/lib/cas-concrets/situations-publication";
 import type { CasConcret, Gain } from "@/lib/cas-concrets/types";
 
-import type { DonneesPageCas } from "./blocs";
+import type { DonneesPageCas, LienSituation } from "./blocs";
 import type { DonneesHub, GroupeFiltre } from "./Hub";
+
+/** Situations listées sur le hub : quelques-unes, prises à intervalle régulier parmi les ouvertes. */
+const SITUATIONS_AU_HUB = 6;
+
+function situationsDuHub(): LienSituation[] {
+  const ouvertes = situationsOuvertes();
+  const pas = Math.max(1, Math.floor(ouvertes.length / SITUATIONS_AU_HUB));
+  return ouvertes
+    .filter((_, i) => i % pas === 0)
+    .slice(0, SITUATIONS_AU_HUB)
+    .map((s) => ({ slug: s.slug, titre: s.titre_question }));
+}
+
+/** La première situation ouverte dont la page affiche ce cas. */
+function situationDuCas(id: string): LienSituation | null {
+  const s = situationsOuvertes().find((x) => idsDesCas(x).includes(id));
+  return s ? { slug: s.slug, titre: s.titre_question } : null;
+}
 
 export function donneesPageCas(cas: CasConcret): DonneesPageCas {
   return {
+    situation: situationDuCas(cas.id),
     cas,
     proches: prochesDuCas(cas, casPublies()).map((c) => (c ? versCarte(c) : null)),
     dates: datesDuCas(cas.id),
@@ -87,6 +108,7 @@ export function donneesHub(filtres: Filtres, page: number): DonneesHub | null {
       groupe("taille", FACETTES_TAILLE),
     ],
     parGain,
+    situations: situationsDuHub(),
     dateModification: dateDernierePublication(),
   };
 }

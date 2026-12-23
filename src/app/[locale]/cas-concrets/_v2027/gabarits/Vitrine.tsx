@@ -23,7 +23,7 @@ import {
 } from "../blocs";
 import { VisuelVitrine } from "../visuels";
 
-export function GabaritVitrine({ cas, proches, dates, enrichi }: DonneesPageCas) {
+export function GabaritVitrine({ cas, proches, dates, enrichi, situation }: DonneesPageCas) {
   // La démonstration suit le gain ; pour un échange ou un contrôle, le problème vécu passe avant (modèle § 4).
   const apres = demonstrationApresSituation(enrichi);
   const demo = <BlocDemonstration cas={cas} enrichi={enrichi} fond="peche" />;
@@ -48,7 +48,13 @@ export function GabaritVitrine({ cas, proches, dates, enrichi }: DonneesPageCas)
       <BlocMainEtFormation cas={cas} enrichi={enrichi} />
       <BlocPourQui cas={cas} enrichi={enrichi} fond="peche" />
       <BlocQuestions cas={cas} enrichi={enrichi} />
-      <BlocProches cas={cas} enrichi={enrichi} proches={proches} fond="sable" />
+      <BlocProches
+        situation={situation}
+        cas={cas}
+        enrichi={enrichi}
+        proches={proches}
+        fond="sable"
+      />
       <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="brique" />
     </CadreCas>
   );

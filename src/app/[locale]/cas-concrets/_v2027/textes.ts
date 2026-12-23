@@ -114,6 +114,7 @@ export const OFFRES: Readonly<Record<OffreLiee, { href: string; nom: string; lig
 /* ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 export const HUB = {
+  situations: { titre: "Partir de votre situation" },
   fil: "Cas concrets",
   h1: {
     avant: "Cas concrets\u00a0: ce\u00a0que votre entreprise peut y ",
