@@ -238,6 +238,44 @@ describe("regrouperParRecette", () => {
   });
 });
 
+describe("clics : page modifiée de nouveau pendant la fenêtre de mesure", () => {
+  const mesure = (verdict: string, plus = {}) => ({ verdict, final: true, ...plus });
+  const detailDe = (suivante: number, mesureApres: unknown, plus: Partial<ModificationLue> = {}) =>
+    regrouperParRecette(
+      [
+        mod("/fr/blog/a", { origine: "recette:titre_absent", mesureApres, ...plus }),
+        mod("/fr/blog/a", { origine: "recette:annee_perimee", appliqueeLe: j(suivante) }),
+      ],
+      [],
+      MAINTENANT,
+    ).find((g) => g.recette === "titre_absent")!.detail;
+
+  it.each(["degradation_confirmee", "amelioration", "neutre"])(
+    "%s mesurée à cheval sur la suivante : non concluant",
+    (v) => {
+      expect(detailDe(10, mesure(v))).toMatchObject({ non_concluant: 1, nuisible: 0, efficace: 0 });
+    },
+  );
+
+  it("modification suivante après la fenêtre : la mesure compte", () => {
+    expect(detailDe(29, mesure("degradation_confirmee")).nuisible).toBe(1);
+  });
+
+  it("réexploration tardive : la fenêtre va jusqu'à 9 jours après elle", () => {
+    const m = mesure("amelioration", { reexploreeLe: j(20).toISOString() });
+    expect(detailDe(29, m).non_concluant).toBe(1);
+    expect(detailDe(30, m).efficace).toBe(1);
+  });
+
+  it("une annulation n'efface pas une perte déjà confirmée", () => {
+    const m = mesure("degradation_confirmee");
+    const l = [
+      mod("/fr/blog/a", { origine: "recette:titre_absent", mesureApres: m, annuleeLe: j(27) }),
+    ];
+    expect(regrouperParRecette(l, [], MAINTENANT)[0]!.detail.nuisible).toBe(1);
+  });
+});
+
 describe("lireVerdictsParRecette", () => {
   it("lecture seule, sans aucun chemin dans la sortie", async () => {
     const p = pages(3, () => INDEXEE);

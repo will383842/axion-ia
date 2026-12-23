@@ -154,6 +154,19 @@ function verdictClics(mesureApres: unknown): VerdictPage {
   return "non_concluant";
 }
 
+/**
+ * Dernier jour de la fenêtre « après » du relevé final (`fenetreApres` de `mesure-tache.ts`) : J+28,
+ * repoussé à 9 jours après la réexploration (3 jours de retard des données, puis 7 jours de clics).
+ */
+function finFenetreClics(jour0: string, mesureApres: unknown): string {
+  const fin = ajouterJours(jour0, JOURS_VERDICT);
+  const brut = (mesureApres as { reexploreeLe?: unknown } | null | undefined)?.reexploreeLe;
+  const t = typeof brut === "string" ? Date.parse(brut) : NaN;
+  if (Number.isNaN(t)) return fin;
+  const finMin = ajouterJours(enJour(new Date(t)), 9);
+  return finMin > fin ? finMin : fin;
+}
+
 const chevauche = (debut: string, fin: string, maj: ReadonlyArray<MiseAJourGoogle>): boolean =>
   maj.some((m) => m.debut <= fin && m.fin >= debut);
 
@@ -163,6 +176,8 @@ export interface EntreeVerdictPage {
   readonly annulee: boolean;
   /** Fin de la période attribuable : modification suivante de la page, ou annulation. */
   readonly jusqua: Date | null;
+  /** Modification suivante de la page, hors annulation : au-delà, les clics mesurent les deux. */
+  readonly suivanteLe?: Date | null;
   readonly mesureApres: unknown;
   /** Inspections de la page, dans n'importe quel ordre. */
   readonly inspections: ReadonlyArray<InspectionLue>;
@@ -190,7 +205,11 @@ export function jugerPage(
   const recette: CleRecette = recetteDepuisOrigine(e.origine) ?? causeAvant ?? SANS_RECETTE;
 
   const jour0 = enJour(e.appliqueeLe);
-  const clics = verdictClics(e.mesureApres);
+  const clicsLus = verdictClics(e.mesureApres);
+  // Page modifiée de nouveau pendant la fenêtre : l'effet n'est attribuable à aucune des deux.
+  const clicsMeles =
+    !!e.suivanteLe && enJour(e.suivanteLe) <= finFenetreClics(jour0, e.mesureApres);
+  const clics = clicsMeles && clicsLus !== NON_REEXPLOREE ? "non_concluant" : clicsLus;
   const clicsPerturbes = chevauche(
     ajouterJours(jour0, -JOURS_FENETRE_CLICS),
     ajouterJours(jour0, JOURS_FENETRE_CLICS),
@@ -294,6 +313,7 @@ export function regrouperParRecette(
       const suivantes = mods
         .map((x) => x.appliqueeLe.getTime())
         .filter((t) => t > m.appliqueeLe.getTime());
+      const suivanteLe = suivantes.length > 0 ? new Date(Math.min(...suivantes)) : null;
       if (m.annuleeLe) suivantes.push(m.annuleeLe.getTime());
       const { recette, verdict } = jugerPage(
         {
@@ -301,6 +321,7 @@ export function regrouperParRecette(
           appliqueeLe: m.appliqueeLe,
           annulee: m.annuleeLe !== null,
           jusqua: suivantes.length > 0 ? new Date(Math.min(...suivantes)) : null,
+          suivanteLe,
           mesureApres: m.mesureApres,
           inspections: inspectionsPar.get(chemin) ?? [],
         },
