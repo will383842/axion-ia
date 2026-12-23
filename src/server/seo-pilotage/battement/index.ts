@@ -7,7 +7,7 @@
  * Des noms de tâche et des durées seulement : aucune URL, aucune donnée.
  */
 import {
-  CADENCES_MS,
+  cadencesAllumees,
   CHAMP_DEPUIS,
   champPremiereVue,
   CLE_PASSAGES,
@@ -67,15 +67,16 @@ export async function tacheBattement(deps: DepsBattement): Promise<IssueBattemen
   const passages: Record<string, string> = {};
   for (const [k, v] of Object.entries(tout)) if (!k.startsWith(CHAMP_DEPUIS)) passages[k] = v;
 
+  const cadences = cadencesAllumees(deps.env);
   const premieresVues: Record<string, string> = {};
-  for (const tache of Object.keys(CADENCES_MS)) {
+  for (const tache of Object.keys(cadences)) {
     if (passages[tache]) continue;
     const champ = champPremiereVue(tache);
     if (!tout[champ]) await redis.hsetnx(CLE_PASSAGES, champ, maintenant.toISOString());
     premieresVues[tache] = tout[champ] ?? maintenant.toISOString();
   }
 
-  const retard = tachesEnRetard(maintenant, passages, depuis, CADENCES_MS, premieresVues);
+  const retard = tachesEnRetard(maintenant, passages, depuis, cadences, premieresVues);
   const jour = maintenant.toISOString().slice(0, 10);
   let envoyees = 0;
   for (const r of retard) {

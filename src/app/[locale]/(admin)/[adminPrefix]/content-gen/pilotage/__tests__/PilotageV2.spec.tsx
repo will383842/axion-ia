@@ -321,3 +321,34 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
     }
   });
 });
+
+describe("P-mesure-2 : résultats enrichis", () => {
+  const avec = (apparences: Parameters<typeof PilotageV2>[0]["apparences"]) =>
+    renderToStaticMarkup(
+      <PilotageV2 modele={base} adminPrefix="admin" onglet="google" apparences={apparences} />,
+    );
+  it("section absente sans l'interrupteur", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+  });
+  it("jours provisoires tracés à part, seulement s'il y en a", () => {
+    const jour = (j: string, provisoire: boolean) => ({
+      jour: j,
+      type: "FAQ",
+      clics: 1,
+      impressions: provisoire ? 3 : 40,
+      provisoire,
+    });
+    const vue = (jours: ReturnType<typeof jour>[]) => ({
+      dernierJour: "2026-11-24",
+      types: [
+        { type: "FAQ", clics28: 2, impressions28: 80, moyenne3: 40, reference28: null, jours },
+      ],
+    });
+    const definitifs = [jour("2026-11-23", false), jour("2026-11-24", false)];
+    expect(avec(vue(definitifs))).not.toContain("Provisoire");
+    const html = avec(vue([...definitifs, jour("2026-11-25", true)]));
+    expect(html).toContain("Provisoire");
+    // La variation lue à voix haute ne descend pas jusqu'au point provisoire.
+    expect(html).toContain("Affichages : dernière valeur 40, stable");
+  });
+});

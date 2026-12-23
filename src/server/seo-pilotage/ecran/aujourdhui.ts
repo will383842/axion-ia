@@ -331,6 +331,8 @@ export interface EntreeAujourdhui {
     readonly titre: string;
     readonly quoi: string;
   }> | null;
+  /** P-mesure-2 : archive des apparences allumée, le relevé devient quotidien. */
+  readonly apparencesQuotidiennes?: boolean;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -531,7 +533,12 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     nonVerifie.push("l'état des tâches automatiques");
   } else {
     const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
-    const lignes = CATALOGUE_TACHES.map<LigneTache>((t) => {
+    const catalogue = e.apparencesQuotidiennes
+      ? CATALOGUE_TACHES.map((t) =>
+          t.cle === "apparences-gsc" ? { ...t, cadence: "chaque jour", quotidienne: true } : t,
+        )
+      : CATALOGUE_TACHES;
+    const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
       return {
@@ -544,7 +551,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       };
     });
     lignesTaches = { etat: "ok", lignes };
-    for (const t of CATALOGUE_TACHES) {
+    for (const t of catalogue) {
       const l = lignes.find((x) => x.cle === t.cle)!;
       if (
         l.etat === "echec" &&

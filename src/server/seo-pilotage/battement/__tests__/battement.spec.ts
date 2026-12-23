@@ -12,6 +12,7 @@ import {
   messageBattement,
   tacheBattement,
   tachesEnRetard,
+  cadencesAllumees,
 } from "..";
 
 const H = 3_600_000;
@@ -116,6 +117,35 @@ describe("V2-2 battement : cadences cohérentes avec la planification", () => {
         `${tache} : cadence ${cadence / H} h < écart du motif « ${motif} »`,
       ).toBeLessThanOrEqual(cadence + H);
     }
+  });
+});
+
+describe("P-mesure-2 : cadence des apparences avec l'archive", () => {
+  const allumee = { GSC_APPARENCES_ARCHIVE_ENABLED: "true" };
+  it("hebdomadaire sans l'archive, quotidienne avec (et couvre le motif quotidien)", () => {
+    expect(cadencesAllumees({})["apparences-gsc"]).toBe(7 * 24 * H);
+    expect(cadencesAllumees(allumee)["apparences-gsc"]).toBe(24 * H);
+    expect(ecartMaxMs(planification.PATTERN_SEO_APPARENCES_QUOTIDIEN)).toBeLessThanOrEqual(24 * H);
+  });
+  it("la tâche battement juge avec la cadence allumée", async () => {
+    const redis = {
+      hset: vi.fn(),
+      hsetnx: vi.fn(),
+      hgetall: vi.fn().mockResolvedValue({
+        [CHAMP_DEPUIS]: T0.toISOString(),
+        // Tâche déjà vue dès le début du suivi : jugée sur sa cadence, pas comme une tâche neuve.
+        [`${CHAMP_DEPUIS}:apparences-gsc`]: T0.toISOString(),
+      }),
+    };
+    const alerter = vi.fn().mockResolvedValue(true);
+    await tacheBattement({
+      redis,
+      alerter,
+      maintenant: () => apres(49),
+      env: { SEO_BATTEMENT_ENABLED: "true", ...allumee },
+    });
+    const cles = alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle);
+    expect(cles.some((c) => c.startsWith("seo-battement:apparences-gsc:"))).toBe(true);
   });
 });
 

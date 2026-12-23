@@ -119,7 +119,10 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
     endDate: e.fin,
     dataState: "final",
   });
-  if (totaux.etat !== "ok") return 0;
+  if (totaux.etat !== "ok") {
+    console.warn(`[apparences-gsc] archive non écrite : totaux refusés (${totaux.etat})`);
+    return 0;
+  }
   // Type sans aucune ligne sur la fenêtre (retiré par Google, par exemple) : 0 pour les nouveaux jours
   // seulement. Un jour définitif déjà archivé n'est jamais réécrit à 0 : l'historique serait perdu, et
   // l'alerte « tombé à 0 » n'aurait plus de référence.
@@ -151,13 +154,19 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
     dataState: "all" as const,
   };
   const totauxRecents = await e.recherche(recent);
+  if (totauxRecents.etat !== "ok") {
+    console.warn(`[apparences-gsc] jours récents non lus : totaux (${totauxRecents.etat})`);
+  }
   const dernierRecent =
     totauxRecents.etat === "ok" ? joursAvecDonnees(totauxRecents).at(-1) : undefined;
   if (dernierRecent) {
     const releves: ReleveWeb[] = [];
     for (const apparence of noms) {
       const r = await e.recherche({ ...recent, apparenceEquals: apparence });
-      if (r.etat !== "ok") break;
+      if (r.etat !== "ok") {
+        console.warn(`[apparences-gsc] jours récents non lus : un type refusé (${r.etat})`);
+        break;
+      }
       releves.push({ apparence, r });
     }
     if (releves.length === noms.length) {
