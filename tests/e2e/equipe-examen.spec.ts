@@ -9,7 +9,7 @@
 // console (états, droits, forçage, interdits revérifiés), pas les modèles. La mesure du coût réel d'un examen
 // complet (worker + faux modèle) se joue dans le bac à sable : `pages-collaborateurs/mesurer-cout-examen.ts`.
 //
-// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `equipe-publication.spec.ts`).
+// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `console-publication.spec.ts`).
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -21,7 +21,7 @@ import sharp from "sharp";
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
 
-// Le spec écrit puis supprime des lignes (fiches, ville, réglages) : toute base non locale est refusée AVANT
+// Le spec écrit puis supprime des lignes (fiches, réglages ; la ville « lyon » reste) : toute base non locale est refusée AVANT
 // d'ouvrir le moindre accès. Le contrôle est fait dans `beforeAll` (jamais au chargement du module : un échec au
 // chargement ferait tomber TOUTE la suite Playwright, pas seulement ce spec).
 function verifierBaseLocale(env: NodeJS.ProcessEnv = process.env): void {
@@ -166,12 +166,13 @@ async function semerFiche(slug: string, prenom: string): Promise<void> {
   ids[slug] = m.id;
 }
 
-let villeCreee = false;
-
 async function semer(): Promise<void> {
-  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
-    await prisma.city.create({
-      data: {
+  // La ville « lyon » est partagée entre specs : créée si absente, jamais retirée. `createMany` +
+  // `skipDuplicates` est atomique (ON CONFLICT DO NOTHING) ; lire puis créer ne l'est pas, et `upsert` à
+  // `update` vide non plus avec Prisma 5.
+  await prisma.city.createMany({
+    data: [
+      {
         slug: "lyon",
         name: "Lyon",
         population: 522_000,
@@ -185,9 +186,9 @@ async function semer(): Promise<void> {
         populationTier: 1,
         priority: 1,
       },
-    });
-    villeCreee = true;
-  }
+    ],
+    skipDuplicates: true,
+  });
   const source = await readFile(PHOTO_DEMO);
   await mkdir(RACINE_PHOTOS, { recursive: true });
   for (const nom of nomsPhoto()) {
@@ -250,7 +251,6 @@ async function nettoyer(): Promise<void> {
   await prisma.teamMember.deleteMany({ where: { slug: { in: slugs } } });
   if (dossiers.length > 0)
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: dossiers } } });
-  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
   await rendreEtatInitial();
 }

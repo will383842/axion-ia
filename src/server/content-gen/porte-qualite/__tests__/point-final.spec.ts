@@ -143,7 +143,7 @@ describe("allumé : échec fermé", () => {
     const r = await appliquerPointFinal(
       {
         ...entree,
-        sortie: { ...sortie, bodyHtml: `${corpsValide()}<p>Nous venons de Grenoble.</p>` },
+        sortie: { ...sortie, bodyHtml: `${corpsValide()}<p>Nous sommes certifiés Qualiopi.</p>` },
       },
       d,
       ON,
@@ -157,7 +157,7 @@ describe("chemins 5 et 6 : B01 et B03 hors articles", () => {
   const faute = {
     contentType: "faq",
     titre: "Q",
-    corpsHtml: "<p>Notre équipe est à Grenoble.</p>",
+    corpsHtml: "<p>Nous sommes certifiés Qualiopi.</p>",
   };
   it("éteint : ne refuse rien", () => {
     expect(controlerTexteHorsArticle(faute, {}).refuse).toBe(false);

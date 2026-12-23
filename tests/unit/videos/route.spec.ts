@@ -196,13 +196,13 @@ describe("contrôles d'entrée (ordre du §3.3)", () => {
 
   it("contenu interdit → 422 contenu_interdit + règle, sans écriture de vidéo", async () => {
     const corps = JSON.stringify(
-      publicationValide({ titre: "Automatiser ses relances depuis Grenoble facilement" }),
+      publicationValide({ titre: "Automatiser ses relances avec le CPF facilement" }),
     );
     const r = await POST(requete({ corps }));
     expect(r.status).toBe(422);
     const j = await lire(r);
     expect(j.erreur).toBe("contenu_interdit");
-    expect(JSON.stringify(j)).toContain("grenoble");
+    expect(JSON.stringify(j)).toContain("financement");
     expect(faux.videos).toEqual([]);
   });
 

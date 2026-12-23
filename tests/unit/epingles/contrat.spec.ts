@@ -179,8 +179,8 @@ describe("contrat du corps de requête", () => {
         );
       }
     });
-    it("Grenoble refusé hors de sa page", () => {
-      expect(erreurs(avec({ legende: "Une équipe à Grenoble pour vous" })).join()).toContain(
+    it("Grenoble (siège) n'est plus refusée", () => {
+      expect(erreurs(avec({ legende: "Une équipe à Grenoble pour vous" })).join()).not.toContain(
         "Grenoble",
       );
     });
