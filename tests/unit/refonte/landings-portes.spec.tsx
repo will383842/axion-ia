@@ -96,9 +96,10 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("la clé des annonces est allumée (lot 5), les quatre autres restent éteintes", () => {
+  it("les annonces (lot 5) et la porte formateur (lot 10) sont allumées, les trois autres clés restent éteintes", () => {
     expect(REFONTE.pages["landing-annonce"]).toBe("nouvelle");
-    for (const k of ["landing-tour", "landing-qr", "porte-formateur", "porte-apporteur"] as const)
+    expect(REFONTE.pages["porte-formateur"]).toBe("nouvelle");
+    for (const k of ["landing-tour", "landing-qr", "porte-apporteur"] as const)
       expect(REFONTE.pages[k]).toBe("ancienne");
   });
 
