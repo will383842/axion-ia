@@ -162,7 +162,7 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
     expect(DONNEES_FORMATION.titreCartes).toEqual({
       avant: "Trois ",
       accent: "niveaux",
-      apres: ", un seul interlocuteur",
+      apres: ", une équipe avec vous",
     });
     expect(DONNEES_FORMATION.durees.map((d) => `${d.nombre} ${d.unite}`)).toEqual([
       "4 h",
