@@ -90,7 +90,8 @@ const faitBrutSchema = z
       low: "basse",
     }),
     texteReference: z.boolean().optional(),
-    contreditUrl: z.string().trim().max(1000).nullish(),
+    // Mal typé ou trop long : traité comme absent, sans rendre toute la réponse hors schéma.
+    contreditUrl: z.string().trim().max(1000).nullish().catch(undefined),
   })
   .strict();
 
@@ -125,7 +126,7 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
-  /** URL déclarées contradictoires sans fait retenu en face (le fait déclarant reste marqué). */
+  /** URL déclarées contradictoires sans paire (le fait déclarant reste marqué). */
   readonly desaccordsSansPaire?: ReadonlyArray<string>;
   /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
   readonly diagnostic?: string;
@@ -312,9 +313,9 @@ export async function collecterFaits(
 }
 
 /**
- * Marque les deux faits d'un désaccord. Deux pages d'un même hôte ne font pas un désaccord. Si
- * l'adresse déclarée ne désigne aucun fait retenu, le fait déclarant est marqué quand même
- * (relecture forcée) : un désaccord signalé ne se perd jamais sans trace.
+ * Marque les deux faits d'un désaccord (autre fait RETENU, d'un autre hôte). Sans paire (autre fait
+ * écarté, même hôte, adresse inconnue), le fait déclarant est marqué quand même (relecture forcée) :
+ * un désaccord signalé ne se perd jamais sans trace.
  */
 function marquerDesaccords(
   faits: ReadonlyArray<FaitSource>,
@@ -324,14 +325,12 @@ function marquerDesaccords(
   const sansPaire: string[] = [];
   for (const { fait, url } of contradictions) {
     const cible = normaliserUrl(url);
-    const enFace = faits.filter((f) => normaliserUrl(f.url) === cible);
-    if (enFace.length === 0) {
-      marques.add(fait);
-      sansPaire.push(url);
-      continue;
-    }
-    const autre = enFace.find((f) => hoteDe(f.url) !== hoteDe(fait.url));
-    if (autre) marques.add(fait).add(autre);
+    const autre = faits.find(
+      (f) => normaliserUrl(f.url) === cible && hoteDe(f.url) !== hoteDe(fait.url),
+    );
+    marques.add(fait);
+    if (autre) marques.add(autre);
+    else sansPaire.push(url);
   }
   return {
     faits: faits.map((f) =>

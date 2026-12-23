@@ -727,7 +727,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
       for (const url of collecte.desaccordsSansPaire ?? []) {
-        await journal("faits", `désaccord déclaré sans fait retenu en face : ${url.slice(0, 300)}`);
+        await journal("faits", `désaccord déclaré sans paire retrouvée : ${url.slice(0, 300)}`);
       }
     }
     // Sources en désaccord (faits relus compris) : l'article part en relecture humaine.

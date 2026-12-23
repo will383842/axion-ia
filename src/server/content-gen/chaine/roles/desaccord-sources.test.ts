@@ -81,9 +81,17 @@ describe("sources officielles en désaccord", () => {
     ]);
   });
 
-  it("même hôte : non marqué", async () => {
+  it("même hôte : pas de paire, le fait déclarant est marqué et signalé", async () => {
     const r = await collecter([fait(0, A, { contreditUrl: pages[3]!.url }), fait(3, D)]);
-    expect(marques(r)).toEqual([false, false]);
+    expect(marques(r)).toEqual([true, false]);
+    expect(r.desaccordsSansPaire).toEqual([pages[3]!.url]);
+  });
+
+  it("contreditUrl mal typé : traité comme absent, la réponse reste lisible", async () => {
+    for (const contreditUrl of [42, ["x"], { url: "x" }, "x".repeat(1001)]) {
+      const r = await collecter([fait(0, A, { contreditUrl }), fait(1, B)]);
+      expect(marques(r)).toEqual([false, false]);
+    }
   });
 
   it("barre finale ou ancre : la paire est reconnue", async () => {
