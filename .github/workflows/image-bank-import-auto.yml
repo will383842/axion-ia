@@ -100,7 +100,7 @@ jobs:
       - name: Préparer la connexion
         env:
           CLE: ${{ secrets.HETZNER_SSH_KEY }}
-          HOTE: ${{ secrets.HETZNER_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
         run: |
           set -euo pipefail
           [ -n "$CLE" ] && [ -n "$HOTE" ] \
