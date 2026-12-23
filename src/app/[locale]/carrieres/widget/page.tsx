@@ -79,7 +79,13 @@ export default async function WidgetEmbedPage({ params, searchParams }: WidgetPa
   }
 
   return (
-    <div className="axion-offers-embed-shell p-2 sm:p-3">
+    <div className="axion-offers-embed-shell relative p-2 sm:p-3">
+      {/* H1 lu par les lecteurs d'écran, sans place prise dans le cadre du site hôte. */}
+      <h1 className="sr-only">
+        {locale === "fr"
+          ? `Offres d’emploi Axion-IA.com${city ? ` à ${city}` : ""}`
+          : `Axion-IA.com job openings${city ? ` in ${city}` : ""}`}
+      </h1>
       <OffersWidget
         locale={locale}
         offers={offers}

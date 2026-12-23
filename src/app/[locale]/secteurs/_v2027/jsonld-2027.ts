@@ -123,3 +123,15 @@ export function jsonLdSecteur(s: Secteur2027) {
     ]),
   ];
 }
+
+/** Secteur × activité : le fil d'Ariane seulement (page `noindex`, canonique vers la fiche ; aucun FAQPage). */
+export function jsonLdActivite(s: Secteur2027, a: { readonly slug: string; readonly nom: string }) {
+  const u = url(`${CHEMIN_SECTEURS}/${s.slug}`);
+  return [
+    fil([
+      { name: "Secteurs", url: url(CHEMIN_SECTEURS) },
+      { name: s.label, url: u },
+      { name: a.nom, url: `${u}/${a.slug}` },
+    ]),
+  ];
+}
