@@ -21,7 +21,6 @@ export function RelanceImages() {
       vues.add(img);
       const id = setTimeout(
         () => {
-          attentes.delete(id);
           // Réécrire `src` à l'identique relance le chargement, `srcset` compris. Jamais `srcset` :
           // Firefox ignore sa réécriture à l'identique (mesuré, version 162).
           img.setAttribute("src", img.getAttribute("src") ?? "");
