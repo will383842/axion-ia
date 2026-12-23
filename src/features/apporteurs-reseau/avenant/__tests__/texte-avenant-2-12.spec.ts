@@ -1,0 +1,60 @@
+/**
+ * Texte PROVISOIRE de l'avenant n° 3 : son empreinte n'est volontairement figée par aucun test.
+ */
+import { describe, expect, it } from "vitest";
+
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
+
+import { PARAGRAPHE_GARANTIE_2_12 } from "../../contrat-v2-12";
+import { TEXTE_AVENANT_2_11 } from "../texte-avenant-2-11";
+import {
+  CASES_AVENANT_2_12,
+  TEXTE_AVENANT_2_12,
+  VERSIONS_SIGNEES_AVENANT_2_12,
+  remplirTexteAvenant2_12,
+} from "../texte-avenant-2-12";
+
+const bloc = (t: string) => t.slice(t.indexOf("**Entre :**"), t.indexOf("### Préambule"));
+
+const valeurs = {
+  apporteurPartie: "Camille ESSAI",
+  apporteurStatut: "Micro-entrepreneur",
+  apporteurSiren: "552100554",
+  apporteurEtablissement: "dont l'adresse est 1 rue fictive",
+  apporteurRepresentant: "",
+  versionSignee: "2.11",
+  dateContresignature: "1 décembre 2026",
+  contratSigneSha256: "c".repeat(64),
+  apporteurSignataire: "Camille ESSAI",
+  dateAcceptation: "10 février 2027",
+  contrat2_12Sha256: "d".repeat(64),
+};
+
+describe("texte de l'avenant n° 3", () => {
+  it("le bloc « Entre / et / liés par » est celui de l'avenant n° 2, mot pour mot", () => {
+    expect(bloc(TEXTE_AVENANT_2_12)).toBe(bloc(TEXTE_AVENANT_2_11));
+  });
+
+  it("le montant écrit en dur est SEUIL_REMBOURSEMENT_EUR", () => {
+    const attendu = String(SEUIL_REMBOURSEMENT_EUR).replace(/\B(?=(\d{3})+$)/g, " ");
+    expect(TEXTE_AVENANT_2_12).toContain(`ce montant est de ${attendu} € HT par an`);
+  });
+
+  it("cite le paragraphe « Garantie » de la 2.12", () => {
+    expect(TEXTE_AVENANT_2_12).toContain(`> ${PARAGRAPHE_GARANTIE_2_12}\n`);
+  });
+
+  it("deux cases obligatoires, chacune mot pour mot dans le texte ; réservé à la 2.11", () => {
+    expect(CASES_AVENANT_2_12.map((c) => c.obligatoire)).toEqual([true, true]);
+    for (const c of CASES_AVENANT_2_12) expect(TEXTE_AVENANT_2_12).toContain(c.libelle);
+    expect(VERSIONS_SIGNEES_AVENANT_2_12).toEqual(["2.11"]);
+  });
+
+  it("se remplit entièrement ; refuse une autre version ou une empreinte vide", () => {
+    const t = remplirTexteAvenant2_12(valeurs);
+    expect(t).not.toMatch(/\{\{/);
+    expect(t).toContain(`\`${"d".repeat(64)}\``);
+    expect(() => remplirTexteAvenant2_12({ ...valeurs, versionSignee: "2.9" })).toThrow();
+    expect(() => remplirTexteAvenant2_12({ ...valeurs, contrat2_12Sha256: "" })).toThrow();
+  });
+});
