@@ -42,6 +42,7 @@ import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
 import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
 import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
+import { avecTexteImage, sansRepetition, texteDeLImage } from "@/server/image-bank/texte-image";
 import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/carte-partage";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
@@ -239,7 +240,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
+  const tr = lue
+    ? avecTexteImage(ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))))
+    : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -504,7 +507,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         bref={tr.aiSummary ?? null}
         legende={tr.caption ?? null}
         description={tr.description ?? null}
-        texteImage={tr.embeddedText?.trim() ? tr.embeddedText : null}
+        // Page du fondateur : le résumé n'y est pas affiché, il ne compte donc pas comme « déjà dit ».
+        texteImage={sansRepetition(texteDeLImage(tr), [
+          portrait ? null : tr.aiSummary,
+          tr.description,
+        ])}
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}

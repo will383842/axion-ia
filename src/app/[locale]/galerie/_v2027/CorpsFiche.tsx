@@ -9,6 +9,7 @@ import { FinNuit2027, Icone2027, type Picto } from "@/components/pages-2027/ress
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { reserveDesLignes } from "@/lib/galerie/lignes-reservees";
 import { chapeau, enParagraphes } from "@/lib/galerie/paragraphes";
+import type { TexteImage } from "@/server/image-bank/texte-image";
 import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
 import { insecables, motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
@@ -28,7 +29,8 @@ export interface PropsFicheGalerie2027 {
   bref: string | null;
   legende: string | null;
   description: string | null;
-  texteImage: string | null;
+  /** Texte gravé dans l'image, ou `null` : pas de bloc. */
+  texteImage: TexteImage | null;
   /** Image principale : l'adresse déclarée en JSON-LD, ses variantes et ses dimensions réelles. */
   src: string;
   srcSet: string | undefined;
@@ -267,7 +269,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               </div>
             </header>
 
-            {corps.length > 0 || p.texteImage || fondateur ? (
+            {corps.length > 0 || fondateur ? (
               <Bloc
                 id="description"
                 icone="crayon"
@@ -277,12 +279,6 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 {corps.map((t) => (
                   <p key={t}>{insecables(t)}</p>
                 ))}
-                {p.texteImage ? (
-                  <div className="gf-ocr">
-                    <h3>Ce que dit l’image</h3>
-                    <p>{p.texteImage}</p>
-                  </div>
-                ) : null}
                 {fondateur ? (
                   <p>
                     <Link className="gf-lien" href={fondateur.href} prefetch={false}>
@@ -290,6 +286,16 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                     </Link>
                   </p>
                 ) : null}
+              </Bloc>
+            ) : null}
+
+            {p.texteImage ? (
+              <Bloc id="texte-image" icone="copie" avant="Ce que dit " accent="l’image">
+                <blockquote className="gf-ocr" lang={p.texteImage.langue}>
+                  {p.texteImage.lignes.map((l, i) => (
+                    <p key={i}>{texteFini(l)}</p>
+                  ))}
+                </blockquote>
               </Bloc>
             ) : null}
 
