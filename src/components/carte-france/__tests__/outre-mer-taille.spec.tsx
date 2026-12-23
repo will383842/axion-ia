@@ -55,7 +55,9 @@ describe("noms d'outre-mer : jamais sous 16 px", () => {
 
   // Mesure à l'écran, page par page : `tests/e2e/carte-partout-la-meme.spec.ts`. Ici, le calcul de la feuille.
   it("chaque colonne garde la place du mot le plus long, à toute largeur de carte (288 à 1280 px)", () => {
-    const MOT_LE_PLUS_LONG = 93; // « Guadeloupe », Manrope 600 à 16 px : 92,9 px mesurés.
+    // « Guadeloupe », Manrope 600 à 16 px : 92,9 px mesurés, 96,2 px quand le navigateur cale chaque lettre au pixel
+    // (rendu de la CI, `--font-render-hinting=full`). Marge comprise.
+    const PLACE_MINIMALE = 101;
     const [base = "", p340 = "", p600 = "", p900 = ""] = CSS_SCENE.split(
       /@container cfu \(min-width:(?:340|600|900)px\)/,
     );
@@ -65,13 +67,13 @@ describe("noms d'outre-mer : jamais sous 16 px", () => {
     for (let carte = 288; carte <= 1280; carte++) {
       const [bloc, place] =
         carte >= 900
-          ? [p900, Math.min(carte * 0.38 - 40, 320)]
+          ? [p900, Math.min(carte * 0.38 - 28, 336)]
           : carte >= 600
-            ? [p600, Math.min(carte - 64, 512)]
-            : [carte >= 340 ? p340 : base, Math.min(carte - 40, 512)];
+            ? [p600, Math.min(carte - 64, 560)]
+            : [carte >= 340 ? p340 : base, Math.min(carte - 24, 560)];
       const n = colonnes(bloc);
-      expect((place - (n - 1) * 8) / n, `carte de ${carte} px`).toBeGreaterThanOrEqual(
-        MOT_LE_PLUS_LONG,
+      expect((place - (n - 1) * 4) / n, `carte de ${carte} px`).toBeGreaterThanOrEqual(
+        PLACE_MINIMALE,
       );
     }
   });

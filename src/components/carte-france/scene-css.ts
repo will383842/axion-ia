@@ -17,7 +17,8 @@
  * Un nom long près du bord, même invisible, n'élargit jamais la page : la scène coupe en largeur (`overflow-x:clip`).
  * Avant l'arrivée de l'îlot, les noms qui pourraient se recouvrir (personnes d'un groupe `.ly`, régions) ne sont pas
  * affichés ; ils sont `aria-hidden`, le nom lu est celui du lien : rien ne change pour un lecteur d'écran.
- * Outre-mer : 2, 3 ou 5 colonnes selon la largeur de la CARTE, jamais moins de 93 px chacune (« Guadeloupe » à 16 px) :
+ * Outre-mer : 2, 3 ou 5 colonnes selon la largeur de la CARTE, jamais moins de 102 px chacune :
+ * « Guadeloupe » à 16 px fait 93 px, et jusqu'à 97 px sur un écran qui cale chaque lettre au pixel (Windows, Linux) :
  * aucun nom coupé. `carte-personnes-css` (`--pc2/3/5`) suit les mêmes paliers.
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
@@ -31,8 +32,8 @@ export const CSS_SCENE = `
 .cfu[data-pied] .cfu-grille{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .cfu-tete{padding:20px 20px 4px}
 .cfu-infos{padding:4px 20px 20px}
-.cfu-om{padding:4px 20px 20px}
-.cfu-om>ul{max-width:32rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfu-om{padding:4px 12px 20px}
+.cfu-om>ul{max-width:35rem;column-gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cfu-om .cfu-om-nom{width:100%;font-size:1rem;line-height:1.15;overflow-wrap:break-word;hyphens:auto}
 .cfu-infos>ul[aria-label]{margin-block:22px}
 .cfu .cfu-pied>ul{margin-top:16px}
@@ -135,8 +136,8 @@ export const CSS_SCENE = `
 .cfu-tete{grid-row:1;padding:40px 0 0 40px}
 .cfu-infos{grid-row:2;padding:0 0 8px 40px}
 .cfu-infos:first-child{padding-top:40px}
-.cfu-om{grid-row:3;align-self:end;padding:8px 0 28px 40px}
-.cfu-om>ul{max-width:20rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cfu-om{grid-row:3;align-self:end;padding:8px 0 28px 28px}
+.cfu-om>ul{max-width:21rem;grid-template-columns:repeat(3,minmax(0,1fr))}
 :is(.cfu-tete,.cfu-infos,.cfu-om) :is(a,button,summary,input,label){pointer-events:auto}
 .cfu-pied{padding:24px 40px 32px}
 .cfu-grille:not([data-sans-colonne]) .cfu-calque{--m:24px;--hc:min(calc(100cqh - 2 * var(--m)),calc(57cqw * .962));left:calc(93cqw - var(--hc) * 1000 / 962)}
