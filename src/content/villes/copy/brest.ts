@@ -26,9 +26,9 @@ import type { VilleCopy } from "./types";
 
 export const BREST_COPY: VilleCopy = {
   pitchFr:
-    "Brest concentre 12 847 établissements actifs, le siège mondial d'IFREMER, le premier pôle de défense maritime français (Naval Group, Thales Underwater Systems, Marine nationale) et un écosystème d'ingénierie numérique unique en France (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com peut y intervenir sur site auprès des TPE locales jusqu'aux grands groupes de défense et de l'économie marine.",
+    "Brest concentre 12 847 établissements actifs, le siège mondial d'IFREMER, le premier pôle de défense maritime français (Naval Group, Thales Underwater Systems, Marine nationale) et un écosystème d'ingénierie numérique unique en France (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com peut y intervenir sur site auprès des TPE locales jusqu'aux PME de défense et de l'économie marine.",
   pitchEn:
-    "Brest hosts 12,847 active businesses, the world headquarters of IFREMER, France's foremost maritime-defence hub (Naval Group, Thales Underwater Systems, French Navy) and a unique digital engineering ecosystem (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com delivers on site for micro-businesses to large defence and marine-economy groups.",
+    "Brest hosts 12,847 active businesses, the world headquarters of IFREMER, France's foremost maritime-defence hub (Naval Group, Thales Underwater Systems, French Navy) and a unique digital engineering ecosystem (IMT Atlantique, ENIB, Lab-STICC). Axion-IA.com delivers on site for micro-businesses to defence and marine-economy SMEs.",
 
   servicesContext: {
     audit: {
@@ -48,15 +48,15 @@ export const BREST_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Brest: bespoke sessions for executives and managers in marine technologies, Technopôle Brest-Iroise and Finistère SMEs. Grounded in the Naval Group, IFREMER and Brest maritime economy ecosystem.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI bretonnes — site vitrine pour défense maritime, sciences de la mer et énergies marines, espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Brittany SMEs/mid-caps — showcase site for maritime defence, marine sciences and marine renewables (Naval Group, IFREMER, Pôle Mer), interactive customer space at Technopôle Brest-Iroise, business dashboard connected to your CRM/ERP or embedded systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME bretonnes — site vitrine pour défense maritime, sciences de la mer et énergies marines, espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Brittany SMEs — showcase site for maritime defence, marine sciences and marine renewables (Naval Group, IFREMER, Pôle Mer), interactive customer space at Technopôle Brest-Iroise, business dashboard connected to your CRM/ERP or embedded systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Brest (29019) dans vos locaux, dans toute la Brest Métropole et le Finistère. Nous accompagnons les TPE locales, PME industrielles, ETI de la filière maritime et grands groupes sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Brest (29019) dans vos locaux, dans toute la Brest Métropole et le Finistère. Nous accompagnons les TPE locales, PME industrielles, PME de la filière maritime sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Brest (29019) at your premises across Brest Métropole and Finistère. We support local micro-businesses, industrial SMEs, maritime-sector mid-caps and large groups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Brest (29019) at your premises across Brest Métropole and Finistère. We support local micro-businesses, industrial SMEs, maritime-sector SMEs on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "naval, défense & maritime",
 
@@ -277,7 +277,7 @@ export const BREST_COPY: VilleCopy = {
           "Brest et le Finistère sont couverts en présentiel : Brest Métropole, Technopôle Brest-Iroise (Plouzané), Guipavas, Gouesnou, Le Relecq-Kerhuon, Plougastel-Daoulas — ainsi que tout le Finistère sur demande.",
           "Le tissu brestois combine des grandes structures (Naval Group, Thales, IFREMER, Marine nationale) et un tissu dense de PME de sous-traitance, logistique et services. Nos formats couvrent tous les profils, du comité de direction à l'atelier technique.",
           "Les ingénieurs, techniciens et chefs de projet des filières navale, maritime et numérique repartent avec des outils IA calibrés sur leur quotidien réel : cahiers des charges, comptes-rendus d'essais, reporting de suivi, qualification de données terrain.",
-          "Le format Dirigeants est particulièrement adapté aux comités de direction des ETI bretonnes et aux chefs de programme des grandes structures qui veulent cadrer leur vision IA avant d'engager un budget.",
+          "Le format Dirigeants est particulièrement adapté aux comités de direction des PME bretonnes et aux chefs de programme qui veulent cadrer leur vision IA avant d'engager un budget.",
           "Vocabulaire ajusté à votre secteur : défense maritime, ingénierie navale, sciences de la mer, numérique, logistique portuaire. Pas de session générique recyclée.",
           "Nos sessions incluent systématiquement un brief de cadrage en amont pour ajuster exemples, démos et cas d'usage à votre réalité métier brestoise.",
         ],
@@ -369,7 +369,7 @@ export const BREST_COPY: VilleCopy = {
           "Brest and Finistère are covered in person: Brest Métropole, Technopôle Brest-Iroise (Plouzané), Guipavas, Gouesnou, Le Relecq-Kerhuon, Plougastel-Daoulas — plus all of Finistère on request.",
           "The Brest fabric combines large structures (Naval Group, Thales, IFREMER, French Navy) and a dense SME fabric in sub-contracting, logistics and services. Our formats cover all profiles, from executive committee to technical workshop.",
           "Engineers, technicians and project managers from the naval, maritime and digital sectors leave with AI tools calibrated to their real daily work: specifications, test reports, tracking reports, field data qualification.",
-          "The Executives format is particularly suited to Breton mid-cap executive committees and large-structure programme leads who want to frame their AI vision before committing a budget.",
+          "The Executives format is particularly suited to Breton SME executive committees and programme leads who want to frame their AI vision before committing a budget.",
           "Vocabulary adjusted to your sector: maritime defence, naval engineering, marine science, digital, port logistics. No recycled generic session.",
           "Our sessions systematically include an upstream framing brief to adjust examples, demos and use cases to your Brest business reality.",
         ],
@@ -519,7 +519,7 @@ export const BREST_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Brest ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -606,7 +606,7 @@ export const BREST_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Brest take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -998,7 +998,7 @@ export const BREST_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Brest ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il sur site à Brest et dans le Finistère ?",
@@ -1010,7 +1010,7 @@ export const BREST_COPY: VilleCopy = {
     },
     {
       q: "Pouvez-vous travailler avec des organisations soumises à confidentialité défense ?",
-      a: "Oui. Nous adaptons systématiquement notre méthode aux contraintes de confidentialité — périmètre de collecte défini en amont, accord de confidentialité renforcé, travail exclusivement sur vos infrastructures, déploiement on-premise si nécessaire. Nous accompagnons des sous-traitants navals et des ETI du bassin brestois sur des périmètres sensibles.",
+      a: "Oui. Nous adaptons systématiquement notre méthode aux contraintes de confidentialité — périmètre de collecte défini en amont, accord de confidentialité renforcé, travail exclusivement sur vos infrastructures, déploiement on-premise si nécessaire. Nous accompagnons des sous-traitants navals et des PME du bassin brestois sur des périmètres sensibles.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Brest ?",
