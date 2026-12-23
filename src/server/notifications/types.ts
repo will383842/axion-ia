@@ -709,7 +709,7 @@ export type NotificationEvent =
     }
   // === Ops / infra ===
   | {
-      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED";
+      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED" | "CONTROLE_MISE_EN_LIGNE";
       /**
        * Contexte ajouté le 2026-07-29 avec le premier émetteur réel de ces
        * catégories (`api/internal/deploy-notify`, appelé par GitHub Actions).

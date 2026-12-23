@@ -129,12 +129,17 @@ const CACHE_PARTAGE = new Set(["HIT", "MISS", "EXPIRED", "STALE", "UPDATING", "R
 
 const NOINDEX_DIRECTIVE = /(^|[\s,:])(noindex|none)(?=$|[\s,;])/i;
 
+/** `max-image-preview:none` règle l'aperçu, pas l'indexation. */
+function porteNoindex(valeur: string): boolean {
+  return NOINDEX_DIRECTIVE.test(valeur.replace(/max-[a-z-]+\s*:\s*[^\s,;]+/gi, ""));
+}
+
 function metaNoindex(html: string): boolean {
   for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
     const tag = m[0];
     const nom = /\bname\s*=\s*["']?\s*(robots|googlebot)\b/i.test(tag);
     const contenu = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
-    if (nom && NOINDEX_DIRECTIVE.test(contenu?.[1] ?? contenu?.[2] ?? "")) return true;
+    if (nom && porteNoindex(contenu?.[1] ?? contenu?.[2] ?? "")) return true;
   }
   return false;
 }
@@ -253,7 +258,7 @@ async function sonderFamille(
   }
 
   if (http === 200) {
-    const noindexEntete = NOINDEX_DIRECTIVE.test(res.headers.get("x-robots-tag") ?? "");
+    const noindexEntete = porteNoindex(res.headers.get("x-robots-tag") ?? "");
     const noindex = noindexEntete || metaNoindex(await texteBorne(res));
     if (!noindex) {
       motifs.push("indexable");
