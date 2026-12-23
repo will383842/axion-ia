@@ -191,7 +191,10 @@ describe("faits avant publication : année sans chiffre quantifié", () => {
 
   it("conserve une phrase datée sans pourcentage, montant ni proportion", () => {
     const phrase = "En 2026, l'article 50 de l'AI Act impose une obligation de transparence.";
-    const d = decider(phraseAvec(phrase));
+    // AUD-L3 : la référence à l'AI Act est couverte par une source de l'article.
+    const d = decider(phraseAvec(phrase), {
+      extra: { sourcesFactCheck: [{ url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj" }] },
+    });
     expect(d.action).toBe("publier");
     if (d.action === "publier") {
       expect(d.bodyHtml).toContain("l'article 50 de l'AI Act");
