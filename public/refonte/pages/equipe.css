@@ -17,12 +17,6 @@
   background: var(--color-paper); color: var(--color-terracotta-deep); font-weight: 700; font-size: var(--fs-small);
 }
 .p27 .eq-lead { margin: 0; max-width: 60ch; font-size: 1.1875rem; font-weight: 600; color: var(--color-fg-soft); }
-.p27 .eq-chiffres { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; margin: var(--s-3) 0 0; padding: 0; }
-.p27 .eq-chiffres li {
-  padding: 0.5rem 1rem; border-radius: var(--radius-pill); background: var(--color-paper);
-  border: 1px solid var(--color-sand-deep); font-size: var(--fs-small);
-}
-.p27 .eq-chiffres b { font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-terracotta-deep); }
 .p27 .eq-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: var(--s-3); }
 .p27 .p27-btn--contour {
   background: var(--color-paper); color: var(--color-terracotta-deep); border: 2px solid var(--color-terracotta);

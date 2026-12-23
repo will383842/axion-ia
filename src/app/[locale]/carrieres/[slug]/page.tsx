@@ -67,6 +67,8 @@ import { marqueInsecable } from "@/components/ui/marque-insecable";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import type { PageRefonte } from "@/lib/refonte/pages";
 
+import { corpsAffiche, dateAnnonce, descriptionOffre, titreOngletOffre } from "./textes-offre";
+
 /** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
 const CLE_OFFRE = "carriere-offre" as PageRefonte;
 
@@ -76,16 +78,6 @@ interface PerkItem {
   labelFr?: string;
   labelEn?: string;
   icon?: string;
-}
-
-/** Date d'annonce lisible (« 13 août 2026 »), à l'heure de Paris. */
-function dateAnnonce(d: Date, isFr: boolean): string {
-  return new Intl.DateTimeFormat(isFr ? "fr-FR" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  }).format(d);
 }
 
 /** Le texte dit-il déjà que le poste s'adresse aux femmes comme aux hommes ? */
@@ -134,11 +126,8 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: `/carrieres/${slug}`,
-    title: offer.metaTitle ?? `${isFr ? offer.titleFr : offer.titleEn} · Axion-IA.com`,
-    description: (offer.metaDescription ?? (isFr ? offer.summaryFr : offer.summaryEn)).slice(
-      0,
-      160,
-    ),
+    title: titreOngletOffre(offer.metaTitle ?? offer.titleFr),
+    description: descriptionOffre(offer.metaDescription ?? offer.summaryFr),
     ...(offer.ogImagePath ? { ogImage: offer.ogImagePath } : {}),
   });
   // Offre ouverte à plusieurs pays francophones → `og:locale:alternate` fr_XX.
@@ -156,9 +145,14 @@ export async function generateMetadata({
           },
         }
       : base;
+  // Titre absolu : sans cela, le gabarit du site rajouterait la marque et dépasserait 60 signes.
+  const borne: Metadata = {
+    ...withOg,
+    title: { absolute: titreOngletOffre(offer.metaTitle ?? offer.titleFr) },
+  };
   const meta: Metadata = isJobOfferIndexable(offer)
-    ? withOg
-    : { ...withOg, robots: { index: false, follow: true } };
+    ? borne
+    : { ...borne, robots: { index: false, follow: true } };
   // Refonte 2027 : mêmes balises ; en aperçu admin (clé pas encore « nouvelle »), `noindex, nofollow`.
   return (await pageNouvelle(CLE_OFFRE, locale)) ? avecApercu(CLE_OFFRE, meta) : meta;
 }
@@ -242,9 +236,16 @@ export default async function JobOfferDetailPage({
       : contractBrut;
   // Une offre d'emploi doit être DATÉE (Code du travail L5331-2).
   const publieeLe = offer.publishedAt ?? offer.datePosted;
+  // La date de fin est dans les données de l'offre (`validThrough`) : elle se lit donc aussi sur la page.
+  const mentionFin =
+    offer.validThrough && !isClosed
+      ? isFr
+        ? ` · candidatures jusqu’au ${dateAnnonce(offer.validThrough, true)}`
+        : ` · apply by ${dateAnnonce(offer.validThrough, false)}`
+      : "";
   const mentionDate = isFr
-    ? `Annonce publiée le ${dateAnnonce(publieeLe, true)} · mise à jour le ${dateAnnonce(offer.updatedAt, true)}`
-    : `Posted on ${dateAnnonce(publieeLe, false)} · updated on ${dateAnnonce(offer.updatedAt, false)}`;
+    ? `Annonce publiée le ${dateAnnonce(publieeLe, true)} · mise à jour le ${dateAnnonce(offer.updatedAt, true)}${mentionFin}`
+    : `Posted on ${dateAnnonce(publieeLe, false)} · updated on ${dateAnnonce(offer.updatedAt, false)}${mentionFin}`;
   // L0c-1 — offre de formateur indépendant, interrupteur allumé : une mission,
   // pas un emploi (données Google sans salaire, carte « Tarif »).
   const entree = await lireEtatsEntree();
@@ -265,16 +266,15 @@ export default async function JobOfferDetailPage({
     offer.startDate
       ? {
           label: isFr ? "Démarrage" : "Start",
-          value: `${isFr ? "Dès le" : "From"} ${offer.startDate.toISOString().slice(0, 10)}`,
+          value: `${isFr ? "Dès le" : "From"} ${dateAnnonce(offer.startDate, isFr)}`,
         }
       : null,
   ].filter((f): f is { label: string; value: string } => f !== null);
 
-  const jobPosting = buildJobPostingJsonLd(
-    offer,
-    loc,
-    formateurFreelance ? { formateurFreelance: true } : {},
-  );
+  // Pas de texte d'annonce visible → pas de JobPosting (la description y est obligatoire).
+  const jobPosting = corpsAffiche(bodyHtml)
+    ? buildJobPostingJsonLd(offer, loc, formateurFreelance ? { formateurFreelance: true } : {})
+    : null;
   const webPage = buildWebPageJsonLd({
     locale: loc,
     path: `/carrieres/${offer.slug}`,
