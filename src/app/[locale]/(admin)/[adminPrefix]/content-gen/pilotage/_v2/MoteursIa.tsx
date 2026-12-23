@@ -44,6 +44,9 @@ function RapportEtalonnage({ etalonnage }: { readonly etalonnage: Etalonnage }) 
           {effectif} ; il en faut au moins {N_MIN_PAGES} citées et {N_MIN_PAGES} non citées). Aucune
           conclusion.
         </p>
+        {etalonnage.phraseRapport ? (
+          <p className="admin-meta-block">Pour le rapport mensuel : {etalonnage.phraseRapport}</p>
+        ) : null}
       </AdminCard>
     );
   }
@@ -73,6 +76,9 @@ function RapportEtalonnage({ etalonnage }: { readonly etalonnage: Etalonnage }) 
         corrélation n&apos;est pas une preuve de cause. Un critère sans effet est seulement signalé
         : rien n&apos;est retiré de la note automatiquement.
       </p>
+      {etalonnage.phraseRapport ? (
+        <p className="text-sm">Pour le rapport mensuel : {etalonnage.phraseRapport}</p>
+      ) : null}
       <AdminTable
         columns={colonnes}
         rows={[...etalonnage.criteres]}
