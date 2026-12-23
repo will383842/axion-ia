@@ -28,11 +28,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   /** Date de début, déjà formatée en toutes lettres (ex. « 16 août 2026 »). */
   dateDebutFormation: string;
@@ -93,8 +96,8 @@ export function QualiopiPositionnementEmail({
         débute le <strong>{p.dateDebutFormation}</strong>.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — avant de commencer, nous avons besoin de connaître votre
-        niveau de départ et vos attentes : c&apos;est ce que recueille le{" "}
+        {salutation({ prenom: p.prenom }, "fr")} avant de commencer, nous avons besoin de connaître
+        votre niveau de départ et vos attentes : c&apos;est ce que recueille le{" "}
         <strong>questionnaire de positionnement</strong>. Il prend environ cinq minutes, et il se
         remplit en ligne — rien à imprimer, rien à renvoyer.
       </Text>

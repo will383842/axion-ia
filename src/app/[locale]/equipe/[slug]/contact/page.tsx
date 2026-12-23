@@ -2,8 +2,8 @@
  * [E1b] Sous-page de contact d'un collaborateur : `/fr/equipe/<slug>/contact`.
  *
  * `noindex`, hors plan du site, lue à chaque visite (`force-dynamic`) : l'interrupteur
- * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche non servie : 307 vers Axion-IA.com (jamais de 404 ;
- * seule une locale ≠ fr répond 404, jamais vue d'un client).
+ * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche qui n'est plus servie : 307 vers Axion-IA.com.
+ * Même règle que la fiche : une adresse jamais en ligne répond 404 (une locale ≠ fr aussi).
  * Le formulaire est celui du site ; l'action liée au slug décide seule du rattachement.
  */
 import type { Metadata } from "next";
@@ -71,16 +71,18 @@ async function promesseDe(slug: string): Promise<boolean> {
 type Lecture = { servir: Contexte } | { vers: string };
 
 /**
- * La fiche publiée d'un collaborateur du réseau, ou la destination du renvoi (307, jamais de 404 en `fr`).
- * `null` : locale invalide seulement (jamais vue d'un client).
+ * La fiche publiée d'un collaborateur du réseau, ou la destination du renvoi (307) si l'adresse a été en ligne.
+ * `null` : adresse jamais en ligne, ou locale invalide (404).
  */
 async function lireContexte(locale: string, slug: string): Promise<Lecture | null> {
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
   const interrupteur = await interrupteurEquipeActif("equipe.contact_page");
-  const resolu = await resoudreFicheEquipe(slug).catch(() => null);
-  if (resolu?.type === "deplace") return { vers: `/fr/equipe/${resolu.slug}/contact` };
+  // Base en panne : renvoi, jamais 404 (une panne ne dit pas qu'une adresse n'a jamais existé).
+  const resolu = await resoudreFicheEquipe(slug).catch(() => ({ type: "retire" }) as const);
+  if (!resolu) return null;
+  if (resolu.type === "deplace") return { vers: `/fr/equipe/${resolu.slug}/contact` };
   // Page provisoire : même formulaire, sans portrait ni fiche complète (avatar à initiales, prénom, département).
-  if (resolu?.type === "provisoire") {
+  if (resolu.type === "provisoire") {
     if (!interrupteur) return { vers: cibleContactActif(slug) };
     const f = fichePublique({
       slug,
@@ -107,7 +109,7 @@ async function lireContexte(locale: string, slug: string): Promise<Lecture | nul
       },
     };
   }
-  if (!resolu || resolu.type !== "membre") return { vers: CIBLE_REPLI };
+  if (resolu.type !== "membre") return { vers: CIBLE_REPLI };
   if (resolu.membre.category !== "apporteur") return { vers: CIBLE_REPLI };
   if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) {
     return { vers: CIBLE_REPLI };
@@ -205,7 +207,7 @@ function PortraitRappel({ fiche }: { fiche: FichePublique }) {
 export default async function SousPageContactCollaborateur({ params }: Props) {
   const { locale, slug } = await params;
   const lecture = await lireContexte(locale, slug);
-  if (!lecture) notFound(); // locale ≠ fr seulement
+  if (!lecture) notFound(); // adresse jamais en ligne, ou locale ≠ fr
   if (!("servir" in lecture)) redirect(lecture.vers);
   const c = lecture.servir;
   setRequestLocale(locale as Locale);

@@ -7,6 +7,7 @@
 // toujours la vraie DB au runtime → jamais figé sur le build stub.
 // Référencé dans sitemap-index.xml (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -45,7 +46,7 @@ function urlNode(loc: string, lastmod: string, priority: string, imageLoc?: stri
   return `  <url>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>${img}\n  </url>`;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   // Règle automatique (src/content/preuves-sociales.ts) : 0 avis publié → les pages
   // /avis sont en 404, le sitemap aussi (et sitemap-index ne le liste pas).
   // Lecture stricte : une panne de base lève (503 ci-dessous), seul « aucun avis » donne 404.
@@ -124,10 +125,8 @@ export async function GET(): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

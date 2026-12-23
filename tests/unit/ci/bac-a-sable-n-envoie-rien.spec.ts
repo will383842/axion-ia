@@ -288,6 +288,7 @@ const SANS_ENVOI: Readonly<Record<string, string>> = {
   PII_ENCRYPTION_KEY: "chiffrement local, aucun appel sortant",
   PII_ENCRYPTION_KEYS_LECTURE: "chiffrement local, aucun appel sortant",
   PII_EMPREINTE_SECRET: "empreinte locale, aucun appel sortant",
+  CLOUDFLARE_ANALYTICS_TOKEN: "lecture seule de statistiques, éteinte sans son drapeau",
 };
 
 describe("exhaustivité : chaque variable d'envoi de src/env.ts est classée", () => {

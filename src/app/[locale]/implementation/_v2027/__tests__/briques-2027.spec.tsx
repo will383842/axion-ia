@@ -117,7 +117,9 @@ describe("rendu", () => {
     });
 
     it(`${nom} : appel préchargé, fin illustrée, mention de rédaction`, () => {
-      expect(html).toContain(`/fr/appel?depuis=mise-en-place-`);
+      expect(html).toContain('href="/fr/appel"');
+      expect(html).toContain("plausible-event-depuis=mise-en-place-");
+      expect(html).not.toMatch(/\/appel\?depuis=/);
       expect(html).toContain("/refonte/pages/mise-en-place/nuit-d.svg");
       expect(html).toContain("avec l’aide d’une IA");
     });

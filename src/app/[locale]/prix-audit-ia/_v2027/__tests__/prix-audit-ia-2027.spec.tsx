@@ -104,14 +104,14 @@ describe("rendu", () => {
     expect(jsonLdPrixAuditIa2027()).toHaveLength(2);
   });
 
-  it("chaque lien interne est une page sur disque ou une redirection ; appels vers /fr/appel?depuis=", () => {
+  it("chaque lien interne est une page sur disque ou une redirection ; appels vers /fr/appel nu (H10)", () => {
     const html = rendu();
     const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
     for (const h of hrefs.filter((x) => x.startsWith("/"))) {
       expect(lienResolu(h.replace(/^\/fr(?=\/|$|#|\?)/, "") || "/"), h).toBe(true);
     }
-    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel")))
-      expect(h).toMatch(/^\/fr\/appel\?depuis=prix-audit-ia-/);
+    for (const h of hrefs.filter((x) => x.startsWith("/fr/appel"))) expect(h).toBe("/fr/appel");
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=prix-audit-ia-");
     for (const cible of [
       "/fr/audit",
       "/fr/formations",

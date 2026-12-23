@@ -25,3 +25,16 @@ export function classeEvenementAppel(depuis: string): string {
   if (!REPERE_VALIDE.test(depuis)) return "";
   return `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}`;
 }
+
+/**
+ * Met un emplacement au format attendu par `classeEvenementAppel` (minuscules, chiffres, tirets, 60 caractères).
+ * Sert aux repères composés à partir d'un slug : `secteur-btp_immobilier` (tiret bas) serait écarté tel quel,
+ * et le clic ne serait plus mesuré. Rend une chaîne vide si rien n'est exploitable (aucune classe posée alors).
+ */
+export function repereAppel(depuis: string): string {
+  return depuis
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+/, "")
+    .slice(0, 60);
+}

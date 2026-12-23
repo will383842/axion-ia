@@ -19,6 +19,7 @@ import {
   chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
+  chargerAmeliorationsSeo,
   chargerMotifsSeo,
   chargerCorrectionsIndexation,
   chargerPilotageSeo,
@@ -26,6 +27,7 @@ import {
 } from "@/server/actions/content-gen/pilotage";
 import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
+import { bingWmtGetUserSites, etatVerificationBing } from "@/lib/seo/bing-verification";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
@@ -35,8 +37,15 @@ import {
 } from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import {
+  CLE_CONFIG_SOUS_DOMAINES,
+  lireReleveSousDomaines,
+} from "@/server/seo-pilotage/hote/sous-domaines";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
+import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
+import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { resoudreOnglet } from "./_v2/onglets";
+import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -51,8 +60,9 @@ interface PageProps {
   searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
 }
 
-/** État des balises de vérification posées sur le site (lecture des réglages, aucun calcul). */
-function lireVerifications(): ReadonlyArray<VerificationMoteur> {
+/** Google : balise posée (réglage). Bing : vérification lue par l'API (`GetUserSites`). */
+async function lireVerifications(): Promise<ReadonlyArray<VerificationMoteur>> {
+  const bing = etatVerificationBing(await bingWmtGetUserSites(), env.NEXT_PUBLIC_SITE_URL);
   return [
     {
       nom: "Google",
@@ -64,10 +74,7 @@ function lireVerifications(): ReadonlyArray<VerificationMoteur> {
     },
     {
       nom: "Bing",
-      ok: Boolean(env.BING_SITE_VERIFICATION),
-      detail: env.BING_SITE_VERIFICATION
-        ? "Balise de vérification posée."
-        : "Balise de vérification absente (variable BING_SITE_VERIFICATION).",
+      ...bing,
       lien: "https://www.bing.com/webmasters/home",
     },
     {
@@ -126,6 +133,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const ameliorations =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerAmeliorationsSeo().catch(() => null)
+      : undefined;
   const calendrier =
     ouvert === "google" && modele.etat === "actif"
       ? await chargerCalendrierGoogle().catch(() => null)
@@ -145,6 +156,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif"
       ? await chargerCorrectionsIndexation().catch(() => null)
       : null;
+  // P-images-1 : `undefined` tant que `SEO_IMAGES_VIDEOS_ENABLED` est éteint (bloc absent).
+  const imagesVideos =
+    ouvert === "google" && modele.etat === "actif" ? await lireImagesVideos(prisma) : undefined;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -181,10 +195,24 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       : undefined;
   // Après la garde de rôle de l'écran (plus haut) : même public que l'onglet.
   const sortiesPlan = ouvert === "exploration" ? await lireSortiesPlan(prisma) : undefined;
+  // R12 : statuts et compteurs de la CI (lecture GitHub et Sentry, gardée 30 min en mémoire).
+  const controlesCi =
+    ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
+      ? await lireControlesCi().catch(() => null)
+      : undefined;
+  const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
+  const sousDomaines =
+    ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await prisma.contentGenConfig
+          .findUnique({ where: { key: CLE_CONFIG_SOUS_DOMAINES } })
+          .then((l) => lireReleveSousDomaines(l?.value))
+          .catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
-  const verifications = ouvert === "sante" ? lireVerifications() : undefined;
+  const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
   const audience =
     ouvert === "prospects"
       ? {
@@ -217,6 +245,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
+      ameliorations={ameliorations}
       motifs={motifs}
       corrections={corrections}
       sitemaps={sitemaps}
@@ -237,6 +266,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       objectifs={objectifs}
       inventaire={inventaire}
       sortiesPlan={sortiesPlan}
+      controlesCi={controlesCi}
+      horaire={horaire}
+      imagesVideos={imagesVideos}
+      sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}

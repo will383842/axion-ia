@@ -181,6 +181,9 @@ const nextConfig: NextConfig = {
       { pathname: "**", search: "" }, // défaut conservé : chemins nus
       { pathname: "/image-bank/**" },
       { pathname: "/images/**" },
+      // Photos de ville : même nom de fichier, contenu refait. Version exacte
+      // (VERSION_PHOTOS_VILLES, src/content/villes/hero-images-map.ts).
+      { pathname: "/villes-hero/**", search: "?v=2" },
     ],
     // ?v= est libre sur la banque d'images : on plafonne le cache disque de
     // /_next/image (sinon 50 % du disque libre, gardé 1 an) pour qu'on ne puisse
@@ -1147,10 +1150,24 @@ const nextConfig: NextConfig = {
       },
       // Images publiques du site (`public/images/…`, sous licence CC BY) : un site tiers doit pouvoir
       // les afficher. Seuls les fichiers image (extension) sont concernés, comme `/image-bank/…`.
-      // PAS de `Cache-Control` ici.
+      // PAS de `Cache-Control` ici : voir la règle suivante, réservée aux adresses à empreinte.
       {
         source: "/images/:path*/:fichier([^/]+\\.(?:webp|avif|png|jpg|jpeg|svg))",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
+      // Même décision D3 que la route `/image-bank` : cache d'un an seulement si l'adresse porte
+      // l'empreinte du CONTENU. `?v=` est celle du WebP PRINCIPAL ; l'AVIF et la vignette
+      // (`-thumb.webp`) portent la même, qui ne bouge donc pas quand on les remplace seuls :
+      // ils gardent le cache par défaut. `?v=` vaut soit les 12 premiers signes hexadécimaux du SHA-256
+      // du fichier (`fileHash`), soit, à défaut, une date en base 36 (`updatedAt`), qui ne bouge
+      // pas quand on remplace le fichier : celle-là, et l'adresse nue, gardent le cache par défaut.
+      // ⚠️ Remplacer un fichier de `public/images` oblige à lancer `corriger-dimensions` : c'est
+      // elle qui met à jour `fileHash`, donc l'adresse.
+      // Un seul segment, avec extension (SEC-1a, cf. la règle `/videos/` ci-dessous).
+      {
+        source: "/images/:fichier((?!.*-thumb\\.webp$)[^/]+\\.webp)",
+        has: [{ type: "query", key: "v", value: "[0-9a-f]{12}" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait

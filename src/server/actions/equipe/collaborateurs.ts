@@ -16,7 +16,7 @@ import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
-import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
+import { aEteEnLigne, estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { categorieEquipeValide } from "@/server/equipe/types/categories-ouvertes";
 import {
@@ -621,6 +621,11 @@ export async function modifierCollaborateur(
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
       }
+      // Adresse d'une page provisoire changée à la main : si l'ancienne a été en ligne, elle garde son renvoi 307
+      // vers le contact (jamais une redirection permanente vers la nouvelle adresse, jamais de 404).
+      if (!changementAdresse && slug !== actuel.slug && aEteEnLigne(actuel)) {
+        await noterRedirection(tx, actuel.slug, "retrait");
+      }
       if (changementAdresse) {
         await tx.teamMemberEvent.create({
           data: {
@@ -802,6 +807,8 @@ export async function depublierCollaborateur(
         slug: true,
         status: true,
         publishedAt: true,
+        provisoireEnLigneAt: true,
+        provisoireGabarit: true,
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
@@ -818,7 +825,7 @@ export async function depublierCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
-    if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
+    if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };

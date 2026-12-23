@@ -18,6 +18,7 @@ import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
+import { avisPublies } from "@/server/reviews/presence";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 
@@ -25,9 +26,16 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const revalidate = 86400;
+// 1 h (et non 24 h) : le noindex suit la présence d'avis publiés.
+export const revalidate = 3600;
 
 const TITRE = "Comment nous contrôlons les avis";
+
+// Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+async function horsGoogleSiEteint(meta: Metadata): Promise<Metadata> {
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -35,12 +43,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (await pageNouvelle("avis-charte", locale)) {
     const { metaStatique2027, DESCRIPTION_CHARTE, TITRE_CHARTE } =
       await import("../_v2027/meta-2027");
-    return avecApercu(
-      "avis-charte",
-      await metaStatique2027("/avis/charte", TITRE_CHARTE, DESCRIPTION_CHARTE),
+    return horsGoogleSiEteint(
+      avecApercu(
+        "avis-charte",
+        await metaStatique2027("/avis/charte", TITRE_CHARTE, DESCRIPTION_CHARTE),
+      ),
     );
   }
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/charte",
     title: `${TITRE} · Axion-IA.com`,
@@ -48,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Les règles d'Axion-IA.com, en clair.",
     alternates: { fr: "/avis/charte", en: "/avis/charte" },
   });
+  return horsGoogleSiEteint(meta);
 }
 
 export default async function CharteAvisPage({ params }: Props) {

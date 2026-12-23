@@ -115,6 +115,9 @@ export function fauxPrisma(opts: { tableAbsente?: boolean } = {}) {
   };
   const prisma = {
     ...tx,
+    // Disjoncteur (P-autonomie-10) : jamais déclenché, aucun verdict nuisible.
+    contentGenConfig: { findUnique: async () => null, upsert: async () => ({}) },
+    seoModification: { findMany: async () => [] },
     $transaction: async <T>(fn: (t: typeof tx) => Promise<T>): Promise<T> => {
       const avant = lignes.map((l) => ({ ...l }));
       try {

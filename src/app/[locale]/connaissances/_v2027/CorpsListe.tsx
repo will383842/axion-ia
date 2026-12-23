@@ -6,8 +6,8 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
 import { buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
-import { extractKeyFact, type KeyFact } from "@/lib/knowledge/article-enrich";
-import { AppelFinal2027, Feuille2027, Heros2027, typoFr } from "../../actualites/_v2027/commun";
+import { nomDeFiche } from "@/lib/knowledge/visuel-fiche";
+import { AppelFinal2027, Feuille2027, Heros2027 } from "../../actualites/_v2027/commun";
 import { kbFilItems, kbPagePath } from "../_views/fil-kb";
 import {
   BREF_CONNAISSANCES_2027,
@@ -15,8 +15,14 @@ import {
   FAQ_CONNAISSANCES_2027,
   NB_A_LIRE_EN_PREMIER,
   TITRE_CONNAISSANCES_PAGE_2027,
-  libelleType2027,
 } from "./contenu-2027";
+import {
+  FeuilleVisuel2027,
+  GroupesFamille,
+  Rubriques,
+  TuileFiche,
+  grouperParFamille,
+} from "./visuel";
 
 export interface FicheListee {
   slug: string;
@@ -25,46 +31,19 @@ export interface FicheListee {
   type: string;
   publishedAt: Date | null;
   readingTime: number | null;
+  /** Nom de la première source citée (pied de la tuile) ; absent ou `null` : pas de pied. */
+  source?: string | null;
 }
 
-function Meta({ f }: { f: FicheListee }) {
-  return (
-    <p className="ac-meta">
-      {f.readingTime ? <span>{f.readingTime} min</span> : null}
-      {f.publishedAt ? (
-        <time dateTime={f.publishedAt.toISOString()}>
-          {f.publishedAt.toLocaleDateString("fr-FR", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-            timeZone: "UTC",
-          })}
-        </time>
-      ) : null}
-    </p>
-  );
-}
-
-function Tuile({ f, fait, teinte }: { f: FicheListee; fait: KeyFact | null; teinte: string }) {
-  return (
-    <article className={`ac-tuile${teinte}`}>
-      <p className="ac-cat">{libelleType2027(f.type)}</p>
-      {fait ? <p className="ac-nb">{fait.value}</p> : null}
-      <h3 className="ac-t">
-        <Link href={`/fr/connaissances/${f.slug}`} prefetch={false}>
-          {typoFr(f.title)}
-        </Link>
-      </h3>
-      {!fait && f.excerpt ? <p className="ac-chapo">{typoFr(f.excerpt)}</p> : null}
-      <Meta f={f} />
-    </article>
-  );
-}
+/** Nom d'une fiche dans le JSON-LD : le même que le H1 de sa page (110 caractères au plus, jamais de mot coupé). */
+const nomFiche = (f: FicheListee): string => nomDeFiche(f.title, f.excerpt);
 
 /**
  * Liste de la base de connaissances v2027 (page 1 et suivantes) : corps serveur. `KbListingView` calcule la page, le
  * total et les fiches (mêmes règles de 404 et de pagination qu'avant) ; ce corps ne fait que les présenter.
- * Les 48 fiches de la page restent toutes liées, et la chaîne précédent / suivant est conservée (GEO-088).
+ * Les 48 fiches de la page restent toutes liées, une fois chacune, et la chaîne précédent / suivant est conservée
+ * (GEO-088). Sous le héros : les rubriques (ancres vers les groupes de la page, aucun paramètre d'adresse, aucun
+ * JavaScript) ; les fiches sont regroupées par famille, chaque groupe sous son bandeau.
  */
 export function CorpsConnaissances2027({
   page,
@@ -78,14 +57,13 @@ export function CorpsConnaissances2027({
   items: ReadonlyArray<FicheListee>;
 }) {
   const premier = page === 1;
-  const aLire = premier ? items.slice(0, NB_A_LIRE_EN_PREMIER) : [];
-  const reste = premier ? items.slice(NB_A_LIRE_EN_PREMIER) : items;
-  const faits = new Map(
-    items.map((f) => [
-      f.slug,
-      extractKeyFact({ type: f.type, title: f.title, excerpt: f.excerpt }),
-    ]),
-  );
+  // Mise en avant seulement s'il reste des fiches à parcourir ensuite : chaque fiche est liée une fois.
+  const aLire =
+    premier && items.length > NB_A_LIRE_EN_PREMIER ? items.slice(0, NB_A_LIRE_EN_PREMIER) : [];
+  const reste = items.slice(aLire.length);
+  const groupes = grouperParFamille(reste);
+  // L'ordre AFFICHÉ : les fiches à lire en premier, puis les groupes par famille. L'ItemList et `hasPart` le suivent.
+  const affichees = [...aLire, ...groupes.flatMap((g) => g.fiches)];
   const chemin = kbPagePath(page);
   const aPrecedent = page > 1;
   const aSuivant = page < totalPages;
@@ -97,6 +75,7 @@ export function CorpsConnaissances2027({
   return (
     <CadrePage2027 cle="connaissances">
       <Feuille2027 />
+      <FeuilleVisuel2027 />
       {aPrecedent ? <link rel="prev" href={`/fr${kbPagePath(page - 1)}`} /> : null}
       {aSuivant ? <link rel="next" href={`/fr${kbPagePath(page + 1)}`} /> : null}
       <JsonLd
@@ -112,9 +91,9 @@ export function CorpsConnaissances2027({
             description: DESCRIPTION_CONNAISSANCES_2027,
             speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
             ...(maj ? { dateModified: maj.toISOString().slice(0, 10) } : {}),
-            hasPart: items.slice(0, 12).map((f) => ({
+            hasPart: affichees.slice(0, 12).map((f) => ({
               "@type": "Article",
-              headline: f.title,
+              headline: nomFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
               ...(f.publishedAt ? { datePublished: f.publishedAt.toISOString() } : {}),
             })),
@@ -123,12 +102,12 @@ export function CorpsConnaissances2027({
             "@context": "https://schema.org",
             "@type": "ItemList",
             name: "Fiches de la base de connaissances",
-            numberOfItems: items.length,
-            // Position ABSOLUE dans la collection, pas relative à la page.
-            itemListElement: items.map((f, i) => ({
+            numberOfItems: affichees.length,
+            // Position ABSOLUE dans la collection, pas relative à la page, dans l'ordre affiché.
+            itemListElement: affichees.map((f, i) => ({
               "@type": "ListItem",
               position: (page - 1) * parPage + i + 1,
-              name: f.title,
+              name: nomFiche(f),
               url: `${SITE_URL}/fr/connaissances/${f.slug}`,
             })),
           },
@@ -147,7 +126,7 @@ export function CorpsConnaissances2027({
         bas={
           <>
             <p className="ac-pastille">Une fiche, un chiffre, une source</p>
-            <form className="ac-rech" role="search" action="/fr/recherche" method="get">
+            <form className="ac-rech kv-rech" role="search" action="/fr/recherche" method="get">
               <label className="ac-sr" htmlFor="ac-q">
                 Rechercher une fiche
               </label>
@@ -200,6 +179,15 @@ export function CorpsConnaissances2027({
         }
       />
 
+      {groupes.length > 0 ? (
+        // Rubriques : pastilles de famille (charte B2, pastilles sous la réponse courte), ancres vers les groupes.
+        <div className="p27-sec kv-rub-sec">
+          <div className="p27-in">
+            <Rubriques groupes={groupes} />
+          </div>
+        </div>
+      ) : null}
+
       {aLire.length > 0 ? (
         <Section fond="sable" id="fiches" etiquette="t-fiches">
           <Titre
@@ -207,22 +195,11 @@ export function CorpsConnaissances2027({
             texte={{ avant: "Les fiches à lire en ", accent: "premier" }}
             id="t-fiches"
           />
-          <ul className="ac-grille ac-grille--3">
+          {/* Une grande tuile et quatre petites (charte B10, tuiles à pictogramme : vedette + suivantes). */}
+          <ul className="kv-une">
             {aLire.map((f, i) => (
               <li key={f.slug}>
-                <Tuile
-                  f={f}
-                  fait={faits.get(f.slug) ?? null}
-                  teinte={
-                    faits.get(f.slug)
-                      ? i % 3 === 1
-                        ? " ac-tuile--sombre"
-                        : i % 3 === 2
-                          ? " ac-tuile--brique"
-                          : ""
-                      : ""
-                  }
-                />
+                <TuileFiche f={f} {...(i === 0 ? { variante: "une" as const } : {})} />
               </li>
             ))}
           </ul>
@@ -249,13 +226,7 @@ export function CorpsConnaissances2027({
             Aucune fiche publiée pour le moment. Les premières arrivent prochainement.
           </p>
         ) : (
-          <ul className="ac-grille ac-grille--3">
-            {reste.map((f) => (
-              <li key={f.slug}>
-                <Tuile f={f} fait={null} teinte="" />
-              </li>
-            ))}
-          </ul>
+          <GroupesFamille groupes={groupes} rendre={(f) => <TuileFiche f={f} niveau={4} />} />
         )}
         {totalPages > 1 ? (
           <nav className="ac-pages" aria-label="Pagination des connaissances">

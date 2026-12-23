@@ -248,6 +248,7 @@ function StatutSelector({
     <div className="mb-4 flex items-center gap-2">
       <span className="text-fg-muted efb-tp text-xs">Statut :</span>
       <select
+        aria-label="Statut de la séance"
         defaultValue={statut}
         disabled={pending}
         onChange={(e) => {

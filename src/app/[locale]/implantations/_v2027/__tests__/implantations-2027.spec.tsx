@@ -8,6 +8,8 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { horsCarte } from "../../../../../../tests/unit/refonte/outils/carte";
+import { appelsAttendus, liensAppel } from "../../../../../../tests/unit/refonte/outils/appels";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
   sansCommentaires,
@@ -86,9 +88,17 @@ const villes = echantillon.map((v) => ({
   html: renderToStaticMarkup(<CorpsVille2027 ville={v} />),
 }));
 const toutes = [
-  { nom: "hub", html: hub },
-  ...regions.map((x) => ({ nom: x.r.slug, html: x.html })),
-  ...villes.map((x) => ({ nom: `${x.v.region}/${x.v.slug}`, html: x.html })),
+  { nom: "hub", html: hub, depuis: ["implantations-haut", "implantations-bas"] },
+  ...regions.map((x) => ({
+    nom: x.r.slug,
+    html: x.html,
+    depuis: [`region-${x.r.slug}-haut`, `region-${x.r.slug}-bas`],
+  })),
+  ...villes.map((x) => ({
+    nom: `${x.v.region}/${x.v.slug}`,
+    html: x.html,
+    depuis: [`ville-${x.v.slug}-haut`, `ville-${x.v.slug}-bas`],
+  })),
 ];
 
 describe("source du texte", () => {
@@ -165,13 +175,13 @@ describe("pages rendues", () => {
     }
   });
 
-  it("le hub porte la carte unique de la maquette (fond SVG + 13 repères-liens) ; Grenoble jamais citée", () => {
+  it("le hub porte la carte de France de référence (13 points-liens) ; Grenoble jamais citée", () => {
     const l = liens(hub);
-    // Maquette 37-implantations : treize repères-liens (un par région métropolitaine) sur un fond décoratif unique.
+    // Un point-lien par région métropolitaine, sur la même carte que l'accueil.
     const metropole = REGIONS.filter((x) => !estOutreMer(x.slug));
     expect(metropole).toHaveLength(13);
-    expect((hub.match(/class="imh-pin /g) ?? []).length).toBe(13);
-    expect((hub.match(/<img class="imh-carte-fond"/g) ?? []).length).toBe(1);
+    expect((hub.match(/data-carte-france-unique/g) ?? []).length).toBe(1);
+    expect((hub.match(/data-role="region"/g) ?? []).length).toBe(13);
     for (const r of metropole) {
       expect(
         l.filter((x) => x === `/fr/implantations/${r.slug}`).length,
@@ -179,13 +189,18 @@ describe("pages rendues", () => {
       ).toBeGreaterThanOrEqual(2);
       expect(hub).toContain(`aria-label="${r.nameFr.replaceAll("'", "&#x27;")}"`);
     }
-    // Les régions d'outre-mer ne sont pas citées sur le hub (maquette : pas de lien d'outre-mer).
-    for (const r of REGIONS.filter((x) => estOutreMer(x.slug)))
-      expect(l).not.toContain(`/fr/implantations/${r.slug}`);
+    // Les régions d'outre-mer ne sont citées que par les encarts de la carte commune, une fois chacune.
+    const horsDeLaCarte = liens(horsCarte(hub));
+    for (const r of REGIONS.filter((x) => estOutreMer(x.slug))) {
+      expect(horsDeLaCarte).not.toContain(`/fr/implantations/${r.slug}`);
+      expect(l.filter((x) => x === `/fr/implantations/${r.slug}`)).toHaveLength(1);
+    }
     expect(hub).not.toContain("Place libre");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
     for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain("imh-carte");
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain(
+        "data-carte-france-unique",
+      );
   });
 
   it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {
@@ -198,18 +213,17 @@ describe("pages rendues", () => {
     expect(JSON.stringify(jsonLd(hub))).not.toMatch(/sous \d+ jours/);
   });
 
-  it("liens : toutes les adresses internes existent sur disque ; aucun lien d'appel sans « depuis »", () => {
+  it("liens : toutes les adresses internes existent sur disque ; chaque lien d'appel est nu et porte son emplacement exact", () => {
     const vus = new Set<string>();
-    for (const { nom, html } of toutes) {
+    for (const { nom, html, depuis } of toutes) {
       for (const l of liens(html)) {
         const sans = l.replace(/^\/fr/, "") || "/";
         if (vus.has(sans)) continue;
         vus.add(sans);
         expect(lienResolu(sans), `${nom} → ${l}`).toBe(true);
       }
-      const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]!);
-      expect(appels.length, nom).toBeGreaterThanOrEqual(1);
-      for (const a of appels) expect(a, nom).toMatch(/\?depuis=/);
+      // H10 : lien nu ; l'emplacement exact part dans l'événement Plausible « Appel clic » du même lien.
+      expect(liensAppel(html), nom).toEqual(appelsAttendus(...depuis));
     }
     expect(vus.size).toBeGreaterThan(20);
   });

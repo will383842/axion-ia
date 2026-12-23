@@ -203,6 +203,7 @@ export async function envoyerLiensPourSession(input: {
         "fr",
         {
           stagiairePrenomNom: nom,
+          prenom: inscription.trainee.prenom,
           titreFormation: formation.titreSession,
           dateDebutFormation: formation.dateDebut.toLocaleDateString("fr-FR", {
             day: "numeric",

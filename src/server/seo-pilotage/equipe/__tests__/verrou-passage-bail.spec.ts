@@ -352,7 +352,12 @@ describe("route /verrou", () => {
       body: JSON.stringify(corps),
     });
   const deps = (c = fauxConfig(), maintenant = T0) => ({
-    prisma: { contentGenConfig: c } as never,
+    prisma: {
+      contentGenConfig: c,
+      // Lus par le disjoncteur (P-autonomie-10) : rien à signaler.
+      seoModification: { findMany: async () => [] },
+      $queryRaw: async () => [],
+    } as never,
     jeton: "s",
     maintenant,
   });

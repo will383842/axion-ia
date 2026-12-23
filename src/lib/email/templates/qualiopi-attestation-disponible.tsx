@@ -4,11 +4,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   typeDocument: string; // "attestation" | "attestation partielle" | "certificat de réalisation"
   lienPortail?: string;
@@ -79,13 +82,13 @@ export function QualiopiAttestationDisponibleEmail({
       </Text>
       {heuresSeulement ? (
         <Text style={emailStyles.paragraphStyle}>
-          Bonjour {p.stagiairePrenomNom} — vous trouverez dans votre espace l&apos;attestation des
-          heures suivies. Conservez-la.
+          {salutation({ prenom: p.prenom }, "fr")} vous trouverez dans votre espace
+          l&apos;attestation des heures suivies. Conservez-la.
         </Text>
       ) : (
         <Text style={emailStyles.paragraphStyle}>
-          Bonjour {p.stagiairePrenomNom} — ce document officiel atteste de votre participation.
-          Conservez-le précieusement.
+          {salutation({ prenom: p.prenom }, "fr")} ce document officiel atteste de votre
+          participation. Conservez-le précieusement.
         </Text>
       )}
       {/* 🔴 Le moment de l'attestation est celui où le stagiaire est le plus

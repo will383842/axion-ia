@@ -94,6 +94,7 @@ import {
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
 import {
   fautesDures,
+  fautesAnciensSlogans,
   fautesFormulesRefusees,
   surfaceDepuisSortie,
 } from "@/server/content-gen/quality/doctrine-surface";
@@ -2520,6 +2521,8 @@ async function processJobInterne(
       }),
       // Formules refusées dans un titre, le metaTitle, la méta ou un intertitre : relecture.
       ...fautesFormulesRefusees(output),
+      // Anciens slogans : seulement pour un contenu NEUF, jamais pour la régénération d'un article existant.
+      ...fautesAnciensSlogans(output, { nouveauContenu: !idArticleARefaire }),
     ];
     const doctrineHardFail = doctrineHardFaults.length > 0;
     await logStep(

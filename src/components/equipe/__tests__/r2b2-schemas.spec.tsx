@@ -176,13 +176,17 @@ describe("PartoutEnFrance", () => {
     );
   });
 
-  it("carte décorative, sans texte ; h3 pour la liste", () => {
+  it("carte de référence nommée, visible à toutes les largeurs ; h3 pour la liste", () => {
     const { container } = rendre(
       "Camille est basé dans le département du Rhône et intervient partout en France.",
     );
     const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("role")).toBe("img");
+    expect(svg.getAttribute("aria-label")).toContain("Carte de France");
     expect(svg.querySelector("text")).toBeNull();
+    // Le bloc entier était masqué sous 1024 px : la carte n'est plus jamais dans un parent `hidden`.
+    expect(container.querySelector("[data-carte-france-unique]")!.closest(".hidden")).toBeNull();
+    expect(container.querySelector("[data-zone-zoom]")).not.toBeNull();
     expect(container.querySelectorAll("h3")).toHaveLength(1);
     expect(container.textContent).toContain("intervient partout en France");
     expect(container.innerHTML).not.toMatch(INTERDITS_BLEUS);

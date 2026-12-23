@@ -24,9 +24,18 @@ export async function lireChangementsRecents(
       },
       orderBy: { appliqueeLe: "desc" },
       take: 50,
-      select: { id: true, cibleId: true, url: true, champ: true, etat: true, appliqueeLe: true },
+      select: {
+        id: true,
+        cibleType: true,
+        cibleId: true,
+        url: true,
+        champ: true,
+        etat: true,
+        appliqueeLe: true,
+      },
     })) as Array<{
       id: string;
+      cibleType: string;
       cibleId: string;
       url: string | null;
       champ: string;
@@ -37,7 +46,7 @@ export async function lireChangementsRecents(
       .filter((l) => l.appliqueeLe)
       .map((l) => ({
         id: l.id,
-        page: l.url ?? l.cibleId,
+        page: l.url ?? (l.cibleType === "pr" ? `PR #${l.cibleId.split(":")[0]}` : l.cibleId),
         champ: l.champ,
         etat: l.etat,
         appliqueeLe: l.appliqueeLe!.toISOString(),

@@ -1,18 +1,18 @@
 {
   "id": "AA-39",
-  "requete_principale": "documents des sous-traitants",
-  "titre_question": "Suivre les documents des sous-traitants avec l'IA ?",
-  "meta_description": "Suivre les documents des sous-traitants avec l'IA : dates de fin, demandes préparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les documents des sous-traitants d'un chantier, avec leurs dates de fin, et préparer les demandes à leur envoyer. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez, envoyez chaque demande et décidez de la suite.",
-  "definition": "Les documents des sous-traitants sont les pièces que votre entreprise a choisi de leur demander pour un chantier, chacune avec une date de fin à surveiller.",
+  "requete_principale": "attestation de sous-traitant qui expire",
+  "titre_question": "Attestation de sous-traitant qui expire : agir avec l'IA ?",
+  "meta_description": "Repérer une attestation de sous-traitant qui expire pendant le chantier avec l'IA : dates comparées, demande prête. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer une attestation de sous-traitant qui expire pendant un chantier, en comparant sa date de fin au calendrier des travaux. Axion-IA.com met en place cette alerte avec les TPE et les PME ; vous relisez et envoyez chaque demande.",
+  "definition": "Une attestation de sous-traitant qui expire est un document dont la date de fin tombe avant la fin prévue du chantier où ce partenaire intervient.",
   "intertitres": {
-    "gain": "La date de fin vue avant le démarrage",
-    "demonstration": "Un document proche de son terme",
+    "gain": "La date de fin comparée au calendrier",
+    "demonstration": "Une attestation qui s'arrête avant le chantier",
     "situation": "Un fichier ancien au fond des mails",
-    "moyen": "De la liste choisie aux demandes",
-    "conditions": "Ce que le suivi ne contrôle pas",
+    "moyen": "Deux dates mises face à face",
+    "conditions": "Ce que la comparaison ne contrôle pas",
     "validation": "Qui décide avec le partenaire ?",
-    "questions": "Vos questions sur les documents de chantier"
+    "questions": "Vos questions sur les attestations et les délais"
   },
   "forme": "suivi",
   "role_ia": "L'IA compare chaque date de fin aux dates du chantier, signale les documents proches du terme et prépare la demande au partenaire.",
@@ -53,12 +53,12 @@
       "reponse": "Quand un sous-traitant ne répond pas, la ligne reste ouverte avec la date de la demande. Une relance est préparée, et un appel est souvent plus rapide. Vous décidez ensuite de la suite avec ce partenaire, selon vos règles internes et votre conseil habituel."
     },
     {
-      "question": "Quels documents faut-il mettre dans la liste ?",
-      "reponse": "La liste des documents est la vôtre : elle reprend ce que votre entreprise a choisi de demander. L'outil n'en impose aucun et n'en juge aucun. Pour savoir ce qui convient à votre activité, interrogez votre conseil habituel, puis mettez la liste à jour."
+      "question": "Que faire si le chantier est prolongé ?",
+      "reponse": "Quand un chantier est prolongé, saisissez la nouvelle date de fin : la comparaison est refaite pour chaque partenaire. Une attestation qui couvrait toute la durée prévue peut alors passer en « À redemander ». Sans cette mise à jour, la liste reste fausse et personne n'est prévenu."
     },
     {
       "question": "Combien de temps avant le chantier faut-il demander ?",
-      "reponse": "Le délai de demande se règle selon le temps de réponse habituel de vos partenaires. L'exemple prépare la demande deux semaines avant le début. Si certains tardent souvent, lancez-la plus tôt et notez chaque relance pour voir où vous en êtes."
+      "reponse": "Le délai pour demander une attestation se règle selon le temps de réponse habituel de vos partenaires. Deux semaines avant le début du chantier peuvent servir de point de départ. Si certains tardent souvent, lancez la demande plus tôt et notez chaque relance pour savoir où vous en êtes."
     },
     {
       "question": "Une attestation reçue est-elle forcément exacte ?",
@@ -88,8 +88,8 @@
   "publie_le": null,
   "modifie_le": null,
   "textes_reecrits": {
-    "titre": "Les attestations de vos partenaires suivies avant le chantier",
-    "resume_court": "Documents choisis par vous, dates de fin suivies et demandes préparées avant le début du chantier.",
+    "titre": "Les attestations qui prennent fin pendant vos chantiers",
+    "resume_court": "Chaque date de fin est comparée au calendrier du chantier ; la demande est préparée avant le premier jour des travaux.",
     "ce_que_ca_change": "Vous voyez avant le démarrage quel document manque ou arrive à son terme, et vous avez le temps de le demander au partenaire.",
     "ligne_des_comptes": "Chiffre d'affaires",
     "situation_depart": "Un chantier commence dans quelques jours. En préparant le dossier, vous cherchez l'attestation d'assurance de votre sous-traitant dans vos mails et vous trouvez seulement un fichier ancien. Il faut alors appeler, relancer, puis vérifier à nouveau, entre deux rendez-vous.",

@@ -1630,7 +1630,8 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
     const enRaw = row.translations.find((t) => t.locale === "en");
     const en = enRaw && communiqueIndexable({ pdfUrl, body: enRaw.body }) ? enRaw : undefined;
     // `publishedAt` peut être null (brouillon promu) → fallback createdAt.
-    const lastMod = (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10);
+    // P-technique-9 : date ET heure réelles (tronquée au jour, une reprise le jour même passait inaperçue).
+    const lastMod = (row.publishedAt ?? row.createdAt).toISOString();
     const frUrl = `${SITE_URL}/fr/presse/${fr.slug}`;
     const enUrl = en ? `${SITE_URL}/en/press/${en.slug}` : undefined;
     const langs: Record<string, string> = { fr: frUrl, "x-default": frUrl };

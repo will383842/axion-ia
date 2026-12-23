@@ -9,6 +9,7 @@ import {
   SITE_EDITORIAL_DATE,
   SITE_URL,
   buildFaqJsonLd,
+  buildItemListJsonLd,
   buildServiceJsonLd,
   buildWebPageJsonLd,
   urlOgParDefaut,
@@ -21,6 +22,7 @@ import {
   EN_BREF,
   FAQ_VISIBLES,
   H1_TEXTE,
+  PROFILS,
   TITRE_META,
 } from "./contenu-2027";
 
@@ -28,7 +30,9 @@ const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const COACHING_SERVICE_ID = `${SITE_URL}/fr/un-a-un#service`;
 export const COACHING_WEBPAGE_ID = `${SITE_URL}/fr/un-a-un#webpage`;
 
-/** Les trois nœuds, dans l'ordre : Service, WebPage, FAQPage. */
+export const COACHING_FORMATS_ID = `${SITE_URL}/fr/un-a-un#formats`;
+
+/** Les quatre nœuds, dans l'ordre : Service, WebPage, FAQPage, ItemList des deux formats visibles (rebranchée). */
 export function jsonLdCoaching2027() {
   const service = buildServiceJsonLd({
     locale: "fr",
@@ -51,6 +55,7 @@ export function jsonLdCoaching2027() {
     datePublished: SITE_EDITORIAL_DATE,
     dateModified: DATE_MAJ_ISO,
     about: { "@id": COACHING_SERVICE_ID },
+    mentions: { "@id": COACHING_FORMATS_ID },
     breadcrumb: { "@id": `${SITE_URL}/fr/un-a-un#breadcrumb` },
     speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     extra: {
@@ -76,5 +81,30 @@ export function jsonLdCoaching2027() {
     isPartOf: { "@id": COACHING_WEBPAGE_ID },
   };
 
-  return [service, webPage, faq] as const;
+  // ItemList de l'ancienne page (deux formats), rebranchée sur les deux profils VISIBLES de la section « profils » :
+  // mêmes titres, mêmes phrases. Le collaborateur garde le lien affiché ; le dirigeant n'en a pas, il pointe la section.
+  const formats = {
+    ...buildItemListJsonLd({
+      locale: "fr",
+      path: CHEMIN,
+      name: `${PROFILS.titre.avant}${PROFILS.titre.accent}`,
+      items: [
+        {
+          position: 1,
+          name: PROFILS.dirigeant.titre,
+          url: `${SITE_URL}/fr${CHEMIN}#profils`,
+          description: PROFILS.dirigeant.phrase,
+        },
+        {
+          position: 2,
+          name: PROFILS.collaborateur.titre,
+          url: `${SITE_URL}${PROFILS.collaborateur.lien.href}`,
+          description: PROFILS.collaborateur.phrase,
+        },
+      ],
+    }),
+    "@id": COACHING_FORMATS_ID,
+  };
+
+  return [service, webPage, faq, formats] as const;
 }

@@ -38,6 +38,16 @@ describe("une seule carte de France", () => {
     ).toEqual([]);
   });
 
+  it("aucune page n'affiche la France par une image (`carte-france-fond.svg`), ni par un autre tracé de page", () => {
+    const intrus = fichiers(RACINE)
+      .map((f) => relative(RACINE, f).split("\\").join("/"))
+      .filter((f) => !f.startsWith("app/tour-france-ia/"))
+      .filter((f) =>
+        /carte-france-fond|CONTOUR_METROPOLE/.test(readFileSync(join(RACINE, f), "utf8")),
+      );
+    expect(intrus).toEqual([]);
+  });
+
   it("la liste blanche ne garde pas de fichier qui n'en a plus besoin", () => {
     const perimes = Object.keys(LISTE_BLANCHE).filter((f) => !dessinateurs.includes(f));
     expect(perimes).toEqual([]);
