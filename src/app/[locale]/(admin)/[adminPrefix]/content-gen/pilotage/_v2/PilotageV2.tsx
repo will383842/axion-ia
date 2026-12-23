@@ -490,6 +490,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   correction_validee:
     "Correction validée : un chantier est ouvert pour l'équipe, rien n'a changé sur le site.",
   correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
+  correction_remise: "Adresse remise au plan du site.",
   correction_introuvable: "Correction introuvable ou déjà traitée.",
   correction_indisponible:
     "Correction non enregistrée : le stockage est indisponible, réessayer plus tard.",
