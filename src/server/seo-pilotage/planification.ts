@@ -95,3 +95,5 @@ export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
 /** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 17 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
 export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
+/** Plans du site (P-sitemap-1) : tous les jours à 08 h 27 à Paris, après les plans régénérés ; jamais sur la minute 0. Éteinte par `SEO_PLANS_DU_SITE_ENABLED`. */
+export const PATTERN_SEO_PLANS_DU_SITE = "27 8 * * *";
