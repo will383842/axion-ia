@@ -132,11 +132,16 @@ function Groupe({ groupe, ouvert }: { groupe: GroupeFiltre; ouvert: boolean }) {
 function Pagination({ vue, pages }: { vue: VueListe; pages: number }) {
   if (pages <= 1) return null;
   const adresse = (p: number) => `/fr${adresseListe(vue.filtres, p)}`;
-  // Première page, page courante et ses voisines, dernière ; « … » (null) à chaque saut. Un trou d'une seule page
-  // montre son numéro. Toutes les pages restent liées de proche en proche, donc aucun cas n'est orphelin.
-  const montrees = [...new Set([1, vue.page - 1, vue.page, vue.page + 1, pages])]
+  // Première page, page courante et ses voisines, dernière ; à chaque saut de plus d'une page, aussi le milieu du
+  // trou, pour que les pages lointaines restent à peu de clics. « … » (null) quand au moins deux pages restent
+  // masquées ; un trou d'une seule page montre son numéro.
+  const reperes = [...new Set([1, vue.page - 1, vue.page, vue.page + 1, pages])]
     .filter((p) => p >= 1 && p <= pages)
     .sort((a, b) => a - b);
+  const montrees = reperes.flatMap((p, i) => {
+    const avant = reperes[i - 1];
+    return avant !== undefined && p - avant > 2 ? [Math.round((avant + p) / 2), p] : [p];
+  });
   const numeros: Array<number | null> = [];
   for (const [i, p] of montrees.entries()) {
     const avant = montrees[i - 1];

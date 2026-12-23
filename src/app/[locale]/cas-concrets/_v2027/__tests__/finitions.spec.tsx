@@ -61,23 +61,44 @@ describe("pagination du hub", () => {
     [1, 3, ["1", "2", "3"]],
     [1, 4, ["1", "2", "3", "4"]],
     [3, 5, ["1", "2", "3", "4", "5"]],
-    [1, 44, ["1", "2", "…", "44"]],
-    [3, 44, ["1", "2", "3", "4", "…", "44"]],
-    [4, 44, ["1", "2", "3", "4", "5", "…", "44"]],
-    [22, 44, ["1", "…", "21", "22", "23", "…", "44"]],
-    [43, 44, ["1", "…", "42", "43", "44"]],
-    [44, 44, ["1", "…", "43", "44"]],
+    [1, 44, ["1", "2", "…", "23", "…", "44"]],
+    [3, 44, ["1", "2", "3", "4", "…", "24", "…", "44"]],
+    [4, 44, ["1", "2", "3", "4", "5", "…", "25", "…", "44"]],
+    [22, 44, ["1", "…", "11", "…", "21", "22", "23", "…", "34", "…", "44"]],
+    [43, 44, ["1", "…", "22", "…", "42", "43", "44"]],
+    [44, 44, ["1", "…", "22", "…", "43", "44"]],
   ])("page %i sur %i", (page, pages, attendu) => {
     expect(numeros(hub(page, pages))).toEqual(attendu);
   });
 
   it("le saut est caché aux lecteurs d'écran ; précédente et suivante gardent rel", () => {
     const nav = pagination(hub(22, 44));
-    expect(nav.match(/<li class="ch-saut" aria-hidden="true">…<\/li>/g)).toHaveLength(2);
+    expect(nav.match(/<li class="ch-saut" aria-hidden="true">…<\/li>/g)).toHaveLength(4);
     expect(nav).toMatch(/href="\/fr\/cas-concrets\/liste\/page-21"[^>]* rel="prev"/);
     expect(nav).toMatch(/href="\/fr\/cas-concrets\/liste\/page-23"[^>]* rel="next"/);
     expect(pagination(hub(1, 44))).not.toContain('rel="prev"');
     expect(pagination(hub(44, 44))).not.toContain('rel="next"');
+  });
+
+  it("44 pages : aucune n'est à plus de 8 clics de la première", () => {
+    const adresses = new Map(
+      Array.from({ length: 44 }, (_, i) => [`/fr${adresseListe({}, i + 1)}`, i + 1]),
+    );
+    const clics = new Map([[1, 0]]);
+    const file = [1];
+    while (file.length > 0) {
+      const page = file.shift()!;
+      for (const [, href] of pagination(hub(page, 44)).matchAll(/href="([^"]+)"/g)) {
+        const p = adresses.get(href!);
+        expect(p, href).toBeDefined();
+        if (!clics.has(p!)) {
+          clics.set(p!, clics.get(page)! + 1);
+          file.push(p!);
+        }
+      }
+    }
+    expect(clics.size).toBe(44);
+    expect(Math.max(...clics.values())).toBeLessThanOrEqual(8);
   });
 
   it("aucune page de cas orpheline : de lien en lien depuis le hub, toutes les pages de liste", () => {
