@@ -37,12 +37,17 @@ vi.mock("@/features/apporteurs-reseau/actions-presentations", () => ({
   repondreAction: m.action,
   verifierSirenAction: m.apercu,
 }));
+vi.mock("@/features/apporteurs-reseau/actions-etablissement", () => ({
+  apercuExtensionAction: m.apercu,
+  etendreALEntrepriseAction: m.action,
+}));
 vi.mock("@/components/admin/ui/LecteurEmail", () => ({
   LecteurEmail: ({ titre }: { titre: string }) => <div>{titre}</div>,
 }));
 
 import { MESSAGE_ERREUR_SERVEUR, MESSAGE_HORS_LIGNE } from "@/features/apporteurs-reseau/appel-sur";
 
+import { EtendreALEntreprise } from "../entreprises/EtendreALEntreprise";
 import { NouvellePresentationForm } from "../entreprises/NouvellePresentationForm";
 import { ReponsePresentation } from "../entreprises/ReponsePresentation";
 import { BlocAvenant } from "../fiche/BlocAvenant";
@@ -276,5 +281,30 @@ describe("nouvelle entreprise présentée", () => {
     await remplir();
     expect(await screen.findByRole("status")).toHaveTextContent("Enregistrée.");
     await waitFor(() => expect(screen.getByLabelText("Personne présentée")).toHaveValue(""));
+  });
+});
+
+describe("extension à toute l'entreprise", () => {
+  const ouvrir = "Étendre à toute l'entreprise";
+
+  it("la lecture des exclusions ; le bouton reste utilisable", async () => {
+    render(<EtendreALEntreprise id={ID} />);
+    await clic(ouvrir);
+    await messageClair();
+    expect(screen.getByRole("button", { name: ouvrir })).toBeEnabled();
+  });
+
+  it("la validation, hors ligne ; la liste des exclusions reste", async () => {
+    m.apercu.mockResolvedValue({
+      ok: true,
+      exclusions: [{ siret: "00000000000000", raison: "essai" }],
+    });
+    render(<EtendreALEntreprise id={ID} />);
+    await clic(ouvrir);
+    vi.stubGlobal("navigator", { ...navigator, onLine: false });
+    await clic("Oui, étendre");
+    await messageClair(MESSAGE_HORS_LIGNE);
+    expect(screen.getByText(/00000000000000/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Oui, étendre" })).toBeEnabled();
   });
 });
