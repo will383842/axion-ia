@@ -739,7 +739,7 @@ export { CONSIGNE_DONNEES, encadrerDonnees };
 
 /** Règles de marque (§ 9) à inscrire dans le prompt de chaque rôle. */
 export const REGLES_MARQUE_PROMPT = [
-  "Aucune ville d'implantation citée : aucun ancrage local d'Axion-IA.com (la formule « partout en France » est permise).",
+  "Axion-IA.com intervient partout en France, dans les locaux de l'entreprise : le texte doit le faire comprendre. Son siège est à Grenoble : ne le cache jamais et ne le nie jamais ; tu peux le citer si le sujet s'y prête, jamais comme seule zone d'action. Dans un contenu sur une autre ville, ne mets pas Grenoble en avant. N'invente jamais d'agence, de bureau ni d'équipe locale.",
   "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
   "Aucun avocat cité ni « relecture avocat ».",
@@ -760,10 +760,30 @@ const PROMESSE_MARCHE_PUBLIC = new RegExp(
   "i",
 );
 
+// Règle A1 : Grenoble (siège) peut être cité ; seul est refusé un texte qui en fait la seule zone d'action.
+const ZONE_PREPOSITION = String.raw`(?:à|a|dans|sur|en|autour\s+de|pr[èe]s\s+de)\s+`;
+const ZONE_SIEGE = String.raw`(?:(?:l['’]|la\s+|le\s+|les\s+entreprises\s+(?:de\s+)?)?(?:(?:agglom[ée]ration|m[ée]tropole|r[ée]gion|bassin|ville|secteur|zone)\s+(?:(?:de\s+|d['’]))?)?)grenobl`;
+const ZONE_EXCLUSIVE = [
+  // « uniquement à … », « seulement dans l'agglomération de … » (mais « pas seulement », « jamais uniquement », « plus seulement » sont permis).
+  String.raw`(?<!(?:pas|non|jamais|plus)\s)\b(?:uniquement|seulement|exclusivement)\s+(?:${ZONE_PREPOSITION})?${ZONE_SIEGE}`,
+  // « n'intervient qu'à … »
+  String.raw`(?<=\bn(?:e\s|['’])[^.!?]{0,40})(?<!pas\s)qu(?:e\s+|['’]\s*)${ZONE_PREPOSITION}${ZONE_SIEGE}`,
+  // « à … uniquement »
+  String.raw`(?<!\p{L})${ZONE_PREPOSITION}${ZONE_SIEGE}\p{L}*\s+(?:uniquement|seulement|exclusivement)(?!\p{L})`,
+  // « nous intervenons à … » sans autre zone : fin de phrase, ou « et ses environs ».
+  String.raw`\b(?:nous\s+(?:intervenons|venons|formons|travaillons|nous\s+d[ée]pla[çc]ons)|axion-ia(?:\.com)?\s+(?:intervient|vient|forme|travaille|se\s+d[ée]place))\s+(?:dans\s+vos\s+locaux\s+)?${ZONE_PREPOSITION}${ZONE_SIEGE}\p{L}*(?=\s*(?:[.!?<]|$)|\s+et\s+(?:ses|les)\s+(?:environs|alentours)(?![^.!?<]{0,40}partout))`,
+];
+const SIEGE_SEULE_ZONE = new RegExp(ZONE_EXCLUSIVE.join("|"), "iu");
+
+// Le motif du siège juge le texte lu : balises en ligne retirées, espaces insécables ramenés à une
+// espace. Les balises de bloc restent (elles bornent la phrase). « [^<>]* » : temps linéaire.
+const BALISE_EN_LIGNE = /<\/?(?:strong|em|b|i|a|span)(?=[\s/>])[^<>]*>/gi;
+const ESPACE_INSECABLE = /\u00a0|\u202f|&nbsp;/gi;
+const texteLu = (texte: string): string =>
+  texte.replace(BALISE_EN_LIGNE, "").replace(ESPACE_INSECABLE, " ");
+
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
-  // Lettres séparées (espaces, points, tirets, insécables) ; pas de « e » final pour attraper le gentilé.
-  // Le nom de la ville du siège n'est jamais écrit en clair.
-  ["ville_siege", /g[\s._-]*r[\s._-]*e[\s._-]*n[\s._-]*o[\s._-]*b[\s._-]*l/i],
+  ["ville_siege", SIEGE_SEULE_ZONE],
   ["lien_appel", /(?:^|[\s"'(=]|\.[a-z]{2,})\/(?:(?:fr|en)\/)?appel(?![\p{L}-])/iu],
   ["calendly", /calendly/i],
   ["reservation_en_ligne", /r[ée]servez\s+en\s+ligne/i],
@@ -778,7 +798,10 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
 
 /** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
 export function verifierReglesMarque(texte: string): string[] {
-  const codes = MOTIFS_MARQUE.filter(([, motif]) => motif.test(texte)).map(([code]) => code);
+  const lu = texteLu(texte);
+  const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
+    motif.test(code === "ville_siege" ? lu : texte),
+  ).map(([code]) => code);
   if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
   return codes;
 }

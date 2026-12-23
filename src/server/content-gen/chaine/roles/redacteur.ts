@@ -90,7 +90,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
   "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
-  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML.",
+  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
   'Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s\'il y en a trois ou plus), avec <a href="/chemin"> exactement tel quel ; aucun autre lien interne.',
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
@@ -332,7 +332,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     }
     const marque = verifierReglesMarque(html);
     if (marque.length > 0) {
-      pb.push({ section, probleme: "regle_de_marque", attendu: `Retirer : ${marque.join(", ")}` });
+      pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
     }
   };
   const urlsDossier = new Set(e.faits.map((f) => f.url));
@@ -448,6 +448,18 @@ function userRedaction(e: EntreeRedaction): string {
     ...blocsExemplesRecents(e.exemples),
     `Fourchette de longueur : ${min} à ${max} mots. Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
   ].join("\n\n");
+}
+
+// « Retirer : ville_siege » ferait ôter la ville : seule l'idée d'exclusivité est à retirer. La
+// consigne passe en tête : « Retirer : cta_multiple » en début de texte désigne un défaut non grave.
+const CONSIGNE_VILLE_SIEGE =
+  "ville_siege : garder le nom de la ville, retirer seulement l'idée d'exclusivité et dire que nous intervenons partout en France";
+
+function attenduDeMarque(codes: ReadonlyArray<string>): string {
+  const autres = codes.filter((c) => c !== "ville_siege");
+  const retirer = autres.length > 0 ? `Retirer : ${autres.join(", ")}` : "";
+  if (autres.length === codes.length) return retirer;
+  return [CONSIGNE_VILLE_SIEGE, retirer].filter(Boolean).join(". ");
 }
 
 export async function redigerArticle(

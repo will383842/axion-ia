@@ -287,7 +287,15 @@ export async function runExternalLinksMonitor(): Promise<MonitorRunStats> {
   );
 
   // Persist overrides JSON (commit géré par Will manuellement post-run)
-  writeFileSync(OUTPUT_JSON, JSON.stringify(overrides, null, 2), "utf-8");
+  // Un échec d'écriture n'empêche ni le bilan ni la lecture des extraits.
+  try {
+    writeFileSync(OUTPUT_JSON, JSON.stringify(overrides, null, 2), "utf-8");
+  } catch (err) {
+    console.warn(
+      "[external-links-monitor] écriture du fichier de statuts impossible (non bloquant):",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
 
   const durationMs = Date.now() - startTs;
   const total = ALL_EXTERNAL_LINKS.length;

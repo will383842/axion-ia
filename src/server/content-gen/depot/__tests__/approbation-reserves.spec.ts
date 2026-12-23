@@ -50,6 +50,7 @@ function ports(s: Partial<PortsApprobation> = {}): PortsApprobation {
     trouverValidateur: vi.fn(async () => SUPER),
     seuilBoucle: async () => 75,
     fileDisponible: () => true,
+    faitDementi: vi.fn(async () => null),
     approuver: vi.fn(async () => true),
     enfiler: vi.fn(async () => "enfile" as const),
     journaliser: vi.fn(async () => undefined),

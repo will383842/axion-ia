@@ -12,7 +12,7 @@ import {
   analyserOctetsPieceJointe,
 } from "@/server/contact/octets-pieces-jointes";
 
-type Entree = readonly [string, string];
+type Entree = readonly [string, string | Uint8Array];
 const MIMETYPE: Entree = ["mimetype", "application/vnd.oasis.opendocument.text"];
 const CONTENU: Entree = ["content.xml", "<office:document-content/>"];
 const manifeste = (corps: string): Entree => [
@@ -118,20 +118,30 @@ describe("ODT — contenu illisible : refusé", () => {
     expect(juger(odt(["encrypted-package", "x"]))).toMatchObject({ motif: "contenu" });
   });
 
+  /** La fabrique ne compresse pas : on déclare la méthode dans les DEUX en-têtes. */
+  const declarer = (o: Uint8Array, methode: number) =>
+    retoucher(o, (b) => {
+      const c = centrale(b, "META-INF/manifest.xml");
+      b.writeUInt16LE(methode, c + 10);
+      b.writeUInt16LE(methode, b.readUInt32LE(c + 42) + 8);
+    });
+
   it("manifeste compressé : lu, et un chiffrement annoncé est vu", () => {
-    // La fabrique ne compresse pas : on compresse à la main et on déclare la méthode 8.
-    const clair = "<manifest:encryption-data/>".repeat(20);
-    const presse = deflateRawSync(clair).toString("latin1");
-    const base = fabriquerZip([MIMETYPE, ["META-INF/manifest.xml", presse]]);
-    const o = retoucher(base, (b) => b.writeUInt16LE(8, centrale(b, "META-INF/manifest.xml") + 10));
-    expect(juger(o).ok).toBe(false);
+    const avec = (corps: string) =>
+      declarer(
+        fabriquerZip([MIMETYPE, ["META-INF/manifest.xml", deflateRawSync(corps.repeat(20))]]),
+        8,
+      );
+    // Témoin : le même montage, sans chiffrement, est accepté.
+    expect(juger(avec("<manifest:file-entry/>"))).toMatchObject({ ok: true });
+    expect(juger(avec("<manifest:encryption-data/>"))).toMatchObject({
+      ok: false,
+      motif: "contenu",
+    });
   });
 
   it("manifeste indéchiffrable", () => {
-    const o = retoucher(odt(SAIN), (b) =>
-      b.writeUInt16LE(99, centrale(b, "META-INF/manifest.xml") + 10),
-    );
-    expect(juger(o)).toMatchObject({ ok: false, motif: "contenu" });
+    expect(juger(declarer(odt(SAIN), 99))).toMatchObject({ ok: false, motif: "contenu" });
   });
 
   it("taille décompressée annoncée démesurée", () => {
