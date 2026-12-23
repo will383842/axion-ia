@@ -118,7 +118,7 @@ export const MESSAGES_PIECES_JOINTES = {
   format: (nom: string) =>
     `« ${nom} » : format non accepté. Formats acceptés : PDF, Word, Excel, PowerPoint, ODT, TXT, CSV, PNG, JPG, ZIP.`,
   macros: (nom: string) =>
-    `« ${nom} » contient des macros : enregistrez-le sans macros (.docx, .xlsx, .pptx) puis réessayez.`,
+    `« ${nom} » contient des macros : enregistrez-le sans macros (.docx, .xlsx, .pptx, .odt) puis réessayez.`,
   contenu: (nom: string) =>
     `« ${nom} » ne correspond pas à son extension : ce fichier ne peut pas être accepté.`,
   infecte: (nom: string) => `« ${nom} » a été refusé par notre antivirus.`,
