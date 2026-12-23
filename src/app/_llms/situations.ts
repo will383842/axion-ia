@@ -40,15 +40,15 @@ export function mentionSituationsLlms(situations: ReadonlyArray<SituationLlms>):
 }
 
 /**
- * Section de la version longue : une ligne par situation. Un titre hors de ce canal (`propreLlms`) est écarté d'ici ;
- * sa page reste servie, liée au hub et au plan du site.
+ * Section de la version longue : une ligne par situation. Un titre ou une adresse hors de ce canal (`propreLlms`)
+ * écarte la ligne d'ici ; sa page reste servie, liée au hub et au plan du site.
  */
 export function sectionSituationsLlms(
   situations: ReadonlyArray<SituationLlms>,
   siteUrl: string,
 ): string {
   const lignes = situations
-    .filter((s) => propreLlms(s.titre))
+    .filter((s) => propreLlms(`${s.titre} ${s.chemin}`))
     .map((s) => `- [${s.titre}](${siteUrl}${s.chemin})`);
   if (lignes.length === 0) return "";
   return `## Partir de votre situation\n\nExemples types, non tirés de clients réels : chaque page part d'une situation de dirigeant et mène aux tâches que l'IA prépare.\n\n${lignes.join("\n")}\n\n`;

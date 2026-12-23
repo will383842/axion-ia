@@ -204,11 +204,13 @@ describe("/llms.txt et /llms-full.txt", () => {
     expect(texte.length - eteint.length).toBeLessThan(80);
   }, 60_000);
 
-  it("allumé, fichier long : une section, une ligne par situation dont le titre convient à ce canal", async () => {
+  it("allumé, fichier long : une section, une ligne par situation dont titre et adresse conviennent à ce canal", async () => {
     h.situations = true;
     const texte = await long();
     expect(texte.match(/^## Partir de votre situation$/gm)).toHaveLength(1);
-    const attendues = situationsOuvertes().filter((s) => propreLlms(s.titre_question));
+    const attendues = situationsOuvertes().filter((s) =>
+      propreLlms(`${s.titre_question} ${s.slug}`),
+    );
     expect(attendues.length).toBeGreaterThan(30);
     expect(adresses(texte)).toEqual(attendues.map((s) => s.slug));
   }, 60_000);
