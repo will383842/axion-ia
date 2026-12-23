@@ -253,6 +253,64 @@
   outline: 3px solid var(--color-mocha);
   outline-offset: 3px;
 }
+/*
+ * Composants existants de l'espace (formulaires, signature, échéances) : la remise à zéro des marges du socle efface
+ * les écarts `space-y-*`, le texte touchait les champs et les boutons.
+ */
+.p27 .fv .space-y-2 > * + * {
+  margin-top: 8px;
+}
+.p27 .fv .space-y-3 > * + * {
+  margin-top: 12px;
+}
+.p27 .fv .space-y-4 > * + * {
+  margin-top: 16px;
+}
+/* Téléphone : aucun texte sous 16 px (les onglets du bas gardent leur taille, cinq tiennent dans 390 px). */
+@media (max-width: 767px) {
+  .p27 .fv .fv-kick,
+  .p27 .fv .fv-pastille,
+  .p27 .fv .fv-feuillet-m,
+  .p27 .fv .fv-feuillet-a,
+  .p27 .fv.fa .fa-ticket span,
+  .p27 .fv .fa-mission-t small,
+  .p27 .fv .fo-chemise--1 small,
+  .p27 .fv .fo-onglet,
+  .p27 .fv .fn-num,
+  .p27 .fv.fn .fn-tuile dt,
+  .p27 .fv .fn-kit-meta,
+  .p27 .fv .fn-poste,
+  .p27 .fv .fn-adaptation,
+  .p27 .fv .fn-statut,
+  .p27 .fv .fn-presence,
+  .p27 .fv .ff-agenda-l,
+  .p27 .fv .ff-num,
+  .p27 .fv .fh-recu-entete,
+  .p27 .fv .fh-montant small,
+  .p27 .fv .fm-numero,
+  .p27 .fv .fm-ligne dt,
+  .p27 .fv .fp-form p,
+  .p27 .fv .fp-aide,
+  .p27 .fv .fd-etape-n,
+  .p27 .fv .fd-etape-d,
+  .p27 .fv .fs-compteurs > span,
+  .p27 .fv dl dt,
+  .p27 .fv table th,
+  .p27 .fv .efb-t,
+  .p27 .fv .efb-tp,
+  .p27 .fv span.efb-pastille,
+  .p27 .fv summary {
+    font-size: 1rem;
+  }
+  /* Échéances : le bouton passe sous le texte au lieu de l'écraser dans une colonne de 80 px. */
+  .p27 .fv .fa-echeances ol > li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .p27 .fv .fa-echeances ol > li > a {
+    justify-content: center;
+  }
+}
 /* Apparition au défilement : l'état final est l'état par défaut ; rien si le mouvement est réduit. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -264,12 +322,11 @@
   }
 }
 @keyframes fv-monte {
+  /* Glissement seul : une opacité partielle rendait le texte illisible tant que la section n'était pas entrée. */
   from {
-    opacity: 0.2;
     translate: 0 22px;
   }
   to {
-    opacity: 1;
     translate: 0 0;
   }
 }
