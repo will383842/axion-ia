@@ -4,6 +4,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
+import { messagesClient } from "@/i18n/messages-client";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
@@ -264,27 +265,6 @@ export async function generateMetadata({
       },
     },
   };
-}
-
-// Espaces de noms lus par des composants CLIENT (useTranslations) : common, chatbot,
-// podcast.form, errors. Les autres (home, press, knowledge, observatoire : ~25 Ko)
-// ne sont lus que côté serveur et n'ont pas à être envoyés au navigateur sur chaque page.
-const NAMESPACES_CLIENT = [
-  "_",
-  "common",
-  "nav",
-  "cta",
-  "footer",
-  "errors",
-  "breadcrumb",
-  "chatbot",
-  "podcast",
-] as const;
-
-function messagesClient(messages: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    NAMESPACES_CLIENT.filter((ns) => ns in messages).map((ns) => [ns, messages[ns]]),
-  );
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
