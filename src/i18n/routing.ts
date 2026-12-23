@@ -114,10 +114,6 @@ export const routing = defineRouting({
       fr: "/audit/strategique-pme",
       en: "/audit/strategic-pme",
     },
-    "/audit/strategique-eti": {
-      fr: "/audit/strategique-eti",
-      en: "/audit/strategic-eti",
-    },
     "/audit/demande": { fr: "/audit/demande", en: "/audit/request" },
 
     // Sprint X.5bis (Booking V1) — parcours B « devis qualifié » dédié pour

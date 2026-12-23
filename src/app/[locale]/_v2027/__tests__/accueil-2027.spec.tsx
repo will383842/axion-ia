@@ -194,6 +194,57 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(hero).toContain('href="/fr/journee-ia"');
   });
 
+  it("accroche du 22/12 : surtitre, titre et ligne suivante mot pour mot, sans l'ancienne accroche", async () => {
+    const html = await rendu();
+    const hero = html.slice(
+      html.indexOf('aria-labelledby="hero-heading"'),
+      html.indexOf('id="offre"'),
+    );
+    // texte tel qu'il se lit : balises retirées sans rien insérer, espaces insécables ramenées à l'espace
+    const lu = (bloc: string) =>
+      bloc
+        .replace(/<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;|[\u00a0\u202f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const surtitre = /<p class="hx-sur">[\s\S]*?<\/p>/.exec(hero)?.[0] ?? "";
+    const h1 = /<h1[^>]*\bid="hero-heading"[^>]*>[\s\S]*?<\/h1>/.exec(hero)?.[0] ?? "";
+    const gain =
+      /<span class="hx-gain">[\s\S]*<\/span>(?= <span class="hx-moyen">)/.exec(h1)?.[0] ?? "";
+    const moyen = /<span class="hx-moyen">[\s\S]*?<\/span>/.exec(h1)?.[0] ?? "";
+    expect(lu(surtitre)).toBe("Entreprises · associations · collectivités · administrations");
+    expect(lu(gain)).toBe("Plus de rentabilité, moins de charges.");
+    expect(lu(moyen)).toBe("Mettez l’IA au travail chez vous.");
+    expect(lu(h1)).toBe("Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.");
+    // le surtitre précède le titre, et il n'y en a qu'un
+    expect(hero.indexOf('class="hx-sur"')).toBeGreaterThan(-1);
+    expect(hero.indexOf('class="hx-sur"')).toBeLessThan(hero.indexOf("<h1"));
+    expect(html.match(/class="hx-sur"/g)).toHaveLength(1);
+    // l'ancienne accroche a disparu de toute la page
+    expect(lu(html)).not.toMatch(/Nous,\s*si\s*\./);
+    expect(lu(html)).not.toContain("Vous ne savez plus par où commencer");
+  });
+
+  it("surtitre : deux groupes insécables de deux mots, style par jetons seulement, toujours au-dessus du titre", () => {
+    const corps = lire(`${DOSSIER}/Corps.tsx`);
+    expect(corps.match(/className="hx-sur-l"/g)).toHaveLength(2);
+    const css = lire("public/refonte/pages/accueil.css");
+    const regles = [...css.matchAll(/\.p27 \.hx-sur[^{]*\{[^}]*\}/g)].map((m) => m[0]);
+    expect(regles.length).toBeGreaterThan(4);
+    const tout = regles.join("\n");
+    expect(tout).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    expect(tout).toContain("color:var(--color-fg)");
+    expect(tout).toContain("background:var(--color-terracotta)");
+    expect(tout).toMatch(/\.p27 \.hx-sur\{order:0;/);
+    expect(tout).toMatch(/\.p27 \.hx-sur-l\{display:block;white-space:nowrap\}/);
+    // jamais plus petit que 1rem, jamais plus gros que la ligne « Mettez l’IA au travail chez vous. »
+    expect(tout).toMatch(/font:800 1rem\/1\.3 var\(--font-sans\)/);
+    expect(tout).toContain("font-size:clamp(1.125rem,.9rem + .5vw,1.3125rem)");
+    // l'ancienne pastille du héros n'est plus stylée
+    expect(css).not.toMatch(/\.p27 \.hx \.chip/);
+  });
+
   it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));

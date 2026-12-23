@@ -15,20 +15,41 @@ export const DESCRIPTION_META =
   "Un projet de mise en place sur mesure ? Décrivez-le : une personne de l’équipe Axion-IA.com vous répond par e-mail avec un devis écrit.";
 export const NOM_JSONLD = "Demande de devis · mise en place sur mesure";
 
+/** Titre : le gain d'abord (un prix clair avant de s'engager), puis la tâche (décrire), le moyen vient après. */
 export const H1 = {
-  avant: "Votre projet ",
-  accent: "sur mesure",
-  apres: ", chiffré pour vous",
+  avant: "Un prix clair pour votre projet, ",
+  accent: "avant de décider",
 } as const;
-export const APPUI = "Décrivez-le. Un spécialiste de l’équipe Axion-IA.com vous répond.";
+export const APPUI = "Décrivez-le : une personne de l’équipe Axion-IA.com vous répond par écrit.";
+export const BOUTON = "Décrire mon projet";
+export const LIEN_SANS_PROJET = { href: "#t-avant", nom: "Pas encore de projet précis ?" } as const;
 export const EN_BREF =
   "Pour une mise en place sur mesure (tâches qui se font toutes seules, IA branchée sur vos outils, projet de plusieurs services), décrivez votre besoin. Une personne de l’équipe Axion-IA.com lit votre demande et vous répond par e-mail, puis un devis écrit est établi pour votre cas.";
 export const TITRE_FORMULAIRE = "Votre demande";
 
+/** La feuille dessinée du premier écran : aucun montant, les prix sont des traits ; le tampon dit la règle. */
+export const FEUILLE = {
+  alt: "Illustration : une feuille de devis posée de biais, trois lignes à chiffrer et un tampon « Sur devis, après un échange ».",
+  titre: "Devis",
+  pour: "Pour votre entreprise",
+  lignes: [
+    "Tâches qui se font toutes seules",
+    "IA branchée sur vos outils",
+    "Projet de plusieurs services",
+  ],
+  total: "Total HT",
+  tampon: { a: "Sur devis", b: "après un échange" },
+} as const;
+
+export const TITRE_APRES = { avant: "Après l’envoi, ", accent: "trois temps" } as const;
 export const FRISE = [
-  { titre: "Vous décrivez", icone: "stylo" },
-  { titre: "Nous étudions", icone: "loupe" },
-  { titre: "Votre proposition chiffrée", icone: "euro" },
+  { titre: "Vous décrivez", appui: "Votre besoin, en quelques lignes.", icone: "stylo" },
+  { titre: "Nous étudions", appui: "Une personne de l’équipe lit votre demande.", icone: "loupe" },
+  {
+    titre: "Votre proposition chiffrée",
+    appui: "Écrite pour votre cas, sans engagement de votre part.",
+    icone: "euro",
+  },
 ] as const;
 
 export const TITRE_AVANT = { avant: "Pas encore de projet ", accent: "précis" } as const;
@@ -96,6 +117,10 @@ export const DESCRIPTION_META_CONFIRMATION =
   "Votre demande de devis a bien été reçue par Axion-IA.com. Une personne de l’équipe vous répond par e-mail.";
 export const CONFIRMATION = {
   titre: { a: "Demande", b: "reçue" },
+  alt: "Illustration : votre demande, tamponnée « Reçue », posée dans la bannette de l’équipe.",
+  feuille: { titre: "Votre demande", tampon: "Reçue", bannette: "À lire par l’équipe" },
+  titreSuite: { avant: "La suite, ", accent: "étape par étape" },
+  etats: { fait: "Fait", aVenir: "À venir" },
   appui: "Une personne de l’équipe vous répond par e-mail.",
   etapes: ["Reçue", "Lue par l’équipe", "Réponse par e-mail"],
   icones: ["etincelle", "personnes", "courrier"],

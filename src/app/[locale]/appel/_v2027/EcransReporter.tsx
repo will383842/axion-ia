@@ -1,5 +1,6 @@
 /**
  * `/fr/appel/reporter` v2027 : les écrans (choisir, confirmer, déplacé, annulé, lien refusé, introuvable, sur place).
+ * Idée visuelle : deux feuillets de date reliés par une flèche tracée à la main (`visuels-jeton.tsx`).
  * Habillage SEULEMENT : la page garde la lecture du jeton, les états, le sélecteur de créneaux (`CalendlySlotPicker`,
  * serveur, sans JavaScript) et l'action `reporterDepuisLeLien`. Composants SERVEUR, importés à la demande par la page.
  * Textes : maquette `maquette-appel-reporter.html`.
@@ -24,6 +25,7 @@ import {
   TeteJeton,
   type Format,
 } from "./jeton";
+import { DeuxDates, LienCoupe, PageAgenda } from "./visuels-jeton";
 
 type Href = ComponentProps<typeof Link>["href"];
 
@@ -93,20 +95,31 @@ export function EcranReporterChoisir({
   children: ReactNode;
 }) {
   return (
-    <CadreJeton cle={CLE} large>
-      <TeteJeton
-        picto="calendrier-horloge"
-        ton="base"
-        titre="Déplacer votre rendez-vous"
-        sous="Choisissez un nouveau créneau. Rien d’autre à saisir."
-      />
-      <RecapJeton
-        debut={debut}
-        format={format}
-        variante="barre"
-        titreJour="Actuellement"
-        {...(libelleAutre !== undefined ? { libelleAutre } : {})}
-      />
+    <CadreJeton
+      cle={CLE}
+      large
+      tete={
+        <TeteJeton
+          picto="calendrier-horloge"
+          ton="base"
+          titre="Déplacer votre rendez-vous"
+          sous="Choisissez un nouveau créneau. Rien d’autre à saisir."
+        />
+      }
+      visuel={
+        <DeuxDates
+          ancien={
+            <RecapJeton
+              debut={debut}
+              format={format}
+              variante="barre"
+              titreJour="Actuellement"
+              {...(libelleAutre !== undefined ? { libelleAutre } : {})}
+            />
+          }
+        />
+      }
+    >
       {echec ? <MessageEchecReporter raison={echec} lienCalendly={lienCalendly} /> : null}
       <div className="jt-creneaux">{children}</div>
     </CadreJeton>
@@ -150,33 +163,40 @@ export function EcranReporterConfirmer({
 }) {
   const autre = libelleAutre !== undefined ? { libelleAutre } : {};
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton
-        picto="calendrier-horloge"
-        ton="base"
-        titre={<>Confirmer le déplacement&nbsp;?</>}
-        sous="Rien n’est encore déplacé. Vérifiez les deux horaires, puis confirmez."
-      />
-      {/* Les DEUX horaires côte à côte : montrer seulement le nouveau laisserait douter de ce qu'on remplace. */}
-      <RecapJeton
-        debut={actuel}
-        format={format}
-        variante="barre"
-        titreJour="Actuellement"
-        {...autre}
-      />
-      <RecapJeton
-        debut={nouveau}
-        format={format}
-        variante="nouveau"
-        titreJour="Nouveau"
-        {...autre}
-      />
-      {libelleFormat ? (
-        <p className="jt-note">
-          Le rendez-vous reste {libelleFormat}. Pour en changer, annulez et reprenez un créneau.
-        </p>
-      ) : null}
+    <CadreJeton
+      cle={CLE}
+      tete={
+        <TeteJeton
+          picto="calendrier-horloge"
+          ton="base"
+          titre={<>Confirmer le déplacement&nbsp;?</>}
+          sous="Rien n’est encore déplacé. Vérifiez les deux horaires, puis confirmez."
+        />
+      }
+      // Les DEUX horaires côte à côte, reliés par la flèche : montrer seulement le nouveau laisserait douter de ce qu'on remplace.
+      visuel={
+        <DeuxDates
+          ancien={
+            <RecapJeton
+              debut={actuel}
+              format={format}
+              variante="barre"
+              titreJour="Actuellement"
+              {...autre}
+            />
+          }
+          nouveau={
+            <RecapJeton
+              debut={nouveau}
+              format={format}
+              variante="nouveau"
+              titreJour="Nouveau"
+              {...autre}
+            />
+          }
+        />
+      }
+    >
       {echec ? <MessageEchecReporter raison={echec} lienCalendly={lienCalendly} /> : null}
       {/* 🔑 UN FORMULAIRE, PAS UN LIEN : un lien serait pré-chargeable. */}
       <form action={reporterDepuisLeLien} className="jt-act">
@@ -190,19 +210,30 @@ export function EcranReporterConfirmer({
           <a href={hrefAutreCreneau}>Choisir un autre créneau</a>
         </p>
       </form>
+      {/* Sous le geste : le bouton reste collé aux deux horaires, au téléphone comme à l'ordinateur. */}
+      {libelleFormat ? (
+        <p className="jt-reste">
+          Le rendez-vous reste {libelleFormat}. Pour en changer, annulez et reprenez un créneau.
+        </p>
+      ) : null}
     </CadreJeton>
   );
 }
 
 export function EcranReporterFait() {
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton
-        picto="coche"
-        ton="ok"
-        titre="C’est déplacé."
-        sous="Vous allez recevoir une nouvelle confirmation, avec l’invitation d’agenda mise à jour. L’ancien créneau est libéré."
-      />
+    <CadreJeton
+      cle={CLE}
+      tete={
+        <TeteJeton
+          picto="coche"
+          ton="ok"
+          titre="C’est déplacé."
+          sous="Vous allez recevoir une nouvelle confirmation, avec l’invitation d’agenda mise à jour. L’ancien créneau est libéré."
+        />
+      }
+      visuel={<DeuxDates attente="coche" />}
+    >
       <SortiesJeton principale={{ href: "/", libelle: "Retour à l’accueil" }} />
     </CadreJeton>
   );
@@ -210,14 +241,19 @@ export function EcranReporterFait() {
 
 export function EcranReporterDejaAnnule({ hrefReprise }: { hrefReprise: Href }) {
   return (
-    <CadreJeton cle={CLE}>
-      {/* On ne propose PAS de le déplacer : il n'y a rien à déplacer. */}
-      <TeteJeton
-        picto="calendrier-barre"
-        ton="att"
-        titre="Ce rendez-vous est annulé."
-        sous="Il n’y a donc rien à déplacer, mais vous pouvez en reprendre un quand vous voulez."
-      />
+    <CadreJeton
+      cle={CLE}
+      // On ne propose PAS de le déplacer : il n'y a rien à déplacer.
+      tete={
+        <TeteJeton
+          picto="calendrier-barre"
+          ton="att"
+          titre="Ce rendez-vous est annulé."
+          sous="Il n’y a donc rien à déplacer, mais vous pouvez en reprendre un quand vous voulez."
+        />
+      }
+      visuel={<PageAgenda etat="libere" />}
+    >
       <SortiesJeton principale={{ href: hrefReprise, libelle: "Prendre un nouveau rendez-vous" }} />
     </CadreJeton>
   );
@@ -241,8 +277,16 @@ const REFUS = {
 export function EcranReporterRefuse({ raison }: { raison: keyof typeof REFUS }) {
   const t = REFUS[raison];
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton picto="alerte" ton="att" titre={t.titre} sous={t.sous} />
+    <CadreJeton
+      cle={CLE}
+      tete={<TeteJeton picto="alerte" ton="att" titre={t.titre} sous={t.sous} />}
+      visuel={
+        <LienCoupe
+          geste="reporter"
+          motif={raison === "invalide" ? "coupe" : raison === "expire" ? "expire" : "autre"}
+        />
+      }
+    >
       <AideJeton titre="Ce que vous pouvez faire">
         Écrivez-nous à <LienCourriel />
         {raison === "mauvais_geste"
@@ -255,13 +299,18 @@ export function EcranReporterRefuse({ raison }: { raison: keyof typeof REFUS }) 
 
 export function EcranReporterIntrouvable() {
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton
-        picto="calendrier-barre"
-        ton="att"
-        titre="Ce rendez-vous n’existe plus."
-        sous="Il a peut-être été annulé, ou les données ont été effacées à votre demande. Vous n’avez rien à faire."
-      />
+    <CadreJeton
+      cle={CLE}
+      tete={
+        <TeteJeton
+          picto="calendrier-barre"
+          ton="att"
+          titre="Ce rendez-vous n’existe plus."
+          sous="Il a peut-être été annulé, ou les données ont été effacées à votre demande. Vous n’avez rien à faire."
+        />
+      }
+      visuel={<PageAgenda etat="vide" />}
+    >
       <SortiesJeton principale={{ href: "/appel", libelle: "Prendre un nouveau rendez-vous" }} />
     </CadreJeton>
   );
@@ -270,8 +319,8 @@ export function EcranReporterIntrouvable() {
 /** Report d'un rendez-vous « sur place » : le composant existant garde son texte, seul le cadre change. */
 export function EcranReporterSurPlace({ children }: { children: ReactNode }) {
   return (
-    <CadreJeton cle={CLE} titre={false}>
-      {children}
+    <CadreJeton cle={CLE} titre={false} visuel={<DeuxDates />}>
+      <div className="jt-ancien">{children}</div>
     </CadreJeton>
   );
 }

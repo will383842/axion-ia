@@ -47,7 +47,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
   // Lien d'attribution dofollow (ancre de marque, posé dans le HTML hôte HORS
   // iframe) → vrai backlink. Ancre volontairement « de marque » (pas de mots-clés
   // sur-optimisés) pour rester conforme aux consignes Google sur les liens de widgets.
-  const creditAnchor = isFr ? "Offres d'emploi par Axion-IA" : "Job openings by Axion-IA";
+  const creditAnchor = isFr ? "Offres d'emploi par Axion-IA.com" : "Job openings by Axion-IA.com";
   const creditHref = `${baseUrl}/${locale}/carrieres`;
 
   // Le format iframe est statique (pas d'auto-resize) → on dimensionne la hauteur
@@ -60,7 +60,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
   const iframeSnippet = `<div style="max-width:520px;margin:0 auto">
   <iframe
     src="${embedAbsolute}"
-    title="${isFr ? "Offres d'emploi Axion-IA" : "Axion-IA job openings"}"
+    title="${isFr ? "Offres d'emploi Axion-IA.com" : "Axion-IA.com job openings"}"
     width="100%"
     height="${estHeight}"
     loading="lazy"
@@ -210,8 +210,8 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
         </p>
         <p className="border-border text-fg-muted mt-4 rounded-xl border border-dashed p-3 text-xs">
           {isFr
-            ? "Le code inclut un petit lien « Offres d'emploi par Axion-IA ». Merci de le conserver — c'est gratuit en échange de ça 🙏."
-            : "The code includes a small “Job openings by Axion-IA” link. Please keep it — that's the only thing we ask in return 🙏."}
+            ? "Le code inclut un petit lien « Offres d'emploi par Axion-IA.com ». Merci de le conserver — c'est gratuit en échange de ça 🙏."
+            : "The code includes a small “Job openings by Axion-IA.com” link. Please keep it — that's the only thing we ask in return 🙏."}
         </p>
       </div>
 

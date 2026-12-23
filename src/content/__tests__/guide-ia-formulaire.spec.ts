@@ -48,8 +48,8 @@ const FIGEES: ReadonlyArray<readonly [string, string, string, unknown]> = [
     TEXTE_MENTION.perso,
   ],
   [
-    "lettre-reinscription-email-v3-2026-09-26",
-    "1979abb533a3b28b",
+    "lettre-reinscription-email-v4-2026-12-22",
+    "4e1c1eb46c42c826",
     VERSION_REINSCRIPTION,
     TEXTE_REINSCRIPTION,
   ],

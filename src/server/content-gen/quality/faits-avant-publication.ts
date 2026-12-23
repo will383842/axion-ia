@@ -46,6 +46,8 @@ export type DecisionFaitsAvantPublication =
       readonly action: "publier";
       readonly bodyHtml: string;
       readonly phrasesRetirees: ReadonlyArray<string>;
+      /** Signaux non bloquants (ex. chiffre sourcé sans année). Absent quand il n'y en a pas. */
+      readonly signaux?: ReadonlyArray<string>;
     }
   | {
       readonly action: "retenir";
@@ -187,6 +189,26 @@ export function partSourceReprise(article: string, source: string): number {
   return communs / s.size;
 }
 
+const ANNEE_DANS_PHRASE = /\b(?:19|20)\d{2}\b/;
+
+/**
+ * Signal (jamais un refus) : phrases qui portent un chiffre ET un lien du catalogue mais aucune
+ * année. Règle : chiffre = valeur + année + source nommée + lien, dans la même phrase.
+ */
+export function chiffresSourcesSansAnnee(bodyHtml: string): string[] {
+  const signaux: string[] = [];
+  for (const m of bodyHtml.matchAll(/<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)) {
+    const contenu = m[2] ?? "";
+    if (!aUnLienCatalogue(contenu)) continue;
+    for (const phrase of phrasesAvecHtml(contenu)) {
+      const nu = texteNu(phrase);
+      if (aUneAffirmationChiffree(nu) && !ANNEE_DANS_PHRASE.test(nu))
+        signaux.push(nu.slice(0, 280));
+    }
+  }
+  return signaux;
+}
+
 export function controlerFaitsAvantPublication(
   entree: EntreeFaitsAvantPublication,
 ): DecisionFaitsAvantPublication {
@@ -275,5 +297,13 @@ export function controlerFaitsAvantPublication(
     };
   }
 
-  return { action: "publier", bodyHtml, phrasesRetirees: retirees };
+  const sansAnnee = chiffresSourcesSansAnnee(bodyHtml);
+  return {
+    action: "publier",
+    bodyHtml,
+    phrasesRetirees: retirees,
+    ...(sansAnnee.length > 0
+      ? { signaux: sansAnnee.map((p) => `chiffre sourcé sans année : ${p}`) }
+      : {}),
+  };
 }

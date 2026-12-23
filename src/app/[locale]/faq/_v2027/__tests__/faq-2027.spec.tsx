@@ -20,7 +20,7 @@ import { REFONTE } from "@/lib/refonte/pages";
 
 import * as contenu from "../contenu-2027";
 import { QUESTIONS_FAQ, THEMES_FAQ } from "../contenu-faq-2027";
-import { QUESTIONS, THEMES, estFicheCorpus } from "../donnees-2027";
+import { QUESTIONS, THEMES, decouperReponse, estFicheCorpus } from "../donnees-2027";
 import { jsonLdAiAct, jsonLdFiche, jsonLdHub, jsonLdThematique } from "../jsonld-2027";
 import { descriptionFiche } from "../meta-2027";
 import { CorpsAiAct2027 } from "../CorpsAiAct";
@@ -90,6 +90,16 @@ describe("source du texte", () => {
 
   it("le corpus ne dit « obligation de formation » nulle part", () => {
     expect(JSON.stringify(QUESTIONS_FAQ)).not.toMatch(/obligation de formation/i);
+  });
+
+  it("audit : deux niveaux partout, ni « quatre niveaux », ni « multi-BU », ni « ETI » (décision du 22/12)", () => {
+    for (const c of [...textesDe(THEMES_FAQ), ...textesDe(QUESTIONS_FAQ)])
+      expect(c).not.toMatch(/(?:quatre|4)\s+niveaux|multi-BU|\bETI\b/i);
+    const compteurs = QUESTIONS_FAQ.flatMap((q) => q.chiffres).filter((c) =>
+      /^niveaux (?:d’audit|tarifés)/.test(c.legende),
+    );
+    expect(compteurs).toHaveLength(5);
+    for (const c of compteurs) expect(c.valeur, c.legende).toBe("2");
   });
 
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
@@ -228,17 +238,56 @@ describe("fiches", () => {
       const reponse = (faq[0] as { mainEntity: { acceptedAnswer: { text: string } }[] })
         .mainEntity[0]!.acceptedAnswer.text;
       // La réponse du JSON-LD est exactement la réponse affichée (réponse courte + suite).
+      // Passe du 22/12/2026 : la réponse courte est dans la bulle du premier écran, la suite dans la section.
       const visible = norm(
-        texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/div>/)![0]).replace(
-          /Contenu rédigé[\s\S]*$/,
-          "",
-        ),
+        [
+          texteDe(html.match(/<p class="fq-lead"[\s\S]*?<\/p>/)![0]),
+          texteDe(html.match(/<div class="fq-corps ff-corps">[\s\S]*?<\/div>/)?.[0] ?? ""),
+        ].join(" "),
       );
       expect(visible, q.id).toBe(norm(reponse));
       expect(html, q.id).toContain("data-en-bref");
       expect(html, q.id).toContain("Transparence IA");
       expect(sansPrix(trouverInterdits(texteGarde(html))), q.id).toEqual([]);
     }
+  });
+  it("question sans suite : une seule colonne (« fq-2c ff-seul »), « À retenir » porte le titre visé", () => {
+    const sansSuite = FICHES.filter(
+      (q) => decouperReponse(q.reponse).suite.length === 0 && q.points.length > 0,
+    );
+    expect(sansSuite.length).toBeGreaterThan(0);
+    for (const q of sansSuite) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+      expect(html, q.id).toContain('class="fq-2c ff-seul"');
+      expect(html, q.id).toContain('<h2 id="titre-reponse">À retenir</h2>');
+      expect(html, q.id).toContain("Ce qu’il faut retenir");
+    }
+  });
+  it("chaque aria-labelledby d'une fiche vise un id présent une seule fois", () => {
+    for (const q of FICHES) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+      for (const m of html.matchAll(/aria-labelledby="([^"]+)"/g))
+        expect(html.split(` id="${m[1]}"`).length - 1, `${q.id} → ${m[1]}`).toBe(1);
+    }
+  });
+  it("ni suite ni points : titre de repli, aucun lien « Ce qu'il faut retenir » dans le héros", () => {
+    const q = FICHES.find((x) => decouperReponse(x.reponse).suite.length === 0)!;
+    // Aucune fiche du corpus n'est dans ce cas : on vide les points le temps du rendu.
+    const modifiable = q as { points: typeof q.points };
+    const points = q.points;
+    let html: string;
+    try {
+      modifiable.points = [];
+      html = renderToStaticMarkup(<CorpsFiche2027 id={q.id} />);
+    } finally {
+      modifiable.points = points;
+    }
+    expect(html).toContain('class="fq-2c ff-seul"');
+    expect(html).toMatch(
+      /<h2 id="titre-reponse"[^>]*>À propos de cette <em[^>]*>réponse<\/em><\/h2>/,
+    );
+    expect(html).not.toContain("Ce qu’il faut retenir");
+    expect(html).not.toContain('href="#reponse"');
   });
   it("description de fiche : jamais vide, 140 caractères au plus", () => {
     for (const q of FICHES) {

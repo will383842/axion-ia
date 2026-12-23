@@ -126,6 +126,9 @@ describe("interrupteur", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
       "espace-ressources",
       "verifier-attestation",
       "questionnaire-client",
@@ -171,11 +174,15 @@ describe("interrupteur", () => {
       "erreur",
       "cas-usage-hub",
       "cas-usage",
+      "cas-concrets",
       "demande-devis",
       "podcast",
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Lot 6 :
+      "interventions",
+      "actualites",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");
