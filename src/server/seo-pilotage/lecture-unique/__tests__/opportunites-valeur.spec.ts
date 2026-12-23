@@ -31,11 +31,16 @@ describe("affichagesZoneParPage (position 5 à 20)", () => {
   it("écarte la marque, les mots interdits et les requêtes rares", () => {
     const m = affichagesZoneParPage([
       l("axion ia formation", "/fr/p", 100, 8),
-      l("formation ia grenoble", "/fr/p", 100, 8),
+      l("formation ia qualiopi", "/fr/p", 100, 8),
       l("rare", "/fr/p", 2, 8),
       l("ia pme", "/fr/p", 7, 8),
     ]);
     expect(m.get("/fr/p")).toBe(7);
+  });
+
+  it("ne met plus Grenoble de côté", () => {
+    const m = affichagesZoneParPage([l("formation ia grenoble", "/fr/p", 100, 8)]);
+    expect(m.get("/fr/p")).toBe(100);
   });
 
   it("regroupe `/x/` et `/x`", () => {
