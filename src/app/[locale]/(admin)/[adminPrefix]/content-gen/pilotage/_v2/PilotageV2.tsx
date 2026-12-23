@@ -40,6 +40,8 @@ import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
+import { PlansDuSite } from "./PlansDuSite";
+import type { VuePlans } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
 import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
@@ -578,6 +580,8 @@ interface Props {
   readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
   /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
   readonly horaire?: VueHoraire | null | undefined;
+  /** Onglet « Exploration » : bloc « Plans du site » (`null` = illisible, absent = non chargé). */
+  readonly plansDuSite?: VuePlans | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -647,6 +651,7 @@ export function PilotageV2({
   sortiesPlan,
   controlesCi,
   horaire,
+  plansDuSite,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -803,6 +808,7 @@ export function PilotageV2({
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
+          <PlansDuSite vue={plansDuSite} />
         </div>
       ) : null}
       {actif === "ia-bing" ? (

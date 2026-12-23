@@ -40,6 +40,7 @@ import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire"
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { lirePlansDuSite } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -193,6 +194,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  const plansDuSite = ouvert === "exploration" ? await lirePlansDuSite(prisma) : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -252,6 +254,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      plansDuSite={plansDuSite}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}
