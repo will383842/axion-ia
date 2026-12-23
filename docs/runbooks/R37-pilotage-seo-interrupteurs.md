@@ -215,6 +215,11 @@ Il contrôle aussi le favicon (`/favicon.ico` et les `rel=icon` de l'accueil : 2
 plus pour au moins une, non bloquée pour Googlebot-Image) ; un défaut alerte dès le premier passage. Une
 adresse d'icône qui change est seulement notée au relevé.
 
+Sous le même interrupteur, il mesure le poids par famille de pages sur les pages déjà lues : HTML
+décompressé contre 2 Mo et fin de `</head>` contre 300 Ko (information à 60 %, alerte à 80 %), compression,
+`Vary: Accept-Encoding` et `Content-Type`. Une page illisible est comptée « non mesurée ». L'alerte part
+quand une famille entre en alerte, pas à chaque mise en ligne. Mesure seulement.
+
 Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
 migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
 
