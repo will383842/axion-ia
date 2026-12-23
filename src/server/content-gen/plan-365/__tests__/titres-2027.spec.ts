@@ -183,7 +183,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
       expect(s.angle).toMatch(/^Informer/);
-      expect(s.angle).toMatch(/l'IA prépare, vous validez/i);
+      expect(s.angle).toMatch(/rien n'est envoyé sans votre accord/i);
       expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/i);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
