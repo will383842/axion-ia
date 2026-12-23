@@ -153,10 +153,10 @@ export function systemeMajArticle(intention: IntentionRecherche): string {
     "SOURCES : au moins 3 sources réelles et distinctes, chacune avec un lien <a href> ; aucune statistique, étude ou source inventée ; " +
     "une donnée dont tu ne peux pas citer la source est retirée. " +
     `${REGLE_CHIFFRES_SOURCES} ` +
-    "INTERDITS : certification, Qualiopi, CPF, OPCO, tout financement public ou aide ; la ville de Grenoble ; « Aucun gain garanti » ; " +
+    "INTERDITS : certification, Qualiopi, CPF, OPCO, tout financement public ou aide ; « Aucun gain garanti » ; " +
     "toute présentation d'Axion-IA comme une personne seule ; tout témoignage ou client inventé ; les mots « unique », « meilleur », « leader », « garanti », « sans risque ». " +
-    "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « Grenoble » ni « garanti ». " +
-    "Ne cite jamais le siège d'Axion-IA : écris « partout en France ». Garde l'adresse (slug). " +
+    "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « garanti ». " +
+    "Axion-IA intervient partout en France ; Grenoble, le siège, peut être citée mais jamais comme seule zone d'action : écris alors aussi « partout en France ». Garde l'adresse (slug). " +
     `${FAITS_JURIDIQUES_MAJ}${INTERDITS_FORME_MAJ}` +
     "FORMAT DE SORTIE, exactement et sans balise de code : " +
     `première ligne « TITRE_SEO: » suivie du titre (${META_TITRE_MIN} à ${META_TITRE_MAX_SANS_MARQUE} caractères, sans « Axion-IA ») ; ` +
