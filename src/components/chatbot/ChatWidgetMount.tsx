@@ -101,7 +101,7 @@ export function ChatWidgetMount() {
     return null;
   }
   return (
-    <NextIntlClientProvider messages={config.messages}>
+    <NextIntlClientProvider locale={locale} messages={config.messages}>
       <ChatWidgetLazy />
     </NextIntlClientProvider>
   );

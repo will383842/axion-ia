@@ -65,6 +65,6 @@ describe("messages envoyés au navigateur sur chaque page", () => {
     vi.unstubAllEnvs();
 
     const montage = lire("src/components/chatbot/ChatWidgetMount.tsx");
-    expect(montage).toContain("NextIntlClientProvider messages={config.messages}");
+    expect(montage).toContain("NextIntlClientProvider locale={locale} messages={config.messages}");
   });
 });
