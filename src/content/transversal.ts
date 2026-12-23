@@ -394,7 +394,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
-        { figure: "4", label: "niveaux d'audit IA" },
+        { figure: "2", label: "niveaux d'audit IA" },
         { figure: "2-15", label: "participants par formation" },
       ],
       nuances: [
@@ -1050,7 +1050,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'un audit IA d'entreprise ?",
       answer:
-        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA.com identifie typiquement 8 à 15 opportunités.\n\nIl existe deux niveaux, calibrés sur le périmètre. L'audit ciblé couvre un service, sur trois à quatre semaines. L'audit stratégique couvre plusieurs services, sur cinq à six semaines, avec restitution à la direction. Pour une TPE, une journée complète sur place, dans vos locaux, suffit souvent.\n\nLe livrable est toujours un document écrit — dont le volume suit le niveau et le périmètre — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
+        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA.com identifie typiquement 8 à 15 opportunités.\n\nIl existe deux niveaux, calibrés sur le périmètre. L'audit ciblé couvre un service, sur trois à quatre semaines. L'audit stratégique couvre plusieurs services, sur cinq à six semaines, avec restitution à la direction. Le choix dépend du périmètre, pas de la taille de l'entreprise.\n\nLe livrable est toujours un document écrit — dont le volume suit le niveau et le périmètre — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
       keyPoints: [
         "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
         "8 à 15 opportunités identifiées, chacune chiffrée en effort, coût et délai",
@@ -1438,17 +1438,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'implémentation IA est-elle adaptée aux TPE ?",
       answer:
-        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit sur place cartographie l'entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme envoyé sous 48 heures ouvrées — pas de régie, pas de dépassement.",
+        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit ciblé couvre un service, sur trois à quatre semaines, et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme envoyé sous 48 heures ouvrées — pas de régie, pas de dépassement.",
       keyPoints: [
-        "Trois portes d'entrée : formation collective, audit sur place, Pilote IA",
+        "Trois portes d'entrée : formation collective, audit ciblé, Pilote IA",
         "Le Pilote IA teste un seul processus avant tout déploiement large",
         "Aucune compétence technique ni équipe data requise pour démarrer",
-        "L'audit sur place cartographie l'entreprise en une journée",
+        "L'audit ciblé couvre un service, sur 3 à 4 semaines",
         "Forfait fixe, devis ferme sous 48 h ouvrées",
       ],
       facts: [
         { figure: "3", label: "formats d'entrée" },
-        { figure: "1 j", label: "pour l'audit sur place" },
+        { figure: "3-4 sem.", label: "pour l'audit ciblé" },
         { figure: "1", label: "processus ciblé au pilote" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -1461,7 +1461,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le budget se cadre en un échange",
           detail:
-            "L'audit sur place comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme en forfait fixe ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
+            "L'audit ciblé comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme en forfait fixe ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
         },
         {
           title: "Un pilote n'est pas un déploiement",
@@ -1473,7 +1473,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Is AI implementation suitable for small businesses?",
       answer:
-        "Yes. Axion-IA.com offers a range accessible to small businesses: the group training (one day on site) and on-site audit are the entry-level formats. The implementation POC allows testing AI on a targeted process before any large-scale deployment.",
+        "Yes. Axion-IA.com offers a range accessible to small businesses: the group training (one day on site) and the targeted audit (one department) are the entry-level formats. The implementation POC allows testing AI on a targeted process before any large-scale deployment.",
     },
   },
   {
@@ -1592,18 +1592,18 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien coûte un projet IA pour une PME ?",
       answer:
-        "Cela dépend du format, et chaque prestation est chiffrée sur devis, sous 48 h ouvrées. Une journée de coaching 1-to-1, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA d'une journée sur site, calibré pour une PME, ou les niveaux ciblé et stratégique : le montant dépend de l'effectif, du périmètre et du format. Seule la Journée IA a un prix fixe : {{price:journee-ia|flat}}.\n\nL'implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d'usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d'intégrations et de connexions à vos outils change tout. Dans tous les cas, le principe est le même : un devis fixe sous 48 h ouvrées, un périmètre écrit avant de commencer, et le montant validé qui devient celui de la facture. Une PME démarre presque toujours par une seule journée, pas par un programme.",
+        "Cela dépend du format, et chaque prestation est chiffrée sur devis, sous 48 h ouvrées. Une journée de coaching 1-to-1, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA, ciblé sur un service ou stratégique sur plusieurs : le montant dépend du périmètre et du format. Seule la Journée IA a un prix fixe : {{price:journee-ia|flat}}.\n\nL'implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d'usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d'intégrations et de connexions à vos outils change tout. Dans tous les cas, le principe est le même : un devis fixe sous 48 h ouvrées, un périmètre écrit avant de commencer, et le montant validé qui devient celui de la facture. Une PME démarre presque toujours par une seule journée, pas par un programme.",
       keyPoints: [
         "Cinq prestations, chacune chiffrée sur devis ; la Journée IA à prix fixe",
         "Formats collectifs facturés par groupe de 2 à 15 participants, jamais par personne",
-        "Coaching 1-to-1 et audit sur site : le ticket d'entrée d'une PME",
+        "Coaching 1-to-1 et audit ciblé : le ticket d'entrée d'une PME",
         "Implémentation chiffrée au périmètre, après cadrage écrit",
         "Devis fixe sous 48 h ouvrées, montant validé avant démarrage",
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
         { figure: "2-15", label: "participants par groupe" },
-        { figure: "1 j", label: "pour l'audit sur site" },
+        { figure: "2", label: "niveaux d'audit" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       nuances: [
@@ -1939,9 +1939,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel budget prévoir pour démarrer l'IA dans mon entreprise ?",
       answer:
-        "Le ticket d'entrée est celui d'une journée, pas celui d'un programme. Plusieurs portes existent. La Journée IA, à prix fixe ({{price:journee-ia|flat}}), met l'IA au travail avec votre équipe dans vos locaux. La journée de coaching 1-to-1, sur le poste réel d'un collaborateur ou avec le dirigeant, allège tout de suite des tâches concrètes. La journée d'audit sur site cartographie l'entreprise et hiérarchise les opportunités avant d'investir. Pour faire monter une équipe entière, la journée collective réunit de 2 à 15 personnes, avec un prix par groupe. Hors Journée IA, chaque format est chiffré sur devis, sous 48 h ouvrées.\n\nLa méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote d'implémentation sur un seul cas d'usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu'un en interne pour porter le sujet après notre départ.",
+        "Le ticket d'entrée est celui d'une journée, pas celui d'un programme. Plusieurs portes existent. La Journée IA, à prix fixe ({{price:journee-ia|flat}}), met l'IA au travail avec votre équipe dans vos locaux. La journée de coaching 1-to-1, sur le poste réel d'un collaborateur ou avec le dirigeant, allège tout de suite des tâches concrètes. L'audit ciblé, sur un service, hiérarchise les opportunités avant d'investir. Pour faire monter une équipe entière, la journée collective réunit de 2 à 15 personnes, avec un prix par groupe. Hors Journée IA, chaque format est chiffré sur devis, sous 48 h ouvrées.\n\nLa méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote d'implémentation sur un seul cas d'usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu'un en interne pour porter le sujet après notre départ.",
       keyPoints: [
-        "Une journée suffit pour démarrer — coaching 1-to-1 ou audit sur site",
+        "Une journée suffit pour démarrer — Journée IA ou coaching 1-to-1",
         "Journée collective facturée au groupe, de 2 à 15 participants",
         "Commencer petit, mesurer le temps gagné, puis étendre",
         "Le pilote d'implémentation ne vient qu'après la preuve de valeur",
@@ -1957,7 +1957,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Une première journée",
           detail:
-            "Coaching 1-to-1 sur un poste, ou audit sur site pour cartographier l'entreprise. Dans les deux cas, on travaille sur vos vrais dossiers, pas sur un cas d'école.",
+            "Coaching 1-to-1 sur un poste, ou audit ciblé pour cartographier un service. Dans les deux cas, on travaille sur vos vrais dossiers, pas sur un cas d'école.",
         },
         {
           title: "Mesurer, pas ressentir",
@@ -2006,15 +2006,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien de temps dure un audit IA ?",
       answer:
-        "Cela dépend du niveau d'audit : d'une seule journée à six semaines. L'audit sur place, destiné aux TPE, tient en une journée complète dans vos locaux, de 9 h à 17 h ; le rapport de synthèse suit.\n\nLes deux niveaux d'audit sont des missions. L'audit ciblé, qui couvre un service, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit stratégique couvre plusieurs services sur cinq à six semaines, restitution à la direction comprise.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit ciblé, huit à quinze heures sur cinq à six semaines pour un audit stratégique. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
+        "Cela dépend du niveau d'audit : de trois à six semaines.\n\nLes deux niveaux d'audit sont des missions. L'audit ciblé, qui couvre un service, se déroule sur trois à quatre semaines — parfois deux pour un périmètre simple traité à distance. L'audit stratégique couvre plusieurs services sur cinq à six semaines, restitution à la direction comprise.\n\nLa vraie question n'est pas la durée de la mission mais votre charge interne, et elle reste faible : six à dix heures cumulées sur trois semaines pour un audit ciblé, huit à quinze heures sur cinq à six semaines pour un audit stratégique. Les entretiens sont planifiés au fil de l'eau, sans gel d'activité. Comptez enfin deux à trois semaines entre la signature et le démarrage, le temps de caler les disponibilités.",
       keyPoints: [
-        "Audit sur place : 1 journée complète (9 h-17 h), rapport écrit",
         "Audit ciblé : 3 à 4 semaines sur un service",
         "Audit stratégique : 5 à 6 semaines sur plusieurs services",
         "Charge interne de 6 à 15 h cumulées selon le niveau, sans gel d'activité",
       ],
       facts: [
-        { figure: "1 j", label: "pour l'audit sur place" },
+        { figure: "2", label: "niveaux d'audit" },
         { figure: "3-4 sem.", label: "pour l'audit ciblé" },
         { figure: "5-6 sem.", label: "pour l'audit stratégique" },
         { figure: "6-15 h", label: "de charge interne" },
@@ -2046,16 +2045,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Comptez deux à trois semaines entre la signature et le lancement des entretiens, le temps de caler les disponibilités des personnes à rencontrer.",
         },
         {
-          title: "Une journée sur site n'est pas une version au rabais",
+          title: "L'audit ciblé n'est pas une version au rabais",
           detail:
-            "L'audit sur place couvre toute l'activité d'une TPE ou d'une petite entreprise. Ce n'est pas un extrait d'un audit plus long : c'est le format calibré pour une petite entreprise.",
+            "L'audit ciblé couvre un service en entier. Ce n'est pas un extrait d'un audit plus long : c'est le format calibré pour ce périmètre.",
         },
       ],
     },
     en: {
       question: "How long does an AI audit take?",
       answer:
-        "An Axion-IA.com audit usually runs from a few hours to a few days depending on company size. The on-site or remote phase (process mapping, use-case identification, ROI estimation) often lasts half a day to a day; the report and roadmap follow.",
+        "It depends on the scope. A targeted audit covers one department over three to four weeks. A strategic audit covers several departments over five to six weeks, including the readout to management.",
     },
   },
   {
@@ -2065,7 +2064,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Que contient le rapport d'un audit IA ?",
       answer:
-        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit et le périmètre fixé par le devis écrit. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct pendant la journée sur site, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois, un cadre de gouvernance IA.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
+        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit et le périmètre fixé par le devis écrit. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois, un cadre de gouvernance IA.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
       keyPoints: [
         "Cartographie des processus et des points de friction",
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
@@ -2086,7 +2085,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas réservé aux techniciens",
           detail:
-            "Le rapport est écrit pour être lu par un dirigeant, un COMEX ou un conseil d'administration selon le niveau. Le détail technique reste en annexe.",
+            "Le rapport est écrit pour être lu par un dirigeant, une direction ou un conseil d'administration selon le niveau. Le détail technique reste en annexe.",
         },
         {
           title: "Ce n'est pas un rapport figé",
@@ -2673,7 +2672,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas réservé aux grandes enseignes",
           detail:
-            "Les formats d'entrée, session collective sur site et audit sur place, sont accessibles à une TPE. Un commerce indépendant démarre sur un seul cas d'usage, pas sur un programme d'enseigne.",
+            "Les formats d'entrée, session collective sur site et audit ciblé, sont accessibles à une TPE. Un commerce indépendant démarre sur un seul cas d'usage, pas sur un programme d'enseigne.",
         },
       ],
     },
@@ -2690,7 +2689,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'IA est-elle utile pour un restaurant ou un hôtel ?",
       answer:
-        "Oui, et le gain se joue hors de la salle : sur les heures de bureau qui l'entourent. Trois postes reviennent systématiquement. Les avis en ligne d'abord, qui s'accumulent sans réponse et pèsent sur le référencement local. Le planning ensuite, refait chaque dimanche soir en jonglant avec les disponibilités, les contrats et les extras. Enfin les demandes clients répétitives, horaires, accès, allergènes, disponibilités, qui tombent à toute heure et coupent le service.\n\nS'y ajoutent la prévision d'affluence à partir de vos propres historiques, saisons hautes comprises, et le marketing local. Bien cadrée, l'IA réduit la charge administrative sans dénaturer l'accueil : c'est un accueil humain qui fait revenir un client, jamais un outil.\n\nLe point de départ raisonnable est un audit IA d'une demi-journée à une journée, qui identifie les 2 à 3 tâches les plus coûteuses en temps avant tout achat de logiciel.",
+        "Oui, et le gain se joue hors de la salle : sur les heures de bureau qui l'entourent. Trois postes reviennent systématiquement. Les avis en ligne d'abord, qui s'accumulent sans réponse et pèsent sur le référencement local. Le planning ensuite, refait chaque dimanche soir en jonglant avec les disponibilités, les contrats et les extras. Enfin les demandes clients répétitives, horaires, accès, allergènes, disponibilités, qui tombent à toute heure et coupent le service.\n\nS'y ajoutent la prévision d'affluence à partir de vos propres historiques, saisons hautes comprises, et le marketing local. Bien cadrée, l'IA réduit la charge administrative sans dénaturer l'accueil : c'est un accueil humain qui fait revenir un client, jamais un outil.\n\nLe point de départ raisonnable est un audit IA ciblé sur un service, qui identifie les 2 à 3 tâches les plus coûteuses en temps avant tout achat de logiciel.",
       keyPoints: [
         "Avis en ligne : réponses personnalisées, validées avant publication",
         "Planning hebdomadaire et gestion des remplacements",
@@ -2739,7 +2738,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas réservé aux groupes hôteliers",
           detail:
-            "Un restaurant indépendant ou un hôtel familial démarre sur un seul cas d'usage. Les formats d'entrée, audit sur place et session collective, sont accessibles à une TPE.",
+            "Un restaurant indépendant ou un hôtel familial démarre sur un seul cas d'usage. Les formats d'entrée, audit ciblé et session collective, sont accessibles à une TPE.",
         },
       ],
     },
@@ -2876,7 +2875,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas réservé aux réseaux nationaux",
           detail:
-            "Une agence indépendante démarre sur un seul cas d'usage, souvent les annonces. Les formats d'entrée, audit sur place et session collective, conviennent à une TPE.",
+            "Une agence indépendante démarre sur un seul cas d'usage, souvent les annonces. Les formats d'entrée, audit ciblé et session collective, conviennent à une TPE.",
         },
       ],
     },
@@ -2941,7 +2940,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas réservé aux grands cabinets",
           detail:
-            "Un cabinet de quelques collaborateurs démarre sur un flux unique. L'audit sur place et la session collective sont les formats d'entrée, y compris pour une TPE.",
+            "Un cabinet de quelques collaborateurs démarre sur un flux unique. L'audit ciblé et la session collective sont les formats d'entrée, y compris pour une TPE.",
         },
       ],
     },
@@ -3733,35 +3732,35 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel audit IA pour une TPE ou une PME ?",
       answer:
-        "Cela dépend surtout de votre effectif. Une TPE (moins de 10 salariés) ou une petite entreprise jusqu'à 19 salariés — artisan, commerçant, profession libérale, indépendant — relève de l'audit sur place : une journée complète dans vos locaux, de 9 h à 17 h. On cartographie toute l'activité, on teste l'IA en direct sur deux ou trois de vos vrais cas, et le rapport de synthèse suit.\n\nUne PME s'oriente vers l'audit Ciblé quand un seul département est concerné — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines. Quand plusieurs services le sont, c'est l'audit Stratégique PME : deux à quatre services cartographiés sur cinq à six semaines, avec une roadmap 12-24 mois et une restitution en COMEX.\n\nDans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un premier échange gratuit permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
+        "Cela dépend du périmètre : un service ou plusieurs. Le choix ne dépend pas de la taille de l'entreprise.\n\nL'audit ciblé couvre un service — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines, parfois deux pour un périmètre simple traité à distance. L'audit stratégique couvre plusieurs services sur cinq à six semaines, restitution à la direction comprise.\n\nDans les deux cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre périmètre et votre secteur — pas un rapport théorique. Un premier échange gratuit permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
       keyPoints: [
-        "TPE et petites entreprises jusqu'à 19 salariés : audit sur place, 1 journée complète dans vos locaux",
-        "PME, un seul département concerné : audit Ciblé, 3 à 4 semaines",
-        "PME, plusieurs services : Stratégique PME, 5 à 6 semaines et roadmap 12-24 mois",
-        "Rapport de synthèse pour l'audit sur place",
+        "Un seul service concerné : audit ciblé, 3 à 4 semaines",
+        "Plusieurs services : audit stratégique, 5 à 6 semaines",
+        "Le choix dépend du périmètre, pas de la taille",
+        "Feuille de route priorisée et chiffrée dans les deux cas",
         "Un premier échange gratuit fixe le bon niveau avant tout devis",
       ],
       facts: [
-        { figure: "1-19", label: "salariés pour l'audit TPE" },
-        { figure: "1 j", label: "sur site pour une TPE" },
-        { figure: "2-4", label: "services en Stratégique PME" },
-        { figure: "12-24 mois", label: "de roadmap PME" },
+        { figure: "2", label: "niveaux d'audit" },
+        { figure: "3-4 sem.", label: "pour l'audit ciblé" },
+        { figure: "5-6 sem.", label: "pour l'audit stratégique" },
+        { figure: "6-15 h", label: "de charge interne" },
       ],
       steps: [
         {
           title: "Le premier échange gratuit",
           detail:
-            "Un échange court pour décrire votre contexte et votre périmètre prioritaire. C'est là que se choisit le niveau d'audit adapté à votre taille.",
+            "Un échange pour décrire votre contexte et votre périmètre prioritaire. C'est là que se choisit le niveau d'audit adapté.",
         },
         {
           title: "Le terrain",
           detail:
-            "Une journée complète sur site pour une TPE, ou des entretiens répartis sur trois à six semaines pour une PME, selon le nombre de services concernés.",
+            "Des entretiens et une collecte documentaire, répartis sur trois à six semaines selon le nombre de services concernés.",
         },
         {
           title: "Le rapport et la restitution",
           detail:
-            "Feuille de route priorisée et chiffrée : remise à l'issue de l'audit sur place, en fin de mission avec restitution COMEX pour une PME.",
+            "Feuille de route priorisée et chiffrée, remise en fin de mission avec une restitution à la direction.",
         },
       ],
       nuances: [
@@ -3778,14 +3777,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un forfait unique",
           detail:
-            "Deux niveaux existent selon le périmètre : ciblé, pour un service, ou stratégique, pour plusieurs. L'audit d'une TPE et celui d'une PME multi-services ne mobilisent pas le même travail.",
+            "Deux niveaux existent selon le périmètre : ciblé, pour un service, ou stratégique, pour plusieurs. Un service et plusieurs services regardés ensemble ne mobilisent pas le même travail.",
         },
       ],
     },
     en: {
       question: "Quel audit IA pour une TPE ou une PME ?",
       answer:
-        "L'audit IA Axion-IA.com s'adapte aux TPE et PME : en une demi-journée à une journée, on cartographie vos processus, on identifie les cas d'usage IA les plus rentables pour votre taille et votre secteur, et on chiffre le ROI. Vous repartez avec une feuille de route concrète et priorisée — pas un rapport théorique. C'est le point de départ idéal pour démarrer l'IA sans se disperser.",
+        "It depends on the scope: one department or several. A targeted audit covers one department over three to four weeks. A strategic audit covers several departments over five to six weeks, including the readout to management. In both cases you leave with a prioritised, costed roadmap. A free first conversation sets the right level before any quote.",
     },
   },
   {
@@ -3806,7 +3805,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "5", label: "dimensions évaluées" },
         { figure: "2026", label: "AI Act pris en compte" },
-        { figure: "4", label: "niveaux d'audit possibles" },
+        { figure: "2", label: "niveaux d'audit possibles" },
       ],
       nuances: [
         {
@@ -3817,7 +3816,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une question de taille",
           detail:
-            "Une TPE a une maturité IA comme une organisation à plusieurs sites. L'audit sur place d'une journée couvre exactement ce même terrain, à l'échelle d'une petite structure.",
+            "Une TPE a une maturité IA comme une organisation à plusieurs sites. L'audit couvre exactement ce même terrain, à l'échelle du périmètre retenu : un service ou plusieurs.",
         },
         {
           title: "Ce n'est pas une prestation distincte",
@@ -3839,10 +3838,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien coûte un audit IA pour une entreprise ?",
       answer:
-        "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché. Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs services. Pour une TPE, une journée complète sur place, dans vos locaux, suffit souvent.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un service simple traité à distance et plusieurs services regardés ensemble ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après le premier échange gratuit, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les organisations très étendues, une phase de cadrage précède le devis afin de figer le périmètre.",
+        "Les audits sont chiffrés sur devis, selon le périmètre, sans prix caché. Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs services. Le choix dépend du périmètre, pas de la taille.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un service simple traité à distance et plusieurs services regardés ensemble ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après le premier échange gratuit, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les organisations très étendues, une phase de cadrage précède le devis afin de figer le périmètre.",
       keyPoints: [
-        "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
-        "Audit sur place pour une TPE : une journée dans vos locaux",
+        "Les audits sont chiffrés sur devis, selon le périmètre",
         "Audit ciblé : un service",
         "Audit stratégique : plusieurs services",
         "Devis détaillé et ferme sous 48 h ouvrées",
@@ -3850,7 +3848,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2", label: "niveaux d'audit, sur devis" },
         { figure: "48 h", label: "pour le devis détaillé" },
-        { figure: "1 j", label: "sur site, niveau TPE" },
       ],
       nuances: [
         {
@@ -3873,7 +3870,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Combien coûte un audit IA pour une entreprise ?",
       answer:
-        "Axion-IA.com chiffre l'audit IA sur devis, selon le format (audit flash sur site ou audit approfondi) et le périmètre, avec un devis détaillé sous 48 h ouvrées. L'investissement reste modeste face au temps gagné identifié, et certains diagnostics peuvent être partiellement co-financés (France Num, BPI, subventions régionales) selon votre profil.",
+        "Axion-IA.com chiffre l'audit IA sur devis, selon le niveau (audit ciblé ou audit stratégique) et le périmètre, avec un devis détaillé sous 48 h ouvrées. L'investissement reste modeste face au temps gagné identifié, et certains diagnostics peuvent être partiellement co-financés (France Num, BPI, subventions régionales) selon votre profil.",
     },
   },
   {
@@ -3883,7 +3880,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe un premier diagnostic IA ?",
       answer:
-        "Tout commence par un premier échange gratuit, en visio ou par téléphone : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain ou sur une journée complète dans vos locaux pour une TPE. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
+        "Tout commence par un premier échange gratuit, en visio ou par téléphone : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
       keyPoints: [
         "Un premier échange gratuit d'abord, pour caler le périmètre et le niveau",
         "L'analyse elle-même, c'est l'audit IA — une prestation à part entière",
@@ -3894,7 +3891,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "3", label: "temps de l'audit" },
         { figure: "2-3", label: "cas d'usage prioritaires" },
-        { figure: "1 j", label: "sur site pour une TPE" },
+        { figure: "2", label: "niveaux d'audit" },
       ],
       steps: [
         {

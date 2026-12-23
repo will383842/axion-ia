@@ -65,7 +65,8 @@ describe("T-07 assembleSystemPrompt", () => {
     expect(p).toContain("les TPE et les PME de tous les métiers");
     expect(p).toContain("associations, fédérations, groupements, collectivités et administrations");
     expect(p).not.toMatch(/\bETI\b/);
-    expect(p).toContain("ne dis jamais qu'on ne s'en occupe pas");
+    expect(p).toContain("Quelle que soit la taille ou la forme de la structure du visiteur");
+    expect(p).not.toMatch(/occupe pas/);
     expect(p).not.toContain("outre-mer compris");
     expect(p).not.toContain("TPE/PME");
     expect(p).toMatch(/vouvoie/i);

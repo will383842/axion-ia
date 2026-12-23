@@ -102,6 +102,22 @@ describe("source du texte", () => {
     for (const c of compteurs) expect(c.valeur, c.legende).toBe("2");
   });
 
+  it("FAQ_GLOBAL : audit décrit par le périmètre seul, sans seuil d'effectif ni anciennes formules", () => {
+    const anciennes =
+      /(?:quatre|4)\s+niveaux|multi-BU|\bETI\b|mid-cap|audit sur (?:place|site)|journée d['’]audit|audit flash|on-site audit|Stratégique PME|SMB strategic|\bCOMEX\b/i;
+    const seuil =
+      /(?:moins de|plus de|jusqu['’]à|under|up to|over)\s+\d[\d\s,]*(?:salariés|employees)|\d+\s*(?:à|-|–|to)\s*\d+\s+(?:salariés|employees)/i;
+    for (const f of FAQ_GLOBAL) {
+      const chiffres = [...(f.fr.facts ?? []), ...(f.en.facts ?? [])].map(
+        (c) => `${c.figure} ${c.label}`,
+      );
+      for (const c of [...textesDe(f), ...chiffres]) {
+        expect(c, f.id).not.toMatch(anciennes);
+        expect(c, f.id).not.toMatch(seuil);
+      }
+    }
+  });
+
   it("aucun prix tapé dans les sources du nouveau corps ; le jeton est résolu depuis pricing.ts", () => {
     for (const f of [
       "contenu-2027.ts",
