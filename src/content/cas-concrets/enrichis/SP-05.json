@@ -1,0 +1,112 @@
+{
+  "id": "SP-05",
+  "requete_principale": "chiffrer une pièce sur mesure",
+  "titre_question": "Chiffrer une pièce sur mesure avec l'IA ?",
+  "meta_description": "Chiffrer une pièce sur mesure avec l'IA : retrouver une fabrication proche, ses temps et sa matière. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour chiffrer une pièce sur mesure, l'IA peut retrouver vos fabrications proches et calculer une base à partir de leurs temps réels et matières. Axion-IA.com met en place cette recherche avec les ateliers, TPE ou PME ; atelier et responsable commercial valident chaque prix.",
+  "definition": "Chiffrer une pièce sur mesure consiste à estimer le temps d'atelier et la matière d'une fabrication qui n'existe pas encore, pour proposer un prix au client.",
+  "intertitres": {
+    "gain": "Partir de ce que l'atelier a déjà fait",
+    "demonstration": "Une base calculée, une trappe à estimer",
+    "situation": "Quand l'ancien dossier reste introuvable",
+    "moyen": "De l'ancienne pièce à la nouvelle base",
+    "conditions": "Sans temps réels, la base reste fragile",
+    "validation": "Qui valide le prix proposé ?",
+    "questions": "Vos questions sur le chiffrage d'atelier"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA cherche les fabrications les plus proches, reprend leurs temps et matières, calcule une base et signale les différences.",
+  "demonstration": {
+    "entree": [
+      "Demande : 12 capots en inox de 2 mm, avec trappe.",
+      "Ancien dossier : 10 capots identiques sans trappe, 15 heures réelles.",
+      "Matière de cet ancien dossier : 400 € HT.",
+      "Tarif actuel de l'atelier : 55 € HT l'heure.",
+      "Prix de la matière supposé inchangé, à confirmer."
+    ],
+    "traitement": [
+      "Temps et matière par pièce = total ancien ÷ 10.",
+      "Toute différence avec l'ancienne pièce reste à estimer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : base de prix pour douze capots inox",
+      "colonnes": ["Poste", "Calcul", "Montant HT"],
+      "lignes": [
+        ["Atelier", "12 × 1,5 h × 55 €", "990 €"],
+        ["Matière", "12 × 40 €", "480 €"],
+        ["Base hors trappe", "990 € + 480 €", "1 470 €"],
+        ["Trappe", "Absente de l'ancien dossier", "À estimer"]
+      ]
+    },
+    "lecture": "La base de 1 470 € hors taxes ne comprend pas la trappe. L'atelier estime cet ajout et vérifie la matière avant que le prix soit proposé au client."
+  },
+  "prerequis": [
+    "D'anciens dossiers avec pièces, quantités et temps réels.",
+    "Des plans ou photos qui permettent de reconnaître les pièces.",
+    "Un tarif horaire et des prix matière à jour.",
+    "Une personne de l'atelier disponible pour vérifier les écarts."
+  ],
+  "limites": [
+    "Si les temps notés sont ceux du devis et non du travail réel, l'erreur se répète.",
+    "Une série bien plus petite ou plus grande change la part du réglage dans chaque pièce et fausse le calcul.",
+    "Une matière, une épaisseur ou une tolérance différente peut rendre une ancienne référence inutilisable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si nos anciens dossiers n'ont pas les temps réels ?",
+      "reponse": "Sans temps réels, les anciens dossiers donnent des repères sur la matière et la forme, mais pas une base solide. Commencez à noter les heures passées sur les travaux en cours. Les premières références utiles viendront de ces dossiers récents, complétés au fil des fabrications."
+    },
+    {
+      "question": "Comment l'IA juge-t-elle qu'une ancienne pièce ressemble ?",
+      "reponse": "L'IA compare la forme, la matière, l'épaisseur, les dimensions et la quantité notées dans vos dossiers. Elle affiche les références trouvées avec les points qui diffèrent. Le chiffreur ouvre le plan et choisit : une ressemblance de nom ne suffit pas à reprendre un temps."
+    },
+    {
+      "question": "Les rebuts doivent-ils entrer dans le prix d'une pièce ?",
+      "reponse": "Oui, les rebuts entrent dans le prix quand ils risquent de se répéter sur la nouvelle pièce. S'ils ont été notés dans l'ancien dossier, la référence les montre à côté des heures. L'atelier juge alors s'il faut ajouter de la matière et du temps, ou les écarter."
+    },
+    {
+      "question": "Les plans de vos clients restent-ils réservés à l'entreprise ?",
+      "reponse": "Les plans peuvent rester dans un espace réservé à votre entreprise, ouvert aux seules personnes qui chiffrent. Ce point se vérifie avant de choisir l'outil, en regardant où les fichiers sont stockés et s'ils sont réutilisés. Certains clients peuvent demander des précautions particulières."
+    },
+    {
+      "question": "Le prix calculé peut-il partir directement chez le client ?",
+      "reponse": "Non, le prix calculé ne part pas directement chez le client. C'est une base de travail, à laquelle l'atelier ajoute les différences et le responsable commercial sa décision. Une matière plus chère ou un atelier chargé peuvent aussi conduire à changer le prix proposé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu ne porte sur le chiffrage de pièces d'après les fabrications passées d'un atelier.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Base fictive pour douze capots : 1 470 euros hors taxes, avec la trappe à estimer.",
+    "legende": "Données fictives : la trappe manque encore au prix.",
+    "lignes": [
+      ["Atelier", "990 € HT"],
+      ["Matière", "480 € HT"],
+      ["Base", "1 470 € HT"],
+      ["Trappe", "à estimer"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une base de prix tirée des pièces que vous avez déjà fabriquées",
+    "resume_court": "Les fabrications proches, leurs temps réels et leur matière servent de base à chaque nouvelle demande, vérifiée par l'atelier.",
+    "ce_que_ca_change": "Vous chiffrez à partir de travaux que l'atelier connaît, et les différences restent visibles. Vous repérez mieux une affaire risquée avant de donner un prix.",
+    "ligne_des_comptes": "Chiffre d'affaires, marge",
+    "situation_depart": "Un client demande un capot proche d'un travail fait il y a deux ans. Vous cherchez le dossier, hésitez sur les heures réellement passées, puis chiffrez au jugé. Le prix peut être trop haut pour lui, trop bas pour vous.",
+    "moyen": "Vos fabrications passées sont réunies avec leurs temps, leur matière et leurs rebuts. À chaque demande, les références proches sont affichées et une base de prix est calculée avec vos tarifs du moment, différences signalées.",
+    "etapes": [
+      "Vous indiquez où sont les anciens dossiers",
+      "Le classement et la recherche sont réglés",
+      "Le chiffreur choisit la référence comparable",
+      "Atelier et commercial valident le prix"
+    ],
+    "validation_humaine": "L'atelier et le responsable commercial valident chaque prix avant son envoi.",
+    "formation_associee": "Votre équipe apprend à choisir une référence et à noter ses temps."
+  }
+}

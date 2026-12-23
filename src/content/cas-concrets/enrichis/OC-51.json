@@ -1,0 +1,111 @@
+{
+  "id": "OC-51",
+  "requete_principale": "publicités qui amènent des clients",
+  "titre_question": "Repérer les publicités qui amènent des clients avec l'IA ?",
+  "meta_description": "Repérer les publicités qui amènent des clients avec l'IA : dépenses, contacts et appels notés chaque semaine. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à repérer les publicités qui amènent des clients en rapprochant dépenses, contacts et origines des appels notées par l'équipe. Axion-IA.com met en place une page hebdomadaire avec les TPE et les PME ; vous choisissez les publicités à garder, changer ou arrêter.",
+  "definition": "Les publicités qui amènent des clients sont celles que des acheteurs citent, ou que vos outils repèrent, comme l'origine de leur premier contact avec votre entreprise.",
+  "intertitres": {
+    "gain": "Décider avec une page lisible",
+    "demonstration": "Quatre publicités à garder, changer ou arrêter",
+    "situation": "Des courbes sans décision à prendre",
+    "moyen": "Des appels notés à la page hebdomadaire",
+    "conditions": "Les limites du suivi d'origine",
+    "validation": "Qui tranche sur le budget ?",
+    "questions": "Vos questions sur vos campagnes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit dépenses, contacts et origines notées, applique vos règles de lecture et rédige chaque semaine une page avec un avis proposé.",
+  "demonstration": {
+    "entree": [
+      "Cumul du 1er au 28 février, dépenses hors taxes ; 2 appels d'origine inconnue.",
+      "Moteur de recherche : 80 € HT, 6 contacts, 3 clients.",
+      "Réseaux sociaux : 120 € HT, 9 contacts, aucun client.",
+      "Annuaire local : 60 € HT, aucun contact, aucun client.",
+      "Lettre d'information : 30 € HT, 4 contacts, 2 clients."
+    ],
+    "traitement": [
+      "Au moins un client noté : garder.",
+      "Des contacts sans client : changer. Aucun contact : arrêter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre publicités suivies pendant quatre semaines",
+      "colonnes": ["Publicité", "Dépense HT", "Contacts", "Clients", "Avis proposé"],
+      "lignes": [
+        ["Recherche", "80 €", "6", "3", "Garder"],
+        ["Réseaux", "120 €", "9", "0", "Changer"],
+        ["Annuaire", "60 €", "0", "0", "Arrêter"],
+        ["Lettre", "30 €", "4", "2", "Garder"]
+      ]
+    },
+    "lecture": "Sur 290 € HT dépensés, 180 € HT concernent les réseaux et l'annuaire, sans client noté. Vous pouvez revoir l'annonce des réseaux et discuter l'arrêt de l'annuaire. Les deux appels d'origine inconnue restent à part."
+  },
+  "prerequis": [
+    "Les montants dépensés, publicité par publicité, sur la même période.",
+    "Une question posée à chaque nouveau client sur son origine.",
+    "Une définition commune de ce qui compte comme client obtenu."
+  ],
+  "limites": [
+    "Un client peut voir une affiche, chercher votre nom puis appeler : une seule origine sera notée.",
+    "Avec très peu de contacts, un seul achat change l'avis proposé : attendez avant de conclure.",
+    "La page ne mesure pas la notoriété : une publicité peut préparer des ventes faites bien plus tard."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir quelle publicité a fait appeler un client ?",
+      "reponse": "La question posée au client reste le moyen le plus simple de savoir d'où vient son appel. Des liens ou des numéros distincts peuvent la compléter. Notez la réponse au moment de l'appel, avec un choix « inconnu » : une origine devinée fausse la page de la semaine."
+    },
+    {
+      "question": "Une campagne peut-elle être jugée sur une seule semaine ?",
+      "reponse": "Une campagne se juge mal sur une seule semaine quand les contacts sont peu nombreux. La page hebdomadaire peut afficher aussi le cumul des semaines précédentes. Fixez à l'avance la période que vous jugez parlante, en tenant compte du temps que vos clients mettent à se décider."
+    },
+    {
+      "question": "Que se passe-t-il quand l'origine d'un appel est inconnue ?",
+      "reponse": "Un appel d'origine inconnue reste dans une ligne à part, sans être attribué à une publicité. La page montre ainsi ce qu'elle ignore. Si cette ligne grossit, revoyez avec l'équipe la manière de poser la question, ou les outils qui relient un formulaire à sa source."
+    },
+    {
+      "question": "Faut-il suivre les réseaux et le site dans la même page ?",
+      "reponse": "Les réseaux et le site peuvent figurer sur la même page si chaque contact n'est compté qu'une fois. Une personne venue d'une annonce puis d'un formulaire ne fait pas deux clients. Décidez quelle origine retenir dans ce cas, et gardez la même règle chaque semaine."
+    },
+    {
+      "question": "La page dit-elle combien investir le mois suivant ?",
+      "reponse": "La page ne fixe pas le budget du mois suivant : elle montre où l'argent a été dépensé et ce qui a été noté ensuite. La saison, votre capacité d'accueil et vos marges comptent aussi. Vous décidez du montant, puis la page suivante montre ce qui se passe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif ; le changement proposé pour les réseaux sociaux est mis en couleur.",
+    "legende": "Données fictives : des contacts sans client conduisent à revoir l'annonce.",
+    "lignes": [
+      ["Recherche", "Garder"],
+      ["Réseaux", "Changer"],
+      ["Annuaire", "Arrêter"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page hebdomadaire sur les clients venus de vos publicités",
+    "resume_court": "Dépenses, contacts et clients notés sont réunis sur une page, avec pour chaque publicité un avis à discuter.",
+    "ce_que_ca_change": "Vous regardez chaque dépense à côté des contacts et des clients notés. La discussion porte sur trois choix simples, garder, changer ou arrêter, au lieu de plusieurs écrans de statistiques.",
+    "ligne_des_comptes": "Budget publicitaire",
+    "situation_depart": "Le moteur de recherche annonce des visites, le réseau social des vues, l'annuaire des clics. Vous payez les trois, mais quand votre restaurant reçoit une réservation, personne ne sait quelle publicité a amené ce client.",
+    "moyen": "Les dépenses et les statistiques disponibles sont rassemblées chaque semaine. Votre équipe note l'origine des appels. La page met ces éléments côte à côte, signale les origines inconnues et formule un avis selon les règles fixées avec vous.",
+    "etapes": [
+      "Vous dites ce qui compte comme client",
+      "Les statistiques accessibles sont reliées avec vous",
+      "Votre équipe note l'origine des appels",
+      "Vous choisissez les actions à mener"
+    ],
+    "validation_humaine": "Le dirigeant ou la personne chargée de la communication examine chaque avis proposé et choisit les actions à lancer.",
+    "formation_associee": "Votre équipe apprend à lire la page et à choisir une action."
+  },
+  "a_verifier_droit": null
+}

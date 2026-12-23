@@ -1,0 +1,109 @@
+{
+  "id": "TR-04",
+  "requete_principale": "vérifier un accusé de commande",
+  "titre_question": "Comment vérifier un accusé de commande avec l'IA ?",
+  "meta_description": "Comment vérifier un accusé de commande avec l'IA : prix, quantités et dates comparés à votre commande. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vérifier un accusé de commande en le comparant ligne par ligne à votre commande, puis en signalant les écarts de prix, quantité ou date. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; l'acheteur accepte ou conteste chaque écart.",
+  "definition": "Vérifier un accusé de commande consiste à comparer ce que le fournisseur confirme avec votre commande : articles, quantités, prix et dates de livraison.",
+  "intertitres": {
+    "gain": "Contester avant la livraison",
+    "demonstration": "Quatre lignes commandées, deux écarts",
+    "situation": "L'écart découvert à la facture",
+    "moyen": "De la commande à l'alerte",
+    "conditions": "Ce qui gêne la comparaison",
+    "validation": "Qui accepte un écart ?",
+    "questions": "Vos questions sur les accusés reçus"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit l'accusé reçu, associe chaque ligne à la commande, compare quantités, prix et dates, puis signale les différences.",
+  "demonstration": {
+    "entree": [
+      "Commande HT : 100 équerres à 2,00 € ; 50 rails à 8,00 € ; 20 platines à 5,00 € ; 200 vis à 0,10 €.",
+      "Livraison demandée : le 14 octobre.",
+      "Accusé : équerres à 2,20 € ; rails annoncés au 21 octobre ; reste inchangé."
+    ],
+    "traitement": [
+      "Chaque ligne de l'accusé est associée à la même référence.",
+      "Tout écart de quantité, de prix ou de date est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : accusé comparé à la commande de quatre articles",
+      "colonnes": ["Article", "Commandé", "Confirmé", "État"],
+      "lignes": [
+        ["Équerres", "100 à 2,00 € HT", "100 à 2,20 € HT", "Prix à vérifier"],
+        ["Rails", "50, le 14 octobre", "50, le 21 octobre", "Date à vérifier"],
+        ["Platines", "20 à 5,00 € HT", "20 à 5,00 € HT", "Conforme"],
+        ["Vis", "200 à 0,10 € HT", "200 à 0,10 € HT", "Conforme"]
+      ]
+    },
+    "lecture": "Les équerres coûteraient 20 € HT de plus, et les rails arriveraient 7 jours plus tard. Vous décidez d'accepter ou de contester chaque écart avant la livraison."
+  },
+  "prerequis": [
+    "Des commandes enregistrées avec référence, quantité, prix et date.",
+    "Les accusés reçus en fichier ou en photo bien lisible.",
+    "Une personne désignée pour traiter les écarts signalés."
+  ],
+  "limites": [
+    "Une référence différente chez le fournisseur et chez vous peut empêcher de relier deux lignes identiques.",
+    "Une commande passée au téléphone, jamais saisie, ne laisse rien à quoi comparer l'accusé reçu.",
+    "Le contrôle porte sur l'accusé : la marchandise livrée reste à compter et à examiner à la réception."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le prix confirmé diffère du prix commandé ?",
+      "reponse": "Un prix confirmé différent du prix commandé se vérifie d'abord avec vos échanges : devis, tarif en cours ou accord oral. Répondez vite au fournisseur, en citant la ligne et le prix attendu. Notez sa réponse avec la commande, pour la retrouver au moment de la facture."
+    },
+    {
+      "question": "Des présentations différentes d'accusés posent-elles problème ?",
+      "reponse": "Des présentations différentes d'un fournisseur à l'autre ne bloquent pas forcément la lecture, mais elles se testent. Essayez sur vos vrais accusés, fournisseur par fournisseur. Quand une page est illisible ou ambiguë, la ligne est signalée à vérifier à la main plutôt que devinée."
+    },
+    {
+      "question": "Comment traiter un accord passé au téléphone ?",
+      "reponse": "Un accord passé au téléphone apparaît comme un écart, puisque la commande enregistrée n'a pas changé. L'acheteur accepte la ligne et note la raison, avec la date et le nom du contact. Mettez aussi la commande à jour, pour que la facture soit comparée aux bons chiffres."
+    },
+    {
+      "question": "Peut-on repérer un accusé qui n'arrive pas ?",
+      "reponse": "Un accusé qui n'arrive pas peut être repéré en suivant les commandes restées sans réponse après le délai que vous choisissez. La liste indique le fournisseur, la date d'envoi et la personne concernée. Vous relancez alors vous-même, surtout quand la livraison presse."
+    },
+    {
+      "question": "Une ligne absente de l'accusé est-elle signalée ?",
+      "reponse": "Une ligne commandée mais absente de l'accusé est signalée comme manquante, au même titre qu'un écart de prix. Demandez au fournisseur s'il s'agit d'une rupture, d'un envoi séparé ou d'un oubli de sa part. Tant qu'il n'a pas répondu, ne comptez pas sur cet article."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif des quatre articles ; le prix des équerres est mis en couleur.",
+    "legende": "Données fictives : un prix et une date à vérifier.",
+    "lignes": [
+      ["Équerres", "2,20 € HT"],
+      ["Rails", "21 octobre"],
+      ["Platines", "Conforme"],
+      ["Vis", "Conforme"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque accusé de commande comparé à votre commande",
+    "resume_court": "Chaque accusé de commande est comparé à votre commande, et les écarts de prix, de quantité ou de date vous sont signalés.",
+    "ce_que_ca_change": "Vous voyez les différences quand il est encore temps d'en parler au fournisseur, avant la livraison et la facture.",
+    "situation_depart": "Vous commandez des équerres à un prix donné, et le fournisseur renvoie un accusé où ce prix a changé de quelques centimes. Personne ne relit ligne à ligne. La différence apparaît sur la facture, quand la marchandise est déjà posée.",
+    "moyen": "La commande d'origine sert de référence. Quand l'accusé arrive, il est lu, puis ses lignes sont rapprochées une à une. La personne qui a commandé reçoit la liste des différences, avec la valeur attendue et la valeur confirmée.",
+    "etapes": [
+      "Vous montrez vos commandes et vos accusés",
+      "La comparaison est réglée avec vous",
+      "Vous recevez la liste des écarts",
+      "Vous acceptez ou contestez chaque écart"
+    ],
+    "validation_humaine": "L'acheteur décide d'accepter ou de contester chaque écart signalé.",
+    "formation_associee": "Votre équipe apprend à comparer commande, accusé et facture sans tout relire."
+  },
+  "a_verifier_droit": null
+}
