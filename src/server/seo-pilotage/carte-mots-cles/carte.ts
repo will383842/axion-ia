@@ -11,7 +11,6 @@
  * qu'un humain tranche (règle 5 du plan). Une page protégée est marquée telle quelle.
  */
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { evaluerSujetCible } from "@/server/content-gen/sujet-cible";
 import { normaliserRequete, normaliserUrl } from "@/server/content-gen/strategie/carte-requetes";
 import { SEUILS, TYPES_ATTENDUS } from "../opportunites/detecteurs";
 import { estCheminProtege } from "../opportunites/garde-fous";
@@ -83,14 +82,11 @@ interface PageAgregee {
   impressionsType: number;
 }
 
-function ecartee(requete: string, url: string): boolean {
-  const sansAccent = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "");
-  if (/grenoble/i.test(sansAccent(requete)) || /grenoble/i.test(sansAccent(url))) return true;
+function ecartee(requete: string): boolean {
   if (estRequeteMarque(requete)) return true;
   if (detecterInterdits(requete, { actualite: false, financementPublicAutorise: false }).length > 0)
     return true;
-  const v = evaluerSujetCible(requete);
-  return !v.accepte && v.raison === "grenoble";
+  return false;
 }
 
 function position(p: PageAgregee): number {
@@ -109,7 +105,7 @@ export function construireCarteMotsCles(
   for (const e of options.plan ?? []) {
     const cle = normaliserRequete(e.requete);
     const url = normaliserUrl(e.url);
-    if (!cle || !url || ecartee(e.requete, url)) continue;
+    if (!cle || !url || ecartee(e.requete)) continue;
     // Deux entrées de même clé : l'URL la plus petite gagne, quel que soit l'ordre d'entrée.
     const deja = plan.get(cle);
     if (deja === undefined || url < deja) plan.set(cle, url);
@@ -123,7 +119,7 @@ export function construireCarteMotsCles(
     if (!Number.isFinite(ligne.impressions) || ligne.impressions < 0) continue;
     const cle = normaliserRequete(ligne.requete);
     const url = normaliserUrl(ligne.url);
-    if (!cle || !url || ecartee(ligne.requete, url)) continue;
+    if (!cle || !url || ecartee(ligne.requete)) continue;
     const groupe = parCle.get(cle) ?? { formes: new Map(), pages: new Map() };
     const forme = ligne.requete.trim();
     groupe.formes.set(forme, (groupe.formes.get(forme) ?? 0) + ligne.impressions);

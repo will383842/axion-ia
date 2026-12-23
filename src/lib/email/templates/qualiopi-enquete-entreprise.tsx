@@ -12,11 +12,16 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   contactNom: string;
+  /** Facultatifs (anciennes charges : absents, on écrit « Bonjour, »). */
+  civilite?: string;
+  prenom?: string;
+  nomFamille?: string;
   raisonSociale: string;
   titreFormation: string;
   dateFinFormation: string;
@@ -56,9 +61,10 @@ export function QualiopiEnqueteEntrepriseEmail({
         <strong>{p.titreFormation}</strong> (achevée le {p.dateFinFormation}).
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.contactNom} — au-delà du ressenti des participants — que nous recueillons par
-        ailleurs — c&apos;est l&apos;avis de votre <strong>entreprise</strong> qui nous intéresse
-        ici : la formation a-t-elle produit les effets attendus dans votre activité ?
+        {salutation({ civilite: p.civilite, nomFamille: p.nomFamille, prenom: p.prenom }, "fr")}{" "}
+        au-delà du ressenti des participants — que nous recueillons par ailleurs — c&apos;est
+        l&apos;avis de votre <strong>entreprise</strong> qui nous intéresse ici : la formation
+        a-t-elle produit les effets attendus dans votre activité ?
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Deux minutes suffisent : une note et, si vous le souhaitez, un commentaire.
