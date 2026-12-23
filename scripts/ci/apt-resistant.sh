@@ -16,6 +16,9 @@
 #      joignable (noms hors `ubuntu.com`) ;
 #   5. si aucun ne répond, échoue tout de suite avec un message clair.
 #
+# FORCER_MIROIR_DE_SECOURS=1 : quitte le miroir en cours sans le tester, pour un miroir
+# qui répond au test mais se fige pendant le téléchargement (2026-12-23).
+#
 # Sécurité : apt vérifie la signature de l'archive Ubuntu (fichier InRelease) quel
 # que soit le miroir ; un miroir ne peut donc pas servir un paquet modifié.
 set -euo pipefail
@@ -63,7 +66,8 @@ if [ ! -s "${LISTE_MIROIRS}" ]; then
 fi
 
 MIROIR_HABITUEL="$(awk 'NF && $1 !~ /^#/ { print $1; exit }' "${LISTE_MIROIRS}")"
-if [ -n "${MIROIR_HABITUEL}" ] && joignable "${MIROIR_HABITUEL}"; then
+FORCER="${FORCER_MIROIR_DE_SECOURS:-0}"
+if [ "${FORCER}" != "1" ] && [ -n "${MIROIR_HABITUEL}" ] && joignable "${MIROIR_HABITUEL}"; then
   echo "Miroir habituel joignable (${MIROIR_HABITUEL}) : rien à changer."
   exit 0
 fi
@@ -72,7 +76,7 @@ fi
 # `*.ubuntu.com` par le résolveur de la machine. On ajoute des résolveurs publics
 # sur l'interface par défaut (la machine est jetable), puis on reteste.
 INTERFACE="$(ip route show default 2>/dev/null | awk '{ print $5; exit }' || true)"
-if [ -n "${MIROIR_HABITUEL}" ] && [ -n "${INTERFACE}" ] && command -v resolvectl > /dev/null 2>&1; then
+if [ "${FORCER}" != "1" ] && [ -n "${MIROIR_HABITUEL}" ] && [ -n "${INTERFACE}" ] && command -v resolvectl > /dev/null 2>&1; then
   sudo resolvectl dns "${INTERFACE}" 1.1.1.1 8.8.8.8 9.9.9.9 || true
   sudo resolvectl flush-caches || true
   sleep 3
@@ -82,12 +86,15 @@ if [ -n "${MIROIR_HABITUEL}" ] && [ -n "${INTERFACE}" ] && command -v resolvectl
   fi
 fi
 
-echo "Miroir habituel injoignable (${MIROIR_HABITUEL:-aucun}) : recherche d'un miroir de secours."
+echo "Miroir en cours injoignable ou écarté (${MIROIR_HABITUEL:-aucun}) : recherche d'un miroir de secours."
 for miroir in "${MIROIRS_DE_SECOURS[@]}"; do
+  if [ "${miroir}" = "${MIROIR_HABITUEL%/}" ]; then
+    continue
+  fi
   if joignable "${miroir}"; then
     sudo cp "${LISTE_MIROIRS}" "${LISTE_MIROIRS}.origine"
     printf '%s/\tpriority:1\n' "${miroir}" | sudo tee "${LISTE_MIROIRS}" > /dev/null
-    echo "::warning::Archive Ubuntu habituelle injoignable : paquets pris sur le miroir de secours ${miroir}."
+    echo "::warning::Archive Ubuntu en cours injoignable ou écartée : paquets pris sur le miroir de secours ${miroir}."
     exit 0
   fi
   echo "Miroir de secours injoignable : ${miroir}"
