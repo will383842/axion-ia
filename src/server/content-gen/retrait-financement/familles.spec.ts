@@ -349,11 +349,15 @@ describe("porte des interdits — remplacements", () => {
     "financement",
     "prise en charge",
     "prises en charge",
-    "Grenoble",
     "appel de cadrage",
     "Aucun gain garanti",
   ])("refuse « %s »", (mot) => {
     expect(refusReplacement(`Voir ${mot} ici.`)).not.toBeNull();
+  });
+  it("Grenoble (siège) passe la porte des remplacements", () => {
+    expect(
+      refusReplacement("Notre siège est à Grenoble, nous intervenons partout en France."),
+    ).toBeNull();
   });
   it("tous les remplacements générés passent la porte, ET la porte existante de plan.ts (appliquerOverrides)", () => {
     const s = genererOverrides([...fixtureF1(), ...fixtureF4()]);

@@ -101,11 +101,11 @@ describe("carte des mots-clés : une page principale par recherche", () => {
     expect(r.rapprochements).toHaveLength(0);
   });
 
-  it("une URL « grenoble » du plan est écartée", () => {
+  it("une URL « grenoble » du plan n'est plus écartée", () => {
     const r = construireCarteMotsCles([l({})], {
       plan: [{ requete: "formation ia pme", url: `${B}/blog/grenoble-ia` }],
     });
-    expect(JSON.stringify(r)).not.toMatch(/grenoble/i);
+    expect(JSON.stringify(r)).toMatch(/grenoble/i);
   });
 
   it("déterminisme : type de page en conflit sur une URL normalisée et doublons du plan", () => {
@@ -151,14 +151,17 @@ describe("carte des mots-clés : une page principale par recherche", () => {
     expect(rap).toMatchObject({ protegee: true, action: "signalement_seul" });
   });
 
-  it("écarte marque, « grenoble » et interdits de publication", () => {
+  it("écarte marque et interdits de publication, mais plus « grenoble »", () => {
     const r = construireCarteMotsCles([
       l({ requete: "axionia" }),
       l({ requete: "formation ia grenoble" }),
       l({ requete: "formation ia qualiopi" }),
       l({ requete: "formation ia pme" }),
     ]);
-    expect(r.entrees.map((e) => e.exemple)).toEqual(["formation ia pme"]);
+    expect(r.entrees.map((e) => e.exemple).sort()).toEqual([
+      "formation ia grenoble",
+      "formation ia pme",
+    ]);
   });
 
   it("aucune sortie ne propose de changer d'URL, et la sortie est déterministe", () => {
