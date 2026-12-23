@@ -7,6 +7,7 @@
  */
 
 import type { KbType } from "../../../prisma/generated/client";
+import { CAS_CONCRETS_AFFICHES } from "../preuves-sociales";
 
 export type KbRouteMap = Record<KbType, { readonly fr: string; readonly en: string } | null>;
 
@@ -50,6 +51,15 @@ export const KB_PUBLIC_ROUTES: KbRouteMap = {
   dept_brief: { fr: "/connaissances", en: "/connaissances" },
   metier_brief: { fr: "/connaissances", en: "/connaissances" },
 };
+
+/**
+ * Types dont l'adresse calculée ne mène à aucune page ouverte : ni plan du site, ni flux, ni hub.
+ * `guide` : seul le hub `/guide-ia` existe. `case_study` : famille éteinte tant que
+ * `CAS_CONCRETS_AFFICHES` est à false.
+ */
+export const KB_TYPES_SANS_PAGE_OUVERTE: readonly KbType[] = CAS_CONCRETS_AFFICHES
+  ? ["guide"]
+  : ["guide", "case_study"];
 
 /** Hub agrégateur (cross-type) — décision Will 2026-05-13. */
 export const KB_HUB_ROUTE = { fr: "/ressources", en: "/resources" } as const;

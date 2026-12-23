@@ -3022,6 +3022,12 @@ Les listes (régions, personnes) suivent en pied de panneau : elles sont l'équi
 - Le nom d'un groupe est collé à son groupe (dessous, sinon à côté ou au-dessus) ; le nombre d'une couronne est en son centre.
 - Écran tactile : les points s'affichent toujours, petites fiches allumées ou non. Allumées, sur une carte de moins de 480 px, la fiche s'ouvre en feuille au bas de l'écran, avec un bouton de fermeture ; au-delà, elle reste entière dans la carte.
 - La carte porte ses propres couleurs et tailles de texte : aucune feuille de page n'en vise l'intérieur.
+- Aucun texte de la carte sous 12 px à l'écran, noms de villes et de régions compris, à toutes les largeurs.
+- Un nom long près du bord n'élargit jamais la page : la scène coupe en largeur.
+
+**Carte par région** (page des apporteurs « Qui est dans votre région ? », hub et départements Implantations, observatoire) : la même scène, avec un point par région au lieu d'un point par personne (`usage="presence"` ou `usage="regions"`). Chaque point est un lien de 44 px vers la page de la région, avec sa petite fiche au survol, au clavier et au premier appui. Disque or : « Déjà présent » ; anneau pointillé : « Place libre » ; disque crème : rien n'est affirmé.
+
+**Place dans la page** : le panneau prend toute la largeur du contenu ; le texte de la section passe au-dessus ou au-dessous, jamais dans une colonne à côté sur PC. Exception : le héros du hub Implantations, où la carte occupe la moitié droite. Sans personne publiée, `usage="reference"` : jamais une image de fond de carte.
 
 **Performance** : l'îlot de zoom est chargé en différé (à l'approche de la carte ou au premier geste) ; il se pose en superposition, sans déplacer la page (CLS 0) ; sans JavaScript, la carte est la vue d'ensemble et les listes restent.
 

@@ -170,6 +170,11 @@ export function nomPublic(f: FormationV2): string {
   return GENERALES[f.slugFr]?.titre ?? sansDuree(f.titreFr);
 }
 
+/** Description publique d'une formation (celle de sa fiche 2027) : surcouche, sinon catalogue sans durée. */
+export function descriptionPublique(f: FormationV2): string {
+  return SURCOUCHE_FICHES[f.slugFr]?.metaDescription ?? sansDuree(f.metaDescriptionFr);
+}
+
 export function listeSlugsFiches(): string[] {
   return FORMATIONS_V2.map((f) => f.slugFr);
 }
@@ -227,7 +232,7 @@ export function preparerFiche(slug: string): FicheDonnees | null {
     h1,
     h1Texte,
     metaTitre,
-    metaDescription: sur.metaDescription ?? sansDuree(f.metaDescriptionFr),
+    metaDescription: descriptionPublique(f),
     enBref,
     appui: sur.appui ?? null,
     iconesSituations: sur.icones ?? null,

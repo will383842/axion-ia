@@ -8,6 +8,7 @@
  *
  * Complément Caddy facultatif : si `EXPLORATION_CADDY_LOG` désigne un fichier lisible, ses
  * dernières lignes (bornées) sont analysées avec vérification DNS inverse. Absent : section vide.
+ * Absent en production (Caddy n'est pas sur le chemin du site) : voir `verification-cloudflare.ts`.
  * Journaux : des nombres seulement, jamais une IP, une URL ou un chemin.
  */
 import { open } from "node:fs/promises";

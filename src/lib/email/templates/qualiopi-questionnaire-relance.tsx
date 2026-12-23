@@ -9,11 +9,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   stagiairePrenomNom: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   titreFormation: string;
   /** « questionnaire de satisfaction » / « questionnaire de positionnement »… */
   libelleQuestionnaire: string;
@@ -55,8 +58,9 @@ export function QualiopiQuestionnaireRelanceEmail({
         {p.libelleQuestionnaire} attend toujours votre réponse.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.stagiairePrenomNom} — deux minutes suffisent, et votre retour nous est précieux :
-        il nous aide à améliorer nos formations pour les personnes que nous accueillerons ensuite.
+        {salutation({ prenom: p.prenom }, "fr")} deux minutes suffisent, et votre retour nous est
+        précieux : il nous aide à améliorer nos formations pour les personnes que nous accueillerons
+        ensuite.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Si vous avez déjà répondu entre-temps, merci — vous pouvez ignorer ce message.

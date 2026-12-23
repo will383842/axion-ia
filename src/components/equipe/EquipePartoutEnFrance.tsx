@@ -1,7 +1,7 @@
 /**
- * Section d'accueil « Une équipe partout en France » : serveur pur, zéro JavaScript client.
+ * Section d'accueil « Une équipe partout en France » : composant serveur.
  *
- * Réutilise la carte de France du chantier équipe (`CarteFrance`, source de vérité des départements) avec
+ * Réutilise la carte de France de référence (`CarteFranceUnique`, la même que partout) avec
  * les fiches publiées (`lireEquipeAccueil`) : prénom, ville, lien vers la fiche, aucune photo, aucun nom
  * de famille. Rien en dur : un collaborateur publié apparaît tout seul. Aucune fiche → rien du tout
  * (build sans base, base indisponible).
@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import type { FichePublique } from "@/lib/equipe";
 import { Container } from "@/components/layout/Container";
 import { preparerCarte } from "./carte-donnees";
-import { CarteFrance } from "./CarteFrance";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 
 /** Le grand compteur n'a de sens qu'à partir de ce nombre de personnes. */
 const SEUIL_COMPTEUR = 5;
@@ -59,7 +59,7 @@ export function EquipePartoutEnFrance({
             </p>
           ) : null}
         </div>
-        <CarteFrance fiches={fiches} idTitre={ID_TITRE} pointsEnLiens />
+        <CarteFranceUnique usage="collaborateurs" fiches={fiches} idTitre={ID_TITRE} />
         <p className="mt-8 text-center">
           <Link
             href="/equipe"

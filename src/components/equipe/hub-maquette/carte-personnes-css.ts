@@ -70,8 +70,11 @@ export const CSS_CARTE_PERSONNES = `
 .cpers .fiche.m .voir{color:var(--color-pep-mandarine-deep)}
 .cpers .fiche .voir:focus-visible{outline:3px solid var(--color-ink);outline-offset:2px}
 .cpers .cpers-om{container:omcol/inline-size}
-.cpers .cpers-om .pt.omr{--px:var(--pc3,50)}
-@media (min-width:640px){.cpers .cpers-om .pt.omr{--px:var(--pc5,50)}}
+.cpers .cpers-om .pt.omr{--px:var(--pc2,50)}
+@container cfu (min-width:372px){.cpers .cpers-om .pt.omr{--px:var(--pc3,50)}}
+@container cfu (min-width:640px){.cpers .cpers-om .pt.omr{--px:var(--pc5,50)}}
+@container cfu (min-width:900px){.cpers .cpers-om .pt.omr{--px:var(--pc2,50)}}
+@container cfu (min-width:980px){.cpers .cpers-om .pt.omr{--px:var(--pc3,50)}}
 .cpers .cpers-om .pt.omr{position:relative;width:0;height:44px;margin:0 auto;flex:none}
 .cpers .cpers-om .pt.omr .dot{left:-22px;top:0}
 .cpers .cpers-om .pt.omr .fiche{--pm:0px;max-width:100cqw}

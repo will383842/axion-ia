@@ -32,7 +32,7 @@ import { messageDuCode } from "./messages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Mon dossier | Espace formateur Axion-IA",
+  title: { absolute: "Mon dossier · Espace formateur · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

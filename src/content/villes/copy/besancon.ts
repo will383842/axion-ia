@@ -74,7 +74,7 @@ export const BESANCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Besançon ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans les microtechniques ou le biomédical bisontins ?",
@@ -110,7 +110,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Tissu sectorisé caractéristique des dirigeants bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
           "Nos consultants se déplacent sur l'ensemble du Grand Besançon : TEMIS, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux bisontins, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [

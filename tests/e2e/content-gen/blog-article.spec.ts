@@ -28,6 +28,12 @@ test.describe("blog article — tier-1 AEO smoke", () => {
       if (msg.type() === "error") errors.push(msg.text());
     });
 
+    // Les points de mesure sont limités en débit par IP : sous charge, ils répondent 429 et
+    // l'erreur console ferait rougir ce test sans rapport. On répond 204 avant la navigation.
+    for (const mesure of ["**/api/vitals", "**/api/funnel"]) {
+      await page.route(mesure, (route) => route.fulfill({ status: 204 }));
+    }
+
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
 

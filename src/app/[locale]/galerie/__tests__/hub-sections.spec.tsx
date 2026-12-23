@@ -230,6 +230,14 @@ describe("hub nu en sections", () => {
     expect(html).toContain(">0 image libres de droits");
   });
 
+  it("les images réservées ne comptent pas parmi les images libres", async () => {
+    // 156 images par rubrique, dont 9 logos (cf. `charger`) : 147 hors logos.
+    bd.count.mockResolvedValue(7);
+    expect(await rendre()).toContain(">140 images libres de droits");
+    const [arg] = bd.count.mock.calls[0] as [{ where: { AND: unknown[] } }];
+    expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
+  });
+
   it("une seule image prioritaire : la première vitrine", async () => {
     const premiere = (VITRINES["formations-ateliers"] as string[])[0] as string;
     const seconde = (VITRINES["formations-ateliers"] as string[])[1] as string;

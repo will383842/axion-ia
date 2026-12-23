@@ -1,6 +1,6 @@
 /**
- * Pages de SITUATION : contenu (47 fichiers), règle d'ouverture, adresses, plan. Les vagues sont SIMULÉES : le
- * réglage réel reste éteint.
+ * Pages de SITUATION : contenu (47 fichiers), règle d'ouverture, adresses, plan. Les règles se prouvent sur des
+ * vagues SIMULÉES ; le réglage réel est comparé à ce que la configuration implique.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -33,8 +33,9 @@ import {
   type EtatSituations,
 } from "@/lib/cas-concrets/situations-publication";
 import { cheminImageSituation, titreSituation } from "@/lib/cas-concrets/situations-seo";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { idsPublies } from "@/lib/cas-concrets/vagues";
-import type { Vague } from "@/lib/cas-concrets/vagues-config";
+import { VAGUES, type Vague } from "@/lib/cas-concrets/vagues-config";
 import { SITE_URL } from "@/lib/site-url";
 
 const RACINE = path.resolve(__dirname, "../../../..");
@@ -163,18 +164,46 @@ describe("contenu : 47 fichiers", () => {
   });
 });
 
-describe("éteint", () => {
-  const complet = { publies: TOUT.publies, dateDuCas: TOUT.dateDuCas };
+describe("réglage livré", () => {
+  /* L'attendu se calcule depuis la configuration : il suit chaque allumage de vague sans réécriture. */
+  const enLigne = new Set(VAGUES.filter((v) => v.publiee).flatMap((v) => [...v.cas]));
+  const attendues =
+    SITUATIONS_ALLUMEES && casConcretsAllumes()
+      ? toutes
+          .filter((s) => motifRetenue(s) === null && estComplete(s, (id) => enLigne.has(id)))
+          .map((s) => s.slug)
+      : [];
 
-  it("le réglage livré est éteint : aucune situation ouverte, rien au plan", () => {
-    expect(SITUATIONS_ALLUMEES).toBe(false);
-    expect(situationsOuvertes()).toEqual([]);
-    expect(planSituations()).toEqual([]);
-    for (const s of toutes) expect(donneesSituation(s.slug)).toBeNull();
+  /* Verrou écrit en dur, exprès : à changer À LA MAIN à chaque ouverture, jamais à calculer. */
+  it("n'a d'ouvert que ce qui a été décidé : vagues 1 et 2, onze situations", () => {
+    expect(VAGUES.filter((v) => v.publiee).map((v) => v.nom)).toEqual(["vague-1", "vague-2"]);
+    expect(SITUATIONS_ALLUMEES).toBe(true);
+    expect(situationsOuvertes()).toHaveLength(11);
   });
+
+  it("ouvre exactement les situations que les vagues publiées complètent ; les autres sont fermées", () => {
+    expect(situationsOuvertes().map((s) => s.slug)).toEqual(attendues);
+    expect(planSituations().map((e) => e.loc)).toEqual(
+      attendues.map((x) => `${SITE_URL}/fr/cas-concrets/situations/${x}`),
+    );
+    for (const s of toutes)
+      expect(donneesSituation(s.slug) !== null, s.slug).toBe(attendues.includes(s.slug));
+  });
+
+  it("chaque situation ouverte est datée du jour d'ouverture au plus tôt, et ne montre que des cas en ligne", () => {
+    for (const slug of attendues) {
+      const d = donneesSituation(slug)!;
+      expect(d.dates.publication >= SITUATIONS_DATE_OUVERTURE, slug).toBe(true);
+      expect(d.dates.modification >= d.dates.publication, slug).toBe(true);
+      for (const c of d.parties.flatMap((p) => p.cas)) expect(enLigne.has(c.cas.id)).toBe(true);
+    }
+  });
+
+  const complet = { publies: TOUT.publies, dateDuCas: TOUT.dateDuCas };
 
   it("allumer exige de poser la vraie date d'ouverture", () => {
     expect(dateOuverturePosee(SITUATIONS_ALLUMEES, SITUATIONS_DATE_OUVERTURE)).toBe(true);
+    expect(SITUATIONS_DATE_OUVERTURE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(dateOuverturePosee(true, SITUATIONS_DATE_ATTENTE)).toBe(false);
     expect(dateOuverturePosee(true, "2027-01-12")).toBe(true);
   });

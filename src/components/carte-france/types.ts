@@ -61,8 +61,8 @@ export interface EncartOutreMer {
   present?: boolean;
   /** Points des personnes de ce territoire (rendus sous la silhouette, avec leur petite fiche). */
   points?: ReactNode;
-  /** Position horizontale du territoire dans sa rangée (pour cent), à 3 puis à 5 colonnes : cadre la petite fiche. */
-  centres?: { c3: number; c5: number };
+  /** Position horizontale du territoire dans sa rangée (pour cent), à 2, 3 ou 5 colonnes : cadre la petite fiche. */
+  centres?: { c2: number; c3: number; c5: number };
 }
 
 export interface ItemListeCarte {

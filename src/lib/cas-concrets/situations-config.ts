@@ -1,18 +1,18 @@
 /**
- * Pages de SITUATION (`/fr/cas-concrets/situations/<slug>`) : le réglage d'ouverture. ÉTEINT par défaut.
+ * Pages de SITUATION (`/fr/cas-concrets/situations/<slug>`) : le réglage d'ouverture.
  *
  * Une situation est publique si `SITUATIONS_ALLUMEES` vaut `true`, SI la clé « cas-concrets » est allumée, si son
  * texte est publiable, et si assez de ses cas sont publiés (règle dans `situations.ts`, `estComplete`).
  */
 
 /** `false` = aucune page de situation : tout répond 404, rien au plan. */
-export const SITUATIONS_ALLUMEES: boolean = false;
+export const SITUATIONS_ALLUMEES: boolean = true;
 
 /** Date d'écriture de ce réglage : une date d'attente, jamais une date d'ouverture. */
 export const SITUATIONS_DATE_ATTENTE = "2026-12-22";
 
 /** Date d'ouverture de la famille de pages (AAAA-MM-JJ). À poser le jour de l'allumage. */
-export const SITUATIONS_DATE_OUVERTURE: string = SITUATIONS_DATE_ATTENTE;
+export const SITUATIONS_DATE_OUVERTURE: string = "2026-12-23";
 
 /** Allumer sans poser la vraie date d'ouverture est une erreur (un test la refuse). */
 export const dateOuverturePosee = (allumees: boolean, date: string): boolean =>

@@ -23,6 +23,7 @@ import {
   choixDuType,
   lireChoixRendezVous,
   lireDepuis,
+  lireSuiviArrivee,
   parametresDuChoix,
   resoudreChoix,
   resoudreLesDeuxChoix,
@@ -211,6 +212,36 @@ describe("le bouton et l'emplacement : suivi interne, et `utm_content` d'arrivé
       expect(lireDepuis(v)).toBeNull();
     }
     expect(utmContentDuChoix("projet", "a b")).toBe("projet");
+  });
+
+  it.each([
+    ["<script>", "<script>alert(1)</script>"],
+    ["guillemet et attribut", 'x" onload="alert(1)'],
+    ["paramètre ajouté", "faq&utm_source=faux"],
+    ["saut de ligne", "faq\nSet-Cookie: a=b"],
+    ["trop longue", "a".repeat(5000)],
+    ["une de trop", "a".repeat(61)],
+  ])(
+    "provenance malveillante (%s) : absente de `utm_content`, `utm_term` et des liens",
+    (_n, v) => {
+      // Le parcours de `/appel` : `?depuis=` lu, puis recopié partout.
+      const depuis = lireDepuis(v);
+      const suivi = lireSuiviArrivee({ depuis: v });
+      expect(depuis).toBeNull();
+      expect(suivi).toEqual({});
+      // Même passée brute, sans lecture préalable.
+      expect(utmContentDuChoix("diagnostic", v)).toBe("diagnostic");
+      expect(parametresDuChoix("diagnostic", v, suivi)).toBe("rdv=diagnostic");
+      expect(avecUtmContent(DIAG, suivi)).toBe(DIAG);
+    },
+  );
+
+  it("provenance valide, à la longueur maximale : entière dans `utm_content` et `utm_term`", () => {
+    const v = "a".repeat(60);
+    expect(utmContentDuChoix("diagnostic", v)).toBe(`diagnostic:${v}`);
+    const u = new URL(avecUtmContent(DIAG, lireSuiviArrivee({ depuis: v })));
+    expect(u.searchParams.get("utm_term")).toBe(v);
+    expect(u.searchParams.get("utm_content")).toBeNull();
   });
 
   it("les paramètres internes recopient le choix et l'emplacement", () => {

@@ -57,8 +57,8 @@
       "reponse": "Les fichiers se distinguent avec un nom composé du client, du contenu et d'un numéro de version. Évitez les mots comme « final » ou « bis », qui ne disent rien de l'ordre. Le numéro monte à chaque modification envoyée, même pour une virgule corrigée après un retour."
     },
     {
-      "question": "Que faire quand deux personnes du client se contredisent ?",
-      "reponse": "Des remarques contradictoires venant du client sont placées côte à côte sur la même version, pour les lui montrer. Demandez-lui de désigner une personne qui tranche, puis notez sa réponse. L'équipe de création reprend alors le fichier une fois, au lieu de suivre chaque avis."
+      "question": "Comment traiter deux avis opposés sur la même version ?",
+      "reponse": "Deux avis opposés du client sont placés côte à côte sur la même version, pour les lui montrer. Demandez-lui de désigner une personne qui tranche, puis notez sa réponse. L'équipe de création reprend alors le fichier une fois, au lieu de suivre chaque avis."
     },
     {
       "question": "Les remarques vagues peuvent-elles être résumées par l'IA ?",

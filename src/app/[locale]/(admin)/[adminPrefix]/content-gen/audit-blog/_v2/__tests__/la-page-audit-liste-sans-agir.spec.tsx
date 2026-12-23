@@ -1,7 +1,7 @@
 /**
  * La page d'audit de l'existant liste, et n'agit que sur clic.
  *
- * Deux sens : les catégories à décision (Grenoble, articles courts, avis signés)
+ * Deux sens : les catégories à décision (articles courts, avis signés)
  * n'ont AUCUN bouton ; les catégories à geste réversible en ont un par ligne,
  * jamais un bouton « tout archiver ». Le rendu ne doit appeler aucune action.
  */
@@ -82,7 +82,7 @@ describe("AuditBlogV2", () => {
     expect(screen.getAllByRole("button", { name: "Archiver" })).toHaveLength(2);
   });
 
-  it("ne met aucun bouton sur Grenoble, ni sur les articles courts", () => {
+  it("ne met aucun bouton sur les articles courts, et ne liste plus Grenoble (siège, lot S4)", () => {
     render(
       <AuditBlogV2
         adminPrefix="console"
@@ -93,16 +93,12 @@ describe("AuditBlogV2", () => {
       />,
     );
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(screen.getAllByText(/Aucun geste/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/Aucun geste/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText("L'IA à Grenoble")).toBeNull();
   });
 
-  it("montre le trafic Search Console des pages Grenoble", () => {
-    render(
-      <AuditBlogV2
-        adminPrefix="console"
-        audit={charge([entree("g1", { surface: { titre: "L'IA à Grenoble", corps: "Texte." } })])}
-      />,
-    );
+  it("montre le trafic Search Console des articles courts", () => {
+    render(<AuditBlogV2 adminPrefix="console" audit={charge([entree("g1", { mots: 100 })])} />);
     expect(screen.getByText(/3 clics · 120 impr\./)).toBeInTheDocument();
   });
 

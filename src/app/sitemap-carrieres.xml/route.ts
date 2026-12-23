@@ -9,6 +9,7 @@
 // (bug d'indexation). En dynamique, il lit toujours la vraie DB au runtime, donc
 // jamais figé sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -33,7 +34,7 @@ function xmlEscape(s: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let rows: Array<
     Pick<JobOffer, "slug" | "updatedAt" | "validThrough" | "status" | "filledAt" | "indexationTier">
   > = [];
@@ -90,10 +91,8 @@ export async function GET(): Promise<Response> {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

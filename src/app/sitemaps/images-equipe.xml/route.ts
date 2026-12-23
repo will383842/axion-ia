@@ -4,6 +4,7 @@
 // `image:license` : absente (la licence est dans le JSON-LD et le XMP). Pas d'entrée dans `images-fr.xml` (banque d'images).
 // `force-dynamic` : la base est lue à chaque appel, jamais figée sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -28,7 +29,7 @@ import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let membres: Awaited<ReturnType<typeof listPublishedMembers>> = [];
   try {
     membres = membresIndexablesEquipe(await listPublishedMembers());
@@ -85,10 +86,8 @@ export async function GET(): Promise<Response> {
   }
 
   const corps = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entrees.join("\n")}\n</urlset>\n`;
-  return new Response(corps, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  return reponseSitemapConditionnelle(req, corps, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

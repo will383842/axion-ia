@@ -4,6 +4,12 @@
 import { AdminCard, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
+import {
+  FENETRE_JOURS,
+  N_MIN_PAGES,
+  type Etalonnage,
+  type EtalonnageCritere,
+} from "@/server/seo-pilotage/citabilite/etalonnage";
 import { lireNotesCitabilite } from "@/server/seo-pilotage/citabilite/tache";
 import type { NoteCitabilite, NotesCitabilite } from "@/server/seo-pilotage/citabilite/tache";
 
@@ -11,7 +17,71 @@ const PENALITES: Readonly<Record<string, string>> = {
   "fait-canon": "Prix ou délai différent du site",
   interdit: "Formulation interdite",
 };
+const CRITERES: Readonly<Record<string, string>> = {
+  structureTitres: "Titres en questions",
+  reponseDirecte: "Réponse directe en tête",
+  passagesAutonomes: "Paragraphes autonomes",
+  chiffresSources: "Chiffres sourcés",
+  dateVisible: "Date visible et récente",
+  jsonLd: "Données structurées",
+  faq: "FAQ",
+  structureListes: "Listes ou tableaux",
+  indexable: "Page indexable",
+  liensInternes: "Liens internes",
+  markdown: "Version Markdown",
+};
+const nombre = (r: number): string => r.toFixed(2).replace(".", ",");
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+/** Rapport : critères comparés aux citations relevées par le panel. Ne retire rien. */
+function RapportEtalonnage({ etalonnage }: { readonly etalonnage: Etalonnage }) {
+  const effectif = `${etalonnage.pagesCitees} page(s) citée(s) sur ${etalonnage.pages}`;
+  if (etalonnage.etat === "insuffisant") {
+    return (
+      <AdminCard>
+        <p className="text-sm">
+          Effet de chaque critère sur les citations : <strong>pas assez de données</strong> (
+          {effectif} ; il en faut au moins {N_MIN_PAGES} citées et {N_MIN_PAGES} non citées). Aucune
+          conclusion.
+        </p>
+      </AdminCard>
+    );
+  }
+  const VERDICTS: Readonly<Record<string, string>> = {
+    effet: "Lié aux citations",
+    sans_effet: "Sans effet mesuré",
+    effet_negatif: "Lié à moins de citations",
+    indetermine: "Indéterminé (aucune page à comparer)",
+  };
+  const colonnes: AdminTableColumn<EtalonnageCritere>[] = [
+    { key: "critere", header: "Critère", cell: (c) => CRITERES[c.id] ?? c.id },
+    {
+      key: "r",
+      header: "Corrélation (95 %)",
+      align: "right",
+      cell: (c) =>
+        c.r === null || c.bas === null || c.haut === null
+          ? "—"
+          : `${nombre(c.r)} (${nombre(c.bas)} à ${nombre(c.haut)})`,
+    },
+    { key: "verdict", header: "Verdict", cell: (c) => VERDICTS[c.verdict] ?? c.verdict },
+  ];
+  return (
+    <div className="space-y-2">
+      <p className="admin-meta-block">
+        Comparaison avec le panel IA des {FENETRE_JOURS} derniers jours ({effectif}). Une
+        corrélation n&apos;est pas une preuve de cause. Un critère sans effet est seulement signalé
+        : rien n&apos;est retiré de la note automatiquement.
+      </p>
+      <AdminTable
+        columns={colonnes}
+        rows={[...etalonnage.criteres]}
+        getRowId={(c) => c.id}
+        caption="Effet de chaque critère sur les citations observées"
+      />
+    </div>
+  );
+}
 
 export function TableauCitabilite({ notes }: { readonly notes: NotesCitabilite | null }) {
   if (notes === null) {
@@ -59,6 +129,7 @@ export function TableauCitabilite({ notes }: { readonly notes: NotesCitabilite |
         getRowId={(l) => l.chemin}
         caption="Facilité à être citée par une IA, par page"
       />
+      {notes.etalonnage ? <RapportEtalonnage etalonnage={notes.etalonnage} /> : null}
     </div>
   );
 }

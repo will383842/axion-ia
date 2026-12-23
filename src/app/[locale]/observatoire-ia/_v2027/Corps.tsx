@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -240,15 +241,9 @@ export async function CorpsObservatoire2027({
                 Par région
               </h3>
               <p className="cx-n">{`n = ${effectif(seg["region"]).toLocaleString("fr-FR")} réponses`}</p>
-              <img
-                className="cx-carte"
-                src="/refonte/pages/accueil/visuels/carte-france-fond.svg"
-                alt=""
-                width="260"
-                height="316"
-                loading="lazy"
-                decoding="async"
-              />
+              <div className="cx-carte">
+                <CarteFranceUnique usage="regions" sansListes />
+              </div>
               <p className="cx-st">Une part par région, avec le nombre de réponses.</p>
               <Barres lignes={barresSeg(seg["region"], regionLabel, 99)} />
             </article>

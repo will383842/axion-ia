@@ -107,7 +107,8 @@ interface Props {
  * (ils lisent le type d'origine du rendez-vous). Les URL Calendly ne sont plus lues ici : elles
  * passent TOUTES par `server/calendly/choix-rendez-vous.ts`, qui porte aussi le
  * repli silencieux du diagnostic sur le type appel quand il est introuvable.
- * `?depuis=<emplacement>` est recopié dans `utm_content` (`diagnostic:accueil-hero`).
+ * `?depuis=<emplacement>`, nettoyé par `lireDepuis`, est recopié dans le `utm_content` de notre
+ * capture (`diagnostic:accueil-hero`) ; vers Calendly, il part dans `utm_term`.
  *
  * Le choix est rendu CÔTÉ SERVEUR, en liens simples : aucun JavaScript ajouté,
  * aucun saut de mise en page (CLS 0).
@@ -160,7 +161,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       description: isFr
         ? "Vous ne savez plus par où commencer avec l’IA ? Un premier échange gratuit, en visio ou au téléphone : vous repartez avec des pistes concrètes."
         : "A free first call, by video or phone: we take stock of your AI project with the Axion-IA.com team.",
-      alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
       ...partageCarte("diagnostic-ia", SITE_URL),
     })),

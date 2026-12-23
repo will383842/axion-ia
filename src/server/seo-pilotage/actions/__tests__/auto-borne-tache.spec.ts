@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
 
 import { DECIDE_PAR_AUTO } from "../appliquer";
 import { tacheAutoBornee } from "../auto-borne-tache";
@@ -9,7 +10,9 @@ const NOW = new Date("2026-12-07T10:00:00Z");
 const ALLUME = { CONTENT_PILOTAGE_SEO: "true" };
 const CONFIG = { mode: "auto_borne", auto_champs: ["metaDescription"] };
 
-function faux(o: { config?: unknown; killSwitch?: unknown; preuves?: number } = {}) {
+function faux(
+  o: { config?: unknown; killSwitch?: unknown; preuves?: number; nuisibles?: unknown[] } = {},
+) {
   const findUnique = vi.fn(async (a: { where: { key: string } }) => {
     if (a.where.key === "pilotage_seo") return { value: o.config ?? CONFIG };
     if (a.where.key === "kill_switch")
@@ -17,17 +20,21 @@ function faux(o: { config?: unknown; killSwitch?: unknown; preuves?: number } = 
     return null;
   });
   const prisma = {
-    contentGenConfig: { findUnique },
+    contentGenConfig: { findUnique, upsert: vi.fn() },
     seoModification: {
       count: vi.fn(async (a: { where: Record<string, unknown> }) => {
         if (a.where["etat"] === "annulee") return 0;
         if (a.where["decidePar"] === DECIDE_PAR_AUTO) return 0;
         return o.preuves ?? 10;
       }),
-      findMany: vi
-        .fn()
-        .mockResolvedValue([{ id: "m1", champ: "metaDescription", cibleType: "article" }]),
+      // Le disjoncteur lit les verdicts (`mesureApres`) ; la file, les propositions ouvertes.
+      findMany: vi.fn(async (a: { where: Record<string, unknown> }) =>
+        a.where["etat"] === "proposee"
+          ? [{ id: "m1", champ: "metaDescription", cibleType: "article" }]
+          : (o.nuisibles ?? []),
+      ),
     },
+    $queryRaw: vi.fn().mockResolvedValue([]),
     $transaction: vi.fn(async (f: (tx: unknown) => unknown) => f({ marqueur: "tx" })),
   };
   return prisma;
@@ -101,6 +108,25 @@ describe("tâche auto-borne (lot 5)", () => {
     });
     expect(r.restees[0]?.motif).toBe("arret_urgence");
     expect(appliquer).not.toHaveBeenCalled();
+  });
+
+  it("disjoncteur : un retour arrière raté, ou un registre illisible, arrête toute écriture", async () => {
+    const rate = faux({
+      nuisibles: [{ mesureApres: { mesureeLe: NOW.toISOString(), retour: "conflit" } }],
+    });
+    const panne = faux();
+    panne.$queryRaw.mockRejectedValue(new Error("base"));
+    for (const prisma of [rate, panne]) {
+      const appliquer = vi.fn();
+      const r = await tacheAutoBornee({
+        prisma: prisma as never,
+        maintenant: NOW,
+        env: ALLUME,
+        appliquer,
+      });
+      expect(r.restees[0]?.motif).toBe("arret_urgence");
+      expect(appliquer).not.toHaveBeenCalled();
+    }
   });
 
   it("slug modifié pendant l'écriture : la transaction échoue proprement, motif rendu", async () => {

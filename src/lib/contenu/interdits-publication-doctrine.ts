@@ -32,10 +32,12 @@ export const MOTIFS_DOCTRINE: ReadonlyArray<MotifInterdit> = [
   {
     // Seulement si la même phrase parle de nous (Axion, Williams, l'équipe, l'expertise).
     // Un fait daté (« Depuis 2023, la détection… ») reste permis.
+    // « depuis 2023 » est cherché D'ABORD, le contexte ensuite : un motif qui commence par la relecture
+    // en arrière la rejoue à chaque caractère sous Node 22 (coût quadratique, worker gelé).
     code: "depuis-2023",
     re: new RegExp(
-      String.raw`(?<=${CONTEXTE_ANCIENNETE}${SEG})${B}depuis 2023${E}` +
-        String.raw`|${B}depuis 2023${E}(?=${SEG}${CONTEXTE_ANCIENNETE})`,
+      String.raw`${B}depuis 2023${E}(?:(?<=${CONTEXTE_ANCIENNETE}${SEG}depuis 2023)` +
+        String.raw`|(?=${SEG}${CONTEXTE_ANCIENNETE}))`,
       "g",
     ),
     raison:

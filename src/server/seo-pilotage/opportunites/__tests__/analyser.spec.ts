@@ -3,11 +3,11 @@ import { analyser } from "../analyser";
 import type { LigneRequete } from "../types";
 
 describe("analyser (propriété)", () => {
-  it("aucune sortie ne contient « grenoble » ni « nouvelleUrl », même avec des entrées hostiles", () => {
+  it("aucune sortie ne contient « qualiopi » ni « nouvelleUrl », même avec des entrées hostiles", () => {
     const lignes: LigneRequete[] = [];
     for (let i = 0; i < 60; i++) {
       lignes.push({
-        requete: i % 3 === 0 ? `formation ia grenoble ${i}` : `tarif formation ia ${i}`,
+        requete: i % 3 === 0 ? `formation ia qualiopi ${i}` : `tarif formation ia ${i}`,
         url:
           i % 5 === 0 ? "https://axion-ia.com/fr/grenoble/x" : `https://axion-ia.com/fr/blog/p${i}`,
         typePage: "article",
@@ -26,7 +26,7 @@ describe("analyser (propriété)", () => {
         site: { clics: 1, clicsPrecedents: 1 },
       }),
     );
-    expect(sortie.toLowerCase()).not.toContain("grenoble");
+    expect(sortie.toLowerCase()).not.toContain("qualiopi");
     expect(sortie).not.toContain("nouvelleUrl");
     expect(sortie).not.toContain("changer_url");
   });

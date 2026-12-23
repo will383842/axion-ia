@@ -7,6 +7,7 @@
  */
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -70,7 +71,11 @@ export function CorpsTriEmails2027() {
               </p>
             </div>
             <div className="cu-act">
-              <Link className="cu-btn" href="/fr/appel?depuis=cas-tri-emails" prefetch={false}>
+              <Link
+                className={`cu-btn ${classeEvenementAppel("cas-tri-emails")}`}
+                href="/fr/appel"
+                prefetch={false}
+              >
                 {"Réserver un appel "}
                 <svg aria-hidden="true" focusable="false">
                   <use href="#ic-arrow" />
@@ -822,8 +827,8 @@ export function CorpsTriEmails2027() {
         <div className="cu-in">
           <p className="cu-h2">Une boîte triée, des réponses prêtes à relire.</p>
           <Link
-            className="cu-btn cu-btn--clair"
-            href="/fr/appel?depuis=cas-tri-emails"
+            className={`cu-btn cu-btn--clair ${classeEvenementAppel("cas-tri-emails")}`}
+            href="/fr/appel"
             prefetch={false}
           >
             {"Réserver un appel "}

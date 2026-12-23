@@ -34,6 +34,8 @@ describe("/fr/livres v2027", () => {
   it("la réponse directe reste visible, marquée data-en-bref", () => {
     expect(html).toContain("data-en-bref");
     expect(texte).toContain(REPONSE_HUB);
+    // Publics de l'ancienne page : aucun n'est perdu.
+    expect(REPONSE_HUB).toMatch(/entreprises, d’associations et de collectivités/);
   });
 
   it("chaque livre est lié à sa fiche, avec son titre et sa jaquette aux dimensions réelles", () => {
