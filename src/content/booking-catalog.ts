@@ -651,8 +651,9 @@ export const BOOKING_CATALOG: ReadonlyArray<BookingCategory> = [
         priceEn: fromAudit("audit-strategique-eti").en,
         scheduleHintFr: "6-12 semaines · transverse + gouvernance",
         scheduleHintEn: "6-12 weeks · transverse + governance",
-        previewFr: "Audit transverse + gouvernance IA · ETI et grandes entreprises",
-        previewEn: "Transverse audit + AI governance · mid-caps and large enterprises",
+        previewFr: "Audit transverse + gouvernance IA · TPE, PME, associations et collectivités",
+        previewEn:
+          "Transverse audit + AI governance · small businesses, SMEs, nonprofits and local authorities",
         // Page de niveau retirée le 22/12 (301 vers /audit) : le lien va à la page de l'audit.
         hrefFr: "/audit",
         hrefEn: "/audit",
