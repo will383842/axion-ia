@@ -12,7 +12,6 @@ import {
 import { controlerContenu } from "@/server/videos/gardes-contenu";
 import { publicationValide } from "@/server/videos/__tests__/fixtures";
 import { premierTexteInterdit } from "@/server/epingles/textes-interdits";
-import { extraitRefuseImage } from "@/server/image-bank/utils/forbidden-claims";
 import { controlerSection } from "@/server/content-gen/pages-collaborateurs/controles";
 import { questionsEnvoyeesAuModele } from "@/server/content-gen/pages-collaborateurs/questions-envoyees";
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
@@ -113,9 +112,6 @@ describe("anciens slogans refusés dans les dérivés", () => {
   it("épingle", () => {
     expect(premierTexteInterdit(SLOGAN, "/fr/roi")?.motif).toBe("ancien-slogan");
   });
-  it("image", () => {
-    expect(extraitRefuseImage("alt", {}, SLOGAN)).not.toBeNull();
-  });
   it("page collaborateur", () => {
     expect(
       controlerSection(question.id, SLOGAN, SLOGAN, { max: 2000, villePropre: null }),
@@ -123,13 +119,6 @@ describe("anciens slogans refusés dans les dérivés", () => {
   });
   it("mais pas dans le contrôle des articles publiés", () => {
     expect(codes(SLOGAN)).toEqual([]);
-  });
-});
-
-describe("galerie : la phrase du site reste permise", () => {
-  it("image", () => {
-    const phrase = "Vous entendez parler de l'IA partout, sans savoir par où commencer ?";
-    expect(extraitRefuseImage("description", {}, phrase)).toBeNull();
   });
 });
 

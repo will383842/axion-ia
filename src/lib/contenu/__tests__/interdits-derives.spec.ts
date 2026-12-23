@@ -1,46 +1,18 @@
 /**
  * AUD-L2 : une seule liste d'interdits pour les articles et les dérivés (vidéo, épingle, image,
  * pages collaborateurs). Chaque exemple est refusé par CHAQUE garde ; les phrases saines passent.
+ * La garde image est testée dans src/server/image-bank/utils/__tests__ (isolation du module).
  */
 import { describe, expect, it } from "vitest";
-import { detecterInterdits, type CodeInterdit } from "../interdits-publication";
+import { detecterInterdits } from "../interdits-publication";
+import { REFUSES, SAINES } from "./interdits-phrases.fixtures";
 import { controlerContenu } from "@/server/videos/gardes-contenu";
 import { publicationValide } from "@/server/videos/__tests__/fixtures";
 import { premierTexteInterdit } from "@/server/epingles/textes-interdits";
-import { extraitRefuseImage } from "@/server/image-bank/utils/forbidden-claims";
 import { controlerSection } from "@/server/content-gen/pages-collaborateurs/controles";
 import { questionsEnvoyeesAuModele } from "@/server/content-gen/pages-collaborateurs/questions-envoyees";
 
 const OPTS = { actualite: false, financementPublicAutorise: false };
-
-const REFUSES: ReadonlyArray<readonly [CodeInterdit, string]> = [
-  ["faux-client", "Dupont Menuiserie a gagné 12 heures par semaine."],
-  ["faux-client", "La menuiserie Dupont a économisé 8 000 euros."],
-  ["promesse-conformite", "Une journée suffit pour être en conformité avec l'AI Act."],
-  ["promesse-conformite", "Soyez en règle avec la loi sur l’IA en une journée."],
-  ["promesse-garantie", "Un résultat garanti dès le premier mois."],
-  ["fausse-equipe-locale", "Notre équipe locale de Marseille vous reçoit."],
-  ["fausse-equipe-locale", "Passez voir notre agence de Dijon."],
-  ["superlatif-marche", "Axion-IA, numéro un de l'IA."],
-  ["superlatif-marche", "Nous sommes n°1 en France."],
-  ["superlatif-marche", "Nous sommes le leader du marché de l'IA."],
-  ["superlatif-marche", "Des centaines de clients nous font confiance."],
-  ["suppression-postes", "Supprimez des postes grâce à l'IA."],
-  ["suppression-postes", "L'IA vous permet la suppression de postes."],
-];
-
-const SAINES: ReadonlyArray<string> = [
-  "Nous intervenons dans vos locaux, partout en France.",
-  "Une journée ne suffit pas pour être en conformité avec l'AI Act.",
-  "La priorité du dirigeant reste son temps.",
-  "Notre équipe prépare la journée avec vous.",
-  "Une menuiserie peut gagner du temps sur ses devis.",
-  "L'IA ne sert pas à supprimer des postes.",
-  "Ce projet se fait sans suppression de postes.",
-  "Comment garantir la conformité RGPD de vos données.",
-  "Aider vos équipes à suivre des centaines de clients.",
-  "Notre agence de communication relit vos textes.",
-];
 
 const video = (texte: string) =>
   controlerContenu(publicationValide({ transcription: texte }), {
@@ -59,7 +31,6 @@ describe("chaque exemple est refusé par chaque garde", () => {
       expect(detecterInterdits(phrase, OPTS).map((d) => d.code)).toContain(code);
       expect(video(phrase).map((v) => v.regle)).toContain("interdit_commun");
       expect(premierTexteInterdit(phrase, "/fr/roi")).not.toBeNull();
-      expect(extraitRefuseImage("alt", {}, phrase)).not.toBeNull();
       expect(page(phrase)).toContain("mot_interdit");
     });
   }
@@ -71,7 +42,6 @@ describe("les phrases saines passent partout", () => {
       expect(detecterInterdits(phrase, OPTS)).toEqual([]);
       expect(video(phrase)).toEqual([]);
       expect(premierTexteInterdit(phrase, "/fr/roi")).toBeNull();
-      expect(extraitRefuseImage("alt", {}, phrase)).toBeNull();
       // « poste » est déjà refusé par la règle propre des pages collaborateurs.
       if (!phrase.includes("poste")) expect(page(phrase)).not.toContain("mot_interdit");
     });
