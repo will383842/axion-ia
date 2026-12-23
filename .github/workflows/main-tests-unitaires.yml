@@ -1,0 +1,119 @@
+name: Main · tests unitaires
+
+# Détecter vite une casse croisée sur `main` (deux PR vertes séparément, rouges une fois réunies) :
+# `ci.yml` ne rejoue pas la suite Vitest sur un push vers main. Ici : la suite entière (les cinq
+# morceaux de « Gate A · couverture »), SANS couverture ni seuils, sur le dernier commit de main.
+# Contrôle NON exigé : il ne bloque aucune PR, il alerte.
+# Verrouillé par `tests/unit/ci/main-tests-unitaires.spec.ts`.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-tests-unitaires
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+
+jobs:
+  deja-teste:
+    name: Ce commit est-il déjà testé ?
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      a_tester: ${{ steps.lire.outputs.a_tester }}
+    steps:
+      - name: Chercher un passage vert sur ce commit
+        id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          # API muette ou illisible : on teste (jamais de saut dans le doute).
+          verts=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/main-tests-unitaires.yml/runs?head_sha=${GITHUB_SHA}&status=success&per_page=1" --jq '.total_count') || verts=""
+          if [[ "${verts}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "a_tester=false" >> "$GITHUB_OUTPUT"
+            echo "Commit ${GITHUB_SHA} déjà testé vert : rien à faire."
+          else
+            echo "a_tester=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  morceau:
+    name: Tests unitaires de main (morceau ${{ matrix.shard }}/5)
+    needs: deja-teste
+    if: needs.deja-teste.outputs.a_tester == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Chemin du magasin pnpm
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm (restauration seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      # Sans `pdftoppm` / `zbarimg`, les tests des supports se sautent en silence.
+      - name: Poppler et zbar pour la lecture des PDF rendus
+        run: |
+          bash scripts/ci/apt-resistant.sh
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils zbar-tools && break
+            [ "$i" = 3 ] && exit 1
+            sudo apt-get update -o Acquire::Retries=3 || true; sleep 10
+          done
+          command -v pdftoppm && command -v zbarimg
+      # Plafond sur l'ÉTAPE : un dépassement la fait échouer, donc l'alerte part.
+      - name: Vitest (sans couverture) — morceau
+        timeout-minutes: 28
+        run: |
+          node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }} > "$RUNNER_TEMP/morceau.lst"
+          test -s "$RUNNER_TEMP/morceau.lst"
+          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --reporter=default
+
+  notify:
+    name: Alerte Telegram
+    needs: [deja-teste, morceau]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post Telegram alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            echo "::warning::No TELEGRAM_BOT_TOKEN — skipping notif"
+            exit 0
+          fi
+          curl -sf -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "text=🔴 Tests unitaires rouges sur main — run ${{ github.run_id }} : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "disable_web_page_preview=true"

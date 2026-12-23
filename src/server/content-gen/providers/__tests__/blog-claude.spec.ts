@@ -129,6 +129,14 @@ import {
 } from "../blog-claude";
 import { __resetAlerteBlogClaudeMemoire } from "../anthropic-credit-alert";
 import { __resetAlertesPlafondMemoire } from "../blog-claude-alertes-plafond";
+import type { AppelMessages, ReponseMessages } from "../../clients/claude-search";
+import {
+  constituerDossierPreuves,
+  verifierTexteFinal,
+  type DossierPreuves,
+} from "../../fact-check/verificateur-deux-phases";
+import { diagnostiquerJobPlan } from "../../plan-365/reprise";
+import { classifyFailure } from "../../recovery/failure-classifier";
 
 const REQ: GenerationRequest = {
   jobId: "job1",
@@ -198,6 +206,203 @@ beforeEach(() => {
 afterEach(() => {
   delete process.env["CONTENT_GEN_BLOG_CLAUDE"];
   vi.restoreAllMocks();
+});
+
+describe("C20 : plafond par appel (3 $)", () => {
+  const large = () => configOk({ blog_claude_daily_cap_usd: 50, blog_claude_monthly_cap_usd: 500 });
+
+  it("un appel au-dessus de 3 $ est refusé avant toute réservation", async () => {
+    reg.config = { ...large(), monthlyCapUsd: 1000 };
+    const err = await assertPlafondsClaude(REQ, "ecriture", new Date(), 3).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(BlogClaudeRefusError);
+    expect((err as BlogClaudeRefusError).code).toBe("plafond_appel");
+    expect((err as Error).message).toMatch(/^plafond_appel : /);
+    expect(reg.lignes).toHaveLength(0);
+  });
+
+  it("le même appel sous 3 $ passe et réserve", async () => {
+    reg.config = { ...large(), monthlyCapUsd: 1000 };
+    await assertPlafondsClaude(REQ, "ecriture", new Date(), 2.5);
+    expect(reg.lignes).toHaveLength(1);
+  });
+});
+
+describe("C20 : la vérification des faits a son propre plafond (5 $), par la vraie porte de coût", () => {
+  const MAINTENANT = new Date("2026-12-23T10:00:00Z");
+  const URL_A = "https://www.insee.fr/fr/statistiques/1";
+  const large = (extra: Record<string, unknown> = {}) => ({
+    ...configOk({
+      blog_claude_daily_cap_usd: 30,
+      blog_claude_monthly_cap_usd: 300,
+      ...extra,
+    }),
+    monthlyCapUsd: 1000,
+  });
+  /** 25 phrases de 280 caractères (borne de l'extraction des affirmations). */
+  const PHRASES = Array.from({ length: 25 }, (_, i) =>
+    `Phrase ${i} : 40 % des entreprises. `.padEnd(281, "x"),
+  );
+  const VIDE: DossierPreuves = {
+    preuves: [],
+    refusees: 0,
+    recherches: 0,
+    coutUsd: 0,
+    sources: [],
+  };
+  const reponse = (stop = "end_turn"): ReponseMessages => ({
+    content: [
+      {
+        type: "web_search_tool_result",
+        content: [{ type: "web_search_result", url: URL_A, title: "Source" }],
+      },
+      { type: "text", text: "[]" },
+    ],
+    stop_reason: stop,
+    usage: {
+      input_tokens: 5000,
+      output_tokens: 300,
+      server_tool_use: { web_search_requests: 2, web_fetch_requests: 1 },
+    },
+  });
+  const verifier = (appeler: AppelMessages, dossier = VIDE, phrases = PHRASES) =>
+    verifierTexteFinal(
+      { jobId: "job1", contentType: "blog_article", phrases, dossier },
+      { appeler },
+      MAINTENANT,
+    );
+  const outilsDe = (appeler: ReturnType<typeof vi.fn>, i = 0) =>
+    (appeler.mock.calls[i]![0] as { tools: Array<{ name: string; max_uses: number }> }).tools.map(
+      (t) => [t.name, t.max_uses],
+    );
+  let journal: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    reg.config = large();
+    journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  it("dossier de preuves accepté (réservation sous 1,50 $, rôle « dossier_preuves »)", async () => {
+    const appeler = vi.fn(async () => reponse());
+    await constituerDossierPreuves(
+      { jobId: "job1", contentType: "blog_article", sujet: "s".repeat(500) },
+      { appeler },
+      MAINTENANT,
+    );
+    expect(reg.lignes.map((l) => l.role)).toEqual(["dossier_preuves"]);
+    expect(outilsDe(appeler)).toEqual([["web_search", 4]]);
+    const ligne = JSON.parse(String(journal.mock.calls[0]![1])) as { reserveUsd: number };
+    expect(ligne.reserveUsd).toBeLessThan(1.5);
+  });
+
+  it("dossier vide et 25 phrases longues : accepté, entre 3 $ et 5 $, rien de réduit", async () => {
+    const appeler = vi.fn(async () => reponse());
+    const r = await verifier(appeler);
+    expect(r.phrases).toHaveLength(25);
+    expect(outilsDe(appeler)).toEqual([
+      ["web_search", 6],
+      ["web_fetch", 3],
+    ]);
+    const corps = (appeler.mock.calls[0] as unknown[])[0] as {
+      messages: Array<{ content: string }>;
+    };
+    expect(corps.messages[0]!.content).toContain(`Phrase 25 : « ${PHRASES[24]} »`);
+    expect(reg.lignes.map((l) => l.role)).toEqual(["verification_finale"]);
+    const [titre, brut] = journal.mock.calls[0]!;
+    expect(titre).toBe("[verification-faits] cout");
+    const ligne = JSON.parse(String(brut)) as Record<string, number | string>;
+    expect(ligne["reserveUsd"]).toBeGreaterThan(3);
+    expect(ligne["reserveUsd"]).toBeLessThanOrEqual(5);
+    // Coût réel soldé sur la même ligne ; aucun texte d'article dans le journal.
+    expect(ligne["reelUsd"]).toBeCloseTo(reg.lignes[0]!.costUsd, 4);
+    expect(ligne["jetonsSortie"]).toBe(300);
+    expect(String(brut)).not.toContain("entreprises");
+  });
+
+  it("reprise à 16 000 jetons acceptée aussi", async () => {
+    const appeler = vi
+      .fn<AppelMessages>()
+      .mockResolvedValueOnce(reponse("max_tokens"))
+      .mockResolvedValueOnce(reponse());
+    await verifier(appeler);
+    expect(appeler.mock.calls.map((c) => c[0]["max_tokens"])).toEqual([15_500, 16_000]);
+    expect(reg.lignes).toHaveLength(2);
+    const reserves = journal.mock.calls.map(
+      (c) => (JSON.parse(String(c[1])) as { reserveUsd: number }).reserveUsd,
+    );
+    expect(reserves[1]).toBeGreaterThan(reserves[0]!);
+    expect(reserves[1]).toBeLessThanOrEqual(5);
+  });
+
+  it("au-delà de 5 $ sur ce chemin : refusé avant toute réservation et tout appel", async () => {
+    const appeler = vi.fn(async () => reponse());
+    const enorme: DossierPreuves = {
+      ...VIDE,
+      preuves: [
+        {
+          affirmation: "a",
+          chiffre: null,
+          url: URL_A,
+          titreSource: "t",
+          extrait: "e".repeat(200_000),
+          consulteLe: MAINTENANT.toISOString(),
+          expireLe: "2027-03-01T00:00:00Z",
+        },
+      ],
+    };
+    await expect(verifier(appeler, enorme)).rejects.toThrow(/plafond_appel.*limite 5 \$/);
+    expect(appeler).not.toHaveBeenCalled();
+    expect(reg.lignes).toHaveLength(0);
+  });
+
+  it("un appel ordinaire entre 3 $ et 5 $ reste refusé, et n'est pas repris par le plan", async () => {
+    const err = (await assertPlafondsClaude(REQ, "ecriture", MAINTENANT, 4).catch(
+      (e: unknown) => e,
+    )) as BlogClaudeRefusError;
+    expect(err).toBeInstanceOf(UnrecoverableError);
+    expect(err.code).toBe("plafond_appel");
+    expect(reg.lignes).toHaveLength(0);
+    expect(classifyFailure(err.message)).toBe("permanent");
+    const d = diagnostiquerJobPlan({
+      id: "j",
+      idSujet: "C001",
+      status: "failed",
+      errorMessage: err.message,
+      retryCount: 0,
+    });
+    expect([d.reprenable, d.categorie]).toEqual([false, "echec_definitif"]);
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, 0, -1])(
+    "borne par appel %s : refus",
+    async (borne) => {
+      await expect(
+        assertPlafondsClaude(REQ, "court", MAINTENANT, 0, undefined, borne),
+      ).rejects.toMatchObject({ code: "config_invalide" });
+      expect(reg.lignes).toHaveLength(0);
+    },
+  );
+
+  it.each([
+    ["plafond_jour", [31, 31], "Plafond du jour"],
+    ["plafond_mois", [1, 301], "Plafond du mois"],
+  ])(
+    "%s : toujours appliqué à la vérification, et repris comme avant",
+    async (_c, totaux, texte) => {
+      reg.totaux = [...totaux];
+      const appeler = vi.fn(async () => reponse());
+      const err = (await verifier(appeler).catch((e: unknown) => e)) as Error;
+      expect(err.message).toContain(texte);
+      expect(appeler).not.toHaveBeenCalled();
+      expect(reg.lignes).toHaveLength(0);
+      const d = diagnostiquerJobPlan({
+        id: "j",
+        idSujet: "C001",
+        status: "failed",
+        errorMessage: err.message,
+        retryCount: 0,
+      });
+      expect([d.reprenable, d.categorie]).toEqual([true, "plafond"]);
+    },
+  );
 });
 
 describe("interrupteur", () => {

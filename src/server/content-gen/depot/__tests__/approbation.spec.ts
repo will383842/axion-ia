@@ -29,6 +29,7 @@ function ports(s: Partial<PortsApprobation> = {}): PortsApprobation {
     trouverValidateur: vi.fn(async () => ADMIN),
     seuilBoucle: async () => 75,
     fileDisponible: () => true,
+    faitDementi: vi.fn(async () => null),
     approuver: vi.fn(async () => true),
     enfiler: vi.fn(async () => "enfile" as const),
     journaliser: vi.fn(async () => undefined),
@@ -197,5 +198,26 @@ describe("journal d'activité de l'approbation (ActivityLog : colonnes UUID)", (
       cle: "E01",
     });
     expect(acteur.adminUserId).toBe(id);
+  });
+});
+
+describe("approuverJobDepose et fait démenti (AUD-L7b)", () => {
+  const REFUS = "Approbation refusée : affirmation contredite par la vérification des faits.";
+
+  it.each([
+    ["approbation ordinaire", ENTREE],
+    ["essai à blanc", { ...ENTREE, ecrire: false }],
+    ["--malgre-reserves", { ...ENTREE, malgreReserves: { motif: "m".repeat(40) } }],
+  ])("%s : refus, rien d'écrit ni mis en file", async (_nom, entree) => {
+    const p = ports({
+      trouverValidateur: vi.fn(async () => ({ ...ADMIN, role: "super_admin" })),
+      faitDementi: vi.fn(async () => REFUS),
+    });
+    const r = await approuverJobDepose(p, PLAN, entree);
+    expect(r).toMatchObject({ issue: "refuse", motifs: [REFUS] });
+    expect(p.faitDementi).toHaveBeenCalledWith("r1");
+    expect(p.approuver).not.toHaveBeenCalled();
+    expect(p.enfiler).not.toHaveBeenCalled();
+    expect(p.journaliser).not.toHaveBeenCalled();
   });
 });
