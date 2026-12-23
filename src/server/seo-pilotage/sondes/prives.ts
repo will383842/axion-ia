@@ -17,9 +17,10 @@
  * préfixe de la console vient de l'environnement (jamais écrit dans le code ni dans le relevé) ;
  * le résultat ne porte que des noms de famille, des statuts HTTP et des codes de motif.
  */
-import { requeteBornee, texteBorne, type Fetcher } from "./http";
+import { requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
 
 export const JETON_FACTICE = "JETON-FACTICE-000";
+const PLANS_ENFANTS_MAX = 200;
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -292,7 +293,9 @@ async function lirePlans(d: DepsPrives): Promise<LecturePlans> {
   if (enfants.length === 0) return { urls: [], plansLus: 0, plansTotal: 0 };
   const urls: string[] = [];
   let lus = 0;
-  for (const enfant of enfants) {
+  // Un enfant hors de notre hôte, ou au-delà du plafond, n'est pas lu : la lecture est alors partielle.
+  for (const enfant of enfants.slice(0, PLANS_ENFANTS_MAX)) {
+    if (!surNotreHote(enfant, d.hote)) continue;
     const e = await requeteBornee(d.fetcher, enfant, {}, d.delaiMs);
     if (!e.ok || !e.res.ok) continue;
     urls.push(...locs(await texteBorne(e.res)));
