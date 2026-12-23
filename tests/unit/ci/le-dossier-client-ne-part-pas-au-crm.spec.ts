@@ -77,7 +77,7 @@ const LECTURES_DES_DECLARATIONS = [
         signeParSocieteAt: { not: null },
         contratSigneCle: { not: null },
       },
-      ...(apres ? { id: { gt: apres } } : {}),
+      ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
     },
     select: {
       id: true,
@@ -148,7 +148,9 @@ function lectureDuDossier(): RegExp {
   const accesseurs = lireModeles()
     .filter((m) => m.annotation === "dossier-client")
     .map((m) => m.accesseur);
-  return new RegExp(`\\.(${accesseurs.join("|")})\\.(find|count|aggregate|groupBy)\\w*\\b`);
+  return new RegExp(
+    `\\.(${accesseurs.join("|")})\\.(find|count|aggregate|groupBy|createManyAndReturn|updateManyAndReturn)\\w*\\b`,
+  );
 }
 
 describe("le dossier client ne part pas au CRM", () => {
@@ -160,6 +162,9 @@ describe("le dossier client ne part pas au CRM", () => {
   it("contre-témoin : une lecture du dossier dans la synchro est reconnue", () => {
     expect(lectureDuDossier().test(`await prisma.compteRendu.findFirst({})`)).toBe(true);
     expect(lectureDuDossier().test(`await prisma.client.findFirst({})`)).toBe(false);
+    // Une écriture qui rend les lignes est aussi une lecture.
+    for (const verbe of ["createManyAndReturn", "updateManyAndReturn"])
+      expect(lectureDuDossier().test(`await prisma.compteRendu.${verbe}({})`), verbe).toBe(true);
   });
 
   it("aucun module du circuit visio n'importe @/server/crm-sync", () => {
@@ -242,8 +247,16 @@ describe("le dossier client ne part pas au CRM", () => {
       fiche.replace('statut: { in: ["reservee", "confirmee"] },', ""),
       coordonnees.replace("adresse: true", "adresse: true, adresseOrigine: true"),
       "prisma.compteRendu.findMany({})",
+      // La relecture avant envoi passe par la MÊME lecture : une lecture à part est refusée.
+      "prisma.presentationEntreprise.findUnique({ where: { id: seule } })",
+      fiche.replace("seule ? { id: seule } : {}", "{}"),
+      "prisma.presentationCoordonnees.updateManyAndReturn({ data: {} })",
     ])
       expect(horsExceptionDeclarations(faute), faute).not.toEqual([]);
+    // Et aucun SQL écrit à la main, que les motifs ci-dessus ne verraient pas.
+    const sqlBrut = /\$(?:queryRaw|executeRaw)/;
+    expect(sqlBrut.test(source)).toBe(false);
+    expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

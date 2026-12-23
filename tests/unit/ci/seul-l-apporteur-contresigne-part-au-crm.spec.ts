@@ -33,7 +33,9 @@ const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
 /** Ce qu'un envoi de déclaration ne lit jamais. */
 const JAMAIS_DANS_UNE_DECLARATION = /\b\w*(?:besoin|note|montant|commission|iban)\w*\s*:/i;
 const ECRITURE =
-  /\.\s*(\w+)\s*\.\s*(?:create|createMany|update|updateMany|upsert|delete|deleteMany)\s*\(/g;
+  /\.\s*(\w+)\s*\.\s*(?:create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)\s*\(/g;
+/** SQL écrit à la main : ni le motif d'écriture ni celui de lecture ne le voient. */
+const SQL_BRUT = /\$(?:queryRaw|executeRaw)/;
 const sansCommentaires = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
 const SIGNE_NON_NUL = /signeParSocieteAt\s*:\s*\{\s*not\s*:\s*null\s*\}/;
 const CLE_NON_NULLE = /contratSigneCle\s*:\s*\{\s*not\s*:\s*null\s*\}/;
@@ -51,6 +53,7 @@ const CHANGEMENT_CONFIRME = /statut\s*:\s*"confirmee"/;
 const ECRITURES_INTERDITES = [
   /\b(?:emailOpposition|apporteurReseau|apporteurChangementEmail|apporteurResiliation)\s*\.\s*(?:create|update|upsert|delete)\w*/,
   /\.\s*delete(?:Many)?\s*\(/,
+  /\$executeRaw/,
 ];
 const EMPREINTE_ADRESSE = /emailHash/i;
 /** La SEULE lecture des oppositions, forme entière : colonnes et filtres fermés. */
@@ -158,6 +161,7 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     const ecrites = [...code.matchAll(ECRITURE)].map((m) => m[1]);
     expect(ecrites.length).toBeGreaterThan(0);
     expect([...new Set(ecrites)]).toEqual(["crmReseauDeclarationSynchro"]);
+    expect(code).not.toMatch(SQL_BRUT);
     expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
     // Témoins.
     for (const faute of ["besoin: true", "note: l.note", "montantHt: true", "iban: true"])
@@ -165,6 +169,18 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect([..."prisma.apporteurReseau.update({})".matchAll(ECRITURE)][0]![1]).toBe(
       "apporteurReseau",
     );
+    for (const verbe of ["createManyAndReturn", "updateManyAndReturn"])
+      expect(
+        [...`prisma.apporteurReseau.${verbe}({})`.matchAll(ECRITURE)].map((m) => m[1]),
+        verbe,
+      ).toEqual(["apporteurReseau"]);
+    for (const faute of [
+      "prisma.$queryRaw`SELECT 1`",
+      "prisma.$queryRawUnsafe(sql)",
+      "prisma.$executeRaw`UPDATE x`",
+      "tx.$executeRawUnsafe(sql)",
+    ])
+      expect(SQL_BRUT.test(faute), faute).toBe(true);
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {

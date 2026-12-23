@@ -21,24 +21,28 @@ const h = vi.hoisted(() => {
   };
 
   function vrai(valeur: unknown, filtre: unknown): boolean {
-    if (filtre === null || typeof filtre !== "object" || filtre instanceof Date)
-      return valeur === filtre;
+    if (filtre instanceof Date)
+      return valeur instanceof Date && valeur.getTime() === filtre.getTime();
+    if (filtre === null || typeof filtre !== "object") return valeur === filtre;
     const f = filtre as Record<string, unknown>;
     if ("not" in f) return (valeur ?? null) !== f["not"];
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
     if ("gt" in f) return (valeur as string) > (f["gt"] as string);
     if ("gte" in f) return valeur != null && (valeur as Date) >= (f["gte"] as Date);
+    if ("lte" in f) return valeur != null && (valeur as Date) <= (f["lte"] as Date);
     return false;
   }
   function correspond(l: Ligne, where: Record<string, unknown>): boolean {
     return Object.entries(where).every(([cle, filtre]) =>
-      // Filtre sur la relation `apporteur` : joué sur la fiche jointe.
-      cle === "apporteur"
-        ? correspond(
-            etat.apporteurs.find((a) => a["id"] === l["apporteurId"]) ?? {},
-            filtre as Record<string, unknown>,
-          )
-        : vrai(l[cle] ?? null, filtre),
+      cle === "OR"
+        ? (filtre as Record<string, unknown>[]).some((w) => correspond(l, w))
+        : // Filtre sur la relation `apporteur` : joué sur la fiche jointe.
+          cle === "apporteur"
+          ? correspond(
+              etat.apporteurs.find((a) => a["id"] === l["apporteurId"]) ?? {},
+              filtre as Record<string, unknown>,
+            )
+          : vrai(l[cle] ?? null, filtre),
     );
   }
   function projeter(l: Ligne, select: Record<string, unknown>): Ligne {
@@ -86,13 +90,22 @@ const h = vi.hoisted(() => {
       ...table("suivis", "presentationId"),
       upsert: vi.fn(async (a: { where: Ligne; create: Ligne; update: Ligne }) => {
         const l = etat.suivis.find((s) => s["presentationId"] === a.where["presentationId"]);
-        if (!l) {
-          etat.suivis.push({ essais: 0, ...a.create });
-          return;
+        if (!l) etat.suivis.push({ essais: 0, ...a.create });
+        else Object.assign(l, a.update);
+      }),
+      create: vi.fn(async (a: { data: Ligne }) => {
+        if (etat.suivis.some((s) => s["presentationId"] === a.data["presentationId"]))
+          throw Object.assign(new Error("unique"), { code: "P2002" });
+        etat.suivis.push({ essais: 0, ...a.data });
+      }),
+      updateMany: vi.fn(async (a: { where: Ligne; data: Ligne }) => {
+        const cibles = etat.suivis.filter((s) => correspond(s, a.where));
+        for (const l of cibles) {
+          const { essais, ...reste } = a.data;
+          Object.assign(l, reste);
+          if (essais) l["essais"] = (l["essais"] as number) + 1;
         }
-        const { essais, ...reste } = a.update;
-        Object.assign(l, reste);
-        if (essais) l["essais"] = (l["essais"] as number) + 1;
+        return { count: cibles.length };
       }),
       update: vi.fn(async (a: { where: Ligne; data: Ligne }) => {
         const l = etat.suivis.find((s) => s["presentationId"] === a.where["presentationId"]);
@@ -116,6 +129,7 @@ import {
 } from "../config";
 import {
   BUDGET_DECLARATIONS_MS,
+  DELAI_APRES_PRISE_DE_CONTACT_MS,
   DELAI_DECLARATION_MS,
   PLAFOND_DECLARATIONS,
   balayerDeclarationsReseau,
@@ -134,6 +148,19 @@ const SIREN = "732829320";
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const APPORTEUR = id(900);
 const adresse = (n: number) => `contact${n}@exemple.invalid`;
+
+/** L'e-mail de prise de contact RÉELLEMENT parti, deux heures avant le passage. */
+function courriel(n: number, x: Record<string, unknown> = {}) {
+  return {
+    entityId: id(n),
+    template: "entreprise-prise-de-contact-apporteur",
+    entityType: "PresentationEntreprise",
+    status: "sent",
+    sentAt: new Date("2027-01-05T10:00:00.000Z"),
+    bounceType: null,
+    ...x,
+  };
+}
 
 function presentation(n: number, x: Record<string, unknown> = {}) {
   return {
@@ -161,6 +188,9 @@ function apporteur(x: Record<string, unknown> = {}) {
     signeParSocieteAt: new Date("2026-03-02T10:00:00Z"),
     contratSigneCle: "SENTINELLE_CLE",
     siren: "552100554",
+    nom: "Durand",
+    email: "apporteur@exemple.invalid",
+    noteInterne: null,
     emailHash: "SENTINELLE_EMPREINTE",
     iban: "SENTINELLE_IBAN",
     ...x,
@@ -197,7 +227,7 @@ beforeEach(() => {
   h.etat.oppositions = [];
   h.etat.photos = [{ apporteurId: APPORTEUR, acquitteLe: CONTACT, refuseLe: null }];
   h.etat.suivis = [];
-  h.etat.rebonds = [];
+  h.etat.rebonds = Array.from({ length: 501 }, (_, i) => courriel(i + 1));
   h.etat.lectures = 0;
   h.etat.panne = null;
   h.etat.panneOpposition = false;
@@ -410,6 +440,34 @@ describe("envoi", () => {
     expect(suivi(1)).toMatchObject({ resultat: "autre" });
   });
 
+  it("la jamais essayée part avant celle qui a échoué", async () => {
+    h.etat.presentations = [presentation(1), presentation(2)];
+    fetchMock.mockResolvedValueOnce(json(413, {}));
+    expect(await passage()).toMatchObject({ envoyes: 1, arret: "413" });
+    expect(await passage(HEURE)).toMatchObject({ envoyes: 2, acquittes: 2 });
+    expect(appel(1).corps).toContain(id(2));
+    expect(appel(2).corps).toContain(id(1));
+  });
+
+  it("réponse « ignore » : pas d'acquittement, nouvel essai après 24 h, une alerte", async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { ok: true, resultat: "ignore" }));
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 0, ignores: 1, arret: null });
+    expect(suivi(1)).toMatchObject({ dernierCode: "200_ignore", resultat: null });
+    expect(suivi(1)["acquitteLe"]).toBeUndefined();
+    expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
+    expect(alertes()).toEqual([
+      {
+        kind: "reseau_refus",
+        nature: "declaration_ignore",
+        count: 1,
+        detail: "déclarations ignorées par le CRM : 1",
+      },
+    ]);
+    expect(await passage(23 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(25 * HEURE)).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(suivi(1)).toMatchObject({ emisLe: T0, refuseLe: null });
+  });
+
   it("20 envois au plus par passage, les jamais essayées d'abord", async () => {
     h.etat.presentations = Array.from({ length: 25 }, (_, i) => presentation(i + 1));
     expect(PLAFOND_DECLARATIONS).toBe(20);
@@ -474,14 +532,7 @@ describe("ce qui ne part pas", () => {
   });
 
   it("prise de contact en rebond définitif", async () => {
-    h.etat.rebonds = [
-      {
-        entityId: id(1),
-        template: "entreprise-prise-de-contact-apporteur",
-        entityType: "PresentationEntreprise",
-        bounceType: "hard",
-      },
-    ];
+    h.etat.rebonds = [courriel(1, { bounceType: "hard" })];
     await rien();
   });
 
@@ -563,5 +614,117 @@ describe("base et journaux", () => {
       "SENTINELLE",
     ])
       expect(tout).not.toContain(interdit);
+  });
+});
+
+describe("l'e-mail de prise de contact doit être parti", () => {
+  it.each([
+    ["en attente", [courriel(1, { status: "pending", sentAt: null })]],
+    ["sans ligne", []],
+    ["échoué", [courriel(1, { status: "failed", sentAt: null })]],
+    ["rebondi", [courriel(1, { bounceType: "hard" })]],
+    ["envoyé il y a 10 min", [courriel(1, { sentAt: new Date(T0.getTime() - HEURE / 6) })]],
+    ["d'un autre gabarit", [courriel(1, { template: "autre" })]],
+    ["d'un autre type d'entité", [courriel(1, { entityType: "Autre" })]],
+  ])("%s : aucun envoi", async (_nom, lignes) => {
+    h.etat.rebonds = lignes;
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it.each([
+    ["sans rebond", null],
+    ["rebond temporaire", "soft"],
+  ])("envoyé il y a 2 h, %s : envoi", async (_nom, bounceType) => {
+    h.etat.rebonds = [courriel(1, { sentAt: new Date(T0.getTime() - 2 * HEURE), bounceType })];
+    expect((await passage()).acquittes).toBe(1);
+  });
+
+  it("le délai est une constante d'une heure", () => {
+    expect(DELAI_APRES_PRISE_DE_CONTACT_MS).toBe(HEURE);
+  });
+});
+
+describe("relecture juste avant chaque envoi", () => {
+  /** Pendant le premier appel, `changer` modifie la base. */
+  async function pendantLePremierEnvoi(changer: () => void) {
+    h.etat.presentations = [presentation(1), presentation(2)];
+    fetchMock.mockImplementationOnce(async () => {
+      changer();
+      return cree();
+    });
+    return passage();
+  }
+
+  it.each([
+    ["démentie", () => (h.etat.presentations[1]!["statut"] = "dementie")],
+    ["opposée", () => h.etat.oppositions.push({ emailHash: hashEmailForLookup(adresse(2)) })],
+    [
+      "apporteur écarté",
+      () => h.etat.oppositions.push({ emailHash: "SENTINELLE_EMPREINTE", effacementDemandeLe: T0 }),
+    ],
+    ["nom changé", () => (h.etat.presentations[1]!["personneNom"] = "Autre Personne")],
+    ["e-mail changé", () => (h.etat.presentations[1]!["personneEmail"] = adresse(77))],
+    ["téléphone changé", () => (h.etat.presentations[1]!["personneTelephone"] = "+33200000000")],
+  ])("la deuxième devient %s : un seul appel, rien d'écrit pour elle", async (_nom, changer) => {
+    const bilan = await pendantLePremierEnvoi(changer);
+    expect(bilan).toMatchObject({ envoyes: 1, arret: null });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(suivi(2)).toBeUndefined();
+  });
+
+  it("la fiche modifiée part au passage suivant", async () => {
+    await pendantLePremierEnvoi(() => (h.etat.presentations[1]!["personneNom"] = "Autre Personne"));
+    expect((await passage(HEURE)).envoyes).toBe(1);
+    expect(appel(1).corps).toContain("Autre Personne");
+  });
+
+  it("relecture en échec : arrêt du passage", async () => {
+    const bilan = await pendantLePremierEnvoi(
+      () => (h.etat.panne = { table: "coordonnees", erreur: new Error("base") }),
+    );
+    expect(bilan.arret).toBe("erreur_interne");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(suivi(2)).toBeUndefined();
+  });
+});
+
+describe("deux passages en même temps", () => {
+  it.each([
+    ["sans suivi", []],
+    [
+      "avec un essai déjà en échec",
+      [{ presentationId: id(1), emisLe: CONTACT, dernierEssaiLe: CONTACT, essais: 1 }],
+    ],
+  ])("%s : un seul corps, un seul emis_le", async (_nom, suivis) => {
+    h.etat.suivis = suivis.map((x) => ({ ...x }));
+    vi.setSystemTime(T0);
+    await Promise.all([
+      balayerDeclarationsReseau(T0),
+      balayerDeclarationsReseau(new Date(T0.getTime() + 1)),
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(h.etat.suivis).toHaveLength(1);
+    expect(JSON.parse(appel(0).corps).emis_le).toBe((suivi(1)["emisLe"] as Date).toISOString());
+  });
+});
+
+describe("dossiers d'essai", () => {
+  it.each([
+    ["SIREN de la Société", { siren: "108018631" }],
+    ["note interne d'essai", { noteInterne: "ESSAI recette du jour" }],
+    ["nom ESSAI et adresse +essai", { nom: "ESSAI", email: "a+essai@exemple.invalid" }],
+  ])("%s : aucun envoi", async (_nom, x) => {
+    h.etat.apporteurs = [apporteur(x)];
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("apporteur illisible : aucun envoi", async () => {
+    vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64));
+    h.etat.apporteurs = [apporteur({ nom: "enc:v1:abîmé" })];
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

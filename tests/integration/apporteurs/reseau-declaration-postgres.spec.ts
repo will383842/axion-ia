@@ -32,6 +32,7 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
   const apporteurId = randomUUID();
   const attendue = randomUUID();
   const ancienne = randomUUID();
+  const nonPartie = randomUUID();
   const CONTACT = new Date("2027-01-05T10:00:00.000Z");
   const T0 = new Date("2027-01-05T12:00:00.000Z");
   const envoyes: string[] = [];
@@ -71,10 +72,21 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
       },
     });
     await prisma.crmReseauSynchro.create({ data: { apporteurId, acquitteLe: CONTACT } });
-    for (const [id, contactEnvoyeAt] of [
-      [attendue, CONTACT],
-      [ancienne, new Date("2026-06-01T10:00:00Z")],
+    for (const [id, contactEnvoyeAt, status] of [
+      [attendue, CONTACT, "sent"],
+      [ancienne, new Date("2026-06-01T10:00:00Z"), "sent"],
+      [nonPartie, CONTACT, "pending"],
     ] as const) {
+      await prisma.emailLog.create({
+        data: {
+          template: "entreprise-prise-de-contact-apporteur",
+          recipient: `${id}@exemple.invalid`,
+          entityType: "PresentationEntreprise",
+          entityId: id,
+          status,
+          sentAt: status === "sent" ? contactEnvoyeAt : null,
+        },
+      });
       await prisma.presentationEntreprise.create({
         data: {
           id,
@@ -95,7 +107,8 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     if (!prisma) return;
-    const ids = [attendue, ancienne];
+    const ids = [attendue, ancienne, nonPartie];
+    await prisma.emailLog.deleteMany({ where: { entityId: { in: ids } } });
     await prisma.crmReseauDeclarationSynchro.deleteMany({
       where: { presentationId: { in: ids } },
     });
@@ -105,8 +118,9 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
     await prisma.$disconnect();
   });
 
-  it("envoie la seule déclaration postérieure à la date, une seule fois", async () => {
-    await balayer(T0);
+  it("envoie la seule déclaration postérieure à la date et partie, une seule fois", async () => {
+    // Deux passages en même temps : la réservation n'en laisse envoyer qu'un.
+    await Promise.all([balayer(T0), balayer(T0)]);
     await balayer(new Date(T0.getTime() + 3_600_000));
     const miennes = envoyes.filter((c) => c.includes(apporteurId));
     expect(miennes).toHaveLength(1);

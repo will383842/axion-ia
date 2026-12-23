@@ -3,9 +3,14 @@
  *
  * Contenu : `instantane-declaration.ts` (clés fermées ; ni besoin, ni note, ni montant). Suivi :
  * `crm_reseau_declaration_synchro`, une ligne par présentation. Une déclaration acquittée n'est
- * JAMAIS renvoyée ; une clé refusée en 409 est figée ; un 422 n'est retenté qu'après 24 h.
+ * JAMAIS renvoyée ; une clé refusée en 409 est figée ; un 422 ou un « ignore » du CRM n'est
+ * retenté qu'après 24 h.
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même contenu, même corps,
  * même clé d'idempotence.
+ *
+ * Ne part qu'une prise de contact dont l'e-mail est réellement parti depuis une heure. Juste avant
+ * chaque envoi : la ligne est relue avec les mêmes filtres, puis réservée dans le suivi (deux
+ * passages simultanés n'envoient qu'une fois).
  *
  * Passe APRÈS la photo et l'effacement (`reseau-apporteur.ts`). Ne lève JAMAIS. Journal et
  * alertes : compteurs et codes seulement, jamais une valeur, un identifiant ni le secret.
@@ -14,7 +19,11 @@
  */
 
 import { adresseEnOpposition } from "@/features/apporteurs-reseau/opposition-adresse";
-import { idsPriseDeContactRebondie } from "@/features/apporteurs-reseau/rebonds";
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+import {
+  idsPriseDeContactPartie,
+  idsPriseDeContactRebondie,
+} from "@/features/apporteurs-reseau/rebonds";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
@@ -36,16 +45,20 @@ import { CHEMIN_RESEAU_DECLARATION, entetesReseau } from "./reseau-signature";
 export const PLAFOND_DECLARATIONS = 20;
 export const DELAI_DECLARATION_MS = 10_000;
 export const BUDGET_DECLARATIONS_MS = 60_000;
+/** Temps laissé au rebond pour revenir avant que la personne ne soit déclarée. */
+export const DELAI_APRES_PRISE_DE_CONTACT_MS = 60 * 60 * 1000;
 const PAGE = 500;
 const NOUVEL_ESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
 
-const RESULTATS = ["cree", "mis_a_jour", "ignore"];
+const RESULTATS = ["cree", "mis_a_jour"];
 const STATUTS_CONNUS = [401, 403, 404, 413, 429, 500, 502, 503, 504];
 
 export interface BilanDeclarations {
   envoyes: number;
   acquittes: number;
   refus: number;
+  /** 200 avec `ignore` : rien n'est acquis, nouvel essai après 24 h. */
+  ignores: number;
   conflits: number;
   anomalies: number;
   /** Code de l'arrêt du passage, ou `null`. */
@@ -91,22 +104,26 @@ interface Pret {
   id: string;
   emisLe: Date;
   contenu: ContenuDeclaration;
+  /** Suivi lu à la préparation : la réservation échoue s'il a changé depuis. */
+  suivi: Suivi | undefined;
 }
 
 type Issue =
   | { genre: "acquitte"; resultat: string }
   | { genre: "refus" }
+  | { genre: "ignore" }
   | { genre: "conflit" }
   | { genre: "canal"; code: string };
 
-/** Acquittée, figée (409) ou refusée (422) depuis moins de 24 h : rien à faire. */
+/** Acquittée, figée (409), ou refusée (422) / ignorée depuis moins de 24 h : rien à faire. */
 function close(s: Suivi | undefined, maintenant: Date): boolean {
   if (!s) return false;
   if (s.acquitteLe) return true;
   if (!s.refuseLe) return false;
   if (s.dernierCode === "409") return true;
   return (
-    s.dernierCode === "422" && maintenant.getTime() - s.refuseLe.getTime() < NOUVEL_ESSAI_REFUS_MS
+    (s.dernierCode === "422" || s.dernierCode === "200_ignore") &&
+    maintenant.getTime() - s.refuseLe.getTime() < NOUVEL_ESSAI_REFUS_MS
   );
 }
 
@@ -117,7 +134,8 @@ function ordre(a: Candidat, b: Candidat): number {
   return ta - tb || a.ligne.id.localeCompare(b.ligne.id);
 }
 
-async function candidats(depuis: Date, maintenant: Date): Promise<Candidat[]> {
+/** Avec `seule` : la même sélection et les mêmes filtres, pour cette présentation uniquement. */
+async function candidats(depuis: Date, maintenant: Date, seule?: string): Promise<Candidat[]> {
   const file: Candidat[] = [];
   for (let apres: string | null = null; ;) {
     const lignes: Ligne[] = await prisma.presentationEntreprise.findMany({
@@ -130,7 +148,7 @@ async function candidats(depuis: Date, maintenant: Date): Promise<Candidat[]> {
           signeParSocieteAt: { not: null },
           contratSigneCle: { not: null },
         },
-        ...(apres ? { id: { gt: apres } } : {}),
+        ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
       },
       select: {
         id: true,
@@ -175,6 +193,11 @@ async function candidats(depuis: Date, maintenant: Date): Promise<Candidat[]> {
       const connus = new Set(photos.map((p) => p.apporteurId));
       const ecartes = await lireEcartes(apporteurs);
       const rebonds = await idsPriseDeContactRebondie(ids);
+      const parties = await idsPriseDeContactPartie(
+        ids,
+        new Date(maintenant.getTime() - DELAI_APRES_PRISE_DE_CONTACT_MS),
+      );
+      const horsEssai = await idsApporteursHorsEssai(apporteurs);
       const coordonnees = await prisma.presentationCoordonnees.findMany({
         where: { presentationId: { in: ids } },
         select: {
@@ -192,7 +215,8 @@ async function candidats(depuis: Date, maintenant: Date): Promise<Candidat[]> {
       const siretParId = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
       for (const ligne of ouvertes) {
         if (!connus.has(ligne.apporteurId) || ecartes.has(ligne.apporteurId)) continue;
-        if (rebonds.has(ligne.id)) continue;
+        if (rebonds.has(ligne.id) || !parties.has(ligne.id)) continue;
+        if (!horsEssai.has(ligne.apporteurId)) continue;
         file.push({
           ligne,
           suivi: parId.get(ligne.id),
@@ -240,6 +264,65 @@ async function noterAnomalie(c: Candidat, motif: string): Promise<void> {
   });
 }
 
+async function estOpposee(contenu: ContenuDeclaration): Promise<boolean> {
+  try {
+    return await adresseEnOpposition(contenu.corps.contact.email);
+  } catch {
+    throw new OppositionsIllisibles();
+  }
+}
+
+/**
+ * Juste avant l'envoi, sans rien écrire : la présentation est-elle toujours à envoyer, avec le
+ * même corps ? Sinon le passage suivant la reprendra. Une lecture en échec lève.
+ */
+async function toujoursAEnvoyer(pret: Pret, depuis: Date, maintenant: Date): Promise<boolean> {
+  const [c] = await candidats(depuis, maintenant, pret.id);
+  if (!c) return false;
+  const entree = dechiffrer(c);
+  const contenu = entree && instantaneDeclaration(entree, pret.emisLe);
+  if (!contenu || "anomalie" in contenu || contenu.corpsJson !== pret.contenu.corpsJson) {
+    return false;
+  }
+  return !(await estOpposee(contenu));
+}
+
+/**
+ * Prend la ligne de suivi pour cet essai. `false` : un autre passage l'a prise. Un `emis_le`
+ * existant n'est jamais écrasé.
+ */
+async function reserver(pret: Pret): Promise<boolean> {
+  const essai = new Date();
+  const lu = pret.suivi;
+  if (!lu) {
+    try {
+      await prisma.crmReseauDeclarationSynchro.create({
+        data: { presentationId: pret.id, emisLe: pret.emisLe, dernierEssaiLe: essai, essais: 1 },
+      });
+      return true;
+    } catch (e) {
+      if ((e as { code?: unknown } | null)?.code === "P2002") return false;
+      throw e;
+    }
+  }
+  const { count } = await prisma.crmReseauDeclarationSynchro.updateMany({
+    where: {
+      presentationId: pret.id,
+      acquitteLe: null,
+      emisLe: lu.emisLe,
+      dernierEssaiLe: lu.dernierEssaiLe,
+    },
+    data: {
+      ...(lu.emisLe ? {} : { emisLe: pret.emisLe }),
+      dernierEssaiLe: essai,
+      essais: { increment: 1 },
+      // Une ancienne anomalie corrigée ne doit pas rester affichée.
+      resultat: null,
+    },
+  });
+  return count === 1;
+}
+
 /**
  * Au plus `PLAFOND_DECLARATIONS` contenus prêts. Le registre d'opposition est lu pour TOUS avant
  * le premier envoi : une lecture en échec n'en laisse partir aucun.
@@ -260,13 +343,9 @@ async function preparer(
       await noterAnomalie(c, contenu ? contenu.anomalie.motif : "illisible");
       continue;
     }
-    let opposee: boolean;
-    try {
-      opposee = await adresseEnOpposition(contenu.corps.contact.email);
-    } catch {
-      throw new OppositionsIllisibles();
+    if (!(await estOpposee(contenu))) {
+      prets.push({ id: c.ligne.id, emisLe, contenu, suivi: c.suivi });
     }
-    if (!opposee) prets.push({ id: c.ligne.id, emisLe, contenu });
   }
   return prets;
 }
@@ -302,6 +381,7 @@ async function envoyer(config: ConfigReseau, contenu: ContenuDeclaration): Promi
       resultat?: unknown;
     } | null;
     if (lu?.ok !== true) return { genre: "canal", code: "200_non_conforme" };
+    if (lu.resultat === "ignore") return { genre: "ignore" };
     // Le texte du CRM n'est jamais recopié : liste fermée.
     const resultat = RESULTATS.find((r) => r === lu.resultat) ?? "autre";
     return { genre: "acquitte", resultat };
@@ -326,6 +406,7 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     envoyes: 0,
     acquittes: 0,
     refus: 0,
+    ignores: 0,
     conflits: 0,
     anomalies: 0,
     arret: null,
@@ -348,23 +429,8 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     for (const pret of prets) {
       // Pas d'envoi qui pourrait dépasser le budget : le reste part au passage suivant.
       if (Date.now() - debut + DELAI_DECLARATION_MS > BUDGET_DECLARATIONS_MS) break;
-      const essai = new Date();
-      await prisma.crmReseauDeclarationSynchro.upsert({
-        where: { presentationId: pret.id },
-        create: {
-          presentationId: pret.id,
-          emisLe: pret.emisLe,
-          dernierEssaiLe: essai,
-          essais: 1,
-        },
-        update: {
-          emisLe: pret.emisLe,
-          dernierEssaiLe: essai,
-          essais: { increment: 1 },
-          // Une ancienne anomalie corrigée ne doit pas rester affichée.
-          resultat: null,
-        },
-      });
+      if (!(await toujoursAEnvoyer(pret, depuis, maintenant))) continue;
+      if (!(await reserver(pret))) continue;
 
       const issue = await envoyer(config, pret.contenu);
       bilan.envoyes += 1;
@@ -380,6 +446,9 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
       } else if (issue.genre === "refus") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "422" });
         bilan.refus += 1;
+      } else if (issue.genre === "ignore") {
+        await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "200_ignore" });
+        bilan.ignores += 1;
       } else if (issue.genre === "conflit") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "409" });
         bilan.conflits += 1;
@@ -411,6 +480,7 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
   } finally {
     for (const [nature, libelle, nombre] of [
       ["declaration_refus", "déclarations refusées (422)", bilan.refus],
+      ["declaration_ignore", "déclarations ignorées par le CRM", bilan.ignores],
       ["declaration_conflit", "déclarations figées (409)", bilan.conflits],
       ["declaration_anomalie", "déclarations en anomalie", bilan.anomalies],
     ] as const) {
