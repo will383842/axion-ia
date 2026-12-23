@@ -9,6 +9,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { euros } from "../regles";
 import { calculerReleve } from "./calcul";
 import { empreinteControle } from "./empreinte";
 import { lireEntreeReleve } from "./lecture";
@@ -31,9 +32,6 @@ export const numeroRectificatif = (numeroOrigine: string, rang: number): string 
 
 export const MESSAGE_REPRISE_DETACHEE =
   "Une reprise a été détachée après ce relevé : le montant en attente de ce mois ne peut plus être recalculé automatiquement. Vérifiez-le à la main.";
-export const MESSAGE_ATTENTES_PERDUES =
-  "Des lignes en attente à cette date ne sont plus retrouvées : ce mois ne peut pas être rectifié automatiquement. Vérifiez-le à la main.";
-
 /**
  * Une reprise de l'apporteur a-t-elle été détachée de son autofacture depuis la coupure
  * (`libererReprisesBloquees`, tracé au journal) ? Le recalcul ne la verrait plus sur la pièce.
@@ -70,12 +68,29 @@ async function repriseDetacheeDepuis(apporteurId: string, coupure: Date): Promis
   return trace !== null;
 }
 
-/** Le recalcul montre moins de lignes en attente d'autofacture (nombre ou total) que l'origine. */
-function attentesPerdues(origine: ContenuReleveV1 | null, recalcul: ContenuReleveV1): boolean {
+/**
+ * Message de refus si le recalcul montre moins de lignes en attente d'autofacture (nombre ou total)
+ * que l'origine, sinon `null`.
+ */
+function refusAttentesPerdues(
+  origine: ContenuReleveV1 | null,
+  recalcul: ContenuReleveV1,
+): string | null {
   const avant = origine?.report?.enAttenteAutofacture ?? [];
   const apres = recalcul.report.enAttenteAutofacture;
   const total = (ls: typeof apres) => ls.reduce((s, l) => s + l.montantHtCents, 0);
-  return apres.length < avant.length || total(apres) < total(avant);
+  const manquantes = avant.length - apres.length;
+  let constat: string;
+  if (manquantes === 1) {
+    constat = "1 ligne en attente à cette date ne l'est plus (annulée ou facturée depuis).";
+  } else if (manquantes > 1) {
+    constat = `${manquantes} lignes en attente à cette date ne le sont plus (annulées ou facturées depuis).`;
+  } else if (total(apres) < total(avant)) {
+    constat = `Le montant en attente à cette date a baissé depuis (de ${euros(total(avant))} à ${euros(total(apres))} HT).`;
+  } else {
+    return null;
+  }
+  return `${constat} Ce relevé ne peut pas être rectifié automatiquement. Vérifiez-le à la main.`;
 }
 
 /**
@@ -128,9 +143,11 @@ export async function etablirRectificatif(
 
   const entree = await lireEntreeReleve(cible.apporteurId, cible.periode, maintenant);
   const { contenu } = calculerReleve(entree);
-  if (attentesPerdues(origine.contenu as unknown as ContenuReleveV1 | null, contenu)) {
-    return refus(MESSAGE_ATTENTES_PERDUES);
-  }
+  const attentes = refusAttentesPerdues(
+    origine.contenu as unknown as ContenuReleveV1 | null,
+    contenu,
+  );
+  if (attentes) return refus(attentes);
   if (
     empreinteControle(contenu) === empreinteControle(cible.contenu as unknown as ContenuReleveV1)
   ) {
