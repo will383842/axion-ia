@@ -282,3 +282,52 @@ describe("reprise 2 : écritures qui passaient encore (données fictives)", () =
     }
   });
 });
+
+describe("AU27 A5 : écritures qui ne sont pas des téléphones (données fictives)", () => {
+  it.each([
+    "+10 000 - 15 000 clients",
+    "+2 500 000 - 3 000 000 €",
+    "+12 345 678 visites",
+    "01-2020 - 2023",
+    "08.30-12.30 / 14.00",
+    "Ouvert 08.30-12.30 / 14.00-18.00",
+  ])("« %s » : rien", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(false);
+    expect(codesDeTextes([], [texte], null)).not.toContain("siren");
+  });
+
+  it.each([
+    "06 - 12 - 34 - 56 - 78",
+    "06.12-23.45.67",
+    "+33 612 345 678 clients bienvenus",
+    "01-20-20-20-23",
+  ])("« %s » : reste un téléphone", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(true);
+  });
+});
+
+describe("AU27 A6 : écritures désormais bloquées (données fictives)", () => {
+  it.each([
+    "jean.dupont arobase gmail point com",
+    "0041 79 123 45 67",
+    "(0)6 12 34 56 78",
+    "mailto:jean%40gmail.com",
+  ])("« %s » : coordonnée", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(true);
+  });
+
+  it("14 chiffres groupés 3-3-3-3-2 sans le mot SIRET : numéro d'entreprise si la clé est juste", () => {
+    expect(codesDeTextes([], ["732 829 320 000 74"], null)).toContain("siren");
+    expect(codesDeTextes([], ["732 829 320 000 75"], null)).not.toContain("siren");
+  });
+
+  it.each(["00 41 ", "(0) ", "08.30-", "01-2020 - ", "000 - ", "@a point ", "%40", "123 456 "])(
+    "20 000 caractères (« %s » répété) : rapide",
+    (motif) => {
+      const texte = motif.repeat(Math.ceil(20_000 / motif.length));
+      const debut = performance.now();
+      codesDeTextes([texte], [texte], null);
+      expect(performance.now() - debut).toBeLessThan(1000);
+    },
+  );
+});
