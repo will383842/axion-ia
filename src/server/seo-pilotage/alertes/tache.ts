@@ -80,8 +80,8 @@ import {
   alertesDomaine,
   alertesRendu,
 } from "./detecteurs";
-import { alerteApparencesActive, alertesApparences } from "./apparences";
-import { lireApparencesBrutes } from "../lecture-unique/apparences";
+import { alerteApparencesActive, alerteFraicheActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes, lireCompletJusquau } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
@@ -622,10 +622,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   const apparences = alerteApparencesActive(env)
     ? await lireApparencesBrutes(d.prisma, maintenant)
     : null;
+  // P-gsc-3 : jours récents complets, derrière son propre interrupteur.
+  const completJusquau =
+    apparences && alerteFraicheActive(env) ? await lireCompletJusquau(d.prisma, maintenant) : null;
 
   return [
     ...(types ?? []),
-    ...alertesApparences(apparences, maintenant),
+    ...alertesApparences(apparences, maintenant, completJusquau),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),

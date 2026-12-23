@@ -1,8 +1,13 @@
 /**
  * Alertes des « résultats enrichis » (P-mesure-2) — DÉTECTEUR PUR sur l'archive jour × type.
  * Baisse : moyenne des 3 derniers jours définitifs contre les 28 d'avant. Zéro : 2 jours de suite à 0.
- * Les jours `provisoire` n'alertent jamais ; une donnée illisible ou trop vieille se tait.
+ * Les jours `provisoire` n'alertent pas ; une donnée illisible ou trop vieille se tait.
+ *
+ * P-gsc-3 (`GSC_APPARENCES_ALERTE_FRAICHE_ENABLED`, éteint) : avec `completJusquau`, les jours récents
+ * que Google dit complets comptent aussi (chute vue en 24-48 h), et la baisse se compare aux mêmes
+ * jours de semaine (moyenne à -7 et -14) pour qu'un creux de week-end ne soit pas une chute.
  */
+import { ajouterJours } from "../ingestion/dates";
 import type { Alerte } from "./detecteurs";
 
 export interface ApparenceJourLue {
@@ -31,6 +36,26 @@ export function alerteApparencesActive(
   return env["GSC_APPARENCES_ALERTE_ENABLED"] === "true";
 }
 
+export function alerteFraicheActive(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["GSC_APPARENCES_ALERTE_FRAICHE_ENABLED"] === "true";
+}
+
+/** Moyenne des mêmes jours de semaine que `recents`, 7 et 14 jours plus tôt ; `null` s'il en manque. */
+function memesJours(
+  serie: ReadonlyArray<ApparenceJourLue>,
+  recents: ReadonlyArray<ApparenceJourLue>,
+): number | null {
+  const parJour = new Map(serie.map((l) => [l.jour, l.impressions]));
+  const valeurs = recents.flatMap((r) =>
+    [-7, -14].map((d) => parJour.get(ajouterJours(r.jour, d))),
+  );
+  return valeurs.some((v) => v === undefined)
+    ? null
+    : (valeurs as number[]).reduce((s, v) => s + v, 0) / valeurs.length;
+}
+
 const moyenne = (l: ReadonlyArray<ApparenceJourLue>): number =>
   l.length === 0 ? 0 : l.reduce((s, x) => s + x.impressions, 0) / l.length;
 const arrondi = (n: number): number => Math.round(n);
@@ -38,9 +63,12 @@ const arrondi = (n: number): number => Math.round(n);
 export function alertesApparences(
   lignes: ReadonlyArray<ApparenceJourLue> | null,
   maintenant: Date,
+  completJusquau: string | null = null,
 ): Alerte[] {
   if (!lignes) return [];
-  const finales = lignes.filter((l) => !l.provisoire);
+  const finales = lignes.filter(
+    (l) => !l.provisoire || (completJusquau !== null && l.jour <= completJusquau),
+  );
   const dernier = finales.reduce((m, l) => (l.jour > m ? l.jour : m), "");
   const age = (maintenant.getTime() - Date.parse(`${dernier}T00:00:00Z`)) / 86_400_000;
   if (!dernier || !(age <= FRAICHEUR_APPARENCES_JOURS)) return [];
@@ -75,14 +103,14 @@ export function alertesApparences(
     const recents = serie.slice(-JOURS_RECENTS);
     const reference = serie.slice(0, -JOURS_RECENTS).slice(-JOURS_REFERENCE);
     if (recents.length < JOURS_RECENTS || reference.length < JOURS_REFERENCE_MIN) continue;
-    const ref = moyenne(reference);
-    if (ref < PLANCHER_BAISSE) continue;
+    const ref = completJusquau === null ? moyenne(reference) : memesJours(serie, recents);
+    if (ref === null || ref < PLANCHER_BAISSE) continue;
     const baisse = (ref - moyenne(recents)) / ref;
     if (baisse <= SEUIL_BAISSE_APPARENCE) continue;
     sortie.push({
       cle: `apparence-baisse:${nom}`,
       titre: `Résultat enrichi en baisse dans Google : ${nom}`,
-      quoi: `Affichages en baisse de ${Math.round(baisse * 100)} % sur les 3 derniers jours définitifs (jusqu'au ${dernier}) : ${arrondi(moyenne(recents))} par jour contre ${arrondi(ref)} sur les 28 jours d'avant.`,
+      quoi: `Affichages en baisse de ${Math.round(baisse * 100)} % sur les 3 derniers jours ${completJusquau === null ? "définitifs" : "complets"} (jusqu'au ${dernier}) : ${arrondi(moyenne(recents))} par jour contre ${arrondi(ref)} ${completJusquau === null ? "sur les 28 jours d'avant" : "les mêmes jours de semaine des 2 semaines d'avant"}.`,
       action,
     });
   }
