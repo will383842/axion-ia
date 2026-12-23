@@ -178,6 +178,8 @@ const nextConfig: NextConfig = {
       { pathname: "/images/**" },
       // Photos de ville : même nom de fichier, contenu refait. Version exacte
       // (VERSION_PHOTOS_VILLES, src/content/villes/hero-images-map.ts).
+      { pathname: "/villes-hero/**", search: "?v=3" },
+      // ?v=2 gardée le temps que les pages déjà en cache disparaissent (sinon 400).
       { pathname: "/villes-hero/**", search: "?v=2" },
     ],
     // ?v= est libre sur la banque d'images : on plafonne le cache disque de

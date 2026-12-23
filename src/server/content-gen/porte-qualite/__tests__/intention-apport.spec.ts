@@ -113,7 +113,8 @@ describe("B07 apport original", () => {
   });
   it("un exemple sans effectif ou sans résultat/étiquette ne compte pas", () => {
     const a = "<!--apport:A--><p>Une entreprise a gagné du temps.</p><!--/apport-->";
-    const c = "<!--apport:C--><p>L'AI Act concerne l'employeur.</p><!--/apport-->";
+    const c =
+      "<!--apport:C--><p>L'AI Act concerne l'employeur qui fait utiliser un outil d'IA à ses équipes.</p><!--/apport-->";
     const x = r("B07", { corpsHtml: "<h1>T</h1>" + a + c });
     expect(x.statut).toBe("echec");
     expect(x.preuves.join(" ")).toContain("A : exemple sans effectif");
@@ -134,7 +135,8 @@ describe("B07 apport original", () => {
     expect(
       r("B07", { corpsHtml: "<h1>T</h1>" + a + d }, { donneeProprePresente: true }).statut,
     ).toBe("echec");
-    const c = "<!--apport:C--><p>L'AI Act concerne les PME françaises.</p><!--/apport-->";
+    const c =
+      "<!--apport:C--><p>L'AI Act concerne les PME françaises dès qu'elles font utiliser un outil d'IA.</p><!--/apport-->";
     expect(
       r("B07", { corpsHtml: "<h1>T</h1>" + a + c + d }, { donneeProprePresente: true }).statut,
     ).toBe("ok");

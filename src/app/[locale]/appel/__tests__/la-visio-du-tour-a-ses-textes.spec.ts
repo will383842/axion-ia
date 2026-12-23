@@ -19,10 +19,25 @@ describe("l'écran /appel/confirme", () => {
 
   it("porte un texte propre au Tour, sans promesse de résultat ni de prestation", () => {
     expect(CONFIRME).toContain("Une visio pour faire connaissance");
-    expect(CONFIRME).toContain("nous vous présentons le Tour France IA");
+    expect(CONFIRME).toContain("nous vous présentons La Journée IA et répondons à vos questions.");
+    expect(CONFIRME).toContain(
+      "Nous vous présentons La Journée IA et répondons à vos questions, puis vous décidez",
+    );
     expect(CONFIRME).toContain("confirmez votre participation");
     const bloc = CONFIRME.slice(CONFIRME.indexOf("Une visio pour faire connaissance") - 200);
     expect(bloc.slice(0, 600)).not.toMatch(/devis|prix|signature|gratuit/i);
+  });
+});
+
+describe("le nom « Tour France IA »", () => {
+  it("n'apparaît dans aucun texte de l'écran (les commentaires du code sont hors champ)", () => {
+    const sansCommentaires = CONFIRME.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    // TÉMOIN : le nettoyage garde bien les textes.
+    expect(sansCommentaires).toContain("nous vous présentons La Journée IA");
+    expect(sansCommentaires).not.toMatch(/Tour (?:de )?France/i);
+    // Le surtitre ne lit pas non plus le nom interne de la table des types.
+    expect(sansCommentaires).not.toContain('configDuChoix("tour")');
+    expect(sansCommentaires).toContain('if (tour) return "Visio de présentation";');
   });
 });
 

@@ -218,7 +218,7 @@ describe("source « depot »", () => {
     const avertissements: string[] = [];
     const retenues = preparer(fiches, [], (m: string) => avertissements.push(m));
     expect(avertissements).toEqual([]);
-    expect(retenues).toHaveLength(234);
+    expect(retenues).toHaveLength(235);
   });
 
   it("une fiche qui rate les contrôles est écartée, jamais corrigée", async () => {

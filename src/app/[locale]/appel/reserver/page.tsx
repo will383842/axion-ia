@@ -206,8 +206,8 @@ export default async function ReserverPage({ params, searchParams }: Props) {
       : null);
 
   // Refonte 2027 : le nouveau formulaire remplace SEUL le rendu ci-dessous, pour les rendez-vous publics (même action,
-  // mêmes champs). Interrupteur éteint : jamais atteint. Les formulaires préremplis par jeton (apporteur, formateur,
-  // tour) ne changent pas.
+  // mêmes champs). Interrupteur éteint : jamais atteint. Les rendez-vous privés (apporteur, salon, formateur, tour) :
+  // juste après.
   if (
     (choix === "projet" || choix === "diagnostic") &&
     !identiteTour &&
@@ -237,6 +237,57 @@ export default async function ReserverPage({ params, searchParams }: Props) {
         ...champsDuSuivi,
       },
     });
+  }
+
+  // Ce que le jeton vérifié propose d'office ; une reprise l'emporte toujours (les deux sont nuls dans ce cas).
+  const valeursDuJeton: Record<string, string> | null = identiteTour
+    ? {
+        [CHAMPS.nom]: identiteTour.nom,
+        [CHAMPS.email]: identiteTour.email,
+        ...(champVille && identiteTour.ville ? { [champVille]: identiteTour.ville } : {}),
+      }
+    : prerempli
+      ? {
+          [CHAMPS.nom]: prerempli.nom,
+          [CHAMPS.email]: prerempli.email,
+          // Le téléphone de l'étape 2, s'il est sur la fiche ; modifiable.
+          ...(prerempli.telephone ? { [CHAMPS.telephone]: prerempli.telephone } : {}),
+        }
+      : null;
+
+  // Refonte 2027, rendez-vous PRIVÉS : même gabarit que le parcours public, mêmes champs et mêmes paramètres que
+  // l'ancien formulaire ci-dessous.
+  if (choix !== "projet" && choix !== "diagnostic" && (await pageNouvelle("appel", locale))) {
+    const { rendreReserverPrive2027 } = await import("../_v2027/rendre-reserver");
+    const champsDuSuivi = suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi));
+    return (
+      <>
+        {reprise && Object.keys(reprise.erreurs).length > 0 ? <RemonterAuMessage /> : null}
+        {await rendreReserverPrive2027({
+          choix,
+          debut,
+          dureeMinutes: et.dureeMinutes ?? undefined,
+          questions: et.questions,
+          formats: formatsProposes(choix, et.lieux?.formats),
+          ...(reprise
+            ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs, abandonnes: reprise.abandonnes }
+            : valeursDuJeton
+              ? { valeurs: valeursDuJeton }
+              : {}),
+          replidUrl: avecUtmContent(resolu.url, champsDuSuivi),
+          action: soumettreLaReservation,
+          locale,
+          champLocale: CHAMP_LOCALE,
+          champLeurre: CHAMP_LEURRE,
+          retourAuCalendrier: calendrier,
+          champsCaches: {
+            ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
+            ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
+            ...champsDuSuivi,
+          },
+        })}
+      </>
+    );
   }
 
   return (
@@ -327,26 +378,9 @@ export default async function ReserverPage({ params, searchParams }: Props) {
             questions={et.questions}
             {...(reprise
               ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs }
-              : identiteTour
-                ? {
-                    valeurs: {
-                      [CHAMPS.nom]: identiteTour.nom,
-                      [CHAMPS.email]: identiteTour.email,
-                      ...(champVille && identiteTour.ville
-                        ? { [champVille]: identiteTour.ville }
-                        : {}),
-                    },
-                  }
-                : prerempli
-                  ? {
-                      valeurs: {
-                        [CHAMPS.nom]: prerempli.nom,
-                        [CHAMPS.email]: prerempli.email,
-                        // Le téléphone de l'étape 2, s'il est sur la fiche ; modifiable.
-                        ...(prerempli.telephone ? { [CHAMPS.telephone]: prerempli.telephone } : {}),
-                      },
-                    }
-                  : {})}
+              : valeursDuJeton
+                ? { valeurs: valeursDuJeton }
+                : {})}
             replidUrl={avecUtmContent(
               resolu.url,
               suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),
