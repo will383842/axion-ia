@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOURGES_COPY: VilleCopy = {
   pitchFr:
-    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
   seoHook: "défense, industrie & patrimoine",
   ecosystemFr:
     "Bourges est un pôle français de l'armement terrestre et missilier (MBDA, KNDS/Nexter, site d'essais), entouré de PME et TPE de mécanique de précision, métallurgie et services techniques. La ville cultive un fort attrait patrimonial et culturel : cathédrale UNESCO, palais Jacques Cœur, festival Printemps de Bourges, qui irrigue commerce, hôtellerie et tourisme. Le technopôle Lahitolle et le pôle S2E2 soutiennent l'innovation locale.",
@@ -234,7 +234,7 @@ export const BOURGES_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants de la défense à Bourges ?",
-      a: "Oui. Autour de MBDA et KNDS/Nexter gravitent de nombreuses TPE et PME de mécanique de précision. L'IA y sert le contrôle qualité visuel, la gestion documentaire technique, la conformité et les devis. Les grands groupes eux-mêmes restent un complément.",
+      a: "Oui. Autour de MBDA et KNDS/Nexter gravitent de nombreuses TPE et PME de mécanique de précision. L'IA y sert le contrôle qualité visuel, la gestion documentaire technique, la conformité et les devis.",
     },
     {
       q: "Aidez-vous les acteurs du tourisme et de la culture à Bourges ?",

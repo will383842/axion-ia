@@ -1,0 +1,175 @@
+{
+  "slug": "creer-son-entreprise-les-premiers-mois",
+  "requete_principale": "organiser une jeune entreprise",
+  "titre_question": "Organiser une jeune entreprise : par où commencer ?",
+  "meta_description": "Organiser une jeune entreprise : fixez un prix qui tient, notez chaque dépense, facturez sans attendre et suivez chaque semaine l'argent disponible.",
+  "reponse_directe": "Pour organiser une jeune entreprise, commencez par fixer un prix qui couvre vos dépenses et votre revenu, puis réservez un moment chaque semaine pour les devis, les factures et le compte. Axion-IA.com aide les TPE et les PME à installer ces habitudes avec l'IA.",
+  "definition": "Organiser une jeune entreprise consiste à décider qui fait quoi, à quel moment et avec quelles informations, pour vendre, livrer, encaisser et payer sans oubli.",
+  "intro": "Les premiers mois, tout arrive en même temps. Un client demande un prix pendant qu'un fournisseur attend une réponse. Les tickets s'accumulent dans la voiture et la première facture reste à écrire.\n\nVous n'avez pas besoin d'un système compliqué. Quelques règles tenues chaque semaine suffisent pour commencer : un prix calculé, une liste de personnes à appeler, un endroit pour les pièces et un rendez-vous avec vos chiffres.\n\nPour le choix du statut et vos obligations, adressez-vous à votre expert-comptable. Cette page traite uniquement de la façon de travailler au quotidien.",
+  "signaux": [
+    "Vous annoncez un prix au hasard, en regardant ce que demandent les autres.",
+    "Vous ne savez pas, en fin de semaine, si l'argent disponible couvrira le mois suivant.",
+    "Vous rédigez vos devis le soir et repoussez les factures au week-end.",
+    "Vous cherchez des tickets et des messages dans plusieurs endroits avant chaque envoi au comptable.",
+    "Vous attendez que les clients viennent, sans liste de personnes à contacter cette semaine."
+  ],
+  "parties": [
+    {
+      "intertitre": "Calculer un prix et appeler les premiers clients",
+      "texte": "Un prix copié sur un ancien collègue ne tient pas compte de vos dépenses. Partez du revenu que vous visez, de vos frais et des jours que vous pourrez réellement facturer.\n\nÉcrivez ensuite les noms des personnes qui peuvent vous faire travailler ou vous recommander. Préparez une phrase simple sur ce que vous proposez, puis appelez.\n\nAprès chaque appel, notez la réponse et la date à laquelle vous reprendrez contact. Cette liste devient votre premier suivi commercial.",
+      "cas": [
+        {
+          "id": "MV-01",
+          "slug": "se-lancer-prix-juste-premiers-clients",
+          "phrase": "Vous obtenez un prix de journée calculé sur vos propres chiffres, avec votre liste de premiers contacts, vos messages et votre modèle de devis."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rendre votre activité facile à trouver",
+      "texte": "Un client qui entend parler de vous cherche souvent en ligne avant d'appeler. Vérifiez votre numéro, vos horaires, votre adresse et la description de vos services.\n\nÉcrivez ces informations une fois, au même endroit. Quand elles changent, reportez la correction partout le jour même, surtout avant des congés.\n\nChoisissez qui s'en charge, même si vous travaillez seul : une information sans responsable finit par vieillir.",
+      "cas": [
+        {
+          "id": "CV-55",
+          "slug": "fiche-etablissement-a-jour-en-ligne",
+          "phrase": "Vous corrigez un horaire ou une adresse une seule fois ; le changement est reporté en ligne et les écarts restants vous sont signalés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Enchaîner devis et facture sans les laisser traîner",
+      "texte": "Au début, chaque affaire compte. Réservez un créneau court chaque jour pour répondre aux demandes, avec vos prestations et vos prix sous les yeux.\n\nQuand le travail est fini, préparez la facture aussitôt. Notez sur le moment les suppléments acceptés : de mémoire, ils se perdent. Faites confirmer vos modèles par votre expert-comptable.",
+      "cas": [
+        {
+          "id": "CV-07",
+          "slug": "devis-prepare-des-la-demande",
+          "phrase": "La demande du client est lue et rapprochée de vos tarifs ; un devis complet vous est soumis, à ajuster avant tout envoi."
+        },
+        {
+          "id": "AA-09",
+          "slug": "facturez-des-que-le-travail-est-fini",
+          "phrase": "Une fois la prestation marquée terminée, la facture vous est présentée avec les montants du devis signé, prête à être contrôlée puis envoyée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Noter chaque dépense au moment où elle a lieu",
+      "texte": "Les petites dépenses se perdent vite : carburant, fournitures, repas, logiciel. Choisissez une règle unique et appliquez-la le jour même, avant de redémarrer la voiture ou de quitter le magasin.\n\nIndiquez pour quel client ou quel chantier l'achat a été fait. Vous saurez ensuite ce que chaque affaire vous a réellement coûté.\n\nUne fois par semaine, relisez la liste. Demandez à votre expert-comptable comment il souhaite la recevoir et quelles pièces conserver.",
+      "cas": [
+        {
+          "id": "AA-01",
+          "slug": "dictez-vos-depenses-sur-le-moment",
+          "phrase": "Vous dictez la dépense à votre téléphone ; elle est classée, rattachée à la bonne affaire, avec la photo du ticket jointe."
+        }
+      ]
+    },
+    {
+      "intertitre": "Lire vos chiffres chaque semaine",
+      "texte": "Des ventes en hausse peuvent cacher un compte qui se vide. Regardez au même moment ce qui est entré, ce qui est sorti et ce qui tombera bientôt.\n\nNotez une seule décision après cette lecture : relancer un client, reporter un achat ou revoir un prix. La semaine suivante, vérifiez qu'elle a été appliquée.\n\nGardez une question en tête : puis-je payer les prochaines échéances ? Si la réponse hésite, parlez-en tôt à votre expert-comptable.",
+      "cas": [
+        {
+          "id": "MV-02",
+          "slug": "marge-suivie-des-les-premiers-mois",
+          "phrase": "Vous voyez dans un tableau simple vos ventes, achats, loyers et échéances à venir, et savez tôt si la marge tient."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Tester votre prix selon les jours vraiment facturés",
+    "entree": "Une paysagiste fictive vise 2 200 € de revenu par mois. Elle compte 1 800 € de dépenses hors taxes, cotisations comprises, un montant supposé que son expert-comptable doit vérifier. Elle cherche donc à couvrir 4 000 € chaque mois, avant toute marge de sécurité.",
+    "tableau": {
+      "titre": "Exemple fictif : prix minimum par jour selon les jours facturés",
+      "colonnes": ["Jours facturés par mois", "Somme à couvrir", "Prix minimum par jour"],
+      "lignes": [
+        ["10", "4 000 €", "400 €"],
+        ["16", "4 000 €", "250 €"],
+        ["20", "4 000 €", "200 €"]
+      ]
+    },
+    "lecture": "À 200 € par jour, elle doit facturer 20 jours pleins. Si les devis, les trajets et la prospection ne lui en laissent que 16, il lui faut au moins 250 €. Le nombre de jours réalistes pèse autant que le tarif."
+  },
+  "premier_pas": "Lundi, prenez une feuille. Écrivez le revenu que vous visez, puis chaque dépense du mois, cotisations comprises. Additionnez. Comptez les jours que vous pourrez vraiment facturer, en retirant les devis, les trajets et l'administratif. Divisez la somme par ces jours.\n\nFaites relire ce calcul par votre expert-comptable. Au dos, notez dix personnes à contacter et appelez les trois premières. Enfin, bloquez dans votre agenda un créneau chaque vendredi pour les pièces, les factures et le compte.",
+  "limites": [
+    "L'IA ne sait pas si votre offre plaira : seuls les appels, les devis et les premières ventes le montrent.",
+    "L'IA ne choisit pas votre statut et ne tient pas votre comptabilité : voyez ces sujets avec votre expert-comptable.",
+    "L'IA travaille à partir de ce que vous lui donnez : une dépense jamais notée manquera dans le tableau.",
+    "L'IA prépare des devis, des messages et des factures ; vous les relisez et décidez de leur envoi."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que mettre en place en premier quand on vient de se lancer ?",
+      "reponse": "Mettez d'abord en place un prix calculé et une liste de personnes à contacter, car sans vente le reste ne sert pas. Choisissez ensuite un seul endroit pour les devis, les factures et les tickets. Réservez enfin un créneau chaque semaine pour regarder le compte et les échéances."
+    },
+    {
+      "question": "Combien de temps garder pour l'administratif chaque semaine ?",
+      "reponse": "Commencez par bloquer une demi-journée fixe pour l'administratif, puis ajustez selon votre volume réel. Placez ce créneau quand les clients vous appellent peu. Traitez dans le même ordre les factures à envoyer, les règlements reçus, les dépenses à classer et les devis à relancer. L'ordre fixe évite les oublis."
+    },
+    {
+      "question": "Comment fixer son prix sans connaître son marché ?",
+      "reponse": "Calculez d'abord le minimum hors taxes qui couvre vos dépenses, cotisations comprises, et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
+    },
+    {
+      "question": "Faut-il acheter un logiciel dès le premier mois ?",
+      "reponse": "Un logiciel acheté trop tôt n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir, factures électroniques comprises."
+    },
+    {
+      "question": "Comment trouver ses premiers clients quand on démarre ?",
+      "reponse": "Vos premiers clients viennent souvent de personnes qui vous connaissent déjà : anciens collègues, fournisseurs, voisins, relations de métier. Dites-leur précisément ce que vous faites et pour qui. Demandez s'ils pensent à quelqu'un. Notez chaque échange et la date du prochain contact, puis tenez cette date."
+    },
+    {
+      "question": "Comment savoir si l'entreprise gagne vraiment de l'argent ?",
+      "reponse": "Comparez chaque semaine ce que vos ventes rapportent avec ce qu'elles coûtent, puis regardez les échéances à venir. Un compte bien rempli peut contenir de l'argent déjà dû à un fournisseur. Faites confirmer les montants officiels par votre expert-comptable et posez-lui vos questions tôt."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif du prix minimum par jour pour dix, seize ou vingt jours facturés par mois.",
+    "legende": "Exemple type : moins de jours facturés, prix par jour plus élevé.",
+    "lignes": [
+      ["10 jours", "400 €"],
+      ["16 jours", "250 €"],
+      ["20 jours", "200 €"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "MV-01",
+      "slug": "se-lancer-prix-juste-premiers-clients"
+    },
+    {
+      "code": "MV-02",
+      "slug": "marge-suivie-des-les-premiers-mois"
+    },
+    {
+      "code": "CV-07",
+      "slug": "devis-prepare-des-la-demande"
+    },
+    {
+      "code": "AA-09",
+      "slug": "facturez-des-que-le-travail-est-fini"
+    },
+    {
+      "code": "AA-01",
+      "slug": "dictez-vos-depenses-sur-le-moment"
+    },
+    {
+      "code": "CV-55",
+      "slug": "fiche-etablissement-a-jour-en-ligne"
+    },
+    {
+      "code": "MV-03",
+      "slug": "demarches-premiers-mois-sans-date-oubliee"
+    },
+    {
+      "code": "NV-16",
+      "slug": "payez-echeances-sereinement-reservant-part-due-encaissement"
+    },
+    {
+      "code": "AA-37",
+      "slug": "echeances-fiscales-et-sociales-avec-rappels"
+    }
+  ]
+}

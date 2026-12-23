@@ -250,7 +250,8 @@ describe("conformité à la maquette du 19/12 : héros, pictos, textes", () => {
       expect(html).toContain(`href="#${p}"`);
     expect(texteDe(html)).toContain("Vous recevez un e-mail de confirmation");
     expect(texteDe(html)).toContain("Vous échangez avec l’équipe");
-    expect(texteDe(html)).toContain("Page mise à jour le 19 décembre 2026.");
+    expect(texteDe(html).replace(/\s+\./g, ".")).toContain("Page mise à jour le 19 décembre 2026.");
+    expect(html).toContain('<time dateTime="2026-12-19">19 décembre 2026</time>');
     expect(html.match(/<symbol id="il-mail"/g)).toHaveLength(1);
   });
   it("coordonnées : ticket de créneau, pictos de champs, titre de la porte 2", () => {
@@ -433,7 +434,7 @@ describe("écran 3 et métadonnées", () => {
     expect(m1.robots).toMatchObject({ index: true });
     expect(JSON.stringify(m1.alternates)).toContain("/fr/appel");
     expect(JSON.stringify(m1.alternates)).not.toContain("demande-diagnostic");
-    expect(JSON.stringify(m1.title)).toContain("Réserver un appel");
+    expect(JSON.stringify(m1.title)).toContain("Appel gratuit : par où commencer avec l’IA");
     const m2 = await metaAppel2027("demande-diagnostic");
     expect(m2.robots).toEqual({ index: false, follow: true });
     expect(JSON.stringify(m2.alternates)).not.toContain("demande-diagnostic");

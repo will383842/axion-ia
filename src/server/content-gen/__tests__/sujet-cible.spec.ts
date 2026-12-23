@@ -14,15 +14,24 @@ const REFUSES: ReadonlyArray<readonly [string, RaisonSujetEcarte]> = [
   ["devenir consultant IA freelance", "devenir_formateur"],
   ["créer son organisme de formation IA", "devenir_formateur"],
   ["recette de tarte aux pommes maison", "sans_lien_ia"],
+  ["audit IA pour ETI", "hors_public"],
+  ["audit IA stratégique ETI", "hors_public"],
+  ["faut-il un Chief AI Officer dans une ETI ?", "hors_public"],
+  ["IA pour les entreprises de taille intermédiaire", "hors_public"],
+  ["IA dans une entreprise de taille intermédiaire", "hors_public"],
+  ["formation IA grande entreprise", "hors_public"],
+  ["formation IA pour les grandes entreprises", "hors_public"],
+  ["gouvernance IA dans un grand groupe", "hors_public"],
+  ["IA pour grands groupes", "hors_public"],
+  ["IA grands comptes", "hors_public"],
+  ["vendre de l'IA à un grand compte", "hors_public"],
+  ["automatisation IA pour les entreprises du CAC 40", "hors_public"],
+  ["présenter un projet IA au COMEX", "hors_public"],
+  // Écarté même sans lien avec l'IA : le plan 365 ignore la seule raison `sans_lien_ia`.
+  ["stratégie des grands comptes", "hors_public"],
 ];
 
 const ACCEPTES: ReadonlyArray<string> = [
-  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne sont plus écartés.
-  "audit IA stratégique ETI",
-  "faut-il un Chief AI Officer dans une ETI ?",
-  "IA pour les entreprises de taille intermédiaire",
-  "gouvernance IA dans un grand groupe",
-  "automatisation IA pour les entreprises du CAC 40",
   "formation IA pour les agents d'une collectivité",
   "audit IA pour TPE",
   "formation IA équipe commerce de proximité",
@@ -39,6 +48,34 @@ const ACCEPTES: ReadonlyArray<string> = [
   "audit IA dirigeant de PME Lyon",
   "n8n ou Zapier pour automatiser une petite entreprise ?",
   "formation IA Paris",
+  // Le public visé est cité : la mention d'une grande organisation ne suffit pas à écarter.
+  "comment une PME peut vendre à un grand compte avec l'IA",
+  "répondre à un appel d'offres d'un grand groupe avec l'IA quand on est une PME",
+  "IA réservée aux grandes entreprises : vrai ou faux pour une TPE",
+  "IA : un artisan sous-traitant d'un grand groupe",
+  "IA : commerçants face aux grandes entreprises",
+  "IA : indépendants et grands comptes",
+  "IA : associations et mécénat de grandes entreprises",
+  "IA : fédérations et grands groupes",
+  "IA : collectivités et entreprises du CAC 40",
+  "IA : la mairie face à un grand groupe",
+  "IA : administrations et grands comptes",
+  "IA : petites et moyennes entreprises face aux grands groupes",
+  "différence d'usage de l'IA entre petite et grande entreprise",
+  "IA : micro-entreprise et grands comptes",
+  "IA : professions libérales et grandes entreprises",
+  "IA : un hôpital face à un grand groupe",
+  "IA : secteur public et grands comptes",
+  // « compte rendu » n'est pas un « grand compte ».
+  "IA : résumer un grand compte rendu de réunion",
+  // « eti » à l'intérieur d'un mot, et sigle GEO.
+  "créer une étiquette produit avec l'IA",
+  "un petit commerce et ChatGPT",
+  "préparer un comité de direction avec l'IA",
+  "GEO : être cité par les moteurs génératifs",
+  // Secteur public : toujours accepté.
+  "formation IA pour le secteur public",
+  "IA dans un hôpital public",
 ];
 
 describe("evaluerSujetCible — sujets refusés", () => {

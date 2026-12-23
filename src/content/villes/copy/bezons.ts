@@ -11,9 +11,9 @@ export const BEZONS_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, dans vos locaux.",
   directAnswerFr:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "Atos, SFR, Darty & tramway T2 La Défense",
   ecosystemFr:
     "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les TPE et PME locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
@@ -40,8 +40,8 @@ export const BEZONS_COPY: VilleCopy = {
       en: "Interventions à Bezons pour automatiser les processus métiers des TPE et PME (relances, devis, reporting) en code custom — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA à Bezons pour TPE, PME et ETI, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA à Bezons pour TPE, PME et ETI, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA à Bezons pour TPE et PME, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
+      en: "Implementation of AI solutions in Bezons for micro-businesses and SMEs, adapted to existing information systems (Atos, SFR, Darty and their ecosystem) — from {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",

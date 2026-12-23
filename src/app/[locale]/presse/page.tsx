@@ -51,6 +51,7 @@ import {
   buildFaqSpeakableJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
+  urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { Link } from "@/i18n/navigation";
@@ -300,7 +301,7 @@ export default async function PressePage({ params, searchParams }: Props) {
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
               },
-              image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
+              image: urlCarteParDefaut(`/presse/${r.slug}`),
             },
           })),
         }

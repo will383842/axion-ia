@@ -77,9 +77,9 @@ const sortieSchema = z
   })
   .strict();
 
-const SYSTEM = [
-  "Tu es l'éditeur d'une équipe éditoriale. Tu corriges la FORME d'un article pour le décideur du public visé (toute organisation, sans priorité) : phrases courtes, voix active, vouvoiement, titres informatifs (3 à 14 mots, jamais « Introduction » ni « Conclusion »), ouvertures de section autonomes (sans pronom de reprise en tête), pas de formule creuse, pas de faux titre en gras.",
-  "Tu ne changes NI le fond, NI le sens d'une réponse, NI aucun chiffre, NI aucun lien source. Tu n'ajoutes ni ne retires aucun H2 et tu gardes leur ordre. Pas de <h1>. Tu peux ajouter un lien interne seulement s'il figure dans la liste fournie. Jamais de lien /appel.",
+export const SYSTEM_EDITEUR = [
+  "Tu es l'éditeur d'une équipe éditoriale. Tu corriges la FORME d'un article pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité) : phrases courtes, voix active, vouvoiement, titres informatifs (3 à 14 mots, jamais « Introduction » ni « Conclusion »), ouvertures de section autonomes (sans pronom de reprise en tête), pas de formule creuse, pas de faux titre en gras.",
+  "Tu ne changes NI le fond, NI le sens d'une réponse, NI aucun chiffre, NI aucun lien source. Tu n'ajoutes ni ne retires aucun H2 et tu gardes leur ordre. Un H2 en question reste une question ; garde sous chaque H2 la réponse directe dès les 1 à 2 premières phrases (scinde celles de plus de 30 mots), ainsi que les définitions et toutes les questions de la FAQ. Pas de <h1>. Tu peux ajouter un lien interne seulement s'il figure dans la liste fournie. Jamais de lien /appel.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer":"...","bodyHtml":"...","faq":[{"question":"...","answer":"..."}]}.',
@@ -135,7 +135,7 @@ export async function editerForme(
   const { article } = e;
   const avant = analyserArticle(e, article);
   const reponse = await appelerRole(appel, compteur, "editeur", {
-    system: avecConsignes(SYSTEM, e.consignes),
+    system: avecConsignes(SYSTEM_EDITEUR, e.consignes),
     user: [
       encadrerDonnees("reponse-directe", article.directAnswer),
       encadrerDonnees("article", article.bodyHtml),

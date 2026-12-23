@@ -142,9 +142,9 @@ export const COMMERCIAL_STEPS: ReadonlyArray<CommercialStep> = [
     titleFr: "Vous démarchez",
     titleEn: "You prospect",
     textFr:
-      "Vous contactez tous types d'entreprises de votre secteur — TPE, artisans, commerçants, PME, ETI, grandes entreprises — pour leur faire connaître nos formations, audits, accompagnements et intégrations IA.",
+      "Vous contactez tous types d'entreprises de votre secteur — TPE, artisans, commerçants, PME — pour leur faire connaître nos formations, audits, accompagnements et intégrations IA.",
     textEn:
-      "You reach out to all kinds of companies in your area — micro-businesses, artisans, retailers, SMEs, mid-caps, large enterprises — to introduce our AI trainings, audits, support and integrations.",
+      "You reach out to all kinds of companies in your area — micro-businesses, artisans, retailers, SMEs — to introduce our AI trainings, audits, support and integrations.",
   },
   {
     titleFr: "Vous présentez une offre simple",
@@ -353,10 +353,8 @@ export const COMMERCIAL_KEYWORDS_BASE: ReadonlyArray<string> = [
   "automatisation IA",
   "TPE",
   "PME",
-  "ETI",
   "artisans",
   "commerçants",
-  "grandes entreprises",
   "dirigeants",
   "promouvoir l'IA",
   "se reconvertir dans l'IA",

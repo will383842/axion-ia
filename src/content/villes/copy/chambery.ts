@@ -234,7 +234,7 @@ export const CHAMBERY_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous prioritairement à Chambéry ?",
-      a: "Nous priorisons les TPE et PME agroalimentaires sous IGP/AOP (Beaufort, Tomme, Tipiak), les sous-traitants automobiles et mécaniques de précision, les hôteliers-restaurateurs des stations alpines, le BTP de rénovation thermique et les commerçants du vieux Chambéry. Les ETI sont accompagnées plus marginalement.",
+      a: "Nous priorisons les TPE et PME agroalimentaires sous IGP/AOP (Beaufort, Tomme, Tipiak), les sous-traitants automobiles et mécaniques de précision, les hôteliers-restaurateurs des stations alpines, le BTP de rénovation thermique et les commerçants du vieux Chambéry.",
     },
     {
       q: "Comment Axion-IA.com s'adapte-t-il à la saisonnalité du tourisme alpin chambérien ?",

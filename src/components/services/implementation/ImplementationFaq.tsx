@@ -82,7 +82,7 @@ export function ImplementationFaq({
           id: "q-taille",
           question: "C'est adapté à une entreprise comme la mienne ?",
           answer:
-            "Oui, une mise en place d'IA convient à une entreprise comme la vôtre dès qu'il y a une tâche répétitive ou un agacement quotidien. Nous couvrons l'artisan (devis, suivi clients) comme le grand groupe (assistant juridique, agents internes). Si vous hésitez, un audit cadre le projet et priorise ce qui rapporte le plus vite.",
+            "Oui, une mise en place d'IA convient à une entreprise comme la vôtre dès qu'il y a une tâche répétitive ou un agacement quotidien. Nous couvrons l'artisan (devis, suivi clients) comme la PME de plusieurs dizaines de personnes (assistant juridique, agents internes). Si vous hésitez, un audit cadre le projet et priorise ce qui rapporte le plus vite.",
         },
         ...faqItems(["ref-automatiser-premier"]).map(({ id, question, answer }) => ({
           id,
@@ -95,7 +95,7 @@ export function ImplementationFaq({
           id: "q-prix",
           question: "How does it work, budget-wise?",
           answer:
-            "Always fixed-fee: a written quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for mid-caps and enterprise. We scope it together in a first chat, no commitment.",
+            "Always fixed-fee: a written quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for larger SMEs. We scope it together in a first chat, no commitment.",
         },
         {
           id: "q-proprio",

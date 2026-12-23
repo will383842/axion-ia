@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420">
+<!-- Devanture : enseigne éclairée par deux appliques, store rayé, vitrine sous projecteur, porte. Couleurs exactes de la charte. Le nom sur l'enseigne et la fiche en vitrine sont posés en HTML par la page. -->
+<path d="M30 250C10 150 80 40 200 22c120-18 270-10 320 80 44 80 30 220-30 290-50 58-180 60-290 50C110 434 44 350 30 250z" fill="#ffcfb0"/>
+<rect x="52" y="44" width="456" height="372" rx="16" fill="#f0e9da"/>
+<rect x="52" y="44" width="456" height="18" rx="9" fill="#2a2520"/>
+<rect x="92" y="84" width="376" height="68" rx="12" fill="#2a2520"/>
+<rect x="100" y="92" width="360" height="52" rx="7" fill="none" stroke="#ffd27a" stroke-width="2.5"/>
+<path d="M170 62v8" stroke="#2a2520" stroke-width="5" stroke-linecap="round"/>
+<path d="M156 82a14 12 0 0 1 28 0z" fill="#ffb000"/>
+<path d="M158 82h24l34 62h-92z" fill="#ffd27a" opacity=".22"/>
+<path d="M390 62v8" stroke="#2a2520" stroke-width="5" stroke-linecap="round"/>
+<path d="M376 82a14 12 0 0 1 28 0z" fill="#ffb000"/>
+<path d="M378 82h24l34 62h-92z" fill="#ffd27a" opacity=".22"/>
+<path d="M72 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M104 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M136 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M168 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M200 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M232 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M264 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M296 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M328 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M360 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M392 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<path d="M424 164h32v34a16.0 14 0 0 1-32 0z" fill="#ffffff"/>
+<path d="M456 164h32v34a16.0 14 0 0 1-32 0z" fill="#b23f16"/>
+<rect x="66" y="158" width="428" height="10" rx="5" fill="#8c3010"/>
+<rect x="84" y="222" width="290" height="170" rx="10" fill="#fbeccb" stroke="#2a2520" stroke-width="5"/>
+<path d="M96 226l150 162H96z" fill="#ffffff" opacity=".55"/>
+<rect x="76" y="388" width="306" height="14" rx="5" fill="#2a2520"/>
+<rect x="396" y="222" width="92" height="180" rx="8" fill="#b23f16"/>
+<rect x="410" y="236" width="64" height="84" rx="6" fill="#ffcfb0"/>
+<path d="M416 314l52-72v72z" fill="#ffffff" opacity=".5"/>
+<circle cx="412" cy="344" r="6" fill="#ffb000"/>
+<rect x="424" y="336" width="40" height="22" rx="5" fill="#ffffff"/>
+<rect x="431" y="344" width="26" height="6" rx="3" fill="#1c5b38"/>
+<rect x="24" y="402" width="512" height="16" rx="8" fill="#2a2520"/>
+<rect x="396" y="402" width="92" height="6" fill="#e6dcc4"/>
+</svg>

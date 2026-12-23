@@ -94,7 +94,7 @@ describe("allumé", () => {
       "TRANSITIONS",
       "3 actions concrètes",
       "Journée IA",
-      "Diagnostic IA",
+      "échange gratuit",
     ]) {
       expect(c).toContain(attendu);
     }

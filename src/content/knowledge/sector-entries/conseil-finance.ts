@@ -93,7 +93,7 @@ Rapport structuré en deux volets :
 
 - Établissement < 500 personnes (banque régionale, fintech) : **15 à 20 jours·consultant**
 - Établissement 500–5 000 personnes (banque de réseau mid-size) : **25 à 40 jours·consultant**
-- Grand groupe bancaire (> 5 000 personnes, périmètre partiel) : **40 à 80 jours·consultant** selon profondeur
+- Établissement > 5 000 personnes (périmètre partiel) : **40 à 80 jours·consultant** selon profondeur
 
 L'intervention combine des entretiens semi-directifs avec les équipes métier et techniques, une revue documentaire, et des tests techniques sur échantillons de données (si accès accordé sous accord de confidentialité contractuel).
 `,
@@ -359,7 +359,7 @@ Rapport structuré en trois niveaux de priorité :
   },
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 5. FAQ — Tarifs d'un audit IA pour TPE, PME et ETI
+  // 5. FAQ — Tarifs d'un audit IA pour TPE et PME
   // ─────────────────────────────────────────────────────────────────────────
   {
     slug: "faq-tarifs-audit-ia-pme-eti",
@@ -367,10 +367,10 @@ Rapport structuré en trois niveaux de priorité :
     type: "faq",
     domain: "commercial",
     audience: "public",
-    titleFr: "FAQ — Tarifs d'un audit IA pour TPE, PME et ETI",
-    titleEn: "[EN] FAQ — AI Audit Pricing for SMEs and Mid-Market Companies",
+    titleFr: "FAQ — Tarifs d'un audit IA pour TPE et PME",
+    titleEn: "[EN] FAQ — AI Audit Pricing for Small and Medium Businesses",
     summaryFr:
-      "Réponses aux questions les plus fréquentes des dirigeants de TPE, PME et ETI sur le coût (sur devis), le contenu et le retour sur investissement d'un audit IA réalisé par Axion-IA.com.",
+      "Réponses aux questions les plus fréquentes des dirigeants de TPE et de PME sur le coût (sur devis), le contenu et le retour sur investissement d'un audit IA réalisé par Axion-IA.com.",
     bodyMarkdownFr: `
 ## Q : Combien coûte un audit IA ?
 
@@ -425,10 +425,7 @@ Les organisations ayant réalisé un audit de maturité avant de lancer un proje
 
 **Modalités de paiement** : Axion-IA.com facture en deux ou trois acomptes selon l'ampleur de la mission (par exemple 50 % à la commande et 50 % à la remise du rapport final, ou 30 % / 40 % / 30 % pour une mission plus longue) ; l'échéancier est précisé dans le devis.
 
-**Délais** :
-- Audit PME (périmètre restreint) : **3 à 6 semaines** du kick-off à la remise du rapport
-- Audit ETI (multi-directions) : **6 à 12 semaines**
-- Audit conformité réglementaire complet : **8 à 16 semaines** selon l'accès aux systèmes et aux équipes
+**Délais** : ils dépendent du périmètre retenu (une activité ou plusieurs services) et de l'accès aux équipes ; ils sont précisés dans le devis, après un échange.
 
 **Aides et financements** : certains audits IA peuvent bénéficier d'aides publiques. Le dispositif **Diag IA** de Bpifrance (sous conditions d'éligibilité PME) permet une prise en charge partielle pour les diagnostics numériques incluant l'IA. Se renseigner auprès de Bpifrance ou de la direction régionale compétente avant la signature.
 `,

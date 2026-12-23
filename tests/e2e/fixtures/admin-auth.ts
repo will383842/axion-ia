@@ -303,6 +303,14 @@ async function connexionParLeFormulaire(
 const CLE_CONSENTEMENT = "axion-cookie-consent-v2";
 
 /**
+ * Marqueur de la console et identifiant du bandeau : recopiés de `src/lib/analytics/surface-console.ts`
+ * (un test e2e n'importe pas `src/`). Si l'un des deux change, la détection ci-dessous ne répond plus
+ * et l'on retombe sur l'attente de 20 s : plus lent, jamais faux.
+ */
+const SELECTEUR_SHELL_CONSOLE = ".admin-layout-v2, .admin-layout";
+const ID_BANNIERE_CONSENTEMENT = "cookie-consent-banner";
+
+/**
  * Écarte la bannière de consentement en REFUSANT les cookies non essentiels.
  *
  * 🔴 2026-08-21 — `src/app/[locale]/layout.tsx` monte `CookieConsent` pour TOUT
@@ -368,11 +376,44 @@ export async function refuserLesCookies(page: Page): Promise<void> {
   // présent SANS bouton « Refuser » reconnaissable — libellé changé, rôle changé —
   // est exactement le cas qui intercepterait les clics suivants, et il rougit ici,
   // avec sa cause, plutôt que trente secondes plus tard sur un délai muet.
-  const apparue = await refuser
+  //
+  // 🔴 2026-12-22 — SUR LA CONSOLE, CETTE ATTENTE DURAIT SES 20 S ENTIÈRES, À CHAQUE APPEL.
+  //
+  // Depuis le 2026-09-02 le layout admin masque le bandeau en CSS (`display: none !important`,
+  // `lib/analytics/surface-console.ts`) : le bouton « Refuser » n'y devient JAMAIS visible. Chaque
+  // `loginAsAdmin` attendait donc 20 s un bouton qui ne peut pas paraître, avant d'emprunter la
+  // branche « jamais parue » ci-dessous. Mesuré sur le build de production : tableau de bord servi
+  // en 0,3 s, `loginAsAdmin` rendu à 20,7 s. Un test au budget de 30 s n'avait plus que 9 s utiles.
+  //
+  // 🔑 L'absence est ici OBSERVABLE, donc on l'observe au lieu de l'attendre : la coquille de la
+  // console est là (`SELECTEUR_SHELL_CONSOLE`) ET le bandeau est absent ou sans boîte de rendu.
+  // La suite ne change pas : mêmes exigences (aucun dialogue à l'écran), même refus inscrit.
+  // Hors console, ou si la console affichait de nouveau le bandeau, l'attente de 20 s reste entière.
+  const boutonVisible = refuser
     .first()
     .waitFor({ state: "visible", timeout: 20_000 })
-    .then(() => true)
-    .catch(() => false);
+    .then(
+      () => true,
+      () => false,
+    );
+  const consoleSansBandeau = page
+    .waitForFunction(
+      ({ coquille, bandeau }) => {
+        if (document.querySelector(coquille) === null) return false;
+        const b = document.getElementById(bandeau);
+        return b === null || b.getClientRects().length === 0;
+      },
+      { coquille: SELECTEUR_SHELL_CONSOLE, bandeau: ID_BANNIERE_CONSENTEMENT },
+      { timeout: 20_000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  const apparue = await Promise.race([
+    boutonVisible.then((vu) => vu || consoleSansBandeau.then(() => false)),
+    consoleSansBandeau.then((masque) => (masque ? false : boutonVisible)),
+  ]);
 
   if (!apparue) {
     await expect(

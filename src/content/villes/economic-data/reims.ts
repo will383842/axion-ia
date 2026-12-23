@@ -1,4 +1,4 @@
-// Reims (51454) — data économique enrichie sourcée V3 multi-taille.
+// Reims (51454) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°13.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -349,7 +349,7 @@ export const REIMS_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : annuaire EPV recense des maisons de Champagne (Veuve
   // Clicquot, Ruinart, etc. déjà listées en marquesHistoriques + grands

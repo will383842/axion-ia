@@ -1,4 +1,4 @@
-// Boulogne-Billancourt (92012) — data économique enrichie sourcée V3 multi-taille.
+// Boulogne-Billancourt (92012) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 ville #31 (2026-05-18).
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -277,7 +277,7 @@ export const BOULOGNE_BILLANCOURT_ECONOMIC_DATA: VilleEconomicData = {
   // ≤ 50 km (Champagne ~150 km). Champ honnêtement vide.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans source individuelle confirmée par entreprise
   // boulonnaise, champ vide pour respecter zéro invention. À compléter

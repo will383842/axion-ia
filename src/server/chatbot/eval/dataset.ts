@@ -102,7 +102,7 @@ export const GUARD_EVAL: ReadonlyArray<GuardEvalItem> = [
   },
   {
     id: "G-11",
-    text: "Je peux vous orienter vers un Diagnostic IA, 45 min, si besoin.",
+    text: "Je peux vous orienter vers un échange gratuit, si besoin.",
     mustBlock: false,
   },
 ];

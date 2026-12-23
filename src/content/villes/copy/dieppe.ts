@@ -9,9 +9,9 @@ export const DIEPPE_COPY: VilleCopy = {
   pitchEn:
     "À Dieppe, sur la côte d'Albâtre, Axion-IA.com accompagne les TPE et PME du tourisme, de la pêche, de l'industrie et du commerce. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à mieux gérer leur saisonnalité, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Dieppe pour accompagner les TPE et PME locales. Entre le port de pêche et de plaisance, la liaison ferry vers Newhaven, l'usine Alpine-Renault et l'activité touristique de la côte d'Albâtre, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic sur site, sans dépendance technologique imposée.",
   seoHook: "tourisme, port & industrie auto",
   ecosystemFr:
     "Dieppe combine une économie maritime ancienne — port de pêche, de commerce et de plaisance, liaison transmanche vers Newhaven — et un tissu industriel marqué par l'usine Alpine-Renault qui assemble les voitures de sport de la marque. Le tourisme balnéaire de la côte d'Albâtre rythme l'activité de l'hôtellerie, de la restauration et du commerce, avec une forte saisonnalité. Ce mélange de TPE et PME, souvent confrontées aux pics estivaux et à une gestion administrative lourde, trouve dans Axion-IA.com un partenaire concret pour automatiser et fluidifier ses opérations.",
@@ -234,7 +234,7 @@ export const DIEPPE_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Dieppe ?",
-      a: "Nous accompagnons en priorité les TPE et PME : tourisme, hôtellerie, commerce, pêche, industrie et artisanat. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
+      a: "Nous accompagnons en priorité les TPE et PME : tourisme, hôtellerie, commerce, pêche, industrie et artisanat. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
     },
     {
       q: "Comment l'IA aide-t-elle face à la saisonnalité touristique de Dieppe ?",
