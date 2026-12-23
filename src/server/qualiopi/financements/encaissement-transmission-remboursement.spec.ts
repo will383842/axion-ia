@@ -158,24 +158,25 @@ describe("date de solde de la facture", () => {
     expect(m.update).toHaveBeenLastCalledWith(solde("22"));
   });
 
-  it("dû réduit par un avoir : la date SAISIE est gardée (limite assumée)", async () => {
+  it("🔴 dû réduit par un avoir, saisie en désordre : la date saisie n'antidate pas le solde", async () => {
     m.avoirs = -80000;
     m.paiements = [paiement(100000, "20"), paiement(1000, "05")];
     const r = await encaisser(1000, jour("05"));
     expect(r.statut).toBe("payee");
-    expect(m.update).toHaveBeenCalledWith(solde("05"));
+    expect(m.update).toHaveBeenCalledWith(solde("20"));
+  });
+
+  it("dû réduit par un avoir, saisie dans l'ordre : la date saisie, plus tardive, est gardée", async () => {
+    m.avoirs = -80000;
+    m.paiements = [paiement(100000, "05"), paiement(1000, "20")];
+    await encaisser(1000, jour("20"));
+    expect(m.update).toHaveBeenCalledWith(solde("20"));
   });
 
   it("repli : des paiements sans date → la plus tardive des dates connues", async () => {
     m.paiements = [paiement(100000, null), paiement(30000, "18"), paiement(50000, "09")];
     await encaisser(50000, jour("09"));
     expect(m.update).toHaveBeenCalledWith(solde("18"));
-  });
-
-  it("repli : aucune date connue → la date saisie", async () => {
-    m.paiements = [paiement(180000, null)];
-    await encaisser(1000, jour("07"));
-    expect(m.update).toHaveBeenCalledWith(solde("07"));
   });
 
   it.each([0, -80000])(

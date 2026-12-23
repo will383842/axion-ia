@@ -143,4 +143,21 @@ describe("enregistrerPaiementFactureAction — date de paiement, en jours de Par
       expect(mockEnregistrerPaiement).toHaveBeenCalled();
     },
   );
+
+  it.each([
+    ["nulle", null],
+    ["vide", ""],
+    ["absente", undefined],
+    ["avant 2020", "2019-12-31"],
+    ["d'année à 5 chiffres", new Date("+012026-06-15T00:00:00.000Z")],
+  ])("🔴 date %s : refusée, sans rien écrire", async (_cas, paidAt) => {
+    const res = await enregistrerPaiementFactureAction({ ...paiement, paidAt });
+    expect(res).toEqual({ error: "Entrée invalide." });
+    expect(mockEnregistrerPaiement).not.toHaveBeenCalled();
+  });
+
+  it("le 1er janvier 2020 est accepté", async () => {
+    const res = await enregistrerPaiementFactureAction({ ...paiement, paidAt: "2020-01-01" });
+    expect(res).toHaveProperty("data");
+  });
 });

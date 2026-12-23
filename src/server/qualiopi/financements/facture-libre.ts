@@ -801,13 +801,17 @@ export async function enregistrerPaiementFacture(
     // Facture déjà soldée : gelée (statut et `paidAt` restent ceux du premier solde).
     const dejaPayee = facture.statut === "payee";
     if (!dejaPayee) {
-      // LIMITE : dès qu'un avoir non annulé réduit le dû, on garde la date SAISIE. Le dû
-      // d'aujourd'hui n'était pas celui des paiements antérieurs à l'avoir : un cumul
-      // pourrait « solder » à une date où la facture ne l'était pas.
+      // LIMITE : dès qu'un avoir non annulé réduit le dû, le dû d'aujourd'hui n'était pas celui
+      // des paiements antérieurs à l'avoir : un cumul pourrait « solder » à une date où la
+      // facture ne l'était pas. On garde la plus TARDIVE de la date de solde calculée et de la
+      // date saisie, pour ne pas antidater le solde quand la saisie est en désordre.
+      const solde = dateDeSolde(paiements, montantDu);
       const paidAtSolde =
         avoirsTtcCents !== 0
-          ? input.paidAt
-          : (dateDeSolde(paiements, montantDu) ??
+          ? solde !== null && solde > input.paidAt
+            ? solde
+            : input.paidAt
+          : (solde ??
             // Repli (des paiements sans date) : la plus tardive des dates connues.
             paiements.reduce<Date | null>(
               (max, p) => (p.paidAt !== null && (max === null || p.paidAt > max) ? p.paidAt : max),

@@ -36,6 +36,15 @@ if (!URL_BASE || URL_BASE.includes("stub.invalid")) {
   );
 }
 
+// Ce fichier VIDE `partners_sync_outbox` : seulement contre une base locale (celle de Gate D
+// est le service Postgres de la CI, joint par `localhost`).
+const hote = new URL(URL_BASE).hostname;
+if (!["localhost", "127.0.0.1", "[::1]"].includes(hote)) {
+  throw new Error(
+    `[encaissements] hôte « ${hote} » refusé : ce test vide partners_sync_outbox, base locale seulement.`,
+  );
+}
+
 const prisma = new PrismaClient();
 const marque = `IT-AU32-${randomUUID().slice(0, 8)}`;
 const jour = (j: string) => new Date(`2026-10-${j}T10:00:00Z`);
