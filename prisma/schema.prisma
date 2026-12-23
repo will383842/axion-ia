@@ -21585,7 +21585,7 @@ model ApporteurPaiementTelegramJeton {
 /// l'opposition ; `source` : `crm_optout` ou `crm_newsletter` (CHECK en base) ; `eventId` :
 /// évènement reçu. Aucun code ne la lit ni ne l'écrit pour l'instant.
 /// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
-/// rgpd: technique — identifiant interne d'apporteur, date, code de source et identifiant d'évènement ; ni nom, adresse, e-mail ni téléphone
+/// rgpd: dossier-client
 model ApporteurReseauOpposition {
   apporteurId String   @id @map("apporteur_id") @db.Uuid
   opposeeLe   DateTime @map("opposee_le") @db.Timestamptz(3)
@@ -21602,7 +21602,7 @@ model ApporteurReseauOpposition {
 /// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
 /// `dernierEssaiLe` / `essais` : refus et essais. Aucun code ne la lit ni ne l'écrit pour l'instant.
 /// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
-/// rgpd: technique — identifiant interne de présentation, rôle de qui dément, dates, codes de réponse et compteur d'essais ; ni nom, adresse, e-mail ni téléphone
+/// rgpd: dossier-client
 model CrmReseauDementi {
   presentationId String    @id @map("presentation_id") @db.Uuid
   dementiPar     String    @map("dementi_par")

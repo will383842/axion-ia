@@ -1,10 +1,13 @@
 /**
- * Les tables `apporteur_reseau_opposition` et `crm_reseau_dementi` restent TECHNIQUES : colonnes et
- * types exacts, CHECK, aucune clé étrangère, aucune donnée personnelle, migration additive.
+ * Les tables `apporteur_reseau_opposition` et `crm_reseau_dementi` : colonnes et types exacts, CHECK,
+ * aucune clé étrangère, ni coordonnées ni argent, migration additive. Elles sont liées à une personne :
+ * `rgpd: dossier-client`, avec des exclusions motivées tant qu'aucun code ne les écrit.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { EXCLUSIONS_EXPORT_DOSSIER } from "@/lib/rgpd-dossier-client";
+import { EXCEPTIONS_EFFACEMENT_DOSSIER } from "@/lib/rgpd-erase";
 
 const NOM = "20261224090000_crm_reseau_retours";
 const lire = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8").replace(/\r\n/g, "\n");
@@ -94,7 +97,7 @@ const definitionsDuModele = (nom: string) =>
     .map((l) => l.trim().replace(/\s+/g, " "))
     .filter((l) => l !== "" && !l.startsWith("//") && !l.startsWith("@@"));
 
-describe("retours du réseau : deux tables techniques", () => {
+describe("retours du réseau : deux tables liées à une personne", () => {
   it("la migration n'est que deux CREATE TABLE IF NOT EXISTS, sans clé étrangère", () => {
     expect(instructions).toHaveLength(2);
     for (const [i, t] of TABLES.entries()) {
@@ -118,10 +121,17 @@ describe("retours du réseau : deux tables techniques", () => {
       expect(instruction()).toContain(t.check);
     });
 
-    it("annotée technique, sans colonne de donnée personnelle ou d'argent", () => {
-      expect(SCHEMA).toMatch(new RegExp(`/// rgpd: technique — [^\\n]+\\nmodel ${t.modele} \\{`));
+    it("annotée dossier-client, sans colonne de coordonnées ou d'argent", () => {
+      expect(SCHEMA).toMatch(new RegExp(`/// rgpd: dossier-client\\nmodel ${t.modele} \\{`));
       const colonnes = definitionsDuSql(instruction()).map((d) => d.split('"')[1] ?? "");
       expect(colonnes.filter((c) => INTERDITE.test(c))).toEqual([]);
     });
+  });
+
+  it.each(TABLES)("$modele : absence d'export et d'effacement déclarée avec son motif", (t) => {
+    const motif = (liste: ReadonlyArray<{ modele: string; motif: string }>) =>
+      liste.find((e) => e.modele === t.modele)?.motif ?? "";
+    expect(motif(EXCLUSIONS_EXPORT_DOSSIER)).toMatch(/aucun code ne la lit ni ne l'écrit/);
+    expect(motif(EXCEPTIONS_EFFACEMENT_DOSSIER)).toMatch(/aucun code ne la lit ni ne l'écrit/);
   });
 });
