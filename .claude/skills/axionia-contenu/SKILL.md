@@ -14,9 +14,7 @@ Avant d'écrire, lire le Guide de conviction v2, **document interne** : dépôt 
 - Le sujet est la transformation des entreprises ; l'IA et les automatisations sont des moyens.
 - Cinq gains à dire en premier, comme un but, jamais comme un résultat acquis : marges, charges
   de personnel plus légères, chiffre d'affaires, productivité, rentabilité. Les mots varient.
-- On écrit pour les TPE et les PME de tous les métiers, et pour les associations, fédérations,
-  groupements, collectivités et administrations. Aucun texte pour les ETI ou les grands groupes,
-  et jamais une phrase qui les écarte.
+- Public visé : TPE et PME, associations, fédérations, collectivités, administrations.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations,
   mise en place. Hors Journée IA : « sur devis, après un échange ».
 - Interdits : « Diagnostic IA », « abonnement », prix par mois,
@@ -52,9 +50,7 @@ En cas de doute, ces deux sources font foi. Le positionnement du 22/12/2026 (ci-
    sans plus de personnel), plus de productivité, plus de rentabilité. On le dit ouvertement,
    sans formule imposée ; on varie les mots. L'IA est le moyen, dit en mots de dirigeant.
 3. **L'outil prépare, vous validez.** Rien ne part sans l'accord de la personne. Écrivez-le ainsi.
-4. **Le public** : les TPE et les PME de tous les métiers, et les associations, fédérations,
-   groupements, collectivités et administrations. Aucun texte pour les ETI ou les grands groupes,
-   et jamais une phrase qui les écarte. Visez **un public et un secteur** par contenu, avec leurs
+4. **Le public** : TPE et PME, associations, fédérations, collectivités, administrations. Visez **un public et un secteur** par contenu, avec leurs
    mots. Une page générale montre toute l'échelle, de la personne seule à la PME structurée.
 5. **Aucun mot creux** : révolution, disruptif, magique, puissant, innovant, sans effort.
 6. **Aucune preuve inventée.** N'écrivez que ce qui est dans les faits fournis. Les preuves
@@ -110,7 +106,7 @@ seule fois, expliqué.
 - [ ] Ni « mise en relation » ni « plateforme » côté client ; jamais « interlocuteur unique ».
 - [ ] Une tâche précise est nommée, avec un avant et un après.
 - [ ] « L'outil prépare, vous validez » : rien ne part sans accord.
-- [ ] Un seul public et un seul secteur visés, avec leurs mots ; TPE, PME et organisations, jamais ETI ni grands groupes, sans phrase qui les écarte.
+- [ ] Un seul public et un seul secteur visés, avec leurs mots ; TPE et PME, associations, fédérations, collectivités, administrations.
 - [ ] Les gains (marges, charges de personnel, chiffre d'affaires, productivité, rentabilité) dits en premier, comme un but.
 - [ ] Aucun chiffre sans source nommée et datée ; tout exemple de calcul est étiqueté « exemple ».
 - [ ] Aucune preuve inventée ; prix et garantie insérés tels quels depuis les faits fournis.

@@ -3483,7 +3483,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Quel audit IA pour une TPE, une PME, une association ou une collectivité\u00a0?",
     reponse: [
-      "Cela dépend surtout de votre effectif.",
+      "Cela dépend du périmètre : un service ou plusieurs.",
       "Dans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un premier échange permet de choisir le bon niveau, avant le devis : c’est le point de départ le plus sûr pour démarrer l’IA sans se disperser.",
     ],
     points: ["Un premier échange fixe le bon niveau, avant le devis"],

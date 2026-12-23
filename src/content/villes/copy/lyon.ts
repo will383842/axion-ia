@@ -80,7 +80,7 @@ export const LYON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. C'est un audit unique, sur devis, que nous adaptons aux TPE du Vieux-Lyon, aux PME industrielles de la Vallée de la Chimie, aux associations et aux collectivités.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lyonnaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, et nous l'adaptons aux TPE du Vieux-Lyon, aux PME industrielles de la Vallée de la Chimie, aux associations et aux collectivités.",
         whyHere: [
           "Lyon est notre deuxième pôle d'intervention après Paris : l'écosystème B2B lyonnais (Part-Dieu, Gerland, Confluence, Villeurbanne) génère une forte demande d'audits IA opérationnels.",
           "Tissu B2B sectorisé dense : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
@@ -172,7 +172,7 @@ export const LYON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout intégrateur de la French Tech Lyon-Auvergne-Rhône-Alpes ou par vos équipes en interne, sans contrat de prestation continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. It is a single audit, on quote, which we adapt to Vieux-Lyon micro-businesses, industrial SMEs in the Vallée de la Chimie, associations and local authorities.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lyon business and quantifies the 12-24 month return on investment. The audit is drawn up on quote, and we adapt it to Vieux-Lyon micro-businesses, industrial SMEs in the Vallée de la Chimie, associations and local authorities.",
         whyHere: [
           "Lyon is our second top engagement hub after Paris: the sectorised Lyon B2B ecosystem (Part-Dieu, Gerland, Confluence, Villeurbanne) drives strong operational AI audit demand.",
           "Lyon B2B fabric over-represented in our cases: chemical and pharmaceutical industry (Vallée de la Chimie, Gerland), banking/insurance at Part-Dieu, digital SMEs in Villeurbanne and Vaise, consulting firms in Presqu'île.",

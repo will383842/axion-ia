@@ -166,7 +166,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les 5 prestations disponibles sur l'ensemble du territoire",
       ],
       facts: [
-        { figure: "13", label: "régions" },
         { figure: "1", label: "expert du cadrage à la livraison" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -211,7 +210,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Le format à distance reste possible quand le déplacement n'apporte rien",
       ],
       facts: [
-        { figure: "13", label: "régions couvertes sur site" },
         { figure: "2-15", label: "participants en intra" },
         { figure: "7-8 h", label: "journée de coaching 1-to-1" },
         { figure: "48 h", label: "ouvrées pour le devis" },
@@ -303,7 +301,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Sessions en français ou en anglais, format hybride possible",
       ],
       facts: [
-        { figure: "13", label: "régions couvertes" },
         { figure: "1 semaine", label: "minimum à l'international" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -1238,7 +1235,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "4", label: "critères de sélection" },
         { figure: "48 h", label: "pour le devis détaillé" },
-        { figure: "13", label: "régions couvertes" },
       ],
       nuances: [
         {
@@ -1367,7 +1363,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2", label: "formats : sur site ou à distance" },
         { figure: "2-15", label: "participants par groupe" },
-        { figure: "13", label: "régions couvertes" },
         { figure: "0", label: "surcoût géographique" },
       ],
       nuances: [
@@ -4708,7 +4703,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "1", label: "seule personne accompagnée" },
         { figure: "7-8 h", label: "en tête-à-tête" },
-        { figure: "13", label: "régions couvertes" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       nuances: [

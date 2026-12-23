@@ -85,7 +85,7 @@ export const ANGERS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Angers cartographie ce qui peut être automatisé dans votre organisation — qu'il s'agisse d'une ETI de la filière végétale, d'une PME industrielle ou d'une TPE du tertiaire — et chiffre le retour sur investissement à 12-24 mois. Le même audit, établi sur devis, vaut pour toutes ces entreprises comme pour les associations et les collectivités de la métropole angevine.",
+        hero: "L'audit IA Axion-IA.com à Angers cartographie ce qui peut être automatisé dans votre organisation — qu'il s'agisse d'une entreprise de la filière végétale, d'une PME industrielle ou d'une TPE du tertiaire — et chiffre le retour sur investissement à 12-24 mois. Le même audit, établi sur devis, vaut pour toutes ces entreprises comme pour les associations et les collectivités de la métropole angevine.",
         whyHere: [
           "Angers est un pôle industriel et agroalimentaire majeur du Grand Ouest : filière végétale, industrie automobile (Scania), informatique haute performance (Eviden/Atos), défense (Thales), spiritueux (Cointreau). Nos audits adressent ces secteurs avec des cas d'usage IA spécifiques à chacun.",
           "Le tissu PME/ETI angevin est dense et sous-exploite encore l'IA opérationnelle : sous-traitants industriels, prestataires de services végétaux, cabinets de conseil Maine-et-Loire, acteurs du négoce de vins Anjou. Axion-IA.com peut y intervenir directement sur site.",
@@ -177,7 +177,7 @@ export const ANGERS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Angers maps what can be automated in your organization — whether you're a plant-industry mid-cap, an industrial SME or a services micro-business — and quantifies the 12-24 month return on investment. The same audit, drawn up on quote, applies to all these businesses as well as to associations and local authorities in the Angers metropolitan area.",
+        hero: "Axion-IA.com's AI audit in Angers maps what can be automated in your organization — whether you're a plant-industry company, an industrial SME or a services micro-business — and quantifies the 12-24 month return on investment. The same audit, drawn up on quote, applies to all these businesses as well as to associations and local authorities in the Angers metropolitan area.",
         whyHere: [
           "Angers is a major industrial and agri-food hub in western France: plant industry, automotive (Scania), high-performance computing (Eviden/Atos), defence (Thales), spirits (Cointreau). Our audits address these sectors with AI use cases specific to each.",
           "The Angers SME/mid-cap fabric is dense and still under-exploits operational AI: industrial subcontractors, plant-sector service providers, Maine-et-Loire consulting firms, Anjou wine trade players. Axion-IA.com intervenes directly on site.",

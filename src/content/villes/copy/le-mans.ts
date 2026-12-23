@@ -85,7 +85,7 @@ export const LE_MANS_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com au Mans cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit est réalisé sur devis pour les TPE sartoises, les PME de l'assurance, de la mobilité et des services du bassin manceau, les associations et les collectivités.",
         whyHere: [
           "Le Mans concentre deux écosystèmes B2B à fort potentiel IA : l'assurance (MMA/Covéa, courtiers, mutuelles) et l'industrie automobile/mobilité (Renault ACI, fournisseurs ACO, iD4CAR), deux secteurs dans lesquels la lecture de documents, la qualification de sinistres et la gestion de données industrielles sont des cas d'usage IA immédiats.",
-          "Le tissu de PME et ETI de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — un terrain où l'audit IA, établi sur devis, trouve des tâches concrètes à étudier.",
+          "Le tissu de PME de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — un terrain où l'audit IA, établi sur devis, trouve des tâches concrètes à étudier.",
           "La présence de Le Mans Université et du LAUM CNRS crée des passerelles entre la recherche appliquée et les projets IA opérationnels des entreprises du bassin.",
           "Restitutions toujours en présentiel au Mans ou sur site dans vos locaux : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Tarifs publics affichés, aucun devis opaque : vous savez exactement ce que vous payez avant de signer.",
@@ -177,7 +177,7 @@ export const LE_MANS_COPY: VilleCopy = {
         hero: "Axion-IA.com's AI audit in Le Mans maps what can be automated at your company and quantifies the 12-24 month return on investment. The audit is carried out on quote for local Sarthe micro-firms, insurance, mobility and services SMEs in the Le Mans basin, associations and local authorities.",
         whyHere: [
           "Le Mans concentrates two B2B ecosystems with strong AI potential: insurance (MMA/Covéa, brokers, mutual insurers) and automotive/mobility manufacturing (Renault ACI, ACO suppliers, iD4CAR cluster) — both sectors where document reading, claim qualification and industrial data management are immediate AI use cases.",
-          "The SME and mid-cap services fabric (transport, logistics, consulting, distribution) accounts for the bulk of the 11,301 active businesses — ground where the AI audit, drawn up on quote, finds concrete tasks to study.",
+          "The SME services fabric (transport, logistics, consulting, distribution) accounts for the bulk of the 11,301 active businesses — ground where the AI audit, drawn up on quote, finds concrete tasks to study.",
           "Le Mans University and LAUM CNRS create bridges between applied research and operational AI projects in the basin.",
           "Read-outs always in person in Le Mans at your offices: ideation workshops, deliverable walk-through with your leadership, action plan handed over face to face.",
           "Public pricing, no opaque quotes: you know exactly what you pay before signing.",

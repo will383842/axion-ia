@@ -630,7 +630,7 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
       },
       {
         titre: "Un suivi dans la durée",
-        texte: "Une équipe qui vous suit, de la conception à l’exploitation.",
+        texte: "Une équipe à vos côtés, de la conception à la mise en service.",
         public: "Tous",
         icone: "t-people",
       },

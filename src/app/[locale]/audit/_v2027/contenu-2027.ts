@@ -304,12 +304,12 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     glossaire: "strategique-pme",
     formats: [
       {
-        nom: "De 20 à 50 salariés",
+        nom: "Quelques services",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-20-50",
       },
       {
-        nom: "De 50 à 250 salariés",
+        nom: "Toute l’entreprise",
         libelle: "Écrire un message",
         objet: "audit-strategique-pme-50-250",
       },

@@ -240,7 +240,7 @@ const LABELS = {
     companySizeOptions: {
       tpe: "Small — 1 to 19",
       pme: "SME — 20 to 250",
-      eti: "250 to 5,000",
+      eti: "More than 250",
       grande_entreprise: "Enterprise — 5,000+",
     },
     companySector: "Sector",

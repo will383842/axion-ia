@@ -175,20 +175,15 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
     expect(tout(form)).not.toMatch(/€|déduit/i);
     expect(form.bonus).toBeUndefined();
   });
-  it("S06 : « L'audit IA de votre entreprise », quatre formules, Gratuit / Rapport / Sur devis, aucun montant", () => {
+  it("S06 : « L'audit IA de votre entreprise », deux niveaux, Gratuit / Rapport / Sur devis, aucun montant", () => {
     const t = tout(audit);
     expect(audit.hero.avant + audit.hero.accent + audit.hero.apres).toBe(
       "L’audit IA de votre entreprise",
     );
     expect(audit.hero.chapo).toBe("Voir où l’IA fait gagner du temps, avant d’investir.");
-    expect(audit.cartes.map((c) => c.titre)).toEqual([
-      "Audit sur place · 1 journée",
-      "Audit ciblé",
-      "Stratégique PME",
-      "Stratégique ETI",
-    ]);
-    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "1 jour", petit: "sur place" });
-    expect(DONNEES_AUDIT.titreCartes.accent).toBe("quatre");
+    expect(audit.cartes.map((c) => c.titre)).toEqual(["Audit ciblé", "Audit stratégique"]);
+    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "2", petit: "niveaux" });
+    expect(DONNEES_AUDIT.titreCartes.accent).toBe("deux");
     expect(DONNEES_AUDIT.bande.map((b) => b.grand + (b.petit ?? ""))).toEqual([
       "Gratuit",
       "Rapport",
