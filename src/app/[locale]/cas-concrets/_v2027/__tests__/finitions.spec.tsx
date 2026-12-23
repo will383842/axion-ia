@@ -2,6 +2,7 @@
  * Finitions des pages de cas : la pagination courte du hub (sans page de cas orpheline), la marque insécable et le
  * pictogramme de la rentabilité.
  */
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -149,6 +150,14 @@ describe("page de cas : finitions d'affichage", () => {
       .map((m) => m[1])
       .join("");
     expect(jsonLd).not.toContain("cc-marque");
+  });
+
+  it("téléphone : la mention du gabarit Marges a sa propre ligne, au-dessus du dessin", () => {
+    const css = readFileSync("public/refonte/pages/cas-concret.css", "utf8");
+    expect(css).toMatch(
+      /\.p27\.cc--compte \.cc-hero \.cc-exemple,[^{}]*\{\s*grid-row: 5;\s*align-self: start;/,
+    );
+    expect(css).toMatch(/\.p27\.cc--compte \.cc-hero \.cc-visuel,[^{}]*\{\s*grid-row: 6;/);
   });
 
   it("le pictogramme de la rentabilité est un euro", () => {

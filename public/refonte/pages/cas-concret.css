@@ -1547,16 +1547,13 @@
 
 /* Téléphone : place du cachet « Exemple type » selon le visuel du gabarit (il ne couvre aucun mot). */
 @media (max-width: 767px) {
-  .p27.cc--compte .cc-hero .cc-exemple {
-    align-self: start;
-    margin-top: calc(var(--s-3) - 12px);
-  }
   .p27.cc--equipe .cc-hero .cc-exemple {
     background: var(--color-paper);
     border-color: var(--color-terracotta-deep);
     color: var(--color-terracotta-deep);
   }
-  /* Charges de personnel et Rentabilité : la mention a sa propre ligne, au-dessus du dessin ; elle n'en couvre rien. */
+  /* Marges, Charges de personnel et Rentabilité : la mention a sa propre ligne, au-dessus du dessin ; elle n'en couvre rien. */
+  .p27.cc--compte .cc-hero .cc-exemple,
   .p27.cc--equipe .cc-hero .cc-exemple,
   .p27.cc--tableau .cc-hero .cc-exemple {
     grid-row: 5;
@@ -1564,6 +1561,7 @@
     justify-self: start;
     margin: var(--s-3) 0 0;
   }
+  .p27.cc--compte .cc-hero .cc-visuel,
   .p27.cc--equipe .cc-hero .cc-visuel,
   .p27.cc--tableau .cc-hero .cc-visuel {
     grid-row: 6;
@@ -1572,9 +1570,6 @@
   /* Le petit planning dépasse au-dessus de son dessin : un cran d'air en plus. */
   .p27.cc--equipe .cc-hero .cc-visuel {
     margin-top: var(--s-4);
-  }
-  .p27.cc--compte .cc-visuel--compte {
-    padding-top: 30px;
   }
 }
 
