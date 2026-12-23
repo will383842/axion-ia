@@ -422,9 +422,9 @@ export async function bingWmtGetRankAndTrafficStats(): Promise<ReadonlyArray<Bin
   if (rows === null) return null;
   return rows.flatMap((r) => {
     const date = dateBing(r["Date"]);
-    return date
-      ? [{ date, clics: nombreBing(r["Clicks"]), impressions: nombreBing(r["Impressions"]) }]
-      : [];
+    const clics = nombreOuNull(r["Clicks"]);
+    const impressions = nombreOuNull(r["Impressions"]);
+    return date && clics !== null && impressions !== null ? [{ date, clics, impressions }] : [];
   });
 }
 
