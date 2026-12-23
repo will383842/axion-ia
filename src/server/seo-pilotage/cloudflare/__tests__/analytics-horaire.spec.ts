@@ -103,6 +103,9 @@ describe("P-obs-6 : lecture horaire", () => {
     expect(r).toEqual({
       statut: "ok",
       incomplets: 0,
+      heuresLues: ["2026-03-10T13:00:00Z"],
+      heuresEnEchec: [],
+      heuresIncompletes: [],
       lignes: [
         {
           heure: "2026-03-10T13:00:00Z",
@@ -139,20 +142,69 @@ describe("P-obs-6 : lecture horaire", () => {
   it("une heure tronquée est comptée dans « incomplets » et n'est pas rendue", async () => {
     const plein = Array.from({ length: 10_000 }, () => g(1, "a.test", { cacheStatus: "hit" }));
     const r = await collecter(fetchRendant(() => reponse({ cache: plein })));
-    expect(r).toEqual({ statut: "ok", incomplets: 1, lignes: [] });
+    expect(r).toEqual({
+      statut: "ok",
+      incomplets: 1,
+      heuresLues: [],
+      heuresEnEchec: [],
+      heuresIncompletes: ["2026-03-10T13:00:00Z"],
+      lignes: [],
+    });
+  });
+
+  it("taux de HIT : revalidated, stale et updating sont servis par le cache", async () => {
+    const f = fetchRendant(() =>
+      reponse({
+        cache: [
+          g(10, "a.test", { cacheStatus: "hit" }),
+          g(20, "a.test", { cacheStatus: "revalidated" }),
+          g(30, "a.test", { cacheStatus: "stale" }),
+          g(15, "a.test", { cacheStatus: "UPDATING" }),
+          g(25, "a.test", { cacheStatus: "expired" }),
+        ],
+      }),
+    );
+    const r = await collecter(f);
+    expect(r.statut === "ok" && r.lignes[0]?.tauxHit).toBe(0.75);
   });
 
   it.each([
     ["429", () => new Response("quota secret", { status: 429 })],
     ["403", () => new Response("secret", { status: 403 })],
-    ["erreurs GraphQL", () => reponse({}, { errors: [{ message: "secret" }] })],
-    ["forme inattendue", () => new Response("{}", { status: 200 })],
-    ["corps illisible", () => new Response("secret", { status: 200 })],
-  ])("%s : « indisponible », sans nouvelle tentative ni écho", async (_nom, rendre) => {
+  ])("%s : « indisponible », arrêt immédiat, sans écho", async (_nom, rendre) => {
     const f = fetchRendant(rendre);
     const r = await collecter(f, ENV_OK, 3);
     expect(r.statut).toBe("indisponible");
     expect(JSON.stringify(r)).not.toContain("secret");
     expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["500", () => new Response("secret", { status: 500 })],
+    ["erreurs GraphQL", () => reponse({}, { errors: [{ message: "secret" }] })],
+    ["forme inattendue", () => new Response("{}", { status: 200 })],
+    ["corps illisible", () => new Response("secret", { status: 200 })],
+  ])("%s partout : « indisponible », une requête par heure, sans écho", async (_nom, rendre) => {
+    const f = fetchRendant(rendre);
+    const r = await collecter(f, ENV_OK, 3);
+    expect(r.statut).toBe("indisponible");
+    expect(JSON.stringify(r)).not.toContain("secret");
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+
+  it("une heure en échec ne perd pas les autres", async () => {
+    let n = 0;
+    const f = fetchRendant(() => {
+      n += 1;
+      if (n === 2) throw new Error("secret");
+      return reponse({ cache: [g(5, "a.test", { cacheStatus: "hit" })] });
+    });
+    const r = await collecter(f, ENV_OK, 3);
+    expect(r).toMatchObject({
+      statut: "ok",
+      heuresLues: ["2026-03-10T11:00:00Z", "2026-03-10T13:00:00Z"],
+      heuresEnEchec: ["2026-03-10T12:00:00Z"],
+    });
+    expect(r.statut === "ok" && r.lignes).toHaveLength(2);
   });
 });

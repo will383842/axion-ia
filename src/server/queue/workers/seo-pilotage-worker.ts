@@ -113,6 +113,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-8 (K10) : propositions de correction par motif « À valider », À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. N'écrivent que des lignes `m`.
   "propositions-motifs",
+  // P-obs-6 : relevé horaire Cloudflare, À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `EXPLORATION_HORAIRE_ENABLED`.
+  "analytique-horaire",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -291,6 +294,19 @@ export async function runSeoPilotageJob(
       import("@/server/seo-pilotage/geo"),
     ]);
     const mode = await lireModePilotage(prisma);
+    if (tache === "analytique-horaire") {
+      const { tacheAnalytiqueHoraire } = await import("@/server/seo-pilotage/cloudflare/horaire");
+      const r = await tacheAnalytiqueHoraire({ prisma });
+      if (r.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ${tache} sauté : ${r.motif}`);
+        return { issue: "saute", motif: r.motif };
+      }
+      // Des nombres et un motif fixe seulement.
+      (r.raison ? console.warn : console.log)(
+        `[seo-pilotage-worker] ${tache} (${mode}) : ${r.heuresLues} heure(s) lue(s), ${r.heuresEnEchec} en échec, ${r.incomplets} incomplète(s)${r.raison ? ` : ${r.raison}` : ""}`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "recalcul") {
       const r = await recalcul.tacheRecalcul({ prisma });
       console.warn(

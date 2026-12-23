@@ -9,7 +9,10 @@
  *   jeté. Refus, quota ou panne : `{ statut: "indisponible" }`, sans nouvelle tentative et sans
  *   écho du corps de la réponse.
  * - UNE requête par heure finie (24 au plus). Une heure tronquée n'est pas rendue : elle est
- *   comptée dans `incomplets`.
+ *   comptée dans `incomplets`. Une heure en échec ne fait pas perdre les autres ; un refus du jeton
+ *   ou un quota atteint arrête la lecture (les heures déjà lues sont gardées).
+ * - Taux de HIT : part des requêtes servies par le cache au sens de Cloudflare (`hit`, `stale`,
+ *   `updating`, `revalidated`).
  * - Les nœuds « Adaptive » sont échantillonnés : les nombres sont des estimations, et les robots
  *   sont « déclarés » (user-agent), non vérifiés.
  */
@@ -21,6 +24,8 @@ const DELAI_MS = 20_000;
 const LIMITE_LIGNES = 10_000;
 const HEURES_MAX = 24;
 const HEURE_MS = 3_600_000;
+/** Statuts de cache comptés comme servis par le cache (définition du taux de HIT de Cloudflare). */
+const STATUTS_SERVIS_PAR_LE_CACHE = new Set(["hit", "stale", "updating", "revalidated"]);
 
 // `userAgent_like` est sensible à la casse : chaque jeton est posé tel quel ET en minuscules.
 // Jetons issus de listes fermées de constantes : sûrs à poser dans le texte de la requête.
@@ -54,7 +59,7 @@ export interface LigneHoraire {
   readonly requetes: number;
   readonly erreurs5xx: number;
   readonly erreurs404: number;
-  /** Part des requêtes au statut de cache « hit » (0 à 1) ; `null` si aucune requête lue. */
+  /** Part des requêtes servies par le cache (0 à 1) ; `null` si aucune requête lue. */
   readonly tauxHit: number | null;
   readonly robots: Readonly<Record<string, number>>;
 }
@@ -65,6 +70,10 @@ export type CollecteHoraire =
       readonly lignes: readonly LigneHoraire[];
       /** Heures écartées parce qu'une réponse atteignait la limite de lignes. */
       readonly incomplets: number;
+      readonly heuresIncompletes: readonly string[];
+      /** Heures réellement lues (une heure lue sans ligne = aucun trafic). */
+      readonly heuresLues: readonly string[];
+      readonly heuresEnEchec: readonly string[];
     }
   | { readonly statut: "inactif" | "indisponible"; readonly raison: string };
 
@@ -88,7 +97,11 @@ interface Zone {
 }
 
 type LectureHeure =
-  { readonly ok: true; readonly zone: Zone } | { readonly ok: false; readonly raison: string };
+  | { readonly ok: true; readonly zone: Zone }
+  /** `fatal` : inutile de demander les heures suivantes. */
+  | { readonly ok: false; readonly raison: string; readonly fatal?: boolean };
+
+const PANNE = "Cloudflare ne répond pas pour le moment.";
 
 const enHeure = (ms: number): string => new Date(ms).toISOString().replace(".000Z", "Z");
 
@@ -106,10 +119,16 @@ async function lireHeure(
   });
   if (!res.ok) {
     if (res.status === 401 || res.status === 403) {
-      return { ok: false, raison: "Le jeton Cloudflare n'a pas le droit Analytics:Read." };
+      return {
+        ok: false,
+        fatal: true,
+        raison: "Le jeton Cloudflare n'a pas le droit Analytics:Read.",
+      };
     }
-    if (res.status === 429) return { ok: false, raison: "Quota de lecture Cloudflare atteint." };
-    return { ok: false, raison: "Cloudflare ne répond pas pour le moment." };
+    if (res.status === 429) {
+      return { ok: false, fatal: true, raison: "Quota de lecture Cloudflare atteint." };
+    }
+    return { ok: false, raison: PANNE };
   }
   const json = (await res.json()) as {
     data?: { viewer?: { zones?: Array<Partial<Zone>> } };
@@ -153,7 +172,7 @@ function agreger(heure: string, zone: Zone): LigneHoraire[] {
   };
   ajouter(zone.cache, (c, n, d) => {
     c.requetes += n;
-    if (d["cacheStatus"] === "hit") c.hits += n;
+    if (STATUTS_SERVIS_PAR_LE_CACHE.has(String(d["cacheStatus"]).toLowerCase())) c.hits += n;
   });
   ajouter(zone.codes, (c, n, d) => {
     const code = Number(d["edgeResponseStatus"]);
@@ -196,22 +215,47 @@ export async function collecterAnalytiqueHoraire(
   const maintenant = (deps.maintenant ?? (() => new Date()))().getTime();
   const finFenetre = Math.floor(maintenant / HEURE_MS) * HEURE_MS;
   const lignes: LigneHoraire[] = [];
-  let incomplets = 0;
-  try {
-    for (let i = heures; i >= 1; i -= 1) {
-      const debut = enHeure(finFenetre - i * HEURE_MS);
-      const fin = enHeure(finFenetre - (i - 1) * HEURE_MS);
-      const r = await lireHeure({ zone, debut, fin }, jeton, deps.fetchFn ?? fetch);
-      if (!r.ok) return { statut: "indisponible", raison: r.raison };
-      const { codes, cache, robots } = r.zone;
-      if ([codes, cache, robots].some((l) => l.length >= LIMITE_LIGNES)) {
-        incomplets += 1;
-        continue;
-      }
-      lignes.push(...agreger(debut, r.zone));
+  const heuresLues: string[] = [];
+  const heuresEnEchec: string[] = [];
+  const heuresIncompletes: string[] = [];
+  let raison = PANNE;
+  let arret = false;
+  for (let i = heures; i >= 1; i -= 1) {
+    const debut = enHeure(finFenetre - i * HEURE_MS);
+    const fin = enHeure(finFenetre - (i - 1) * HEURE_MS);
+    if (arret) {
+      heuresEnEchec.push(debut);
+      continue;
     }
-  } catch {
-    return { statut: "indisponible", raison: "Cloudflare ne répond pas pour le moment." };
+    let r: LectureHeure;
+    try {
+      r = await lireHeure({ zone, debut, fin }, jeton, deps.fetchFn ?? fetch);
+    } catch {
+      r = { ok: false, raison: PANNE };
+    }
+    if (!r.ok) {
+      raison = r.raison;
+      arret = r.fatal === true;
+      heuresEnEchec.push(debut);
+      continue;
+    }
+    const { codes, cache, robots } = r.zone;
+    if ([codes, cache, robots].some((l) => l.length >= LIMITE_LIGNES)) {
+      heuresIncompletes.push(debut);
+      continue;
+    }
+    heuresLues.push(debut);
+    lignes.push(...agreger(debut, r.zone));
   }
-  return { statut: "ok", lignes, incomplets };
+  if (heuresLues.length === 0 && heuresIncompletes.length === 0) {
+    return { statut: "indisponible", raison };
+  }
+  return {
+    statut: "ok",
+    lignes,
+    incomplets: heuresIncompletes.length,
+    heuresIncompletes,
+    heuresLues,
+    heuresEnEchec,
+  };
 }

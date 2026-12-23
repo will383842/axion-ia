@@ -37,6 +37,8 @@ import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
+import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
+import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
@@ -562,6 +564,8 @@ interface Props {
   readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
+  /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
+  readonly horaire?: VueHoraire | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -627,6 +631,7 @@ export function PilotageV2({
   objectifs,
   inventaire,
   sortiesPlan,
+  horaire,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -772,7 +777,10 @@ export function PilotageV2({
         </div>
       ) : null}
       {actif === "exploration" ? (
-        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+        <div className="space-y-6">
+          <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          <AnalytiqueHoraire vue={horaire} />
+        </div>
       ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">

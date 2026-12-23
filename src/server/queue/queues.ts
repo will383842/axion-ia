@@ -19,6 +19,7 @@ import {
   PATTERN_SEO_SONDEUR_ROBOTS,
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
+  PATTERN_SEO_ANALYTIQUE_HORAIRE,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
@@ -2162,6 +2163,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "propositions-motifs",
         pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-obs-6 : à la FIN (un ancien worker ignore le nom). Éteint par `EXPLORATION_HORAIRE_ENABLED`.
+      {
+        tache: "analytique-horaire",
+        pattern: PATTERN_SEO_ANALYTIQUE_HORAIRE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;

@@ -35,6 +35,7 @@ import {
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
+import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -173,6 +174,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       : undefined;
   // Après la garde de rôle de l'écran (plus haut) : même public que l'onglet.
   const sortiesPlan = ouvert === "exploration" ? await lireSortiesPlan(prisma) : undefined;
+  const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -228,6 +230,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       objectifs={objectifs}
       inventaire={inventaire}
       sortiesPlan={sortiesPlan}
+      horaire={horaire}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}
