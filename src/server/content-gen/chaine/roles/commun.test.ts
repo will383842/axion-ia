@@ -26,9 +26,6 @@ const faux =
   (texte: string, coutUsd = 0.1): AppelModele =>
   async () => ({ texte, coutUsd });
 
-// Le nom de la ville du siège n'est jamais écrit en clair : il est construit ici.
-const VILLE = ["Gre", "noble"].join("");
-
 describe("modèles par rôle (conception § 6.1)", () => {
   it("Opus pour brief, rédaction, expert ; Sonnet ailleurs", () => {
     expect(MODELES_ROLES.strateg).toBe("claude-opus-5-5");
@@ -160,23 +157,38 @@ describe("encadrerDonnees : une page lue est une donnée, jamais une consigne", 
 });
 
 describe("règles de marque (§ 9)", () => {
-  it(`refuse ${VILLE}, /appel, Calendly, avocat, frais de déplacement, prix barré`, () => {
-    expect(verifierReglesMarque(`Notre équipe à ${VILLE}`)).toContain("ville_siege");
+  it(`refuse /appel, Calendly, avocat, frais de déplacement, prix barré`, () => {
     expect(verifierReglesMarque("Réservez sur /appel")).toContain("lien_appel");
     expect(verifierReglesMarque("via Calendly")).toContain("calendly");
     expect(verifierReglesMarque("relu par un avocat")).toContain("avocat");
     expect(verifierReglesMarque("hors frais de déplacement")).toContain("frais_deplacement");
     expect(verifierReglesMarque("<s>990 €</s> 790 €")).toContain("prix_barre");
   });
-  it("refuse la ville du siège en lettres séparées et son gentilé", () => {
-    const lettres = [...VILLE.toLowerCase()];
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join(" ")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join(".")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Notre équipe à ${lettres.join("-")}`)).toContain("ville_siege");
-    expect(verifierReglesMarque(`Un cabinet ${VILLE.slice(0, -1).toLowerCase()}ois`)).toContain(
-      "ville_siege",
-    );
-    expect(verifierReglesMarque("Partout en France")).not.toContain("ville_siege");
+  it.each([
+    "Nous intervenons uniquement à Grenoble",
+    "Axion-IA.com n'intervient qu'à Grenoble",
+    "nous intervenons à Grenoble et ses environs",
+    "Nous venons dans vos locaux à Grenoble.",
+    "formation seulement dans l'agglomération de Grenoble",
+    "exclusivement sur la région de Grenoble",
+    "Nous intervenons à Grenoble uniquement.",
+  ])("refuse Grenoble comme seule zone d'action : %s", (texte) => {
+    expect(verifierReglesMarque(texte)).toContain("ville_siege");
+  });
+  it.each([
+    "Notre siège est à Grenoble et nous intervenons partout en France.",
+    "pas seulement à Grenoble : partout en France",
+    "Une PME de Grenoble relance ses devis.",
+    "Notre équipe, dont le siège est à Grenoble, se déplace partout en France.",
+    "Nous intervenons à Grenoble comme partout en France.",
+    "Grenoble accueille un salon de l'IA.",
+  ])("accepte une mention de Grenoble, le siège : %s", (texte) => {
+    expect(verifierReglesMarque(texte)).not.toContain("ville_siege");
+  });
+  it("la consigne dit le siège et l'intervention partout en France", () => {
+    expect(REGLES_MARQUE_PROMPT).toContain("Son siège est à Grenoble");
+    expect(REGLES_MARQUE_PROMPT).toContain("partout en France");
+    expect(REGLES_MARQUE_PROMPT).not.toContain("Aucune ville d'implantation");
   });
   it("le premier pas est un échange avec une personne, jamais l'étiquette « Diagnostic IA »", () => {
     expect(REGLES_MARQUE_PROMPT.replace(/jamais l.étiquette « Diagnostic IA »/, "")).not.toMatch(

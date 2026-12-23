@@ -263,6 +263,20 @@ describe("régimes de TVA mêlés : le reste à virer TTC décide", () => {
     expect(anomalies(r)).not.toContain("report_negatif");
   });
 
+  it("le reste TTC est écrit dans le report et sur le PDF", () => {
+    const { contenu } = cas(20_000, 20_000, "assujetti", "franchise_293b");
+    expect(contenu.report.facturesNonVirees[0]!.resteTtcCents).toBe(4_000);
+    const texte = textesDuReleve(contenu, { numero: "REL-2026-10-0001", destinataire: "Fictif" });
+    expect(texte.join("\n")).toMatch(/reste à virer 40(,00)?\s€ TTC/);
+  });
+
+  it("régimes identiques : aucune clé de reste TTC, rien de plus sur le PDF", () => {
+    const { contenu } = cas(30_000, 20_000, "assujetti", "assujetti");
+    expect(contenu.report.facturesNonVirees[0]!).not.toHaveProperty("resteTtcCents");
+    const texte = textesDuReleve(contenu, { numero: "REL-2026-10-0001", destinataire: "Fictif" });
+    expect(texte.join("\n")).not.toContain("reste à virer");
+  });
+
   it("avoir un peu supérieur en HT mais reste TTC positif : HT réel, aucune anomalie", () => {
     const r = cas(20_000, 21_000, "assujetti", "franchise_293b");
     expect(nonVire(r)).toEqual([-1_000]);

@@ -7,11 +7,14 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
   formateurPrenomNom?: string;
+  /** Facultatif (anciennes charges : absent, on écrit « Bonjour, »). */
+  prenom?: string;
   stagiairePrenomNom?: string;
   titreFormation?: string;
   dateDebutFormation?: string;
@@ -48,7 +51,7 @@ export function QualiopiAdaptationFormateurEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour{p.formateurPrenomNom ? ` ${p.formateurPrenomNom}` : ""}, pour la formation{" "}
+        {salutation({ prenom: p.prenom }, "fr")} pour la formation{" "}
         <strong>{p.titreFormation}</strong>
         {p.dateDebutFormation ? ` (début le ${p.dateDebutFormation})` : ""}, les aménagements
         suivants sont prévus pour <strong>{p.stagiairePrenomNom}</strong> :

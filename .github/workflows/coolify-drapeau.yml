@@ -163,6 +163,9 @@ on:
           - "MAJ_ARTICLES_OPPORTUNITES"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
+          # Pages de département sans collaborateur ni contenu propre : noindex et hors du plan du site. Lu par le
+          # SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
+          - "DEPARTEMENTS_VIDES_NOINDEX_ENABLED"
           # Pilotage SEO & IA, interrupteurs propres des tâches du worker (docs/runbooks/R37-pilotage-seo-interrupteurs.md).
           # Lus par le WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINTS par défaut ; ils n'agissent
           # que si CONTENT_PILOTAGE_SEO est aussi « true ». Aucun secret ici.
@@ -223,6 +226,9 @@ on:
           # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
           # du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
           - "SEO_IMPORT_GSC_ENABLED"
+          # Archive des résultats enrichis de l'inspection (P-mesure-3) : écrite par le WORKER, affichée par la
+          # console du SITE : cible « les-deux ». Valeurs : true | false. ÉTEINT par défaut.
+          - "SEO_ENRICHIS_ARCHIVE_ENABLED"
           # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
           # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
           # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
@@ -410,6 +416,9 @@ jobs:
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          if [ "$CLE" = "DEPARTEMENTS_VIDES_NOINDEX_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
@@ -429,6 +438,10 @@ jobs:
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [[ "$CLE" =~ ^(GSC_APPARENCES_ARCHIVE_ENABLED|JSONLD_VALIDATEUR_ENABLED|SEO_IMAGES_VIDEOS_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # P-mesure-3 : le worker archive, la console du site affiche.
+          if [ "$CLE" = "SEO_ENRICHIS_ARCHIVE_ENABLED" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.

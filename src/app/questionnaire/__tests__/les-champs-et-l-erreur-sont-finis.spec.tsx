@@ -52,3 +52,18 @@ it("écran d'erreur : il charge une feuille qui existe et qui porte ses classes"
   expect(readFileSync(`public${href}`, "utf8")).toMatch(/\.qe-fig/);
   expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
 });
+
+it.each([
+  ["nouvelle", true],
+  ["ancienne", false],
+] as const)("écran d'erreur, clé à « %s » : feuille demandée = %s", async (choix, attendue) => {
+  vi.resetModules();
+  vi.doMock("@/lib/refonte/pages", () => ({
+    REFONTE: { pages: { "questionnaire-client": choix } },
+  }));
+  const { default: Ecran } = await import("../[id]/[jeton]/error");
+  const html = renderToStaticMarkup(<Ecran error={new Error("x")} retry={() => {}} />);
+  expect(html.includes("/refonte/pages/questionnaire-client.css")).toBe(attendue);
+  vi.doUnmock("@/lib/refonte/pages");
+  vi.resetModules();
+});

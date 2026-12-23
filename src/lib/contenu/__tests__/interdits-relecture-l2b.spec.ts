@@ -123,8 +123,9 @@ describe("anciens slogans refusés dans les dérivés", () => {
 });
 
 describe("vidéo : prix d'un tiers dans la transcription", () => {
+  // AUD-L2c : le tiers doit être nommé (« chez son éditeur » ne suffit plus).
   it("ne refuse pas la demande", () => {
-    expect(video("Cet outil coûte 20 euros par mois chez son éditeur.")).toEqual([]);
+    expect(video("Cet outil coûte 20 euros par mois chez Microsoft.")).toEqual([]);
   });
   it("mais un prix à nous non officiel reste refusé", () => {
     expect(video("La journée coûte 990 euros.").map((v) => v.regle)).toContain("prix_non_officiel");

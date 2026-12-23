@@ -304,7 +304,9 @@ describe("villes · ni frais de déplacement, ni fausse présence, ni Grenoble",
   for (const [nom, motif] of TRAJET_FAQ)
     it(`réponses de FAQ sans trajet ni durée d'accès : ${nom}`, () => vide(fautesFaq(motif)));
 
-  it("les réponses « devis » gardent leur délai (« 24 à 48 h ») : jamais moins que sur main", () => {
+  // Le « 24 à 48 h » reste dans les fichiers sources ; il n'est plus SERVI (retiré à la lecture
+  // par `nettoyage-promesses.ts`, verrouillé par `villes-sans-promesses-non-prouvees.spec.ts`).
+  it("les sources gardent leurs réponses « devis » : aucune purge par suppression de lignes", () => {
     const motif = /^\s*a: ".*24 ?(?:à|-) ?48/u;
     let n = 0;
     for (const [f, lignes] of LIGNES)

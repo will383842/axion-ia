@@ -17,10 +17,10 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
-interface Payload {
-  leaderName: string;
+interface Payload extends IdentiteSalutation {
   companyName: string;
   city: string;
 }
@@ -30,7 +30,6 @@ const COPY = {
     title: "Votre demande de tournage est arrivée",
     preview:
       "Étudiée une par une. Le nombre de tournages est limité, et on vous le dira franchement.",
-    intro: (n: string) => `Bonjour ${n},`,
     body: (e: string, v: string) =>
       `Nous avons bien reçu votre proposition de tournage pour ${e}, à ${v}. Merci de nous avoir écrit.`,
     suite:
@@ -42,7 +41,6 @@ const COPY = {
   en: {
     title: "Your filming request has arrived",
     preview: "Reviewed one by one. Slots are limited, and we will tell you plainly.",
-    intro: (n: string) => `Hello ${n},`,
     body: (e: string, v: string) =>
       `We have received your filming proposal for ${e}, in ${v}. Thank you for writing to us.`,
     suite:
@@ -67,7 +65,7 @@ export function PodcastDemandeRecueEmail({
   const t = COPY[locale];
   return (
     <EmailLayout famille="B" preview={t.preview} title={t.title} locale={locale}>
-      <Text style={emailStyles.paragraphStyle}>{t.intro(p.leaderName)}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.body(p.companyName, p.city)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>

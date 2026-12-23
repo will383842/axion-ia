@@ -536,7 +536,8 @@ function report(ctx: Contexte, preparationAt: Date) {
     const htCents = f.htCents - reprises.reduce((s, c) => s + Math.abs(c.montantCents ?? 0), 0);
     const { dues, neutralisees: suspendues } = lignesDeLaPiece.get(f.pieceNumero)!;
     // Ce qui décide de masquer ou de signaler : le HT, ou, régimes de TVA mêlés, le reste TTC.
-    const reste = resteTtcSiRegimesMeles(ctx, f.pieceNumero, dues, reprises, suspendues) ?? htCents;
+    const resteTtc = resteTtcSiRegimesMeles(ctx, f.pieceNumero, dues, reprises, suspendues);
+    const reste = resteTtc ?? htCents;
     if (reste === 0) continue;
     if (reste < 0) {
       ctx.anomalies.push({
@@ -544,7 +545,12 @@ function report(ctx: Contexte, preparationAt: Date) {
         detail: `reste à virer négatif sur ${f.pieceNumero} : les avoirs dépassent les lignes`,
       });
     }
-    facturesNonVirees.push({ ...f, htCents });
+    // Clé absente hors régimes mêlés : la poser changerait l'empreinte de tous les relevés.
+    facturesNonVirees.push({
+      ...f,
+      htCents,
+      ...(resteTtc === null ? {} : { resteTtcCents: resteTtc }),
+    });
   }
   facturesNonVirees.sort(
     (a, b) => comparer(a.echeanceLe, b.echeanceLe) || comparer(a.pieceNumero, b.pieceNumero),
