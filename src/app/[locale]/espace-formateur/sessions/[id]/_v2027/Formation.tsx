@@ -43,6 +43,8 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
   year: "numeric",
+  // Même fuseau que le feuillet de calendrier : sinon une date proche de minuit s'affiche avec un jour d'écart.
+  timeZone: "Europe/Paris",
 });
 
 const TON: Record<string, TonPastille> = {
@@ -184,7 +186,7 @@ export function Formation2027({
           <h2 className="fv-h2">Cette mission attend votre réponse</h2>
           <MissionReponseForm
             cible={{ missionId: mission.id }}
-            resume={`Proposée le ${dateFmt.format(mission.solliciteAt)} comme ${libelle(ROLE_FORMATEUR_LABELS, mission.role).toLowerCase()}. Acceptez-vous d'animer cette session ?${refusLibre ? "" : " Un refus doit être motivé."}`}
+            resume={`Proposée le ${dateFmt.format(mission.solliciteAt)} comme ${libelle(ROLE_FORMATEUR_LABELS, mission.role).toLowerCase()}. Acceptez-vous d'animer cette session\u00a0?${refusLibre ? "" : " Un refus doit être motivé."}`}
             motifMin={MOTIF_REFUS_MIN}
             refusLibre={refusLibre}
           />
@@ -251,7 +253,7 @@ export function Formation2027({
             </Tuile>
           ) : null}
           {contact ? (
-            <Tuile picto="telephone" nom="Contact sur place">
+            <Tuile picto="telephone" nom="Contact sur place" large>
               {contact}
             </Tuile>
           ) : null}
