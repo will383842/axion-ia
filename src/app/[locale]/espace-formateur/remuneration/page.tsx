@@ -69,7 +69,7 @@ import { pageNouvelle } from "@/lib/refonte/choix";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   // Neutre : l'onglet ne connaît pas le statut (« honoraires » ou « rémunération »).
-  title: "Ce qui vous est dû | Espace formateur Axion-IA",
+  title: { absolute: "Ce qui vous est dû · Espace formateur · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

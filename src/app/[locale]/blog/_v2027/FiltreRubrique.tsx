@@ -19,22 +19,22 @@ function PictoLoupe() {
 }
 
 /**
- * « Filtrer par mot » d'une rubrique (maquette). Serveur seulement, sans JavaScript client : le formulaire envoie
- * le mot à la page de recherche du site ; la grille des articles reste entière dans la page.
+ * Recherche posée au-dessus des articles d'une rubrique (maquette). Serveur seulement, sans JavaScript client : le
+ * formulaire envoie le mot à la page de recherche de TOUT le site, et le libellé le dit ; la grille des articles reste entière dans la page.
  */
-export function FiltreRubrique(_props: { grilleId: string }) {
+export function FiltreRubrique() {
   return (
     <div className="bl-top">
       <form className="bl-rech bl-rech--filtre" role="search" action="/fr/recherche" method="get">
         <label className="bl-sr" htmlFor="bl-filtre">
-          Filtrer les articles de la rubrique
+          Rechercher sur le site
         </label>
         <PictoLoupe />
         <input
           id="bl-filtre"
           name="q"
           type="search"
-          placeholder="Filtrer par mot"
+          placeholder="Rechercher sur le site"
           autoComplete="off"
         />
       </form>
