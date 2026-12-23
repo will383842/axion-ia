@@ -47,6 +47,7 @@ import {
   PATTERN_SEO_ROBOTS_IA,
   PATTERN_SEO_PANEL_GEO,
   PATTERN_SEO_BING_RELEVE,
+  PATTERN_SEO_BING_RELEVE_JOUR,
   PATTERN_SEO_PURGE,
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
@@ -2150,6 +2151,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_JSONLD_VALIDATEUR,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-bing-5 : à la FIN (un ancien worker ignore le nom). Éteint par `BING_RELEVE_ENABLED`.
+      { tache: "bing-releve-jour", pattern: PATTERN_SEO_BING_RELEVE_JOUR, tz: FUSEAU_SEO_PILOTAGE },
       // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
       {
         tache: "etalonnage-marque",

@@ -301,7 +301,8 @@ export async function lireMotifsParJour(
   depuis: Date,
 ): Promise<MotifParJour[]> {
   const lignes = await db.seoMotifJour.findMany({
-    where: { date: { gte: depuis } },
+    // Les compteurs du relevé Bing quotidien (quota, trafic, pages…) ne sont pas des motifs d'exclusion.
+    where: { date: { gte: depuis }, source: { not: "bing_releve" } },
     select: { date: true, motif: true, nombre: true },
     take: 5000,
   });

@@ -1,0 +1,14 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { lireMotifsParJour } from "../../lecture-unique/etalonnage-indexation";
+import { SOURCE_RELEVE_JOUR } from "../releve";
+
+describe("relevé Bing quotidien et motifs d'exclusion", () => {
+  it("les compteurs Bing ne sont jamais lus comme des motifs", async () => {
+    const findMany = vi.fn(async (_a: unknown) => []);
+    await lireMotifsParJour({ seoMotifJour: { findMany } } as never, new Date("2026-01-01"));
+    expect(findMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { source: { not: SOURCE_RELEVE_JOUR } },
+    });
+  });
+});
