@@ -241,7 +241,7 @@ export const METZ_COPY: VilleCopy = {
             a: "We look at your activity and count the processes to study. An automotive sub-contractor, a bank branch and a city-centre shop will naturally arrive at different answers. The duration is set with you at the framing brief, before starting, and you can adjust the scope.",
           },
           {
-            q: "What ROI can I expect for an Eurométropole industrial SME?",
+            q: "What ROI can I expect for a Eurométropole industrial SME?",
             a: "Only studying your processes can tell. Quality reports, production tracking, tender qualification, supplier invoice reading: for each task to automate, the deliverable gives an estimate of the gain and a place in the order of priorities. It rests on your situation, not on a general promise.",
           },
           {

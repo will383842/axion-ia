@@ -49,13 +49,13 @@ export const LILLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Lille — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Lille or metropolitan premises: retail director, supply chain manager, EuraTechnologies founder or large-group HQ manager who wants to progress alone, on their own data and challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises lilloise — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Lille SMEs — showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lille (59350) dans vos locaux, dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les entreprises lilloise — des startups d'EuraTechnologies aux sièges retail de la métropole — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lille (59350) dans vos locaux, dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les entreprises lilloises — des startups d'EuraTechnologies aux sièges retail de la métropole — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company that delivers on site in Lille (59350) across the metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing and surrounding communes. We support Lille micro-businesses and SMEs — from EuraTechnologies startups to major retail HQs — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 

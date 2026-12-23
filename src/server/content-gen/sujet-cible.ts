@@ -57,12 +57,14 @@ const GRENOBLE = mots("grenoble");
 
 /** Mention explicite d'une taille d'entreprise autre que celle du public visé. */
 const AUTRE_TAILLE = mots(
-  "eti|entreprises? de taille intermediaire|grands? groupes?|grandes? entreprises?|grands? comptes?|cac 40|comex",
+  "eti|entreprises? de taille intermediaire|grands? groupes?|grandes? entreprises?|grands? comptes?(?! rendus?)|cac ?40|comex",
 );
 
 /** Mention du public visé : elle l'emporte sur `AUTRE_TAILLE`. */
 const PUBLIC_VISE = mots(
-  "tpe|pme|artisans?|commercants?|independants?|associations?|federations?|collectivites?|mairies?|administrations?",
+  "tpe|pme|artisans?|commercants?|independants?|associations?|federations?|collectivites?|mairies?|administrations?|" +
+    "petites? (?:(?:et |ou )?(?:moyennes?|grandes?) )*entreprises?|micro ?entreprises?|auto ?entrepreneurs?|" +
+    "professions? liberales?|hopita(?:l|ux)|secteur public|organismes? publics?",
 );
 
 /**

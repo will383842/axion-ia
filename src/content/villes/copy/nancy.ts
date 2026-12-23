@@ -343,7 +343,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur santé ou industrie matériaux nancéien ?",
-            a: "Oui systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une équipe du CHRU n'a rien à voir avec une session pour une entreprise de Saint-Gobain PAM ou une startup du campus Artem.",
+            a: "Oui systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une équipe du CHRU n'a rien à voir avec une session pour une équipe de Saint-Gobain PAM ou une startup du campus Artem.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -435,7 +435,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Can you adapt content to the Nancy health or materials industry sector?",
-            a: "Yes systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a CHRU team has nothing to do with one for a Saint-Gobain PAM company or an Artem campus startup.",
+            a: "Yes systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a CHRU team has nothing to do with one for a Saint-Gobain PAM team or an Artem campus startup.",
           },
           {
             q: "Are your sessions eligible for training funds?",

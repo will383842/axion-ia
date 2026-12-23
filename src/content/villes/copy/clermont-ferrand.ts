@@ -278,7 +278,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           "Déplacement sur site dans l'ensemble du bassin clermontois : Technopôle La Pardieu, campus des Cézeaux, sites industriels de Cournon-d'Auvergne, zones d'activité de Chamalières, Aubière, Riom.",
           "Le format collectif (1 journée) est calibré pour les structures de quelques personnes à une centaine de collaborateurs — idéal pour les PME du Puy-de-Dôme.",
           "Le format Conférence est adapté aux grandes plénières d'entreprise (salles Grande Halle d'Auvergne, Polydome, auditoriums campus des Cézeaux).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME clermontoise.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME clermontoises.",
           "Vocabulaire ajusté à votre secteur dominant : industrie, agro, biotechnologie, services, santé, R&D. Pas de session générique recyclée.",
         ],
         methodology: [

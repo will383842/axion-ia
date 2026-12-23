@@ -61,6 +61,14 @@ const ACCEPTES: ReadonlyArray<string> = [
   "IA : collectivités et entreprises du CAC 40",
   "IA : la mairie face à un grand groupe",
   "IA : administrations et grands comptes",
+  "IA : petites et moyennes entreprises face aux grands groupes",
+  "différence d'usage de l'IA entre petite et grande entreprise",
+  "IA : micro-entreprise et grands comptes",
+  "IA : professions libérales et grandes entreprises",
+  "IA : un hôpital face à un grand groupe",
+  "IA : secteur public et grands comptes",
+  // « compte rendu » n'est pas un « grand compte ».
+  "IA : résumer un grand compte rendu de réunion",
   // « eti » à l'intérieur d'un mot, et sigle GEO.
   "créer une étiquette produit avec l'IA",
   "un petit commerce et ChatGPT",

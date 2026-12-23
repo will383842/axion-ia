@@ -245,8 +245,8 @@ export const MENTON_COPY: VilleCopy = {
       a: "Oui, les commerces du Vieux Menton, marchés bi-nationaux et restaurants gastronomiques méditerranéens sont un de nos secteurs prioritaires. Nous accompagnons les TPE/PME sur la digitalisation des commandes, la gestion multilingue (clientèle italienne et internationale) et la valorisation du Citron de Menton IGP en ligne.",
     },
     {
-      q: "Les PME sont-elles aussi accompagnées par Axion-IA.com à Menton ?",
-      a: "Oui, en complément. Notre cœur d'activité reste les TPE et PME locales — hôtellerie, commerce, restauration, BTP, services frontaliers.",
+      q: "Les PME sont-elles accompagnées par Axion-IA.com à Menton ?",
+      a: "Oui. Notre cœur d'activité, ce sont les TPE et PME locales — hôtellerie, commerce, restauration, BTP, services frontaliers.",
     },
     {
       q: "Vos prestations à Menton respectent-elles le RGPD et la spécificité bi-nationale ?",

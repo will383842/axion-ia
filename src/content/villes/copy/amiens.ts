@@ -18,7 +18,7 @@ import type { VilleCopy } from "./types";
 
 export const AMIENS_COPY: VilleCopy = {
   pitchFr:
-    "Amiens concentre 4 149 établissements actifs, deux sites UNESCO, le 2e site mondial Procter & Gamble (Ariel/Dash) et Valeo Embrayages, centre mondial des transmissions hybrides. Axion-IA.com intervient sur site pour accompagner TPE, PME amiénoises dans leurs projets IA opérationnels.",
+    "Amiens concentre 4 149 établissements actifs, deux sites UNESCO, le 2e site mondial Procter & Gamble (Ariel/Dash) et Valeo Embrayages, centre mondial des transmissions hybrides. Axion-IA.com intervient sur site pour accompagner les TPE et PME amiénoises dans leurs projets IA opérationnels.",
   pitchEn:
     "Amiens hosts 4,149 active businesses, two UNESCO sites, Procter & Gamble's 2nd global plant (Ariel/Dash) and Valeo Embrayages, the world centre for hybrid transmissions. Axion-IA.com deploys on site to support micro-businesses and SMEs in Amiens with their operational AI projects.",
 

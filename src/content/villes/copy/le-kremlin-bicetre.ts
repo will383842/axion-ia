@@ -228,7 +228,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA au Kremlin-Bicêtre ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à {{price:intervention-4h|flat}}. Tous nos prix sont publiés sur la page Tarifs, sans engagement ni abonnement caché.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à {{price:intervention-4h|flat}}. Tous nos prix sont publiés sur la page Tarifs, sans engagement ni frais cachés.",
     },
     {
       q: "Intervenez-vous sur site au Kremlin-Bicêtre ?",

@@ -273,7 +273,7 @@ export const LE_MANS_COPY: VilleCopy = {
           "Le Mans regroupe des équipes opérationnelles à fort potentiel d'adoption IA : gestionnaires sinistres MMA/Covéa, techniciens et ingénieurs Renault ACI, commerciaux PME de services, équipes administratives des structures universitaires et de recherche.",
           "Le format collectif (1 journée) est calibré pour les entreprises du bassin (quelques personnes à une centaine de collaborateurs) : sessions ciblées sur les cas métier réels du secteur assurance ou automobile.",
           "Le format Conférence convient aux plénières et séminaires des grandes entités (groupes assurance, sites industriels, campus universitaire).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME sartoises souhaitant aligner leur trajectoire IA avant de déployer.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME sarthoises souhaitant aligner leur trajectoire IA avant de déployer.",
           "Vocabulaire ajusté à votre secteur dominant : aucune session générique recyclée — une formation pour une équipe sinistres n'a rien à voir avec une session pour une ligne de production automobile.",
           "Nos consultants se déplacent dans l'ensemble du bassin manceau : Le Mans centre, Novaxis, zone sud/Arnage, communes limitrophes (Coulaines, Allonnes, Champagné, Arnage).",
         ],
@@ -632,7 +632,7 @@ export const LE_MANS_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA individuel Axion-IA.com au Mans s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux manceaux — Novaxis, sites industriels ou PME sarthoises.",
         whyHere: [
-          "Le Mans concentre des dirigeants d'entreprises assurance (MMA/Covéa, courtiers régionaux) dont la confidentialité des données sinistres et contrats rend le format collectif inadapté — le coaching individuel est la seule option viable.",
+          "Le Mans concentre des dirigeants d'entreprises d'assurance (MMA/Covéa, courtiers régionaux) dont la confidentialité des données sinistres et contrats rend le format collectif inadapté — le coaching individuel est la seule option viable.",
           "Les responsables techniques et ingénieurs de la filière automobile (Renault ACI, fournisseurs iD4CAR) traitent des données de production propriétaires (bons de commande, PPAP, données qualité) trop sensibles pour un cadre collectif.",
           "Les directeurs transformation digitale de l'écosystème Novaxis bénéficient d'un accompagnement individuel centré sur leurs systèmes existants (CRM assurance, ERP industriel) — pas sur des exemples génériques.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux manceaux selon vos contraintes opérationnelles.",

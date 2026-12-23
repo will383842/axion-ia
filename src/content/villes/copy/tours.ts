@@ -29,7 +29,7 @@ export const TOURS_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Tours : nous identifions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — TPE du commerce tourangeau aux PME industrielles du bassin.",
+      fr: "Audit IA opérationnel à Tours : nous identifions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — des TPE du commerce tourangeau aux PME industrielles du bassin.",
       en: "Operational AI audit in Tours: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from local micro-businesses to industrial SMEs across the Tours basin.",
     },
     interventions: {

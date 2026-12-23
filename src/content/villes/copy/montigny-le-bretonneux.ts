@@ -238,7 +238,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les sièges d'entreprises tertiaires ?",
-      a: "Pour les sièges d'entreprises à Montigny et SQY, nous proposons des formats adaptés : audit stratégique PME, interventions par direction (DSI, finance, RH, marketing), implémentation par chantier prioritaire, coaching CODIR. Durée 1 jour à plusieurs semaines selon le scope.",
+      a: "Pour les sièges d'entreprises à Montigny et SQY, nous proposons des formats adaptés : audit stratégique, interventions par direction (DSI, finance, RH, marketing), implémentation par chantier prioritaire, coaching CODIR. Durée 1 jour à plusieurs semaines selon le scope.",
     },
     {
       q: "Comment se déroule une mission à Montigny-le-Bretonneux ?",

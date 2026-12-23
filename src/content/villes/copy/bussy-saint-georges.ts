@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const BUSSY_SAINT_GEORGES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie.",
+    "Axion-IA.com accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. Nos interventions répondent aussi aux besoins d'automatisation du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie.",
+    "Axion-IA.com accompagne les TPE et PME de Bussy-Saint-Georges, commune de 27 498 habitants en Seine-et-Marne (secteur 3 de Marne-la-Vallée). Notre cabinet déploie du code IA sur mesure pour les artisans, commerces et sociétés de services implantés autour du parc Gustave-Eiffel, de la ZAC du Sycomore et de la zone d'activité de la Rucherie. Nos interventions répondent aussi aux besoins d'automatisation du commerce de gros, du transport et de l'hébergement-restauration (652 unités légales recensées en 2019).",
   directAnswerFr:
     "Axion-IA.com intervient à Bussy-Saint-Georges pour automatiser les processus métier des TPE et PME locales : devis, facturation, relances clients, gestion administrative. Notre cabinet conçoit du code IA sur mesure (pas de no-code) adapté au tissu économique de la communauté d'agglomération Marne et Gondoire. Les PME du parc Gustave-Eiffel et les commerces du centre-ville bénéficient d'un Audit sur place à {{price:audit-flash|flat}}, suivi d'interventions ciblées.",
   directAnswerEn:

@@ -367,7 +367,7 @@ export const DIJON_COPY: VilleCopy = {
           "Dijon is a strategic stop in our regional deployments: dynamic metropolitan area, dense B2B fabric (14,946 active establishments) and AI-mature sectors (agri-food, pharma, viticulture).",
           "All metropolitan sectors covered in person: Dijon city, Chenôve (URGO), Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire.",
           "The one-day format is calibrated for Dijon SMEs from a few to about a hundred staff, ideal for agri-food, healthcare, commerce and services teams.",
-          "The Talk format suits large corporate plenaries at Dijon SMEs (Parc des Expositions, Village by CA spaces, International City of Gastronomy and Wine).",
+          "The Talk format suits plenary meetings at Dijon SMEs (Parc des Expositions, Village by CA spaces, International City of Gastronomy and Wine).",
           "The Executives format enables in-camera framing for Côte-d'Or executive committees.",
           "Vocabulary and examples adjusted to your dominant Dijon sector: no recycled generic session.",
         ],
