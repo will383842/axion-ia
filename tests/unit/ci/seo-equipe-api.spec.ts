@@ -99,6 +99,7 @@ function bancConfinement(
     preparer?: number;
     verifier?: number;
     tuer?: number;
+    reinitialiser?: number;
     claude?: string;
     budgets?: string | null;
   } = {},
@@ -121,6 +122,8 @@ case "$1" in
   preparer) exit ${opts.preparer ?? 0} ;;
   verifier) exit ${opts.verifier ?? 0} ;;
   tuer) exit ${opts.tuer ?? 0} ;;
+  reinitialiser) exit ${opts.reinitialiser ?? 0} ;;
+  binaire) command -v claude; exit 0 ;;
 esac
 exit 0`,
   );
@@ -1313,6 +1316,44 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     expect(CONFINE).toContain("timeout 10");
   });
 
+  it("réglages laissés par un compte : remis à neuf SOUS l'uid de l'agent avant chaque lancement, contrôle fermé", () => {
+    const r = CONFINE.slice(CONFINE.indexOf("reinitialiser() {"), CONFINE.indexOf("\nbinaire() {"));
+    // Plus aucun processus de l'agent d'abord ; effacement et copie sous son uid ; contrôle, sinon échec.
+    expect(r.indexOf("tuer || return 1")).toBeGreaterThan(-1);
+    expect(r.indexOf("tuer || return 1")).toBeLessThan(r.indexOf("rm -rf"));
+    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system');
+    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all');
+    expect(r).not.toMatch(/sudo -n rm/);
+    expect(r).toMatch(/if ! controler_reglages; then\n[^\n]*::error::[^\n]*\n\s+return 1/);
+    for (const m of [".claude", ".claude.json", ".config/claude", ".mcp.json"]) {
+      expect(CONFINE).toContain(` ${m}`);
+    }
+    const c = CONFINE.slice(
+      CONFINE.indexOf("controler_reglages() {"),
+      CONFINE.indexOf("\nreinitialiser() {"),
+    );
+    expect(c).toContain("diff -r --no-dereference");
+    expect(c).toContain('"${COMME_AGENT[@]}"');
+  });
+
+  it("clé du passage : claude lancé depuis une copie en exécution seule, environ prouvé illisible", () => {
+    expect(CONFINE).toContain(
+      'sudo -n install -m 711 -o root -g root "$claude_src" "$CLAUDE_CONFINE"',
+    );
+    const b = CONFINE.slice(
+      CONFINE.indexOf("binaire() {"),
+      CONFINE.indexOf("\nenviron_lisible() {"),
+    );
+    expect(b).toContain(`!= "0 711"`);
+    expect(b).toContain('/usr/bin/test -r "$CLAUDE_CONFINE"');
+    const v = CONFINE.slice(CONFINE.indexOf("verifier() {"), CONFINE.indexOf("\nvider() {"));
+    // Sonde positive (sleep lisible : environ lu) puis claude (environ illisible) ; autre code = échec.
+    expect(v).toContain("environ_lisible /usr/bin/sleep 30");
+    expect(v).toContain('[ "$rc_env" = "1" ] || ko');
+    expect(v).toContain('agent_peut_ecrire "$LIB_AGENT" && ko');
+    expect(v).toContain("agent_peut_ecrire /etc/claude-code && ko");
+  });
+
   it("le job « confinement » : PR sur ce workflow et ses scripts, aucun secret, aucun cache", () => {
     expect(YAML).toMatch(
       /pull_request:\n {4}paths:\n {6}- "\.github\/workflows\/seo-equipe-api\.yml"\n {6}- "scripts\/seo-equipe\/\*\*"/,
@@ -1552,8 +1593,10 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
     );
     expect(f).toMatch(/for i in \$\(seq 1 \d+\); do/);
     expect(f).toContain('sudo -n pkill -9 -u "$U"');
+    expect(f).toContain('sudo -n pkill -9 -U "$U"');
     expect(f).toContain('pgrep -u "$U"');
-    expect(f).toContain('[ "$rc" = "1" ] && return 0');
+    expect(f).toContain('pgrep -U "$U"');
+    expect(f).toContain('[ "$rc_e" = "1" ] && [ "$rc_r" = "1" ] && return 0');
     expect(f).toMatch(/done\n[^\n]*::error::[^\n]*\n\s+return 1$/);
     expect(CONFINE).not.toMatch(/kill -9 -1|kill -s KILL -- -1/);
     expect(CONFINE).toContain("  tuer) tuer ;;");
@@ -1617,7 +1660,12 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
   });
 
   describe("comportement du pas Passage", () => {
-    async function passer(opts: { claude: string; tuer?: number; budgets?: string | null }) {
+    async function passer(opts: {
+      claude: string;
+      tuer?: number;
+      reinitialiser?: number;
+      budgets?: string | null;
+    }) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-iso-"));
       try {
         const banc = bancConfinement(dossier, opts);
@@ -1742,14 +1790,13 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2}'
   });
 
   describe("agent-confine.sh tuer (faux pkill, pgrep et sleep)", () => {
-    function tuer(pgrep: string) {
+    /** `effectif` répond à `pgrep -u`, `reel` à `pgrep -U` (défaut : aucun processus), chacun avec son compteur $n. */
+    function tuer(effectif: string, reel = "exit 1") {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-tuer-"));
       try {
         const bin = path.join(dossier, "bin");
         mkdirSync(bin);
         const journal = path.join(dossier, "appels.log");
-        const compteur = path.join(dossier, "n");
-        writeFileSync(compteur, "0");
         fauxSudo(path.join(bin, "sudo"), journal);
         ecrireExec(
           path.join(bin, "id"),
@@ -1759,7 +1806,12 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2}'
         ecrireExec(path.join(bin, "sleep"), "exit 0");
         ecrireExec(
           path.join(bin, "pgrep"),
-          `n=$(( $(cat "${compteur}") + 1 )); echo $n > "${compteur}"\n${pgrep}`,
+          `c="${dossier}/n$1"; n=$(( $(cat "$c" 2>/dev/null || echo 0) + 1 )); echo $n > "$c"
+case "$1" in
+  -u) ${effectif} ;;
+  -U) ${reel} ;;
+esac
+exit 3`,
         );
         let code = 0;
         try {
@@ -1770,9 +1822,10 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2}'
         } catch (e) {
           code = (e as { status: number }).status;
         }
-        const pkills = (readFileSync(journal, "utf8").match(/^pkill -9 -u agent-seo$/gm) ?? [])
-          .length;
-        return { code, pkills };
+        const log = readFileSync(journal, "utf8");
+        const pkills = (log.match(/^pkill -9 -u agent-seo$/gm) ?? []).length;
+        const pkillsReel = (log.match(/^pkill -9 -U agent-seo$/gm) ?? []).length;
+        return { code, pkills, pkillsReel };
       } finally {
         rmSync(dossier, { recursive: true, force: true });
       }
@@ -1782,6 +1835,7 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2}'
       const r = tuer('[ "$n" -le 3 ] && exit 0; exit 1');
       expect(r.code).toBe(0);
       expect(r.pkills).toBeGreaterThanOrEqual(4);
+      expect(r.pkillsReel).toBe(r.pkills);
     });
 
     it("des processus restent toujours : échec (aucune limite ne rend vert)", () => {
@@ -1793,6 +1847,17 @@ echo '{"type":"result","subtype":"success","is_error":false,"total_cost_usd":2}'
     it("pgrep illisible (code 2) : échec fermé", () => {
       const r = tuer("exit 2");
       expect(r.code).not.toBe(0);
+    });
+
+    it("uid RÉEL : un processus que seul pgrep -U voit retient la boucle, puis disparaît", () => {
+      const r = tuer("exit 1", '[ "$n" -le 3 ] && exit 0; exit 1');
+      expect(r.code).toBe(0);
+      expect(r.pkillsReel).toBeGreaterThanOrEqual(4);
+    });
+
+    it("uid RÉEL : un survivant que seul pgrep -U voit fait échouer, pgrep -U illisible aussi", () => {
+      expect(tuer("exit 1", "exit 0").code).not.toBe(0);
+      expect(tuer("exit 1", "exit 2").code).not.toBe(0);
     });
   });
 });
