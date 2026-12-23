@@ -49,6 +49,7 @@ import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
+import { dateDuPlan, plusRecenteDate } from "./dates";
 
 // Sub-sitemaps custom (Route Handlers XML brut, hors `generateSitemaps()`).
 // Référencés manuellement pour que Googlebot les découvre via l'index racine.
@@ -289,6 +290,13 @@ function reponse503Index(err: SitemapDbIndisponibleError): Response {
   );
 }
 
+function bloc(chemin: string, lastmod: string | null): string {
+  const date = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
+  return `  <sitemap>
+    <loc>${SITE_URL}${chemin}</loc>${date}
+  </sitemap>`;
+}
+
 export async function GET(): Promise<Response> {
   const sitemaps = await generateSitemaps();
   const lastmods = await getDifferentiatedLastmod();
@@ -313,10 +321,11 @@ export async function GET(): Promise<Response> {
   // et l'index répond 503 + Retry-After + no-store ; seule une erreur hors panne retombe en « 0 »
   // (plan omis, il réapparaît au prochain render réussi via ISR).
   let kbEmittableCount = 0;
+  let dateKb: string | null = null;
   try {
-    kbEmittableCount = (
-      await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true })
-    ).length;
+    const entrees = await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true });
+    kbEmittableCount = entrees.length;
+    dateKb = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     kbEmittableCount = 0;
@@ -327,8 +336,11 @@ export async function GET(): Promise<Response> {
   // garantie. Stub-safe (au build → `[]` → non listé ; recompté au runtime via ISR).
   // Fail-soft : un hoquet DB ne doit JAMAIS 500 l'index (entrée lue à chaque crawl).
   let blogEmittableCount = 0;
+  let dateBlog: string | null = null;
   try {
-    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog"), strict: true })).length;
+    const entrees = await sitemap({ id: Promise.resolve("blog"), strict: true });
+    blogEmittableCount = entrees.length;
+    dateBlog = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     blogEmittableCount = 0;
@@ -342,8 +354,11 @@ export async function GET(): Promise<Response> {
   // `<urlset>` vide (« Balise XML manquante : url »). Réapparaît automatiquement
   // dès qu'un communiqué est publié. Fail-soft (jamais 500 l'index).
   let presseEmittableCount = 0;
+  let datePresse: string | null = null;
   try {
-    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse"), strict: true })).length;
+    const entrees = await sitemap({ id: Promise.resolve("presse"), strict: true });
+    presseEmittableCount = entrees.length;
+    datePresse = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     presseEmittableCount = 0;
@@ -442,50 +457,94 @@ export async function GET(): Promise<Response> {
     return true;
   });
 
+  // P-sitemap-3 : date réelle de chaque plan. Une date lue dans le plan l'emporte ; `null` = le plan ne
+  // publie aucune date (pas de <lastmod>) ; `undefined` = illisible à cet instant (date générale).
+  const lireDates = async (): Promise<Map<string, string | null | undefined>> => {
+    const routes: ReadonlyArray<[string, () => Promise<() => Response | Promise<Response>>]> = [
+      ["/sitemap-carrieres.xml", async () => (await import("../sitemap-carrieres.xml/route")).GET],
+      ["/sitemap-avis.xml", async () => (await import("../sitemap-avis.xml/route")).GET],
+      [
+        "/sitemap-recrutement.xml",
+        async () => (await import("../sitemap-recrutement.xml/route")).GET,
+      ],
+      [
+        "/sitemap-images-blog.xml",
+        async () => (await import("../sitemap-images-blog.xml/route")).GET,
+      ],
+    ];
+    const lues = await Promise.all(
+      routes
+        .filter(([chemin]) => customSitemaps.includes(chemin))
+        .map(async ([chemin, charger]) => {
+          const date = await charger().then(dateDuPlan, () => undefined);
+          return [chemin, date] as const;
+        }),
+    );
+    return new Map(lues);
+  };
+  const datesLues = await lireDates();
+
   // NB : `presse` n'apparaît plus dans `generateSitemaps()` (2026-07-31) — son
   // gate anti-vide vit désormais dans le filtre `customSitemaps` ci-dessus.
-  const generatedBlocks = sitemaps.map(({ id }) => {
-    let lm = lastmodForGeneratedId(id, lastmods);
-    // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
-    if (id === "pages") {
-      const recent = plusRecent(fichesEquipe);
-      if (recent && recent.toISOString() > lm) lm = recent.toISOString();
-    }
-    return `  <sitemap>
-    <loc>${SITE_URL}/sitemap/${id}.xml</loc>
-    <lastmod>${lm}</lastmod>
-  </sitemap>`;
-  });
+  const generatedBlocks = await Promise.all(
+    sitemaps.map(async ({ id }) => {
+      let lm: string | null = null;
+      try {
+        const entrees = await sitemap({ id: Promise.resolve(String(id)), strict: true });
+        lm = plusRecenteDate(entrees.map((e) => e.lastModified));
+      } catch {
+        lm = null;
+      }
+      lm ??= lastmodForGeneratedId(String(id), lastmods);
+      // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
+      if (String(id) === "pages") {
+        const recent = plusRecent(fichesEquipe);
+        if (recent && recent.toISOString() > lm) lm = recent.toISOString();
+      }
+      return bloc(`/sitemap/${id}.xml`, lm);
+    }),
+  );
 
-  const customBlocks = customSitemaps.map((path) => {
-    // sitemap-news.xml           → max(updatedAt) Article isNews
-    // sitemap-news-evergreen.xml → même source (Article isNews) → même signal
-    // sitemap-knowledge.xml      → max(updatedAt) KnowledgeEntry (signal fraîcheur réel)
-    const lm =
-      path === "/sitemap-cas-concrets.xml" && lastmodCasConcrets
-        ? lastmodCasConcrets
-        : path === "/sitemaps/equipe.xml"
-          ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-          : path === "/sitemaps/images-fr.xml" && derniereImageGalerie
-            ? derniereImageGalerie.toISOString()
-            : path === "/sitemaps/images-equipe.xml"
-              ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-              : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-                ? derniereModification(videosEnLigne).toISOString()
-                : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-                  ? lastmods.news
-                  : path === "/sitemap-knowledge.xml"
-                    ? lastmods.knowledge
-                    : // Blog (articles tier-1) + images blog : suivent les articles →
-                      // max(updatedAt) blog (signal de fraîcheur réel).
-                      path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                      ? lastmods.blog
-                      : lastmods.fallback;
-    return `  <sitemap>
-    <loc>${SITE_URL}${path}</loc>
-    <lastmod>${lm}</lastmod>
-  </sitemap>`;
-  });
+  const isoEquipe = (l: ReadonlyArray<{ updatedAt: Date }>) =>
+    (plusRecent(l) ?? new Date(lastmods.fallback)).toISOString();
+  const dateDe = (path: string): string | null => {
+    const lue = datesLues.get(path);
+    if (lue !== undefined) return lue;
+    switch (path) {
+      case "/sitemap-cas-concrets.xml":
+        return lastmodCasConcrets ?? lastmods.fallback;
+      case "/sitemaps/equipe.xml":
+        return isoEquipe(fichesEquipe);
+      case "/sitemaps/images-equipe.xml":
+        return isoEquipe(imagesEquipe);
+      case "/sitemaps/images-fr.xml":
+        return derniereImageGalerie?.toISOString() ?? lastmods.fallback;
+      case "/sitemap-videos.xml":
+        return derniereModification(videosEnLigne).toISOString();
+      case "/sitemap-news.xml":
+      case "/sitemap-news-evergreen.xml":
+        return lastmods.news;
+      case "/sitemap-knowledge.xml":
+        return dateKb ?? lastmods.knowledge;
+      case "/sitemap-blog.xml":
+        return dateBlog ?? lastmods.blog;
+      case "/sitemap-presse.xml":
+        return datePresse ?? lastmods.fallback;
+      case "/sitemap-images-blog.xml":
+        return lastmods.blog;
+      // Plans d'images statiques et Tour : leurs adresses ne portent aucune date.
+      case "/sitemap-images-services.xml":
+      case "/sitemap-images-villes-t1.xml":
+      case "/sitemap-images-villes-t2.xml":
+      case "/sitemap-images-villes-t3-t4.xml":
+      case "/sitemap-tour-france-ia.xml":
+      case "/sitemaps/images-en.xml":
+        return null;
+      default:
+        return lastmods.fallback;
+    }
+  };
+  const customBlocks = customSitemaps.map((path) => bloc(path, dateDe(path)));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
