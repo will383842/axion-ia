@@ -22,6 +22,7 @@ export const RUBRIQUES_ARTICLES = [
   "centre-aide",
   "guides",
   "blog",
+  "actualites",
 ] as const;
 
 type RubriqueArticle = (typeof RUBRIQUES_ARTICLES)[number];
@@ -33,6 +34,8 @@ const LECTEURS: Record<RubriqueArticle, (slug: string) => Promise<string | undef
   "centre-aide": async (s) => (await getHelpArticleBySlug(s, "fr"))?.fr.title,
   guides: async (s) => (await loadGuideForView(s, "fr"))?.title,
   blog: async (s) => (await loadBlogArticleForView(s, "fr"))?.title,
+  // Les actualités sont des articles de la même table : même lecteur.
+  actualites: async (s) => (await loadBlogArticleForView(s, "fr"))?.title,
 };
 
 const MOTS_LIAISON = new Set([
