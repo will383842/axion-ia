@@ -1,0 +1,787 @@
+/*
+ * Connaissances v2027, version visuelle (liste, page N et fiche) : rubriques, groupes par famille, tuiles à
+ * pictogramme, carte d'identité de la fiche, « En bref », points clés, colonne de droite. FICHIER STATIQUE, écrit
+ * dans la page par `FeuilleVisuel2027` seulement. Tout est sous `.p27`, classes `kv-`. Jetons de la charte, aucun
+ * hex, aucun rgba. Texte ≥ 16 px ; cibles tactiles ≥ 44 px ; visuels à dimensions fixées (CLS 0).
+ */
+.p27 .kv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Teintes de famille, toujours par jeu complet (charte § 5.4) :
+ * --kv-fond / --kv-sur : aplat et son texte ; --kv-acc : accent posé sur l'aplat (chiffre, pictogramme) ;
+ * --kv-enc : la même famille écrite sur papier blanc ou ivoire (libellé, chiffre d'une petite tuile).
+ */
+.p27 .kv-t--mocha {
+  --kv-fond: var(--color-mocha);
+  --kv-sur: var(--color-mocha-fg);
+  --kv-acc: var(--color-pep-safran);
+  --kv-enc: var(--color-mocha);
+  --kv-ombre: var(--color-terracotta);
+}
+.p27 .kv-t--brique {
+  --kv-fond: var(--color-terracotta-deep);
+  --kv-sur: var(--color-paper);
+  --kv-acc: var(--color-pep-jaune-clair);
+  --kv-enc: var(--color-terracotta);
+}
+.p27 .kv-t--lime {
+  --kv-fond: var(--color-pep-lime);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-terracotta-deep);
+  --kv-enc: var(--color-role-developpement);
+}
+.p27 .kv-t--framboise {
+  --kv-fond: var(--color-pep-framboise-soft);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-pep-framboise);
+  --kv-enc: var(--color-pep-framboise);
+}
+.p27 .kv-t--mandarine {
+  --kv-fond: var(--color-pep-mandarine-soft);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-pep-mandarine-deep);
+  --kv-enc: var(--color-pep-mandarine-deep);
+}
+.p27 .kv-t--peche {
+  --kv-fond: var(--color-pep-peche);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-terracotta-deep);
+  --kv-enc: var(--color-terracotta-deep);
+}
+.p27 .kv-t--safran {
+  --kv-fond: var(--color-pep-safran);
+  --kv-sur: var(--color-ink);
+  --kv-acc: var(--color-ink);
+  --kv-enc: var(--color-role-relation);
+}
+.p27 .kv-t--sable {
+  --kv-fond: var(--color-sand);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-terracotta-deep);
+  --kv-enc: var(--color-terracotta-deep);
+}
+.p27 .kv-t--ivoire {
+  --kv-fond: var(--color-paper);
+  --kv-sur: var(--color-fg);
+  --kv-acc: var(--color-terracotta-deep);
+  --kv-enc: var(--color-fg-soft);
+}
+
+/* Pictogramme dans son disque */
+.p27 .kv-picto {
+  display: block;
+  flex: none;
+}
+.p27 .kv-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--kv-fond, var(--color-terracotta-soft));
+  color: var(--kv-acc, var(--color-terracotta-deep));
+}
+.p27 .kv-t--ivoire > .kv-fam .kv-ico,
+.p27 .kv-t--ivoire > .kv-ico {
+  background: var(--color-sand);
+}
+.p27 .kv-ico--grand {
+  width: 52px;
+  height: 52px;
+  background: var(--kv-sur);
+  color: var(--kv-fond);
+}
+.p27 .kv-fam {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--kv-enc, var(--color-terracotta-deep));
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Rubriques : pastilles qui mènent aux groupes de la page */
+.p27 .p27-sec.kv-bande {
+  padding-block: var(--s-3);
+}
+.p27 .kv-rubriques ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p27 .kv-rubrique {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.3rem 0.5rem 0.3rem 0.4rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.p27 .kv-rubrique:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .kv-rub-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  font-weight: 800;
+}
+
+/* Grilles de tuiles */
+.p27 .kv-grille,
+.p27 .kv-une {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  list-style: none;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+}
+.p27 .kv-grille > li,
+.p27 .kv-une > li {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .p27 .kv-grille,
+  .p27 .kv-une {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .kv-grille,
+  .p27 .kv-une {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+  .p27 .kv-une > li:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1200px) {
+  .p27 .kv-grille--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tuile de fiche : petite (papier, famille en accent) ou grande (aplat de la famille) */
+.p27 .kv-tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  overflow: hidden;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  isolation: isolate;
+}
+/* Coin de couleur : décor, toujours derrière le texte */
+.p27 .kv-tuile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -28px;
+  right: -28px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--kv-fond, var(--color-terracotta-soft));
+}
+.p27 .kv-t--ivoire.kv-tuile::before {
+  background: var(--color-sand);
+}
+.p27 .kv-tuile .kv-fam {
+  padding-right: 2.75rem;
+}
+.p27 .kv-nb {
+  margin: 0.15rem 0 0;
+  color: var(--kv-enc, var(--color-terracotta));
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-titre {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+/* Le lien occupe tout le titre (44 px au moins) ; son ::after étend le clic à la tuile entière. */
+.p27 .kv-titre a {
+  display: block;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .kv-titre a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.p27 .kv-titre a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .kv-titre a:focus-visible {
+  outline: none;
+}
+.p27 .kv-titre a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+}
+.p27 .kv-extrait {
+  display: none;
+  margin: 0;
+  color: var(--color-fg-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.p27 .kv-source {
+  margin: auto 0 0;
+  padding-top: 0.25rem;
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-source span {
+  font-weight: 800;
+}
+@media (min-width: 640px) {
+  .p27 .kv-tuile {
+    gap: 0.6rem;
+    padding: var(--s-3);
+  }
+  .p27 .kv-titre {
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+  .p27 .kv-extrait {
+    display: block;
+  }
+}
+.p27 .kv-tuile--grande {
+  border-color: var(--kv-fond);
+  background: var(--kv-fond);
+  color: var(--kv-sur);
+}
+.p27 .kv-tuile--grande::before {
+  top: auto;
+  right: -70px;
+  bottom: -70px;
+  width: 220px;
+  height: 220px;
+  background: color-mix(in srgb, var(--kv-sur) 10%, var(--kv-fond));
+}
+.p27 .kv-t--ivoire.kv-tuile--grande {
+  border-color: var(--color-border-strong);
+}
+.p27 .kv-tuile--grande .kv-fam,
+.p27 .kv-tuile--grande .kv-extrait,
+.p27 .kv-tuile--grande .kv-source {
+  color: inherit;
+}
+.p27 .kv-tuile--grande .kv-ico {
+  background: var(--kv-sur);
+  color: var(--kv-fond);
+}
+.p27 .kv-tuile--grande .kv-nb {
+  color: var(--kv-acc);
+  font-size: clamp(3.25rem, 1.5rem + 9vw, 7.5rem);
+}
+.p27 .kv-tuile--grande .kv-titre a:focus-visible::after {
+  outline-color: var(--kv-sur);
+}
+@media (min-width: 640px) {
+  .p27 .kv-tuile--grande {
+    padding: var(--s-4);
+  }
+  .p27 .kv-tuile--grande .kv-titre {
+    max-width: 30ch;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+    line-height: 1.2;
+  }
+  .p27 .kv-tuile--grande .kv-extrait {
+    max-width: 52ch;
+    font-size: 1.125rem;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27 .kv-tuile,
+  .p27 .kv-rubrique {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .p27 .kv-tuile:hover,
+  .p27 .kv-rubrique:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-mocha) 12%, transparent);
+  }
+}
+
+/* Groupes par famille : bandeau, puis tuiles */
+.p27 .kv-groupes {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
+}
+.p27 .kv-groupe {
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-total-h, 4.5rem) + 1rem);
+}
+.p27 .kv-bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem var(--s-2);
+  padding: 0.6rem 1.25rem 0.6rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-mocha) 14%, var(--kv-fond));
+  border-radius: var(--radius-pill);
+  background: var(--kv-fond);
+  color: var(--kv-sur);
+}
+.p27 .kv-bandeau h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.p27 .kv-bandeau p {
+  margin: 0 0 0 auto;
+  font-size: 1rem;
+  font-weight: 700;
+}
+@media (min-width: 1024px) {
+  .p27 .kv-groupes {
+    gap: var(--s-6);
+  }
+}
+
+/* Fiche : en-tête à deux colonnes */
+.p27 .kv-tete-g {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27 .kv-tete-g > * {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .p27 .kv-tete-g {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    gap: var(--s-8);
+  }
+}
+@media (max-width: 767px) {
+  .p27 .kv-tete .p27-fil li[aria-current] {
+    display: none;
+  }
+}
+.p27 .kv-fam--pastille {
+  display: inline-flex;
+  min-height: 48px;
+  margin: var(--s-2) 0 0;
+  padding: 0.25rem 1.1rem 0.25rem 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--color-mocha) 14%, var(--kv-fond));
+  border-radius: var(--radius-pill);
+  background: var(--kv-fond);
+  color: var(--kv-sur);
+}
+.p27 .kv-fam--pastille .kv-ico {
+  background: var(--kv-sur);
+  color: var(--kv-fond);
+}
+.p27 .kv-tete .p27-h--1 {
+  max-width: 18ch;
+  margin: var(--s-2) 0 0;
+  font-size: clamp(2.25rem, 1rem + 4.6vw, 4rem);
+  line-height: 1.04;
+  overflow-wrap: break-word;
+}
+.p27 .kv-tete[data-titre="moyen"] .p27-h--1 {
+  max-width: 26ch;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.p27 .kv-tete[data-titre="long"] .p27-h--1 {
+  max-width: 34ch;
+  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem);
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+.p27 .kv-tete[data-titre="tres-long"] .p27-h--1 {
+  max-width: 40ch;
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27 .kv-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s-3);
+  margin: var(--s-2) 0 0;
+  font-size: 1rem;
+}
+.p27 .kv-by a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .kv-by time {
+  white-space: nowrap;
+}
+
+/* Carte d'identité du repère */
+.p27 .kv-carte {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0 10px 10px 0;
+  padding: var(--s-2);
+  border-radius: 32px;
+  background: var(--kv-fond);
+  color: var(--kv-sur);
+  box-shadow: 10px 10px 0 var(--kv-ombre, var(--color-mocha));
+}
+.p27 .kv-t--ivoire.kv-carte {
+  border: 1px solid var(--color-border-strong);
+}
+.p27 .kv-visuel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(color-mix(in srgb, var(--kv-sur) 24%, transparent) 1.5px, transparent 1.6px) 0 0 /
+      18px 18px,
+    var(--kv-fond);
+  color: var(--kv-acc);
+}
+.p27 .kv-anneau {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.p27 .kv-anneau-fond,
+.p27 .kv-anneau-part {
+  fill: none;
+  stroke-width: 12;
+}
+.p27 .kv-anneau-fond {
+  stroke: color-mix(in srgb, var(--kv-sur) 22%, var(--kv-fond));
+}
+.p27 .kv-anneau-part {
+  stroke: var(--kv-acc);
+  stroke-linecap: round;
+}
+.p27 .kv-grand {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--s-1);
+  color: var(--kv-acc);
+  font-size: clamp(3.5rem, 2rem + 6vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-align: center;
+  white-space: nowrap;
+}
+.p27 .kv-anneau + .kv-grand {
+  font-size: 2.25rem;
+}
+.p27 .kv-visuel[data-long] .kv-grand {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  line-height: 1.05;
+  white-space: normal;
+  text-wrap: balance;
+}
+.p27 .kv-legende {
+  margin: 0;
+  padding: 0 var(--s-1);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.p27 .kv-id {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2);
+  border-radius: 20px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .kv-id div {
+  min-width: 0;
+}
+.p27 .kv-id dt {
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.p27 .kv-id dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Fiche : corps et colonne de droite */
+.p27 .kv-corps {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .kv-corps > * {
+  min-width: 0;
+}
+.p27 .kv-principal {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+.p27 .kv-principal > * {
+  min-width: 0;
+  max-width: 46rem;
+  margin: 0;
+}
+@media (min-width: 960px) {
+  .p27 .kv-corps--lat {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .p27 .kv-corps--lat .kv-aside {
+    position: sticky;
+    top: calc(var(--header-total-h, 4.5rem) + 1rem);
+  }
+}
+.p27 .kv-etiquette {
+  margin: 0 0 var(--s-1);
+  color: var(--color-terracotta-deep);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.p27 .kv-bref {
+  padding-left: var(--s-3);
+  border-left: 6px solid var(--color-terracotta);
+}
+.p27 .kv-bref p {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.p27 .kv-suite {
+  text-wrap: pretty;
+}
+.p27 .kv-points ol {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: kv-point;
+}
+.p27 .kv-points li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: start;
+  padding: var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  counter-increment: kv-point;
+}
+.p27 .kv-points li::before {
+  content: counter(kv-point);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .kv-points li:nth-child(3n + 2)::before {
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+.p27 .kv-points li:nth-child(3n)::before {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .kv-points p {
+  margin: 0;
+  align-self: center;
+  text-wrap: pretty;
+}
+.p27 .kv-ia {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-sand);
+  font-size: 1rem;
+}
+.p27 .kv-ia a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .kv-aside {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .kv-boite {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .kv-sources {
+  display: grid;
+  gap: var(--s-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.p27 .kv-src-nom {
+  display: block;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-src-lien,
+.p27 .kv-som a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.p27 .kv-src-lien svg {
+  flex: none;
+}
+.p27 .kv-verif {
+  margin: var(--s-1) 0 0;
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+}
+.p27 .kv-boite--presta {
+  border-color: var(--color-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .kv-boite--presta .kv-etiquette {
+  color: var(--color-pep-safran);
+}
+.p27 .kv-presta-nom {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.p27 .kv-presta-note {
+  margin: 0.35rem 0 0;
+  color: var(--color-mocha-fg-muted);
+  font-size: 1rem;
+}
+.p27 .kv-lien-fort {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: var(--s-2);
+  padding: 0.5rem 1.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+.p27 .kv-lien-fort:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27 .kv-boite--presta :focus-visible {
+  outline-color: var(--color-mocha-fg);
+}
+.p27 .kv-som ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  font-weight: 700;
+}
+.p27 .kv-som li::marker {
+  color: var(--color-terracotta);
+}

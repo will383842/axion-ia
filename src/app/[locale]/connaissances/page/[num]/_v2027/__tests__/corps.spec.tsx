@@ -74,9 +74,25 @@ describe("connaissances v2027, page N", () => {
     expect(html).toContain('"position":96');
   });
 
-  it("la fiche vedette porte sa classe, séparée de la teinte", async () => {
+  it("fiches groupées par famille : chaque rubrique est une ancre vers un groupe de la page, comptes justes", async () => {
     const html = await rendre(2);
-    expect(html).toMatch(/class="kp-fiche kp-t--\w+ kp-fiche--vedette"/);
+    const sansStyle = html.replace(/<style[\s\S]*?<\/style>/g, "");
+    const ancres = [...sansStyle.matchAll(/class="kv-rubrique [^"]*" href="#([^"]+)"/g)].map(
+      (m) => m[1] ?? "",
+    );
+    // Types de la page : guide, comparison et implementation_playbook (« Méthode »), glossary_term (« Repère »).
+    expect(ancres).toEqual(["famille-methode", "famille-repere"]);
+    for (const a of ancres) expect(sansStyle).toContain(`<section id="${a}"`);
+    const tuiles = (id: string) =>
+      (sansStyle.split(`<section id="${id}"`)[1]?.split("</section>")[0] ?? "").match(
+        /<article class="kv-tuile /g,
+      )?.length;
+    expect(tuiles("famille-methode")).toBe(36);
+    expect(tuiles("famille-repere")).toBe(12);
+    expect(sansStyle).toContain("36<span");
+    // Tuile : teinte de la famille, pictogramme décoratif, titre lié.
+    expect(sansStyle).toMatch(/<article class="kv-tuile kv-t--framboise">/);
+    expect(sansStyle).toMatch(/<svg class="kv-picto"[^>]*aria-hidden="true"/);
   });
 
   it("chaîne précédent / suivant : page 2 renvoie au hub, la dernière page n'a pas de suivant", async () => {
@@ -123,7 +139,7 @@ describe("connaissances v2027, page N", () => {
     expect(onglet2027("type_inconnu", "autre").nom).toBe("Repère");
   });
 
-  it("titre coupé en base : carte et tiroir sans mot coupé, ItemList inchangé", async () => {
+  it("titre coupé en base : carte, tiroir et ItemList sans mot coupé", async () => {
     const f = fiches[48]!;
     const avant = f.title;
     f.title =
@@ -133,7 +149,9 @@ describe("connaissances v2027, page N", () => {
       const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
       expect(visible).not.toContain("gouvernance des don");
       expect(visible.match(/>Un audit IA comprend cinq dimensions…</g)).toHaveLength(2);
-      expect(html).toContain("gouvernance des don…");
+      // JSON-LD compris : le nom d'une fiche n'est jamais un titre coupé au milieu d'un mot.
+      expect(html).not.toContain("gouvernance des don");
+      expect(html).toContain('"name":"Un audit IA comprend cinq dimensions…"');
     } finally {
       f.title = avant;
     }

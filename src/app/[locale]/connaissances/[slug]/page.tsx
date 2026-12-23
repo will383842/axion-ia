@@ -50,6 +50,12 @@ import { KbToc } from "@/components/knowledge/KbToc";
 import { KbRelatedEntries } from "@/components/knowledge/KbRelatedEntries";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import {
+  descriptionCourte,
+  texteDuFait,
+  titreCourt,
+  titreDeFiche,
+} from "@/lib/knowledge/visuel-fiche";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -93,14 +99,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (locale !== "fr") return { robots: { index: false, follow: false } };
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
+  // Titre et description arrêtés à une phrase ou à un mot entier : l'import coupe net le titre de balise (70 caractères)
+  // et l'extrait (300), souvent au milieu d'un mot. Un titre de balise écrit à la main est gardé.
+  const fait = texteDuFait(entry.body);
+  const titreSaisi =
+    entry.metaTitle && !entry.title.startsWith(entry.metaTitle) ? entry.metaTitle : null;
+  const titre = titreCourt(titreSaisi ?? titreDeFiche(entry.title, fait));
+  const description = descriptionCourte(
+    entry.metaDescription ??
+      entry.excerpt ??
+      fait ??
+      `Fiche de la base de connaissances d’Axion-IA.com : ${titre}.`,
+  );
   const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: entry.metaTitle ?? entry.title,
-    description:
-      entry.metaDescription ??
-      entry.excerpt ??
-      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
+    title: titre,
+    description,
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });

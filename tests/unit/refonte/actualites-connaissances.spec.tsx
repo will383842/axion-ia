@@ -108,6 +108,7 @@ const SOURCES_FAMILLE = [
   `${A}/connaissances/_v2027/CorpsListe.tsx`,
   `${A}/connaissances/_v2027/contenu-2027.ts`,
   `${A}/connaissances/_v2027/meta-2027.ts`,
+  `${A}/connaissances/_v2027/visuel.tsx`,
   `${A}/connaissances/[slug]/_v2027/CorpsFiche.tsx`,
 ];
 
@@ -299,9 +300,15 @@ describe("rendu serveur : connaissances", () => {
     for (const f of items) expect(html).toContain(`href="/fr/connaissances/${f.slug}"`);
     expect(html).toContain('rel="next" href="/fr/connaissances/page/2"');
     expect(html).not.toContain('rel="prev"');
-    expect(html).toContain("18 %");
-    expect(html).toContain('class="ac-tuile ac-tuile--sombre"');
-    expect(html).toContain('class="ac-tuile ac-tuile--brique"');
+    // Chaque fiche est liée une seule fois (tuile de tête ou tuile de groupe, jamais les deux).
+    for (const f of items) {
+      expect(html.match(new RegExp(`href="/fr/connaissances/${f.slug}"`, "g"))).toHaveLength(1);
+    }
+    // Version visuelle : une grande tuile en aplat, le chiffre en grand, la feuille des visuels.
+    expect(html).toContain('<p class="kv-nb">18 %</p>');
+    expect(html).toContain('class="kv-tuile kv-t--brique kv-tuile--grande"');
+    expect(html.match(/class="[^"]*kv-tuile--grande/g)).toHaveLength(1);
+    expect(html).toContain("/refonte/pages/connaissances-visuel.css");
     expect((html.match(/"@type":"Question"/g) ?? []).length).toBe(4);
     expect(html).toContain('"position":1,');
     // Héros de la maquette : champ de recherche, chiffre Insee, « Mis à jour le », bouton « Voir toutes les fiches ».
@@ -363,12 +370,15 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('data-aeo="answer"');
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"Person"');
-    expect(html).toContain('class="ac-corps ac-corps--lat"');
+    expect(html).toContain('class="kv-corps kv-corps--lat"');
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('href="/fr/connaissances/fiche-a"');
     expect(html).toContain("Fiche rédigée avec l’aide d’une IA générative");
-    // Maquette : ni « À lire aussi » ni second appel commercial « Aller plus loin ».
-    expect(html).not.toContain("À lire aussi");
+    // Refonte visuelle : « À lire aussi » est rétabli (articles connexes), avec son ItemList ; l'ancien bandeau
+    // commercial « Aller plus loin » ne revient pas (la prestation liée est une carte de la colonne de droite).
+    expect(html).toContain("À lire aussi");
+    expect(html).toContain('href="/fr/actualites/autre-breve"');
+    expect(html).toContain('"name":"À lire aussi"');
     expect(html).not.toContain("Aller plus loin");
     expect(html).toContain('rel="alternate" type="text/markdown"');
   });
@@ -390,7 +400,7 @@ describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () 
   const jsonLd = (html: string) =>
     [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("");
 
-  it("fiche : H1 et fil d'Ariane sans mot coupé, sans la grande taille ; JSON-LD inchangé", async () => {
+  it("fiche : H1, fil d'Ariane et JSON-LD sans mot coupé, sans la grande taille", async () => {
     const { CorpsConnaissance2027 } = await import(
       `@/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche`
     );
@@ -405,24 +415,29 @@ describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () 
     const html = renderToStaticMarkup(await CorpsConnaissance2027({ entry: entry as never }));
     expect(h1(html)).toEqual([ENTIER]);
     expect(html.match(/<h1[^>]*>/)?.[0]).not.toContain("p27-h--large");
+    expect(html).toMatch(/<header[^>]*data-titre="moyen"/);
     expect(texte(html)).not.toContain("prat…");
     expect(html).toMatch(/<li aria-current="page">L[^<]*août 2024…<\/li>/);
-    expect(jsonLd(html).match(/par étapes : prat…/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(html).toContain('<p class="ac-type">Règlement</p>');
-    expect(html).not.toContain('class="ac-nb"');
+    // `headline` et BreadcrumbList : le titre arrêté à un mot entier, jamais le titre coupé net par l'import.
+    expect(jsonLd(html)).not.toContain("prat…");
+    expect(jsonLd(html).split(ENTIER).length - 1).toBeGreaterThanOrEqual(2);
+    expect(html).toMatch(/<p class="kv-fam kv-fam--pastille kv-t--mocha">.*?Règlement<\/p>/);
+    expect(html).not.toContain("kv-visuel--chiffre");
+    expect(html).toContain("kv-visuel--picto");
   });
-  it("liste : carte sans « 4 heure », titre sans mot coupé, étiquette juste ; ItemList inchangé", async () => {
+  it("liste : carte sans « 4 heure », titre sans mot coupé, étiquette juste, ItemList sans mot coupé", async () => {
     const { CorpsConnaissances2027 } = await import(
       `@/app/[locale]/connaissances/_v2027/CorpsListe`
     );
     const html = renderToStaticMarkup(
       <CorpsConnaissances2027 page={1} totalPages={1} parPage={48} items={[fiche]} />,
     );
-    expect(html).not.toContain('<p class="ac-nb">4');
+    expect(html).not.toContain('<p class="kv-nb">4');
     expect(texte(html)).toContain(ENTIER);
     expect(texte(html)).not.toContain("prat…");
-    expect(html).toContain('<p class="ac-cat">Règlement</p>');
-    expect(jsonLd(html)).toContain("par étapes : prat…");
+    expect(html).toMatch(/<p class="kv-fam">.*?Règlement<\/p>/);
+    expect(jsonLd(html)).not.toContain("prat…");
+    expect(jsonLd(html)).toContain(`"name":"${ENTIER}"`);
   });
   it("étiquettes : par type, par famille pour les fiches importées, « Repère » sinon", async () => {
     const { libelleType2027 } = await import(`@/app/[locale]/connaissances/_v2027/contenu-2027`);

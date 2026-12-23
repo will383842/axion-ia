@@ -78,9 +78,34 @@ async function verifier(
 
   await exigerForme(page);
 
+  if (cle === "connaissances") {
+    // Chaque rubrique mène à un groupe présent dans la page ; aucun visuel de fiche sans nom accessible ni dimensions.
+    const ancresMortes = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLAnchorElement>(".p27 a.kv-rubrique")]
+        .map((a) => a.getAttribute("href") ?? "")
+        .filter((h) => !h.startsWith("#") || !document.getElementById(h.slice(1))),
+    );
+    expect(ancresMortes).toEqual([]);
+    const visuels = await page.evaluate(() =>
+      [...document.querySelectorAll(".p27 .kv-visuel")]
+        .filter(
+          (v) =>
+            v.getBoundingClientRect().height < 100 ||
+            !(v.getAttribute("aria-hidden") === "true" || v.getAttribute("aria-label")),
+        )
+        .map((v) => v.className),
+    );
+    expect(visuels).toEqual([]);
+  }
+
   if (largeur === 390) {
     const basses = await page.evaluate(() =>
-      [...document.querySelectorAll(".p27 .p27-btn, .p27 summary, .p27 .ac-lien, .p27 .ac-retour")]
+      [
+        ...document.querySelectorAll(
+          // Version visuelle des connaissances : rubriques, liens de tuile, source, prestation, signature, transparence.
+          ".p27 .p27-btn, .p27 summary, .p27 .ac-lien, .p27 .ac-retour, .p27 .kv-rubrique, .p27 .kv-titre a, .p27 .kv-src-lien, .p27 .kv-lien-fort, .p27 .kv-by a, .p27 .kv-ia a, .p27 .kv-som a",
+        ),
+      ]
         .filter((a) => {
           const b = a.getBoundingClientRect();
           return b.width > 0 && b.height > 0 && b.height < 43.5;

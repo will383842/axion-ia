@@ -20,6 +20,7 @@ import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { sansSourceInterne } from "./sans-source-interne";
+import { extractSources } from "./article-enrich";
 import type { Prisma } from "../../../prisma/generated/client";
 
 const FR_LOCALE = "fr" as const;
@@ -49,6 +50,14 @@ interface PublicKbItem {
   type: string;
   publishedAt: Date | null;
   readingTime: number | null;
+  /** Nom de la première source citée par la fiche (jamais un document interne). Absent : aucune source publique. */
+  source?: string | null;
+}
+
+/** Nom de la première source publique d'un corps de fiche, pour le pied des tuiles de la liste. */
+function nomDeSource(corps: unknown): string | null {
+  if (typeof corps !== "string" || !corps) return null;
+  return extractSources(sansDocumentsInternes(sansSourceInterne(corps)))[0]?.label ?? null;
 }
 
 export async function fetchPublicKbList(
@@ -72,13 +81,13 @@ export async function fetchPublicKbList(
         publishedAt: true,
         translations: {
           where: { locale: FR_LOCALE },
-          select: { slug: true, title: true, excerpt: true, readingTime: true },
+          select: { slug: true, title: true, excerpt: true, readingTime: true, body: true },
           take: 1,
         },
       },
     });
     return rows
-      .map((row) => {
+      .map((row): PublicKbItem | null => {
         const t = row.translations[0];
         if (!t || !t.slug) return null;
         return {
@@ -88,6 +97,7 @@ export async function fetchPublicKbList(
           type: String(row.type),
           publishedAt: row.publishedAt,
           readingTime: t.readingTime,
+          source: nomDeSource(t.body),
         };
       })
       .filter((x): x is PublicKbItem => x !== null);

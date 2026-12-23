@@ -21,16 +21,16 @@ const INTRODUCTION =
   /^(?:selon|d['’]après|pour|dans|si|en|avec|depuis|lors|lorsque|quand|afin|au|aux|à|chez|sur|par|face)(?![\p{L}\d])/iu;
 
 /** Mots qui ne peuvent pas finir un titre : articles, prépositions, conjonctions, pronoms relatifs, auxiliaires. */
-const MOT_SUSPENDU =
+export const MOT_SUSPENDU =
   /(?:^|[\s\u00a0(])(?:(?:le|la|les|un|une|des?|du|au|aux|à|et|ou|où|en|dans|par|pour|sur|sous|avec|sans|vers|entre|dont|que?|qui|ce|cette|ces|son|sa|ses|leurs?|vos|votre|nos|notre|chaque|être|doit|doivent|peut|peuvent|tout|toute|tous|toutes|moins|très|est|sont|a|ont|se|ne|y|environ|selon|d[eè]s|depuis|jusqu|via|afin|si|comme|soit|car|mais|puis)|\p{L}{1,2}['’]|(?:jusqu|lorsqu|puisqu|quelqu)['’]|l['’]AI)$/iu;
 
 /** Nombre resté sans ce qu'il compte (« pourrait ajouter 2 », « …, 47 % ») ; une année de quatre chiffres reste. */
-const NOMBRE_SUSPENDU = /\s(?:\d{1,3}|\d+(?:,\d+)?(?:x|\s?%))$/u;
+export const NOMBRE_SUSPENDU = /\s(?:\d{1,3}|\d+(?:,\d+)?(?:x|\s?%))$/u;
 
 const FERMANTES: Readonly<Record<string, string>> = { ")": "(", "]": "[", "»": "«" };
 
 /** Position de la première parenthèse, du premier crochet ou guillemet resté ouvert ; -1 si tout est refermé. */
-function positionOuvrante(t: string): number {
+export function positionOuvrante(t: string): number {
   const pile: Array<{ signe: string; position: number }> = [];
   for (const m of t.matchAll(/[()[\]«»]/gu)) {
     const ouvrante = FERMANTES[m[0]];
@@ -41,7 +41,7 @@ function positionOuvrante(t: string): number {
 }
 
 /** Ponctuation et tirets laissés en fin de morceau (un point d'interrogation ou d'exclamation reste). */
-const sansFinale = (t: string): string => t.replace(/[\s,;:.·–—-]+$/u, "");
+export const sansFinale = (t: string): string => t.replace(/[\s,;:.·–—-]+$/u, "");
 
 /**
  * Dernière limite propre : ponctuation suivie d'une espace (jamais « 2,5 » ni « Axion-IA.com »), ou tiret. Une fin de
