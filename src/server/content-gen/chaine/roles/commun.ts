@@ -861,15 +861,27 @@ export function hrefInterdit(href: string): boolean {
 export function hrefsDe(html: string): string[] {
   const sortie: string[] = [];
   const blanc = /[\t\n\f\r ]/;
+  // Durée bornée : une position déjà lue par une balise précédente n'est pas relue (son issue est
+  // connue et ses liens sont déjà dans la sortie), et la fin d'une valeur sans guillemets est gardée.
+  const lues = new Map<number, boolean>();
+  let debutValeur = 0;
+  let finValeur = -1;
   for (const m of html.matchAll(/<a(?=[\s/>])/gi)) {
     let i = (m.index ?? 0) + 2;
     let fermee = false;
+    const parcourues: number[] = [];
     while (i < html.length) {
       while (i < html.length && (blanc.test(html[i]!) || html[i] === "/")) i++;
       if (html[i] === ">") {
         fermee = true;
         break;
       }
+      const dejaLue = lues.get(i);
+      if (dejaLue !== undefined) {
+        fermee = dejaLue;
+        break;
+      }
+      parcourues.push(i);
       // Nom d'attribut (HTML5 : jusqu'à un blanc, « / », « > » ou « = »).
       let nom = "";
       while (i < html.length && !blanc.test(html[i]!) && !"/>=".includes(html[i]!))
@@ -887,11 +899,23 @@ export function hrefsDe(html: string): string[] {
           i = fin + 1;
         } else {
           // Sans guillemets : jusqu'à un blanc ou « > » ; « " ' = ` » font partie de la valeur.
-          while (i < html.length && !blanc.test(html[i]!) && html[i] !== ">") valeur += html[i++];
+          if (i < debutValeur || i > finValeur) {
+            debutValeur = i;
+            finValeur = i;
+            while (
+              finValeur < html.length &&
+              !blanc.test(html[finValeur]!) &&
+              html[finValeur] !== ">"
+            )
+              finValeur++;
+          }
+          valeur = html.slice(i, finValeur);
+          i = finValeur;
         }
       }
       if (nom.toLowerCase() === "href") sortie.push(valeur.trim());
     }
+    for (const position of parcourues) lues.set(position, fermee);
     // Balise jamais fermée : un navigateur la fermerait sur un « > » ultérieur. Échec fermé.
     if (!fermee) sortie.push("#balise-illisible");
   }
