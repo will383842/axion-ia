@@ -174,7 +174,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
               />
             </div>
           </div>
-          {/* Visuel propre à la fiche : la salle de formation, avec les vrais dossiers de CE métier épinglés dessus. */}
+          {/* Visuel propre à la fiche : la salle de formation, avec les dossiers de CE métier épinglés dessus. */}
           <figure className="fm-vis fo-vis" aria-hidden="true">
             <Image src={VISUEL_FICHE} alt="" width={480} height={320} unoptimized priority />
             <ul className="fo-notes">

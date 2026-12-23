@@ -77,14 +77,14 @@ export { PREFIXE_DOCUMENTS_APPORTEURS };
 export const DOCUMENTS_ANNEXES = [
   {
     id: "fiche-commissions",
-    nomFichier: "Fiche-des-commissions-Axion-IA.pdf",
+    nomFichier: "Fiche-des-commissions-Axion-IA.com.pdf",
     cleR2: CLE_R2_FICHE_COMMISSIONS,
     libelleConsole: LIBELLES_ANNEXES["fiche-commissions"],
     versionnee: true,
   },
   {
     id: "livret",
-    nomFichier: "Livret-apporteur-Axion-IA.pdf",
+    nomFichier: "Livret-apporteur-Axion-IA.com.pdf",
     cleR2: CLE_R2_LIVRET,
     libelleConsole: LIBELLES_ANNEXES.livret,
     versionnee: true,
@@ -98,7 +98,7 @@ export const DOCUMENTS_ANNEXES = [
   },
   {
     id: "fiche-loi-ia",
-    nomFichier: "Fiche-Loi-IA-Axion-IA.pdf",
+    nomFichier: "Fiche-Loi-IA-Axion-IA.com.pdf",
     cleR2: CLE_R2_FICHE_LOI_IA,
     libelleConsole: LIBELLES_ANNEXES["fiche-loi-ia"],
     // Versionnée dans les tables `documents_envoyes_*` (migration `20261206110000`), le CHECK figé des
@@ -110,10 +110,18 @@ export const DOCUMENTS_ANNEXES = [
 ] as const satisfies readonly DocumentAnnexe[];
 
 /** Nom du contrat signé des deux parties (e-mail « contrat signé » et son renvoi). */
-export const NOM_CONTRAT_SIGNE = "Contrat-apporteur-Axion-IA.pdf";
+/**
+ * Un nom lu dans le journal des e-mails désigne-t-il ce fichier ? Les envois d'avant gardent
+ * l'ancien nom, sans « .com ».
+ */
+export function memeFichierJoint(nomJournal: string, nomActuel: string): boolean {
+  return nomJournal === nomActuel || nomJournal === nomActuel.replace("Axion-IA.com", "Axion-IA");
+}
+
+export const NOM_CONTRAT_SIGNE = "Contrat-apporteur-Axion-IA.com.pdf";
 
 /** Nom du contrat signé par l'apporteur seul (accusé de signature), avant contresignature. */
-export const NOM_CONTRAT_APPORTEUR = "Contrat-apporteur-Axion-IA-signe-par-vous.pdf";
+export const NOM_CONTRAT_APPORTEUR = "Contrat-apporteur-Axion-IA.com-signe-par-vous.pdf";
 
 /**
  * Poids cumulé maximal des pièces d'un e-mail, en octets bruts. Doit rester ≤ au plafond du
