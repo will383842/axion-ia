@@ -49,7 +49,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       h2Variants: [
         "Continuité de mission : cabinet vs indépendant",
         "Responsabilité contractuelle et assurance RC Pro",
-        "Ce que le freelance ne peut pas garantir",
+        "Les limites du freelance à anticiper",
       ],
     },
     urlCible: "/fr/comparaisons/cabinet-ia-vs-freelance-ia",
@@ -70,10 +70,10 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       h1: "Agence IA ou consultant indépendant : quel partenaire pour transformer votre ETI ?",
       metaTitle: "Agence IA vs consultant indépendant — Guide décision ETI",
       metaDescription:
-        "Structure, garanties, scalabilité : comparez objectivement agences IA et consultants indépendants avant de signer.",
+        "Structure, engagements, capacité à monter en charge : comparez agences IA et consultants indépendants avant de signer.",
       h2Variants: [
         "Scalabilité : l'agence s'adapte, l'indépendant sature",
-        "Garanties contractuelles et continuité de service",
+        "Engagements contractuels et continuité de service",
         "Grille de décision selon votre budget et vos enjeux",
       ],
     },
@@ -123,14 +123,9 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
         "Salaire chargé, time-to-market, risque de recrutement raté : comparez les deux options en chiffres avant de décider.",
       h2Variants: [
         "Le coût réel d'un développeur IA senior en CDI",
-        "Time-to-market : 6 mois de recrutement vs mission en 3 semaines",
+        "Time-to-market : recruter en interne ou confier une mission ?",
         "Quand recruter devient pertinent (après la preuve de concept)",
       ],
-    },
-    variables: {
-      chiffre: "6",
-      unite: "mois de recrutement en moyenne",
-      delai: "vs 3 semaines pour une mission cabinet",
     },
     urlCible: "/fr/comparaisons/cabinet-ia-vs-recrutement-developpeur-ia",
     canonicalParent: "/fr/comparaisons",
@@ -334,7 +329,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       metaDescription:
         "L'audit cartographie vos opportunités IA. Le POC valide une solution. Découvrez lequel lancer en premier selon votre contexte.",
       h2Variants: [
-        "L'audit IA : cartographie stratégique en 3 jours",
+        "L'audit IA : une cartographie stratégique",
         "Le POC IA : validation technique sur un cas d'usage ciblé",
         "Séquence recommandée : audit d'abord, POC ensuite",
       ],
@@ -359,14 +354,10 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       metaDescription:
         "Rétention, engagement, application terrain : notre comparatif sur 200+ apprenants entre formations IA en salle et en ligne.",
       h2Variants: [
-        "Taux de rétention : présentiel +40 % selon nos données",
+        "Présentiel : des effets sur l'adoption à vérifier",
         "Distanciel : flexibilité mais risque de décrochage",
         "Format hybride : le meilleur des deux mondes pour vos équipes",
       ],
-    },
-    variables: {
-      chiffre: "200",
-      unite: "apprenants",
     },
     urlCible: "/fr/comparaisons/formation-ia-presentiel-vs-distanciel",
     canonicalParent: "/fr/comparaisons",
@@ -383,7 +374,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Mission IA ponctuelle ou contrat de maintenance mensuel : ce que chaque modèle garantit",
+      h1: "Mission IA ponctuelle ou maintenance dans la durée : ce que chaque modèle couvre",
       metaTitle: "Mission IA ponctuelle vs maintenance mensuelle — Comparatif",
       metaDescription:
         "Intervention ponctuelle ou coaching régulier sur devis ? Comparez les deux modèles d'engagement IA pour PME selon vos objectifs 6-12 mois.",
@@ -459,7 +450,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA ou organisme de formation : deux approches, deux garanties",
+      h1: "Cabinet IA ou organisme de formation : deux approches, deux engagements",
       metaTitle: "Cabinet IA vs organisme formation IA — Comparatif 2026",
       metaDescription:
         "Résultats terrain, suivi opérationnel et responsabilité : ce que les organismes de formation ne peuvent pas promettre.",
@@ -568,7 +559,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       h2Variants: [
         "Coûts cachés du DIY : architecture, bugs, formation continue",
         "Ce que le cabinet apporte en plus du code : méthodologie et suivi",
-        "Calculez votre ROI sur 12 mois des deux scénarios",
+        "Comparez les deux scénarios sur 12 mois",
       ],
     },
     urlCible: "/fr/comparaisons/implementation-ia-interne-vs-cabinet",
@@ -1026,7 +1017,7 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
       h1: "Avocats : recommandez la transformation IA à vos clients dirigeants",
       metaTitle: "Avocat prescripteur IA — Recommandez Axion-IA à vos clients",
       metaDescription:
-        "Vous accompagnez des dirigeants d'entreprises ? Prescrivez Axion-IA pour leur transformation IA et soyez reconnu pour cette valeur ajoutée.",
+        "Vous accompagnez des dirigeants d'entreprise ? Orientez-les vers Axion-IA pour leur transformation par l'IA.",
       h2Variants: [
         "Pourquoi les avocats d'affaires prescrivent l'IA à leurs clients",
         "Ce que vos clients gagnent avec Axion-IA",
@@ -1139,7 +1130,7 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
         "Intégrez Claude d'Anthropic dans vos produits et processus : Axion-IA développe vos applications LLM sur l'API Claude.",
       h2Variants: [
         "Nos usages Claude API : agents, RAG, extraction, génération",
-        "Workflow type d'une mission Claude API chez nos clients",
+        "Déroulement type d'une mission Claude API",
         "Pourquoi nous choisissons Claude pour la majorité de nos projets LLM",
       ],
     },
@@ -1164,7 +1155,7 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
         "Vous cherchez un cabinet français spécialisé dans l'implémentation de Claude et des APIs Anthropic ? Axion-IA est votre partenaire terrain.",
       h2Variants: [
         "Notre expertise Anthropic : API Claude 3.5/Opus dans des contextes B2B",
-        "Projets de référence : de l'intégration simple à l'agent complexe",
+        "Exemples de projets : de l'intégration simple à l'agent complexe",
         "Travailler avec Axion-IA sur votre projet Anthropic",
       ],
     },

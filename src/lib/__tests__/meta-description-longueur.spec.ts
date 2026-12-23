@@ -79,8 +79,6 @@ const DETTE: Readonly<Record<string, number>> = {
   "src/content/regions.ts": 211,
   "src/content/keywords/g4-aeo.ts": 207,
   "src/content/automatisations.ts": 184,
-  "src/content/keywords/g3-implementation-codage.ts": 162,
-  "src/content/keywords/g1-audit.ts": 159,
 };
 
 interface Mesure {

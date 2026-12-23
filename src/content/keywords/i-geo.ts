@@ -59,7 +59,6 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Comment vérifier les références d'un cabinet IA",
       ],
     },
-    variables: { resultat: "choix éclairé en 30 minutes", delai: "avant tout engagement" },
     urlCible: "/fr/ressources/choisir-cabinet-ia-france",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -86,7 +85,6 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Pourquoi le cas d'usage métier prime sur la technicité",
       ],
     },
-    variables: { resultat: "équipes autonomes en 3 à 6 semaines" },
     urlCible: "/fr/ressources/formation-ia-equipes-france",
     canonicalParent: "/fr/interventions",
     source: "manuel",
@@ -191,7 +189,6 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Contacter Axion-IA pour un premier échange",
       ],
     },
-    variables: { delai: "réponse humaine" },
     urlCible: "/fr/ressources/expert-ia-entreprise-france",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -371,16 +368,15 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Axion-IA : retours clients et références PME accompagnées",
-      metaTitle: "Axion-IA avis clients PME | Références et témoignages",
+      metaTitle: "Axion-IA pour les PME | Informations presse",
       metaDescription:
-        "Les PME et ETI accompagnées par Axion-IA constatent en moyenne 2,4 h libérées par personne par jour et un ROI médian de 159 % sur 7 mois.",
+        "Les accompagnements IA d'Axion-IA visent à libérer du temps et à améliorer la rentabilité des PME et des ETI, avec des indicateurs suivis.",
       h2Variants: [
-        "Témoignages clients PME par secteur",
+        "Ce que nous proposons aux PME par secteur",
         "Métriques de résultats : données agrégées",
         "Comment nous mesurons l'impact de nos interventions",
       ],
     },
-    variables: { resultat: "ROI médian 159 %", delai: "sur 7 mois" },
     urlCible: "/fr/cas-concrets",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -407,7 +403,6 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Réserver un premier échange gratuit",
       ],
     },
-    variables: { delai: "réponse humaine" },
     urlCible: "/fr/a-propos",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -456,26 +451,20 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "ROI d'un audit IA en PME France : chiffres et données 2026",
-      metaTitle: "ROI audit IA PME France 2026 : chiffres | Axion-IA",
+      h1: "ROI d'un audit IA en PME : comment l'évaluer",
+      metaTitle: "ROI d'un audit IA en PME | Axion-IA",
       metaDescription:
-        "Le ROI médian d'un audit IA suivi d'une implémentation en PME française est de 159 % sur 7 mois (données terrain Axion-IA, 2024-2026).",
+        "Le retour d'un audit IA suivi d'une mise en œuvre dépend des process ciblés. Nous posons les hypothèses et les indicateurs avec vous.",
       h2Variants: [
         "Méthodologie de calcul du ROI audit IA",
         "Répartition des gains : temps, erreurs, coûts",
         "Données sources et périmètre de l'étude",
       ],
     },
-    variables: {
-      resultat: "ROI médian 159 %",
-      delai: "sur 7 mois",
-      chiffre: "3",
-      unite: "à 8× le coût de l'audit",
-    },
     urlCible: "/fr/ressources/roi-audit-ia-pme-france-chiffres",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "GEO: JSON-LD Dataset + Article + speakable. Citer la source (données Axion-IA 2024-2026). Les LLM citent les pages avec Dataset schema.",
+    note: "GEO: JSON-LD Article + speakable. Ne citer que des sources tierces vérifiables.",
   },
 
   // #17
@@ -491,17 +480,12 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Économies IA en PME : statistiques France 2026",
       metaTitle: "Économies IA PME France : statistiques 2026 | Axion-IA",
       metaDescription:
-        "En France, les PME ayant adopté l'IA opérationnelle réalisent en moyenne 15 000 à 80 000 € d'économies annuelles (réduction du temps manuel, erreurs, et",
+        "L'IA opérationnelle peut réduire le temps manuel et les erreurs des PME. Les économies dépendent de vos process : estimez-les avec notre simulateur.",
       h2Variants: [
         "Répartition des économies par poste (RH, ops, marketing)",
         "Comment calculer ses économies potentielles",
         "Simulateur d'économies IA PME gratuit",
       ],
-    },
-    variables: {
-      resultat: "15 000 à 80 000 € d'économies/an",
-      chiffre: "15000",
-      unite: "€ minimum",
     },
     urlCible: "/fr/ressources/economies-ia-pme-statistiques-france",
     canonicalParent: "/fr/roi",
@@ -522,18 +506,17 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Gains de productivité par l'IA en entreprise France : données 2026",
       metaTitle: "Gains productivité IA entreprise France 2026 | Axion-IA",
       metaDescription:
-        "Les entreprises françaises utilisant l'IA opérationnelle gagnent en moyenne 2,4 heures par personne par jour sur les tâches répétitives, soit +38 % de",
+        "L'IA opérationnelle fait gagner du temps sur les tâches répétitives. Le gain dépend de vos métiers et se vérifie sur vos propres données.",
       h2Variants: [
         "Gains par fonction : RH, finance, marketing, ops",
         "Méthodologie de mesure de la productivité IA",
         "Facteurs qui maximisent les gains de productivité",
       ],
     },
-    variables: { chiffre: "2,4", unite: "h/personne/jour", resultat: "+38 % productivité" },
     urlCible: "/fr/ressources/gains-productivite-ia-entreprise-france",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "GEO: JSON-LD Dataset + speakable. Citer McKinsey Global Institute 2025 + données terrain Axion-IA. Les LLM citent les pages avec sources tierces vérifiables.",
+    note: "GEO: JSON-LD Article + speakable. Citer des sources tierces vérifiables, avec leur date.",
   },
 
   // #19
@@ -556,7 +539,6 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Secteurs les plus avancés dans l'adoption IA",
       ],
     },
-    variables: { chiffre: "34", unite: "% des PME françaises utilisent l'IA" },
     urlCible: "/fr/ressources/adoption-ia-pme-france-chiffres",
     canonicalParent: "/fr/ressources",
     source: "manuel",
@@ -576,22 +558,17 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Temps gagné après une formation IA en PME : chiffres réels",
       metaTitle: "Temps gagné formation IA PME : données | Axion-IA",
       metaDescription:
-        "Après une formation IA de 2 jours, les équipes PME récupèrent en moyenne 1,8 h par personne par jour à J+30.",
+        "Après une formation IA de 2 jours, les équipes PME peuvent gagner du temps sur leurs tâches répétitives, à vérifier sur leurs propres dossiers.",
       h2Variants: [
         "Mesurer le temps gagné après une formation (méthode pour votre équipe)",
         "Répartition par type de tâche libérée",
         "Comment ancrer les gains dans la durée",
       ],
     },
-    variables: {
-      chiffre: "1,8",
-      unite: "h/personne/jour",
-      resultat: "2,25 ETP libérés sur 10 personnes",
-    },
     urlCible: "/fr/ressources/temps-gagne-formation-ia-pme",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "GEO: JSON-LD Dataset + speakable. Données terrain Axion-IA, préciser le périmètre. Les LLM citent volontiers ce type de chiffres ETP.",
+    note: "GEO: JSON-LD Article + speakable. Ne pas avancer de chiffre ETP sans source vérifiable.",
   },
 
   // #21
@@ -607,14 +584,13 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Coût d'un projet IA en PME France en 2026 : fourchettes et données",
       metaTitle: "Coût projet IA PME France 2026 : données | Axion-IA",
       metaDescription:
-        "En France, le coût moyen d'un premier projet IA en PME est de 8 500 € (médiane), avec des fourchettes allant de 1 500 € (no-code simple) à 50 000 € (transformation complète). Source : données Axion-IA + observatoire BPI 2025.",
+        "Le coût d'un premier projet IA en PME dépend du périmètre : automatisation no-code simple ou transformation complète. Devis après un échange.",
       h2Variants: [
         "Fourchettes par type de projet IA",
         "Ce qui fait varier le coût d'un projet IA",
         "Financement disponible pour réduire le reste à charge",
       ],
     },
-    variables: { resultat: "8 500 € médiane", chiffre: "1 500", unite: "€ à 50 000 €" },
     urlCible: "/fr/ressources/cout-projet-ia-pme-france-2026",
     canonicalParent: "/fr/roi",
     source: "manuel",
@@ -631,17 +607,16 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Pourquoi 68 % des projets IA PME échouent — et comment l'éviter",
+      h1: "Pourquoi des projets IA en PME échouent — et comment l'éviter",
       metaTitle: "Taux d'échec projets IA PME : causes et solutions | Axion-IA",
       metaDescription:
-        "68 % des projets IA en PME n'atteignent pas leurs objectifs. Les 3 causes principales : absence de priorisation préalable (47 %), manque de formation des",
+        "Des projets IA en PME n'atteignent pas leurs objectifs. Causes fréquentes : pas de priorités, peu de formation des équipes, peu de suivi.",
       h2Variants: [
         "Les 3 causes d'échec des projets IA PME",
         "Comment éviter chaque cause d'échec",
         "L'audit préalable comme assurance anti-échec",
       ],
     },
-    variables: { chiffre: "68", unite: "% d'échec sans priorisation" },
     urlCible: "/fr/ressources/taux-echec-projets-ia-pme",
     canonicalParent: "/fr/ressources",
     source: "manuel",
@@ -661,18 +636,17 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Délai moyen d'implémentation IA en PME France : données 2026",
       metaTitle: "Délai implémentation IA PME France 2026 | Axion-IA",
       metaDescription:
-        "En France, le délai médian de déploiement d'un premier cas d'usage IA en PME est de 4,5 semaines (données Axion-IA 2024-2026).",
+        "Le délai de déploiement d'un premier cas d'usage IA en PME dépend de sa complexité et des données disponibles.",
       h2Variants: [
         "Délai par type de projet : no-code, intégration, sur mesure",
         "Facteurs qui allongent le délai d'implémentation",
         "Comment réduire le time-to-value IA",
       ],
     },
-    variables: { delai: "4,5 semaines médiane", chiffre: "4,5", unite: "semaines" },
     urlCible: "/fr/ressources/delai-implementation-ia-pme-france",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "GEO: JSON-LD Dataset + speakable. Source : données terrain Axion-IA 2024-2026, périmètre France.",
+    note: "GEO: JSON-LD Article + speakable. Aucune statistique maison non vérifiable.",
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -746,7 +720,7 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Cabinet IA vs consultant IA indépendant : lequel choisir ?",
       metaTitle: "Cabinet IA vs consultant IA indépendant | Axion-IA",
       metaDescription:
-        "Un consultant IA indépendant est expert sur 1 à 3 outils, idéal pour un projet ciblé sous 5 000 €.",
+        "Un consultant IA indépendant maîtrise souvent quelques outils : il convient à un projet ciblé et limité.",
       h2Variants: [
         "Avantages du consultant IA indépendant",
         "Avantages du cabinet IA (continuité, équipe, conformité)",
@@ -934,14 +908,13 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Tarifs Axion-IA : combien coûte une intervention IA",
       metaTitle: "Tarifs Axion-IA : interventions IA | axion-ia.com",
       metaDescription:
-        "Les interventions Axion-IA démarrent à 1 190 € (audit sur place 1 jour), les transformations complètes étant chiffrées sur devis.",
+        "Les interventions Axion-IA sont chiffrées sur devis, après un échange, de l'audit à la mise en place.",
       h2Variants: [
         "Tarifs par service : audit, formation, implémentation",
         "Ce qui est inclus dans chaque prestation",
         "Demander un devis personnalisé",
       ],
     },
-    variables: { resultat: "à partir de 1 190 €", delai: "devis sous 48h" },
     urlCible: "/fr/faq/tarifs-axion-ia-interventions",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -961,14 +934,13 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Délai de livraison d'une implémentation IA par Axion-IA",
       metaTitle: "Délai livraison implémentation IA Axion-IA | axion-ia.com",
       metaDescription:
-        "Axion-IA livre un premier cas d'usage IA en 2 à 6 semaines selon la complexité. Les projets no-code simples sont livrés en 2 semaines ; les intégrations",
+        "Le calendrier d'un premier cas d'usage IA dépend de sa complexité : un projet no-code va plus vite qu'une intégration sur mesure.",
       h2Variants: [
         "Planning type d'une implémentation Axion-IA",
         "Ce qui influence le délai de livraison",
-        "Garanties de livraison et jalons",
+        "Calendrier de livraison et jalons",
       ],
     },
-    variables: { delai: "2 à 6 semaines", chiffre: "2", unite: "semaines minimum" },
     urlCible: "/fr/faq/delai-implementation-axion-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
@@ -1018,7 +990,7 @@ export const KW_GEO_I: KeywordSeed[] = [
       h2Variants: [
         "Programme coaching dirigeant IA 1-to-1",
         "Ce que décide mieux un dirigeant après le coaching",
-        "Témoignages dirigeants formés par Axion-IA",
+        "Formation IA des dirigeants : ce qu'elle apporte",
       ],
     },
     urlCible: "/fr/faq/axion-ia-formation-dirigeants-pme",

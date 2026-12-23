@@ -28,10 +28,9 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
       h2Variants: [
         "Pourquoi un dirigeant a besoin d'un coach IA plutôt d'une formation collective",
         "Ce qu'un dirigeant maîtrise après 3 séances de coaching IA",
-        "ROI du coaching IA 1-to-1 pour une PME",
+        "Évaluer le retour d'un coaching IA 1-to-1 pour une PME",
       ],
     },
-    variables: { resultat: "autonomie IA opérationnelle", delai: "dès la 1ère séance" },
     urlCible: "/fr/coaching-1-to-1/",
     canonicalParent: "/fr/coaching-1-to-1/",
     source: "manuel",
@@ -50,11 +49,11 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
       h1: "Accompagnement IA 1-to-1 — fait sur mesure pour votre contexte de dirigeant",
       metaTitle: "Accompagnement IA dirigeant PME sur mesure | Axion-IA",
       metaDescription:
-        "Cabinet & agence IA : coaching individuel dirigeants de PME. Sur vos cas réels, vos outils, vos équipes. Résultats mesurables dès la première séance.",
+        "Cabinet et agence IA : coaching individuel des dirigeants de PME, sur vos cas réels, vos outils, vos équipes.",
       h2Variants: [
         "Ce qui différencie un coaching IA individuel d'une formation collective",
         "Programme coaching IA dirigeant : contenu et déroulement",
-        "Témoignages dirigeants : ce que le coaching IA change concrètement",
+        "Dirigeants : ce que le coaching IA peut changer concrètement",
       ],
     },
     urlCible: "/fr/coaching-1-to-1/",
@@ -123,17 +122,16 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Audit IA en 5 jours — plan d'action chiffré livré, pas de projet interminable",
-      metaTitle: "Audit IA PME en 5 jours — plan chiffré | Axion-IA",
+      h1: "Audit IA court — un plan d'action chiffré, pas de projet interminable",
+      metaTitle: "Audit IA PME court — plan chiffré | Axion-IA",
       metaDescription:
         "L'audit IA Axion-IA dure 5 jours : 2 jours d'interviews + 2 jours d'analyse + 1 jour de restitution. Livrable PDF 25-40 pages + plan priorisé",
       h2Variants: [
         "Pourquoi 5 jours suffisent pour un audit IA complet en PME",
         "Ce que contient le livrable de l'audit IA Axion-IA",
-        "Audit IA en 5 jours vs mission de conseil de 3 mois : la différence",
+        "Audit IA court ou mission de conseil de plusieurs mois : la différence",
       ],
     },
-    variables: { delai: "5 jours", resultat: "plan d'action chiffré priorisé" },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit",
     source: "manuel",
@@ -180,7 +178,7 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
         "L'audit Axion-IA est indépendant de la suite. Vous repartez avec le plan, libre de l'implémenter avec qui vous voulez. Cabinet & agence IA franco-européen.",
       h2Variants: [
         "Pourquoi choisir un audit IA indépendant de l'implémentation",
-        "Ce que garantit l'audit Axion-IA : livrables, délais, périmètre",
+        "Ce que couvre l'audit Axion-IA : livrables, calendrier, périmètre",
         "Comment l'audit IA précède (et accélère) l'implémentation",
       ],
     },
@@ -202,20 +200,15 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Automatisez vos process métier avec l'IA — opérationnel en 4 semaines",
+      h1: "Automatisez vos process métier avec l'IA, étape par étape",
       metaTitle: "Automatisation IA processus PME France | Axion-IA",
       metaDescription:
         "Cabinet & agence IA : automatisation de vos processus PME avec l'intelligence artificielle.",
       h2Variants: [
         "Quels processus PME automatiser en priorité avec l'IA ?",
         "5 automatisations IA les plus rentables pour une PME en 2026",
-        "Comment Axion-IA automatise vos processus en 4 semaines",
+        "Comment Axion-IA automatise vos processus",
       ],
-    },
-    variables: {
-      process: "automatisation processus IA",
-      resultat: "process automatisé",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/implementation/pme",
     canonicalParent: "/fr/implementation",
@@ -232,7 +225,7 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Déployez un agent IA sur mesure dans votre entreprise — opérationnel en 6 semaines",
+      h1: "Déployez un agent IA sur mesure dans votre entreprise",
       metaTitle: "Agent IA sur mesure entreprise | Axion-IA",
       metaDescription:
         "Cabinet IA : conception et déploiement d'agents IA sur mesure. S'intègre à vos outils et données existants. PME et ETI, résultats mesurables.",
@@ -242,7 +235,6 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
         "Déploiement agent IA : les 5 étapes Axion-IA",
       ],
     },
-    variables: { process: "agent IA sur mesure", delai: "en 6 semaines" },
     urlCible: "/fr/implementation/",
     source: "manuel",
     note: "Angle agent IA custom — sans référence à des outils tiers spécifiques",
@@ -281,7 +273,7 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Automatisez vos tâches répétitives avec l'IA — gagnez 5 à 10h par semaine",
+      h1: "Automatisez vos tâches répétitives avec l'IA — gagnez du temps chaque semaine",
       metaTitle: "Automatiser tâches répétitives IA PME | Axion-IA",
       metaDescription:
         "Emails, relances, comptes-rendus, classement, rapports : l'IA prend en charge les tâches répétitives de votre PME.",
@@ -290,11 +282,6 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
         "Combien d'heures par semaine récupère-t-on après automatisation IA ?",
         "Par où commencer l'automatisation IA dans ma PME ?",
       ],
-    },
-    variables: {
-      process: "tâches répétitives",
-      resultat: "5 à 10h/semaine gagnées",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/blog/automatiser-taches-repetitives-ia-pme",
     canonicalParent: "/fr/implementation/pme",
@@ -311,20 +298,15 @@ export const KW_SUPPLEMENTS_X: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Automatisez facturation, devis et emails — libérez 6h par semaine dans votre PME",
+      h1: "Automatisez facturation, devis et e-mails — libérez du temps dans votre PME",
       metaTitle: "Automatiser facturation devis emails IA PME | Axion-IA",
       metaDescription:
         "L'IA prend en charge relances, génération de devis, envoi d'emails — connectée à vos outils existants.",
       h2Variants: [
         "Comment l'IA automatise la facturation d'une PME ?",
         "Génération de devis assistée par IA : de la demande au document signé",
-        "6h/semaine récupérées : le calcul pour une PME de 5 personnes",
+        "Temps récupéré : faire le calcul pour une petite équipe",
       ],
-    },
-    variables: {
-      process: "facturation, devis, emails",
-      resultat: "6h/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/blog/automatiser-facturation-devis-emails-ia-pme",
     canonicalParent: "/fr/implementation/pme",

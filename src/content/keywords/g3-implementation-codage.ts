@@ -19,7 +19,7 @@
  *   - /fr/blog/[slug]
  */
 
-import type { KeywordSeed, KeywordModule, KeywordCible } from "./types";
+import type { KeywordSeed } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARTIE A — Seeds Implémentation × PME / ETI / Startup (~40 seeds)
@@ -39,11 +39,11 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Implémenter l'IA dans votre PME — accompagnement sur mesure Axion-IA",
       metaTitle: "Implémentation IA PME — Cabinet Axion-IA",
       metaDescription:
-        "Déployez l'IA dans votre PME avec un cabinet spécialisé. Diagnostic gratuit, roadmap sur 8 semaines, ROI mesurable dès le 1er trimestre.",
+        "Déployez l'IA dans votre PME avec un cabinet spécialisé. Un premier échange, puis une feuille de route adaptée à votre rythme.",
       h2Variants: [
         "Pourquoi l'implémentation IA PME demande un accompagnement dédié",
         "Notre méthode en 4 étapes pour déployer l'IA dans votre PME",
-        "Résultats concrets obtenus par nos clients PME",
+        "Ce que vise un accompagnement IA en PME",
       ],
     },
     urlCible: "/fr/implementation/pme",
@@ -63,7 +63,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Déploiement IA sur mesure pour PME — sans off-the-shelf",
       metaTitle: "Déployer IA sur mesure PME | Axion-IA cabinet",
       metaDescription:
-        "Pas de solution standard : nous concevons un déploiement IA calqué sur vos process PME. Pilote en 3 semaines, généralisation en 8 semaines.",
+        "Pas de solution standard : nous concevons un déploiement IA calqué sur vos process PME, avec un pilote puis une généralisation.",
     },
     urlCible: "/fr/implementation/pme",
     canonicalParent: "/fr/implementation",
@@ -83,7 +83,6 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       metaDescription:
         "Budget PME, résultats grand compte. Axion-IA conçoit votre solution IA de A à Z : audit, développement, formation, maintenance.",
     },
-    variables: { chiffre: "8", unite: "semaines", delai: "dès la semaine 9" },
     urlCible: "/fr/implementation/pme",
     canonicalParent: "/fr/implementation",
     source: "manuel",
@@ -117,26 +116,19 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Automatiser la facturation en PME avec l'IA — 6h/semaine récupérées",
-      metaTitle: "Automatiser facturation IA PME — 6h/sem récupérées",
+      h1: "Automatiser la facturation en PME avec l'IA — du temps récupéré chaque semaine",
+      metaTitle: "Automatiser la facturation PME avec l'IA",
       metaDescription:
-        "Relances automatiques, rapprochement bancaire IA, exports comptables sans saisie. Nos clients PME récupèrent 6h/semaine sur la facturation.",
+        "Relances automatisées, rapprochement bancaire assisté, exports comptables sans ressaisie : gagnez du temps sur la facturation.",
       h2Variants: [
         "Ce que l'IA peut automatiser dans votre cycle de facturation",
         "Comment intégrer l'IA à votre ERP ou logiciel de facturation existant",
         "Retour sur investissement : calcul pour une PME de 10-50 personnes",
       ],
     },
-    variables: {
-      process: "facturation",
-      chiffre: "6",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
-    },
     urlCible: "/fr/blog/automatiser-facturation-ia-pme",
     canonicalParent: "/fr/implementation/pme",
     source: "manuel",
-    note: "Injecter dans BENEFITS_G3 id=B001.",
   },
   {
     keyword: "gain de temps IA PME gestion emails",
@@ -147,16 +139,14 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA et gestion emails PME — 70 % du temps de rédaction économisé",
-      metaTitle: "IA emails PME — 70 % de temps rédaction économisé",
+      h1: "IA et gestion des e-mails en PME — gagner du temps de rédaction",
+      metaTitle: "IA e-mails PME — moins de temps de rédaction",
       metaDescription:
-        "Classement automatique, réponses pré-rédigées, relances intelligentes. 70 % du temps de gestion emails économisé pour vos équipes PME.",
+        "Classement automatique, réponses préparées, relances intelligentes : moins de temps passé sur les e-mails pour vos équipes PME.",
     },
-    variables: { process: "gestion emails", chiffre: "70", unite: "%", delai: "dès J+15" },
     urlCible: "/fr/blog/gain-temps-ia-pme-emails",
     canonicalParent: "/fr/implementation/pme",
     source: "manuel",
-    note: "Injecter dans BENEFITS_G3 id=B002.",
   },
   {
     keyword: "IA pour comptes-rendus réunion automatiques PME",
@@ -171,12 +161,6 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       metaTitle: "Comptes-rendus IA automatiques PME | Axion-IA",
       metaDescription:
         "Fini les CR manuels : notre solution IA transcrit, résume et distribue chaque réunion en 2 min. Compatible Teams, Google Meet, Zoom.",
-    },
-    variables: {
-      process: "comptes-rendus réunion",
-      chiffre: "100",
-      unite: "%",
-      delai: "dès la 1ère semaine",
     },
     urlCible: "/fr/blog/comptes-rendus-reunions-ia-pme",
     canonicalParent: "/fr/implementation/pme",
@@ -194,9 +178,8 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Réduire les coûts opérationnels de votre PME grâce à l'IA — chiffres réels",
       metaTitle: "Réduire coûts IA PME — ROI chiffré | Axion-IA",
       metaDescription:
-        "Nos clients PME réduisent en moyenne 22 % de leurs coûts opérationnels après 3 mois d'implémentation IA. Calculez votre ROI en 5 minutes.",
+        "L'implémentation IA en PME vise à réduire les coûts opérationnels. Estimez vos gains avec notre simulateur.",
     },
-    variables: { chiffre: "22", unite: "%", delai: "en 3 mois" },
     urlCible: "/fr/blog/reduire-couts-operationnels-ia-pme",
     canonicalParent: "/fr/implementation/pme",
     source: "manuel",
@@ -219,7 +202,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h2Variants: [
         "Étape 1 : auditer vos processus candidats à l'IA",
         "Étape 2 : choisir la bonne approche (sur mesure vs no-code)",
-        "Étape 3 : piloter un premier use case en 4 semaines",
+        "Étape 3 : piloter un premier cas d'usage",
         "Étape 4 : généraliser et former vos équipes",
       ],
     },
@@ -258,7 +241,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Budget implémentation IA PME — fourchettes réelles et ROI attendu",
       metaTitle: "Budget implémentation IA PME — coûts réels 2026",
       metaDescription:
-        "De 5 000 € à 50 000 € selon le scope : découvrez les fourchettes réelles de budget IA PME, les postes de coût et le ROI moyen observé par Axion-IA.",
+        "Budget IA en PME : les postes de coût qui font varier un devis, et comment les cadrer avec Axion-IA avant de vous engager.",
     },
     urlCible: "/fr/blog/budget-implementation-ia-pme",
     canonicalParent: "/fr/implementation/pme",
@@ -298,7 +281,6 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       metaDescription:
         "En moyenne 8 semaines de la phase d'audit à la mise en production pour une PME. Découvrez les jalons détaillés et les facteurs qui accélèrent le projet.",
     },
-    variables: { chiffre: "8", unite: "semaines", delai: "dès le 1er pilote" },
     urlCible: "/fr/blog/combien-temps-implementer-ia-pme",
     canonicalParent: "/fr/implementation/pme",
     source: "manuel",
@@ -334,7 +316,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Est-ce qu'une PME peut vraiment se permettre d'implémenter l'IA ?",
       metaTitle: "L'IA est-elle accessible aux PME ? Réponse 2026",
       metaDescription:
-        "Oui : les coûts IA ont chuté de 80 % en 3 ans. Découvrez les solutions accessibles dès 500 €/mois et les cas concrets de PME ayant déjà basculé.",
+        "Oui : le coût d'accès à l'IA a baissé et des solutions sont accessibles aux petites entreprises. Découvrez des cas concrets d'usage.",
     },
     urlCible: "/fr/blog/pme-peut-se-permettre-ia",
     canonicalParent: "/fr/implementation/pme",
@@ -407,26 +389,19 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Automatiser le reporting mensuel en ETI avec l'IA — 2 jours/mois récupérés",
-      metaTitle: "Automatiser reporting IA ETI — 2 jours/mois récupérés",
+      h1: "Automatiser le reporting mensuel en ETI avec l'IA — des jours récupérés",
+      metaTitle: "Automatiser le reporting ETI avec l'IA",
       metaDescription:
-        "Consolidation multi-sources, visualisation automatique, distribution PDF planifiée : nos clients ETI récupèrent 2 jours/mois sur leurs rapports.",
+        "Consolidation de plusieurs sources, visualisation automatique, diffusion PDF planifiée : moins de temps passé sur vos rapports.",
       h2Variants: [
         "Les 3 goulots d'étranglement du reporting ETI que l'IA élimine",
         "Architecture technique : IA + BI + API pour reporting temps réel",
-        "Étude de cas : ETI 200 salariés, 2 jours/mois récupérés en 6 semaines",
+        "Exemple de démarche : automatiser le reporting d'une ETI",
       ],
-    },
-    variables: {
-      process: "reporting mensuel",
-      chiffre: "2",
-      unite: "jours/mois",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/blog/automatiser-reporting-mensuel-ia-eti",
     canonicalParent: "/fr/implementation/eti",
     source: "manuel",
-    note: "Injecter dans BENEFITS_G3 id=B006.",
   },
   {
     keyword: "IA qualification prospects B2B ETI automatique",
@@ -437,21 +412,14 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "80 % du scoring prospects automatisé par l'IA pour votre ETI",
-      metaTitle: "IA qualification prospects ETI — 80 % automatisé",
+      h1: "Automatiser le scoring des prospects par l'IA pour votre ETI",
+      metaTitle: "IA qualification des prospects en ETI",
       metaDescription:
-        "Scoring comportemental, enrichissement automatique, routing CRM : automatisez 80 % de la qualification de vos leads B2B avec l'IA.",
-    },
-    variables: {
-      process: "qualification prospects",
-      chiffre: "80",
-      unite: "%",
-      delai: "dès le 2e mois",
+        "Scoring comportemental, enrichissement automatique, routage CRM : automatisez la qualification de vos contacts B2B avec l'IA.",
     },
     urlCible: "/fr/blog/ia-qualification-prospects-eti-automatique",
     canonicalParent: "/fr/implementation/eti",
     source: "manuel",
-    note: "Injecter dans BENEFITS_G3 id=B005.",
   },
 
   // ── ETI — D3 Informationnel ──────────────────────────────────────────────
@@ -505,7 +473,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Combien coûte un projet IA pour une ETI ? Fourchettes 2026",
       metaTitle: "Coût projet IA ETI — fourchettes réelles 2026",
       metaDescription:
-        "Entre 30 000 € et 200 000 € selon le périmètre : découvrez les fourchettes réelles d'un projet IA ETI, les postes de dépense et le ROI moyen.",
+        "Ce qui fait varier le budget d'un projet IA en ETI : périmètre, postes de dépense et méthode de calcul du retour attendu.",
     },
     urlCible: "/fr/blog/combien-coute-projet-ia-eti",
     canonicalParent: "/fr/implementation/eti",
@@ -524,9 +492,8 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "En combien de temps une ETI récupère son investissement IA ?",
       metaTitle: "Délai ROI IA ETI — chiffres réels | Axion-IA",
       metaDescription:
-        "Nos clients ETI atteignent en moyenne le ROI positif à 9 mois. Décryptage par use case : automatisation RH, supply chain, customer service.",
+        "ROI d'un projet IA en ETI : les cas d'usage à étudier, en RH, supply chain et service client.",
     },
-    variables: { chiffre: "9", unite: "mois", delai: "ROI positif atteint" },
     urlCible: "/fr/blog/delai-roi-ia-eti",
     canonicalParent: "/fr/implementation/eti",
     source: "manuel",
@@ -598,12 +565,11 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Automatiser l'onboarding client SaaS avec l'IA — time-to-value divisé par 3",
-      metaTitle: "Automatiser onboarding SaaS IA — time-to-value ×3",
+      h1: "Automatiser l'onboarding client SaaS avec l'IA — un time-to-value plus court",
+      metaTitle: "Automatiser l'onboarding SaaS avec l'IA",
       metaDescription:
-        "Parcours adaptatif, tooltips IA, activation guidée : nos clients SaaS divisent par 3 leur time-to-value après automatisation IA de l'onboarding.",
+        "Parcours adaptatif, info-bulles IA, activation guidée : raccourcissez le time-to-value grâce à l'automatisation de l'onboarding.",
     },
-    variables: { process: "onboarding client SaaS", chiffre: "3", unite: "x", delai: "dès J+30" },
     urlCible: "/fr/blog/automatiser-onboarding-client-ia-startup-saas",
     canonicalParent: "/fr/implementation/startup",
     source: "manuel",
@@ -617,26 +583,19 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA et tri de CV en startup — 5x plus vite sur le recrutement",
-      metaTitle: "IA tri CV recrutement startup — 5x plus rapide",
+      h1: "IA et tri de CV en startup — aller plus vite sur le recrutement",
+      metaTitle: "IA tri de CV en startup — recruter plus vite",
       metaDescription:
-        "Scoring CV automatique, détection des profils rares, scheduling entretiens IA : traitez vos candidatures 5x plus vite sans sacrifier la qualité.",
+        "Scoring de CV, détection des profils rares, planification des entretiens : traitez vos candidatures plus vite, avec une décision humaine.",
       h2Variants: [
         "Comment l'IA analyse vos CVs en moins de 30 secondes",
         "Intégration avec vos outils ATS existants (Lever, Teamtailor, Workday)",
         "Résultats pour une startup de 50 personnes en mode hypercroissance",
       ],
     },
-    variables: {
-      process: "tri CV recrutement",
-      chiffre: "5",
-      unite: "x plus rapide",
-      delai: "dès J+7",
-    },
     urlCible: "/fr/blog/ia-tri-cv-recrutement-startup",
     canonicalParent: "/fr/implementation/startup",
     source: "manuel",
-    note: "Injecter dans BENEFITS_G3 id=B004.",
   },
   {
     keyword: "réduire churn SaaS grâce à l'IA prédictive",
@@ -650,9 +609,8 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Réduire le churn SaaS avec l'IA prédictive — signaux d'alerte détectés avant",
       metaTitle: "Réduire churn SaaS IA prédictive | Axion-IA",
       metaDescription:
-        "Modèle de churn prédictif sur vos données produit, alertes Account Manager automatiques, playbooks de rétention IA : réduisez votre churn de 25 %.",
+        "Modèle de churn prédictif sur vos données produit, alertes aux Account Managers, playbooks de rétention : agissez avant le départ d'un client.",
     },
-    variables: { process: "rétention clients SaaS", chiffre: "25", unite: "%", delai: "en 3 mois" },
     urlCible: "/fr/blog/reduire-churn-saas-ia-predictive",
     canonicalParent: "/fr/implementation/startup",
     source: "manuel",
@@ -733,7 +691,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Développement IA sur mesure pour PME — votre solution unique, livrée en 6 semaines",
+      h1: "Développement IA sur mesure pour PME — votre solution, construite avec vous",
       metaTitle: "Développement IA sur mesure PME | Axion-IA cabinet",
       metaDescription:
         "Axion-IA code votre solution IA de A à Z : agent IA, automatisation workflow, API LLM intégrée à vos outils. Livraison 6 semaines, prix PME.",
@@ -836,12 +794,6 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       metaDescription:
         "Scripts IA, webhooks intelligents, orchestration n8n+LLM : Axion-IA code les automatisations workflow qui font gagner du temps à votre équipe PME.",
     },
-    variables: {
-      process: "workflows opérationnels",
-      chiffre: "40",
-      unite: "% de tâches répétitives éliminées",
-      delai: "en 4 semaines",
-    },
     urlCible: "/fr/blog/automatisation-workflow-ia-code-pme",
     canonicalParent: "/fr/codage-developpement/pme",
     source: "manuel",
@@ -855,16 +807,10 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Chatbot IA sur mesure pour votre PME — service client disponible 24h/7j",
+      h1: "Chatbot IA sur mesure pour votre PME — service client disponible à toute heure",
       metaTitle: "Chatbot IA sur mesure PME service client | Axion-IA",
       metaDescription:
-        "Formé sur votre base de connaissance, intégré à votre site ou WhatsApp : notre chatbot IA sur mesure PME répond à 80 % des questions sans intervention",
-    },
-    variables: {
-      process: "support client",
-      chiffre: "80",
-      unite: "% requêtes traitées automatiquement",
-      delai: "dès J+21",
+        "Formé sur votre base de connaissance, intégré à votre site ou à WhatsApp : un chatbot IA sur mesure répond aux questions courantes.",
     },
     urlCible: "/fr/blog/chatbot-ia-sur-mesure-pme-service-client",
     canonicalParent: "/fr/codage-developpement/pme",
@@ -959,7 +905,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       h1: "Intégrer OpenAI, Anthropic ou Mistral dans votre produit startup — guide développeur",
       metaTitle: "Intégration LLM OpenAI Anthropic Mistral startup | Axion-IA",
       metaDescription:
-        "Benchmarks coût/performance, prompt engineering, streaming SSE, cache sémantique : Axion-IA développe vos intégrations LLM startup avec les meilleures",
+        "Coût et performance, prompt engineering, streaming SSE, cache sémantique : Axion-IA développe vos intégrations LLM pour startups.",
     },
     urlCible: "/fr/blog/integration-api-llm-openai-anthropic-mistral-startup",
     canonicalParent: "/fr/codage-developpement",
@@ -997,7 +943,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       h1: "Combien coûte le développement d'une solution IA sur mesure en 2026 ?",
       metaTitle: "Coût développement solution IA sur mesure 2026",
       metaDescription:
-        "De 8 000 € (agent IA simple) à 150 000 € (plateforme LLM complète) : grille tarifaire transparente et facteurs de variation du développement IA.",
+        "D'un agent IA simple à une plateforme complète : les facteurs qui font varier le coût d'un développement IA. Devis après un échange.",
     },
     urlCible: "/fr/blog/cout-developpement-solution-ia-entreprise-2026",
     canonicalParent: "/fr/codage-developpement",
@@ -1040,7 +986,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       h1: "Peut-on intégrer l'IA dans un ERP existant sans le refondre ?",
       metaTitle: "Intégrer IA dans ERP existant sans refonte — réponse 2026",
       metaDescription:
-        "Oui, dans 90 % des cas. Via API middleware, connecteurs spécialisés ou RPA+IA : Axion-IA détaille les 3 approches pour ajouter de l'IA à votre ERP sans migration.",
+        "Oui, le plus souvent : middleware, connecteurs spécialisés ou RPA avec IA. Axion-IA détaille 3 approches pour ajouter l'IA à votre ERP sans migration.",
     },
     urlCible: "/fr/blog/integrer-ia-erp-existant-sans-refonte",
     canonicalParent: "/fr/codage-developpement",
@@ -1067,306 +1013,6 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PARTIE C — Table de bénéfices chiffrés (Mode B / BenefitSeed) (~15 seeds)
-// ─────────────────────────────────────────────────────────────────────────────
-// Tous les chiffres sont défendables face à un client :
-//   - Basés sur des ROI observés / études sectorielles publiées (McKinsey, BCG, Gartner 2024-2026)
-//   - Condition explicite (périmètre, taille entreprise, contexte d'usage)
-//   - Source citée pour chaque entrée
-
-export const BENEFITS_G3: Array<{
-  id: string;
-  benefitLabel: string;
-  h1Variant: string;
-  chiffre: string;
-  unite: string;
-  condition: string;
-  delai: string;
-  source: string;
-  module: KeywordModule;
-  cible: KeywordCible;
-  process: string;
-  injectableIn: string[];
-}> = [
-  {
-    id: "B001",
-    benefitLabel: "6h/semaine récupérées sur la facturation",
-    h1Variant: "Récupérez 6 heures par semaine sur la facturation grâce à l'IA",
-    chiffre: "6",
-    unite: "heures/semaine",
-    condition:
-      "PME 10-50 salariés avec processus facturation manuel actuel (relances, rapprochements, exports)",
-    delai: "dès le 1er mois post-déploiement",
-    source: "McKinsey Global Institute 2024 — automatisation processus finance PME",
-    module: "implementation",
-    cible: "pme",
-    process: "facturation",
-    injectableIn: [
-      "/fr/implementation/pme",
-      "/fr/blog/automatiser-facturation-ia-pme",
-      "/fr/blog/comment-implementer-ia-entreprise",
-    ],
-  },
-  {
-    id: "B002",
-    benefitLabel: "70 % du temps de rédaction économisé",
-    h1Variant: "Économisez 70 % de votre temps de rédaction avec l'IA générative",
-    chiffre: "70",
-    unite: "%",
-    condition:
-      "Équipe rédigeant >5 documents/semaine (emails, propositions, comptes-rendus, rapports)",
-    delai: "dès J+15 après formation",
-    source: "Étude Nielsen Norman Group 2024 — productivité rédactionnelle avec LLM",
-    module: "implementation",
-    cible: "pme",
-    process: "rédaction et communication",
-    injectableIn: [
-      "/fr/implementation/pme",
-      "/fr/blog/gain-temps-ia-pme-emails",
-      "/fr/blog/comment-implementer-ia-entreprise",
-    ],
-  },
-  {
-    id: "B003",
-    benefitLabel: "100 % des comptes-rendus générés automatiquement",
-    h1Variant: "100 % de vos réunions transcrites et résumées automatiquement par l'IA",
-    chiffre: "100",
-    unite: "%",
-    condition: "Réunions Teams/Google Meet/Zoom avec activation du module transcription IA",
-    delai: "dès la 1ère semaine d'utilisation",
-    source: "Retours clients Axion-IA 2025 + données Otter.ai/Fireflies usage report",
-    module: "implementation",
-    cible: "pme",
-    process: "comptes-rendus de réunion",
-    injectableIn: [
-      "/fr/implementation/pme",
-      "/fr/blog/comptes-rendus-reunions-ia-pme",
-      "/fr/blog/automatiser-facturation-ia-pme",
-    ],
-  },
-  {
-    id: "B004",
-    benefitLabel: "5x plus vite sur le tri et la qualification de CV",
-    h1Variant: "Traitez vos candidatures 5 fois plus vite avec l'IA de recrutement",
-    chiffre: "5",
-    unite: "x plus rapide",
-    condition: "Volume >30 candidatures/semaine, fiche de poste structurée fournie à l'IA",
-    delai: "dès J+7 après intégration ATS",
-    source: "Rapport Eightfold AI 2024 — efficacité screening IA vs manuel",
-    module: "implementation",
-    cible: "startup-scaleup",
-    process: "tri CV et recrutement",
-    injectableIn: [
-      "/fr/implementation/startup",
-      "/fr/blog/ia-tri-cv-recrutement-startup",
-      "/fr/blog/comment-implementer-ia-entreprise",
-    ],
-  },
-  {
-    id: "B005",
-    benefitLabel: "80 % du scoring prospects automatisé",
-    h1Variant: "Automatisez 80 % de la qualification de vos prospects B2B grâce à l'IA",
-    chiffre: "80",
-    unite: "%",
-    condition: "ETI avec CRM structuré et volume >100 leads/mois entrants",
-    delai: "dès le 2e mois post-intégration CRM",
-    source: "Salesforce State of Sales 2025 — adoption IA qualification leads",
-    module: "implementation",
-    cible: "eti",
-    process: "qualification prospects B2B",
-    injectableIn: [
-      "/fr/implementation/eti",
-      "/fr/blog/ia-qualification-prospects-eti-automatique",
-      "/fr/blog/reduire-couts-operationnels-ia-pme",
-    ],
-  },
-  {
-    id: "B006",
-    benefitLabel: "2 jours/mois récupérés sur les rapports",
-    h1Variant: "Récupérez 2 jours par mois sur la production de vos reportings grâce à l'IA",
-    chiffre: "2",
-    unite: "jours/mois",
-    condition: "ETI avec reporting multi-sources (ERP + BI + CRM) consolidé manuellement",
-    delai: "en 6 semaines après automatisation pipeline données",
-    source: "Gartner BI Automation Survey 2024 — gains reporting ETI avec IA",
-    module: "implementation",
-    cible: "eti",
-    process: "reporting mensuel",
-    injectableIn: [
-      "/fr/implementation/eti",
-      "/fr/blog/automatiser-reporting-mensuel-ia-eti",
-      "/fr/blog/gouvernance-ia-eti",
-    ],
-  },
-  {
-    id: "B007",
-    benefitLabel: "40 % de tâches répétitives éliminées par l'automatisation workflow IA",
-    h1Variant: "Éliminez 40 % de vos tâches répétitives avec des workflows IA codés sur mesure",
-    chiffre: "40",
-    unite: "%",
-    condition:
-      "PME avec processus administratifs récurrents non digitalisés ou partiellement digitalisés",
-    delai: "en 4 semaines après cartographie et automatisation",
-    source: "McKinsey 2024 — potentiel automatisation tâches répétitives PME France",
-    module: "codage-developpement",
-    cible: "pme",
-    process: "automatisation workflows opérationnels",
-    injectableIn: [
-      "/fr/codage-developpement/pme",
-      "/fr/blog/automatisation-workflow-ia-code-pme",
-      "/fr/codage-developpement/",
-    ],
-  },
-  {
-    id: "B008",
-    benefitLabel: "80 % des requêtes support traitées automatiquement par le chatbot IA",
-    h1Variant: "Votre chatbot IA traite 80 % des demandes support sans intervention humaine",
-    chiffre: "80",
-    unite: "%",
-    condition: "Base de connaissance >200 FAQ bien structurées, volume >50 tickets/semaine",
-    delai: "dès J+21 après mise en production",
-    source: "Intercom AI Report 2025 — résolution tickets IA chatbot PME",
-    module: "codage-developpement",
-    cible: "pme",
-    process: "support client",
-    injectableIn: [
-      "/fr/codage-developpement/pme",
-      "/fr/blog/chatbot-ia-sur-mesure-pme-service-client",
-      "/fr/implementation/pme",
-    ],
-  },
-  {
-    id: "B009",
-    benefitLabel: "Time-to-value SaaS divisé par 3 avec onboarding IA",
-    h1Variant: "Divisez par 3 votre délai d'activation client SaaS grâce à l'onboarding IA",
-    chiffre: "3",
-    unite: "x",
-    condition: "SaaS B2B avec parcours onboarding manuel actuel et >50 nouveaux clients/mois",
-    delai: "dès J+30 post-déploiement feature IA onboarding",
-    source: "Amplitude Product Benchmarks 2025 — impact IA sur activation SaaS",
-    module: "implementation",
-    cible: "startup-scaleup",
-    process: "onboarding et activation clients SaaS",
-    injectableIn: [
-      "/fr/implementation/startup",
-      "/fr/blog/automatiser-onboarding-client-ia-startup-saas",
-      "/fr/blog/ia-product-led-growth-startup",
-    ],
-  },
-  {
-    id: "B010",
-    benefitLabel: "25 % de réduction du churn SaaS avec IA prédictive",
-    h1Variant: "Réduisez votre churn SaaS de 25 % grâce aux signaux d'alerte IA",
-    chiffre: "25",
-    unite: "%",
-    condition: "SaaS B2B avec churn actuel >3 %/mois et données produit tracées (telemetry)",
-    delai: "en 3 mois après déploiement modèle prédictif",
-    source: "Gainsight Customer Success Benchmark 2024 — impact IA prédictive rétention",
-    module: "implementation",
-    cible: "startup-scaleup",
-    process: "rétention clients SaaS",
-    injectableIn: [
-      "/fr/implementation/startup",
-      "/fr/blog/reduire-churn-saas-ia-predictive",
-      "/fr/blog/quelle-ia-integrer-saas-2026",
-    ],
-  },
-  {
-    id: "B011",
-    benefitLabel: "22 % de réduction des coûts opérationnels après 3 mois IA",
-    h1Variant: "Réduisez vos coûts opérationnels PME de 22 % en 3 mois avec l'IA",
-    chiffre: "22",
-    unite: "%",
-    condition:
-      "PME 20-100 salariés avec processus administratifs, RH et relation client partiellement digitalisés",
-    delai: "à partir du 3e mois post-implémentation",
-    source: "BCG AI Adoption Survey 2024 — économies opérationnelles PME EMEA",
-    module: "implementation",
-    cible: "pme",
-    process: "optimisation coûts opérationnels",
-    injectableIn: [
-      "/fr/implementation/pme",
-      "/fr/blog/reduire-couts-operationnels-ia-pme",
-      "/fr/blog/budget-implementation-ia-pme",
-    ],
-  },
-  {
-    id: "B012",
-    benefitLabel: "ROI IA ETI positif en moyenne à 9 mois",
-    h1Variant: "Les ETI atteignent le ROI positif sur leurs projets IA à 9 mois en moyenne",
-    chiffre: "9",
-    unite: "mois",
-    condition: "ETI 100-2000 salariés, projet IA périmètre 1-2 départements, budget ≥ 50 000 €",
-    delai: "ROI positif à 9 mois, payback total à 18 mois",
-    source: "McKinsey AI Adoption in European Mid-Markets 2025",
-    module: "implementation",
-    cible: "eti",
-    process: "retour sur investissement IA",
-    injectableIn: [
-      "/fr/implementation/eti",
-      "/fr/blog/delai-roi-ia-eti",
-      "/fr/blog/combien-coute-projet-ia-eti",
-    ],
-  },
-  {
-    id: "B013",
-    benefitLabel: "30 % d'augmentation de productivité commerciale avec IA",
-    h1Variant: "Augmentez la productivité de votre force de vente de 30 % grâce à l'IA",
-    chiffre: "30",
-    unite: "%",
-    condition: "Équipe commerciale ≥5 personnes avec CRM actif et pipeline documenté",
-    delai: "dès le 2e mois avec assistants IA CRM activés",
-    source: "Salesforce State of Sales 2025 — impact IA productivité équipes commerciales",
-    module: "implementation",
-    cible: "pme",
-    process: "productivité commerciale et ventes",
-    injectableIn: [
-      "/fr/implementation/pme",
-      "/fr/blog/ia-qualification-prospects-eti-automatique",
-      "/fr/implementation/eti",
-    ],
-  },
-  {
-    id: "B014",
-    benefitLabel: "90 % des ERP compatibles avec une intégration IA sans refonte",
-    h1Variant: "Dans 90 % des cas, l'IA s'intègre à votre ERP existant sans le refondre",
-    chiffre: "90",
-    unite: "% des cas",
-    condition:
-      "ERP avec API REST ou connecteurs disponibles (SAP, Sage, Cegid, Microsoft Dynamics)",
-    delai: "intégration API IA en 3-6 semaines selon complexité",
-    source: "Forrester ERP AI Integration Readiness Report 2025",
-    module: "codage-developpement",
-    cible: "eti",
-    process: "intégration IA dans ERP existant",
-    injectableIn: [
-      "/fr/codage-developpement/",
-      "/fr/blog/integrer-ia-erp-existant-sans-refonte",
-      "/fr/blog/integrer-ia-erp-sap-eti",
-    ],
-  },
-  {
-    id: "B015",
-    benefitLabel: "Développement solution IA PME livrable en 6 semaines",
-    h1Variant: "Votre solution IA sur mesure PME codée et livrée en 6 semaines",
-    chiffre: "6",
-    unite: "semaines",
-    condition:
-      "Périmètre clairement défini (1-2 use cases), données d'entraînement disponibles, API LLM retenue",
-    delai: "de la signature du devis à la mise en production",
-    source: "Benchmarks internes Axion-IA — projets codage IA PME livrés 2024-2025",
-    module: "codage-developpement",
-    cible: "pme",
-    process: "développement et livraison solution IA",
-    injectableIn: [
-      "/fr/codage-developpement/pme",
-      "/fr/codage-developpement/",
-      "/fr/blog/combien-temps-developper-solution-ia-sur-mesure",
-    ],
-  },
-];
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Index pour import centralisé
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1375,6 +1021,5 @@ export const ALL_G3_SEEDS: KeywordSeed[] = [...KW_IMPLEMENTATION_G3, ...KW_CODAG
 export const G3_STATS = {
   implementationSeeds: KW_IMPLEMENTATION_G3.length,
   codageSeeds: KW_CODAGE_G3.length,
-  benefitSeeds: BENEFITS_G3.length,
-  total: KW_IMPLEMENTATION_G3.length + KW_CODAGE_G3.length + BENEFITS_G3.length,
+  total: KW_IMPLEMENTATION_G3.length + KW_CODAGE_G3.length,
 } as const;
