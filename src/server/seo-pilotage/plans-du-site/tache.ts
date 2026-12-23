@@ -11,6 +11,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
+import { abandonner, texteBorne } from "./lecture";
 import {
   HISTORIQUE_JOURS,
   compterPlan,
@@ -25,7 +26,6 @@ import {
 export const CLE_CONFIG_PLANS = "seo:plans-du-site";
 const SOUS_PLANS_MAX = 200;
 const DELAI_MS = 30_000;
-const OCTETS_LECTURE_MAX = 200_000_000;
 const AGENT = "Mozilla/5.0 (compatible; AxionIA-SEO-Plans/1.0; +https://axion-ia.com)";
 
 export function plansDuSiteActif(
@@ -80,7 +80,9 @@ async function lire(f: typeof fetch, url: string): Promise<string | null> {
       headers: { "user-agent": AGENT },
       signal: AbortSignal.timeout(DELAI_MS),
     });
-    return r.status === 200 ? (await r.text()).slice(0, OCTETS_LECTURE_MAX) : null;
+    if (r.status === 200) return await texteBorne(r);
+    await abandonner(r);
+    return null;
   } catch {
     return null;
   }
@@ -145,10 +147,12 @@ export async function tachePlansDuSite(deps: DepsPlans): Promise<IssuePlans> {
   }
   if (mesures === 0) return { issue: "saute", motif: "aucun_plan_lisible" };
 
+  // Copie JSON pure : les types `readonly` de l'état ne sont pas des `InputJsonValue` pour Prisma.
+  const valeur = JSON.parse(JSON.stringify({ leJour: jour, plans })) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS },
-    create: { key: CLE_CONFIG_PLANS, value: { leJour: jour, plans } },
-    update: { value: { leJour: jour, plans } },
+    create: { key: CLE_CONFIG_PLANS, value: valeur },
+    update: { value: valeur },
   });
   return { issue: "fait", plans: mesures, alertes };
 }

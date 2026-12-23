@@ -1,0 +1,215 @@
+import { readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+
+type Alerte = { titre: string; detail: string; cle: string };
+import { texteBorne } from "../lecture";
+import {
+  PLANS_CANDIDATS_ORPHELINS,
+  PLANS_RETIRES_VOULUS,
+  connusDeGoogleAbsents,
+  orphelins,
+  plansListesEnDefaut,
+  plansPerdus,
+  tachePlansDuSiteIndex,
+} from "..";
+
+const ENV = { SEO_PLANS_DU_SITE_ENABLED: "true", CONTENT_PILOTAGE_SEO: "true" };
+
+describe("détecteurs d'index", () => {
+  it("plan listé : 200 plein, 200 vide, 503, 404, injoignable", () => {
+    const r = plansListesEnDefaut([
+      { chemin: "/a.xml", statut: 200, urls: 3 },
+      { chemin: "/b.xml", statut: 200, urls: 0 },
+      { chemin: "/c.xml", statut: 503, urls: 0 },
+      { chemin: "/d.xml", statut: 404, urls: 0 },
+      { chemin: "/e.xml", statut: null, urls: 0 },
+    ]);
+    expect(r.map((x) => [x.chemin, x.motif])).toEqual([
+      ["/b.xml", "vide"],
+      ["/c.xml", "erreur_http"],
+      ["/d.xml", "erreur_http"],
+      ["/e.xml", "injoignable"],
+    ]);
+  });
+  it("orphelin : 200 plein hors index ; « retiré voulu » sans alerte", () => {
+    const r = orphelins(
+      [
+        { chemin: "/nouveau.xml", statut: 200, urls: 2 },
+        { chemin: PLANS_RETIRES_VOULUS[0]!, statut: 200, urls: 4 },
+        { chemin: "/vide.xml", statut: 200, urls: 0 },
+        { chemin: "/absent.xml", statut: 404, urls: 0 },
+      ],
+      new Set(),
+    );
+    expect(r.orphelins).toEqual([{ motif: "orphelin", chemin: "/nouveau.xml" }]);
+    expect(r.retiresVoulus).toEqual([PLANS_RETIRES_VOULUS[0]]);
+  });
+  it("plan connu de Google absent de l'index : proposition, index lui-même ignoré", () => {
+    const r = connusDeGoogleAbsents(
+      [
+        "https://exemple.test/sitemap-index.xml",
+        "https://exemple.test/a.xml",
+        "https://exemple.test/vieux.xml",
+        "https://exemple.test/vieux.xml",
+      ],
+      new Set(["/a.xml"]),
+    );
+    expect(r).toEqual([{ motif: "inconnu_de_l_index_google", chemin: "/vieux.xml" }]);
+  });
+  it("index qui perd un plan d'un jour à l'autre", () => {
+    expect(plansPerdus(["/a.xml", "/b.xml"], new Set(["/a.xml"]))).toEqual([
+      { motif: "plan_perdu", chemin: "/b.xml" },
+    ]);
+    expect(plansPerdus(null, new Set())).toEqual([]);
+  });
+});
+
+describe("liste fermée des plans du code", () => {
+  it("égale aux routes de plans présentes sur le disque (hors index)", () => {
+    const app = join(process.cwd(), "src/app");
+    const surDisque = [
+      ...readdirSync(app)
+        .filter((d) => /^sitemap-.+\.xml$/.test(d) && d !== "sitemap-index.xml")
+        .filter((d) => existsSync(join(app, d, "route.ts")))
+        .map((d) => `/${d}`),
+      ...readdirSync(join(app, "sitemaps"))
+        .filter((d) => existsSync(join(app, "sitemaps", d, "route.ts")))
+        .map((d) => `/sitemaps/${d}`),
+    ].sort();
+    expect([...PLANS_CANDIDATS_ORPHELINS].sort()).toEqual(surDisque);
+    for (const v of PLANS_RETIRES_VOULUS) expect(PLANS_CANDIDATS_ORPHELINS).toContain(v);
+  });
+});
+
+describe("lecture bornée", () => {
+  it("s'arrête à la borne sans lire la suite", async () => {
+    let tires = 0;
+    const flux = new ReadableStream<Uint8Array>({
+      pull(c) {
+        tires += 1;
+        if (tires > 1000) return c.close();
+        c.enqueue(new TextEncoder().encode("x".repeat(1000)));
+      },
+    });
+    const t = await texteBorne(new Response(flux), 2500);
+    expect(t.length).toBe(2500);
+    expect(tires).toBeLessThan(10);
+  });
+  it("corps court : lu en entier, UTF-8 intact", async () => {
+    expect(await texteBorne(new Response("éà<urlset/>"), 1000)).toBe("éà<urlset/>");
+  });
+});
+
+function monde(corps: Record<string, { statut: number; xml: string }>, jour = "2026-12-16") {
+  let stocke: unknown = null;
+  const fetchImpl = vi.fn(async (u: string | URL | Request) => {
+    const c = corps[new URL(String(u)).pathname];
+    return c ? new Response(c.xml, { status: c.statut }) : new Response("", { status: 404 });
+  }) as unknown as typeof fetch;
+  const prisma = {
+    contentGenConfig: {
+      findUnique: vi.fn(async () => (stocke ? { value: stocke } : null)),
+      upsert: vi.fn(async (a: { create: { value: unknown } }) => {
+        stocke = a.create.value;
+        return {};
+      }),
+    },
+  } as never;
+  return { fetchImpl, prisma, maintenant: () => new Date(`${jour}T10:00:00Z`) };
+}
+const idx = (...p: string[]) =>
+  `<sitemapindex>${p.map((x) => `<sitemap><loc>https://exemple.test${x}</loc></sitemap>`).join("")}</sitemapindex>`;
+const plein = `<urlset><url><loc>https://exemple.test/p</loc></url></urlset>`;
+
+describe("tachePlansDuSiteIndex", () => {
+  it("éteinte par défaut : aucune lecture", async () => {
+    const m = monde({});
+    expect(await tachePlansDuSiteIndex({ ...m, env: {} })).toEqual({
+      issue: "saute",
+      motif: "eteint",
+    });
+    expect(m.fetchImpl).not.toHaveBeenCalled();
+  });
+  it("plan vide, plan 503 et orphelin : alertes ; Google absent : proposition seulement", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml", "/b.xml", "/c.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+      "/b.xml": { statut: 200, xml: "<urlset></urlset>" },
+      "/c.xml": { statut: 503, xml: "" },
+      "/sitemap-images-villes-t2.xml": { statut: 200, xml: plein },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const r = await tachePlansDuSiteIndex({
+      ...m,
+      env: ENV,
+      base: "https://exemple.test",
+      alerter,
+      plansGoogle: async () => ["https://exemple.test/ancien.xml"],
+    });
+    expect(r).toEqual({ issue: "fait", plans: 3, anomalies: 3, alertes: 3, illisibles: 1 });
+    const cles = alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle);
+    expect(cles).toEqual([
+      "seo-plans-index:vide:/b.xml",
+      "seo-plans-index:erreur_http:/c.xml",
+      "seo-plans-index:inconnu_de_l_index_google:/ancien.xml",
+    ]);
+  });
+  it("le lendemain, l'index a perdu un plan : une alerte", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml", "/b.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+      "/b.xml": { statut: 200, xml: plein },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    await tachePlansDuSiteIndex({ ...m, env: ENV, base: "https://exemple.test", alerter });
+    expect(alerter).not.toHaveBeenCalled();
+    const m2 = {
+      ...m,
+      maintenant: () => new Date("2026-12-17T10:00:00Z"),
+      fetchImpl: monde({
+        "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+        "/a.xml": { statut: 200, xml: plein },
+      }).fetchImpl,
+    };
+    await tachePlansDuSiteIndex({ ...m2, env: ENV, base: "https://exemple.test", alerter });
+    expect((alerter.mock.calls[0]![0] as { cle: string }).cle).toBe(
+      "seo-plans-index:plan_perdu:/b.xml",
+    );
+  });
+  it("plan du code servi plein hors de l'index : orphelin alerté ; plan conditionnel vide : rien", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+      "/sitemap-presse.xml": { statut: 200, xml: plein },
+      "/sitemap-news.xml": { statut: 200, xml: "<urlset></urlset>" },
+      "/sitemap-images-villes-t2.xml": { statut: 200, xml: plein },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const r = await tachePlansDuSiteIndex({
+      ...m,
+      env: ENV,
+      base: "https://exemple.test",
+      alerter,
+    });
+    expect(r).toMatchObject({ issue: "fait", anomalies: 1 });
+    expect(alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle)).toEqual([
+      "seo-plans-index:orphelin:/sitemap-presse.xml",
+    ]);
+  });
+  it("Search Console illisible : le détecteur se tait", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml") },
+      "/a.xml": { statut: 200, xml: plein },
+    });
+    const alerter = vi.fn(async (_a: Alerte) => true);
+    const r = await tachePlansDuSiteIndex({
+      ...m,
+      env: ENV,
+      base: "https://exemple.test",
+      alerter,
+      plansGoogle: async () => null,
+    });
+    expect(r).toMatchObject({ issue: "fait", anomalies: 0 });
+  });
+});

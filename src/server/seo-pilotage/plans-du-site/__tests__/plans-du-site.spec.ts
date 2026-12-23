@@ -10,6 +10,8 @@ import {
   palierDe,
   type Releve,
 } from "../mesure";
+
+type Alerte = { titre: string; detail: string; cle: string };
 import { plansDuSiteActif, tachePlansDuSite } from "../tache";
 
 const ENV = { SEO_PLANS_DU_SITE_ENABLED: "true", CONTENT_PILOTAGE_SEO: "true" };
@@ -138,7 +140,7 @@ describe("tachePlansDuSite", () => {
     expect(f.fetchImpl).not.toHaveBeenCalled();
   });
   it("alerte au franchissement de 60 % puis de 80 %, une fois par palier", async () => {
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const f = fabrique(32_500); // 32 500 / 50 000 = 65 %
     const r = await tachePlansDuSite({ ...f, env: ENV, base: "https://exemple.test", alerter });
     expect(r).toEqual({ issue: "fait", plans: 1, alertes: 1 });
@@ -157,7 +159,7 @@ describe("tachePlansDuSite", () => {
     expect(alerter).toHaveBeenCalledTimes(1);
   });
   it("plan sous 60 % : aucune alerte", async () => {
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const f = fabrique(100);
     const r = await tachePlansDuSite({ ...f, env: ENV, base: "https://exemple.test", alerter });
     expect(r).toEqual({ issue: "fait", plans: 1, alertes: 0 });
