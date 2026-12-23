@@ -3046,6 +3046,10 @@ jobs:
               fi
               echo "::warning::Installation de ffmpeg figée ou en échec (essai ${essai} sur 3)."
               sudo timeout -k 10 30 dpkg --configure -a || true
+              # Un miroir « joignable » peut se figer : on en change avant l'essai suivant.
+              if [ "${essai}" -lt 3 ]; then
+                FORCER_MIROIR_DE_SECOURS=1 timeout -k 10 60 bash scripts/ci/apt-resistant.sh || true
+              fi
             done
             command -v ffmpeg > /dev/null 2>&1 || { echo "::error::ffmpeg non installé après 3 essais."; exit 1; }
           fi
