@@ -28,7 +28,7 @@ export const PHRASES_RAISONS = {
   apercu_en_cours: "La personne n'a pas encore validé son aperçu.",
   consentement_image: "Le consentement à l'image n'est pas enregistré.",
   photo_a_valider:
-    "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+    "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
   refus_page: "La personne a dit ne pas souhaiter de page.",
   retrait_effacement: "Un retrait ou un effacement est demandé.",
   siren: "Un numéro SIREN ou SIRET apparaît dans la page.",

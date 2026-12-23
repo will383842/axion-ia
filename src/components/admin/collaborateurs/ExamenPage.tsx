@@ -87,6 +87,22 @@ const AVEC_RELANCE: ReadonlySet<EtatExamen> = new Set([
   "perime",
 ]);
 
+/** Codes de l'étage 0 qui sont des protections de la personne : avec eux, la mise en ligne est refusée. */
+const PROTECTIONS: ReadonlySet<string> = new Set([
+  "accord_publication",
+  "apercu_en_cours",
+  "consentement_image",
+  "refus_page",
+  "retrait_effacement",
+  "siren",
+  "coordonnee",
+]);
+
+function uneProtectionBloque(examen: ExamenLu | null): boolean {
+  if (examen?.verdict !== "bloquee" || !Array.isArray(examen.codesGardes)) return false;
+  return examen.codesGardes.some((c) => typeof c === "string" && PROTECTIONS.has(c));
+}
+
 function Pastille({ libelle }: { libelle: string }) {
   // Forme ronde + libellé : jamais la couleur seule.
   return (
@@ -218,7 +234,7 @@ export function ExamenPage({
     <section aria-label="Examen avant mise en ligne" className="space-y-2">
       {etat === "en_cours" ? <meta httpEquiv="refresh" content="10" /> : null}
       <h3 className="font-semibold">Examen avant mise en ligne</h3>
-      {etat !== "eteint" ? (
+      {etat !== "eteint" && !uneProtectionBloque(examen) ? (
         <p>Conseils de relecture : ils n&apos;empêchent pas la mise en ligne.</p>
       ) : null}
       {messageDeResultat(resultat) ? <p role="status">{messageDeResultat(resultat)}</p> : null}

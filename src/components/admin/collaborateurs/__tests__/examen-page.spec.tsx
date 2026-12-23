@@ -151,7 +151,7 @@ describe("ExamenPage : phrases mot pour mot", () => {
     const x = examen({ verdict: "bloquee", codesGardes: ["photo_a_valider"] });
     const t = texte(rendre("bloquee", x));
     expect(t).toContain(
-      "La photo n'est pas encore validée : validez-la (bouton « Photo validée »)",
+      "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
     );
     expect(t).not.toContain("consentement à l'image");
   });
@@ -300,5 +300,16 @@ describe("ExamenPage : garde-fous", () => {
   });
   it("codes inconnus ignorés", () => {
     expect(raisonsAffichees(examen({ raisons: [{ code: "zzz" }] }), "Camille")).toEqual([]);
+  });
+});
+
+describe("phrase « ils n'empêchent pas la mise en ligne »", () => {
+  const PHRASE = "n'empêchent pas la mise en ligne";
+  it("absente quand une protection bloque, présente sinon", () => {
+    const bloquee = (codes: string[]) =>
+      texte(rendre("bloquee", examen({ verdict: "bloquee", codesGardes: codes })));
+    expect(bloquee(["coordonnee"])).not.toContain(PHRASE);
+    expect(bloquee(["prix", "retrait_effacement"])).not.toContain(PHRASE);
+    expect(bloquee(["prix"])).toContain(PHRASE);
   });
 });
