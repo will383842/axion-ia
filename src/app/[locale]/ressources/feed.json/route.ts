@@ -24,7 +24,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
-  const items = await listPublicEntriesForFeed(loc);
+  const items = await listPublicEntriesForFeed(loc, undefined, { syndication: true });
 
   const feed = buildJsonFeed({
     items,

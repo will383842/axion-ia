@@ -558,7 +558,7 @@ export function CarteFranceGenerique({
         {outreMer && outreMer.length > 0 ? (
           <div className="cfu-om">
             <ul
-              className={`${couche ? "cpers-om" : ""} m-0 grid w-full max-w-[30rem] list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5`}
+              className={`${couche ? "cpers-om" : ""} m-0 grid w-full list-none gap-2 p-0`}
               aria-label="Outre-mer"
             >
               {outreMer.map((d) => {
@@ -589,7 +589,11 @@ export function CarteFranceGenerique({
                     className="list-none"
                     style={
                       d.centres
-                        ? ({ "--pc3": d.centres.c3, "--pc5": d.centres.c5 } as CSSProperties)
+                        ? ({
+                            "--pc2": d.centres.c2,
+                            "--pc3": d.centres.c3,
+                            "--pc5": d.centres.c5,
+                          } as CSSProperties)
                         : undefined
                     }
                   >
@@ -678,8 +682,8 @@ export type PropsCarteFranceUnique = PropsCarteGenerique | PropsUsage;
 
 /**
  * Point d'entrée unique. Deux façons de l'appeler : les propriétés génériques (repères, « vous êtes ici », légende,
- * compteurs, outre-mer, tailles), ou `usage="regions" | "collaborateurs"` pour les deux cartes des pages vitrines
- * (les données viennent alors de `./usages`).
+ * compteurs, outre-mer, tailles), ou `usage="regions" | "reference" | "presence" | "collaborateurs"` pour les cartes
+ * des pages (les données viennent alors de `./usages`) ; `sansOutreMer` y retire le panneau outre-mer.
  */
 export function CarteFranceUnique(props: PropsCarteFranceUnique) {
   const id = nettoyer(useId());

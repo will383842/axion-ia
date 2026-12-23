@@ -98,10 +98,10 @@ describe("branchement des pages", () => {
     }
   });
 
-  it("l'interrupteur n'est pas touché : les deux clés existent et restent éteintes", async () => {
+  it("les deux clés sont allumées ensemble (lot 10)", async () => {
     const { REFONTE } = await import("@/lib/refonte/pages");
-    expect(REFONTE.pages["espace-formateur"]).toBe("ancienne");
-    expect(REFONTE.pages["porte-formateur"]).toBe("ancienne");
+    expect(REFONTE.pages["espace-formateur"]).toBe("nouvelle");
+    expect(REFONTE.pages["porte-formateur"]).toBe("nouvelle");
   });
 });
 
