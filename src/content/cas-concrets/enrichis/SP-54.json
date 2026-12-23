@@ -1,0 +1,110 @@
+{
+  "id": "SP-54",
+  "requete_principale": "renouvellement de contrat logiciel",
+  "titre_question": "Préparer un renouvellement de contrat logiciel avec l'IA ?",
+  "meta_description": "Préparer un renouvellement de contrat logiciel avec l'IA : échéance, usage et demandes du client réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer chaque renouvellement de contrat logiciel en réunissant échéance, usage et demandes du client, puis en rédigeant, si besoin, un message de rendez-vous. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre commercial relit ce message et l'envoie.",
+  "definition": "Un renouvellement de contrat logiciel est le moment où le client poursuit, ajuste ou arrête son accès au produit, à la date prévue avec l'éditeur.",
+  "intertitres": {
+    "gain": "Parler au client avant la date prévue",
+    "demonstration": "Trois clients à voir avant l'été",
+    "situation": "L'échéance passe sans un appel",
+    "moyen": "De la date suivie au rendez-vous",
+    "conditions": "Les signaux qui peuvent vous tromper",
+    "validation": "Qui choisit la proposition faite au client ?",
+    "questions": "Vos questions sur les échéances de contrat"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit l'échéance, l'usage et les demandes de chaque client, classe les fiches par date et rédige les messages de rendez-vous utiles.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui, 1er mars 2027. Repère choisi : les échéances des 90 prochains jours.",
+      "Garage Sol, 30 mars : usage stable, une demande d'export ouverte.",
+      "Atelier Nord, 15 avril : 40 connexions en janvier, 12 en février.",
+      "Cabinet Lune, 20 mai : usage stable, aucune demande ouverte."
+    ],
+    "traitement": [
+      "Les clients sont classés par échéance la plus proche.",
+      "Demande ouverte ou usage en baisse d'un mois à l'autre : « Rendez-vous à proposer ».",
+      "Sinon : « Point à préparer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances à préparer au 1er mars",
+      "colonnes": ["Client", "Échéance", "Signal", "Action"],
+      "lignes": [
+        ["Garage Sol", "30 mars", "Demande ouverte", "Rendez-vous à proposer"],
+        ["Atelier Nord", "15 avril", "Usage en baisse", "Rendez-vous à proposer"],
+        ["Cabinet Lune", "20 mai", "Usage stable", "Point à préparer"]
+      ]
+    },
+    "lecture": "Message préparé pour Garage Sol : « Votre contrat arrive à échéance le 30 mars. Pouvons-nous en parler, ainsi que de votre demande d'export ? » Atelier Nord se connecte moins : demandez-lui pourquoi avant toute proposition."
+  },
+  "prerequis": [
+    "Une date de renouvellement notée pour chaque client sous contrat.",
+    "Un historique des demandes d'assistance consultable par l'équipe.",
+    "Une mesure simple de l'usage, si votre produit en prévoit une."
+  ],
+  "limites": [
+    "Une baisse de connexions peut venir de congés ou d'une période creuse, sans intention de partir.",
+    "Une demande traitée par téléphone et non notée laisse le dossier paraître plus calme qu'il n'est.",
+    "Le suivi prépare la conversation, mais ne dit pas si le client renouvellera son contrat."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un client qui se connecte peu va-t-il partir ?",
+      "reponse": "Un client qui se connecte peu ne va pas forcément partir : il peut n'avoir besoin du produit qu'à certaines périodes. La baisse est un signal à vérifier avec lui. Posez une question ouverte sur son usage actuel, avant de proposer une remise ou un autre contrat."
+    },
+    {
+      "question": "Quand commencer à préparer une échéance ?",
+      "reponse": "La préparation d'une échéance commence assez tôt pour traiter les demandes ouvertes et tenir un rendez-vous sans précipitation. Vous choisissez ce repère selon la taille du client et le temps de décision habituel. L'exemple retient 90 jours ; votre équipe peut en fixer un autre."
+    },
+    {
+      "question": "Que faire sans mesure d'usage du produit ?",
+      "reponse": "Sans mesure d'usage, le suivi s'appuie sur les échéances, les demandes d'assistance et les notes de vos échanges. La fiche indique alors que l'usage est inconnu, au lieu de le supposer. Vous pouvez poser la question au client pendant le rendez-vous et noter sa réponse."
+    },
+    {
+      "question": "Le message de rendez-vous part-il tout seul ?",
+      "reponse": "Non, le message de rendez-vous ne part pas seul : il est rédigé pour que le commercial le relise, l'ajuste et l'envoie. Lui seul connaît le ton de la relation et les échanges récents. Si une réclamation est en cours, mieux vaut la régler avant d'aborder la suite."
+    },
+    {
+      "question": "Comment suivre un client avec plusieurs contrats ?",
+      "reponse": "Un client avec plusieurs contrats apparaît sur une seule fiche, avec une ligne par échéance. Le commercial voit les dates proches les unes des autres et peut les aborder dans un même rendez-vous. Il décide s'il propose de les réunir, selon ce que permet votre offre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois échéances fictives de clients sous contrat ; la plus proche, celle de Garage Sol, est mise en couleur.",
+    "legende": "Données fictives : la première échéance ressort en tête de liste.",
+    "lignes": [
+      ["Garage Sol", "30 mars"],
+      ["Atelier Nord", "15 avril"],
+      ["Cabinet Lune", "20 mai"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque échéance de contrat préparée client par client",
+    "resume_court": "Échéances, usage et demandes sont réunis par client, pour que votre commercial prépare son rendez-vous avant la date de renouvellement.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Vous abordez le renouvellement en sachant quelle demande reste ouverte et comment le client se sert du produit depuis quelques semaines.",
+    "situation_depart": "Un client écrit qu'il arrête son contrat. Personne ne l'avait appelé depuis l'automne, et sa demande d'export attendait encore une réponse. La date était pourtant notée, dans un ancien fichier que le commercial n'ouvrait plus depuis des mois.",
+    "moyen": "Les dates des contrats, les demandes d'assistance et l'usage disponible sont réunis par client. Les échéances proches remontent en tête de liste. Chacune reçoit une fiche courte, avec un message de rendez-vous si un signal le justifie.",
+    "etapes": [
+      "Vous choisissez les repères et les signaux",
+      "Le suivi est mis en place avec vous",
+      "Le commercial relit et envoie chaque message",
+      "Le responsable des comptes choisit la proposition"
+    ],
+    "validation_humaine": "Le responsable des comptes choisit la proposition faite à chaque client ; le commercial relit les messages avant envoi.",
+    "formation_associee": "Votre équipe apprend à préparer un renouvellement avant l'échéance."
+  },
+  "a_verifier_droit": null
+}

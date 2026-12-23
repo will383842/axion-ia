@@ -57,7 +57,10 @@ describe("PageRejoindre", () => {
   });
 
   it("aucun montant, pourcentage, « gratuit », « réseau », « Grenoble », « Aucun gain garanti »", () => {
-    const h = rendu(deux).replace(/<[^>]+>/g, " ");
+    // Texte visible seulement : la feuille de la carte (`<style>`) porte des pourcentages de mise en page.
+    const h = rendu(deux)
+      .replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<[^>]+>/g, " ");
     expect(h).not.toMatch(/\d+\s?(€|%)/);
     expect(h).not.toMatch(/gratuit|réseau|Grenoble|Aucun gain garanti/i);
   });

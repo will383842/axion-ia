@@ -12,7 +12,7 @@
 
 ## 1. Positionnement visuel
 
-**Cabinet IA opérationnel premium B2B** pour PME/ETI européennes (DSI, dirigeants, RH, opérationnels).
+**Nous transformons votre entreprise. L'IA est le moyen.** Public : TPE, PME, associations, fédérations, collectivités et administrations (dirigeants, DSI, RH, opérationnels).
 
 Référents visuels assumés : **Anthropic**, **Mistral**, **OpenAI**, **Stripe Press**, éditeurs éditoriaux à signature serif italique.
 

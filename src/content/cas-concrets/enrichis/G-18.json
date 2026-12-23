@@ -1,0 +1,108 @@
+{
+  "id": "G-18",
+  "requete_principale": "prix d'achat entre deux sociétés",
+  "titre_question": "Comparer les prix d'achat entre deux sociétés avec l'IA ?",
+  "meta_description": "Comparer les prix d'achat entre deux sociétés avec l'IA : produits rapprochés, écarts et volumes réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer les prix d'achat entre deux sociétés en rapprochant leurs factures produit par produit, même quand les libellés diffèrent. Axion-IA.com met en place ce rapprochement avec les PME qui ont deux sociétés ; vous confirmez les correspondances, relisez le courrier et négociez.",
+  "definition": "Comparer les prix d'achat entre deux sociétés consiste à mettre face à face ce que chacune paie pour un même produit, à unité et conditions comparables.",
+  "intertitres": {
+    "gain": "Négocier avec le volume des deux",
+    "demonstration": "Trois fournitures, deux prix à discuter",
+    "situation": "Deux factures posées sur la table",
+    "moyen": "Des libellés aux lignes comparables",
+    "conditions": "Quand l'écart n'en est pas un",
+    "validation": "Qui parle au fournisseur ?",
+    "questions": "Vos questions sur les achats communs"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les libellés des deux sociétés, propose les correspondances, calcule les écarts et les quantités réunies, puis rédige un projet de courrier.",
+  "demonstration": {
+    "entree": [
+      "Quantités annuelles. Conserverie, « carton brun » : 60 lots à 95 € HT.",
+      "Boutique, « caisse d'expédition », même format confirmé : 25 lots à 112 € HT.",
+      "Ruban : conserverie 20 lots à 54 € HT, boutique 10 à 49 € HT.",
+      "Film : conserverie 45 rouleaux, boutique 15, à 18 € HT."
+    ],
+    "traitement": [
+      "Écart = prix le plus haut − prix le plus bas.",
+      "Volume réuni = quantités des deux sociétés additionnées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois fournitures achetées par les deux sociétés",
+      "colonnes": ["Produit", "Conserverie HT", "Boutique HT", "Écart HT", "Volume réuni"],
+      "lignes": [
+        ["Carton, lot", "95 €", "112 €", "17 €", "85 lots"],
+        ["Ruban, lot", "54 €", "49 €", "5 €", "30 lots"],
+        ["Film, rouleau", "18 €", "18 €", "0 €", "60 rouleaux"]
+      ]
+    },
+    "lecture": "Le carton coûte 17 € HT de plus par lot à la boutique, le ruban 5 € HT de plus à la conserverie. Le film a le même prix : aucun écart à discuter."
+  },
+  "prerequis": [
+    "Les factures d'achat récentes des deux sociétés, lisibles.",
+    "Une personne capable de confirmer que deux produits se valent.",
+    "Les dates des contrats en cours avec chaque fournisseur."
+  ],
+  "limites": [
+    "Un prix plus bas peut inclure un port différent ou une qualité moindre, à vérifier avant d'écrire.",
+    "Deux libellés proches peuvent désigner des formats distincts ; la correspondance proposée doit être confirmée.",
+    "La comparaison porte sur les factures fournies et ne dit rien des prix d'autres fournisseurs."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment comparer des libellés différents d'une facture à l'autre ?",
+      "reponse": "Des libellés différents se comparent en rapprochant la référence, le format, la matière et l'unité de vente. L'IA propose les paires probables et signale les doutes. Une personne qui connaît les produits confirme ensuite chaque correspondance, qui peut être gardée pour les prochaines factures."
+    },
+    {
+      "question": "Faut-il passer une commande unique pour les deux sociétés ?",
+      "reponse": "Non, une commande unique n'est pas nécessaire : chaque société peut garder ses commandes, ses livraisons et ses factures. Le rapprochement sert à voir les prix payés et le volume réuni. Vous décidez ensuite ce que vous présentez au fournisseur, et sous quelle forme."
+    },
+    {
+      "question": "Et si le fournisseur refuse de baisser son prix ?",
+      "reponse": "Un fournisseur qui refuse de baisser son prix vous laisse tout de même une base précise : produits, formats et quantités annuelles. Vous pouvez la transmettre à d'autres fournisseurs pour obtenir des offres comparables. Comparez alors aussi les délais, le port et la qualité."
+    },
+    {
+      "question": "Comment traiter deux factures avec des unités différentes ?",
+      "reponse": "Des unités différentes doivent être ramenées à la même base avant tout calcul : au rouleau, au lot de cent ou au kilo. Indiquez le contenu exact de chaque conditionnement. Tant qu'il est inconnu, la ligne reste marquée « à vérifier » et n'entre pas dans les écarts."
+    },
+    {
+      "question": "Que mettre dans le courrier de négociation au fournisseur ?",
+      "reponse": "Un courrier de négociation au fournisseur peut citer les produits, le volume annuel réuni et la date souhaitée pour une nouvelle proposition. Choisissez si vous mentionnez l'écart constaté, selon vos accords et votre relation avec lui. Relisez chaque chiffre avant l'envoi."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de prix hors taxes sur trois fournitures ; le carton est mis en couleur.",
+    "legende": "Données fictives : le carton présente l'écart le plus élevé.",
+    "lignes": [
+      ["Carton", "17 € HT"],
+      ["Ruban", "5 € HT"],
+      ["Film", "0 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les achats de deux sociétés rapprochés produit par produit",
+    "resume_court": "Les prix payés par vos deux sociétés sont rapprochés produit par produit, avec les volumes réunis, pour préparer la négociation.",
+    "ce_que_ca_change": "Vous arrivez devant le fournisseur avec les quantités réunies et les prix payés de chaque côté. La discussion porte sur des produits précis, ce qui aide à défendre votre marge.",
+    "situation_depart": "Une famille dirige une conserverie et une boutique en ligne. Les deux achètent leurs cartons au même fournisseur, chacune de son côté. En posant deux factures sur la table, la comptable découvre que le prix n'est pas le même.",
+    "moyen": "Les lignes des factures d'achat sont extraites, puis regroupées par produit et par unité. Les paires douteuses sont soumises à votre acheteur. Une liste montre ensuite les écarts, les quantités réunies et les dates de contrat à surveiller.",
+    "etapes": [
+      "La comptabilité fournit les factures des deux sociétés",
+      "Les lignes proches sont rapprochées puis confirmées",
+      "La liste des écarts est préparée",
+      "Vous relisez le courrier et négociez"
+    ],
+    "validation_humaine": "Le dirigeant relit le courrier, l'envoie et mène la négociation ; chaque société garde ses commandes.",
+    "formation_associee": "L'équipe apprend à préparer une négociation avec ses vrais volumes."
+  },
+  "a_verifier_droit": null
+}

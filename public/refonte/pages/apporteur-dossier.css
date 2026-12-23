@@ -263,11 +263,17 @@
   color: var(--color-terracotta-deep);
 }
 @media (min-width: 900px) {
+  .p27 .ado-chiffres li {
+    padding: var(--s-3);
+  }
+}
+/* Quatre cartes de front seulement dès 1280 px : les chiffres ne se coupent pas (`nowrap`), et plus étroit la rangée
+   sortait de l'écran (+180 px à 900, +112 px à 1024). En dessous, la grille à deux colonnes reste. */
+@media (min-width: 1280px) {
   .p27 .ado-chiffres {
     grid-template-columns: 1.1fr 1.4fr 0.8fr 0.8fr;
   }
   .p27 .ado-chiffres li {
-    padding: var(--s-3);
     min-height: 11rem;
   }
   .p27 .ado-chiffres .ado-c--prix,

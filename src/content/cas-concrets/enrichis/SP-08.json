@@ -1,0 +1,107 @@
+{
+  "id": "SP-08",
+  "requete_principale": "prévoir les matières à commander",
+  "titre_question": "Prévoir les matières à commander avec l'IA ?",
+  "meta_description": "Prévoir les matières à commander avec l'IA : carnet de commandes, stock et délais fournisseurs croisés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à prévoir les matières à commander en croisant votre carnet de commandes, votre stock et les délais des fournisseurs. Axion-IA.com met en place ce calcul avec les TPE et les PME ; l'approvisionneur valide chaque commande avant son envoi.",
+  "definition": "Prévoir les matières à commander consiste à déduire, des commandes clients à fabriquer et du stock présent, les quantités à acheter et la date limite pour les demander.",
+  "intertitres": {
+    "gain": "Commander à la date utile",
+    "demonstration": "Trois matières, une commande pour aujourd'hui",
+    "situation": "Trois tableaux à croiser de tête",
+    "moyen": "Du carnet à la proposition d'achat",
+    "conditions": "Quand le calcul part de travers",
+    "validation": "Qui valide la commande au fournisseur ?",
+    "questions": "Vos questions sur les achats de matières"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA croise le carnet, le stock et les délais, calcule chaque quantité et propose une date de lancement, sans envoyer de commande.",
+  "demonstration": {
+    "entree": [
+      "Au 5 octobre. Peinture : 90 L nécessaires le 19 octobre, stock 30 L, réserve 10 L.",
+      "Acier : 180 feuilles nécessaires le 26 octobre, stock 60, réserve 20.",
+      "Visserie : 2 000 pièces nécessaires, stock 2 600, réserve 400.",
+      "Délai fournisseur, week-ends compris : 14 jours pour la peinture et l'acier."
+    ],
+    "traitement": [
+      "Quantité à commander = besoin + réserve − stock, jamais moins de zéro.",
+      "Date de lancement = date du besoin − délai du fournisseur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : propositions d'achat de trois matières au 5 octobre",
+      "colonnes": ["Matière", "Calcul", "À commander", "Lancer le", "État"],
+      "lignes": [
+        ["Peinture", "90 + 10 − 30", "70 L", "5 octobre", "À valider"],
+        ["Acier", "180 + 20 − 60", "140 feuilles", "12 octobre", "À valider"],
+        ["Visserie", "2 000 + 400 − 2 600", "0", "Sans objet", "Stock suffisant"]
+      ]
+    },
+    "lecture": "La peinture doit partir aujourd'hui, l'acier dans sept jours. La visserie garde 600 pièces après fabrication, au-dessus de sa réserve. L'approvisionneur valide avant tout envoi."
+  },
+  "prerequis": [
+    "Un carnet de commandes tenu à jour, avec les dates promises.",
+    "La liste des matières utilisées pour chaque produit fabriqué.",
+    "Un stock compté récemment sur les matières les plus sensibles."
+  ],
+  "limites": [
+    "Si le stock enregistré est faux, la quantité proposée le sera aussi, parfois de beaucoup.",
+    "Une commande client urgente saisie tardivement peut rendre la date de lancement proposée déjà dépassée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le stock informatique est faux ?",
+      "reponse": "Un stock informatique faux fausse directement la proposition d'achat. Comptez d'abord les matières qui arrêtent la fabrication quand elles manquent, puis corrigez leurs quantités. Ensuite, notez les sorties au fil de l'eau. L'approvisionneur garde le droit de modifier toute quantité avant de valider la commande."
+    },
+    {
+      "question": "Un délai fournisseur qui s'allonge est-il pris en compte ?",
+      "reponse": "Un délai fournisseur qui s'allonge est pris en compte dès qu'il est mis à jour. La date de lancement avance alors d'autant, et la ligne concernée est recalculée. Notez chaque retard annoncé par le fournisseur, car le calcul ne devine pas un changement qui n'est saisi nulle part."
+    },
+    {
+      "question": "Mon logiciel de gestion ne le fait-il pas déjà ?",
+      "reponse": "Certains logiciels de gestion calculent déjà les besoins en matières, et il faut le vérifier avant d'ajouter un outil. Parfois, un réglage des délais, des réserves ou des listes de composants suffit. Une solution complémentaire se justifie surtout quand les informations restent dispersées entre plusieurs tableaux."
+    },
+    {
+      "question": "Comment choisir la réserve à garder par matière ?",
+      "reponse": "La réserve de chaque matière se choisit avec l'approvisionneur, selon les retards habituels du fournisseur et la gêne causée par une rupture. Partez d'un niveau prudent sur les matières sensibles, puis révisez-le. Une réserve trop haute immobilise de l'argent et prend de la place en entrepôt."
+    },
+    {
+      "question": "L'IA envoie-t-elle les commandes toute seule ?",
+      "reponse": "Non, l'IA prépare une proposition et n'envoie aucune commande de sa propre initiative. L'approvisionneur relit la quantité, la date et le fournisseur, corrige si besoin, puis valide. Vous pouvez aussi demander qu'une proposition au-dessus d'un montant choisi soit relue par la direction."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois propositions d'achat fictives ; la peinture, à commander aujourd'hui, est mise en couleur.",
+    "legende": "Données fictives : une commande de peinture à valider ce jour.",
+    "lignes": [
+      ["Peinture", "70 L"],
+      ["Acier", "140 feuilles"],
+      ["Visserie", "Stock suffisant"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les matières à commander lancées d'après le carnet de commandes",
+    "resume_court": "Carnet de commandes, stock et délais sont croisés, et chaque achat est proposé avec sa quantité et sa date.",
+    "ce_que_ca_change": "Vous voyez quelles matières demander et à quelle date, pour limiter les attentes en fabrication et le stock qui dort.",
+    "situation_depart": "L'approvisionneur compare carnet de commandes, stock et délais fournisseurs sur trois tableaux. Un jour, la peinture manque et la ligne s'arrête. Le mois suivant, des feuilles d'acier arrivées trop tôt encombrent un coin de l'entrepôt et immobilisent de l'argent.",
+    "moyen": "Les commandes à fabriquer sont traduites en besoins de matières, comparés au stock et à la réserve choisie. Le délai habituel de chaque fournisseur donne ensuite la date à laquelle lancer chaque achat, à relire avant de commander.",
+    "etapes": [
+      "L'approvisionneur donne les délais et les réserves",
+      "Le croisement des tableaux est réglé avec vous",
+      "Il contrôle les quantités proposées",
+      "Il valide chaque commande avant envoi"
+    ],
+    "validation_humaine": "L'approvisionneur valide chaque commande avant son envoi au fournisseur.",
+    "formation_associee": "Votre équipe apprend à relire et à valider une commande de matière proposée."
+  },
+  "a_verifier_droit": null
+}

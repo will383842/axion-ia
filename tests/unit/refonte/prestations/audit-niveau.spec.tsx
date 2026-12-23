@@ -51,7 +51,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const PAGES = ["cible", "strategique-pme", "strategique-eti"] as const;
+const PAGES = ["cible", "strategique-pme"] as const;
 const params = { params: Promise.resolve({ locale: "fr" }) };
 
 async function lirePage(nom: (typeof PAGES)[number], allumee: boolean) {

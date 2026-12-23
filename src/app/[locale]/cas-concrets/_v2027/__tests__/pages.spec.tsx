@@ -37,6 +37,7 @@ import {
   urlCas,
 } from "@/lib/cas-concrets/seo";
 import { GAINS, type CasConcret } from "@/lib/cas-concrets/types";
+import { casPublies } from "@/lib/cas-concrets/publication";
 import { VAGUES } from "@/lib/cas-concrets/vagues-config";
 import { PageCas } from "@/app/[locale]/cas-concrets/_v2027/PageCas";
 import * as textes from "@/app/[locale]/cas-concrets/_v2027/textes";
@@ -45,7 +46,8 @@ import { SITE_URL } from "@/lib/site-url";
 const RACINE = path.resolve(__dirname, "../../../../../..");
 const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
-const vague = VAGUES.find((v) => v.nom === "vague-1")!.cas.map((id) => parId.get(id)!);
+// Les 40 cas de la vague 1, publiés : tous les gabarits y sont.
+const vague = VAGUES.flatMap((v) => [...v.cas]).map((id) => parId.get(id)!);
 const dates = { publication: "2027-01-05", modification: "2027-01-05" };
 const unParGain = GAINS.map((g) => vague.find((c) => c.gain_principal === g)!);
 
@@ -269,7 +271,6 @@ describe("décors et images de partage", () => {
     const signales = catalogue.filter((c) => decorDeParticulier(c.decor));
     expect(signales.map((c) => c.id).sort()).toEqual(["SP-04", "SP-47"]);
     for (const c of signales) expect(altScene(c.decor)).not.toMatch(/maison|salon|jardin|cuisine/);
-    expect(VAGUES.flatMap((v) => [...v.cas])).not.toEqual(expect.arrayContaining(["SP-04"]));
   });
 
   it("aucun dessin de scène ne porte de texte ni de couleur écrite en dur", () => {
@@ -282,8 +283,11 @@ describe("décors et images de partage", () => {
 });
 
 describe("plan du site dédié", () => {
-  it("clé éteinte : aucune entrée (la route répond 404)", () => {
-    expect(planCasConcrets()).toEqual([]);
+  it("état réel : le hub et les seuls cas publiés, aucun cas en attente", () => {
+    expect(planCasConcrets().map((e) => e.loc)).toEqual([
+      `${SITE_URL}/fr/cas-concrets`,
+      ...casPublies().map((c) => urlCas(c.slug)),
+    ]);
   });
 
   it("le XML liste exactement les entrées données", () => {
@@ -310,8 +314,8 @@ describe("textes écrits pour les pages", () => {
     expect(MENTION_EXEMPLE).toBe("Exemple type, non tiré d'un client réel");
   });
 
-  it("dit Grenoble et partout en France, « sur devis, après un échange »", () => {
-    expect(textes.APPEL_FINAL.lieu).toMatch(/Grenoble/);
+  it("dit partout en France, jamais Grenoble (réservé aux mentions légales), « sur devis, après un échange »", () => {
+    expect(ecrits).not.toMatch(/Grenoble/i);
     expect(textes.APPEL_FINAL.lieu).toMatch(/partout en France/);
     expect(textes.APPEL_FINAL.devis).toBe("Mise en place : sur devis, après un échange.");
   });

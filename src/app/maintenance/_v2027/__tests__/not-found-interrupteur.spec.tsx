@@ -46,10 +46,10 @@ describe("clé « erreur » éteinte", () => {
     expect(html).toContain("notFoundTitle");
   });
 
-  it("les métadonnées de l'ancienne page sont rendues telles quelles", async () => {
+  it("les métadonnées de l'ancienne page : titre sans la marque (le gabarit du layout l'ajoute), noindex", async () => {
     const { metadata } = await charger("ancienne");
     expect(metadata).toEqual({
-      title: "Page introuvable · Page not found · Axion-IA.com",
+      title: "Page introuvable",
       robots: { index: false, follow: false },
       alternates: {},
     });

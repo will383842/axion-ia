@@ -8,7 +8,6 @@
  * CSS : `public/refonte/pages/presse.css` (statique, sous `.p27`).
  */
 import {
-  ArrowRight,
   Building2,
   Download,
   ExternalLink,
@@ -93,7 +92,7 @@ import {
   type IconeFait,
 } from "./contenu-2027";
 import { jsonLdPresse2027 } from "./jsonld-2027";
-import { Morceaux } from "./Morceaux";
+import { Morceaux, typo } from "./Morceaux";
 
 const BASE = "/refonte/pages/presse";
 
@@ -112,10 +111,6 @@ const FORMATS: ReactNode[] = [
   <Mic key="m" aria-hidden="true" focusable="false" />,
   <Video key="v" aria-hidden="true" focusable="false" />,
 ];
-
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
 
 export async function CorpsPresse2027({
   filtres = SANS_FILTRE,
@@ -152,7 +147,7 @@ export async function CorpsPresse2027({
             </div>
             <div className="pr-act">
               <Link className="p27-btn" href={`/fr${CHEMIN_KIT}`} prefetch={false}>
-                {ACTIONS_HERO_SALLE.kit} <Fleche />
+                {ACTIONS_HERO_SALLE.kit}
               </Link>
             </div>
             <details className="pr-pli pr-note" open>
@@ -183,11 +178,11 @@ export async function CorpsPresse2027({
               />
             </Link>
             <a className="pv pv-com" href="#communiques">
-              <span className="pv-k">{PREUVES.communique.cle}</span>
+              <span className="pv-k">{PREUVES.communique.cle}</span>{" "}
               <b>{PREUVES.communique.valeur}</b>
             </a>
             <a className="pv pv-parus" href="#parutions">
-              <span className="pv-k">{PREUVES.parutions.cle}</span>
+              <span className="pv-k">{PREUVES.parutions.cle}</span>{" "}
               <b>{PREUVES.parutions.valeur}</b>
             </a>
           </figure>
@@ -240,11 +235,11 @@ export async function CorpsPresse2027({
                   <span className="mois">{fmtDate(d, "fr").replace(/^\d+(?:er)?\s/, "")}</span>
                 </div>
                 <div className="corps">
-                  <h3 id={`com-${c.slug}`}>{c.title}</h3>
+                  <h3 id={`com-${c.slug}`}>{typo(c.title)}</h3>
                   {c.dek ? <p>{c.dek}</p> : null}
                   <div className="pr-act">
                     <Link className="p27-btn" href={`/fr${CHEMIN}/${c.slug}`} prefetch={false}>
-                      {LIRE_COMMUNIQUE} <Fleche />
+                      {LIRE_COMMUNIQUE}
                     </Link>
                     {c.pdfUrl ? (
                       <a className="pr-btn2" href={c.pdfUrl} download>
@@ -309,7 +304,7 @@ export async function CorpsPresse2027({
             </ul>
             <div className="pr-act">
               <a className="p27-btn" href={mailto("Demande d’interview")}>
-                {ACTIONS_PORTE_PAROLE.interview} <Fleche />
+                {ACTIONS_PORTE_PAROLE.interview}
               </a>
               <a className="pr-btn2" href={PORTE_PAROLE_PLUS.portraitFichier} download>
                 <Download aria-hidden="true" focusable="false" />
@@ -348,16 +343,18 @@ export async function CorpsPresse2027({
 
       {/* 6. Questions des journalistes (texte visible ; pas de FAQPage, décision de la fiche SEO) */}
       <Section fond="sable" id="faq" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
-        <div className="p27-faq pr-faq-w">
-          {FAQ.map((x, i) => (
-            <details key={x.q} name="faq-presse" open={i === 0}>
-              <summary data-faq-q>{x.q}</summary>
-              <p className="p27-rep" data-faq-a>
-                <Morceaux liste={x.r} />
-              </p>
-            </details>
-          ))}
+        <div className="pr-faq-g">
+          <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+          <div className="p27-faq pr-faq-w">
+            {FAQ.map((x, i) => (
+              <details key={x.q} name="faq-presse" open={i === 0}>
+                <summary data-faq-q>{x.q}</summary>
+                <p className="p27-rep" data-faq-a>
+                  <Morceaux liste={x.r} />
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -372,7 +369,7 @@ export async function CorpsPresse2027({
           <p>{APPEL_FINAL_SALLE.appui}</p>
           <div className="pr-act">
             <a className="p27-btn" href={mailto(APPEL_FINAL_SALLE.objet)}>
-              {APPEL_FINAL_SALLE.bouton} <Fleche />
+              {APPEL_FINAL_SALLE.bouton}
             </a>
           </div>
           <p className="pr-cond pr-micro">{APPEL_FINAL_SALLE.micro}</p>

@@ -3,7 +3,7 @@
   "requete_principale": "relancer une facture échue",
   "titre_question": "Comment relancer une facture échue avec l'IA ?",
   "meta_description": "Relancer une facture échue avec l'IA : un message courtois puis plus ferme, les litiges mis à part. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer et suivre chaque message pour relancer une facture échue, courtois au début, puis plus ferme, selon la relation avec votre client. Axion-IA.com met en place ce circuit avec les TPE et les PME ; les cas sensibles attendent votre accord.",
+  "reponse_directe": "L'IA peut préparer et suivre chaque message pour relancer une facture échue, courtois au début, puis plus ferme, selon la relation avec votre client. Axion-IA.com met en place ce circuit avec les TPE et les PME ; messages fermes et cas sensibles attendent votre accord.",
   "definition": "Une facture échue est une facture dont la date de règlement prévue est passée alors que le paiement correspondant n'a pas encore été reçu par l'entreprise.",
   "intertitres": {
     "gain": "La relance part sans que vous la repoussiez",
@@ -15,7 +15,7 @@
     "questions": "Vos questions sur les relances"
   },
   "forme": "suivi",
-  "role_ia": "L'IA repère les factures échues, prépare le message adapté à chacune et met de côté les factures contestées ou exclues.",
+  "role_ia": "L'IA repère les factures échues, prépare le message adapté, envoie le premier rappel validé et met de côté les factures contestées ou exclues.",
   "demonstration": {
     "entree": [
       "Aujourd'hui : 20 juin.",
@@ -74,8 +74,17 @@
       "reponse": "Appelez le client pour comprendre ce qui bloque et notez sa réponse dans sa fiche. Vous pouvez convenir d'une date ou d'un règlement en plusieurs fois. Si rien n'avance après cet échange, demandez conseil à votre expert-comptable avant de choisir la suite."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public vérifié n'explique ce problème.",
+  "chiffre_public": {
+    "phrase": "En 2025, les retards de paiement laissaient aux PME, microentreprises comprises, un « déficit » de trésorerie estimé à 13 milliards d’euros, selon la Banque de France.",
+    "valeur": "13 milliards d’euros",
+    "periode": "2025",
+    "source": "Banque de France, Bulletin n° 266/5",
+    "titre": "En 2025, les délais fournisseurs ont diminué pour toutes les catégories d’entreprises, mais des marges de progrès persistent",
+    "url": "https://www.banque-france.fr/system/files/2026-10/BDF266_5_Delais_de_paiement.pdf",
+    "publie_le": "2026-10-16",
+    "consulte_le": "2026-12-22",
+    "extrait": "Les PME, microentreprises inclues, restent les entreprises les plus pénalisées par la persistance des retards, avec de nouveau un « déficit » de trésorerie estimé de 13 milliards d’euros"
+  },
   "liens": {
     "situation": null,
     "article": null
@@ -106,7 +115,7 @@
       "L'équipe traite les factures contestées",
       "Le responsable valide les relances fermes"
     ],
-    "validation_humaine": "Les premières relances partent seules ; les relances fermes et les cas sensibles attendent l'accord du responsable.",
+    "validation_humaine": "Le rappel courtois, validé au départ, part seul ; les relances fermes et les cas sensibles attendent votre accord.",
     "formation_associee": "Votre équipe apprend à adapter le ton et à traiter les litiges."
   }
 }

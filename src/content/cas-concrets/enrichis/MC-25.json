@@ -1,0 +1,109 @@
+{
+  "id": "MC-25",
+  "requete_principale": "état du matériel au retour",
+  "titre_question": "Comparer l'état du matériel au retour avec l'IA ?",
+  "meta_description": "Comparer l'état du matériel au retour avec l'IA : photos du départ et du retour côte à côte. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA aide à comparer l'état du matériel au retour avec les notes et photos du départ, et signale les différences. Axion-IA.com met en place cet état des lieux avec les loueurs, TPE et PME ; le responsable décide de ce qui est refacturé.",
+  "definition": "L'état du matériel au retour est la description, photos à l'appui, de ce qu'un loueur constate quand le client rapporte une machine ou un outil.",
+  "intertitres": {
+    "gain": "Des différences visibles au comptoir",
+    "demonstration": "Quatre points comparés, deux à examiner",
+    "situation": "« Déjà abîmé », dit le client",
+    "moyen": "Des photos du départ au retour",
+    "conditions": "Quand la photo ne montre pas tout",
+    "validation": "Qui décide de refacturer ?",
+    "questions": "Vos questions sur les photos"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA met côte à côte les notes et photos du départ et du retour, puis signale les différences à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Nettoyeur haute pression 12, sorti le 3 mai, rendu le 7 mai.",
+      "Points suivis : carter, lance, tuyau, roues.",
+      "Départ, signé : carter rayé à gauche, lance droite, tuyau entier, roues en place.",
+      "Retour, photographié : même rayure, lance tordue, tuyau entier, une roue absente."
+    ],
+    "traitement": [
+      "Chaque point est comparé entre départ et retour.",
+      "Un défaut noté au départ n'est pas une différence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état d'un nettoyeur au départ et au retour",
+      "colonnes": ["Point", "Au départ", "Au retour", "À examiner"],
+      "lignes": [
+        ["Carter", "Rayé à gauche", "Même rayure", "Non"],
+        ["Lance", "Droite", "Tordue", "Oui"],
+        ["Tuyau", "Entier", "Entier", "Non"],
+        ["Roues", "En place", "Une absente", "Oui"]
+      ]
+    },
+    "lecture": "Deux différences ressortent : la lance et une roue. La rayure du carter existait au départ. Le responsable regarde les photos et décide de ce qui est refacturé."
+  },
+  "prerequis": [
+    "Une liste courte de points à contrôler par type de matériel.",
+    "Une tablette ou un téléphone chargé au comptoir et à l'atelier.",
+    "Des photos prises au départ sous les mêmes angles qu'au retour."
+  ],
+  "limites": [
+    "Une photo floue, sombre ou prise sous un autre angle peut masquer un défaut ou en suggérer un.",
+    "Une panne interne du moteur ne se voit pas en photo : un essai reste nécessaire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles photos prendre au départ d'une location ?",
+      "reponse": "Les photos du départ montrent chaque point de la liste, plus une vue d'ensemble et le numéro du matériel. Gardez les mêmes angles pour toutes les machines d'un même modèle. Ajoutez un gros plan de chaque défaut déjà présent, puis faites-le voir au client avant sa signature."
+    },
+    {
+      "question": "Que faire si le client refuse de signer l'état des lieux ?",
+      "reponse": "Un refus de signer se note sur l'état des lieux, avec l'heure, les photos et le nom de la personne du comptoir. Demandez au client la raison et écrivez sa remarque. Prévenez ensuite le responsable, qui regarde les photos avec le client et décide de la suite."
+    },
+    {
+      "question": "Le contrôle photo ralentit-il le comptoir ?",
+      "reponse": "Le contrôle photo reste rapide quand la liste se limite aux points qui cassent ou s'usent sur ce matériel. Préparez une liste par famille et un emplacement éclairé pour les prises de vue. Essayez-la sur quelques locations, puis retirez les points qui ne servent jamais."
+    },
+    {
+      "question": "L'IA peut-elle se tromper en comparant deux photos ?",
+      "reponse": "Oui, l'IA peut signaler un reflet comme une rayure ou manquer un petit choc mal éclairé. Ses alertes désignent des endroits à regarder, sans juger le dégât. La personne du comptoir vérifie sur la machine, pendant que le client est encore là, puis corrige le relevé."
+    },
+    {
+      "question": "Comment traiter une usure qui n'est pas un dégât ?",
+      "reponse": "L'usure normale se distingue d'un dégât par une règle que le loueur écrit à l'avance, avec quelques photos d'exemple. L'équipe s'y reporte au retour, ce qui limite les avis différents d'une personne à l'autre. Dans le doute, le responsable tranche et note sa décision."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (DGCCRF, SignalConso, INSEE) : aucun chiffre officiel trouvé sur les différends d'état du matériel au retour.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive de quatre points ; la lance, tordue au retour, est mise en couleur.",
+    "legende": "Données fictives : la lance est revenue tordue.",
+    "lignes": [
+      ["Carter", "Déjà rayé"],
+      ["Lance", "Tordue"],
+      ["Tuyau", "Entier"],
+      ["Roues", "Une absente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Photos au départ et au retour pour repérer les différences",
+    "resume_court": "Le matériel est photographié au départ et au retour, les différences sont mises côte à côte et le responsable tranche.",
+    "ce_que_ca_change": "Vous discutez avec le client à partir de photos datées. Le responsable distingue mieux un défaut ancien d'un dégât nouveau avant de décider d'une remise en état.",
+    "situation_depart": "Une machine revient avec une pièce tordue. Le client affirme qu'elle était déjà ainsi. Sans photo ni note prise au départ, le loueur paie la réparation lui-même ou se fâche avec un client qu'il voulait garder.",
+    "moyen": "Sur tablette, l'équipe suit la même liste de points au départ puis au retour, avec une photo datée pour chacun et la signature du client.",
+    "etapes": [
+      "Le responsable choisit les points à contrôler",
+      "L'état des lieux sur tablette est réglé ensemble",
+      "L'équipe photographie et fait signer le client",
+      "Le responsable examine les différences et tranche"
+    ],
+    "validation_humaine": "Le responsable décide de ce qui est refacturé et accorde un geste commercial s'il le juge utile.",
+    "formation_associee": "La formation apprend à votre équipe à photographier et comparer."
+  },
+  "a_verifier_droit": null
+}

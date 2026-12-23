@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARCASSONNE_COPY: VilleCopy = {
   pitchFr:
-    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
+    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises.",
   pitchEn:
-    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises, les ETI en complément.",
+    "Carcassonne (11), célèbre pour sa Cité médiévale classée au patrimoine mondial de l'UNESCO, vit du tourisme patrimonial, de la viticulture audoise (Minervois, Corbières), de l'hôtellerie-restauration et du commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME carcassonnaises.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carcassonne et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME locales — acteurs du tourisme et du patrimoine de la Cité, domaines viticoles du Minervois et des Corbières, hôtellerie-restauration, commerces et artisans. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "Cité UNESCO, tourisme & viticulture",
   ecosystemFr:
     "Carcassonne s'appuie sur le tourisme patrimonial autour de la Cité médiévale UNESCO, la viticulture audoise (Minervois, Corbières, Cabardès), l'hôtellerie-restauration et le commerce. Le tissu est dominé par les TPE/PME et les domaines viticoles familiaux.",
@@ -230,7 +230,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Carcassonne et dans l'Aude ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Carcassonne, Narbonne, Castelnaudary et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Carcassonne, Narbonne, Castelnaudary et dans tout l'Aude. Nous accompagnons en priorité les TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme et de la Cité ?",

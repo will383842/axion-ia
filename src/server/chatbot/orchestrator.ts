@@ -172,7 +172,7 @@ export async function handleTurn(
     return {
       ...base,
       intent: "explication",
-      text: "Axion-IA ne propose pas de financement ; parlons-en lors du Diagnostic IA de 45 minutes, sans engagement :",
+      text: "Axion-IA.com ne propose pas de financement ; parlons-en lors d'un échange gratuit, sans engagement :",
       cards: [],
       sendLinks: false,
       rdvUrl: RDV_URL,
@@ -242,7 +242,7 @@ export async function handleTurn(
       const questionDePrix =
         slots.prixMin !== undefined || slots.prixMax !== undefined || slots.tri !== undefined;
       const text = questionDePrix
-        ? "Hormis la Journée IA, nos offres sont sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes. " +
+        ? "Hormis la Journée IA, nos offres sont sur devis, après un échange gratuit. " +
           (sent
             ? "Voici celles qui peuvent vous intéresser :"
             : `J'en ai ${cards.length} qui peu${cards.length > 1 ? "vent" : "t"} vous intéresser. Souhaitez-vous les liens ?`)
@@ -267,7 +267,7 @@ export async function handleTurn(
       return {
         ...base,
         intent,
-        text: "Avec plaisir — vous pouvez réserver un Diagnostic IA, 45 min, ici :",
+        text: "Avec plaisir — vous pouvez réserver un échange gratuit ici :",
         cards: [],
         sendLinks: false,
         rdvUrl: RDV_URL,
@@ -291,7 +291,7 @@ export async function handleTurn(
       return {
         ...base,
         intent,
-        text: "Je suis l'assistant d'Axion-IA : nous aidons les entreprises à passer à l'IA avec un vrai plan, à commencer par la Journée IA dans vos locaux. Comment puis-je vous aider ?",
+        text: "Je suis l'assistant d'Axion-IA.com : nous transformons les entreprises pour qu'elles gagnent plus et dépensent mieux, l'IA et les automatisations étant nos moyens ; la Journée IA dans vos locaux est une façon de commencer. Comment puis-je vous aider ?",
         cards: [],
         sendLinks: false,
         linkFlow: INITIAL_FLOW,
@@ -355,7 +355,7 @@ export async function handleTurn(
         return {
           ...base,
           intent: "explication",
-          text: "Je n'ai pas la réponse précise sous la main — je transmets votre question à un expert Axion-IA, qui vous répondra. Laissez-moi vos coordonnées (bouton ci-dessous), ou réservez un échange dès maintenant :",
+          text: "Je n'ai pas la réponse précise sous la main — je transmets votre question à un expert d'Axion-IA.com, qui vous répondra. Laissez-moi vos coordonnées (bouton ci-dessous), ou réservez un échange dès maintenant :",
           cards: [],
           sendLinks: false,
           rdvUrl: RDV_URL,
@@ -447,7 +447,7 @@ export async function handleTurn(
         return {
           intent: "explication",
           text: doctrine
-            ? "Je préfère vous orienter vers un échange plutôt que d'avancer une information imprécise. Réservez votre Diagnostic IA de 45 minutes, sans engagement :"
+            ? "Je préfère vous orienter vers un échange plutôt que d'avancer une information imprécise. Réservez un échange gratuit, sans engagement :"
             : "Je préfère ne pas avancer une information incertaine. Voici un échange pour en parler précisément :",
           cards: [],
           sendLinks: false,

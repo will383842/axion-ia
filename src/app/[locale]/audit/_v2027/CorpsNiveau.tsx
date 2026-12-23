@@ -1,5 +1,5 @@
 /**
- * Audit IA v2027, pages « niveau » (/audit/cible, /audit/strategique-pme, /audit/strategique-eti) : corps SERVEUR, aucun
+ * Audit IA v2027, pages « niveau » (/audit/cible, /audit/strategique-pme) : corps SERVEUR, aucun
  * JavaScript client. Fichier à part de `Corps.tsx` (hub, repris par une autre équipe) : le héros est propre à chaque
  * niveau (titre de gain, visuel de `visuels-niveau.tsx`, composition mobile à part) et la feuille
  * `public/refonte/pages/audit-niveau.css` s'ajoute à `audit.css` sans la modifier. Le reste du gabarit, les ancres,

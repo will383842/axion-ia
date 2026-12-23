@@ -1,0 +1,220 @@
+{
+  "slug": "devis-trop-longs-a-faire",
+  "requete_principale": "devis trop longs à faire",
+  "titre_question": "Devis trop longs à faire : par où commencer ?",
+  "meta_description": "Devis trop longs à faire : repérez ce qui bloque, mettez vos prix au propre et relisez des brouillons préparés au lieu de tout ressaisir le soir.",
+  "reponse_directe": "Quand vous avez des devis trop longs à faire, commencez par noter ce qui bloque chacun : un prix introuvable, une mesure manquante, un texte à réécrire. Axion-IA.com aide les TPE et les PME à préparer des brouillons avec l'IA, que vous relisez avant envoi.",
+  "definition": "Un devis trop long à faire est une offre de prix dont la préparation traîne, parce que les tarifs, les mesures ou les informations du client sont dispersés ou manquants.",
+  "intro": "La journée est prise par les clients, les chantiers ou l'atelier. Les offres attendent le soir ou le dimanche. Vous rouvrez un ancien document, cherchez un tarif, corrigez une ligne et recommencez.\n\nLe calcul du prix n'est pas toujours la partie la plus lourde. Souvent, il faut d'abord rassembler des notes, des mesures et des tarifs dispersés. Repérer ce qui manque permet de choisir la bonne aide.\n\nNe changez pas tout d'un coup. Choisissez d'abord l'étape qui vous ralentit à chaque devis, puis voyez ce qui peut être préparé d'avance.",
+  "signaux": [
+    "Vous rédigez vos offres de prix après la journée de travail.",
+    "Vous copiez un ancien document et oubliez parfois d'en changer un détail.",
+    "Vous cherchez vos tarifs dans plusieurs fichiers, messages ou carnets.",
+    "Vous annoncez une offre dans la semaine, puis vous repoussez son envoi.",
+    "Vous êtes seul à savoir chiffrer, et tout attend votre retour."
+  ],
+  "parties": [
+    {
+      "intertitre": "Mettre vos prix et vos modèles au propre",
+      "texte": "Choisissez vos prestations les plus fréquentes. Pour chacune, écrivez une désignation claire, une unité, un prix à jour et ce qui est compris.\n\nGardez un seul modèle et retirez les anciennes versions. Cette base sert avec ou sans IA, et toute l'équipe peut la relire.\n\nIndiquez la date de mise à jour et le nom de la personne qui s'en occupe. Quand un fournisseur change ses prix, vous savez où corriger.",
+      "cas": [
+        {
+          "id": "OC-35",
+          "slug": "propositions-commerciales-mises-en-forme-seules",
+          "phrase": "Vos propositions et plaquettes sont mises en forme à partir de modèles à votre image, avec les tarifs tenus à jour, puis relues avant envoi."
+        },
+        {
+          "id": "JC-22",
+          "slug": "bibliotheque-de-clauses-et-contrats-types",
+          "phrase": "Quand l'offre s'accompagne d'un contrat, vos commerciaux l'assemblent à partir de clauses validées par votre juriste, et tout écart revient à la personne qui décide."
+        }
+      ]
+    },
+    {
+      "intertitre": "Partir de la demande ou de la visite",
+      "texte": "Ne ressaisissez pas ce que le client a déjà écrit. Partez de son message, de vos notes ou d'une dictée faite pendant la visite.\n\nTerminez toujours par la liste des points à préciser. Vous posez vos questions en une fois, avant que les détails ne s'effacent.\n\nPour un premier essai, prenez une demande courante. Comparez le brouillon à ce que vous auriez écrit, puis notez les erreurs à corriger dans vos consignes.",
+      "cas": [
+        {
+          "id": "CV-07",
+          "slug": "devis-prepare-des-la-demande",
+          "phrase": "Vous recevez un devis préparé à partir de la demande, de vos tarifs et d'anciens dossiers, que vous ajustez avant tout envoi."
+        },
+        {
+          "id": "ME-07",
+          "slug": "devis-dicte-pendant-la-visite",
+          "phrase": "Vous dictez vos constats pendant la visite et relisez dans la journée un devis préparé avec vos tarifs habituels, avant de l'envoyer."
+        },
+        {
+          "id": "IS-28",
+          "slug": "devis-signe-chez-le-client",
+          "phrase": "Vos commerciaux accèdent aux tarifs et au dossier depuis chez le client, puis relisent et envoient l'offre préparée sur place."
+        },
+        {
+          "id": "CV-15",
+          "slug": "proposition-commerciale-envoyee-a-chaud",
+          "phrase": "Vos notes écrites ou dictées deviennent une proposition complète à votre présentation, avec les besoins du client, dont vous fixez le prix."
+        }
+      ]
+    },
+    {
+      "intertitre": "Appuyer le chiffrage sur des données",
+      "texte": "Quand le prix dépend de mesures, de pièces ou de travaux passés, la difficulté est de retrouver la bonne information. Gardez la source à côté de chaque chiffre.\n\nVous contrôlez plus facilement une quantité quand vous voyez d'où elle vient. Une mesure douteuse se reprend sur place.\n\nCommencez par une seule famille de travaux ou de produits, celle que vous connaissez le mieux. Vous verrez vite quelles informations manquent dans vos dossiers.",
+      "cas": [
+        {
+          "id": "CV-10",
+          "slug": "chiffrez-plus-de-demandes-depuis-un-plan",
+          "phrase": "Vous envoyez un plan coté et obtenez les quantités poste par poste, avec leur origine, qu'un professionnel contrôle avant de chiffrer."
+        },
+        {
+          "id": "SP-05",
+          "slug": "chiffrage-sur-mesure-d-apres-l-atelier",
+          "phrase": "Vous retrouvez les fabrications proches d'une nouvelle demande, avec leurs temps réels et leurs matières, pour appuyer le prix sur du concret."
+        },
+        {
+          "id": "NV-33",
+          "slug": "vendez-plus-pieces-repondant-sur-photo-numero",
+          "phrase": "Pour vos pièces de rechange, le client envoie un numéro de série et une photo ; la référence et le prix de la pièce sont proposés, puis confirmés par un technicien."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire préciser le besoin avant de chiffrer",
+      "texte": "Une demande vague oblige à rappeler, parfois à plusieurs reprises. Préparez quelques questions simples : lieu, surface ou quantité, date souhaitée, options attendues.\n\nVous pouvez les poser au téléphone, par message ou sur votre site. Chiffrez ensuite les demandes complètes en premier.\n\nPrécisez aussi ce que vous ne faites pas. Vous évitez de préparer une offre complète pour une demande qui ne vous convient pas.",
+      "cas": [
+        {
+          "id": "CV-50",
+          "slug": "simulateur-de-prix-sur-votre-site",
+          "phrase": "Vos visiteurs répondent à quelques questions, obtiennent une fourchette tirée de vos prix et vous transmettent une demande précise à confirmer."
+        },
+        {
+          "id": "SP-30",
+          "slug": "propositions-de-seminaires-preparees-vite",
+          "phrase": "Pour un hôtel, la demande de séminaire donne une proposition avec chambres, salles et repas disponibles, validée par le responsable commercial."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Débloquer les demandes qui attendent",
+    "entree": "Une entreprise fictive de rénovation a cinq demandes en attente. Elle note leur montant estimé et ce qui manque, puis traite d'abord celles qui sont complètes.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq demandes triées selon ce qui manque",
+      "colonnes": ["Demande", "Montant estimé", "Ce qui manque", "Première action"],
+      "lignes": [
+        ["A", "3 000 €", "Rien", "Chiffrer lundi"],
+        ["C", "2 000 €", "Rien", "Chiffrer lundi"],
+        ["E", "1 000 €", "Rien", "Chiffrer lundi"],
+        ["B", "5 000 €", "Une mesure", "Passer mesurer"],
+        ["D", "4 000 €", "Un prix fournisseur", "Demander le prix"]
+      ]
+    },
+    "lecture": "Les demandes A, C et E représentent 6 000 € et peuvent être chiffrées tout de suite. B et D représentent 9 000 € : lancez dès lundi la prise de mesure et la demande de prix, puis informez ces deux clients."
+  },
+  "premier_pas": "Lundi, prenez vos cinq dernières offres. Pour chacune, notez la date de la demande, la date d'envoi et ce qui l'a retardée : prix, mesure, texte ou manque de disponibilité.\n\nRepérez la cause qui revient le plus. Traitez celle-là en premier, par exemple en écrivant sur une page les prix de vos prestations courantes.\n\nPrévoyez enfin un moment fixe dans la semaine pour les offres en attente. Un créneau court et régulier vaut mieux qu'une longue soirée repoussée.",
+  "limites": [
+    "L'IA ne remplace pas une visite ni une mesure : un métré faux ou une photo floue conduisent à un prix faux.",
+    "L'IA ne fixe pas votre prix : la marge, la remise et le choix de répondre restent les vôtres.",
+    "L'IA reprend vos tarifs tels qu'ils sont : des prix anciens ou incomplets donnent un brouillon à corriger.",
+    "L'IA ne valide pas une clause ni une condition particulière : voyez ce point avec votre avocat ou votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment faire un devis plus vite sans bâcler ?",
+      "reponse": "Pour faire un devis plus vite, séparez ce qui se répète de ce qui demande votre jugement. Les coordonnées, les descriptions courantes et les tarifs peuvent être préparés d'avance. Gardez votre attention pour les quantités, les cas particuliers et le prix final. Une courte liste de contrôle évite les oublis avant l'envoi."
+    },
+    {
+      "question": "Que peut préparer l'IA dans un devis ?",
+      "reponse": "L'IA peut reprendre la demande du client, écrire les lignes courantes, appliquer vos tarifs aux quantités et signaler les prix manquants. Elle ignore souvent l'état réel du chantier ou la difficulté d'accès. Relisez chaque ligne, complétez ce qui manque et fixez vous-même le prix final."
+    },
+    {
+      "question": "Que faire si chaque demande est différente ?",
+      "reponse": "Cherchez les morceaux qui reviennent, même dans un travail sur mesure : déplacement, préparation, fournitures, description des étapes. Préparez ces blocs une fois, puis assemblez-les. Pour la partie nouvelle, retrouvez un dossier proche et vérifiez ce qui diffère. Gardez une ligne à confirmer si nécessaire."
+    },
+    {
+      "question": "Puis-je confier mes devis à une autre personne ?",
+      "reponse": "Vous pouvez confier vos devis à une autre personne si les règles sont écrites. Donnez-lui les tarifs à jour, le modèle, des exemples relus et la liste des cas qui remontent jusqu'à vous. Au début, contrôlez chaque offre. Élargissez ensuite ce que cette personne prépare sans votre aide."
+    },
+    {
+      "question": "Que répondre au client qui attend son offre ?",
+      "reponse": "Donnez tout de suite au client une date que vous pouvez tenir et demandez-lui les informations manquantes. Un court message montre que sa demande est suivie. Si la date doit changer, prévenez-le avant qu'il ne vous relance. N'envoyez pas un prix incertain dans la précipitation."
+    },
+    {
+      "question": "Faut-il acheter un logiciel de devis ?",
+      "reponse": "Commencez par mettre vos prix et votre modèle au propre, car aucun logiciel ne le fera à votre place. Regardez ensuite ce que votre outil actuel sait déjà faire. Un achat se justifie si une étape précise reste lente ou source d'oublis. Testez avec d'anciens dossiers avant de choisir."
+    }
+  ],
+  "image": {
+    "alt": "Extrait d'un tableau fictif : trois demandes sur cinq ; A et C sont complètes, une mesure manque pour B.",
+    "legende": "Exemple type : chiffrer d'abord les demandes complètes.",
+    "lignes": [
+      ["Demande A", "Complète"],
+      ["Demande C", "Complète"],
+      ["Demande B", "Une mesure"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-07",
+      "slug": "devis-prepare-des-la-demande"
+    },
+    {
+      "code": "ME-07",
+      "slug": "devis-dicte-pendant-la-visite"
+    },
+    {
+      "code": "CV-10",
+      "slug": "chiffrez-plus-de-demandes-depuis-un-plan"
+    },
+    {
+      "code": "CV-15",
+      "slug": "proposition-commerciale-envoyee-a-chaud"
+    },
+    {
+      "code": "IS-28",
+      "slug": "devis-signe-chez-le-client"
+    },
+    {
+      "code": "CV-50",
+      "slug": "simulateur-de-prix-sur-votre-site"
+    },
+    {
+      "code": "NV-33",
+      "slug": "vendez-plus-pieces-repondant-sur-photo-numero"
+    },
+    {
+      "code": "OC-35",
+      "slug": "propositions-commerciales-mises-en-forme-seules"
+    },
+    {
+      "code": "JC-22",
+      "slug": "bibliotheque-de-clauses-et-contrats-types"
+    },
+    {
+      "code": "SP-30",
+      "slug": "propositions-de-seminaires-preparees-vite"
+    },
+    {
+      "code": "SP-05",
+      "slug": "chiffrage-sur-mesure-d-apres-l-atelier"
+    },
+    {
+      "code": "NV-62",
+      "slug": "signez-plus-de-voyages-devis-rapides-complets"
+    },
+    {
+      "code": "NV-68",
+      "slug": "gagnez-des-renovations-completes-offre-commune-rapide"
+    },
+    {
+      "code": "NV-52",
+      "slug": "signez-plus-chantiers-apres-tempete-urgences-servies"
+    },
+    {
+      "code": "NV-27",
+      "slug": "absorbez-plus-activite-au-bureau-sans-embaucher"
+    }
+  ]
+}
