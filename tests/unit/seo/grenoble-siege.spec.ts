@@ -53,3 +53,21 @@ describe("Grenoble, le siège", () => {
     }
   });
 });
+
+describe("Grenoble, méta trop longue", () => {
+  it("prénom long : la phrase reste entière, quitte à dire le département sans Grenoble", () => {
+    for (let i = 0; i < 40; i++) {
+      const m = metaBesoinVilleV3({
+        slug: `l${i}`,
+        nom: "Jean-Baptiste Maximilien",
+        fonction: "Conseiller",
+        ville: "Grenoble",
+        departement: "38",
+      });
+      expect(m).not.toMatch(/toutes\.$/);
+      expect(m).toMatch(/(organisations|fédérations|tailles|cette page|ici)\.( Écrivez[^.]*\.)?$/);
+      expect(grenobleSeule(m)).toBe(false);
+      expect(m.length).toBeLessThanOrEqual(158);
+    }
+  });
+});

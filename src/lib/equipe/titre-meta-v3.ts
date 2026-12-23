@@ -393,6 +393,8 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
     const groupe = valides.filter((v) => v.rang === meilleur);
     return groupe[h % groupe.length]!.texte;
   }
+  // Prénom trop long pour le siège et « partout en France » : le département, sans Grenoble.
+  if (lieuSiege(e)) return metaBesoinVilleV3({ ...e, ville: null });
   // Repli (prénom ou lieu hors normes) : texte complété à 140 et borné à 158 sans couper un mot.
   let t = `${tete} ${besoins[2]} ${fins[0]}`;
   const rallonge = " Un échange rapide suffit pour voir ce qui est possible chez vous.";
