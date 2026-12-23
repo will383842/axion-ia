@@ -132,7 +132,7 @@ export default async function ApercuGabaritPage({
             <AdminBadge tone="neutral">{LIBELLE_CATEGORIE[fiche.categorie]}</AdminBadge>
             {etat === "en-sommeil" ? (
               <AdminBadge tone="warning" dot>
-                En sommeil — rien ne l&apos;envoie
+                En sommeil — il ne part pas
               </AdminBadge>
             ) : etat === "en-attente-de-validation" ? (
               <AdminBadge tone="warning" dot>

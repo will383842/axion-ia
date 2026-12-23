@@ -19,6 +19,7 @@
  *   4. le geste est TRACÉ au registre d'activité, sans carnet d'adresses.
  */
 
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -96,7 +97,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   d.requireAdminWrite.mockResolvedValue({ userId: "u1" });
   d.logActivity.mockResolvedValue(undefined);
-  d.updateMany.mockResolvedValue({ count: 0 });
+  d.updateMany.mockResolvedValue({ count: 1 });
   d.update.mockResolvedValue({});
   d.getJob.mockImplementation(async () => jobEnEchec());
   d.verdict.mockResolvedValue({ retenu: false });
@@ -207,10 +208,12 @@ describe("🔴 anti-doublon — un message déjà repris ne repart pas deux fois
 
     await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
 
-    expect(d.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["id-1", "id-2"] } },
-      data: { status: "pending", dueAt: expect.any(Date) },
-    });
+    for (const id of ["id-1", "id-2"]) {
+      expect(d.updateMany).toHaveBeenCalledWith({
+        where: { id, status: "failed" },
+        data: { status: "pending", dueAt: expect.any(Date) },
+      });
+    }
   });
 
   it("🔑 ne reprend le job BullMQ qu'APRÈS la revendication", async () => {
@@ -434,5 +437,35 @@ describe("🔴 le renvoi est tracé au registre d'activité", () => {
     // d'audit conservée cinq ans ne doit pas recopier les e-mails de candidats.
     const serialise = JSON.stringify(entree.changes);
     expect(serialise).not.toContain("@exemple.fr");
+  });
+});
+
+describe("renvoi en lot : sommeil et réservation ligne par ligne", () => {
+  const lancer = () =>
+    renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
+
+  it("les gabarits en sommeil ne sont pas candidats ; rallumés, ils le redeviennent", async () => {
+    d.findMany.mockResolvedValue([]);
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+    await lancer();
+    expect(d.findMany.mock.calls[0]![0].where.template).toEqual({
+      notIn: [...ENDORMIS],
+    });
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "true");
+    await lancer();
+    expect(d.findMany.mock.calls[1]![0].where.template).toBeUndefined();
+    vi.unstubAllEnvs();
+  });
+
+  it("seule la ligne réellement obtenue est traitée et comptée", async () => {
+    d.findMany.mockResolvedValue([ligne(1), ligne(2)]);
+    d.updateMany.mockImplementation(async (a: { where: { id: string } }) => ({
+      count: a.where.id === "id-2" ? 1 : 0,
+    }));
+    const r = await lancer();
+    expect(r).toMatchObject({ ok: true, renvoyes: 1, destinataires: 1, irrecuperables: 0 });
+    expect(d.getJob).toHaveBeenCalledTimes(1);
+    expect(d.getJob).toHaveBeenCalledWith("job-2");
+    expect(d.updateMany.mock.calls[0]![0].where).toEqual({ id: "id-1", status: "failed" });
   });
 });

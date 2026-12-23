@@ -159,11 +159,12 @@ export default async function GabaritsEmailPage({
         <div className="border-border bg-sand/40 mb-8 rounded-lg border p-4">
           <p className="text-fg-soft text-sm leading-relaxed">
             <strong className="text-fg font-semibold">
-              {DORMANTS.length} gabarits ne partent jamais.
+              {DORMANTS.length} gabarits ne partent pas.
             </strong>{" "}
-            Ils existent et se maintiennent, mais aucun code ne les envoie. Ce n&apos;est pas une
-            anomalie en soi — trois d&apos;entre eux attendent que Stripe soit rallumé — mais
-            c&apos;est une information que rien n&apos;affichait jusqu&apos;ici.
+            Ils existent et se maintiennent, mais aucun code ne les envoie, ou leur envoi est coupé
+            pour le moment. Ce n&apos;est pas une anomalie en soi — trois d&apos;entre eux attendent
+            que Stripe soit rallumé — mais c&apos;est une information que rien n&apos;affichait
+            jusqu&apos;ici.
           </p>
         </div>
       ) : null}

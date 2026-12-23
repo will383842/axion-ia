@@ -16,6 +16,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
+import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { masquerSecretsEmail, masquerSecretsTexte } from "@/lib/email/masquer-secrets";
 import { extrairePreEntete } from "@/lib/email/apercu-lecteur";
@@ -176,7 +177,13 @@ export async function listerReponsesManuelles(
 
   const whereDemande = {
     ...commun(["pending", "sent", "delivered", "bounced", "complained", "failed"]),
-    ...(empreinte ? { submission: { contactEmailHash: empreinte } } : {}),
+    // Comme les écrans des demandes : ni fiche à la corbeille, ni fiche effacée (art. 17). Les
+    // candidatures s'effacent pour de bon (leurs réponses partent avec elles).
+    submission: {
+      deletedAt: null,
+      contactName: { not: ERASED_PLACEHOLDER },
+      ...(empreinte ? { contactEmailHash: empreinte } : {}),
+    },
   };
   const whereCandidat = {
     ...commun(["pending", "sent", "bounced", "failed"]),

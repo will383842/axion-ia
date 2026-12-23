@@ -159,3 +159,26 @@ describe("onglet « Écrits à la main »", () => {
     expect(html).toContain(">Écrits à la main</a>");
   });
 });
+
+describe("période « Tout » (fenetre=0)", () => {
+  it("la liste et son compte ne sont bornés par aucune date", async () => {
+    await rendre({ origine: "manuelles", fenetre: "0" });
+    expect(h.subFindMany.mock.calls[0]![0].where.repliedAt).toBeUndefined();
+    expect(h.jobCount.mock.calls[0]![0].where.repliedAt).toBeUndefined();
+  });
+
+  it("le nombre affiché sur l'onglet voisin du journal non plus", async () => {
+    await rendre({ fenetre: "0" });
+    expect(h.subCount.mock.calls[0]![0].where.repliedAt).toBeUndefined();
+    expect(h.jobCount.mock.calls[0]![0].where.repliedAt).toBeUndefined();
+  });
+});
+
+describe("fiches supprimées ou effacées", () => {
+  it("les réponses d'une demande à la corbeille ou effacée ne sortent ni de la liste ni du compte", async () => {
+    await rendre({ origine: "manuelles" });
+    const attendu = { deletedAt: null, contactName: { not: "[erased-rgpd-art17]" } };
+    expect(h.subFindMany.mock.calls[0]![0].where.submission).toEqual(attendu);
+    expect(h.subCount.mock.calls[0]![0].where.submission).toEqual(attendu);
+  });
+});

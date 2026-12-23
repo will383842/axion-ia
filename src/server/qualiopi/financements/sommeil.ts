@@ -58,3 +58,8 @@ export function gabaritEnSommeil(template: string | null | undefined): boolean {
     (GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as readonly string[]).includes(template)
   );
 }
+
+/** Les gabarits actuellement en sommeil (vide une fois la certification obtenue). */
+export function gabaritsEnSommeil(): string[] {
+  return GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL.filter((g) => gabaritEnSommeil(g));
+}

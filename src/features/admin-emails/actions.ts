@@ -25,7 +25,7 @@ import { leverBlocageAdresse } from "@/server/email/rebond-dur";
 import { emailsQueue } from "@/server/queue/queues";
 import { verdictAvantEnvoi, type MotifRetenue } from "@/server/email/suppression";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
-import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS } from "./query";
+import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS, DELAI_REPRISE_MS, horsSommeil } from "./query";
 
 /** Dire POURQUOI un message n'est pas reparti, en français, à l'écran. */
 const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
@@ -50,11 +50,28 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
 
   const ligne = await prisma.emailLog.findUnique({
     where: { id: parsed.data.id },
-    select: { id: true, status: true, jobId: true, template: true },
+    select: {
+      id: true,
+      status: true,
+      jobId: true,
+      template: true,
+      dueAt: true,
+      createdAt: true,
+    },
   });
   if (!ligne) return { ok: false, error: "Ligne introuvable." };
-  if (ligne.status !== "failed") {
+  // Une ligne restée « en attente » (coupure entre la réservation et la reprise du job) se
+  // reprend aussi, passé le délai ; l'état réel du job est vérifié plus bas.
+  const reprise = ligne.status === "pending";
+  if (ligne.status !== "failed" && !reprise) {
     return { ok: false, error: "Seul un envoi en échec se rejoue." };
+  }
+  const echeance = ligne.dueAt ?? ligne.createdAt;
+  if (reprise && !(Date.now() - echeance.getTime() > DELAI_REPRISE_MS)) {
+    return {
+      ok: false,
+      error: "Cet envoi est en attente depuis moins de 15 minutes : rien n'a été renvoyé.",
+    };
   }
   // Un gabarit en sommeil ne repart pas : ni écriture, ni appel à la file.
   if (gabaritEnSommeil(ligne.template)) return { ok: false, error: MESSAGE_EMAIL_EN_SOMMEIL };
@@ -80,13 +97,27 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
   if (etat !== "failed") {
     return { ok: false, error: `Le job est « ${etat} », pas en échec : rien à rejouer.` };
   }
+  // 🔴 JAMAIS DE DOUBLE ENVOI. Une ligne « en attente » n'est reprise que si son job n'a PAS
+  // tourné depuis la réservation : il s'est terminé AVANT l'échéance posée alors. Sinon il a
+  // tenté l'envoi et a laissé la ligne ouverte : issue inconnue, l'e-mail a pu partir.
+  if (reprise && !(ligne.dueAt && job.finishedOn && job.finishedOn < ligne.dueAt.getTime())) {
+    return {
+      ok: false,
+      error:
+        "Issue inconnue : cet e-mail est peut-être déjà parti, rien n'a été renvoyé. Vérifiez chez le relais avant tout nouvel envoi.",
+    };
+  }
 
   // La ligne est REVENDIQUÉE avant de reprendre le job : un double clic ne
   // trouve plus de ligne « en échec », et le worker ne peut pas clore la ligne
   // avant que « en attente » soit écrit (il l'écraserait, à vie).
+  // `dueAt` remis à maintenant : la sonde ne la compte pas comme bloquée, et c'est le repère
+  // d'une éventuelle reprise. Pour une reprise, l'ancienne échéance sert de verrou.
   const revendication = await prisma.emailLog.updateMany({
-    where: { id: ligne.id, status: "failed" },
-    data: { status: "pending", failedAt: null },
+    where: reprise
+      ? { id: ligne.id, status: "pending", dueAt: ligne.dueAt }
+      : { id: ligne.id, status: "failed" },
+    data: { status: "pending", failedAt: null, dueAt: new Date() },
   });
   if (revendication.count === 0) {
     return { ok: false, error: "Un renvoi est déjà en cours pour cet envoi." };
@@ -244,6 +275,8 @@ export async function renvoyerEchecsEnLotAction(input: {
         status: "failed",
         jobId: { not: null },
         failedAt: { gte: depuis, lte: parsed.data.jusquA },
+        // Un gabarit en sommeil ne repart pas, et n'est pas compté.
+        ...horsSommeil(),
       },
       orderBy: { failedAt: "desc" },
       take: parsed.data.attendus,
@@ -260,25 +293,29 @@ export async function renvoyerEchecsEnLotAction(input: {
         failedAt: true,
       },
     });
-    if (candidates.length === 0) return [];
-
-    await tx.emailLog.updateMany({
-      where: { id: { in: candidates.map((c) => c.id) } },
-      data: {
-        status: "pending",
-        // 🔑 `dueAt` remis à MAINTENANT — défaut trouvé en relecture. Sans cela,
-        // dix-huit lignes vieilles de deux jours repassent « en attente » avec
-        // une échéance largement dépassée, et la sonde lève aussitôt
-        // `emails_bloques_en_file` : « la file n'est pas consommée, AUCUN e-mail
-        // ne part ». Le geste de réparation aurait fabriqué sa propre fausse
-        // alerte critique, sur l'écran qu'on venait de nettoyer.
-        dueAt: new Date(),
-        // ⚠️ `failedAt` et `error` ne sont PAS effacés : une ligne « en
-        // attente » qui garde la trace de l'échec précédent reste lisible, et
-        // c'est de cette trace qu'on a besoin si le renvoi échoue à son tour.
-      },
-    });
-    return candidates;
+    // Réservation ligne par ligne : seules les lignes encore « en échec » sont obtenues (un
+    // « Renvoyer » à l'unité a pu en prendre une depuis la lecture).
+    const obtenues: typeof candidates = [];
+    for (const candidate of candidates) {
+      const { count } = await tx.emailLog.updateMany({
+        where: { id: candidate.id, status: "failed" },
+        data: {
+          status: "pending",
+          // 🔑 `dueAt` remis à MAINTENANT — défaut trouvé en relecture. Sans cela,
+          // dix-huit lignes vieilles de deux jours repassent « en attente » avec
+          // une échéance largement dépassée, et la sonde lève aussitôt
+          // `emails_bloques_en_file` : « la file n'est pas consommée, AUCUN e-mail
+          // ne part ». Le geste de réparation aurait fabriqué sa propre fausse
+          // alerte critique, sur l'écran qu'on venait de nettoyer.
+          dueAt: new Date(),
+          // ⚠️ `failedAt` et `error` ne sont PAS effacés : une ligne « en
+          // attente » qui garde la trace de l'échec précédent reste lisible, et
+          // c'est de cette trace qu'on a besoin si le renvoi échoue à son tour.
+        },
+      });
+      if (count === 1) obtenues.push(candidate);
+    }
+    return obtenues;
   });
 
   if (revendiquees === null) {

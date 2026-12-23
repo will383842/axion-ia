@@ -187,13 +187,13 @@ function CarteEmail({
         </p>
       ) : null}
       {/* Rejouer un échec : même gabarit, mêmes variables (job BullMQ conservé). */}
-      {r.status === "failed" && r.jobId ? (
+      {(r.status === "failed" && r.jobId) || r.reprenable ? (
         <form
           action={renvoyerEmailActionFormulaire.bind(null, adminPrefix, r.id)}
           className="mt-[var(--space-admin-3)]"
         >
           <button type="submit" className={`admin-button-ghost ${PUCE}`}>
-            Renvoyer
+            {r.reprenable ? "Reprendre l'envoi" : "Renvoyer"}
           </button>
         </form>
       ) : null}

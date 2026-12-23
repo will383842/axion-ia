@@ -1,4 +1,5 @@
 // I0b-S1 — un gabarit qui ne part pas n'est jamais « actif », et les décomptes ont une source.
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,5 +48,23 @@ describe("etatGabarit", () => {
     );
     expect(page).not.toContain("EMAIL_TEMPLATE_NAMES");
     expect(page).toContain("nbGabaritsDeclares={NOMS_GABARITS.length}");
+  });
+});
+
+describe("gabarits de financement tiers (sommeil selon la certification)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([...ENDORMIS])("%s : en sommeil sans certification, actif avec", async (nom) => {
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+    vi.resetModules();
+    const sans = await import("../catalogue");
+    expect(sans.etatGabarit(nom, null)).toBe("en-sommeil");
+    expect(sans.DORMANTS).toContain(nom);
+
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "true");
+    vi.resetModules();
+    const avec = await import("../catalogue");
+    expect(avec.etatGabarit(nom, null)).toBe("actif");
+    expect(avec.DORMANTS).not.toContain(nom);
   });
 });

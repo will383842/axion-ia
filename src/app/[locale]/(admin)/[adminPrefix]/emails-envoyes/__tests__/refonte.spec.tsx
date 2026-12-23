@@ -120,3 +120,10 @@ describe("E-mails envoyés — refonte visuelle", () => {
     expect(ajoutes).not.toMatch(/qualiopi|opco|financement|prise en charge|certification|cpf/i);
   });
 });
+
+describe("ligne restée « en attente »", () => {
+  it("propose « Reprendre l'envoi » seulement quand la ligne est reprenable", () => {
+    vue([ligne({ status: "pending", jobId: "j1", reprenable: true })]);
+    expect(screen.getByRole("button", { name: "Reprendre l'envoi" })).toBeTruthy();
+  });
+});

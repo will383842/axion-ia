@@ -38,6 +38,7 @@ import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
 
 export type CategorieEmail =
@@ -1346,7 +1347,8 @@ export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
  * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
  */
 export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
-  if (CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom)) return "en-sommeil";
+  const dormant = CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom);
+  if (dormant || gabaritEnSommeil(nom)) return "en-sommeil";
   return texteValide === false ? "en-attente-de-validation" : "actif";
 }
 

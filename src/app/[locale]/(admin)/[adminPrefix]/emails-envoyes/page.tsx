@@ -65,7 +65,8 @@ export default async function EmailsEnvoyesPage({
   const sp = await searchParams;
   const role = (session.user as { role?: string }).role;
   const jours = lireFenetreEmails(sp.fenetre);
-  const depuis = debutDeFenetre(jours);
+  // « Tout » (0 jour) : aucune borne, jamais « depuis maintenant ».
+  const depuis = jours > 0 ? debutDeFenetre(jours) : undefined;
 
   // Onglet « Écrits à la main » : les droits par source sont vérifiés par le chargeur, avant
   // toute lecture en base. Le journal automatique n'est pas chargé ici.

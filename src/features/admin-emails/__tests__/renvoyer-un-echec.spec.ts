@@ -4,6 +4,7 @@
 // ligne repasse « en attente » (une seule ligne par job, lot 2) ; les cas
 // impossibles rendent un motif lisible, jamais un faux succès.
 
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -54,7 +55,7 @@ describe("renvoyerEmailAction", () => {
     expect(retry).toHaveBeenCalledTimes(1);
     expect(d.updateMany).toHaveBeenCalledWith({
       where: { id: ID, status: "failed" },
-      data: { status: "pending", failedAt: null },
+      data: { status: "pending", failedAt: null, dueAt: expect.any(Date) },
     });
   });
 
@@ -94,7 +95,7 @@ describe("renvoyerEmailAction", () => {
     expect(r).toEqual({ ok: false, error: "Identifiant invalide." });
   });
 
-  it.each(["opco-suivi-entreprise", "facture-pieces-remboursement-opco"])(
+  it.each([...ENDORMIS])(
     "%s en sommeil : refus, sans écriture ni appel à la file",
     async (template) => {
       vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
@@ -141,5 +142,69 @@ describe("renvoyerEmailAction", () => {
     await renvoyerEmailAction({ id: ID });
     expect(console.warn).toHaveBeenCalled();
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain(LIGNE.recipient);
+  });
+});
+
+describe("reprise d'une ligne restée « en attente »", () => {
+  const vieille = new Date(Date.now() - 20 * 60_000);
+  const coincee = { ...LIGNE, status: "pending", dueAt: vieille, createdAt: vieille };
+  const job = (etat: string, finishedOn = vieille.getTime() - 1000) => ({
+    getState: async () => etat,
+    retry: vi.fn().mockResolvedValue(undefined),
+    finishedOn,
+  });
+
+  it("plus de 15 minutes et job « failed » jamais repris : le job est relancé une fois", async () => {
+    const j = job("failed");
+    d.findUnique.mockResolvedValue(coincee);
+    d.getJob.mockResolvedValue(j);
+    await expect(renvoyerEmailAction({ id: ID })).resolves.toEqual({ ok: true, jobId: "job-42" });
+    expect(j.retry).toHaveBeenCalledTimes(1);
+    expect(d.updateMany).toHaveBeenCalledWith({
+      where: { id: ID, status: "pending", dueAt: vieille },
+      data: { status: "pending", failedAt: null, dueAt: expect.any(Date) },
+    });
+  });
+
+  it.each(["active", "waiting", "delayed", "completed", "unknown"])(
+    "job « %s » : rien n'est renvoyé",
+    async (etat) => {
+      const j = job(etat);
+      d.findUnique.mockResolvedValue(coincee);
+      d.getJob.mockResolvedValue(j);
+      const r = await renvoyerEmailAction({ id: ID });
+      expect(r.ok).toBe(false);
+      expect((r as { error: string }).error).toContain("rien à rejouer");
+      expect(j.retry).not.toHaveBeenCalled();
+      expect(d.updateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it("job introuvable : rien n'est renvoyé, avec un motif", async () => {
+    d.findUnique.mockResolvedValue(coincee);
+    d.getJob.mockResolvedValue(null);
+    const r = await renvoyerEmailAction({ id: ID });
+    expect((r as { error: string }).error).toContain("purgé");
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("issue inconnue (le job a tourné et laissé la ligne ouverte) : jamais reprise", async () => {
+    const j = job("failed", vieille.getTime() + 60_000);
+    d.findUnique.mockResolvedValue({
+      ...coincee,
+      error: "Envoi trop long : durée maximale dépassée",
+    });
+    d.getJob.mockResolvedValue(j);
+    const r = await renvoyerEmailAction({ id: ID });
+    expect((r as { error: string }).error).toContain("Issue inconnue");
+    expect(j.retry).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("moins de 15 minutes : la file n'est même pas interrogée", async () => {
+    d.findUnique.mockResolvedValue({ ...coincee, dueAt: new Date(Date.now() - 60_000) });
+    const r = await renvoyerEmailAction({ id: ID });
+    expect((r as { error: string }).error).toContain("moins de 15 minutes");
+    expect(d.getJob).not.toHaveBeenCalled();
   });
 });

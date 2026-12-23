@@ -19,6 +19,7 @@
  * l'écran plutôt que de laisser croire à un archivage complet.
  */
 
+import { gabaritsEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { clauseEmailsApporteur, lireMembreDeLApporteur } from "./emails-de-l-apporteur";
 import { prisma } from "@/lib/prisma";
 import {
@@ -118,6 +119,8 @@ export type SessionFiltree = {
 };
 
 export type LigneEmail = {
+  /** Ligne « en attente » trop ancienne : « Reprendre l'envoi » est proposé. */
+  reprenable?: boolean;
   id: string;
   template: string;
   recipient: string;
@@ -370,6 +373,27 @@ export function lireIssueRenvoi(sp: Record<string, string | undefined>): IssueRe
   return null;
 }
 
+/** Filtre Prisma qui écarte les gabarits en sommeil (rien à filtrer une fois rallumés). */
+export function horsSommeil(): { template?: { notIn: string[] } } {
+  const endormis = gabaritsEnSommeil();
+  return endormis.length > 0 ? { template: { notIn: endormis } } : {};
+}
+
+/** Âge à partir duquel une ligne restée « en attente » peut être reprise à la main. */
+export const DELAI_REPRISE_MS = 15 * 60_000;
+
+/**
+ * Faut-il proposer « Reprendre l'envoi » ? Seulement l'affichage du bouton : c'est l'action
+ * qui décide, d'après l'état réel du job dans la file.
+ */
+export function peutEtreReprise(
+  l: { status: string; jobId: string | null; error: string | null; dueAt?: Date | null },
+  maintenant: number = Date.now(),
+): boolean {
+  if (l.status !== "pending" || !l.jobId || !l.error || !l.dueAt) return false;
+  return maintenant - l.dueAt.getTime() > DELAI_REPRISE_MS;
+}
+
 export async function resumerEchecsRenvoyables(
   maintenant: Date = new Date(),
 ): Promise<EchecsRenvoyables> {
@@ -386,7 +410,13 @@ export async function resumerEchecsRenvoyables(
   try {
     const [lignes, sansJob, dernierSucces] = await Promise.all([
       prisma.emailLog.findMany({
-        where: { status: "failed", jobId: { not: null }, failedAt: { gte: depuis } },
+        where: {
+          status: "failed",
+          jobId: { not: null },
+          failedAt: { gte: depuis },
+          // Le nombre annoncé à la confirmation ne compte que ce qui repart vraiment.
+          ...horsSommeil(),
+        },
         orderBy: { failedAt: "desc" },
         take: PLAFOND_RENVOI_LOT,
         select: champs,
@@ -550,6 +580,7 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
           providerMessageId: true,
           sentAt: true,
           failedAt: true,
+          dueAt: true,
           createdAt: true,
           jobId: true,
           bounceType: true,
@@ -586,8 +617,9 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
 
     const clients = await clientsDesLignes(lignes);
     return {
-      lignes: lignes.map(({ contenu, ...l }) => ({
+      lignes: lignes.map(({ contenu, dueAt, ...l }) => ({
         ...l,
+        reprenable: peutEtreReprise({ ...l, dueAt }),
         objet: contenu?.subject ?? null,
         client: clients.get(l.id) ?? null,
       })),
