@@ -240,6 +240,11 @@ export const routing = defineRouting({
     // Cas concrets
     "/cas-concrets": { fr: "/cas-concrets", en: "/case-studies" },
     "/cas-concrets/[slug]": { fr: "/cas-concrets/[slug]", en: "/case-studies/[slug]" },
+    // Pages de situation (`src/lib/cas-concrets/situations-config.ts`). Gabarit : hors `pages.xml`.
+    "/cas-concrets/situations/[slug]": {
+      fr: "/cas-concrets/situations/[slug]",
+      en: "/case-studies/situations/[slug]",
+    },
 
     // Bénéfices client — la visibilité offerte (podcast, interviews, page dédiée,
     // backlink dofollow, LinkedIn) valable pour TOUS les services (2026-07-05).
