@@ -851,8 +851,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Fichiers de la branche P-gsc-12, pas encore fusionnée : consommateurs assumés d'avance. Leur
- * ABSENCE n'est pas une entrée périmée. `adaptateur/site.ts` réutilise l'éligibilité à l'API
+ * Fichiers de branches pas encore fusionnées (P-gsc-12, P-bing-5) : consommateurs assumés d'avance.
+ * Leur ABSENCE n'est pas une entrée périmée. `adaptateur/site.ts` réutilise l'éligibilité à l'API
  * Indexing, les tests des offres d'emploi et de la multipropriété aussi, et le client Search Console.
  */
 const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
@@ -860,6 +860,8 @@ const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
   "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",
   "src/server/seo-pilotage/adaptateur/site.ts",
+  // P-bing-5 : le relevé Bing élargi réutilise le client Bing Webmaster du domaine.
+  "src/server/seo-pilotage/bing/brancher-elargi.ts",
 ]);
 
 /**
@@ -884,8 +886,10 @@ function isPathAllowed(filePath: string): boolean {
  * IMPORTE le domaine, pas qui le cite. La recherche du marqueur n'importe où dans le fichier
  * donnait 248 signalements le jour où la garde a relu le dépôt, dont des commentaires, des URL de
  * la console et des données. Ne pas tester `^\s*import` seul : un import multi-lignes porte son
- * chemin sur la ligne `} from "…"`.
+ * chemin sur la ligne `} from "…"`. Un chemin coupé à la ligne (`import(` puis `"…"`, forme que
+ * prettier produit) est d'abord recollé, sinon il échapperait à la garde.
  */
+const CHEMIN_A_LA_LIGNE = /(\bfrom|\bimport|\()[ \t]*\r?\n\s*(?=["'`])/g;
 const EST_ARETE = /\bfrom\s*["']|\brequire\s*\(|\bimport\s*\(|^\s*import\s+["']/;
 
 function looksLikeContentGen(filePath: string, content: string): boolean {
@@ -908,6 +912,7 @@ function looksLikeContentGen(filePath: string, content: string): boolean {
   // Skip src/env.ts (env vars content-gen sont attendus)
   if (normalized === "src/env.ts") return false;
   return content
+    .replace(CHEMIN_A_LA_LIGNE, "$1 ")
     .split("\n")
     .some((ligne) => EST_ARETE.test(ligne) && CONTENT_GEN_MARKERS.some((m) => ligne.includes(m)));
 }

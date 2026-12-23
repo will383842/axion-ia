@@ -13,6 +13,8 @@ import { afterEach, describe, expect, it } from "vitest";
 const SCRIPT = path.join(process.cwd(), "scripts/content-gen/isolation-check.ts");
 const TSX = path.join(process.cwd(), "node_modules/.bin/tsx");
 const dossiers: string[] = [];
+/** En deux morceaux : écrit d'une pièce, la garde prendrait les exemples ci-dessous pour des imports. */
+const DOMAINE = ["content", "gen"].join("-");
 
 function depot(fichiers: Record<string, string>, git = true): string {
   const racine = mkdtempSync(path.join(tmpdir(), "iso-"));
@@ -72,6 +74,22 @@ describe("content-gen:isolation-check lit vraiment", () => {
       expect(r.sortie).toContain("zz-fautif.ts");
     },
   );
+
+  it.each([
+    ["import dynamique", `const m = await import(\n  "@/server/${DOMAINE}/x"\n);`],
+    ["import de type", `type M = import(\n  "@/server/${DOMAINE}/x"\n).M;`],
+    ["require", `const m = require(\n  "../${DOMAINE}/x"\n);`],
+    ["from à la ligne", `export { x } from\n  "@/server/${DOMAINE}/x";`],
+  ])("%s coupé sur deux lignes : vu", (_n, code) => {
+    const r = garde(depot({ "coupe.ts": code }));
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("coupe.ts");
+  });
+
+  it("une simple mention (commentaire, adresse de la console) ne rougit pas", () => {
+    const cite = '// voir content-gen\nconst url = "/admin/content-gen/pilotage";\n';
+    expect(garde(depot({ "cite.ts": cite })).code).toBe(0);
+  });
 
   it("un chemin accentué est lu, pas pris pour illisible", () => {
     const r = garde(depot({ "protège.ts": "x" }));
