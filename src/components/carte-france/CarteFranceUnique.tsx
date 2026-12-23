@@ -678,8 +678,8 @@ export type PropsCarteFranceUnique = PropsCarteGenerique | PropsUsage;
 
 /**
  * Point d'entrée unique. Deux façons de l'appeler : les propriétés génériques (repères, « vous êtes ici », légende,
- * compteurs, outre-mer, tailles), ou `usage="regions" | "collaborateurs"` pour les deux cartes des pages vitrines
- * (les données viennent alors de `./usages`).
+ * compteurs, outre-mer, tailles), ou `usage="regions" | "reference" | "presence" | "collaborateurs"` pour les cartes
+ * des pages (les données viennent alors de `./usages`).
  */
 export function CarteFranceUnique(props: PropsCarteFranceUnique) {
   const id = nettoyer(useId());

@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -127,8 +128,9 @@ describe("rendu des trois pages", () => {
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni heure, durée, nombre de pages", async () => {
     for (const [nom, html] of Object.entries(await toutes())) {
-      const t = texteDe(html);
-      expect(sansPrixEnDur(trouverInterdits(t)), nom).toEqual([]);
+      expect(sansPrixEnDur(trouverInterdits(texteDe(sansLibelleSiege(html)))), nom).toEqual([]);
+      const t = texteDe(horsCarte(html));
+      expect(t, nom).not.toMatch(/Grenoble/);
       expect(t, nom).not.toMatch(
         /\d+\s?h\s?\d{2}|\b\d+\s?h\b|\d\s?min\b|minutes|\d+ à \d+ semaines/i,
       );

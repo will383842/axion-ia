@@ -12,6 +12,8 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+import { CSS_SCENE } from "@/components/carte-france/scene-css";
+import { CSS_CARTE_PERSONNES } from "../hub-maquette/carte-personnes-css";
 import { EquipePartoutEnFrance } from "../EquipePartoutEnFrance";
 
 const fiche = (p: Partial<FichePublique> & { slug: string }): FichePublique => ({
@@ -63,7 +65,7 @@ describe("EquipePartoutEnFrance", () => {
     expect(container.querySelector("h2")?.textContent).toBe(
       "Votre interlocuteur Axion-IA.com près de chez vous",
     );
-    expect(container.querySelectorAll("svg[role=group]")).toHaveLength(1);
+    expect(container.querySelectorAll("[data-carte-france-unique]")).toHaveLength(1);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
     expect(container.querySelector('a[href="/equipe"]')).not.toBeNull();
@@ -80,8 +82,8 @@ describe("EquipePartoutEnFrance", () => {
 
   it("ratio réservé : aucun saut de mise en page (CLS 0)", () => {
     const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[1]![1]} />);
-    const cadre = container.querySelector("svg")!.parentElement!;
-    expect(cadre.getAttribute("style")).toContain("aspect-ratio");
+    expect(container.querySelector(".cfu-scene .cfu-calque > svg")).not.toBeNull();
+    expect(CSS_SCENE).toMatch(/\.cfu-scene\{[^}]*aspect-ratio:/);
   });
 
   it("composant serveur : aucun « use client », aucun hook", () => {
@@ -100,45 +102,24 @@ describe("EquipePartoutEnFrance", () => {
     expect(r.container.querySelector('[data-testid="equipe-france-chiffres"]')).not.toBeNull();
   });
 
-  it("chaque point est un lien de 44 px vers la fiche ; prénom affiché sous 6 personnes", () => {
+  it("chaque point est un lien de 44 px vers la fiche, posé par la carte de référence", () => {
     const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[1]![1]} />);
-    const liens = container.querySelectorAll('a[href^="/fr/equipe/"][style*="width: 44px"]');
-    expect(liens).toHaveLength(3);
-    const etiquettes = [...container.querySelectorAll("span[aria-hidden=true].whitespace-nowrap")];
-    expect(etiquettes.map((e) => e.textContent).sort()).toEqual(["Alice", "Bruno", "Chloe"]);
+    const liens = [...container.querySelectorAll(".pt[data-point] a.dot")];
+    expect(liens.map((a) => a.getAttribute("href")).sort()).toEqual([
+      "/fr/equipe/alice",
+      "/fr/equipe/bruno",
+      "/fr/equipe/chloe",
+    ]);
+    expect(CSS_CARTE_PERSONNES).toMatch(/\.cpers \.dot,[^}]*width:44px;height:44px/);
   });
 
-  it("200 personnes : aucune étiquette, aucun nom de famille, aucun plantage", () => {
+  it("200 personnes : un point chacune, aucune photo, aucun plantage", () => {
     const deps = ["69", "06", "59", "33", "13", "31", "67", "44", "35", "75"];
     const tous = Array.from({ length: 200 }, (_, i) =>
       fiche({ slug: `p${i}`, ville: `Ville${i % 40}`, departement: deps[i % deps.length]! }),
     );
     const { container } = render(<EquipePartoutEnFrance fiches={tous} />);
-    expect(container.querySelectorAll("span.whitespace-nowrap")).toHaveLength(0);
+    expect(container.querySelectorAll("[data-point]")).toHaveLength(200);
     expect(container.querySelector("img")).toBeNull();
-  });
-
-  it("étiquettes sans chevauchement (profil dense)", () => {
-    const six = ["a", "b", "c", "d", "e"].map((s, i) =>
-      fiche({ slug: s, nom: `Prenom${i}`, ville: "Lyon", departement: "69" }),
-    );
-    const { container } = render(<EquipePartoutEnFrance fiches={six} />);
-    const boites = [...container.querySelectorAll("span.whitespace-nowrap")].map((e) => {
-      const st = (e as HTMLElement).style;
-      return {
-        l: parseFloat(st.left),
-        t: parseFloat(st.top),
-        w: parseFloat(st.width),
-        h: parseFloat(st.height),
-      };
-    });
-    for (let i = 0; i < boites.length; i++)
-      for (let j = i + 1; j < boites.length; j++) {
-        const a = boites[i]!,
-          b = boites[j]!;
-        expect(a.l < b.l + b.w && b.l < a.l + a.w && a.t < b.t + b.h && b.t < a.t + a.h).toBe(
-          false,
-        );
-      }
   });
 });

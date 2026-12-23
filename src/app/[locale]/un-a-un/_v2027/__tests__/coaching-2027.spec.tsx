@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -89,8 +90,12 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni interdit propre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
-    expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
+    const html = await rendu();
+    const complet = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
+    expect(sansPrixEnDur(trouverInterdits(complet))).toEqual([]);
+    // Ce que la page écrit elle-même ; la carte de référence, elle, montre l'outre-mer comme partout.
+    const t = texteDe(horsCarte(html)).replace(/\s+/g, " ");
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).not.toMatch(INTERDITS_PROPRES);
     expect(t).not.toMatch(/outre-mer|étranger|Guadeloupe|Martinique|Guyane|La Réunion|Mayotte/i);
     expect(await rendu()).toContain("cch-cm cch-ici-c");
@@ -199,12 +204,15 @@ describe("rendu du corps", () => {
     expect(html).toMatch(/<figure class="cch-vis" aria-hidden="true">/);
   });
 
-  it("carte : le composant existant, sans outre-mer, avec appel daté", () => {
+  it("carte : celle de l'accueil, une seule, toujours affichée, même sans fiche publiée", async () => {
+    const html = await rendu();
+    expect(html.match(/data-carte-france-unique/g)).toHaveLength(1);
+    expect(html).toContain("data-carte-reference");
+    expect(html).toContain('aria-label="Outre-mer"');
     const src = lire("Corps.tsx");
-    expect(src).toContain("<CarteHub");
-    expect(src).toContain('taille="vignette"');
-    expect(src).toContain("outreMer={false}");
-    expect(src).toContain("depuis=coaching-carte");
+    expect(src).toContain('usage="collaborateurs"');
+    // La vignette du hub mesurait 0 × 0 px à 1440 px : elle ne revient pas ici.
+    expect(src).not.toContain("CarteHub");
   });
 });
 

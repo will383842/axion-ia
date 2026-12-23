@@ -14,6 +14,7 @@
  * (classes doublées) : la carte est la même partout, quel que soit le fond ou la feuille qui l'entoure.
  * Écran étroit et tactile : la petite fiche ouverte passe en feuille au bas de l'écran (`:popover-open`, posé par
  * l'îlot) ; la couche supérieure du navigateur l'affranchit des transformations de la carte.
+ * Un nom long près du bord, même invisible, n'élargit jamais la page : la scène coupe en largeur (`overflow-x:clip`).
  * Sans JavaScript, `--zk` vaut 1 : le rendu du serveur est la vue d'ensemble.
  */
 export const CSS_SCENE = `
@@ -33,7 +34,7 @@ export const CSS_SCENE = `
 .cfu-infos:empty,.cfu-tete:empty{display:none}
 .cfu-pied{padding:16px 20px 24px;border-top:1px solid color-mix(in srgb,var(--color-mocha-fg) 16%,transparent)}
 .cfu[data-fond="transparent"] :is(.cfu-tete,.cfu-infos,.cfu-om,.cfu-pied){padding-inline:0}
-.cfu-scene{position:relative;container:cfus/size;aspect-ratio:1/1.08;width:100%;min-width:0;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent;user-select:none}
+.cfu-scene{position:relative;container:cfus/size;overflow-x:clip;aspect-ratio:1/1.08;width:100%;min-width:0;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent;user-select:none}
 .cfu-scene .fiche{user-select:text}
 .cfu-scene[data-zoome]{overflow:hidden;overflow:clip}
 .cfu-calque{--m:12px;--bas:56px;--hc:min(calc(100cqh - 2 * var(--m) - var(--bas)),calc((100cqw - 2 * var(--m)) * .962));position:absolute;height:var(--hc);width:calc(var(--hc) * 1000 / 962);left:calc(50cqw - var(--hc) * 500 / 962);top:calc(50cqh - var(--bas) / 2 - var(--hc) / 2);transform-origin:0 0}

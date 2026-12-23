@@ -13,6 +13,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { horsCarte, sansLibelleSiege } from "../../../../../../tests/unit/refonte/outils/carte";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 vi.mock("@/lib/equipe/carte-source", () => ({
@@ -106,8 +107,10 @@ describe("hub rendu", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite ; le prix de la Journée IA est celui de pricing.ts", async () => {
-    const t = texteDe(await rendreHub());
-    expect(sansPrix(trouverInterdits(t))).toEqual([]);
+    const html = await rendreHub();
+    expect(sansPrix(trouverInterdits(texteDe(sansLibelleSiege(html))))).toEqual([]);
+    const t = texteDe(horsCarte(html));
+    expect(t).not.toMatch(/Grenoble/);
     expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/\s+/g, " "));
     expect(t).not.toMatch(/outre-mer|étranger|garanti|satisfait ou remboursé|offert|cadeau/i);
     expect(t).not.toMatch(/\b\d+\s?%/);

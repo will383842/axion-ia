@@ -1,6 +1,6 @@
 /**
- * Données des deux usages « vitrine » de la carte (régions ; collaborateurs présents), traduites en propriétés de
- * `CarteFranceUnique`. Aucune notion de dessin ici : tout part vers le composant central.
+ * Données des usages de la carte (régions ; référence sans personne ; présence par région ; collaborateurs),
+ * traduites en propriétés de `CarteFranceUnique`. Aucune notion de dessin ici : tout part vers le composant central.
  */
 import { REGIONS } from "@/content/regions";
 import { estPlacable, preparerCarte } from "@/components/equipe/carte-donnees";
@@ -20,9 +20,11 @@ import { projeter } from "@/lib/equipe/geo";
 import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
+import { regionsPresentes, type PresenceRegion } from "@/lib/equipe/presence-par-region";
 import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
 
 import { pointsZoomDe } from "./points-zoom";
+import { PointsRegions, pointsZoomRegions, type PointRegionCarte } from "./PointsRegions";
 import type {
   CompteurCarte,
   EncartOutreMer,
@@ -35,6 +37,8 @@ export type PropsUsage =
   | { usage: "regions"; sansListes?: boolean }
   /** Carte sans personne : les villes et régions où Axion-IA.com intervient (repli de l'accueil, jamais un bloc vide). */
   | { usage: "reference"; sansListes?: boolean }
+  /** « Qui est dans votre région ? » : chaque région « déjà présent » ou « place libre » (page des apporteurs). */
+  | { usage: "presence"; presence: ReadonlyArray<PresenceRegion>; sansListes?: boolean }
   | {
       usage: "collaborateurs";
       fiches: ReadonlyArray<FichePublique>;
@@ -49,6 +53,9 @@ export type PropsUsage =
 
 export const estUsage = (p: unknown): p is PropsUsage =>
   typeof p === "object" && p !== null && "usage" in p;
+
+/** Points et petites fiches : une seule feuille par page, quel que soit l'usage (dédoublonnée par `href`). */
+const FEUILLE_POINTS = { href: "carte-personnes-v2", css: CSS_CARTE_PERSONNES };
 
 const adresse = (href: string): string => `/fr${href}`;
 const METROPOLE = REGIONS.filter((r) => r.type === "metropole");
@@ -68,11 +75,32 @@ function outreMer(presents: ReadonlySet<string>, avecEtat: boolean): EncartOutre
   }));
 }
 
-function regions(): PropsCarteGenerique {
-  const reperes: RepereCarte[] = METROPOLE.flatMap((r) => {
+/** Un point cliquable par région (petite fiche, zoom) : la couche commune aux usages « regions » et « presence ». */
+function coucheRegions(
+  points: ReadonlyArray<PointRegionCarte>,
+  idCarte: string,
+): Pick<PropsCarteGenerique, "reperes" | "couche" | "zoom" | "feuille"> {
+  return {
+    reperes: [],
+    couche: <PointsRegions regions={points} idCarte={idCarte} />,
+    zoom: pointsZoomRegions(points),
+    feuille: FEUILLE_POINTS,
+  };
+}
+
+function regions(idCarte: string): PropsCarteGenerique {
+  const points: PointRegionCarte[] = METROPOLE.flatMap((r) => {
     const p = position(r.geo.lat, r.geo.lon);
     return p
-      ? [{ id: r.slug, ...p, libelle: r.nameFr, etat: "neutre" as const, nom: r.nameFr, poids: 1 }]
+      ? [
+          {
+            slug: r.slug,
+            nom: r.nameFr,
+            ...p,
+            etat: "neutre" as const,
+            href: adresse(`/implantations/${r.slug}`),
+          },
+        ]
       : [];
   });
   const items: ItemListeCarte[] = METROPOLE.map((r) => ({
@@ -83,10 +111,92 @@ function regions(): PropsCarteGenerique {
   }));
   return {
     titre: "Carte de France : les treize régions",
-    reperes,
+    ...coucheRegions(points, idCarte),
     outreMer: outreMer(new Set(), false),
     attributs: { "data-carte-regions": "" },
     listes: [{ libelle: "Régions", items }],
+  };
+}
+
+/**
+ * « Qui est dans votre région ? » (page des apporteurs) : chaque région est « déjà présent » ou « place libre »,
+ * d'après `composerPresenceRegions`. Aucune donnée n'est ajoutée ici ; l'outre-mer est montré sans rien affirmer.
+ */
+function presenceParRegion(
+  presence: ReadonlyArray<PresenceRegion>,
+  idCarte: string,
+): PropsCarteGenerique {
+  const presentes = regionsPresentes(presence);
+  const libres = presence.length - presentes;
+  const gens = presence.flatMap((r) => r.personnes);
+  const lien = (p: PresenceRegion["personnes"][number]) => ({
+    slug: p.slug,
+    texte: `${p.prenom}${p.ville ? ` · ${p.ville}` : ""}`,
+    href: adresse(`/equipe/${p.slug}`),
+  });
+  const points: PointRegionCarte[] = presence.flatMap((r) =>
+    r.x === null || r.y === null
+      ? []
+      : [
+          {
+            slug: r.slug,
+            nom: r.nom,
+            x: r.x,
+            y: r.y,
+            etat: r.presents > 0 ? ("present" as const) : ("libre" as const),
+            libelleEtat: r.presents > 0 ? "déjà présent" : "place libre",
+            href: adresse(`/implantations/${r.slug}`),
+            personnes: r.personnes.map(lien),
+          },
+        ],
+  );
+  const compteurs: CompteurCarte[] = [
+    ...(gens.length > 0
+      ? [
+          { libelle: gens.length > 1 ? "personnes" : "personne", valeur: gens.length },
+          { libelle: presentes > 1 ? "régions" : "région", valeur: presentes },
+        ]
+      : []),
+    { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
+  ];
+  return {
+    titre: `Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`,
+    ...coucheRegions(points, idCarte),
+    compteurs,
+    legende: [
+      { libelle: "Déjà présent", couleur: "var(--s, var(--color-pep-or))" },
+      { libelle: "Place libre", couleur: "none" },
+    ],
+    outreMer: outreMer(new Set(), false),
+    attributs: { "data-carte-regions": "", "data-carte-presence": "" },
+    listes: [
+      {
+        libelle: "Régions",
+        items: presence.map((r) => ({
+          id: r.slug,
+          texte: r.nom,
+          etat: r.presents > 0 ? ("present" as const) : ("libre" as const),
+          precision: r.presents > 0 ? " : déjà présent" : " : place libre",
+          href: adresse(`/implantations/${r.slug}`),
+        })),
+      },
+      {
+        libelle: "Collaborateurs présents",
+        items: gens.map(lien).map((p) => ({
+          id: p.slug,
+          texte: p.texte,
+          href: p.href,
+          etat: "neutre" as const,
+        })),
+      },
+    ],
+    enPlus:
+      gens.length === 0 ? (
+        <p className="mt-4 text-base text-[var(--color-mocha-fg-muted)]">
+          Aucun collaborateur n’est encore présenté dans cette zone : toutes les régions sont
+          ouvertes.
+        </p>
+      ) : null,
   };
 }
 
@@ -307,7 +417,7 @@ function collaborateurs(
     zoom: pointsZoomDe(d),
     pageListes,
     compteurs,
-    feuille: { href: "carte-personnes-v2", css: CSS_CARTE_PERSONNES },
+    feuille: FEUILLE_POINTS,
     outreMer: encarts,
     attributs: { "data-carte-regions": "", "data-carte-personnes": "" },
     listes: [
@@ -320,8 +430,9 @@ function collaborateurs(
 
 export function proprietesUsage(p: PropsUsage, idCarte = "carte"): PropsCarteGenerique {
   const sansListes = p.sansListes ?? false;
-  if (p.usage === "regions") return { ...regions(), sansListes };
+  if (p.usage === "regions") return { ...regions(idCarte), sansListes };
   if (p.usage === "reference") return { ...reference(), sansListes };
+  if (p.usage === "presence") return { ...presenceParRegion(p.presence, idCarte), sansListes };
   const props = collaborateurs(
     p.fiches,
     p.hrefFiche ?? ((slug) => `/fr/equipe/${slug}`),

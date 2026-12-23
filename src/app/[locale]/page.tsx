@@ -34,7 +34,7 @@ import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
 import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
-import { CarteFrance } from "./_accueil/CarteFrance";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
@@ -649,7 +649,7 @@ export default async function Home({ params }: HomeProps) {
                 ))}
               </ul>
             </div>
-            <CarteFrance ariaLabel={france.ariaCarte} />
+            <CarteFranceUnique usage="reference" sansListes />
           </div>
         </Container>
       </section>

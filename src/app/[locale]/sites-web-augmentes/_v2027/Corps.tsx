@@ -494,12 +494,7 @@ export async function CorpsHub2027() {
 
       {/* 8. Partout en France : la carte unique (composant existant), puis les villes */}
       <section className="band brique" id="partout" aria-labelledby="t-fr">
-        <div className={fiches.length > 0 ? "in sw-fr" : "in sw-fr sw-fr--seule"}>
-          {fiches.length > 0 ? (
-            <div className="sw-fr-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : null}
+        <div className="in sw-fr">
           <div>
             <div className="tete sw-fr-tete">
               <h2 className="h2" id="t-fr">
@@ -522,6 +517,13 @@ export async function CorpsHub2027() {
                 </Link>
               </div>
             </details>
+          </div>
+          <div className="sw-fr-carte">
+            {fiches.length > 0 ? (
+              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
           </div>
         </div>
       </section>
