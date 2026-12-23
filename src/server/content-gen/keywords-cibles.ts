@@ -61,7 +61,7 @@ export async function remplirCiblesAuDemarrage(): Promise<void> {
   try {
     const { prisma } = await import("@/lib/prisma");
     const r = await remplirCiblesMotsCles(prisma);
-    console.log(
+    console.warn(
       `[worker] mots-cles cibles : ${r.ecrites} ligne(s) remplie(s)${r.resteAFaire ? ", suite au prochain démarrage" : ""}`,
     );
   } catch {
