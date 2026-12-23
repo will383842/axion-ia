@@ -5,8 +5,8 @@
  *  2. juste avant la rédaction payante (`content-gen-worker`) ;
  *  3. juste avant la publication d'un nouvel article (`content-publish-worker`) : là, en mode
  *     `horsBlog: "signaler"`, seuls les articles publiés et les jobs en file annulent ; un voisin
- *     FAQ, glossaire ou guide est seulement signalé (`chercherVoisinHorsBlog`), l'article déjà
- *     écrit et payé n'est pas perdu.
+ *     FAQ, glossaire, guide ou page de cas concrets est seulement signalé
+ *     (`chercherVoisinHorsBlog`), l'article déjà écrit et payé n'est pas perdu.
  * Aucune migration. Un doublon est ÉCARTÉ (job `cancelled`, motif `plan365_doublon_*`, jamais
  * repris) et ne bloque jamais le sujet suivant. Échec OUVERT sur panne de lecture : une base
  * illisible ne doit pas arrêter la production (le job est alors contrôlé à l'étape suivante).
@@ -23,6 +23,7 @@ import {
   type ContenuExistant,
   type DoublonDetecte,
 } from "../quality/garde-doublon-sujet";
+import { pagesCasConcrets } from "../quality/pages-cas-concrets";
 
 /** Statuts d'un job dont le contenu n'est pas (encore) publié : « en file ». */
 export const STATUTS_EN_FILE = [
@@ -76,8 +77,8 @@ export async function lireArticlesPublies(): Promise<
 
 /**
  * Pages publiées qui ne sont pas des articles du blog : questions de la FAQ publiée (base),
- * termes du glossaire et titres des guides (dans le code, donc sans lecture). Une lecture de la
- * FAQ qui échoue LÈVE : l'appelant décide. Échec FERMÉ au tick et au dépôt (le contrôle
+ * termes du glossaire, titres des guides et pages de cas concrets (dans le code, sans lecture).
+ * Une lecture de la FAQ qui échoue LÈVE : l'appelant décide. Échec FERMÉ au tick et au dépôt (le contrôle
  * ne se dit jamais complet sans la FAQ) ; ouvert seulement dans `chercherDoublonSujet`.
  * Glossaire : la page a pour H1 « <terme> · définition » ; la question « Qu'est-ce que <terme> ? »
  * n'est qu'une carte de réponse, pas un titre : on compare au terme, plus strict.
@@ -98,6 +99,7 @@ export async function lireAutresPages(): Promise<ReadonlyArray<AutrePagePubliee>
     })),
     ...TERMES_GLOSSAIRE.map((t) => ({ titre: t.term, slug: "", genre: "glossaire" as const })),
     ...titresDesGuides().map((titre) => ({ titre, slug: "", genre: "guide" as const })),
+    ...pagesCasConcrets(),
   ];
 }
 

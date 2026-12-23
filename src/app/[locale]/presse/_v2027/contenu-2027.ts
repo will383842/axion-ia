@@ -34,7 +34,7 @@ export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
 
-export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, porte-parole";
+export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, contact";
 export const DESCRIPTION_META = `Journalistes : Axion-IA.com en ${NB_MOTS_PITCH} mots, faits à citer, communiqués datés, porte-parole en français et en anglais, contact presse.`;
 export const OG_IMAGE_ALT =
   "Salle de presse Axion-IA.com : faits à citer, communiqués datés et porte-parole.";
@@ -439,6 +439,8 @@ export const TELECHARGER_PDF = "Télécharger le PDF";
 export const FAITS_LEGAUX = {
   titre: "Identité légale",
   raisonSociale: "Raison sociale",
+  /** La raison sociale ne s'écrit que dans les mentions légales et les CGV (audit GEO du 22/12/2026, S11). */
+  raisonSocialeLien: "Voir les mentions légales",
   immatriculation: "Immatriculation",
   siren: "SIREN",
   siege: "Siège social",

@@ -134,7 +134,7 @@ export async function CorpsObservatoire2027({
         appui="Où en sont les entreprises avec l’IA ? Les résultats, la méthode, les limites."
         actions={
           <>
-            <Link className="p27-btn" href="/fr/observatoire-ia/participer" prefetch={false}>
+            <Link className="p27-btn" href="/fr/diagnostic#observatoire" prefetch={false}>
               Répondre à l’étude
             </Link>
             <a className="cx-lien" href="#constats">
@@ -387,7 +387,7 @@ export async function CorpsObservatoire2027({
               </li>
             </ul>
             <div className="cx-act">
-              <Link className="p27-btn" href="/fr/observatoire-ia/participer" prefetch={false}>
+              <Link className="p27-btn" href="/fr/diagnostic#observatoire" prefetch={false}>
                 Répondre à l’étude
               </Link>
             </div>

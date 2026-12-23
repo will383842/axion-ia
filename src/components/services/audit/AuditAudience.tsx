@@ -9,7 +9,7 @@
  * « Pré-réserver » :
  *   - Les 3 cartes : « Réserver un appel » (/appel) + « Nous écrire » (/contact).
  *   - Les 3 : « Plus d'infos sur le déroulement » → page détail du tier
- *     (/journee-ia, /audit/strategique-pme, /audit/strategique-eti).
+ *     (/journee-ia, /audit/strategique-pme).
  *
  * Server Component pur, zéro JS. Prix via SSOT (jamais en dur). FR canonique —
  * EN = miroir (locale 301→FR, règle Will 2026-05-16).
@@ -86,7 +86,8 @@ const CARDS: ReadonlyArray<AudienceCard> = [
       "You steer multi-site challenges. We map everything, prioritise by ROI, and frame AI governance (AI Act, GDPR, change management).",
     metaFr: "Sur devis",
     metaEn: "On quote",
-    detailHref: "/audit/strategique-eti",
+    // Page de niveau retirée le 22/12 (301 vers /audit) : la carte mène à l'audit stratégique.
+    detailHref: "/audit/strategique-pme",
   },
 ];
 

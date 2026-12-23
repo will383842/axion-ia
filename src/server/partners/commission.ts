@@ -36,7 +36,8 @@
  * formation que parce que `payloadDevisSigne` bloque les devis où une ligne calculée, sous son prix
  * public, côtoie une ligne de montant non nul elle-même « à qualifier » (même vendue à son prix
  * public), sans prix public ou au-dessus du sien : le moteur y compense l'une par l'autre, un calcul
- * ligne à ligne ne le peut pas. Même blocage, toutes activités, dès qu'une ligne est négative.
+ * ligne à ligne ne le peut pas. Un devis à ligne négative part, lui, en une seule ligne au total du
+ * devis, « à qualifier », toutes activités (le contrat v3 refuse un HT de ligne négatif).
  * Paliers de formation DIFFÉRENTS dans un même devis : le moteur n'accepte qu'un palier par
  * commande, il n'y a donc pas de montant de référence unique. La somme transmise est celle du
  * moteur appliqué palier par palier, à la même borne d'arrondi près.
@@ -61,10 +62,12 @@ import {
 import {
   baseHorsLignesRecurrentes,
   calculerCommissionSelonGrille,
+  FORFAIT_CONFERENCE_CENTS,
   GRILLE_DE_LA_VERSION,
   JOURNEES_MIN_FORMATION_LONGUE,
   PALIERS_FORMATION,
   PALIERS_FORMATION_LONGUE,
+  TIERS_RECURRENTS,
   type CalculCommission,
   type GrilleCommission,
 } from "@/features/apporteurs-reseau/regles";
@@ -120,14 +123,24 @@ export type ResolutionCommission = {
    * LECTEUR du libellé, pas son sujet.
    */
   readonly libelleCommission: string | null;
-  /** La grille QUI A SERVI, pour que Partners puisse épingler la version. */
+  /** La grille ET les règles QUI ONT SERVI, pour que Partners puisse épingler la version. */
   readonly grilleVersion: string;
 };
 
 const LIBELLE_BLOQUEE = "Prestation hors grille de commissions";
 
 /**
- * La version de la grille, DÉRIVÉE de son contenu.
+ * L'empreinte des RÈGLES de calcul : le code du moteur, la reconnaissance de la ligne (ce fichier)
+ * et les blocages de devis (`payloads.ts`), hors commentaires et mise en forme.
+ *
+ * 🔑 NE SE CHOISIT PAS : `version-des-regles.spec.ts` la recalcule depuis le code source et rougit
+ * si elle diffère. La recopier est le seul moyen de reverdir, et la recopier change la version
+ * transmise. Republier ensuite la grille : `pnpm exec tsx scripts/gates/grille-check.ts --publier`.
+ */
+export const EMPREINTE_REGLES = "3b6ba7e57d2d";
+
+/**
+ * La version de la grille et des règles, DÉRIVÉE de leur contenu.
  *
  * 🔑 Pourquoi pas un numéro à incrémenter : un numéro manuel est mis à jour par la
  * même personne, dans le même geste, que la grille qu'il est censé dater — il est
@@ -137,22 +150,26 @@ const LIBELLE_BLOQUEE = "Prestation hors grille de commissions";
  * deux commissions de versions différentes deviennent alors comparables.
  *
  * Seuls les champs qui ENTRENT DANS LE CALCUL sont hachés — un libellé retouché ne
- * doit pas invalider des commissions déjà versées.
+ * doit pas invalider des commissions déjà versées. S'y ajoutent l'empreinte des règles et les
+ * deux valeurs que le moteur lit dans `pricing.ts` hors de la grille (son code ne les montre pas).
  */
-export function versionDeLaGrille(grille: ReadonlyArray<CommercialCommission>): string {
-  const canonique = grille
-    .map((c) => `${c.id}|${c.kind}|${c.flatEur ?? ""}|${c.percent ?? ""}`)
-    .sort()
-    .join("\n");
+export function versionDeLaGrille(
+  grille: ReadonlyArray<CommercialCommission>,
+  regles: string = EMPREINTE_REGLES,
+): string {
+  const canonique = [
+    ...grille.map((c) => `${c.id}|${c.kind}|${c.flatEur ?? ""}|${c.percent ?? ""}`).sort(),
+    `regles|${regles}`,
+    `recurrents|${[...TIERS_RECURRENTS].sort().join(",")}`,
+    `conference|${FORFAIT_CONFERENCE_CENTS}`,
+  ].join("\n");
   return createHash("sha256").update(canonique, "utf8").digest("hex").slice(0, 12);
 }
 
 /**
- * ⚠️ À DÉCIDER AVEC PARTNERS AVANT L'OUVERTURE DU CANAL : cette empreinte ne couvre que
- * `pricing.ts`. Les règles de calcul viennent du moteur ; si elles changent seules, le montant
- * change et l'empreinte non. Piste : y inclure les constantes du moteur et un numéro de règle, puis
- * republier la grille. Sans effet tant que rien n'a été émis. D'ici là, Partners suit le verdict
- * de l'événement et ne recalcule rien depuis la grille publiée.
+ * La version que porte chaque commission transmise : elle change dès que la grille OU les règles du
+ * moteur changent. Partners suit le verdict de l'événement et ne recalcule rien depuis la grille
+ * publiée.
  */
 export const GRILLE_VERSION = versionDeLaGrille(COMMERCIAL_COMMISSIONS);
 

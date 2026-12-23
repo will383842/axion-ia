@@ -827,7 +827,7 @@ describe("décision « maintenir » communiquée à l'apporteur", () => {
     const r = await cloreExamen(cloture(), { ...m.deps, decisionMaintenue: decision }, chemin);
     expect(r).toMatchObject({ ok: true });
     expect(decision).toHaveBeenCalledTimes(1);
-    expect(decision).toHaveBeenCalledWith({ ligneId: L1 });
+    expect(decision).toHaveBeenCalledWith({ demandeId: D, ligneId: L1 });
   });
 
   it("ne pas retenir, ou clôture refusée → jamais appelée", async () => {

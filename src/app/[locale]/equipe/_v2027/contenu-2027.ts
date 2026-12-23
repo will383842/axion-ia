@@ -8,8 +8,8 @@ import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 export const CLE_PAGE = "equipe-hub" as const;
 export const CHEMIN = "/equipe";
 export const RESERVATION = "/fr/appel";
-export const REJOINDRE = "/devenir-commercial-ia";
-export const CARRIERES = "/carrieres";
+export const REJOINDRE = "/fr/devenir-commercial-ia";
+export const CARRIERES = "/fr/carrieres";
 export const FICHE_FONDATEUR = "/fr/equipe/williams";
 
 export const FIL = [

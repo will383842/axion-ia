@@ -185,12 +185,12 @@ export async function CorpsActualites2027() {
 
       <Section fond="sable" id="dernieres" etiquette="t-dernieres">
         <Titre niveau={2} texte={{ avant: "Les dernières ", accent: "brèves" }} id="t-dernieres" />
-        {autres.length === 0 ? (
+        {breves.length === 0 ? (
           <p className="ac-vide">
             La veille arrive : les premières brèves sont en préparation. En attendant, suivez le
             flux RSS ou lisez le blog.
           </p>
-        ) : (
+        ) : autres.length === 0 ? null : (
           <ul className="ac-grille ac-grille--3">
             {autres.map((b) => {
               const im = image(b);

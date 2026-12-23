@@ -269,6 +269,7 @@
 .p27 .pr-legal > div { background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-radius: 18px; padding: 14px 18px; min-width: 0; }
 .p27 .pr-legal dt { font-size: var(--fs-small); color: var(--color-fg-muted); font-weight: 700; }
 .p27 .pr-legal dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.p27 .pr-legal dd a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-terracotta-deep); font-weight: 700; }
 .p27 .pr-bio { margin: var(--s-2) 0; max-width: 62ch; }
 .p27 .pr-meta { margin: var(--s-2) 0 0; font-size: var(--fs-small); }
 .p27 .pr-meta b { display: block; margin-bottom: 6px; }

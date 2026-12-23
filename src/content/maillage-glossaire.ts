@@ -102,7 +102,6 @@ const SITES_WEB: Readonly<Record<string, readonly string[]>> = {
 const AUDIT: Readonly<Record<string, readonly string[]>> = {
   cible: ["roi-ia", "poc", "automatisation"],
   "strategique-pme": ["roi-ia", "poc", "shadow-ai", "charte-ia"],
-  "strategique-eti": ["gouvernance-ia", "ai-act", "roi-ia", "systeme-ia-haut-risque"],
 };
 
 export type FamilleOffre = "formation" | "implementation" | "sites-web" | "audit";
