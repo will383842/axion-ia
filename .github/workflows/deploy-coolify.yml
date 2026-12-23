@@ -414,6 +414,9 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/axion-ia
           # PAS de `latest` ici : ce build peut tourner pendant la mise en ligne d'un autre lot,
           # et Coolify tire `latest`. C'est l'étape `garde` du job `deploy` qui le pose, en série.
+          # `latest=false` : sans lui, l'action l'ajoute d'elle-même sur un build d'étiquette.
+          flavor: |
+            latest=false
           tags: |
             type=sha,prefix=sha-,format=short
             type=ref,event=branch
@@ -1005,6 +1008,30 @@ jobs:
             exit 1
           }
           echo "Cloudflare cache purged ✓"
+
+      # Coolify peut dire `finished` alors que la prod sert toujours l'ancienne image : on le vérifie
+      # sur l'en-tête réellement servi (~5 min d'essais, le temps du redémarrage). Hors `main` sans
+      # `forcer`, `latest` n'a pas bougé : rien à vérifier.
+      - name: Version servie après la mise en ligne
+        if: success() && steps.garde.outputs.saute != 'true' && (github.ref == 'refs/heads/main' || inputs.forcer == true)
+        timeout-minutes: 10
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          servi=""
+          for essai in 1 2 3 4 5 6 7 8 9 10; do
+            servi=$(curl -sI --max-time 20 "https://axion-ia.com/fr?z=$RANDOM" | tr -d '\r' \
+              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+            if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]] && [[ "${SHA}" == "${servi}"* ]]; then
+              echo "La prod sert bien ${servi} ✓"
+              exit 0
+            fi
+            echo "Version servie : « ${servi:-illisible} » (essai ${essai}/10)."
+            if [ "${essai}" != "10" ]; then sleep 30; fi
+          done
+          echo "::error::La prod sert « ${servi:-illisible} » et non ${SHA} : la mise en ligne n'a pas pris."
+          exit 1
 
       # D8 (2026-11-15) — retrait des ANCIENNES images du site, une fois la nouvelle servie et
       # saine. Ne tourne que si l'attente du déploiement a vu `finished` (success()) ; best-effort :

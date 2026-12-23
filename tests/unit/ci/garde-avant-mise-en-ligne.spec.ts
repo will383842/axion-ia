@@ -2,6 +2,8 @@
  * L'étape `garde` du job `deploy` : ce qui part en ligne, et quand un lancement MANUEL passe
  * malgré tout (site en panne, comparaison GitHub illisible, redéploiement, retour arrière forcé).
  * Le VRAI script du workflow est exécuté, avec `curl`, `gh`, `docker` et `sleep` simulés.
+ * Couvre aussi : `latest` jamais posé au build, la version servie vérifiée en fin de mise en ligne,
+ * la reprise bornée après une panne passagère et la concurrence du `typecheck`.
  */
 
 import { spawnSync } from "node:child_process";
@@ -10,6 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
+
+import { texteJob } from "./_lire-workflow";
 
 const WORKFLOW = readFileSync(join(process.cwd(), ".github/workflows/deploy-coolify.yml"), "utf8");
 
@@ -118,6 +122,7 @@ function garde(c: Cas) {
     saute: readFileSync(sortie, "utf8").includes("saute=true"),
     retague: creations.length > 0,
     compare: comparaisons.length > 0,
+    panne: readFileSync(sortie, "utf8").includes("panne=passagere"),
     resume: readFileSync(resume, "utf8"),
   };
 }
@@ -244,5 +249,81 @@ describe("mise en ligne sautée : rien ne suit", () => {
     expect(WORKFLOW).toContain("saute: ${{ steps.perime.outputs.saute }}");
     expect(WORKFLOW).toContain("WORKER_SAUTE: ${{ needs.deploy_worker.outputs.saute }}");
     expect(WORKFLOW).toContain("[worker non redéployé ici : lot suivant]");
+  });
+});
+
+/** Texte d'un job du workflow, de son nom au job suivant. */
+const job = (nom: string) => texteJob(WORKFLOW, nom);
+
+describe("build · `latest` n'est posé que par le retag de la mise en ligne", () => {
+  it("metadata-action n'ajoute jamais `latest` (défaut `auto` : posé sur une étiquette)", () => {
+    const meta = /- name: Extract metadata[\s\S]*?(?=\n {6}- name: )/.exec(job("build"))?.[0] ?? "";
+    expect(meta).toMatch(/\n {10}flavor: \|\n {12}latest=false\n/);
+    expect(meta).not.toContain("value=latest");
+  });
+
+  it("le seul `:latest` écrit hors commentaire est le retag ; main garde ses étiquettes", () => {
+    const code = WORKFLOW.split("\n").filter((l) => !l.trim().startsWith("#"));
+    expect(
+      code.filter((l) => l.includes(":latest")).every((l) => /imagetools|::notice::/.test(l)),
+    ).toBe(true);
+    for (const t of ["type=sha,prefix=sha-,format=short", "type=ref,event=branch"])
+      expect(job("build")).toContain(t);
+  });
+});
+
+describe("fin de mise en ligne · la version servie est le commit attendu", () => {
+  const ETAPE = "Version servie après la mise en ligne";
+  const SHA = "abcdef0123456789abcdef0123456789abcdef01";
+
+  /** `servis` : valeur de l'en-tête à chaque essai ; la dernière se répète. */
+  function verifier(servis: string[]) {
+    const d = simuler();
+    const compteur = join(d, "essais");
+    writeFileSync(
+      join(d, "curl"),
+      `#!/bin/bash
+echo x >> "$COMPTEUR"
+read -ra S <<< "$SERVIS"
+i=$(( $(wc -l < "$COMPTEUR") - 1 ))
+[ "$i" -ge "\${#S[@]}" ] && i=$(( \${#S[@]} - 1 ))
+[ "\${S[$i]}" != "-" ] && printf 'x-axion-build-sha: %s\\r\\n' "\${S[$i]}"
+exit 0
+`,
+    );
+    const r = spawnSync("bash", ["-c", script(ETAPE)], {
+      env: {
+        ...process.env,
+        PATH: `${d}:${process.env.PATH}`,
+        SHA,
+        SERVIS: servis.join(" "),
+        COMPTEUR: compteur,
+      },
+      encoding: "utf8",
+    });
+    return { code: r.status, essais: lignes(compteur).length };
+  }
+
+  it("bon commit : vert au premier essai", () => {
+    expect(verifier([SHA])).toEqual({ code: 0, essais: 1 });
+  });
+
+  it("redémarrage en cours : on réessaie, puis vert", () => {
+    expect(verifier(["-", "1234567", SHA])).toEqual({ code: 0, essais: 3 });
+  });
+
+  it.each(["1234567", "-", "a", "dev"])("servi « %s » : échec après des essais bornés", (v) => {
+    const g = verifier([v]);
+    expect(g.code).toBe(1);
+    expect(g.essais).toBeGreaterThan(3);
+    expect(g.essais).toBeLessThanOrEqual(12);
+  });
+
+  it("jouée sauf lot sauté, ou hors main sans `forcer`, après l'attente et la purge", () => {
+    const d = job("deploy");
+    expect(d).toContain(
+      `- name: ${ETAPE}\n        if: success() && steps.garde.outputs.saute != 'true' && (github.ref == 'refs/heads/main' || inputs.forcer == true)`,
+    );
+    expect(d.indexOf(ETAPE)).toBeGreaterThan(d.indexOf("- name: Purge Cloudflare"));
   });
 });
