@@ -66,7 +66,7 @@ export function donneesHub(filtres: Filtres, page: number): DonneesHub | null {
         nom: x.nom,
         actif,
         nombre: filtrer(publies, avec).length,
-        href: `${adresseListe(actif ? sans : avec)}#cas`,
+        href: `${adresseListe(actif ? sans : avec)}#resultats`,
       };
     }),
   });
