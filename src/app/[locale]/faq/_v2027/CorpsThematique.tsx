@@ -20,14 +20,17 @@ import { THEMES, questionsDuTheme, resumeReponse, themeParSlug } from "./donnees
 import { ICONE_THEME, Pic } from "./icones";
 import { jsonLdThematique } from "./jsonld-2027";
 
-/** Page d'offre liée à chaque thème (lien « Voir … » du héros, maquette 24-faq). */
+/**
+ * Page liée à chaque thème (lien du héros, maquette 24-faq). Les sites web et l'accompagnement un à un ne sont pas des
+ * offres à part (décision du 23/12/2026) : leur page reste liée, avec un libellé neutre.
+ */
 const OFFRE_THEME: Record<string, { href: string; nom: string }> = {
   interventions: { href: "/formations", nom: "Voir les Formations IA" },
   implementation: { href: "/implementation", nom: "Voir la Mise en place de l’IA" },
   audit: { href: "/audit", nom: "Voir l’Audit IA" },
   pricing: { href: "/tarifs", nom: "Voir les tarifs" },
-  "sites-web": { href: "/sites-web-augmentes", nom: "Voir les Sites web IA" },
-  "un-a-un": { href: "/un-a-un", nom: "Voir le Coaching IA" },
+  "sites-web": { href: "/sites-web-augmentes", nom: "En savoir plus sur les sites web avec IA" },
+  "un-a-un": { href: "/un-a-un", nom: "En savoir plus sur l’accompagnement un à un" },
   general: { href: "/journee-ia", nom: "Voir la Journée IA" },
   process: { href: "/journee-ia", nom: "Voir la Journée IA" },
 };
