@@ -501,6 +501,7 @@ type NomEtape =
   | "pages-equipe-fin-contrat"
   | "pages-provisoires"
   | "pages-provisoires-masquees"
+  | "annonce-moteurs"
   | "fiches-departement"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
@@ -603,6 +604,15 @@ async function passer(
         await masquerPagesProvisoiresInvisibles(maintenant, async (slug, extras) =>
           revaliderFicheDepuisLeWorker(slug, extras),
         );
+      },
+    ],
+    // Pages d'équipe en ligne jamais annoncées à IndexNow et Bing : 100 au plus, en un seul envoi (éteint avec
+    // `equipe.signalement_moteurs`). APRÈS le masquage : une page masquée ce matin n'est pas annoncée.
+    [
+      "annonce-moteurs",
+      async () => {
+        const { rattraperAnnonces } = await import("@/server/equipe/annonce-moteurs");
+        await rattraperAnnonces(maintenant);
       },
     ],
     // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).

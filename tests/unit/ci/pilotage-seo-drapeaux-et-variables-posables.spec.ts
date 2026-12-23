@@ -47,6 +47,9 @@ const DRAPEAUX_WORKER = [
   "SEO_MOTIFS_JOUR_ENABLED",
   "SEO_PLANS_DU_SITE_ENABLED",
   "SEO_PROPOSITIONS_MOTIFS_ENABLED",
+  "SEO_ECART_PLAN_ENABLED",
+  "ENTITE_SONDE_ENABLED",
+  "HOTE_SOUS_DOMAINES_ENABLED",
 ];
 // Lu par la console du site seulement.
 const DRAPEAUX_SITE = [
@@ -62,6 +65,7 @@ const DRAPEAUX_SITE = [
 const DRAPEAUX_LES_DEUX = [
   "GSC_APPARENCES_ARCHIVE_ENABLED",
   "JSONLD_VALIDATEUR_ENABLED",
+  "SEO_IMAGES_VIDEOS_ENABLED",
   "SEO_GSC_MULTIPROPRIETE_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");

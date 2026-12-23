@@ -12,8 +12,8 @@
 //   Sans cet index, Googlebot ne découvre que le sub-sitemap pointé
 //   par robots.txt — il ne saurait pas que les autres sub-sitemaps
 //   `/sitemap/<id>.xml` existent. Avec cet index, un seul fetch
-//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~17 500
-//   routes SSG (cities, services × cities, blog, case studies, etc.).
+//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~1 700
+//   URL du plan (cities, services × cities, blog, case studies, etc.).
 //
 // Cet endpoint réutilise la même fonction `generateSitemaps()` que
 // `app/sitemap.ts`, garantissant que l'index reste synchronisé avec
@@ -115,7 +115,8 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   "/sitemap-images-blog.xml",
   "/sitemap-images-villes-t1.xml",
   // t2 et t3-t4 retirés (18/11/2026) : aucune ville indexée sous 100 000 habitants →
-  // sitemaps vides, refusés par Google. Les routes répondent 404.
+  // sitemaps vides, refusés par Google. Les routes répondent encore 200 avec quelques images : elles sont
+  // « retirées voulues » (le détecteur de P-sitemap-2 ne les alerte pas ; cf. `plans-du-site/index-coherence.ts`).
   // Module recrutement commercial (devenir-commercial-ia) — hubs T1+T2 indexables
   // + France + candidature. Route Handler isolé (ne touche pas sitemap.ts).
   "/sitemap-recrutement.xml",
@@ -384,14 +385,23 @@ export async function GET(req?: Request): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }, { planSituations }] =
-        await Promise.all([
-          import("@/lib/cas-concrets/plan"),
-          import("@/lib/cas-concrets/publication"),
-          import("@/lib/cas-concrets/situations-publication"),
-        ]);
-      if (planCasConcrets().length > 0) {
-        const dates = [dateDernierePublication(), ...planSituations().map((e) => e.lastmod)];
+      const [
+        { planCasConcrets },
+        { dateDernierePublication },
+        { planSituations, etatSituations },
+        { etatEffectifOuPlancher },
+      ] = await Promise.all([
+        import("@/lib/cas-concrets/plan"),
+        import("@/lib/cas-concrets/publication"),
+        import("@/lib/cas-concrets/situations-publication"),
+        import("@/lib/cas-concrets/etat-effectif"),
+      ]);
+      const etat = await etatEffectifOuPlancher();
+      if (planCasConcrets(etat).length > 0) {
+        const dates = [
+          dateDernierePublication(etat),
+          ...planSituations(etatSituations(etat)).map((e) => e.lastmod),
+        ];
         lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
       }
     } catch (err) {

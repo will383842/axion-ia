@@ -121,6 +121,14 @@ export const TACHES_SEO_PILOTAGE = [
   // P-obs-6 : relevé horaire Cloudflare, À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `EXPLORATION_HORAIRE_ENABLED`.
   "analytique-horaire",
+  // N13 : série quotidienne des résultats enrichis par type, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+  "enrichis-serie",
+  // P-sitemap-1 : mesure des plans du site contre les limites (60 % / 80 %), À LA FIN (un ancien worker
+  // l'ignore). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
+  "plans-du-site",
+  // P-ia-13 : sonde mensuelle des faits d'entité. Éteinte par `ENTITE_SONDE_ENABLED`.
+  "entite",
   // Retraits quotidiens des offres expirées vers Google (URL_DELETED), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
   "offres-google",
@@ -484,6 +492,21 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "entite") {
+      const { tacheEntite } = await import("@/server/seo-pilotage/entite");
+      const b = await tacheEntite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] entite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement.
+      console.log(
+        `[seo-pilotage-worker] entite (${mode}) : ${b.ecarts} écart(s), ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "liens") {
       const { passageLiens, passagesNecessaires } =
         await import("@/server/seo-pilotage/liens/rotation");
@@ -760,6 +783,46 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "plans-du-site") {
+      // Interrupteur propre `SEO_PLANS_DU_SITE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { plansDuSiteActif, tachePlansDuSite, tachePlansDuSiteIndex } =
+        await import("@/server/seo-pilotage/plans-du-site");
+      if (!plansDuSiteActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const alerter = async (a: { titre: string; detail: string; cle: string }) => {
+        const r = await notify({
+          category: "MONITORING_ALERT",
+          payload: { kind: "seo_plans_du_site", details: { titre: a.titre, detail: a.detail } },
+          dedupKey: a.cle,
+        });
+        return Object.values(r.channels).includes("sent");
+      };
+      // P-sitemap-2 : cohérence de l'index (lecture seule, Search Console comprise).
+      const i = await tachePlansDuSiteIndex({
+        prisma,
+        alerter,
+        plansGoogle: async () => {
+          const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+          const g = await gscListerSitemaps();
+          return g.etat === "ok" && g.sitemaps ? g.sitemaps.map((x) => x.chemin) : null;
+        },
+      });
+      if (i.issue === "fait") {
+        console.log(
+          `[seo-pilotage-worker] plans-du-site index : ${i.plans} plan(s), ${i.anomalies} anomalie(s), ${i.illisibles} illisible(s)`,
+        );
+      }
+      const b = await tachePlansDuSite({ prisma, alerter });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] plans-du-site sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement.
+      console.log(
+        `[seo-pilotage-worker] plans-du-site (${mode}) : ${b.plans} plan(s) mesuré(s), ${b.alertes} alerte(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "etalonnage-marque") {
       const { tacheEtalonnageMarque } =
         await import("@/server/seo-pilotage/opportunites/etalonnage-marque");
@@ -811,6 +874,20 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] propositions-motifs (${mode}) : ${b.propositions} proposition(s), ${b.decisions} décision(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "enrichis-serie") {
+      // Interrupteur propre `SEO_ENRICHIS_SERIE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheSerieEnrichis } = await import("@/server/seo-pilotage/enrichis/serie");
+      const b = await tacheSerieEnrichis({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] enrichis-serie sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] enrichis-serie (${mode}) : ${b.inspectees} adresse(s) lue(s), ${b.inconnues} inconnue(s)`,
       );
       return { issue: "fait", tache };
     }

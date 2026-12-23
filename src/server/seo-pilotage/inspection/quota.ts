@@ -177,14 +177,18 @@ export interface ConsommationUsage {
   readonly reste: number;
 }
 
-/** Lecture « consommation par usage » du jour (nouvelle + ancienne clé additionnées). */
+/**
+ * Lecture « consommation par usage » du jour (nouvelle + ancienne clé additionnées).
+ * `null` = le magasin ne sait pas lire : jamais un faux zéro.
+ */
 export async function consommationParUsage(
   magasin: MagasinQuota,
   maintenant: Date,
   options: OptionsReservation = {},
-): Promise<ConsommationUsage[]> {
+): Promise<ConsommationUsage[] | null> {
+  if (!magasin.lire) return null;
   const { cle, ancienne } = clesDuJour(maintenant, options.propriete, options.env);
-  const h = (await magasin.lire?.(ancienne ? [cle, ancienne] : [cle])) ?? {};
+  const h = await magasin.lire(ancienne ? [cle, ancienne] : [cle]);
   return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
     const plafond =
       usage === "rotation"

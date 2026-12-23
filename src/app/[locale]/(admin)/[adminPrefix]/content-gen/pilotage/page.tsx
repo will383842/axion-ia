@@ -38,10 +38,15 @@ import {
 } from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import {
+  CLE_CONFIG_SOUS_DOMAINES,
+  lireReleveSousDomaines,
+} from "@/server/seo-pilotage/hote/sous-domaines";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
 import { resoudreOnglet } from "./_v2/onglets";
+import { lireImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
@@ -160,6 +165,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif"
       ? await chargerCorrectionsIndexation().catch(() => null)
       : null;
+  // P-images-1 : `undefined` tant que `SEO_IMAGES_VIDEOS_ENABLED` est éteint (bloc absent).
+  const imagesVideos =
+    ouvert === "google" && modele.etat === "actif" ? await lireImagesVideos(prisma) : undefined;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -202,6 +210,14 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
+  const sousDomaines =
+    ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await prisma.contentGenConfig
+          .findUnique({ where: { key: CLE_CONFIG_SOUS_DOMAINES } })
+          .then((l) => lireReleveSousDomaines(l?.value))
+          .catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -262,6 +278,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      imagesVideos={imagesVideos}
+      sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       resultat={sp.resultat}
