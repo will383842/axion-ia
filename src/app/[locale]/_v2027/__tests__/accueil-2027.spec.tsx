@@ -381,7 +381,7 @@ describe("accueil v2027 : structure et SEO", () => {
     }
   });
 
-  it("JSON-LD : WebPage, Service, ItemList des six prestations, FAQPage ; jamais Organization ni WebSite", async () => {
+  it("JSON-LD : WebPage, Service, ItemList des cinq offres, FAQPage ; jamais Organization ni WebSite", async () => {
     const { jsonLdAccueil2027 } = await import("../jsonld-2027");
     const types = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).map(
       (n) => n["@type"],
@@ -392,7 +392,7 @@ describe("accueil v2027 : structure et SEO", () => {
     const liste = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).find(
       (n) => n["@type"] === "ItemList",
     ) as { itemListElement: unknown[] };
-    expect(liste.itemListElement).toHaveLength(6);
+    expect(liste.itemListElement).toHaveLength(5);
     // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
     expect(
       (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(
@@ -433,14 +433,21 @@ describe("accueil v2027 : liens finaux", () => {
   it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {
     const html = await rendu();
     const { PRESTATIONS } = await import("../contenu-2027");
-    // Le coaching et les sites web ne sont plus présentés comme une offre sur l'accueil : leurs pages restent en
-    // ligne, mais la page ne les lie plus. L'ItemList (`contenu-2027.ts`) les porte encore : à aligner dans le lot
-    // « contenu », puis retirer ce filtre.
-    const PLUS_UNE_OFFRE: ReadonlyArray<string> = ["/un-a-un", "/sites-web-augmentes"];
-    const offres = PRESTATIONS.filter((p) => !PLUS_UNE_OFFRE.includes(p.href));
-    expect(offres).toHaveLength(4);
-    for (const p of offres) expect(html).toContain(`href="/fr${p.href}"`);
-    for (const h of PLUS_UNE_OFFRE) expect(html).not.toContain(`href="/fr${h}"`);
+    // Cinq offres, les mêmes que les cartes : le coaching et les sites web ne sont plus présentés comme une offre.
+    expect(PRESTATIONS.map((p) => p.href)).toEqual([
+      "/journee-ia",
+      "/audit",
+      "/formations",
+      "/implementation/par-fonction",
+      "/implementation",
+    ]);
+    for (const p of PRESTATIONS) expect(html).toContain(`href="/fr${p.href}"`);
+    for (const h of ["/un-a-un", "/sites-web-augmentes"])
+      expect(html).not.toContain(`href="/fr${h}"`);
+    // ni la FAQ ni la description ne citent une offre que la page ne montre plus
+    const { FAQ, DESCRIPTION_META } = await import("../contenu-2027");
+    for (const texte of [DESCRIPTION_META, ...FAQ.map((x) => x.r)])
+      expect(texte).not.toMatch(/coaching|sites? web/i);
   });
 
   it("une seule adresse d'appel (/fr/appel), sans ?depuis= ; événement Plausible posé (H10)", async () => {
