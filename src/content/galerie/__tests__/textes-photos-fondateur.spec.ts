@@ -47,6 +47,10 @@ describe("textes des fiches photos du fondateur", () => {
     if (slug.startsWith("axion-ia-")) expect(faq[1]?.reponse).toMatch(/Elle se passe dans /);
   });
 
+  it.each(entrees)("%s : le nom complet une seule fois dans la description", (_slug, t) => {
+    expect(t.description.match(/Williams Jullin/g)).toHaveLength(1);
+  });
+
   // La photo montre un porte-documents noir fermé, pas une tablette.
   it("reunion-dirigeant : un porte-documents, jamais une tablette", () => {
     const t = TEXTES_PHOTOS_FONDATEUR["axion-ia-williams-jullin-reunion-dirigeant"]!;

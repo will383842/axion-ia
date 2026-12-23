@@ -1,0 +1,110 @@
+{
+  "id": "AA-04",
+  "requete_principale": "bon compte pour chaque dépense",
+  "titre_question": "Trouver le bon compte pour chaque dépense avec l'IA ?",
+  "meta_description": "Trouver le bon compte pour chaque dépense avec l'IA : classement d'après vos habitudes, cas nouveaux à valider. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut proposer le bon compte pour chaque dépense d'après votre historique et appliquer les cas déjà validés. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous ou votre comptable validez les cas nouveaux et précisez les douteux.",
+  "definition": "Choisir le bon compte pour chaque dépense consiste à la ranger dans la catégorie comptable qui décrit sa nature, de la même façon d'un mois à l'autre.",
+  "intertitres": {
+    "gain": "Lire des charges qui parlent",
+    "demonstration": "Deux dépenses connues, deux à voir",
+    "situation": "La ligne « divers » qui grossit",
+    "moyen": "De l'historique au compte proposé",
+    "conditions": "Quand l'historique mène au mauvais compte",
+    "validation": "Qui valide un cas nouveau ?",
+    "questions": "Vos questions sur les comptes de charges"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit chaque dépense, la compare à l'historique, applique le compte déjà validé et soumet les cas nouveaux ou flous.",
+  "demonstration": {
+    "entree": [
+      "Historique validé : Lumen en Carburant, Logidesk en Logiciels. Autre compte utilisé : Entretien.",
+      "Station Lumen : plein d'essence, 82 € HT.",
+      "Logidesk : licence mensuelle, 45 € HT.",
+      "Atelier Brun : réparation d'une porte, 310 € HT, fournisseur nouveau.",
+      "Maison Roy : libellé « divers », 96 € HT."
+    ],
+    "traitement": [
+      "Cas déjà validé : appliquer le même compte.",
+      "Cas nouveau ou flou : attendre une personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : classement comptable de quatre dépenses",
+      "colonnes": ["Dépense", "Montant HT", "Compte proposé", "État"],
+      "lignes": [
+        ["Station Lumen", "82 €", "Carburant", "Classée"],
+        ["Logidesk", "45 €", "Logiciels", "Classée"],
+        ["Atelier Brun", "310 €", "Entretien", "À valider"],
+        ["Maison Roy", "96 €", "Aucun", "À préciser"]
+      ]
+    },
+    "lecture": "Deux dépenses suivent l'historique. La réparation attend un accord sur le compte Entretien. La ligne de Maison Roy demande la facture détaillée avant tout classement."
+  },
+  "prerequis": [
+    "Un historique de dépenses classées, relu avec votre comptable.",
+    "La liste des comptes que votre entreprise utilise vraiment.",
+    "Une personne désignée pour valider les dépenses nouvelles."
+  ],
+  "limites": [
+    "Un historique mal classé apprend les mêmes erreurs : relisez-le avant de vous en servir.",
+    "Un même fournisseur vendant plusieurs choses peut conduire à un compte inadapté sur une facture.",
+    "La proposition de compte ne traite pas les questions fiscales : voyez-les avec votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Sur quoi l'IA s'appuie-t-elle pour proposer un compte ?",
+      "reponse": "L'IA s'appuie sur votre historique, le nom du fournisseur et le libellé de la dépense pour proposer un compte. Quand ces indices se contredisent ou manquent, la ligne reste en attente. Elle reprend vos habitudes : si elles sont mauvaises, elle les reprendra aussi."
+    },
+    {
+      "question": "Peut-on corriger une règle de classement déjà apprise ?",
+      "reponse": "Oui, une règle de classement déjà apprise peut être corrigée par vous ou par votre comptable. Les dépenses suivantes suivent alors la nouvelle règle. Pour les anciennes lignes, décidez avec lui s'il faut les reprendre, car une modification après coup peut toucher des comptes déjà arrêtés."
+    },
+    {
+      "question": "Les dépenses classées d'office sont-elles encore relues ?",
+      "reponse": "Les dépenses classées d'après un cas validé ne demandent pas de nouvel accord, mais elles restent consultables. Parcourez la liste à intervalle régulier et contrôlez quelques factures au hasard. Un fournisseur qui change d'activité peut se retrouver dans un ancien compte sans que rien ne le signale."
+    },
+    {
+      "question": "Comment traiter une facture avec plusieurs natures de dépense ?",
+      "reponse": "Une facture avec plusieurs natures de dépense peut demander une ventilation entre plusieurs comptes, ligne par ligne. L'IA peut proposer ce découpage quand le détail est lisible sur le document. Une personne le vérifie, et vérifie aussi que le total des parts correspond à la facture."
+    },
+    {
+      "question": "Comment voir quelle ligne de charges augmente ?",
+      "reponse": "La ligne de charges qui augmente se repère en comparant les comptes d'un mois à l'autre, une fois les dépenses classées de la même façon. Ouvrez ensuite le détail pour voir les fournisseurs en cause. Une hausse peut aussi venir d'un changement de classement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau : Lumen classée, Atelier Brun à valider en couleur, Maison Roy à préciser.",
+    "legende": "Données fictives : la dépense Atelier Brun attend un accord.",
+    "lignes": [
+      ["Lumen", "Classée"],
+      ["Atelier Brun", "À valider"],
+      ["Maison Roy", "À préciser"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque dépense proposée dans un compte d'après vos habitudes",
+    "resume_court": "Chaque dépense reçoit un compte d'après votre historique, et les cas nouveaux attendent votre validation ou celle du comptable.",
+    "ce_que_ca_change": "Vos lignes de charges sont remplies de la même façon d'un mois à l'autre. Vous pouvez ouvrir celle qui augmente et voir quelles dépenses la composent.",
+    "situation_depart": "Au bilan, la ligne « divers » est devenue l'une des plus grosses. Le carburant est à moitié dans les déplacements, à moitié dans les achats. Vous voulez réduire vos charges, sans savoir quelle ligne regarder.",
+    "moyen": "Les dépenses passées, relues avec le comptable, servent de modèle. Chaque nouvelle pièce est rapprochée du fournisseur et du libellé déjà connus. Un cas identique reprend le compte validé ; une situation inédite attend votre avis, avec une proposition expliquée.",
+    "etapes": [
+      "Le comptable fixe les règles de classement avec vous.",
+      "Axion-IA.com les relie à votre historique de dépenses.",
+      "La personne qui saisit soumet les cas nouveaux.",
+      "Vous ou votre comptable validez, puis lisez les écarts."
+    ],
+    "validation_humaine": "Vous ou votre comptable validez les cas nouveaux ; les cas déjà validés sont appliqués sans nouvelle question.",
+    "formation_associee": "Votre équipe apprend à valider un compte proposé et à l'expliquer."
+  },
+  "a_verifier_droit": null
+}

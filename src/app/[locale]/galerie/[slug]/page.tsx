@@ -42,6 +42,7 @@ import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/ca
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -148,7 +149,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
     title: { absolute: titreAffiche(tr.metaTitle ?? tr.title, tr.image) },
-    description: tr.metaDescription ?? tr.caption ?? tr.alt,
+    description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
     publisher: "Axion-IA.com",

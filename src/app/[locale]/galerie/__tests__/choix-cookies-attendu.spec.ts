@@ -49,9 +49,25 @@ describe("fiche d'image : choix cookies attendu", () => {
   it("la feuille de la fiche ne change ni la place, ni la taille, ni la visibilité du bandeau", () => {
     const css = readFileSync("public/refonte/pages/galerie-fiche.css", "utf8");
     expect(css).toContain('[data-bandeau="attendu"]');
+    // Un `:has(…)` ne fait que lire le bandeau : la cible de la règle est ce qui l'entoure.
     for (const [, selecteur] of css.matchAll(/([^{}]+)\{/g))
-      expect(selecteur!.trim()).not.toMatch(
+      expect(selecteur!.replace(/:has\([^()]*(\([^()]*\))?[^()]*\)/g, "").trim()).not.toMatch(
         /(\[data-cookies-2027\]|\[data-consent[^\]]*\]|cookie-consent\S*)$/,
       );
+  });
+});
+
+describe("fiche d'image : place réservée autour du bandeau et de la pastille", () => {
+  const css = readFileSync("public/refonte/pages/galerie-fiche.css", "utf8");
+
+  it("« Personnaliser » déplié : 18rem réservés, pour que l'élément choisi reste au-dessus", () => {
+    expect(css).toMatch(
+      /:root:has\(\.gf-page\):has\(#cookie-consent-perso\) \{\s*scroll-padding-bottom: 18rem;/,
+    );
+  });
+  it("petit téléphone, et bandeau ouvert au téléphone : 24 px sous l'image pour la pastille", () => {
+    const petit = css.split("@media (max-width: 379px)")[1]!.split("@container")[0]!;
+    const bandeau = css.split("@media (max-width: 639px)")[1]!.split(":root:has")[0]!;
+    for (const bloc of [petit, bandeau]) expect(bloc).toMatch(/padding-bottom: 24px;/);
   });
 });

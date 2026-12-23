@@ -52,7 +52,14 @@ import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
 import { blocContenuUtileGuide, blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
-import { sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import {
+  REGLE_DELAIS_GEO,
+  REGLE_FAQ_GEO,
+  REGLE_PARAGRAPHES_GEO,
+  borneFaq,
+  defautsFaq,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { injectExternalLinks } from "../links/external-links-injector";
@@ -101,16 +108,16 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
 - Chaque chiffre cité est attribué à « Observatoire Axion-IA.com 2026 ».
 - Si un angle n'est pas couvert par les données, tu restes qualitatif (pas de chiffre inventé).
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur).
-- 0 délai chiffré, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+- ${REGLE_DELAIS_GEO}, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 ${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + mot-clé naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
-- "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
+- ${REGLE_FAQ_GEO}
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = prise de position d'expert, sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression logique d'analyse des données : enjeu/contexte → lecture des constats chiffrés majeurs → implications terrain pour le dirigeant → erreurs à éviter → recommandations opérationnelles. Chaque section d'un constat chiffré doit commencer par le chiffre (phrase autoportante). Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un chiffre PRÉCIS du bloc « DONNÉES VÉRIFIÉES » quand pertinent) }. PAS de section définitionnelle creuse.
+- "outline" : **8 sections <h2>** couvrant une progression logique d'analyse des données : enjeu/contexte → lecture des constats chiffrés majeurs → implications terrain pour le dirigeant → erreurs à éviter → recommandations opérationnelles. Chaque section d'un constat chiffré doit commencer par le chiffre (phrase autoportante). Chaque entrée = { h2 (question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »), brief (1 phrase : ce que la section doit développer, ancré sur un chiffre PRÉCIS du bloc « DONNÉES VÉRIFIÉES » quand pertinent) }. PAS de section définitionnelle creuse.
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
   "barometer_insight",
 );
 
@@ -121,8 +128,8 @@ ${REGLE_TITRES_PROMPT}
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article d'ANALYSE FR commentant « ${STUDY_NAME_FR} », à partir d'un plan déjà validé. Règles absolues :
 - Tu ne cites QUE les chiffres présents dans le bloc « DONNÉES VÉRIFIÉES » fourni. Tu n'inventes AUCUN pourcentage, AUCUN effectif, AUCUNE donnée. Chaque chiffre est attribué à « Observatoire Axion-IA.com 2026 ». Si un angle n'est pas couvert, reste qualitatif (pas de chiffre inventé).
-- Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur). 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
-- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
+- Angle opérationnel : ce que ces chiffres impliquent concrètement pour le décideur du public visé (organisation française de son secteur). 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${REGLE_PARAGRAPHES_GEO}). Corps total visé : **1000 à 1800 mots**. JAMAIS une section de 2 phrases. Développe pleinement l'analyse, ne résume pas.
 - Chaque <h2> d'un constat chiffré commence par le chiffre, en phrase autoportante (ex. « [chiffre du bloc] % des entreprises… »).
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
@@ -236,11 +243,12 @@ ${consigneAngle(input.jobId)}
 ## Avis d'expert
 "expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile sur le sujet, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}${glossaireGuide}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
     let defautsTitres: string[] = [];
+    let defautsFaqPlan: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -256,7 +264,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir l'angle "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}${defautsFaqPlan.length ? `\nFAQ : ${defautsFaqPlan.join(" ; ")}.` : ""}`,
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("barometer_insight", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
@@ -294,7 +302,12 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
       defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
-      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
+      defautsFaqPlan = defautsFaq(candidate.faq);
+      if (
+        (titleOk && mtOk && defautsTitres.length === 0 && defautsFaqPlan.length === 0) ||
+        planAttempt === 1
+      )
+        plan = { ...candidate, faq: borneFaq(candidate.faq ?? []) };
     }
     if (!plan) {
       // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.

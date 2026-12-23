@@ -43,6 +43,14 @@ const texteDe = (html: string) =>
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
     .replace(/&amp;/g, "&");
+/**
+ * L'étiquette du siège, posée par la carte partagée : même exception que l'accueil, écrite en entier et DANS la figure
+ * de la carte seulement (charte, B11 bis : « le siège (Grenoble) reste visible et nommé »). Ailleurs, « Grenoble »
+ * reste interdit.
+ */
+const FIGURE_CARTE = /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g;
+const sansLibelleSiege = (html: string) =>
+  html.replace(FIGURE_CARTE, (carte) => carte.split("Siège · Grenoble").join(" "));
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
 
@@ -89,7 +97,9 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    const html = await rendu();
+    expect(html.replace(FIGURE_CARTE, " ")).not.toContain("Grenoble");
+    const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
     expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient chez vous.");
@@ -237,6 +247,16 @@ describe("classes et carte", () => {
     const src = lire("Corps.tsx");
     expect(src).toContain('<CarteFranceUnique usage="collaborateurs"');
     expect(src).not.toContain("<CarteHub");
+  });
+
+  it("sans fiche (base absente ou vide) : la carte de référence, comme à l'accueil, jamais un bloc vide", async () => {
+    const html = await rendu();
+    const bloc = html.match(/<section class="band vient"[\s\S]*?<\/section>/)![0];
+    expect(bloc).toContain('<div class="carte-j">');
+    expect(bloc).toContain("data-carte-france-unique");
+    expect(bloc).toContain("data-carte-reference");
+    expect(bloc).toContain('class="vient-c"');
+    expect(html).not.toContain("vient-c--seul");
   });
 });
 

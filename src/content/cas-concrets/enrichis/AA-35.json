@@ -1,0 +1,113 @@
+{
+  "id": "AA-35",
+  "requete_principale": "chiffres d'une demande de prêt",
+  "titre_question": "Préparer les chiffres d'une demande de prêt avec l'IA ?",
+  "meta_description": "Préparer les chiffres d'une demande de prêt avec l'IA : devis, apport, remboursement envisagé et pièces manquantes. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer les chiffres d'une demande de prêt : coût du projet, montant à emprunter, remboursement envisagé et pièces manquantes. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous corrigez les hypothèses et décidez de l'envoi.",
+  "definition": "Les chiffres d'une demande de prêt sont les montants qui expliquent à la banque ce que coûte le projet, ce que vous apportez et comment vous comptez rembourser.",
+  "intertitres": {
+    "gain": "Des montants que vous pouvez expliquer",
+    "demonstration": "La salle d'un restaurant, chiffre par chiffre",
+    "situation": "Des soirées à chercher des justificatifs",
+    "moyen": "De la liste de la banque au dossier",
+    "conditions": "Quand le dossier reste fragile",
+    "validation": "Ce que vous tranchez avant l'envoi",
+    "questions": "Vos questions sur les chiffres à présenter"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les montants des devis et de vos hypothèses, calcule la somme à emprunter et signale les justificatifs absents.",
+  "demonstration": {
+    "entree": [
+      "Projet fictif de restaurant : travaux 24 000 € HT, mobilier 8 000 € HT, four 6 000 € HT.",
+      "Apport prévu : 8 000 €. Devis reçus : travaux et mobilier. Devis du four absent.",
+      "Hypothèses : 1 100 € disponibles par mois avant remboursement, mensualité envisagée de 600 €."
+    ],
+    "traitement": [
+      "Somme à emprunter = total du projet hors taxes − apport.",
+      "Reste mensuel = montant disponible − mensualité envisagée.",
+      "Toute dépense sans devis est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : chiffres d'un projet de salle de restaurant",
+      "colonnes": ["Élément", "Montant", "Origine", "État"],
+      "lignes": [
+        ["Travaux", "24 000 € HT", "Devis", "Justifié"],
+        ["Mobilier", "8 000 € HT", "Devis", "Justifié"],
+        ["Four", "6 000 € HT", "Estimation", "Devis à demander"],
+        ["Somme à emprunter", "30 000 €", "Total 38 000 € − apport 8 000 €", "Calculée"],
+        ["Reste mensuel", "500 €", "1 100 € − mensualité 600 €", "Hypothèse à relire"]
+      ]
+    },
+    "lecture": "Le projet totalise 38 000 € hors taxes, dont 30 000 € à emprunter. Le four n'a pas de devis : demandez-le à votre fournisseur avant d'envoyer le dossier à la banque."
+  },
+  "prerequis": [
+    "La liste des justificatifs que votre banque réclame.",
+    "Vos derniers comptes et une prévision de trésorerie récente.",
+    "Les devis du projet, ou des estimations clairement notées.",
+    "Un moment avec votre expert-comptable pour relire les hypothèses."
+  ],
+  "limites": [
+    "Des hypothèses de ventes trop optimistes donnent un reste mensuel flatteur que la banque pourra contester.",
+    "Si les comptes datent de longtemps, le dossier décrit mal la situation présente de votre entreprise.",
+    "La préparation des chiffres ne dit pas si la banque acceptera le prêt, ni à quelles conditions."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que mettre en face d'une dépense sans devis ?",
+      "reponse": "Une dépense sans devis reste marquée comme une estimation, avec la façon dont vous l'avez calculée. Demandez le devis dès que possible, puis remplacez le montant. La somme à emprunter se recalcule, et vous voyez tout de suite si votre demande doit changer avant de la présenter."
+    },
+    {
+      "question": "Comment préparer les questions probables du banquier ?",
+      "reponse": "Les questions probables du banquier se préparent à partir des lignes les plus fragiles du dossier. Une hausse de ventes attendue, un devis absent ou un mois faible appellent une réponse écrite. L'IA propose ces questions et un brouillon ; vous répondez avec vos propres mots et vos justificatifs."
+    },
+    {
+      "question": "Que faire si le reste mensuel est trop faible ?",
+      "reponse": "Un reste mensuel trop faible invite à revoir le projet avant la banque, pas à embellir les chiffres. Vous pouvez réduire une dépense, augmenter l'apport ou demander une durée différente. Testez chaque option séparément, puis discutez-en avec votre expert-comptable avant de choisir."
+    },
+    {
+      "question": "Le même dossier sert-il pour plusieurs banques ?",
+      "reponse": "Oui, le même dossier peut servir pour plusieurs banques, à condition d'adapter la liste des pièces à chacune. Gardez une seule version des montants, datée, pour éviter deux chiffres différents. Quand un devis change, corrigez cette version avant tout nouvel envoi."
+    },
+    {
+      "question": "Que faire d'un justificatif qui contredit la prévision ?",
+      "reponse": "Un justificatif qui contredit la prévision doit être regardé avant l'envoi du dossier. Comparez les deux montants, leur date et leur origine. Corrigez la prévision si le document est plus récent, ou notez la raison de la différence pour pouvoir l'expliquer en rendez-vous."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif d'un prêt ; le four sans devis est en couleur.",
+    "legende": "Données fictives : un devis manque encore au dossier.",
+    "lignes": [
+      ["Travaux", "24 000 € HT"],
+      ["Mobilier", "8 000 € HT"],
+      ["Four", "Devis à demander"],
+      ["À emprunter", "30 000 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les chiffres de votre demande de prêt réunis et expliqués",
+    "resume_court": "Coût du projet, apport, somme à emprunter et remboursement envisagé sont réunis, avec les pièces encore absentes.",
+    "ce_que_ca_change": "Vous arrivez au rendez-vous en sachant d'où vient chaque montant. Les pièces absentes apparaissent pendant que vous pouvez encore les demander.",
+    "ligne_des_comptes": "Dettes financières",
+    "situation_depart": "Votre banque demande des comptes, des prévisions et des devis à jour. Ils sont dispersés entre la messagerie, un classeur et votre comptable. Le soir, avant le rendez-vous, vous recopiez des montants sans toujours savoir lequel est le plus récent.",
+    "moyen": "La liste de la banque sert de sommaire. Les montants sont repris de vos comptes, devis et prévisions, avec leur origine. Une page présente le projet, son coût et le remboursement envisagé.",
+    "etapes": [
+      "Vous rassemblez la liste des pièces",
+      "Les montants sont réunis avec vous",
+      "Vous relisez les hypothèses avec votre comptable",
+      "Vous décidez de l'envoi"
+    ],
+    "validation_humaine": "Vous relisez, corrigez les hypothèses et décidez d'envoyer le dossier.",
+    "formation_associee": "Votre équipe apprend à présenter des chiffres et leur origine."
+  },
+  "a_verifier_droit": null
+}

@@ -34,7 +34,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, explique de vive voix dans un atelier.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, porte une veste beige sur un T-shirt blanc. Williams Jullin explique, une main sur la hanche et l'autre ouverte, à un interlocuteur de dos. Derrière lui, des baies vitrées et un plan de travail en bois.",
+      "Williams Jullin, fondateur d'Axion-IA.com, porte une veste beige sur un T-shirt blanc. Une main sur la hanche et l'autre ouverte, il explique à un interlocuteur de dos. Derrière lui, des baies vitrées et un plan de travail en bois.",
   },
   [`${P}echange-atelier-ceramique`]: {
     title: "Williams Jullin dans un atelier de céramique",
@@ -47,7 +47,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, écoute une artisane présenter un échantillon émaillé.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, est assis sur un tabouret en bois, en pull clair et jean, une tasse en grès à la main. Une artisane en tablier montre à Williams Jullin un carreau de céramique émaillée. Au fond, des étagères de bols et de pots.",
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis sur un tabouret en bois, en pull clair et jean, une tasse en grès à la main. Une artisane en tablier lui montre un carreau de céramique émaillée. Au fond, des étagères de bols et de pots.",
   },
   [`${P}journee-ia-sante`]: {
     title: "Journée IA en santé : visuel de présentation",
@@ -73,7 +73,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, lit des plans dans un atelier de menuiserie.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, porte un pull bleu. Penché sur un établi, Williams Jullin suit du crayon un plan déroulé, à côté d'un mètre ruban orange et d'un outil. Derrière lui, des planches et une fenêtre sur le jardin.",
+      "Williams Jullin, fondateur d'Axion-IA.com, porte un pull bleu. Penché sur un établi, il suit du crayon un plan déroulé, à côté d'un mètre ruban orange et d'un outil. Derrière lui, des planches et une fenêtre sur le jardin.",
   },
   [`${P}presentation-ia-controle-qualite-industrie`]: {
     title: "Williams Jullin présente l'IA et le contrôle qualité",
@@ -99,7 +99,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair à petits motifs. Williams Jullin parle, les deux mains ouvertes. Devant lui, une tasse blanche, un porte-documents fermé et un ordinateur portable.",
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair à petits motifs. Les deux mains ouvertes, il parle. Devant lui, une tasse blanche, un porte-documents fermé et un ordinateur portable.",
   },
   [`${P}visite-atelier-industriel-tablette`]: {
     title: "Williams Jullin en visite d'atelier, tablette en main",
@@ -112,7 +112,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en visite d'un atelier industriel.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Williams Jullin tient une tablette et tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines.",
+      "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Une tablette à la main, il tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines.",
   },
   "williams-jullin-portrait-sur-une-terrasse": {
     title: "Williams Jullin sur une terrasse, chemise vert-de-gris",
@@ -124,7 +124,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     alt: "Williams Jullin, fondateur d'Axion-IA.com, de face en chemise vert-de-gris, sur une terrasse avec un olivier en pot",
     caption: "Williams Jullin, fondateur d'Axion-IA.com, de face sur une terrasse.",
     description:
-      "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face, cadré jusqu'aux cuisses. Williams Jullin porte une chemise vert-de-gris. Derrière lui, un olivier dans un grand pot, des murs de pierre claire et quelques marches, sous une lumière d'été.",
+      "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face, cadré jusqu'aux cuisses. Vêtu d'une chemise vert-de-gris, il se tient devant un olivier dans un grand pot. Autour, des murs de pierre claire et quelques marches, sous une lumière d'été.",
   },
   "williams-jullin-portrait-en-chemise-noire": {
     title: "Williams Jullin en chemise sombre devant des collines",
@@ -161,7 +161,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair et pantalon beige, le coude posé sur un muret de pierre, une main dans la poche",
     caption: "Williams Jullin, fondateur d'Axion-IA.com, accoudé à un muret de pierre.",
     description:
-      "Cadré à mi-jambes, Williams Jullin, fondateur d'Axion-IA.com, pose un coude sur un vieux muret et garde une main dans la poche. Williams Jullin porte une chemise bleu clair, une ceinture brune et un pantalon beige. Autour de lui, des fleurs blanches, des volets verts et un pot en terre cuite.",
+      "Cadré à mi-jambes, Williams Jullin, fondateur d'Axion-IA.com, pose un coude sur un vieux muret et garde une main dans la poche. Côté tenue : une chemise bleu clair, une ceinture brune et un pantalon beige. Autour de lui, des fleurs blanches, des volets verts et un pot en terre cuite.",
   },
   "williams-jullin-portrait-au-bord-de-la-mer": {
     title: "Portrait de Williams Jullin en bord de mer",
@@ -186,7 +186,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Williams Jullin, fondateur d'Axion-IA.com, en entretien dans un établissement de santé.",
     description:
-      "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Devant Williams Jullin, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
+      "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Sur la table, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
   },
   "williams-jullin-reunion-de-travail-en-salle-de-reunion": {
     title: "Williams Jullin en réunion de travail autour d'une table",

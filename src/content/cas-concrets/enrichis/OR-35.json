@@ -1,0 +1,110 @@
+{
+  "id": "OR-35",
+  "requete_principale": "tarif négocié non appliqué",
+  "titre_question": "Groupement : voir un tarif négocié non appliqué avec l'IA ?",
+  "meta_description": "Voir un tarif négocié non appliqué avec l'IA : factures des adhérents comparées à l'accord du groupement. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer un tarif négocié non appliqué en comparant les factures des adhérents aux conditions du groupement, et signaler les achats hors accord. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la direction des achats décide des suites.",
+  "definition": "Un tarif négocié non appliqué se constate quand un fournisseur facture à un adhérent un prix différent de celui convenu avec son groupement pour le même article.",
+  "intertitres": {
+    "gain": "Voir l'écart facture par facture",
+    "demonstration": "Trois achats comparés à l'accord",
+    "situation": "Des accords signés, des factures dispersées",
+    "moyen": "De la condition convenue à l'écart signalé",
+    "conditions": "Ce qu'il faut pour comparer juste",
+    "validation": "Qui suit les écarts avec les adhérents ?",
+    "questions": "Vos questions sur les achats du groupement"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les factures transmises, rapproche chaque ligne de la condition enregistrée et signale les prix différents ou les fournisseurs hors accord.",
+  "demonstration": {
+    "entree": [
+      "Accord fictif : cartons à 2 € HT pièce chez Emballages Nord, gants à 6 € HT la paire chez Protect Est.",
+      "Facture Adhérent Alba : 50 cartons Emballages Nord à 2 € HT.",
+      "Facture Adhérent Bosco : 40 paires de gants Protect Est à 8 € HT.",
+      "Facture Adhérent Cyprès : 30 cartons identiques chez Papeterie Lac à 3 € HT."
+    ],
+    "traitement": [
+      "Prix payé comparé au prix convenu pour le même article.",
+      "Écart HT = différence de prix × quantité.",
+      "Fournisseur absent de l'accord : achat hors accord."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle de trois achats d'adhérents du groupement",
+      "colonnes": ["Adhérent", "Achat", "Prix convenu HT", "Prix payé HT", "État"],
+      "lignes": [
+        ["Alba", "50 cartons", "2 €", "2 €", "Conforme"],
+        ["Bosco", "40 paires de gants", "6 €", "8 €", "Écart à vérifier"],
+        ["Cyprès", "30 cartons", "2 €", "3 €", "Hors accord"]
+      ]
+    },
+    "lecture": "Bosco a payé 80 € HT de plus que prévu : à voir avec Protect Est. Cyprès a acheté hors accord, 30 € HT au-dessus : à comprendre avec l'adhérent."
+  },
+  "prerequis": [
+    "Les conditions négociées écrites, article par article et par fournisseur.",
+    "Des factures d'adhérents transmises régulièrement, en fichier ou photo lisible.",
+    "Une personne des achats disponible pour examiner les écarts signalés."
+  ],
+  "limites": [
+    "Une facture qu'un adhérent ne transmet pas reste invisible, même si son prix dépasse largement celui de l'accord.",
+    "Deux fournisseurs qui nomment différemment le même article demandent une table de correspondance, relue par les achats.",
+    "Un prix différent peut venir d'un avenant non enregistré : le signalement ouvre une vérification, pas un reproche."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand un fournisseur facture au-dessus du prix convenu ?",
+      "reponse": "Un prix facturé au-dessus du prix convenu se vérifie d'abord dans vos conditions enregistrées, avec leur date. Si l'écart se confirme, envoyez au fournisseur la ligne de facture et la condition correspondante. Demandez une explication ou une correction, puis notez sa réponse dans le tableau de suivi."
+    },
+    {
+      "question": "Comment traiter un adhérent qui achète hors accord ?",
+      "reponse": "Un achat hors accord mérite d'abord une question à l'adhérent, car il a parfois une bonne raison : délai, rupture ou article absent du catalogue. Notez cette raison à côté de la ligne. Si elle revient souvent, les achats peuvent revoir l'accord ou le choix des articles."
+    },
+    {
+      "question": "Les articles aux noms différents peuvent-ils être comparés ?",
+      "reponse": "Les articles nommés différemment peuvent être comparés quand une correspondance entre les références a été établie. L'IA propose des rapprochements à partir des libellés, mais deux produits proches ne sont pas forcément identiques. Une personne des achats confirme chaque nouvelle correspondance avant qu'elle serve au contrôle."
+    },
+    {
+      "question": "Comment gérer un tarif qui change en cours d'année ?",
+      "reponse": "Un tarif qui change en cours d'année doit être enregistré avec sa date de début, sans effacer l'ancien. Chaque facture est alors comparée au prix en vigueur à la date d'achat. Sans cette date, des achats antérieurs à la hausse apparaîtraient à tort comme des écarts."
+    },
+    {
+      "question": "Faut-il commencer par tous les fournisseurs du groupement ?",
+      "reponse": "Non, le suivi peut commencer par quelques fournisseurs, ceux dont les volumes ou les litiges pèsent le plus pour vous. Vous vérifiez la lecture des factures sur ce périmètre, corrigez les correspondances, puis élargissez. Les achats restés hors périmètre ne sont pas contrôlés en attendant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois achats fictifs d'un groupement ; l'écart de l'adhérent Bosco est mis en couleur.",
+    "legende": "Données fictives : un prix payé dépasse le prix convenu.",
+    "lignes": [
+      ["Alba", "Conforme"],
+      ["Bosco", "Écart à vérifier"],
+      ["Cyprès", "Hors accord"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les factures des adhérents comparées aux conditions du groupement",
+    "resume_court": "Les factures transmises sont comparées aux conditions négociées, et les écarts comme les achats hors accord sont signalés à l'équipe achats.",
+    "ce_que_ca_change": "Les achats payés plus cher que prévu apparaissent ligne par ligne. Vous pouvez interroger le fournisseur ou parler à l'adhérent avec la facture et la condition convenue sous les yeux.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Le groupement a négocié un prix pour les gants. Trois mois après, un adhérent les paie plus cher et un autre commande ailleurs. La centrale ne le voit pas : les factures restent dans chaque entreprise, rangées à sa façon.",
+    "moyen": "Les conditions convenues sont enregistrées par fournisseur et par article. Les factures des adhérents sont lues, puis chaque ligne est rapprochée de la condition correspondante. Les différences sont réunies dans un tableau, avec la facture en regard.",
+    "etapes": [
+      "Vos adhérents transmettent leurs factures d'achat",
+      "Le suivi des conditions est réglé avec vous",
+      "L'équipe achats vérifie les écarts signalés",
+      "La direction des achats décide des suites"
+    ],
+    "validation_humaine": "La direction des achats négocie et décide des suites données aux écarts.",
+    "formation_associee": "Votre équipe apprend à lire les écarts et à tenir les conditions négociées."
+  },
+  "a_verifier_droit": null
+}

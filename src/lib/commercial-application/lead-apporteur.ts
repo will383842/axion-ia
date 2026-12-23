@@ -35,13 +35,14 @@ import { SOURCE_OPTIONS, STATUT_OPTIONS } from "./model";
  * v3 (2026-10-07, décision Will) : la case ne promet plus « 24 mois après la
  * clôture » — aucun dossier n'est plus supprimé automatiquement. Elle dit
  * « conservées pour garder la trace de nos échanges ».
+ * v4 (2026-12-23) : le nom est écrit en entier, « Axion-IA.com ».
  * Texte : `FORMULAIRE.consent` de `content/recrutement/tunnel-facebook.ts`.
  *
  * Cette version n'est JAMAIS envoyée au CRM (le premier contact n'y part pas,
  * cf. `features/commercial-application/lead-actions.ts`) : la changer ne peut
  * donc pas déclencher le refus 422 que le CRM oppose à une version inconnue.
  */
-export const LEAD_APPORTEUR_CONSENT_VERSION = "lead-apporteur-facebook-v3-2026-10-07";
+export const LEAD_APPORTEUR_CONSENT_VERSION = "lead-apporteur-facebook-v4-2026-12-23";
 
 /** Étape portée par `Submission.details.etape` — distingue le premier contact
  *  du dossier complet dans la même file console. */

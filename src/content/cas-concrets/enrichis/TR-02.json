@@ -1,0 +1,111 @@
+{
+  "id": "TR-02",
+  "requete_principale": "portail client pour factures",
+  "titre_question": "Ouvrir un portail client pour factures avec l'IA ?",
+  "meta_description": "Portail client pour factures avec l'IA : vos clients retrouvent devis, factures et commandes seuls. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "Dans un portail client pour factures, l'IA peut classer chaque devis, facture ou suivi de commande dans le bon dossier et signaler les documents douteux. Axion-IA.com ouvre cet espace avec les TPE et les PME ; vous choisissez ce qui est publié.",
+  "definition": "Un portail client pour factures est un espace en ligne protégé où chacun de vos clients retrouve, avec ses propres identifiants, les documents que vous avez choisi de lui montrer.",
+  "intertitres": {
+    "gain": "Moins de copies à renvoyer à la main",
+    "demonstration": "Quatre documents, trois publiés, un retenu",
+    "situation": "Le lundi des pièces à renvoyer",
+    "moyen": "Comment un document arrive chez le client",
+    "conditions": "Avant d'ouvrir l'espace en ligne",
+    "validation": "Qui choisit les documents visibles ?",
+    "questions": "Vos questions sur l'espace client"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reconnaît le type de chaque document, le range chez le bon client et retient celui dont le destinataire n'est pas certain.",
+  "demonstration": {
+    "entree": [
+      "Facture F-58 au nom de Maçonnerie Duval.",
+      "Devis D-12 au nom de Toitures Martin, à signer.",
+      "Suivi de commande C-7, Maçonnerie Duval : livraison prévue jeudi.",
+      "Bon B-3 au nom « Martin », sans autre précision.",
+      "Clients inscrits : Maçonnerie Duval, Toitures Martin, Martin Rénovation."
+    ],
+    "traitement": [
+      "Nom complet reconnu : document rangé chez ce client.",
+      "Nom ambigu : document retenu, vérification demandée.",
+      "Chaque client ne voit que son dossier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre documents à publier aux clients",
+      "colonnes": ["Document", "Client", "Visible en ligne", "Action"],
+      "lignes": [
+        ["Facture F-58", "Maçonnerie Duval", "Oui", "Consulter"],
+        ["Devis D-12", "Toitures Martin", "Oui", "Signer"],
+        ["Suivi C-7", "Maçonnerie Duval", "Oui", "Voir la date"],
+        ["Bon B-3", "Martin : lequel ?", "Non", "À vérifier"]
+      ]
+    },
+    "lecture": "Trois documents sont visibles chez leur destinataire. Le bon B-3 attend : deux clients portent le nom Martin, et vous indiquez lequel est concerné avant toute publication."
+  },
+  "prerequis": [
+    "Des devis et factures numériques, au nom complet du client.",
+    "Une liste de clients à jour, avec une adresse électronique par personne.",
+    "Une décision claire sur les documents que chacun pourra consulter.",
+    "Une personne pour aider les clients qui n'arrivent pas à entrer."
+  ],
+  "limites": [
+    "Un document mal nommé ou rangé chez le mauvais client peut exposer des informations privées.",
+    "Certains clients continueront d'appeler : gardez le téléphone et le courriel ouverts pour eux.",
+    "Si le suivi de commande est saisi en retard, le client lit une date dépassée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un client peut-il voir les factures d'un autre dans le portail ?",
+      "reponse": "Non, un client du portail ne doit pas voir les factures d'un autre : chacun a ses identifiants et son seul dossier. Ce cloisonnement s'essaie avant l'ouverture, avec des comptes d'essai. Le risque restant est un document rangé au mauvais endroit : c'est pourquoi les noms ambigus sont retenus jusqu'à votre vérification."
+    },
+    {
+      "question": "Mes clients vont-ils vraiment utiliser cet espace en ligne ?",
+      "reponse": "Vos clients utiliseront l'espace en ligne s'il leur évite une attente, ce qui dépend de leurs habitudes. Commencez par ceux qui vous appellent souvent pour une pièce. Montrez-leur la connexion une fois, puis regardez qui revient. Le téléphone et le courriel restent ouverts pour les autres."
+    },
+    {
+      "question": "Qui ajoute les documents dans le portail client ?",
+      "reponse": "Les documents du portail client viennent de vos outils de devis et de facturation quand ceux-ci le permettent. Sinon, une personne de l'équipe les dépose au moment où elle les envoie. Dans les deux cas, vous gardez la possibilité de corriger un document ou de le retirer."
+    },
+    {
+      "question": "Que se passe-t-il si une facture publiée contient une erreur ?",
+      "reponse": "Une facture publiée avec une erreur peut être retirée du portail, puis remplacée par la version corrigée. Prévenez aussi le client, car il a pu la télécharger. La correction comptable elle-même se fait dans votre outil de facturation, avec l'aide de votre expert-comptable si nécessaire."
+    },
+    {
+      "question": "Comment un client retrouve-t-il un mot de passe oublié ?",
+      "reponse": "Un client qui a oublié son mot de passe le renouvelle depuis la page de connexion, avec un message envoyé à son adresse enregistrée. Gardez cette adresse à jour, surtout quand un interlocuteur quitte l'entreprise cliente, et retirez alors son accès sans attendre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur l'accès des clients à leurs documents en ligne.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois documents fictifs : facture et devis en ligne, bon B-3 retenu et mis en couleur.",
+    "legende": "Données fictives : un document attend votre vérification.",
+    "lignes": [
+      ["Facture", "En ligne"],
+      ["Devis", "En ligne"],
+      ["Bon B-3", "Retenu"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque client retrouve seul ses devis, factures et commandes",
+    "resume_court": "Un espace protégé où chaque client retrouve ses devis, ses factures et le suivi de sa commande.",
+    "ce_que_ca_change": "Le client retrouve sa facture sans attendre un renvoi et garde sous les yeux le devis à signer. Votre équipe peut ainsi recevoir moins de demandes de copies et revenir à ses propres relances.",
+    "situation_depart": "Lundi, 9 heures, chez un négociant en matériaux. Un client retient son règlement faute de facture, un autre demande où en est sa livraison, un troisième a égaré son devis. L'assistante cherche, renvoie et s'excuse, tandis que ses relances attendent.",
+    "moyen": "Vos documents arrivent depuis vos outils ou par un dépôt de l'équipe. Chacun est lu, puis rangé chez son destinataire, qui se connecte avec ses identifiants et télécharge ce qu'il cherche.",
+    "etapes": [
+      "Vous choisissez les documents que les clients consultent",
+      "L'espace protégé est relié à vos outils",
+      "L'équipe invite les clients à se connecter",
+      "Vous corrigez ou retirez un document au besoin"
+    ],
+    "validation_humaine": "Vous choisissez les documents publiés et pouvez en corriger ou retirer un à tout moment.",
+    "formation_associee": "Votre équipe apprend à publier les documents dans l'espace protégé de chaque client."
+  }
+}

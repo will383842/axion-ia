@@ -83,7 +83,7 @@
     "value3Price": "From {price}",
     "valueWhyEyebrow": "Why you can only win",
     "valueWhy1": "Concrete from day one — your real data, no POC.",
-    "valueWhy2": "Every size — artisan to large group.",
+    "valueWhy2": "Every size — from sole trader to local authority.",
     "valueWhy3": "Your data in Europe — Hetzner Frankfurt hosting, strict GDPR.",
     "valueWhy4": "You talk to the senior consultant. Not a sales rep.",
     "methodEyebrow": "Method",
@@ -91,8 +91,8 @@
     "methodTitleEm": "zero fog",
     "methodTitlePart2": ".",
     "methodDescription": "Demo on your data, mapped costing, go-live.",
-    "method1Title": "45-min scoping",
-    "method1Description": "Free scoping call to qualify your need and pick the right module.",
+    "method1Title": "A free first conversation",
+    "method1Description": "A free first conversation, by video or phone, to qualify your need and pick the right module.",
     "method2Title": "On-site demo",
     "method2Description": "1-day session, 5-day audit or 4-week prototype depending on the chosen module.",
     "method3Title": "Prioritised costed plan",
@@ -574,8 +574,8 @@
         "options": {
           "TPE": "Sole trader / micro (1-9)",
           "PME": "SME (10-249)",
-          "ETI": "Mid-cap (250-4999)",
-          "GRANDE_ENTREPRISE": "Large enterprise (5000+)"
+          "ETI": "250-4999 staff",
+          "GRANDE_ENTREPRISE": "5000+ staff"
         }
       },
       "sector": {

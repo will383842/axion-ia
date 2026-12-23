@@ -1,0 +1,112 @@
+{
+  "id": "JC-22",
+  "requete_principale": "contrat à clauses validées",
+  "titre_question": "Préparer un contrat à clauses validées avec l'IA ?",
+  "meta_description": "Préparer un contrat à clauses validées avec l'IA : vos commerciaux assemblent, les écarts vont au juriste. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider vos commerciaux à préparer un contrat à clauses validées, à partir des positions fixées par votre juriste ou votre avocat. Axion-IA.com met en place cette bibliothèque avec les PME ; tout écart à ces positions attend la décision du juriste.",
+  "definition": "Un contrat à clauses validées est un document assemblé à partir de paragraphes déjà approuvés, avec pour chaque sujet les variantes que le commercial peut proposer.",
+  "intertitres": {
+    "gain": "Proposer un contrat sans repartir de zéro",
+    "demonstration": "Quatre points du contrat, un à soumettre",
+    "situation": "Quand chacun réutilise son ancien contrat",
+    "moyen": "Comment les clauses sont choisies et assemblées",
+    "conditions": "Ce que la bibliothèque ne règle pas",
+    "validation": "Qui autorise une clause différente ?",
+    "questions": "Vos questions sur les contrats types"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rapproche chaque demande du client des clauses autorisées, assemble un projet de contrat et signale au juriste tout écart.",
+  "demonstration": {
+    "entree": [
+      "Devis fictif accepté : site de réservation, 4 800 € HT.",
+      "Le client demande : un tiers à la commande, retouches illimitées, assistance les jours ouvrés.",
+      "Paiement : moitié à la commande au départ, un tiers accepté.",
+      "Retouches : deux séries au départ, trois acceptées, illimitées refusées.",
+      "Assistance : jours ouvrés au départ."
+    ],
+    "traitement": [
+      "Une demande autorisée reprend la clause validée correspondante.",
+      "Une demande hors cadre n'est pas rédigée : elle part au juriste."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : projet de contrat avec un point à trancher",
+      "colonnes": ["Point", "Devis ou demande", "Clause reprise", "Suite"],
+      "lignes": [
+        ["Prix", "4 800 € HT", "Montant du devis", "Repris"],
+        ["Paiement", "Un tiers à la commande", "Variante acceptée", "Repris"],
+        ["Retouches", "Illimitées", "Aucune", "Au juriste"],
+        ["Assistance", "Jours ouvrés", "Position de départ", "Repris"]
+      ]
+    },
+    "lecture": "Trois points entrent dans le projet. Les retouches illimitées sortent du cadre : le commercial propose trois séries, déjà acceptées, ou attend la réponse du juriste."
+  },
+  "prerequis": [
+    "Des clauses relues et approuvées par votre juriste ou avocat.",
+    "Pour chaque sujet, les variantes acceptées et celles refusées.",
+    "Vos principaux types de clients, décrits en quelques lignes.",
+    "Une personne nommée pour répondre aux demandes hors cadre."
+  ],
+  "limites": [
+    "Si les positions de départ ne sont pas écrites, le commercial n'a rien de solide à assembler.",
+    "Une demande inédite reste hors cadre et attend une réponse humaine, ce qui peut retarder la signature.",
+    "Une clause ancienne continue d'être proposée tant que personne ne la relit et ne la retire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le commercial peut-il modifier une clause validée lui-même ?",
+      "reponse": "Non, le commercial ne modifie pas une clause validée : il choisit entre la position de départ et les variantes autorisées. Toute autre formulation est signalée et transmise au juriste, avec la demande du client. Le projet reste en attente sur ce point jusqu'à sa réponse."
+    },
+    {
+      "question": "Que faire quand le client envoie son propre contrat ?",
+      "reponse": "Le contrat envoyé par le client n'est pas assemblé par la bibliothèque : il se relit à part. Vos positions de départ servent alors de repère pour voir les points qui s'écartent des vôtres. La relecture et la décision reviennent à votre juriste ou à votre avocat."
+    },
+    {
+      "question": "Qui met à jour les clauses de la bibliothèque ?",
+      "reponse": "Votre juriste ou votre avocat met à jour les clauses, et personne d'autre ne les change. Une date de revue est notée pour chacune. Quand une clause est remplacée, les nouveaux projets reprennent la version à jour. Pour un contrat déjà signé, posez la question à votre juriste."
+    },
+    {
+      "question": "Comment savoir quelle clause revient trop souvent en négociation ?",
+      "reponse": "Les demandes hors cadre transmises au juriste montrent quelles clauses sont souvent discutées. Une liste simple note le sujet, la demande et la réponse donnée. Si le même point revient, le juriste peut décider d'ajouter une variante autorisée ou de maintenir son refus."
+    },
+    {
+      "question": "Que faire quand le client veut signer vite ?",
+      "reponse": "Quand le client veut signer vite, le commercial lui propose d'abord une variante déjà acceptée, qui ne demande pas de nouvel avis. Si le client maintient une demande hors cadre, elle part au juriste avec la date souhaitée. Le commercial n'écrit pas la clause lui-même pour aller plus vite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu ne porte sur la préparation de contrats à partir de clauses déjà approuvées.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Projet de contrat fictif sur quatre points ; les retouches illimitées sont envoyées au juriste.",
+    "legende": "Données fictives : un point attend la décision du juriste.",
+    "lignes": [
+      ["Prix", "Repris"],
+      ["Paiement", "Repris"],
+      ["Retouches", "Au juriste"],
+      ["Assistance", "Repris"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des contrats préparés par vos commerciaux à partir de clauses approuvées",
+    "resume_court": "Vos commerciaux assemblent des clauses approuvées, et toute demande différente revient à la personne qui décide.",
+    "ce_que_ca_change": "Vos commerciaux peuvent remettre un projet sans attendre un avis sur les points déjà tranchés. Le juriste se concentre sur les demandes qui sortent vraiment du cadre.",
+    "ligne_des_comptes": "Chiffre d'affaires, honoraires",
+    "situation_depart": "Chaque commercial adapte le dernier contrat sous la main. Une ancienne remise ou des retouches sans limite passent ainsi d'un client à l'autre. Le juriste découvre ensuite des versions jamais approuvées par lui, et la discussion avec le client reprend.",
+    "moyen": "Chaque sujet du contrat reçoit une position de départ, des variantes acceptées et des refus, écrits par votre juriste. Le commercial indique le type de client et ses demandes. L'assemblage reprend seulement les paragraphes autorisés.",
+    "etapes": [
+      "Votre juriste écrit les positions et les variantes",
+      "La bibliothèque est réglée avec vos commerciaux",
+      "Le commercial saisit le type de client",
+      "Le juriste tranche les demandes hors cadre"
+    ],
+    "validation_humaine": "Votre juriste décide des clauses autorisées et tranche chaque demande qui sort du cadre.",
+    "formation_associee": "Vos commerciaux apprennent à choisir la bonne variante sans modifier le texte."
+  }
+}

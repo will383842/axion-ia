@@ -83,7 +83,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure stéphanoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — des TPE artisanales et PME industrielles de la Loire aux ETI et grandes entreprises sièges (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure stéphanoise et chiffre le retour sur investissement à 12-24 mois. L'audit IA est proposé sur devis aux TPE artisanales et aux PME industrielles de la Loire, comme aux associations et aux collectivités du bassin stéphanois.",
         whyHere: [
           "Saint-Étienne concentre un tissu industriel reconverti unique en France : mécanique de précision, textile médical, design industriel — autant de workflows répétitifs à fort potentiel d'automatisation IA.",
           "Le quartier Châteaucreux (pôle tertiaire gare TGV) et le Technopôle (Cité du Design / Manufacture) accueillent des ETI et PME B2B qui bénéficient directement de cas IA opérationnels.",
@@ -122,13 +122,13 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux artisans, micro-entreprises et petites structures stéphanoises jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME industrielles (mécanique, textile, design), agences et cabinets de services de quelques dizaines à 250 collaborateurs.",
           },
@@ -148,7 +148,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Saint-Étienne ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé avec vous lors du brief de cadrage initial.",
+            a: "Un atelier de mécanique de précision, une entreprise du textile médical et une agence de design ne nous montreront pas les mêmes processus, ni le même nombre. La durée en découle. Elle est fixée ensemble avant de commencer, lors du brief de cadrage initial, puis reprise dans votre devis.",
           },
           {
             q: "Quels secteurs stéphanois sont prioritaires pour un audit IA ?",
@@ -175,7 +175,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated in your Saint-Étienne structure and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from Loire micro-businesses and industrial SMEs to large-enterprise HQs (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Saint-Étienne structure and quantifies the 12-24 month return on investment. The AI audit is offered on quote to craft micro-businesses and industrial SMEs in the Loire, as well as to associations and local authorities in the Saint-Étienne basin.",
         whyHere: [
           "Saint-Étienne hosts a reconverted industrial fabric unique in France: precision mechanics, medical textiles, industrial design — all sectors with repetitive workflows at high AI automation potential.",
           "The Châteaucreux district (TGV business hub) and the Technopôle (Cité du Design / Manufacture) host B2B mid-caps and SMEs that directly benefit from operational AI use cases.",
@@ -214,13 +214,13 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Saint-Étienne artisans, micro-firms and small structures up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial SMEs (mechanics, textiles, design), agencies and service firms from a few dozen to 250 staff.",
           },
@@ -240,7 +240,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Saint-Étienne?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
+            a: "A precision-engineering workshop, a medical-textile company and a design agency will not show us the same processes, nor the same number of them. The duration follows from that. It is set together before starting, at the initial framing brief, then written into your quote.",
           },
           {
             q: "Which Saint-Étienne sectors are priority for an AI audit?",

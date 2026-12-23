@@ -204,6 +204,14 @@ describe("rendu serveur : liste des actualités", () => {
     expect(html).toContain("data-en-bref");
     expect(html).not.toMatch(/\b4 h\b|1 jour|1 mois/);
   });
+  it("un seul « Accueil » visible (fil d'Ariane, sans lien de retour en double), un seul BreadcrumbList", async () => {
+    const { CorpsActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/Corps`);
+    const html = renderToStaticMarkup(await CorpsActualites2027());
+    const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
+    expect(visible.match(/Accueil/g)).toHaveLength(1);
+    expect(html).not.toContain('class="ac-retour"');
+    expect(html.match(/"@type":"BreadcrumbList"/g)).toHaveLength(1);
+  });
   it("métadonnées : title et description de la fiche SEO, flux RSS annoncé", async () => {
     const { metaActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/meta-2027`);
     const m = await metaActualites2027();

@@ -57,7 +57,7 @@ export function EcranEnvoyeEcrireA({
         size="lg"
         className={`${classeEvenementAppel(depuisAppel)} mt-4`}
       >
-        Réserver un appel (45 min, gratuit)
+        Réserver un appel (gratuit)
       </Cta>
     </div>
   );

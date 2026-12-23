@@ -440,6 +440,10 @@
   .p27 .gf-signe {
     bottom: -20px;
   }
+  /* La pastille, remontée, ne couvre pas le bas d'une image haute (logo sous la photo). */
+  .p27 .gf-cadre:not(.gf-cadre--vignette) {
+    padding-bottom: 24px;
+  }
   .p27 .gf-bref {
     margin-top: 12px;
     line-height: 1.4;
@@ -471,6 +475,8 @@
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
     height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+    /* La pastille, remontée, ne couvre pas le bas d'une image haute. */
+    padding-bottom: 24px;
   }
   /* Espace resserré : la pastille et le bouton « i » remontent d'autant, sans mordre sur le titre. */
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-signe {
@@ -492,6 +498,10 @@
    déplier) s'arrête au-dessus du bandeau, pas dessous. 11rem couvre le bandeau le plus haut (153 px à 320 px). */
 :root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
   scroll-padding-bottom: 11rem;
+}
+/* « Personnaliser » déplié : le bandeau monte jusqu'à 255 px. */
+:root:has(.gf-page):has(#cookie-consent-perso) {
+  scroll-padding-bottom: 18rem;
 }
 
 /* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */

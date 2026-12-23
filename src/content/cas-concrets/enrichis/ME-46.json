@@ -1,0 +1,110 @@
+{
+  "id": "ME-46",
+  "requete_principale": "point d'avancement client",
+  "titre_question": "En agence, préparer le point d'avancement client avec l'IA ?",
+  "meta_description": "Préparer un point d'avancement client en agence avec l'IA : travail fait, prochaine étape, attentes et demandes en plus. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer en agence le point d'avancement client de la semaine à partir des tâches notées, des attentes et des demandes reçues. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le chef de projet complète et envoie.",
+  "definition": "Un point d'avancement client est le message régulier qui dit au client ce qui a été fait sur son projet, ce qui vient ensuite et ce qui attend une réponse.",
+  "intertitres": {
+    "gain": "Répondre avant que le client appelle",
+    "demonstration": "Un point de fin de semaine à relire",
+    "situation": "L'appel du lundi matin",
+    "moyen": "Des tâches au message",
+    "conditions": "Ce que les tâches ne disent pas",
+    "validation": "Qui complète et envoie le point ?",
+    "questions": "Vos questions sur le point client"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les tâches, les attentes et les demandes notées, rédige un projet de message et isole ce qui pourrait sortir du devis.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 11 septembre. Projet de site pour la société Morin.",
+      "Maquette d'accueil terminée le 9 ; catalogue en cours de montage.",
+      "Version de test prévue le 18.",
+      "Photos demandées le 4, non reçues. Le client souhaite un espace revendeurs, absent des tâches prévues."
+    ],
+    "traitement": [
+      "Classer : fait, en cours, à venir, attendu du client.",
+      "Toute demande absente des tâches prévues est à vérifier au devis."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point Morin préparé le 11 septembre",
+      "colonnes": ["Rubrique", "Contenu", "État"],
+      "lignes": [
+        ["Maquette", "Page d'accueil", "Faite"],
+        ["Catalogue", "Montage des pages", "En cours"],
+        ["Test", "Version à montrer", "Prévu le 18"],
+        ["Photos", "Demandées le 4", "Attendues"],
+        ["Revendeurs", "Espace demandé", "Devis à vérifier"]
+      ]
+    },
+    "lecture": "Les photos manquent depuis sept jours et l'espace revendeurs reste à comparer au devis. Le chef de projet complète le message puis décide comment présenter ces deux sujets."
+  },
+  "prerequis": [
+    "Des tâches notées dans un outil partagé par toute l'équipe.",
+    "Le devis accepté disponible pour comparer les demandes nouvelles.",
+    "Un chef de projet désigné pour relire chaque message."
+  ],
+  "limites": [
+    "Une demande faite au téléphone et jamais notée n'apparaît ni dans le point, ni dans la liste à chiffrer.",
+    "Une tâche marquée terminée trop tôt donne au client une image fausse de l'état réel de son projet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que dire au client quand la semaine n'a rien produit de visible ?",
+      "reponse": "Une semaine sans résultat visible se dit simplement, avec la raison et la prochaine date prévue. Le projet de message peut lister les travaux de fond et les attentes en cours. Le chef de projet choisit les mots, surtout quand le retard vient de l'agence elle-même."
+    },
+    {
+      "question": "Comment éviter d'envoyer les notes internes de l'équipe ?",
+      "reponse": "Les notes internes restent à part si vous indiquez, à la source, quels champs peuvent nourrir le message. Commentaires techniques, désaccords et estimations de travail sont écartés par réglage. Le chef de projet relit ensuite le texte entier avant de l'envoyer, car une remarque peut se glisser dans un titre de tâche."
+    },
+    {
+      "question": "Comment traiter une demande qui dépasse le devis ?",
+      "reponse": "Une demande qui semble dépasser le devis est placée à part, avec sa date et les mots du client. Le chef de projet la compare au devis, puis choisit : l'inclure, la chiffrer ou la reporter. L'outil la signale, mais ne tranche pas et n'annonce aucun prix au client."
+    },
+    {
+      "question": "Faut-il envoyer le même point à tous les clients ?",
+      "reponse": "Non, chaque point client peut garder la même trame tout en variant le niveau de détail. Un client suit chaque page, un autre veut seulement les décisions à prendre. Réglez cela par projet avec le chef de projet, et revoyez le choix si les réponses montrent que le message n'est pas lu."
+    },
+    {
+      "question": "Comment suivre les réponses attendues du client ?",
+      "reponse": "Les réponses attendues restent sur une liste, avec la date de la demande et la personne sollicitée. Elles reviennent dans le point suivant tant qu'elles ne sont pas closes. Le chef de projet peut aussi préparer un rappel distinct quand une attente bloque la suite du travail."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du point fictif Morin ; la demande sur les revendeurs est mise en couleur.",
+    "legende": "Données fictives : une demande reste à comparer au devis.",
+    "lignes": [
+      ["Maquette", "Faite"],
+      ["Photos", "Attendues"],
+      ["Revendeurs", "Devis à vérifier"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le point de la semaine prêt à relire",
+    "resume_court": "Travail fait, prochaine étape, attentes et demandes nouvelles sont réunis dans un message que le chef de projet relit.",
+    "ce_que_ca_change": "Le client peut suivre son projet sans avoir à appeler. Une demande en plus apparaît à part, et vous décidez de la chiffrer avant que l'équipe ne commence à y travailler.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Lundi matin, le client appelle pour savoir où en est son site. Le chef de projet interroge à la hâte le designer et le développeur, puis répond de mémoire, sans pouvoir lui dire quand la version de test sera visible.",
+    "moyen": "L'équipe tient ses tâches à jour pendant la semaine. Avant le jour choisi, leur état, les attentes et les demandes reçues sont rassemblés dans une trame fixe. Les points incertains sont marqués pour que le chef de projet les complète.",
+    "etapes": [
+      "Votre équipe tient ses tâches à jour",
+      "La trame du point est réglée avec vous",
+      "Le chef de projet relit et complète",
+      "Il envoie le message et suit les réponses"
+    ],
+    "validation_humaine": "Le chef de projet relit, complète et envoie le message au client ; il décide aussi quelles demandes en plus sont à chiffrer.",
+    "formation_associee": "Votre équipe apprend à écrire un point client clair et court."
+  },
+  "a_verifier_droit": null
+}

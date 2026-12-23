@@ -24,7 +24,9 @@ import { CorpsEtatJeton2027 } from "../CorpsDonner";
 import { CorpsFacette2027 } from "../CorpsFacette";
 import { CorpsFiche2027 } from "../CorpsFiche";
 import { CorpsHub2027 } from "../CorpsHub";
+import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
+import { REGLES } from "../contenu-2027";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { META_PAGE_A_JETON } from "../meta-2027";
 
@@ -115,6 +117,29 @@ describe("hub", () => {
   });
   it("la réponse d'Axion-IA.com est repliée", () => {
     expect(hub()).toMatch(/<details class="av-rep"><summary>Réponse d’Axion-IA\.com/);
+  });
+});
+
+describe("textes lisibles au téléphone (23/12)", () => {
+  it("les quatre règles gardent leur phrase d'explication à toutes les largeurs", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
+      for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
+  });
+  it("texte long et texte court d'une facette sont séparés par une espace", () => {
+    // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
+    expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
+    const facette = renderToStaticMarkup(
+      <CorpsFacette2027
+        etiquette="Avis"
+        titre={{ avant: "Avis à ", accent: "Lyon" }}
+        intro="Phrase longue."
+        nom="Lyon"
+        chemin="/avis/ville/lyon"
+        avis={trois}
+        total={3}
+      />,
+    );
+    expect(facette).toContain('Phrase longue.</span> <span class="avm-tel">');
   });
 });
 

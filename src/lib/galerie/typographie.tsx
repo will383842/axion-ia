@@ -59,14 +59,14 @@ export function ficheMarquee<T extends TextesMarques>(fiche: T): T {
   };
 }
 
-/** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up ») ne doit jamais l'être. */
+/** Texte aux espaces insécables, coupé là où un morceau (nom de la marque, « start-up », « rendez-vous ») ne doit jamais l'être. */
 export function decouperInsecables(texte: string): Array<{ texte: string; insecable: boolean }> {
   return insecables(texte)
-    .split(/(Axion-IA(?:\.com)?|start-up)/)
+    .split(/(Axion-IA(?:\.com)?|start-up|[Rr]endez-vous)/)
     .map((m, i) => ({ texte: m, insecable: i % 2 === 1 }));
 }
 
-/** Texte prêt à afficher : espaces insécables, et nom de la marque (ou « start-up ») jamais coupé en fin de ligne (charte § 0). */
+/** Texte prêt à afficher : espaces insécables, et nom de la marque (ou « start-up », « rendez-vous ») jamais coupé en fin de ligne (charte § 0). */
 export function texteFini(texte: string): ReactNode {
   return decouperInsecables(texte).map((m, i) =>
     m.insecable ? (

@@ -302,8 +302,12 @@ describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
         /:root:has\(\.gf-page\):has\(\[data-cookies-2027\]:not\(\[hidden\]\)\)/g,
         ".p27",
       );
+      const sansPerso = sansBandeau.replace(
+        /:root:has\(\.gf-page\):has\(#cookie-consent-perso\)/g,
+        ".p27",
+      );
       // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
-      const sansRepli = sansBandeau.replace(
+      const sansRepli = sansPerso.replace(
         /@font-face \{\s*font-family: "Manrope Fiche Repli";[^}]*\}/g,
         "",
       );

@@ -9,6 +9,7 @@
 import { useState, useTransition } from "react";
 
 import { corrigerCoordonneesAction } from "@/features/apporteurs-reseau/actions-identite";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 type Saisie = { email: string; telephone: string; adresse: string };
 
@@ -33,7 +34,7 @@ export function CorrigerCoordonnees({
 
   function envoyer(s: Saisie) {
     demarrer(async () => {
-      const r = await corrigerCoordonneesAction({ apporteurId, ...s });
+      const r = await appelSur(() => corrigerCoordonneesAction({ apporteurId, ...s }));
       setRetour(r);
       setAConfirmer(null);
     });
@@ -41,11 +42,13 @@ export function CorrigerCoordonnees({
 
   function verifier() {
     demarrer(async () => {
-      const r = await corrigerCoordonneesAction({
-        apporteurId,
-        email: email ?? "",
-        adresseVerifiee: true,
-      });
+      const r = await appelSur(() =>
+        corrigerCoordonneesAction({
+          apporteurId,
+          email: email ?? "",
+          adresseVerifiee: true,
+        }),
+      );
       setRetour(r);
       setVerifAConfirmer(false);
     });

@@ -1,0 +1,109 @@
+{
+  "id": "OC-45",
+  "requete_principale": "bonne version d'un devis",
+  "titre_question": "Envoyer la bonne version d'un devis avec l'IA ?",
+  "meta_description": "Retrouver la bonne version d'un devis avec l'IA : fichiers réunis, dates et totaux comparés, référence à confirmer. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à retrouver la bonne version d'un devis en comparant les fichiers, leurs dates et leurs montants, puis en proposant une référence. Axion-IA.com met en place ce rangement avec les TPE et les PME ; vous confirmez avant envoi.",
+  "definition": "La bonne version d'un devis est le fichier retenu comme référence, avec les derniers prix et les dernières modifications convenus, celui que l'on envoie au client.",
+  "intertitres": {
+    "gain": "Envoyer le prix réellement retenu",
+    "demonstration": "Trois fichiers, trois totaux pour un client",
+    "situation": "Quand le nom du fichier trompe",
+    "moyen": "D'un dossier encombré à une référence",
+    "conditions": "Les copies qui échappent au classement",
+    "validation": "Qui confirme la référence ?",
+    "questions": "Vos questions sur les versions de fichiers"
+  },
+  "forme": "document",
+  "role_ia": "L'IA compare les fichiers d'un même devis, relève les écarts de prix, propose la version de référence et signale les doutes.",
+  "demonstration": {
+    "entree": [
+      "Client Durand, fournitures à 3 000 € HT dans les trois fichiers.",
+      "devis_final, modifié le 3 mars : pose 1 200 € HT.",
+      "devis_NOUVEAU, modifié le 6 mars : pose 1 350 € HT.",
+      "devis_v3, modifié le 9 mars : pose 1 500 € HT.",
+      "Note du 9 mars : « nouvelle pose à 1 500 € HT »."
+    ],
+    "traitement": [
+      "Total HT = fournitures + pose.",
+      "Référence proposée : fichier qui concorde avec la dernière note."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois versions du devis Durand comparées",
+      "colonnes": ["Fichier", "Modifié le", "Pose HT", "Total HT", "État"],
+      "lignes": [
+        ["devis_final", "3 mars", "1 200 €", "4 200 €", "Ancienne version"],
+        ["devis_NOUVEAU", "6 mars", "1 350 €", "4 350 €", "Ancienne version"],
+        ["devis_v3", "9 mars", "1 500 €", "4 500 €", "Référence proposée"]
+      ]
+    },
+    "lecture": "Le fichier devis_v3 concorde avec la note du 9 mars, malgré les noms trompeurs des autres. Vous l'ouvrez, confirmez qu'il fait référence, puis envoyez ce document au client."
+  },
+  "prerequis": [
+    "Des documents en cours accessibles dans un espace commun.",
+    "Une personne désignée pour confirmer chaque version de référence.",
+    "Une règle d'équipe : on envoie depuis l'espace commun."
+  ],
+  "limites": [
+    "Une copie gardée sur un ordinateur personnel échappe à la comparaison et peut encore partir.",
+    "Le fichier le plus récent n'est pas toujours le bon : un accord oral non noté reste invisible."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il trier des années de fichiers avant de commencer ?",
+      "reponse": "Trier des années de fichiers n'est pas nécessaire pour commencer à travailler avec une version de référence. Prenez d'abord les devis et documents en cours, ceux qui risquent de partir cette semaine. Les anciens dossiers restent consultables à leur place, et se reprennent ensuite selon vos besoins."
+    },
+    {
+      "question": "Comment reconnaître la version de référence d'un coup d'œil ?",
+      "reponse": "La version de référence se reconnaît à une marque visible et à sa place dans le dossier du client. Les autres fichiers sont rangés à part, sous la mention ancienne version. Choisissez une règle de nommage courte, avec le client et la date, plutôt que des mots comme final."
+    },
+    {
+      "question": "Peut-on revenir à une version précédente ?",
+      "reponse": "Revenir à une version précédente reste possible quand les anciens fichiers sont rangés au lieu d'être supprimés. Un client qui préfère la première proposition se traite sans tout refaire. Vérifiez alors les prix à la date du jour, puis désignez ce document comme nouvelle référence."
+    },
+    {
+      "question": "Que faire quand deux personnes modifient le même fichier ?",
+      "reponse": "Deux modifications du même fichier se voient mieux quand l'équipe travaille sur un document partagé, avec un historique. Selon vos outils, les deux copies peuvent aussi être comparées ligne par ligne. Les écarts vous sont listés ; le choix entre deux prix vous revient."
+    },
+    {
+      "question": "L'IA supprime-t-elle les anciennes versions ?",
+      "reponse": "L'IA ne supprime pas les anciennes versions dans ce fonctionnement : elle les compare et propose leur rangement. Vous gardez ainsi la trace des prix proposés auparavant. Si vous souhaitez faire du ménage plus tard, fixez d'abord avec votre équipe ce qui doit rester consultable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois versions fictives d'un devis avec leur total HT ; celle du 9 mars est mise en couleur.",
+    "legende": "Données fictives : la version du 9 mars concorde avec la note.",
+    "lignes": [
+      ["3 mars", "4 200 € HT"],
+      ["6 mars", "4 350 € HT"],
+      ["9 mars", "4 500 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une seule version de référence pour chaque document",
+    "resume_court": "Vos documents de travail sont réunis au même endroit, leurs versions sont comparées et la référence est identifiée avant l'envoi au client.",
+    "ce_que_ca_change": "Vous savez quel fichier envoyer et à quel prix. Une ancienne remise ou un travail parti d'un mauvais document peut être repéré avant l'envoi.",
+    "ligne_des_comptes": "Marge",
+    "situation_depart": "« devis_final_v3_corrigé_NOUVEAU.docx » : dans l'équipe, chacun travaille sur sa propre copie et le client reçoit parfois la mauvaise. Quand on retrouve enfin le bon fichier, personne ne sait plus qui a changé le prix de la pose, ni quand, ni pourquoi.",
+    "moyen": "Les documents en cours sont réunis au même endroit. Les fichiers d'un même devis sont comparés sur leurs dates, leurs prix et les notes disponibles. Une référence est proposée, et les autres versions restent rangées à part.",
+    "etapes": [
+      "Votre équipe choisit les documents à réunir",
+      "L'espace et le rangement sont réglés ensemble",
+      "Vous confirmez chaque version de référence",
+      "Chacun envoie depuis cet espace"
+    ],
+    "validation_humaine": "Vous confirmez la version de référence avant qu'elle parte chez le client.",
+    "formation_associee": "La formation apprend à ranger les versions et à envoyer la bonne."
+  },
+  "a_verifier_droit": null
+}

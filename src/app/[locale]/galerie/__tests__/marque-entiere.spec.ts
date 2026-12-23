@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { HUB_GENERAL_FR, HUB_PAR_MODULE_FR } from "../hub-contenu";
 import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
-import { marqueEntiere } from "@/lib/galerie/typographie";
+import { decouperInsecables, marqueEntiere } from "@/lib/galerie/typographie";
 
 /** Charte § 0 : « Axion-IA.com » partout, sauf la raison sociale « Axion IA SAS ». */
 const NOM_INCOMPLET = /Axion[ -]IA(?!\.com|\s+SAS\b)/;
@@ -45,5 +45,14 @@ describe("logos : le nom affiché est « Axion-IA.com »", () => {
     // Trop long une fois complété : laissé entier plutôt que coupé.
     const long = "Logo Axion-IA en pilule, posé au centre d'un grand carré gris";
     expect(titreAffiche(long.slice(0, 58), logo)).toBe(long.slice(0, 58).trim());
+  });
+});
+
+describe("mots jamais coupés en fin de ligne", () => {
+  it.each(["rendez-vous", "Rendez-vous", "start-up", "Axion-IA.com"])("« %s »", (mot) => {
+    expect(decouperInsecables(`Titre : ${mot} ici`)).toContainEqual({
+      texte: mot,
+      insecable: true,
+    });
   });
 });
