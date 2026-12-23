@@ -34,9 +34,26 @@ Chaque ligne a un statut : `rien_a_signaler` (lu, vraiment rien), `a_signaler` (
 | `valider_correction`     | Pages → motif concerné                  | Motifs corrigés depuis le dernier passage, état des validations en cours                                | Validation échouée ou motif corrigé non validé |
 | `parametres_exploration` | Paramètres                              | Propriétaires, exploration, hôte : tout réglage modifié                                                 | Changement non voulu                           |
 
+## Lignes de l'extension équipe 4 (drapeau `SEO_FICHE_EQUIPE4_ENABLED`, éteint par défaut)
+
+Demandées et affichées seulement quand le drapeau vaut `true`. Une fiche déposée avant les lit « non lu ».
+
+| Clé                       | Où                                                      | Que lire                                                                      | Alerte si                                                                      |
+| ------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `liens_externes`          | Search Console → Liens → Exporter les derniers liens    | Export déposé hors du dépôt public, nombre de domaines référents              | Domaines référents multipliés par 3 en un mois (jamais de désaveu automatique) |
+| `fiche_google_tiers`      | Google Maps                                             | Chercher « Axion-IA.com » : aucune fiche créée par un tiers, on n'en crée pas | Une fiche existe                                                               |
+| `discover_ia_generative`  | Search Console → Performances (Discover, IA générative) | Affichages et réglage d'inclusion                                             | Chute ou réglage modifié                                                       |
+| `linkedin_post_inspector` | LinkedIn Post Inspector                                 | Aperçu de 3 gabarits de page                                                  | Titre, image ou texte faux                                                     |
+| `safesearch`              | Suppressions → filtrage SafeSearch                      | Pages signalées                                                               | Toute page filtrée                                                             |
+| `recommandations`         | Search Console → Recommandations                        | Conseils affichés                                                             | Conseil nouveau et sérieux                                                     |
+| `rapports_enrichis`       | Search Console → Améliorations                          | Rapports attendus et présents (« Q&R » doit disparaître)                      | Rapport manquant ou inattendu                                                  |
+| `annotations_sc`          | Search Console → Performances → annotations             | Coller les mises en ligne, corrections et incidents Google du mois            | Annotations non posées                                                         |
+
 ## « Valider la correction » : un geste de Williams
 
 La session lit et note, sans cliquer. Williams clique lui-même « Valider la correction » dans le [rapport Pages](https://search.google.com/search-console/index?resource_id=sc-domain%3Aaxion-ia.com), pour les seuls motifs réellement corrigés (environ 1 min par mois).
+
+Avec `SEO_VALIDER_CORRECTION_ENABLED="true"`, l'onglet « Équipe SEO » liste les motifs dont le nombre d'adresses a baissé d'au moins 30 % dans les 14 jours suivant une correction enregistrée, avec le lien.
 
 ## Rappel dans la console
 

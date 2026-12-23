@@ -5,7 +5,7 @@
  */
 import {
   CLE_FICHE_MENSUELLE,
-  CLES_LIGNES,
+  clesActives,
   QUESTIONS_COPILOT,
   validerDepotFiche,
   type FicheMensuelle,
@@ -27,7 +27,7 @@ const champ = (f: FormData, nom: string): string => {
 /** Formulaire natif → objet brut, que `validerDepotFiche` valide ensuite en entier. */
 export function brutDepuisFormulaire(f: FormData): unknown {
   const lignes: Record<string, { statut: string; note: string }> = {};
-  for (const cle of CLES_LIGNES) {
+  for (const cle of clesActives()) {
     lignes[cle] = { statut: champ(f, `statut_${cle}`), note: champ(f, `note_${cle}`) };
   }
   return {

@@ -30,6 +30,8 @@ export const LIEN_RAPPORT_PAGES =
 
 export const FENETRE_JOURS = 14;
 export const SEUIL_BAISSE = 0.3;
+/** Le point « avant » doit dater d'au plus 7 jours avant la correction. */
+export const AGE_MAX_AVANT_JOURS = 7;
 const JOUR_MS = 86_400_000;
 
 function ms(jour: string): number {
@@ -38,8 +40,10 @@ function ms(jour: string): number {
 
 /**
  * Motif listé si, APRÈS une correction enregistrée, le nombre d'adresses a baissé d'au moins 30 %
- * entre le dernier point au jour de la correction (ou avant) et le dernier point de la fenêtre de
- * 14 jours qui la suit. Sans correction enregistrée : jamais listé.
+ * entre le dernier point au jour de la correction (ou 7 jours avant au plus) et le dernier point de
+ * la fenêtre de 14 jours qui la suit. Les corrections sont essayées de la plus récente à la plus
+ * ancienne : une correction d'hier, encore sans effet, ne masque pas la baisse de la précédente.
+ * Sans correction enregistrée : jamais listé.
  */
 export function motifsAValider(
   series: ReadonlyArray<SerieMotif>,
@@ -47,19 +51,21 @@ export function motifsAValider(
 ): ReadonlyArray<MotifAValider> {
   const res: MotifAValider[] = [];
   for (const serie of series) {
-    const c = corrections
+    const dates = corrections
       .filter((x) => x.motif === serie.motif && !Number.isNaN(ms(x.appliqueeLe)))
       .map((x) => ms(x.appliqueeLe))
-      .sort((a, b) => b - a)[0];
-    if (c === undefined) continue;
+      .sort((a, b) => b - a);
     const pts = [...serie.points].sort((a, b) => ms(a.jour) - ms(b.jour));
-    const avantPts = pts.filter((p) => ms(p.jour) <= c);
-    const apresPts = pts.filter((p) => ms(p.jour) > c && ms(p.jour) <= c + FENETRE_JOURS * JOUR_MS);
-    const avant = avantPts[avantPts.length - 1]?.adresses;
-    const apres = apresPts[apresPts.length - 1]?.adresses;
-    if (avant === undefined || apres === undefined || avant <= 0) continue;
-    const baisse = (avant - apres) / avant;
-    if (baisse >= SEUIL_BAISSE) {
+    for (const c of dates) {
+      const avant = pts
+        .filter((p) => ms(p.jour) <= c && ms(p.jour) >= c - AGE_MAX_AVANT_JOURS * JOUR_MS)
+        .at(-1)?.adresses;
+      const apres = pts
+        .filter((p) => ms(p.jour) > c && ms(p.jour) <= c + FENETRE_JOURS * JOUR_MS)
+        .at(-1)?.adresses;
+      if (avant === undefined || apres === undefined || avant <= 0) continue;
+      const baisse = (avant - apres) / avant;
+      if (baisse < SEUIL_BAISSE) continue;
       res.push({
         motif: serie.motif,
         avant,
@@ -67,6 +73,7 @@ export function motifsAValider(
         baissePct: Math.round(baisse * 100),
         lien: LIEN_RAPPORT_PAGES,
       });
+      break;
     }
   }
   return res;

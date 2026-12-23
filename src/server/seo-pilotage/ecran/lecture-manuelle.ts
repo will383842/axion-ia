@@ -29,7 +29,30 @@ export const CLES_LIGNES = [
   "valider_correction",
   "parametres_exploration",
 ] as const;
-export type CleLigne = (typeof CLES_LIGNES)[number];
+
+/**
+ * Extension équipe 4 (ext. P-gsc-11). Demandées et affichées seulement avec
+ * `SEO_FICHE_EQUIPE4_ENABLED="true"` ; éteinte, la fiche est celle d'avant.
+ */
+export const CLES_LIGNES_EQUIPE4 = [
+  "liens_externes",
+  "fiche_google_tiers",
+  "discover_ia_generative",
+  "linkedin_post_inspector",
+  "safesearch",
+  "recommandations",
+  "rapports_enrichis",
+  "annotations_sc",
+] as const;
+export type CleLigne = (typeof CLES_LIGNES)[number] | (typeof CLES_LIGNES_EQUIPE4)[number];
+
+export function clesActives(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): ReadonlyArray<CleLigne> {
+  return env["SEO_FICHE_EQUIPE4_ENABLED"] === "true"
+    ? [...CLES_LIGNES, ...CLES_LIGNES_EQUIPE4]
+    : CLES_LIGNES;
+}
 
 export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   actions_manuelles: "Actions manuelles",
@@ -49,6 +72,14 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   ameliorations: "Améliorations (données structurées, liens, extraits)",
   valider_correction: "Valider la correction (rapport Pages, Search Console)",
   parametres_exploration: "Paramètres (propriétaires, exploration, hôte)",
+  liens_externes: "Liens externes (export « Derniers liens », gardé hors du dépôt public)",
+  fiche_google_tiers: "Fiche Google : aucune créée par un tiers (on n'en crée pas)",
+  discover_ia_generative: "Discover et IA générative (Search Console)",
+  linkedin_post_inspector: "LinkedIn Post Inspector (3 gabarits)",
+  safesearch: "SafeSearch",
+  recommandations: "Recommandations (Search Console)",
+  rapports_enrichis: "Rapports enrichis attendus et présents",
+  annotations_sc: "Annotations Search Console (collées à la main)",
 };
 
 /**
@@ -124,7 +155,7 @@ function texte(v: unknown): string | null {
  */
 export function validerDepotFiche(
   brut: unknown,
-  options: { readonly relecture?: boolean } = {},
+  options: { readonly relecture?: boolean; readonly cles?: ReadonlyArray<CleLigne> } = {},
 ): ResultatDepot {
   if (!estObjet(brut)) return { ok: false, erreurs: ["La fiche doit être un objet."] };
   const erreurs: string[] = [];
@@ -134,7 +165,7 @@ export function validerDepotFiche(
 
   const lignesBrutes = estObjet(brut["lignes"]) ? brut["lignes"] : {};
   const lignes = {} as Record<CleLigne, LigneFiche>;
-  for (const cle of CLES_LIGNES) {
+  for (const cle of options.cles ?? clesActives()) {
     const l = lignesBrutes[cle];
     const nom = LIBELLES_LIGNES[cle];
     if (l === undefined && options.relecture === true) {
@@ -220,10 +251,11 @@ function ageFiche(fiche: FicheMensuelle | null, aujourdhui: string): number | nu
 export function etatLectureMensuelle(
   fiche: FicheMensuelle | null,
   aujourdhui: string,
+  cles: ReadonlyArray<CleLigne> = clesActives(),
 ): EtatLectureMensuelle {
   const age = ageFiche(fiche, aujourdhui);
   const valable = fiche !== null && age !== null && age < DELAI_NON_LU_JOURS;
-  const lignes: EtatLigne[] = CLES_LIGNES.map((cle) => {
+  const lignes: EtatLigne[] = cles.map((cle) => {
     const libelle = LIBELLES_LIGNES[cle];
     const l = valable ? fiche.lignes[cle] : undefined;
     if (l === undefined || l.statut === "non_lue") {
