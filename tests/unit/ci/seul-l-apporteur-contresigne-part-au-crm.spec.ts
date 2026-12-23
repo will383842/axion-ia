@@ -42,6 +42,12 @@ const ECRITURES_INTERDITES = [
   /\.\s*delete(?:Many)?\s*\(/,
 ];
 const EMPREINTE_ADRESSE = /emailHash/i;
+/** La SEULE lecture des oppositions, forme entière : colonnes et filtres fermés. */
+const LECTURE_DES_OPPOSITIONS =
+  /\.emailOpposition\.findMany\(\{\s*where: \{\s*emailHash: \{ in: adresses\.map\(\(\[e\]\) => e\) \},\s*effacementDemandeLe: \{ not: null \},\s*\},\s*select: \{ emailHash: true \},\s*\}\)/;
+/** Ce qui touche encore aux oppositions une fois la forme admise retirée (une seule fois). */
+const oppositionsHorsForme = (code: string) =>
+  code.replace(LECTURE_DES_OPPOSITIONS, ";").match(/\bemailOpposition\b/g) ?? [];
 const CRM = importe("server/crm-sync(?:/[^\"'`]*)?");
 
 function sources(dossier: string): string[] {
@@ -121,6 +127,23 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(ECRITURES_INTERDITES[0]!.test("prisma.emailOpposition.updateMany({})")).toBe(true);
     expect(ECRITURES_INTERDITES[1]!.test("prisma.apporteurReseau.delete({})")).toBe(true);
     expect(EMPREINTE_ADRESSE.test("emailHash: true")).toBe(true);
+  });
+
+  it("les oppositions ne sont lues que sous une forme exacte", () => {
+    const code = lire(EMETTEUR);
+    expect(code).toMatch(LECTURE_DES_OPPOSITIONS);
+    expect(oppositionsHorsForme(code)).toEqual([]);
+    // Témoins : lue deux fois, colonne de plus, autre verbe, filtre retiré.
+    const forme =
+      "prisma.emailOpposition.findMany({ where: { emailHash: { in: adresses.map(([e]) => e) }, effacementDemandeLe: { not: null }, }, select: { emailHash: true }, })";
+    expect(oppositionsHorsForme(forme)).toEqual([]);
+    for (const faute of [
+      `${forme};${forme}`,
+      forme.replace("select: { emailHash: true }", "select: { emailHash: true, motif: true }"),
+      forme.replace("findMany", "findFirst"),
+      forme.replace(" effacementDemandeLe: { not: null },", ""),
+    ])
+      expect(oppositionsHorsForme(faute), faute).not.toEqual([]);
   });
 
   it("aucun fichier de features/apporteurs-reseau n'importe crm-sync", () => {

@@ -6,7 +6,8 @@
  * (`crm_reseau_synchro`) et renvoie ce qui a changé ou date de plus de 7 jours.
  *
  * Demande d'effacement : la marque durable `email_oppositions.effacement_demande_le` est relue
- * à chaque passage ; un contrat en cours déjà transmis part « suspendu ».
+ * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
+ * actuel part (« suspendu », ou « termine » si résilié).
  *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais le corps envoyé,
  * un identifiant d'apporteur ni le secret.
@@ -186,8 +187,11 @@ function aEnvoyer(item: AEnvoyer, maintenant: Date): boolean {
   return !item.retrait && maintenant.getTime() - s.acquitteLe.getTime() > RENVOI_APRES_MS;
 }
 
-/** Jamais essayés d'abord, puis le dernier essai le plus ancien. */
+/** Les « suspendu » d'abord ; puis les jamais essayés, puis le dernier essai le plus ancien. */
 function ordre(a: AEnvoyer, b: AEnvoyer): number {
+  const sa = a.photo.statut === "suspendu" ? 0 : 1;
+  const sb = b.photo.statut === "suspendu" ? 0 : 1;
+  if (sa !== sb) return sa - sb;
   const ta = a.suivi?.dernierEssaiLe?.getTime() ?? -1;
   const tb = b.suivi?.dernierEssaiLe?.getTime() ?? -1;
   return ta - tb || a.id.localeCompare(b.id);
@@ -295,8 +299,9 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       const suivi = parId.get(l.id);
       if (emiseDepuis(suivi, maintenant)) continue;
       const ecarte = ecartes.has(l.id);
-      // Demande d'effacement d'un contrat en cours jamais transmis : on ne l'apprend pas au CRM.
-      if (ecarte && l.statut === "signe" && !suivi?.acquitteLe) continue;
+      // Demande d'effacement et jamais tenté : on ne l'apprend pas au CRM. Après un essai, même
+      // sans réponse, l'état actuel part.
+      if (ecarte && !suivi?.acquitteLe && !suivi?.dernierEssaiLe) continue;
       ajouter(l, resiliations.get(l.id) ?? null, suivi, false, ecarte);
     }
     if (lignes.length < PAGE) break;
@@ -391,7 +396,7 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
       if (issue.genre === "acquitte") {
         // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
         if (item.retrait) retraits += 1;
-        // Au passage à « suspendu » seulement, pas à chaque renvoi périodique.
+        // Alerte quand une photo suspendue est nouvelle ou modifiée, pas à un renvoi identique.
         if (item.photo.statut === "suspendu" && item.suivi?.empreinte !== item.empreinte)
           ecarte += 1;
         await acquitter(item, maintenant, issue.code);
@@ -428,7 +433,8 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     if (e instanceof OppositionsIllisibles) {
       bilan.arret = "oppositions_illisibles";
       console.error(`[crm-reseau] passage interrompu : ${bilan.arret}`);
-      await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
+      // `nature` : une autre alerte de canal du même jour ne doit pas masquer celle-ci.
+      await alertCrmSync({ kind: "reseau_canal", nature: bilan.arret, detail: bilan.arret });
       return bilan;
     }
     const code = (e as { code?: unknown } | null)?.code;

@@ -640,13 +640,89 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(corpsEnvoyes()[1]!["statut"]).toBe("termine");
   });
 
-  it("marqué et jamais transmis : zéro appel, même après un essai sans acquittement", async () => {
+  const resilier = () =>
+    Object.assign(h.etat.apporteurs[0]!, {
+      statut: "resilie",
+      resilieAt: new Date("2026-09-30T12:00:00Z"),
+    });
+  const dejaTente = () => [{ apporteurId: id(1), version: 0, dernierEssaiLe: T0 }];
+
+  it("marqué et jamais tenté : zéro appel", async () => {
     h.etat.oppositions = [marque(empreinte(1))];
     await passage();
-    h.etat.suivis = [{ apporteurId: id(1), version: 0, dernierEssaiLe: T0 }];
     await passage(HEURE);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("marqué, essai sans acquittement : un envoi « suspendu »", async () => {
+    h.etat.oppositions = [marque(empreinte(1))];
+    h.etat.suivis = dejaTente();
+    await passage(HEURE);
+    expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["suspendu"]);
+  });
+
+  it("résilié, marqué et jamais tenté : zéro appel", async () => {
+    resilier();
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("résilié, marqué et déjà tenté : « termine »", async () => {
+    resilier();
+    h.etat.oppositions = [marque(empreinte(1))];
+    h.etat.suivis = dejaTente();
+    await passage(HEURE);
+    expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["termine"]);
+  });
+
+  it("préavis de résiliation, transmis puis marqué : « suspendu » avec la fin", async () => {
+    h.etat.resiliations = [
+      {
+        apporteurId: id(1),
+        fondement: "11.1",
+        effetLe: new Date("2027-01-31T23:00:00Z"),
+        executeeAt: null,
+      },
+    ];
+    await passage();
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]).toMatchObject({ statut: "suspendu", contrat_fin_le: "2027-01-31" });
+  });
+
+  it("un « suspendu » passe avant un jamais essayé", async () => {
+    await passage();
+    h.etat.apporteurs.push(apporteur(2));
+    h.etat.oppositions = [marque(empreinte(1))];
+    await passage(HEURE);
+    expect(
+      corpsEnvoyes()
+        .slice(1)
+        .map((c) => [c["reference_externe"], c["statut"]]),
+    ).toEqual([
+      [`site:apporteur:${id(1)}`, "suspendu"],
+      [`site:apporteur:${id(2)}`, "actif"],
+    ]);
+  });
+
+  it("aucun appel console ne contient une empreinte ou une adresse", async () => {
+    await passage();
+    h.etat.oppositions = [marque(empreinte(1))];
+    fetchMock.mockRejectedValueOnce(new Error(`${empreinte(1)} sentinelle@exemple.invalid`));
+    await passage(HEURE);
+    h.etat.panne = {
+      table: "emailOpposition",
+      erreur: new Error(`${empreinte(1)} sentinelle@exemple.invalid`),
+    };
+    await passage(2 * HEURE);
+    const appels = journaux.flatMap((j) => j.mock.calls);
+    expect(appels.length).toBeGreaterThan(0);
+    expect(appels.map((a) => a.map(String).join(" ")).join("\n")).not.toMatch(
+      /sentinelle|exemple\.invalid/i,
+    );
   });
 
   it("marque sur l'ancienne adresse d'un changement confirmé : « suspendu »", async () => {
@@ -691,7 +767,14 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
       arret: "oppositions_illisibles",
     });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(alertes()).toEqual([{ kind: "reseau_canal", detail: "oppositions_illisibles" }]);
+    // `nature` propre : une autre alerte de canal du même jour ne la masque pas.
+    expect(alertes()).toEqual([
+      {
+        kind: "reseau_canal",
+        nature: "oppositions_illisibles",
+        detail: "oppositions_illisibles",
+      },
+    ]);
     expect(dit()).not.toMatch(/SENTINELLE/);
   });
 
