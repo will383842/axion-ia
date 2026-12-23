@@ -140,7 +140,7 @@ import { appliquerDecision, envoyerLien, renvoyerContratSigne } from "../verific
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const MAINTENANT = new Date("2026-11-27T10:00:00Z");
 const [FICHE, LIVRET, GUIDE, LOI_IA] = DOCUMENTS_ANNEXES;
-const NOM_LOI_IA = "Fiche-Loi-IA-Axion-IA.pdf";
+const NOM_LOI_IA = "Fiche-Loi-IA-Axion-IA.com.pdf";
 const PDF = Buffer.from("%PDF-1.4 fictif");
 
 const dossierEnCours = () => ({
@@ -254,8 +254,8 @@ describe("a) l'e-mail d'invitation part avec le lien du dossier", () => {
     await envoyerLien(ID, null);
     const e = dernier("apporteur-dossier-lien");
     expect(noms(e)).toEqual([
-      "Fiche-des-commissions-Axion-IA.pdf",
-      "Livret-apporteur-Axion-IA.pdf",
+      "Fiche-des-commissions-Axion-IA.com.pdf",
+      "Livret-apporteur-Axion-IA.com.pdf",
       GUIDE.nomFichier,
     ]);
     expect(pieces(e).every((p) => p.facultative === true)).toBe(true);
@@ -275,7 +275,7 @@ describe("a) l'e-mail d'invitation part avec le lien du dossier", () => {
     h.r2.set(FICHE.cleR2, Buffer.alloc(0));
     await envoyerLien(ID, null);
     const e = dernier("apporteur-dossier-lien");
-    expect(noms(e)).toEqual(["Livret-apporteur-Axion-IA.pdf"]);
+    expect(noms(e)).toEqual(["Livret-apporteur-Axion-IA.com.pdf"]);
     expect((e["payload"] as { annexesJointes?: string[] }).annexesJointes).toEqual(["livret"]);
   });
 
@@ -380,8 +380,8 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
     const e = dernier("apporteur-contrat-signe");
     expect(noms(e)).toEqual([
       NOM_CONTRAT_SIGNE,
-      "Fiche-des-commissions-Axion-IA.pdf",
-      "Livret-apporteur-Axion-IA.pdf",
+      "Fiche-des-commissions-Axion-IA.com.pdf",
+      "Livret-apporteur-Axion-IA.com.pdf",
       GUIDE.nomFichier,
       NOM_LOI_IA,
     ]);
@@ -420,8 +420,8 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
     expect(r.ok).toBe(true);
     expect(noms(dernier("apporteur-contrat-signe"))).toEqual([
       NOM_CONTRAT_SIGNE,
-      "Fiche-des-commissions-Axion-IA.pdf",
-      "Livret-apporteur-Axion-IA.pdf",
+      "Fiche-des-commissions-Axion-IA.com.pdf",
+      "Livret-apporteur-Axion-IA.com.pdf",
       GUIDE.nomFichier,
       NOM_LOI_IA,
     ]);
@@ -452,7 +452,7 @@ describe("e) fiche ou livret manquent sur R2", () => {
     const r = await contresigne();
     expect(noms(dernier("apporteur-contrat-signe"))).toEqual([
       NOM_CONTRAT_SIGNE,
-      "Fiche-des-commissions-Axion-IA.pdf",
+      "Fiche-des-commissions-Axion-IA.com.pdf",
       GUIDE.nomFichier,
       NOM_LOI_IA,
     ]);
@@ -464,9 +464,9 @@ describe("e) fiche ou livret manquent sur R2", () => {
     deposer(LIVRET.cleR2);
     await contresigne();
     expect(noms(dernier("apporteur-contrat-signe"))).not.toContain(
-      "Fiche-des-commissions-Axion-IA.pdf",
+      "Fiche-des-commissions-Axion-IA.com.pdf",
     );
-    expect(noms(dernier("apporteur-contrat-signe"))).toContain("Livret-apporteur-Axion-IA.pdf");
+    expect(noms(dernier("apporteur-contrat-signe"))).toContain("Livret-apporteur-Axion-IA.com.pdf");
   });
 
   it("R2 en panne au moment de l'envoi : le contrat reste dans la liste (le worker réessaie), aucune annexe", async () => {

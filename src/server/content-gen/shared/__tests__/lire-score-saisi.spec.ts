@@ -52,6 +52,13 @@ describe("actions groupées : le serveur revérifie le score", () => {
     await approuverEnMasseDepuisSaisie("0", approuver);
     expect(approuver).toHaveBeenCalledWith(0);
   });
+  it("dit combien d'articles sont écartés pour un fait démenti", async () => {
+    const r = await approuverEnMasseDepuisSaisie("75", async () => ({
+      approved: 1,
+      ecartesFaitDementi: 2,
+    }));
+    expect(r.message).toContain("dément un fait : 2.");
+  });
   it("phrases de résultat", async () => {
     const ok = await approuverEnMasseDepuisSaisie("75", async () => ({ approved: 12 }));
     expect(ok).toEqual({
