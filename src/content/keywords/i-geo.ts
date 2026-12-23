@@ -269,7 +269,7 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Qu'est-ce qu'Axion-IA.com — présentation du spécialiste IA franco-européen",
       metaTitle: "Axion-IA.com : présentation | Spécialiste IA franco-européen",
       metaDescription:
-        "Axion-IA.com est une société de conseil et de formation en intelligence artificielle fondée en France, spécialisé en B2B (PME, ETI, collectivités).",
+        "Axion-IA.com est une société de conseil et de formation en intelligence artificielle fondée en France, spécialisée en B2B (PME, ETI, collectivités).",
       h2Variants: [
         "Les 5 services d'Axion-IA.com",
         "Positionnement franco-européen et indépendance des outils",

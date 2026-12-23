@@ -45,6 +45,8 @@ const REFUS: ReadonlyArray<readonly [string, RegExp]> = [
   ["diagnostic en une demi-journée", /diagnostic en (?:1|une) demi/i],
   ["« formateurs experts »", /formateurs? experts?/i],
   ["« cabinet » pour se désigner", /cabinets?\b/i],
+  ["accord « société … spécialisé »", /société[^.]*spécialisé(?!\p{L})/iu],
+  ["phrase sans verbe « Des formateurs, »", /\. Des formateurs,/],
 ];
 
 function refus(texte: string): string[] {
