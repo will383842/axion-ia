@@ -14,8 +14,11 @@
  *  - ni la jumelle ni la principale n'est cachée (`images-masquees.ts`), retirée ou redirigée.
  *
  * Écartées volontairement (vrai contenu différent) : les deux schémas de facturation et les deux
- * « pipeline » (étapes, chiffres et textes différents). `…-intelligence-collective-equipe-innovation-carre`
- * est la copie d'une image CACHÉE : pas de canonique vers une page `noindex`, le propriétaire tranche.
+ * « pipeline » (étapes, chiffres et textes différents), et la « synthèse executive » face à la
+ * « méthode 5 étapes » (mêmes textes, accents orange d'un côté, bleus de l'autre).
+ * `…-intelligence-collective-equipe-innovation-carre` est la copie d'une image CACHÉE
+ * (`…-benefices-premier-jour-…`) : pas de canonique entre une page indexée et une page `noindex`,
+ * le propriétaire tranche.
  *
  * Retour arrière : retirer la ligne. Littéral pur, aucun import.
  */
@@ -24,10 +27,8 @@ const A = "axion-ia-";
 export const IMAGES_JUMELLES: Readonly<Record<string, string>> = {
   // — Même image, à la taille près —
   [`${A}audit-ia-tableau-bord-kpi-avant-apres-transformation-carre`]: `${A}audit-ia-chaos-ordre-performance-gain-temps-couts-carre`,
-  [`${A}audit-ia-synthese-executive-roi-priorites-implementation`]: `${A}audit-ia-methode-5-etapes-analyse-roi-recommandations-infographie`,
   [`${A}audit-ia-schema-bilan-forces-faiblesses-opportunites-carre`]: `${A}audit-processus-automatiser-temps-couts-productivite-infographie`,
   [`${A}formation-ia-1-journee-gains-mesurables-carre`]: `${A}audit-ia-une-journee-mois-gagnes-switch-on-carre`,
-  [`${A}equipe-experts-ia-accompagnement-360-transformation-digitale-carre`]: `${A}proposition-globe-4-services-formations-audit-implementations-carre`,
   [`${A}formation-ia-entreprises-vue-isometrique-participants-carre`]: `${A}formation-ia-1-jour-sur-mesure-generique-reserver-carre`,
   [`${A}formation-ia-resultats-mesurables-avant-apres-application-carre`]: `${A}formation-ia-avant-apres-une-journee-resultats-photo-carre`,
   [`${A}formation-ia-groupe-collaborateurs-salle-aprentissage-carre`]: `${A}intervention-ia-rapide-resultats-concrets-entreprise-carre`,

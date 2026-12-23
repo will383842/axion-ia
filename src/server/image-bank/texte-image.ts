@@ -1,3 +1,4 @@
+import { imageEstMasquee } from "@/content/galerie/images-masquees";
 import transcriptions from "@/content/galerie/textes-des-images.json";
 import { forbiddenClaimsFor } from "@/server/image-bank/utils/forbidden-claims";
 
@@ -62,12 +63,13 @@ const PROMESSE_NON_RELUE = new RegExp(
 
 /**
  * Texte de l'image : le fichier versionné d'abord, puis le champ `embeddedText` de la base.
- * `null` s'il n'y a rien, ou si le visuel porte une promesse.
+ * `null` s'il n'y a rien, si le visuel porte une promesse, ou si l'image est masquée (`images-masquees.ts`).
  */
 export function texteDeLImage(fiche: {
   slug: string;
   embeddedText?: string | null;
 }): TexteImage | null {
+  if (imageEstMasquee(fiche.slug)) return null;
   const e = PAR_SLUG.get(fiche.slug);
   if (e) {
     if (e.promesse) return null;

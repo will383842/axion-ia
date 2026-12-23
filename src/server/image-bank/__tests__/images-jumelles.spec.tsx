@@ -9,14 +9,19 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const bd = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn() }));
+const bd = vi.hoisted(() => ({
+  findFirst: vi.fn(),
+  findMany: vi.fn(),
+  update: vi.fn(),
+  findUnique: vi.fn(),
+}));
 const refonte = vi.hoisted(() => ({ active: false }));
 const file = vi.hoisted(() => ({ add: vi.fn(async () => undefined), controle: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAssetTranslation: { findFirst: bd.findFirst, update: bd.update },
-    imageAsset: { findMany: bd.findMany, updateMany: vi.fn() },
+    imageAsset: { findMany: bd.findMany, findUnique: bd.findUnique, updateMany: vi.fn() },
   },
 }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
@@ -363,9 +368,15 @@ describe("images voisines", () => {
 });
 
 describe("publication depuis la console", () => {
+  /** Traduction publiée et image, telles que la publication les lit pour juger l'indexation. */
+  const publiee = (slug: string) => ({ slug, description: "x".repeat(120), aiSummary: null });
+  beforeEach(() => {
+    bd.findUnique.mockResolvedValue({ module: "audits", targetCity: null, geoPlacename: null });
+  });
+
   it("sans principale en ligne, la jumelle publiée est annoncée comme une autre", async () => {
     enBase(image(JUMELLE));
-    bd.update.mockResolvedValue({ slug: JUMELLE });
+    bd.update.mockResolvedValue(publiee(JUMELLE));
     await imageBankService.publish("id", "fr");
     expect(file.add).toHaveBeenCalledTimes(1);
     expect(file.controle).toHaveBeenCalledTimes(1);
@@ -373,11 +384,11 @@ describe("publication depuis la console", () => {
 
   it("une jumelle publiée n'est ni annoncée à IndexNow ni contrôlée ; une autre l'est", async () => {
     enBase(image(JUMELLE), image(PRINCIPALE));
-    bd.update.mockResolvedValue({ slug: JUMELLE });
+    bd.update.mockResolvedValue(publiee(JUMELLE));
     await imageBankService.publish("id", "fr");
     expect(file.add).not.toHaveBeenCalled();
     expect(file.controle).not.toHaveBeenCalled();
-    bd.update.mockResolvedValue({ slug: PRINCIPALE });
+    bd.update.mockResolvedValue(publiee(PRINCIPALE));
     await imageBankService.publish("id", "fr");
     expect(file.add).toHaveBeenCalledTimes(1);
     expect(file.controle).toHaveBeenCalledTimes(1);

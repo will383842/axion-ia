@@ -3,6 +3,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import base from "../../../../docs/image-bank/transcriptions.json";
+import { IMAGES_MASQUEES, imageEstMasquee } from "@/content/galerie/images-masquees";
 import transcriptions from "@/content/galerie/textes-des-images.json";
 import { cibleSlugGalerie, SLUG_HISTORIQUE } from "@/lib/galerie/redirections-g9-3";
 import { FORBIDDEN_CLAIMS, forbiddenClaimsFor } from "@/server/image-bank/utils/forbidden-claims";
@@ -62,7 +63,7 @@ describe("lecture", () => {
 describe("tout ce que la page affiche", () => {
   const ETI = /(?<!\p{L})ETI(?!\p{L})/u;
   const AUSSI =
-    /garanti|guarantee|offert|z[ée]ro[\s-]risk?|100\s?%\s?gain|diagnostic|certifi|qualiopi|4 pays|international/i;
+    /garanti|guarantee|offert|z[ée]ro[\s-]risk?|diagnostic|certifi|qualiopi|4 pays|international|\d\s?%|\d+\s+(?:personnes|experts|collaborateurs)|IA prépare|partenaire IA de bout en bout|cabinet IA opérationnel|de l[’']idée à l[’']impact/i;
   const affiche = [
     ...LISTE.map((e) => ({ slug: e.slug, embeddedText: null as string | null })),
     ...base.map((e) => ({ slug: e.slug, embeddedText: e.texte })),
@@ -80,6 +81,18 @@ describe("tout ce que la page affiche", () => {
         AUSSI.test(texte),
     );
     expect(fautes.map((f) => f.slug)).toEqual([]);
+  });
+});
+
+describe("images masquées", () => {
+  it("aucune entrée dans le fichier pour une image masquée", () => {
+    expect(LISTE.filter((e) => imageEstMasquee(e.slug)).map((e) => e.slug)).toEqual([]);
+  });
+  it("aucun bloc ni texte structuré, même par la base", () => {
+    const fuites = IMAGES_MASQUEES.filter(({ slug }) =>
+      texteDeLImage({ slug, embeddedText: "Un titre" }),
+    );
+    expect(fuites.map((m) => m.slug)).toEqual([]);
   });
 });
 
