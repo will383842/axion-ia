@@ -28,6 +28,12 @@ vi.mock("@/server/equipe/retrait/retrait", () => ({
   effacerDefinitivement: vi.fn(),
   retirerUnConsentement: vi.fn(),
 }));
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  }),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -236,9 +242,31 @@ describe("publication", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
+  it("l'enregistrement change la version, la mise en ligne ne se refuse pas toute seule", async () => {
+    const ecrite = new Date("2026-11-30T08:00:00.000Z");
+    let enregistree = false;
+    m.tm.findUnique.mockImplementation(async () =>
+      membre(enregistree ? { updatedAt: ecrite } : {}),
+    );
+    m.tm.updateMany.mockImplementation(async () => {
+      enregistree = true;
+      return { count: 1 };
+    });
+    expect(await validerEtPublier(ID, fiche(), VERSION)).toMatchObject({ ok: true });
+  });
+
   it("publie, journalise, revalide la fiche, le hub et le plan du site", async () => {
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toMatchObject({ ok: true, slug: "julie", lienRetrait: "ok" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "ok",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
     expect(actions).toContain("publication");
     const statuts = m.tm.updateMany.mock.calls.map((c) => c[0].data.status).filter(Boolean);
@@ -259,7 +287,16 @@ describe("publication", () => {
   it("lien de retrait en échec d'envoi : rapporté sans défaire la publication", async () => {
     m.remettreLien.mockResolvedValue({ ok: false, raison: "envoi" });
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toMatchObject({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "echec_envoi",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.sub.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "appliquee" }) }),
     );

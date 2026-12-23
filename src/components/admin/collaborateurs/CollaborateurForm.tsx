@@ -270,7 +270,9 @@ export function CollaborateurForm({
       setAvertissementPhoto(null);
       setStatutLien(null);
       setChamps({});
-      const r = await appelSurErreur(() => publierCollaborateur(f.id));
+      const r = await appelSurErreur(() =>
+        publierCollaborateur(f.id, undefined, undefined, f.version),
+      );
       if (!r.ok) {
         setErreur(r.erreur);
         setChamps(r.champs ?? {});

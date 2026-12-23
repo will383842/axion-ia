@@ -16,7 +16,7 @@ import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
-import type { EtatGardes } from "./gardes";
+import { contientEmailOuTelephone, type EtatGardes } from "./gardes";
 import { compterMots, mesurerPage, type MesuresPage, type TitreHn } from "./mesures";
 
 type Db = Pick<
@@ -80,6 +80,60 @@ export interface ResultatDossier {
 export interface OptionsDossier {
   /** Textes à mettre par-dessus les textes en vigueur (propositions d'une reprise en cours). */
   readonly surcharges?: Readonly<Record<string, string>>;
+}
+
+/** Nom, à l'écran, de la clé du contenu qui porte un texte affiché. */
+const CHAMPS_AFFICHES: Readonly<Record<string, string>> = {
+  presentation: "Présentation",
+  cheminIa: "Chemin vers l'IA",
+  regionAime: "Ce que la personne aime dans sa région",
+  reseaux: "Réseaux et clubs",
+  zone: "Zone d'intervention",
+  pourquoiAxion: "Pourquoi Axion-IA.com",
+  intitule: "Intitulé du rôle",
+  etapes: "Parcours",
+  secteurs: "Secteurs",
+  autresSecteurs: "Secteurs",
+  citations: "Ce qui est entendu sur le terrain",
+  competences: "Compétences",
+  sectionsCategorie: "Compétences",
+  pastilles: "Compétences",
+  langues: "Langues",
+  faq: "Questions fréquentes",
+};
+/** Pas des textes affichés : adresses (site, réseaux), dates et identifiants. */
+const CLES_NON_AFFICHEES = new Set(["liens", "dateMiseAJour", "publishedAt", "villeIndexee", "id"]);
+
+/** Tout ce que la page affiche VRAIMENT (sortie de `ficheDepuisMembre`), champ par champ. */
+function textesAffiches(
+  publique: NonNullable<ReturnType<typeof fichePublique>>,
+  contenu: ReturnType<typeof ficheDepuisMembre>["contenu"],
+  accroche: string | null,
+): Array<{ champ: string; texte: string }> {
+  const sortie: Array<{ champ: string; texte: string }> = [];
+  const lire = (v: unknown, champ: string): void => {
+    if (typeof v === "string") {
+      if (v.trim() !== "") sortie.push({ champ, texte: v });
+    } else if (Array.isArray(v)) {
+      for (const x of v) lire(x, champ);
+    } else if (typeof v === "object" && v !== null) {
+      for (const [k, x] of Object.entries(v)) {
+        if (!CLES_NON_AFFICHEES.has(k)) lire(x, CHAMPS_AFFICHES[k] ?? champ);
+      }
+    }
+  };
+  const { v2, competences, faq, identite, ...reste } = contenu;
+  lire(v2, "Texte de la page");
+  lire(competences, "Compétences");
+  for (const l of identite ?? []) {
+    lire(l.valeur, l.terme);
+  }
+  lire(publique.photo?.alt, "Texte alternatif de la photo");
+  lire(publique.fonction, "Intitulé du rôle");
+  lire(publique.reponseQui, (accroche ?? "").trim() ? "Accroche" : "Présentation");
+  lire(faq, "Questions fréquentes");
+  lire(reste, "Texte de la page");
+  return sortie;
 }
 
 /** Sérialisation à clés triées : même objet ⇒ mêmes octets. */
@@ -321,6 +375,7 @@ export async function construireDossierPage(
         .flatMap((n) => [n["jobTitle"], n["name"]])
         .filter((t): t is string => typeof t === "string"),
     ].filter((t) => t.trim() !== ""),
+    textesAffiches: textesAffiches(publique, contenu, m.headline),
     villePropre: publique.ville ?? null,
   };
   const redigees: Record<string, string> = {};
@@ -347,7 +402,9 @@ const MASQUES: ReadonlyArray<RegExp> = [
 ];
 
 export function masquerCoordonnees(texte: string): string {
-  return MASQUES.reduce((t, re) => t.replace(re, "[retiré]"), texte);
+  const masque = MASQUES.reduce((t, re) => t.replace(re, "[retiré]"), texte);
+  // Une écriture que les motifs ne savent pas découper : le texte entier est retiré.
+  return contientEmailOuTelephone([masque]) ? "[retiré]" : masque;
 }
 
 /** Ce que les modèles reçoivent : le dossier nettoyé, sans photo ni données structurées détaillées. */

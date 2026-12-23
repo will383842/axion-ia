@@ -52,7 +52,12 @@ vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping, signalerAuxMoteurs: m.s
 vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
-import { publierFicheEquipe, refusMiseEnLigne, signalerFicheAuxMoteurs } from "../publier";
+import {
+  AVIS_CACHE_NON_RAFRAICHI,
+  publierFicheEquipe,
+  refusMiseEnLigne,
+  signalerFicheAuxMoteurs,
+} from "../publier";
 
 const V2 = TEAM_CONSENT_VERSIONS.publication.apporteurV2.version;
 const V1 = TEAM_CONSENT_VERSIONS.publication.apporteurV1.version;
@@ -122,6 +127,60 @@ beforeEach(() => {
 });
 
 describe("publierFicheEquipe", () => {
+  const CHANGEE = "La fiche a changé depuis votre lecture. Relisez-la puis validez de nouveau.";
+
+  it("version relue : une autre version est refusée ; la bonne est acceptée", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    const ancienne = await publierFicheEquipe(ID, {
+      ...ACTEUR,
+      versionAttendue: "2026-12-04T10:00:00.000Z",
+    });
+    expect(ancienne).toEqual({ ok: false, erreur: CHANGEE });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    const bonne = await publierFicheEquipe(ID, {
+      ...ACTEUR,
+      versionAttendue: "2026-12-05T10:00:00.000Z",
+    });
+    expect(bonne.ok).toBe(true);
+  });
+
+  it("écriture entre le contrôle des textes et la mise en ligne : refus", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.dossier.mockImplementation(async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ updatedAt: new Date("2026-12-06T09:00:00Z") }));
+      return {
+        empreinte: "A",
+        etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+      };
+    });
+    expect(await publierFicheEquipe(ID, ACTEUR)).toEqual({ ok: false, erreur: CHANGEE });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("cache en échec après l'écriture : la page reste dite en ligne, avec un avis", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.tm.findUnique.mockResolvedValue(fiche());
+    m.revalider.mockRejectedValue(new TypeError("camille@exemple.fr"));
+    const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(r).toMatchObject({ ok: true, urlsPurgees: 0, avis: [AVIS_CACHE_NON_RAFRAICHI] });
+    expect(JSON.stringify(journal.mock.calls)).not.toContain("camille");
+    expect(journal).toHaveBeenCalled();
+    journal.mockRestore();
+  });
+
+  it("page provisoire retirée dont l'adresse change : l'ancienne adresse reste redirigée", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({
+        category: "apporteur",
+        afficherVille: false,
+        provisoireEnLigneAt: null,
+        provisoireGabarit: "g1",
+      }),
+    );
+    expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "camille-lyon" });
+  });
+
   it("sans accord v2 (fiche d'apporteur) : refus, aucune écriture", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ publicationConsentVersion: V1 }));
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
@@ -411,6 +470,8 @@ describe("publierFicheEquipe", () => {
       acteur: "admin",
       avis: 1,
       verdict: null,
+      examen: null,
+      conseilsIgnores: ["aucun_examen"],
     });
   });
 

@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    teamMember: { findUnique: (...a: unknown[]) => m.tx.teamMember.findUnique(...a) },
     teamMemberEvent: m.hors,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(m.tx),
   },
@@ -40,7 +41,8 @@ vi.mock("@/server/equipe/interrupteurs", () => ({
 vi.mock("@/server/equipe/examen/refus", () => ({
   lireEtatExamen: async () => ({ interrupteurActif: true, examen: null, empreinteActuelle: null }),
   avisExamen: () => [],
-  refusProtection: async () => ({ refus: null, avis: null }),
+  refusProtection: async () => null,
+  codesConseils: () => [],
   verifierForcage: async (e: { examenId: string }) => ({ ok: true, examenId: e.examenId }),
 }));
 

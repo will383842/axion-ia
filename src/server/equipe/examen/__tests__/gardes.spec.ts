@@ -3,6 +3,8 @@ import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import {
   CODES_GARDE,
   avertissementsMots,
+  codesDeTextes,
+  contientEmailOuTelephone,
   gardesLegales,
   type CodeGarde,
   type EtatGardes,
@@ -91,8 +93,8 @@ describe("étage 0 · les interdits", () => {
     });
   });
 
-  it("2 · « SIRET 123 456 789 00012 » et « 12345678900012 » ⇒ siren ; « 2024 » ⇒ rien", () => {
-    for (const t of ["SIRET 123 456 789 00012", "12345678900012", "123 456 789", "RCS 1234"]) {
+  it("2 · « SIRET 123 456 789 00012 » et « 12345678200010 » ⇒ siren ; « 2024 » ⇒ rien", () => {
+    for (const t of ["SIRET 123 456 789 00012", "12345678200010", "123 456 782", "RCS 1234"]) {
       const r = gardesLegales(propre({ textesPage: [t] }));
       expect(r).toEqual({ ok: false, codes: ["siren"] });
     }
@@ -165,5 +167,51 @@ describe("codesDeTextes (reprise, section par section)", () => {
     expect(codesDeTextes(["Appelez le 06 12 34 56 78"], [], null)).toEqual(["coordonnee"]);
     expect(codesDeTextes(["Une phrase propre."], [], null)).toEqual([]);
     expect(codesDeTextes([], ["SIREN 123456789"], null)).toEqual(["siren"]);
+  });
+});
+
+describe("contrôle renforcé des coordonnées et des numéros (données fictives)", () => {
+  it.each([
+    ["espaces doubles", "06  12  34  56  78"],
+    ["tirets longs", "06\u201312\u201334\u201356\u201378"],
+    ["espaces fines", "06\u202f12\u202f34\u202f56\u202f78"],
+    ["chiffres pleine chasse", "\uff10\uff16 12 34 56 78"],
+    ["indicatif avec (0)", "+33 (0)6 12 34 56 78"],
+    ["indicatif 0033", "0033 6 12 34 56 78"],
+    ["barres obliques", "06/12/34/56/78"],
+    ["collé après wa.me", "wa.me/33612345678"],
+    ["[at]", "camille [at] exemple.fr"],
+    ["(at)", "camille(at)exemple.fr"],
+    ["arobase", "camille arobase exemple.fr"],
+    ["espaces autour de @", "camille @ exemple.fr"],
+    ["@ pleine chasse", "camille\uff20exemple.fr"],
+  ])("%s : trouvé", (_nom, texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(true);
+  });
+
+  it.each([
+    "Depuis 38000 2019",
+    "Un pays de 100 000 000 d'habitants",
+    "Un budget de 1 000 000 000",
+    "Une journée à 1 490 € HT",
+    "Le 01/12/2026 puis le 15/12/2026",
+    "Du 01/12/2026 - 15/12/2026",
+    "De 2015 - 2018",
+    "De 2015 à 2018, puis 2019 2020 2021",
+    "Suivez-moi @ Lyon. Merci",
+  ])("« %s » : ni coordonnée ni numéro d'entreprise", (texte) => {
+    expect(contientEmailOuTelephone([texte])).toBe(false);
+    expect(codesDeTextes([], [texte], null)).not.toContain("siren");
+  });
+
+  it.each([
+    ["9 chiffres collés, clé valide", "Numéro 123456782", true],
+    ["groupés 3-3-3, clé valide", "Numéro 123 456 782", true],
+    ["14 chiffres, clé valide", "Numéro 123 456 782 00010", true],
+    ["après une année", "En 2019 123456782", true],
+    ["clé fausse", "Numéro 123 456 789", false],
+    ["dans une adresse web", "https://exemple.test/profil-123456782", false],
+  ])("SIREN, %s", (_nom, texte, attendu) => {
+    expect(codesDeTextes([], [texte], null).includes("siren")).toBe(attendu);
   });
 });

@@ -12,6 +12,11 @@ import { CODES_GARDE, type CodeGarde } from "./libelles";
 
 export { CODES_GARDE, type CodeGarde };
 
+export interface TexteAffiche {
+  readonly champ: string;
+  readonly texte: string;
+}
+
 /** Ce que l'étage 0 lit de la fiche et de ses textes. Tout est donné, rien n'est lu en base ici. */
 export interface EtatGardes {
   readonly status: string;
@@ -29,6 +34,8 @@ export interface EtatGardes {
   readonly textesPersonne: ReadonlyArray<string>;
   /** Autres textes visibles (titre, méta, réponse courte…) : numéros, mots interdits, mention automatique, prix. */
   readonly textesPage: ReadonlyArray<string>;
+  /** Tout ce que la page affiche, avec le nom du champ : lu par la protection de la personne seulement. */
+  readonly textesAffiches?: ReadonlyArray<TexteAffiche>;
   /** Ville propre de la fiche (« Grenoble » n'est interdit que hors de la ville propre). */
   readonly villePropre: string | null;
 }
@@ -36,7 +43,12 @@ export interface EtatGardes {
 export type ResultatGardes = { ok: true } | { ok: false; codes: CodeGarde[] };
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
-const TELEPHONE = /(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/;
+const EMAIL_ESPACE =
+  /[\p{L}\p{N}._%+-]+ ?@ ?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:fr|com|net|org|eu|io|pro|be|ch|info|biz)\b/iu;
+const TELEPHONE = /(?:\+ ?33[ ./-]*|(?<!\d)0)[1-9](?:[ ./-]*\d){8}(?!\d)/;
+const TELEPHONE_LIEN = /\bwa\.me\/\+?\d{8,}/i;
+/** Une date écrite en chiffres n'est pas un numéro. */
+const DATE_CHIFFRES = /(?<![\d./-])\d{1,2}([./-])\d{1,2}\1(?:19|20)\d{2}(?![./-]?\d)/g;
 const LIEN = /https?:\/\/\S+|www\.\S+/i;
 const RESEAU = /linkedin|instagram|facebook/i;
 const PRIX =
@@ -44,21 +56,54 @@ const PRIX =
 const MENTION_IA =
   /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
 const MOT_SIREN = /\b(?:siren|siret|rcs)\b[\s:.n°o-]*\d/i;
-/** Suite de chiffres, avec espaces, points ou espaces insécables entre eux. */
-const SUITE_CHIFFRES = /\d(?:[\s  .]?\d)+/g;
+const ADRESSE_WEB = /(?:https?:\/\/|www\.)\S+/gi;
+/** Neuf chiffres (ou quatorze), collés ou groupés par trois ; un millier n'en est pas un. */
+const NUMERO_ENTREPRISE =
+  /(?<!\d)(?:\d{9}(?:\d{5})?|(?<!\d[ .-])\d{3}([ .-])\d{3}\1\d{3}(?:\1?\d{5})?(?![ .-]\d{3}(?!\d)))(?!\d)/g;
 
-function contientNumeroEntreprise(texte: string): boolean {
-  if (MOT_SIREN.test(texte)) return true;
-  for (const suite of texte.match(SUITE_CHIFFRES) ?? []) {
-    const n = suite.replace(/\D/g, "").length;
-    if (n === 9 || n === 14) return true;
+/** Met les écritures équivalentes sous une seule forme avant de chercher. */
+function normaliser(texte: string): string {
+  return texte
+    .normalize("NFKC")
+    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
+    .replace(/[\p{Pd}\u2212]/gu, "-")
+    .replace(/[\u2044\u2215]/g, "/")
+    .replace(/\s+/g, " ")
+    .replace(/ ?[[({] ?(?:at|arobase) ?[\])}] ?/gi, "@")
+    .replace(/(?<=[\p{L}\p{N}]) arobase (?=[\p{L}\p{N}])/giu, "@")
+    .replace(/\( ?0 ?\)/g, "")
+    .replace(/(?<!\d)00 ?33(?=[ ./-]*[1-9])/g, "+33");
+}
+
+function contientEmail(texte: string): boolean {
+  const t = normaliser(texte);
+  return EMAIL.test(t) || EMAIL_ESPACE.test(t);
+}
+
+function contientTelephone(texte: string): boolean {
+  const t = normaliser(texte);
+  return TELEPHONE_LIEN.test(t) || TELEPHONE.test(t.replace(DATE_CHIFFRES, ";"));
+}
+
+function cleDeLuhn(chiffres: string): boolean {
+  let somme = 0;
+  for (let i = 0; i < chiffres.length; i++) {
+    let n = Number(chiffres[chiffres.length - 1 - i]);
+    if (i % 2 === 1) n = n * 2 > 9 ? n * 2 - 9 : n * 2;
+    somme += n;
   }
-  return false;
+  return somme > 0 && somme % 10 === 0;
+}
+
+export function contientNumeroEntreprise(texte: string): boolean {
+  const t = normaliser(texte).replace(ADRESSE_WEB, ";");
+  if (MOT_SIREN.test(t)) return true;
+  return (t.match(NUMERO_ENTREPRISE) ?? []).some((s) => cleDeLuhn(s.replace(/\D/g, "")));
 }
 
 /** Un e-mail ou un téléphone dans l'un de ces textes (protection de la personne, jamais un simple conseil). */
 export function contientEmailOuTelephone(textes: ReadonlyArray<string>): boolean {
-  return textes.some((t) => EMAIL.test(t) || TELEPHONE.test(t));
+  return textes.some((t) => contientEmail(t) || contientTelephone(t));
 }
 
 /**
@@ -75,7 +120,8 @@ export function codesDeTextes(
   const dePersonne = new Set<string>(textesPersonne);
   if (tous.some(contientNumeroEntreprise)) codes.add("siren");
   if (
-    textesPersonne.some((t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t))
+    contientEmailOuTelephone(textesPersonne) ||
+    textesPersonne.some((t) => LIEN.test(t) || RESEAU.test(t))
   ) {
     codes.add("coordonnee");
   }

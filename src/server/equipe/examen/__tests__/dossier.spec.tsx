@@ -15,7 +15,7 @@ import {
   empreinteDe,
   serialiserStable,
 } from "../dossier";
-import { gardesLegales } from "../gardes";
+import { contientEmailOuTelephone, contientNumeroEntreprise, gardesLegales } from "../gardes";
 
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, unoptimized: _u, ...props }: Record<string, unknown>) => (
@@ -230,5 +230,50 @@ describe("dossier d'une page", () => {
     expect(r!.dossier.lieu).toMatch(/Lyon/);
     expect(r!.dossier.mesures.nombreH1).toBe(1);
     expect(r!.dossier.genre).toBe("collaboratrice");
+  });
+});
+
+describe("protection : ce que la page affiche vraiment (données fictives)", () => {
+  const TEL = "06 12 34 56 78";
+  const manuelle = (sur: Record<string, unknown>) =>
+    ligne({
+      category: "developpeur",
+      apporteurReseauId: null,
+      questionnaireVersion: null,
+      categoryAnswers: null,
+      ...sur,
+    });
+  const affiches = async (l: ReturnType<typeof ligne>) =>
+    (await construireDossierPage(ID, faux(l) as never))!.etatGardes.textesAffiches ?? [];
+
+  it.each([
+    ["Présentation", { bioMd: `Développement web. ${TEL}` }],
+    ["Compétences", { skills: [`IA ${TEL}`] }],
+    ["Langues", { languages: [`Anglais ${TEL}`] }],
+    ["Texte alternatif de la photo", { photoAlt: `Portrait ${TEL}` }],
+  ])("%s est contrôlé sous son nom", async (champ, sur) => {
+    const trouve = (await affiches(manuelle(sur))).find((t) => t.texte.includes(TEL));
+    expect(trouve?.champ).toBe(champ);
+  });
+
+  it("une fiche propre ne déclenche aucun refus, textes communs compris", async () => {
+    for (const l of [ligne(), manuelle({ publishedAt: D })]) {
+      const textes = (await affiches(l as ReturnType<typeof ligne>)).map((t) => t.texte);
+      expect(textes.length).toBeGreaterThan(5);
+      expect(contientEmailOuTelephone(textes)).toBe(false);
+      expect(textes.filter(contientNumeroEntreprise)).toEqual([]);
+    }
+  });
+
+  it("la FAQ est contrôlée ; l'adresse du site et des réseaux ne l'est pas", async () => {
+    const t = await affiches(
+      manuelle({
+        websiteUrl: "https://exemple.test/a-123456782",
+        linkedinUrl: "https://www.linkedin.com/in/exemple-123456782",
+        linkedinConsentAt: D,
+      }),
+    );
+    expect(t.some((x) => x.champ === "Questions fréquentes")).toBe(true);
+    expect(t.some((x) => x.texte.includes("123456782"))).toBe(false);
   });
 });

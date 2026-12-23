@@ -16,6 +16,9 @@ import {
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
 import { racineSlugPage } from "@/lib/equipe/regles";
+import type { MembrePublic } from "@/lib/equipe/depuis-membre";
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { aEteEnLigne } from "@/lib/equipe/redirections";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { pingIndexNow, signalerAuxMoteurs } from "@/lib/indexnow";
@@ -25,6 +28,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   avisExamen,
+  codesConseils,
   lireEtatExamen,
   refusProtection,
   verifierForcage,
@@ -40,6 +44,8 @@ export type ActeurPublication = {
   readonly force?: { readonly examenId: string; readonly motif: string } | undefined;
   /** Adresse de la photo que l'administrateur a sous les yeux : « Valider » la valide du même geste. */
   readonly photoVue?: string | undefined;
+  /** Version (`updatedAt`) de la fiche que l'administrateur a relue ; absente : lue à l'entrée. */
+  readonly versionAttendue?: string | undefined;
 };
 
 export type ResultatPublication =
@@ -56,9 +62,15 @@ export type ResultatPublication =
       avis: string[];
       /** La ville, non acceptée par la personne, a été retirée de l'adresse. */
       adresseCorrigee: boolean;
+      /** La fiche figure vraiment au plan du site. */
+      planDuSite: boolean;
     }
   | { ok: false; erreur: string };
 
+export const MESSAGE_FICHE_CHANGEE =
+  "La fiche a changé depuis votre lecture. Relisez-la puis validez de nouveau.";
+export const AVIS_CACHE_NON_RAFRAICHI =
+  "La page est en ligne, mais son affichage n'a pas pu être rafraîchi : il peut prendre un moment.";
 const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
 const MESSAGE_EN_PREPARATION =
@@ -146,6 +158,16 @@ export async function publierFicheEquipe(
   // Examen avant mise en ligne : il conseille (RED-4i, AU22-B). « Publier quand même » reste revérifié.
   let forceExamenId: string | null = null;
   const avis: string[] = [];
+  // La version est lue AVANT le contrôle des textes : une écriture entre les deux fait refuser.
+  let version = acteur.versionAttendue;
+  if (version === undefined) {
+    const lue = await prisma.teamMember.findUnique({
+      where: { id: memberId },
+      select: { updatedAt: true },
+    });
+    if (!lue) return { ok: false, erreur: "Fiche introuvable." };
+    version = lue.updatedAt.toISOString();
+  }
   const etatExamen = await lireEtatExamen(memberId);
   if (etatExamen.interrupteurActif) {
     if (acteur.force) {
@@ -162,18 +184,22 @@ export async function publierFicheEquipe(
     }
   }
   const nombreAvisExamen = avis.length;
-  const protection = await refusProtection(memberId);
-  if (protection.refus) return { ok: false, erreur: protection.refus };
-  if (protection.avis) avis.push(protection.avis);
+  const conseilsIgnores = etatExamen.interrupteurActif ? codesConseils(etatExamen) : [];
+  const refusTextes = await refusProtection(memberId);
+  if (refusTextes) return { ok: false, erreur: refusTextes };
   let aRevalider: { slug: string; apporteurReseauId: string | null } | null = null;
   let zone: string[] = [];
   let ancienSlug: string | null = null;
   let dejaPublique = false;
   let photoValideeIci = false;
+  let planDuSite = false;
   const transaction = prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({ where: { id: memberId } });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
     if (m.status === "publie") return { ok: false as const, erreur: "La fiche est déjà publiée." };
+    if (m.updatedAt.getTime() !== Date.parse(version)) {
+      return { ok: false as const, erreur: MESSAGE_FICHE_CHANGEE };
+    }
     if (m.erasureRequestedAt) {
       return {
         ok: false as const,
@@ -234,7 +260,7 @@ export async function publierFicheEquipe(
       if (!corrige) return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
       slug = corrige;
       ancienSlug = m.slug;
-      dejaPublique = Boolean(m.provisoireEnLigneAt) || Boolean(m.publishedAt);
+      dejaPublique = aEteEnLigne(m);
     }
     const r = await tx.teamMember.updateMany({
       where: {
@@ -296,7 +322,12 @@ export async function publierFicheEquipe(
           depuis: m.status,
           acteur: acteur.type,
           ...(etatExamen.interrupteurActif
-            ? { avis: nombreAvisExamen, verdict: etatExamen.examen?.verdict ?? null }
+            ? {
+                avis: nombreAvisExamen,
+                verdict: etatExamen.examen?.verdict ?? null,
+                examen: etatExamen.examen?.id ?? null,
+                conseilsIgnores,
+              }
             : {}),
         },
       },
@@ -331,6 +362,7 @@ export async function publierFicheEquipe(
       });
     }
     photoValideeIci = validerLaPhoto;
+    planDuSite = figureAuPlan({ ...m, slug });
     aRevalider = { slug, apporteurReseauId: m.apporteurReseauId };
     // L-REG : les pages de région et de ville de la personne se mettent à jour avec la sienne.
     zone = cheminsZoneCollaborateur(m);
@@ -344,8 +376,21 @@ export async function publierFicheEquipe(
   if (!res.ok || !aRevalider) return res.ok ? { ok: false, erreur: "Fiche introuvable." } : res;
 
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
-  const inv = await revaliderFicheEquipe(res.slug, zone);
-  if (ancienSlug !== null) await revaliderFicheEquipe(ancienSlug, zone);
+  // La page est déjà en ligne : un cache en échec ne se présente jamais comme une mise en ligne ratée.
+  let urlsPurgees = 0;
+  let edge = false;
+  try {
+    const inv = await revaliderFicheEquipe(res.slug, zone);
+    urlsPurgees = inv.urlsPurgees.length;
+    edge = inv.edgeConfigure;
+    if (ancienSlug !== null) await revaliderFicheEquipe(ancienSlug, zone);
+  } catch (e) {
+    console.error(
+      "[equipe] revalidation après mise en ligne en échec",
+      e instanceof Error ? e.name : "erreur",
+    );
+    avis.push(AVIS_CACHE_NON_RAFRAICHI);
+  }
   // L'ancienne adresse n'est signalée (pour sa redirection) que si elle a été publique.
   const extras = ancienSlug !== null && dejaPublique ? [...zone, `/fr/equipe/${ancienSlug}`] : zone;
   // La page est déjà en ligne : une annonce en échec ne doit jamais le masquer.
@@ -367,8 +412,8 @@ export async function publierFicheEquipe(
         action: "mise_en_ligne_signalee",
         actor: acteur.userId,
         details: {
-          urlsPurgees: inv.urlsPurgees.length,
-          edge: inv.edgeConfigure,
+          urlsPurgees,
+          edge,
           moteurs,
           indexnow: statutMoteurs.indexnow,
           bing: statutMoteurs.bing,
@@ -382,14 +427,24 @@ export async function publierFicheEquipe(
     slug: res.slug,
     apporteurReseauId: res.apporteurReseauId,
     validatedAt: maintenant,
-    urlsPurgees: inv.urlsPurgees.length,
+    urlsPurgees,
     moteursPrevenus: moteurs,
     moteurs: statutMoteurs,
     annonceEteinte: !moteurs,
     // Une photo validée par ce clic ne se signale plus comme « à valider ».
     avis: photoValideeIci ? avis.filter((a) => a !== phraseDeRaison("photo_a_valider")) : avis,
     adresseCorrigee: ancienSlug !== null,
+    planDuSite,
   };
+}
+
+/** Même filtre que le plan du site ; au moindre doute, on ne l'affirme pas. */
+function figureAuPlan(m: unknown): boolean {
+  try {
+    return membresIndexablesEquipe([m as MembrePublic]).length === 1;
+  } catch {
+    return false;
+  }
 }
 
 /** Adresse sans la ville, libre et vérifiée ; `null` : aucune. */

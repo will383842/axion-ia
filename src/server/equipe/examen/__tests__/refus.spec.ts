@@ -15,8 +15,9 @@ import {
   avisExamen,
   AVIS_AUCUN_EXAMEN,
   AVIS_EXAMEN_PERIME,
-  AVIS_TEXTES_NON_CONTROLES,
-  MESSAGE_DONNEE_PRIVEE,
+  codesConseils,
+  MESSAGE_CONTROLE_IMPOSSIBLE,
+  messageDonneePrivee,
   MESSAGE_EXAMEN_NON_PRETE,
   refusExamen,
   refusProtection,
@@ -92,23 +93,63 @@ describe("refusProtection", () => {
     ["e-mail", "Écrivez à camille@exemple.fr"],
     ["téléphone", "Appelez le 06 12 34 56 78"],
   ])("%s : refus, dans un texte de la personne comme de la page", async (_nom, texte) => {
-    for (const x of [dossier([texte]), dossier([], [texte])]) {
+    for (const [x, champ] of [
+      [dossier([texte]), "Réponses au questionnaire"],
+      [dossier([], [texte]), "Texte de la page"],
+    ] as const) {
       d.dossier.mockResolvedValue(x);
-      expect(await refusProtection("m")).toEqual({ refus: MESSAGE_DONNEE_PRIVEE, avis: null });
+      expect(await refusProtection("m")).toBe(messageDonneePrivee(champ));
     }
   });
   it.each(["Un accompagnement à 500 €", "Voir https://exemple.fr", "Suivez-moi sur LinkedIn"])(
     "%s : ne bloque pas",
     async (texte) => {
       d.dossier.mockResolvedValue(dossier([texte], [texte]));
-      expect(await refusProtection("m")).toEqual({ refus: null, avis: null });
+      expect(await refusProtection("m")).toBeNull();
     },
   );
-  it("dossier absent ou illisible : pas de refus, mais un avis", async () => {
-    const attendu = { refus: null, avis: AVIS_TEXTES_NON_CONTROLES };
+  it("dossier absent ou illisible : refus", async () => {
     d.dossier.mockResolvedValue(null);
-    expect(await refusProtection("m")).toEqual(attendu);
+    expect(await refusProtection("m")).toBe(MESSAGE_CONTROLE_IMPOSSIBLE);
     d.dossier.mockRejectedValue(new Error("base"));
-    expect(await refusProtection("m")).toEqual(attendu);
+    expect(await refusProtection("m")).toBe(MESSAGE_CONTROLE_IMPOSSIBLE);
+    expect(MESSAGE_CONTROLE_IMPOSSIBLE).toBe(
+      "Le contrôle des textes n'a pas pu se faire. Réessayez.",
+    );
+  });
+  it("texte affiché : le refus nomme le champ sans recopier la donnée", async () => {
+    d.dossier.mockResolvedValue({
+      etatGardes: {
+        textesPersonne: [],
+        textesPage: [],
+        villePropre: null,
+        textesAffiches: [{ champ: "Compétences", texte: "IA, 06 12 34 56 78" }],
+      },
+    });
+    const refus = await refusProtection("m");
+    expect(refus).toBe(messageDonneePrivee("Compétences"));
+    expect(refus).toContain("« Compétences »");
+    expect(refus).not.toContain("06");
+  });
+});
+
+describe("codesConseils : des codes, jamais un texte", () => {
+  it("rend les codes des raisons ou le code de la situation", () => {
+    expect(codesConseils(prete())).toEqual([]);
+    expect(codesConseils(prete({ examen: null }))).toEqual(["aucun_examen"]);
+    expect(codesConseils(prete({ empreinteActuelle: "B" }))).toEqual(["examen_perime"]);
+    expect(
+      codesConseils(
+        prete({
+          examen: {
+            id: "e",
+            etat: "termine",
+            verdict: "a_refaire",
+            empreinteDossier: "A",
+            raisons: [{ code: "arb_ton" }, { code: "texte libre" }],
+          },
+        }),
+      ),
+    ).toEqual(["arb_ton"]);
   });
 });

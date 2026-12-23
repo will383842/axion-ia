@@ -137,7 +137,8 @@ export async function validerEtPublier(
   const parse = champsFicheSchema.safeParse(saisie);
   if (!parse.success) return { ok: false, erreur: "Fiche invalide." };
 
-  // Toutes les conditions AVANT la première écriture : un refus ne laisse rien d'enregistré.
+  // Les conditions connues d'avance sont vérifiées avant la première écriture. Les textes et la version le sont à la
+  // mise en ligne : un refus à ce moment laisse la fiche enregistrée, non publiée.
   if (!p.m.publicationConsentAt) {
     return {
       ok: false,
@@ -172,7 +173,12 @@ export async function validerEtPublier(
   const modifie = await modifierCollaborateur(p.id, aEnregistrer, version);
   if (!modifie.ok) return modifie;
   // Le verrou de version (`preparer`) prouve que cette photo est celle que l'administrateur a vue.
-  const publie = await publierCollaborateur(p.id, undefined, p.m.photoUrl256 ?? undefined);
+  const publie = await publierCollaborateur(
+    p.id,
+    undefined,
+    p.m.photoUrl256 ?? undefined,
+    modifie.version,
+  );
   if (!publie.ok) return publie;
   await clore(p.id, "appliquee", null);
   return { ...publie, avis: [...avis, ...publie.avis] };

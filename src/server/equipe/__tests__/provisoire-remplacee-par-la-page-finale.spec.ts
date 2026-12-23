@@ -85,6 +85,12 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { textesPersonne: [], textesPage: [], villePropre: null },
+  }),
+}));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => v,
   encryptPii: (v: string) => v,

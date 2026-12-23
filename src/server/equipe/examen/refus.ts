@@ -7,7 +7,7 @@
  * Éteint (`equipe.examen_pages`) : aucun refus, la mise en ligne se comporte comme avant.
  */
 import { prisma } from "@/lib/prisma";
-import { codesDeTextes, contientEmailOuTelephone, gardesLegales } from "./gardes";
+import { contientEmailOuTelephone, contientNumeroEntreprise, gardesLegales } from "./gardes";
 import { construireDossierPage } from "./dossier";
 import { phraseDeRaison } from "./libelles";
 import {
@@ -59,9 +59,9 @@ export const AVIS_AUCUN_EXAMEN = "La relecture automatique n'a pas encore examin
 export const AVIS_EXAMEN_PERIME = "La page a changé depuis le dernier examen.";
 export const AVIS_EXAMEN_SANS_AVIS = "La relecture automatique n'a pas rendu d'avis.";
 export const AVIS_A_REPRENDRE = "La relecture automatique conseille de reprendre la page.";
-export const AVIS_TEXTES_NON_CONTROLES = "Contrôle des textes indisponible : relisez-les.";
-export const MESSAGE_DONNEE_PRIVEE =
-  "Un numéro SIREN, un e-mail ou un téléphone apparaît dans les textes : retirez-le, puis validez.";
+export const MESSAGE_CONTROLE_IMPOSSIBLE = "Le contrôle des textes n'a pas pu se faire. Réessayez.";
+export const messageDonneePrivee = (champ: string): string =>
+  `Un numéro SIREN, un e-mail ou un téléphone apparaît dans le champ « ${champ} » : retirez-le, puis validez.`;
 
 /** Phrases fixes des raisons de l'examen (étage 0 si la page est « bloquée »), sans doublon. */
 function phrasesDeLExamen(x: ExamenPourPublication): string[] {
@@ -86,25 +86,41 @@ export function avisExamen(e: EtatExamenPourPublication): string[] {
   return phrases.length > 0 ? phrases : [AVIS_A_REPRENDRE];
 }
 
-export interface Protection {
-  /** Message de refus : une donnée privée est dans les textes. `null` : rien à refuser. */
-  readonly refus: string | null;
-  /** Les textes n'ont pas pu être contrôlés : à relire à la main. */
-  readonly avis: string | null;
+/** Les conseils laissés de côté, en CODES seulement (trace de la mise en ligne). */
+export function codesConseils(e: EtatExamenPourPublication): string[] {
+  if (refusExamen(e) === null) return [];
+  const x = e.examen;
+  if (!x) return ["aucun_examen"];
+  if (x.etat !== "termine" || x.verdict === "non_rendu") return ["examen_sans_avis"];
+  if (x.verdict === "prete") return ["examen_perime"];
+  const source = x.verdict === "bloquee" ? x.codesGardes : x.raisons;
+  const codes = (Array.isArray(source) ? source : [])
+    .map((r) => (typeof r === "string" ? r : (r as { code?: unknown } | null)?.code))
+    .filter((c): c is string => typeof c === "string" && phraseDeRaison(c) !== null);
+  return codes.length > 0 ? [...new Set(codes)] : ["a_reprendre"];
 }
 
-/** Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes. */
-export async function refusProtection(memberId: string): Promise<Protection> {
+/**
+ * Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes.
+ * `null` : rien à refuser. Un contrôle qui ne peut pas se faire refuse aussi.
+ */
+export async function refusProtection(memberId: string): Promise<string | null> {
   try {
     const dossier = await construireDossierPage(memberId);
-    if (!dossier) return { refus: null, avis: AVIS_TEXTES_NON_CONTROLES };
-    const { textesPersonne, textesPage, villePropre } = dossier.etatGardes;
-    const prive =
-      codesDeTextes(textesPersonne, textesPage, villePropre).includes("siren") ||
-      contientEmailOuTelephone([...textesPersonne, ...textesPage]);
-    return { refus: prive ? MESSAGE_DONNEE_PRIVEE : null, avis: null };
+    if (!dossier) return MESSAGE_CONTROLE_IMPOSSIBLE;
+    const { textesPersonne, textesPage, textesAffiches = [] } = dossier.etatGardes;
+    // Les champs affichés d'abord : ils donnent le nom le plus précis à corriger.
+    const tous = [
+      ...textesAffiches,
+      ...textesPersonne.map((texte) => ({ champ: "Réponses au questionnaire", texte })),
+      ...textesPage.map((texte) => ({ champ: "Texte de la page", texte })),
+    ];
+    const prive = tous.find(
+      ({ texte }) => contientNumeroEntreprise(texte) || contientEmailOuTelephone([texte]),
+    );
+    return prive ? messageDonneePrivee(prive.champ) : null;
   } catch {
-    return { refus: null, avis: AVIS_TEXTES_NON_CONTROLES };
+    return MESSAGE_CONTROLE_IMPOSSIBLE;
   }
 }
 

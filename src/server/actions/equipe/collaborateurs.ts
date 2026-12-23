@@ -455,7 +455,7 @@ export async function modifierCollaborateur(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string }>> {
+): Promise<ResultatAction<{ slug: string; version?: string | undefined }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -668,7 +668,12 @@ export async function modifierCollaborateur(
           ]),
         ];
       }
-      return { ok: true as const, slug };
+      // La version écrite par CE geste : la mise en ligne qui suit refuse toute autre.
+      const ecrite = await tx.teamMember.findUnique({
+        where: { id: actuel.id },
+        select: { updatedAt: true },
+      });
+      return { ok: true as const, slug, version: ecrite?.updatedAt?.toISOString() };
     });
     if (res.ok) {
       // Ancienne adresse d'abord (elle redirige désormais), puis la nouvelle.
@@ -722,6 +727,7 @@ export type BilanMiseEnLigne = {
   annonceEteinte: boolean;
   avis: string[];
   adresseCorrigee: boolean;
+  planDuSite: boolean;
 };
 
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
@@ -735,6 +741,8 @@ export async function publierCollaborateur(
   force?: unknown,
   /** Adresse de la photo affichée à l'administrateur : la validation de la page vaut alors pour elle. */
   photoVue?: unknown,
+  /** Version de la fiche affichée à l'administrateur (`updatedAt`). */
+  version?: unknown,
 ): Promise<ResultatAction<BilanMiseEnLigne>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
@@ -749,6 +757,8 @@ export async function publierCollaborateur(
     type: "admin",
     userId: admin.userId,
     photoVue: typeof photoVue === "string" ? photoVue : undefined,
+    versionAttendue:
+      typeof version === "string" && !Number.isNaN(Date.parse(version)) ? version : undefined,
     force:
       forceLu && typeof forceLu.examenId === "string" && typeof forceLu.motif === "string"
         ? { examenId: forceLu.examenId, motif: forceLu.motif }
@@ -761,6 +771,7 @@ export async function publierCollaborateur(
     annonceEteinte: res.annonceEteinte,
     avis: res.avis,
     adresseCorrigee: res.adresseCorrigee,
+    planDuSite: res.planDuSite,
   };
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
