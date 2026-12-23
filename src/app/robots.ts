@@ -13,6 +13,24 @@ import { BOTS_BLOQUES } from "@/lib/seo/robots-agents";
 //   restent en `Disallow: /`.
 // - Pas de groupe Bingbot ni de `crawl-delay`, pas de directive `Host:` (lue
 //   seulement par Yandex).
+// R21 (éteint par défaut) : ces pages portent leur propre `noindex` ; tant que robots.txt les ferme,
+// Google ne le voit jamais. `ROBOTS_NOINDEX_LISIBLE_ENABLED="true"` (site ET worker : la tâche `hote`
+// compare le fichier servi à `robots()`) les retire de la liste. Restent fermés, volontairement :
+// les préfixes à jeton (un robot d'IA ne lit pas `noindex` et lirait un lien qui aurait fuité) et le
+// tunnel `/appel` (créneaux à l'infini).
+const PAGES_DE_DEMONSTRATION = [
+  "/design",
+  "/fr/design",
+  "/en/design",
+  "/components",
+  "/fr/components",
+  "/en/components",
+];
+
+// Régénéré au fil de l'eau : sans cela le fichier est figé à la construction, où les variables
+// d'exécution n'existent pas, et l'interrupteur ne ferait rien.
+export const revalidate = 3600;
+
 const COMMON_DISALLOW = [
   "/api/",
   "/_next/",
@@ -41,13 +59,8 @@ const COMMON_DISALLOW = [
   "/admin/",
   "/fr/admin/",
   "/en/admin/",
-  // Pages design system / preview
-  "/design",
-  "/fr/design",
-  "/en/design",
-  "/components",
-  "/fr/components",
-  "/en/components",
+  // Pages design system / preview (liste PAGES_DE_DEMONSTRATION, R21)
+  ...PAGES_DE_DEMONSTRATION,
   // Brand-fix 2026-06-20 — logos CLIENTS (Jardiland, Gedimat, Safti…) servis
   // sous /logos/clients/*.svg. Affichés via le bandeau preuve-sociale
   // (ClientLogosBand) haut de page, Google Images les indexait comme image
@@ -183,7 +196,10 @@ export default function robots(): MetadataRoute.Robots {
   // restent listées dans COMMON_DISALLOW (privées dans TOUTES les locales).
   // Réversibilité : si EN_LOCALE_ENABLED=true (EN réactivé), /en/* doit rester crawlable
   // pour être indexé → toujours aucun blocage robots. Rien à toggler ici.
-  const dynamicDisallow = COMMON_DISALLOW;
+  const dynamicDisallow =
+    process.env["ROBOTS_NOINDEX_LISIBLE_ENABLED"] === "true"
+      ? COMMON_DISALLOW.filter((p) => !PAGES_DE_DEMONSTRATION.includes(p))
+      : COMMON_DISALLOW;
   return {
     rules: [
       {
