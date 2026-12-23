@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const CHALON_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services —.",
+    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services.",
   pitchEn:
-    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services —.",
+    "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services.",
   directAnswerFr:
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
   directAnswerEn:

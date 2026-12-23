@@ -29,7 +29,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Argenteuil : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux, audit ciblé (un service) ou audit stratégique (plusieurs services), de l'artisan ou commerçant argentin à une une PME de services ou un acteur BTP du Val-d'Oise.",
+      fr: "Audit IA opérationnel à Argenteuil : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux, audit ciblé (un service) ou audit stratégique (plusieurs services), de l'artisan ou commerçant argentin à une PME de services ou un acteur BTP du Val-d'Oise.",
       en: "Operational AI audit in Argenteuil: we map what can be automated at your business and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from a local trader to a services SME or Val-d'Oise construction firm.",
     },
     interventions: {

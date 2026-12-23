@@ -36,7 +36,7 @@ export const AMIENS_COPY: VilleCopy = {
       en: "AI implementation in Amiens: we deploy AI into your existing tools (CRM, ERP, email, CMMS) with contractually-costed ROI. Typical Amiens use cases: quality automation on production lines, industrial supplier management, pet nutrition R&D support. Your teams stay in control.",
     },
     unAUn: {
-      fr: "Coaching IA individuel 1-to-1 à Amiens : séances sur mesure pour dirigeants et cadres du tissu industriel, agroalimentaire et tertiaire de la Somme et des Hauts-de-France. Adapté aux PME manufacturières, à la logistique et aux PME du bassin.",
+      fr: "Coaching IA individuel 1-to-1 à Amiens : séances sur mesure pour dirigeants et cadres du tissu industriel, agroalimentaire et tertiaire de la Somme et des Hauts-de-France. Adapté aux PME manufacturières et à la logistique du bassin.",
       en: "1-to-1 AI coaching in Amiens: bespoke sessions for executives and managers in manufacturing, agri-food and services businesses across the Somme and Hauts-de-France. Tailored to manufacturing SMEs and logistics in the basin.",
     },
     sitesWeb: {

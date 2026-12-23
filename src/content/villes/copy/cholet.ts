@@ -116,7 +116,7 @@ export const CHOLET_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous concevoir un site e-commerce omnicanal comme ceux du Groupe Éram ?",
-            a: "Oui. Cholet abrite le siège du Groupe Éram, qui opère dix sites e-commerce (Éram, Bocage, Gémo, TBS, Mellow Yellow…) et un OMS omnicanal. Nous construisons des plateformes de cette nature à l'échelle d'une TPE et PME : e-commerce mobile-first, gestion de catalogue multi-marques (PIM), recherche et recommandation augmentées par l'IA, et intégration aux systèmes de stock et de logistique (click-and-collect, ship-from-store). Le code est custom et livré au client, sans dépendance éditeur.",
+            a: "Oui. Cholet abrite le siège du Groupe Éram, qui opère dix sites e-commerce (Éram, Bocage, Gémo, TBS, Mellow Yellow…) et un OMS omnicanal. Nous construisons des plateformes de cette nature à l'échelle d'une TPE ou d'une PME : e-commerce mobile-first, gestion de catalogue multi-marques (PIM), recherche et recommandation augmentées par l'IA, et intégration aux systèmes de stock et de logistique (click-and-collect, ship-from-store). Le code est custom et livré au client, sans dépendance éditeur.",
           },
           {
             q: "Travaillez-vous avec les industriels du Choletais comme Michelin, Thales ou Jeanneau ?",

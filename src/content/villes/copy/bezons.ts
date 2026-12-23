@@ -41,7 +41,7 @@ export const BEZONS_COPY: VilleCopy = {
     },
     implementation: {
       fr: "Implémentation de solutions IA à Bezons pour TPE et PME, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA à Bezons pour TPE et PME, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
+      en: "Implementation of AI solutions in Bezons for micro-businesses and SMEs, adapted to existing information systems (Atos, SFR, Darty and their ecosystem) — from {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",

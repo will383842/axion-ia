@@ -26,7 +26,7 @@ import type { VilleCopy } from "./types";
 
 export const CLERMONT_FERRAND_COPY: VilleCopy = {
   pitchFr:
-    "Clermont-Ferrand héberge le siège mondial de Michelin (CAC 40) et celui de Limagrain (4e semencier mondial), un tissu industriel héritage pneumatique-agroalimentaire-aéronautique unique en France. Axion-IA.com peut y intervenir sur site auprès des entreprises auvergnats — du sous-traitant automobile clermontois au cabinet libéral du plateau de Gergovie.",
+    "Clermont-Ferrand héberge le siège mondial de Michelin (CAC 40) et celui de Limagrain (4e semencier mondial), un tissu industriel héritage pneumatique-agroalimentaire-aéronautique unique en France. Axion-IA.com peut y intervenir sur site auprès des entreprises auvergnates — du sous-traitant automobile clermontois au cabinet libéral du plateau de Gergovie.",
   pitchEn:
     "Clermont-Ferrand hosts Michelin's world headquarters (CAC 40) and Limagrain's (4th-largest seed company globally), an industrial fabric shaped by tyres, agri-food and aerospace unique in France. Axion-IA.com delivers on site to micro-businesses and SMEs in the Auvergne — from Clermont automotive sub-contractors to professional practices across the plateau.",
 

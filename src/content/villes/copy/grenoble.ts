@@ -46,9 +46,9 @@ export const GRENOBLE_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Grenoble (38) dans vos locaux, couvrant la ville et le bassin grenoblois (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). Nous accompagnons les TPE tech et les spin-offs CEA/CNRS, les PME industrielles et de services, les PME deep-tech sur leurs chantiers IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action béton. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Grenoble (38) dans vos locaux, couvrant la ville et le bassin grenoblois (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). Nous accompagnons les TPE tech et les spin-offs CEA/CNRS, les PME industrielles et de services et les PME deep-tech sur leurs chantiers IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action béton. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Grenoble (38) at your premises, covering the city and the Grenoble basin (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). We support deep-tech micro-businesses and CEA/CNRS spin-offs, industrial and services SMEs, deep-tech SMEs on their operational AI initiatives — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Grenoble (38) at your premises, covering the city and the Grenoble basin (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). We support deep-tech micro-businesses and CEA/CNRS spin-offs, industrial and services SMEs, and deep-tech SMEs on their operational AI initiatives — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "nano, hydrogène & sports nature",
 
@@ -269,7 +269,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           "Couverture complète du bassin : Presqu'île scientifique, Inovallée à Meylan, campus UGA Saint-Martin-d'Hères, zones industrielles d'Échirolles et de Fontaine, Sassenage, Crolles.",
           "Le format collectif (1 journée) est adapté aux structures de quelques personnes à une centaine de collaborateurs — PME deeptech et spin-offs.",
           "Le format Conférence est adapté aux plénières d'entreprise dans les amphithéâtres du campus GIANT, les salles Minatec ou les espaces Alpexpo.",
-          "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction des PME grenoblois.",
+          "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction des PME grenobloises.",
           "Vocabulaire systématiquement ajusté à votre secteur : semi-conducteurs, gestion de l'énergie, logiciel industriel, R&D matériaux, outdoor tech. Aucune session générique recyclée.",
         ],
         methodology: [

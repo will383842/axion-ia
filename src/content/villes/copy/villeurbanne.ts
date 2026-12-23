@@ -56,7 +56,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
   directAnswerFr:
     "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Villeurbanne (69100) dans vos locaux — quartier Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie et communes de la Métropole. Villeurbanne est une ville distincte de Lyon (69123) : 2e ville du Rhône, 13 426 établissements actifs, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. Nous accompagnons les entreprises tech et PME industrielles villeurbannaises sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Villeurbanne (69100) at your premises — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses and tech SMEs on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Villeurbanne (69100) at your premises — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses, tech SMEs and industrial SMEs on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
 
   seoHook: "it, logiciel & r&d, sciences",
   topSectorsNaf: [
@@ -490,7 +490,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Villeurbanne (69100) met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux villeurbannais — Gratte-Ciel, campus Doua, Carré de Soie ou tout autre quartier.",
         whyHere: [
-          "Villeurbanne concentre une part croissante des missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et PME industrielles (FORVIA MATERI'ACT).",
+          "Villeurbanne concentre une part croissante des missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et entreprises industrielles (FORVIA MATERI'ACT).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux villeurbannais : alignement des équipes, accès aux données techniques ou de production, validation des intégrations CRM/ERP/outils IT.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable technique.",
           "Recette finale toujours en présentiel à Villeurbanne : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire R&D ou en atelier industriel.",
@@ -577,7 +577,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Villeurbanne (69100) brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Villeurbanne offices — Gratte-Ciel, campus Doua, Carré de Soie or any other district.",
         whyHere: [
-          "Villeurbanne hosts a growing share of our IT and engineering implementation missions: software publishers, SAP ERP integrators (TVH Consulting), R&D teams at campus Doua (INSA, UCBL, Inria) and industrial SMEs (FORVIA MATERI'ACT).",
+          "Villeurbanne hosts a growing share of our IT and engineering implementation missions: software publishers, SAP ERP integrators (TVH Consulting), R&D teams at campus Doua (INSA, UCBL, Inria) and industrial companies (FORVIA MATERI'ACT).",
           "Kick-off always happens in person at your Villeurbanne offices: team alignment, access to technical or production data, CRM/ERP/IT tool integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or technical lead.",
           "Final acceptance always in person in Villeurbanne: handover, team training on their workstations, runbook documentation delivered — whether in an office, R&D lab or industrial workshop.",

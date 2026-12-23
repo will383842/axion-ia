@@ -26,7 +26,7 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ETIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA.com peut y intervenir sur site auprès des entreprises industrielles, PME de la Loire — de la mécanique de précision aux industries créatives.",
+    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA.com peut y intervenir sur site auprès des entreprises industrielles et des PME de la Loire — de la mécanique de précision aux industries créatives.",
   pitchEn:
     "Saint-Étienne hosts 6,140 active businesses, a reconverted design/medical-textile industrial fabric unique in France and the headquarters of Casino Guichard-Perrachon. Axion-IA.com operates on site with Loire micro-businesses and industrial SMEs — from precision mechanics to creative industries.",
 
@@ -49,12 +49,12 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et SaaS IA sur mesure pour PME stéphanoises — site vitrine pour acteurs design et textile médical, espace client pour PME industrielles et distribution, dashboard métier connecté à votre ERP industriel ou GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution (Casino, Thuasne), business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution, business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Étienne (42) dans vos locaux, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les entreprises industrielles et de services, PME de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Saint-Étienne (42) dans vos locaux, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les entreprises industrielles et de services de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
   directAnswerEn:
     "Axion-IA.com is an AI company that intervenes in Saint-Étienne (42) at your premises, across the Saint-Étienne basin and Saint-Étienne Métropole communes. We support Loire micro-businesses and industrial SMEs — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: manufacturing, medical textiles, design, distribution and B2B services. No lock-in, your teams stay in control.",
 

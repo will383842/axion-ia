@@ -44,7 +44,7 @@ export const REIMS_COPY: VilleCopy = {
       en: "Individual AI coaching in Reims: 1-to-1 support rooted in your reality — Champagne, bioeconomy, agri-food or academic tertiary. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME bioéconomie et rémoises — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME de la bioéconomie et PME rémoises — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy and Reims SMEs — showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Axion-IA.com design system, European hosting.",
     },
   },

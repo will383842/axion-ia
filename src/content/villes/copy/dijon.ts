@@ -275,7 +275,7 @@ export const DIJON_COPY: VilleCopy = {
           "Dijon est une étape stratégique de nos déploiements régionaux : métropole dynamique, tissu B2B dense (14 946 établissements actifs) et secteurs IA-matures (agroalimentaire, pharma, viticulture).",
           "Tous les secteurs de la métropole couverts en présentiel : Dijon intra-muros, Chenôve (URGO), Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire.",
           "Le format collectif (1 journée) est calibré pour les PME dijonnaises de quelques personnes à une centaine de collaborateurs, idéal pour les équipes agroalimentaires, santé, commerce et services.",
-          "Le format Conférence convient aux plénières des PME dijonnais (salles Parc des Expositions, espaces Village by CA, Cité Internationale de la Gastronomie et du Vin).",
+          "Le format Conférence convient aux plénières des PME dijonnaises (salles Parc des Expositions, espaces Village by CA, Cité Internationale de la Gastronomie et du Vin).",
           "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction de Côte-d'Or.",
           "Vocabulaire et exemples ajustés à votre secteur dijonnais dominant : aucune session générique recyclée.",
         ],
@@ -637,7 +637,7 @@ export const DIJON_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou PME de Côte-d'Or.",
+        hero: "Le coaching IA individuel Axion-IA.com à Dijon s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres cas métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux dijonnais — domaine viticole, cabinet de conseil, PME agroalimentaire ou autre PME de Côte-d'Or.",
         whyHere: [
           "Dijon compte de nombreux dirigeants de domaines viticoles, coopératives agroalimentaires et cabinets de conseil qui préfèrent une montée en compétences IA privée, ancrée dans leurs propres données (fiches cuvées, notes de dégustation, spécifications produit).",
           "Les responsables d'entreprises pharma-santé (URGO-type) et de PME industrielles de Côte-d'Or bénéficient d'un accompagnement individuel calibré sur leurs contraintes réglementaires et de confidentialité — sans partager leurs enjeux avec un groupe.",
@@ -725,7 +725,7 @@ export const DIJON_COPY: VilleCopy = {
           "Confidentialité stricte : vos données et vos enjeux ne quittent pas vos locaux dijonnais. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or Côte-d'Or SME.",
+        hero: "Axion-IA.com's individual AI coaching in Dijon is for the executive, manager or expert who wants to progress on AI at their own pace, on their own business cases, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Dijon premises — wine estate, consulting firm, agri-food SME or another Côte-d'Or SME.",
         whyHere: [
           "Dijon has many wine estate owners, agri-food co-op managers and consulting firm directors who prefer private AI skills development focused on their own data (cuvée sheets, tasting notes, product specifications).",
           "Pharma-healthcare company managers (URGO-type) and Côte-d'Or industrial SME executives benefit from individual coaching calibrated to their regulatory and confidentiality constraints — without sharing their challenges with a group.",

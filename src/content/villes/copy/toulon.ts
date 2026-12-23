@@ -266,7 +266,7 @@ export const TOULON_COPY: VilleCopy = {
           "Nous adaptons le contenu et les démos à votre secteur spécifique : ingénierie navale, économie maritime, tourisme côte d'Azur, commerce, services aux entreprises, cybersécurité.",
           "Le format collectif (1 journée) est calibré pour les structures toulonnaises de quelques personnes à une centaine de collaborateurs — cabinets, agences, PME industrielles, organismes de formation.",
           "Le format Conférence convient aux plénières d'entreprise (salles de conférence agglomération TPM, espaces Chalucet, sites industriels Naval Group / Thales).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME toulonnais.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME toulonnaises.",
           "Vocabulaire ajusté à votre domaine : défense & souveraineté, maritime & nautisme, tourisme, BTP, services. Pas de session générique recyclée.",
         ],
         methodology: [

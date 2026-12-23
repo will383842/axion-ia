@@ -366,7 +366,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "The entire metropolis covered in person along with neighbouring communes (Castelnau-le-Lez, Lattes, Pérols, Saint-Jean-de-Védas, Mauguio) and peripheral business parks.",
           "The group format is calibrated for Montpellier structures from a few people to about a hundred staff — digital startups, biotech SMEs, video-game studios.",
           "The Talk format suits large plenaries (IBM Campus, Parc Millénaire rooms, Cap Omega auditoria, Montpellier Business School spaces).",
-          "The Executives format enables in-camera framing for PME executive committees or innovation committees of IT and pharmaceutical groups established in Montpellier.",
+          "The Executives format enables in-camera framing for SME executive committees or innovation committees of IT and pharmaceutical groups established in Montpellier.",
           "Vocabulary adjusted to your dominant sector: health/medical, digital/IT, video games, agronomy/agri-food, engineering. No recycled generic session.",
         ],
         methodology: [
@@ -549,7 +549,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Remote iterations with a short daily check-in on video and a monthly on-site visit for progress demos with your executive committee.",
           "Final acceptance always in person in Montpellier: handover, training of internal AI ambassadors on their workstations, runbook documentation delivered.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Montpellier cases: biotech SMEs (clinical trial result analysis), pharmaceutical PME (automated regulatory writing), IT (B2B lead qualification and customer support), video-game studios (content generation and technical documentation).",
+          "Typical Montpellier cases: biotech SMEs (clinical trial result analysis), pharmaceutical SMEs (automated regulatory writing), IT (B2B lead qualification and customer support), video-game studios (content generation and technical documentation).",
         ],
         methodology: [
           {

@@ -994,7 +994,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     {
       q: "Avez-vous des références dans les secteurs industriels de Tours (semi-conducteurs, énergie, automobile) ?",
-      a: "Oui. Nos références tourangelles couvrent des PME équipementiers, des PME sous-traitantes de la filière automobile et des entreprises du secteur énergie/smart grids.",
+      a: "Oui. Nos références tourangelles couvrent des équipementiers, des PME sous-traitantes de la filière automobile et des entreprises du secteur énergie/smart grids.",
     },
     {
       q: "Pouvez-vous intervenir sur site à Joué-lès-Tours, Chambray-lès-Tours ou Saint-Pierre-des-Corps ?",

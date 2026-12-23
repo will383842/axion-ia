@@ -31,7 +31,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
   servicesContext: {
     audit: {
       fr: "Audit IA opérationnel à Aix-en-Provence : nous identifions ce qui peut être automatisé dans votre structure et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour les TPE aixoises et les PME industrielles du bassin.",
-      en: "Operational AI audit in Aix-en-Provence: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Aix micro-businesses, basin industrial SMEs and large aerospace groups.",
+      en: "Operational AI audit in Aix-en-Provence: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Aix micro-businesses and basin industrial SMEs.",
     },
     interventions: {
       fr: "Interventions IA à Aix-en-Provence : formats sur site d'une à plusieurs journées pour vos équipes. Vos collaborateurs repartent autonomes sur des outils IA configurés pour leur travail réel.",
@@ -42,8 +42,8 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
       en: "AI implementation in Aix-en-Provence: we deploy AI into your existing tools (CRM, ERP, email) with contractually-costed ROI. Your teams stay in control, no tech lock-in.",
     },
     unAUn: {
-      fr: "Coaching IA individuel 1-to-1 à Aix-en-Provence : séances sur mesure pour dirigeants et cadres des PME industrielles, cabinets d'ingénierie et PME du bassin Aix-Marseille. Axe technopôle Aix-Marseille, Aix-en-Provence Tech et grandes entreprises du pays d'Aix.",
-      en: "1-to-1 AI coaching in Aix-en-Provence: bespoke sessions for executives and managers at industrial SMEs, engineering firms and SMEs across the Aix-Marseille basin.",
+      fr: "Coaching IA individuel 1-to-1 à Aix-en-Provence : séances sur mesure pour dirigeants et cadres des PME industrielles, cabinets d'ingénierie et autres PME du bassin Aix-Marseille. Axe technopôle Aix-Marseille, Aix-en-Provence Tech et grandes entreprises du pays d'Aix.",
+      en: "1-to-1 AI coaching in Aix-en-Provence: bespoke sessions for executives and managers at industrial SMEs, engineering firms and other SMEs across the Aix-Marseille basin.",
     },
     sitesWeb: {
       fr: "Plateformes web et SaaS IA sur mesure pour les entreprises du bassin Aix-Marseille — site vitrine pour sous-traitants aérospatial et cabinets d'ingénierie du Technopôle Arbois, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",

@@ -354,7 +354,7 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Marseille come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — logistics, health, commerce or services.",
         whyHere: [
-          "Marseille is one of our priority session hubs on the Mediterranean: we deliver sessions for teams as diverse as a port PME's customs department and a Luminy tech SME's sales force.",
+          "Marseille is one of our priority session hubs on the Mediterranean: we deliver sessions for teams as diverse as a port SME's customs department and a Luminy tech SME's sales force.",
           "All arrondissements covered in person plus the basin: Euroméditerranée, Château-Gombert, Luminy, Aubagne, Aix-en-Provence, La Ciotat, Vitrolles.",
           "The one-day format is calibrated for Marseille structures from a few people to about a hundred staff, regardless of sector.",
           "The Talk format suits corporate plenaries — Parc Chanot rooms, Euroméditerranée spaces, AMU or Centrale Méditerranée auditoriums.",
