@@ -39,6 +39,8 @@ import {
   CONTACT_CONFIDENTIALITE,
   CONTACT_FORMULAIRE_TITRE,
   CONTACT_PUCES,
+  DATE_MAJ_ISO,
+  DATE_MAJ_LISIBLE,
   EMAIL_PRESSE,
   EN_BREF_KIT,
   FIL_KIT,
@@ -87,6 +89,9 @@ export async function CorpsKitMedia2027() {
             <Titre niveau={1} id="hero-heading" large texte={H1_KIT} />
             <p className="pr-lead" data-en-bref>
               {EN_BREF_KIT}
+            </p>
+            <p className="pr-meta">
+              Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
             </p>
             <div className="pr-act">
               <a className="p27-btn" href="#logos">
