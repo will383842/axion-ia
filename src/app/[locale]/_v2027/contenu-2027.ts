@@ -10,13 +10,16 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 
-/** Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). */
+/**
+ * Résout les jetons `{{PRIX}}`, `{{SEUIL}}` (« 10 000 € »). `pricing.ts` pose déjà l'espace fine insécable des
+ * milliers ; ici, l'espace avant « € » devient insécable : un montant ne se coupe jamais en fin de ligne.
+ */
 export function resoudre(texte: string): string {
   return remplacerJetons(
     texte
       .replaceAll("{{SEUIL}}", formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }))
       .replaceAll("{{NUMERO_OF}}", NUMERO_DECLARATION_ACTIVITE),
-  );
+  ).replaceAll(" \u20ac", "\u00a0\u20ac");
 }
 
 /** Partie propre du title (le gabarit n'ajoute rien : `title.absolute`). */
