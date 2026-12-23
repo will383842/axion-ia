@@ -17,6 +17,7 @@ import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { prisma } from "@/lib/prisma";
 
 import { jourParis } from "./autofacture-donnees";
+import { signalerErreurReseau } from "./signaler";
 
 let disponible: number | null = null;
 const RELIRE_MS = 10 * 60 * 1000;
@@ -68,8 +69,9 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
     // La trace ne fait jamais échouer le geste.
+    signalerErreurReseau("réalisation : trace non écrite", err);
   }
 }
 

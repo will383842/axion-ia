@@ -15,6 +15,7 @@ import { routing } from "@/i18n/routing";
 
 import {
   ROUTES_CITEES_LLMS,
+  ligneCartographieLlms,
   offresLlms,
   questionsCourtesLlms,
   routeExiste,
@@ -38,10 +39,10 @@ const COMPLET = [
 
 describe("bloc référence de llms*.txt", () => {
   it("couvre les offres sur devis, les questions de dirigeants et le glossaire", () => {
-    expect(COURT).toContain("## Mise en place, intégration, formation (sur devis)");
+    expect(COURT).toContain("## Audit, formations, automatisations et mise en place (sur devis)");
     expect(COURT).toContain("## Questions de dirigeants : réponses courtes");
     for (const titre of [
-      "## Mise en place, intégration, formation (sur devis)",
+      "## Audit, formations, automatisations et mise en place (sur devis)",
       "## Questions de dirigeants : réponses complètes",
       "## Glossaire de l’IA en entreprise",
     ]) {
@@ -83,10 +84,11 @@ describe("bloc référence de llms*.txt", () => {
     }
   });
 
-  it("n'annonce une offre que si sa route existe (Cartographie apparaît d'elle-même)", () => {
+  it("n'annonce une offre que si sa route existe ; la cartographie est une étape, pas une offre", () => {
     const noms = offresLlms(SITE).map((o) => o.url);
     expect(noms).toContain(`${SITE}/fr/journee-ia`);
-    expect(noms.includes(`${SITE}/fr/cartographie`)).toBe(routeExiste("/cartographie"));
+    expect(noms).not.toContain(`${SITE}/fr/cartographie`);
+    expect(ligneCartographieLlms(SITE)).toContain(`(${SITE}/fr/cartographie)`);
   });
 
   it("chaque question courte a une page, et sa réponse commence comme la réponse de référence", () => {
@@ -124,8 +126,8 @@ describe("routes llms.txt et llms-full.txt", () => {
       expect(res.headers.get("Cache-Control")).toMatch(/max-age=\d+/);
       const corps = await res.text();
       expect(corps.length).toBeGreaterThan(2000);
-      expect(corps).toContain("## Mise en place, intégration, formation (sur devis)");
-      expect(corps).toContain("https://axion-ia.com/fr/un-a-un");
+      expect(corps).toContain("## Audit, formations, automatisations et mise en place (sur devis)");
+      expect(corps).toContain("https://axion-ia.com/fr/implementation");
       expect(corps).not.toMatch(INTERDITS);
       expect(corps).not.toMatch(/https:\/\/axion-ia\.com\/en(\/|\b)/);
     },
