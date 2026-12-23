@@ -132,6 +132,7 @@ export function etatGlobal(i: Omit<InstantaneHote, "leJour" | "etat">): EtatGlob
     i.connexion.etat,
     i.redirections.httpVersHttps.etat,
     i.redirections.wwwVersApex.etat,
+    i.redirections.httpWwwVersApex?.etat ?? "ok",
     i.propriete.etat,
   ];
   if (etats.includes("ecart")) return "ecart";

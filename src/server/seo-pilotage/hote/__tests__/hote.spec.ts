@@ -55,6 +55,7 @@ describe("dns / connexion / redirections / propriété", () => {
     expect(await verifierRedirections("axion-ia.com", bon)).toEqual({
       httpVersHttps: { etat: "ok" },
       wwwVersApex: { etat: "ok" },
+      httpWwwVersApex: { etat: "ok" },
     });
     const chaine = async () => ({ statut: 302, location: "https://www.axion-ia.com/fr" });
     expect((await verifierRedirections("axion-ia.com", chaine)).httpVersHttps).toEqual({

@@ -16,6 +16,7 @@ import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
+import { CLE_CONFIG_HOTE, hoteActif, type InstantaneHote } from "../hote/tache";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { etapeRobotsDiff } from "../sondes/robots-diff";
@@ -69,6 +70,7 @@ import {
   type LigneInspection,
   type PageEnPanne,
   type RunCollecte,
+  alertesHote,
 } from "./detecteurs";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
@@ -509,6 +511,16 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // R6 : l'instantané de l'hôte ; éteint avec `HOTE_ENABLED` (un instantané figé ne dit rien).
+  const hote = await sans<InstantaneHote | null>(async () => {
+    if (!hoteActif(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_HOTE } });
+    const v = ligne?.value as Partial<InstantaneHote> | null | undefined;
+    return v?.leJour && v.robots && v.dns && v.connexion && v.redirections && v.propriete
+      ? (v as InstantaneHote)
+      : null;
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -556,6 +568,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesHote(hote, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),

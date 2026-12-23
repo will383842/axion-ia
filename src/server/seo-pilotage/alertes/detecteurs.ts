@@ -9,6 +9,7 @@
  * publiques du site, des nombres et des phrases fixes.
  */
 import { classerCouverture } from "../ecran/indexation";
+import type { InstantaneHote } from "../hote/tache";
 import type { Totaux } from "../rapport";
 import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
 
@@ -601,6 +602,82 @@ export function alertesTitresDescriptions(
         repetitionS: REPETITION_TITRES_S,
       });
     }
+  }
+  return sortie;
+}
+
+/** Un instantané de l'hôte plus vieux que cela ne dit plus rien : on se tait. */
+export const FRAICHEUR_HOTE_JOURS = 2;
+/** Poignée de main TLS au-delà : lente. */
+export const SEUIL_TLS_MS = 1_500;
+
+/** R6 : instantané `seo:hote`, déjà lu. « indisponible » ne produit jamais d'alerte. */
+export function alertesHote(i: InstantaneHote | null, maintenant: Date): Alerte[] {
+  if (!i) return [];
+  const age = (maintenant.getTime() - Date.parse(`${i.leJour}T00:00:00Z`)) / 86_400_000;
+  if (!Number.isFinite(age) || age > FRAICHEUR_HOTE_JOURS + 1) return [];
+  const sortie: Alerte[] = [];
+  const action = "Ouvrir le dernier déploiement et les réglages Cloudflare du domaine.";
+  const ajouter = (cle: string, titre: string, quoi: string, grave = false): void => {
+    sortie.push({ cle, titre, quoi, action, ...(grave ? { grave: true } : {}) });
+  };
+  if (i.robots.etat === "ecart") {
+    const motifs = i.robots.motifs.filter((m) => m !== "robot_bloque");
+    if (motifs.length > 0) {
+      ajouter(
+        "hote-robots",
+        "robots.txt servi différent de l'attendu",
+        `Le fichier servi présente : ${motifs.join(", ")}.`,
+        motifs.includes("statut"),
+      );
+    }
+    if (i.robots.robotsBloques.length > 0) {
+      ajouter(
+        "hote-robot-bloque",
+        "Un robot important est bloqué par robots.txt",
+        `Robot(s) bloqué(s) : ${i.robots.robotsBloques.join(", ")}.`,
+        true,
+      );
+    }
+  }
+  if (i.dns.etat === "ecart") {
+    ajouter("hote-dns", "Le domaine n'a plus d'adresse DNS", "Aucune adresse A ni AAAA.", true);
+  }
+  if (i.connexion.etat === "ecart") {
+    ajouter(
+      "hote-accueil",
+      "La page d'accueil ne répond pas 200",
+      `La page /fr répond ${i.connexion.statut}.`,
+    );
+  }
+  const r = i.redirections;
+  const redirections = [
+    ["http vers https", r.httpVersHttps],
+    ["www vers le domaine nu", r.wwwVersApex],
+    ["http://www vers https", r.httpWwwVersApex],
+  ] as const;
+  const fautives = redirections.filter(([, e]) => e?.etat === "ecart").map(([nom]) => nom);
+  if (fautives.length > 0) {
+    ajouter(
+      "hote-redirection",
+      "Redirection d'hôte en plus d'un saut",
+      `Redirection(s) à corriger : ${fautives.join(", ")} (attendu : un seul 301).`,
+    );
+  }
+  if (i.propriete.etat === "ecart") {
+    ajouter(
+      "hote-propriete",
+      "Le droit Search Console est perdu",
+      "La propriété n'est plus lisible avec un droit suffisant.",
+      true,
+    );
+  }
+  if (i.connexion.etat === "ok" && i.connexion.tlsMs > SEUIL_TLS_MS) {
+    ajouter(
+      "hote-tls-lent",
+      "Connexion TLS lente",
+      `Poignée de main TLS de ${i.connexion.tlsMs} ms (seuil ${SEUIL_TLS_MS} ms).`,
+    );
   }
   return sortie;
 }
