@@ -121,7 +121,6 @@ export async function CorpsActualites2027() {
           { nom: "Accueil", href: "/" },
           { nom: "Actualités", href: "/actualites" },
         ]}
-        retour={{ nom: "Accueil", href: "" }}
         titre={{
           avant: "Actualités IA pour dirigeants\u00a0: ",
           accent: "ce qui sert vos résultats",

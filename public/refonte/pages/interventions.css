@@ -353,7 +353,8 @@
   line-height: 1.4;
 }
 .p27 .iv-case a {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   min-height: 24px;
   color: var(--color-terracotta-deep);
   text-decoration: underline;
