@@ -238,7 +238,8 @@ jobs:
             [ -z "$reste" ] || return 1
             comme_agent find /tmp /var/tmp /dev/shm -mindepth 1 -user agent-claude -delete >/dev/null 2>&1 || true
             # Copies plus bas dans l'arbre : la CLI les lit aussi. Le dépôt n'en suit aucune.
-            comme_agent find "$d" \( -path "$d/node_modules" -o -path "$d/.git" \) -prune -o -path "$d/*/*" \
+            comme_agent find "$d" \( -path "$d/node_modules" -o -path "$d/.git" \) -prune \
+              -o -path "$d/*/*" \
               \( -name .claude -o -name .mcp.json -o -name CLAUDE.md -o -name CLAUDE.local.md -o -name AGENTS.md \) \
               -prune -exec rm -rf -- {} + >/dev/null 2>&1 || return 1
             for s in "${REGLAGES_AGENT[@]}"; do
