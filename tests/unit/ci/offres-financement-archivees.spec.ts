@@ -19,7 +19,7 @@ describe("offres de financement archivées", () => {
   it.each([...SLUGS_OFFRES_ARCHIVEES, "assistant-financements-qualiopi"])(
     "301 permanent vers /fr/carrieres pour %s (page et postuler)",
     (slug) => {
-      const cfg = lire("next.config.ts");
+      const cfg = lire("src/lib/redirections/regles-next.ts");
       expect(cfg).toContain(slug);
       expect(cfg).toMatch(
         /source:\s*"\/:locale\(fr\|en\)\/carrieres\/:slug\([^"]*\)",\s*destination: "\/fr\/carrieres",\s*permanent: true/,

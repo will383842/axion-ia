@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+
+import { reglesDeRedirection } from "../../../../src/lib/redirections/regles-next";
 
 const RACINE = resolve(__dirname, "../../../..");
 
@@ -19,15 +21,26 @@ export function pageSurDisque(base: string, href: string): boolean {
   return existsSync(resolve(dir, "page.tsx"));
 }
 
-/** Sources (`source`) des redirections déclarées dans `next.config.ts` (lecture du texte, sans l'exécuter). */
-export function redirectionsDeNextConfig(): string[] {
-  const src = readFileSync(resolve(RACINE, "next.config.ts"), "utf8");
-  return [...src.matchAll(/source:\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1] ?? "");
+/**
+ * Règles de redirection réellement servies : `next.config.ts` ne fait qu'appeler `reglesDeRedirection`.
+ * On les évalue (au lieu de lire du texte) pour voir aussi les règles générées.
+ */
+export function reglesDuSite() {
+  return reglesDeRedirection(
+    readdirSync(resolve(RACINE, "src/app"), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !/^[[(_]/.test(d.name))
+      .map((d) => d.name),
+  );
 }
 
-/** Vrai si `href` est une page sur disque (locale française) OU la source d'une redirection de `next.config.ts`. */
+/** Sources des redirections du site. */
+export function sourcesDeRedirection(): string[] {
+  return reglesDuSite().map((r) => r.source);
+}
+
+/** Vrai si `href` est une page sur disque (locale française) OU la source d'une redirection du site. */
 export function lienResolu(href: string): boolean {
   const h = href.split(/[?#]/)[0] ?? "";
   if (pageSurDisque("src/app/[locale]", h)) return true;
-  return redirectionsDeNextConfig().some((s) => s === h || s === `/fr${h}`);
+  return sourcesDeRedirection().some((s) => s === h || s === `/fr${h}`);
 }

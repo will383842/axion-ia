@@ -36,11 +36,18 @@ import {
 import {
   lireBingSemaines,
   lireIndexNowJours,
+  lireReleveBing,
+  type ReleveBingEcran,
   lireRobotsIa,
   type BingSemaines,
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireSourcesEcran,
+  type SourcesEcran,
+} from "@/server/seo-pilotage/sources-trafic/historique";
+import { CLE_INSTANTANE_SOURCES_TRAFIC } from "@/server/seo-pilotage/sources-trafic/tache";
 import {
   lireProspectsObjectifs,
   type ProspectsObjectifs,
@@ -236,6 +243,10 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+  /** P-bing-5 : absent tant que `BING_RELEVE_ENABLED` est éteint ; `null` = illisible. */
+  readonly releveBing?: ReleveBingEcran | null;
+  /** R18 : absent tant que `SOURCES_TRAFIC_ENABLED` est éteint ; `null` = illisible. */
+  readonly sources?: SourcesEcran | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -289,7 +300,26 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
       lireGeoConcurrents(prisma, maintenant),
       lireSaisieConcurrents(prisma),
     ]);
-  return { robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents };
+  return {
+    robots,
+    bing,
+    indexNow,
+    iaGenerative,
+    geoConcurrents,
+    saisieConcurrents,
+    ...(process.env["BING_RELEVE_ENABLED"] === "true"
+      ? { releveBing: await lireReleveBing(prisma as never, maintenant) }
+      : {}),
+    ...(process.env["SOURCES_TRAFIC_ENABLED"] === "true"
+      ? {
+          sources: await lireSourcesEcran(
+            prisma as never,
+            CLE_INSTANTANE_SOURCES_TRAFIC,
+            maintenant,
+          ),
+        }
+      : {}),
+  };
 }
 
 /** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
