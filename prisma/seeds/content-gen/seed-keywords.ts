@@ -22,8 +22,8 @@
  */
 
 import type { PrismaClient } from "../../generated/client";
-import { seedsAAmorcer } from "../../../src/content/keywords/seeds-a-amorcer";
-import type { KeywordModule } from "../../../src/content/keywords/types";
+import { ALL_KEYWORD_SEEDS } from "../../../src/content/keywords/master";
+import type { KeywordModule, KeywordSeed } from "../../../src/content/keywords/types";
 import { assignClusterId } from "../../../src/content/keywords/clusters";
 import { extractCityInseeCodes } from "../../../src/content/keywords/geo-cities";
 
@@ -64,7 +64,7 @@ export async function seedKeywords(prisma: PrismaClient): Promise<SeedKeywordsRe
   let geoKeywordsTotal = 0;
   const skipped: string[] = [];
 
-  for (const seed of seedsAAmorcer(process.env)) {
+  for (const seed of ALL_KEYWORD_SEEDS as readonly KeywordSeed[]) {
     const vertical = MODULE_TO_VERTICAL[seed.module];
     if (!vertical) {
       skipped.push(seed.keyword);

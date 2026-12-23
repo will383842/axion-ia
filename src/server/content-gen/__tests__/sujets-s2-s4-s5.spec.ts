@@ -17,7 +17,7 @@ vi.mock("../lib/garde-doublon-campagne", () => ({
 import { ALL_KEYWORD_SEEDS } from "@/content/keywords/master";
 import { KW_S2_COMPARATIFS_DEFINITIONS } from "@/content/keywords/s2-comparatifs-definitions";
 import { KW_S5_PROBLEMES } from "@/content/keywords/s5-problemes-temps-cout";
-import { seedsAAmorcer } from "@/content/keywords/seeds-a-amorcer";
+import { lotsAllumes } from "@/content/keywords/seeds-a-amorcer";
 import { validateAllSeeds } from "@/content/keywords/validate";
 
 import { selectKeywordRich } from "../keyword-selector";
@@ -109,13 +109,15 @@ describe("SUJ-S2 et S5 : nouveaux mots-clés", () => {
     expect(KW_S5_PROBLEMES.some((s) => /coût/.test(s.keyword))).toBe(true);
   });
 
-  it("l'amorçage ne les ajoute que si l'interrupteur est allumé", () => {
-    expect(seedsAAmorcer({})).toHaveLength(ALL_KEYWORD_SEEDS.length);
-    expect(seedsAAmorcer({ SUJETS_MOTCLE_PAR_TYPE_ENABLED: "true" })).toHaveLength(
-      ALL_KEYWORD_SEEDS.length + KW_S2_COMPARATIFS_DEFINITIONS.length,
+  it("le vivier ne les reçoit que si leur interrupteur est allumé", async () => {
+    expect(lotsAllumes({})).toEqual([]);
+    expect(lotsAllumes({ SUJETS_MOTCLE_PAR_TYPE_ENABLED: "true" })).toEqual(
+      KW_S2_COMPARATIFS_DEFINITIONS,
     );
-    expect(seedsAAmorcer({ SUJETS_MOTS_CLES_PROBLEMES_ENABLED: "true" })).toHaveLength(
-      ALL_KEYWORD_SEEDS.length + KW_S5_PROBLEMES.length,
-    );
+    expect(lotsAllumes({ SUJETS_MOTS_CLES_PROBLEMES_ENABLED: "true" })).toEqual(KW_S5_PROBLEMES);
+    vi.stubEnv("SUJETS_MOTS_CLES_PROBLEMES_ENABLED", "true");
+    vi.resetModules();
+    const allume = (await import("@/content/keywords/master")).ALL_KEYWORD_SEEDS;
+    expect(allume).toHaveLength(ALL_KEYWORD_SEEDS.length + KW_S5_PROBLEMES.length);
   });
 });
