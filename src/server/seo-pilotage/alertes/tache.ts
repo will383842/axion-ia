@@ -443,8 +443,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     return {
       jour: r.dernierJour,
       sortiesDuJour:
-        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
-        (r.ignoreesDuJour ?? 0),
+        // L10 : un département sorti parce qu'il est vide l'est exprès, pas d'alerte.
+        Object.values(r.disparues).filter(
+          (e) => e.le === r.dernierJour && e.cause !== "departement_sans_contenu",
+        ).length + (r.ignoreesDuJour ?? 0),
       passage: r.dernierPassage ?? null,
     };
   });

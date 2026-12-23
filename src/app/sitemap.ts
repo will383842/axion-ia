@@ -35,6 +35,7 @@ import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/auto
 import { getIndexableRegions } from "@/content/regions";
 import { getRegionByDepartement } from "@/content/villes/core";
 import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
+import { departementsHorsIndex } from "@/lib/equipe/departements-sans-contenu";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
 import {
   getIndexableBlogPosts,
@@ -734,7 +735,10 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
       return filterEnIfDisabled(
-        buildImplantationsHubSitemap(editorialFor("villes", VILLES_EDITORIAL)),
+        buildImplantationsHubSitemap(
+          editorialFor("villes", VILLES_EDITORIAL),
+          await departementsHorsIndex(),
+        ),
       );
     case "services-villes-audit":
       return filterEnIfDisabled(
@@ -1819,7 +1823,10 @@ function buildFormationsSitemap(now: Date): MetadataRoute.Sitemap {
 // Anti-doorway HCU 2024 : seules les régions `noindex: false` entrent ici.
 // Les villes sont émises dans des sub-sitemaps dédiés `villes-<region>(-<n>)`
 // pour rester sous SITEMAP_CHUNK_SIZE par fichier (best practice 2026).
-function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
+function buildImplantationsHubSitemap(
+  now: Date,
+  departementsSortis: ReadonlySet<string>,
+): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
   // Hub /implantations · /locations
@@ -1856,10 +1863,11 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
     });
   }
 
-  // G5 : une page par département (tous, même sans collaborateur), toujours indexable.
+  // G5 : une page par département. L10 : une page sans collaborateur ni contenu propre sort du plan
+  // (drapeau éteint : la liste est vide, les 101 restent).
   for (const code of tousLesCodesDepartement()) {
     const region = getRegionByDepartement(code);
-    if (!region) continue;
+    if (!region || departementsSortis.has(code)) continue;
     const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
     const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
     // EN désactivé : /en/ redirige en 301, donc ni URL ni hreflang EN (cf. AGENTS.md).
