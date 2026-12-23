@@ -1,4 +1,4 @@
-import { PARCOURS_MIN_V2 } from "@/lib/equipe/donnees/questionnaires";
+import { MINIMUMS_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
 
 /** Textes de l'écran « Ma page web » v2 (questions, brouillon, messages d'erreur). Français simple. */
 const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
@@ -161,17 +161,14 @@ export const TEXTES_MA_PAGE_V2 = {
     presenteeComme: "Répondez « Une femme » ou « Un homme ».",
     lieu: "Indiquez votre ville ou votre département, sans adresse.",
     intitule: "Pour publier la page, écrivez une phrase pour vous présenter.",
-    presentation:
-      "Pour publier la page, « Présentez-vous en quelques lignes (300 à 800 caractères) » doit faire au moins 300 caractères.",
+    presentation: `Pour publier la page, « Présentez-vous en quelques lignes » doit faire au moins ${MINIMUMS_MA_PAGE_V2.presentation} caractères.`,
     etape: "Pour publier la page, indiquez au moins une étape de votre parcours, avec sa période.",
-    etape_courte: `Pour publier la page, « Ce que vous faisiez, et où » doit faire au moins ${PARCOURS_MIN_V2} caractères : décrivez un peu plus votre première étape.`,
+    etape_courte: `Pour publier la page, « Ce que vous faisiez, et où » doit faire au moins ${MINIMUMS_MA_PAGE_V2.parcours} caractères : décrivez un peu plus votre première étape.`,
     secteur_autre: "Précisez votre secteur.",
     secteurs_nombre: "Cochez de 2 à 5 secteurs.",
     secteur: "Pour publier la page, cochez de 2 à 5 secteurs et écrivez une phrase sur le premier.",
-    chemin_ia:
-      "Pour publier la page, « Ce qui vous a amené(e) à vous intéresser à l'IA » doit faire au moins 120 caractères.",
-    pourquoi_axion:
-      "Pour publier la page, « Pourquoi avez-vous choisi de travailler avec Axion-IA.com ? » doit faire au moins 80 caractères.",
+    chemin_ia: `Pour publier la page, « Ce qui vous a amené(e) à vous intéresser à l'IA » doit faire au moins ${MINIMUMS_MA_PAGE_V2.chemin_ia} caractères.`,
+    pourquoi_axion: `Pour publier la page, « Pourquoi avez-vous choisi de travailler avec Axion-IA.com ? » doit faire au moins ${MINIMUMS_MA_PAGE_V2.pourquoi_axion} caractères.`,
     photo_manque: "Ajoutez votre photo : elle est nécessaire pour publier votre page.",
     photo_format: "Cette photo n'a pas pu être lue. Choisissez une photo JPEG, PNG ou WebP.",
     photo_petite:
@@ -187,6 +184,8 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
+  /** Sous chaque grand champ, sur petit écran seulement. */
+  dicter: "Sur téléphone, vous pouvez dicter avec le micro de votre clavier.",
   /** Le nom court d'un champ à longueur minimale, pour le dire dans son message (recette lot 5, D-11). */
   nomsChamps: {
     presentation: "Présentez-vous en quelques lignes",

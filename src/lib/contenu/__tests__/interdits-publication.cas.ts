@@ -49,7 +49,6 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["stat-axion", "Notre étude interne montre un gain net."],
   ["stat-axion", "Les évaluations 2025 le confirment."],
   ["stat-axion", "Sur un échantillon (n=87 dirigeants), la tendance est nette."],
-  ["grenoble", "Nous intervenons à Grenoble et alentours."],
   ["ancrage-local", "Axion-IA, basée à Lyon, accompagne les dirigeants."],
   ["promesse-garantie", "Un résultat garanti dès le premier mois."],
   ["promesse-garantie", "Nous vous garantissons un retour sur investissement."],

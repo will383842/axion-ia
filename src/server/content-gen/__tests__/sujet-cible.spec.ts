@@ -13,7 +13,6 @@ const REFUSES: ReadonlyArray<readonly [string, RaisonSujetEcarte]> = [
   ["comment devenir formateur en intelligence artificielle", "devenir_formateur"],
   ["devenir consultant IA freelance", "devenir_formateur"],
   ["créer son organisme de formation IA", "devenir_formateur"],
-  ["audit IA Grenoble innovation entreprise", "grenoble"],
   ["recette de tarte aux pommes maison", "sans_lien_ia"],
   ["audit IA pour ETI", "hors_public"],
   ["audit IA stratégique ETI", "hors_public"],
@@ -102,15 +101,27 @@ describe("evaluerSujetCible — cas limites", () => {
 
   it("ignore la casse et les accents", () => {
     expect(evaluerSujetCible("AUDIT IA POUR MAISON DE HAUTE COUTURE").accepte).toBe(false);
-    expect(evaluerSujetCible("Formation IA à GRENOBLE").accepte).toBe(false);
+    expect(evaluerSujetCible("Formation IA à GRENOBLE").accepte).toBe(true);
   });
 
   it("un sujet qui vise explicitement TPE/PME n'est pas écarté pour la seule mention d'ETI", () => {
     expect(evaluerSujetCible("IA : différences entre TPE, PME et ETI")).toEqual({ accepte: true });
   });
 
-  it("le luxe et Grenoble sont écartés même si la TPE/PME est citée", () => {
+  it("le luxe est écarté même si la TPE/PME est citée", () => {
     expect(evaluerSujetCible("IA pour PME du luxe").accepte).toBe(false);
-    expect(evaluerSujetCible("IA pour PME de Grenoble").accepte).toBe(false);
+  });
+
+  it("Grenoble (siège) n'est ni refusée ni exclue d'une sélection de villes (lot S4)", () => {
+    for (const mot of [
+      "audit IA Grenoble innovation entreprise",
+      "IA pour PME de Grenoble",
+      "Formation IA à GRENOBLE",
+    ])
+      expect(evaluerSujetCible(mot)).toEqual({ accepte: true });
+    expect(evaluerSujetCible("recette de tarte à Grenoble")).toEqual({
+      accepte: false,
+      raison: "sans_lien_ia",
+    });
   });
 });

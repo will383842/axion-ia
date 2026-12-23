@@ -14,7 +14,7 @@
  *
  * Décisions de Will qui bornent ce module (CONTEXTE-DEJA-FAIT.md) :
  *   - « tout indexable » : aucun plancher de mots ne dé-indexe seul. Les
- *     articles courts et les pages Grenoble sont LISTÉS, sans bouton ;
+ *     articles courts sont LISTÉS, sans bouton ;
  *   - jamais de DELETE : seules des actions réversibles sont proposées.
  */
 
@@ -31,7 +31,6 @@ export type CategorieAudit =
   | "doctrine-grave"
   | "faux-cas-clients"
   | "avis-signes"
-  | "grenoble"
   | "promesses-etiquettes"
   | "tres-courts"
   | "doublons";
@@ -88,13 +87,6 @@ export const CATEGORIES_AUDIT: ReadonlyArray<DescriptionCategorie> = [
     titre: "Quasi-doublons",
     explication:
       "Simple INDICE : articles dont l'adresse suit le même modèle (« certification-ia-managers-… », « formation-ia-… »). Le début d'adresse ne prouve pas que deux sujets se ressemblent. Les vraies paires, mesurées par similarité, sont dans « Paires similaires » (lien ci-dessous). Liste seule : aucun geste ici.",
-    geste: "liste-seule",
-  },
-  {
-    id: "grenoble",
-    titre: "Pages qui parlent de Grenoble",
-    explication:
-      "Jamais « Grenoble » dans la communication. Certaines pages se classent peut-être : LISTE SEULE avec le trafic Search Console, la décision est celle de Will.",
     geste: "liste-seule",
   },
   {
@@ -259,7 +251,6 @@ export function auditerArticles(
     "doctrine-grave": [],
     "faux-cas-clients": [],
     "avis-signes": [],
-    grenoble: [],
     "promesses-etiquettes": [],
     "tres-courts": [],
     doublons: [],
@@ -285,9 +276,6 @@ export function auditerArticles(
     if (e.expertNom && e.expertNom.trim() && e.expertTexte && e.expertTexte.trim()) {
       sortie["avis-signes"].push(ligne(e, [], { signataire: e.expertNom.trim() }));
     }
-
-    const grenoble = resumerConstats(constats, new Set<CodeInterdit>(["grenoble"]));
-    if (grenoble.length > 0) sortie.grenoble.push(ligne(e, grenoble));
 
     const promesses = resumerConstats(constats, CODES_PROMESSES);
     if (promesses.length > 0) sortie["promesses-etiquettes"].push(ligne(e, promesses));
