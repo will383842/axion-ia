@@ -166,6 +166,17 @@ describe("drapeaux et configuration", () => {
     expect(h.alerte).not.toHaveBeenCalled();
   });
 
+  it("secret identique à celui du canal existant : refusé, sans le journaliser", async () => {
+    vi.stubEnv("SITE_SYNC_HMAC_SECRET", ` ${SECRET} `);
+    expect(configReseau()).toBeNull();
+    expect((await passage()).arret).toBe("configuration");
+    expect(fetchMock).not.toHaveBeenCalled();
+    const dit = JSON.stringify([h.alerte.mock.calls, journaux.map((j) => j.mock.calls)]);
+    expect(dit).not.toContain(SECRET);
+    vi.stubEnv("SITE_SYNC_HMAC_SECRET", `${SECRET}-autre`);
+    expect(configReseau()).not.toBeNull();
+  });
+
   it("le chemin exigé est le chemin signé", () => {
     expect(CHEMIN_URL_RESEAU).toBe(CHEMIN_RESEAU_SYNCHRO);
     expect(configReseau()).toStrictEqual({ url: URL_TEST, kid: "kid-1", secret: SECRET });
@@ -247,11 +258,16 @@ describe("envoi et acquittement", () => {
     expect(suivi(1)["acquitteLe"]).toBeDefined();
   });
 
-  it("emis_le reste strictement après l'emis_le acquitté, même horloge en retard", async () => {
+  it.each([
+    ["au même instant", 0],
+    ["après le début de ce passage", -HEURE],
+  ])("ligne émise %s : différée au passage suivant", async (_nom, decalage) => {
     await passage();
     h.etat.apporteurs[0]!["statutJuridique"] = "micro_entrepreneur";
-    await passage(-HEURE);
-    expect(Date.parse(corpsEnvoyes()[1]!["emis_le"]!)).toBe(T0.getTime() + 1);
+    await passage(decalage);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["emis_le"]).toBe(new Date(T0.getTime() + HEURE).toISOString());
   });
 
   it("un acquittement plus récent n'est pas écrasé", async () => {
@@ -315,12 +331,43 @@ describe("chaque réponse", () => {
     expect(corpsEnvoyes()[1]!["reference_externe"]).toBe(`site:apporteur:${id(2)}`);
   });
 
-  it("200 « ignore » : non acquitté, compté, retenté", async () => {
+  it("200 « ignore » : non acquitté, compté, alerté, retenté après 24 h seulement", async () => {
     fetchMock.mockImplementation(async () => json(200, { ok: true, resultat: "ignore" }));
     expect((await passage()).ignores).toBe(2);
     expect(suivi(1)["acquitteLe"]).toBeUndefined();
-    await passage(HEURE);
+    expect(suivi(1)).toMatchObject({ dernierCode: "200_ignore", refuseLe: T0 });
+    expect(suivi(1)["empreinteRefusee"]).toMatch(/^[0-9a-f]{64}$/);
+    expect(alertes()).toEqual([
+      { kind: "reseau_refus", nature: "ignore", count: 2, detail: "ignorés : 2" },
+    ]);
+    await passage(23 * HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await passage(25 * HEURE);
     expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("une photo ignorée puis modifiée repart sans attendre", async () => {
+    fetchMock.mockImplementationOnce(async () => json(200, { ok: true, resultat: "ignore" }));
+    await passage();
+    h.etat.apporteurs[0]!["statutJuridique"] = "micro_entrepreneur";
+    await passage(HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("refus, conflit, ignore et anomalie : une alerte par nature", async () => {
+    h.etat.apporteurs = [1, 2, 3].map((n) => apporteur(n));
+    h.etat.apporteurs.push(apporteur(4, { statutJuridique: null }));
+    fetchMock
+      .mockImplementationOnce(async () => json(422, {}))
+      .mockImplementationOnce(async () => json(409, {}))
+      .mockImplementationOnce(async () => json(200, { ok: true, resultat: "ignore" }));
+    await passage();
+    expect(alertes().map((a) => (a as { nature?: string }).nature)).toEqual([
+      "refus",
+      "conflit",
+      "anomalie",
+      "ignore",
+    ]);
   });
 
   it("422 : propre à l'apporteur, on continue ; retenté après 24 h seulement", async () => {
@@ -395,9 +442,9 @@ describe("plafond, anomalies, pannes internes", () => {
     expect(alertes()[0]!.kind).toBe("reseau_refus");
   });
 
-  it("table absente (P2021) : sortie propre", async () => {
+  it("table absente (P2021) : sortie propre, dite au worker, sans alerte", async () => {
     h.etat.erreur = Object.assign(new Error("table absente"), { code: "P2021" });
-    await expect(passage()).resolves.toMatchObject({ envoyes: 0, arret: null });
+    await expect(passage()).resolves.toMatchObject({ envoyes: 0, arret: "table_absente" });
     expect(h.alerte).not.toHaveBeenCalled();
   });
 
@@ -435,6 +482,27 @@ describe("apporteur déjà transmis qui n'est plus candidat", () => {
     expect(alertes()).toMatchObject([{ kind: "reseau_refus" }]);
     await passage(30 * JOUR);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["à l'écriture de son acquittement", "updateMany"],
+    ["à l'envoi suivant", "upsert"],
+  ] as const)("retrait envoyé puis panne de base %s : l'alerte part", async (_nom, methode) => {
+    h.etat.apporteurs = [apporteur(1), apporteur(2)];
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, efface);
+    h.etat.apporteurs[1]!["statutJuridique"] = "micro_entrepreneur";
+    // Le retrait (apporteur 1) passe en premier ; la panne tombe ensuite.
+    const panne = Object.assign(new Error("panne"), { code: "P1001" });
+    const doublure = h.prisma.crmReseauSynchro[methode];
+    const reelle = doublure.getMockImplementation()!;
+    if (methode === "upsert") doublure.mockImplementationOnce(reelle as never);
+    doublure.mockRejectedValueOnce(panne);
+    expect((await passage(HEURE)).arret).toBe("P1001");
+    expect(corpsEnvoyes()[2]!["statut"]).toBe("termine");
+    expect(alertes()).toContainEqual(
+      expect.objectContaining({ kind: "reseau_refus", nature: "retrait", count: 1 }),
+    );
   });
 
   it("résiliation datée : la fin suit resilieAt (veille en 11.1)", async () => {

@@ -141,6 +141,14 @@ async function envoyer(
   }
 }
 
+/**
+ * Un autre passage, commencé en même temps ou après, a déjà émis pour cette ligne : ce que ce
+ * passage a lu est peut-être périmé. Elle sera reprise au passage suivant.
+ */
+function emiseDepuis(suivi: Suivi | undefined, maintenant: Date): boolean {
+  return !!suivi?.emisLe && suivi.emisLe.getTime() >= maintenant.getTime();
+}
+
 /** Écrit l'acquittement SEULEMENT s'il n'en existe pas de plus récent. */
 async function acquitter(item: AEnvoyer, emisLe: Date, code: string): Promise<void> {
   await prisma.crmReseauSynchro.updateMany({
@@ -239,6 +247,7 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     const parId = new Map(suivis.map((s) => [s.apporteurId, s]));
     for (const l of lignes) {
       candidats.add(l.id);
+      if (emiseDepuis(parId.get(l.id), maintenant)) continue;
       ajouter(l, resiliations.get(l.id) ?? null, parId.get(l.id), false);
     }
     if (lignes.length < PAGE) break;
@@ -253,7 +262,9 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       take: PAGE,
     });
     if (suivis.length === 0) break;
-    const partis = suivis.filter((s) => !candidats.has(s.apporteurId));
+    const partis = suivis.filter(
+      (s) => !candidats.has(s.apporteurId) && !emiseDepuis(s, maintenant),
+    );
     if (partis.length > 0) {
       const ids = partis.map((s) => s.apporteurId);
       const lignes: LigneApporteur[] = await prisma.apporteurReseau.findMany({
@@ -276,6 +287,21 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
   return { file: file.sort(ordre), anomalies };
 }
 
+/** Une alerte par NATURE (et par jour) : une anomalie permanente ne masque pas les autres. */
+async function alerterAVerifier(
+  cas: readonly (readonly [nature: string, libelle: string, nombre: number])[],
+): Promise<void> {
+  for (const [nature, libelle, nombre] of cas) {
+    if (nombre === 0) continue;
+    await alertCrmSync({
+      kind: "reseau_refus",
+      nature,
+      count: nombre,
+      detail: `${libelle} : ${nombre}`,
+    });
+  }
+}
+
 export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanReseau> {
   const bilan: BilanReseau = {
     envoyes: 0,
@@ -287,6 +313,8 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
   };
   if (!isCrmSyncReseauEnabled()) return bilan;
 
+  let conflits = 0;
+  let retraits = 0;
   try {
     const config = configReseau();
     if (!config) {
@@ -299,13 +327,7 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     const { file, anomalies } = await preparer(maintenant);
     bilan.anomalies = anomalies;
 
-    let conflits = 0;
-    let retraits = 0;
     for (const item of file.slice(0, PLAFOND_ENVOIS)) {
-      const precedent = item.suivi?.emisLe?.getTime();
-      const emisLe = new Date(
-        Math.max(maintenant.getTime(), precedent === undefined ? 0 : precedent + 1),
-      );
       const essai = new Date();
       await prisma.crmReseauSynchro.upsert({
         where: { apporteurId: item.id },
@@ -313,18 +335,20 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         update: { dernierEssaiLe: essai },
       });
 
-      const issue = await envoyer(config, item.id, item.photo, emisLe);
+      const issue = await envoyer(config, item.id, item.photo, maintenant);
       bilan.envoyes += 1;
 
       if (issue.genre === "acquitte") {
-        await acquitter(item, emisLe, issue.code);
-        bilan.acquittes += 1;
+        // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
         if (item.retrait) retraits += 1;
+        await acquitter(item, maintenant, issue.code);
+        bilan.acquittes += 1;
         continue;
       }
       await noter(item.id, {
         dernierCode: issue.code.slice(0, 32),
-        ...(issue.genre === "refus"
+        // Refusée (422) ou ignorée : la même photo n'est retentée qu'après 24 h.
+        ...(issue.genre === "refus" || issue.genre === "ignore"
           ? { empreinteRefusee: item.empreinte, refuseLe: new Date() }
           : {}),
       });
@@ -346,24 +370,26 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     if (bilan.arret !== null) {
       await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
     }
-    const aVerifier = bilan.refus + conflits + bilan.anomalies + retraits;
-    if (aVerifier > 0) {
-      await alertCrmSync({
-        kind: "reseau_refus",
-        count: aVerifier,
-        detail:
-          `refus 422 : ${bilan.refus} ; conflits 409 : ${conflits} ; ` +
-          `anomalies : ${bilan.anomalies} ; retraits envoyés : ${retraits}`,
-      });
-    }
     return bilan;
   } catch (e) {
     const code = (e as { code?: unknown } | null)?.code;
-    // Table pas encore migrée (fenêtre app/worker) : sortie propre.
-    if (code === "P2021") return bilan;
+    // Table pas encore migrée (fenêtre app/worker) : sortie propre, journalisée par le worker.
+    if (code === "P2021") {
+      bilan.arret = "table_absente";
+      return bilan;
+    }
     bilan.arret = typeof code === "string" ? code.slice(0, 32) : "erreur_interne";
     console.error(`[crm-reseau] passage interrompu : ${bilan.arret}`);
     await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
     return bilan;
+  } finally {
+    // Même après une panne de base : ce qui est déjà constaté s'alerte.
+    await alerterAVerifier([
+      ["refus", "refus 422", bilan.refus],
+      ["conflit", "conflits 409", conflits],
+      ["anomalie", "anomalies", bilan.anomalies],
+      ["retrait", "retraits envoyés", retraits],
+      ["ignore", "ignorés", bilan.ignores],
+    ]);
   }
 }

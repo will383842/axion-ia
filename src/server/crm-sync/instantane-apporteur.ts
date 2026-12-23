@@ -122,9 +122,9 @@ export function photoApporteur(
 
   const resilie = ligne.statut === "resilie";
   if (resilie && !ligne.resilieAt) return refus("resilie_sans_date");
-  // Un contrat encore « signe » mais daté comme résilié, sans résiliation en cours
-  // (aucune, ou déjà exécutée) : on ne devine pas qu'il est actif.
-  if (!resilie && ligne.resilieAt && (!resiliation || resiliation.executeeAt))
+  // Un contrat encore « signe » mais dont la résiliation est déjà exécutée, ou daté comme
+  // résilié sans aucune résiliation : on ne devine pas qu'il est actif.
+  if (!resilie && (resiliation ? resiliation.executeeAt : ligne.resilieAt))
     return refus("statut_incoherent");
 
   const signeLe = jourParis(ligne.signeParSocieteAt);

@@ -309,6 +309,28 @@ describe("anti-bruit des alertes de synchro", () => {
     );
   });
 
+  it("un suffixe sépare les natures d'un même jour, sans changer la clé des autres", () => {
+    const now = new Date("2026-12-23T09:00:00.000Z");
+    expect(crmSyncAlertDedupKey("reseau_refus", now, "retrait")).toBe(
+      "crm-sync-alert-reseau_refus-20261223-retrait",
+    );
+    expect(crmSyncAlertDedupKey("reseau_refus", now, "anomalie")).not.toBe(
+      crmSyncAlertDedupKey("reseau_refus", now, "retrait"),
+    );
+    expect(crmSyncAlertDedupKey("backlog", now)).toBe("crm-sync-alert-backlog-2026122309");
+  });
+
+  it("alertCrmSync passe la nature à la clé : deux natures, deux envois", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await alertCrmSync({ kind: "reseau_refus", nature: "anomalie", count: 1 });
+    await alertCrmSync({ kind: "reseau_refus", nature: "anomalie", count: 1 });
+    await alertCrmSync({ kind: "reseau_refus", nature: "retrait", count: 1 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("deux types différents dans la même heure ne se dédupliquent PAS l'un l'autre", () => {
     const now = new Date("2026-08-14T09:30:00.000Z");
     expect(crmSyncAlertDedupKey("backlog", now)).not.toBe(crmSyncAlertDedupKey("gave_up", now));

@@ -94,6 +94,8 @@ export function configReseau(): ConfigReseau | null {
   if (!url || !kid || !secret) return null;
   if (!/^[a-z0-9-]{1,32}$/.test(kid)) return null;
   if (Buffer.byteLength(secret, "utf8") < 32) return null;
+  // Chaque canal a son secret : celui de l'autre n'est pas accepté.
+  if (secret === crmSyncSecret()) return null;
   // `?` et `#` même vides : `URL` les efface de `search` et `hash`.
   if (url.includes("?") || url.includes("#")) return null;
   let u: URL;

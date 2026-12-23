@@ -180,8 +180,8 @@ describe("règles", () => {
     expect(p).toMatchObject({ statut: "actif", contrat_fin_le: "2026-05-31" });
   });
 
-  it("signe avec une résiliation déjà exécutée : pas de fin, la clé reste", () => {
-    const p = photo(ligne(), resiliation({ executeeAt: LE }));
+  it("sans résiliation : pas de fin, la clé reste", () => {
+    const p = photo(ligne());
     expect(p.contrat_fin_le).toBeNull();
     expect(corpsReseau(p, LE)).toContain('"contrat_fin_le":null');
   });
@@ -241,6 +241,10 @@ describe("règles", () => {
       expect(motif(ligne({ resilieAt }), resiliation({ executeeAt: LE }))).toBe(
         "statut_incoherent",
       );
+    });
+
+    it("résiliation exécutée sans resilieAt : refusé aussi", () => {
+      expect(motif(ligne(), resiliation({ executeeAt: LE }))).toBe("statut_incoherent");
     });
 
     it("sans resilieAt ni résiliation : actif", () => {

@@ -55,6 +55,17 @@ const COLONNES_DE_CONTENU = /\b(donnees|texte|reponse|reponses|notes|html|destin
  */
 const FICHIER_DU_RESEAU_APPORTEURS = "src/server/crm-sync/reseau-apporteur.ts";
 
+/**
+ * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
+ * remplacée sur place par une liste plus large du même nom.
+ */
+function listeFermeeImportee(source: string): boolean {
+  const importee =
+    /\bimport\s*\{(?:[^{}]*,)?\s*SELECT_APPORTEUR\s*(?:,[^{}]*)?\}\s*from\s*["']\.\/instantane-apporteur["']/;
+  const redeclaree = /\b(?:const|let|var|function|class)\s+SELECT_APPORTEUR\b/;
+  return importee.test(source) && !redeclaree.test(source);
+}
+
 /** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
 function horsExceptionReseau(source: string): string[] {
   const lectures = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map(
@@ -110,6 +121,17 @@ describe("le dossier client ne part pas au CRM", () => {
     const source = sansCommentaires(lire(FICHIER_DU_RESEAU_APPORTEURS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionReseau(source)).toEqual([]);
+    expect(listeFermeeImportee(source)).toBe(true);
+    // Contre-témoins : redéclarée, venue d'ailleurs, renommée à l'import, ou les deux.
+    const bon = `import { SELECT_APPORTEUR, corpsReseau } from "./instantane-apporteur";`;
+    expect(listeFermeeImportee(bon)).toBe(true);
+    for (const faute of [
+      "const SELECT_APPORTEUR = { iban: true };",
+      `import { SELECT_APPORTEUR } from "./autre";`,
+      `import { AUTRE as SELECT_APPORTEUR } from "./instantane-apporteur";`,
+      `${bon}\nconst SELECT_APPORTEUR = { iban: true };`,
+    ])
+      expect(listeFermeeImportee(faute), faute).toBe(false);
     // Contre-témoins : autre table, autre verbe, sans liste fermée, avec `include`.
     for (const faute of [
       "prisma.compteRendu.findMany({ select: SELECT_APPORTEUR, })",

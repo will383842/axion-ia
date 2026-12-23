@@ -52,10 +52,15 @@ function parJour(kind: CrmSyncAlertKind): boolean {
  * machines est en UTC (piège connu du dépôt), donc un seau « 09 » est le même
  * pour le worker et pour les tests.
  */
-export function crmSyncAlertDedupKey(kind: CrmSyncAlertKind, now: Date = new Date()): string {
+export function crmSyncAlertDedupKey(
+  kind: CrmSyncAlertKind,
+  now: Date = new Date(),
+  suffixe?: string,
+): string {
   const iso = now.toISOString();
   const bucket = `${iso.slice(0, 4)}${iso.slice(5, 7)}${iso.slice(8, 10)}${iso.slice(11, 13)}`;
-  return `crm-sync-alert-${kind}-${parJour(kind) ? bucket.slice(0, 8) : bucket}`;
+  const cle = `crm-sync-alert-${kind}-${parJour(kind) ? bucket.slice(0, 8) : bucket}`;
+  return suffixe ? `${cle}-${suffixe}` : cle;
 }
 
 export interface CrmSyncAlertInput {
@@ -63,6 +68,8 @@ export interface CrmSyncAlertInput {
   count?: number | undefined;
   detail?: string | undefined;
   subjectRef?: string | undefined;
+  /** Sépare la déduplication d'un même `kind` ; n'entre pas dans le message. */
+  nature?: string | undefined;
 }
 
 /**
@@ -84,7 +91,7 @@ export async function alertCrmSync(input: CrmSyncAlertInput): Promise<void> {
         ...(input.detail !== undefined ? { detail: input.detail } : {}),
         ...(input.subjectRef !== undefined ? { subjectRef: input.subjectRef } : {}),
       },
-      dedupKey: crmSyncAlertDedupKey(input.kind),
+      dedupKey: crmSyncAlertDedupKey(input.kind, new Date(), input.nature),
       dedupTtlSec: parJour(input.kind) ? DEDUP_TTL_JOUR_SEC : DEDUP_TTL_SEC,
       sync: true,
     });
