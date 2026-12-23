@@ -540,6 +540,20 @@ export const avisQueue: Queue<AvisJobData> | null = connection
 /** Cadence du balayage des invitations d'avis : tous les jours à 9 h, heure de Paris. */
 export const PATTERN_BALAYAGE_AVIS = "0 9 * * *";
 
+/** Ouverture automatique des vagues de cas concrets (`workers/cas-concrets-vagues-worker.ts`). */
+export const casConcretsVaguesQueue: Queue | null = connection
+  ? new Queue("cas-concrets-vagues", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+export const PATTERN_VAGUES_CAS_CONCRETS = "*/10 * * * *";
+
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
 
@@ -2061,6 +2075,21 @@ export async function bootRepeatableJobs(): Promise<void> {
       "balayage",
       { tick: new Date().toISOString() },
       { repeat: { pattern: PATTERN_BALAYAGE_VISIO }, jobId: "visio-balayage-cron" },
+    );
+  }
+
+  // ── Cas concrets — horloge de l'ouverture automatique des vagues, toutes les 10 minutes ──
+  if (casConcretsVaguesQueue) {
+    for (const existing of await casConcretsVaguesQueue.getRepeatableJobs()) {
+      await casConcretsVaguesQueue.removeRepeatableByKey(existing.key);
+    }
+    await casConcretsVaguesQueue.add(
+      "passage",
+      {},
+      {
+        repeat: { pattern: PATTERN_VAGUES_CAS_CONCRETS, tz: "Europe/Paris" },
+        jobId: "cas-concrets-vagues-cron",
+      },
     );
   }
 
