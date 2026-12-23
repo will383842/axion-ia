@@ -27,6 +27,18 @@ export async function register() {
         err instanceof Error ? err.message : String(err),
       );
     }
+    // Pages d'équipe pré-rendues VIDES sur la base factice : recalcul lancé en arrière-plan,
+    // sans `await` (le serveur n'écoute pas encore pendant `register()`).
+    try {
+      const { demarrerRecalculEquipeAuDemarrage } =
+        await import("@/server/equipe/recalcul-au-demarrage");
+      demarrerRecalculEquipeAuDemarrage();
+    } catch (err) {
+      console.error(
+        "[equipe:recalcul-demarrage] démarrage impossible (le serveur démarre quand même) :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
   }
   if (process.env["NEXT_RUNTIME"] === "edge") {
     await import("./sentry.edge.config");
