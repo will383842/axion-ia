@@ -487,7 +487,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         bref={tr.aiSummary ?? null}
         legende={tr.caption ?? null}
         description={tr.description ?? null}
-        texteImage={sansRepetition(texteDeLImage(tr), [tr.aiSummary, tr.description])}
+        // Page du fondateur : le résumé n'y est pas affiché, il ne compte donc pas comme « déjà dit ».
+        texteImage={sansRepetition(texteDeLImage(tr), [
+          portrait ? null : tr.aiSummary,
+          tr.description,
+        ])}
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}

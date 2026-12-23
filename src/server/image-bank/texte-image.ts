@@ -37,12 +37,28 @@ export function indexer(
 
 const PAR_SLUG = indexer(transcriptions);
 
+/** Mots refusés entiers, puis débuts de mots refusés (« rentab » vaut pour « rentable » et « rentabilité »). */
+const MOTS_DE_PROMESSE = [
+  "ETI|ROI|z[ée]ro|VIP|vite|prix|frais|charges?|(?:plus|moins) de|bien mieux|toute seule|transforme votre",
+  "sans (?:recruter|ressaisie|attente|retard|supprimer)",
+].join("|");
+const DEBUTS_DE_PROMESSE = [
+  "garanti|guarantee|certifi|qualiopi|diagnostic|international|s[ée]curis|fiable|meilleur|leader",
+  "offert|gratuit|gain|gagn|rentab|[ée]conomi|marge|co[uû]t|chiffre|profit|tr[ée]sorerie|croissance",
+  "r[ée]sultat|rapport|productivit|produi[st]|performan|efficac|effectif|comp[ée]titi|concurren",
+  "rapide|d[ée]lai|avance|automatique|r[ée]p[ée]titi|simplifi|all[ée]g|lib[èée]r|r[ée]dui|suppr|erreur|rupture",
+  "atout|valeur|dimension|disposition|visible|trouv|boost|envol|doubl|tripl|divis[ée]",
+].join("|");
+
 /**
  * Pour le texte de la base, que personne n'a relu : en plus de la liste partagée, tout nombre (hors année)
- * et tout mot de promesse l'écartent. Volontairement large : dans le doute, rien n'est recopié.
+ * et tout mot de promesse l'écartent. Volontairement large : dans le doute, rien n'est recopié. Mesure de
+ * référence : aucun des textes marqués `promesse` du fichier ne passe s'il arrive par la base.
  */
-const PROMESSE_NON_RELUE =
-  /(?<!\d)(?!20\d\d(?!\d))\d|(?<!\p{L})(?:ETI(?!\p{L})|ROI(?!\p{L})|z[ée]ro(?!\p{L})|garanti|guarantee|offert|gratuit|gain|gagn|rentab|certifi|qualiopi|diagnostic|international)/iu;
+const PROMESSE_NON_RELUE = new RegExp(
+  String.raw`(?<!\d)(?!20\d\d(?!\d))\d|(?<!\p{L})(?:(?:${MOTS_DE_PROMESSE})(?!\p{L})|${DEBUTS_DE_PROMESSE})`,
+  "iu",
+);
 
 /**
  * Texte de l'image : le fichier versionné d'abord, puis le champ `embeddedText` de la base.
@@ -69,6 +85,9 @@ export function texteDeLImage(fiche: {
   return promesse ? null : { lignes };
 }
 
+/** Une ligne qui ne porte que le nom de la marque, quelle que soit sa casse sur le visuel. */
+const MARQUE_SEULE = /^Axion[ -]IA(?:\.com)?$/i;
+
 const net = (texte: string) =>
   ` ${texte
     .toLowerCase()
@@ -83,7 +102,8 @@ export function sansRepetition(
   if (!texte) return null;
   const page = dejaDit.map((t) => net(t ?? ""));
   const nouveau = texte.lignes.some(
-    (l) => !/^Axion-IA(?:\.com)?$/.test(l) && !page.some((t) => t.includes(net(l))),
+    (l) =>
+      /[\p{L}\p{N}]/u.test(l) && !MARQUE_SEULE.test(l) && !page.some((t) => t.includes(net(l))),
   );
   return nouveau ? texte : null;
 }

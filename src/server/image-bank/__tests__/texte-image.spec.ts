@@ -40,6 +40,13 @@ describe("lecture", () => {
     expect(texteDeLImage({ slug: "x", embeddedText })).toBeNull();
     expect(avecTexteImage({ slug: "x", embeddedText }).embeddedText).toBeNull();
   });
+  it("aucun texte à promesse du fichier ne passerait en arrivant par la base (fiche renommée ou nouvelle)", () => {
+    const fuites = LISTE.filter(
+      (e) =>
+        e.promesse && texteDeLImage({ slug: "slug-inconnu", embeddedText: e.lignes.join("\n") }),
+    );
+    expect(fuites.map((e) => e.slug)).toEqual([]);
+  });
   it("le fichier versionné passe avant la base", () => {
     const e = LISTE.find((x) => !x.promesse)!;
     expect(texteDeLImage({ slug: e.slug, embeddedText: "ancien" })?.lignes).toEqual(e.lignes);
@@ -85,6 +92,13 @@ describe("répétition avec la description", () => {
     expect(sansRepetition(texte, ["Une affiche."])).toBe(texte);
     expect(sansRepetition(null, [])).toBeNull();
   });
+  it.each(["AXION-IA.COM", "Axion IA", "→", "• • •"])(
+    "une ligne sans mot, ou la marque seule, n'est pas un texte nouveau : %s",
+    (ligne) => {
+      expect(sansRepetition({ lignes: [ligne] }, ["Une affiche."])).toBeNull();
+      expect(sansRepetition({ lignes: [ligne] }, [null])).toBeNull();
+    },
+  );
 });
 
 describe("indexer refuse", () => {

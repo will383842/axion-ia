@@ -436,10 +436,9 @@ describe("fondateur : questions neutres, droits, auteur", () => {
   });
 });
 
-describe("« Ce que dit l'image »", () => {
-  const bloc = (html: string) =>
-    /<section id="texte-image"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+const bloc = (html: string) => /<section id="texte-image"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
 
+describe("« Ce que dit l'image »", () => {
   it("aucun texte : aucun bloc", async () => {
     const { visible } = await rendre();
     expect(visible).not.toContain('id="texte-image"');
@@ -475,6 +474,15 @@ describe("« Ce que dit l'image » : répétition et langue", () => {
       description: "Une affiche. On y lit « Votre boîte mail ne devrait pas vous définir ».",
     });
     expect(visible).not.toContain('id="texte-image"');
+  });
+  it("fondateur : le résumé n'est pas affiché, il ne fait donc pas disparaître le bloc", async () => {
+    const { visible } = await rendre({
+      slug: "axion-ia-williams-jullin-essai",
+      aiSummary: "On y lit « Comprendre et former ».",
+      embeddedText: "Comprendre et former",
+    });
+    expect(visible).not.toContain("On y lit");
+    expect(bloc(visible)).toContain("<p>Comprendre et former</p>");
   });
   it("texte en anglais : langue déclarée", async () => {
     const { visible } = await rendre({ slug: "image-en-anglais" });
