@@ -25,9 +25,9 @@ const sansCommentaires = (s: string) =>
 describe("🔑 le type `diagnostic` est le rendez-vous gratuit de 45 minutes (règle r10 du Brain)", () => {
   const diag = TYPES_RESERVABLES.diagnostic;
   it("libellés changés, identifiants intacts", () => {
-    expect(diag.nom).toBe("Diagnostic IA");
-    expect(diag.titre).toBe("Votre Diagnostic IA");
-    expect(diag.promesse).toMatch(/45 minutes/);
+    expect(diag.nom).toBe("Premier échange");
+    expect(diag.titre).toBe("Votre premier échange");
+    expect(diag.promesse).not.toMatch(/\d+ ?min/);
     expect(diag.promesse).toMatch(/gratuit/i);
     expect(diag.promesse).toMatch(/sans engagement/i);
     expect(diag.choix).toBe("diagnostic");
@@ -128,7 +128,7 @@ describe("🔑 /appel/echange-projet : le titre suit le corps (Diagnostic IA)", 
   it("generateMetadata rabat `projet` vers `diagnostic` avant de lire le nom", () => {
     expect(route).toMatch(/brut === "projet" \? "diagnostic" : brut/);
     expect(route).toMatch(/configDuChoix\(choix\)\.nom/);
-    expect(TYPES_RESERVABLES.diagnostic.nom).toBe("Diagnostic IA");
+    expect(TYPES_RESERVABLES.diagnostic.nom).toBe("Premier échange");
   });
 });
 
@@ -136,7 +136,9 @@ describe("🔑 la durée de repli du formulaire de réservation vaut 45 minutes"
   const reserver = sansCommentaires(lire("src/app/[locale]/appel/reserver/page.tsx"));
   it("DUREE_DEFAUT = 45, et c'est elle qui alimente le formulaire", () => {
     expect(reserver).toMatch(/const DUREE_DEFAUT = 45;/);
-    expect(reserver).toMatch(/dureeMinutes=\{et\.dureeMinutes \?\? DUREE_DEFAUT\}/);
+    expect(reserver).toMatch(/\(et\.dureeMinutes \?\? DUREE_DEFAUT\)/);
+    // LIBELLE-DIAG : les deux rendez-vous publics n'écrivent aucune durée.
+    expect(reserver).toMatch(/choix === "diagnostic" \|\| choix === "projet"\s*\? undefined/);
   });
 });
 

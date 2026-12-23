@@ -93,9 +93,9 @@ describe("offre.ts — les faits de la source", () => {
 });
 
 describe("offre.ts — les premiers consommateurs rendent EXACTEMENT le même texte", () => {
-  it("promesse du Diagnostic IA (réservation)", () => {
+  it("promesse du premier échange (réservation, sans durée)", () => {
     expect(TYPES_RESERVABLES.diagnostic.promesse).toBe(
-      "Diagnostic IA, 45 minutes, gratuit, en visio ou par téléphone, sans engagement",
+      "Gratuit, en visio ou par téléphone, sans engagement",
     );
   });
 

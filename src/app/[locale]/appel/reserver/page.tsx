@@ -323,7 +323,11 @@ export default async function ReserverPage({ params, searchParams }: Props) {
           <FormulaireReservation
             debutIso={debut.toISOString()}
             creneauLisible={creneauLisible(debut)}
-            dureeMinutes={et.dureeMinutes ?? DUREE_DEFAUT}
+            dureeMinutes={
+              choix === "diagnostic" || choix === "projet"
+                ? undefined
+                : (et.dureeMinutes ?? DUREE_DEFAUT)
+            }
             questions={et.questions}
             {...(reprise
               ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs }

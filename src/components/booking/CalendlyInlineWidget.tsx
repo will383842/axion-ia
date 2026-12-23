@@ -70,6 +70,8 @@ interface CalendlyInlineWidgetProps {
   readonly height?: number;
   /** Voir `CalendlySlotPicker` : la decision appartient a la page. */
   readonly reservationDirecte?: boolean;
+  /** LIBELLE-DIAG : l'appel public ne dit jamais de durée. */
+  readonly sansDuree?: boolean;
   readonly locale?: string;
   /**
    * Le bouton qui a mené ici (`diagnostic`, `projet:faq`…). Non utilisé par ce
@@ -118,6 +120,7 @@ export async function CalendlyInlineWidget({
   isFr,
   height = 720,
   reservationDirecte = false,
+  sansDuree = false,
   locale = "fr",
   parametresDuChoix,
   suivi: suiviDemande,
@@ -178,7 +181,7 @@ export async function CalendlyInlineWidget({
           days={availability.days}
           isFr={isFr}
           height={height}
-          dureeMinutes={availability.dureeMinutes}
+          dureeMinutes={sansDuree ? undefined : availability.dureeMinutes}
           reservationDirecte={reservationDirecte}
           locale={locale}
           parametresDuChoix={parametresDuChoix}

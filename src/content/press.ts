@@ -387,7 +387,7 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     en: {
       title: "Axion-IA.com publishes its four-step method",
       dek: "Scoping, demonstration, costed plan, production — to go from AI idea to operational deployment without abandoned POCs.",
-      body: "Axion-IA.com details its proprietary four-step method for the press. Step 1: free 45-minute scoping call to qualify the need. Step 2: on-site or remote demonstration on the client's real data. Step 3: prioritized costed plan. Step 4: production deployment. At every step, the business leader decides whether to continue or stop, based on what they have seen on their own files.",
+      body: "Axion-IA.com details its proprietary four-step method for the press. Step 1: free scoping call to qualify the need. Step 2: on-site or remote demonstration on the client's real data. Step 3: prioritized costed plan. Step 4: production deployment. At every step, the business leader decides whether to continue or stop, based on what they have seen on their own files.",
     },
   },
   {

@@ -649,7 +649,9 @@ function Calendrier({
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-paper border-border rounded-xl border p-3 text-center">
                   <Clock className="text-terracotta mx-auto mb-1 h-4 w-4" aria-hidden="true" />
-                  <p className="text-fg-soft text-[11px] leading-tight">{duree ?? "Google Meet"}</p>
+                  <p className="text-fg-soft text-[11px] leading-tight">
+                    {config.public ? "Google Meet ou téléphone" : (duree ?? "Google Meet")}
+                  </p>
                 </div>
                 <div className="bg-paper border-border rounded-xl border p-3 text-center">
                   <Shield className="text-terracotta mx-auto mb-1 h-4 w-4" aria-hidden="true" />
@@ -682,6 +684,7 @@ function Calendrier({
                   isFr={isFr}
                   height={720}
                   reservationDirecte={reservationDirecteActive()}
+                  sansDuree={config.public}
                   locale={locale}
                   utmContent={utmContent}
                   parametresDuChoix={parametresCreneau}

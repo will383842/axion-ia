@@ -53,7 +53,7 @@ export function VilleFaqGeolocalisee({ villeContext, faqs, isFr }: VilleFaqGeolo
 
   const description = isFr
     ? "Votre question n’y est pas ? Posez-la pendant le premier échange gratuit."
-    : "Your question isn't listed? Ask it during the free 45-minute call.";
+    : "Your question isn't listed? Ask it during the free call.";
 
   // JSON-LD FAQPage + SpeakableSpecification (cible data-faq-q / data-faq-a).
   // Factory centralisée seo.ts — Speakable auto-injecté par défaut.
