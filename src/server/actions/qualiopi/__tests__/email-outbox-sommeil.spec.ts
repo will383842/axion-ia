@@ -94,8 +94,10 @@ describe("approuverEmailAction — e-mail en sommeil", () => {
       expect.objectContaining({ where: expect.objectContaining({ statut: "a_valider" }) }),
     );
     expect(h.enqueue).toHaveBeenCalledTimes(1);
-    expect(h.enqueue.mock.calls[0]?.[3] ?? h.enqueue.mock.calls[0]).toBeDefined();
-    expect(JSON.stringify(h.enqueue.mock.calls[0])).toContain('"bypassValidation":true');
+    // 5ᵉ argument (après gabarit, adresse, langue, charge) : les options d'envoi, avec le contournement de la validation.
+    expect(h.enqueue.mock.calls[0]?.[4]).toEqual(
+      expect.objectContaining({ bypassValidation: true }),
+    );
   });
 
   it("autre gabarit, drapeau éteint : chemin inchangé", async () => {
