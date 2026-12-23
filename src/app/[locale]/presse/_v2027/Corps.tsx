@@ -91,7 +91,7 @@ import {
   mailto,
   type IconeFait,
 } from "./contenu-2027";
-import { jsonLdPresse2027 } from "./jsonld-2027";
+import { jsonLdPorteParole2027, jsonLdPresse2027 } from "./jsonld-2027";
 import { Morceaux, typo } from "./Morceaux";
 
 const BASE = "/refonte/pages/presse";
@@ -128,7 +128,11 @@ export async function CorpsPresse2027({
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd
-        graphe={[jsonLdPresse2027(tous), buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })]}
+        graphe={[
+          jsonLdPresse2027(tous),
+          jsonLdPorteParole2027(),
+          buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN }),
+        ]}
       />
 
       {/* 1. Héros (maquette) : texte de reprise, « Voir le kit média », note, puis les quatre preuves réelles.
