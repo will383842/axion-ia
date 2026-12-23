@@ -12,12 +12,8 @@ const m = vi.hoisted(() => ({
   siret: vi.fn(),
 }));
 
-vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
-  peutForcerPublication: async () => false,
-}));
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 vi.mock("server-only", () => ({}));
