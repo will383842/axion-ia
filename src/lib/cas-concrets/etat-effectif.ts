@@ -40,8 +40,13 @@ async function lireLignes(): Promise<LigneReglage[]> {
     if (!porteur.casConcretsOuvertures) throw err;
     console.error("[cas-concrets] base illisible, dernière lecture conservée :", err);
   }
+  return memoriser(lues ?? []);
+}
+
+/** Réunit une lecture réussie de la base avec la mémoire du processus et rend l'ensemble. */
+export function memoriser(lues: ReadonlyArray<LigneReglage>): LigneReglage[] {
   const memoire = (porteur.casConcretsOuvertures ??= new Map());
-  for (const l of lues ?? []) memoire.set(l.key, l.value);
+  for (const l of lues) memoire.set(l.key, l.value);
   return [...memoire].map(([key, value]) => ({ key, value }));
 }
 
