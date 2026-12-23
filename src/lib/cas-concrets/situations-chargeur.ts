@@ -15,8 +15,8 @@ import { idsDesCas, schemaSituation, type Situation } from "./situations";
 const BRUTS: Readonly<Record<string, unknown>> = {
   "absences-remplacements-et-interim": require("../../content/cas-concrets/situations/absences-remplacements-et-interim.json"),
   "appels-et-demandes-manques": require("../../content/cas-concrets/situations/appels-et-demandes-manques.json"),
-  "association-adherents-et-financements-en-baisse": require("../../content/cas-concrets/situations/association-adherents-et-financements-en-baisse.json"),
   "association-ou-commune-avec-peu-de-bras": require("../../content/cas-concrets/situations/association-ou-commune-avec-peu-de-bras.json"),
+  "association-qui-perd-des-adherents": require("../../content/cas-concrets/situations/association-qui-perd-des-adherents.json"),
   "avancer-l-argent-et-facturer-trop-tard": require("../../content/cas-concrets/situations/avancer-l-argent-et-facturer-trop-tard.json"),
   "beaucoup-de-travail-peu-de-marge": require("../../content/cas-concrets/situations/beaucoup-de-travail-peu-de-marge.json"),
   "chantiers-qui-depassent-le-budget": require("../../content/cas-concrets/situations/chantiers-qui-depassent-le-budget.json"),
