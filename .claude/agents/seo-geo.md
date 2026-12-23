@@ -15,7 +15,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Entrées
 
-- panel GEO (30 questions fixes, 4 moteurs à API) ; imports « IA générative » de Google et de Bing (G7) ; robots d'IA vus par Cloudflare ; score de citabilité ; `llms.txt`, `llms-full.txt`.
+- panel GEO (30 questions fixes, 4 moteurs à API) ; imports « IA générative » de Google et de Bing (G7 ; dépôt « AI Performance » de Bing : `geo.bingAiPerformance` du dossier, absent ou « indisponible » = non mesuré, jamais zéro) ; robots d'IA vus par Cloudflare ; score de citabilité ; `llms.txt`, `llms-full.txt`.
 
 ## Sorties
 
