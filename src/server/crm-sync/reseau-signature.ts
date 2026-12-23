@@ -1,7 +1,7 @@
 /**
  * Signature de l'envoi « réseau apporteur » (lot V2-23). Module PUR : le secret et
  * le `kid` sont reçus en paramètres, jamais lus dans l'environnement ni
- * journalisés. Aucun appelant pour l'instant.
+ * journalisés. Seul appelant : `reseau-apporteur.ts` (V2-24).
  *
  * Chaîne signée : `<ts>.POST <chemin>.<clé d'idempotence>.<corps exact>`.
  */

@@ -30,15 +30,16 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 2. Pour chaque clé : un appel minimal de contrôle (modèle le moins cher, réponse d'un seul jeton).
 3. Une clé est **inutilisable** si :
    - elle est **vide** (secret absent) ;
-   - ou l'API répond une **erreur 400 « credit balance »** (solde insuffisant), ou une limite de dépense atteinte.
+   - ou l'API répond une **erreur 400 « credit balance »** (solde insuffisant).
 4. Clé inutilisable ⇒ **bascule sur la suivante** **et alerte Telegram** (canal « 🔧 Technique ») : « clé du compte X inutilisable (vide / solde), bascule sur le compte Y ». L'alerte ne contient jamais la clé.
 5. La même règle vaut **en cours de passage** : une erreur « credit balance » au milieu ⇒ bascule sur la clé suivante + alerte Telegram.
-6. **Si toutes les clés sont vides ou sans solde** :
+6. **Plafond de dépense** atteint (« usage limit », « spend limit », ou réservation refusée par le serveur), au contrôle comme en cours de passage ⇒ **arrêt** + alerte Telegram, **jamais de bascule** : le compte suivant peut être payé. Verrou **`echoue`**, run rouge.
+7. **Si toutes les clés sont vides ou sans solde** :
    - **aucune dépense** ;
    - alerte Telegram : **« toutes les clés API sont vides »** ;
    - le verrou de la semaine est mis à **`echoue`**, pour que la **routine forfait Max reprenne** la semaine ;
    - le run se termine **en échec visible** (rouge).
-7. **JAMAIS d'échec silencieux.** Un passage qui n'a pas pu tourner le dit : alerte, verrou `echoue`, run rouge. Jamais un run vert qui n'a rien fait.
+8. **JAMAIS d'échec silencieux.** Un passage qui n'a pas pu tourner le dit : alerte, verrou `echoue`, run rouge. Jamais un run vert qui n'a rien fait.
 
 ### Étape 1 — Prise du verrou de semaine (greffier R9)
 

@@ -15,6 +15,7 @@ import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { EDITORIAL_BASELINE_ISO, dateModifiedDeChemin } from "@/lib/seo/fraicheur";
 import { getPageImages, getRepresentativePageImage } from "@/lib/seo/page-images";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 
 // SITE_URL vit désormais dans `@/lib/site-url`, un module tier-0 sans autre
@@ -2594,50 +2595,60 @@ export function buildImageGraphJsonLd({
 }: ImageGraphJsonLdInput) {
   return {
     "@context": "https://schema.org",
-    "@graph": images.map((img) => ({
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}${img.src}#image`,
-      contentUrl: `${SITE_URL}${img.src}`,
-      url: `${SITE_URL}${img.src}`,
-      name: img.name,
-      description: img.alt,
-      ...(typeof img.width === "number" ? { width: img.width } : {}),
-      ...(typeof img.height === "number" ? { height: img.height } : {}),
-      encodingFormat: img.encodingFormat ?? "image/png",
-      representativeOfPage: img.representativeOfPage === true,
-      license,
-      // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
-      // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
-      // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-      acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
-      creator: {
-        "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-        "@id": `${SITE_URL}/#organization`,
-        name: organizationName,
-      },
-      copyrightHolder: {
-        "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-        "@id": `${SITE_URL}/#organization`,
-        name: organizationName,
-      },
-      copyrightNotice: `© ${organizationName} 2026 — CC BY 4.0`,
-      // creditText : exigé par Google dès qu'on déclare `license` +
-      // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
-      // warning « Champ creditText manquant ». Texte d'attribution lisible.
-      creditText: organizationName,
-      // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
-      // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
-      // au timestamp du build). Les pages galerie DB passent leur vraie date via
-      // un autre builder (image-seo.service.ts) — non affectées.
-      ...(img.datePublished ? { datePublished: img.datePublished } : {}),
-      inLanguage: locale,
-    })),
+    "@graph": images.map((img) => {
+      // Portrait du fondateur : tous droits réservés, jamais CC BY (mentions légales).
+      const reservee = estFichierPhotoDuFondateur(img.src);
+      return {
+        "@type": "ImageObject",
+        "@id": `${SITE_URL}${img.src}#image`,
+        contentUrl: `${SITE_URL}${img.src}`,
+        url: `${SITE_URL}${img.src}`,
+        name: img.name,
+        description: img.alt,
+        ...(typeof img.width === "number" ? { width: img.width } : {}),
+        ...(typeof img.height === "number" ? { height: img.height } : {}),
+        encodingFormat: img.encodingFormat ?? "image/png",
+        representativeOfPage: img.representativeOfPage === true,
+        // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
+        // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
+        // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
+        ...(reservee
+          ? {}
+          : {
+              license,
+              acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
+            }),
+        creator: {
+          "@type": "Organization",
+          // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+          // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+          // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+          "@id": `${SITE_URL}/#organization`,
+          name: organizationName,
+        },
+        copyrightHolder: {
+          "@type": "Organization",
+          // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+          // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+          // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+          "@id": `${SITE_URL}/#organization`,
+          name: organizationName,
+        },
+        copyrightNotice: `© ${organizationName} 2026 — ${
+          !reservee ? "CC BY 4.0" : locale === "fr" ? "Tous droits réservés" : "All rights reserved"
+        }`,
+        // creditText : exigé par Google dès qu'on déclare `license` +
+        // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
+        // warning « Champ creditText manquant ». Texte d'attribution lisible.
+        creditText: organizationName,
+        // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
+        // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
+        // au timestamp du build). Les pages galerie DB passent leur vraie date via
+        // un autre builder (image-seo.service.ts) — non affectées.
+        ...(img.datePublished ? { datePublished: img.datePublished } : {}),
+        inLanguage: locale,
+      };
+    }),
   } as const;
 }
 

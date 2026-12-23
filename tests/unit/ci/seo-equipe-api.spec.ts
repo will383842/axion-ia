@@ -3,7 +3,7 @@
  * Lecture du YAML et du script : on verrouille les garde-fous, pas le comportement de GitHub.
  */
 
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -23,12 +23,14 @@ import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
 
+import { lireJobUnique } from "./_lire-workflow";
+
 import { RE_SEMAINE } from "@/server/seo-pilotage/equipe/verrou";
 
 const execFileP = promisify(execFile);
 
 const racine = process.cwd();
-const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
+const YAML = lireJobUnique("seo-equipe-api.yml");
 const SCRIPT = readFileSync(path.join(racine, "scripts", "seo-equipe", "verifier-cles.sh"), "utf8");
 const CHEMIN_CONFINE = path.join(racine, "scripts", "seo-equipe", "agent-confine.sh");
 const CONFINE = readFileSync(CHEMIN_CONFINE, "utf8");
@@ -181,7 +183,7 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
   it("détecte « credit balance » et 401, au test comme pendant le passage", () => {
     expect(SCRIPT).toMatch(/credit balance/);
     expect(SCRIPT).toMatch(/"401"/);
-    expect(YAML).toMatch(/test\("credit balance\|usage limit\|spend limit"; "i"\)/);
+    expect(YAML).toMatch(/test\("credit balance"; "i"\)/);
     expect(YAML).toMatch(/bascule sur la clé suivante/);
   });
 
@@ -191,6 +193,39 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
     const messages = SCRIPT.match(/alerte_telegram "[^"]*"/g) ?? [];
     expect(messages.length).toBeGreaterThan(0);
     for (const m of messages) expect(m).not.toMatch(/\$cle|\$\{!var|API_KEY/);
+  });
+
+  it("plafond de dépense au test : verrou echoue, échec visible, message propre", () => {
+    const i = YAML.indexOf("id: toutvide");
+    const bloc = YAML.slice(i, YAML.indexOf("\n      - uses:", i));
+    expect(bloc).toMatch(/if: [^\n]*steps\.cles\.outputs\.etat == 'plafond'/);
+    const d = mkdtempSync(path.join(tmpdir(), "seo-plafond-"));
+    try {
+      ecrireExec(path.join(d, "curl"), `cat > /dev/null; echo "$*" >> "${d}/appels"`);
+      const jouer = (ETAT: string) =>
+        spawnSync("bash", ["-e", "-c", corpsEtape(YAML, "toutvide")], {
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            PATH: `${d}:${process.env.PATH}`,
+            ETAT,
+            SEMAINE: "2026-S52",
+            SITE_URL: "https://exemple.invalid",
+            SEO_EQUIPE_JETON: "j",
+            GITHUB_RUN_ID: "7",
+          },
+        });
+      const p = jouer("plafond");
+      expect(p.status).toBe(1);
+      expect(p.stdout).toContain("Plafond de dépense atteint");
+      expect(p.stdout).not.toContain("sont vides");
+      expect(readFileSync(path.join(d, "appels"), "utf8")).toContain(
+        '"etat":"echoue","cout_usd":0',
+      );
+      expect(jouer("vide").stdout).toContain("Toutes les clés API sont vides");
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
   });
 
   it("toutes les clés vides : alerte, verrou echoue, échec visible, aucune dépense", () => {
@@ -246,8 +281,14 @@ describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
     expect(l).toContain("-u GITHUB_ENV");
   });
 
-  it("la bascule détecte credit balance, usage limit et spend limit", () => {
-    expect(YAML).toMatch(/credit balance\|usage limit\|spend limit/);
+  it("un plafond de dépense n'est jamais un motif de bascule (même motif que le robot crédit API)", () => {
+    expect(YAML).not.toMatch(/credit balance\|/);
+    const motif = "usage limit|spend(ing)? limit";
+    const robot = readFileSync(
+      path.join(racine, ".github/workflows/claude-credit-api.yml"),
+      "utf8",
+    );
+    for (const t of [robot, YAML, SCRIPT]) expect(t).toContain(`PLAFOND_ATTEINT='${motif}'`);
   });
 
   it("garde un diagnostic d'échec borné au lieu de jeter stderr", () => {
@@ -326,6 +367,39 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
     );
     expect(r.out).toContain("etat=vide");
     expect(r.out).toContain("restants=\n");
+  });
+
+  const TROIS = {
+    ANTHROPIC_API_KEY_COMPTE_A: "kA",
+    ANTHROPIC_API_KEY_COMPTE_B: "kB",
+    ANTHROPIC_API_KEY_COMPTE_C: "kC",
+  };
+  const OK: Rep = [200, "{}"];
+  it.each<[number, string]>([
+    [400, "You have reached your specified API usage limits."],
+    [403, "This organization has hit its monthly spend limit."],
+    [429, "Spending limit reached"],
+    [400, "Credit balance is too low: usage limit reached"],
+  ])("plafond de dépense (%i, « %s ») : arrêt, aucun autre compte testé", async (code, texte) => {
+    const plafond: Rep = [code, JSON.stringify({ error: { message: texte } })];
+    const a = await lancer({ kA: plafond, kB: OK, kC: OK }, TROIS);
+    expect(a.out).toContain("etat=plafond");
+    expect(a.out).toContain("restants=\n");
+    expect(a.out).not.toContain("compte=");
+    expect(a.stdout).not.toMatch(/Compte [BC] :|Toutes les clés/);
+    expect(a.stdout).toContain("Plafond de dépense atteint");
+    expect(a.stdout).not.toContain(texte);
+    // A sans crédit, B au plafond : C n'est pas pris à sa place.
+    const b = await lancer({ kA: CREDIT, kB: plafond, kC: OK }, TROIS);
+    expect(b.out).toContain("etat=plafond");
+    expect(b.out).toContain("vides=A\n");
+    expect(b.stdout).not.toContain("Compte C :");
+    // A utilisable, B au plafond : A seul ; une fois A épuisé, C ne saute pas B.
+    const c = await lancer({ kA: OK, kB: plafond, kC: OK }, TROIS);
+    expect(c.out).toContain("etat=ok");
+    expect(c.out).toContain("restants=A\n");
+    const seul = await lancer({ kA: plafond }, { ...TROIS, AUTORISES: "A", COMPTE_SEUL: "oui" });
+    expect(seul.out).toContain("etat=plafond");
   });
 
   it("429 → clé gardée", async () => {
@@ -942,7 +1016,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
 
   it("l'agent est lancé sous agent-seo, la clé par --preserve-env, jamais en argument", () => {
     const c = passage();
-    const l = c.split("\n").find((x) => x.includes("timeout 6000 sudo")) ?? "";
+    const l = c.split("\n").find((x) => x.includes('timeout "$duree" sudo')) ?? "";
     expect(l).toContain(
       'sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo -H -- /usr/bin/env -C "$DEPOT_AGENT"',
     );
@@ -953,7 +1027,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     // Copie en exécution seule, fournie (et vérifiée) par le script de confinement.
     expect(c).toContain('CLAUDE="$(bash "$CONFINE" binaire)" && [ -n "$CLAUDE" ] || {');
     expect(c).not.toContain("command -v claude");
-    expect(l.slice(l.indexOf("timeout 6000"))).not.toMatch(/\$\{!v\}|API_KEY=/);
+    expect(l.slice(l.indexOf('timeout "$duree"'))).not.toMatch(/\$\{!v\}|API_KEY=/);
     // L'ancien retrait de sudo du runner n'existe plus : le runner garde sudo pour préparer et nettoyer.
     expect(YAML).not.toContain("sudoers.d");
     expect(YAML).not.toMatch(/sudo -n true/);
@@ -963,7 +1037,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     const c = passage();
     const iPrep = c.indexOf('"$CONFINE" preparer');
     const iVerif = c.indexOf('"$CONFINE" verifier');
-    const iClaude = c.indexOf("timeout 6000 sudo");
+    const iClaude = c.indexOf('timeout "$duree" sudo');
     const iPessimiste = c.indexOf('printf \'%s\' "$plafond" > "$RUNNER_TEMP/cout-passage"');
     expect(iPrep).toBeGreaterThan(-1);
     expect(iPrep).toBeLessThan(iVerif);
@@ -1010,7 +1084,9 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
       .split("\n")
       .filter((l) => /\bsudo\b/.test(l) && !l.trim().startsWith("#"));
     expect(lignes.length).toBe(1);
-    expect(lignes[0]).toContain("timeout 6000 sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo");
+    expect(lignes[0]).toContain(
+      'timeout "$duree" sudo --preserve-env=ANTHROPIC_API_KEY -u agent-seo',
+    );
   });
 
   it("curl est toujours lancé avec -q en premier argument", () => {
@@ -1232,7 +1308,7 @@ describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () =
     const corps = corpsEtape(YAML, "passage");
     const posePessimiste = corps.indexOf('"$RUNNER_TEMP/cout-passage"');
     expect(posePessimiste).toBeGreaterThan(-1);
-    expect(posePessimiste).toBeLessThan(corps.indexOf("timeout 6000 sudo"));
+    expect(posePessimiste).toBeLessThan(corps.indexOf('timeout "$duree" sudo'));
   });
 
   it("Bilan : cout-passage absent après un passage lancé = reste du mois, pas zéro", () => {
@@ -1319,13 +1395,22 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     expect(CONFINE).toContain("timeout 10");
   });
 
+  it("--version : la réponse doit nommer Claude Code, un code 0 ne suffit pas", () => {
+    expect(CONFINE).toMatch(/case "\$version_claude" in\n\s+\*"Claude Code"\*\) ;;\n\s+\*\) ko "/);
+  });
+
   it("réglages laissés par un compte : remis à neuf SOUS l'uid de l'agent avant chaque lancement, contrôle fermé", () => {
     const r = CONFINE.slice(CONFINE.indexOf("reinitialiser() {"), CONFINE.indexOf("\nbinaire() {"));
     // Plus aucun processus de l'agent d'abord ; effacement et copie sous son uid ; contrôle, sinon échec.
     expect(r.indexOf("tuer || return 1")).toBeGreaterThan(-1);
     expect(r.indexOf("tuer || return 1")).toBeLessThan(r.indexOf("rm -rf"));
     expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/rm -rf --one-file-system');
-    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --no-preserve=all');
+    // Modes gardés : sans le bit d'exécution, git ignore les hooks husky (RELECTURE-391, point 4).
+    expect(r).toContain('"${COMME_AGENT[@]}" /usr/bin/cp -r --preserve=mode');
+    expect(CONFINE).not.toContain("--no-preserve=all");
+    expect(YAML.slice(YAML.indexOf("  confinement:"))).toContain(
+      "test -x /home/agent-seo/depot/.husky/_/pre-commit",
+    );
     expect(r).not.toMatch(/sudo -n rm/);
     expect(r).toMatch(/if ! controler_reglages; then\n[^\n]*::error::[^\n]*\n\s+return 1/);
     // HOME : tout sauf trois dossiers (une liste de noms oublierait .bashrc, .gitconfig…). Dépôt : liste rétablie.
@@ -1356,7 +1441,7 @@ describe("confinement de l'agent : le script et le job de preuve", () => {
     const p = corpsEtape(YAML, "passage");
     const i = p.indexOf('bash "$CONFINE" reinitialiser || echec_ferme');
     expect(i).toBeGreaterThan(p.indexOf('for i in "${!liste[@]}"; do'));
-    expect(i).toBeLessThan(p.indexOf("timeout 6000 sudo"));
+    expect(i).toBeLessThan(p.indexOf('timeout "$duree" sudo'));
   });
 
   it("clé du passage : claude lancé depuis une copie en exécution seule, environ prouvé illisible", () => {
@@ -1624,7 +1709,7 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
   });
 
   it("(2) pkill -9 de tout agent-seo en boucle AVANT de lire le coût ; survivant = échec fermé", () => {
-    const iClaude = boucle.indexOf("timeout 6000 sudo");
+    const iClaude = boucle.indexOf('timeout "$duree" sudo');
     const iTuer = boucle.indexOf('bash "$CONFINE" tuer || echec_ferme');
     const iResidus = boucle.indexOf("tuer_residus", iTuer);
     const iWait = boucle.indexOf('wait "$lecteur" || echec_ferme');
@@ -1732,11 +1817,19 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
       tuer?: number;
       reinitialiser?: number;
       budgets?: string | null;
+      comptes?: string;
+      /** P-autonomie-14 : job du compte seul, secondes restantes avant l'heure limite commune. */
+      jobParCompte?: number;
     }) {
       const dossier = mkdtempSync(path.join(tmpdir(), "seo-iso-"));
       try {
         const banc = bancConfinement(dossier, opts);
         writeFileSync(path.join(dossier, "reste-mois"), "100.0000");
+        if (opts.jobParCompte !== undefined)
+          writeFileSync(
+            path.join(dossier, "fin-passage"),
+            String(Math.floor(Date.now() / 1000) + opts.jobParCompte),
+          );
         const r = await execFileP("setsid", ["-w", "bash", "-c", banc.corps("passage")], {
           cwd: racine,
           env: {
@@ -1748,9 +1841,11 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
             DOSSIER_FICHIER: path.join(dossier, "dossier-resume.json"),
             PLAFOND_PASSAGE_USD: "12",
             TOURS_CHEF: "1",
-            COMPTES: "A",
-            AUTORISES: "A",
+            COMPTES: opts.comptes ?? "A",
+            AUTORISES: opts.comptes ?? "A",
             ANTHROPIC_API_KEY_COMPTE_A: "kA",
+            ANTHROPIC_API_KEY_COMPTE_B: "kB",
+            ...(opts.jobParCompte !== undefined ? { JOB_PAR_COMPTE: "oui" } : {}),
           },
         }).then(
           () => 0,
@@ -1766,11 +1861,83 @@ describe("isolement complet de l'agent (PR 3802) : coût, résidus, étapes suiv
         };
         // Journal absent : aucun appel au confinement ni à sudo (sortie avant toute préparation).
         const journal = lire("appels.log") ?? "";
-        return { code: r, cout, journal, soldeA: lire("solde-A.json") };
+        return {
+          code: r,
+          cout,
+          journal,
+          soldeA: lire("solde-A.json"),
+          outputs: lire("out") ?? "",
+        };
       } finally {
         rmSync(dossier, { recursive: true, force: true });
       }
     }
+
+    const PLAFOND_ATTEINT = `echo '{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low: you have hit your monthly spend limit","total_cost_usd":2}'`;
+    const lancements = (journal: string) =>
+      journal.split("--preserve-env=ANTHROPIC_API_KEY").length - 1;
+
+    it("plafond de dépense en route : arrêt, le compte suivant n'est pas lancé, l'alerte est demandée", async () => {
+      for (const jobParCompte of [undefined, 3600]) {
+        const r = await passer({
+          claude: PLAFOND_ATTEINT,
+          comptes: "A B",
+          ...(jobParCompte ? { jobParCompte } : {}),
+        });
+        expect(r.code).not.toBe(0);
+        expect(lancements(r.journal)).toBe(1);
+        expect(r.outputs).toBe("plafond=true\n");
+      }
+      const solder = etape("Solder les réservations restées ouvertes");
+      expect(solder).toContain("PLAFOND_COMPTE: ${{ steps.passage.outputs.plafond }}");
+      expect(solder).toMatch(/"\$PLAFOND_COMPTE" = "true"[\s\S]{0,60}alerter "/);
+    });
+
+    it("crédit épuisé en route : le compte suivant est lancé (inchangé)", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, comptes: "A B" });
+      expect(lancements(r.journal)).toBe(2);
+      expect(r.outputs).toBe("");
+    });
+
+    it("compte sans réservation (plafond du serveur) : le suivant n'est pas lancé à sa place", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, comptes: "A B", budgets: "B 20\n" });
+      expect(r.code).not.toBe(0);
+      expect(lancements(r.journal)).toBe(0);
+    });
+
+    const CREDIT_EPUISE = `echo '{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low","total_cost_usd":2}'`;
+
+    it("P-autonomie-14 : crédit épuisé, l'étape passe la main (epuise=true, coût gardé) au lieu d'échouer", async () => {
+      const r = await passer({ claude: CREDIT_EPUISE, jobParCompte: 3600 });
+      expect(r.code).toBe(0);
+      expect(r.outputs).toBe("epuise=true\n");
+      expect(Number(r.cout)).toBe(2);
+      expect(r.soldeA).toContain('"total_cost_usd":2');
+      // Un seul job (drapeau éteint) : comme avant, échec et aucune sortie.
+      const avant = await passer({ claude: CREDIT_EPUISE });
+      expect(avant.code).not.toBe(0);
+      expect(avant.outputs).toBe("");
+    });
+
+    it("P-autonomie-14 : une autre erreur ne passe jamais la main", async () => {
+      const r = await passer({
+        claude: `echo '{"type":"result","is_error":true,"result":"panne","total_cost_usd":2}'`,
+        jobParCompte: 3600,
+      });
+      expect(r.code).not.toBe(0);
+      expect(r.outputs).toBe("");
+    });
+
+    it("P-autonomie-14 : heure limite commune, trop tard = aucun lancement ; sinon la durée est bornée", async () => {
+      const claude = `echo '{"type":"result","is_error":false,"total_cost_usd":1}'`;
+      const tard = await passer({ claude, jobParCompte: 300 });
+      expect(tard.code).not.toBe(0);
+      expect(tard.journal).not.toContain("--preserve-env=ANTHROPIC_API_KEY");
+      expect((await passer({ claude, jobParCompte: 3600 })).code).toBe(0);
+      const corps = corpsEtape(YAML, "passage");
+      expect(corps).toContain("duree=6000");
+      expect(corps).toContain('if [ "$reste_s" -lt "$duree" ]; then duree="$reste_s"; fi');
+    });
 
     it("réglages non remis à neuf : claude n'est pas lancé, plafond déclaré, étape en échec", async () => {
       const r = await passer({

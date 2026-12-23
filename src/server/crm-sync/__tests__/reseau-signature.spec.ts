@@ -57,7 +57,7 @@ describe("signature réseau", () => {
 
 // Garde V2-23 : les deux modules n'ont encore AUCUN appelant. La fiche V2-24, qui
 // les branchera, remplacera ce test par sa propre garde.
-describe("aucun appelant (V2-23)", () => {
+describe("un seul appelant (V2-23, ouvert par V2-24)", () => {
   const RACINE = process.cwd();
   const IMPORT =
     /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*(?:instantane-apporteur|reseau-signature)(?:\.[jt]s)?["'`]/;
@@ -77,10 +77,12 @@ describe("aucun appelant (V2-23)", () => {
     expect(IMPORT.test(`await import("./reseau-signature")`)).toBe(true);
   });
 
-  it("aucun fichier hors tests n'importe ces deux modules", () => {
+  it("seul reseau-apporteur.ts, hors tests, importe ces deux modules", () => {
     const tous = ["src", "scripts", "prisma"].flatMap((d) => sources(path.join(RACINE, d)));
     expect(tous.length).toBeGreaterThan(500);
     expect(tous.some((f) => f.endsWith("reseau-signature.ts"))).toBe(true);
-    expect(tous.filter((f) => IMPORT.test(readFileSync(f, "utf8")))).toEqual([]);
+    expect(tous.filter((f) => IMPORT.test(readFileSync(f, "utf8")))).toEqual([
+      path.join(RACINE, "src/server/crm-sync/reseau-apporteur.ts"),
+    ]);
   });
 });
