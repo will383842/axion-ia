@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from "vitest";
 
 import { consignePreuvesMaj } from "@/server/content-gen/quality/file-maj-articles-io";
 import { consigneRedactionEquipe } from "@/server/content-gen/equipe/redaction";
-import { CONSIGNE_DONNEES } from "@/server/content-gen/chaine/roles/commun";
+import { CONSIGNE_DONNEES } from "@/server/content-gen/textes-lus/encadrement";
 import {
   constituerDossierPreuves,
   verifierTexteFinal,

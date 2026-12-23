@@ -13,7 +13,7 @@ import { genererTexteBlogClaude } from "../providers/blog-claude";
 import type { GenerationRequest, GenerationResponse } from "../providers/IProvider";
 import { normaliserRequete, normaliserUrl, type CarteRequetes } from "../strategie/carte-requetes";
 import { briefSchema, questionSchema, type Brief, type Question } from "./brief";
-import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 
 export type ResultatStrategie =
   | { readonly statut: "desactive" }

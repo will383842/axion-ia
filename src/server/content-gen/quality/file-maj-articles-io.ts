@@ -16,7 +16,7 @@ import {
 } from "../fact-check/verificateur-deux-phases";
 import { REGLE_CHIFFRES_SOURCES } from "../kb/chiffres-verifies";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
-import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";

@@ -18,7 +18,7 @@ import {
 } from "../fact-check/equipe-editoriale-drapeau";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
-import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { compterH2, PLANCHER_MOTS_RELECTURE } from "../quality/barrieres-publication";
 import { computeReadabilityFr } from "../quality/readability";
 import { detecterTutoiement } from "../quality/vouvoiement";

@@ -31,7 +31,7 @@ import {
   type AppelMessages,
   type ReponseMessages,
 } from "../clients/claude-search";
-import { CONSIGNE_DONNEES, encadrerDonnees } from "../chaine/roles/commun";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 
 export const PLAFOND_RECHERCHES_ARTICLE = 6;
 /** Part des 6 recherches laissée à la phase A (le reste sert la phase B). */
