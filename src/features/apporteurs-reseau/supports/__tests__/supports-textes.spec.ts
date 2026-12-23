@@ -253,7 +253,7 @@ describe("la mise en place (S07)", () => {
     expect(FORMATS_S07).toEqual([
       { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
       { format: "PME", texte: "Plusieurs cas, équipes formées" },
-      { format: "ETI", texte: "Déploiement transverse" },
+      { format: "Plusieurs services", texte: "Déploiement transverse" },
       { format: "Grand programme", texte: "Programme annuel" },
     ]);
     expect(TITRE_ETAPES_S07).toEqual({ avant: "Comment ", accent: "ça se passe" });
