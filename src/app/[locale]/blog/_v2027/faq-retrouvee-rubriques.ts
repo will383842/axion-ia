@@ -13,7 +13,7 @@ const FAQ_RETROUVEE_RUBRIQUES: Record<string, ReadonlyArray<QuestionFaq>> = {
     },
     {
       q: "Combien coûte un audit IA ?",
-      r: "L’audit IA approfondi se fait sur devis, après un échange : le prix dépend du périmètre et de vos objectifs. La Journée IA, elle, a un prix public, affiché sur la page Tarifs.",
+      r: "L’audit IA approfondi se fait sur devis, après un échange : le prix dépend du périmètre et de vos objectifs. La Journée IA, elle, a un prix fixe, affiché sur la page Tarifs.",
     },
   ],
   "blog-formations-ia": [
