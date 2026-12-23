@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ULIS_COPY: VilleCopy = {
   pitchFr:
-    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   seoHook: "tech, pharma & électronique",
   ecosystemFr:
     "Les Ulis sont structurées par le parc d'activités de Courtaboeuf, pôle technologique majeur du sud Saclay : pharma et santé, électronique et instrumentation, informatique et logiciel, R&D. Autour des grands établissements, un réseau dense de TPE de services techniques et de PME sous-traitantes alimente les filières. Proximité immédiate d'Orsay, Gif-sur-Yvette et du cluster Paris-Saclay.",
@@ -234,7 +234,7 @@ export const LES_ULIS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité aux Ulis ?",
-      a: "Nous accompagnons d'abord les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique. Les grandes entreprises et ETI du parc restent un complément.",
+      a: "Nous accompagnons d'abord les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique.",
     },
     {
       q: "L'IA peut-elle aider une PME tech sous-traitante du sud Saclay ?",

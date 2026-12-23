@@ -1,0 +1,113 @@
+{
+  "id": "SP-64",
+  "requete_principale": "dossier de raccordement",
+  "titre_question": "Préparer un dossier de raccordement solaire avec l'IA ?",
+  "meta_description": "Préparer un dossier de raccordement avec l'IA pour un chantier solaire : pièces reçues, pièces à réclamer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un dossier de raccordement ou d'aide financière à partir de la fiche du chantier, et lister les pièces à demander au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez dossiers et messages avant envoi.",
+  "definition": "Un dossier de raccordement rassemble les informations et les pièces préparées pour relier une installation, par exemple des panneaux solaires sur un toit, au réseau électrique.",
+  "intertitres": {
+    "gain": "Réclamer les pièces avant la pose",
+    "demonstration": "Un chantier solaire, deux pièces manquantes",
+    "situation": "Les papiers qui retardent le chantier",
+    "moyen": "De la fiche chantier aux démarches",
+    "conditions": "Ce qui bloque un dossier",
+    "validation": "Qui dépose le dossier relu ?",
+    "questions": "Vos questions sur les démarches du chantier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend la fiche du chantier, préremplit les dossiers, pointe les pièces manquantes et rédige le message au client.",
+  "demonstration": {
+    "entree": [
+      "9 septembre 2026, fiche du chantier Bernard : 8 rue des Tilleuls, six panneaux solaires, pose le 28 septembre.",
+      "Votre liste, raccordement : facture d'électricité, photo du compteur, plan de la maison.",
+      "Votre liste, demande d'aide : justificatif de domicile.",
+      "Reçues : facture d'électricité et photo du compteur."
+    ],
+    "traitement": [
+      "Chaque pièce de la liste est marquée reçue ou à réclamer.",
+      "Les pièces à réclamer sont regroupées dans un seul message.",
+      "L'adresse et le matériel sont repris de la fiche."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossiers du chantier Bernard au 9 septembre",
+      "colonnes": ["Élément", "Démarche", "État"],
+      "lignes": [
+        ["Facture d'électricité", "Raccordement", "Reçue"],
+        ["Photo du compteur", "Raccordement", "Reçue"],
+        ["Plan de la maison", "Raccordement", "À réclamer"],
+        ["Justificatif de domicile", "Demande d'aide", "À réclamer"],
+        ["8 rue des Tilleuls, six panneaux", "Raccordement et aide", "Prérempli"]
+      ]
+    },
+    "lecture": "Deux pièces manquent, dix-neuf jours avant la pose. Message préparé : « Merci de nous envoyer le plan de la maison et un justificatif de domicile. » Vous le relisez avant l'envoi."
+  },
+  "prerequis": [
+    "Une fiche de chantier remplie dès que la commande est confirmée.",
+    "La liste des pièces demandées pour chaque type de démarche.",
+    "Un moyen simple pour que le client dépose ses documents.",
+    "Une personne chargée de relire et de déposer les dossiers."
+  ],
+  "limites": [
+    "Un formulaire changé par un organisme rend la préparation inexacte tant que votre liste n'est pas revue.",
+    "Une photo de compteur floue est comptée comme reçue : ouvrez chaque pièce avant le dépôt.",
+    "L'IA ne dit pas si un client peut recevoir une aide : cette question se pose à l'organisme."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une pièce du client manque au dossier ?",
+      "reponse": "Une pièce manquante se réclame au client dans un message qui la nomme clairement et dit comment la déposer. La liste du chantier la garde en « à réclamer » tant qu'elle n'est pas arrivée. Relancez par téléphone si la date de pose approche."
+    },
+    {
+      "question": "Que faire quand un organisme change son formulaire ?",
+      "reponse": "Un formulaire changé par un organisme demande de mettre à jour votre modèle de démarche avant de préparer d'autres dossiers. Remplacez l'ancien fichier, revoyez la liste des pièces avec votre équipe, puis relisez les dossiers en cours de préparation qui l'utilisaient."
+    },
+    {
+      "question": "Le client peut-il suivre son dossier sans vous appeler ?",
+      "reponse": "Oui, le client peut consulter un suivi qui montre les étapes de chaque démarche et les pièces encore attendues. Vous choisissez ce qui lui est visible. Les réponses reçues d'un organisme y sont notées par votre équipe, avec leur date, dans des mots simples."
+    },
+    {
+      "question": "Peut-on reprendre un devis pour remplir les démarches ?",
+      "reponse": "Oui, les informations du devis et de la fiche chantier peuvent préremplir les dossiers, comme l'adresse, le matériel prévu et les coordonnées. Vérifiez la puissance et les références : si le matériel a changé depuis le devis, corrigez la fiche avant de préparer le dossier."
+    },
+    {
+      "question": "Comment suivre plusieurs chantiers en même temps ?",
+      "reponse": "Plusieurs chantiers se suivent dans une liste unique, avec pour chacun la démarche, la date de pose, les pièces attendues et la dernière réponse reçue. Les dossiers bloqués proches de la pose passent en tête. Votre équipe voit où intervenir sans rouvrir chaque dossier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : facture reçue, plan à réclamer mis en couleur, justificatif à réclamer.",
+    "legende": "Données fictives : le plan de la maison reste à demander.",
+    "lignes": [
+      ["Facture", "Reçue"],
+      ["Plan", "À réclamer"],
+      ["Justificatif", "À réclamer"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dossiers de raccordement et d'aide préparés depuis la fiche chantier",
+    "resume_court": "Les dossiers de raccordement et d'aide sont préparés depuis la fiche du chantier, avec les pièces à réclamer au client.",
+    "ce_que_ca_change": "Votre équipe voit quelles pièces manquent avant la pose et les réclame d'un seul message. Chaque démarche en cours reste visible.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Pour chaque pose de panneaux, vous réunissez les pièces du raccordement et celles de l'aide demandée. Le plan de la maison manque, le dossier traîne, et le client vous appelle pour savoir où en est sa demande.",
+    "moyen": "La fiche du chantier sert de départ. Les dossiers prévus pour ce type de pose sont préremplis, les pièces manquantes sont listées et le message au client est rédigé. Chaque démarche apparaît dans un suivi partagé.",
+    "etapes": [
+      "Vous listez les démarches par type de chantier",
+      "La préparation et le suivi sont réglés avec vous",
+      "Le client dépose ses pièces",
+      "Vous relisez puis déposez le dossier"
+    ],
+    "validation_humaine": "Vous relisez chaque dossier préparé avant de le déposer, et chaque message avant son envoi.",
+    "formation_associee": "Votre équipe apprend à vérifier un dossier préparé avant son envoi."
+  },
+  "a_verifier_droit": null
+}

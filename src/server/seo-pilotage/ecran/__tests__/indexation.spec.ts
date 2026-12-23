@@ -17,6 +17,35 @@ function lecteur(lignes: unknown[]) {
 }
 
 describe("lireIndexation", () => {
+  it("donne le taux par famille de l'échantillon stocké", async () => {
+    const releve = (etat: string) => ({
+      chemin: "/fr/blog/a",
+      etat,
+      inspecteLe: "2026-12-22T07:00:00.000Z",
+      dernierPassage: null,
+    });
+    const r = await lireIndexation({
+      prisma: {
+        gscInspection: { findMany: async () => [] },
+        contentGenConfig: {
+          findUnique: async () => ({
+            value: {
+              semaine: "2026-12-21",
+              familles: {
+                blog: { tires: [], releves: [releve("exploree_non_indexee"), releve("indexee")] },
+              },
+              historique: [],
+            },
+          }),
+        },
+      } as never,
+      redis: { hgetall: async () => ({}) },
+    });
+    expect(r?.familles?.lignes).toEqual([
+      expect.objectContaining({ famille: "blog", precedente: null }),
+    ]);
+    expect(r?.familles?.lignes[0]?.courante).toMatchObject({ n: 2, taux: 0.5 });
+  });
   it("regroupe par couverture et par type de page", async () => {
     const r = await lireIndexation({
       prisma: lecteur([

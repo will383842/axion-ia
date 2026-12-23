@@ -28,14 +28,14 @@ import type { VilleCopy } from "./types";
 
 export const RENNES_COPY: VilleCopy = {
   pitchFr:
-    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux ETI high-tech de Rennes Atalante.",
+    "Rennes concentre 8 400 établissements actifs, le premier pôle public IA de France hors Île-de-France (IRISA + Inria, 1 400 chercheurs), la French Tech Rennes Saint-Malo et une industrie de transformation en plein virage (Stellantis → Safran, agroalimentaire). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux PME high-tech de Rennes Atalante.",
   pitchEn:
-    "Rennes hosts 8,400 active businesses, France's top public AI hub outside Île-de-France (IRISA + Inria, 1,400 researchers), the French Tech Rennes Saint-Malo label, and an industry undergoing deep transformation (Stellantis → Safran, agri-food). Axion-IA.com delivers on site, from Rennes city-centre micro-businesses to Rennes Atalante high-tech mid-caps.",
+    "Rennes hosts 8,400 active businesses, France's top public AI hub outside Île-de-France (IRISA + Inria, 1,400 researchers), the French Tech Rennes Saint-Malo label, and an industry undergoing deep transformation (Stellantis → Safran, agri-food). Axion-IA.com delivers on site, from Rennes city-centre micro-businesses to Rennes Atalante high-tech SMEs.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Rennes : nous identifions vos cas d'usage réels dans le numérique (Atalante), l'agroalimentaire (Valorial, SPACE) ou l'industrie (Stellantis, Safran) et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Rennes: we identify your real use cases across digital (Atalante), agri-food (Valorial, SPACE) or industry (Stellantis, Safran) and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel à Rennes : nous identifions vos cas d'usage réels dans le numérique (Atalante), l'agroalimentaire (Valorial, SPACE) ou l'industrie (Stellantis, Safran) et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Rennes: we identify your real use cases across digital (Atalante), agri-food (Valorial, SPACE) or industry (Stellantis, Safran) and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Rennes : formats sur site d'une à plusieurs journées dans vos locaux (Atalante Beaulieu, ViaSilva, centre-ville, La Janais). Vos collaborateurs repartent autonomes sur les outils IA installés sur leur poste.",
@@ -50,15 +50,15 @@ export const RENNES_COPY: VilleCopy = {
       en: "Individual AI coaching in Rennes: 1-to-1 support rooted in your reality — digital, agri-food, industry or telecoms. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Rennes SMEs/mid-caps — showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Rennes SMEs — showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rennes (35) dans vos locaux — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les entreprises, ETI et grandes entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rennes (35) dans vos locaux — technopole Atalante Beaulieu, ZAC ViaSilva, centre historique, zone La Janais. Nous accompagnons les entreprises du bassin rennais (numérique, agroalimentaire, industrie, banque) ainsi que les scale-ups de la French Tech Rennes Saint-Malo sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Rennes (35) at your premises — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses, SMEs, mid-caps and large enterprises in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Rennes (35) at your premises — Atalante Beaulieu technopole, ZAC ViaSilva, historic city centre, La Janais zone. We support micro-businesses and SMEs in the Rennes basin (digital, agri-food, industry, banking) along with French Tech Rennes Saint-Malo scale-ups on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, agroalimentaire & cyber",
 
@@ -88,13 +88,13 @@ export const RENNES_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Rennes cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI du numérique installées sur Rennes Atalante Beaulieu. Nos consultants interviennent directement dans vos locaux — centre historique, technopoles, zones La Janais et ViaSilva.",
+        hero: "L'audit IA Axion-IA.com à Rennes cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Établi sur devis, l'audit s'adresse aux TPE du centre-ville, aux PME du numérique installées sur Rennes Atalante Beaulieu, aux associations et aux collectivités. Nos consultants interviennent directement dans vos locaux — centre historique, technopoles, zones La Janais et ViaSilva.",
         whyHere: [
           "Nous intervenons régulièrement à Rennes pour les structures du numérique (Atalante), de l'agroalimentaire (Valorial, CFIA), de l'industrie (Stellantis, Safran) et des services tertiaires (banque, conseil, santé).",
           "Tissu économique rennais dense et contrasté : TPE du centre historique, PME en croissance à ViaSilva, ETI numériques à Atalante Beaulieu, sites GE comme Canon CRF et Orange Innovation à Cesson-Sévigné.",
           "Présence forte de l'écosystème French Tech Rennes Saint-Malo : scale-ups deep-tech et IA nées de l'IRISA et de l'Inria, souvent en phase de passage du POC à la production.",
           "Restitutions toujours en présentiel à Rennes : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun devis opaque : tarifs publics affichés, vous savez exactement ce que vous engagez avant de signer. Axion IA intervient partout en France, dans vos locaux.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous engagez avant de signer. Axion-IA.com intervient partout en France, dans vos locaux.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire rennais ou en interne après notre audit.",
         ],
         methodology: [
@@ -127,13 +127,13 @@ export const RENNES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Pour indépendants, micro-entreprises et cabinets rennais ou bas-bretons du centre-ville jusqu'à quelques collaborateurs.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME numériques (Atalante ViaSilva), entreprises agroalimentaires (filière Valorial) ou cabinets de quelques dizaines à 249 collaborateurs.",
           },
@@ -153,7 +153,7 @@ export const RENNES_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Rennes ?",
-            a: "La durée varie selon le niveau : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé avec vous dès le brief de cadrage initial.",
+            a: "Pour un éditeur de logiciels, il s'agira peut-être du support et de la documentation ; pour une PME agroalimentaire, des commandes et de la qualité. Selon l'activité et le nombre de processus à étudier, l'audit est plus ou moins long. Sa durée est calée avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Mes données industrielles ou agroalimentaires restent-elles confidentielles ?",
@@ -161,7 +161,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre pour une PME numérique à Rennes Atalante ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement l'équivalent de plusieurs équivalents temps plein économisés sur les workflows automatisés (génération de documentation technique, qualification de leads, revue de code, rédaction d'offres). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Dans une PME numérique, l'audit s'intéresse à la documentation technique, à la qualification de leads, à la revue de code ou à la rédaction d'offres. Le livrable retient les tâches à automatiser, avance pour chacune un gain estimé à partir de vos pratiques et les ordonne par priorité. Pas de chiffre annoncé avant.",
           },
           {
             q: "Comment se déroule la restitution finale à Rennes ?",
@@ -180,7 +180,7 @@ export const RENNES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire rennais ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Rennes maps what can be automated at your organization and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Rennes city-centre micro-businesses to Rennes Atalante Beaulieu digital mid-caps. Our consultants intervene directly at your premises — historic centre, technopoles, La Janais and ViaSilva zones.",
+        hero: "Axion-IA.com's AI audit in Rennes maps what can be automated at your organization and quantifies the 12-24 month return on investment. Drawn up on quote, the audit is for Rennes city-centre micro-businesses, digital SMEs at Rennes Atalante Beaulieu, associations and local authorities. Our consultants intervene directly at your premises — historic centre, technopoles, La Janais and ViaSilva zones.",
         whyHere: [
           "We work regularly in Rennes for digital (Atalante), agri-food (Valorial, CFIA), industrial (Stellantis, Safran) and business services (banking, consulting, health) organizations.",
           "Dense and varied Rennes economic fabric: city-centre micro-businesses, growing SMEs at ViaSilva, digital mid-caps at Atalante Beaulieu, major GE sites such as Canon CRF and Orange Innovation in Cesson-Sévigné.",
@@ -219,13 +219,13 @@ export const RENNES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "For freelancers, micro-firms and Rennes or Brittany city-centre practices up to a few staff.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs (Atalante ViaSilva), agri-food companies (Valorial sector) or practices from a few dozen to 249 staff.",
           },
@@ -245,7 +245,7 @@ export const RENNES_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Rennes?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "For a software publisher it may be support and documentation; for an agri-food SME, orders and quality. Depending on the activity and the number of processes to study, the audit is longer or shorter. Its duration is agreed with you at the initial framing brief, before starting.",
           },
           {
             q: "Does my industrial or agri-food data stay confidential?",
@@ -253,7 +253,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "What ROI can I expect for a digital SME at Rennes Atalante?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents the equivalent of several FTEs saved on automated workflows (technical documentation generation, lead qualification, code review, proposal writing). The deliverable details exact figures for your case.",
+            a: "In a digital SME, the audit looks at technical documentation, lead qualification, code review or proposal writing. The deliverable selects the tasks to automate, puts forward for each an estimated gain based on your practices and orders them by priority. No figure is announced before that.",
           },
           {
             q: "How does the final read-out work in Rennes?",
@@ -522,7 +522,7 @@ export const RENNES_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Rennes ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -609,7 +609,7 @@ export const RENNES_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Rennes take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -708,7 +708,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "Combien de séances faut-il pour être autonome sur l'IA à Rennes ?",
-            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un développeur Atalante atteint une autonomie avancée en quelques séances. Un manager ETI cherchant à maîtriser des workflows industriels complexes aura un programme plus étendu. Le plan est cadré à la première séance.",
+            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un développeur Atalante atteint une autonomie avancée en quelques séances. Un manager de PME cherchant à maîtriser des workflows industriels complexes aura un programme plus étendu. Le plan est cadré à la première séance.",
           },
           {
             q: "Le coaching peut-il se tenir dans mes locaux rennais ?",
@@ -800,7 +800,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             q: "How many sessions are needed to become AI-autonomous in Rennes?",
-            a: "It depends on your starting level and objectives. An Atalante developer reaches advanced autonomy in a few sessions. A mid-cap manager seeking to master complex industrial workflows will have a longer programme. The plan is framed in the first session.",
+            a: "It depends on your starting level and objectives. An Atalante developer reaches advanced autonomy in a few sessions. A company manager seeking to master complex industrial workflows will have a longer programme. The plan is framed in the first session.",
           },
           {
             q: "Can coaching sessions be held at my Rennes premises?",
@@ -1002,7 +1002,7 @@ export const RENNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Rennes ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous de l'expérience dans l'écosystème numérique de Rennes Atalante ?",
@@ -1021,8 +1021,8 @@ export const RENNES_COPY: VilleCopy = {
       a: "Nous calons une date de démarrage avec vous lors du brief de cadrage initial. Le délai dépend de votre besoin (urgence, complexité, taille de la mission). Une fois l'engagement signé, nous respectons le calendrier contractuel.",
     },
     {
-      q: "Travaillez-vous avec les grands groupes implantés à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
-      a: "Oui. Nous accompagnons des entités de grands groupes implantés dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (banque-assurance). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
+      q: "Travaillez-vous avec les entreprises implantées à Rennes (Orange Innovation, Canon CRF, Crédit Mutuel Arkéa) ?",
+      a: "Oui. Nous accompagnons des entités d'entreprises implantées dans le bassin rennais sur leurs cas d'usage IA internes : centres R&D, fonctions support et commerciales (banque-assurance). Le format retenu (Audit, Intervention ou Implémentation) est cadré selon les objectifs spécifiques de chaque entité.",
     },
   ],
 };

@@ -32,6 +32,8 @@ export const FORMULES_REFUSEES: readonly FormuleRefusee[] = [
     raison: "angle abandonné (décision Will 17/12)",
   },
   { formule: "de 0 à 236 collaborateurs", raison: "formule refusée" },
+  { formule: "interlocuteur unique", raison: "décision du 22/12 : ne pas parler de nous ainsi" },
+  { formule: "heures perdues", raison: "décision du 22/12 : angle abandonné" },
   { formule: "l'IA vous sauve", raison: "jamais pour une entreprise en difficulté" },
 ];
 
@@ -81,5 +83,5 @@ export function formulesRefuseesTrouvees(
 }
 
 /** Consigne commune, courte : ce que le rédacteur n'écrit pas, et ce qui parle au lecteur. */
-export const CONSIGNE_FORMULES_REFUSEES = `Formules à ne pas écrire : « mesurer, tester, trancher » ; « rien n'engage la suite » ; « former sur de vrais dossiers » ; « patron » (écrire « dirigeant ») ; « temps perdu en tâches administratives » ; l'énumération « devis, relances, comptes rendus » (et ses variantes « devis, relances et reporting », « relances et comptes rendus ») ; « de 0 à 236 collaborateurs » ; « chez vous » dans un titre. Un fait réel cité tel quel reste permis.
+export const CONSIGNE_FORMULES_REFUSEES = `Formules à ne pas écrire : « mesurer, tester, trancher » ; « rien n'engage la suite » ; « former sur de vrais dossiers » ; « patron » (écrire « dirigeant ») ; « temps perdu en tâches administratives » ; l'énumération « devis, relances, comptes rendus » (et ses variantes « devis, relances et reporting », « relances et comptes rendus ») ; « de 0 à 236 collaborateurs » ; « interlocuteur unique » ; « heures perdues » ; « chez vous » dans un titre. Un fait réel cité tel quel reste permis.
 Axion-IA.com est une entreprise avec des équipes, jamais un homme seul. Aucun concurrent nommé. Ce qui parle : l'argent de l'entreprise (marge, résultat, bilan, masse salariale, trésorerie, chiffre d'affaires) ; partir des comptes du dirigeant n'est qu'UN message parmi d'autres ; jamais « l'IA vous sauve ». Titres courts, à la troisième personne.`;

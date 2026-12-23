@@ -23,6 +23,7 @@ describe("chiffres-verifies", () => {
     const exemple: ChiffreVerifie = {
       valeur: "00 %",
       libelle: "Exemple de test.",
+      annee: 2025,
       source: "Source de test",
       url: "https://exemple.test/page",
       date: "2026-10-24",

@@ -11,6 +11,7 @@ import type {
   Section,
   VueAujourdhui,
 } from "@/server/seo-pilotage/ecran/aujourdhui";
+import { CourbeHoraire } from "./CourbeHoraire";
 
 const ETATS: Readonly<
   Record<EtatTache, { tone: "success" | "warning" | "destructive" | "neutral"; texte: string }>
@@ -160,6 +161,8 @@ export function Aujourdhui({
           </section>
         </>
       ) : null}
+
+      {vue.horaire ? <CourbeHoraire vue={vue.horaire} /> : null}
 
       <section aria-labelledby="auj-fait" className="space-y-2">
         <h2 id="auj-fait" className="text-base font-semibold">

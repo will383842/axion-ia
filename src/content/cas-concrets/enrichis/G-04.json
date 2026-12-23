@@ -1,0 +1,108 @@
+{
+  "id": "G-04",
+  "requete_principale": "trésorerie de deux sociétés",
+  "titre_question": "Voir la trésorerie de deux sociétés avec l'IA ?",
+  "meta_description": "Voir la trésorerie de deux sociétés avec l'IA : deux soldes côte à côte, jamais additionnés, entrées et sorties. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut présenter la trésorerie de deux sociétés côte à côte, avec pour chacune son solde, ses entrées attendues et ses sorties prévues. Axion-IA.com met en place cette page avec les TPE et les PME ; vous décidez, société par société.",
+  "definition": "La trésorerie de deux sociétés désigne l'argent dont chacune dispose sur ses propres comptes, avec ce qu'elle attend et ce qu'elle doit payer prochainement.",
+  "intertitres": {
+    "gain": "Repérer le découvert avant la fin du mois",
+    "demonstration": "Deux soldes prévus, sans les additionner",
+    "situation": "Deux banques ouvertes l'une après l'autre",
+    "moyen": "Des relevés à la page du matin",
+    "conditions": "Ce que la page ne devine pas",
+    "validation": "Une décision propre à chaque société",
+    "questions": "Vos questions sur les deux comptes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les relevés et les échéances de chaque société, calcule son solde prévu et signale celle qui passe sous zéro.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026. Solde Travaux : 4 000 € ; solde Location : 9 000 €.",
+      "Entrées attendues d'ici le 30 : Travaux 7 000 €, Location 3 000 €.",
+      "Sorties attendues d'ici le 30 : Travaux 13 500 €, Location 5 000 €."
+    ],
+    "traitement": [
+      "Solde prévu = solde du jour + entrées − sorties.",
+      "Chaque société est calculée séparément, sans total commun."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : deux trésoreries au 14 septembre",
+      "colonnes": ["Poste", "Société Travaux", "Société Location"],
+      "lignes": [
+        ["Solde du jour", "4 000 €", "9 000 €"],
+        ["Entrées attendues", "7 000 €", "3 000 €"],
+        ["Sorties attendues", "13 500 €", "5 000 €"],
+        ["Solde prévu au 30", "−2 500 €", "7 000 €"]
+      ]
+    },
+    "lecture": "La société Travaux passe à −2 500 € prévus au 30. Vous pouvez relancer un de ses clients, décaler un de ses achats ou appeler sa banque avant cette date."
+  },
+  "prerequis": [
+    "Les relevés bancaires récents de chacune des deux sociétés.",
+    "Les factures clients et fournisseurs avec leurs dates prévues.",
+    "Une personne qui met les échéances à jour chaque semaine."
+  ],
+  "limites": [
+    "Une dépense jamais saisie n'apparaît pas, et le solde prévu paraît meilleur qu'il n'est.",
+    "Un client attendu peut payer plus tard que la date retenue dans la page.",
+    "La page montre les deux situations, mais le choix de chaque action vous revient."
+  ],
+  "questions_longues": [
+    {
+      "question": "Pourquoi ne pas additionner les deux soldes ?",
+      "reponse": "Les deux soldes ne sont pas additionnés parce que chaque société paie ses propres dépenses avec ses propres comptes. Un total unique pourrait rassurer alors que l'une des deux manque d'argent. La page garde donc deux colonnes distinctes, et chaque alerte porte le nom de la société concernée."
+    },
+    {
+      "question": "Deux banques différentes posent-elles un problème ?",
+      "reponse": "Deux banques différentes ne posent pas forcément de problème : les soldes peuvent être réunis par connexion ou par import des relevés, selon ce que chaque banque permet. La faisabilité se vérifie au départ. Quand aucun lien n'est possible, vous déposez le fichier du relevé."
+    },
+    {
+      "question": "Que faire quand une société passe sous zéro ?",
+      "reponse": "Quand une société passe sous zéro dans la prévision, regardez ses propres leviers : relancer une facture échue, décaler un achat qui peut attendre, appeler sa banque avant la date. Vérifiez aussi que les dates saisies sont justes. Votre expert-comptable peut vous aider à choisir."
+    },
+    {
+      "question": "À quelle fréquence la page est-elle remise à jour ?",
+      "reponse": "La page peut être remise à jour chaque matin avec les soldes bancaires disponibles. Les entrées et les sorties attendues, elles, dépendent de votre saisie : prévoyez un moment fixe dans la semaine pour les revoir. La date de dernière mise à jour est affichée sur la page."
+    },
+    {
+      "question": "Que se passe-t-il quand un client paie plus tard ?",
+      "reponse": "Un client qui paie plus tard fait bouger le solde prévu de la société concernée dès que vous corrigez la date attendue. L'autre société reste calculée à part. Relisez alors les sorties proches, repérez celles qui passent avant l'encaissement, puis relancez la facture ou décalez un achat."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux soldes prévus fictifs, affichés séparément ; celui de la société Travaux est en couleur.",
+    "legende": "Données fictives : une société passe sous zéro.",
+    "lignes": [
+      ["Travaux", "−2 500 €"],
+      ["Location", "7 000 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La trésorerie de vos deux sociétés visible sur une seule page",
+    "resume_court": "Chaque matin, une page montre pour chaque société son solde, ses entrées et ses sorties attendues.",
+    "ce_que_ca_change": "Une tension dans l'une des sociétés peut se voir avant la date des paiements. Vous agissez alors sur ses propres échéances, sans ouvrir deux banques pour reconstituer vous-même la situation.",
+    "ligne_des_comptes": "Trésorerie et frais bancaires",
+    "situation_depart": "Vous dirigez une entreprise de travaux et une petite société de location. Vous consultez leurs banques l'une après l'autre, seulement quand vous y pensez. Le 28, la première est à découvert, et vous l'apprenez trop tard pour relancer un client.",
+    "moyen": "Les relevés et les échéances de chaque société alimentent une page unique à deux colonnes. Le solde prévu est calculé séparément. Une alerte signale la société qui risque de manquer, et vous choisissez l'action qui la concerne.",
+    "etapes": [
+      "Vous ouvrez l'accès aux relevés",
+      "La page et les alertes sont réglées",
+      "Votre équipe tient les échéances à jour",
+      "Vous agissez pour chaque société"
+    ],
+    "validation_humaine": "Vous vérifiez les échéances et décidez de l'action, société par société.",
+    "formation_associee": "Votre équipe apprend à lire deux trésoreries sans les mélanger."
+  },
+  "a_verifier_droit": null
+}

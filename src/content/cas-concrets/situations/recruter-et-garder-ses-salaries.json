@@ -1,0 +1,211 @@
+{
+  "slug": "recruter-et-garder-ses-salaries",
+  "requete_principale": "difficulté à recruter",
+  "titre_question": "Difficulté à recruter et à garder ses salariés : que faire ?",
+  "meta_description": "Difficulté à recruter ? Clarifiez le poste, répondez vite aux candidats, préparez l'arrivée et suivez vos promesses pour garder vos salariés.",
+  "reponse_directe": "En cas de difficulté à recruter, commencez par écrire clairement le poste, puis répondez à chaque candidature sans la laisser dormir. Préparez aussi l'arrivée et le suivi. Axion-IA.com aide les TPE et les PME à organiser ces étapes avec l'IA.",
+  "definition": "Une difficulté à recruter est une situation où un poste reste vide parce que les candidats manquent, se désistent ou ne correspondent pas au travail proposé.",
+  "intro": "Le poste reste vide, l'équipe compense et vous lisez les candidatures le soir, quand la journée est finie. Puis un bon profil annonce qu'il a signé ailleurs.\n\nVous ne choisissez pas le nombre de candidats autour de vous. Vous pouvez en revanche soigner ce qui dépend de l'entreprise : la clarté de l'annonce, la rapidité des réponses, l'accueil et la parole tenue après l'embauche.",
+  "signaux": [
+    "Vous rédigez l'annonce à la hâte, puis vous oubliez de la retirer.",
+    "Vous découvrez des candidatures restées sans réponse depuis plus d'une semaine.",
+    "Vous choisissez après des entretiens où personne n'a posé les mêmes questions.",
+    "Vos nouveaux arrivent sans que leur poste, leurs accès ou leurs tâches soient prêts.",
+    "Vous apprenez un départ sans avoir reparlé des demandes faites par la personne."
+  ],
+  "parties": [
+    {
+      "intertitre": "Décrire le poste avec vos vrais mots",
+      "texte": "Avant d'écrire l'annonce, interrogez la personne qui connaît le mieux le travail. Que fait-on le matin ? Avec qui ? Qu'apprend-on sur place ? Quels horaires faut-il accepter ?\n\nDites les contraintes aussi nettement que les atouts. Un candidat bien informé sait mieux s'il peut tenir le poste. Faites relire les points sensibles par votre conseil.",
+      "cas": [
+        {
+          "id": "AO-30",
+          "slug": "annonce-emploi-diffusee-partout",
+          "phrase": "Vous approuvez une annonce tirée de la fiche de poste, puis elle est diffusée, mise à jour et retirée sur les sites que vous avez choisis."
+        }
+      ]
+    },
+    {
+      "intertitre": "Répondre avant que le candidat parte ailleurs",
+      "texte": "Chaque silence laisse au candidat le temps d'accepter une autre offre. Accusez réception, annoncez la prochaine étape et tenez la date que vous donnez.\n\nFixez à l'avance des créneaux d'entretien chaque semaine. La personne intéressée choisit sans attendre un échange de messages entre vous, le responsable et le futur collègue.",
+      "cas": [
+        {
+          "id": "AO-32",
+          "slug": "candidats-informes-a-chaque-etape",
+          "phrase": "Vos candidats reçoivent un accusé de réception puis des nouvelles à chaque étape, avec vos mots ; les décisions finales restent envoyées par une personne."
+        },
+        {
+          "id": "AO-33",
+          "slug": "entretiens-embauche-planifies-en-une-reponse",
+          "phrase": "Le candidat choisit lui-même un créneau libre chez les personnes concernées, et l'invitation puis les rappels partent sans messages croisés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Comparer les candidats sur des faits",
+      "texte": "Choisissez avant le premier entretien les quelques points qui comptent vraiment pour le poste. Posez les mêmes questions à chacun et notez les réponses juste après la rencontre.\n\nLaissez la conversation vivre. La trame sert à ne rien oublier, pas à décider à votre place. Faites relire vos questions par votre conseil.",
+      "cas": [
+        {
+          "id": "AO-34",
+          "slug": "grille-entretien-et-compte-rendu",
+          "phrase": "Vous menez chaque entretien avec la même grille et remplissez un compte rendu identique, pour comparer des réponses plutôt que des impressions."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer l'arrivée et les premiers mois",
+      "texte": "Le recrutement ne s'arrête pas à la signature. Désignez qui prépare le poste, qui crée les accès et qui accueille. Écrivez le programme de la première semaine.\n\nPrévoyez ensuite des points de suivi à dates fixes. Demandez ce qui bloque, ce qui manque et ce que la personne sait déjà faire seule.",
+      "cas": [
+        {
+          "id": "AO-35",
+          "slug": "dossier-nouveau-salarie-complet",
+          "phrase": "Le nouveau dépose ses pièces dans un espace sécurisé avant son arrivée, et la personne chargée du dossier voit aussitôt ce qui manque."
+        },
+        {
+          "id": "IS-07",
+          "slug": "nouvelle-recrue-materiel-et-acces-prets",
+          "phrase": "Ordinateur, comptes et droits sont demandés dès la signature du contrat, avec des rappels, pour que la recrue puisse travailler dès son arrivée."
+        },
+        {
+          "id": "AO-37",
+          "slug": "parcours-accueil-nouveau-salarie",
+          "phrase": "Vous disposez d'un parcours d'accueil avec bienvenue, première semaine planifiée et points de suivi rappelés au responsable pendant les six premiers mois."
+        },
+        {
+          "id": "AO-38",
+          "slug": "livret-accueil-qui-repond-aux-questions",
+          "phrase": "Un livret et un assistant répondent aux questions courantes du nouveau à partir de vos règles, dont le contenu reste validé par vos soins."
+        }
+      ]
+    },
+    {
+      "intertitre": "Tenir vos promesses pour retenir l'équipe",
+      "texte": "Une demande entendue puis oubliée peut peser lourd. Après chaque échange, notez qui fait quoi et pour quand, y compris quand la réponse est un refus expliqué.\n\nRegardez aussi ce que chacun sait faire. Vous voyez qui peut progresser, qui peut former un collègue et quel savoir repose sur une seule personne.",
+      "cas": [
+        {
+          "id": "AO-45",
+          "slug": "entretiens-annuels-promesses-suivies",
+          "phrase": "Vous préparez l'entretien annuel à partir des objectifs passés, puis suivez dans l'année les engagements pris par le manager et le salarié."
+        },
+        {
+          "id": "AO-44",
+          "slug": "competences-et-habilitations-visibles",
+          "phrase": "Vous voyez les compétences et habilitations de chacun, leurs dates de validité et les postes trop peu couverts, après confirmation par les managers."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Voir quel candidat attend votre réponse",
+    "entree": "Une boulangerie fictive cherche une personne pour la vente. Le lundi 11 janvier, la gérante reprend les quatre candidatures reçues et les classe de la plus ancienne à la plus récente.\n\nElle compte les jours écoulés depuis la réception.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre candidatures classées selon leur attente",
+      "colonnes": ["Candidature", "Reçue le", "Jours écoulés", "Prochaine action"],
+      "lignes": [
+        ["A", "4 janvier", "7", "Proposer un entretien"],
+        ["B", "6 janvier", "5", "Demander les disponibilités"],
+        ["C", "8 janvier", "3", "Répondre non, avec courtoisie"],
+        ["D", "11 janvier", "0", "Accuser réception"]
+      ]
+    },
+    "lecture": "La candidature A attend depuis sept jours : la gérante la traite en premier. Les trois autres reçoivent aussi un message le jour même. Le choix des personnes à rencontrer reste le sien."
+  },
+  "premier_pas": "Lundi, rassemblez toutes les candidatures reçues, quel que soit leur chemin : courriel, site d'emploi, dépôt au comptoir. Notez pour chacune sa date et sa prochaine action. Répondez d'abord à la plus ancienne.\n\nPuis demandez à votre dernier arrivé ce qui lui a manqué la première semaine. Gardez trois points à corriger avant la prochaine embauche.",
+  "limites": [
+    "L'IA ne fait pas apparaître de candidats là où ils manquent et ne corrige ni un salaire trop bas ni des horaires intenables.",
+    "L'IA ne choisit pas qui embaucher et n'écarte personne à votre place : vous lisez, rencontrez et décidez.",
+    "L'IA ne dit pas le droit du travail : faites vérifier annonces, contrats et conservation des données par votre expert-comptable ou votre avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment recruter quand presque personne ne répond à l'annonce ?",
+      "reponse": "Relisez d'abord l'annonce comme un candidat : le travail, le lieu, les horaires et le salaire sont-ils clairs ? Demandez à vos salariés ce qui les a attirés. Essayez aussi d'autres voies, comme les écoles proches, les anciens stagiaires et votre réseau, avec le même message précis."
+    },
+    {
+      "question": "L'IA peut-elle trier les candidatures à ma place ?",
+      "reponse": "L'IA peut ranger les candidatures et préparer un résumé, mais le choix des candidats reste le vôtre. Un tri automatique peut écarter un bon profil au parcours inhabituel. Lisez chaque dossier retenu ou écarté, et demandez à votre conseil les précautions à prendre avec les données des candidats."
+    },
+    {
+      "question": "Pourquoi un nouveau salarié part-il après quelques semaines ?",
+      "reponse": "Un départ rapide vient souvent d'un écart entre le poste annoncé et le travail vécu, ou d'un accueil improvisé. La personne ne sait pas quoi faire ni à qui demander. Parlez avec elle tôt, sans attendre un bilan lointain, et corrigez ce qui peut l'être."
+    },
+    {
+      "question": "Comment garder un bon salarié sans pouvoir l'augmenter tout de suite ?",
+      "reponse": "Commencez par écouter ce que la personne demande réellement : horaires, autonomie, formation, outils ou reconnaissance. Dites clairement ce qui est possible, ce qui ne l'est pas et quand vous en reparlerez. Tenez cette date. Une promesse vague abîme davantage la confiance qu'un refus expliqué simplement."
+    },
+    {
+      "question": "Qui doit s'occuper du recrutement quand il n'y a pas de service dédié ?",
+      "reponse": "Confiez le suivi du recrutement à une seule personne, même si plusieurs participent. Elle tient la liste des candidatures, veille aux réponses et rappelle les rendez-vous. Vous gardez la décision. Prévoyez un remplaçant pour les congés, sinon les candidats restent sans nouvelles pendant ce temps."
+    },
+    {
+      "question": "Faut-il un outil spécial pour quelques embauches par an ?",
+      "reponse": "Un tableur et un agenda partagé suffisent souvent pour suivre quelques embauches. Écrivez vos messages types, une trame d'entretien et la liste d'arrivée. Réutilisez-les à chaque fois en les corrigeant. Un outil relié à vos logiciels mérite examen quand les oublis persistent malgré cette organisation."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois candidatures sur quatre, classées selon leur attente ; la candidature A attend depuis sept jours.",
+    "legende": "Exemple type : répondre d'abord à la candidature la plus ancienne.",
+    "lignes": [
+      ["Candidature A", "7 jours"],
+      ["Candidature B", "5 jours"],
+      ["Candidature C", "3 jours"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AO-30",
+      "slug": "annonce-emploi-diffusee-partout"
+    },
+    {
+      "code": "AO-33",
+      "slug": "entretiens-embauche-planifies-en-une-reponse"
+    },
+    {
+      "code": "AO-32",
+      "slug": "candidats-informes-a-chaque-etape"
+    },
+    {
+      "code": "AO-34",
+      "slug": "grille-entretien-et-compte-rendu"
+    },
+    {
+      "code": "AO-35",
+      "slug": "dossier-nouveau-salarie-complet"
+    },
+    {
+      "code": "IS-07",
+      "slug": "nouvelle-recrue-materiel-et-acces-prets"
+    },
+    {
+      "code": "AO-37",
+      "slug": "parcours-accueil-nouveau-salarie"
+    },
+    {
+      "code": "AO-38",
+      "slug": "livret-accueil-qui-repond-aux-questions"
+    },
+    {
+      "code": "AO-45",
+      "slug": "entretiens-annuels-promesses-suivies"
+    },
+    {
+      "code": "AO-44",
+      "slug": "competences-et-habilitations-visibles"
+    },
+    {
+      "code": "AO-43",
+      "slug": "financements-de-formation-suivis-a-temps"
+    },
+    {
+      "code": "SP-45",
+      "slug": "recrutement-et-accueil-des-intervenants"
+    },
+    {
+      "code": "SP-40",
+      "slug": "saisonniers-recrutes-planifies-et-declares"
+    }
+  ]
+}

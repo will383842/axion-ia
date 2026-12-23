@@ -129,7 +129,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
           },
           {
             q: "Sommes-nous dépendants d'Axion-IA.com après la livraison ?",
-            a: "Non. Le code est livré et documenté (runbook), l'hébergement est à votre nom, et vos équipes ou tout intégrateur de la Métropole de Lyon peuvent reprendre la plateforme. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sans verrou éditeur ni abonnement caché.",
+            a: "Non. Le code est livré et documenté (runbook), l'hébergement est à votre nom, et vos équipes ou tout intégrateur de la Métropole de Lyon peuvent reprendre la plateforme. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sans verrou éditeur ni frais cachés.",
           },
         ],
         guarantees:
@@ -215,7 +215,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
           },
           {
             q: "Are we dependent on Axion-IA.com after delivery?",
-            a: "No. The code is delivered and documented (runbook), hosting is in your name, and your teams or any Métropole de Lyon integrator can take over the platform. We cover UX/UI, mobile, multi-CMS e-commerce and AI with no vendor lock-in or hidden subscription.",
+            a: "No. The code is delivered and documented (runbook), hosting is in your name, and your teams or any Métropole de Lyon integrator can take over the platform. We cover UX/UI, mobile, multi-CMS e-commerce and AI with no vendor lock-in or hidden fees.",
           },
         ],
         guarantees:
@@ -227,7 +227,7 @@ export const VENISSIEUX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une mission Axion-IA.com à Vénissieux ?",
-      a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tarifs publics sur axion-ia.com — pas de package opaque, pas d'abonnement caché.",
+      a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tarifs publics sur axion-ia.com — pas de package opaque, pas de frais cachés.",
     },
     {
       q: "Quels délais d'intervention sur Vénissieux et la Métropole de Lyon ?",

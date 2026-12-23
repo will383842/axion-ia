@@ -1,0 +1,110 @@
+{
+  "id": "ME-38",
+  "requete_principale": "commander selon les réservations",
+  "titre_question": "En cuisine, commander selon les réservations avec l'IA ?",
+  "meta_description": "En cuisine, commander selon les réservations avec l'IA : ventes passées, recettes et réserve par fournisseur. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider le chef à commander selon les réservations, les ventes passées, les recettes et la réserve, fournisseur par fournisseur. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le chef corrige les quantités et envoie lui-même les commandes.",
+  "definition": "Commander selon les réservations consiste à partir du nombre de couverts attendus, des plats habituellement choisis et de la réserve pour calculer les quantités à demander à chaque fournisseur.",
+  "intertitres": {
+    "gain": "Acheter d'après la salle attendue",
+    "demonstration": "Soixante couverts, trois produits à vérifier",
+    "situation": "Poisson en trop lundi, beurre absent samedi",
+    "moyen": "Des couverts aux quantités par fournisseur",
+    "conditions": "Les soirs qui déjouent le calcul",
+    "validation": "Le chef ajuste avant d'envoyer",
+    "questions": "Vos questions sur les achats en cuisine"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA estime les portions d'après les réservations et les ventes, déduit la réserve et prépare une proposition par fournisseur.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 15 janvier 2027, après le service : 60 couverts réservés pour le samedi 16.",
+      "Samedis précédents : un client sur deux prend le poisson, un sur quatre le fondant.",
+      "Recettes : 150 g de poisson et 200 g de pommes de terre par plat de poisson, 30 g de beurre par fondant.",
+      "En réserve : 1 kg de poisson, 1 kg de beurre, 2 kg de pommes de terre."
+    ],
+    "traitement": [
+      "Portions prévues = couverts × part habituelle du plat.",
+      "À commander = besoin moins réserve, jamais sous zéro."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : proposition d'achats pour le samedi 16 janvier",
+      "colonnes": ["Produit", "Fournisseur", "Besoin", "En réserve", "À commander"],
+      "lignes": [
+        ["Poisson", "Poissonnier", "4,5 kg", "1 kg", "3,5 kg"],
+        ["Beurre", "Crémier", "0,45 kg", "1 kg", "0 kg"],
+        ["Pommes de terre", "Primeur", "6 kg", "2 kg", "4 kg"]
+      ]
+    },
+    "lecture": "Trente plats de poisson et quinze fondants sont attendus. La réserve couvre le beurre pour ces fondants ; le chef vérifie les autres recettes qui en utilisent."
+  },
+  "prerequis": [
+    "Des réservations notées au même endroit, avec le nombre de couverts.",
+    "Les ventes par plat des semaines passées, même simplement saisies.",
+    "Des fiches recettes avec les quantités pour les plats principaux.",
+    "Un état de la réserve relevé avant de préparer la commande."
+  ],
+  "limites": [
+    "Les clients sans réservation peuvent être nombreux : le chef doit ajouter sa propre estimation de passage.",
+    "Une réserve mal relevée fausse directement la quantité à commander, même avec des recettes précises.",
+    "Un changement de carte rend les anciennes ventes peu utiles tant que le nouveau plat n'a pas d'historique."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment traiter un banquet annoncé au dernier moment ?",
+      "reponse": "Un banquet annoncé au dernier moment s'ajoute à part, avec son menu et son nombre de convives. La proposition est alors recalculée pour les produits concernés. Vérifiez auprès de chaque fournisseur qu'une commande complémentaire reste possible, car son heure limite peut déjà être passée pour la livraison voulue."
+    },
+    {
+      "question": "Les conditionnements des fournisseurs sont-ils pris en compte ?",
+      "reponse": "Les conditionnements des fournisseurs peuvent être pris en compte si vous les indiquez, comme une caisse entière ou un poids minimal. La quantité calculée est alors arrondie au format vendu, et l'écart reste visible. Le chef décide s'il accepte ce surplus, change de produit ou attend la commande suivante."
+    },
+    {
+      "question": "Que faire sans fiches recettes précises ?",
+      "reponse": "Sans fiches recettes précises, commencez par les quelques plats qui consomment vos produits les plus chers ou les plus fragiles. Pesez les portions pendant plusieurs services et notez-les. Le reste de la commande continue à se faire comme avant, et la liste des fiches s'allonge à votre rythme."
+    },
+    {
+      "question": "La proposition tient-elle compte d'une fête locale ?",
+      "reponse": "Une fête locale n'entre dans la proposition que si vous l'indiquez avec la date concernée. Le chef ajoute alors les couverts qu'il attend en plus, ou compare avec la même fête passée si les ventes ont été notées. Sans ces éléments, le calcul traite la journée comme une journée ordinaire."
+    },
+    {
+      "question": "Peut-on préparer les achats d'une cantine sans réservation ?",
+      "reponse": "Une cantine sans réservation peut préparer ses achats à partir des effectifs annoncés et des repas servis les jours comparables. Les absences connues sont retirées avant le calcul. La proposition reste une estimation : la personne en cuisine l'ajuste selon le menu, la saison et les événements du jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois produits fictifs à commander : 3,5 kg de poisson mis en couleur, aucun beurre, 4 kg de pommes de terre.",
+    "legende": "Données fictives : la réserve change ce qu'il faut acheter.",
+    "lignes": [
+      ["Poisson", "3,5 kg"],
+      ["Beurre", "0 kg"],
+      ["Pommes de terre", "4 kg"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des commandes de cuisine préparées d'après les couverts attendus",
+    "resume_court": "Réservations, ventes passées, recettes et réserve servent à proposer les quantités pour chaque fournisseur.",
+    "ce_que_ca_change": "Le chef part d'un calcul lisible plutôt que de sa seule mémoire. Il repère les produits déjà en réserve et ceux à compléter, puis ajuste selon ce qu'il sait du service.",
+    "ligne_des_comptes": "Achats de matières premières",
+    "situation_depart": "Lundi, la salle reste calme et le poisson commandé attend en chambre froide. Samedi, le banquet arrive et le beurre manque à mi-service. Le chef avait commandé de mémoire, entre deux coups de feu, sans relire les réservations du samedi.",
+    "moyen": "Les couverts réservés sont rapprochés des plats vendus les jours comparables. Les fiches recettes traduisent ces portions en quantités de produits. La réserve relevée est déduite, puis les besoins sont regroupés par fournisseur.",
+    "etapes": [
+      "Vous indiquez vos recettes, vos fournisseurs et la réserve",
+      "Les réservations et les ventes sont reliées",
+      "Le chef corrige la proposition préparée",
+      "Il envoie chaque commande à son fournisseur"
+    ],
+    "validation_humaine": "Le chef corrige les quantités et donne son accord en envoyant lui-même les commandes.",
+    "formation_associee": "Votre équipe apprend à préparer les achats d'après les réservations."
+  },
+  "a_verifier_droit": null
+}

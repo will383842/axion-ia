@@ -933,7 +933,7 @@ const TEMPLATES: TemplateMap = {
     subject: clientGardeMessageSubject,
     component: ClientGardeMessageEmail,
   },
-  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker avant leurs émetteurs ; aucun gabaritRepli.
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun gabaritRepli.
   "demande-appel-offre": {
     subject: demandeAppelOffreSubject,
     component: DemandeAppelOffreEmail,

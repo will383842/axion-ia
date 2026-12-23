@@ -211,6 +211,15 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // n'annoncer que les rubriques `?module=` du hub. Lecture seule ; son test relit les libellés.
   "src/app/_llms/rubriques-galerie.ts",
   "src/app/_llms/rubriques-galerie.spec.ts",
+  // 2026-12-22 (lot 7, liens internes) : les cinq corps 2027 des pages de service (audit,
+  // formations, mise en place, Journée IA, coaching) lisent 3 ou 4 fiches indexables de la
+  // galerie (`fichesGaleriePourService`) pour les lier en bas de page. Lecture seule ; la
+  // sélection (indexable, jamais une image cachée) reste dans `liens-croises.ts`.
+  "src/app/[locale]/audit/_v2027/Corps.tsx",
+  "src/app/[locale]/formations/_v2027/CorpsHub.tsx",
+  "src/app/[locale]/implementation/_v2027/CorpsHub.tsx",
+  "src/app/[locale]/journee-ia/_v2027/Corps.tsx",
+  "src/app/[locale]/un-a-un/_v2027/Corps.tsx",
   // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
   // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
   "src/lib/galerie/sans-grenoble.ts",
@@ -230,6 +239,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-23 (cache des fichiers de `public/images`) : ce test compare l'empreinte `?v=` calculée
+  // par le module à la règle de cache de `next.config.ts`. Lecture seule.
+  "tests/unit/ci/cache-images-a-empreinte.spec.ts",
+  // 2026-12-23 (contrôle des plans du site) : ce test compare la taille maximale attendue de `images-fr.xml`
+  // à `SITEMAP_CHUNK_SIZE`, le vrai découpage du module. Lecture seule ; recopier le nombre le ferait diverger.
+  "src/server/seo-pilotage/plans-du-site/__tests__/plans-du-site.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

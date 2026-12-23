@@ -1,0 +1,112 @@
+{
+  "id": "AO-51",
+  "requete_principale": "pièces d'une offre avant dépôt",
+  "titre_question": "Contrôler les pièces d'une offre avant dépôt avec l'IA ?",
+  "meta_description": "Contrôler les pièces d'une offre avant dépôt avec l'IA : présence, format, lisibilité et preuve à classer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à contrôler les pièces d'une offre avant dépôt en les comparant à la liste demandée dans la consultation. Axion-IA.com met en place cette vérification avec les TPE et les PME ; vous corrigez, déposez, puis l'accusé de réception est classé.",
+  "definition": "Contrôler les pièces d'une offre avant dépôt consiste à comparer le dossier préparé à la liste demandée, pour repérer une absence, un mauvais format ou un fichier illisible.",
+  "intertitres": {
+    "gain": "Corriger la veille, pas à la dernière minute",
+    "demonstration": "Trois écarts trouvés la veille du dépôt",
+    "situation": "Dix minutes avant la clôture",
+    "moyen": "De la consultation à la liste cochée",
+    "conditions": "Ce qu'une liste ne juge pas",
+    "validation": "Qui fait le dernier tour du dossier ?",
+    "questions": "Vos questions sur le dossier à déposer"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA tire de la consultation la liste des pièces, la compare aux fichiers du dossier et signale chaque écart repéré.",
+  "demonstration": {
+    "entree": [
+      "Contrôle lancé le 23 novembre 2026 ; dépôt prévu le 24 à midi.",
+      "Demandé : mémoire PDF, engagement avec signature, bordereau en tableur, trois références.",
+      "Dossier : mémoire PDF lisible, engagement sans signature repérée.",
+      "Bordereau en PDF, deux références seulement. Accusé attendu après le dépôt."
+    ],
+    "traitement": [
+      "Chaque pièce demandée est rapprochée d'un fichier.",
+      "Un écart de présence, de nombre, de format, de lisibilité ou de signature est marqué à corriger."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : vérification du dossier la veille du dépôt",
+      "colonnes": ["Pièce", "Demandé", "Trouvé", "État"],
+      "lignes": [
+        ["Mémoire technique", "PDF", "PDF lisible", "Conforme"],
+        ["Acte d'engagement", "Signature", "Non repérée", "À corriger"],
+        ["Bordereau de prix", "Tableur", "PDF", "À corriger"],
+        ["Références", "Trois", "Deux", "À corriger"],
+        ["Accusé de réception", "Après dépôt", "Pas encore", "En attente"]
+      ]
+    },
+    "lecture": "Trois pièces sont à corriger avant le dépôt prévu le lendemain à midi. Après votre dépôt, l'accusé de réception rejoindra le dossier du marché avec la version envoyée."
+  },
+  "prerequis": [
+    "Le texte complet de la consultation, avec ses éventuelles modifications.",
+    "Un dossier unique contenant les fichiers destinés au dépôt.",
+    "Une personne disponible la veille pour corriger les écarts."
+  ],
+  "limites": [
+    "Une pièce demandée dans une annexe que vous n'avez pas fournie manquera aussi à la liste.",
+    "Repérer une signature visible ne permet pas de dire si elle convient : demandez à votre conseil habituel.",
+    "La vérification porte sur la forme du dossier, pas sur la qualité de votre réponse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quand faut-il lancer la vérification du dossier ?",
+      "reponse": "La vérification du dossier se lance au plus tard la veille, et plus tôt si une pièce dépend d'un partenaire. Un premier passage sur un dossier incomplet montre déjà ce qu'il faut demander. Relancez-la après chaque remplacement de fichier, car une correction peut créer un autre écart."
+    },
+    {
+      "question": "Que faire si l'acheteur modifie la liste des pièces ?",
+      "reponse": "Une liste de pièces modifiée par l'acheteur doit être reprise à partir du dernier document publié. Ajoutez-le au dossier de consultation, puis relancez la comparaison. Relisez vous-même le message de modification : il peut changer un format ou une date sans que la liste le montre clairement."
+    },
+    {
+      "question": "Un fichier présent peut-il quand même être le mauvais ?",
+      "reponse": "Un fichier présent peut être une ancienne version ou concerner un autre marché. La comparaison peut signaler un nom de client ou une référence qui ne concorde pas, mais elle peut aussi passer à côté. Ouvrez chaque fichier une dernière fois avant de le déposer."
+    },
+    {
+      "question": "Comment retrouver ce qui a réellement été envoyé ?",
+      "reponse": "La version envoyée se retrouve quand les fichiers déposés sont copiés dans un sous-dossier daté, à côté de l'accusé de réception. Ne les modifiez plus ensuite. Pour préparer une nouvelle version, travaillez sur une copie, afin de ne pas mélanger brouillons et envoi."
+    },
+    {
+      "question": "La vérification couvre-t-elle la taille des fichiers ?",
+      "reponse": "La vérification peut couvrir la taille des fichiers quand la limite figure dans les documents que vous avez fournis. Sinon, consultez la plateforme de dépôt. Essayez l'envoi assez tôt : un fichier lourd ou une connexion lente se corrige difficilement dans les dernières minutes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif d'un dossier ; l'acte d'engagement à corriger est mis en couleur.",
+    "legende": "Données fictives : une signature non repérée ressort la veille.",
+    "lignes": [
+      ["Mémoire", "Conforme"],
+      ["Engagement", "À corriger"],
+      ["Bordereau", "À corriger"],
+      ["Références", "2 sur 3"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de votre offre comparées à la liste demandée",
+    "resume_court": "La veille du dépôt, chaque fichier est rapproché de la liste demandée et les écarts sont signalés.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Une pièce absente ou un format inattendu peut être corrigé tant qu'il reste du temps. Le dossier envoyé et son accusé de réception sont ensuite réunis au même endroit.",
+    "situation_depart": "À dix minutes de la clôture, le bordereau n'est pas au bon format et une référence manque. Après l'envoi, l'accusé de réception reste dans la boîte d'un collègue parti en rendez-vous, et personne au bureau ne sait où le retrouver.",
+    "moyen": "La liste des pièces est tirée de la consultation, puis relue par vous. Les fichiers du dossier y sont comparés la veille, pièce par pièce. Après le dépôt, l'accusé de réception est classé avec la version envoyée.",
+    "etapes": [
+      "Vous fournissez la consultation et vos fichiers",
+      "La liste des pièces est préparée, puis vous la relisez",
+      "Votre équipe corrige les écarts signalés",
+      "Vous vérifiez et déposez, puis l'accusé est classé"
+    ],
+    "validation_humaine": "Le responsable fait la dernière vérification du dossier et décide quand le déposer.",
+    "formation_associee": "Votre équipe apprend à préparer et vérifier un dossier la veille."
+  },
+  "a_verifier_droit": null
+}

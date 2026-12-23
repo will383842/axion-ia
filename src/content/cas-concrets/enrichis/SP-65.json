@@ -1,0 +1,110 @@
+{
+  "id": "SP-65",
+  "requete_principale": "suivre les manuscrits reçus",
+  "titre_question": "Comment suivre les manuscrits reçus avec l'IA ?",
+  "meta_description": "Suivre les manuscrits reçus avec l'IA : date d'arrivée, lecteur, état et réponse à valider sur une liste. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les manuscrits reçus : enregistrement, accusé de réception envoyé selon votre modèle, lecteur, état et réponse préparée. Axion-IA.com met en place ce suivi avec les petites maisons d'édition ; l'éditeur décide et valide chaque réponse finale.",
+  "definition": "Suivre les manuscrits reçus, c'est savoir pour chaque texte quand il est arrivé, qui le lit, où en est l'avis et si son auteur a obtenu une réponse.",
+  "intertitres": {
+    "gain": "Voir quels textes attendent une réponse",
+    "demonstration": "Quatre manuscrits, quatre états différents",
+    "situation": "Le roman resté un an sans réponse",
+    "moyen": "De la réception à la réponse",
+    "conditions": "Ce que le suivi ne juge pas",
+    "validation": "Qui décide du sort d'un texte ?",
+    "questions": "Vos questions sur le suivi des manuscrits"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA enregistre chaque envoi, expédie l'accusé de réception validé, met à jour l'état et prépare la réponse à relire.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 15 avril.",
+      "« Nuit blanche », reçu le 3 février, lu par Paul, avis défavorable rendu.",
+      "« Le Verger », reçu le 10 mars, confié à Nora, avis attendu le 20 avril.",
+      "« Les Marées », reçu le 2 avril, sans lecteur. « Sel et cendre », arrivé le 15 avril."
+    ],
+    "traitement": [
+      "Nouvel envoi : enregistrement et accusé de réception.",
+      "Sans lecteur : à attribuer.",
+      "Avis rendu : réponse préparée, envoyée après accord de l'éditeur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre manuscrits au 15 avril",
+      "colonnes": ["Manuscrit", "Reçu le", "Lecteur", "État", "Suite"],
+      "lignes": [
+        ["Nuit blanche", "3 février", "Paul", "Avis rendu", "Réponse à valider"],
+        ["Le Verger", "10 mars", "Nora", "En lecture", "Avis le 20 avril"],
+        ["Les Marées", "2 avril", "Aucun", "À attribuer", "Choisir un lecteur"],
+        ["Sel et cendre", "15 avril", "Aucun", "Accusé envoyé", "Choisir un lecteur"]
+      ]
+    },
+    "lecture": "La réponse sur « Nuit blanche » attend votre accord, et « Les Marées » n'a pas de lecteur depuis treize jours. Ces deux textes sont à traiter en premier."
+  },
+  "prerequis": [
+    "Une adresse ou un formulaire unique pour recevoir les textes.",
+    "La liste des lecteurs et leur rôle dans le circuit.",
+    "Un modèle d'accusé de réception validé par l'éditeur.",
+    "Vos réponses types, à adapter à chaque auteur."
+  ],
+  "limites": [
+    "Un manuscrit remis en main propre et jamais saisi reste invisible dans la liste de suivi.",
+    "Si les lecteurs notent leur avis ailleurs, l'état affiché prend du retard, et la réponse aussi.",
+    "Le suivi ne mesure pas la qualité d'un texte : seule la lecture permet d'en juger."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA juge-t-elle la qualité d'un manuscrit ?",
+      "reponse": "Non, l'IA ne juge pas la qualité littéraire d'un manuscrit dans ce suivi : elle tient à jour son arrivée, son lecteur et son état. Les lecteurs rédigent leur avis et l'éditeur décide. Vous évitez ainsi qu'un outil écarte un texte que personne n'aurait ouvert."
+    },
+    {
+      "question": "Que reçoit l'auteur après son envoi ?",
+      "reponse": "L'auteur reçoit un accusé de réception rédigé d'avance et validé par la maison, sans promesse de publication. Il peut indiquer comment et quand vous revenez vers lui, si vous le souhaitez. La réponse sur le fond part plus tard, après relecture et accord de l'éditeur."
+    },
+    {
+      "question": "Comment traiter les manuscrits arrivés avant la mise en place du suivi ?",
+      "reponse": "Saisissez les anciens manuscrits par petites séries, avec leur date d'arrivée réelle et leur situation connue. Commencez par les plus anciens sans réponse. Vérifiez avant tout envoi qu'un auteur n'a pas déjà été contacté, pour éviter un second courrier qui le surprendrait."
+    },
+    {
+      "question": "Et si un lecteur ne rend pas son avis ?",
+      "reponse": "Le manuscrit reste en lecture et apparaît en retard dès que la date prévue est passée. Vous pouvez relancer le lecteur, lui accorder du temps ou confier le texte à une autre personne. La liste garde le nom du premier lecteur et la nouvelle date."
+    },
+    {
+      "question": "Le texte d'un auteur sert-il à entraîner un outil ?",
+      "reponse": "Cela dépend de l'outil : lisez ses conditions d'utilisation et ses réglages avant de le choisir. N'y déposez aucun manuscrit tant que la réponse n'est pas claire et écrite. Limitez aussi l'accès aux seules personnes de la maison qui suivent la lecture des textes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel trouvé sur le suivi ou le volume des manuscrits reçus (recherche du 22/12/2026 : « manuscrits reçus maisons d'édition étude ministère de la Culture » ; ministère de la Culture : aucun comptage relevé ; presse et blogs écartés).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre manuscrits fictifs ; la réponse à « Nuit blanche », en couleur, attend une validation.",
+    "legende": "Données fictives : une réponse attend l'éditeur.",
+    "lignes": [
+      ["Marées", "sans lecteur"],
+      ["Verger", "en lecture"],
+      ["Nuit blanche", "à valider"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque manuscrit reçu a un suivi jusqu'à sa réponse",
+    "resume_court": "Chaque manuscrit est enregistré, suivi dans le circuit de lecture et attend une réponse que l'éditeur valide.",
+    "ce_que_ca_change": "Vous voyez quels textes attendent et depuis quand. La tenue de la pile pèse moins sur la personne qui travaille aussi sur les livres en cours.",
+    "situation_depart": "Un premier roman paraît chez un confrère, dans votre genre, et se vend bien. Vous découvrez que son auteur vous l'avait envoyé un an plus tôt : le manuscrit attend toujours dans la pile, sans réponse, sous des envois récents.",
+    "moyen": "Chaque texte reçu entre dans une liste avec sa date. L'auteur reçoit un accusé de réception. Le texte passe d'un lecteur à l'éditeur, son état suit les avis rendus, et la réponse préparée attend une validation.",
+    "etapes": [
+      "Vous définissez le circuit et les réponses types",
+      "La réception et le suivi sont réglés avec vous",
+      "Les lecteurs notent leur avis",
+      "Vous décidez et validez la réponse"
+    ],
+    "validation_humaine": "Les lecteurs donnent leur avis ; l'éditeur seul décide et valide la réponse.",
+    "formation_associee": "Votre équipe apprend à suivre un texte et à répondre à l'auteur."
+  }
+}

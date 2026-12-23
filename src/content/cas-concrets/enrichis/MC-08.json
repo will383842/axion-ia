@@ -1,0 +1,110 @@
+{
+  "id": "MC-08",
+  "requete_principale": "remplacer un agent de propreté",
+  "titre_question": "Remplacer un agent de propreté absent avec l'IA ?",
+  "meta_description": "Remplacer un agent de propreté absent avec l'IA : agents disponibles et habilités, propositions envoyées, client prévenu. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à remplacer un agent de propreté absent : elle repère les collègues disponibles et habilités, puis leur envoie la proposition. Axion-IA.com met en place ce circuit avec les TPE et PME ; le chef de secteur confirme le remplaçant, puis le client est prévenu.",
+  "definition": "Remplacer un agent de propreté consiste à confier son créneau à un collègue disponible, proche du site et habilité à y intervenir, puis à informer le client.",
+  "intertitres": {
+    "gain": "Chercher un collègue sans appeler un par un",
+    "demonstration": "Trois agents, deux propositions envoyées",
+    "situation": "Un appel très tôt le matin",
+    "moyen": "De l'absence signalée au client prévenu",
+    "conditions": "Quand la liste propose les mauvaises personnes",
+    "validation": "Qui confirme le remplaçant retenu ?",
+    "questions": "Vos questions sur les absences du matin"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA filtre les agents selon vos critères, envoie la proposition à ceux qui conviennent, range les réponses et prépare le message au client.",
+  "demonstration": {
+    "entree": [
+      "Mardi 9 mars 2027, 5 h 10 : Nadia signale son absence sur le site Lenoir, de 6 h à 8 h.",
+      "Paul : libre, habilité pour ce site, à 15 minutes.",
+      "Sara : libre, habilitée, à 40 minutes.",
+      "Yanis : libre, sans l'habilitation du site, à 10 minutes.",
+      "À 5 h 25 : Paul accepte, Sara n'a pas répondu."
+    ],
+    "traitement": [
+      "La proposition part seulement aux agents libres et habilités.",
+      "La première réponse positive attend la confirmation du chef de secteur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : recherche d'un remplaçant pour le site Lenoir",
+      "colonnes": ["Agent", "Habilité", "Trajet", "Proposition", "État"],
+      "lignes": [
+        ["Paul", "Oui", "15 min", "Envoyée", "Accepte, à confirmer"],
+        ["Sara", "Oui", "40 min", "Envoyée", "Sans réponse"],
+        ["Yanis", "Non", "10 min", "Non envoyée", "Écarté"]
+      ]
+    },
+    "lecture": "Paul accepte le premier et attend votre confirmation. Yanis, pourtant le plus proche, n'a rien reçu faute d'habilitation. Le message au client Lenoir est prêt et partira ensuite."
+  },
+  "prerequis": [
+    "Une liste à jour des habilitations demandées par chaque site.",
+    "Les disponibilités des agents, tenues à un seul endroit.",
+    "Un téléphone par agent pour recevoir et répondre aux propositions."
+  ],
+  "limites": [
+    "Une habilitation non mise à jour peut écarter un agent capable ou proposer quelqu'un qui ne convient pas.",
+    "Très tôt le matin, des agents peuvent ne pas voir la proposition à temps : gardez un appel de secours.",
+    "La liste ne crée pas de personnel disponible : certains créneaux peuvent rester sans réponse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment un agent répond-il à une proposition de remplacement ?",
+      "reponse": "Un agent répond à une proposition de remplacement depuis son téléphone, en acceptant ou en déclinant. Les autres agents contactés gardent la possibilité d'accepter tant que personne n'est confirmé. Précisez à l'équipe comment répondre et à quelle heure la recherche s'arrête, pour que chacun sache ce qu'on attend de lui."
+    },
+    {
+      "question": "Comment éviter de solliciter toujours les mêmes agents ?",
+      "reponse": "Pour éviter de solliciter toujours les mêmes agents, la liste peut afficher les remplacements déjà faits par chacun. Le chef de secteur contacte alors d'abord les moins sollicités. Cet ordre reste un repère : la distance, l'habilitation et la connaissance du site comptent aussi dans son choix."
+    },
+    {
+      "question": "Que se passe-t-il si aucun agent ne répond ?",
+      "reponse": "Sans réponse à l'heure limite que vous fixez, le chef de secteur est alerté et reprend la main. Il peut appeler un collègue, se rendre sur place ou proposer un autre horaire au client. Un message d'information au client peut être préparé, puis envoyé après sa décision."
+    },
+    {
+      "question": "Que reçoit le client quand un remplaçant est confirmé ?",
+      "reponse": "Le client reçoit un court message indiquant qu'un autre agent interviendra et à quelle heure. Ce message est préparé à partir de votre modèle et part après la confirmation du chef de secteur. Il ne mentionne pas le motif de l'absence, qui reste une information interne."
+    },
+    {
+      "question": "Comment traiter un site avec des accès particuliers ?",
+      "reponse": "Les accès particuliers d'un site, comme un badge, un code ou une clé, se notent dans sa fiche. La proposition rappelle qu'un accès est nécessaire sans diffuser le code à tous. Le chef de secteur transmet les informations au seul agent confirmé, et vérifie qu'il peut entrer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois agents fictifs : Paul, qui accepte, est mis en couleur ; Sara ne répond pas, Yanis est écarté.",
+    "legende": "Données fictives : Paul accepte, la confirmation reste à faire.",
+    "lignes": [
+      ["Paul", "Accepte"],
+      ["Sara", "Sans réponse"],
+      ["Yanis", "Écarté"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chercher un remplaçant quand un agent manque à l'aube",
+    "resume_court": "Les agents libres et habilités reçoivent la proposition ; le chef de secteur confirme, puis le client est prévenu.",
+    "ce_que_ca_change": "Le chef de secteur voit en un seul endroit qui peut venir et qui a répondu. Il garde son attention pour le choix du remplaçant et le suivi du site.",
+    "ligne_des_comptes": "Charges de personnel, chiffre d'affaires",
+    "situation_depart": "Il est très tôt. Un agent prévient qu'il est malade, et le site doit être propre avant l'arrivée des bureaux. Le chef de secteur appelle les collègues un par un, depuis sa voiture. Parfois personne ne décroche, le site attend.",
+    "moyen": "Quand une absence est saisie, les agents libres, habilités et proches sont listés. La même proposition leur est envoyée. La première acceptation attend votre confirmation, puis le message au client part.",
+    "etapes": [
+      "Vous précisez les habilitations de chaque site",
+      "La liste et les propositions sont réglées avec vous",
+      "Les agents répondent depuis leur téléphone",
+      "Le chef de secteur confirme le remplaçant retenu"
+    ],
+    "validation_humaine": "Le chef de secteur vérifie vos règles internes et confirme le remplaçant.",
+    "formation_associee": "Votre équipe apprend à déclarer une absence et à proposer un remplacement."
+  },
+  "a_verifier_droit": null
+}

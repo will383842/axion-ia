@@ -196,10 +196,6 @@ describe("(3) dimensions réelles", () => {
     expect(seed.geometrie(1920, 1080)).toEqual({ orientation: "landscape", aspectRatio: "16:9" });
     expect(seed.geometrie(1000, 1500)).toEqual({ orientation: "portrait", aspectRatio: "2:3" });
   });
-
-  it("les images existantes gardent leurs dimensions déduites du slug", () => {
-    expect(SOURCE).toMatch(/const dims = DIMENSIONS\[imageType\];/);
-  });
 });
 
 describe("(4) isAiGenerated", () => {
@@ -262,9 +258,10 @@ describe("(6) un slug déjà en base n'est jamais republié", () => {
 
   it("le lot n'ajoute aucun bloc `update` au semeur (verrou GEO-089)", () => {
     const lot = SOURCE.slice(
-      SOURCE.indexOf("async function semerFiches"),
+      SOURCE.indexOf("async function semer("),
       SOURCE.indexOf("async function main"),
     );
+    expect(lot).toContain("imageAsset.create(");
     expect(lot).not.toMatch(/\bupdate:|\.upsert\(|\.update\(/);
   });
 });

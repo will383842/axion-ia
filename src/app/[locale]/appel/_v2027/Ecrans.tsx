@@ -5,7 +5,7 @@ import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
 import { CarteEquipe, CeQuiVaSePasser, FilEtapes, Ico, Sprite, TitreRdv } from "./composants";
-import { CONFIRMATION, FORMULAIRE, PIED_TICKET, PORTES, type Porte } from "./contenu-2027";
+import { FORMULAIRE, PIED_TICKET, PORTES } from "./contenu-2027";
 import { FEUILLE_APPEL } from "./Corps";
 import { FormulaireRdv2027, type PropsFormulaireRdv2027 } from "./FormulaireRdv2027";
 
@@ -123,78 +123,5 @@ export function CorpsReserver2027({
   );
 }
 
-/** « Votre échange est réservé » : seulement quand l'événement a été relu chez Calendly (jamais d'heure inventée). */
-export function CorpsConfirme2027({
-  creneau,
-  format,
-  lienReunion,
-  porte = "rendez-vous",
-}: {
-  creneau: string;
-  format: "visio" | "telephone" | "sur_place" | "autre";
-  lienReunion: string | null;
-  porte?: Porte;
-}): ReactNode {
-  const libelleFormat =
-    format === "visio"
-      ? "En visio"
-      : format === "telephone"
-        ? "Par téléphone"
-        : format === "sur_place"
-          ? "Sur place"
-          : "";
-  return (
-    <CadrePage2027 cle="appel">
-      <FeuillePage2027 cle={FEUILLE_APPEL} />
-      <div className="rdm fond2">
-        <Sprite />
-        <div className="conf">
-          <svg className="deco" viewBox="0 0 760 260" aria-hidden="true" focusable="false">
-            <use href="#confettis" />
-          </svg>
-          <FilEtapes courante={3} termine />
-          <div className="coche">
-            <Ico nom="i-coche" />
-          </div>
-          <TitreRdv
-            texte={{ avant: "Votre échange ", accent: "est réservé", apres: "" }}
-            id="hero-heading"
-            court
-          />
-          <Ticket
-            confirme
-            creneau={creneau}
-            precision={`Heure de Paris${libelleFormat ? ` · ${libelleFormat}` : ""} · ${PORTES[porte].surtitreCoordonnees}`}
-          />
-          {format === "visio" && lienReunion ? (
-            <div className="actions">
-              <a className="btn-p" href={lienReunion} rel="noopener noreferrer">
-                <Ico nom="i-visio" /> Ouvrir le lien de la visio
-              </a>
-            </div>
-          ) : format === "visio" ? (
-            <p className="infos info sec">
-              <span>Le lien de la visio est dans l’e-mail de confirmation.</span>
-            </p>
-          ) : null}
-          <ul className="suite">
-            <li>
-              <Ico nom="il-mail" vue={64} />
-              <span>{CONFIRMATION.email}</span>
-            </li>
-            <li>
-              <Ico nom="il-cloche" vue={64} />
-              <span>{CONFIRMATION.rappels}</span>
-            </li>
-          </ul>
-          <p className="info">
-            <span>{CONFIRMATION.gerer}</span>
-          </p>
-          <p className="info">
-            <span>{CONFIRMATION.plusieurs}</span>
-          </p>
-        </div>
-      </div>
-    </CadrePage2027>
-  );
-}
+/** Écran 3 (« Votre échange est réservé ») : il a son fichier et sa feuille (`EcranConfirme.tsx`, `appel-confirme.css`). */
+export { CorpsConfirme2027 } from "./EcranConfirme";

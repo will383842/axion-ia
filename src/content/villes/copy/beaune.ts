@@ -234,7 +234,7 @@ export const BEAUNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous prioritairement à Beaune ?",
-      a: "Nous priorisons les TPE et PME viticoles et de négoce de la Côte de Beaune, les hôteliers-restaurateurs de prestige et étoilés Michelin, les acteurs de l'oenotourisme, l'agroalimentaire bourguignon (cassis, pain d'épices, moutarde) et le BTP de rénovation patrimoniale. Les ETI viticoles sont accompagnées plus marginalement.",
+      a: "Nous priorisons les TPE et PME viticoles et de négoce de la Côte de Beaune, les hôteliers-restaurateurs de prestige et étoilés Michelin, les acteurs de l'oenotourisme, l'agroalimentaire bourguignon (cassis, pain d'épices, moutarde) et le BTP de rénovation patrimoniale.",
     },
     {
       q: "Comment Axion-IA.com s'adapte-t-il à la saisonnalité viticole et touristique de Beaune ?",

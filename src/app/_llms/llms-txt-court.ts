@@ -25,6 +25,7 @@ import { GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { DEDUCTION_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { FOUNDER } from "@/lib/brand";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 import { SITE_URL } from "@/lib/seo";
@@ -45,6 +46,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -100,10 +102,13 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   const ligneAvis = avisEnLigne
     ? `- [Avis clients](${SITE_URL}/fr/avis): chaque avis est déposé par un client puis contrôlé à la main avant publication ; les avis positifs comme négatifs sont publiés. Règles de contrôle : [Comment nous contrôlons les avis](${SITE_URL}/fr/avis/charte). Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n`
     : "";
-  // Les cas concrets sont éteints (retrait du 2026-11-08) : la ligne ne revient qu'avec l'interrupteur.
-  const ligneCasConcrets = CAS_CONCRETS_AFFICHES
-    ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples de missions.\n`
-    : "";
+  // Les ANCIENS cas restent éteints (retrait du 2026-11-08). La ligne suit aussi la clé du hub 2027, dont les pages
+  // sont des exemples types : ne jamais les annoncer comme des missions réalisées.
+  // Les pages de situation y sont comptées ; leur liste est dans `/llms-full.txt` (ce fichier-ci est plafonné).
+  const ligneCasConcrets =
+    CAS_CONCRETS_AFFICHES || casConcretsAllumes()
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}\n`
+      : "";
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.
   const videosListe = auFormatNorme(sectionVideosLlms(videos, SITE_URL));

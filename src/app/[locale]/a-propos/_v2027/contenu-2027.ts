@@ -4,7 +4,7 @@
  * Source : maquette `23-tarifs-a-propos/maquette-a-propos.html` + `FICHE-SEO.md` (dépôt des plans).
  * Ce fichier ne lit PAS l'ancien `../page.tsx`. Les faits sont LUS dans le code, jamais retapés :
  *   · fondateur            → `FOUNDER` (`brand.ts`) ; cité dans « Qui dirige » et dans une seule réponse de FAQ ;
- *   · raison sociale       → `BRAND.legalName` ; numéro de déclaration → `NUMERO_DECLARATION_ACTIVITE` ;
+ *   · raison sociale       → jamais écrite ici (mentions légales seulement) ; numéro de déclaration → `NUMERO_DECLARATION_ACTIVITE` ;
  *   · cinq équipes         → `CATEGORIES` (`src/lib/equipe/categories.ts`) : libellés pluriels ;
  *   · offres et prix       → `pricing.ts` (la Journée IA) ; les autres prestations : « sur devis », jamais un montant ;
  *   · premier échange      → `PREMIER_CONTACT` (`offre.ts`), jamais une durée.
@@ -13,7 +13,7 @@
  * avis, aucun témoignage, aucun logo ; Qualiopi jamais cité ; rien sur l'étranger ni l'outre-mer ; le fondateur ne
  * « vient » pas et n'« anime » pas la Journée IA.
  */
-import { BRAND, FOUNDER } from "@/lib/brand";
+import { FOUNDER } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/equipe/categories";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { NUMERO_DECLARATION_ACTIVITE } from "@/content/journee-ia-commun";
@@ -113,10 +113,10 @@ export const DIRIGE = {
   alt: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
 } as const;
 
-// ── L'IA prépare, vous validez ──────────────────────────────────────────────────────────────────────────────────────
+// ── La méthode : vous validez ──────────────────────────────────────────────────────────────────────────────────────
 
 export const METHODE = {
-  titre: { avant: "L’IA prépare, ", accent: "vous validez" },
+  titre: { avant: "L’IA prépare le travail, ", accent: "vous le validez" },
   schema: ["Votre tâche", "L’IA prépare", "Vous validez"],
   phrase: "Une personne de votre équipe valide toujours.",
   pastilles: ["Chez vous", "Un rapport chiffré", "Site hébergé en Europe"],
@@ -228,7 +228,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Axion-IA.com est-elle une société enregistrée ?",
-    r: `Oui. Axion-IA.com est le nom public d’${BRAND.legalName}, société française ; ses coordonnées légales figurent dans les mentions légales. En tant qu’organisme de formation, elle est enregistrée sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`,
+    r: `Oui. Axion-IA.com est une société française ; sa raison sociale et ses coordonnées légales figurent dans les mentions légales. En tant qu’organisme de formation, elle est enregistrée sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`,
   },
   {
     q: "Où Axion-IA.com héberge-t-elle mes données ?",

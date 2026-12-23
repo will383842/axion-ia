@@ -11,7 +11,7 @@ import {
   type Passage,
   type TypePassage,
 } from "@/content/ils-parlent-de-nous";
-import { AppelFinal2027, Feuille2027, dateLisible } from "./commun";
+import { AppelFinal2027, Feuille2027, dateLisible, typo } from "./commun";
 import { jsonLdHub2027 } from "./jsonld-2027";
 
 const FAQ = [
@@ -60,7 +60,7 @@ function Carte({ p }: { p: Passage }) {
           </figure>
         ) : null
       ) : estVideo(p) && p.vignette ? (
-        <figure className="ip-cap">
+        <figure className="ip-cap ip-cap--vid">
           {/* eslint-disable-next-line @next/next/no-img-element -- vignette de la plateforme */}
           <img src={p.vignette} alt="" width={480} height={270} loading="lazy" decoding="async" />
         </figure>
@@ -71,10 +71,10 @@ function Carte({ p }: { p: Passage }) {
         {p.sponsorise ? <span className="ip-spons"> · contenu sponsorisé</span> : null}
       </p>
       <h3 className="ip-t" id={p.id}>
-        {p.titre}
+        {typo(p.titre)}
       </h3>
       {p.type === "presse" || p.type === "sites" ? (
-        <blockquote className="ip-cit">« {p.citation} »</blockquote>
+        <blockquote className="ip-cit">«&nbsp;{p.citation}&nbsp;»</blockquote>
       ) : null}
       <p className="ip-res">{p.resume}</p>
       <p className="ip-ver">
@@ -127,22 +127,24 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
           à sa source ; nous le résumons avec nos mots et ne recopions jamais un article.
         </p>
       </Section>
-      <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
-        <ul>
-          {groupes.map((g) => (
-            <li key={g.t}>
-              <a href={`#${LIBELLES_TYPES[g.t].ancre}`}>
-                {LIBELLES_TYPES[g.t].pluriel} <b>{g.liste.length}</b>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {groupes.length ? (
+        <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
+          <ul>
+            {groupes.map((g) => (
+              <li key={g.t}>
+                <a href={`#${LIBELLES_TYPES[g.t].ancre}`}>
+                  {LIBELLES_TYPES[g.t].pluriel} <b>{g.liste.length}</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       {groupes.length ? (
         groupes.map((g) => (
           <Section key={g.t} id={LIBELLES_TYPES[g.t].ancre} etiquette={`h-${g.t}`}>
             <Titre niveau={2} texte={LIBELLES_TYPES[g.t].pluriel} id={`h-${g.t}`} />
-            <p>{LIBELLES_TYPES[g.t].intro}</p>
+            <p className="ip-intro">{LIBELLES_TYPES[g.t].intro}</p>
             <div className="ip-grille">
               {g.liste.map((p) => (
                 <Carte key={p.id} p={p} />
@@ -171,12 +173,12 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
             vérification. Un contenu sponsorisé est signalé comme tel.
           </li>
         </ul>
-        <p>
-          Vous êtes journaliste ?{" "}
+        <p className="ip-liens">
+          Vous êtes journaliste&nbsp;?{" "}
           <Link href="/fr/presse" prefetch={false}>
             Salle de presse et kit média
           </Link>
-          . Une erreur ?{" "}
+          . Une erreur&nbsp;?{" "}
           <Link href="/fr/corrections" prefetch={false}>
             Corrections
           </Link>
@@ -187,7 +189,7 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
         <Titre niveau={2} texte={{ avant: "Questions ", accent: "fréquentes" }} id="t-faq" />
         {FAQ.map((f) => (
           <details key={f.q} className="ip-faq">
-            <summary>{f.q}</summary>
+            <summary>{typo(f.q)}</summary>
             <p>{f.r(passages)}</p>
           </details>
         ))}

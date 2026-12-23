@@ -1,0 +1,109 @@
+{
+  "id": "MC-32",
+  "requete_principale": "heures de conduite en auto-école",
+  "titre_question": "Suivre les heures de conduite en auto-école avec l'IA ?",
+  "meta_description": "Suivre les heures de conduite en auto-école avec l'IA : forfait, leçons restantes, pièces et rappels. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les heures de conduite en auto-école : elle calcule le reste de chaque forfait et prépare les rappels utiles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la gérante relit les rappels avant envoi.",
+  "definition": "Suivre les heures de conduite en auto-école consiste à tenir, pour chaque élève, les leçons achetées, celles déjà prises et le reste à réserver.",
+  "intertitres": {
+    "gain": "Savoir où en est chaque élève",
+    "demonstration": "Trois élèves, trois rappels différents",
+    "situation": "Un carnet par moniteur",
+    "moyen": "De la leçon notée au rappel",
+    "conditions": "Quand le décompte se trompe",
+    "validation": "Qui juge qu'un élève est prêt ?",
+    "questions": "Vos questions sur le suivi des élèves"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA calcule les heures restantes à partir des leçons notées, repère les pièces et soldes en attente et prépare les rappels.",
+  "demonstration": {
+    "entree": [
+      "Lundi 4 janvier 2027. Forfaits (fictifs) : Lina 20 h, Marc 20 h, Nora 30 h.",
+      "Leçons notées par les moniteurs : Lina 14 h, Marc 20 h, Nora 12 h.",
+      "Dossier de Nora : photo d'identité non reçue.",
+      "Paiement de Marc : un solde reste à régler."
+    ],
+    "traitement": [
+      "Heures restantes = forfait − leçons notées.",
+      "Le rappel porte d'abord sur un solde ou une pièce en attente, sinon sur une leçon à réserver."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois élèves au 4 janvier",
+      "colonnes": ["Élève", "Forfait", "Heures prises", "Heures restantes", "Rappel à relire"],
+      "lignes": [
+        ["Lina", "20 h", "14 h", "6 h", "Leçon à réserver"],
+        ["Marc", "20 h", "20 h", "0 h", "Solde à régler"],
+        ["Nora", "30 h", "12 h", "18 h", "Photo à fournir"]
+      ]
+    },
+    "lecture": "Lina a encore 6 heures à réserver, Marc a terminé son forfait avec un solde ouvert et il manque la photo de Nora. La gérante relit les trois rappels."
+  },
+  "prerequis": [
+    "La liste des forfaits vendus et des pièces demandées.",
+    "Des leçons notées par les moniteurs le jour même.",
+    "Un moyen choisi pour joindre les élèves entre deux leçons."
+  ],
+  "limites": [
+    "Une leçon donnée mais non notée laisse un reste d'heures faux, que l'élève peut contester.",
+    "Le nombre d'heures prises ne dit rien du niveau réel de conduite d'un élève.",
+    "Un paiement reçu en espèces et non reporté déclenche un rappel qui n'a plus lieu d'être."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment les moniteurs notent-ils leurs leçons ?",
+      "reponse": "Les moniteurs peuvent noter chaque leçon sur un téléphone, à la fin de la séance, à l'arrêt : élève, durée et remarque courte. Une saisie en quelques touches tient mieux qu'un long formulaire. La gérante recherche ensuite les séances prévues au planning pour lesquelles rien n'a été noté."
+    },
+    {
+      "question": "Que faire d'une leçon annulée au dernier moment ?",
+      "reponse": "Une leçon annulée au dernier moment est notée à part, avec sa date et son motif. La gérante décide si elle est retirée du forfait, selon les conditions de l'établissement. Le suivi applique ensuite ce choix, pour que le reste d'heures affiché corresponde à la décision prise."
+    },
+    {
+      "question": "L'élève peut-il consulter ses leçons restantes ?",
+      "reponse": "Oui, l'élève peut consulter ses leçons restantes si vous ouvrez cet accès. Il voit alors le décompte tiré des séances notées, et rien d'autre que ce que vous choisissez d'afficher. Indiquez la date de la dernière mise à jour, pour éviter un malentendu après une séance récente."
+    },
+    {
+      "question": "Le suivi peut-il remplacer le planning des moniteurs ?",
+      "reponse": "Le suivi des élèves ne remplace pas forcément le planning des moniteurs : il indique qui doit encore réserver. Si votre planning permet un export ou une liaison, les séances prévues peuvent apparaître sur la fiche. Sinon, le rappel renvoie l'élève vers votre moyen habituel de réservation."
+    },
+    {
+      "question": "Quand les rappels partent-ils vers les élèves ?",
+      "reponse": "Les rappels partent quand la gérante les a relus et choisit de les envoyer. Vous fixez le moment où ils sont préparés, par exemple chaque lundi. Avant l'envoi, elle peut retirer un message devenu inutile, comme après une photo remise le matin même à l'accueil."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Heures restantes fictives de trois élèves ; la ligne de Marc, à zéro, est mise en couleur.",
+    "legende": "Données fictives : le forfait de Marc est terminé.",
+    "lignes": [
+      ["Lina", "6 h restantes"],
+      ["Marc", "0 h restante"],
+      ["Nora", "18 h restantes"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le forfait et les pièces de chaque élève sur une fiche",
+    "resume_court": "Chaque élève a sa fiche : forfait, leçons prises, pièces attendues et solde, avec des rappels préparés.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "La gérante voit qui doit réserver, qui doit une pièce et quel solde reste ouvert. Elle peut relancer avant qu'un dossier bloque, sans feuilleter les carnets de chaque moniteur.",
+    "situation_depart": "Chaque moniteur a son carnet. À l'accueil, un élève demande combien de leçons il lui reste, et la gérante cherche dans trois pages raturées avant de répondre. La photo d'identité qui manque se découvre au moment d'inscrire l'élève à l'examen.",
+    "moyen": "Une fiche par élève réunit forfait, leçons notées, pièces et paiements. Le reste d'heures se recalcule après chaque saisie. Au jour choisi, les rappels sont préparés à partir de ce qui manque, puis attendent la relecture.",
+    "etapes": [
+      "La gérante liste forfaits et pièces",
+      "La fiche est préparée avec vous",
+      "Les moniteurs notent les leçons",
+      "La gérante relit et envoie les rappels"
+    ],
+    "validation_humaine": "La gérante relit les rappels, et le moniteur juge la progression de l'élève.",
+    "formation_associee": "Votre équipe apprend à noter les leçons et à relire les rappels."
+  },
+  "a_verifier_droit": null
+}

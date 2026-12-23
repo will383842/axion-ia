@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/actualites",
     title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA.com",
     description:
-      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de TPE ou de PME, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
     alternates: { fr: "/actualites", en: "/actualites" },
     // SEO news 2026 — autodiscovery du flux RSS de la section (Feedly/Apple News/
     // navigateurs) via <link rel="alternate" type="application/rss+xml">.
@@ -201,11 +201,11 @@ export default async function ActualitesHub({ params }: Props) {
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon.",
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de TPE ou de PME, expliquées sans jargon.",
     // Résumé answer-ready (schema.org `abstract`, 40-60 mots) — excerptable par
     // Perplexity / Claude / AI Overviews (parité hub /blog, audit AEO 2026-07-03).
     abstract:
-      "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
+      "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE ou de PME : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
     speakable: true,
     mainEntity: { "@id": `${SITE_URL}/fr/actualites#itemlist` },
     hasPart: items.slice(0, 12).map((item) => ({
@@ -234,7 +234,7 @@ export default async function ActualitesHub({ params }: Props) {
     {
       question: "Pour qui est conçue cette veille IA ?",
       answer:
-        "Pour les dirigeants de PME et d'ETI : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
+        "Pour les dirigeants de TPE et de PME : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
     },
     {
       question: "Comment suivre les actualités IA d'Axion-IA.com ?",
@@ -283,9 +283,9 @@ export default async function ActualitesHub({ params }: Props) {
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
               Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les
-              décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des
-              grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui
-              compte pour votre entreprise.
+              décisions d’un dirigeant de TPE ou de PME : nouveaux outils, évolutions des grands
+              acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte
+              pour votre entreprise.
             </p>
 
             {items.length > 0 ? (

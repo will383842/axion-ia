@@ -6,6 +6,9 @@ export const JOURS_EXAMEN = 15;
 export const MOTIF_EXAMEN_MIN = 15;
 /** Deux motifs, leurs deux étiquettes et leur séparateur tiennent dans les 500 caractères du texte chiffré. */
 export const MOTIF_EXAMEN_MAX = 220;
+/** Question à l'apporteur sur un appel noté (A10a) : bornes de l'écran, de l'action et de l'émetteur. */
+export const QUESTION_MIN = 10;
+export const QUESTION_MAX = 500;
 
 const jourParis = (d: Date): string =>
   new Intl.DateTimeFormat("en-CA", {

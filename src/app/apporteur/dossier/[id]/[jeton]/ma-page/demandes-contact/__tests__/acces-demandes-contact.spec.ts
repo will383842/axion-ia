@@ -183,6 +183,16 @@ describe("export (art. 15)", () => {
     expect(ok.headers.get("content-disposition")).toContain("attachment");
     expect((await ok.json()).demandes).toHaveLength(2);
   });
+  it("route : panne de lecture = 500, avec une phrase claire et aucun détail", async () => {
+    m.demandes.findMany.mockRejectedValue(new Error("détail technique secret"));
+    const r = await GET(new Request("http://x"), {
+      params: Promise.resolve({ id: ID, jeton: "jeton" }),
+    });
+    expect(r.status).toBe(500);
+    expect(await r.text()).toBe(
+      "L'export n'a pas pu être préparé. Réessayez dans quelques minutes.",
+    );
+  });
 });
 
 describe("demande d'effacement = mise à l'écart", () => {

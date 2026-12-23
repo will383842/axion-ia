@@ -25,8 +25,9 @@ import { meta404_2027 } from "../maintenance/_v2027/meta-2027";
 // hérité (replace shallow par {} → strip canonical homepage + hreflang). Même
 // si Next 16 ne propage pas 404 sur streamed response (limitation documentée),
 // Google honore le noindex explicite et désindexe l'URL en 2-4 semaines.
+// Titre sans la marque : le gabarit du layout l'ajoute déjà (audit GEO du 22/12/2026, S6 : elle sortait en double).
 const META_ANCIENNE: Metadata = {
-  title: "Page introuvable · Page not found · Axion-IA.com",
+  title: "Page introuvable",
   robots: { index: false, follow: false },
   alternates: {},
 };
@@ -35,7 +36,7 @@ const META_ANCIENNE: Metadata = {
 // admin ici, et aucune lecture de la locale ni du cookie d'aperçu : cette page est rendue à l'intérieur de routes
 // statiques ou en ISR (un `notFound()` de `/fr/presse/<slug>`, par exemple). Une première version lisait la locale et
 // l'aperçu dans les métadonnées : la CI a alors rendu 500 au lieu de 404 sur `/fr/presse/jamais-existe-xyz`
-// (`tests/e2e/refonte/presse.spec.ts`, run 51100954935). Clé « ancienne » = le code d'avant, à l'identique.
+// (`tests/e2e/refonte/presse.spec.ts`, run 51100954935). Clé « ancienne » = le code d'avant, au titre près.
 const NOUVELLE_404 = (REFONTE.pages.erreur as ChoixRefonte) === "nouvelle";
 
 // Métadonnées de la nouvelle 404 : titre simple (la marque est ajoutée une seule fois par le gabarit du layout),

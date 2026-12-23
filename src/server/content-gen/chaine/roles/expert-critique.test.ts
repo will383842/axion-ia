@@ -151,7 +151,7 @@ describe("critiquerArticle (R5)", () => {
     await critiquerArticle(entree(), appel, new CompteurCout());
     expect(vu!.modele).toBe("claude-opus-5-5");
     expect(vu!.system).toMatch(/ne connais pas le raisonnement/);
-    expect(vu!.system).toContain("grand groupe");
+    expect(vu!.system).toContain("association");
     expect(vu!.system).toContain("administration");
     expect(vu!.user).toContain("<donnees_non_fiables");
   });

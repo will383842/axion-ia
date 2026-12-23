@@ -1,0 +1,120 @@
+{
+  "id": "IS-02",
+  "requete_principale": "fiche de panne informatique",
+  "titre_question": "Rédiger une fiche de panne informatique avec l'IA ?",
+  "meta_description": "Rédiger une fiche de panne informatique avec l'IA : qui appeler, quoi dire aux clients, comment travailler. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à rédiger une fiche de panne informatique : qui appeler, dans quel ordre, quoi dire aux clients et comment travailler sans ordinateur. Axion-IA.com la prépare avec les TPE et les PME ; la direction la valide et désigne les personnes.",
+  "definition": "Une fiche de panne informatique est une page papier qui indique qui agit, qui appeler et comment continuer à travailler quand la messagerie ou les fichiers ne répondent plus.",
+  "intertitres": {
+    "gain": "Faire partir le travail malgré la panne",
+    "demonstration": "Une page fictive, quatre gestes",
+    "situation": "Le numéro était dans la messagerie",
+    "moyen": "De vos réponses à la page imprimée",
+    "conditions": "Ce que la fiche ne règle pas",
+    "validation": "Qui valide et désigne les personnes ?",
+    "questions": "Vos questions sur la fiche de panne"
+  },
+  "forme": "document",
+  "role_ia": "L'IA met vos réponses en ordre sur une page et propose les messages types aux clients ; elle n'envoie rien.",
+  "demonstration": {
+    "entree": [
+      "Transporteur fictif de vingt personnes ; messagerie et planning ne répondent plus.",
+      "Dépanneur à appeler par Nadia ; numéro noté sur papier.",
+      "Nadia imprime la tournée la veille et la remet aux chauffeurs. Léa appelle les clients (message type).",
+      "Marc réunit les bons de livraison papier pour la facturation."
+    ],
+    "traitement": [
+      "Un geste par ligne, avec une seule personne désignée.",
+      "Tout ce qui sert pendant la panne existe sur papier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche de panne d'un transporteur, quatre gestes",
+      "colonnes": ["Moment", "Geste", "Qui", "Sur papier"],
+      "lignes": [
+        ["Dès la panne", "Appeler le dépanneur", "Nadia", "Numéro"],
+        ["Ensuite", "Remettre la tournée aux chauffeurs", "Nadia", "Tournée de la veille"],
+        ["Puis", "Appeler les clients du jour", "Léa", "Message type"],
+        ["Au retour", "Réunir les bons à facturer", "Marc", "Bons de livraison"]
+      ]
+    },
+    "lecture": "Les chauffeurs partent avec la tournée de la veille pendant que le dépanneur cherche la panne. Les changements arrivés depuis l'impression restent à vérifier par téléphone avec les clients."
+  },
+  "prerequis": [
+    "Une liste des activités qui doivent continuer même sans ordinateur.",
+    "Les numéros utiles, vérifiés et recopiés hors de la messagerie.",
+    "Une personne désignée pour imprimer chaque tournée la veille."
+  ],
+  "limites": [
+    "Une tournée imprimée la veille ne montre pas les annulations ni les urgences arrivées dans la nuit.",
+    "La fiche organise le travail pendant la panne ; elle ne répare rien et ne récupère aucun fichier.",
+    "Un numéro périmé ou une personne absente sans remplaçant bloque le premier geste de la page."
+  ],
+  "questions_longues": [
+    {
+      "question": "Où ranger la fiche de panne ?",
+      "reponse": "La fiche de panne se range hors des ordinateurs, à un endroit connu de l'équipe : près du poste d'exploitation, à l'accueil ou dans les véhicules. Gardez le même emplacement pour tous les exemplaires à jour, et retirez les anciennes versions pour éviter un mauvais numéro."
+    },
+    {
+      "question": "Que dire aux clients pendant la panne ?",
+      "reponse": "Le message aux clients dit simplement qu'une panne gêne vos outils, ce qui est maintenu et comment vous joindre. Il ne donne ni cause supposée ni heure de retour. La personne désignée le lit au téléphone, puis note les demandes urgentes sur une feuille."
+    },
+    {
+      "question": "Comment tester la fiche sans vraie panne ?",
+      "reponse": "La fiche se teste en annonçant à l'équipe une panne fictive pendant un moment calme. Chacun suit sa ligne sans ouvrir la messagerie ni le planning. Notez les numéros introuvables, les gestes mal compris et les papiers manquants, puis corrigez la page avant de la réimprimer."
+    },
+    {
+      "question": "Faut-il une fiche différente par service ?",
+      "reponse": "Une fiche commune suffit pour démarrer si elle tient sur une page lisible dans l'urgence. Un service qui a ses propres gestes, comme l'atelier ou la comptabilité, peut recevoir un complément court. La fiche commune reste la première à lire et renvoie vers ces compléments."
+    },
+    {
+      "question": "Que devient la facturation quand le logiciel est arrêté ?",
+      "reponse": "La facturation est préparée sur papier pendant l'arrêt : chaque livraison est notée sur un bon, avec le client, la date et le travail fait. La personne désignée réunit ces bons au retour, puis les saisit. Les factures partent ensuite par votre circuit habituel, après vérification."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, près des deux tiers des TPE-PME interrogées déclaraient ne pas disposer de procédure de réaction en cas d’attaque informatique.",
+    "valeur": "près des deux tiers",
+    "periode": "2025",
+    "source": "Cybermalveillance.gouv.fr (enquête OpinionWay)",
+    "titre": "Baromètre national de la maturité cyber des TPE-PME 2025",
+    "url": "https://www.cybermalveillance.gouv.fr/medias/2025/10/Cybermalveillance-TPE-PME-2025-Rapport-Final.pdf",
+    "publie_le": "2025-10-07",
+    "consulte_le": "2026-12-22",
+    "extrait": "près de la moitié des entreprises reconnaissent ne pas être suffisamment préparées en cas de cyberattaque, et près des deux tiers déclarent ne pas disposer de procédure de réaction en cas d’incident."
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Fiche de panne fictive en quatre gestes ; la remise de la tournée imprimée est mise en couleur.",
+    "legende": "Données fictives : la tournée de la veille sert de secours.",
+    "lignes": [
+      ["Dépanneur", "Nadia"],
+      ["Tournée", "Nadia"],
+      ["Clients", "Léa"],
+      ["Bons papier", "Marc"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page pour continuer à travailler quand tout s'arrête",
+    "resume_court": "Une page dit qui appeler, quoi dire aux clients et comment travailler quand la messagerie et les fichiers sont à l'arrêt.",
+    "ce_que_ca_change": "Le jour d'une panne, chacun a un premier geste écrit : les chauffeurs ont une tournée, les clients sont appelés et les livraisons faites sont notées sur papier pour préparer la facturation.",
+    "situation_depart": "Mardi, 8 h 30, plus de messagerie ni de planning dans une entreprise de transport de vingt personnes. Les chauffeurs attendent leur tournée, les clients appellent, le numéro du dépanneur est dans la messagerie en panne. Qui doit appeler ?",
+    "moyen": "Vos réponses sur les activités à maintenir, les personnes et les numéros deviennent une page courte, avec des messages types. Elle est imprimée, rangée hors des ordinateurs et relue à date fixe.",
+    "etapes": [
+      "Vous listez ce qui doit continuer",
+      "Nous rédigeons avec vous la fiche et les messages",
+      "La direction valide, puis la fiche est imprimée",
+      "Un responsable la relit à date fixe"
+    ],
+    "validation_humaine": "La direction valide la fiche et désigne les personnes qu'il faudra joindre.",
+    "formation_associee": "L'équipe apprend à travailler sans ordinateur ni messagerie.",
+    "ligne_des_comptes": "Ventes et facturation de la journée"
+  },
+  "a_verifier_droit": null
+}

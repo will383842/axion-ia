@@ -1,0 +1,215 @@
+{
+  "slug": "perdre-des-clients-sans-comprendre",
+  "requete_principale": "clients qui partent à la concurrence",
+  "titre_question": "Des clients qui partent à la concurrence : que faire ?",
+  "meta_description": "Clients qui partent à la concurrence : repérez ceux qui commandent moins, appelez-les, comprenez leurs raisons et suivez vos meilleurs comptes.",
+  "reponse_directe": "Face à des clients qui partent à la concurrence, commencez par lister ceux qui commandent moins souvent ou pour des montants plus faibles qu'avant, puis appelez les plus importants. Axion-IA.com aide les TPE et les PME à suivre ces signes avec l'IA.",
+  "definition": "Un client qui part à la concurrence est un client qui commande moins souvent, puis plus du tout, parce qu'il achète désormais chez un autre fournisseur.",
+  "intro": "Un client régulier ne claque pas toujours la porte. Il espace ses commandes, en passe une plus petite, puis disparaît. Vous le remarquez des mois plus tard, en cherchant pourquoi les ventes ont baissé.\n\nLes traces existent souvent : factures, messages, réclamations, devis refusés. Elles sont dispersées entre plusieurs personnes et plusieurs outils. Les rassembler permet de voir qui s'éloigne, depuis quand, et à qui parler en premier.\n\nAvant de baisser vos prix, cherchez à savoir ce qui a changé. Le prix peut jouer. Un délai, un interlocuteur absent ou une erreur restée sans réponse peuvent aussi peser.",
+  "signaux": [
+    "Vous découvrez le départ d'un client en constatant qu'il n'a rien commandé depuis des mois.",
+    "Vous entendez parler d'un nouveau concurrent par vos propres clients.",
+    "Vous passez vos journées avec les clients qui se plaignent et oubliez ceux qui ne demandent rien.",
+    "Vous baissez vos prix sans savoir pourquoi les derniers devis ont été refusés.",
+    "Vous ne pouvez pas dire quels clients achètent moins que l'an dernier.",
+    "Vous apprenez qu'une réclamation est restée sans réponse quand le client est déjà parti."
+  ],
+  "parties": [
+    {
+      "intertitre": "Repérer ceux qui s'éloignent",
+      "texte": "Sortez vos ventes des douze derniers mois et classez-les par client. Notez le rythme habituel de chacun, la date de sa dernière commande et les réclamations encore ouvertes.\n\nUn client qui commandait chaque semaine et se tait depuis trois semaines mérite un appel. Le même silence peut être normal chez un client qui achète deux fois par an.\n\nComparez donc chaque client à lui-même, et non à une règle unique.",
+      "cas": [
+        {
+          "id": "CV-33",
+          "slug": "reperez-les-clients-prets-a-partir",
+          "phrase": "Vous recevez une fiche quand deux signes se croisent, comme des commandes espacées et une réclamation sans réponse, pour décider qui appelle le client."
+        },
+        {
+          "id": "PI-37",
+          "slug": "meilleurs-clients-et-produits-en-une-page",
+          "phrase": "Vous voyez sur une page quels clients et produits rapportent, comment ils évoluent et de quels acheteurs vous dépendez."
+        }
+      ]
+    },
+    {
+      "intertitre": "Aller voir vos meilleurs comptes",
+      "texte": "Les clients les plus importants ne sont pas forcément les plus bruyants. Établissez leur liste à partir des ventes et de la marge. Pour chacun, écrivez la date du dernier vrai échange et la prochaine date de contact.\n\nAu téléphone ou sur place, posez des questions ouvertes. Qu'est-ce qui a changé chez eux ? Qu'attendent-ils qu'ils ne trouvent pas chez vous ?\n\nÉcoutez avant de proposer une remise.",
+      "cas": [
+        {
+          "id": "CV-36",
+          "slug": "ne-perdez-plus-vos-meilleurs-clients",
+          "phrase": "Vous gardez la liste de vos clients clés et recevez une alerte quand le délai de contact que vous avez choisi est dépassé."
+        },
+        {
+          "id": "SP-37",
+          "slug": "cavistes-et-restaurateurs-relances-a-temps",
+          "phrase": "Si vous êtes vigneron, chaque caviste ou restaurateur a sa fiche, et un message à valider lui propose de recommander au bon moment."
+        }
+      ]
+    },
+    {
+      "intertitre": "Comprendre ce qui fait perdre la vente",
+      "texte": "Un devis refusé contient une information utile. Demandez la raison avec un message court, sans discuter la décision. Notez aussi ce que votre équipe entend au téléphone.\n\nRangez les réponses par motif : délai, prix, contenu, suivi ou autre. Quand le même motif revient, vous savez quoi corriger d'abord.\n\nSans réponse, écrivez « inconnu » plutôt que de deviner.",
+      "cas": [
+        {
+          "id": "CV-14",
+          "slug": "comprenez-pourquoi-vos-devis-sont-refuses",
+          "phrase": "Vous lisez une synthèse des raisons données après chaque refus, puis choisissez de corriger un délai, une présentation ou une option."
+        }
+      ]
+    },
+    {
+      "intertitre": "Regarder ce qui bouge autour de vous",
+      "texte": "Un concurrent peut ouvrir, changer ses prix ou lancer un service sans que vous le sachiez. Choisissez quelques noms et quelques sujets à suivre, à partir de sources publiques.\n\nQuand une enseigne s'installe, ne baissez pas tout d'un coup. Regardez qui achète moins et sur quels produits. Gardez vos efforts de prix pour les articles qui comptent.\n\nMettez en avant ce que vous faites mieux, comme le conseil ou la livraison.",
+      "cas": [
+        {
+          "id": "OC-24",
+          "slug": "veille-concurrents-en-cinq-lignes",
+          "phrase": "Vous lisez chaque semaine une note courte sur les ouvertures, les prix et les offres proches, puis appelez les clients concernés."
+        },
+        {
+          "id": "NV-21",
+          "slug": "defendez-vos-meilleurs-clients-face-nouveau-concurrent",
+          "phrase": "Face à une nouvelle enseigne, vous voyez qui achète moins et sur quels rayons, puis choisissez les prix et services à défendre."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer les échéances avant qu'elles arrivent",
+      "texte": "Un contrat donne une date connue. Elle ne doit pas vous surprendre. Inscrivez chaque échéance avec la personne qui s'en occupe.\n\nAvant le rendez-vous, relisez les demandes du client, les problèmes rencontrés et ce qui lui a été utile. Vous arrivez avec des réponses, pas seulement avec une facture.\n\nPour les questions sur le contrat lui-même, voyez votre avocat.",
+      "cas": [
+        {
+          "id": "CV-35",
+          "slug": "anticipez-renouvellements-et-fins-de-contrat",
+          "phrase": "Vous recevez un rappel des semaines avant chaque échéance, avec une proposition de renouvellement que vous relisez et validez avant envoi."
+        },
+        {
+          "id": "SP-54",
+          "slug": "renouvellements-de-contrats-anticipes",
+          "phrase": "Si vous vendez des contrats renouvelables, vous voyez l'usage et les demandes de chaque client avant de préparer sa proposition de renouvellement."
+        },
+        {
+          "id": "SP-51",
+          "slug": "rapports-clients-prepares-avec-leurs-chiffres",
+          "phrase": "Dans une agence, chaque client reçoit un rapport bâti sur ses chiffres, avec un commentaire préparé que le chef de projet complète."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Comparer chaque client à son propre rythme",
+    "entree": "Le 15 mars, un grossiste fictif en produits d'entretien compare quatre clients à leur rythme habituel. Il appelle les clients en retard sur ce rythme, du plus gros acheteur au plus petit.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre clients comparés à leur rythme de commande habituel",
+      "colonnes": [
+        "Client",
+        "Commande habituelle tous les",
+        "Jours sans commande",
+        "Achats sur douze mois",
+        "Décision"
+      ],
+      "lignes": [
+        ["Cordier", "7 jours", "21", "18 000 €", "Appeler en premier"],
+        ["Aubin", "14 jours", "33", "12 000 €", "Appeler ensuite"],
+        ["Besson", "30 jours", "14", "9 000 €", "Rien pour l'instant"],
+        ["Dumas", "45 jours", "54", "4 000 €", "Appeler en dernier"]
+      ]
+    },
+    "lecture": "Trois clients dépassent leur rythme : Cordier, Aubin et Dumas, soit 34 000 € d'achats sur 43 000 €. Dumas a le plus long silence, 54 jours, mais ne dépasse son rythme que de 9 jours. Cordier, lui, a déjà sauté plusieurs commandes."
+  },
+  "premier_pas": "Lundi, ouvrez vos factures des douze derniers mois. Écrivez les vingt clients qui ont le plus acheté. Ajoutez pour chacun la date de sa dernière commande et son rythme habituel.\n\nEntourez ceux qui dépassent ce rythme ou qui attendent encore une réponse de votre part. Choisissez-en trois et appelez-les vous-même.\n\nDites simplement que vous prenez des nouvelles. Notez leurs mots exacts, sans vous justifier, puis fixez la suite avec une date.",
+  "limites": [
+    "L'IA ne sait pas pourquoi un client s'en va : elle signale des changements, et seule la conversation peut en donner la raison.",
+    "L'IA ne décide ni les prix, ni les remises, ni les clients à rappeler : une personne de votre entreprise valide toujours.",
+    "L'IA ne rattrape pas un produit mal adapté ou un service décevant : ces points se corrigent dans votre organisation.",
+    "L'IA dépend de vos données : des ventes sans nom de client ou des réclamations jamais notées rendent les alertes incomplètes."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Pourquoi un client fidèle part-il sans rien dire ?",
+      "reponse": "Un client fidèle peut partir sans rien dire quand se plaindre lui demande plus d'effort que changer de fournisseur. Il peut s'agir d'une erreur sans suite, d'un délai, d'un prix ou d'un contact qui manque. Seul un échange direct permet de le savoir. Appelez-le et laissez-le parler."
+    },
+    {
+      "question": "Faut-il baisser ses prix quand un concurrent s'installe ?",
+      "reponse": "Baisser tous vos prix n'est pas la première réponse à l'arrivée d'un concurrent. Regardez d'abord qui achète moins et sur quels produits. Vous pourrez ajuster quelques articles très comparés et mettre en avant vos services. Calculez ce que chaque baisse retire à votre marge avant de l'appliquer."
+    },
+    {
+      "question": "Comment rappeler un client qui ne commande plus ?",
+      "reponse": "Appelez-le avec un motif simple et honnête : prendre de ses nouvelles et comprendre ce qui a changé. Ne commencez pas par une promotion ou un reproche. Posez une question ouverte, écoutez et notez. S'il signale un problème, dites ce que vous allez faire et à quelle date vous le rappellerez."
+    },
+    {
+      "question": "L'IA peut-elle savoir qu'un client va partir ?",
+      "reponse": "L'IA ne peut pas savoir qu'un client va partir, mais elle peut signaler des changements dans ses habitudes. Des commandes plus espacées, des montants en baisse ou une réclamation sans réponse sont des indices. Certains ont une explication normale, comme des congés. Vous vérifiez avant d'agir."
+    },
+    {
+      "question": "Quels clients rappeler en premier ?",
+      "reponse": "Rappelez en premier les clients qui s'éloignent et qui pèsent lourd dans votre marge. Ajoutez ceux qui ont une réclamation ouverte, quel que soit leur montant. Laissez de côté, pour l'instant, ceux dont le silence correspond à leur rythme habituel. Une liste courte et traitée vaut mieux qu'une longue liste oubliée."
+    },
+    {
+      "question": "Peut-on suivre ses clients avec un simple tableur ?",
+      "reponse": "Un tableur suffit pour commencer à suivre ses clients, si une personne le tient à jour. Prévoyez le nom, le rythme habituel, la dernière commande, le dernier échange et la prochaine date de contact. Quand la liste devient longue à tenir, un suivi relié à vos ventes peut préparer les alertes."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois clients en retard sur leur rythme de commande ; Cordier est à appeler en premier.",
+    "legende": "Exemple type : appeler d'abord le plus gros client en retard.",
+    "lignes": [
+      ["Cordier", "21 jours"],
+      ["Aubin", "33 jours"],
+      ["Dumas", "54 jours"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-33",
+      "slug": "reperez-les-clients-prets-a-partir"
+    },
+    {
+      "code": "NV-21",
+      "slug": "defendez-vos-meilleurs-clients-face-nouveau-concurrent"
+    },
+    {
+      "code": "CV-36",
+      "slug": "ne-perdez-plus-vos-meilleurs-clients"
+    },
+    {
+      "code": "OC-24",
+      "slug": "veille-concurrents-en-cinq-lignes"
+    },
+    {
+      "code": "PI-37",
+      "slug": "meilleurs-clients-et-produits-en-une-page"
+    },
+    {
+      "code": "SP-37",
+      "slug": "cavistes-et-restaurateurs-relances-a-temps"
+    },
+    {
+      "code": "SP-54",
+      "slug": "renouvellements-de-contrats-anticipes"
+    },
+    {
+      "code": "SP-51",
+      "slug": "rapports-clients-prepares-avec-leurs-chiffres"
+    },
+    {
+      "code": "CV-35",
+      "slug": "anticipez-renouvellements-et-fins-de-contrat"
+    },
+    {
+      "code": "CV-32",
+      "slug": "ramenez-les-clients-qui-se-sont-eloignes"
+    },
+    {
+      "code": "OR-29",
+      "slug": "cooperateur-qui-livre-moins-appele-a-temps"
+    },
+    {
+      "code": "CV-14",
+      "slug": "comprenez-pourquoi-vos-devis-sont-refuses"
+    }
+  ]
+}

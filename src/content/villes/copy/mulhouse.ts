@@ -24,14 +24,14 @@ import type { VilleCopy } from "./types";
 
 export const MULHOUSE_COPY: VilleCopy = {
   pitchFr:
-    "Mulhouse regroupe 3 724 établissements actifs, une position trinationale unique (France-Suisse-Allemagne), le Pôle Véhicule du Futur, l'usine Stellantis historique depuis 1962, le siège Clemessy (Eiffage) et un campus numérique KMØ actif. Axion-IA.com peut y intervenir sur site, des TPE alsaciennes aux ETI industrielles et aux groupes transfrontaliers du bassin rhénan.",
+    "Mulhouse regroupe 3 724 établissements actifs, une position trinationale unique (France-Suisse-Allemagne), le Pôle Véhicule du Futur, l'usine Stellantis historique depuis 1962, le siège Clemessy (Eiffage) et un campus numérique KMØ actif. Axion-IA.com peut y intervenir sur site, des TPE alsaciennes aux PME industrielles et aux groupes transfrontaliers du bassin rhénan.",
   pitchEn:
-    "Mulhouse hosts 3,724 active businesses, a unique tri-national position (France-Switzerland-Germany), the Pôle Véhicule du Futur, the historic Stellantis plant since 1962, Clemessy's HQ (Eiffage) and an active KMØ digital campus. Axion-IA.com delivers on site, from Alsatian micro-businesses to industrial mid-caps and cross-border groups across the Rhine basin.",
+    "Mulhouse hosts 3,724 active businesses, a unique tri-national position (France-Switzerland-Germany), the Pôle Véhicule du Futur, the historic Stellantis plant since 1962, Clemessy's HQ (Eiffage) and an active KMØ digital campus. Axion-IA.com delivers on site, from Alsatian micro-businesses to industrial SMEs and cross-border groups across the Rhine basin.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Mulhouse : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, du cabinet mulhousien à l'ETI automobile ou industrielle du bassin Haut-Rhin.",
-      en: "Operational AI audit in Mulhouse: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Mulhouse practices to industrial mid-caps in the Haut-Rhin basin.",
+      fr: "Audit IA opérationnel à Mulhouse : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet mulhousien à la PME automobile ou industrielle du bassin Haut-Rhin.",
+      en: "Operational AI audit in Mulhouse: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Mulhouse practices to industrial SMEs in the Haut-Rhin basin.",
     },
     interventions: {
       fr: "Interventions IA à Mulhouse : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -46,15 +46,15 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: "Individual AI coaching in Mulhouse: 1-to-1 program for Mulhouse basin executives and managers looking to structure their personal AI strategy, in person or hybrid across the Haut-Rhin basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI mulhousiennes — site vitrine pour automobile, industrie et chimie, espace client trinational FR/DE/EN, dashboard connecté à votre CRM/ERP et systèmes de production. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Mulhouse SMEs and mid-caps — showcase site for automotive, industry and chemicals, tri-national FR/DE/EN customer space, dashboard connected to your CRM/ERP and production systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises mulhousiennes — site vitrine pour automobile, industrie et chimie, espace client trinational FR/DE/EN, dashboard connecté à votre CRM/ERP et systèmes de production. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Mulhouse SMEs — showcase site for automotive, industry and chemicals, tri-national FR/DE/EN customer space, dashboard connected to your CRM/ERP and production systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Mulhouse (68) dans vos locaux — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les entreprises, ETI et grandes entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Mulhouse (68) dans vos locaux — centre-ville, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon et communes du bassin (Riedisheim, Kingersheim, Illzach, Pfastatt). Nous accompagnons les entreprises mulhousiennes (automobile, industrie, chimie, numérique, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Position trinationale et contraintes RGPD transfrontalières maîtrisées.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Mulhouse (68) at your premises — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses, SMEs, mid-caps and large enterprises (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
+    "Axion-IA.com is an AI company that intervenes in Mulhouse (68) at your premises — city centre, Parc des Collines, Technoparc Bourtzwiller, Zone Industrielle Île Napoléon and basin communes (Riedisheim, Kingersheim, Illzach, Pfastatt). We support Mulhouse micro-businesses and SMEs (automotive, industry, chemicals, digital, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Tri-national position and cross-border GDPR constraints handled.",
 
   seoHook: "automotive, textile & transfrontalier",
 
@@ -80,7 +80,7 @@ export const MULHOUSE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Mulhouse ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans les entreprises industrielles du bassin Haut-Rhin ?",
@@ -114,20 +114,20 @@ export const MULHOUSE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise mulhousienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI automobiles de l'Île Napoléon, aux ingénieries industrielles de Bourtzwiller et aux acteurs chimie et matériaux du Haut-Rhin.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise mulhousienne et chiffre le retour sur investissement à 12-24 mois. L'audit est chiffré par devis, des TPE du centre-ville aux PME automobiles, mécaniques et chimiques du Haut-Rhin, associations et collectivités comprises.",
         whyHere: [
           "Mulhouse concentre un tissu industriel dense et diversifié — automobile (Stellantis, Pôle Véhicule du Futur), ingénierie électrique et industrielle (Clemessy), chimie et matériaux (ENSCMu, IS2M), numérique (KMØ) — qui génère une forte demande d'audits IA opérationnels ciblés.",
           "Position trinationale maîtrisée : nos audits intègrent les contraintes RGPD transfrontalières France-Suisse-Allemagne, la sélection de modèles IA compatibles souveraineté et la gestion des flux de données vers Bâle ou Fribourg.",
           "Nos consultants se déplacent sur l'ensemble du bassin mulhousien : Mulhouse intra-muros, Riedisheim, Kingersheim, Illzach, Pfastatt, Lutterbach, Brunstatt-Didenheim, Rixheim et les zones industrielles.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux mulhousiens, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI industrielles mulhousiennes avec des workflows complexes multi-sites (production, ingénierie, supply chain transfrontalière).",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME industrielles mulhousiennes avec des workflows complexes multi-sites (production, ingénierie, supply chain transfrontalière).",
           },
           {
             step: "Kick-off sur site",
@@ -153,13 +153,13 @@ export const MULHOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets mulhousiens jusqu'à une dizaine de collaborateurs — centre-ville, Quartier DMC, Bourtzwiller.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques KMØ, sous-traitants automobile, bureaux d'études, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -179,11 +179,11 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Mulhouse ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Chaque audit a son propre calendrier. Pour un équipementier de l'Île Napoléon comme pour une entreprise de la chimie, il dépend de l'activité et du nombre de processus à étudier. Nous calons cette durée avec vous dès le brief de cadrage initial, avant de commencer, en fonction de vos équipes et de votre production.",
           },
           {
-            q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle mulhousienne ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité automobile, suivi de production, qualification appels d'offres, lecture plans et normes techniques). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle mulhousienne ?",
+            a: "Rapports qualité automobile, suivi de production, appels d'offres, lecture de plans et de normes techniques : ces tâches pèsent différemment dans chaque usine. Le livrable identifie celles à automatiser chez vous, estime le gain de chacune et les range par priorité. Vous obtenez une réponse fondée sur vos ateliers.",
           },
           {
             q: "Mes données industrielles ou transfrontalières restent-elles confidentielles ?",
@@ -206,7 +206,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Gestion spécifique des flux transfrontaliers France-Suisse-Allemagne selon votre contexte. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Mulhouse business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Mulhouse micro-businesses to large industrial mid-caps at Île Napoléon, Bourtzwiller engineering firms and Haut-Rhin chemicals and materials players.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Mulhouse business and quantifies the 12-24 month return on investment. The audit is priced by quote, from Mulhouse micro-businesses to automotive, engineering and chemicals SMEs in the Haut-Rhin, associations and local authorities included.",
         whyHere: [
           "Mulhouse concentrates a dense, diversified industrial fabric — automotive (Stellantis, Pôle Véhicule du Futur), electrical and industrial engineering (Clemessy), chemicals and materials (ENSCMu, IS2M), digital (KMØ) — driving strong demand for targeted operational AI audits.",
           "Tri-national position mastered: our audits integrate France-Switzerland-Germany cross-border GDPR constraints, AI model sovereignty selection and data flow management towards Basel or Freiburg.",
@@ -219,7 +219,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Mulhouse industrial mid-caps with complex multi-site workflows (production, engineering, cross-border supply chain).",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Mulhouse industrial SMEs with complex multi-site workflows (production, engineering, cross-border supply chain).",
           },
           {
             step: "On-site kick-off",
@@ -245,13 +245,13 @@ export const MULHOUSE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Mulhouse freelancers, micro-firms and practices up to about ten staff — city centre, Quartier DMC, Bourtzwiller.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs at KMØ, automotive sub-contractors, engineering firms, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -271,11 +271,11 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Mulhouse?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Each audit has its own schedule. For an equipment maker at Île Napoléon as for a chemicals company, it depends on the activity and the number of processes to study. We agree on this duration with you at the framing brief, before starting, around your teams and your production.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Mulhouse?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (automotive quality reports, production tracking, tender qualification, technical plan and norm reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Mulhouse?",
+            a: "Automotive quality reports, production tracking, tenders, technical plan and norm reading: these tasks weigh differently in every plant. The deliverable identifies the ones to automate at your site, estimates the gain for each and ranks them by priority. You get an answer grounded in your own workshops.",
           },
           {
             q: "Does my industrial or cross-border data stay confidential?",
@@ -302,11 +302,11 @@ export const MULHOUSE_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Mulhouse se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en atelier, en bureau d'études, en laboratoire ou sur le terrain transfrontalier.",
         whyHere: [
-          "Mulhouse est un terrain d'intervention industriel de premier plan pour Axion-IA.com : ETI et PME automobiles (Stellantis, équipementiers Île Napoléon), ingénieries (Clemessy), acteurs numérique (KMØ) et entreprises transfrontalières représentent une part significative de nos sessions.",
+          "Mulhouse est un terrain d'intervention industriel de premier plan pour Axion-IA.com : entreprises automobiles (Stellantis, équipementiers Île Napoléon), ingénieries (Clemessy), acteurs numérique (KMØ) et entreprises transfrontalières représentent une part significative de nos sessions.",
           "Toutes les zones du bassin couvertes en présentiel : centre-ville, Parc des Collines, Technoparc Bourtzwiller, Île Napoléon, Quartier DMC et communes (Riedisheim, Kingersheim, Illzach, Pfastatt).",
           "Le format collectif (1 journée) est calibré pour les structures mulhousiennes de quelques personnes à une centaine de collaborateurs, en particulier les PME industrielles et les bureaux d'études.",
           "Le format Conférence convient aux plénières d'entreprise mulhousiennes et aux événements du Parc Expo ou du KMØ.",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des groupes transfrontaliers.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des groupes transfrontaliers.",
           "Vocabulaire ajusté à votre secteur dominant : automobile, industrie/mécatronique, chimie/matériaux, numérique, services B2B. Dimension transfrontalière intégrée si pertinente.",
         ],
         methodology: [
@@ -394,11 +394,11 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Mulhouse come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — on the shop floor, in the engineering office, in the laboratory or in cross-border fieldwork.",
         whyHere: [
-          "Mulhouse is a prime industrial engagement ground for Axion-IA.com: automotive mid-caps and SMEs (Stellantis, Île Napoléon suppliers), engineering firms (Clemessy), digital players (KMØ) and cross-border companies represent a significant share of our sessions.",
+          "Mulhouse is a prime industrial engagement ground for Axion-IA.com: automotive companies (Stellantis, Île Napoléon suppliers), engineering firms (Clemessy), digital players (KMØ) and cross-border companies represent a significant share of our sessions.",
           "All basin zones covered in person: city centre, Parc des Collines, Technoparc Bourtzwiller, Île Napoléon, Quartier DMC and communes (Riedisheim, Kingersheim, Illzach, Pfastatt).",
           "The group format (one-day) is calibrated for Mulhouse structures from a few people to about a hundred staff, particularly industrial SMEs and engineering firms.",
           "The Talk format suits Mulhouse corporate plenaries and events at Parc Expo or KMØ.",
-          "The Executives format enables in-camera framing for industrial mid-cap and cross-border group executive committees.",
+          "The Executives format enables in-camera framing for industrial SME and cross-border group executive committees.",
           "Vocabulary adjusted to your dominant sector: automotive, industry/mechatronics, chemicals/materials, digital, B2B services. Cross-border dimension integrated where relevant.",
         ],
         methodology: [
@@ -493,7 +493,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Mulhouse : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en atelier ou en laboratoire.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques mulhousiens : ETI automobile (automatisation rapports qualité, optimisation ordonnancement), PME ingénierie (rédaction automatique de rapports techniques, analyse plans), cabinets et bureaux d'études (qualification prospects, génération documents contractuels), startups KMØ (agents support, copilotes développeurs).",
+          "Cas typiques mulhousiens : PME automobile (automatisation rapports qualité, optimisation ordonnancement), PME ingénierie (rédaction automatique de rapports techniques, analyse plans), cabinets et bureaux d'études (qualification prospects, génération documents contractuels), startups KMØ (agents support, copilotes développeurs).",
         ],
         methodology: [
           {
@@ -546,7 +546,7 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Mulhouse ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -580,7 +580,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Mulhouse: handover, team training on their workstations, runbook documentation delivered — whether in an office, workshop or laboratory.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Mulhouse cases: automotive mid-caps (quality report automation, production scheduling optimization), engineering SMEs (automatic technical report writing, plan analysis), consulting and engineering offices (prospect qualification, contractual document generation), KMØ startups (support agents, developer copilots).",
+          "Typical Mulhouse cases: automotive SMEs (quality report automation, production scheduling optimization), engineering SMEs (automatic technical report writing, plan analysis), consulting and engineering offices (prospect qualification, contractual document generation), KMØ startups (support agents, developer copilots).",
         ],
         methodology: [
           {
@@ -633,7 +633,7 @@ export const MULHOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Mulhouse take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -850,7 +850,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       fr: {
         hero: "Axion-IA.com conçoit et augmente à Mulhouse des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Mulhouse, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS mulhousiens : position trinationale (France-Suisse-Allemagne), automobile & mobilité (Pôle Véhicule du Futur, Stellantis), campus numérique KMØ, PME et ETI du bassin rhénan.",
+          "Projets web & SaaS mulhousiens : position trinationale (France-Suisse-Allemagne), automobile & mobilité (Pôle Véhicule du Futur, Stellantis), campus numérique KMØ, PME du bassin rhénan.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Marché trinational France-Suisse-Allemagne : sites & plateformes multilingues (FR/DE/EN), hreflang propre, traduction IA — un atout fort à Mulhouse pour vendre des trois côtés du Rhin.",
@@ -936,7 +936,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: {
         hero: "In Mulhouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Mulhouse kick-off, remote iterations.",
         whyHere: [
-          "Mulhouse web & SaaS projects: trinational position (France-Switzerland-Germany), automotive & mobility (Pôle Véhicule du Futur, Stellantis), KMØ digital campus, Rhine-basin SMEs and mid-caps.",
+          "Mulhouse web & SaaS projects: trinational position (France-Switzerland-Germany), automotive & mobility (Pôle Véhicule du Futur, Stellantis), KMØ digital campus, Rhine-basin SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Trinational France-Switzerland-Germany market: multilingual sites and platforms (FR/DE/EN), clean hreflang, AI translation — a strong asset in Mulhouse to sell on all three sides of the Rhine.",

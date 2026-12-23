@@ -13278,6 +13278,34 @@ model CrmDossierSynchro {
   @@map("crm_dossier_synchro")
 }
 
+/// État de la synchro vers le CRM Pro de la fiche d'un apporteur contresigné : une ligne par
+/// apporteur, pour retenir quelle version a été envoyée. `version` : nombre d'acquittements ;
+/// `empreinte` / `emisLe` : dernier envoi ACQUITTÉ ; `acquitteLe` : dernier 200 du CRM ;
+/// `empreinteRefusee` / `refuseLe` : dernier envoi refusé ; `dernierCode` / `dernierEssaiLe` : dernier essai ;
+/// `empreinteIndicateurs` : réservée aux indicateurs (V2-36b) ; `crmVuLe` / `crmEmpreinte` : dernier
+/// changement reçu DU CRM. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni e-mail, ni téléphone, ni IBAN, ni commission.
+/// Sans clé étrangère, et c'est voulu : rien ne la supprime en cascade avec la fiche.
+/// rgpd: technique — identifiant interne d'apporteur, compteur, dates, code de réponse et empreintes de synchro ; ni nom, e-mail, téléphone, IBAN ni commission
+model CrmReseauSynchro {
+  apporteurId          String    @id @map("apporteur_id") @db.Uuid
+  version              Int       @default(0)
+  empreinte            String?   @db.VarChar(64)
+  empreinteIndicateurs String?   @map("empreinte_indicateurs") @db.VarChar(64)
+  emisLe               DateTime? @map("emis_le") @db.Timestamptz(3)
+  crmVuLe              DateTime? @map("crm_vu_le") @db.Timestamptz(3)
+  crmEmpreinte         String?   @map("crm_empreinte") @db.VarChar(64)
+  acquitteLe           DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  empreinteRefusee     String?   @map("empreinte_refusee") @db.VarChar(64)
+  refuseLe             DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode          String?   @map("dernier_code") @db.VarChar(32)
+  dernierEssaiLe       DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_synchro")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // FILE DE SORTIE vers Axion Partners (INT-T02, partners/ADR-0022 point 15).
 //
@@ -19815,6 +19843,25 @@ model GscPageJour {
   @@unique([date, typeRecherche, chemin], map: "gsc_page_jours_date_type_recherche_chemin_key")
   @@index([chemin, date], map: "gsc_page_jours_chemin_date_idx")
   @@map("gsc_page_jours")
+}
+
+/// Archive jour × type d'apparence dans les résultats Google (P-mesure-2), recherche web.
+/// rgpd: technique — compteurs agrégés par type d'affichage ; aucune donnée sur une personne
+model GscApparenceJour {
+  id          Int      @id @default(autoincrement())
+  jour        DateTime @db.Date
+  type        String   @db.VarChar(80)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  /// Jour récent, encore susceptible de changer (`dataState: all`).
+  provisoire  Boolean  @default(false)
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([jour, type], map: "gsc_apparence_jours_jour_type_key")
+  @@index([type, jour], map: "gsc_apparence_jours_type_jour_idx")
+  @@map("gsc_apparence_jours")
 }
 
 /// Dictionnaire des requêtes (texte unique). Le texte passe le filtre de données personnelles

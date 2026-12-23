@@ -1,4 +1,4 @@
-// Dijon (21231) — data économique enrichie sourcée V3 multi-taille.
+// Dijon (21231) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°17.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -379,7 +379,7 @@ export const DIJON_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : Mulot et Petitjean (pain d'épices Dijon) figure dans
   // l'écosystème artisanal mais sans cross-référence individuelle confirmée

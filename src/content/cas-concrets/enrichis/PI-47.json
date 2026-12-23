@@ -1,0 +1,111 @@
+{
+  "id": "PI-47",
+  "requete_principale": "repérer un colis bloqué",
+  "titre_question": "Repérer un colis bloqué avant le client avec l'IA ?",
+  "meta_description": "Comment repérer un colis bloqué avec l'IA : suivi des envois, alerte à l'équipe et message client à relire. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer un colis bloqué en relevant le suivi de vos envois, puis alerter votre équipe et préparer un message au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre service client relit et envoie.",
+  "definition": "Repérer un colis bloqué consiste à remarquer qu'un envoi n'avance plus ou dépasse la date annoncée, afin d'agir avant que le destinataire ne réclame.",
+  "intertitres": {
+    "gain": "Appeler le transporteur avant la plainte",
+    "demonstration": "Quatre commandes, une cliente à prévenir",
+    "situation": "Le numéro de suivi cherché après coup",
+    "moyen": "Du relevé des envois à l'alerte",
+    "conditions": "Les envois que le suivi voit mal",
+    "validation": "Qui écrit au client ?",
+    "questions": "Vos questions sur les retards de livraison"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève le suivi accessible, compare les dates, alerte l'équipe et prépare le message au client sans l'envoyer elle-même.",
+  "demonstration": {
+    "entree": [
+      "Relevé du 12 mars, 9 h.",
+      "Mme Martin : au dépôt depuis le 9 mars, livraison annoncée le 11.",
+      "M. Roux : en transit, dernier mouvement le 10, annoncé le 16.",
+      "Mme Petit : en livraison le 12, annoncé le 12.",
+      "M. Leroy : aucun suivi lisible, annoncé le 13."
+    ],
+    "traitement": [
+      "Date dépassée : message à préparer.",
+      "Deux jours immobile : alerte. Sans suivi : vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre commandes le 12 mars",
+      "colonnes": ["Commande", "Dernier mouvement", "Annoncée", "Signal", "Suite"],
+      "lignes": [
+        ["Martin", "9 mars, dépôt", "11 mars", "En retard", "Message à relire"],
+        ["Roux", "10 mars, transit", "16 mars", "Sans mouvement", "Alerte équipe"],
+        ["Petit", "12 mars, livraison", "12 mars", "En cours", "Rien à faire"],
+        ["Leroy", "Non lu", "13 mars", "Inconnu", "Vérifier à la main"]
+      ]
+    },
+    "lecture": "Message préparé pour Mme Martin : « Votre colis est au dépôt depuis le 9 mars. Nous interrogeons le transporteur et revenons vers vous demain. » Votre équipe le relit, puis s'occupe de Roux et de Leroy."
+  },
+  "prerequis": [
+    "Un numéro de suivi rattaché à chaque commande expédiée.",
+    "La date de livraison annoncée au client, enregistrée avec la commande.",
+    "Un accès au suivi des transporteurs, à vérifier au départ."
+  ],
+  "limites": [
+    "Un transporteur qui met son suivi à jour avec retard fait paraître bloqué un colis qui avance.",
+    "Un colis marqué livré mais introuvable chez le destinataire ne déclenche pas d'alerte avec ces règles.",
+    "Si la date annoncée manque dans la commande, le retard ne peut pas être mesuré pour cet envoi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Tous les transporteurs permettent-ils de relever le suivi ?",
+      "reponse": "Tous les transporteurs ne permettent pas de relever le suivi de la même façon. Certains offrent une connexion, d'autres un fichier ou une simple page à consulter. Chaque cas est vérifié au départ, et les envois non lisibles restent signalés pour un contrôle à la main par l'équipe."
+    },
+    {
+      "question": "Au bout de combien de temps un colis est-il bloqué ?",
+      "reponse": "Un colis est signalé bloqué selon le délai sans mouvement que vous choisissez, ou dès que la date annoncée est dépassée. Ce délai peut différer entre un envoi local et une destination lointaine. Ajustez-le après quelques semaines, si les alertes arrivent trop tôt ou trop tard."
+    },
+    {
+      "question": "Le message au client part-il sans relecture ?",
+      "reponse": "Non, le message au client est préparé puis attend votre service client. La personne vérifie l'état du colis, complète ce qu'elle a appris du transporteur et choisit d'écrire ou d'appeler. Le texte ne doit pas annoncer une nouvelle date que personne n'a confirmée."
+    },
+    {
+      "question": "Que dire au client quand la cause reste inconnue ?",
+      "reponse": "Quand la cause du retard est inconnue, dites simplement ce que montre le suivi et ce que vous faites. Vous pouvez indiquer que le transporteur a été interrogé, puis préciser quand vous reviendrez vers le client. Évitez d'avancer une explication ou une date non confirmée."
+    },
+    {
+      "question": "Comment éviter les alertes répétées sur le même colis ?",
+      "reponse": "Les alertes répétées se limitent en notant sur la commande que quelqu'un s'en occupe. Le colis reste visible avec son état, sans nouvelle notification à chaque relevé. Une nouvelle alerte peut être prévue si le suivi n'a toujours pas bougé à la date que vous fixez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois commandes fictives sur quatre ; le colis en retard de Martin est mis en couleur.",
+    "legende": "Données fictives : un colis dépasse sa date, un message est à relire.",
+    "lignes": [
+      ["Martin", "En retard"],
+      ["Roux", "Sans mouvement"],
+      ["Leroy", "Inconnu"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les colis qui n'avancent plus signalés à votre équipe",
+    "resume_court": "Le suivi accessible est relevé, les envois arrêtés ou en retard sont signalés et un message client est préparé à relire.",
+    "ce_que_ca_change": "Votre service client peut interroger le transporteur et informer le destinataire sans attendre son appel. Les envois dont le suivi ne se lit pas restent visibles pour une vérification à la main.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une cliente appelle : le cadeau attendu pour samedi n'est pas là. L'assistante retrouve le numéro dans un e-mail, ouvre le site du transporteur et découvre que le colis reste au dépôt depuis trois jours, sans que personne l'ait encore remarqué.",
+    "moyen": "Le suivi de chaque envoi est relevé à heures choisies, puis comparé à la date annoncée. Un colis immobile est signalé à la personne désignée ; un colis en retard l'est aussi, avec un brouillon pour le client.",
+    "etapes": [
+      "Vous indiquez vos transporteurs et vos délais",
+      "Les relevés de suivi sont mis en place",
+      "Votre service client reçoit les alertes",
+      "Il relit, puis prévient le client"
+    ],
+    "validation_humaine": "Le service client relit chaque message, choisit de l'envoyer ou d'appeler, et décide de relancer le transporteur.",
+    "formation_associee": "Votre équipe apprend à traiter une alerte et à informer le client."
+  },
+  "a_verifier_droit": null
+}

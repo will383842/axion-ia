@@ -1,7 +1,7 @@
 /**
  * SOURCE UNIQUE de la carte de France des collaborateurs (G7).
  *
- * Le hub `/fr/equipe`, les hubs par type, la section « Partout en France » d'une fiche et les cartes de
+ * L'accueil, le hub `/fr/equipe`, les hubs par type, la section « Partout en France » d'une fiche et les cartes de
  * département ou de région lisent TOUS ici : même chaîne (`listPublishedMembers` + `listMapPoints` →
  * `construireHubEquipe`, puis `preparerCarte` côté composant : `lib/` n'importe pas `components/`), une seule lecture mise en cache sous l'étiquette
  * `carte-collaborateurs`. `revaliderFicheEquipe` expire cette étiquette à chaque publication et chaque
@@ -15,6 +15,7 @@
  */
 import { unstable_cache } from "next/cache";
 
+import { baseAbsente } from "./base-absente";
 import { listMapPoints, listPublishedMembers, lireNouveauxArrivants } from "./collaborateurs";
 import {
   generiquesIndexables,
@@ -28,7 +29,7 @@ import {
   type ProvisoireDuDepartement,
 } from "./provisoires-departement";
 import { filtrerFichesCarte, type FiltreCarte } from "./carte-filtre";
-import { construireHubEquipe, fichesCarteDepuisPoints, membresIndexablesEquipe } from "./hub";
+import { construireHubEquipe, membresIndexablesEquipe } from "./hub";
 import type { FichePublique } from "./types";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
@@ -71,6 +72,29 @@ async function lirePointsProvisoiresSansEchec(): Promise<
   }
 }
 
+/**
+ * Durée de vie (secondes) d'une page rendue SANS la base : elle est refaite à la première visite passé ce délai,
+ * au lieu de rester une heure sans carte.
+ */
+export const REVALIDATE_SANS_BASE_S = 60;
+
+/**
+ * Raccourcit la durée de vie de la page en cours de rendu, faite sans la base ou sur une lecture en échec : Next
+ * retient la plus courte des durées lues pendant le rendu. Seul un mot fixe est mis en cache, jamais une liste.
+ * L'étiquette de la carte est posée pour que `expirerCarteCollaborateurs` (publication, retrait, mise en ligne)
+ * atteigne aussi une page construite sans la base.
+ */
+async function signalerRenduSansBase(): Promise<void> {
+  try {
+    await unstable_cache(async () => "sans-base", ["carte-rendu-sans-base", "v1"], {
+      tags: [ETIQUETTE_CARTE_COLLABORATEURS],
+      revalidate: REVALIDATE_SANS_BASE_S,
+    })();
+  } catch {
+    // Hors rendu de page (test, script) : rien à raccourcir.
+  }
+}
+
 /** Cache de la carte : les fiches, et la fin des 90 jours de chaque page provisoire (relue à la lecture). */
 interface CarteEnCache {
   fiches: FichePublique[];
@@ -87,12 +111,19 @@ async function lireToutesLesFiches(): Promise<CarteEnCache> {
     lirePointsProvisoiresSansEchec(),
   ]);
   const dejaPresents = new Set(points.map((p) => p.slug));
+  // Un membre publié dont l'adresse n'est pas une fiche (Manon, page technique, slug refusé) n'a pas de point :
+  // même garde que le plan des pages. Elle ne valait que pour l'accueil ; elle vaut désormais pour toutes les cartes.
+  const indexables = new Set(membresIndexablesEquipe(membres).map((m) => m.slug));
+  const sansFiche = new Set(membres.map((m) => m.slug).filter((slug) => !indexables.has(slug)));
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   // Types créés en console : leur couleur, leur forme et leur légende (jamais d'exception, repli = aucun rôle ouvert).
   const roles = rolesOuverts(await lireTypesCollaborateur().catch(() => []));
   const fiches = construireHubEquipe(
     membres,
-    [...points, ...provisoires.filter((p) => !dejaPresents.has(p.slug))],
+    [
+      ...points.filter((p) => !sansFiche.has(p.slug)),
+      ...provisoires.filter((p) => !dejaPresents.has(p.slug)),
+    ],
     logoPhoto,
     roles,
   ).fichesCarte;
@@ -121,7 +152,17 @@ function sansProvisoiresEchues(
   );
 }
 
+/**
+ * Trois issues, jamais confondues :
+ * - base absente (construction de l'image) : aucune lecture, aucune liste en cache, page à refaire vite ;
+ * - lecture en échec : la liste vide d'un échec n'entre pas dans le cache, page à refaire vite ;
+ * - lecture réussie, même sans fiche : en cache une heure sous l'étiquette de la carte.
+ */
 async function lireFichesEnCache(): Promise<FichePublique[]> {
+  if (baseAbsente()) {
+    await signalerRenduSansBase();
+    return [];
+  }
   try {
     const lecture = unstable_cache(
       async () => JSON.stringify(await lireToutesLesFiches()),
@@ -134,6 +175,7 @@ async function lireFichesEnCache(): Promise<FichePublique[]> {
     try {
       return (await lireToutesLesFiches()).fiches;
     } catch {
+      await signalerRenduSansBase();
       return [];
     }
   }
@@ -205,60 +247,10 @@ export async function avecCarteDuHub<H extends { fiches: ReadonlyArray<{ slug: s
 }
 
 /**
- * Équipe de l'accueil : MÊME filtre que le plan des pages (`membresIndexablesEquipe`), puis `fichePublique`
- * (prénom seul, ville affichée seulement si la personne l'accepte). Aucune liste en dur : un nouveau
- * collaborateur publié apparaît à la publication (étiquette expirée) ou au plus tard 1 h après.
- * Base indisponible ou stub : `[]` (la section ne rend rien).
+ * Équipe de l'accueil : la MÊME lecture que toutes les autres cartes, donc les mêmes personnes que la Journée IA
+ * (nouveaux arrivants et fin des pages provisoires compris). Aucune liste en dur.
+ * Base absente ou indisponible : `[]` (la section ne rend pas de carte), pour une minute et non une heure.
  */
-async function lireEquipeAccueilBrute(): Promise<CarteEnCache> {
-  const [membres, points, provisoires] = await Promise.all([
-    listPublishedMembers(),
-    listMapPoints(),
-    // Pages provisoires visibles (`[]` tant que `equipe.page_provisoire` et `equipe.provisoire_sur_carte` sont éteints).
-    lirePointsProvisoiresSansEchec(),
-  ]);
-  const indexables = membresIndexablesEquipe(membres);
-  const slugs = new Set(indexables.map((m) => m.slug));
-  const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
-  const publiees = fichesCarteDepuisPoints(
-    points.filter((p) => slugs.has(p.slug)),
-    indexables,
-    logoPhoto,
-  );
-  // Points seulement (prénom, lieu) : sans doublon avec une fiche publiée, filtre des fiches publiées inchangé.
-  const dejaLa = new Set([...points.map((p) => p.slug), ...publiees.map((f) => f.slug)]);
-  const provisoiresFiches = fichesCarteDepuisPoints(
-    provisoires.filter((p) => !dejaLa.has(p.slug)),
-    [],
-    logoPhoto,
-  );
-  const echeances: Record<string, string> = {};
-  for (const p of provisoires) {
-    if (p.provisoireJusquau && !dejaLa.has(p.slug)) echeances[p.slug] = p.provisoireJusquau;
-  }
-  return {
-    fiches: await avecNouveauxArrivants([
-      ...publiees,
-      ...provisoiresFiches.map((f) => ({ ...f, provisoire: true })),
-    ]),
-    echeances,
-  };
-}
-
 export async function lireEquipeAccueil(): Promise<FichePublique[]> {
-  try {
-    const lecture = unstable_cache(
-      async () => JSON.stringify(await lireEquipeAccueilBrute()),
-      ["equipe-accueil", "v4"],
-      { tags: [ETIQUETTE_CARTE_COLLABORATEURS], revalidate: REVALIDATE_CARTE_S },
-    );
-    // La fin des 90 jours est relue à chaque lecture ; `provisoireJusquau` ne sort jamais d'ici.
-    return sansProvisoiresEchues(JSON.parse(await lecture()) as CarteEnCache, new Date());
-  } catch {
-    try {
-      return (await lireEquipeAccueilBrute()).fiches;
-    } catch {
-      return [];
-    }
-  }
+  return (await lireCarteCollaborateurs()).fiches;
 }

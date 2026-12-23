@@ -1,0 +1,110 @@
+{
+  "id": "NV-66",
+  "requete_principale": "relevé annuel d'un adhérent",
+  "titre_question": "Club : préparer le relevé annuel d'un adhérent avec l'IA ?",
+  "meta_description": "Préparer le relevé annuel d'un adhérent avec l'IA : formations, réunions et documents réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un club d'entreprises à préparer le relevé annuel d'un adhérent, avec ses formations, réunions et documents téléchargés. Axion-IA.com met en place ce relevé avec vous et votre équipe ; une personne valide chaque relevé et choisit ensuite qui appeler.",
+  "definition": "Le relevé annuel d'un adhérent est la liste des services qu'il a utilisés pendant l'année, comme les formations suivies, les réunions et les documents téléchargés.",
+  "intertitres": {
+    "gain": "Montrer ce que l'adhérent a reçu",
+    "demonstration": "Trois adhérents, trois années différentes",
+    "situation": "« Je ne vois pas ce que cela m'apporte »",
+    "moyen": "Des inscriptions au relevé personnel",
+    "conditions": "Un relevé ne dit pas tout",
+    "validation": "Une personne choisit qui appeler",
+    "questions": "Vos questions sur le relevé des adhérents"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les inscriptions, présences et téléchargements de chaque adhérent, compose son relevé et liste ceux qui n'ont rien utilisé.",
+  "demonstration": {
+    "entree": [
+      "Relevé préparé le 1er décembre 2027.",
+      "Boulangerie Aubin : 2 formations, 3 réunions, 4 documents.",
+      "Fleurs Lys : 0 formation, 1 réunion, 1 document.",
+      "Garage Roux : 0 formation, 0 réunion, 0 document."
+    ],
+    "traitement": [
+      "Chaque service utilisé est compté pour son adhérent.",
+      "Aucun service compté : l'adhérent sort en liste à appeler."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : relevés d'adhérents au 1er décembre 2027",
+      "colonnes": ["Adhérent", "Formations", "Réunions", "Documents", "État"],
+      "lignes": [
+        ["Boulangerie Aubin", "2", "3", "4", "Relevé à valider"],
+        ["Fleurs Lys", "0", "1", "1", "Relevé à valider"],
+        ["Garage Roux", "0", "0", "0", "À appeler"]
+      ]
+    },
+    "lecture": "Deux relevés attendent d'être validés. Garage Roux n'a rien utilisé cette année : plutôt qu'un relevé vide, un appel est proposé à la personne qui suit les adhérents."
+  },
+  "prerequis": [
+    "Des listes d'inscription et de présence tenues tout au long de l'année.",
+    "Un nom unique par adhérent dans tous vos fichiers.",
+    "Une personne qui relit les relevés avant leur envoi."
+  ],
+  "limites": [
+    "Une présence non notée à une réunion manque sur le relevé : vérifiez vos feuilles.",
+    "Un échange au téléphone ou un coup de main informel n'est pas compté.",
+    "Le relevé rappelle des faits ; il ne décide pas si l'adhérent reste au club."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un relevé vide ne fait-il pas partir l'adhérent ?",
+      "reponse": "Un relevé vide n'est pas envoyé tel quel : l'adhérent concerné sort dans une liste à appeler. La personne chargée du suivi lui présente les services qui correspondent à son métier. L'échange sert aussi à comprendre ce qui lui manque et ce qu'il attend."
+    },
+    {
+      "question": "Les actions collectives comptent-elles sur le relevé ?",
+      "reponse": "Les actions collectives, comme une animation ou une campagne du club, peuvent figurer dans un paragraphe commun à tous les relevés. Elles profitent à l'ensemble des adhérents, sans rattachement individuel. Vous rédigez ce paragraphe une fois, puis vous le relisez avant l'envoi."
+    },
+    {
+      "question": "Quand préparer les relevés dans l'année ?",
+      "reponse": "Les relevés peuvent être préparés un mois avant la période où vous demandez le renouvellement des adhésions. Ce délai laisse le temps de les relire et d'appeler les adhérents sans activité. Complétez-les ensuite avec les services utilisés jusqu'à la fin de l'année."
+    },
+    {
+      "question": "Que faire si les fichiers sont tenus par plusieurs bénévoles ?",
+      "reponse": "Des fichiers tenus par plusieurs bénévoles peuvent être réunis, à condition que chaque adhérent y porte le même nom. Les différences d'écriture sont signalées pour qu'une personne choisisse la bonne fiche. Une liste commune de noms règle ensuite ce problème pour l'année suivante."
+    },
+    {
+      "question": "Peut-on ajouter un mot personnel au relevé ?",
+      "reponse": "Un mot personnel peut être ajouté à chaque relevé avant son envoi, par la personne qui connaît l'adhérent. L'IA propose un brouillon à partir des services notés. Vous le raccourcissez, changez le ton ou le remplacez, puis vous validez le document complet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois adhérents fictifs ; Garage Roux, à appeler, est mis en couleur.",
+    "legende": "Données fictives : un adhérent sans activité est à appeler.",
+    "lignes": [
+      ["Aubin", "À valider"],
+      ["Lys", "À valider"],
+      ["Roux", "À appeler"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Montrez à chaque adhérent les services qu'il a utilisés",
+    "resume_court": "Formations, réunions et documents téléchargés sont réunis dans un relevé personnel relu avant envoi.",
+    "ce_que_ca_change": "Chaque adhérent voit ce qu'il a utilisé, et ceux qui n'ont rien utilisé apparaissent à temps pour être appelés.",
+    "ligne_des_comptes": "Cotisations",
+    "situation_depart": "Votre club d'entreprises demande le renouvellement des adhésions chaque année. Au téléphone, une phrase revient : « Je ne vois pas ce que cela m'apporte. » Pourtant des formations et des réunions ont été suivies. Vous n'avez pas de liste à montrer.",
+    "moyen": "Les formations, réunions et documents téléchargés sont rattachés à chaque adhérent. Un relevé personnel est composé, et ceux qui n'ont rien utilisé sortent en liste. Une personne relit chaque relevé, puis choisit les adhérents à appeler.",
+    "etapes": [
+      "Vous choisissez les services à compter",
+      "Le relevé personnel est réglé avec vous",
+      "Vous validez chaque relevé avant envoi",
+      "Vous appelez les adhérents sans activité"
+    ],
+    "validation_humaine": "Une personne valide chaque relevé et choisit qui appeler.",
+    "formation_associee": "Votre équipe apprend à appeler un adhérent qui n'utilise aucun service.",
+    "secteurs": ["association de commerçants", "club d'entreprises"]
+  },
+  "a_verifier_droit": null
+}

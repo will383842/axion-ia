@@ -1,0 +1,112 @@
+{
+  "id": "CV-24",
+  "requete_principale": "pièces d'un nouveau client",
+  "titre_question": "Réunir les pièces d'un nouveau client avec l'IA ?",
+  "meta_description": "Réunir les pièces d'un nouveau client avec l'IA : message d'accueil, liste, rappels préparés et suivi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les pièces d'un nouveau client et préparer son message d'accueil, la demande d'acompte et les rappels de pièces manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant de l'envoyer vous-même.",
+  "definition": "Les pièces d'un nouveau client sont les documents et informations qu'il vous transmet pour que la prestation puisse commencer, comme un logo, des accès ou des textes.",
+  "intertitres": {
+    "gain": "Démarrer sans courir après les documents",
+    "demonstration": "Une arrivée suivie, pièce par pièce",
+    "situation": "Le client attend, le dossier aussi",
+    "moyen": "De l'accord donné au dossier complet",
+    "conditions": "Ce que la liste des pièces ignore",
+    "validation": "Qui choisit les mots envoyés ?",
+    "questions": "Vos questions sur l'accueil du client"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA prépare le message d'accueil, la demande d'acompte et les rappels, coche les pièces reçues et liste celles qui manquent avant le démarrage.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027 : l'agence Lumen a accepté le devis de site vitrine.",
+      "Démarrage le 22 mars ; pièces et acompte attendus pour le 15.",
+      "À fournir : logo, textes, photos et accès à l'hébergement ; acompte de 900 €.",
+      "Déjà reçu : le logo."
+    ],
+    "traitement": [
+      "Une pièce absente est notée « à recevoir ».",
+      "Un rappel est proposé trois jours avant la date attendue.",
+      "Le message d'accueil, à relire, demande l'acompte."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : arrivée de l'agence Lumen au 8 mars",
+      "colonnes": ["Élément", "Attendu le", "État", "Action proposée"],
+      "lignes": [
+        ["Logo", "15 mars", "Reçu", "Aucune"],
+        ["Textes", "15 mars", "À recevoir", "Rappel, 12 mars"],
+        ["Photos", "15 mars", "À recevoir", "Rappel, 12 mars"],
+        ["Accès hébergement", "15 mars", "À recevoir", "Rappel, 12 mars"],
+        ["Acompte 900 €", "15 mars", "À demander", "Message à relire"]
+      ]
+    },
+    "lecture": "Une pièce sur quatre est arrivée. Accueil à relire : « Bienvenue ! Pour démarrer le 22 mars, il nous faut vos textes, vos photos, vos accès et l'acompte de 900 € pour le 15. »"
+  },
+  "prerequis": [
+    "Une liste des pièces demandées pour chaque type de prestation.",
+    "Une personne nommée pour suivre chaque nouveau dossier.",
+    "Une date de démarrage connue dès l'accord du client."
+  ],
+  "limites": [
+    "Une pièce reçue par un autre canal, non reportée au dossier, reste affichée comme manquante.",
+    "Un fichier arrivé n'est pas forcément exploitable : ouvrez-le avant de le considérer comme bon.",
+    "Le suivi ne protège pas un mot de passe envoyé par courriel : convenez d'un autre moyen."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les messages d'accueil auront-ils l'air automatiques ?",
+      "reponse": "Les messages d'accueil peuvent rester personnels, car ils partent de vos propres formules et portent le nom de la personne qui suit le dossier. Chacun vous est présenté avant envoi : vous pouvez ajouter une phrase sur votre premier échange, retirer une tournure ou réécrire le tout."
+    },
+    {
+      "question": "Que faire quand une pièce n'arrive pas ?",
+      "reponse": "Une pièce qui n'arrive pas reste visible sur la ligne du client, avec la date attendue. Un rappel est préparé ; vous pouvez aussi préférer un appel. Si la date de démarrage est menacée, proposez une nouvelle date et notez-la au dossier."
+    },
+    {
+      "question": "Chaque prestation peut-elle avoir sa propre liste ?",
+      "reponse": "Oui, chaque prestation peut avoir sa liste de pièces, son texte d'accueil et ses dates. Un site vitrine ne demande pas les mêmes éléments qu'une campagne. Vous fixez ces modèles avec l'équipe, puis vous les corrigez à l'usage, dossier après dossier."
+    },
+    {
+      "question": "Et si le client envoie tout dans un seul courriel ?",
+      "reponse": "Un courriel avec plusieurs fichiers peut être trié : l'IA propose de rattacher chaque fichier à une ligne de la liste. Vérifiez les rattachements douteux, par exemple une photo prise pour un logo ou un ancien texte. Un fichier non reconnu reste à classer à la main."
+    },
+    {
+      "question": "Faut-il un logiciel particulier pour suivre le dossier ?",
+      "reponse": "Aucun logiciel particulier n'est nécessaire pour commencer : un tableau partagé et votre messagerie peuvent suffire. Le choix dépend de vos outils actuels et du nombre de nouveaux clients. L'essentiel est que toute l'équipe consulte et complète le même dossier client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Logo reçu, textes à recevoir et acompte à demander, données fictives ; la ligne des textes est en couleur.",
+    "legende": "Données fictives : des textes encore attendus avant le démarrage.",
+    "lignes": [
+      ["Logo", "Reçu"],
+      ["Textes", "À recevoir"],
+      ["Acompte 900 €", "À demander"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un nouveau client accueilli dès son accord, et ses pièces suivies",
+    "resume_court": "Dès l'accord du client, un message d'accueil est préparé pour votre relecture, avec la date de début, la liste des pièces et le nom du contact.",
+    "ce_que_ca_change": "Le client sait quoi envoyer, à qui et pour quand. Votre équipe voit ce qui manque avant le démarrage, au lieu de le découvrir le premier jour.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Le client a dit oui un mardi, puis rien ne part pendant dix jours, faute de temps. Il finit alors par appeler pour savoir quand cela commence. Au démarrage, il manque encore son logo et l'accès à l'hébergement pourtant promis.",
+    "moyen": "Une liste de pièces est fixée par prestation. Quand un client accepte, son dossier est créé avec les dates. L'accueil et les rappels sont préparés en brouillon, et chaque pièce déposée au dossier met sa ligne à jour.",
+    "etapes": [
+      "Vous listez les pièces demandées par prestation",
+      "Axion-IA.com règle la liste et les rappels",
+      "Vous relisez et envoyez les messages",
+      "La personne référente vérifie les fichiers reçus"
+    ],
+    "validation_humaine": "Vous complétez chaque message, puis vous décidez de l'envoyer.",
+    "formation_associee": "Votre équipe apprend à personnaliser l'accueil et à suivre les pièces."
+  },
+  "a_verifier_droit": null
+}

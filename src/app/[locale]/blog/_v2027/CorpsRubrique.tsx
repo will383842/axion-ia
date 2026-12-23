@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
@@ -28,6 +29,7 @@ import {
   EtatVide,
 } from "./commun";
 import { facettesLiables } from "./Corps";
+import { faqRetrouveeRubrique } from "./faq-retrouvee-rubriques";
 import { FiltreRubrique } from "./FiltreRubrique";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 import { ETIQUETTES_REPERES, TITRE_FINAL_BLOG, herosRubrique } from "./rubrique-heros";
@@ -116,6 +118,7 @@ export async function CorpsRubrique2027({
   const facettes = facettesLiables();
   const aDesFacettes = facettes.secteurs.length + facettes.besoins.length > 0;
   const nb = articles.length;
+  const faqEnPlus = faqRetrouveeRubrique(slug);
 
   return (
     <CadrePage2027 cle="blog-rubrique">
@@ -140,6 +143,7 @@ export async function CorpsRubrique2027({
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Blog", href: "/blog" },
+                { nom: "Rubriques", href: "/blog/categorie" },
                 { nom: libelle, href: chemin },
               ]}
             />
@@ -223,7 +227,7 @@ export async function CorpsRubrique2027({
             texte={{ avant: "Tous les articles ", accent: "de la rubrique" }}
             id="t-art"
           />
-          {articles.length > 1 ? <FiltreRubrique grilleId="grille-rubrique" /> : null}
+          {articles.length > 1 ? <FiltreRubrique /> : null}
           {articles.length > 0 ? (
             <GrilleArticles articles={articles} id="grille-rubrique" />
           ) : (
@@ -310,11 +314,12 @@ export async function CorpsRubrique2027({
             texte={r.faqTitre ?? { avant: "Questions sur ", accent: "cette rubrique" }}
             id="t-faq"
           />
-          <Faq id="faq-rubrique" questions={r.faq} />
+          <Faq id="faq-rubrique" questions={r.faq} enPlus={faqEnPlus} />
         </Section>
       ) : null}
 
       <AppelFinal2027 depuis="blog-rubrique" titre={TITRE_FINAL_BLOG} />
+      {r ? <FaqRetrouvee sujet={`la rubrique ${libelle}`} questions={faqEnPlus} /> : null}
     </CadrePage2027>
   );
 }

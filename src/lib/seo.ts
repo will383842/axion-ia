@@ -29,7 +29,7 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
-import { IMAGES_VERSION } from "@/lib/images/cache";
+import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -619,13 +619,13 @@ export async function buildProductMetadata({
 export function urlCarteParDefaut(path: string): string {
   const chemin = (path.split("?")[0] ?? "").split("#")[0] ?? "";
   const propre = chemin.replace(/\/+$/, "");
-  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${IMAGES_VERSION}`;
+  return `${SITE_URL}/api/og/carte/page${propre.startsWith("/") ? propre : ""}?v=${VERSION_CARTES_PAGE}`;
 }
 
 /**
  * URL de la carte d'aperçu d'une page. Avec `path` (chemin sans locale) : carte du système
- * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne carte dynamique `/api/og` (titre,
- * accent et surtitre facultatifs), gardée pour les URL déjà émises. Source unique du calcul :
+ * d'images (`/api/og/carte/page/…`). Sans `path` : ancienne URL `/api/og`, dont la route ignore
+ * désormais tout paramètre et sert la carte « marque » neutre ; à éviter, toujours passer `path`. Source unique du calcul :
  * `buildProductMetadata` l'appelle, et les pages qui déclarent leur `primaryImageOfPage` en
  * JSON-LD s'en servent pour pointer vers la même image que l'aperçu social.
  */
@@ -1673,7 +1673,7 @@ export function buildArticleJsonLd({
 }: ArticleJsonLdInput) {
   const isFr = locale === "fr";
   const url = `${SITE_URL}/${locale}${path}`;
-  const resolvedImage = image ?? `${SITE_URL}/api/og?title=${encodeURIComponent(headline)}`;
+  const resolvedImage = image ?? urlCarteParDefaut(path);
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -1687,9 +1687,8 @@ export function buildArticleJsonLd({
      * L'auteur d'un article signé du fondateur cite l'entité canonique, il ne la
      * redécrit pas. Sans `@id`, chaque article créait un `Person` anonyme de plus :
      * des centaines de nœuds homonymes, aucun ne renforçant la fiche `/fr/equipe/williams`.
-     * Les autres auteurs (personas éditoriales) gardent la forme d'avant — leur identité
-     * est gérée par leurs propres fabriques, et leur poser cet `@id` fusionnerait deux
-     * personnes distinctes.
+     * Les autres auteurs reçoivent l'`@id` de LEUR fiche équipe (P-ia-13), jamais celui du
+     * fondateur : le leur poser fusionnerait deux personnes distinctes.
      */
     author: author
       ? author
@@ -1697,6 +1696,14 @@ export function buildArticleJsonLd({
         ? { "@type": "Person", "@id": FOUNDER_PERSON_ID, name: authorName, url: founderUrl() }
         : {
             "@type": "Person",
+            // P-ia-13 : l'auteur non-fondateur reçoit l'`@id` CANONIQUE de sa fiche équipe
+            // (`/fr/equipe/<slug>#person`, comme `idPersonneHub` et `collaborateur-jsonld`),
+            // jamais celui du fondateur, et le même en FR et en EN : un identifiant par locale
+            // ou par page ferait deux personnes.
+            // Un nom libre (espaces, accents) n'est pas une fiche : pas d'`@id` plutôt qu'un faux.
+            ...(authorSlug && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(authorSlug)
+              ? { "@id": `${SITE_URL}/fr/equipe/${authorSlug}#person` }
+              : {}),
             name: authorName,
             url: `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${authorSlug}`,
           },
@@ -1866,11 +1873,18 @@ interface LocalBusinessJsonLdInput {
  * appliquées automatiquement par `buildLocalBusinessJsonLd` (cf. commentaire
  * de la fonction) — à passer explicitement.
  */
+// Source : les créneaux de réservation (Calendly, heure de Paris). Si les
+// créneaux changent, changer ici et sur les fiches externes en même temps.
 export const DEFAULT_HEADQUARTERS_OPENING_HOURS = [
   {
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     opens: "09:00",
-    closes: "18:00",
+    closes: "19:00",
+  },
+  {
+    dayOfWeek: ["Saturday"],
+    opens: "09:00",
+    closes: "12:00",
   },
 ] as const;
 

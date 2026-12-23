@@ -1,0 +1,110 @@
+{
+  "id": "OC-28",
+  "requete_principale": "descriptions copiées du fournisseur",
+  "titre_question": "Réécrire des descriptions copiées du fournisseur avec l'IA ?",
+  "meta_description": "Remplacer des descriptions copiées du fournisseur avec l'IA : vos caractéristiques, vos mots, manques signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut remplacer des descriptions copiées du fournisseur par des textes à votre ton, à partir de vos propres caractéristiques d'articles. Axion-IA.com met en place cette réécriture pour les TPE et les PME ; vous donnez votre accord lot par lot.",
+  "definition": "Des descriptions copiées du fournisseur sont des textes repris tels quels de son catalogue, que l'on peut retrouver à l'identique sur d'autres sites vendant le même article.",
+  "intertitres": {
+    "gain": "Donner à l'acheteur de quoi choisir",
+    "demonstration": "Trois textes à remplacer, deux en attente",
+    "situation": "Un catalogue qui copie ses fournisseurs",
+    "moyen": "Vos données d'abord, puis vos mots",
+    "conditions": "Sans données, pas de texte à vous",
+    "validation": "Que relire avant de remplacer ?",
+    "questions": "Vos questions sur la réécriture du catalogue"
+  },
+  "forme": "document",
+  "role_ia": "L'IA réécrit la description de chaque article complet selon votre consigne, reprend les caractéristiques fournies et liste les informations absentes, sans publier.",
+  "demonstration": {
+    "entree": [
+      "Texte actuel d'A12, repris du fournisseur : « Tabouret en bois, qualité premium, design tendance. »",
+      "Tabouret A12 : hêtre massif, hauteur 45 cm, expédié sous 3 jours.",
+      "Tablier B07 : coton épais, noir, taille unique.",
+      "Lampe C31 : acier peint ; hauteur et délai non renseignés.",
+      "Consigne : trois phrases, matière, dimension, délai ; aucune phrase du fournisseur."
+    ],
+    "traitement": [
+      "La consigne demande de reprendre seulement les caractéristiques fournies.",
+      "Information absente : « À compléter » ; fiche complète : « À relire »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état de trois fiches produit avant relecture",
+      "colonnes": ["Article", "Matière", "Dimension", "Délai", "État"],
+      "lignes": [
+        ["Tabouret A12", "Hêtre massif", "45 cm de haut", "3 jours", "À relire"],
+        ["Tablier B07", "Coton épais", "Taille unique", "Non fourni", "À compléter"],
+        ["Lampe C31", "Acier peint", "Non fournie", "Non fourni", "À compléter"]
+      ]
+    },
+    "lecture": "L'IA écrit pour A12 : « Ce tabouret est en hêtre massif. Il mesure 45 cm de haut. Il est expédié sous 3 jours. » Le tablier et la lampe attendent leurs informations manquantes."
+  },
+  "prerequis": [
+    "Une liste d'articles avec leurs caractéristiques, même en tableur.",
+    "Deux ou trois fiches dont le ton vous convient.",
+    "Une personne qui connaît les produits pour relire."
+  ],
+  "limites": [
+    "Une caractéristique fausse dans votre fichier sera reprise telle quelle dans la description, sans alerte.",
+    "Une relecture par échantillon peut laisser passer une erreur isolée sur un article non relu.",
+    "Les articles sans matière ni dimensions restent à compléter avant de pouvoir être décrits utilement."
+  ],
+  "questions_longues": [
+    {
+      "question": "Par quels articles commencer la réécriture ?",
+      "reponse": "Commencez par les articles les plus consultés ou les plus vendus dont le texte vient du fournisseur. Un premier lot réduit permet de régler le ton sans toucher à tout le catalogue. Gardez l'ancien texte de côté, pour pouvoir le remettre si la nouvelle version ne convient pas."
+    },
+    {
+      "question": "Comment vérifier qu'un texte n'est plus copié ?",
+      "reponse": "Placez l'ancien texte et le nouveau côte à côte sur quelques articles. Si une phrase du fournisseur revient à l'identique, la consigne est corrigée et le lot repris. Vérifiez aussi les tailles, les matières et les délais : un texte différent peut contenir une erreur que l'original n'avait pas."
+    },
+    {
+      "question": "Que faire quand les informations sur un article manquent ?",
+      "reponse": "Les informations manquantes sont listées article par article au lieu d'être remplacées par une supposition. Vous les demandez au fournisseur, à l'atelier ou à la personne qui connaît le produit. La fiche reste en attente, avec la mention « À compléter », tant que la réponse n'est pas saisie."
+    },
+    {
+      "question": "Comment éviter que toutes les descriptions se ressemblent ?",
+      "reponse": "Des descriptions moins répétitives viennent d'abord de données précises : usage, matière, entretien, dimensions. La consigne peut aussi changer selon la famille d'articles et interdire les formules creuses. Relisez plusieurs fiches voisines côte à côte, car la répétition se voit mal une page à la fois."
+    },
+    {
+      "question": "Le texte du fournisseur peut-il encore servir ?",
+      "reponse": "Les textes des fournisseurs peuvent servir de source d'information, pour y relever matières, tailles et usages. La fiche est ensuite rédigée avec votre consigne et vos mots. Ajoutez ce que vos clients demandent souvent et que le texte du fournisseur ne dit pas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois références fictives et leur état ; A12, à relire, est mise en couleur.",
+    "legende": "Données fictives : une fiche complète attend votre relecture, deux restent à compléter.",
+    "lignes": [
+      ["A12", "À relire"],
+      ["B07", "À compléter"],
+      ["C31", "À compléter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les textes de votre catalogue réécrits à votre ton",
+    "resume_court": "Chaque article complet reçoit un projet de texte tiré de vos informations, à la place de celui du fournisseur ; vous relisez avant mise en ligne.",
+    "ce_que_ca_change": "L'acheteur peut trouver la matière, la taille et le délai sur la page de l'article, et votre équipe relit des projets au lieu de partir d'une page blanche.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre catalogue compte cent articles, aux descriptions souvent recopiées du fournisseur. Le site paraît pauvre et ressemble à ceux des concurrents. Un client cherche la hauteur d'une lampe, ne la trouve pas, hésite puis quitte la page sans commander.",
+    "moyen": "Vos caractéristiques sont rassemblées dans un tableau, puis une consigne fixe le ton et les rubriques. Les descriptions sont rédigées par lots. Chaque information absente est listée à part, pour être complétée avant relecture.",
+    "etapes": [
+      "Vous fournissez la liste et ses caractéristiques",
+      "La consigne est réglée sur quelques articles",
+      "Vous relisez un échantillon et corrigez la consigne",
+      "Vous donnez votre accord lot par lot"
+    ],
+    "validation_humaine": "Vous relisez un échantillon et tous les articles sensibles, puis vous choisissez les lots à publier.",
+    "formation_associee": "Votre équipe apprend à rédiger une consigne et à relire les descriptions."
+  },
+  "a_verifier_droit": null
+}

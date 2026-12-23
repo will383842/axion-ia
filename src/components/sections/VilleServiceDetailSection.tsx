@@ -17,6 +17,7 @@ import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { Link } from "@/i18n/navigation";
 import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
+import { filtrerTarifsParTailleAffichee } from "@/content/villes/filtre-tailles-affichees";
 import {
   AUDIT_TIERS,
   INTERVENTION_TIERS,
@@ -146,6 +147,8 @@ export function VilleServiceDetailSection({
   const meta = SERVICE_META[service as keyof typeof SERVICE_META];
   const eyebrow = isFr ? meta.eyebrowFr : meta.eyebrowEn;
   const labelService = isFr ? meta.labelFr : meta.labelEn;
+  // Public TPE/PME : les lignes ETI et Grande entreprise ne sont plus affichées.
+  const tarifsAffiches = filtrerTarifsParTailleAffichee(copy.pricing);
 
   return (
     <Section
@@ -224,7 +227,7 @@ export function VilleServiceDetailSection({
       ) : null}
 
       {/* PRICING — grille tarifaire par taille INSEE */}
-      {copy.pricing.length > 0 ? (
+      {tarifsAffiches.length > 0 ? (
         <div className="mb-14">
           <h2
             className="text-fg mb-6 text-2xl leading-tight font-semibold tracking-tight"
@@ -241,7 +244,7 @@ export function VilleServiceDetailSection({
               : "Official INSEE classification. Quote tailored to your company size, no overbilling."}
           </p>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {copy.pricing.map((tier, idx) => (
+            {tarifsAffiches.map((tier, idx) => (
               <li
                 key={idx}
                 className={`bg-bg shadow-subtle rounded-2xl border-2 p-6 ${ACCENT_BORDER[meta.accent]}`}

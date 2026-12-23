@@ -1,0 +1,111 @@
+{
+  "id": "SP-31",
+  "requete_principale": "ordre des chambres à préparer",
+  "titre_question": "Hôtel : revoir l'ordre des chambres à préparer avec l'IA ?",
+  "meta_description": "Mettre à jour l'ordre des chambres à préparer à l'hôtel avec l'IA : départs, arrivées, priorités et chambres prêtes. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à mettre à jour l'ordre des chambres à préparer selon les départs et les arrivées prévues, et indique à la réception les chambres prêtes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la gouvernante ajuste cet ordre.",
+  "definition": "L'ordre des chambres à préparer est la liste qui dit quelles chambres d'hôtel passer en premier, d'après les départs effectués et les heures d'arrivée attendues.",
+  "intertitres": {
+    "gain": "Voir la liste bouger avec les arrivées",
+    "demonstration": "Quatre chambres, un départ prolongé",
+    "situation": "La feuille périmée avant midi",
+    "moyen": "De la réception à l'étage",
+    "conditions": "Les changements que rien ne signale",
+    "validation": "La gouvernante ajuste l'ordre",
+    "questions": "Vos questions sur les chambres à préparer"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA reclasse les chambres d'après les départs et les arrivées saisis, et affiche à la réception celles marquées prêtes.",
+  "demonstration": {
+    "entree": [
+      "14 septembre, 11 h.",
+      "Chambre 12 : client parti, arrivée prévue 13 h.",
+      "Chambre 5 : client parti, arrivée prévue 16 h.",
+      "Chambre 21 : départ prolongé à 14 h, arrivée 17 h.",
+      "Chambre 8 : client parti, marquée prête, arrivée 15 h."
+    ],
+    "traitement": [
+      "Chambres libérées classées par heure d'arrivée.",
+      "Chambre encore occupée : après les chambres libérées ; chambre prête : sans priorité."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : chambres à préparer le 14 septembre à 11 h",
+      "colonnes": ["Chambre", "Départ", "Arrivée", "Priorité", "État"],
+      "lignes": [
+        ["12", "Parti", "13 h", "1", "Non prête"],
+        ["5", "Parti", "16 h", "2", "Non prête"],
+        ["21", "Prolongé à 14 h", "17 h", "3", "Non prête"],
+        ["8", "Parti", "15 h", "Sans priorité", "Prête"]
+      ]
+    },
+    "lecture": "La chambre 12 passe en premier, avec une arrivée à 13 h. La 21 attend son départ prolongé. La réception voit que la 8 peut déjà accueillir son client."
+  },
+  "prerequis": [
+    "Les départs et les arrivées saisis au fil de la journée.",
+    "Un écran ou un appareil partagé consultable depuis les étages.",
+    "Une gouvernante qui marque les chambres prêtes ou le fait noter."
+  ],
+  "limites": [
+    "Un départ non enregistré à la réception laisse la chambre marquée occupée et mal placée dans la liste.",
+    "L'ordre proposé ignore un problème constaté dans la chambre, comme du linge manquant à l'étage."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un départ tardif est-il vu tout de suite ?",
+      "reponse": "Un départ tardif apparaît dès que la réception l'enregistre dans le logiciel relié à la liste. La chambre descend alors dans l'ordre. Sans cette saisie, rien ne bouge. Convenez avec la réception de noter les prolongations au moment où le client les demande."
+    },
+    {
+      "question": "Comment l'étage consulte-t-il la liste ?",
+      "reponse": "La liste se consulte à l'étage sur un appareil fourni par l'établissement, un par chariot ou un par niveau selon votre organisation. Un affichage à l'office peut aussi suffire. Testez une matinée avant de choisir, surtout si le réseau passe mal dans certains couloirs."
+    },
+    {
+      "question": "Que se passe-t-il quand une arrivée est avancée ?",
+      "reponse": "Une arrivée avancée fait remonter la chambre dans la liste quand la nouvelle heure est saisie. La gouvernante voit le changement et décide s'il faut interrompre la préparation d'une autre chambre. Elle garde la main sur l'ordre et peut le modifier à tout moment."
+    },
+    {
+      "question": "Qui marque une chambre comme prête ?",
+      "reponse": "Une chambre est marquée prête par la personne que l'établissement désigne, souvent la gouvernante après son passage. L'information s'affiche alors à la réception. Fixez ce geste dès le départ, car une chambre terminée mais non marquée reste affichée comme non prête quand le client arrive."
+    },
+    {
+      "question": "Que faire quand le réseau tombe à l'étage ?",
+      "reponse": "Une coupure de réseau à l'étage fige la liste affichée sur les appareils. Prévoyez d'appeler la réception ou de relever la liste du matin sur papier. Au retour du réseau, vérifiez les chambres marquées prêtes avant de les proposer à un client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Ordre fictif de quatre chambres ; la 12, à préparer en premier, est mise en couleur.",
+    "legende": "Données fictives : la chambre 12 passe en premier.",
+    "lignes": [
+      ["Ch. 12", "13 h"],
+      ["Ch. 5", "16 h"],
+      ["Ch. 21", "17 h"],
+      ["Ch. 8", "Prête"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le ménage des chambres ordonné selon départs et arrivées",
+    "resume_court": "La liste des chambres à préparer suit les départs et les arrivées, et la réception voit celles qui sont prêtes.",
+    "ce_que_ca_change": "L'étage et la réception lisent le même ordre. Les chambres attendues bientôt passent devant, et la réception sait lesquelles proposer.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La gouvernante distribue les chambres sur une feuille le matin. Un client prolonge, une arrivée est avancée : la feuille est périmée avant midi, et des clients attendent pendant que d'autres chambres sont prêtes.",
+    "moyen": "Les départs et les arrivées saisis à la réception reclassent la liste. Les chambres prêtes apparaissent à l'accueil, sans enregistrer qui a nettoyé ni en combien de temps.",
+    "etapes": [
+      "Vous décrivez chambres et priorités",
+      "La liste est mise en place",
+      "La réception saisit les changements",
+      "La gouvernante répartit et ajuste"
+    ],
+    "validation_humaine": "La gouvernante répartit le travail et ajuste l'ordre selon l'état des chambres.",
+    "formation_associee": "Votre équipe apprend à suivre l'ordre des chambres et à le corriger."
+  },
+  "a_verifier_droit": null
+}

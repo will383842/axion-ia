@@ -19,7 +19,7 @@ export interface MessagesLienReservation {
   linkedin: string;
 }
 
-export const OBJET_EMAIL_RESERVATION = "Le Diagnostic IA dont je vous ai parlé";
+export const OBJET_EMAIL_RESERVATION = "Le premier échange gratuit dont je vous ai parlé";
 
 export function messagesLienReservation(d: DonneesMessages): MessagesLienReservation {
   const prenom = d.prenom.trim();
@@ -29,16 +29,16 @@ export function messagesLienReservation(d: DonneesMessages): MessagesLienReserva
   return {
     emailObjet: OBJET_EMAIL_RESERVATION,
     emailTexte:
-      `${bonjour}, suite à notre échange, voici le lien pour réserver le Diagnostic IA d'Axion-IA.com : ` +
-      `45 minutes en visio ou par téléphone, gratuit et sans engagement. ` +
+      `${bonjour}, suite à notre échange, voici le lien pour réserver le premier échange gratuit d'Axion-IA.com : ` +
+      `en visio ou par téléphone, gratuit et sans engagement. ` +
       `Vous y faites le point sur ce que l'IA peut apporter ${chez}, et vous repartez avec des pistes concrètes. ` +
       `Vous choisissez le créneau qui vous convient : ${d.lien}. Bien à vous, ${signature}`.trim(),
     court:
-      `${bonjour}, comme promis, voici le lien pour réserver le Diagnostic IA d'Axion-IA.com : ` +
-      `45 minutes en visio, gratuit et sans engagement, au créneau qui vous arrange : ${d.lien}. ${signature}`.trim(),
+      `${bonjour}, comme promis, voici le lien pour réserver le premier échange gratuit d'Axion-IA.com : ` +
+      `en visio, gratuit et sans engagement, au créneau qui vous arrange : ${d.lien}. ${signature}`.trim(),
     linkedin:
-      `${bonjour}, merci pour notre échange. Comme évoqué, je vous partage le lien du Diagnostic IA d'Axion-IA.com : ` +
-      `45 minutes en visio pour faire le point sur l'IA ${chez}, gratuit et sans engagement. ` +
+      `${bonjour}, merci pour notre échange. Comme évoqué, je vous partage le lien du premier échange gratuit d'Axion-IA.com : ` +
+      `en visio pour faire le point sur l'IA ${chez}, gratuit et sans engagement. ` +
       `${d.lien} Au plaisir, ${signature}`.trim(),
   };
 }

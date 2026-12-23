@@ -14,6 +14,12 @@ import { env } from "@/env";
 // worker, sur un trajet qui ne charge pas la validation Zod des secrets.
 // Déplacer le littéral plutôt que le recopier — cf. `identite-legale-ssot.ts`.
 import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import {
+  SLOGAN_AXION_COURT,
+  SLOGAN_AXION_COURT_EN,
+  SLOGAN_AXION_LONG,
+  SLOGAN_AXION_LONG_EN,
+} from "@/lib/marque/slogan";
 
 export const BRAND = {
   /** Nom canonique customer-facing (logo, header, JSON-LD `name`, OG, titles). */
@@ -32,14 +38,14 @@ export const BRAND = {
   legalName: IDENTITE_LEGALE.legalName,
   /** Noms alternatifs Knowledge Graph / Wikidata — disambiguation vs axionai.fr. */
   alternateName: ["AxionIA", "Axion IA", "axion-ia.com"] as const,
-  /** Tagline courte FR — sous-titre, JSON-LD `description`, OG. */
-  taglineFr: "cabinet IA opérationnel",
-  /** Tagline courte EN. */
-  taglineEn: "operational AI consultancy",
-  /** Slogan long FR — hero principal, meta descriptions, pitch commercial. */
-  sloganFr: "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
+  /** Slogan court FR, lu dans `@/lib/marque/slogan` (jamais écrit ici). */
+  taglineFr: SLOGAN_AXION_COURT,
+  /** Slogan court EN. */
+  taglineEn: SLOGAN_AXION_COURT_EN,
+  /** Slogan long FR, lu dans `@/lib/marque/slogan` : JSON-LD `slogan`, manifeste. */
+  sloganFr: SLOGAN_AXION_LONG,
   /** Slogan long EN. */
-  sloganEn: "The end-to-end AI partner for SMEs: we cost it, we train, we implement.",
+  sloganEn: SLOGAN_AXION_LONG_EN,
   /** URL canonique du site (déduite de env, jamais hardcodée). */
   url: env.NEXT_PUBLIC_SITE_URL,
   /**

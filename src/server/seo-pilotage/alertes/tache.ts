@@ -16,12 +16,16 @@ import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
+import { CLE_CONFIG_HOTE, hoteActif, type InstantaneHote } from "../hote/tache";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { etapeRobotsDiff } from "../sondes/robots-diff";
-import { urlsDuSitemap } from "../sondes/tache";
+import { CLE_CONFIG_SONDES, sondesActives, urlsDuSitemap } from "../sondes/tache";
+import type { RenduResultat } from "../sondes/rendu";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
+import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
@@ -53,6 +57,9 @@ import {
   alertesSondeurRobots,
   alertesRobotsIaRefuses,
   type RefusRobotsIaLu,
+  alertesSentinelle,
+  constatsSentinelleFrais,
+  type ConstatSentinelleLu,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
@@ -69,13 +76,19 @@ import {
   type LigneInspection,
   type PageEnPanne,
   type RunCollecte,
+  alertesHote,
+  alertesDomaine,
+  alertesRendu,
 } from "./detecteurs";
+import { alerteApparencesActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
   CLE_TITRES_DESCRIPTIONS,
   lireEtatTitres,
 } from "@/server/site-explorer/titres-descriptions";
+import { alertesChuteTypes, imagesVideosActif, lireEntreeTypes } from "../images-videos/lecture";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
 export function alertesValeurActives(
@@ -129,7 +142,11 @@ export interface DepsAlertes {
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">>;
+    Partial<
+      Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">
+    > &
+    /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
+    Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
   readonly envoyer: (m: {
     to: string;
@@ -432,12 +449,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     });
     const v = ligne?.value as {
       mesureLe?: unknown;
-      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      verification?: {
+        robots?: Array<Record<string, unknown>>;
+        incomplets?: unknown;
+      } | null;
       ttfb?: { p75Ms?: unknown } | null;
       robotsTxt?: { modifieLe?: unknown } | null;
     } | null;
     if (!v || typeof v.mesureLe !== "string") return null;
-    const robots = v.caddy?.robots ?? null;
+    const robots = v.verification?.robots ?? null;
     const g = robots?.find((r) => r["robot"] === "googlebot");
     const b = robots?.find((r) => r["robot"] === "bingbot");
     const type = (r: Record<string, unknown> | undefined, k: string): number =>
@@ -450,6 +470,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             page: type(g, "page"),
             refus: Number(g["refus"] ?? 0),
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+            partiel: Number(v.verification?.incomplets ?? 0) > 0,
           }
         : null,
       bingRefus: Number(b?.["refus"] ?? 0),
@@ -477,6 +498,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
     };
   });
+
+  // P-obs-6 : relevé horaire Cloudflare ; éteint avec `EXPLORATION_HORAIRE_ENABLED`, illisible = silence.
+  const horaire =
+    env["EXPLORATION_HORAIRE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_HORAIRE } });
+          return lireDocHoraire(ligne?.value ?? null);
+        })
+      : null;
 
   // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
   const motifs = await sans<JournalMotifsLu | null>(async () => {
@@ -507,6 +537,32 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       })),
       gabarits: e.gabarits,
     };
+  });
+
+  // R6 : l'instantané de l'hôte ; éteint avec `HOTE_ENABLED` (un instantané figé ne dit rien).
+  const hote = await sans<InstantaneHote | null>(async () => {
+    if (!hoteActif(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_HOTE } });
+    const v = ligne?.value as Partial<InstantaneHote> | null | undefined;
+    return v?.leJour && v.robots && v.dns && v.connexion && v.redirections && v.propriete
+      ? (v as InstantaneHote)
+      : null;
+  });
+
+  // R13 : éteint avec `SEO_SONDES_ENABLED`.
+  const rendu = await sans<{ releveLe: string; rendu: RenduResultat } | null>(async () => {
+    if (!sondesActives(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_SONDES } });
+    const v = ligne?.value as { releveLe?: unknown; rendu?: Partial<RenduResultat> } | null;
+    return typeof v?.releveLe === "string" && Array.isArray(v.rendu?.defauts)
+      ? { releveLe: v.releveLe, rendu: v.rendu as RenduResultat }
+      : null;
+  });
+
+  // P-ia-13 : écarts du dernier relevé de la sonde entité (vide si éteinte ou illisible).
+  const ecartsEntite = await sans<Alerte[]>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ENTITE } });
+    return ecartsDepuisReleve(ligne?.value, maintenant);
   });
 
   const [pages, depense] = await Promise.all([
@@ -548,7 +604,28 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
   }
 
+  // P-images-1 : images, vidéos, Discover, Lens. Éteint sans SEO_IMAGES_VIDEOS_ENABLED (aucune lecture).
+  const types = imagesVideosActif(env)
+    ? await sans(async () =>
+        alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
+      )
+    : null;
+
+  const constatsSentinelle = await sans<ConstatSentinelleLu[] | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    return constatsSentinelleFrais(ligne?.value ?? null, maintenant);
+  });
+  // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
+  const apparences = alerteApparencesActive(env)
+    ? await lireApparencesBrutes(d.prisma, maintenant)
+    : null;
+
   return [
+    ...(types ?? []),
+    ...alertesApparences(apparences, maintenant),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
@@ -556,13 +633,19 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesHote(hote, maintenant),
+    ...alertesDomaine(hote?.domaine, maintenant),
+    ...alertesRendu(rendu, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...alertesHoraire(horaire, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesMotifsJour(motifs, maintenant),
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
+    ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
+    ...(ecartsEntite ?? []),
   ];
 }
 

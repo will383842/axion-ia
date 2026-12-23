@@ -59,6 +59,17 @@ describe("nom « Axion-IA.com » dans les e-mails apporteur et l'espace apporteu
   });
 });
 
+describe("nom « Axion-IA.com » dans le pitch presse et les pages de recrutement d'apporteurs", () => {
+  it.each([
+    "src/content/press.ts",
+    "src/content/recrutement/vsl-apporteur.ts",
+    "src/content/recrutement/partenaire-landings.ts",
+  ])("%s n'écrit jamais « Axion-IA » seul", (f) => {
+    const fautes = lignesDeTexte(f).filter(({ l }) => /Axion-IA(?!\.com)/.test(l));
+    expect(fautes.map(({ n }) => n)).toEqual([]);
+  });
+});
+
 describe("aucun délai de rapport dans les textes visibles du chantier", () => {
   const FICHIERS = [
     "src/components/equipe/ServicesEtDirection.tsx",

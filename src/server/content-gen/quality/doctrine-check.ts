@@ -15,6 +15,7 @@
 import { prisma } from "@/lib/prisma";
 import { findNonSsotPrices } from "./price-gate";
 import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
+import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 import {
   detecterInterdits,
   normaliserPourControle,
@@ -63,7 +64,6 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "stat-axion": "stat-fabriquée-Axion-IA",
   "temoignage-axion": "temoignage-axion",
   "citation-temoin": "citation-temoin",
-  grenoble: "grenoble",
   "ancrage-local": "ancrage-local",
   "promesse-garantie": "promesse-garantie",
   "faites-le-vous-meme": "faites-le-vous-meme",
@@ -161,7 +161,7 @@ export async function checkDoctrine(
   }
 
   // 2bis. Interdits de publication (stats fabriquées, Qualiopi, CPF, financement,
-  // partenariats, Grenoble, « garanti »…). Un seul module pur, texte normalisé.
+  // partenariats, « garanti »…). Un seul module pur, texte normalisé.
   for (const d of detecterInterdits(text, optsInterdits)) {
     const reason = raisonInterdit(d.code);
     blocking.push({
@@ -297,7 +297,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",
-      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement ».`,
+      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « ${FORMULE_SUR_DEVIS} ».`,
       occurrences: 1,
     });
   }

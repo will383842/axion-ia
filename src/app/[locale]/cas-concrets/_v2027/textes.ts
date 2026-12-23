@@ -58,7 +58,7 @@ export const SUITE_EN_BREF =
 export const APPEL_FINAL = {
   texte: "Décrivez votre activité. Nous regardons avec vous ce qui peut être mis en place.",
   devis: "Mise en place : sur devis, après un échange.",
-  lieu: "Axion-IA.com est à Grenoble et intervient partout en France.",
+  lieu: "Axion-IA.com intervient partout en France.",
 } as const;
 
 export const PIED = {
@@ -111,9 +111,13 @@ export const OFFRES: Readonly<Record<OffreLiee, { href: string; nom: string; lig
   },
 };
 
+/** Situations visibles d'emblée sur le hub ; les autres sont dans un bloc à ouvrir. */
+export const SITUATIONS_VISIBLES = 6;
+
 /* ── Hub ──────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 export const HUB = {
+  situations: { titre: "Partir de votre situation", autres: "Voir les autres situations" },
   fil: "Cas concrets",
   h1: {
     avant: "Cas concrets\u00a0: ce\u00a0que votre entreprise peut y ",

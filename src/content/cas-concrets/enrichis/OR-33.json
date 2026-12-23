@@ -1,0 +1,110 @@
+{
+  "id": "OR-33",
+  "requete_principale": "remontées des franchisés",
+  "titre_question": "Regrouper les remontées des franchisés avec l'IA ?",
+  "meta_description": "Regrouper les remontées des franchisés avec l'IA : idées, défauts de livraison et réponses à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut regrouper les remontées des franchisés, écrites ou dictées, et préparer une réponse pour chaque magasin. Axion-IA.com met en place ce recueil avec les TPE et les PME ; un responsable relit les réponses et vérifie les idées, puis la direction décide des suites.",
+  "definition": "Les remontées des franchisés sont les idées, les problèmes et les demandes que les magasins du réseau adressent à l'animateur ou au siège.",
+  "intertitres": {
+    "gain": "Un même défaut, un seul dossier",
+    "demonstration": "Cinq messages, trois sujets à traiter",
+    "situation": "Trois personnes prévenues, aucune vue d'ensemble",
+    "moyen": "Du message vocal à la réponse",
+    "conditions": "Quand le regroupement brouille le signal",
+    "validation": "Qui répond et qui tranche ?",
+    "questions": "Vos questions sur les messages des magasins"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transcrit les messages vocaux, regroupe ceux qui parlent du même sujet et prépare pour chaque magasin une réponse à relire.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre 2026, réseau fictif : cinq messages reçus.",
+      "Magasin Nord : « J'ai moins d'invendus du soir en réduisant la dernière fournée. »",
+      "Magasins Sud, Est et Port : « Cartons écrasés à la livraison. »",
+      "Magasin Ouest : « Pouvoir passer commande plus tard le soir. »"
+    ],
+    "traitement": [
+      "Les messages sur un même sujet sont réunis, avec une réponse à relire.",
+      "Une idée est vérifiée sur place avant d'être proposée aux autres.",
+      "Un défaut signalé par plusieurs magasins n'attend pas la réunion du mois."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : sujets du réseau au 5 octobre",
+      "colonnes": ["Sujet", "Magasins", "Suite proposée", "Quand"],
+      "lignes": [
+        ["Invendus du soir", "Nord", "Vérifier sur place", "Avant diffusion"],
+        ["Cartons écrasés", "Sud, Est, Port", "Voir le fournisseur", "Sans attendre"],
+        ["Commande tardive", "Ouest", "Étudier l'horaire", "Réunion du mois"]
+      ]
+    },
+    "lecture": "Les cinq messages forment trois sujets. L'IA prépare pour Sud, Est et Port : « Trois magasins signalent des cartons écrasés. Nous examinons ce défaut et vous tiendrons au courant. » Le responsable relit."
+  },
+  "prerequis": [
+    "Un seul endroit de dépôt, connu de tous les magasins.",
+    "Un responsable du réseau désigné pour relire et répondre.",
+    "Un rythme convenu avec la direction pour examiner les sujets."
+  ],
+  "limites": [
+    "Deux problèmes différents décrits avec les mêmes mots peuvent être réunis à tort sous un seul sujet.",
+    "Un magasin qui ne reçoit jamais de suite finit par se taire, quel que soit le classement.",
+    "Une idée qui marche dans un magasin peut échouer ailleurs, selon la clientèle et les horaires."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment donner envie d'écrire à un franchisé très occupé ?",
+      "reponse": "Un franchisé occupé envoie plus volontiers un message s'il peut le dicter en quelques phrases et voir ensuite ce qu'il devient. Une réponse, même négative, montre que le sujet a été lu. Évitez les longs formulaires, qu'un commerçant remet facilement à plus tard."
+    },
+    {
+      "question": "Que faire quand deux sujets ont été réunis à tort ?",
+      "reponse": "Deux sujets réunis à tort sont séparés à la main par le responsable du réseau, qui garde les messages d'origine sous les yeux. Il corrige aussi la réponse préparée pour chacun. Relisez surtout les regroupements qui portent sur un produit, une livraison ou une date."
+    },
+    {
+      "question": "Une idée d'un magasin peut-elle être diffusée aussitôt ?",
+      "reponse": "Une idée remontée par un magasin ne part pas aussitôt vers les autres : un responsable vérifie d'abord ce qu'elle donne sur place. La fiche diffusée précise dans quel contexte elle a été essayée. Chaque franchisé juge ensuite si elle convient à sa clientèle."
+    },
+    {
+      "question": "Les critiques envers le siège sont-elles visibles de tous ?",
+      "reponse": "Les critiques envers le siège n'ont pas à être visibles de tous : vous choisissez à la mise en place qui lit quoi. Un sujet sensible peut aller au seul responsable désigné. Dites clairement cette règle aux magasins, pour qu'ils sachent à qui ils écrivent."
+    },
+    {
+      "question": "Comment présenter les sujets à la direction chaque mois ?",
+      "reponse": "Les sujets se présentent à la direction en une liste courte : ce qui touche plusieurs magasins, ce qui marche quelque part et ce qui attend une réponse. Gardez le lien vers les messages d'origine. Un défaut de livraison répété n'attend pas ce rendez-vous. Les décisions prises sont ensuite reportées en face de chaque sujet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sujets fictifs d'un réseau ; les cartons écrasés, signalés par trois magasins, en couleur.",
+    "legende": "Données fictives : un défaut commun ressort parmi les messages.",
+    "lignes": [
+      ["Invendus du soir", "1 magasin"],
+      ["Cartons écrasés", "3 magasins"],
+      ["Commande tardive", "1 magasin"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les remontées des magasins réunies et suivies d'une réponse",
+    "resume_court": "Les messages des magasins sont regroupés par sujet, avec des réponses à relire et les défauts communs mis en vue.",
+    "ce_que_ca_change": "La direction voit quels défauts touchent plusieurs magasins et quelles idées méritent un essai, et chaque franchisé peut recevoir une suite.",
+    "ligne_des_comptes": "Marge des points de vente",
+    "situation_depart": "Une franchisée a trouvé comment réduire ses invendus du soir et en parle à l'animateur entre deux portes. Pendant ce temps, trois autres magasins signalent le même défaut de livraison à trois personnes différentes, et chacun croit être le seul.",
+    "moyen": "Les magasins écrivent ou dictent au même endroit. Les messages semblables sont réunis par sujet, des réponses sont préparées, et la direction reçoit chaque mois les sujets à examiner, ou plus tôt pour un défaut répété.",
+    "etapes": [
+      "Les franchisés écrivent ou dictent leurs remontées",
+      "Le regroupement des messages est réglé avec vous",
+      "Un responsable relit les réponses et vérifie les idées",
+      "La direction décide des suites, chaque mois ou plus tôt"
+    ],
+    "validation_humaine": "Un responsable du réseau relit les réponses, vérifie les idées et traite les sujets sensibles ; la direction tranche sur les suites.",
+    "formation_associee": "Votre équipe apprend à trier les remontées et à y répondre."
+  },
+  "a_verifier_droit": null
+}

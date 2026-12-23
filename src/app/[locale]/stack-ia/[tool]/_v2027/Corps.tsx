@@ -54,7 +54,7 @@ export function CorpsOutil2027({ tool, detail }: { tool: StackTool; detail: Stac
           { nom: tool.name, href: `/stack-ia/${tool.id}` },
         ]}
         retour={{ nom: "Outils IA", href: "/stack-ia" }}
-        titre={{ avant: `${tool.name} en entreprise : `, accent: "à quoi ça sert" }}
+        titre={{ avant: `${tool.name} en entreprise\u00a0: `, accent: "à quoi ça sert" }}
         bref={fiche.summary}
         bas={
           <>

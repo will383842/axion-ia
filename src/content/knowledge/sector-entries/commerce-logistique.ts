@@ -58,7 +58,7 @@ Les modèles de scoring en temps réel analysent chaque transaction pour détect
 
 ## Points d'entrée pour une intervention IA
 
-Un cabinet comme Axion-IA.com intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
+Axion-IA.com intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
     sources: [
       "https://www.fcd.fr/",
       "https://www.fevad.com/",
@@ -203,7 +203,7 @@ Axion-IA.com intervient typiquement sur : (1) audit de la maturité data de la m
   },
 
   // ────────────────────────────────────────────────────────────────────────────
-  // 4. FAQ — ROI d'un projet IA pour TPE, PME et ETI
+  // 4. FAQ — ROI d'un projet IA pour TPE et PME
   // ────────────────────────────────────────────────────────────────────────────
   {
     slug: "faq-roi-ia-cas-pme-industriel",
@@ -211,13 +211,13 @@ Axion-IA.com intervient typiquement sur : (1) audit de la maturité data de la m
     type: "faq",
     domain: "commercial",
     audience: "public",
-    titleFr: "FAQ — ROI d'un projet IA pour TPE, PME et ETI",
-    titleEn: "FAQ — ROI of an AI project for SMEs and Mid-Market",
+    titleFr: "FAQ — ROI d'un projet IA pour TPE et PME",
+    titleEn: "FAQ — ROI of an AI project for small and medium businesses",
     summaryFr:
-      "Cinq questions fréquentes sur le retour sur investissement d'un projet IA en TPE, PME et ETI : délai avant ROI positif, méthode de mesure, coût total, risques d'échec et indicateurs clés à suivre.",
+      "Cinq questions fréquentes sur le retour sur investissement d'un projet IA en TPE et PME : délai avant ROI positif, méthode de mesure, coût total, risques d'échec et indicateurs clés à suivre.",
     bodyMarkdownFr: `## Q : Quel est le délai typique avant d'atteindre un ROI positif sur un projet IA ?
 
-**R :** Pour une PME ou ETI industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA.com préconise de commencer par un POC délimité (4 à 8 semaines) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
+**R :** Pour une PME industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA.com préconise de commencer par un POC délimité (4 à 8 semaines) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
 
 ---
 
@@ -229,7 +229,7 @@ Axion-IA.com intervient typiquement sur : (1) audit de la maturité data de la m
 
 ## Q : Quel est le coût total d'un projet IA (audit + implémentation + run) ?
 
-**R :** Pour une PME ou ETI française, le coût total se décompose en trois phases :
+**R :** Pour une TPE ou une PME française, le coût total se décompose en trois phases :
 
 - **Audit de faisabilité / cadrage** (1 à 3 jours de diagnostic) : évalue la qualité des données, l'infrastructure existante et identifie les cas d'usage à ROI rapide.
 - **POC et implémentation** : un POC de prévision de la demande sur des données structurées propres se réalise en 4 à 6 semaines ; un déploiement de computer vision qualité sur une ligne de production inclut l'intégration SCADA/MES.
@@ -273,7 +273,7 @@ Un tableau de bord simple (4 à 6 KPIs maximum) est préférable à un reporting
   },
 
   // ────────────────────────────────────────────────────────────────────────────
-  // 5. Méthodologie d'intervention IA — PME & ETI Industrielles
+  // 5. Méthodologie d'intervention IA — TPE & PME industrielles
   // ────────────────────────────────────────────────────────────────────────────
   {
     slug: "methodologie-intervention-ia-pme-industrielle",
@@ -281,13 +281,13 @@ Un tableau de bord simple (4 à 6 KPIs maximum) est préférable à un reporting
     type: "methodology",
     domain: "methodology",
     audience: "team",
-    titleFr: "Méthodologie d'intervention IA — PME & ETI Industrielles",
-    titleEn: "AI Intervention Methodology — Industrial SMEs & Mid-Market",
+    titleFr: "Méthodologie d'intervention IA — TPE & PME industrielles",
+    titleEn: "AI Intervention Methodology — Industrial small and medium businesses",
     summaryFr:
-      "Méthodologie Axion-IA.com pour les interventions IA en TPE, PME et ETI industrielles : spécificités du contexte PME, phases (cadrage 1 jour, POC 4-8 semaines, déploiement progressif), livrables adaptés et facteurs clés de succès.",
+      "Méthodologie Axion-IA.com pour les interventions IA en TPE et PME industrielles : spécificités du contexte PME, phases (cadrage 1 jour, POC 4-8 semaines, déploiement progressif), livrables adaptés et facteurs clés de succès.",
     bodyMarkdownFr: `## Spécificités du contexte PME industrielle
 
-Intervenir chez une PME ou ETI industrielle française diffère fondamentalement d'un projet chez un grand groupe. Trois contraintes structurelles définissent ce contexte :
+Intervenir chez une TPE ou une PME industrielle française demande une approche adaptée à ses moyens. Trois contraintes structurelles définissent ce contexte :
 
 ### Budget limité et obligation de quick win
 
@@ -299,7 +299,7 @@ La plupart des PME industrielles opèrent avec un ERP principal (SAP Business On
 
 ### Peu ou pas de data scientists internes
 
-Contrairement aux grandes entreprises dotées de centres de compétences data, les PME industrielles n'ont généralement pas de data scientist interne. Le projet IA s'appuie sur les référents métier (responsable production, directeur supply chain, DSI) dont la disponibilité est limitée. Le cabinet intervenant assume donc la totalité de la charge technique, tout en formant les équipes à la prise en main des outils livrés.
+Contrairement aux grandes entreprises dotées de centres de compétences data, les PME industrielles n'ont généralement pas de data scientist interne. Le projet IA s'appuie sur les référents métier (responsable production, directeur supply chain, DSI) dont la disponibilité est limitée. Axion-IA.com assume donc la totalité de la charge technique, tout en formant les équipes à la prise en main des outils livrés.
 
 ---
 

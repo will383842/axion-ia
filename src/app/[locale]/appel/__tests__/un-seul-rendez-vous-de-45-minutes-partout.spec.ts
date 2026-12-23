@@ -84,14 +84,14 @@ describe("🔑 /appel : l'ancien échange projet s'affiche comme le Diagnostic I
       page.indexOf("function ChoixDuRendezVous"),
       page.indexOf("function Calendrier"),
     );
-    expect(carte).toContain("Gratuit · 45 minutes · Sans engagement");
+    expect(carte).toContain("Visio ou téléphone · gratuit");
     expect(carte).not.toContain("libelleDuree");
     expect(page).toContain("const duree = libelleDuree(resolu)");
   });
 
-  it("le JSON-LD et la meta disent « l'équipe », comme l'encart visible", () => {
+  it("le JSON-LD et la meta disent « un collaborateur d'Axion-IA.com », comme l'encart visible", () => {
     expect(page).not.toMatch(/avec Williams/);
-    expect(page).toContain("avec l’équipe d’Axion-IA");
+    expect(page).toContain("avec un collaborateur d’Axion-IA.com");
   });
 });
 
@@ -145,9 +145,7 @@ describe("🔑 le texte public dit « en visio ou par téléphone », comme Cale
     expect(TYPES_RESERVABLES.diagnostic.promesse).toMatch(/visio ou par téléphone/);
     expect(TYPES_RESERVABLES.diagnostic.premiereEtape).toMatch(/ou par téléphone/);
     expect(TYPES_RESERVABLES.tour.premiereEtape).not.toMatch(/téléphone/);
-    expect(lire("src/app/[locale]/appel/page.tsx")).toContain(
-      "Visio ou téléphone · sans engagement",
-    );
+    expect(lire("src/app/[locale]/appel/page.tsx")).toContain("Visio ou téléphone · gratuit");
     expect(lire("src/server/visio/consignes/commun.md")).toContain("en visio ou par téléphone");
   });
 });

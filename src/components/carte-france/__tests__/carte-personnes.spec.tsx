@@ -137,7 +137,7 @@ describe("carte des personnes (usage « collaborateurs »)", () => {
     const ids = Array.from(deux.matchAll(/id="([^"]*-mf-zoe)"/g)).map((m) => m[1]);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
-    expect(compte(deux, /href="carte-personnes-v1"/g)).toBeGreaterThanOrEqual(1);
+    expect(compte(deux, /href="carte-personnes-v2"/g)).toBeGreaterThanOrEqual(1);
   });
 
   it("aucun JavaScript client, aucune couleur écrite en hexadécimal dans la feuille", () => {

@@ -39,8 +39,8 @@ export const BOUGUENAIS_COPY: VilleCopy = {
       en: "Interventions à Bouguenais pour automatiser devis, factures et reporting des PME logistiques de Cheviré et des artisans de la commune — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA codées sur mesure à Bouguenais (pas de no-code) pour les ETI et PME industrielles du bassin aéroportuaire — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA codées sur mesure à Bouguenais (pas de no-code) pour les ETI et PME industrielles du bassin aéroportuaire — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA codées sur mesure à Bouguenais (pas de no-code) pour les PME industrielles du bassin aéroportuaire — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA codées sur mesure à Bouguenais (pas de no-code) pour les PME industrielles du bassin aéroportuaire — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Sessions 1-to-1 à Bouguenais pour dirigeants de TPE/PME : roadmap IA, choix d'outils, pilotage des risques RGPD — dès {{price:intervention-dirigeants|flat}}.",
@@ -243,7 +243,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous le plus à Bouguenais ?",
-      a: "Principalement les TPE/PME de l'aéronautique et des composites (zone D2A), la logistique portuaire de Cheviré, le commerce de détail du bourg et les artisans du bâtiment. Les ETI sont accompagnées en complément.",
+      a: "Principalement les TPE/PME de l'aéronautique et des composites (zone D2A), la logistique portuaire de Cheviré, le commerce de détail du bourg et les artisans du bâtiment.",
     },
     {
       q: "Faites-vous du no-code ou du code sur mesure à Bouguenais ?",

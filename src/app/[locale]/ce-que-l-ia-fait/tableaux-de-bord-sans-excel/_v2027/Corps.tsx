@@ -7,6 +7,7 @@
  */
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -17,6 +18,7 @@ import {
   MICRO_APPEL,
   MentionProduction,
   PRIX_HT,
+  PRIX_HT_AFFICHE,
   REGLE_COURTE,
 } from "../../_v2027/commun";
 import { SpriteTableau } from "./sprite";
@@ -67,7 +69,11 @@ export function CorpsTableauDeBord2027() {
               </p>
             </div>
             <div className="cu-act">
-              <Link className="cu-btn" href="/fr/appel?depuis=cas-tableau-de-bord" prefetch={false}>
+              <Link
+                className={`cu-btn ${classeEvenementAppel("cas-tableau-de-bord")}`}
+                href="/fr/appel"
+                prefetch={false}
+              >
                 {"Réserver un appel "}
                 <svg aria-hidden="true" focusable="false">
                   <use href="#ic-arrow" />
@@ -703,7 +709,7 @@ export function CorpsTableauDeBord2027() {
                 </Link>
               </p>
               <p className="cu-tb-px__prix">
-                <b>{PRIX_HT}</b>
+                <b>{PRIX_HT_AFFICHE}</b>
               </p>
             </div>
             <div className="cu-tb-px__c">
@@ -838,7 +844,13 @@ export function CorpsTableauDeBord2027() {
               </p>
             </details>
             <details className="cu-q" name="faq">
-              <summary>{"Le commentaire écrit par l’IA est-il fiable\u00a0?"}</summary>
+              <summary>
+                <span>
+                  {"Le commentaire écrit par l’IA "}
+                  <span className="cu-ins">est-il</span>
+                  {" fiable\u00a0?"}
+                </span>
+              </summary>
               <p className="cu-q__r">
                 {
                   "Le commentaire décrit ce que vos fichiers Excel montrent, sans deviner les causes. Vous validez au départ les règles de calcul et le modèle de commentaire\u00a0; ensuite, la page est mise à jour à partir de vos fichiers. Si une donnée manque, il le dit au lieu de combler le vide. Il peut se tromper, et vous gardez le dernier mot."
@@ -862,8 +874,8 @@ export function CorpsTableauDeBord2027() {
         <div className="cu-in">
           <p className="cu-h2">Une seule version de vos chiffres, à jour.</p>
           <Link
-            className="cu-btn cu-btn--clair"
-            href="/fr/appel?depuis=cas-tableau-de-bord"
+            className={`cu-btn cu-btn--clair ${classeEvenementAppel("cas-tableau-de-bord")}`}
+            href="/fr/appel"
             prefetch={false}
           >
             {"Réserver un appel "}

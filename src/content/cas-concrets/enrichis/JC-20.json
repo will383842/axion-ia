@@ -1,0 +1,109 @@
+{
+  "id": "JC-20",
+  "requete_principale": "note de veille réglementaire",
+  "titre_question": "Préparer une note de veille réglementaire avec l'IA ?",
+  "meta_description": "Préparer une note de veille réglementaire avec l'IA : sources triées, dates relevées, personne désignée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer une note de veille réglementaire en triant les parutions selon votre métier et en résumant les changements annoncés. Axion-IA.com met en place cette veille avec les TPE et les PME ; votre référent vérifie chaque texte avant diffusion.",
+  "definition": "Une note de veille réglementaire est un document court qui signale les textes parus touchant une activité, leur date annoncée, le lien source et la personne chargée du suivi.",
+  "intertitres": {
+    "gain": "Voir arriver le sujet plus tôt",
+    "demonstration": "Trois parutions, deux points à vérifier",
+    "situation": "L'annonce cachée en page six",
+    "moyen": "Des sources choisies à la page unique",
+    "conditions": "Ce que la veille peut manquer",
+    "validation": "Qui vérifie avant diffusion ?",
+    "questions": "Vos questions sur la note hebdomadaire"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA parcourt les sources choisies, écarte les sujets hors métier, résume les autres avec leur lien et propose un responsable.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre. Atelier de menuiserie ; Marc suit l'atelier.",
+      "Lettre de la fédération, page six : stockage des solvants, changement annoncé pour janvier.",
+      "Site officiel : projet sur l'affichage en atelier, sans date.",
+      "Autre parution : hygiène des commerces alimentaires."
+    ],
+    "traitement": [
+      "Seuls les sujets liés au métier sont retenus.",
+      "Une date absente n'est jamais devinée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : note de veille d'un atelier au 7 septembre",
+      "colonnes": ["Sujet", "Date annoncée", "Suivi par", "État"],
+      "lignes": [
+        ["Stockage des solvants", "Janvier", "Marc", "À vérifier"],
+        ["Affichage en atelier", "Non indiquée", "Marc", "À vérifier"],
+        ["Commerces alimentaires", "Sans objet", "Aucun suivi", "Écarté"]
+      ]
+    },
+    "lecture": "Deux sujets restent ouverts pour Marc, qui lit les textes sources avant diffusion. La parution sur les commerces alimentaires est écartée, avec la possibilité de la revoir."
+  },
+  "prerequis": [
+    "Une description précise de l'activité, des sites et des produits.",
+    "La liste des sources officielles et des lettres à suivre.",
+    "Une personne désignée pour lire les textes et suivre."
+  ],
+  "limites": [
+    "Une source absente de la liste n'est pas lue : revoyez cette liste avec votre fédération ou votre conseil.",
+    "Un résumé peut omettre une exception importante, d'où la lecture du texte source avant toute décision.",
+    "La note signale des sujets mais ne dit pas comment un texte s'applique à votre entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "La veille peut-elle manquer un texte important ?",
+      "reponse": "La veille peut manquer un texte, par exemple s'il paraît ailleurs que dans les sources suivies ou s'il emploie d'autres mots que les vôtres. Revoyez la liste des sources de temps en temps. La note complète votre fédération et votre conseil, sans les remplacer."
+    },
+    {
+      "question": "Faut-il s'attendre à des pages de textes chaque semaine ?",
+      "reponse": "La note vise une page, avec seulement les sujets retenus pour votre métier et votre taille. Chaque ligne renvoie au texte source pour lire le détail. Si la note s'allonge, resserrez les critères, en gardant un œil sur les sujets écartés les premières semaines."
+    },
+    {
+      "question": "Comment savoir qu'un point de veille a été traité ?",
+      "reponse": "Un point de veille reste ouvert dans la liste tant que la personne désignée ne l'a pas clos. Notez à la clôture ce qui a été décidé et à quelle date. La direction voit alors les sujets en attente, et ceux dont la date annoncée approche."
+    },
+    {
+      "question": "Que faire quand vous doutez qu'un texte vous concerne ?",
+      "reponse": "Quand un doute existe, laissez le sujet ouvert avec la mention à vérifier plutôt que de l'écarter. Lisez le texte source, puis interrogez votre fédération ou votre conseil habituel avec la référence exacte. Notez la réponse, pour reconnaître plus vite un sujet semblable."
+    },
+    {
+      "question": "Les lettres de la fédération peuvent-elles être suivies ?",
+      "reponse": "Les lettres de votre fédération peuvent être ajoutées aux sources si vous les recevez dans un format lisible, par e-mail ou en fichier. Un envoi à une adresse commune facilite le tri. Les pages lointaines sont lues comme la première, et chaque sujet retenu renvoie à la lettre d'où il vient."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois sujets de veille fictifs ; le stockage des solvants, à vérifier, est mis en couleur.",
+    "legende": "Données fictives : un sujet de page six remonte dans la note.",
+    "lignes": [
+      ["Solvants", "À vérifier"],
+      ["Affichage", "À vérifier"],
+      ["Alimentaire", "Écarté"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page de veille sur les textes qui touchent votre métier",
+    "resume_court": "Les parutions des sources choisies sont triées pour votre métier et résumées avec leur lien, une date et un suivi.",
+    "ce_que_ca_change": "Les sujets qui vous touchent peuvent être préparés avec plus de recul, et vous pouvez répartir les actions et les dépenses au lieu de les traiter dans l'urgence.",
+    "ligne_des_comptes": "Charges externes, dépenses imprévues",
+    "situation_depart": "Lors d'un passage en atelier, un visiteur demande un document dont personne n'avait entendu parler. La lettre de la fédération l'annonçait pourtant, en page six. Elle était arrivée dans une boîte commune et personne ne l'avait lue jusqu'au bout.",
+    "moyen": "Chaque semaine, les sources officielles et les lettres choisies sont parcourues. Les sujets liés à votre activité forment une courte note, avec le lien vers chaque texte. Les points restent ouverts jusqu'à leur clôture.",
+    "etapes": [
+      "Le dirigeant décrit l'activité et les sources",
+      "La veille et la note sont réglées avec vous",
+      "La personne désignée vérifie chaque texte",
+      "La direction décide des actions et les suit"
+    ],
+    "validation_humaine": "Votre référent vérifie le texte source avant diffusion ; la direction décide des actions à mener.",
+    "formation_associee": "Votre équipe apprend à vérifier une alerte dans le texte source."
+  },
+  "a_verifier_droit": null
+}

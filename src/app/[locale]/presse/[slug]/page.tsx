@@ -39,7 +39,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { PressImageBank } from "@/components/sections/PressImageBank";
-import { buildProductMetadata, buildWebPageJsonLd, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd, SITE_URL, urlCarteParDefaut } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { type PressReleaseTag } from "@/content/press";
 // Salle de presse 2026-06-22 — communiqué lu depuis la DB (fallback fixtures).
@@ -193,7 +193,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   ];
 
   const pageUrl = `${SITE_URL}/${loc}${isFr ? "/presse" : "/press"}/${slug}`;
-  const ogImage = `${SITE_URL}/api/og?title=${encodeURIComponent(copy.title)}`;
+  const ogImage = urlCarteParDefaut(`/presse/${slug}`);
 
   // Texte nettoyé du communiqué (letterhead letter-spacé retiré, paragraphes
   // reconstruits). Communiqué PDF → sert uniquement à l'`articleBody` JSON-LD

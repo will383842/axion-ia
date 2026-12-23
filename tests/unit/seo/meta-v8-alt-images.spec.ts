@@ -91,7 +91,6 @@ const IMAGES_V8 = [
   "/illustrations/formations/fiches/ia-pour-l-industrie/card",
   "/illustrations/formations/fiches/ia-pour-le-transport-logistique/card",
   "/illustrations/formations/fiches/ia-pour-la-banque-assurance/card",
-  "/illustrations/cas-concrets-mid-1",
   "/illustrations/home-bandeau-team",
   "/illustrations/formations/formateur-ia-claude-atelier-pme",
   "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique",
@@ -99,7 +98,6 @@ const IMAGES_V8 = [
   "/illustrations/formations/bilan-formation-ia-equipe-autonome",
   "/illustrations/formation-claude-team-quadriptyque",
   "/illustrations/william-fondateur-formateur-ia-axion-ia",
-  "/illustrations/home-hero-equipe",
   "/illustrations/methodologie-audit-ia-8-etapes-v5",
   "/illustrations/audit-segments-entreprise-v2",
   "/illustrations/implementation-piliers-axion-ia",
@@ -154,7 +152,7 @@ describe("V8 · alt des images du manifeste", () => {
     (r) => !verrouillee(r.path) || !/home-founder-william|formations\/(?!fiches)/.test(r.stem),
   );
 
-  it("couvre les 56 images retenues", () => {
+  it("couvre les 54 images retenues", () => {
     const vues = new Set(rendues.map((r) => r.stem));
     for (const stem of IMAGES_V8) expect(vues.has(stem), stem).toBe(true);
   });
@@ -225,11 +223,6 @@ describe("V8 · l'alt rendu par les pages = l'alt du manifeste", () => {
   const CAS: ReadonlyArray<readonly [string, string, string]> = [
     ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/valeurs"],
     ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/closing"],
-    [
-      "src/app/[locale]/cas-concrets/page.tsx",
-      "/cas-concrets",
-      "/illustrations/cas-concrets-mid-1",
-    ],
     ["src/app/[locale]/centre-aide/page.tsx", "/centre-aide", "/illustrations/centre-aide-hero"],
     [
       "src/app/[locale]/comparaisons/page.tsx",

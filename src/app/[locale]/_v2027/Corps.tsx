@@ -18,7 +18,7 @@ import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
-import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
+import { ACCROCHE_H1, BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
 import { jsonLdAccueil2027 } from "./jsonld-2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { SpriteAccueil } from "./visuels/Sprite";
@@ -113,25 +113,43 @@ export async function CorpsAccueil2027() {
   // Image du héros (LCP) : annoncée dans <head>, la bonne seulement selon la largeur (comme la maquette).
   preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
-  // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
+  // Équipe publiée, même lecture que l'ancienne page. Base absente ou aucune fiche : liste vide.
   const fiches = await lireEquipeAccueil();
   const miniFiches = await lireMiniFichesCarte();
-  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
+  // Une carte s'affiche TOUJOURS : la carte de référence (`CarteFranceUnique`), avec les personnes publiées, ou,
+  // sans fiche, avec les villes et régions où Axion-IA.com intervient. Jamais un bloc vide.
   const carte =
     fiches.length > 0 ? (
-      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-    ) : null;
+      <CarteFranceUnique
+        usage="collaborateurs"
+        fiches={fiches}
+        miniFiches={miniFiches}
+        sansListes
+        hrefListe="/fr/equipe"
+      />
+    ) : (
+      <CarteFranceUnique usage="reference" sansListes />
+    );
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      {/* 1. Premier écran : le gain en gros, la maison en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
       <section className="hx" aria-labelledby="hero-heading">
         <div className="in hx-g">
           <div className="hx-tx">
-            <p className="chip">
-              Entreprises&nbsp;<i>·</i> associations&nbsp;<i>·</i> collectivités&nbsp;<i>·</i>{" "}
-              administrations
+            {/* Surtitre du héros (Williams, 22/12) : le public, mot pour mot. Deux groupes insécables, un par ligne
+                (jamais un mot seul) ; le point qui les joint reste dans le texte, hors écran. */}
+            <p className="hx-sur">
+              <span className="hx-sur-t">
+                <span className="hx-sur-l">
+                  Entreprises <i>·</i> associations
+                </span>{" "}
+                <i className="hx-sur-j">·</i>{" "}
+                <span className="hx-sur-l">
+                  collectivités <i>·</i> administrations
+                </span>
+              </span>
             </p>
             <h1 className="h1 hx-h1" id="hero-heading">
               <span className="hx-gain">
@@ -156,7 +174,7 @@ export async function CorpsAccueil2027() {
                 </span>{" "}
                 <span className="gp">moins de charges.</span>
               </span>{" "}
-              <span className="hx-moyen">Mettez l’IA au travail chez vous.</span>
+              <span className="hx-moyen">{ACCROCHE_H1}</span>
             </h1>
             <div className="hx-act">
               <Link
@@ -1684,7 +1702,7 @@ export async function CorpsAccueil2027() {
           </div>
           <div className="pied-eq">
             <p className="leg-a">
-              L’IA prépare, vous validez. Rien ne part sans votre accord.{" "}
+              Vous validez ce que l’IA prépare. Rien ne part sans votre accord.{" "}
               <Link className="lien-fl clair" href="/fr/implementation" prefetch={false}>
                 Mise en place de l’IA, sur devis
               </Link>
@@ -1725,12 +1743,12 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className={carte ? "in fr-grid" : "in fr-grid sans-carte"}>
-          {carte ? <div className="carte-w">{carte}</div> : null}
+        <div className="in fr-grid">
+          <h2 className="h2 fr-titre" id="t-france">
+            Chez vous, partout en <em className="acc">France</em>
+          </h2>
+          <div className="carte-w">{carte}</div>
           <div className="fr-tx">
-            <h2 className="h2" id="t-france">
-              Chez vous, partout en <em className="acc">France</em>
-            </h2>
             <details className="regs-d">
               <summary>Les régions</summary>
               <ul className="regs" aria-label="Régions">

@@ -243,7 +243,7 @@ export const SEVRES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous le plus à Sèvres ?",
-      a: "Principalement les TPE/PME d'artisanat d'art (céramique, métiers du patrimoine), les cabinets de design (sphère Strate École), les professions libérales et les PME tertiaires du commerce spécialisé. Les ETI sont accompagnées en complément.",
+      a: "Principalement les TPE/PME d'artisanat d'art (céramique, métiers du patrimoine), les cabinets de design (sphère Strate École), les professions libérales et les PME tertiaires du commerce spécialisé.",
     },
     {
       q: "Faites-vous du no-code ou du code sur mesure à Sèvres ?",

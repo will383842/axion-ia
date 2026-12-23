@@ -28,7 +28,7 @@ import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Fiche collaborateur | Axion-IA Admin",
+  title: "Fiche collaborateur | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

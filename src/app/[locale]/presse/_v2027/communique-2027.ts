@@ -32,6 +32,7 @@ export function enBref(dateLisible: string): string {
 
 export const FICHE = { date: "Date", type: "Type", contact: "Contact presse" } as const;
 export const BOUTON_CONTACT = "Contacter la presse";
+export const LIEN_LIRE = "Lire le communiqué";
 export const LIBELLE_FEUILLE = "Communiqué de presse";
 export const POUR_DIFFUSION = "Pour diffusion";
 

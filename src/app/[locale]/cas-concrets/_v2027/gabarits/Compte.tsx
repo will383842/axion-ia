@@ -44,7 +44,7 @@ function Registre() {
   );
 }
 
-export function GabaritCompte({ cas, proches, dates, enrichi }: DonneesPageCas) {
+export function GabaritCompte({ cas, proches, dates, enrichi, situation }: DonneesPageCas) {
   // La démonstration suit le gain ; pour un échange ou un contrôle, le problème vécu passe avant (modèle § 4).
   const apres = demonstrationApresSituation(enrichi);
   const demo = <BlocDemonstration cas={cas} enrichi={enrichi} fond="sable" />;
@@ -70,7 +70,13 @@ export function GabaritCompte({ cas, proches, dates, enrichi }: DonneesPageCas) 
       <BlocFormation cas={cas} enrichi={enrichi} />
       <BlocPourQui cas={cas} enrichi={enrichi} fond="sable" />
       <BlocQuestions cas={cas} enrichi={enrichi} />
-      <BlocProches cas={cas} enrichi={enrichi} proches={proches} fond="sable" />
+      <BlocProches
+        situation={situation}
+        cas={cas}
+        enrichi={enrichi}
+        proches={proches}
+        fond="sable"
+      />
       <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="mocha" />
     </CadreCas>
   );

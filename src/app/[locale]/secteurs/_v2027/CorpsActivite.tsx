@@ -4,6 +4,7 @@
  * interdite) ; ce corps ne devient visible que le jour où la redirection est levée. Aucun JSON-LD de contenu :
  * le fil d'Ariane seulement.
  */
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -19,26 +20,21 @@ import {
   Lexique,
   MiseAJour,
   OffreJournee,
-  Photo,
   LienFleche,
   adresse,
 } from "./commun";
 import { ACTIVITES_2027, secteurParSlug, activiteParSlug } from "./contenu-2027";
+import { TableauSecteur } from "./HerosSecteur";
 import { Icone } from "./icones";
 import Link from "next/link";
 
 /** Première phrase de la réponse directe du secteur. */
 const premierePhrase = (t: string): string => t.split(/(?<=\.)\s/)[0] ?? t;
 
-/** Formations IA en santé : illustration propre (BRANCHEMENT.md § 2), les autres activités gardent celle du secteur. */
-const ALT_FORMATION_SANTE =
-  "Formation à l’IA pour une équipe soignante : un formateur en blouse montre un schéma au tableau, les stagiaires en tenue de soin suivent sur leurs ordinateurs.";
-
 export function CorpsActivite2027({ secteur, activite }: { secteur: string; activite: string }) {
   const s = secteurParSlug(secteur);
   const a = activiteParSlug(activite);
   if (!s || !a) return null;
-  const formation = s.slug === "sante_medecine" && a.slug === "interventions-formations";
   const autres = ACTIVITES_2027.filter((x) => x.slug !== a.slug);
   const fil = [
     { nom: "Accueil", href: "/" },
@@ -49,6 +45,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
   return (
     <CadrePage2027 cle="secteur-activite">
       <Feuille />
+      <FeuillePage2027 cle="secteur-fiche" />
       <div className="sc-pg">
         <Section fond="peche" etiquette="hero-heading">
           <div className="sc-hero">
@@ -69,14 +66,7 @@ export function CorpsActivite2027({ secteur, activite }: { secteur: string; acti
                 lien={{ href: a.href, texte: a.voir }}
               />
             </div>
-            <figure className="sc-ph">
-              <Photo
-                slug={formation ? "sante_formation" : s.slug}
-                taille={1200}
-                alt={formation ? ALT_FORMATION_SANTE : s.alt}
-                priorite
-              />
-            </figure>
+            <TableauSecteur s={s} titre={a.nom} pic={a.pic} depuis={1} />
           </div>
         </Section>
 

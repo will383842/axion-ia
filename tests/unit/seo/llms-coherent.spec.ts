@@ -29,6 +29,18 @@ vi.mock("@/lib/seo", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/seo")>();
   return { ...actual, SITE_URL: "https://axion-ia.com" };
 });
+// Le plan des cas concrets lit l'adresse du site à sa source.
+vi.mock("@/lib/site-url", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/site-url")>();
+  return { ...actual, SITE_URL: "https://axion-ia.com" };
+});
+// Cas concrets : sans base ici, l'état effectif est le plancher du code.
+vi.mock("@/lib/cas-concrets/etat-effectif", async () => {
+  const { casConcretsAllumes } = await import("@/lib/cas-concrets/cle");
+  const { VAGUES } = await import("@/lib/cas-concrets/vagues-config");
+  const etat = async () => ({ allume: casConcretsAllumes(), vagues: VAGUES });
+  return { etatEffectif: etat, etatEffectifOuPlancher: etat };
+});
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => [] }));
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
 vi.mock("@/app/_llms/blog", async (importOriginal) => {
@@ -38,6 +50,7 @@ vi.mock("@/app/_llms/blog", async (importOriginal) => {
 
 import { GET as getLlms } from "@/app/llms.txt/route";
 import { GET as getLlmsFull } from "@/app/llms-full.txt/route";
+import { GET as getSitemapCasConcrets } from "@/app/sitemap-cas-concrets.xml/route";
 import { GET as getSitemapRecrutement } from "@/app/sitemap-recrutement.xml/route";
 import sitemap, { generateSitemaps } from "@/app/sitemap";
 import { routing } from "@/i18n/routing";
@@ -127,9 +140,11 @@ beforeAll(async () => {
   for (const { id } of await generateSitemaps()) {
     for (const e of await sitemap({ id: Promise.resolve(id) })) sitemapUrls.add(normaliser(e.url));
   }
-  // Sitemap statique de recrutement (route XML sans base).
-  const xml = await (await getSitemapRecrutement()).text();
-  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemapUrls.add(normaliser(m[1] ?? ""));
+  // Plans statiques dédiés (routes XML sans base) : recrutement, cas concrets.
+  for (const reponse of [await getSitemapRecrutement(), await getSitemapCasConcrets()]) {
+    const xml = await reponse.text();
+    for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemapUrls.add(normaliser(m[1] ?? ""));
+  }
 }, 120_000);
 
 describe("le contrôle échoue d'abord sur des cas faux connus", () => {

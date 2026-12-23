@@ -10,7 +10,7 @@ import { FOUNDER } from "@/lib/brand";
 // aucun résultat chiffré ou promis. Les faits viennent de `content/equipe/williams.ts`.
 function pressReleaseLaunchBody(loc: "fr" | "en"): string {
   if (loc === "fr") {
-    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur de vrais dossiers, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
+    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur les dossiers de l'entreprise, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
   }
   return `Axion-IA.com, a French start-up working on artificial intelligence applied to business, announces the launch of its platform axion-ia.com. The site presents what its people offer to business leaders: training, individual coaching, AI audits, solutions set up on the company's own tools and websites. The approach moves step by step, on real files, and the business leader decides at every stage. Data is hosted in the European Union.`;
 }
@@ -115,16 +115,16 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur de vrais dossiers, puis installent ce que le dirigeant décide de garder, partout en France.",
+      "Axion-IA.com (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur les dossiers de l'entreprise, puis installent ce que le dirigeant décide de garder, partout en France.",
     boilerplate:
-      "Axion-IA (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },
   en: {
     eyebrow: "Press pitch",
     short:
-      "Axion-IA (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
+      "Axion-IA.com (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
     boilerplate:
-      "Axion-IA (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
   },
 };
 
@@ -382,7 +382,7 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     fr: {
       title: "Axion-IA.com publie sa méthode en quatre étapes",
       dek: "Cadrage, démonstration, plan chiffré, mise en production — pour passer de l'idée IA au déploiement opérationnel sans POC perdu.",
-      body: "Axion-IA.com détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : Diagnostic IA gratuit de 45 minutes pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré et classé par priorité. Étape 4 : mise en production. À chaque étape, le dirigeant décide de continuer ou d'arrêter, à partir de ce qu'il a vu sur ses propres dossiers.",
+      body: "Axion-IA.com détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : un premier échange gratuit pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré et classé par priorité. Étape 4 : mise en production. À chaque étape, le dirigeant décide de continuer ou d'arrêter, à partir de ce qu'il a vu sur ses propres dossiers.",
     },
     en: {
       title: "Axion-IA.com publishes its four-step method",
@@ -496,12 +496,12 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Qui sont vos clients types ?",
       answer:
-        "Axion-IA.com accompagne tous types d'entreprises — artisans, TPE, PME, ETI, grandes organisations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
+        "Axion-IA.com accompagne les artisans, les TPE et les PME, les associations et les collectivités. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
     },
     en: {
       question: "Who are your typical clients?",
       answer:
-        "Axion-IA.com serves companies of all sizes — sole traders, small businesses, SMEs, mid-caps, large organizations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
+        "Axion-IA.com serves companies of all sizes — sole traders, small businesses, SMEs, associations, federations, local authorities, public administrations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
     },
   },
   {

@@ -114,6 +114,28 @@ export async function lireClicsGoogleParPage(
   }));
 }
 
+/** Totaux de CHAQUE page sur une période, sans limite (P-mesure-8 : effet d'une mise en ligne). */
+export async function lireSommesGoogleParChemin(
+  db: LecteurClicsGoogle,
+  filtre: Pick<FiltreClics, "debut" | "fin" | "typeRecherche">,
+): Promise<Map<string, SommeClics>> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["chemin"],
+    where: ou(filtre),
+    _sum: { clics: true, impressions: true, positionSum: true },
+  });
+  return new Map(
+    lignes.map((l) => [
+      l.chemin,
+      {
+        clics: l._sum.clics ?? 0,
+        impressions: l._sum.impressions ?? 0,
+        positionSum: l._sum.positionSum ?? 0,
+      },
+    ]),
+  );
+}
+
 export interface ClicsDuJour {
   /** Jour (AAAA-MM-JJ, UTC). */
   readonly jour: string;
@@ -160,5 +182,32 @@ export async function lireClicsGoogleParTypePageEtJour(
     typePage: l.typePage,
     jour: l.date.toISOString().slice(0, 10),
     clics: l._sum.clics ?? 0,
+  }));
+}
+
+export interface ClicsTypeJourPage {
+  readonly date: Date;
+  readonly typeRecherche: string;
+  readonly chemin: string;
+  readonly clics: number;
+  readonly impressions: number;
+}
+
+/** P-images-1 : un total par jour, type de recherche et page (images, vidéos, Discover, Lens). */
+export async function lireClicsGoogleParTypeRecherche(
+  db: LecteurClicsGoogle,
+  filtre: { readonly debut: Date; readonly types: ReadonlyArray<string> },
+): Promise<ClicsTypeJourPage[]> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["date", "typeRecherche", "chemin"],
+    where: { typeRecherche: { in: [...filtre.types] }, date: { gte: filtre.debut } },
+    _sum: { clics: true, impressions: true },
+  });
+  return lignes.map((l) => ({
+    date: l.date,
+    typeRecherche: l.typeRecherche,
+    chemin: l.chemin,
+    clics: l._sum.clics ?? 0,
+    impressions: l._sum.impressions ?? 0,
   }));
 }

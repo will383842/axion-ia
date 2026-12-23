@@ -1,0 +1,117 @@
+{
+  "id": "NV-60",
+  "requete_principale": "ménages de location saisonnière",
+  "titre_question": "Planifier les ménages de location saisonnière avec l'IA ?",
+  "meta_description": "Planifier les ménages de location saisonnière avec l'IA : départs, tâches et frais par logement. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider une conciergerie à planifier les ménages de location saisonnière, à partir des départs, et à rattacher chaque frais au logement. Axion-IA.com met en place ce planning avec les TPE et les PME ; la gérante relit chaque relevé.",
+  "definition": "Planifier les ménages de location saisonnière consiste à prévoir, pour chaque départ de voyageurs, qui nettoie quel logement et quand il doit être prêt.",
+  "intertitres": {
+    "gain": "Chaque départ crée sa tâche",
+    "demonstration": "Un samedi, trois logements à préparer",
+    "situation": "Des frais oubliés en fin de mois",
+    "moyen": "De la réservation à la ligne de frais",
+    "conditions": "Ce que la photo ne dit pas",
+    "validation": "La gérante relit avant l'envoi",
+    "questions": "Vos questions sur le planning des ménages"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les réservations, crée une tâche de ménage à chaque départ, rattache les achats au logement et prépare le relevé des frais.",
+  "demonstration": {
+    "entree": [
+      "Samedi 13 mars 2027, trois départs avant 11 h.",
+      "Studio Port : départ, ménage pour Nadia ; photo reçue.",
+      "Loft Gare : départ, ménage pour Sami ; photo reçue ; ampoules achetées 8 € HT.",
+      "Gîte Pins : départ, ménage pour Nadia ; photo attendue.",
+      "Prix convenus HT : ménage studio 35 €, loft 45 €, gîte 60 €."
+    ],
+    "traitement": [
+      "Chaque départ crée une tâche de ménage pour l'agent désigné.",
+      "Chaque achat est rattaché au logement où il a servi. Photo reçue : « Prêt » ; sinon : « À confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ménages et frais du 13 mars 2027",
+      "colonnes": ["Logement", "Agent", "Frais HT", "État"],
+      "lignes": [
+        ["Studio Port", "Nadia", "Ménage 35 €", "Prêt"],
+        ["Loft Gare", "Sami", "Ménage 45 € et ampoules 8 €", "Prêt"],
+        ["Gîte Pins", "Nadia", "Ménage 60 €", "À confirmer"]
+      ]
+    },
+    "lecture": "Les frais du jour totalisent 148 € hors taxes sur trois logements. Le gîte attend la photo de Nadia : tant qu'elle manque, il reste à confirmer."
+  },
+  "prerequis": [
+    "Les réservations de chaque logement accessibles dans un même planning.",
+    "La liste des prix de ménage convenus pour chaque logement.",
+    "Des agents équipés d'un téléphone pour confirmer chaque passage."
+  ],
+  "limites": [
+    "Une réservation ajoutée hors des plateformes doit être saisie à la main, sinon le ménage manque.",
+    "Une photo prise trop vite peut cacher une casse : une visite reste parfois utile.",
+    "Le planning ne remplace pas un agent absent ; il montre seulement ce qui reste à couvrir."
+  ],
+  "questions_longues": [
+    {
+      "question": "Toutes les plateformes se relient-elles au planning ?",
+      "reponse": "Non, toutes les plateformes ne se relient pas au planning : l'accès de chacune est vérifié avant de commencer. Les réservations des autres canaux sont ajoutées à la main par la gérante ou son équipe. Chaque ajout crée la même tâche de ménage à la date du départ."
+    },
+    {
+      "question": "Que montrent les photos prises après le ménage ?",
+      "reponse": "Les photos prises après le ménage montrent l'état du logement seulement, sans personne ni affaires de voyageurs. La consigne est donnée aux agents avant le premier passage. Une photo de la pièce rangée, et une autre d'un objet cassé si besoin, suffisent pour suivre le logement."
+    },
+    {
+      "question": "Comment signaler un produit manquant ou une casse ?",
+      "reponse": "Un produit manquant ou une casse se signale par une photo et quelques mots, rattachés au logement visité. La ligne apparaît dans la liste de la gérante, qui choisit d'acheter, de faire réparer ou de prévenir le propriétaire. La dépense n'entre au relevé qu'après sa relecture."
+    },
+    {
+      "question": "Le relevé du propriétaire part-il tout seul ?",
+      "reponse": "Le relevé du propriétaire ne part pas tout seul : il est préparé avec les ménages, les achats et les réparations du logement, puis présenté à la gérante. Elle corrige une ligne, ajoute une précision ou retire une ligne répétée avant d'envoyer le document elle-même."
+    },
+    {
+      "question": "Et si un voyageur part plus tard que prévu ?",
+      "reponse": "Un départ tardif se note sur la tâche, qui reste ouverte avec sa nouvelle heure. L'agent concerné voit le changement et peut inverser deux logements. La gérante vérifie que l'arrivée suivante laisse assez de temps, et appelle le voyageur entrant si ce n'est pas le cas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois logements fictifs du samedi ; le gîte, à confirmer, est mis en couleur.",
+    "legende": "Données fictives : un logement attend sa confirmation.",
+    "lignes": [
+      ["Studio Port", "Prêt"],
+      ["Loft Gare", "Prêt"],
+      ["Gîte Pins", "À confirmer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos ménages planifiés et vos frais rattachés à chaque logement",
+    "resume_court": "Chaque départ crée sa tâche de ménage et chaque achat est rattaché au logement concerné.",
+    "ce_que_ca_change": "L'équipe voit qui nettoie quoi, et les achats et réparations sont rattachés au bon logement avant la fin du mois.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Le samedi, les départs et les arrivées se suivent dans vos logements. Vous coordonnez par téléphone. En fin de mois, vous cherchez encore les ménages et les réparations avancés, faute de note. Ces frais manquent alors au relevé du propriétaire.",
+    "moyen": "Les réservations sont réunies dans un planning. Chaque départ crée une tâche de ménage ; l'agent confirme par photo et note les manques. Le relevé des frais est préparé par logement. La gérante le relit.",
+    "etapes": [
+      "Vous réunissez vos réservations dans le planning",
+      "Les tâches et les frais sont réglés avec vous",
+      "Vos agents confirment chaque logement par photo",
+      "Vous relisez chaque relevé avant de l'envoyer"
+    ],
+    "validation_humaine": "La gérante relit chaque relevé de frais avant de l'envoyer au propriétaire.",
+    "formation_associee": "Votre équipe apprend à confirmer un logement prêt et à noter un frais.",
+    "secteurs": [
+      "conciergerie de locations",
+      "gestionnaire de gîtes",
+      "agence de location saisonnière",
+      "résidence de tourisme",
+      "loueur de salles"
+    ]
+  },
+  "a_verifier_droit": null
+}

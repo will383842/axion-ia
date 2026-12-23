@@ -29,7 +29,7 @@ function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMen
 }
 
 describe("contenu fixe de la fiche", () => {
-  it("14 lignes fixes (dont Bing AI, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
+  it("15 lignes fixes (dont Bing AI, Site Scan, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
     expect([...CLES_LIGNES]).toEqual([
       "actions_manuelles",
       "securite",
@@ -39,6 +39,7 @@ describe("contenu fixe de la fiche", () => {
       "liens_csv",
       "utilisateurs",
       "bing_ai_performance",
+      "bing_site_scan",
       "associations",
       "emails_google",
       "pages_motifs",

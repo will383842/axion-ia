@@ -31,12 +31,14 @@
 }
 .p27 .fm-grille {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   margin-top: 22px;
 }
 /* Le billet */
 .p27 .fm-billet {
   display: grid;
+  min-width: 0;
   border-radius: 28px;
   background: var(--color-paper);
   box-shadow:
@@ -46,8 +48,9 @@
 .p27 .fm-talon {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 6px 14px;
   padding: 16px 20px 20px;
   border-radius: 28px 28px 0 0;
   background: var(--color-mocha);

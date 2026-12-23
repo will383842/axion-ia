@@ -1,0 +1,112 @@
+{
+  "id": "CV-12",
+  "requete_principale": "devis avant expiration",
+  "titre_question": "Suivre un devis avant expiration avec l'IA ?",
+  "meta_description": "Suivre un devis avant expiration avec l'IA : consultation, signature, rappel et alerte, puis votre décision. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut suivre la signature d'un devis avant expiration, envoyer un rappel et vous alerter avant la date limite. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez le texte, choisissez les devis rappelés et décidez la suite.",
+  "definition": "La date d'expiration d'un devis est le jour jusqu'auquel le prix et les conditions proposés restent valables, tels que l'entreprise les a indiqués sur le document.",
+  "intertitres": {
+    "gain": "Voir l'échéance avant qu'elle passe",
+    "demonstration": "Quatre devis envoyés, quatre situations différentes",
+    "situation": "Quand l'offre expire dans le silence",
+    "moyen": "Du lien envoyé à l'alerte",
+    "conditions": "Les limites du suivi par lien",
+    "validation": "Quels devis reçoivent un rappel ?",
+    "questions": "Vos questions sur l'échéance des devis"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA suit la consultation et la signature des liens, envoie le rappel aux devis choisis et signale les expirations proches.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 10 septembre.",
+      "Garnier : 6 200 € HT, consulté, rappel choisi, expire le 14 septembre.",
+      "Roux : 3 900 € HT, jamais ouvert, sans rappel, expire le 15.",
+      "Faure : 2 150 € HT, signé le 8, expirait le 20.",
+      "Masson : 8 700 € HT, consulté, rappel choisi, expire le 30."
+    ],
+    "traitement": [
+      "Alerte à cinq jours de l'expiration.",
+      "Rappel dix jours avant l'expiration, pour les devis choisis.",
+      "Un devis signé sort des rappels."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : devis envoyés, suivis jusqu'à leur expiration",
+      "colonnes": ["Client", "Montant HT", "Lien", "Expire le", "Suite"],
+      "lignes": [
+        ["Garnier", "6 200 €", "Consulté", "14 septembre", "Rappel envoyé, alerte"],
+        ["Roux", "3 900 €", "Non ouvert", "15 septembre", "Alerte : appeler ?"],
+        ["Faure", "2 150 €", "Signé", "20 septembre", "Plus de rappel"],
+        ["Masson", "8 700 €", "Consulté", "30 septembre", "Rappel prévu le 20"]
+      ]
+    },
+    "lecture": "Garnier et Roux expirent dans cinq jours au plus : vous décidez de prolonger, rappeler ou abandonner. Faure a signé. Le rappel de Masson partira le 20 septembre."
+  },
+  "prerequis": [
+    "Une date de validité inscrite sur chaque devis envoyé.",
+    "Un outil de signature par lien, relié à vos devis.",
+    "Le texte du rappel validé par vous avant le démarrage.",
+    "Une information au client : la consultation est suivie."
+  ],
+  "limites": [
+    "Un devis transmis en pièce jointe, hors du lien, reste invisible dans le suivi.",
+    "Un lien consulté ne dit pas si le client a tout lu ni s'il hésite.",
+    "Une signature sur papier doit être notée à la main, sinon les rappels continuent."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le client doit-il créer un compte pour signer un devis ?",
+      "reponse": "Un compte n'est pas toujours nécessaire : cela dépend de l'outil de signature retenu. Le client reçoit un lien pour lire et signer son devis, et ce parcours est essayé avec vous avant le premier envoi, sur un téléphone comme sur un ordinateur, pour repérer tout obstacle."
+    },
+    {
+      "question": "Le suivi surveille-t-il aussi l'ouverture des e-mails ?",
+      "reponse": "Le suivi ne porte pas sur l'ouverture des e-mails, seulement sur la consultation du lien. Le client en est informé. Vous voyez si le document a été consulté, signé ou laissé en attente, puis vous choisissez la suite sans deviner ce qui s'est passé dans sa boîte."
+    },
+    {
+      "question": "Peut-on couper les rappels pour un client sensible ?",
+      "reponse": "Les rappels automatiques se coupent devis par devis, et vous choisissez ceux qui en reçoivent. Un client fidèle ou une affaire délicate peut rester suivi à la main. L'alerte avant expiration vous parvient quand même, pour que vous pensiez à appeler au bon moment."
+    },
+    {
+      "question": "Que faire quand un devis arrive à expiration sans réponse ?",
+      "reponse": "Un devis qui arrive à expiration sans réponse demande une décision de votre part. Vérifiez d'abord vos prix d'achat et vos disponibilités. Vous pouvez ensuite prolonger la validité, envoyer une version actualisée, appeler le client ou clore l'affaire et la sortir du suivi."
+    },
+    {
+      "question": "Que montre un devis consulté mais pas signé ?",
+      "reponse": "Un devis consulté mais pas signé montre que le client a ouvert le lien, rien de plus. Il peut comparer, attendre un accord interne ou avoir une question sur une ligne. Un appel court, avec une question ouverte, en apprend davantage que le seul état du suivi."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur les devis expirés sans réponse.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre devis ; Garnier, en couleur, expire le 14 septembre, Faure a signé.",
+    "legende": "Données fictives : deux devis expirent bientôt.",
+    "lignes": [
+      ["Garnier", "14 septembre"],
+      ["Roux", "15 septembre"],
+      ["Faure", "Signé"],
+      ["Masson", "30 septembre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivez chaque devis envoyé jusqu'à sa date limite",
+    "resume_court": "Un seul écran montre les devis consultés, signés ou en attente, et vous prévient avant la fin de leur validité.",
+    "ce_que_ca_change": "Une offre ne s'éteint plus sans que vous le sachiez. Vous voyez ce qui attend, et vous choisissez à temps de prolonger, de rappeler ou d'abandonner.",
+    "situation_depart": "Un devis important est parti en pièce jointe il y a trois semaines. L'a-t-il lu ? Personne ne sait. Quand vous rappelez enfin, l'offre a expiré, votre fournisseur a changé ses prix et il faut rechiffrer avant d'en reparler.",
+    "moyen": "Le client reçoit un lien pour lire et signer son devis. Chaque consultation et chaque signature mettent à jour un écran unique. La date de validité sert à programmer le rappel poli et l'alerte qui vous est adressée.",
+    "etapes": [
+      "Vous choisissez les devis concernés et le moment des rappels",
+      "La signature par lien est installée",
+      "L'équipe suit les documents en attente",
+      "Vous prolongez, rappelez ou abandonnez"
+    ],
+    "validation_humaine": "Vous validez le texte du rappel, choisissez les devis rappelés automatiquement et décidez de la suite.",
+    "formation_associee": "Votre équipe apprend à envoyer, suivre et relancer un document à signer."
+  }
+}

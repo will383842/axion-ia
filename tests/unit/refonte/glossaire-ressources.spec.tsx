@@ -64,6 +64,7 @@ const SOURCES_FAMILLE = [
   `${A}/glossaire/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/_v2027/meta-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/Corps.tsx`,
+  `${A}/glossaire/[slug]/_v2027/HerosFiche.tsx`,
   `${A}/glossaire/[slug]/_v2027/jsonld-2027.ts`,
   `${A}/glossaire/[slug]/_v2027/meta-2027.ts`,
   `${A}/ressources/_v2027/Corps.tsx`,
@@ -227,6 +228,18 @@ describe("rendu serveur du glossaire", () => {
     }
   });
 
+  it("premier écran de la fiche : bouton d'appel vers /fr/appel, insécable avant les deux-points du h1", async () => {
+    const { CorpsFiche2027 } = await import(`@/app/[locale]/glossaire/[slug]/_v2027/Corps`);
+    for (const t of ALL_GLOSSARY_TERMS_EXTENDED) {
+      const html = renderToStaticMarkup(<CorpsFiche2027 slug={t.slug} />);
+      const heros = html.match(/<section[^>]*class="gf-hero"[\s\S]*?<\/section>/)?.[0] ?? "";
+      // H10 : lien nu, l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+      expect(heros, t.slug).toMatch(/<a [^>]*href="\/fr\/appel"/);
+      expect(heros, t.slug).toMatch(/plausible-event-depuis=glossaire-fiche"/);
+      expect(heros, t.slug).toMatch(/\u00a0: <em[^>]*>définition simple<\/em><\/h1>/);
+    }
+  });
+
   it("la fiche « ai-act » : libellé de la FAQ liée sans « obligations »", async () => {
     const { CorpsFiche2027 } = await import(`@/app/[locale]/glossaire/[slug]/_v2027/Corps`);
     expect(GLOSSARY_FAQ_LINKS["ai-act"]).toContain("ai-act-2026");
@@ -269,6 +282,58 @@ describe("rendu serveur des ressources et du baromètre", () => {
     expect(t).not.toMatch(/chiffre d.affaires/i);
     expect(t).not.toMatch(/pour un dirigeant de TPE ou PME/);
     expect(t).toContain("Ce que cela change pour votre avance");
+  });
+
+  /** Lignes du tableau dont la légende est `titre`, découpées en cellules (HTML brut). */
+  const lignesDuTableau = (html: string, titre: string): string[][] => {
+    const table = [...html.matchAll(/<table[\s\S]*?<\/table>/g)]
+      .map((m) => m[0])
+      .find((x) => texte(x).includes(titre));
+    const corps = /<tbody[\s\S]*<\/tbody>/.exec(table ?? "")?.[0] ?? "";
+    return [...corps.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((l) =>
+      [...l[0].matchAll(/<t[hd][\s\S]*?<\/t[hd]>/g)].map((c) => c[0]),
+    );
+  };
+  const compact = (html: string) => texte(html).replace(/\s+/g, " ").trim();
+  const BARRE = '<i style="--w:';
+
+  it("baromètre : « 46 % (page) / 47 % (rapport) » garde sa précision à côté de la valeur", async () => {
+    const { PAR_SECTEUR, USAGES } = await import("@/content/barometre-2027/donnees");
+    const { CorpsBarometre2027 } = await import(
+      `@/app/[locale]/ressources/barometre-ia-tpe-pme-2027/_v2027/Corps`
+    );
+    const html = renderToStaticMarkup(<CorpsBarometre2027 />);
+    const cellule = (secteur: string) =>
+      lignesDuTableau(html, PAR_SECTEUR.titre).find((l) => compact(l[0] ?? "") === secteur)?.[1];
+    const finance = cellule("Activités financières");
+    expect(finance).toMatch(/<b>46 %<small> \(page\) \/ 47 % \(rapport\)<\/small><\/b>/);
+    // Sans précision, aucun <small> vide.
+    expect(cellule("Services à la personne")).toContain("<b>45 %</b>");
+    // Aucune cellule ne perd un caractère de sa donnée.
+    for (const t of [PAR_SECTEUR, USAGES]) {
+      expect(
+        lignesDuTableau(html, t.titre).map((l) => l.map(compact)),
+        t.titre,
+      ).toEqual(t.lignes);
+    }
+  });
+
+  it("baromètre : les freins UE27 ne portent une barre que sur la dernière colonne, les séries sur toutes", async () => {
+    const { EVOLUTION, FREINS_UE27 } = await import("@/content/barometre-2027/donnees");
+    const { CorpsBarometre2027 } = await import(
+      `@/app/[locale]/ressources/barometre-ia-tpe-pme-2027/_v2027/Corps`
+    );
+    const html = renderToStaticMarkup(<CorpsBarometre2027 />);
+    const freins = lignesDuTableau(html, FREINS_UE27.titre);
+    expect(freins).toHaveLength(FREINS_UE27.lignes.length);
+    for (const l of freins) {
+      expect(l.map((c) => c.includes(BARRE))).toEqual([false, false, true]);
+    }
+    const evolution = lignesDuTableau(html, EVOLUTION.titre);
+    expect(evolution).toHaveLength(EVOLUTION.lignes.length);
+    for (const l of evolution) {
+      expect(l.map((c) => c.includes(BARRE))).toEqual([false, true, true, true]);
+    }
   });
 });
 

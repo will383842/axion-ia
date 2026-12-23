@@ -21,7 +21,7 @@
       "Travail marqué « terminé » le 14 mai, salle d'accueil d'un commerce.",
       "Devis signé : dépose de l'ancien sol, forfait 400 € ; carrelage, 20 m² à 60 € le m².",
       "Devis signé aussi : plinthes, 18 mètres à 12 € le mètre.",
-      "Noté sur place et accepté : un seuil de porte, 90 €."
+      "Noté sur place et accepté : un seuil de porte, 90 €. Prix hors taxes."
     ],
     "traitement": [
       "Chaque ligne du devis signé est reprise avec sa quantité et son prix.",
@@ -29,7 +29,7 @@
     ],
     "sortie": {
       "titre": "Exemple fictif : facture préparée à partir d'un devis signé",
-      "colonnes": ["Ligne", "Quantité", "Prix", "Total", "Origine"],
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT", "Origine"],
       "lignes": [
         ["Dépose de l'ancien sol", "1 forfait", "400 €", "400 €", "Devis signé"],
         ["Carrelage", "20 m²", "60 €", "1 200 €", "Devis signé"],
@@ -37,7 +37,7 @@
         ["Seuil de porte", "1", "90 €", "90 €", "Ajout à vérifier"]
       ]
     },
-    "lecture": "La facture préparée totalise 1 906 €, dont 90 € de supplément ajouté au devis. Vous vérifiez que le seuil a bien été posé et accepté, puis vous envoyez."
+    "lecture": "La facture préparée totalise 1 906 € hors taxes, dont 90 € de supplément ajouté au devis. Vous vérifiez que le seuil a bien été posé et accepté, puis vous envoyez."
   },
   "prerequis": [
     "Des devis signés faciles à retrouver, avec leurs lignes et leurs prix.",
@@ -69,7 +69,7 @@
     },
     {
       "question": "Qui doit signaler que le travail est fini ?",
-      "reponse": "La personne qui constate la fin du travail, souvent celle qui est sur place, doit le signaler. Un geste court suffit : marquer le travail terminé et noter les écarts avec le devis. Désignez aussi quelqu'un qui le remplace, pour les jours d'absence."
+      "reponse": "La personne qui constate la fin du travail, souvent celle qui est sur place, doit le signaler. Un geste court suffit : marquer le travail terminé et noter les écarts avec le devis. Désignez aussi quelqu'un qui la remplace, pour les jours d'absence."
     }
   ],
   "chiffre_public": null,

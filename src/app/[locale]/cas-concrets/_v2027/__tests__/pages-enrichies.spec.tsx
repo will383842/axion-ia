@@ -3,7 +3,7 @@
  * (`definition`, `demonstration.sortie.titre`, `chiffre_public`), le rendu dans les cinq gabarits, le JSON-LD
  * cohérent avec le texte visible. Rendu serveur (HTML statique) : ce que reçoit un moteur sans JavaScript.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -32,6 +32,7 @@ import {
   textesPublicsEnrichi,
   tournuresInterditesEnrichi,
 } from "@/lib/cas-concrets/enrichi";
+import { secteursDuCas } from "@/lib/cas-concrets/facettes";
 import { gabaritDuGain } from "@/lib/cas-concrets/gabarits";
 import { versCarte } from "@/lib/cas-concrets/liste";
 import { TOURNURES_INTERDITES, tournuresInterdites } from "@/lib/cas-concrets/mots-interdits";
@@ -49,6 +50,7 @@ import {
   type CasEnrichi,
   type ChiffrePublic,
 } from "@/lib/cas-concrets/types";
+import { VAGUES } from "@/lib/cas-concrets/vagues-config";
 import { SITE_URL } from "@/lib/site-url";
 
 const RACINE = path.resolve(__dirname, "../../../../../..");
@@ -56,6 +58,11 @@ const catalogue = tousLesCas();
 const parId = new Map(catalogue.map((c) => [c.id, c]));
 const dates = { publication: "2027-01-12", modification: "2027-01-12" };
 const LOT_A = ["AA-09", "AA-11", "AA-14", "CV-11", "OC-18"];
+/** Tout ce qui est livré : les cas des treize vagues (le lot A y est). */
+const LIVRES = VAGUES.flatMap((v) => [...v.cas]).sort();
+const DOSSIER = path.join(RACINE, "src/content/cas-concrets/enrichis");
+const lireFichier = (id: string) =>
+  JSON.parse(readFileSync(path.join(DOSSIER, `${id}.json`), "utf8")) as CasEnrichi;
 
 const affiche = (id: string, enrichi: CasEnrichi = enrichiParId(id)!) => ({
   cas: avecTextesReecrits(parId.get(id)!, enrichi),
@@ -81,7 +88,7 @@ const texteSeul = (html: string) =>
       .replace(/<script[\s\S]*?<\/script>/g, " ")
       .replace(/<style[\s\S]*?<\/style>/g, " ")
       .replace(/<[^>]+>/g, " "),
-  ).replace(/\s+/g, " ");
+  ).replace(/[ \t\r\n]+/g, " ");
 const dedans = (html: string, motif: RegExp) =>
   [...html.matchAll(motif)].map((m) => decoder(m[1]!.replace(/<[^>]+>/g, "")).trim());
 const graphe = (html: string): Array<Record<string, unknown>> =>
@@ -92,7 +99,7 @@ const graphe = (html: string): Array<Record<string, unknown>> =>
     },
   );
 
-/** Chiffre public de TEST (aucun cas du lot A n'en a) : il ne sert qu'à prouver le rendu du bloc quand il existe. */
+/** Chiffre public de TEST : il ne sert qu'à prouver le rendu du bloc quand il existe. */
 const CHIFFRE_DE_TEST: ChiffrePublic = {
   phrase: "Phrase de test qui nomme sa source, selon l'Organisme de test.",
   valeur: "12,5 jours",
@@ -105,10 +112,13 @@ const CHIFFRE_DE_TEST: ChiffrePublic = {
   extrait: "Extrait de test.",
 };
 
-describe("contenus enrichis branchés (lot A)", () => {
-  it("les cinq cas du lot A sont chargés, valides et reliés au catalogue", () => {
-    expect(idsEnrichis().sort()).toEqual(LOT_A);
-    for (const id of LOT_A) {
+describe("contenus enrichis branchés (toutes les vagues)", () => {
+  it("les fichiers livrés sont ceux des vagues, chargés et reliés au catalogue", () => {
+    const fichiers = readdirSync(DOSSIER).map((f) => f.replace(/\.json$/, ""));
+    expect(fichiers.sort()).toEqual(LIVRES);
+    expect(idsEnrichis().sort()).toEqual(LIVRES);
+    expect(idsPretsAPublier().sort()).toEqual(LIVRES);
+    for (const id of LIVRES) {
       const e = enrichiParId(id)!;
       expect(e.id).toBe(id);
       expect(parId.has(id)).toBe(true);
@@ -117,32 +127,63 @@ describe("contenus enrichis branchés (lot A)", () => {
     }
   });
 
-  it("le contenu copié est celui de la source, au caractère près (rien d'inventé, rien de réécrit)", () => {
-    for (const id of LOT_A) {
+  // Seules les espaces insécables, posées au chargement, s'ajoutent au fichier.
+  it("le chargeur rend le fichier tel quel", () => {
+    for (const id of LIVRES) {
       const fichier = JSON.parse(
         readFileSync(path.join(RACINE, "src/content/cas-concrets/enrichis", `${id}.json`), "utf8"),
       ) as CasEnrichi;
-      expect(enrichiParId(id)).toEqual(fichier);
+      const charge = JSON.stringify(enrichiParId(id));
+      expect(JSON.parse(charge.replaceAll("\u00a0", " "))).toEqual(fichier);
+      // Aucune ponctuation double, aucun « % » ni « € » ne peut passer seul à la ligne.
+      const affiches = textesPublicsEnrichi(enrichiParId(id)!).join("\n");
+      expect(affiches.match(/ [;:!?»]|« |\d [%€]/g), id).toBeNull();
     }
   });
 
-  it("chaque cas enrichi a son image d'exemple, 1 200 × 630", () => {
-    for (const id of LOT_A) {
-      const octets = readFileSync(
-        path.join(RACINE, "public", cheminImageExemple(parId.get(id)!.slug)),
+  /*
+   * UN SEUL parcours de tous les cas livrés, par lots. Les défauts sont rassemblés (identifiant et message) pour
+   * que l'échec les nomme tous.
+   */
+  it("chaque cas livré : schéma, image 1 200 × 630, un H1, la mention, JSON-LD, aucun mot interdit", () => {
+    const TAILLE_LOT = 50;
+    const defauts: string[] = [];
+    let parcourus = 0;
+    for (let debut = 0; debut < LIVRES.length; debut += TAILLE_LOT) {
+      const lot = LIVRES.slice(debut, debut + TAILLE_LOT);
+      validerEnrichis(Object.fromEntries(lot.map((id) => [id, lireFichier(id)])), (id) =>
+        parId.has(id),
       );
-      expect(octets.readUInt32BE(16), id).toBe(1200);
-      expect(octets.readUInt32BE(20), id).toBe(630);
-      expect(octets.length, id).toBeLessThan(300_000);
+      for (const id of lot) {
+        parcourus += 1;
+        try {
+          const { cas, enrichi } = affiche(id);
+          const html = rendreId(id);
+          const texte = texteSeul(html);
+          expect(dedans(html, /<h1[^>]*>([\s\S]*?)<\/h1>/g)).toEqual([enrichi.titre_question]);
+          expect(texte).toContain("Exemple type, non tiré d'un client réel.");
+          // `graphe` lève si un bloc JSON-LD est illisible.
+          const types = graphe(html).map((n) => n["@type"]);
+          for (const t of ["WebPage", "Article", "ImageObject", "FAQPage", "BreadcrumbList"])
+            expect(types).toContain(t);
+          const image = cheminImageExemple(cas.slug);
+          const images = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]!);
+          expect(images).toContain(image);
+          for (const src of images)
+            expect(existsSync(path.join(RACINE, "public", src)), src).toBe(true);
+          const octets = readFileSync(path.join(RACINE, "public", image));
+          expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([1200, 630]);
+          expect(octets.length).toBeLessThan(300_000);
+          expect(tournuresInterdites(texte)).toEqual([]);
+          expect(tournuresInterditesEnrichi(enrichi)).toEqual([]);
+        } catch (erreur) {
+          defauts.push(`${id} : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+        }
+      }
     }
-  });
-
-  it("aucune tournure interdite dans les contenus publiables ; AA-11 est retenu pour « offert »", () => {
-    for (const id of idsPretsAPublier())
-      expect(tournuresInterditesEnrichi(enrichiParId(id)!), id).toEqual([]);
-    expect(tournuresInterditesEnrichi(enrichiParId("AA-11")!)).toEqual(["offert"]);
-    expect(idsPretsAPublier()).not.toContain("AA-11");
-  });
+    expect(parcourus).toBe(517);
+    expect(defauts).toEqual([]);
+  }, 60_000);
 });
 
 describe("les trois champs : schéma", () => {
@@ -221,14 +262,24 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     for (const c of s.colonnes.slice(1)) expect(decoder(html)).toContain(`data-col="${c}"`);
   });
 
-  it("`chiffre_public: null` : AUCUN bloc chiffre, ni vide ni zéro", () => {
-    expect(enrichi.chiffre_public).toBeNull();
-    expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
-    expect(texte).not.toContain(textes.LIBELLES.source);
-    expect(texte).not.toMatch(/consulté le|undefined|null|NaN/);
+  it("le bloc chiffre suit `chiffre_public` : absent s'il vaut `null`, sinon sourcé", () => {
+    const chiffre = enrichi.chiffre_public;
+    if (chiffre) {
+      expect(html.match(/data-chiffre-public/g)).toHaveLength(1);
+      expect(texte).toContain(chiffre.phrase.replace(/[ \t\r\n]+/g, " "));
+      expect(decoder(html)).toContain(`href="${chiffre.url}"`);
+      expect(texte).toContain(textes.LIBELLES.source);
+      expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).toContain('"citation"');
+    } else {
+      expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
+      expect(texte).not.toContain(textes.LIBELLES.source);
+      expect(texte).not.toMatch(/consulté le/);
+      expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).not.toMatch(/citation/);
+    }
+    expect(texte).not.toMatch(/undefined|null|NaN/);
     // Le motif du `null` est une note de rédaction : il ne s'affiche pas.
     if (enrichi.motif) expect(texte).not.toContain(enrichi.motif);
-    expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).not.toMatch(/citation|null/);
+    expect(JSON.stringify(jsonLdCas(cas, dates, enrichi))).not.toMatch(/null/);
   });
 
   it("le contenu enrichi est affiché TEL QUEL", () => {
@@ -248,7 +299,7 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
         .flatMap(([, v]) => v)
         .filter((t): t is string => typeof t === "string"),
     ])
-      expect(texte, t.slice(0, 40)).toContain(t.replace(/\s+/g, " "));
+      expect(texte, t.slice(0, 40)).toContain(t.replace(/[ \t\r\n]+/g, " "));
     expect(versCarte(cas).resume).toBe(enrichi.textes_reecrits.resume_court ?? cas.resume_court);
   });
 
@@ -383,12 +434,11 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     });
   });
 
-  it("aucun « AI Act », aucune autre tournure interdite hors du contenu retenu", () => {
+  it("aucun « AI Act », aucune tournure interdite", () => {
     expect(texte).not.toMatch(
       /AI Act|IA Act|Tour France IA|interlocuteur unique|Diagnostic IA|Qualiopi/i,
     );
-    const attendu = id === "AA-11" ? ["offert"] : [];
-    expect(tournuresInterdites(texte)).toEqual(attendu);
+    expect(tournuresInterdites(texte)).toEqual([]);
   });
 });
 
@@ -422,7 +472,8 @@ describe("`chiffre_public` renseigné", () => {
       datePublished: CHIFFRE_DE_TEST.publie_le,
       creditText: CHIFFRE_DE_TEST.source,
     });
-    const sans = jsonLdCas(cas, dates, enrichiParId(id)).find((n) => n["@type"] === "Article")!;
+    const sansChiffre: CasEnrichi = { ...enrichiParId(id)!, chiffre_public: null };
+    const sans = jsonLdCas(cas, dates, sansChiffre).find((n) => n["@type"] === "Article")!;
     expect("citation" in sans).toBe(false);
   });
 });
@@ -434,7 +485,11 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
   const parGain = GAINS.map((g) => {
     const reel = LOT_A.map((id) => parId.get(id)!).find((c) => c.gain_principal === g);
     const cas = reel ?? catalogue.find((c) => c.gain_principal === g)!;
-    const enrichi = reel ? enrichiParId(reel.id)! : { ...modele, id: cas.id };
+    // Sans chiffre public : le gabarit est contrôlé sans ce bloc (son rendu est testé plus haut).
+    const enrichi: CasEnrichi = {
+      ...(reel ? enrichiParId(reel.id)! : { ...modele, id: cas.id }),
+      chiffre_public: null,
+    };
     return [g, avecTextesReecrits(cas, enrichi), enrichi] as const;
   });
 
@@ -451,7 +506,7 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
     expect(html.match(/<h2[\s>]/g)).toHaveLength(7);
     expect(html.match(/<caption>/g)).toHaveLength(1);
     expect(html.match(/data-definition="true"/g)).toHaveLength(1);
-    expect(html).not.toMatch(/class="cc-chiffre|data-chiffre-public/);
+    expect(html.match(/data-chiffre-public/g) ?? []).toHaveLength(enrichi.chiffre_public ? 1 : 0);
     for (const x of ["gain", "demonstration", "situation", "moyen", "conditions", "validation"])
       expect(html, x).toContain(`id="${x}"`);
     // Visuel avant texte : le premier écran porte son dessin, la démonstration son image.
@@ -466,6 +521,40 @@ describe("les cinq gabarits rendent un contenu enrichi", () => {
         .join("|"),
     );
     expect(new Set(suites).size).toBe(5);
+  });
+});
+
+describe("textes réécrits du catalogue", () => {
+  it("`ligne_des_comptes` réécrite remplace celle du catalogue, sur la page aussi", () => {
+    const { cas, enrichi } = affiche("CV-52");
+    const origine = parId.get("CV-52")!.ligne_des_comptes!;
+    const reecrite = enrichi.textes_reecrits.ligne_des_comptes!;
+    expect(reecrite).not.toBe(origine);
+    expect(cas.ligne_des_comptes).toBe(reecrite);
+    const texte = texteSeul(rendreId("CV-52"));
+    expect(texte).toContain(reecrite);
+    expect(texte).not.toContain(origine);
+  });
+
+  it("`secteurs` et `tache` réécrits s'affichent ; les facettes restent celles du catalogue", () => {
+    const origine = parId.get("AA-09")!;
+    const modele = enrichiParId("AA-09")!;
+    const enrichi: CasEnrichi = {
+      ...modele,
+      textes_reecrits: {
+        ...modele.textes_reecrits,
+        secteurs: ["Libellé réécrit sans famille"],
+        tache: "Tâche réécrite.",
+      },
+    };
+    expect(() => validerEnrichis({ "AA-09": enrichi }, () => true)).not.toThrow();
+    const cas = avecTextesReecrits(origine, enrichi);
+    expect(cas.secteurs).toEqual(["Libellé réécrit sans famille"]);
+    expect(cas.tache).toBe("Tâche réécrite.");
+    expect(secteursDuCas(cas)).toEqual(secteursDuCas(origine));
+    const texte = texteSeul(rendre(cas, enrichi));
+    expect(texte).toContain("Libellé réécrit sans famille");
+    for (const s of origine.secteurs.filter((x) => x !== "toutes")) expect(texte).not.toContain(s);
   });
 });
 

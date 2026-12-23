@@ -60,7 +60,7 @@ export function AuditHero({ isFr, villeContext }: AuditHeroProps): ReactNode {
   return (
     <>
       <ServiceHero
-        eyebrow={isFr ? "Module 2 · Audit IA · 4 niveaux" : "Module 2 · AI Audit · 4 levels"}
+        eyebrow={isFr ? "Module 2 · Audit IA · 2 niveaux" : "Module 2 · AI Audit · 2 levels"}
         title={title}
         titleEm={titleEm}
         description={description}

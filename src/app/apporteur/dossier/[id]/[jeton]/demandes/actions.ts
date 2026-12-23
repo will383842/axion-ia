@@ -14,6 +14,7 @@
 import { revalidatePath } from "next/cache";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
@@ -61,6 +62,8 @@ export async function indiquerRappelPersonneAction(fd: FormData): Promise<Result
     }
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);
+    const interdit = await refusActeEnEmprunt(dossier.id, texte(fd, "jeton", 100), "geste_appel");
+    if (interdit) return refus(interdit);
 
     const ligne = await prisma.teamMemberDemande.findFirst({
       where: { id: demandeId, apporteurId: dossier.id, informe: "avec_coordonnees" },
@@ -130,6 +133,8 @@ export async function indiquerEssaiPersonneAction(fd: FormData): Promise<Resulta
     }
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);
+    const interdit = await refusActeEnEmprunt(dossier.id, texte(fd, "jeton", 100), "geste_appel");
+    if (interdit) return refus(interdit);
 
     const ligne = await prisma.teamMemberDemande.findFirst({
       where: {
@@ -185,6 +190,12 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
     }
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(T.refus);
+    const interdit = await refusActeEnEmprunt(
+      dossier.id,
+      texte(fd, "jeton", 100),
+      "acceptation_offre",
+    );
+    if (interdit) return refus(interdit);
     const r = await enregistrerClicGarde({
       demandeId,
       apporteurId: dossier.id,

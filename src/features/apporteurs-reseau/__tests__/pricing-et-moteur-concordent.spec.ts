@@ -15,7 +15,12 @@ import {
   type FormationDuree,
 } from "@/content/pricing";
 import { resoudreCommission } from "@/server/partners/commission";
-import { FORFAIT_CONFERENCE_CENTS, PALIERS_FORMATION, TAUX_BPS } from "../regles";
+import {
+  calculerCommission,
+  FORFAIT_CONFERENCE_CENTS,
+  PALIERS_FORMATION,
+  TAUX_BPS,
+} from "../regles";
 
 const COMMISSION_PAR_DUREE: Record<string, string> = {
   "4h": "com-formation-4h",
@@ -54,32 +59,32 @@ describe("pricing.ts ↔ moteur de calcul (regles.ts)", () => {
     );
   });
 
-  // Partners reçoit le montant de `resoudreCommission` : il doit être celui du moteur.
-  it("Partners (resoudreCommission) calcule comme le moteur : 500 € × journées, pourcentages à l'inférieur", () => {
-    // Pour chaque palier du moteur : même montant au prix public, et même prorata de remise
-    // (art. 4.1 bis) — jamais un forfait plein pour une facture d'un centime.
+  // Partners reçoit le montant de `resoudreCommission` : il doit être celui du moteur APPELÉ, pas
+  // celui d'une formule recopiée dans ce test.
+  it("Partners (resoudreCommission) rend le montant du moteur", () => {
+    const moteur = (e: Parameters<typeof calculerCommission>[0]) => {
+      const c = calculerCommission(e);
+      return c.statut === "calculee" ? c.montantCents : null;
+    };
     for (const p of PALIERS_FORMATION) {
       const jours = p.id.endsWith("4h") ? 0.5 : p.id.endsWith("2j") ? 2 : 1;
       for (const ht of [1, Math.floor(p.prixCents * 0.8), p.prixCents, p.prixCents * 2]) {
-        const moteur =
-          ht >= p.prixCents ? p.forfaitCents : Math.floor((p.forfaitCents * ht) / p.prixCents);
         const r = resoudreCommission({
           activite: "formation",
           jours,
           montantHtCents: ht,
           prixReferenceHtCents: p.prixCents,
         });
-        expect(r.montantCents, `${p.id} à ${ht}`).toBe(moteur);
+        expect(r.montantCents, `${p.id} à ${ht}`).toBe(
+          moteur({ activite: "formation", palier: p.id, factureHtCents: ht }),
+        );
       }
     }
-    for (const [activite, bps] of [
-      ["un_a_un", TAUX_BPS.un_a_un],
-      ["audit", TAUX_BPS.audit],
-      ["implementation", TAUX_BPS.implementation],
-    ] as const) {
+    // Individuel : la grille courante ne le commissionne pas, Partners n'annonce aucun montant.
+    for (const activite of ["un_a_un", "audit", "implementation"] as const) {
       const ht = 333_333;
       expect(resoudreCommission({ activite, jours: null, montantHtCents: ht }).montantCents).toBe(
-        Math.floor((ht * bps) / 10_000),
+        moteur({ activite, factureHtCents: ht }),
       );
     }
   });

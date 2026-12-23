@@ -15,6 +15,7 @@
  *  - dates avec fuseau (Europe/Paris), jamais « Z » nu ; `creator` = l'organisation,
  *    sauf la Person de Williams quand il est à l'image (D7).
  */
+import { filVideos } from "@/lib/videos/fil-ariane";
 import { chapitresAffichables } from "@/content/videos/chapitres";
 import { mentionIa } from "@/server/videos/mention-ia";
 import type { VideoPubliee } from "@/server/videos/lecture";
@@ -58,7 +59,7 @@ export function dateIsoParis(d: Date): string {
 export interface OptionsJsonLdVideo {
   readonly siteUrl: string;
   /** Page de thème (≥ 3 vidéos) à intercaler dans le fil d'Ariane. */
-  readonly theme?: { readonly libelle: string; readonly href: string } | null;
+  readonly theme?: { readonly libelle: string; readonly href: string } | null | undefined;
 }
 
 export function buildVideoPageJsonLd(v: VideoPubliee, { siteUrl, theme }: OptionsJsonLdVideo) {
@@ -137,9 +138,7 @@ export function buildVideoPageJsonLd(v: VideoPubliee, { siteUrl, theme }: Option
 
   const fil = [
     { name: "Accueil", href: "/fr" },
-    { name: "Vidéos", href: "/fr/videos" },
-    ...(theme ? [{ name: theme.libelle, href: `/fr${theme.href}` }] : []),
-    { name: v.titre, href: `/fr/videos/${v.slug}` },
+    ...filVideos({ niveau: "video", slug: v.slug, titre: v.titre, theme }),
   ];
 
   return {

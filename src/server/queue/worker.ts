@@ -82,6 +82,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 // Chantier visio (PR 4) — balayage du dossier client (sous DOSSIER_BALAYAGE_ENABLED) et de l'enregistreur (toujours).
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startAvisWorker } from "./workers/avis-worker";
+import { startCasConcretsVaguesWorker } from "./workers/cas-concrets-vagues-worker";
 import { startPagesCollaborateursWorker } from "./workers/content-pages-collaborateurs-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
@@ -234,6 +235,8 @@ async function main() {
     // défaut : sans interrupteur `avis.demandes.*` allumé (et date `depuis`), le passage ne crée ni
     // n'envoie rien ; table absente (worker plus récent que la migration) ⇒ journal, aucun envoi.
     startAvisWorker(),
+    // Cas concrets : horloge de l'ouverture automatique des vagues (arrêtée tant que la console ne dit rien).
+    startCasConcretsVaguesWorker(),
     // Pages des collaborateurs (RED-1b) — TOUJOURS démarré, ÉTEINT par défaut : sans
     // `equipe.redaction_auto` la tâche ne lit rien et n'appelle rien.
     startPagesCollaborateursWorker(),
@@ -250,8 +253,19 @@ async function main() {
       },
       {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
-        mesureEffets: async (d) =>
-          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
+        // `SEO_MESURE_PR_ENABLED`, et son échec ne touche pas la mesure des modifications.
+        mesureEffets: async (d) => {
+          const r = await (
+            await import("@/server/seo-pilotage/actions/mesure-tache")
+          ).tacheMesureEffets(d);
+          try {
+            await (await import("@/server/seo-pilotage/mesure-pr/tache")).tacheMesurePr(d);
+          } catch {
+            console.warn("[seo-pilotage-worker] mesure-pr en échec");
+          }
+          return r;
+        },
         // F158 : volumes de recherche (étape de `bing-releve`), éteints par `BING_VOLUMES_ENABLED`.
         volumesMotsCles: async ({ prisma }) => {
           const [{ tacheVolumesMotsCles }, bing] = await Promise.all([

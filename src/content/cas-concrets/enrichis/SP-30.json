@@ -1,0 +1,113 @@
+{
+  "id": "SP-30",
+  "requete_principale": "proposition de séminaire à l'hôtel",
+  "titre_question": "Préparer une proposition de séminaire à l'hôtel avec l'IA ?",
+  "meta_description": "Préparer une proposition de séminaire à l'hôtel avec l'IA : chambres, salle et repas réunis, à valider. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer une proposition de séminaire à l'hôtel : elle réunit chambres disponibles, salle, repas et tarifs, puis signale ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et PME hôtelières ; votre responsable commercial valide tout avant envoi.",
+  "definition": "Une proposition de séminaire est l'offre envoyée à une entreprise qui veut réunir une équipe, avec les chambres, la salle, les repas, les activités et les prix.",
+  "intertitres": {
+    "gain": "Répondre avec une offre complète et lisible",
+    "demonstration": "Vingt-cinq chambres demandées, vingt-deux libres",
+    "situation": "Deux plannings et un appel en cuisine",
+    "moyen": "De la demande à l'offre à valider",
+    "conditions": "Des plannings à jour avant tout",
+    "validation": "Qui fixe les tarifs envoyés ?",
+    "questions": "Vos questions sur les offres de groupe"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit la demande, consulte les disponibilités, calcule l'offre et affiche ce qui manque ; rien ne part sans validation.",
+  "demonstration": {
+    "entree": [
+      "Demande reçue : 25 personnes, les 14 et 15 avril, une nuit.",
+      "Besoins : 25 chambres, une salle deux jours, deux déjeuners, un dîner, une activité.",
+      "Planning : 22 chambres libres ; salle Tilleul libre.",
+      "Tarifs HT : chambre 110 €, salle 400 € par jour.",
+      "Déjeuner 30 € et dîner 45 € par personne, HT."
+    ],
+    "traitement": [
+      "Total = quantité disponible × tarif habituel.",
+      "Ce qui manque est affiché, jamais inventé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : offre de séminaire préparée pour 25 personnes",
+      "colonnes": ["Poste", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        ["Chambres", "22 sur 25", "110 €", "2 420 €"],
+        ["Salle Tilleul", "2 jours", "400 €", "800 €"],
+        ["Déjeuners", "50", "30 €", "1 500 €"],
+        ["Dîner", "25", "45 €", "1 125 €"],
+        ["Activité", "1", "À confirmer", "À confirmer"]
+      ]
+    },
+    "lecture": "Le total connu atteint 5 845 € hors taxes. Il manque trois chambres et le prix de l'activité : le responsable commercial choisit la solution avant tout envoi au client."
+  },
+  "prerequis": [
+    "Un planning des chambres et des salles tenu à jour.",
+    "Vos formules et tarifs habituels écrits au même endroit.",
+    "Deux ou trois propositions passées qui servent de modèle.",
+    "Un responsable qui relit chaque offre avant son envoi."
+  ],
+  "limites": [
+    "Si une option n'est pas notée au planning, la proposition peut offrir une salle déjà promise.",
+    "Une activité confiée à un prestataire extérieur reste à confirmer auprès de lui avant de la chiffrer.",
+    "Une demande très inhabituelle, comme une privatisation complète, se construit surtout à la main."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les disponibilités d'une proposition de groupe sont-elles fiables ?",
+      "reponse": "Oui, si vos plannings sont à jour : la proposition reprend les disponibilités au moment de sa préparation. Une réservation saisie ensuite peut les changer. Vérifiez à nouveau avant l'envoi, et décidez si vous posez une option sur les chambres et la salle, avec une date de réponse."
+    },
+    {
+      "question": "Que faire quand il manque quelques chambres ?",
+      "reponse": "Quand il manque des chambres, vous pouvez proposer des chambres partagées, un établissement voisin ou une autre date. Le manque est affiché dans l'offre, pour que vous choisissiez avant d'écrire au client. L'IA ne réserve rien ailleurs et ne promet pas une chambre que votre planning ne montre pas."
+    },
+    {
+      "question": "Comment relancer une entreprise qui ne répond pas ?",
+      "reponse": "La relance d'une offre restée sans réponse est préparée à la date que vous choisissez, avec le rappel des dates et du total. Vous la relisez et décidez de l'envoyer. Si l'entreprise refuse ou réserve ailleurs, vous arrêtez le suivi et notez la raison."
+    },
+    {
+      "question": "Peut-on adapter l'offre à une demande de groupe particulière ?",
+      "reponse": "Oui, l'offre préparée est une base que vous pouvez modifier avant l'envoi. Ajoutez un régime alimentaire, une pause, un horaire de salle ou un matériel. Les éléments sans tarif connu restent marqués à confirmer, pour éviter qu'un prix soit ajouté sans votre décision."
+    },
+    {
+      "question": "Faut-il remplacer le logiciel de réservation de l'hôtel ?",
+      "reponse": "Non, le logiciel de réservation n'a pas à être remplacé par principe. On regarde d'abord comment lire ses disponibilités, par connexion ou par un export simple. Si l'accès est impossible, un tableau tenu à jour peut servir de départ, avec ses limites."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu ne porte sur la préparation d'offres de séminaires dans un hôtel.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre des cinq postes d'une offre fictive ; les chambres, 22 sur 25 demandées, sont en couleur.",
+    "legende": "Données fictives : trois chambres manquent avant l'envoi.",
+    "lignes": [
+      ["Chambres", "22 sur 25"],
+      ["Salle", "800 € HT"],
+      ["Déjeuners", "1 500 € HT"],
+      ["Activité", "à confirmer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chambres, salle et repas réunis dans une offre à valider",
+    "resume_court": "La demande de groupe devient une offre réunissant chambres, salle et repas disponibles, que votre responsable relit avant envoi.",
+    "ce_que_ca_change": "Vous répondez aux groupes avec une offre complète, où les manques se voient. Les périodes calmes peuvent être proposées quand la date du client est prise.",
+    "ligne_des_comptes": "Chiffre d'affaires des groupes",
+    "situation_depart": "Une entreprise demande des chambres, une salle, des repas et une activité. Vous ouvrez le planning des chambres, puis celui des salles, puis vous appelez la cuisine. L'offre se monte entre deux arrivées, et le client attend toujours une réponse.",
+    "moyen": "La demande du client est découpée en chambres, salle, repas et activité. Chaque poste est comparé à vos plannings et à vos tarifs habituels. Une offre chiffrée est ensuite préparée, avec les manques affichés clairement.",
+    "etapes": [
+      "Vous fixez vos formules et tarifs habituels",
+      "Plannings et modèle d'offre sont reliés",
+      "Vous ajustez le brouillon à la demande",
+      "Vous validez, envoyez, puis suivez la réponse"
+    ],
+    "validation_humaine": "Votre responsable commercial valide tarifs, textes et relances avant tout envoi.",
+    "formation_associee": "Votre équipe apprend à compléter une offre et à suivre sa réponse."
+  }
+}

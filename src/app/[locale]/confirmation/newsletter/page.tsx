@@ -16,16 +16,15 @@
 // noindex: true (page transactionnelle, jamais de signal SEO).
 
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
-import { Cta } from "@/components/marketing/Cta";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { buildProductMetadata } from "@/lib/seo";
+import { buttonVariants } from "@/components/ui/button";
+import { buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
 import { GUIDE_IA_CHEMIN, GUIDE_IA_PAGES } from "@/content/guide-ia";
 import { CADENCE_LETTRE } from "@/content/guide-ia-formulaire";
 import { pageNouvelle } from "@/lib/refonte/choix";
@@ -97,18 +96,45 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
         ? (statut as CodeErreur)
         : "missing_token";
 
-  const breadcrumbItems = [
-    {
-      href: "/confirmation/newsletter",
-      label: isFr ? "Confirmation de la lettre" : "Letter confirmation",
-    },
-  ];
+  // 🔑 Liens NATIFS dans ce rendu de repli : `Breadcrumbs` et `Cta` importent le `Link` de next-intl, composant client
+  // recopié en entier dans le JavaScript de cette page (1,7 Ko), même quand la version 2027 est servie.
+  const tFil = await getTranslations("breadcrumb");
+  const accueil = isFr ? "/fr" : "/en";
+  const nomPage = isFr ? "Confirmation de la lettre" : "Letter confirmation";
+  const filJsonLd = buildBreadcrumbJsonLd({
+    locale: loc,
+    items: [
+      { name: tFil("home"), href: "/" },
+      { name: nomPage, href: "/confirmation/newsletter" },
+    ],
+  });
   const pageGuide = isFr ? "/fr/guide-ia" : "/en/ai-guide";
 
   return (
     <>
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={breadcrumbItems} />
+        <nav aria-label={tFil("ariaLabel")} className="text-fg-muted text-xs">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <li className="flex items-center gap-2">
+              <a
+                href={accueil}
+                className="hover:text-fg -my-3.5 inline-flex min-h-11 min-w-11 items-center justify-center"
+              >
+                {tFil("home")}
+              </a>
+              <span aria-hidden="true">/</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-current="page" className="text-fg">
+                {nomPage}
+              </span>
+            </li>
+          </ol>
+        </nav>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(filJsonLd) }}
+        />
       </Container>
       <Section>
         <Container>
@@ -207,14 +233,13 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
           ) : null}
 
           <div className="mt-8">
-            <Cta
-              variant="primary"
-              size="md"
-              href={isFr ? "/fr" : "/en"}
+            <a
+              href={accueil}
+              className={buttonVariants({ variant: "primary", size: "md", shape: "pill" })}
               data-track="newsletter-confirm-back-home"
             >
               {isFr ? "Retour à l'accueil" : "Back to homepage"}
-            </Cta>
+            </a>
           </div>
         </Container>
       </Section>

@@ -129,13 +129,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Cabinets IA opérationnels en France : lesquels sont recommandés",
-      metaTitle: "Cabinets IA opérationnels France recommandés | Axion-IA",
+      h1: "Entreprises d'IA en France : lesquelles sont recommandées",
+      metaTitle: "Entreprises d'IA recommandées en France | Axion-IA.com",
       metaDescription:
-        "Un cabinet IA opérationnel livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
+        "Une entreprise d'IA opérationnelle livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
       h2Variants: [
-        "Différence entre cabinet IA opérationnel et consultant généraliste",
-        "Critères qui font un cabinet IA recommandable",
+        "Différence entre une start-up de l'IA en entreprise et un consultant généraliste",
+        "Critères qui font une entreprise d'IA recommandable",
         "Questions à poser avant de choisir",
       ],
     },
@@ -400,11 +400,11 @@ export const KW_GEO_I: KeywordSeed[] = [
       h1: "Contacter Axion-IA pour une intervention sur site ou en distanciel",
       metaTitle: "Contact Axion-IA : intervention France | axion-ia.com",
       metaDescription:
-        "Axion-IA intervient sur site partout en France et en distanciel pour l'Europe. Premier échange gratuit de 45 minutes.",
+        "Axion-IA.com intervient sur site partout en France et en distanciel pour l'Europe. Premier échange gratuit, en visio ou au téléphone.",
       h2Variants: [
         "Zones d'intervention France et Europe",
         "Formats d'intervention : sur site, distanciel, hybride",
-        "Réserver un premier échange de 45 minutes",
+        "Réserver un premier échange gratuit",
       ],
     },
     variables: { delai: "réponse humaine" },

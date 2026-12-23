@@ -21,6 +21,8 @@
 //
 // Référencé dans `app/sitemap-index.xml/route.ts` (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
@@ -101,9 +103,12 @@ const PAGES_RESERVEES_AUX_CERTIFIES = new Set(["/certification-qualiopi"]);
 // (`permanentRedirect` → /journee-ia) s'y ajoutent ; `/interventions/individuel` et
 // `/interventions/dirigeants` déclarent `/un-a-un` pour canonique (V2-08) : un sitemap ne liste
 // que des URL canoniques d'elles-mêmes. Mêmes entrées toujours dans le manifeste, non retirées.
+//
+// `/cas-concrets` n'est redirigée que si la clé de refonte « cas-concrets » est éteinte : allumée, le hub
+// 2027 répond en 200 et se canonise lui-même.
 const PAGES_REDIRIGEES = new Set([
   "/formations/entreprise",
-  "/cas-concrets",
+  ...(casConcretsAllumes() ? [] : ["/cas-concrets"]),
   "/audit/tpe-1-jour",
   "/interventions/individuel",
   "/interventions/dirigeants",
@@ -159,10 +164,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  // Prérendue puis régénérée (`revalidate`) : pas de requête à lire.
+  return reponseSitemapConditionnelle(undefined, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

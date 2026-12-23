@@ -1,0 +1,113 @@
+{
+  "id": "NV-38",
+  "requete_principale": "dossiers d'une école de langues",
+  "titre_question": "Préparer les dossiers d'une école de langues avec l'IA ?",
+  "meta_description": "Préparer les dossiers d'une école de langues avec l'IA : pièces par financeur, manques signalés, facture préparée. Exemple fictif.",
+  "reponse_directe": "L'IA peut préparer les dossiers d'une école de langues pour des adultes envoyés par leur entreprise, jusqu'à la facture. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe vérifie les pièces et relit chaque document.",
+  "definition": "Préparer les dossiers d'une école de langues consiste à réunir, pour chaque stagiaire adulte, les documents listés par son financeur, puis la facture correspondante.",
+  "intertitres": {
+    "gain": "Voir quels dossiers bloquent la facture",
+    "demonstration": "Trois dossiers, une facture prête",
+    "situation": "Des factures qui attendent qu'on y pense",
+    "moyen": "De l'inscription à la facture préparée",
+    "conditions": "Les pièces que personne n'envoie",
+    "validation": "Qui vérifie, et qui décide d'ouvrir ?",
+    "questions": "Vos questions sur les dossiers de stagiaires"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA préremplit les documents depuis l'inscription, compare les pièces reçues avec la liste du financeur et prépare la facture.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 18 décembre 2026. Liste vérifiée par l'équipe : 3 pièces par dossier, un stagiaire par entreprise.",
+      "Société Durance : stage fini le 11 décembre, 3 pièces reçues, 900 € HT.",
+      "Atelier Sorel : fini le 4 décembre, 2 pièces, convention manquante, 1 200 € HT.",
+      "Maison Aubry : fin le 22 janvier 2027, 1 pièce, 750 € HT."
+    ],
+    "traitement": [
+      "Stage fini et liste complète : facture préparée.",
+      "Stage fini et pièce absente : demande préparée. Stage non fini : en cours."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois dossiers d'adultes au 18 décembre",
+      "colonnes": ["Entreprise", "Fin du stage", "Pièces reçues", "Montant HT", "État"],
+      "lignes": [
+        ["Durance", "11 décembre", "3 sur 3", "900 €", "Facture prête"],
+        ["Sorel", "4 décembre", "2 sur 3", "1 200 €", "Pièce manquante"],
+        ["Aubry", "22 janvier 2027", "1 sur 3", "750 €", "En cours"]
+      ]
+    },
+    "lecture": "Le dossier Durance est complet : sa facture de 900 € HT est à relire. Pour Sorel, l'accueil demande la convention avant de préparer la facture de 1 200 € HT ; Aubry reste en cours."
+  },
+  "prerequis": [
+    "La liste des pièces fournie par chaque financeur, tenue à jour.",
+    "Une inscription saisie une seule fois avec les bonnes coordonnées.",
+    "Une personne d'accueil désignée pour relire les dossiers."
+  ],
+  "limites": [
+    "Une liste de pièces périmée fait préparer une facture alors qu'un document manque encore au financeur.",
+    "Une entreprise qui répond tard laisse le dossier ouvert, même après plusieurs demandes préparées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que devient un dossier auquel il manque une pièce ?",
+      "reponse": "Un dossier incomplet reste signalé avec le nom de la pièce absente, et sa facture attend. L'accueil relit la demande préparée et l'envoie à l'entreprise. Une relance est proposée quelques jours plus tard, sans attendre qu'une personne y repense par hasard."
+    },
+    {
+      "question": "D'où vient la liste des pièces de chaque financeur ?",
+      "reponse": "La liste des pièces vient du financeur lui-même : son message, son portail ou son dernier contrat avec l'école. L'équipe la vérifie avant de la saisir et note la date. Quand une nouvelle version arrive, elle remplace l'ancienne pour les dossiers ouverts ensuite."
+    },
+    {
+      "question": "À quel moment la directrice peut-elle ouvrir le second site ?",
+      "reponse": "La directrice choisit le moment d'ouvrir avec plusieurs éléments : les dossiers en attente, les factures prêtes à relire, les inscriptions prévues et le budget. Le suivi fournit les deux premiers. Il ne dit pas si l'ouverture sera rentable : ce calcul se fait à part."
+    },
+    {
+      "question": "Les documents sont-ils envoyés sans relecture ?",
+      "reponse": "Les documents préparés ne partent qu'après relecture par l'équipe. Elle vérifie le nom du stagiaire, les dates du stage, l'entreprise et le montant. Une correction faite dans l'inscription est reprise dans les documents suivants, ce qui évite de recopier la même erreur."
+    },
+    {
+      "question": "Peut-on suivre les deux sites dans une seule liste ?",
+      "reponse": "Les deux sites peuvent partager une liste, avec une colonne qui indique le lieu de chaque stage. Chaque accueil filtre ses dossiers et la directrice voit l'ensemble. Gardez les mêmes noms de pièces partout, sinon la comparaison entre les sites devient confuse."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois dossiers d'entreprises ; la facture Durance, prête, est mise en couleur.",
+    "legende": "Données fictives : un dossier complet donne une facture préparée.",
+    "lignes": [
+      ["Durance", "Facture prête"],
+      ["Sorel", "Pièce manquante"],
+      ["Aubry", "En cours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des dossiers de stagiaires suivis jusqu'à la facture",
+    "resume_court": "Les documents de chaque stagiaire adulte sont préparés depuis l'inscription, et les pièces manquantes sont signalées avant la facture.",
+    "ce_que_ca_change": "Les dossiers en attente se voient dans une liste, avec la pièce qui manque. La facture est préparée quand l'équipe a tout réuni, et le second site se prépare avec un suivi clair.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Une école de langues de neuf personnes veut ouvrir un second site. À l'accueil, deux personnes peinent à tout suivre : conventions, attestations et factures sont faites à la main.",
+    "moyen": "Vingt dossiers sont suivis pour comprendre les blocages. Les documents sont préremplis depuis l'inscription. Les pièces reçues sont comparées à la liste du financeur, puis la facture est préparée.",
+    "etapes": [
+      "Vingt dossiers sont suivis avec la directrice",
+      "Les documents sont préremplis depuis l'inscription",
+      "L'équipe vérifie les pièces reçues",
+      "La facture préparée est relue"
+    ],
+    "validation_humaine": "L'équipe vérifie la liste de pièces fournie par chaque financeur et relit chaque dossier ; la directrice décide de l'ouverture.",
+    "formation_associee": "Votre équipe apprend à monter un dossier complet et à le relire.",
+    "secteurs": [
+      "école de langues pour adultes",
+      "organisme de formation",
+      "centre de bilan de compétences"
+    ]
+  },
+  "a_verifier_droit": null
+}

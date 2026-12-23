@@ -31,12 +31,13 @@ const CHUNKS: RetrievedChunk[] = [
 ];
 
 describe("essai à blanc", () => {
-  it("30 questions types couvrant Journée IA, prix, RDV 45 min, garantie, AI Act", () => {
+  it("30 questions types couvrant Journée IA, prix, premier échange, garantie, AI Act", () => {
     expect(QUESTIONS_ESSAI).toHaveLength(30);
     const tout = QUESTIONS_ESSAI.join(" ");
-    for (const motif of [/Journée IA/, /prix|coûte/, /45 minutes/, /garantie/i, /AI Act/]) {
+    for (const motif of [/Journée IA/, /prix|coûte/, /premier échange/, /garantie/i, /AI Act/]) {
       expect(tout).toMatch(motif);
     }
+    expect(tout).not.toMatch(/\d+ ?min/);
   });
 
   it("n'appelle que les deux recherches et produit un rapport", async () => {

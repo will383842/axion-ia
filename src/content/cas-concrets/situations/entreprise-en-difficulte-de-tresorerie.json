@@ -1,0 +1,289 @@
+{
+  "slug": "entreprise-en-difficulte-de-tresorerie",
+  "requete_principale": "entreprise en difficulté de trésorerie",
+  "titre_question": "Entreprise en difficulté de trésorerie : que faire ?",
+  "meta_description": "Entreprise en difficulté de trésorerie : voyez l'argent venir, encaissez plus tôt, ordonnez vos paiements et préparez votre rendez-vous à la banque.",
+  "reponse_directe": "Une entreprise en difficulté de trésorerie commence par écrire ce qui doit entrer et sortir, semaine après semaine, puis relance ses factures en retard. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; le dirigeant garde chaque décision.",
+  "intro": "Le carnet de commandes peut être plein et le compte presque vide. Vous consultez la banque le matin, repoussez un achat, attendez un virement client et gardez les salaires en tête.\n\nSouvent, l'information sur votre trésorerie existe, mais elle est éparpillée entre relevés, factures, devis et messages. La première étape consiste à la rassembler, pour voir quelle semaine sera difficile et ce que vous pouvez encore faire.",
+  "signaux": [
+    "Vous consultez le solde bancaire plusieurs fois par jour avant de valider un achat.",
+    "Vous choisissez quel fournisseur payer en premier au lieu de suivre un calendrier.",
+    "Des travaux terminés depuis plusieurs semaines ne sont toujours pas facturés.",
+    "Le découvert revient chaque mois, souvent juste avant les salaires.",
+    "Vous ne savez pas dire de tête quels clients vous doivent de l'argent."
+  ],
+  "parties": [
+    {
+      "intertitre": "Repérer la première semaine sous zéro",
+      "texte": "Le solde du jour ne dit rien des semaines suivantes. Réunissez dans un même tableau les encaissements attendus, les dépenses connues et leurs dates. Relisez-le chaque lundi et corrigez les dates incertaines.\n\nAvec ce suivi, vous repérez la semaine qui passe sous zéro pendant qu'il reste du temps pour appeler un client, décaler un achat ou prévenir la banque.",
+      "cas": [
+        {
+          "id": "AA-31",
+          "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance",
+          "phrase": "Vous recevez chaque semaine une prévision qui montre les périodes tendues, avec le temps d'agir avant que le compte ne passe dans le rouge."
+        },
+        {
+          "id": "PI-35",
+          "slug": "alerte-quand-un-chiffre-deraille",
+          "phrase": "Vous fixez vos seuils d'alerte, et la personne concernée reçoit un message dès que les ventes, le solde ou les impayés s'en écartent."
+        },
+        {
+          "id": "NV-22",
+          "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez",
+          "phrase": "Vous savez chaque semaine quel montant de ventes couvre vos charges, et quels circuits de vente vous rapportent réellement quelque chose."
+        },
+        {
+          "id": "OC-18",
+          "slug": "qui-me-doit-de-l-argent",
+          "phrase": "Vous demandez en mots courants qui vous doit de l'argent, et obtenez la liste chiffrée, avec sa source et sa date."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire rentrer l'argent plus tôt",
+      "texte": "Une partie de l'argent qui manque vous est souvent déjà due. Facturez dès que le travail est terminé, cherchez ce qui n'a jamais été facturé, puis relancez les factures échues avec un ton adapté à chaque client.\n\nPour les nouvelles commandes, préparez l'acompte prévu avant d'engager les achats. Vous choisissez ce qui part seul, comme une première relance courtoise, et ce qui attend votre accord.",
+      "cas": [
+        {
+          "id": "AA-09",
+          "slug": "facturez-des-que-le-travail-est-fini",
+          "phrase": "Vos factures sont préparées à partir du devis signé dès que le travail est terminé ; vous les vérifiez puis les envoyez sans attendre."
+        },
+        {
+          "id": "AA-11",
+          "slug": "retrouvez-les-travaux-jamais-factures",
+          "phrase": "Vous obtenez la liste des heures et livraisons qui ne figurent sur aucune facture, client par client, prête à être vérifiée."
+        },
+        {
+          "id": "AA-14",
+          "slug": "relances-d-impayes-avec-le-bon-ton",
+          "phrase": "Vos premières relances, courtoises, partent dès qu'une facture est échue ; les plus fermes et les cas sensibles attendent votre accord."
+        },
+        {
+          "id": "CV-11",
+          "slug": "encaissez-l-acompte-des-la-signature",
+          "phrase": "Dès la signature, la demande d'acompte est prête et l'équipe prévenue, pour éviter d'avancer seul le coût des fournitures de la commande."
+        },
+        {
+          "id": "NV-41",
+          "slug": "desserrez-votre-decouvert-suivant-argent-chaque-chantier",
+          "phrase": "Vous suivez l'argent chantier par chantier, avec les montants à facturer, les suppléments chiffrés et une vue sur les treize prochaines semaines."
+        }
+      ]
+    },
+    {
+      "intertitre": "Libérer l'argent immobilisé dans le stock",
+      "texte": "Un article qui dort en réserve est de l'argent que vous ne pouvez pas utiliser. Faites d'abord la liste de ce qui ne se vend plus, avec sa valeur d'achat.\n\nAvant la prochaine commande, comparez les quantités envisagées aux ventes réelles et à la trésorerie attendue au moment de payer. Vous commandez en connaissance de cause.",
+      "cas": [
+        {
+          "id": "PI-23",
+          "slug": "surstock-dormant-enfin-visible",
+          "phrase": "Vous voyez quels articles ne bougent plus, combien ils immobilisent et quelles pistes étudier pour les vendre, les retourner ou arrêter d'en commander."
+        },
+        {
+          "id": "NV-06",
+          "slug": "commandez-la-saison-apres-ventes-gardez-tresorerie",
+          "phrase": "Vous préparez vos précommandes à partir des ventes par taille, et vérifiez que le paiement tombe à un moment supportable pour votre compte."
+        }
+      ]
+    },
+    {
+      "intertitre": "Payer au bon moment, sans erreur évitable",
+      "texte": "Quand l'argent est compté, l'ordre et la date des paiements prennent de l'importance. Rassemblez les factures approuvées avec leur échéance, vérifiez les avoirs que vos fournisseurs vous doivent et contrôlez tout changement de coordonnées bancaires par un appel.\n\nSi un paiement vous paraît impossible à tenir, appelez le jour même votre expert-comptable ou votre avocat : plus la question est posée tôt, plus il reste de choix.",
+      "cas": [
+        {
+          "id": "AA-24",
+          "slug": "recuperez-avoirs-et-remises-promis",
+          "phrase": "Vous retrouvez les avoirs, remises et remboursements promis par vos fournisseurs, avec leur montant et un rappel pour les réclamer."
+        },
+        {
+          "id": "AA-20",
+          "slug": "virements-groupes-aux-bonnes-dates",
+          "phrase": "Vous contrôlez un seul lot de factures approuvées et arrivées à échéance, puis vous l'envoyez à la banque au moment choisi."
+        },
+        {
+          "id": "AA-21",
+          "slug": "bloquez-doublons-et-faux-comptes-bancaires",
+          "phrase": "Vous êtes alerté quand une facture ressemble à une autre ou qu'un compte bancaire change, avant que l'argent ne parte."
+        }
+      ]
+    },
+    {
+      "intertitre": "Parler à votre banque, chiffres en main",
+      "texte": "Prenez contact avant que la situation presse. Apportez le solde du jour, la prévision des prochaines semaines, les factures clients en attente et ce que vous avez déjà fait.\n\nDites simplement ce que vous demandez et pour combien de temps. Après le rendez-vous, notez les réponses et les suites attendues. La décision reste celle de la banque.",
+      "cas": [
+        {
+          "id": "MV-10",
+          "slug": "rendez-vous-banquier-prepare-avec-des-chiffres",
+          "phrase": "Vous arrivez au rendez-vous avec des chiffres à jour et des réponses préparées, puis conservez une trace écrite de ce qui a été dit."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Choisir quelle facture relancer en premier",
+    "entree": "Une petite entreprise fictive a quatre factures échues. Dans cet exemple, elle choisit de relancer du plus gros montant au plus petit.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre factures échues classées par ordre de relance",
+      "colonnes": ["Ordre de relance", "Facture", "Montant", "Jours de retard"],
+      "lignes": [
+        ["1", "C", "4 800 €", "12"],
+        ["2", "A", "3 200 €", "45"],
+        ["3", "D", "1 500 €", "60"],
+        ["4", "B", "600 €", "20"]
+      ]
+    },
+    "lecture": "Relancer C puis A vise d'abord 8 000 € sur les 10 100 € échus. La facture D, la plus en retard, passe en troisième : à vous de dire si ce retard doit la faire remonter."
+  },
+  "premier_pas": "Lundi, prenez une feuille et tracez quatre colonnes, une par semaine. En haut, écrivez le solde disponible sur vos comptes. Notez ensuite ce que les clients devraient payer et tout ce qui doit sortir : salaires, loyer, impôts, fournisseurs, emprunts.\n\nCalculez le solde de fin de chaque semaine. Entourez la première qui devient négative. Puis appelez les trois clients qui vous doivent le plus parmi les factures échues.",
+  "limites": [
+    "L'IA ne crée pas d'argent : si vos ventes ne couvrent pas vos charges, un meilleur suivi le montre sans régler le fond du problème.",
+    "L'IA ne décide ni qui payer en premier ni quoi demander à la banque : ces choix restent les vôtres, avec votre expert-comptable.",
+    "L'IA travaille avec ce qu'on lui donne : des factures saisies en retard ou des relevés incomplets faussent la prévision et les alertes."
+  ],
+  "chiffres_publics": [
+    {
+      "phrase": "En France, les retards de paiement s'établissaient à 13,4 jours à la fin de l'année 2025, selon la Banque de France.",
+      "organisme": "Banque de France, Observatoire des délais de paiement",
+      "document": "Le rapport annuel 2025 de l'Observatoire des délais de paiement : des résultats contrastés selon les acteurs (communiqué)",
+      "date": "2026-09-24",
+      "url": "https://www.banque-france.fr/system/files/2026-09/CP_RA-ODP_20260924.pdf",
+      "extrait": "les retards de paiement en France demeurent légèrement au-dessus de la moyenne européenne, s’établissant à 13,4 jours en fin d’année.",
+      "consulte_le": "2026-12-22"
+    },
+    {
+      "phrase": "Selon le rapport annuel 2025 de l'Observatoire des délais de paiement, sans retards de paiement, les PME et les microentreprises auraient disposé de 13 milliards d'euros de trésorerie en plus.",
+      "organisme": "Banque de France, Observatoire des délais de paiement",
+      "document": "Le rapport annuel 2025 de l'Observatoire des délais de paiement : des résultats contrastés selon les acteurs (communiqué)",
+      "date": "2026-09-24",
+      "url": "https://www.banque-france.fr/fr/communiques-de-presse/le-rapport-annuel-2025-de-lobservatoire-des-delais-de-paiement-des-resultats-contrastes-selon-les",
+      "extrait": "Sans retards de paiement, les PME et les microentreprises auraient disposé de 13 milliards d’euros de trésorerie supplémentaire.",
+      "consulte_le": "2026-12-22"
+    },
+    {
+      "phrase": "Au 4e trimestre 2026, la trésorerie des TPE et PME se dégrade : le solde d'opinion sur son évolution récente recule de 5 points, à −28, selon Bpifrance Le Lab et Rexecode.",
+      "organisme": "Bpifrance Le Lab et Rexecode",
+      "document": "Baromètre Trésorerie, Investissement et Croissance des TPE-PME, 4e trimestre 2026 (communiqué)",
+      "date": "2026-11-12",
+      "url": "https://presse.bpifrance.fr/barometre-bpifrance-le-lab-rexecode-tresorerie-investissement-et-croissance-des-tpe-pme-au-4eme-trimestre-2026-les-projets-dinvestissement-en-suspens-sur-fond-dincertitude-politique-et-de-tresorerie/?lang=fra",
+      "extrait": "La trésorerie des TPE-PME se dégrade ce trimestre, dans un contexte toujours marqué par le conflit au Moyen-Orient et la hausse des coûts. Le solde d'opinion sur l'évolution récente de la trésorerie recule de 5 points, à -28.",
+      "consulte_le": "2026-12-22"
+    }
+  ],
+  "questions": [
+    {
+      "question": "Que faire si les salaires tombent avant les paiements des clients ?",
+      "reponse": "Regardez d'abord ce qui peut rentrer avant la date des salaires : une facture échue à relancer, un travail terminé à facturer, un acompte prévu. Cherchez ensuite quels achats peuvent attendre. Si le compte reste trop juste, appelez votre banque et votre expert-comptable avant cette date, votre prévision sous les yeux."
+    },
+    {
+      "question": "Pourquoi manquer d'argent alors que les ventes sont bonnes ?",
+      "reponse": "On peut manquer d'argent malgré de bonnes ventes, parce que l'argent sort souvent avant d'entrer. Vous achetez les fournitures et payez les salaires, puis vous facturez, puis le client paie. Un stock trop large ou des factures oubliées allongent encore l'attente. Suivre les dates, et pas seulement les montants, montre où l'argent reste bloqué."
+    },
+    {
+      "question": "À quelle fréquence mettre à jour la prévision de trésorerie ?",
+      "reponse": "Mettez à jour votre prévision de trésorerie une fois par semaine, à jour et heure fixes. Notez les paiements reçus, déplacez les dates qui ont changé et ajoutez les nouvelles dépenses. En période tendue, vérifiez aussi le solde avant chaque sortie importante. La régularité compte plus que la précision parfaite."
+    },
+    {
+      "question": "Comment relancer un bon client sans le froisser ?",
+      "reponse": "Écrivez un message court et courtois, avec le numéro de la facture, son montant et sa date d'échéance. Demandez s'il manque un document et proposez d'échanger au téléphone. Vérifiez d'abord qu'aucun litige n'est en cours. Pour vos clients importants, relisez le message avant son envoi."
+    },
+    {
+      "question": "Faut-il changer de logiciel pour suivre sa trésorerie ?",
+      "reponse": "Non, changer de logiciel n'est pas toujours nécessaire pour suivre sa trésorerie. Un tableur, vos relevés exportés et votre outil de facturation suffisent souvent pour démarrer. L'important est de savoir où se trouve chaque information et qui la met à jour. Testez la méthode pendant quelques semaines, puis voyez si une connexion entre vos outils vaut la peine."
+    },
+    {
+      "question": "Que préparer avant d'appeler votre banque ?",
+      "reponse": "Préparez le solde du jour, une prévision des prochaines semaines, la liste des factures clients attendues et les actions déjà engagées. Formulez votre demande en une phrase : le montant, la durée et la raison. Faites relire les chiffres par votre expert-comptable si vous le pouvez."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre factures échues classées par ordre de relance ; la facture C vient en premier.",
+    "legende": "Exemple type : relancer d'abord la plus grosse facture échue.",
+    "lignes": [
+      ["Facture C", "4 800 €"],
+      ["Facture A", "3 200 €"],
+      ["Facture D", "1 500 €"],
+      ["Facture B", "600 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "definition": "Une entreprise est en difficulté de trésorerie quand elle a du mal à payer ses dépenses à leur date, parce que l'argent sort plus vite qu'il n'entre.",
+  "cas_lies": [
+    {
+      "code": "AA-31",
+      "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance"
+    },
+    {
+      "code": "PI-35",
+      "slug": "alerte-quand-un-chiffre-deraille"
+    },
+    {
+      "code": "NV-22",
+      "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez"
+    },
+    {
+      "code": "MV-19",
+      "slug": "creux-de-tresorerie-vu-assez-tot"
+    },
+    {
+      "code": "G-04",
+      "slug": "deux-societes-tresorerie-vue-ensemble"
+    },
+    {
+      "code": "OC-18",
+      "slug": "qui-me-doit-de-l-argent"
+    },
+    {
+      "code": "AA-09",
+      "slug": "facturez-des-que-le-travail-est-fini"
+    },
+    {
+      "code": "AA-11",
+      "slug": "retrouvez-les-travaux-jamais-factures"
+    },
+    {
+      "code": "AA-14",
+      "slug": "relances-d-impayes-avec-le-bon-ton"
+    },
+    {
+      "code": "CV-11",
+      "slug": "encaissez-l-acompte-des-la-signature"
+    },
+    {
+      "code": "NV-41",
+      "slug": "desserrez-votre-decouvert-suivant-argent-chaque-chantier"
+    },
+    {
+      "code": "NV-13",
+      "slug": "faites-financer-chantiers-par-echeancier-dans-chaque"
+    },
+    {
+      "code": "PI-23",
+      "slug": "surstock-dormant-enfin-visible"
+    },
+    {
+      "code": "NV-06",
+      "slug": "commandez-la-saison-apres-ventes-gardez-tresorerie"
+    },
+    {
+      "code": "AA-24",
+      "slug": "recuperez-avoirs-et-remises-promis"
+    },
+    {
+      "code": "AA-20",
+      "slug": "virements-groupes-aux-bonnes-dates"
+    },
+    {
+      "code": "AA-21",
+      "slug": "bloquez-doublons-et-faux-comptes-bancaires"
+    },
+    {
+      "code": "NV-16",
+      "slug": "payez-echeances-sereinement-reservant-part-due-encaissement"
+    },
+    {
+      "code": "MV-10",
+      "slug": "rendez-vous-banquier-prepare-avec-des-chiffres"
+    }
+  ]
+}

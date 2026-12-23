@@ -62,11 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/a-propos",
-    title: locale === "fr" ? TITRE_FR : "About · operational AI consultancy · Axion-IA.com",
+    title: locale === "fr" ? TITRE_FR : "About · French AI start-up · Axion-IA.com",
     description:
       locale === "fr"
         ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses équipes aident les entreprises à passer à l’IA avec un plan clair, partout en France.`
-        : "Axion-IA.com — operational AI consultancy for companies. Mission, team, values, timeline.",
+        : "Axion-IA.com is a French start-up for AI in business. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
   // Titre ABSOLU en FR : « Axion IA » (sans tiret) ne déclenche pas la détection de marque de
@@ -119,10 +119,10 @@ export default async function About({ params }: Props) {
     path: "/a-propos",
     name: isFr
       ? "Axion-IA.com, start-up française de l’IA en entreprise"
-      : "Axion-IA.com — Operational B2B AI consultancy (serving all of France)",
+      : "Axion-IA.com, a French start-up for AI in business",
     description: isFr
       ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
-      : "Axion-IA.com is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
+      : "Axion-IA.com is a French start-up for AI in business, serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
   });
@@ -142,7 +142,7 @@ export default async function About({ params }: Props) {
     name: isFr ? "À propos d'Axion-IA.com" : "About Axion-IA.com",
     description: isFr
       ? `Axion-IA.com, start-up française de l’IA en entreprise, fondée par ${FOUNDER.fullName} : mission, collaborateurs, méthode et engagements.`
-      : "Axion-IA.com, an operational AI consultancy serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
+      : "Axion-IA.com, a French start-up for AI in business, serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
     dateModified: dateRoute("/a-propos"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#organization` },
@@ -243,13 +243,13 @@ export default async function About({ params }: Props) {
           id: "definition",
           question: "What is Axion-IA.com?",
           answer:
-            "Axion-IA.com is an operational artificial-intelligence consultancy based in France. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
+            "Axion-IA.com is a French start-up for AI in business. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
         },
         {
           id: "siege",
           question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA.com is a French operational AI consultancy serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French start-up for AI in business, serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",
@@ -495,7 +495,7 @@ export default async function About({ params }: Props) {
           <p className="text-fg-soft mx-auto mt-10 max-w-3xl text-center text-base leading-relaxed">
             {isFr
               ? "Être opérationnel, ça veut dire une chose : on travaille dans vos process, pas à côté. Notre siège est en France, choisi pour la stabilité juridique et la proximité avec les entreprises françaises et européennes."
-              : "Operational AI consultancy means one thing: we work inside your processes, not next to them. Our head office is in France, chosen for legal stability and proximity to French and European companies."}
+              : "Being operational means one thing: we work inside your processes, not next to them. Our head office is in France, chosen for legal stability and proximity to French and European companies."}
           </p>
         </Container>
       </Section>
@@ -691,7 +691,7 @@ export default async function About({ params }: Props) {
               caption={
                 isFr
                   ? "Une équipe réunie autour d'un ordinateur portable, au travail."
-                  : "An operational AI consultancy at work."
+                  : "A team gathered around a laptop, at work."
               }
               alt={
                 isFr

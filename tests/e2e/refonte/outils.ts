@@ -2,13 +2,28 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../fixtures/admin-auth";
+import { budgetLiensMs } from "./liens-du-main";
 
 /** Outils des tests e2e des pages v2027 (aperçu admin). Projet `chromium` seulement (cookie d'aperçu `Secure`). */
 
-/** Connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
+/**
+ * Points de mesure d'audience, limités en débit PAR IP (`/api/vitals` : 300 par minute, `/api/funnel` : 120). Les workers
+ * Playwright partagent la même IP : sous charge, la mesure reçoit 429 et l'erreur console fait rougir un test sans rapport.
+ */
+const POINTS_DE_MESURE = ["**/api/vitals", "**/api/funnel"] as const;
+
+/** Répond 204 (comme le vrai serveur) aux envois de mesure, sans les transmettre. À poser avant la navigation. */
+async function neutraliserMesures(page: Page): Promise<void> {
+  for (const adresse of POINTS_DE_MESURE) {
+    await page.route(adresse, (route) => route.fulfill({ status: 204 }));
+  }
+}
+
+/** Mesures neutralisées, connexion admin (base semée), puis cookie d'aperçu : `GET /api/refonte/apercu?on=1`. */
 export async function activerApercu(page: Page): Promise<void> {
+  await neutraliserMesures(page);
   await loginAsAdmin(page);
   const r = await page.goto("/api/refonte/apercu?on=1");
   expect(r?.ok()).toBe(true);
@@ -32,29 +47,104 @@ export async function liensDuMain(page: Page): Promise<string[]> {
   ];
 }
 
+/** Requêtes de liens menées de front : borne fixe, pour ne pas saturer le serveur que les autres workers interrogent aussi. */
+export const LIENS_DE_FRONT = 8;
+
+/** Délai d'UNE requête de lien : dépassé, l'échec nomme l'adresse au lieu de « Test timeout ». */
+const DELAI_LIEN_MS = 20_000;
+
 /**
- * Chaque lien interne de `<main>` répond (statut < 400, redirections suivies). Les URL sont dédoublonnées
- * (`liensDuMain`) et demandées en parallèle par paquets de 6 : une par une, la boucle dépassait les 30 s
- * d'un test sur un runner chargé. Les liens ne dépendent pas de la largeur d'écran : à appeler à une seule largeur.
- * `garder` filtre les liens à vérifier (échantillonnage). Retourne le nombre de requêtes émises.
+ * Statut final d'une adresse (redirections suivies). HEAD d'abord : le serveur rend la même page et le même statut,
+ * sans transférer le corps. Un HEAD refusé (statut >= 400) ou sans réponse n'accuse pas le lien : il est redemandé
+ * en GET, et c'est le statut du GET qui fait foi. Aucune adresse n'est donc acceptée sur un statut >= 400 ni écartée.
+ */
+async function statutDuLien(page: Page, href: string): Promise<number> {
+  const options = { maxRedirects: 5, timeout: DELAI_LIEN_MS, failOnStatusCode: false };
+  try {
+    const tete = await page.request.head(href, options);
+    if (tete.status() < 400) return tete.status();
+  } catch {
+    // délai ou coupure du HEAD : le GET tranche
+  }
+  try {
+    return (await page.request.get(href, options)).status();
+  } catch (e) {
+    throw new Error(`lien sans réponse : ${href} (${e instanceof Error ? e.message : String(e)})`);
+  }
+}
+
+/**
+ * Chaque lien interne de `<main>` répond (statut < 400, redirections suivies), SANS navigation : requêtes HEAD puis GET
+ * via `page.request` (même cookie d'aperçu que la page). Les adresses sont dédoublonnées (`liensDuMain`) et demandées
+ * par `LIENS_DE_FRONT` requêtes de front en file continue : dès qu'une réponse arrive, la suivante part (par paquets de 6,
+ * chaque paquet attendait son lien le plus lent, et le test dépassait 30 s sur un runner chargé). Chaque adresse est
+ * demandée et contrôlée : le nombre de statuts lus est comparé au nombre d'adresses. Les liens ne dépendent pas de la
+ * largeur d'écran : à appeler à une seule largeur. Le délai du test est allongé ici selon le nombre de liens
+ * (`budgetLiensMs`), en plus du délai posé par le test (`test.setTimeout`).
+ * `garder` filtre les liens à vérifier (échantillonnage). Retourne le nombre d'adresses vérifiées.
  */
 export async function verifierLiensDuMain(
   page: Page,
   garder: (href: string) => boolean = () => true,
 ): Promise<number> {
   const hrefs = (await liensDuMain(page)).filter(garder);
-  for (let i = 0; i < hrefs.length; i += 6) {
-    const lot = hrefs.slice(i, i + 6);
-    const statuts = await Promise.all(
-      lot.map(async (h) => (await page.request.get(h, { maxRedirects: 5 })).status()),
-    );
-    statuts.forEach((statut, k) => expect(statut, lot[k]).toBeLessThan(400));
-  }
+  const info = test.info();
+  info.setTimeout(info.timeout + budgetLiensMs(hrefs.length));
+  const statuts = new Map<string, number>();
+  let suivant = 0;
+  const ouvrier = async (): Promise<void> => {
+    while (suivant < hrefs.length) {
+      const href = hrefs[suivant++]!;
+      statuts.set(href, await statutDuLien(page, href));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(LIENS_DE_FRONT, hrefs.length) }, ouvrier));
+  expect(statuts.size, "chaque lien de <main> a été demandé").toBe(hrefs.length);
+  const casses = [...statuts].filter(([, statut]) => statut >= 400).map(([h, st]) => `${st} ${h}`);
+  expect(casses, "liens de <main> en erreur").toEqual([]);
   return hrefs.length;
 }
 
-/** axe : aucune violation grave ni critique. */
+/**
+ * Attend que la page soit AU REPOS : plus de défilement en cours, plus d'animation ni de transition à durée finie en
+ * vol. Trois images de suite sans mouvement, 10 s au plus (au-delà, on rend `false` et l'appelant mesure quand même :
+ * jamais moins strict qu'avant). Les animations sans fin (boucles) et celles pilotées par le défilement
+ * (`animation-timeline: view()`) ne comptent pas : ces dernières sont figées dès que le défilement l'est.
+ *
+ * Pourquoi (2026-12-22, accueil à 1 440 px, `color-contrast` une fois sur six à vingt-quatre) : le site pose
+ * `scroll-behavior: smooth` ; `pageStable` remontait en haut de page par `scrollTo(0, 0)`, donc en défilement LISSÉ, et
+ * axe analysait pendant la remontée. Les cartes `.bento .pc` de l'accueil (animation `a27-monte`, pilotée par le
+ * défilement) traversaient alors l'écran à opacité partielle : texte mesuré à 1,3 à 4,2 de contraste, sur des cartes
+ * qui, page immobile, sont soit à opacité 0 (sous l'écran, ignorées par axe), soit à opacité 1.
+ */
+export async function pageAuRepos(page: Page, delaiMs = 10_000): Promise<boolean> {
+  return page.evaluate(async (delai) => {
+    const image = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+    const enVol = () =>
+      document.getAnimations().some((a) => {
+        if (a.playState !== "running" || !(a.timeline instanceof DocumentTimeline)) return false;
+        const fin = a.effect?.getComputedTiming().endTime;
+        return typeof fin === "number" && Number.isFinite(fin);
+      });
+    const debut = performance.now();
+    let calmes = 0;
+    let x = window.scrollX;
+    let y = window.scrollY;
+    while (performance.now() - debut < delai) {
+      await image();
+      const bouge = window.scrollX !== x || window.scrollY !== y;
+      x = window.scrollX;
+      y = window.scrollY;
+      calmes = bouge || enVol() ? 0 : calmes + 1;
+      if (calmes >= 3) return true;
+    }
+    return false;
+  }, delaiMs);
+}
+
+/** axe : aucune violation grave ni critique. Analyse une page AU REPOS (`pageAuRepos`) ; aucune règle n'est désactivée. */
 export async function axeSansErreur(page: Page): Promise<void> {
+  await pageAuRepos(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const graves = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   // Le détail de chaque nœud (cible, message, éléments empilés au centre) est dans le message : « color-contrast » seul ne dit pas où.
@@ -166,7 +256,8 @@ export const robotsAttendu = (cle: string, opts: { dependDesDonnees?: boolean } 
  * Attend que la page soit STABLE avant toute mesure de mise en page : (1) la feuille v2027 `feuille` appliquée
  * (si donnée), (2) les polices chargées (`document.fonts.ready`), (3) les images différées chargées : chaque `<img>`
  * passe en `loading="eager"`, la page est parcourue jusqu'en bas (le navigateur déclenche le chargement), puis on
- * attend `complete === true` et `naturalWidth > 0` pour chacune (15 s max), avant de revenir en haut.
+ * attend `complete === true` et `naturalWidth > 0` pour chacune (15 s max), avant de revenir en haut, (4) la page au
+ * repos (`pageAuRepos`) : retour en haut effectif, animations à durée finie terminées.
  * Sans cela, une mesure faite à 768/1440 px part avant le chargement des images lazy ou de la feuille.
  */
 export async function pageStable(page: Page, feuille?: string): Promise<void> {
@@ -178,12 +269,18 @@ export async function pageStable(page: Page, feuille?: string): Promise<void> {
     document.querySelectorAll<HTMLImageElement>("img[loading='lazy']").forEach((i) => {
       i.loading = "eager";
     });
+    // `behavior: "instant"` : le site pose `scroll-behavior: smooth` ; sans cela chaque saut est un défilement lissé
+    // que l'image suivante interrompt, et la page n'est jamais réellement parcourue.
     const pas = Math.max(window.innerHeight / 2, 200);
     for (let y = 0; y < document.documentElement.scrollHeight; y += pas) {
-      window.scrollTo(0, y);
+      window.scrollTo({ left: 0, top: y, behavior: "instant" });
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     }
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    window.scrollTo({
+      left: 0,
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    });
   });
   await page.waitForFunction(
     () =>
@@ -194,10 +291,12 @@ export async function pageStable(page: Page, feuille?: string): Promise<void> {
     { timeout: 15_000 },
   );
   await page.evaluate(async () => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ left: 0, top: 0, behavior: "instant" });
     await document.fonts.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
   });
+  // Retour en haut effectif et animations d'entrée terminées avant toute mesure (forme, axe).
+  await pageAuRepos(page);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

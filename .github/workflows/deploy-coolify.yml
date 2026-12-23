@@ -1116,6 +1116,55 @@ jobs:
           echo "main est passé de ${SHA} à ${tete} pendant ce run : relance d'un passage."
           gh workflow run deploy-coolify.yml --repo "${REPO}" --ref main -f relance=true
 
+  # Import des nouvelles images : ne fait que LANCER image-bank-import-auto.yml. Aucun job n'en
+  # dépend et `continue-on-error` garde le passage vert : un échec ici ne touche pas la mise en ligne.
+  # Interrupteur : variable de dépôt IMPORT_IMAGES_AUTO (absente = éteint, essai, actif).
+  # `scripts/seed-images.cjs` compte aussi : un lot peut être déclaré après l'arrivée de ses images.
+  import_images:
+    name: Lancer l'import des nouvelles images
+    needs: deploy
+    if: >-
+      ${{ !cancelled() && needs.deploy.outputs.site_fini == 'true'
+      && (vars.IMPORT_IMAGES_AUTO == 'essai' || vars.IMPORT_IMAGES_AUTO == 'actif') }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Le lot touche-t-il les images ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AVANT: ${{ needs.deploy.outputs.prod_avant }}
+          MODE: ${{ vars.IMPORT_IMAGES_AUTO == 'actif' && 'reel' || 'essai' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AVANT" ] || ! git merge-base --is-ancestor "$AVANT" "$GITHUB_SHA"; then
+            echo "::error::Commit précédent illisible : lot inconnu, import non lancé."; exit 1
+          fi
+          touches=$(git diff --name-only --no-renames --diff-filter=AM "$AVANT" "$GITHUB_SHA" -- \
+            docs/image-bank public/images scripts/seed-images.cjs)
+          if [ -z "$touches" ]; then echo "Aucune image dans ce lot."; exit 0; fi
+          printf '%s\n' "$touches" | sed -n '1,50p' # pas `head` : tube coupé + pipefail = import perdu
+          gh workflow run image-bank-import-auto.yml --ref main -f sha="$GITHUB_SHA" -f mode="$MODE"
+      - name: Alerte si le lancement a échoué
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create import-images-alerte --force --color B23F16 \
+            --description "Import automatique des images en échec"
+          gh issue create --title "Import des nouvelles images non lancé" --label import-images-alerte \
+            --body "Commit ${GITHUB_SHA:0:9}. Le site est en ligne. ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
   # ───────────────────────────────────────────────────────────────────────
   # IndexNow post-deploy — Audit indexation 2026-06-20.
   # `scripts/indexnow-ping.ts` tourne en `postbuild` DANS le builder Docker, où
@@ -1258,7 +1307,7 @@ jobs:
           # par `tests/unit/ci/deploy-warm-listes.spec.ts` : revalider sans
           # purger laisse la version amputée figée à l'edge pour s-maxage=3600.
           # Plafond Cloudflare Free : 30 URLs par appel de purge par liste — 14 ici.
-          PATHS='["/fr","/fr/actualites","/fr/connaissances","/fr/ressources","/fr/galerie","/fr/diagnostic","/fr/blog","/fr/memo-isere","/fr/mentions-legales","/fr/conditions-generales","/fr/politique-confidentialite","/fr/cookies","/fr/sites-web-augmentes","/fr/audit","/fr/formations","/fr/implementation","/fr/blog/page/2","/fr/blog/page/3","/fr/blog/page/4","/fr/blog/page/5","/fr/connaissances/page/2","/fr/connaissances/page/3","/fr/connaissances/page/4","/fr/connaissances/page/5"]'
+          PATHS='["/fr","/fr/actualites","/fr/connaissances","/fr/ressources","/fr/galerie","/fr/diagnostic","/fr/blog","/fr/memo-isere","/fr/mentions-legales","/fr/conditions-generales","/fr/politique-confidentialite","/fr/cookies","/fr/sites-web-augmentes","/fr/audit","/fr/formations","/fr/implementation","/fr/journee-ia","/fr/un-a-un","/fr/blog/page/2","/fr/blog/page/3","/fr/blog/page/4","/fr/blog/page/5","/fr/connaissances/page/2","/fr/connaissances/page/3","/fr/connaissances/page/4","/fr/connaissances/page/5"]'
           echo "POST /api/internal/revalidate paths=${PATHS}"
           code=$(curl -sS -o /tmp/reval.json -w "%{http_code}" -m 30 -X POST \
             -H "Content-Type: application/json" \
@@ -1346,7 +1395,7 @@ jobs:
           fi
           # ⚠️ MÊME ENSEMBLE QUE `PATHS` DU STEP PRÉCÉDENT, au préfixe près.
           # Verrouillé par `tests/unit/ci/deploy-warm-listes.spec.ts`.
-          FILES='["https://axion-ia.com/fr","https://axion-ia.com/fr/actualites","https://axion-ia.com/fr/connaissances","https://axion-ia.com/fr/ressources","https://axion-ia.com/fr/galerie","https://axion-ia.com/fr/diagnostic","https://axion-ia.com/fr/blog","https://axion-ia.com/fr/memo-isere","https://axion-ia.com/fr/mentions-legales","https://axion-ia.com/fr/conditions-generales","https://axion-ia.com/fr/politique-confidentialite","https://axion-ia.com/fr/cookies","https://axion-ia.com/fr/sites-web-augmentes","https://axion-ia.com/fr/audit","https://axion-ia.com/fr/formations","https://axion-ia.com/fr/implementation","https://axion-ia.com/fr/blog/page/2","https://axion-ia.com/fr/blog/page/3","https://axion-ia.com/fr/blog/page/4","https://axion-ia.com/fr/blog/page/5","https://axion-ia.com/fr/connaissances/page/2","https://axion-ia.com/fr/connaissances/page/3","https://axion-ia.com/fr/connaissances/page/4","https://axion-ia.com/fr/connaissances/page/5"]'
+          FILES='["https://axion-ia.com/fr","https://axion-ia.com/fr/actualites","https://axion-ia.com/fr/connaissances","https://axion-ia.com/fr/ressources","https://axion-ia.com/fr/galerie","https://axion-ia.com/fr/diagnostic","https://axion-ia.com/fr/blog","https://axion-ia.com/fr/memo-isere","https://axion-ia.com/fr/mentions-legales","https://axion-ia.com/fr/conditions-generales","https://axion-ia.com/fr/politique-confidentialite","https://axion-ia.com/fr/cookies","https://axion-ia.com/fr/sites-web-augmentes","https://axion-ia.com/fr/audit","https://axion-ia.com/fr/formations","https://axion-ia.com/fr/implementation","https://axion-ia.com/fr/journee-ia","https://axion-ia.com/fr/un-a-un","https://axion-ia.com/fr/blog/page/2","https://axion-ia.com/fr/blog/page/3","https://axion-ia.com/fr/blog/page/4","https://axion-ia.com/fr/blog/page/5","https://axion-ia.com/fr/connaissances/page/2","https://axion-ia.com/fr/connaissances/page/3","https://axion-ia.com/fr/connaissances/page/4","https://axion-ia.com/fr/connaissances/page/5"]'
           code=$(curl -sS -o /tmp/cfpurge.json -w "%{http_code}" -m 30 -X POST \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \

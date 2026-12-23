@@ -12,6 +12,7 @@
  * schema DefinedTerm, etc.).
  */
 
+import { FORMULE_SUR_DEVIS } from "../brand/consigne-prix";
 import { REGLE_TITRES_PROMPT } from "../shared/titre-unique";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -29,7 +30,7 @@ const FORMATION_JOUR_CTA_PRICE = formatPricePublic(
 // Doctrine commune partagée par les 12 (rappel doctrine Manon brand-voice
 // + AI Act art. 50 disclosure + interdiction superlatifs marketing creux).
 const DOCTRINE_COMMUNE = `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
 - Axion-IA-centric ≥ 90 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
 - Anti-doorway HCU 2024 : angle unique par contenu
 - Mots bannis : "révolutionner", "disruptif", "game-changer", "innovation", "transformation digitale"
@@ -85,7 +86,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « ${FORMULE_SUR_DEVIS} » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
   "",
@@ -108,7 +109,7 @@ const VS_COMPARATOR_CONFIG = buildConfig(
   "vs_comparator",
   "Comparatif d'approches (sans marque)",
   `## Focus VS COMPARATOR — comparaison d'APPROCHES, JAMAIS de marque nommée
-Compare l'approche « cabinet de conseil IA opérationnel (Axion-IA) » à des
+Compare l'approche « accompagnement par Axion-IA.com » à des
 CATÉGORIES d'alternatives GÉNÉRIQUES — jamais une entreprise/marque/produit réel :
 équipe interne, solution SaaS générique, agence web classique, freelance IA,
 grand cabinet de conseil généraliste. Sur 6-8 critères (méthodologie, transparence
@@ -128,7 +129,7 @@ const ALTERNATIVE_TO_CONFIG = buildConfig(
 Présente 4-5 CATÉGORIES d'alternatives GÉNÉRIQUES pour adresser le besoin IA —
 jamais un outil/produit/société réel : faire soi-même en interne, adopter un SaaS
 généraliste, passer par une agence web, recruter un profil IA, mandater un grand
-cabinet généraliste. L'approche Axion-IA (cabinet IA opérationnel) en position 1
+cabinet généraliste. L'approche d'Axion-IA.com en position 1
 (plus opérationnelle), chaque catégorie avec forces/limites neutres. INTERDIT
 ABSOLU de nommer une marque, un produit, un outil ou une société tierce réelle
 (zéro invention, zéro risque juridique). <table> récapitulatif comparatif
@@ -198,7 +199,7 @@ const GLOSSARY_TERM_CONFIG = buildConfig(
   `## Focus GLOSSARY TERM
 Définition complète d'un terme IA professionnel (300-500 mots) : définition
 courte (50 mots), définition étendue, exemple concret, related terms (3-5
-liens internes), FAQ × 4.`,
+liens internes), FAQ × 5 à 8.`,
   "/audit",
   "Audit IA pour votre entreprise",
 );
@@ -250,7 +251,7 @@ Règles strictes :
 - au moins 4 sources réelles distinctes, citées dans le texte, chacune avec un lien <a href> ;
 - pas de bandeau « exemple fictif » : le texte est un guide, pas une histoire ;
 - remplis la fiche contexte : secteur, taille d'entreprise, durée type, outils, étapes.
-FAQ × 4 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
+FAQ × 5 à 8 sur la reproductibilité dans d'autres secteurs ou d'autres tailles.`,
   "/audit",
   "Auditer votre situation",
 );

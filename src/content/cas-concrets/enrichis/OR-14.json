@@ -1,0 +1,112 @@
+{
+  "id": "OR-14",
+  "requete_principale": "bilan pour chaque financeur",
+  "titre_question": "Préparer le bilan pour chaque financeur avec l'IA ?",
+  "meta_description": "Préparer le bilan pour chaque financeur avec l'IA : présences, dépenses et récit repris dans chaque trame. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer le bilan pour chaque financeur à partir des mêmes présences, dépenses et notes de projet. Axion-IA.com met en place cette préparation avec les TPE, les PME et les associations ; votre équipe relit les chiffres, complète le récit, puis envoie.",
+  "definition": "Un bilan pour chaque financeur est le compte rendu d'un projet, présenté dans la trame de celui qui l'a soutenu, avec les activités, les chiffres et les justificatifs.",
+  "intertitres": {
+    "gain": "Repérer tôt ce qui manque au bilan",
+    "demonstration": "Un projet, deux trames de bilan",
+    "situation": "Des présences éparpillées dans les cartables",
+    "moyen": "Des notes de terrain aux trames",
+    "conditions": "Les trous que rien ne comble",
+    "validation": "Qui relit chaque bilan ?",
+    "questions": "Vos questions sur les bilans de projet"
+  },
+  "forme": "document",
+  "role_ia": "L'IA réunit les données saisies, les reporte dans chaque trame, propose un premier récit et signale les pièces absentes.",
+  "demonstration": {
+    "entree": [
+      "Projet d'ateliers de janvier à juin : 12 séances tenues.",
+      "84 participations saisies ; la feuille d'une séance manque.",
+      "Dépenses notées : intervenants 2 400 € HT, matériel 600 € HT.",
+      "La fondation fournit une trame par activité, la commune une trame par public."
+    ],
+    "traitement": [
+      "Les deux bilans reprennent les mêmes données.",
+      "Une pièce absente est signalée, jamais reconstituée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation de deux bilans pour un projet d'ateliers",
+      "colonnes": ["Rubrique", "Fondation", "Commune", "État"],
+      "lignes": [
+        ["Séances", "12", "12", "À relire"],
+        ["Participations", "84 saisies", "84 saisies", "Feuille manquante"],
+        ["Dépenses du projet", "3 000 € HT", "3 000 € HT", "À rapprocher"],
+        ["Récit", "Par activité", "Par public", "À compléter"]
+      ]
+    },
+    "lecture": "La feuille manquante apparaît avant la remise du bilan. Les dépenses restent encore à rapprocher de la comptabilité, et le responsable complète les deux récits avant la relecture."
+  },
+  "prerequis": [
+    "La trame ou les tableaux remis par chaque financeur du projet.",
+    "Des présences et des actions notées au fil de l'eau.",
+    "Des dépenses rattachées au projet dans la comptabilité.",
+    "Un responsable de projet désigné pour compléter le récit."
+  ],
+  "limites": [
+    "Une activité jamais notée par l'équipe de terrain ne peut pas être reconstituée de façon fiable.",
+    "Un même mot peut avoir deux sens selon la trame : relisez les rubriques une par une.",
+    "Quand plusieurs financeurs soutiennent un projet, la part de dépense de chacun reste à préciser par votre équipe."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment gérer des tableaux différents selon le financeur ?",
+      "reponse": "Des tableaux différents se gèrent en partant d'une seule collecte, puis en reliant chaque donnée à la rubrique de chaque trame. Le responsable vérifie les correspondances la première fois, et à chaque changement de modèle. Les montants et le vocabulaire sont relus avant tout envoi."
+    },
+    {
+      "question": "Que demande-t-on en plus aux équipes de terrain ?",
+      "reponse": "Les équipes de terrain font une saisie courte au fil des actions : présences, date, activité et fait marquant. Choisissez avec elles un support simple, utilisable sur place. Une saisie faite le jour même évite de reconstituer plusieurs mois de mémoire à la clôture du projet."
+    },
+    {
+      "question": "Le récit du bilan peut-il être rédigé par l'IA ?",
+      "reponse": "L'IA peut proposer un premier récit à partir des notes saisies, que le responsable de projet complète et corrige. Elle ne sait pas ce qui n'a pas été écrit. Les réussites, les difficultés et les écarts au projet prévu demandent le regard de ceux qui l'ont mené."
+    },
+    {
+      "question": "Que faire quand un justificatif manque à la clôture ?",
+      "reponse": "Un justificatif manquant à la clôture est signalé avec la dépense ou la séance concernée. Demandez-le à la personne qui peut le retrouver. S'il reste introuvable, ne le recréez pas : voyez avec votre expert-comptable ou le financeur comment présenter la situation."
+    },
+    {
+      "question": "Faut-il attendre la fin du projet pour commencer ?",
+      "reponse": "Non, la préparation d'un bilan commence dès le lancement du projet, avec la trame du financeur et la liste des pièces à garder. Un point intermédiaire montre les rubriques encore vides. L'équipe peut alors les compléter tant que les informations sont fraîches."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Préparation fictive de bilans sur quatre rubriques ; la feuille de présence manquante est en couleur.",
+    "legende": "Données fictives : une pièce absente ressort avant la remise.",
+    "lignes": [
+      ["Séances", "12"],
+      ["Participations", "Feuille manquante"],
+      ["Dépenses", "3 000 € HT"],
+      ["Récit", "À compléter"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un bilan de projet préparé dans la trame de chaque financeur",
+    "resume_court": "Présences, dépenses et justificatifs sont réunis au fil du projet, puis repris dans le bilan attendu par chaque financeur.",
+    "ce_que_ca_change": "Le responsable part d'un brouillon et d'une liste des pièces absentes. Les équipes de terrain peuvent être moins sollicitées au dernier moment.",
+    "situation_depart": "Le projet d'ateliers se termine, deux financeurs attendent leur bilan, chacun avec ses tableaux. Les feuilles de présence sont chez les animateurs, les dépenses chez la comptable. Le responsable écrit tard, redemandant à chacun ce qui s'est passé en mars.",
+    "moyen": "Les présences, actions et dépenses sont réunies au fil du projet. Elles alimentent la trame de chaque financeur, avec un premier récit et la liste des justificatifs rangés ou absents. Votre équipe complète et relit le tout.",
+    "etapes": [
+      "Les équipes notent présences et actions",
+      "La collecte et les trames sont réglées",
+      "Le responsable complète le récit",
+      "Votre équipe relit avant l'envoi"
+    ],
+    "validation_humaine": "Votre équipe relit chaque bilan, vérifie les chiffres et corrige le récit avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à tenir un bilan de projet au quotidien.",
+    "ligne_des_comptes": "Subventions"
+  },
+  "a_verifier_droit": null
+}

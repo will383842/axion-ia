@@ -1,0 +1,110 @@
+{
+  "id": "MV-27",
+  "requete_principale": "calculer les commissions des agents",
+  "titre_question": "Calculer les commissions des agents commerciaux avec l'IA ?",
+  "meta_description": "Calculer les commissions des agents commerciaux avec l'IA : affaires déclarées, règles convenues et désaccords. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à calculer les commissions des agents à partir des affaires déclarées et de vos règles, en isolant les affaires réclamées deux fois. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des paiements.",
+  "definition": "Calculer les commissions des agents consiste à appliquer les conditions convenues avec chaque partenaire commercial aux ventes retenues, pour obtenir la somme à examiner avant paiement.",
+  "intertitres": {
+    "gain": "Une même base de chiffres pour discuter",
+    "demonstration": "Trois affaires, dont une réclamée deux fois",
+    "situation": "Des tableaux reçus par e-mail",
+    "moyen": "De l'affaire déclarée au montant proposé",
+    "conditions": "Quand la règle reste floue",
+    "validation": "Qui décide avant le paiement ?",
+    "questions": "Vos questions sur les commissions d'agents"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les affaires déclarées, applique vos règles écrites, calcule chaque commission proposée et signale les affaires réclamées par deux partenaires.",
+  "demonstration": {
+    "entree": [
+      "Règle convenue avec les deux agences : 15 € HT par caisse livrée.",
+      "Septembre : l'agence Ouest déclare le client Dubois, 40 caisses livrées.",
+      "L'agence Sud déclare le client Ferry, 24 caisses livrées.",
+      "Ouest le 3 et Sud le 9 déclarent le client Gallet, pour les mêmes 10 caisses livrées. Le territoire de ce client n'est pas précisé."
+    ],
+    "traitement": [
+      "Commission HT = caisses livrées × 15 €.",
+      "Une affaire déclarée par deux partenaires est calculée une seule fois.",
+      "Elle reste hors du total, « À trancher »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : commissions de septembre pour deux agences",
+      "colonnes": ["Partenaire", "Client", "Caisses livrées", "Commission HT", "État"],
+      "lignes": [
+        ["Ouest", "Dubois", "40", "600 €", "Calculée"],
+        ["Sud", "Ferry", "24", "360 €", "Calculée"],
+        ["Ouest ou Sud", "Gallet", "10", "150 €", "À trancher"]
+      ]
+    },
+    "lecture": "Deux commissions sont prêtes à relire, soit 960 € HT. Les 150 € HT de Gallet restent à part : vous comparez les dates de déclaration et précisez le territoire avant de les attribuer."
+  },
+  "prerequis": [
+    "Les règles de commission de chaque partenaire, écrites et à jour.",
+    "La liste des territoires et des clients confiés à chacun.",
+    "Les livraisons ou factures du mois, disponibles en fichier."
+  ],
+  "limites": [
+    "Une règle convenue oralement et jamais écrite ne peut pas être appliquée par le calcul.",
+    "Une livraison saisie en retard décale la commission sur le mois suivant ou la fait oublier.",
+    "Le suivi montre un désaccord entre partenaires, mais il ne dit pas lequel a raison."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les commissions sont-elles payées automatiquement ?",
+      "reponse": "Non, les commissions ne sont pas payées automatiquement : l'outil prépare des montants, et votre direction commerciale les relit avant tout paiement. Une ligne marquée à trancher reste en dehors du total proposé. Vous gardez la main sur la décision, sur la date et sur le règlement lui-même."
+    },
+    {
+      "question": "Comment traiter une affaire réclamée par deux partenaires ?",
+      "reponse": "Une affaire réclamée par deux partenaires est affichée une seule fois, avec les deux noms. Vous voyez côte à côte la date de chaque déclaration et le territoire prévu pour chacun. Vous appelez si nécessaire, puis vous choisissez l'attribution et notez la raison pour la prochaine fois."
+    },
+    {
+      "question": "Que peut consulter chaque partenaire dans son espace ?",
+      "reponse": "Chaque partenaire consulte dans son espace ses propres affaires, son territoire, les catalogues et les tarifs que vous publiez. Les chiffres des autres partenaires n'y figurent pas. Vous choisissez ce qui est visible, et vous vérifiez les accès avec un compte d'essai avant d'inviter le réseau."
+    },
+    {
+      "question": "Peut-on appliquer des règles différentes selon le partenaire ?",
+      "reponse": "Oui, les règles peuvent différer d'un partenaire à l'autre, à condition d'être écrites clairement : produit concerné, montant, moment où la vente compte. Chaque ligne calculée indique la règle utilisée. Quand deux règles semblent s'appliquer à la même vente, la ligne est signalée au lieu d'être tranchée."
+    },
+    {
+      "question": "Que se passe-t-il quand une commande est annulée ?",
+      "reponse": "Une commande annulée doit apparaître dans les données du mois, sinon sa commission reste dans le calcul. Les règles convenues avec chaque partenaire doivent dire comment la traiter : retrait de la ligne, correction le mois suivant ou examen au cas par cas. L'écart est alors visible pour vous et pour le partenaire concerné."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois commissions fictives du tableau ; celle du client Gallet, à trancher, est mise en couleur.",
+    "legende": "Données fictives : l'affaire Gallet attend votre décision.",
+    "lignes": [
+      ["Dubois", "600 € HT"],
+      ["Ferry", "360 € HT"],
+      ["Gallet", "À trancher"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Affaires et commissions suivies partenaire par partenaire",
+    "resume_court": "Les affaires déclarées et les règles convenues sont réunies pour préparer les commissions et isoler les désaccords.",
+    "ligne_des_comptes": "Chiffre d'affaires et commissions",
+    "ce_que_ca_change": "Vos agents, vos distributeurs et vous partez des mêmes lignes pour discuter. Vous voyez aussi quelles ventes chaque partenaire apporte, avant de décider des objectifs et de l'accompagnement de chacun.",
+    "situation_depart": "Votre PME vend par des agents commerciaux et des distributeurs indépendants. Chacun envoie ses chiffres par e-mail, dans son propre tableau. Le service commercial recalcule les commissions à la main, et les désaccords sur les affaires apportées reviennent chaque trimestre.",
+    "moyen": "Chaque partenaire déclare ses nouvelles affaires dans son espace. Les règles que vous avez écrites sont appliquées aux livraisons. Le montant proposé garde le détail du calcul, et une affaire déclarée deux fois sort du total.",
+    "etapes": [
+      "Vous écrivez vos règles de commission",
+      "L'espace par partenaire est réglé avec vous",
+      "Chaque partenaire déclare ses affaires",
+      "Vous relisez les montants avant paiement"
+    ],
+    "validation_humaine": "La direction commerciale relit les montants, tranche les affaires réclamées deux fois et décide des paiements.",
+    "formation_associee": "L'équipe apprend à suivre les affaires déclarées et à relire les commissions."
+  },
+  "a_verifier_droit": null
+}

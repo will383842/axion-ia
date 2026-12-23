@@ -27,14 +27,14 @@ import type { VilleCopy } from "./types";
 
 export const NANTES_COPY: VilleCopy = {
   pitchFr:
-    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA.com peut y intervenir sur site pour les entreprises, ETI et grandes entreprises du Grand Ouest.",
+    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA.com peut y intervenir sur site pour les entreprises du Grand Ouest.",
   pitchEn:
-    "Nantes brings together a unique industrial and digital fabric: Airbus aeronautics, shipyards, LU and Petit Navire agri-food, Atlanpole Biotherapies, Île de Nantes creative district and French Tech Nantes capital. Axion-IA.com delivers on site for micro-businesses, SMEs, mid-caps and large enterprises across the Greater West.",
+    "Nantes brings together a unique industrial and digital fabric: Airbus aeronautics, shipyards, LU and Petit Navire agri-food, Atlanpole Biotherapies, Île de Nantes creative district and French Tech Nantes capital. Axion-IA.com delivers on site for micro-businesses and SMEs across the Greater West.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Nantes : nous cartographions ce qui peut être automatisé dans votre structure et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, calibrés pour l'industrie, le numérique, l'agroalimentaire et les services nantais.",
-      en: "Operational AI audit in Nantes: we map what can be automated in your organisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Nantes industry, digital, agri-food and services.",
+      fr: "Audit IA opérationnel à Nantes : nous cartographions ce qui peut être automatisé dans votre structure et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), calibrés pour l'industrie, le numérique, l'agroalimentaire et les services nantais.",
+      en: "Operational AI audit in Nantes: we map what can be automated in your organisation and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated for Nantes industry, digital, agri-food and services.",
     },
     interventions: {
       fr: "Interventions IA à Nantes : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -49,15 +49,15 @@ export const NANTES_COPY: VilleCopy = {
       en: "Individual AI coaching in Nantes: 1-to-1 support rooted in your reality — aeronautics, agri-food, digital or biotech. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Greater West SMEs and mid-caps — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Greater West SMEs — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nantes (44) dans vos locaux, dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les entreprises, ETI et grandes entreprises nantaises — industrie, agroalimentaire, numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nantes (44) dans vos locaux, dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les entreprises nantaises — industrie, agroalimentaire, numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Nantes (44) at your premises across the metropolitan area and Greater West. We support Nantes micro-businesses, SMEs, mid-caps and large enterprises — industry, agri-food, digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Nantes (44) at your premises across the metropolitan area and Greater West. We support Nantes micro-businesses and SMEs — industry, agri-food, digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "naval, agroalimentaire & numérique",
 
@@ -89,13 +89,13 @@ export const NANTES_COPY: VilleCopy = {
     // ──────────────────────────────────────────────────────────
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles, des TPE indépendantes nantaises aux grandes entreprises industrielles de la métropole. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
+        hero: "L'audit IA Axion-IA.com à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Il est proposé sur devis aux TPE indépendantes nantaises, aux PME industrielles, agroalimentaires et numériques de la métropole, aux associations et aux collectivités. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
         whyHere: [
           "Nantes est un pôle stratégique pour Axion-IA.com : industrie aéronautique et navale, agroalimentaire, numérique French Tech et biotech concentrent des cas IA à fort potentiel de ROI.",
-          "Tissu B2B nantais dense : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
+          "Tissu B2B nantais dense : PME industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
           "Nos consultants se déplacent sur l'ensemble de la métropole nantaise — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — et dans le bassin élargi (Saint-Nazaire, Rennes, Angers).",
           "Restitutions toujours en présentiel dans vos locaux : atelier d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
-          "Aucun devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -128,13 +128,13 @@ export const NANTES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets nantais jusqu'à une dizaine de collaborateurs — artisans, commerces, agences.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour PME agroalimentaires, agences numériques French Tech, cabinets de conseil Euronantes, de quelques dizaines à 250 collaborateurs.",
           },
@@ -154,11 +154,11 @@ export const NANTES_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Nantes ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Une PME agroalimentaire, un studio numérique et un sous-traitant naval n'ont pas le même nombre de processus à faire étudier : c'est cela, avec votre activité, qui règle la durée. Nous calons le rythme avec vous dès le brief de cadrage initial, avant de commencer, et vous savez alors à quoi vous attendre.",
           },
           {
             q: "Quel ROI puis-je attendre pour une PME nantaise ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente généralement l'équivalent de plusieurs équivalents temps plein gagnés sur les workflows automatisés — lecture de bons de commande, comptes-rendus de réunion, qualification de leads. Le livrable détaille les chiffres précis pour votre situation.",
+            a: "Nous l'estimons tâche par tâche, une fois vos processus étudiés. Lecture de bons de commande, comptes-rendus de réunion, qualification de leads : le livrable dit ce qui peut être automatisé, le gain estimé dans chaque cas et l'ordre des priorités. Il détaille des chiffres propres à votre situation, pas une moyenne de marché.",
           },
           {
             q: "Mes données industrielles restent-elles confidentielles ?",
@@ -170,7 +170,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un grand cabinet de conseil ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des profils généralistes. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée et focalisée sur votre secteur. Et surtout : aucun lock-in, votre plan est exécutable avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des profils généralistes. Devis clair, établi après un premier échange gratuit. Méthode condensée et focalisée sur votre secteur. Et surtout : aucun lock-in, votre plan est exécutable avec qui vous voulez.",
           },
           {
             q: "Faut-il déjà avoir une DSI ou une maturité IA pour nous solliciter ?",
@@ -181,10 +181,10 @@ export const NANTES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Nantes maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers cover every size, from Nantes independent micro-businesses to large industrial enterprises across the metropolis. Output: an actionable costed PDF deliverable handed over in person, jargon-free, no lock-in.",
+        hero: "Axion-IA.com's AI audit in Nantes maps what can be automated in your organisation and quantifies the 12-24 month return on investment. It is offered on quote to Nantes independent micro-businesses, industrial, agri-food and digital SMEs across the metropolis, associations and local authorities. Output: an actionable costed PDF deliverable handed over in person, jargon-free, no lock-in.",
         whyHere: [
           "Nantes is a strategic hub for Axion-IA.com: aeronautics, shipbuilding, agri-food, French Tech digital and biotech concentrate AI cases with strong ROI potential.",
-          "Nantes B2B fabric well-represented in our references: industrial mid-caps (aeronautics, composites, naval), agri-food SMEs, French Tech scale-ups, Euronantes consulting firms.",
+          "Nantes B2B fabric well-represented in our references: industrial SMEs (aeronautics, composites, naval), agri-food SMEs, French Tech scale-ups, Euronantes consulting firms.",
           "Axion-IA.com works at your premises anywhere in France, including across the whole Nantes metropolis — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — and the wider basin (Saint-Nazaire, Rennes, Angers).",
           "Read-outs always in person at your premises: ideation workshop, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
@@ -220,13 +220,13 @@ export const NANTES_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Nantes freelancers, micro-firms and practices up to about ten staff — craftspeople, retailers, agencies.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for agri-food SMEs, French Tech digital agencies, Euronantes consulting firms from a few dozen to 250 staff.",
           },
@@ -246,11 +246,11 @@ export const NANTES_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Nantes?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "An agri-food SME, a digital studio and a naval sub-contractor do not have the same number of processes to study: that, along with your activity, sets the duration. We agree on the cadence at the initial framing brief, before starting, so you know what to expect.",
           },
           {
             q: "What ROI can I expect for a Nantes SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs saved on automated workflows — reading purchase orders, meeting minutes, lead qualification. The deliverable details exact figures for your situation.",
+            a: "We estimate it task by task, once your processes have been studied. Reading purchase orders, meeting minutes, lead qualification: the deliverable states what can be automated, the estimated gain in each case and the order of priorities. It details figures specific to your situation, not a market average.",
           },
           {
             q: "Does my industrial data stay confidential?",
@@ -529,7 +529,7 @@ export const NANTES_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Nantes ?",
-            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -616,7 +616,7 @@ export const NANTES_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Nantes take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -651,7 +651,7 @@ export const NANTES_COPY: VilleCopy = {
           "Nantes concentre des profils très hétérogènes — ingénieur aéronautique chez Airbus, directeur qualité dans une PME agroalimentaire, CTO d'une scale-up French Tech — qui n'ont ni le même rythme ni les mêmes cas : le 1-to-1 est la seule formule qui s'adapte à chacun.",
           "L'industrie aéronautique (Airbus Bouguenais, IRT Jules Verne, sous-traitants pôle EMC2) impose des contraintes qualité et réglementaires spécifiques que seul un coaching individuel peut intégrer dans chaque exercice pratique.",
           "Les scale-ups de l'Île de Nantes et de la French Tech Nantes ont des roadmaps produit serrées : le coaching calé sur votre backlog réel produit des gains opérationnels immédiats.",
-          "Les ETI agroalimentaires (LU, Petit Navire, Lactalis Loire-Atlantique) ont souvent un ou deux profils 'référents IA' à former avant toute cascade équipe : le 1-to-1 est la voie la plus rapide.",
+          "Les entreprises agroalimentaires (LU, Petit Navire, Lactalis Loire-Atlantique) ont souvent un ou deux profils 'référents IA' à former avant toute cascade équipe : le 1-to-1 est la voie la plus rapide.",
           "Séances sur site dans vos locaux nantais (Île de Nantes, Euronantes, La Chantrerie, Bouguenais) ou à distance selon votre disponibilité — rythme calé à la signature.",
           "Confidentialité sans accord de confidentialité imposé : vos données, vos cas, votre contexte. Aucun document ne quitte votre environnement.",
         ],
@@ -715,7 +715,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Combien de séances faut-il pour être autonome sur l'IA à Nantes ?",
-            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE numérique atteint une autonomie confortable en quelques séances. Un manager ETI cherchant à maîtriser des intégrations PLM ou des workflows qualité aura un programme plus étendu. Le plan est cadré à la première séance.",
+            a: "Cela dépend de votre niveau de départ et de vos objectifs. Un dirigeant TPE numérique atteint une autonomie confortable en quelques séances. Un manager de PME cherchant à maîtriser des intégrations PLM ou des workflows qualité aura un programme plus étendu. Le plan est cadré à la première séance.",
           },
           {
             q: "Le coaching peut-il se tenir dans mes locaux nantais ?",
@@ -743,7 +743,7 @@ export const NANTES_COPY: VilleCopy = {
           "Nantes brings together very diverse profiles — an aeronautics engineer at Airbus, a quality director in an agri-food SME, a CTO at a French Tech scale-up — who have different paces and use cases: 1-to-1 is the only format that adapts to each.",
           "The aeronautics industry (Airbus Bouguenais, IRT Jules Verne, EMC2 subcontractors) imposes specific quality and regulatory constraints that only individual coaching can integrate into each practical exercise.",
           "Île de Nantes and French Tech Nantes scale-ups have tight product roadmaps: coaching aligned with your real backlog produces immediate operational gains.",
-          "Agri-food mid-caps (LU, Petit Navire, Lactalis Loire-Atlantique) often have one or two priority 'AI champion' profiles to train before any team cascade: 1-to-1 is the fastest route.",
+          "Agri-food companies (LU, Petit Navire, Lactalis Loire-Atlantique) often have one or two priority 'AI champion' profiles to train before any team cascade: 1-to-1 is the fastest route.",
           "Sessions on site at your Nantes offices (Île de Nantes, Euronantes, La Chantrerie, Bouguenais) or remote depending on availability — cadence agreed at sign-up.",
           "Confidentiality without imposed accord de confidentialité: your data, your cases, your context. No document leaves your environment.",
         ],
@@ -807,7 +807,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "How many sessions are needed to become AI-autonomous in Nantes?",
-            a: "It depends on your starting level and objectives. A digital micro-business executive reaches comfortable autonomy in a few sessions. A mid-cap manager seeking to master PLM integrations or quality workflows will have a longer programme. The plan is framed in the first session.",
+            a: "It depends on your starting level and objectives. A digital micro-business executive reaches comfortable autonomy in a few sessions. A company manager seeking to master PLM integrations or quality workflows will have a longer programme. The plan is framed in the first session.",
           },
           {
             q: "Can coaching sessions be held at my Nantes premises?",
@@ -1012,7 +1012,7 @@ export const NANTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nantes ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre nantais.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre nantais.",
     },
     {
       q: "Avez-vous des cas clients dans la région nantaise ?",

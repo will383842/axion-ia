@@ -1,0 +1,224 @@
+{
+  "slug": "ne-plus-rater-une-echeance",
+  "requete_principale": "ne plus rater une échéance",
+  "titre_question": "Ne plus rater une échéance : que faire ?",
+  "meta_description": "Ne plus rater une échéance : réunissez vos dates, notez le moment d'agir avant chaque fin, confiez chacune à une personne et relisez la liste.",
+  "reponse_directe": "Pour ne plus rater une échéance, commencez par réunir toutes vos dates dans une seule liste, avec le moment où agir et une personne responsable. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vos équipes vérifient chaque date.",
+  "definition": "Une échéance est une date avant laquelle l'entreprise doit agir, payer, répondre ou décider, faute de quoi elle subit une situation qu'elle n'a pas choisie.",
+  "intro": "La date était pourtant connue. Elle figurait dans un contrat rangé, un courrier lu trop vite ou l'agenda d'une personne absente. Personne n'avait la charge de la surveiller, et l'entreprise l'a découverte après coup.\n\nLe problème vient rarement d'un manque de sérieux. Les dates sont dispersées entre dossiers, boîtes de réception et mémoires. Les réunir, puis dire qui agit et quand, permet de reprendre la main.",
+  "signaux": [
+    "Vous découvrez qu'un contrat s'est renouvelé alors que vous vouliez en discuter.",
+    "Vous cherchez dans vos messages la date d'un document important.",
+    "Vous comptez sur une seule personne pour se souvenir de tout.",
+    "Vous préparez certains dossiers la veille, dans l'urgence.",
+    "Vous ne savez pas quelles dates arrivent dans les prochains mois.",
+    "Vous apprenez par hasard qu'une règle de votre métier a changé."
+  ],
+  "parties": [
+    {
+      "intertitre": "Rassembler les contrats et les marchés signés",
+      "texte": "Commencez par les engagements qui coûtent ou rapportent le plus. Pour chaque document signé, relevez la date de fin, le préavis inscrit et la personne qui le suit.\n\nUne date lue par l'IA reste une proposition. Ouvrez le document, contrôlez-la, puis retenez-la dans la liste. Faites de même quand un avenant modifie le contrat.",
+      "cas": [
+        {
+          "id": "JC-17",
+          "slug": "registre-des-contrats-et-dates-cles",
+          "phrase": "Vous obtenez un registre de vos contrats signés, avec leurs durées, préavis et montants, et le responsable est prévenu avant chaque échéance."
+        },
+        {
+          "id": "AO-15",
+          "slug": "suivi-marches-en-cours-echeances",
+          "phrase": "Vous suivez vos marchés en cours avec leurs livrables et reconductions possibles, et un rappel arrive avant chaque date à tenir."
+        }
+      ]
+    },
+    {
+      "intertitre": "Trier ce qui change dans votre métier",
+      "texte": "Certaines dates ne figurent dans aucun de vos contrats. Elles arrivent par une lettre de fédération, un organisme ou un conseil. Désignez une personne qui lit, garde ce qui vous concerne et vérifie le texte d'origine.\n\nPour savoir ce qui s'applique à vous, interrogez votre expert-comptable ou votre avocat.",
+      "cas": [
+        {
+          "id": "JC-20",
+          "slug": "veille-reglementaire-utile-a-votre-metier",
+          "phrase": "Vous recevez chaque semaine une note d'une page sur les textes qui touchent votre métier, avec la date, le responsable et le lien."
+        },
+        {
+          "id": "JC-21",
+          "slug": "formalites-de-societe-et-assemblees-suivies",
+          "phrase": "Vous tenez le calendrier des formalités de chaque société, avec des documents préremplis que la juriste ou votre conseil relit avant signature."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder les affaires ouvertes sous les yeux",
+      "texte": "Un dossier en cours avance par étapes. Une pièce réclamée, une audience ou une réponse attendue peut se perdre dans la masse des messages.\n\nTenez une ligne par dossier : où il en est, la prochaine date, ce qui manque et qui s'en charge. Mettez-la à jour à chaque nouvelle.",
+      "cas": [
+        {
+          "id": "JC-19",
+          "slug": "litiges-en-cours-sur-un-seul-tableau",
+          "phrase": "Vous voyez chaque litige avec son étape, ses prochaines dates, les montants en jeu et l'avocat chargé, pour décider de la suite à temps."
+        },
+        {
+          "id": "MC-18",
+          "slug": "permis-suivis-honoraires-factures-a-temps",
+          "phrase": "En agence d'architecture, vous suivez chaque permis et les pièces demandées, avec des réponses préparées que l'architecte vérifie avant dépôt."
+        },
+        {
+          "id": "JC-15",
+          "slug": "procedure-collective-suivie-sur-une-page",
+          "phrase": "Pour une étude judiciaire, chaque procédure tient sur une page avec ses dates, et un projet de compte rendu est préparé avant l'audience."
+        }
+      ]
+    },
+    {
+      "intertitre": "Confier chaque date à deux personnes",
+      "texte": "Une date connue d'une seule personne disparaît avec son congé. Nommez un responsable et un suppléant, puis envoyez le rappel aux deux.\n\nChoisissez aussi le moment du rappel. Il doit laisser le temps de réunir les pièces, de demander un avis et de décider. Dans les cabinets qui suivent les dates de leurs clients, cette règle compte particulièrement.",
+      "cas": [
+        {
+          "id": "JC-04",
+          "slug": "echeances-et-delais-de-procedure-suivis",
+          "phrase": "En cabinet d'avocat, les dates des dossiers contentieux sont réunies, confirmées par l'avocat en charge, puis rappelées à lui et à un second relecteur."
+        },
+        {
+          "id": "ME-18",
+          "slug": "delais-de-procedure-rappeles-a-temps",
+          "phrase": "Dossier par dossier, l'avocat responsable et son suppléant reçoivent les rappels des audiences et des dates à tenir, et un tableau montre les semaines chargées."
+        },
+        {
+          "id": "JC-31",
+          "slug": "echeances-de-marques-et-brevets-suivies",
+          "phrase": "En propriété industrielle, vous suivez les marques, brevets et dessins de vos clients, avec un message préparé avant chaque renouvellement."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Lire la date qui compte vraiment",
+    "entree": "Une entreprise fictive suit quatre contrats. Elle note la fin et le préavis inscrits dans chacun. Elle place son rappel au dernier jour ouvré du mois qui précède la date limite pour agir.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre contrats classés par date de rappel",
+      "colonnes": ["Contrat", "Fin", "Préavis noté", "Agir avant le", "Rappel le"],
+      "lignes": [
+        ["Téléphonie", "31 mars 2027", "2 mois", "31 janvier 2027", "31 décembre 2026"],
+        ["Entretien", "30 juin 2027", "3 mois", "30 mars 2027", "26 février 2027"],
+        ["Véhicule", "30 septembre 2027", "6 mois", "30 mars 2027", "26 février 2027"],
+        ["Gardiennage", "31 mai 2027", "1 mois", "30 avril 2027", "31 mars 2027"]
+      ]
+    },
+    "lecture": "Le contrat du véhicule finit le dernier, mais il faut agir aussi tôt que pour l'entretien. Classé par date de fin, il serait tout en bas. C'est la date pour agir qui commande l'ordre. Contrôlez chaque ligne sur le contrat."
+  },
+  "premier_pas": "Lundi, prenez une feuille et tracez quatre colonnes : sujet, date, date pour agir, responsable. Sortez vos cinq contrats les plus lourds et remplissez une ligne pour chacun.\n\nAjoutez les dates que vous avez en tête et que rien n'écrit. Entourez celles qui tombent dans les trois prochains mois. Inscrivez le rappel dans deux agendas.\n\nPour une date qui vous semble incertaine, demandez l'avis de votre expert-comptable ou de votre avocat.",
+  "limites": [
+    "L'IA ne connaît que les documents qu'on lui donne : un contrat oublié dans un tiroir n'apparaîtra dans aucune alerte.",
+    "L'IA peut mal lire une date ou une clause ; une personne la contrôle sur le document avant de la retenir.",
+    "L'IA ne dit pas ce que le droit vous impose : votre expert-comptable ou votre avocat répond à cette question.",
+    "Un rappel ne fait pas le travail : quelqu'un doit encore décider, préparer le dossier et l'envoyer avant la date."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par quelles dates commencer quand tout est dispersé ?",
+      "reponse": "Commencez par les engagements dont l'oubli vous coûterait le plus : gros contrats, marchés en cours, dossiers ouverts. Ajoutez ensuite les paiements réguliers, qui révèlent parfois un service oublié. Une liste courte et exacte vaut mieux qu'un grand inventaire jamais terminé. Vous la complétez semaine après semaine."
+    },
+    {
+      "question": "Un agenda partagé suffit-il pour suivre les échéances ?",
+      "reponse": "Un agenda partagé suffit souvent pour démarrer, à condition d'y inscrire la date pour agir, et pas seulement la date de fin. Ajoutez un responsable, un suppléant et le document concerné. Quand les dates se comptent par dizaines, un tableau de suivi montre mieux ce qui reste ouvert."
+    },
+    {
+      "question": "L'IA peut-elle retrouver les dates dans mes contrats ?",
+      "reponse": "L'IA peut lire vos contrats et proposer les dates de fin, les durées et les préavis qu'elle y trouve. Elle peut se tromper, surtout sur une clause ambiguë ou un avenant manquant. Vérifiez chaque date sur la pièce avant de l'inscrire. En cas de doute, consultez votre avocat."
+    },
+    {
+      "question": "Que faire si le responsable d'une date est absent ?",
+      "reponse": "Prévoyez un suppléant dès l'inscription de la date. Le rappel part aux deux personnes, et la fiche dit où se trouvent les pièces et ce qui a déjà été fait. Le suppléant n'a pas à tout reconstituer. Relisez aussi la liste avant chaque période de congés."
+    },
+    {
+      "question": "Combien de temps avant faut-il placer le rappel ?",
+      "reponse": "Placez le rappel assez tôt pour avoir le temps de préparer et de décider, et non le dernier jour. Partez du préavis inscrit au contrat, puis ajoutez le temps de demander des devis ou un avis. Un renouvellement important mérite deux rappels : un pour préparer, un pour agir."
+    },
+    {
+      "question": "Comment savoir que la liste reste à jour ?",
+      "reponse": "Fixez un moment régulier pour la relire, par exemple le premier lundi du mois. Ajoutez les nouveaux contrats, fermez les sujets traités et corrigez les dates modifiées. Demandez à chacun ce qu'il a signé ou reçu depuis la dernière fois. Une liste sans responsable vieillit vite."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre contrats avec la date limite pour agir ; le contrat du véhicule est mis en avant.",
+    "legende": "Exemple type : le contrat qui finit le dernier n'attend pas.",
+    "lignes": [
+      ["Téléphonie", "31 janvier 2027"],
+      ["Entretien", "30 mars 2027"],
+      ["Véhicule", "30 mars 2027"],
+      ["Gardiennage", "30 avril 2027"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "JC-17",
+      "slug": "registre-des-contrats-et-dates-cles"
+    },
+    {
+      "code": "JC-04",
+      "slug": "echeances-et-delais-de-procedure-suivis"
+    },
+    {
+      "code": "ME-18",
+      "slug": "delais-de-procedure-rappeles-a-temps"
+    },
+    {
+      "code": "JC-19",
+      "slug": "litiges-en-cours-sur-un-seul-tableau"
+    },
+    {
+      "code": "JC-15",
+      "slug": "procedure-collective-suivie-sur-une-page"
+    },
+    {
+      "code": "JC-20",
+      "slug": "veille-reglementaire-utile-a-votre-metier"
+    },
+    {
+      "code": "JC-31",
+      "slug": "echeances-de-marques-et-brevets-suivies"
+    },
+    {
+      "code": "AO-15",
+      "slug": "suivi-marches-en-cours-echeances"
+    },
+    {
+      "code": "JC-21",
+      "slug": "formalites-de-societe-et-assemblees-suivies"
+    },
+    {
+      "code": "MC-18",
+      "slug": "permis-suivis-honoraires-factures-a-temps"
+    },
+    {
+      "code": "AA-37",
+      "slug": "echeances-fiscales-et-sociales-avec-rappels"
+    },
+    {
+      "code": "AA-36",
+      "slug": "tva-preparee-avant-la-declaration"
+    },
+    {
+      "code": "MV-13",
+      "slug": "controle-fiscal-pieces-classees-reponses-suivies"
+    },
+    {
+      "code": "MV-03",
+      "slug": "demarches-premiers-mois-sans-date-oubliee"
+    },
+    {
+      "code": "MV-07",
+      "slug": "loyers-negocies-avant-les-echeances-du-bail"
+    },
+    {
+      "code": "AO-22",
+      "slug": "registre-donnees-personnelles-a-jour"
+    },
+    {
+      "code": "OR-19",
+      "slug": "mandats-renouveles-a-temps-sans-blocage"
+    }
+  ]
+}

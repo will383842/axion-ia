@@ -1,0 +1,112 @@
+{
+  "id": "IS-01",
+  "requete_principale": "tester sa copie de secours",
+  "titre_question": "Comment tester sa copie de secours avec l'IA ?",
+  "meta_description": "Comment tester sa copie de secours avec l'IA : copie contrôlée chaque jour, dossier retrouvé à l'essai, alerte claire. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider une petite entreprise à tester sa copie de secours : elle lit les rapports, compare les fichiers retrouvés lors d'un essai et alerte le responsable. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous choisissez quoi copier.",
+  "definition": "Tester sa copie de secours consiste à remettre en place un dossier à partir de la copie, puis à vérifier que ses fichiers sont complets, récents et qu'ils s'ouvrent correctement.",
+  "intertitres": {
+    "gain": "Repartir d'une copie vérifiée après une panne",
+    "demonstration": "Quatre dossiers essayés, un à corriger",
+    "situation": "Le disque branché qui n'enregistre plus",
+    "moyen": "De la copie à l'essai",
+    "conditions": "Ce que l'essai ne prouve pas",
+    "validation": "Qui choisit ce qui est copié ?",
+    "questions": "Vos questions sur la copie de secours"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit le rapport de copie, compare le dossier retrouvé avec l'original et rédige en clair l'alerte destinée au responsable.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 9 octobre 2026. Essai demandé par le responsable.",
+      "Originaux : devis 34 fichiers, factures 18, photos 120 (toutes prises depuis mai), comptes clients 6.",
+      "Retrouvés depuis la copie : devis 34, factures 18, photos 0, comptes clients 6.",
+      "Dernière copie : le 9 octobre, sauf photos, le 9 avril."
+    ],
+    "traitement": [
+      "Fichiers manquants = originaux − fichiers retrouvés.",
+      "Copie de plus d'un jour ou fichiers manquants : alerte.",
+      "Ouverture de quelques fichiers vérifiée par une personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : essai de la copie de secours sur quatre dossiers",
+      "colonnes": ["Dossier", "Originaux", "Retrouvés", "Dernière copie", "État"],
+      "lignes": [
+        ["Devis", "34", "34", "9 octobre", "À ouvrir"],
+        ["Factures", "18", "18", "9 octobre", "À ouvrir"],
+        ["Photos de chantier", "120", "0", "9 avril", "Alerte"],
+        ["Comptes clients", "6", "6", "9 octobre", "À ouvrir"]
+      ]
+    },
+    "lecture": "Les 120 photos, prises depuis mai, manquent : la dernière copie de ce dossier date d'avril. Le responsable fait corriger ce dossier, puis ouvre quelques devis et factures pour vérifier leur contenu."
+  },
+  "prerequis": [
+    "La liste des dossiers indispensables pour deviser et facturer.",
+    "Un emplacement de copie placé en dehors de vos locaux.",
+    "Une personne qui lit les alertes et demande les corrections."
+  ],
+  "limites": [
+    "Un fichier présent dans la copie peut rester illisible : seule son ouverture le montre réellement.",
+    "Les documents laissés sur un téléphone ou un bureau non couvert ne sont ni copiés ni testés.",
+    "Une copie vérifiée ne protège pas des intrusions : la sécurité des comptes reste à traiter à part."
+  ],
+  "questions_longues": [
+    {
+      "question": "À quel rythme faire un essai de remise en route ?",
+      "reponse": "Un essai de remise en route se fait à un rythme que vous fixez selon l'importance des dossiers, et après tout changement d'ordinateur ou d'outil. Le contrôle quotidien, lui, ne lit que le rapport de copie. Inscrivez la prochaine date d'essai dans l'agenda du responsable."
+    },
+    {
+      "question": "Un disque branché au bureau suffit-il comme copie ?",
+      "reponse": "Un disque branché au bureau ne suffit pas à lui seul : il peut cesser d'enregistrer sans message visible, être volé ou brûler avec l'ordinateur. Gardez une seconde copie hors de vos locaux, et essayez l'une puis l'autre pour vérifier qu'elles donnent bien vos fichiers."
+    },
+    {
+      "question": "Que doit contenir l'alerte envoyée au responsable ?",
+      "reponse": "L'alerte envoyée au responsable nomme le dossier concerné, la date de la dernière copie réussie et le nombre de fichiers manquants à l'essai. Elle propose la première vérification à faire, comme un disque plein ou un dossier déplacé. La correction reste à confier à quelqu'un de précis."
+    },
+    {
+      "question": "Les photos prises au téléphone sont-elles couvertes ?",
+      "reponse": "Les photos prises au téléphone sont couvertes seulement si elles rejoignent un dossier inclus dans la copie. Décidez comment elles y arrivent : envoi automatique ou dépôt par l'équipe en fin de journée. Lors de l'essai, cherchez une photo récente précise pour vérifier ce trajet."
+    },
+    {
+      "question": "Faut-il copier tous les fichiers de l'entreprise ?",
+      "reponse": "La copie vise d'abord les fichiers sans lesquels vous ne pouvez ni établir un devis ni facturer : devis, factures, comptes clients, photos de chantier. Le reste se décide ensuite, selon vos besoins. Écrivez la liste, pour savoir ce qui est couvert et ce qui ne l'est pas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif d'essai ; les photos, aucune retrouvée, sont mises en couleur.",
+    "legende": "Données fictives : les photos manquent à l'essai.",
+    "lignes": [
+      ["Devis", "34 sur 34"],
+      ["Factures", "18 sur 18"],
+      ["Photos", "0 sur 120"],
+      ["Clients", "6 sur 6"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des copies contrôlées et essayées, pour reprendre devis et factures",
+    "resume_court": "Vos fichiers sont copiés chaque jour, la copie est contrôlée et un dossier est retrouvé à l'essai.",
+    "ce_que_ca_change": "Après une panne, vous avez un point de départ vérifié pour reprendre devis et factures, au lieu de les refaire de mémoire.",
+    "situation_depart": "Un jeudi, l'ordinateur d'un plombier ne s'allume plus. Les devis en cours, les photos de chantier et les factures à envoyer étaient dessus. Le disque de copie est branché, mais certains fichiers n'y sont plus enregistrés depuis le printemps.",
+    "moyen": "Les dossiers choisis sont copiés automatiquement par un outil de sauvegarde. Chaque jour, son rapport est lu et résumé. Lors d'un essai, un dossier est remis en place à part, puis comparé à l'original en nombre et en dates.",
+    "etapes": [
+      "Vous désignez les fichiers indispensables",
+      "La copie et l'alerte sont réglées avec vous",
+      "Vous lisez le compte rendu de contrôle",
+      "Vous essayez un dossier avec nous"
+    ],
+    "validation_humaine": "Le responsable choisit ce qui est copié, lit le compte rendu et demande les corrections.",
+    "formation_associee": "Votre équipe apprend à vérifier sa copie de secours.",
+    "ligne_des_comptes": "Chiffre d’affaires, frais de dépannage"
+  },
+  "a_verifier_droit": null
+}

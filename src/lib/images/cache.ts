@@ -7,11 +7,22 @@
 /** À incrémenter à chaque changement de rendu : toutes les URL d'image changent, les caches aussi. */
 export const IMAGES_VERSION = "1";
 
+/**
+ * Version propre aux cartes d'aperçu par page (`/api/og/carte/page/…`). Passée à « 2 » le 22/12/2026 :
+ * les cartes de plusieurs pages ont changé (harmonisation des cartes de partage), leurs URL changent
+ * donc, sans toucher aux autres images (cartes signées, kit, cartes à contenu fixe) qui restent à
+ * `IMAGES_VERSION`.
+ */
+export const VERSION_CARTES_PAGE = "2";
+
 export const CACHE_VERSIONNE = "public, max-age=31536000, immutable";
 export const CACHE_NON_VERSIONNE =
   "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
 
 export const estVersionnee = (v: string | null | undefined): boolean => v === IMAGES_VERSION;
+
+export const estVersionneeCartePage = (v: string | null | undefined): boolean =>
+  v === VERSION_CARTES_PAGE;
 
 export function enTetesCache(versionnee: boolean): Record<string, string> {
   return { "Cache-Control": versionnee ? CACHE_VERSIONNE : CACHE_NON_VERSIONNE };

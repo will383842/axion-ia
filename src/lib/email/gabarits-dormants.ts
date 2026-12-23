@@ -13,19 +13,6 @@
  * se retire de cette liste dans la même PR.
  */
 
-import {
-  NOMS_APPEL_APPORTEUR,
-  NOM_APPEL_DECISION_DECLARATION,
-  NOM_APPEL_QUESTION_DECLARATION,
-} from "./templates/demande-appel-noms";
-
-/** Règle « appel réel » : les trois gabarits encore SANS émetteur (A2, A10a, A10b). Les huit autres sont émis par `emetteurs-appel.ts`. */
-export const NOMS_APPEL_DORMANTS: readonly string[] = [
-  NOMS_APPEL_APPORTEUR.rappelOffre,
-  NOM_APPEL_QUESTION_DECLARATION,
-  NOM_APPEL_DECISION_DECLARATION,
-];
-
 // Les noms sont écrits entre accents graves, non entre guillemets : la garde
 // `aucun-gabarit-orphelin.spec.ts` cherche les noms dormants entre guillemets dans le
 // code de production, et cette liste n'est pas un émetteur.
@@ -63,13 +50,6 @@ export const GABARITS_DORMANTS: readonly GabaritDormant[] = [
     motif:
       "Il affirmerait un effacement qui n'a pas eu lieu : un effacement se confirme seulement après coup, par un circuit validé.",
   },
-  // Règle « appel réel » (lot S3) : trois gabarits livrés au worker AVANT leur émetteur. Les noms sont lus dans
-  // `templates/demande-appel-noms.ts` (module pur), pas recopiés : la liste ne peut pas dériver.
-  ...NOMS_APPEL_DORMANTS.map((nom): GabaritDormant => ({
-    nom,
-    motif:
-      "Règle « appel réel » : aucun émetteur n'est écrit ; le worker doit être en ligne sur un commit qui contient ces gabarits avant le premier envoi.",
-  })),
 ];
 
 export const NOMS_GABARITS_DORMANTS: readonly string[] = GABARITS_DORMANTS.map((g) => g.nom);

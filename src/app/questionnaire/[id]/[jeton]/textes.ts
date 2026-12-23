@@ -28,7 +28,7 @@ export const nQuestions = (n: number): string => `${n} question${n > 1 ? "s" : "
 export const mMinutes = (m: number): string => `${m} minute${m > 1 ? "s" : ""}`;
 
 export const TEXTES = {
-  marque: "Axion-IA",
+  marque: "Axion-IA.com",
   enregistre: "Enregistré",
   // Accueil (§1.2)
   accueilLigne: "Pour préparer notre échange. Vos mots suffisent.",

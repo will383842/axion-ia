@@ -5,7 +5,7 @@
 // dans le dossier public du conteneur (compte « en attente »).
 
 import { createRequire } from "node:module";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -43,9 +43,17 @@ describe("fichier absent du dossier public", () => {
     expect(db.images).toHaveLength(0);
   });
 
-  it("crée seulement les slugs dont images/<slug>.webp est présent", async () => {
+  it("crée seulement les slugs dont les 3 fichiers (webp, avif, vignette) sont présents", async () => {
     const fiches = seed.lireFiches();
-    writeFileSync(join(publicDir, "images", `${fiches[0]!.slug}.webp`), "x");
+    const copier = (slug: string, fins: string[]) => {
+      for (const fin of fins) {
+        const nom = `images/${slug}${fin}`;
+        copyFileSync(join(process.cwd(), "public", nom), join(publicDir, nom));
+      }
+    };
+    copier(fiches[0]!.slug, [".webp", ".avif", "-thumb.webp"]);
+    copier(fiches[1]!.slug, [".webp", ".avif"]); // vignette absente : en attente
+    copier(fiches[2]!.slug, [".webp", "-thumb.webp"]); // AVIF absent : en attente
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, fiches, MUET);
     expect(bilan).toEqual({ crees: 1, ignores: 0, erreurs: 0, attente: 6 });

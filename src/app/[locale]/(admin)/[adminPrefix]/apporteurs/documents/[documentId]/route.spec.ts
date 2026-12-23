@@ -78,4 +78,15 @@ describe("GET apporteurs/documents/[documentId]", () => {
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("Content-Type")).toBe("application/pdf");
   });
+
+  it("les refus se lisent en français (AU14)", async () => {
+    const texte = async (r: Promise<Response>) => (await r).text();
+    expect(await texte(appeler("../contrat"))).toBe("Document introuvable.");
+    d.flux = null;
+    expect(await texte(appeler("livret"))).toBe("Fichier indisponible. Réessayez plus tard.");
+    d.session = { user: { id: "u1", role: "editor" } };
+    expect(await texte(appeler("livret"))).toBe("Accès refusé.");
+    d.session = null;
+    expect(await texte(appeler("livret"))).toBe("Non connecté.");
+  });
 });

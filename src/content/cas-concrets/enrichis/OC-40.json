@@ -1,0 +1,110 @@
+{
+  "id": "OC-40",
+  "requete_principale": "liste de tâches du lundi",
+  "titre_question": "Envoyer la liste de tâches du lundi avec l'IA ?",
+  "meta_description": "Envoyer la liste de tâches du lundi avec l'IA : une liste par personne, échéances et retards visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer et envoyer à chacun sa liste de tâches du lundi, avec échéances, rendez-vous et retards. Axion-IA.com met en place cet envoi avec les TPE et les PME ; le responsable peut ajuster les listes avant leur départ à l'heure prévue.",
+  "definition": "Une liste de tâches du lundi est le récapitulatif remis à chaque personne pour la semaine, avec ce qu'elle doit faire, les dates à tenir et les retards.",
+  "intertitres": {
+    "gain": "Commencer la semaine sur ses dossiers",
+    "demonstration": "Cinq lignes, trois listes personnelles",
+    "situation": "Deux heures autour de la table",
+    "moyen": "Des tâches saisies à l'envoi",
+    "conditions": "Une liste vaut ce qu'on saisit",
+    "validation": "Qui peut modifier les listes ?",
+    "questions": "Vos questions sur la liste hebdomadaire"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les tâches et rendez-vous enregistrés, repère les retards, compose une liste par personne et l'envoie à l'heure convenue.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre, 7 h. Envoi prévu à 8 h.",
+      "Julie : devis Martin pour le 16 septembre ; rendez-vous Leroy le 15 à 10 h.",
+      "Karim : dossier Durand attendu le 11, non terminé ; plans à envoyer le 18.",
+      "Sofia : appel du fournisseur prévu le 14."
+    ],
+    "traitement": [
+      "Échéance passée et tâche ouverte : « En retard ».",
+      "Chaque liste ne contient que les lignes de sa personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : listes de la semaine du 14 septembre",
+      "colonnes": ["Personne", "Tâche", "Date", "État"],
+      "lignes": [
+        ["Julie", "Devis Martin", "16 septembre", "À faire"],
+        ["Julie", "Rendez-vous Leroy", "15 septembre, 10 h", "Prévu"],
+        ["Karim", "Dossier Durand", "11 septembre", "En retard"],
+        ["Karim", "Plans à envoyer", "18 septembre", "À faire"],
+        ["Sofia", "Appel fournisseur", "14 septembre", "Aujourd'hui"]
+      ]
+    },
+    "lecture": "Trois listes partent à 8 h, une par personne. Celle de Karim signale le dossier Durand, en retard depuis le 11 : le responsable peut réorganiser avant l'envoi."
+  },
+  "prerequis": [
+    "Des tâches notées dans un seul outil ou fichier partagé.",
+    "Un responsable désigné et une date pour chaque tâche.",
+    "Les agendas des rendez-vous accessibles à la préparation."
+  ],
+  "limites": [
+    "Une tâche décidée dans un couloir et jamais saisie n'apparaît dans aucune liste, même si elle presse.",
+    "Si personne ne coche ce qui est terminé, des retards fictifs s'affichent et la liste perd son crédit.",
+    "La liste dit quoi faire, mais ne tranche pas une surcharge ni un désaccord sur les priorités."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il supprimer la réunion du lundi ?",
+      "reponse": "Non, la réunion du lundi peut être raccourcie plutôt que supprimée. Gardez un moment pour les arbitrages, les difficultés et les annonces. La liste évite seulement de passer en revue chaque tâche à voix haute : chacun connaît déjà les siennes avant de s'asseoir."
+    },
+    {
+      "question": "Que se passe-t-il quand une tâche n'est pas saisie ?",
+      "reponse": "Une tâche non saisie manque dans la liste, sans aucune alerte. Fixez une règle simple : toute demande acceptée est notée le jour même, avec un nom et une date. Le responsable peut aussi ajouter une ligne à la main avant le départ des listes."
+    },
+    {
+      "question": "La liste sert-elle à surveiller chaque salarié ?",
+      "reponse": "Non, la liste sert à savoir quoi faire et quoi débloquer, pas à noter les personnes. Dites à l'équipe qui voit quelle liste et dans quel but. Par défaut, chacun reçoit la sienne ; le responsable consulte l'ensemble pour répartir le travail et aider."
+    },
+    {
+      "question": "Et si une priorité change le mardi matin ?",
+      "reponse": "Une priorité qui change en cours de semaine se corrige dans l'outil où sont notées les tâches. La personne concernée est prévenue par le responsable, par le moyen habituel. La liste du lundi suivant reprend l'état à jour, sans conserver l'ancienne date."
+    },
+    {
+      "question": "Les rendez-vous de l'agenda apparaissent-ils dans la liste ?",
+      "reponse": "Oui, les rendez-vous peuvent figurer dans la liste si les agendas concernés sont accessibles. Choisissez ceux à inclure, pour écarter les rendez-vous personnels. Un déplacement de rendez-vous saisi après l'envoi ne modifie pas la liste déjà reçue : l'agenda reste la référence."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur la réunion de répartition du lundi.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois tâches fictives de la semaine ; le dossier Durand, en retard, est mis en couleur.",
+    "legende": "Données fictives : un dossier en retard ressort dès lundi.",
+    "lignes": [
+      ["Devis", "À faire"],
+      ["Durand", "En retard"],
+      ["Plans", "À faire"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chacun reçoit le lundi sa liste de la semaine",
+    "resume_court": "Chaque lundi, chaque personne reçoit ses tâches, ses échéances, ses rendez-vous et ses retards à rattraper.",
+    "ce_que_ca_change": "La réunion peut se concentrer sur les arbitrages. Chacun sait quel dossier ouvrir en arrivant, et les retards sont visibles dès le début de la semaine.",
+    "situation_depart": "Lundi, 9 heures. Six personnes se réunissent autour d'une table pour savoir qui fait quoi. À 11 heures, on en sort avec une liste incomplète. Mercredi, deux collègues découvrent qu'ils ont préparé le même dossier, pendant qu'un autre attend toujours.",
+    "moyen": "Les tâches, leurs dates et les rendez-vous sont tenus à un seul endroit. Le lundi, une liste est composée pour chaque personne, avec les retards en évidence. Elle part à l'heure choisie, après vos éventuels ajustements.",
+    "etapes": [
+      "Votre équipe tient ses tâches au même endroit",
+      "La liste du lundi est réglée avec vous",
+      "Vous ajustez les listes avant l'envoi",
+      "Chacun travaille sur sa propre liste"
+    ],
+    "validation_humaine": "Le responsable peut ajuster les listes avant leur envoi, s'il le souhaite.",
+    "formation_associee": "La formation apprend à organiser la semaine sans longue réunion."
+  },
+  "a_verifier_droit": null
+}

@@ -1,7 +1,7 @@
 /**
- * Clés d'interrupteur PROPOSÉES pour les pages « carrières et candidatures » v2027. Elles sont absentes de
- * `src/lib/refonte/pages.ts` (fichier réservé, non modifié par ce lot) : tant qu'elles n'y sont pas à « nouvelle »,
- * `pageNouvelle()` ne rend ces pages qu'en aperçu admin (noindex) et le public garde l'ancienne version.
+ * Clés d'interrupteur des pages « carrières et candidatures » v2027. Elles sont dans `src/lib/refonte/pages.ts`,
+ * à « nouvelle » depuis l'allumage du lot 4 : le public voit ces pages. Repasser une clé à « ancienne » rend
+ * l'ancienne version au public (la nouvelle reste visible en aperçu admin, noindex).
  * Le nom de chaque clé est aussi celui de sa feuille `public/refonte/pages/<clé>.css`.
  */
 import type { PageRefonte } from "@/lib/refonte/pages";

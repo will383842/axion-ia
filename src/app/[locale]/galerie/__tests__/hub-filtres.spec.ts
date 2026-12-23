@@ -73,9 +73,9 @@ describe("G9-4 — titres, descriptions, H1", () => {
     }
   });
 
-  it("IMG-03 : le titre du hub nomme les publics et la marque, une seule fois", () => {
+  it("IMG-03 : le titre du hub nomme la marque, une seule fois, en 60 signes au plus", () => {
     const t = buildHubTitle({}, 1, "fr");
-    expect(t).toMatch(/entreprises, associations,? (et )?collectivités/);
+    expect(t.length).toBeLessThanOrEqual(60);
     expect(t.endsWith("Axion-IA.com")).toBe(true);
   });
 

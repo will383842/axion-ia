@@ -17,16 +17,16 @@ import type { VilleCopy } from "./types";
 
 export const MARSEILLE_COPY: VilleCopy = {
   pitchFr:
-    "Marseille compte 31 646 établissements actifs, le premier port français en tonnage, le siège mondial de CMA CGM, et l'écosystème deeptech d'Euroméditerranée / Technopole Château-Gombert. Axion-IA.com intervient sur site à Marseille, des PME du Vieux-Port aux directions IA des ETI maritimes et logistiques.",
+    "Marseille compte 31 646 établissements actifs, le premier port français en tonnage, le siège mondial de CMA CGM, et l'écosystème deeptech d'Euroméditerranée / Technopole Château-Gombert. Axion-IA.com intervient sur site à Marseille, des PME du Vieux-Port aux directions IA des PME maritimes et logistiques.",
   pitchEn:
-    "Marseille hosts 31,646 active businesses, France's busiest port, the global HQ of CMA CGM, and the deep-tech ecosystem of Euroméditerranée / Château-Gombert. Axion-IA.com delivers on site in Marseille, from Vieux-Port SMEs to AI leadership at maritime and logistics mid-caps.",
+    "Marseille hosts 31,646 active businesses, France's busiest port, the global HQ of CMA CGM, and the deep-tech ecosystem of Euroméditerranée / Château-Gombert. Axion-IA.com delivers on site in Marseille, from Vieux-Port SMEs to AI leadership at maritime and logistics SMEs.",
 
   seoHook: "port, logistique & biotech",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Marseille : nous identifions vos cas d'automatisation sur site et chiffrons le ROI. Quatre niveaux du Sur place au Stratégique ETI selon votre taille — maritime, logistique, biotech ou services.",
-      en: "Operational AI audit in Marseille: we identify your automation cases on site and quantify the ROI. Four tiers from Sur place to Mid-cap Strategic depending on your size — maritime, logistics, biotech or services.",
+      fr: "Audit IA opérationnel à Marseille : nous identifions vos cas d'automatisation sur site et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — maritime, logistique, biotech ou services.",
+      en: "Operational AI audit in Marseille: we identify your automation cases on site and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments) — maritime, logistics, biotech or services.",
     },
     interventions: {
       fr: "Interventions IA à Marseille : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA configurés pour leur métier — maritime, logistique, santé/biotech, services B2B ou industrie navale.",
@@ -37,19 +37,19 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: "AI implementation in Marseille: we deploy AI into your existing tools (TMS, ERP, CRM, email) with contractually-costed ROI. Your teams stay in control, we create no dependency.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Marseille : sessions 1-to-1 sur site dans vos locaux (Euroméditerranée, Joliette, Château-Gombert) ou en visio. Dirigeants, managers et entrepreneurs des PME/ETI marseillaises — maritime, logistique, santé, services — qui veulent monter en compétence IA à leur rythme sur leurs propres cas business.",
-      en: "Individual AI coaching in Marseille: 1-to-1 sessions on site at your offices (Euroméditerranée, Joliette, Château-Gombert) or by video. Executives, managers and entrepreneurs at Marseille SMEs/mid-caps — maritime, logistics, health, services — who want to build AI competence at their own pace on their own business cases.",
+      fr: "Coaching IA individuel à Marseille : sessions 1-to-1 sur site dans vos locaux (Euroméditerranée, Joliette, Château-Gombert) ou en visio. Dirigeants, managers et entrepreneurs des PME marseillaises — maritime, logistique, santé, services — qui veulent monter en compétence IA à leur rythme sur leurs propres cas business.",
+      en: "Individual AI coaching in Marseille: 1-to-1 sessions on site at your offices (Euroméditerranée, Joliette, Château-Gombert) or by video. Executives, managers and entrepreneurs at Marseille SMEs — maritime, logistics, health, services — who want to build AI competence at their own pace on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), ETI logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), ETI logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Marseille (13) dans vos locaux, du quartier Joliette à Euroméditerranée, des TPE du Panier aux ETI maritimes du Grand Port. Nous accompagnons les entreprises marseillaises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : transport/logistique, santé/biotech, services B2B. Vos équipes restent maîtres de la stack (modèles, prompts, intégrations) après notre passage — pas de verrou éditeur ni dépendance contractuelle continue.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Marseille (13) dans vos locaux, du quartier Joliette à Euroméditerranée, des TPE du Panier aux PME maritimes du Grand Port. Nous accompagnons les entreprises marseillaises sur leurs cas IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : transport/logistique, santé/biotech, services B2B. Vos équipes restent maîtres de la stack (modèles, prompts, intégrations) après notre passage — pas de verrou éditeur ni dépendance contractuelle continue.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Marseille (13) at your premises, from Joliette to Euroméditerranée, from Panier micro-businesses to maritime mid-caps at the Grand Port. We support Marseille businesses on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: transport/logistics, health/biotech, B2B services. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Marseille (13) at your premises, from Joliette to Euroméditerranée, from Panier micro-businesses to maritime SMEs at the Grand Port. We support Marseille businesses on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: transport/logistics, health/biotech, B2B services. No tech lock-in, your teams stay in control.",
 
   topSectorsNaf: [
     "Transport maritime & logistique",
@@ -73,13 +73,13 @@ export const MARSEILLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation marseillaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du commerce marseillais aux grands groupes logistiques du Vieux-Port ou du quartier Joliette.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation marseillaise et chiffre le retour sur investissement à 12-24 mois. Un audit sur devis, le même pour tous dans sa méthode, ajusté aux TPE du commerce marseillais, aux PME logistiques du quartier Joliette, aux associations et aux collectivités.",
         whyHere: [
           "Marseille est l'un de nos pôles d'intervention prioritaires sur la façade méditerranéenne : transport maritime, logistique portuaire, santé/biotech et services sont nos secteurs de prédilection dans la métropole.",
-          "Le tissu économique marseillais concentre des profils B2B atypiques à fort potentiel IA : opérateurs logistiques multi-modaux (export, dédouanement, TMS), ETI industrielles Château-Gombert, cabinets de santé Luminy, directions IA des filiales CMA CGM.",
+          "Le tissu économique marseillais concentre des profils B2B atypiques à fort potentiel IA : opérateurs logistiques multi-modaux (export, dédouanement, TMS), PME industrielles Château-Gombert, cabinets de santé Luminy, directions IA des filiales CMA CGM.",
           "Nos consultants se déplacent sur site dans les 16 arrondissements de Marseille ainsi que dans le bassin Aix-Aubagne-La Ciotat pour les entretiens collaborateurs et les restitutions.",
           "Restitutions toujours en présentiel à Marseille : atelier dans vos locaux avec votre direction, livrable PDF remis en main propre, plan d'attaque opérationnel pour 6-18 mois.",
-          "Aucun devis opaque : tarifs publics affichés, vous savez ce que vous payez avant de signer. Pas de commission sur les intégrations recommandées.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez ce que vous payez avant de signer. Pas de commission sur les intégrations recommandées.",
           "Vous gardez le contrôle : votre plan d'action est exécutable par n'importe quel prestataire ou en interne après notre audit. Zéro lock-in technologique.",
         ],
         methodology: [
@@ -112,13 +112,13 @@ export const MARSEILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, négoces, agences ou cabinets marseillais jusqu'à une dizaine de collaborateurs.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les transitaires, courtiers maritimes, agences BTP, cabinets médicaux ou tech de quelques dizaines à 250 collaborateurs.",
           },
@@ -138,11 +138,11 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Marseille ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons ensemble le rythme dès le brief de cadrage, en tenant compte de vos contraintes opérationnelles portuaires ou logistiques.",
+            a: "La réponse dépend de votre métier et du nombre de processus à étudier : un transitaire et un hôtel n'ont pas les mêmes documents à nous montrer. Nous calons ensemble la durée dès le brief de cadrage, avant de commencer, en tenant compte de vos contraintes opérationnelles portuaires ou logistiques.",
           },
           {
             q: "Quel ROI puis-je attendre pour une PME marseillaise du transport ?",
-            a: "Sur les audits Stratégique PME, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les tâches documentaires (codification douanière, traitement connaissements, comptes-rendus) ou commerciales (qualification leads export). Le livrable détaille les chiffres précis pour votre cas.",
+            a: "Le livrable le précise à partir de vos dossiers. Il décrit les tâches documentaires (codification douanière, traitement des connaissements, comptes-rendus) ou commerciales (qualification de leads export) à automatiser, donne le gain estimé pour chacune et fixe un ordre des priorités. Nous n'avançons aucun montant avant d'avoir fait cette analyse avec vos équipes.",
           },
           {
             q: "Mes données portuaires ou médicales restent-elles confidentielles ?",
@@ -154,7 +154,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil régional ou national ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée, démos sur vos vraies données dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter où vous le souhaitez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée, démos sur vos vraies données dès le premier jour. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter où vous le souhaitez.",
           },
           {
             q: "Faut-il déjà avoir une DSI structurée pour un audit ?",
@@ -165,10 +165,10 @@ export const MARSEILLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Le plan d'action remis est portable — exécutable par tout cabinet de la Région Sud ou par vos équipes en interne, sans contrat de suivi obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated in your Marseille organization and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Marseille commerce micro-businesses to large logistics groups at the Vieux-Port or Joliette district.",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Marseille organization and quantifies the 12-24 month return on investment. One audit on quote, with the same method for everyone, adjusted to Marseille commerce micro-businesses, logistics SMEs in the Joliette district, associations and local authorities.",
         whyHere: [
           "Marseille is one of our priority hubs on the Mediterranean coast: maritime transport, port logistics, health/biotech and services are our core sectors in the metro area.",
-          "Marseille's business fabric concentrates atypical B2B profiles with high AI potential: multimodal logistics operators (exports, customs, TMS), industrial Château-Gombert mid-caps, Luminy health practices, AI teams at CMA CGM subsidiaries.",
+          "Marseille's business fabric concentrates atypical B2B profiles with high AI potential: multimodal logistics operators (exports, customs, TMS), industrial Château-Gombert SMEs, Luminy health practices, AI teams at CMA CGM subsidiaries.",
           "Our consultants travel on site across all 16 Marseille arrondissements and the Aix-Aubagne-La Ciotat basin for employee interviews and read-outs.",
           "Read-outs always in person in Marseille: workshop at your offices with your leadership, PDF deliverable handed over, actionable 6-18 month plan.",
           "No opaque quote game: public pricing, you know what you pay before signing. No commission on recommended integrations.",
@@ -204,13 +204,13 @@ export const MARSEILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Marseille freelancers, traders, agencies or practices up to about ten staff.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for freight forwarders, maritime brokers, construction agencies, health practices or tech firms from a few dozen to 250 staff.",
           },
@@ -230,11 +230,11 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Marseille?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief, taking into account your port or logistics operational constraints.",
+            a: "The answer depends on your trade and the number of processes to study: a freight forwarder and a hotel do not have the same documents to show us. We agree on the duration together at the framing brief, before starting, taking into account your port or logistics operational constraints.",
           },
           {
             q: "What ROI can I expect for a Marseille transport SME?",
-            a: "On SME Strategic audits, identified 12-month ROI typically represents several FTEs saved on documentary tasks (customs coding, bill-of-lading processing, reports) or commercial ones (export lead qualification). The deliverable details exact figures for your case.",
+            a: "The deliverable sets it out from your own files. It describes the documentary tasks (customs coding, bill-of-lading processing, reports) or commercial ones (export lead qualification) to automate, gives the estimated gain for each and sets an order of priorities. We put forward no amount before doing this analysis with your teams.",
           },
           {
             q: "Does my port or medical data stay confidential?",
@@ -262,11 +262,11 @@ export const MARSEILLE_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Marseille se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur métier réel — logistique portuaire, santé/biotech Luminy, commerce ou services Euroméditerranée.",
         whyHere: [
-          "Marseille est l'un de nos terrains d'intervention prioritaires sur la Méditerranée : nous y déroulons des sessions pour des équipes aussi diverses qu'un service douane d'une ETI portuaire et une équipe commerciale de PME tech Luminy.",
+          "Marseille est l'un de nos terrains d'intervention prioritaires sur la Méditerranée : nous y déroulons des sessions pour des équipes aussi diverses qu'un service douane d'une PME portuaire et une équipe commerciale de PME tech Luminy.",
           "Tous les arrondissements couverts en présentiel ainsi que le bassin : Euroméditerranée, Château-Gombert, Luminy, Aubagne, Aix-en-Provence, La Ciotat, Vitrolles.",
           "Le format collectif (1 journée) est calibré pour les structures marseillaises de quelques personnes à une centaine de collaborateurs, quel que soit le secteur.",
           "Le format Conférence convient aux plénières d'entreprise — salles du Parc Chanot, espaces Euroméditerranée, auditoriums AMU ou Centrale Méditerranée.",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction d'ETI maritimes ou industrielles.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction de PME maritimes ou industrielles.",
           "Vocabulaire calé sur votre secteur dominant : logistique, santé, BTP, commerce, énergie. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -354,11 +354,11 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Marseille come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — logistics, health, commerce or services.",
         whyHere: [
-          "Marseille is one of our priority session hubs on the Mediterranean: we deliver sessions for teams as diverse as a port ETI's customs department and a Luminy tech SME's sales force.",
+          "Marseille is one of our priority session hubs on the Mediterranean: we deliver sessions for teams as diverse as a port SME's customs department and a Luminy tech SME's sales force.",
           "All arrondissements covered in person plus the basin: Euroméditerranée, Château-Gombert, Luminy, Aubagne, Aix-en-Provence, La Ciotat, Vitrolles.",
           "The one-day format is calibrated for Marseille structures from a few people to about a hundred staff, regardless of sector.",
           "The Talk format suits corporate plenaries — Parc Chanot rooms, Euroméditerranée spaces, AMU or Centrale Méditerranée auditoriums.",
-          "The Executives format enables in-camera framing for maritime or industrial mid-cap executive committees.",
+          "The Executives format enables in-camera framing for maritime or industrial SME executive committees.",
           "Vocabulary adjusted to your dominant sector: logistics, health, construction, commerce, energy. No recycled generic session.",
         ],
         methodology: [
@@ -449,12 +449,12 @@ export const MARSEILLE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Marseille met vos cas d'usage en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, kick-off obligatoire à Marseille. Secteurs phares : transport/logistique, santé/biotech, services B2B.",
         whyHere: [
-          "Marseille concentre des missions d'implémentation à forte valeur technique : intégrations TMS/ERP dans les ETI logistiques, automatisation documentaire pour les opérateurs portuaires, agents IA pour les services douane et les cabinets de santé.",
+          "Marseille concentre des missions d'implémentation à forte valeur technique : intégrations TMS/ERP dans les PME logistiques, automatisation documentaire pour les opérateurs portuaires, agents IA pour les services douane et les cabinets de santé.",
           "Kick-off systématiquement en présentiel à Marseille dans vos locaux : alignement des équipes, accès aux données, validation des intégrations TMS/ERP/mails/SI métier.",
           "Itérations à distance avec point quotidien court en visio et visite mensuelle pour démos d'avancement avec votre comité de direction ou direction technique.",
           "Recette finale toujours en présentiel à Marseille : passation de pouvoir, formation des équipes sur site, runbook documentation remis.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent ambassadeurs IA internes autonomes après la fin de mission.",
-          "Cas typiques marseillais : ETI transport (traitement automatique connaissements / BL), cabinets médicaux Luminy (comptes-rendus consultation IA), PME BTP Château-Gombert (qualification devis + chiffrage), agences commerciales export (qualification leads et rédaction courriers).",
+          "Cas typiques marseillais : PME transport (traitement automatique connaissements / BL), cabinets médicaux Luminy (comptes-rendus consultation IA), PME BTP Château-Gombert (qualification devis + chiffrage), agences commerciales export (qualification leads et rédaction courriers).",
         ],
         methodology: [
           {
@@ -507,7 +507,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Marseille ?",
-            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -536,7 +536,7 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Marseille brings your use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Marseille kick-off. Priority sectors: transport/logistics, health/biotech, B2B services.",
         whyHere: [
-          "Marseille concentrates high-value implementation missions: TMS/ERP integrations in logistics mid-caps, document automation for port operators, AI agents for customs departments and health practices.",
+          "Marseille concentrates high-value implementation missions: TMS/ERP integrations in logistics SMEs, document automation for port operators, AI agents for customs departments and health practices.",
           "Kick-off always happens in person in Marseille at your offices: team alignment, data access, TMS/ERP/email/business system integration validation.",
           "Remote iterations with a short daily video check-in and monthly on-site visit for progress demos with your executive or technical committee.",
           "Final acceptance always in person in Marseille: handover, on-site team training, runbook documentation delivered.",
@@ -594,7 +594,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Marseille take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -624,10 +624,10 @@ export const MARSEILLE_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA.com à Marseille est un accompagnement individuel sur mesure, conçu pour les dirigeants, managers et entrepreneurs du tissu économique marseillais — ETI maritimes d'Euroméditerranée, PME logistiques de la Joliette, dirigeants de Centrale Méditerranée et d'AMU, professionnels de santé de Luminy. Sessions en présentiel dans vos locaux ou en visio selon vos contraintes. Tarif d'entrée à partir de {{price:intervention-dirigeants|flat}}. Vous progressez à votre rythme, sur vos propres cas business réels.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Marseille est un accompagnement individuel sur mesure, conçu pour les dirigeants, managers et entrepreneurs du tissu économique marseillais — PME maritimes d'Euroméditerranée, PME logistiques de la Joliette, dirigeants de Centrale Méditerranée et d'AMU, professionnels de santé de Luminy. Sessions en présentiel dans vos locaux ou en visio selon vos contraintes. Tarif d'entrée à partir de {{price:intervention-dirigeants|flat}}. Vous progressez à votre rythme, sur vos propres cas business réels.",
         whyHere: [
-          "Marseille concentre des profils de dirigeants à fort potentiel IA : PDG d'ETI CMA CGM-orbite, DG de PME transitaires Joliette, responsables formation AMU/Centrale Méditerranée, directeurs médicaux Luminy. Chacun de ces profils mérite un accompagnement calibré sur ses réalités métier, pas une session générique.",
-          "Le tissu PME/ETI des Bouches-du-Rhône génère des besoins très spécifiques en coaching IA : automatisation de la gestion documentaire portuaire, assistance à la négociation commerciale export, optimisation des process de soins, structuration de la veille concurrentielle maritime.",
+          "Marseille concentre des profils de dirigeants à fort potentiel IA : PDG de PME dans l'orbite de CMA CGM, DG de PME transitaires Joliette, responsables formation AMU/Centrale Méditerranée, directeurs médicaux Luminy. Chacun de ces profils mérite un accompagnement calibré sur ses réalités métier, pas une session générique.",
+          "Le tissu PME des Bouches-du-Rhône génère des besoins très spécifiques en coaching IA : automatisation de la gestion documentaire portuaire, assistance à la négociation commerciale export, optimisation des process de soins, structuration de la veille concurrentielle maritime.",
           "Sessions en présentiel possibles dans vos bureaux à Euroméditerranée, Joliette, Château-Gombert, Luminy, Parc Chanot ou tout quartier d'affaires marseillais. Visio pour les créneaux qui ne nécessitent pas de démo sur vos infrastructures.",
           "Rythme adapté à l'agenda d'un dirigeant marseillais : sessions courtes denses (demi-journée) ou longues de fond (journée pleine) selon votre disponibilité et votre priorité du moment.",
           "Zéro recyclage générique : chaque session est préparée à partir de votre fiche contexte (secteur, outils, cas business prioritaires). Vous n'écoutez pas un cours — vous travaillez sur vos vrais dossiers avec un expert IA.",
@@ -689,7 +689,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA.com à Marseille ?",
-            a: "Aux dirigeants, managers et entrepreneurs du tissu économique marseillais — ETI maritime et logistique, PME Joliette/Euroméditerranée, professionnels de santé Luminy, profils académiques AMU/Centrale Méditerranée — qui veulent progresser sur l'IA à leur rythme sur leurs propres cas business, sans passer par une formation collective générique.",
+            a: "Aux dirigeants, managers et entrepreneurs du tissu économique marseillais — PME maritime et logistique, PME Joliette/Euroméditerranée, professionnels de santé Luminy, profils académiques AMU/Centrale Méditerranée — qui veulent progresser sur l'IA à leur rythme sur leurs propres cas business, sans passer par une formation collective générique.",
           },
           {
             q: "Quelle est la différence entre le coaching 1-to-1 et une intervention collective ?",
@@ -716,10 +716,10 @@ export const MARSEILLE_COPY: VilleCopy = {
           "Première session pilote. Programme multi-sessions : devis forfaitaire fixe à la signature, aucune dérive. Confidentialité totale dès le démarrage, vos cas business, données et documents traités en session ne quittent jamais notre périmètre. Tout ce que vous construisez en session (prompts, workflows, fiches méthode adaptées à votre secteur maritime, logistique ou santé) vous appartient en propriété exclusive. Après la dernière session, vous êtes autonome.",
       },
       en: {
-        hero: "Axion-IA.com's 1-to-1 AI coaching in Marseille is a tailored individual programme designed for executives, managers and entrepreneurs in the Marseille business ecosystem — Euroméditerranée maritime mid-caps, Joliette logistics SMEs, Centrale Méditerranée and AMU leadership, Luminy health professionals. Sessions in person at your offices or by video depending on your schedule. Entry price from {{price:intervention-dirigeants|compact}} excl. VAT. You progress at your own pace, on your own real business cases.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Marseille is a tailored individual programme designed for executives, managers and entrepreneurs in the Marseille business ecosystem — Euroméditerranée maritime SMEs, Joliette logistics SMEs, Centrale Méditerranée and AMU leadership, Luminy health professionals. Sessions in person at your offices or by video depending on your schedule. Entry price from {{price:intervention-dirigeants|compact}} excl. VAT. You progress at your own pace, on your own real business cases.",
         whyHere: [
-          "Marseille concentrates executive profiles with high AI potential: CEOs of CMA CGM-orbit mid-caps, freight forwarder GMs at Joliette, AMU/Centrale Méditerranée training directors, Luminy medical directors. Each profile deserves coaching calibrated to their specific business realities, not a generic session.",
-          "The SME/mid-cap fabric of Bouches-du-Rhône generates very specific AI coaching needs: port document management automation, export commercial negotiation support, health process optimization, maritime competitive intelligence structuring.",
+          "Marseille concentrates executive profiles with high AI potential: CEOs of CMA CGM-orbit SMEs, freight forwarder GMs at Joliette, AMU/Centrale Méditerranée training directors, Luminy medical directors. Each profile deserves coaching calibrated to their specific business realities, not a generic session.",
+          "The SME fabric of Bouches-du-Rhône generates very specific AI coaching needs: port document management automation, export commercial negotiation support, health process optimization, maritime competitive intelligence structuring.",
           "In-person sessions possible at your offices in Euroméditerranée, Joliette, Château-Gombert, Luminy, Parc Chanot or any Marseille business district. Video for slots that don't require demos on your infrastructure.",
           "Pace adapted to a Marseille executive's schedule: short dense sessions (half-day) or deep-dive full days depending on your availability and current priority.",
           "Zero generic recycling: each session is prepared from your context sheet (sector, tools, priority business cases). You don't listen to a lecture — you work on your real files with an AI expert.",
@@ -781,7 +781,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Who is Axion-IA.com's 1-to-1 AI coaching in Marseille designed for?",
-            a: "For executives, managers and entrepreneurs in the Marseille business ecosystem — maritime and logistics mid-caps, Joliette/Euroméditerranée SMEs, Luminy health professionals, AMU/Centrale Méditerranée profiles — who want to progress on AI at their own pace on their own business cases, without going through a generic group training.",
+            a: "For executives, managers and entrepreneurs in the Marseille business ecosystem — maritime and logistics SMEs, Joliette/Euroméditerranée SMEs, Luminy health professionals, AMU/Centrale Méditerranée profiles — who want to progress on AI at their own pace on their own business cases, without going through a generic group training.",
           },
           {
             q: "What is the difference between 1-to-1 coaching and a group session?",
@@ -987,7 +987,7 @@ export const MARSEILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Marseille ?",
-      a: "Quatre paliers tarifaires publics couvrent toutes les configurations marseillaises — Sur place pour les TPE du Panier ou commerces de proximité, Ciblé pour les PME de la Joliette et services portuaires, Stratégique PME pour les cabinets santé Luminy et services Euroméditerranée, Stratégique ETI pour les opérateurs maritimes du Grand Port, filiales CMA CGM et industriels Château-Gombert. La grille appliquée à Marseille est strictement identique à celle de Paris ou Lyon — pas de pondération régionale.",
+      a: "Deux paliers tarifaires publics couvrent toutes les configurations marseillaises — audit ciblé (un service) pour les TPE du Panier ou commerces de proximité et les PME de la Joliette et services portuaires, audit stratégique (plusieurs services) pour les cabinets santé Luminy et services Euroméditerranée et les opérateurs maritimes du Grand Port, filiales CMA CGM et industriels Château-Gombert. La grille appliquée à Marseille est strictement identique à celle de Paris ou Lyon — pas de pondération régionale.",
     },
     {
       q: "Avez-vous des cas clients à Marseille ou dans la métropole Aix-Marseille ?",
@@ -995,7 +995,7 @@ export const MARSEILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs sont prioritaires à Marseille ?",
-      a: "Nos déploiements marseillais couvrent en priorité le transport maritime et la logistique (ETI Joliette, opérateurs GPMM), la santé et la biotech (Luminy, AMU, INSERM), les services B2B (Euroméditerranée) et l'industrie (Château-Gombert). Tout secteur B2B est éligible à un audit.",
+      a: "Nos déploiements marseillais couvrent en priorité le transport maritime et la logistique (PME Joliette, opérateurs GPMM), la santé et la biotech (Luminy, AMU, INSERM), les services B2B (Euroméditerranée) et l'industrie (Château-Gombert). Tout secteur B2B est éligible à un audit.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans nos locaux marseillais ?",
@@ -1007,7 +1007,7 @@ export const MARSEILLE_COPY: VilleCopy = {
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Marseille ?",
-      a: "Pour les structures marseillaises en cycle court (PME logistique Joliette, scale-ups French Tech Aix-Marseille), démarrage post-brief de cadrage sous quelques semaines généralement. Pour les missions ETI portuaires, filiales CMA CGM ou hôpitaux du bassin Luminy/AMU, le calendrier intègre votre fenêtre achat et la coordination avec votre direction technique. Date contractuelle fixée à la signature et tenue.",
+      a: "Pour les structures marseillaises en cycle court (PME logistique Joliette, scale-ups French Tech Aix-Marseille), démarrage post-brief de cadrage sous quelques semaines généralement. Pour les missions PME portuaires, filiales CMA CGM ou hôpitaux du bassin Luminy/AMU, le calendrier intègre votre fenêtre achat et la coordination avec votre direction technique. Date contractuelle fixée à la signature et tenue.",
     },
   ],
 };

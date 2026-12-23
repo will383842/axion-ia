@@ -1,0 +1,109 @@
+{
+  "id": "MC-18",
+  "requete_principale": "pièces demandées pour un permis",
+  "titre_question": "Suivre les pièces demandées pour un permis avec l'IA ?",
+  "meta_description": "Suivre les pièces demandées pour un permis de construire avec l'IA : courriers lus, dates notées, réponses préparées. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut repérer les pièces demandées pour un permis de construire dans vos courriers et e-mails, tenir un tableau par dossier et préparer relances et réponses. Axion-IA.com met en place ce suivi avec les agences d'architecture ; l'architecte vérifie chaque pièce et signe.",
+  "definition": "Les pièces demandées pour un permis de construire sont les documents ou précisions que l'administration réclame en complément, et que l'agence prépare pour compléter le dossier.",
+  "intertitres": {
+    "gain": "Voir plus tôt les pièces réclamées",
+    "demonstration": "Trois dossiers, une demande à traiter",
+    "situation": "Quand le courrier se perd",
+    "moyen": "Du courrier reçu à la réponse préparée",
+    "conditions": "Les demandes qui peuvent échapper",
+    "validation": "Qui vérifie et signe la réponse ?",
+    "questions": "Vos questions sur le suivi des permis"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les courriers et e-mails transmis, note pièces et dates, et prépare les relances et les réponses aux demandes.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 12 mai.",
+      "Maison Aubert : courrier de la mairie le 9 mai, plan des façades et notice demandés ; réponse visée par l'agence le 30 mai.",
+      "Atelier Bois : dossier déposé le 2 avril, accusé reçu, rien depuis.",
+      "Extension Caron : photos réclamées au client le 28 avril, non reçues."
+    ],
+    "traitement": [
+      "Demande de l'administration : pièces, date visée et brouillon de réponse.",
+      "Pièce attendue du client : relance préparée.",
+      "Aucune date n'est déduite d'une règle."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois permis au 12 mai",
+      "colonnes": ["Dossier", "Attendu", "Date notée", "État"],
+      "lignes": [
+        ["Aubert", "Façades, notice", "Répondre : 30 mai", "Réponse à compléter"],
+        ["Caron", "Photos du client", "Demandé : 28 avril", "Relance prête"],
+        ["Atelier Bois", "Rien à ce jour", "Déposé : 2 avril", "En instruction"]
+      ]
+    },
+    "lecture": "Le dossier Aubert passe en tête : deux pièces sont à fournir avant la date que l'agence s'est fixée. La relance au client Caron est prête, à envoyer après relecture."
+  },
+  "prerequis": [
+    "La liste des dossiers en cours, avec la personne responsable.",
+    "Les courriers et e-mails de l'administration déposés au même endroit.",
+    "Un classement simple des plans et documents de chaque dossier."
+  ],
+  "limites": [
+    "Un courrier papier resté sur un bureau ou non scanné n'apparaît jamais dans le tableau de suivi.",
+    "Les délais d'instruction ne sont pas calculés : l'architecte confirme chaque date avec le courrier reçu.",
+    "Une demande rédigée de façon vague peut être mal résumée : relisez toujours le texte d'origine."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA peut-elle manquer une demande de la mairie ?",
+      "reponse": "Oui, l'IA peut manquer une demande de la mairie si le courrier n'est pas transmis ou reste illisible. Fixez un point de dépôt unique pour les courriers et les e-mails. Une personne garde aussi l'habitude d'ouvrir la boîte de réception et la plateforme utilisée par la commune."
+    },
+    {
+      "question": "La réponse à l'administration part-elle toute seule ?",
+      "reponse": "Non, la réponse à l'administration ne part jamais seule : elle est préparée avec la liste des pièces demandées, puis attend l'architecte. Celui-ci contrôle chaque document, complète le texte, signe et procède lui-même au dépôt selon le mode prévu pour ce dossier."
+    },
+    {
+      "question": "Comment distinguer une pièce fournie d'une pièce validée ?",
+      "reponse": "Une pièce fournie est arrivée dans le dossier, tandis qu'une pièce validée a été vérifiée par l'architecte. Le tableau garde ces deux états séparés. Un plan reçu mais d'une mauvaise version reste à corriger, et la réponse n'est considérée comme prête qu'après le contrôle."
+    },
+    {
+      "question": "Le client peut-il savoir où en est son permis ?",
+      "reponse": "Oui, le client peut recevoir un message d'avancement préparé à partir du tableau : pièces reçues, demandes en cours et documents attendus de sa part. L'agence relit et décide de l'envoi. Évitez d'annoncer une date de décision que vous ne pouvez pas tenir."
+    },
+    {
+      "question": "Le suivi relie-t-il les permis aux notes d'honoraires ?",
+      "reponse": "Le suivi peut indiquer pour chaque dossier l'étape qui ouvre une note d'honoraires, si vos missions le prévoient. Vous voyez alors quels dossiers approchent de cette étape et lesquels sont retenus par une pièce. La facture reste établie et contrôlée par l'agence."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le suivi des pièces d'un permis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois permis ; le dossier Aubert, avec sa date du 30 mai, est en couleur.",
+    "legende": "Données fictives : une demande de la mairie passe en tête.",
+    "lignes": [
+      ["Aubert", "30 mai"],
+      ["Caron", "Relance prête"],
+      ["Atelier Bois", "En instruction"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos permis suivis pièce par pièce, demandes de l'administration comprises",
+    "resume_court": "Les demandes de l'administration sont repérées, les pièces attendues listées et les réponses préparées, dossier par dossier.",
+    "ce_que_ca_change": "Vous voyez, dossier par dossier, les pièces réclamées et celles qui manquent encore. Une fois complet, le dossier peut avancer vers l'étape où votre agence facture ses honoraires.",
+    "situation_depart": "Plusieurs permis sont en cours à la fois, chacun à une étape différente. La mairie réclame un plan des façades, mais son message reste entre deux e-mails de chantier. Plus tard, le client vous appelle, et vous découvrez la demande.",
+    "moyen": "Vous déposez les courriers et e-mails reçus. Les pièces réclamées, les dates écrites et les dernières nouvelles sont reportées sur la fiche du dossier. Une réponse ou une relance est ensuite préparée pour relecture.",
+    "etapes": [
+      "Vous listez les dossiers en cours et leurs pièces",
+      "Le suivi et les modèles de réponse sont réglés avec vous",
+      "L'équipe dépose les courriers et les pièces reçus",
+      "L'architecte vérifie chaque pièce et signe"
+    ],
+    "validation_humaine": "L'architecte vérifie chaque pièce avant dépôt et signe les réponses à l'administration.",
+    "formation_associee": "Votre équipe apprend à suivre un permis et ses demandes."
+  },
+  "a_verifier_droit": null
+}

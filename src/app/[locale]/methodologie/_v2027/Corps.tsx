@@ -9,6 +9,7 @@ import Link from "next/link";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -31,6 +32,7 @@ import {
   REGLE,
   TEMPS,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_METHODE, SUJET_FAQ_RETROUVEE_METHODE } from "./faq-retrouvee-2027";
 import { jsonLdMethodologie2027 } from "./jsonld-2027";
 import { PiedProduction, RouteMethode } from "./visuels";
 
@@ -158,7 +160,7 @@ export function CorpsMethodologie2027() {
       {/* 6. Questions fréquentes (texte visible = FAQPage) */}
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} id="t-faq" large texte="Questions sur la méthode" />
-        <Faq id="faq-methodologie" questions={FAQ} />
+        <Faq id="faq-methodologie" questions={FAQ} enPlus={FAQ_RETROUVEE_METHODE} />
       </Section>
 
       {/* 7. Dernier écran : un seul bouton principal */}
@@ -176,6 +178,7 @@ export function CorpsMethodologie2027() {
         </p>
       </Section>
       <PiedProduction iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_METHODE} questions={FAQ_RETROUVEE_METHODE} />
     </CadrePage2027>
   );
 }

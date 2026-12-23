@@ -88,10 +88,10 @@ Cette doctrine s'appuie sur le cadre juridique suivant :
     titleFr: "Doctrine — Tarifs Publics vs Devis Opaque : Pourquoi Axion-IA.com Publie ses Prix",
     titleEn: "Doctrine — Public Pricing vs Opaque Quotes: Why Axion-IA.com Publishes its Rates",
     summaryFr:
-      "Axion-IA.com publie sa grille tarifaire pour les prestations standard. Cette page explique pourquoi cette transparence est un avantage concurrentiel et un acte de confiance envers les décideurs B2B.",
+      "Axion-IA.com publie le prix de la Journée IA et fait le reste sur devis, après un échange. Cette page explique pourquoi cette transparence est un avantage concurrentiel et un acte de confiance envers les décideurs B2B.",
     bodyMarkdownFr: `## Contexte : le marché du conseil IA sans prix affiché
 
-La très grande majorité des cabinets de conseil IA en France n'affiche aucun tarif public. La logique dominante est celle du « devis sur demande » systématique, qui contraint l'acheteur à entrer dans un cycle commercial (Diagnostic IA, proposition formelle, relance) avant d'obtenir la moindre indication de budget.
+La très grande majorité des cabinets de conseil IA en France n'affiche aucun tarif public. La logique dominante est celle du « devis sur demande » systématique, qui contraint l'acheteur à entrer dans un cycle commercial (rendez-vous de cadrage, proposition formelle, relance) avant d'obtenir la moindre indication de budget.
 
 Cette pratique est compréhensible pour les projets complexes sur-mesure, où le périmètre détermine entièrement le coût. Elle devient un obstacle à la confiance lorsqu'elle est appliquée indifféremment à des prestations dont le cadre est suffisamment standard pour permettre une tarification lisible.
 
@@ -111,13 +111,13 @@ Cette pratique est compréhensible pour les projets complexes sur-mesure, où le
 |---|---|---|
 | Cabinet traditionnel sans prix | Devis uniquement | Friction élevée, cycle long |
 | SaaS B2B (Stripe, HubSpot) | Grille publique complète | Qualification automatique |
-| **Axion-IA.com** | **Grille standard + devis grands comptes** | **Équilibre friction/qualif** |
+| **Axion-IA.com** | **Prix de la Journée IA affiché + devis sur mesure après un échange** | **Équilibre friction/qualif** |
 
 ## Position Axion-IA.com
 
-**Prestations standard** (audit IA, intervention secteur, diagnostic) : tarification par journée ou forfait, publiée sur le site. Ces prix s'appliquent directement pour les périmètres courants (PME, ETI).
+**La Journée IA** : 1 490 € HT la journée, dans vos locaux, partout en France. Ce prix est publié sur le site.
 
-**Projets sur-mesure grands comptes** : devis établi après cadrage, sur la base de la grille standard proratisée au volume et à la complexité. Aucun tarif inventé en fonction du budget perçu du client — Axion-IA.com applique la même méthodologie de calcul indépendamment de la taille de l'organisation.
+**Toutes les autres prestations** (audit IA approfondi, formations IA en entreprise, mise en place) : sur devis, après un premier échange gratuit avec une personne de l'équipe. Aucun tarif n'est inventé en fonction du budget perçu du client — Axion-IA.com applique la même méthode de calcul à chaque client.
 
 **Engagement transparence** : toute évolution tarifaire est publiée avec un préavis de 30 jours. Les contrats en cours ne sont pas affectés par une hausse de grille.
 
@@ -322,7 +322,7 @@ Pour les PME, le plafond applicable est le montant le plus bas des deux (montant
 
 ## Q : Quelle est la checklist prioritaire pour une PME française en 2026 ?
 
-**R :** Voici les actions prioritaires pour une PME ou ETI française avant l'application des obligations haut risque (**2 décembre 2027** pour l'annexe III selon le règlement (UE) 2026/1744, initialement prévues en août 2026) :
+**R :** Voici les actions prioritaires pour une TPE ou une PME française avant l'application des obligations haut risque (**2 décembre 2027** pour l'annexe III selon le règlement (UE) 2026/1744, initialement prévues en août 2026) :
 
 **Inventaire (J-6 mois minimum)**
 - [ ] Lister tous les systèmes IA utilisés dans l'entreprise (internes et SaaS tiers).
@@ -368,18 +368,18 @@ Pour les PME, le plafond applicable est le montant le plus bas des deux (montant
     titleFr: "Template Calculateur ROI — Audit IA",
     titleEn: "ROI Calculator Template — AI Audit",
     summaryFr:
-      "Modèle structuré pour calculer le retour sur investissement d'un audit IA : coût de la mission, économies directes, gains de productivité, réduction des risques de conformité et période de retour. Exemple chiffré pour une ETI de 200 salariés.",
+      "Modèle structuré pour calculer le retour sur investissement d'un audit IA : coût de la mission, économies directes, gains de productivité, réduction des risques de conformité et période de retour. Exemple chiffré fictif pour une PME de 40 salariés. Exemple type, non tiré d'un client réel.",
     bodyMarkdownFr: `## Présentation du modèle
 
 Ce template permet d'estimer le ROI d'un audit IA avant de prendre la décision d'engagement. Il couvre quatre dimensions de valeur : économies directes, gains de productivité, réduction du risque de conformité et valeur stratégique.
 
-*Les chiffres ci-dessous sont indicatifs — à adapter à votre contexte.*
+*Exemple type, non tiré d'un client réel. Les chiffres ci-dessous sont des hypothèses de calcul, pas des résultats constatés — à adapter à votre contexte.*
 
 ---
 
 ## Section A — Coût de l'audit IA
 
-| Poste | Valeur à renseigner | Exemple ETI 200 sal. |
+| Poste | Valeur à renseigner | Exemple fictif, PME 40 sal. |
 |---|---|---|
 | Durée de l'audit (jours) | [ ] jours | 5 jours |
 | **Coût de l'audit Axion-IA.com** | sur devis | sur devis (parlons-en lors d'un premier échange gratuit et sans engagement) |
@@ -409,7 +409,7 @@ Lors d'un audit IA, il est fréquent d'identifier des abonnements SaaS IA redond
 |---|---|---|---|
 | Non-conformité RGPD (données IA) | [ ] % | [ ] € | [ ] |
 | Non-conformité AI Act (système HR ou crédit) | [ ] % | [ ] € | [ ] |
-| Exemple (AI Act haut risque, ETI) | 15 % | 150 000 € | **22 500 €** |
+| Exemple (AI Act haut risque, PME) | 15 % | 150 000 € | **22 500 €** |
 
 ---
 
@@ -436,7 +436,9 @@ Au-delà des pénalités évitées, un audit IA produit une valeur de conformit�
 
 ---
 
-## Synthèse ROI — Exemple ETI 200 salariés
+## Synthèse ROI — Exemple fictif d'une PME de 40 salariés
+
+*Exemple type, non tiré d'un client réel.*
 
 | Indicateur | Montant |
 |---|---|

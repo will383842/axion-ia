@@ -1,0 +1,107 @@
+{
+  "id": "AA-39",
+  "requete_principale": "attestation de sous-traitant qui expire",
+  "titre_question": "Attestation de sous-traitant qui expire : agir avec l'IA ?",
+  "meta_description": "Repérer une attestation de sous-traitant qui expire pendant le chantier avec l'IA : dates comparées, demande prête. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer une attestation de sous-traitant qui expire pendant un chantier, en comparant sa date de fin au calendrier des travaux. Axion-IA.com met en place cette alerte avec les TPE et les PME ; vous relisez et envoyez chaque demande.",
+  "definition": "Une attestation de sous-traitant qui expire est un document dont la date de fin tombe avant la fin prévue du chantier où ce partenaire intervient.",
+  "intertitres": {
+    "gain": "La date de fin comparée au calendrier",
+    "demonstration": "Une attestation qui s'arrête avant le chantier",
+    "situation": "Un fichier ancien au fond des mails",
+    "moyen": "Deux dates mises face à face",
+    "conditions": "Ce que la comparaison ne contrôle pas",
+    "validation": "Qui décide avec le partenaire ?",
+    "questions": "Vos questions sur les attestations et les délais"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare chaque date de fin aux dates du chantier, signale les documents proches du terme et prépare la demande au partenaire.",
+  "demonstration": {
+    "entree": [
+      "Au 6 avril, chantier Dumont : début le 20 avril, fin prévue le 15 mai.",
+      "Liste choisie par l'entreprise : attestation d'assurance de Toit Martin, fin le 30 avril ; d'Élec Roy, 31 décembre ; de Peinture Noé, non reçue."
+    ],
+    "traitement": [
+      "Fin avant le 15 mai : « À redemander ».",
+      "Document absent : « À demander ».",
+      "La demande est préparée avant le 20 avril."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : attestations du chantier Dumont au 6 avril",
+      "colonnes": ["Partenaire", "Date de fin", "Demande", "État"],
+      "lignes": [
+        ["Toit Martin", "30 avril", "Préparée", "À redemander"],
+        ["Élec Roy", "31 décembre", "Aucune", "Reçue"],
+        ["Peinture Noé", "inconnue", "Préparée", "À demander"]
+      ]
+    },
+    "lecture": "L'attestation de Toit Martin prend fin pendant le chantier : la demande est prête 14 jours avant le début. Vous l'envoyez après relecture, puis vous suivez la réponse."
+  },
+  "prerequis": [
+    "Votre liste des documents demandés à chaque partenaire.",
+    "Les dates de début et de fin prévues des chantiers.",
+    "Les attestations reçues, rangées au même endroit."
+  ],
+  "limites": [
+    "Un document à la date valable peut être inexact : le suivi ne vérifie pas son contenu.",
+    "Si un chantier est avancé ou prolongé sans mise à jour des dates, la liste des demandes devient fausse.",
+    "La liste des documents à demander vient de vous ; l'outil ne la complète pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si un sous-traitant ne répond pas ?",
+      "reponse": "Quand un sous-traitant ne répond pas, la ligne reste ouverte avec la date de la demande. Une relance est préparée, et un appel est souvent plus rapide. Vous décidez ensuite de la suite avec ce partenaire, selon vos règles internes et votre conseil habituel."
+    },
+    {
+      "question": "Que faire si le chantier est prolongé ?",
+      "reponse": "Quand un chantier est prolongé, saisissez la nouvelle date de fin : la comparaison est refaite pour chaque partenaire. Une attestation qui couvrait toute la durée prévue peut alors passer en « À redemander ». Sans cette mise à jour, la liste reste fausse et personne n'est prévenu."
+    },
+    {
+      "question": "Combien de temps avant le chantier faut-il demander ?",
+      "reponse": "Le délai pour demander une attestation se règle selon le temps de réponse habituel de vos partenaires. Deux semaines avant le début du chantier peuvent servir de point de départ. Si certains tardent souvent, lancez la demande plus tôt et notez chaque relance pour savoir où vous en êtes."
+    },
+    {
+      "question": "Une attestation reçue est-elle forcément exacte ?",
+      "reponse": "Non, une attestation reçue n'est pas forcément exacte. Le suivi se contente de lire la date et de ranger le fichier. En cas de doute, contactez l'organisme ou l'assureur qui l'a émise. Cette vérification reste une démarche faite par une personne de l'équipe."
+    },
+    {
+      "question": "Peut-on suivre aussi ses propres attestations ?",
+      "reponse": "Oui, vos propres attestations peuvent figurer dans la même liste, avec leur date de fin. Quand un client en demande une, vous la retrouvez au même endroit. La demande de renouvellement est préparée pour la personne qui s'en occupe chez vous."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux des trois partenaires fictifs ; Toit Martin, à redemander, est mis en couleur.",
+    "legende": "Données fictives : une date de fin tombe pendant le chantier.",
+    "lignes": [
+      ["Toit Martin", "À redemander"],
+      ["Peinture Noé", "À demander"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les attestations qui prennent fin pendant vos chantiers",
+    "resume_court": "Chaque date de fin est comparée au calendrier du chantier ; la demande est préparée avant le premier jour des travaux.",
+    "ce_que_ca_change": "Vous voyez avant le démarrage quel document manque ou arrive à son terme, et vous avez le temps de le demander au partenaire.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un chantier commence dans quelques jours. En préparant le dossier, vous cherchez l'attestation d'assurance de votre sous-traitant dans vos mails et vous trouvez seulement un fichier ancien. Il faut alors appeler, relancer, puis vérifier à nouveau, entre deux rendez-vous.",
+    "moyen": "Votre liste de documents est saisie avec les dates de fin et les dates des chantiers. Les documents absents ou proches de leur terme ressortent sur la liste, et un message de demande est préparé pour chacun des partenaires concernés.",
+    "etapes": [
+      "Vous choisissez les documents demandés",
+      "Le suivi est réglé avec vous",
+      "Vous relisez puis envoyez",
+      "Vous décidez avec le partenaire"
+    ],
+    "validation_humaine": "Vous relisez chaque demande avant son envoi. Le responsable décide de la suite avec un partenaire dont le document manque.",
+    "formation_associee": "Votre équipe apprend à saisir une date et à relancer un partenaire."
+  },
+  "a_verifier_droit": null
+}

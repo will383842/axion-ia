@@ -1,0 +1,107 @@
+{
+  "id": "PI-24",
+  "requete_principale": "calculer sa commande fournisseur",
+  "titre_question": "Calculer sa commande fournisseur avec l'IA ?",
+  "meta_description": "Calculer sa commande fournisseur avec l'IA : ventes, stock et délais réunis, quantités à corriger avant envoi. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour calculer sa commande fournisseur, on peut partir des ventes, du stock et des délais : l'IA propose alors une quantité par produit. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous corrigez les jours particuliers, validez et envoyez.",
+  "definition": "Calculer une commande fournisseur consiste à estimer la quantité à acheter en partant des ventes attendues, du stock encore disponible et de la prochaine date de livraison.",
+  "intertitres": {
+    "gain": "Des quantités justifiées avant l'heure limite",
+    "demonstration": "Un lundi férié change les trois quantités",
+    "situation": "Commander comme la semaine dernière",
+    "moyen": "Des ventes du passé aux quantités proposées",
+    "conditions": "Quand la proposition se trompe",
+    "validation": "Qui corrige les jours particuliers ?",
+    "questions": "Vos questions sur les commandes préparées"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule une quantité par produit d'après les ventes, le stock et les colis, puis la recalcule après votre correction.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 26 mars : livraison samedi 27, la suivante jeudi 1er avril.",
+      "Ventes habituelles, lundi à mercredi : poisson 16 kg, crème 12 l, pommes de terre 60 kg.",
+      "Stock prévu dimanche soir, hors livraison : poisson 2 kg, crème 4 l, pommes de terre 20 kg.",
+      "Colis : mareyeur 5 kg, crémier 6 l, primeur 25 kg.",
+      "La cheffe signale : lundi 29 férié, ventes à retirer 4 kg, 3 l, 15 kg."
+    ],
+    "traitement": [
+      "Quantité = ventes attendues − stock, arrondie au colis supérieur.",
+      "Un jour fermé signalé est retiré des ventes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : commande proposée avant un lundi férié",
+      "colonnes": ["Produit", "Fournisseur", "Proposition initiale", "Après correction"],
+      "lignes": [
+        ["Poisson", "Mareyeur", "15 kg", "10 kg"],
+        ["Crème", "Crémier", "12 l", "6 l"],
+        ["Pommes de terre", "Primeur", "50 kg", "25 kg"]
+      ]
+    },
+    "lecture": "Le lundi fermé retire 4 kg de poisson : il en faut 10 kg, soit deux colis au lieu de trois. Vous relisez les trois quantités, puis envoyez chaque commande."
+  },
+  "prerequis": [
+    "Un relevé des ventes par produit, tenu au fil des jours.",
+    "Un stock compté ou mis à jour avant chaque commande.",
+    "La liste des fournisseurs avec leurs jours de livraison et colis."
+  ],
+  "limites": [
+    "Un stock mal compté fausse la quantité proposée : contrôlez les produits frais avant de valider.",
+    "Un événement local ou une météo inhabituelle restent à signaler par la personne qui commande.",
+    "Un produit nouveau, sans ventes passées, ne peut pas recevoir une proposition fiable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que devient la commande si un jour férié est oublié ?",
+      "reponse": "Un jour férié oublié donne une proposition calculée comme pour une semaine ordinaire, donc trop forte si vous fermez. Relisez le calendrier avant de valider. Vous pouvez aussi noter à l'avance les fermetures prévues, pour que la proposition en tienne compte dès son calcul."
+    },
+    {
+      "question": "Pourquoi la quantité proposée dépasse-t-elle parfois le besoin ?",
+      "reponse": "La quantité proposée peut dépasser le besoin parce que le fournisseur livre par colis entiers. Dans l'exemple, il faut 14 kg de poisson avant correction, et la proposition monte à 15 kg. Vous pouvez réduire d'un colis si un léger manque vous gêne moins qu'un reste."
+    },
+    {
+      "question": "Une commande peut-elle partir sans ma validation ?",
+      "reponse": "Non, aucune commande ne part sans votre validation : chaque proposition reste un brouillon que vous lisez, modifiez ou écartez. L'envoi reste votre geste. Si vous êtes absent, désignez à l'avance la personne qui commande à votre place, avec les mêmes consignes de relecture."
+    },
+    {
+      "question": "Faut-il beaucoup d'historique pour obtenir une proposition utile ?",
+      "reponse": "Un historique court permet de démarrer, mais il montre mal les saisons et les semaines particulières. Commencez avec les ventes que vos outils conservent déjà, sur les produits les plus commandés. Comparez au début chaque proposition avec votre propre estimation avant de lui faire davantage confiance."
+    },
+    {
+      "question": "Comment traiter un produit qui se garde très peu de temps ?",
+      "reponse": "Un produit très périssable demande des commandes rapprochées et un stock compté juste avant le calcul. Indiquez la prochaine date de livraison, pour ne couvrir que les jours nécessaires. Gardez aussi la main sur la quantité : une réservation annulée ou un menu modifié changent le besoin."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public retenu : les données générales sur les produits jetés n'expliquent pas le calcul d'une commande.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux des trois quantités fictives corrigées ; le poisson, en couleur, passe de 15 à 10 kg.",
+    "legende": "Données fictives : le poisson passe de 15 à 10 kg.",
+    "lignes": [
+      ["Poisson", "15 → 10 kg"],
+      ["Crème", "12 → 6 l"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des commandes fournisseurs préparées, que vous relisez avant envoi",
+    "resume_court": "Ventes, stock et délais donnent une proposition par fournisseur, que vous corrigez puis envoyez.",
+    "ce_que_ca_change": "Vous partez d'une quantité calculée au lieu de recopier la semaine précédente. Vous voyez d'où elle vient avant d'acheter, et vous l'ajustez à ce qui change.",
+    "situation_depart": "Vendredi, 18 h : la commande de cuisine doit partir avant 18 h 30. Vous la recopiez sur la semaine précédente, oubliant que lundi est férié. Mardi, le poisson commandé pour un jour de fermeture attend en chambre froide.",
+    "moyen": "Vos ventes passées, le stock restant et les jours de livraison servent à calculer une quantité par produit, classée par fournisseur. Vous ajoutez ensuite ce que les chiffres ignorent, et la proposition est recalculée.",
+    "etapes": [
+      "Vous transmettez ventes, stock et délais de livraison",
+      "Le calcul est réglé avec vous, fournisseur par fournisseur",
+      "Vous signalez les jours qui sortent de l'ordinaire",
+      "Vous validez et envoyez chaque commande vous-même"
+    ],
+    "validation_humaine": "L'acheteur valide, peut modifier chaque quantité et envoie lui-même la commande.",
+    "formation_associee": "Votre équipe apprend à contrôler une quantité proposée et à négocier."
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "NV-09",
+  "requete_principale": "révision de prix d'un contrat",
+  "titre_question": "Calculer la révision de prix d'un contrat avec l'IA ?",
+  "meta_description": "Calculer la révision de prix d'un contrat avec l'IA : indice, nouveau montant et lettre à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut calculer la révision de prix d'un contrat entre professionnels à partir d'une clause déjà validée par vous et votre conseil. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous validez chaque lettre et pouvez réduire une hausse.",
+  "definition": "La révision de prix d'un contrat est le calcul d'un nouveau montant à partir de l'ancien et d'un indice, selon la formule inscrite dans l'accord.",
+  "intertitres": {
+    "gain": "Préparer la hausse au bon mois",
+    "demonstration": "Trois clients professionnels, deux indices fictifs",
+    "situation": "La clause dort dans le classeur",
+    "moyen": "De la clause au projet de lettre",
+    "conditions": "Avenant oublié, indice du mauvais mois",
+    "validation": "Qui arrête le montant envoyé au client ?",
+    "questions": "Vos questions sur la révision des tarifs"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève date et formule de chaque clause validée, calcule le nouveau montant avec l'indice fourni et prépare la lettre.",
+  "demonstration": {
+    "entree": [
+      "Clauses validées par vous et votre conseil. Trois clients professionnels, révision en juin 2027.",
+      "Formule : prix × nouvel indice / ancien indice. Indices A et B fictifs.",
+      "Atelier Blin : 1 200 € HT, indice A, 100 puis 104.",
+      "Garage Noël : 800 € HT, indice B, 120 puis 123.",
+      "Bureau Arc : 2 000 € HT, indice A, 100 puis 104 ; prix limité à 2 050 € HT."
+    ],
+    "traitement": [
+      "Le calcul est arrondi au centime.",
+      "Le montant retenu est celui que vous choisissez, jamais supérieur au calcul."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : révision de trois contrats avec deux indices inventés",
+      "colonnes": ["Client", "Ancien HT", "Calculé HT", "Retenu HT", "État"],
+      "lignes": [
+        ["Atelier Blin", "1 200 €", "1 248 €", "1 248 €", "Lettre à valider"],
+        ["Garage Noël", "800 €", "820 €", "820 €", "Lettre à valider"],
+        ["Bureau Arc", "2 000 €", "2 080 €", "2 050 €", "Lettre à valider"]
+      ]
+    },
+    "lecture": "Les trois montants passent de 4 000 à 4 118 € hors taxes. Vous avez choisi de réduire la hausse de Bureau Arc ; les trois lettres attendent votre validation."
+  },
+  "prerequis": [
+    "Les contrats signés, avec leurs avenants, lisibles en entier.",
+    "Les clauses relues et validées avec votre conseil.",
+    "Les valeurs d'indice que la clause désigne, à la bonne date."
+  ],
+  "limites": [
+    "Un avenant oublié peut changer la formule, et le calcul reprendrait l'ancienne.",
+    "Un indice saisi pour le mauvais mois donne un montant faux mais vraisemblable.",
+    "Le calcul applique la formule fournie ; il ne dit pas si elle convient."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faut-il vérifier avant le premier calcul ?",
+      "reponse": "Avant le premier calcul, vous et votre conseil validez les clauses qui seront appliquées. Les contrats douteux restent à part, sans montant proposé. Contrôlez ensuite la formule recopiée et les valeurs d'indice sur quelques contrats, à la main, pour vérifier que le tableau reproduit bien l'accord."
+    },
+    {
+      "question": "Pouvez-vous accorder une hausse plus faible ?",
+      "reponse": "Oui, vous pouvez réduire une hausse, client par client, avant l'envoi de la lettre. Le tableau garde côte à côte le montant calculé et le montant retenu. Vous voyez ainsi ce que vous avez choisi d'abandonner, et la lettre reprend le chiffre que vous avez arrêté."
+    },
+    {
+      "question": "Comment traiter les contrats sans clause de révision ?",
+      "reponse": "Les contrats sans clause de révision sont listés à part avec leur date de renouvellement. Aucun nouveau prix n'est calculé pour eux. Vous préparez avec votre conseil la proposition à discuter avec le client, au moment que vous jugez adapté à la relation."
+    },
+    {
+      "question": "Que dire au client qui s'étonne de la hausse ?",
+      "reponse": "Au client qui s'étonne, montrez la clause, les deux valeurs d'indice et le calcul ligne par ligne. Une lettre claire évite de longs échanges. Écoutez aussi ses remarques : vous gardez la possibilité de revoir le montant avec lui, selon votre politique commerciale."
+    },
+    {
+      "question": "Comment ne pas laisser passer une date anniversaire ?",
+      "reponse": "Chaque contrat porte sa date anniversaire dans le tableau, et les contrats concernés sont listés à l'avance, mois par mois. Vous choisissez ce délai. La liste reste à relire : une date mal recopiée décalerait le rappel, d'où l'intérêt de contrôler la page d'origine."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois montants fictifs retenus ; celui de Bureau Arc, réduit par vous, est mis en couleur.",
+    "legende": "Données fictives : une hausse est réduite avant envoi.",
+    "lignes": [
+      ["Blin", "1 248 € HT"],
+      ["Noël", "820 € HT"],
+      ["Arc", "2 050 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le nouveau prix de chaque contrat calculé et la lettre préparée",
+    "resume_court": "À partir des clauses validées, le montant révisé est calculé et la lettre au client professionnel est prête à relire.",
+    "ce_que_ca_change": "Les dates de révision sont suivies mois par mois, avec un calcul que vous pouvez refaire et une lettre à ajuster.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre entreprise de vérification d'extincteurs gère des centaines de contrats annuels avec des sociétés. Les salaires et le carburant montent, mais les tarifs restent ceux de la signature, faute de temps pour rouvrir chaque clause.",
+    "moyen": "Les clauses validées sont relevées avec leur date. Chaque mois, le prix est calculé avec l'indice que vous fournissez, puis une lettre reprend la formule. Vous validez chaque envoi et pouvez réduire la hausse.",
+    "etapes": [
+      "Vous validez les clauses avec votre conseil",
+      "Les dates et formules sont relevées",
+      "Le calcul et les lettres sont préparés",
+      "Vous validez chaque lettre avant envoi"
+    ],
+    "validation_humaine": "Vous validez les clauses avec votre conseil, puis chaque lettre, et pouvez réduire une hausse.",
+    "formation_associee": "Votre équipe apprend à refaire un calcul de révision et à l'expliquer au client."
+  },
+  "a_verifier_droit": null
+}

@@ -281,6 +281,11 @@
   }
 }
 
+/* « Axion-IA.com » ne se coupe jamais après son trait d'union (affichage seul : le texte copié ne change pas). */
+.p27 .cc-marque {
+  white-space: nowrap;
+}
+
 /* Textes */
 .p27 .cc-fort {
   margin: 0;
@@ -337,6 +342,24 @@
 .p27 .p27-sec--mocha .cc-lien,
 .p27 .p27-sec--brique .cc-lien {
   color: var(--color-mocha-fg);
+}
+
+/*
+ * Contour de focus : ivoire sur les fonds brique et mocha (la brique du socle n'y tranche pas), brique dans les cartes
+ * claires posées sur ces bandes. Le décalage laisse voir le fond entre l'élément et son contour.
+ */
+.p27 .p27-sec--mocha :focus-visible,
+.p27 .p27-sec--brique :focus-visible,
+.p27.cc--vitrine .cc-gain-g :focus-visible,
+.p27 .cc-duo .cc-main :focus-visible,
+.p27 .cc-tache :focus-visible {
+  outline-color: var(--color-mocha-fg);
+  outline-offset: 4px;
+}
+.p27 .p27-sec--mocha :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible,
+.p27 .p27-sec--brique :is(.cc-offres, .cc-carte, .p27-faq) :focus-visible {
+  outline-color: var(--color-terracotta);
+  outline-offset: 3px;
 }
 
 /* 1. Le gain */
@@ -401,6 +424,8 @@
   border: 1px solid var(--color-border);
   font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   line-height: 1.5;
+  /* Un nom de fichier ou une adresse sans espace se coupe : la page ne défile jamais sur le côté. */
+  overflow-wrap: anywhere;
   transform: rotate(-0.6deg);
 }
 .p27 .cc-vecu-e {
@@ -451,7 +476,7 @@
 /* 3. Le moyen et les étapes */
 .p27 .cc-moyen {
   display: grid;
-  /* Une colonne bornée : la chaîne d'étapes défile DANS sa colonne, elle n'élargit jamais la page. */
+  /* Une colonne bornée : les étapes n'élargissent jamais la page. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
 }
@@ -596,35 +621,45 @@
   }
 }
 
-/* Chaîne horizontale (journée) : défile au doigt sur téléphone, sans JavaScript */
-.p27 .cc-etapes--chaine {
-  grid-auto-flow: column;
-  grid-auto-columns: min(78%, 300px);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: var(--s-2);
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  scrollbar-width: thin;
-}
+/* Chaîne (journée) : empilée sur téléphone, deux par ligne ensuite, en ligne à partir de 1 100 px. Jamais de
+   défilement sur le côté : toutes les étapes se voient, au clavier comme au doigt. */
 .p27 .cc-etapes--chaine li {
-  scroll-snap-align: start;
-  grid-template-columns: 1fr;
-  gap: var(--s-1);
-  padding: var(--s-3);
+  min-width: 0;
+  padding: var(--s-2);
   border-radius: var(--radius-card);
   background: var(--color-paper);
   border-bottom: 6px solid var(--color-terracotta);
 }
 .p27 .cc-etapes--chaine p {
-  padding-top: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .p27 .cc-etapes--chaine {
-    grid-auto-columns: 1fr;
-    overflow: visible;
-    margin-inline: 0;
-    padding-inline: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cc-etapes--chaine li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-1);
+    padding: var(--s-3);
+  }
+  .p27 .cc-etapes--chaine li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .p27 .cc-etapes--chaine p {
+    padding-top: 0;
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .cc-etapes--chaine {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    padding-bottom: var(--s-3);
+  }
+  .p27 .cc-etapes--chaine li:last-child:nth-child(odd) {
+    grid-column: auto;
   }
   .p27 .cc-etapes--chaine li:nth-child(even) {
     transform: translateY(18px);
@@ -746,11 +781,18 @@
 .p27 .cc-faq .p27-faq[id] {
   scroll-margin-top: 96px;
 }
-@media (min-width: 900px) {
+/* Deux colonnes à partir de 1 100 px seulement, avec un titre à la mesure de sa colonne : en dessous, un mot long
+   (« complémentaires ») passait sous la première question. */
+@media (min-width: 1100px) {
   .p27 .cc-faq {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
     gap: var(--s-6);
     align-items: start;
+  }
+  .p27 .cc-faq > .p27-h--2 {
+    min-width: 0;
+    font-size: clamp(1.5rem, 1rem + 1.8vw, 2.5rem);
+    overflow-wrap: break-word;
   }
 }
 
@@ -1360,13 +1402,6 @@
 .p27.cc--tableau .cc-scene {
   --cc-fond: var(--color-pep-mandarine-soft);
 }
-@media (max-width: 767px) {
-  .p27.cc--tableau .cc-hero .cc-exemple {
-    align-self: start;
-    justify-self: start;
-    margin: calc(var(--s-3) - 10px) 0 0 -4px;
-  }
-}
 .p27 .cc-visuel--tableau {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1483,6 +1518,15 @@
     font-size: 1.3125rem;
   }
 }
+/* 768 à 1 023 px : la tuile du gain s'élargit et son texte se réduit, « Rentabilité » y tient d'un seul tenant. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .p27 .cc-visuel--tableau {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 1.4fr);
+  }
+  .p27 .cc-tb--gain {
+    font-size: 1.0625rem;
+  }
+}
 
 /* Entrée sobre du visuel d'ouverture (état final par défaut) */
 @media (prefers-reduced-motion: no-preference) {
@@ -1503,22 +1547,29 @@
 
 /* Téléphone : place du cachet « Exemple type » selon le visuel du gabarit (il ne couvre aucun mot). */
 @media (max-width: 767px) {
-  .p27.cc--compte .cc-hero .cc-exemple,
   .p27.cc--equipe .cc-hero .cc-exemple {
-    align-self: start;
-    margin-top: calc(var(--s-3) - 12px);
-  }
-  .p27.cc--equipe .cc-hero .cc-exemple {
-    justify-self: start;
     background: var(--color-paper);
     border-color: var(--color-terracotta-deep);
     color: var(--color-terracotta-deep);
   }
-  .p27.cc--equipe .cc-visuel--equipe {
-    padding-top: 30px;
+  /* Marges, Charges de personnel et Rentabilité : la mention a sa propre ligne, au-dessus du dessin ; elle n'en couvre rien. */
+  .p27.cc--compte .cc-hero .cc-exemple,
+  .p27.cc--equipe .cc-hero .cc-exemple,
+  .p27.cc--tableau .cc-hero .cc-exemple {
+    grid-row: 5;
+    align-self: start;
+    justify-self: start;
+    margin: var(--s-3) 0 0;
   }
-  .p27.cc--compte .cc-visuel--compte {
-    padding-top: 30px;
+  .p27.cc--compte .cc-hero .cc-visuel,
+  .p27.cc--equipe .cc-hero .cc-visuel,
+  .p27.cc--tableau .cc-hero .cc-visuel {
+    grid-row: 6;
+    margin-top: var(--s-3);
+  }
+  /* Le petit planning dépasse au-dessus de son dessin : un cran d'air en plus. */
+  .p27.cc--equipe .cc-hero .cc-visuel {
+    margin-top: var(--s-4);
   }
 }
 
@@ -1809,9 +1860,9 @@
   color: var(--color-mocha-fg);
 }
 .p27 .cc-chiffre a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  /* En ligne : la virgule qui suit reste collée au lien. La marge intérieure donne la cible de 44 px sans
+     déplacer le texte. */
+  padding-block: 0.8rem;
   font-weight: 800;
   color: var(--color-mocha-fg);
   text-decoration: underline;

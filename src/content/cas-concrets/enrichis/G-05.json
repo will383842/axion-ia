@@ -1,0 +1,108 @@
+{
+  "id": "G-05",
+  "requete_principale": "budget de deux restaurants",
+  "titre_question": "Suivre le budget de deux restaurants avec l'IA ?",
+  "meta_description": "Suivre le budget de deux restaurants avec l'IA : prévu et réel de chaque adresse, écarts signalés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre le budget de deux restaurants en plaçant chaque mois le réel face au prévu, adresse par adresse, et en signalant le plus gros écart. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des corrections.",
+  "definition": "Le budget de deux restaurants est le prévisionnel des ventes et des dépenses fixé pour chaque adresse, que l'on compare ensuite au réel pour voir où l'argent s'écarte.",
+  "intertitres": {
+    "gain": "Repérer la dérive pendant l'année",
+    "demonstration": "Mars, deux adresses, un écart à expliquer",
+    "situation": "Le bilan arrive trop tard",
+    "moyen": "Des caisses et factures au tableau",
+    "conditions": "Les mois difficiles à lire",
+    "validation": "Qui choisit les corrections ?",
+    "questions": "Vos questions sur le suivi par adresse"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble ventes, factures et salaires de chaque adresse, les place face au budget, calcule les écarts et désigne le plus important.",
+  "demonstration": {
+    "entree": [
+      "Budget de mars, adresse A : ventes 40 000, achats 12 000, salaires 14 000, loyer-énergie 5 000, divers 2 000 €.",
+      "Réel A : 41 000, 12 200, 14 000, 5 100, 1 900 €.",
+      "Budget B : 30 000, 9 000, 11 000, 4 000, 1 500 €.",
+      "Réel B : 29 500, 11 400, 11 200, 4 200, 1 500 €.",
+      "Montants hors taxes, sauf les salaires."
+    ],
+    "traitement": ["Écart = réel moins budget.", "Reste = ventes moins les quatre dépenses."],
+    "sortie": {
+      "titre": "Exemple fictif : budget et réel de mars par restaurant",
+      "colonnes": ["Poste", "Budget A", "Réel A", "Budget B", "Réel B"],
+      "lignes": [
+        ["Ventes HT", "40 000 €", "41 000 €", "30 000 €", "29 500 €"],
+        ["Achats HT", "12 000 €", "12 200 €", "9 000 €", "11 400 €"],
+        ["Salaires", "14 000 €", "14 000 €", "11 000 €", "11 200 €"],
+        ["Loyer, énergie HT", "5 000 €", "5 100 €", "4 000 €", "4 200 €"],
+        ["Divers HT", "2 000 €", "1 900 €", "1 500 €", "1 500 €"]
+      ]
+    },
+    "lecture": "Les achats de B dépassent le budget de 2 400 € HT. Son reste, prévu à 4 500 €, tombe à 1 200 €, tandis que celui de A atteint 7 800 €."
+  },
+  "prerequis": [
+    "Un budget en cinq lignes, fixé pour chaque adresse.",
+    "Les ventes de chaque caisse, séparées par restaurant.",
+    "Des factures fournisseurs rattachées à la bonne adresse chaque mois."
+  ],
+  "limites": [
+    "Une facture arrivée en retard rend un mois trop flatteur et le suivant trop lourd.",
+    "Sans inventaire, des achats faits d'avance peuvent ressembler à un dérapage de la cuisine.",
+    "Le tableau désigne un écart, mais il n'en connaît pas la cause sans vos responsables."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un écart sur les achats désigne-t-il forcément un problème ?",
+      "reponse": "Non, un écart sur les achats peut venir d'une grosse commande passée avant une période chargée. Le stock, les prix des fournisseurs et les pertes en cuisine sont à regarder avant de conclure. Le responsable de l'adresse note l'explication à côté du chiffre, et vous jugez ensuite."
+    },
+    {
+      "question": "Comment partager une dépense commune aux deux restaurants ?",
+      "reponse": "Une dépense commune, comme un logiciel ou une assurance, se répartit selon une règle choisie avec votre expert-comptable. Gardez la même règle d'un mois à l'autre, sinon les comparaisons perdent leur sens. Une ligne à part reste possible quand aucun partage ne paraît juste."
+    },
+    {
+      "question": "Faut-il attendre la clôture comptable pour comparer ?",
+      "reponse": "Non, la comparaison mensuelle peut s'appuyer sur les factures, les caisses et les salaires connus à la date choisie. Les chiffres sont alors provisoires et le tableau doit le dire. Les comptes établis en fin d'année peuvent différer de cette première lecture."
+    },
+    {
+      "question": "Que faire d'un mois de travaux ou de fermeture ?",
+      "reponse": "Un mois de travaux ou de fermeture se signale en tête du tableau, avec une note. Vous pouvez prévoir un budget particulier pour ce mois ou le lire à part. Sinon l'écart paraît alarmant alors qu'il était attendu par tout le monde."
+    },
+    {
+      "question": "Le responsable d'un restaurant voit-il les chiffres de l'autre ?",
+      "reponse": "Vous choisissez qui voit les chiffres de chaque restaurant avant la mise en service. Un responsable peut ne recevoir que son adresse, pendant que la direction consulte les deux. Les salaires peuvent aussi être présentés en total, sans détail par personne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Achats fictifs de mars pour deux restaurants ; le réel de l'adresse B est mis en couleur.",
+    "legende": "Données fictives : les achats de la seconde adresse dépassent le budget.",
+    "lignes": [
+      ["Achats A réel", "12 200 €"],
+      ["Achats B prévu", "9 000 €"],
+      ["Achats B réel", "11 400 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Comparer chaque mois le budget et le réel de chaque adresse",
+    "resume_court": "Chaque mois, le prévu et le réel de chaque restaurant sont placés côte à côte, avec le plus gros écart à expliquer.",
+    "ce_que_ca_change": "Vous pouvez revoir une carte, rappeler un fournisseur ou ajuster un planning dès le mois suivant, au lieu d'apprendre la dérive au bilan.",
+    "situation_depart": "Une restauratrice tient deux adresses. Au bilan, elle découvre que les achats de la seconde pèsent trop lourd depuis le printemps et absorbent le résultat de la première. Entre-temps, la carte et les fournisseurs n'avaient pas bougé.",
+    "moyen": "Les ventes des caisses, les factures et les salaires sont rangés par adresse. Chaque mois, ils remplissent la colonne du réel face au budget, et le plus gros écart est mis en tête, avec une case pour l'expliquer.",
+    "etapes": [
+      "Vous fixez le budget avec votre comptable",
+      "Axion-IA.com relie les sources par adresse",
+      "Les responsables commentent les écarts",
+      "Vous choisissez les corrections"
+    ],
+    "validation_humaine": "Vous fixez le budget avec votre comptable et décidez des corrections.",
+    "formation_associee": "Votre équipe apprend à lire les écarts chaque mois."
+  },
+  "a_verifier_droit": null
+}

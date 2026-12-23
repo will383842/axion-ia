@@ -33,6 +33,7 @@ vi.mock("@/content/knowledge/routes", () => ({
   // locale (ex. `/blog/slug`) — c'est l'exporter qui ajoute `/fr` / `/en`.
   // (L'ancien mock incluait la locale, masquant l'absence de préfixe en prod.)
   buildKbPublicUrl: (_type: string, _locale: string, slug: string) => `/r/${slug}`,
+  KB_TYPES_SANS_PAGE_OUVERTE: ["guide", "case_study"],
 }));
 vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({
   isEnLocaleDisabled: () => isEnDisabledMock(),
@@ -51,7 +52,7 @@ const EN_TR = { locale: "en", slug: "ai-scoping", updatedAt: new Date("2026-06-1
 function entry(over: Record<string, unknown> = {}) {
   return {
     id: "e1",
-    type: "case_study",
+    type: "tool_review",
     status: "published",
     publishedAt: new Date("2026-06-01T00:00:00Z"),
     updatedAt: new Date("2026-06-10T00:00:00Z"),
@@ -170,7 +171,7 @@ describe("S2-3 · aucune page potentiellement noindex dans sitemap-knowledge", (
   it.each(["article", "faq", "glossary_term"])(
     "le type %s n'est jamais émis (sa page cible a sa propre règle et son propre plan)",
     async (type) => {
-      findManyMock.mockResolvedValue([entry({ type }), entry({ id: "e2", type: "case_study" })]);
+      findManyMock.mockResolvedValue([entry({ type }), entry({ id: "e2", type: "tool_review" })]);
       const out = await listKnowledgeSitemapEntries();
       expect(out).toHaveLength(1);
     },

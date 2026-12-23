@@ -136,6 +136,13 @@ export const ARCHIVE_TEXTES_CONSENTEMENT: Readonly<Record<string, TexteArchive>>
     fr: "Vous aviez quitté la lettre d'Axion-IA. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
     en: "You had left Axion-IA's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
   },
+  // 22/12 : seul le nom de marque change (« Axion-IA.com » en entier).
+  "lettre-reinscription-email-v4-2026-12-22": {
+    formRefs: ["newsletter-reinscription-email"],
+    depuis: "2026-12-22",
+    fr: "Vous aviez quitté la lettre d'Axion-IA.com. Pour la recevoir à nouveau (1 à 2 e-mails par mois, à chaque nouveauté utile), confirmez d'un clic ; sans ce clic, rien ne change.",
+    en: "You had left Axion-IA.com's letter. To receive it again (1 to 2 emails a month, only when there is something new and useful), confirm with one click; without it, nothing changes.",
+  },
 };
 
 /** Le texte archivé d'une version, ou `null` si elle n'a jamais été servie. */

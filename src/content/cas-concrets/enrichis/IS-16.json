@@ -1,0 +1,112 @@
+{
+  "id": "IS-16",
+  "requete_principale": "devis dans les indésirables",
+  "titre_question": "Éviter les devis dans les indésirables avec l'IA ?",
+  "meta_description": "Éviter les devis dans les indésirables avec l'IA : envois d'essai, devis sans réponse signalés et appel au client. Exemple fictif et limites.",
+  "reponse_directe": "Contre les devis dans les indésirables, l'IA signale les envois refusés et les devis restés sans réponse, pour que vous appeliez le client. Axion-IA.com règle et teste aussi la messagerie avec les TPE et les PME ; vous validez chaque changement avant son application.",
+  "definition": "Un devis dans les indésirables est un devis envoyé par courriel que la messagerie du destinataire range à part, où le client risque de ne jamais le voir.",
+  "intertitres": {
+    "gain": "Un silence qui devient un appel",
+    "demonstration": "Quatre devis suivis, deux à traiter",
+    "situation": "Trois devis envoyés, aucune nouvelle",
+    "moyen": "Des essais, un réglage, puis un suivi",
+    "conditions": "Ce qu'aucun réglage ne promet",
+    "validation": "Qui accepte les changements de messagerie ?",
+    "questions": "Vos questions sur les devis non reçus"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA suit les devis envoyés, repère les messages refusés et les devis sans réponse, puis indique qui appeler ou corriger.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 12 mars. Essai : une boîte de test sur trois classe le devis en indésirable.",
+      "Martin : envoyé le 3 mars, aucune réponse.",
+      "Leroy : envoyé le 6 mars, réponse reçue.",
+      "Colin : envoyé le 9 mars, retour « adresse inconnue ».",
+      "Durand : envoyé le 11 mars, aucune réponse."
+    ],
+    "traitement": [
+      "Sans réponse après cinq jours : appeler.",
+      "Message refusé : corriger l'adresse et renvoyer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre devis au 12 mars",
+      "colonnes": ["Devis", "Envoyé le", "Nouvelles", "Suite"],
+      "lignes": [
+        ["Martin", "3 mars", "Aucune", "Appeler"],
+        ["Leroy", "6 mars", "Réponse reçue", "Préparer la suite"],
+        ["Colin", "9 mars", "Message refusé", "Corriger l'adresse"],
+        ["Durand", "11 mars", "Aucune", "Attendre"]
+      ]
+    },
+    "lecture": "Martin est à appeler : neuf jours sans réponse. L'adresse de Colin est à corriger. Une boîte de test sur trois a classé le devis en indésirable : le réglage proposé attend votre accord."
+  },
+  "prerequis": [
+    "La liste des outils qui envoient des messages pour vous.",
+    "Un accès au réglage de votre nom de domaine professionnel.",
+    "Des devis envoyés et suivis depuis un endroit commun.",
+    "Une personne qui appelle les clients restés sans réponse."
+  ],
+  "limites": [
+    "Aucun réglage ne permet de savoir avec certitude dans quel dossier un client précis reçoit votre message.",
+    "Un essai réussi aujourd'hui peut échouer plus tard, car les messageries changent leurs filtres sans prévenir.",
+    "Un devis sans réponse n'est pas forcément perdu : le client peut simplement réfléchir encore."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si mes devis arrivent mal chez les clients ?",
+      "reponse": "Des envois d'essai vers plusieurs messageries montrent si vos devis tombent dans les indésirables de ces boîtes de test. Les messages refusés vous reviennent aussi avec un avis d'erreur. Pour un client donné, seul un appel permet de confirmer qu'il a bien reçu le document."
+    },
+    {
+      "question": "Faut-il changer d'adresse pour envoyer les devis ?",
+      "reponse": "Changer d'adresse n'est généralement pas nécessaire quand elle porte le nom de votre entreprise, car le réglage s'applique à ce nom. Une adresse gratuite mérite en revanche d'être remplacée. Prévenez alors vos clients réguliers et gardez l'ancienne boîte ouverte un certain temps."
+    },
+    {
+      "question": "L'IA peut-elle voir la boîte de réception du client ?",
+      "reponse": "Non, l'IA ne voit pas la boîte de réception de votre client et ne peut pas savoir où le message est rangé. Elle s'appuie sur ce qui revient chez vous : réponses, refus et silences. Les envois d'essai complètent ce que ce suivi ignore."
+    },
+    {
+      "question": "Que dire au client quand on l'appelle pour un devis ?",
+      "reponse": "Au téléphone, demandez simplement au client s'il a bien reçu votre devis, sans parler de relance. S'il ne le trouve pas, proposez de regarder dans ses indésirables avec lui ou de le renvoyer pendant l'appel. Vérifiez l'adresse à voix haute avant de raccrocher."
+    },
+    {
+      "question": "Ce réglage empêche-t-il un escroc d'imiter mon adresse ?",
+      "reponse": "Le réglage de la messagerie rend plus difficile l'imitation exacte de votre adresse, sans l'écarter entièrement. Un escroc peut utiliser une adresse qui ressemble à la vôtre, avec une lettre changée. Votre équipe et vos clients doivent vérifier tout changement de compte bancaire par téléphone."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les devis de petites entreprises classés en indésirables.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre devis ; Martin, sans réponse, est à appeler et mis en couleur.",
+    "legende": "Données fictives : un silence devient un appel à passer.",
+    "lignes": [
+      ["Martin", "Appeler"],
+      ["Leroy", "Réponse reçue"],
+      ["Colin", "Corriger"],
+      ["Durand", "Attendre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null,
+  "textes_reecrits": {
+    "titre": "Vos devis sans nouvelles sont signalés pour que vous appeliez",
+    "resume_court": "La messagerie est réglée et testée, et un devis resté sans réponse est signalé pour un appel.",
+    "ce_que_ca_change": "Davantage de devis et de factures peuvent être vus par le client. Un silence conduit à un appel au lieu de rester ignoré, et se faire passer pour vous devient plus difficile.",
+    "situation_depart": "Un couvreur s'étonne : trois devis envoyés, aucune réponse. Il appelle. « Quel devis ? » Le message dormait dans les indésirables, le client a signé ailleurs. Depuis combien de mois ? Personne ne sait, deux devis restent sans nouvelles.",
+    "moyen": "La messagerie est réglée pour montrer que vos messages viennent bien de vous, puis des essais vérifient leur arrivée sur plusieurs messageries. Ensuite, chaque devis envoyé est suivi : un refus ou silence prolongé apparaît dans une liste à traiter.",
+    "etapes": [
+      "Vous listez les outils qui envoient",
+      "La messagerie est réglée et testée",
+      "L'équipe appelle les clients silencieux",
+      "Vous validez chaque changement"
+    ],
+    "validation_humaine": "Le responsable valide chaque changement avant son application à la messagerie.",
+    "formation_associee": "L'équipe apprend à suivre ses devis envoyés et à appeler les clients silencieux."
+  }
+}

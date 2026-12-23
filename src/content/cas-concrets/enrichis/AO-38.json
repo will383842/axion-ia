@@ -1,0 +1,109 @@
+{
+  "id": "AO-38",
+  "requete_principale": "livret d'accueil salarié",
+  "titre_question": "Préparer un livret d'accueil salarié avec l'IA ?",
+  "meta_description": "Préparer un livret d'accueil salarié avec l'IA : réponses tirées de vos règles, questions sans réponse signalées. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à préparer un livret d'accueil salarié et à répondre aux questions courantes à partir de vos règles écrites. Axion-IA.com met en place ce livret et son assistant avec les TPE et les PME ; vos RH relisent les contenus.",
+  "definition": "Un livret d'accueil salarié réunit les réponses pratiques dont une nouvelle recrue a besoin : à qui s'adresser, où déposer un document et comment s'organiser.",
+  "intertitres": {
+    "gain": "Des réponses pratiques au même endroit",
+    "demonstration": "Quatre questions d'une nouvelle recrue",
+    "situation": "Deux collègues, deux réponses pour Léo",
+    "moyen": "Des règles écrites à la réponse",
+    "conditions": "Ce que l'assistant ne sait pas",
+    "validation": "Qui tient le livret à jour ?",
+    "questions": "Vos questions sur le livret et l'assistant"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA organise vos règles en livret, répond aux questions avec ces textes et renvoie vers une personne quand la réponse manque.",
+  "demonstration": {
+    "entree": [
+      "Règle écrite : note de frais à déposer dans le dossier « Frais ».",
+      "Règle écrite : demande de congé à adresser à Karim.",
+      "Règle écrite : badge remis par Sofia à l'accueil.",
+      "Léo pose quatre questions : note de frais, congé, badge et mutuelle. Claire renseigne sur les sujets absents."
+    ],
+    "traitement": [
+      "Répondre seulement à partir des règles écrites.",
+      "Sujet absent : indiquer Claire et le signaler."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponses aux quatre questions de Léo",
+      "colonnes": ["Question de Léo", "Réponse de l'assistant", "État"],
+      "lignes": [
+        ["Note de frais", "Dossier « Frais »", "Dans le livret"],
+        ["Demande de congé", "Écrire à Karim", "Dans le livret"],
+        ["Badge", "Sofia, à l'accueil", "Dans le livret"],
+        ["Mutuelle", "Voir avec Claire", "Absente du livret"]
+      ]
+    },
+    "lecture": "Trois réponses viennent du livret. La question de la mutuelle n'y figure pas encore : l'assistant oriente Léo vers Claire et signale le sujet à ajouter."
+  },
+  "prerequis": [
+    "Des règles internes écrites, même courtes et dispersées aujourd'hui.",
+    "Une liste des questions que posent les nouveaux arrivants.",
+    "Une personne désignée pour chaque sujet que le livret aborde."
+  ],
+  "limites": [
+    "Une règle périmée restée dans le livret donne une réponse fausse, avec la même assurance apparente.",
+    "Les usages transmis seulement à l'oral restent inconnus de l'assistant tant que personne ne les écrit.",
+    "Une situation personnelle délicate demande une conversation avec une personne, pas une réponse tirée du livret."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que répond l'assistant quand le livret ne dit rien ?",
+      "reponse": "Un assistant bien réglé dit qu'il n'a pas la réponse quand le livret est muet, puis indique la personne à contacter. La question est notée pour les RH. Elles décident ensuite d'ajouter la réponse, pour qu'elle figure dans le livret à l'arrivée suivante."
+    },
+    {
+      "question": "Faut-il rédiger tout le livret avant la première arrivée ?",
+      "reponse": "Non, un livret d'accueil peut commencer par les questions les plus fréquentes, comme les accès, le matériel, les interlocuteurs et l'organisation de la journée. Les sujets manquants sont repérés à mesure qu'ils arrivent. Une version courte et exacte sert mieux qu'un gros document que personne ne relit."
+    },
+    {
+      "question": "Un salarié sans ordinateur peut-il consulter le livret ?",
+      "reponse": "Oui, un salarié sans ordinateur peut consulter le livret sur un téléphone, si vous lui donnez un accès, ou dans une version imprimée. Vérifiez la lisibilité sur petit écran avant l'arrivée. Quand le livret change, remplacez aussi les exemplaires papier pour que les deux versions concordent."
+    },
+    {
+      "question": "Comment savoir qu'une réponse du livret n'est plus exacte ?",
+      "reponse": "Une réponse périmée se repère quand chaque sujet a une personne chargée de le relire et une date de dernière mise à jour. Prévoyez une relecture à chaque changement d'outil, de local ou d'interlocuteur. Les nouveaux arrivants peuvent aussi signaler une réponse qui ne correspond pas."
+    },
+    {
+      "question": "L'assistant remplace-t-il le collègue référent du nouveau ?",
+      "reponse": "Non, l'assistant ne remplace pas le collègue référent, qui montre les gestes du métier et présente l'équipe. Il prend surtout les questions pratiques répétées : où déposer un document, qui appeler, où trouver le matériel. Le référent garde du temps pour ce qui demande de l'explication et de l'écoute."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du tableau fictif : le badge est dans le livret, la mutuelle, absente, est mise en couleur.",
+    "legende": "Données fictives : un sujet manquant est signalé.",
+    "lignes": [
+      ["Badge", "Dans le livret"],
+      ["Mutuelle", "Absente du livret"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un livret d'accueil qui répond aux questions du nouveau salarié",
+    "resume_court": "Un livret et un assistant répondent aux questions courantes à partir de vos règles, et signalent les sujets absents.",
+    "ce_que_ca_change": "La nouvelle recrue peut chercher une réponse pratique avant d'interrompre un collègue, et chacun s'appuie sur le même texte.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Le premier jour, Léo demande où ranger une note de frais, puis à qui demander un congé. Chaque collègue interrompt son travail pour répondre. Deux personnes donnent des versions différentes, et la nouvelle recrue ne sait pas laquelle suivre.",
+    "moyen": "Vos notes et vos règles sont réunies en rubriques courtes. L'assistant cherche la réponse dans ces textes et la reformule simplement. Quand rien ne correspond, il nomme la personne à contacter et garde la question.",
+    "etapes": [
+      "Votre équipe rassemble les règles et les questions",
+      "Le livret et l'assistant sont préparés",
+      "Vos RH relisent chaque contenu",
+      "La nouvelle recrue pose ses questions à l'assistant"
+    ],
+    "validation_humaine": "Les RH relisent le contenu du livret, ajoutent les sujets manquants et le tiennent à jour.",
+    "formation_associee": "Votre équipe apprend à construire le livret et à le tenir à jour."
+  },
+  "a_verifier_droit": null
+}

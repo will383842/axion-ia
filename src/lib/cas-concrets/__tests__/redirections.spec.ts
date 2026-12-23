@@ -50,10 +50,15 @@ describe("table des renvois", () => {
 });
 
 describe("règles 301 préparées", () => {
-  it("clé éteinte (état réel) : aucune règle", () => {
-    expect(casConcretsAllumes()).toBe(false);
-    expect(renvois301(redirections, catalogue, casPublies(), casConcretsAllumes())).toEqual([]);
+  it("clé éteinte : aucune règle", () => {
     expect(renvois301(redirections, catalogue, catalogue, false)).toEqual([]);
+  });
+
+  it("état réel (clé allumée) : les renvois ne mènent que vers un cas publié", () => {
+    expect(casConcretsAllumes()).toBe(true);
+    const adresses = casPublies().map((c) => `/fr/cas-concrets/${c.slug}`);
+    for (const r of renvois301(redirections, catalogue, casPublies(), casConcretsAllumes()))
+      expect(adresses, r.source).toContain(r.destination);
   });
 
   it("clé allumée : une règle par ancien identifiant dont le cas d'accueil est public, et seulement celles-là", () => {

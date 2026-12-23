@@ -1,0 +1,117 @@
+{
+  "id": "IS-17",
+  "requete_principale": "faux e-mail de virement",
+  "titre_question": "Repérer un faux e-mail de virement avec l'IA ?",
+  "meta_description": "Repérer un faux e-mail de virement avec l'IA : exercices sans danger, indices expliqués et réflexe de rappel. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut entraîner votre équipe à repérer un faux e-mail de virement grâce à des exercices sans danger, suivis d'explications. Axion-IA.com met en place ces exercices avec les PME ; la direction choisit les messages et le rythme avant tout envoi.",
+  "definition": "Un faux e-mail de virement est un message qui imite un dirigeant ou un fournisseur pour pousser quelqu'un à envoyer de l'argent sur un compte qui n'est pas le bon.",
+  "intertitres": {
+    "gain": "S'exercer à rappeler avant de payer",
+    "demonstration": "Quatre messages d'exercice envoyés à douze personnes",
+    "situation": "Vendredi soir, seule face au message",
+    "moyen": "De la règle commune aux exercices",
+    "conditions": "Ce que l'entraînement ne bloque pas",
+    "validation": "La direction choisit le ton",
+    "questions": "Vos questions sur les messages piégés"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA rédige des messages d'exercice sans danger et leurs explications, les envoie au rythme choisi, après relecture, puis additionne les réponses justes.",
+  "demonstration": {
+    "entree": [
+      "Douze personnes reçoivent quatre messages d'exercice et indiquent, pour chacun, ce qu'elles feraient.",
+      "Faux : virement urgent (adresse modifiée d'une lettre), nouveau compte fournisseur, lien bancaire étrange. Vrai : bon de commande habituel.",
+      "Réponses justes recueillies, dans le même ordre : 7, 9, 10 et 11."
+    ],
+    "traitement": [
+      "Chaque réponse est suivie de l'explication de l'indice.",
+      "Le bilan additionne les réponses justes, sans afficher de noms."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bilan d'un exercice sur quatre messages",
+      "colonnes": ["Message", "Indice", "Réflexe attendu", "Réponses justes"],
+      "lignes": [
+        ["Virement urgent", "Adresse modifiée d'une lettre", "Rappeler le dirigeant", "7 sur 12"],
+        ["Nouveau compte", "Coordonnées changées", "Rappeler le fournisseur", "9 sur 12"],
+        ["Lien bancaire", "Adresse du lien étrange", "Ne pas cliquer", "10 sur 12"],
+        ["Commande habituelle", "Aucun", "Traiter normalement", "11 sur 12"]
+      ]
+    },
+    "lecture": "Le virement urgent trompe le plus : cinq personnes sur douze n'ont pas eu le réflexe attendu. Le prochain exercice peut reprendre ce cas avec une autre formulation."
+  },
+  "prerequis": [
+    "Une règle de rappel avant tout virement, connue de tous.",
+    "Une liste de numéros fiables, tenue en dehors des messages.",
+    "Votre prestataire informatique prévenu avant les envois de messages d'exercice."
+  ],
+  "limites": [
+    "Un message envoyé depuis la vraie boîte d'un collègue peut ne présenter aucun indice visible.",
+    "Des exercices trop prévisibles apprennent à reconnaître l'exercice plutôt que la tentative réelle de tromperie.",
+    "L'entraînement ne remplace ni les réglages de la messagerie ni les vérifications faites avec la banque."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le message semble venir du dirigeant ?",
+      "reponse": "Un message qui semble venir du dirigeant se vérifie par un appel sur un numéro déjà connu, jamais sur celui du message. Cela vaut aussi quand il demande le secret ou la rapidité. Le dirigeant peut annoncer à l'équipe qu'il attend cet appel et ne le reprochera pas."
+    },
+    {
+      "question": "Une voix au téléphone suffit-elle à confirmer un virement ?",
+      "reponse": "Non, une voix au téléphone ne suffit pas quand l'appel vient d'un numéro inconnu, car une voix peut être imitée. Raccrochez, puis rappelez vous-même le numéro enregistré. Vous pouvez aussi convenir d'une question secrète entre les personnes qui préparent et demandent les paiements."
+    },
+    {
+      "question": "Comment préparer un nouvel arrivant aux messages piégés ?",
+      "reponse": "Un nouvel arrivant se prépare dès sa première semaine avec la règle de rappel et deux exemples commentés. Montrez-lui où trouver les numéros fiables et qui prévenir en cas de doute. Un exercice simple vient ensuite, suivi d'une explication, avant qu'il rejoigne le rythme de l'équipe."
+    },
+    {
+      "question": "Que faire si quelqu'un a déjà cliqué sur un lien ?",
+      "reponse": "Une personne qui a cliqué sur un lien douteux doit prévenir aussitôt, sans crainte de reproche. Appelez votre prestataire informatique et, si un paiement ou un accès bancaire est en jeu, votre banque. Gardez le message sans y répondre, pour que ce prestataire puisse l'examiner."
+    },
+    {
+      "question": "À quelle fréquence relancer les exercices dans l'équipe ?",
+      "reponse": "La fréquence des exercices se choisit selon les paiements traités et les arrivées dans l'équipe. Des séances courtes et espacées valent mieux qu'un long rendez-vous isolé. Variez les jours et les formulations, puis regardez quel type de message pose encore problème avant de préparer le suivant."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, la police judiciaire a été informée de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
+    "valeur": "640 affaires",
+    "periode": "2025",
+    "source": "Observatoire de la sécurité des moyens de paiement (Banque de France)",
+    "titre": "Rapport annuel 2025 de l’Observatoire de la sécurité des moyens de paiement",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport_2025_de_l_OSMP.pdf",
+    "publie_le": "2026-09-07",
+    "consulte_le": "2026-12-22",
+    "extrait": "Ainsi, en 2025, pour les seuls FOVI à l’encontre des personnes morales, la Direction nationale de la police judiciaire (DNPJ) a été informée de 640 affaires pour un préjudice total de 43 millions d’euros, contre 680 affaires en 2024 pour un préjudice total de 36 millions d’euros."
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du bilan fictif d'exercice ; le virement urgent est en couleur.",
+    "legende": "Données fictives : le virement urgent trompe davantage.",
+    "lignes": [
+      ["Virement urgent", "7 sur 12"],
+      ["Lien bancaire", "10 sur 12"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Entraîner l'équipe à reconnaître les messages qui réclament un paiement",
+    "resume_court": "L'équipe reçoit de courts exercices sans danger, lit aussitôt l'explication et retient une règle : rappeler avant tout virement.",
+    "ce_que_ca_change": "L'équipe s'exerce à s'arrêter, à regarder les indices et à rappeler avant de payer. Vous voyez quels types de messages demandent un nouvel exercice.",
+    "ligne_des_comptes": "Trésorerie en banque",
+    "situation_depart": "Un vendredi, à 17 h 40, la comptable lit : « Virement à faire ce soir, je suis en réunion. » La signature est celle du dirigeant, l'adresse diffère d'une lettre. Seule au bureau, elle hésite à déranger pour une simple vérification.",
+    "moyen": "Des messages fictifs, sans danger, sont préparés à partir de situations de votre bureau. Chaque réponse ouvre une explication. La même règle revient d'un exercice à l'autre : avant de payer, on rappelle la personne sur un numéro déjà connu.",
+    "etapes": [
+      "La direction fixe la règle de rappel",
+      "Les messages d'exercice sont préparés avec vous",
+      "L'équipe répond et lit les explications",
+      "La direction regarde le bilan d'ensemble"
+    ],
+    "validation_humaine": "La direction choisit le ton et le rythme, et relit les messages avant leur envoi.",
+    "formation_associee": "L'équipe apprend à reconnaître un faux message avant de cliquer."
+  },
+  "a_verifier_droit": null
+}

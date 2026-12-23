@@ -29,6 +29,7 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import { normaliserNomMarqueDansSortie } from "@/server/content-gen/nom-marque-com";
 import { estEssaiPlan2027 } from "@/server/content-gen/plan-365/marqueur-essai";
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { motCleDuJob } from "@/server/content-gen/queue/mot-cle-du-job";
@@ -534,6 +535,8 @@ async function executePublishPipeline(
   if (!output) {
     throw new Error(`ContentGenJob ${cgJob.id} has no outputJsonRaw`);
   }
+  // MIN-1 : « Axion-IA » seul devient « Axion-IA.com » (nouvelles générations ; jamais bloquant).
+  normaliserNomMarqueDansSortie(output);
 
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
@@ -641,7 +644,7 @@ async function executePublishPipeline(
     return;
   }
   // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
-  // allumé). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
+  // éteint). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
   // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du

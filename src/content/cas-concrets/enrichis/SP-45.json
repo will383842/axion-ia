@@ -1,0 +1,109 @@
+{
+  "id": "SP-45",
+  "requete_principale": "accueil des nouveaux intervenants",
+  "titre_question": "Organiser l'accueil des nouveaux intervenants avec l'IA ?",
+  "meta_description": "Organiser l'accueil des nouveaux intervenants avec l'IA : tenue, planning et point prévu sur une liste. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA vous aide à organiser l'accueil des nouveaux intervenants avec une liste : tenue remise, planning transmis, point prévu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable lit toutes les candidatures et mène les entretiens.",
+  "definition": "L'accueil des nouveaux intervenants réunit ce qui est à préparer après une embauche : la tenue, le premier planning et un moment pour faire le point.",
+  "intertitres": {
+    "gain": "Des débuts préparés dans l'ordre",
+    "demonstration": "Trois arrivées, trois gestes à faire",
+    "situation": "La tenue oubliée le premier jour",
+    "moyen": "De l'accusé de réception à l'accueil",
+    "conditions": "Ce que la liste ne remplace pas",
+    "validation": "Le responsable lit chaque candidature",
+    "questions": "Vos questions sur les débuts"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie le même accusé de réception à chacun, propose des créneaux dans l'agenda et tient la liste d'accueil.",
+  "demonstration": {
+    "entree": [
+      "Liste du 14 septembre, après embauche.",
+      "Camille : tenue remise, planning transmis, point le 18 septembre.",
+      "Noa : tenue à remettre, planning transmis, point le 21 septembre.",
+      "Alix : tenue remise, planning à transmettre, point à fixer."
+    ],
+    "traitement": [
+      "Si un élément manque, l'état affiche « À compléter ».",
+      "Si tenue, planning et point sont notés, il affiche « Prêt »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : accueil de trois intervenants au 14 septembre",
+      "colonnes": ["Prénom", "Tenue", "Planning", "Point prévu", "État"],
+      "lignes": [
+        ["Camille", "Remise", "Transmis", "18 septembre", "Prêt"],
+        ["Noa", "À remettre", "Transmis", "21 septembre", "À compléter"],
+        ["Alix", "Remise", "À transmettre", "À fixer", "À compléter"]
+      ]
+    },
+    "lecture": "L'accueil de Camille est prêt. Il reste une tenue à remettre à Noa, ainsi qu'un planning à transmettre et un point à fixer avec Alix."
+  },
+  "prerequis": [
+    "Une liste d'accueil convenue, identique pour chaque nouvelle arrivée.",
+    "Un agenda partagé pour proposer les entretiens et les points.",
+    "Un responsable désigné pour lire les candidatures et suivre l'accueil."
+  ],
+  "limites": [
+    "Une tenue remise de la main à la main et non notée reste affichée comme à remettre.",
+    "La liste prépare les débuts, mais ne dit rien de ce que la personne vit sur place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les candidatures sont-elles triées par l'IA ?",
+      "reponse": "Non, l'IA ne résume et ne classe aucune candidature. Le responsable les lit toutes, en entier. L'outil envoie à chaque personne le même accusé de réception, puis propose des créneaux dans l'agenda quand le responsable a décidé de recevoir quelqu'un."
+    },
+    {
+      "question": "Que contient l'accusé de réception envoyé ?",
+      "reponse": "L'accusé de réception envoyé à chaque personne dit que la candidature est bien arrivée et qu'elle sera lue. Son texte est le même pour tous. Vous le rédigez avec nous, sans annoncer de date de réponse que votre équipe ne pourrait pas tenir."
+    },
+    {
+      "question": "Qui prend des nouvelles après les premières interventions ?",
+      "reponse": "La personne désignée par l'entreprise prend des nouvelles au point prévu dans la liste. L'outil rappelle la date et ne note aucun commentaire sur l'intervenant. L'échange se fait de vive voix, et le responsable décide seul de ce qu'il change dans l'organisation."
+    },
+    {
+      "question": "Peut-on adapter la liste d'accueil au métier ?",
+      "reponse": "Oui, la liste d'accueil s'adapte à votre métier : matériel à remettre, accès à expliquer, première intervention en binôme. Gardez-la courte et identique pour les personnes occupant le même poste. Une ligne que personne ne coche jamais mérite d'être retirée ou reformulée."
+    },
+    {
+      "question": "Comment fixer un entretien sans échanger dix messages ?",
+      "reponse": "Un entretien se fixe en proposant à la personne quelques créneaux libres pris dans l'agenda du responsable. Elle choisit celui qui lui convient et la confirmation est préparée. Le responsable garde la possibilité d'appeler, surtout quand la personne répond peu aux messages écrits."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Accueil fictif de trois intervenants ; la tenue de Noa, à remettre, est en couleur.",
+    "legende": "Données fictives : deux arrivées restent à compléter.",
+    "lignes": [
+      ["Camille", "Prêt"],
+      ["Noa", "Tenue à remettre"],
+      ["Alix", "À compléter"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le recrutement et l'accueil des intervenants mieux organisés",
+    "resume_court": "Accusé de réception, rendez-vous et liste d'accueil sont préparés ; le responsable lit toutes les candidatures.",
+    "ce_que_ca_change": "Chaque personne reçoit un accusé de réception. Les débuts se préparent avec une liste visible : tenue, planning et point prévu.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Dans une société de ménage, une candidate attend plusieurs jours un signe de réponse. Plus tard, une nouvelle intervenante commence sans sa tenue et découvre son planning la veille, parce que chacun pensait qu'un autre s'en était chargé.",
+    "moyen": "L'accusé de réception part, identique pour tous. Les entretiens sont placés dans l'agenda, puis une liste suit la tenue, le planning et le point.",
+    "etapes": [
+      "Vous fixez le message et la liste",
+      "L'agenda et la liste sont reliés avec vous",
+      "Le responsable lit les candidatures et mène les entretiens",
+      "L'équipe coche les gestes d'accueil"
+    ],
+    "validation_humaine": "Le responsable lit toutes les candidatures ; l'outil ne les résume ni ne les classe.",
+    "formation_associee": "Votre équipe apprend à préparer les débuts avec une liste d'accueil.",
+    "secteurs": ["services à la personne", "ménage"]
+  },
+  "a_verifier_droit": null
+}

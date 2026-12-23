@@ -3,7 +3,7 @@
  * Composants SERVEUR, aucun `"use client"`, aucun script : le geste reste un `<form method="post">` (jamais un lien :
  * les messageries préchargent les liens), les pages gardent toute leur logique (lecture du jeton, états, actions).
  * Structure et textes : maquettes 51-pages-isolees-2 (`maquette-appel-annuler.html`, `maquette-appel-reporter.html`).
- * Feuille : `public/refonte/pages/appel-jeton.css` (statique, sous `.p27 .jt`).
+ * Feuille : `public/refonte/pages/appel-jeton.css` (statique, sous `.p27 .jt`). Visuels : `visuels-jeton.tsx`.
  */
 import type { ComponentProps, ReactNode } from "react";
 
@@ -170,16 +170,26 @@ function PicFormat({ format }: { format: Format }) {
 
 export type Format = "visio" | "telephone" | "sur_place" | null;
 
-/** Cadre commun : socle, feuille de la page, section centrée. La balise `<main>` est celle du gabarit du site. */
+/**
+ * Cadre commun : socle, feuille de la page, premier écran en DEUX ZONES (texte et geste d'un côté, visuel propre à
+ * l'écran de l'autre). Au téléphone, l'ordre est recomposé : titre, visuel, puis geste (grille nommée de la feuille).
+ * La balise `<main>` est celle du gabarit du site.
+ */
 export function CadreJeton({
   cle,
+  tete,
+  visuel,
   children,
   large = false,
   titre = true,
 }: {
   cle: PageRefonte;
-  children: ReactNode;
-  /** Écran qui porte un calendrier : colonne plus large. */
+  /** Le `<TeteJeton>` de l'écran (absent quand le contenu porte son propre titre). */
+  tete?: ReactNode;
+  /** Le visuel propre à l'écran : page d'agenda, deux dates reliées, lien coupé. */
+  visuel?: ReactNode;
+  children?: ReactNode;
+  /** Écran qui porte un calendrier : le geste passe sous le premier écran, sur toute la largeur. */
   large?: boolean;
   /** Faux quand le contenu (ancien composant) porte son propre titre. */
   titre?: boolean;
@@ -189,9 +199,13 @@ export function CadreJeton({
       <FeuillePage2027 cle={FEUILLE_JETON} />
       <section className="jt" {...(titre ? { "aria-labelledby": "hero-heading" } : {})}>
         <div className="p27-in">
-          <div className={`jt-w${large ? "jt-w--large" : ""}`}>
-            {children}
-            <p className="jt-note">{NOTE_PAGE_PERSONNELLE}</p>
+          <div className={large ? "jt-g jt-g--large" : "jt-g"}>
+            {tete ? <div className="jt-z-tete">{tete}</div> : null}
+            {visuel ? <div className="jt-z-visuel">{visuel}</div> : null}
+            <div className="jt-z-corps">
+              {children}
+              <p className="jt-note">{NOTE_PAGE_PERSONNELLE}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -199,7 +213,7 @@ export function CadreJeton({
   );
 }
 
-/** Pictogramme d'état, titre (le seul H1 de l'écran) et phrase d'appui. */
+/** Pastille d'état, titre (le seul H1 de l'écran) et UNE phrase d'appui. */
 export function TeteJeton({
   picto,
   ton,
@@ -248,7 +262,11 @@ const LIBELLE_FORMAT: Record<Exclude<Format, null>, string> = {
   sur_place: "Sur place",
 };
 
-/** Récapitulatif : date en grand, heure, heure de Paris, format. `titreJour` remplace le mois (« Actuellement », « Nouveau »). */
+/**
+ * Récapitulatif : date en grand, heure, heure de Paris, format. Sans variante : le créneau posé sur la page d'agenda.
+ * `barre` et `nouveau` : les deux feuillets d'éphéméride du déplacement, avec leur étiquette (`titreJour`) ; le mois
+ * reste écrit (il manquait quand l'étiquette prenait sa place).
+ */
 export function RecapJeton({
   debut,
   format,
@@ -268,8 +286,9 @@ export function RecapJeton({
 }) {
   if (!debut) {
     return (
-      <div className="jt-recap">
+      <div className={`jt-recap${variante ? ` jt-recap--${variante}` : ""}`}>
         <div className="jt-qd">
+          {titreJour ? <span className="e">{titreJour}</span> : null}
           <b>Horaire indisponible</b>
         </div>
       </div>
@@ -279,7 +298,8 @@ export function RecapJeton({
   return (
     <div className={classes}>
       <div className="jt-jour">
-        <span className="m">{titreJour ?? MOIS_COURTS.format(debut)}</span>
+        {titreJour ? <span className="e">{titreJour}</span> : null}
+        <span className="m">{MOIS_COURTS.format(debut)}</span>
         <span className="n">{JOUR_NUM.format(debut)}</span>
         <span className="j">{JOURS_COURTS.format(debut)}</span>
       </div>

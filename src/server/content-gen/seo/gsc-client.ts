@@ -394,16 +394,23 @@ export async function gscInspectUrl(
 //
 // Champs de `searchanalytics.query` utilisés (doc Google, v3 webmasters) :
 //   requête : startDate, endDate (YYYY-MM-DD, heure du Pacifique), dimensions[]
-//   (date|page|query|country|device|searchAppearance), type (web), dataState
-//   (final|all), aggregationType (auto|byPage|byProperty),
+//   (date|hour|page|query|country|device|searchAppearance), type (web), dataState
+//   (final|all|hourly_all), aggregationType (auto|byPage|byProperty),
 //   rowLimit (1..25000), startRow (≥ 0), dimensionFilterGroups.
 //   réponse : rows[{keys, clicks, impressions, ctr, position}],
-//   responseAggregationType, metadata.first_incomplete_date.
+//   responseAggregationType, metadata.first_incomplete_date, metadata.first_incomplete_hour.
 // Aucun identifiant ni corps de réponse n'est jamais recopié dans un message.
 // ════════════════════════════════════════════════════════════════════════════
 
 export type GscDimension =
-  "date" | "page" | "query" | "country" | "device" | "searchAppearance" | "brandedClassification";
+  | "date"
+  | "hour"
+  | "page"
+  | "query"
+  | "country"
+  | "device"
+  | "searchAppearance"
+  | "brandedClassification";
 /** Classement officiel marque / hors marque (dimension et filtre `brandedClassification`, opérateur `equals` seul). */
 export type GscClassificationMarque = "BRANDED" | "NON_BRANDED";
 /** Types de recherche de l'API Search Analytics (lot 24). `web` reste le défaut partout. */
@@ -416,7 +423,8 @@ export const TYPES_RECHERCHE = [
   "webMultimodal",
 ] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
-export type GscDataState = "final" | "all";
+/** `hourly_all` : données partielles, ventilées par heure (avec la dimension `hour`). */
+export type GscDataState = "final" | "all" | "hourly_all";
 export type GscAggregationType = "auto" | "byPage" | "byProperty";
 
 export type GscEtat = "ok" | "identifiants_absents" | "refus" | "quota" | "erreur";
@@ -460,6 +468,8 @@ export interface GscLotResultat {
   /** true seulement si la dernière page lue était incomplète (fin naturelle des données). */
   readonly complet: boolean;
   readonly premierJourIncomplet?: string;
+  /** `hourly_all` groupé par `hour` seulement : première heure encore partielle. */
+  readonly premiereHeureIncomplete?: string;
   /** Message sûr : jamais d'identifiant, jamais de corps de réponse. */
   readonly message?: string;
 }
@@ -589,6 +599,7 @@ export async function gscSearchAnalytics(
   const url = `${WEBMASTERS_API}/sites/${encodeURIComponent(propertyUrl)}/searchAnalytics/query`;
   const rows: GscSearchRow[] = [];
   let premierJourIncomplet: string | undefined;
+  let premiereHeureIncomplete: string | undefined;
 
   const echec = (etat: GscEtat, message: string): GscLotResultat => ({
     etat,
@@ -669,7 +680,7 @@ export async function gscSearchAnalytics(
 
     let data: {
       rows?: unknown;
-      metadata?: { first_incomplete_date?: string };
+      metadata?: { first_incomplete_date?: string; first_incomplete_hour?: string };
     } | null;
     try {
       data = (await res.json()) as typeof data;
@@ -685,6 +696,9 @@ export async function gscSearchAnalytics(
     if (typeof data.metadata?.first_incomplete_date === "string") {
       premierJourIncomplet = data.metadata.first_incomplete_date;
     }
+    if (typeof data.metadata?.first_incomplete_hour === "string") {
+      premiereHeureIncomplete = data.metadata.first_incomplete_hour;
+    }
     const lot = (data.rows ?? []) as GscSearchRow[];
     rows.push(...lot);
     if (lot.length < taillePage) {
@@ -693,6 +707,7 @@ export async function gscSearchAnalytics(
         rows,
         complet: true,
         ...(premierJourIncomplet ? { premierJourIncomplet } : {}),
+        ...(premiereHeureIncomplete ? { premiereHeureIncomplete } : {}),
       };
     }
     startRow += lot.length;

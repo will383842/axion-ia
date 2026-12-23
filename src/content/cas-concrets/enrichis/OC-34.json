@@ -1,0 +1,111 @@
+{
+  "id": "OC-34",
+  "requete_principale": "vidéo sous-titrée d'un chantier",
+  "titre_question": "Monter la vidéo sous-titrée d'un chantier avec l'IA ?",
+  "meta_description": "Monter la vidéo sous-titrée d'un chantier avec l'IA : objets, gestes sans visage et résultat final, sans musique. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut monter la vidéo sous-titrée d'un chantier à partir de vos plans d'objets, de gestes sans visage et du résultat final. Axion-IA.com met en place ce montage, sans musique ; le dirigeant visionne lui-même chaque vidéo avant de la publier.",
+  "definition": "Une vidéo sous-titrée d'un chantier est un court montage des étapes et du résultat, avec des phrases écrites à l'écran qui se comprennent sans le son.",
+  "intertitres": {
+    "gain": "Faire voir le travail sans grand tournage",
+    "demonstration": "Quatre plans, une vidéo à visionner",
+    "situation": "La vidéo toujours remise à plus tard",
+    "moyen": "Des plans au montage sous-titré",
+    "conditions": "Les images que rien ne rattrape",
+    "validation": "Qui regarde avant la mise en ligne ?",
+    "questions": "Vos questions sur les courtes vidéos"
+  },
+  "forme": "document",
+  "role_ia": "L'IA ordonne les plans envoyés, propose un sous-titre pour chacun et assemble une version à visionner par réseau.",
+  "demonstration": {
+    "entree": [
+      "Quatre plans d'une terrasse : sol nu, lames posées, mains qui vissent, terrasse finie.",
+      "Phrase dictée : « Terrasse en bois posée en trois étapes, du sol préparé au résultat. »",
+      "Choix : sous-titres courts, pas de musique, aucun visage."
+    ],
+    "traitement": [
+      "Les plans suivent l'ordre des travaux.",
+      "Un sous-titre court accompagne chaque plan.",
+      "La vidéo reste en attente tant qu'elle n'est pas vue."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : montage d'une terrasse en quatre plans",
+      "colonnes": ["Plan", "Image", "Sous-titre", "État"],
+      "lignes": [
+        ["1", "Sol nu", "Avant les travaux", "Monté"],
+        ["2", "Lames posées", "Pose des lames", "Monté"],
+        ["3", "Mains qui vissent", "Fixation", "Monté"],
+        ["4", "Terrasse finie", "Le résultat", "Monté"]
+      ]
+    },
+    "lecture": "La version montée attend le visionnage. Le dirigeant vérifie l'ordre, les sous-titres et l'absence de visage, demande une retouche si besoin, puis la publie lui-même."
+  },
+  "prerequis": [
+    "Des plans courts et nets filmés à chaque étape des travaux.",
+    "Des cadrages sur les objets et les mains, sans visage.",
+    "Une phrase qui dit ce que la vidéo doit montrer."
+  ],
+  "limites": [
+    "Un plan bougé, sombre ou oublié ne se recrée pas : filmez un peu plus que nécessaire.",
+    "Les sous-titres proposés peuvent nommer de travers un matériau ou un geste : relisez chacun avant publication.",
+    "Une vidéo, même soignée, reste sans effet si elle paraît sur des pages peu consultées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il apparaître à l'écran pour faire une vidéo ?",
+      "reponse": "Apparaître à l'écran n'est pas nécessaire pour faire une vidéo de chantier : des objets, des mains au travail et le résultat final suffisent. Cadrez sans visage et évitez les reflets. Les sous-titres portent l'explication, ce qui permet de se passer de commentaire face à la caméra."
+    },
+    {
+      "question": "Comment filmer pendant les travaux sans perdre de temps ?",
+      "reponse": "Pour filmer sans perdre de temps, fixez trois ou quatre moments dès le départ : avant, pendant la pose, un geste précis et la fin. Quelques secondes à chaque fois suffisent. Placez-vous au même endroit pour l'avant et l'après, la comparaison se lit mieux."
+    },
+    {
+      "question": "Pourquoi des sous-titres plutôt qu'une voix seule ?",
+      "reponse": "Les sous-titres permettent de comprendre la vidéo quand le son est coupé, ce qui arrive souvent sur un téléphone. Gardez des phrases de quelques mots, lisibles en un coup d'œil. La vidéo proposée ici ne contient pas de musique ; le texte à l'écran donne le fil."
+    },
+    {
+      "question": "La vidéo convient-elle à plusieurs réseaux ?",
+      "reponse": "Une même vidéo peut être préparée en plusieurs formats, vertical ou carré, selon les réseaux que vous utilisez. Vérifiez à chaque format que le sous-titre reste entier et que le cadrage ne coupe pas l'ouvrage. Mieux vaut deux supports bien tenus que cinq abandonnés."
+    },
+    {
+      "question": "Que faire quand un plan du montage ne me plaît pas ?",
+      "reponse": "Un plan qui ne vous plaît pas se retire ou se remplace avant la mise en ligne. Vous demandez la retouche, visionnez la nouvelle version en entier et publiez seulement quand elle vous convient. Gardez les plans d'origine pour refaire un montage plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre plans fictifs montés ; le dernier, la terrasse finie, est mis en couleur.",
+    "legende": "Données fictives : quatre plans montés, à visionner avant publication.",
+    "lignes": [
+      ["Plan 1", "Sol nu"],
+      ["Plan 2", "Lames"],
+      ["Plan 3", "Vissage"],
+      ["Plan 4", "Terrasse"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Quelques plans au téléphone deviennent une courte vidéo sous-titrée",
+    "resume_court": "Des plans d'objets, de gestes sans visage et du résultat deviennent une courte vidéo sous-titrée, visionnée avant publication.",
+    "ce_que_ca_change": "Vous montrez votre travail au lieu de le décrire : un futur client voit les étapes et le résultat avant de vous demander un devis.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une vidéo présenterait bien l'activité, mais le mot évoque un tournage et un monteur. On remet à plus tard. La terrasse finie mardi ne sera montrée à personne, alors que le téléphone était dans la poche tout du long.",
+    "moyen": "Vous filmez objets, gestes sans visage et résultat, puis dictez une phrase. Les plans sont ordonnés, sous-titrés et assemblés au format de chaque réseau, sans musique. La version obtenue reste en attente de votre visionnage, puis de votre publication.",
+    "etapes": [
+      "Vous filmez les étapes, sans montrer de visage",
+      "Vous envoyez les plans et une phrase",
+      "Le montage sous-titré est préparé",
+      "Vous visionnez, corrigez, puis publiez"
+    ],
+    "validation_humaine": "Le dirigeant visionne chaque vidéo en entier avant de la publier.",
+    "formation_associee": "Votre équipe apprend à filmer des plans utiles et à relire les sous-titres."
+  },
+  "a_verifier_droit": null
+}

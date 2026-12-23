@@ -57,7 +57,7 @@ export function AuditMaturityLevels({ isFr, villeContext }: AuditMaturityLevelsP
           level: "Stage 3",
           title: "Mature AI uses, looking to optimize",
           body: "The Strategic audit benchmarks competitors and identifies unexploited multi-site scaling levers.",
-          recommendation: "Strategic SMB · mid-cap",
+          recommendation: "Strategic SMB",
         },
       ];
 

@@ -350,7 +350,7 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
       ? `${prenom} ${lieu} vous met en relation avec Axion-IA.com`
       : `${majuscule(lieu)}, ${prenom} vous met en relation avec Axion-IA.com`;
   const besoins = [
-    "pour la Journée IA, la formation et l'intégration, dans les TPE, PME, ETI, associations et fédérations.",
+    "pour la Journée IA, la formation et l'intégration, dans les TPE, PME, associations, collectivités et fédérations.",
     "pour la Journée IA, la formation et l'intégration, toutes tailles d'organisations.",
     "pour la Journée IA, la formation et l'intégration, toutes organisations.",
     // Forme la plus courte : laisse la place à la mention d'arrivée (« Collaboratrice depuis décembre 2026. »).

@@ -23,12 +23,13 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, urlCarteParDefaut } from "@/lib/seo";
 import { FOUNDER } from "@/lib/brand";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
 import { findRedirectFromHistory } from "@/lib/knowledge/slug-history";
+import { cibleKbFactRetiree } from "@/lib/knowledge/kb-fact-retirees";
 import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
 import { ServiceOfferBlock } from "@/components/services/ServiceOfferBlock";
 import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
@@ -49,6 +50,8 @@ import { KbToc } from "@/components/knowledge/KbToc";
 import { KbRelatedEntries } from "@/components/knowledge/KbRelatedEntries";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { titreAffichable } from "@/lib/knowledge/titre-affichable";
+import { descriptionCourte, texteAffichable, titreCourt } from "@/lib/knowledge/visuel-fiche";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -86,20 +89,35 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+/** Longueur du `metaTitle` écrit par l'import des faits : `title.slice(0, 70)` (`seed-kb-facts.ts`). */
+const META_TITRE_IMPORT = 70;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return { robots: { index: false, follow: false } };
   const entry = await fetchPublicKbBySlug(slug);
   if (!entry) return { robots: { index: false, follow: false } };
+  // Balises : titre de 60 caractères au plus, description de 155 au plus, jamais coupés au milieu d'un mot.
+  // Le nom de marque est complété AVANT la coupe : « Axion-IA » → « Axion-IA.com » ajoute 4 caractères, et une
+  // coupe faite avant ferait dépasser la borne (la fabrique recouperait alors la description sur « , … »).
+  // Le `metaTitle` de l'import est le titre coupé net à 70 caractères : on ne repart du titre que dans ce cas précis
+  // (longueur exacte de la coupe, et le titre commence par lui). Tout autre `metaTitle` est un choix éditorial.
+  const metaTitre = entry.metaTitle?.trim();
+  const coupeImport =
+    entry.metaTitle?.length === META_TITRE_IMPORT && entry.title.startsWith(entry.metaTitle);
+  const titreSource = metaTitre && !coupeImport ? metaTitre : entry.title;
   const meta = await buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: entry.metaTitle ?? entry.title,
-    description:
-      entry.metaDescription ??
-      entry.excerpt ??
-      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
+    title: titreCourt(texteAffichable(titreSource)),
+    description: descriptionCourte(
+      texteAffichable(
+        entry.metaDescription ??
+          entry.excerpt ??
+          `Article de la base de connaissances Axion-IA.com : ${titreAffichable(entry.title)}.`,
+      ),
+    ),
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
@@ -135,6 +153,12 @@ export default async function ConnaissanceDetail({ params }: Props) {
     // faire : le couple (locale, slug) suffit.
     const hit = await findRedirectFromHistory({ oldSlug: slug, oldLocale: locale as Locale });
     if (hit?.currentPath) permanentRedirect(hit.currentPath);
+    // P-technique-4 — essai, ÉTEINT par défaut : fiche retirée → équivalent réel, et
+    // seulement si cet équivalent est lui-même public. Sinon 404 assumé.
+    const cible = cibleKbFactRetiree(slug);
+    if (cible && (await fetchPublicKbBySlug(cible))) {
+      permanentRedirect(`/${locale}/connaissances/${cible}`);
+    }
     notFound();
   }
 
@@ -190,7 +214,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
   // Image Article = carte OG dynamique (même image que le partage social) →
   // éligibilité rich result Article + Google Discover, à coût LCP nul (l'image
   // n'est pas chargée dans la page, seulement déclarée pour les crawlers).
-  const ogImageUrl = `${SITE_URL}/api/og?title=${encodeURIComponent(entry.metaTitle ?? entry.title)}`;
+  const ogImageUrl = urlCarteParDefaut(`/connaissances/${slug}`);
 
   const articleJsonLd = buildArticleJsonLd({
     title: entry.title,
@@ -202,7 +226,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
     section: "Connaissances IA",
     urlSegment: "connaissances",
     imageUrl: ogImageUrl,
-    imageAlt: entry.title,
+    imageAlt: `Carte d'aperçu de la fiche « ${entry.title} », Axion-IA.com`,
     ...(entry.readingTime ? { readingTimeMinutes: entry.readingTime } : {}),
     ...(entry.wordCount ? { wordCount: entry.wordCount } : {}),
     ...(citations.length > 0 ? { citations } : {}),

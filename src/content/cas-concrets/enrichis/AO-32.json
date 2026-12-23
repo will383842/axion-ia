@@ -1,0 +1,111 @@
+{
+  "id": "AO-32",
+  "requete_principale": "accusé de réception aux candidats",
+  "titre_question": "Envoyer un accusé de réception aux candidats avec l'IA ?",
+  "meta_description": "Envoyer un accusé de réception aux candidats avec l'IA, puis préparer les messages de chaque étape. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut envoyer un accusé de réception aux candidats dès l'arrivée du dossier, puis préparer le message de chaque étape du recrutement. Axion-IA.com met en place ces envois avec les TPE et les PME ; les messages suivants attendent votre envoi.",
+  "definition": "Un accusé de réception aux candidats est un court message qui confirme l'arrivée du dossier, nomme le poste visé et dit comment la suite sera annoncée.",
+  "intertitres": {
+    "gain": "Chaque dossier reçoit un premier signe",
+    "demonstration": "Quatre candidatures, trois messages à envoyer",
+    "situation": "Un mois de silence après l'envoi",
+    "moyen": "Du dossier reçu au message suivant",
+    "conditions": "Les messages qui tombent à côté",
+    "validation": "Qui annonce la réponse finale ?",
+    "questions": "Vos questions sur les réponses aux candidatures"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie seule l'accusé de réception, repère les candidatures sans nouvelles et prépare les messages suivants, que vous relisez puis envoyez.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027, 9 h, poste de serveur.",
+      "Emma : dossier arrivé ce matin à 8 h 40.",
+      "Yanis : accusé envoyé le 3 mars, dossier encore à l'étude.",
+      "Chloé : vous proposez un entretien le 11 mars à 15 h.",
+      "Tom : vous avez décidé le 5 mars de ne pas le retenir."
+    ],
+    "traitement": [
+      "L'accusé part dès l'arrivée du dossier.",
+      "Cinq jours sans nouvelles : un point d'étape est préparé.",
+      "Les autres messages attendent votre envoi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : candidatures au poste de serveur, le 8 mars",
+      "colonnes": ["Candidat", "Message", "État"],
+      "lignes": [
+        ["Emma", "Accusé de réception", "Envoyé"],
+        ["Yanis", "Point d'étape", "À envoyer"],
+        ["Chloé", "Entretien du 11 mars", "À envoyer"],
+        ["Tom", "Réponse négative", "À envoyer"]
+      ]
+    },
+    "lecture": "Emma sait déjà que son dossier est arrivé. Trois messages vous attendent, dont celui de Yanis, resté sans nouvelles depuis cinq jours. Vous les relisez avant envoi."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "prerequis": [
+    "Une adresse unique, ou un formulaire, pour recevoir les candidatures.",
+    "Des messages types rédigés avec vos mots pour chaque étape.",
+    "Une étape notée pour chaque candidature, dès qu'elle change."
+  ],
+  "limites": [
+    "Un dossier déposé en main propre et non saisi ne déclenche aucun accusé de réception.",
+    "Si l'étape n'est pas mise à jour, un candidat déjà reçu peut recevoir un message dépassé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les messages automatiques ne paraissent-ils pas impersonnels ?",
+      "reponse": "Les messages automatiques paraissent moins froids quand ils reprennent vos mots, le prénom et le poste visé. Seul l'accusé de réception part sans intervention. Pour les étapes suivantes, vous ajoutez une phrase personnelle, par exemple sur une expérience relevée dans le dossier, puis vous envoyez."
+    },
+    {
+      "question": "Comment formuler une réponse négative à un candidat ?",
+      "reponse": "Une réponse négative peut rester courte : remercier, nommer le poste, dire clairement que la candidature n'est pas retenue et souhaiter une bonne suite. Évitez les formules qui laissent espérer. Vous relisez chaque message avant envoi, surtout après un entretien, où quelques mots personnels comptent."
+    },
+    {
+      "question": "Est-ce utile pour quelques recrutements par an ?",
+      "reponse": "Quelques recrutements par an peuvent justifier une organisation simple : un accusé automatique et quatre messages types. Il n'est pas nécessaire d'acheter un logiciel complet si votre messagerie et un tableau suffisent. L'échange de départ sert justement à juger ce qui vaut la peine."
+    },
+    {
+      "question": "Que se passe-t-il quand un candidat répond au message ?",
+      "reponse": "Une réponse du candidat arrive dans la boîte de recrutement habituelle, et une personne la lit. L'outil peut la signaler à côté de la candidature concernée. Un changement d'horaire d'entretien ou un retrait de candidature demande que vous mettiez l'étape à jour avant tout nouvel envoi."
+    },
+    {
+      "question": "Les candidatures venues de plusieurs sites sont-elles réunies ?",
+      "reponse": "Les candidatures de plusieurs sites peuvent être réunies si chacun les transmet par courriel ou permet un export, ce qui se vérifie au départ. Une même personne passée par deux sites risque d'apparaître deux fois. La répétition est signalée, et vous réunissez les deux fiches."
+    }
+  ],
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois candidatures fictives : accusé envoyé à Emma, messages à envoyer à Yanis et à Chloé ; Yanis est en couleur.",
+    "legende": "Données fictives : un candidat sans nouvelles ressort dans la liste.",
+    "lignes": [
+      ["Emma", "Envoyé"],
+      ["Yanis", "À envoyer"],
+      ["Chloé", "À envoyer"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque candidat reçoit un accusé de réception et des nouvelles",
+    "resume_court": "Un accusé de réception part dès l'arrivée du dossier, puis un message est préparé à chaque étape du recrutement.",
+    "ce_que_ca_change": "Les candidats savent que leur dossier est arrivé et où il en est. Vous pouvez prendre le temps de choisir sans les laisser dans le silence.",
+    "ligne_des_comptes": "Coût de recrutement",
+    "situation_depart": "Un candidat envoie son dossier et n'entend plus parler de personne pendant un mois. Cette personne pense que l'entreprise est désorganisée, accepte une autre offre, et parle mal de vous autour d'elle. La prochaine annonce s'en ressent.",
+    "moyen": "L'arrivée d'un dossier déclenche l'accusé de réception. Ensuite, chaque changement d'étape noté par votre équipe prépare un message avec vos mots : examen en cours, entretien proposé, candidature retenue ou non. Vous gardez la main sur l'envoi.",
+    "etapes": [
+      "Vous rédigez vos messages types",
+      "Les envois par étape sont réglés avec vous",
+      "Votre équipe note l'étape de chacun",
+      "Vous relisez et envoyez les réponses"
+    ],
+    "validation_humaine": "Vous relisez les messages types, puis envoyez vous-même les messages d'étape et la réponse finale.",
+    "formation_associee": "Votre équipe apprend à répondre à chaque candidat au bon moment."
+  },
+  "a_verifier_droit": null
+}

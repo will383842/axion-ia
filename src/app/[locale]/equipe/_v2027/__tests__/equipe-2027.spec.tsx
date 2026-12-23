@@ -136,8 +136,8 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     expect(hrefs).toContain("/fr/appel");
-    expect(hrefs).toContain("/devenir-commercial-ia");
-    expect(hrefs).toContain("/carrieres");
+    expect(hrefs).toContain("/fr/devenir-commercial-ia");
+    expect(hrefs).toContain("/fr/carrieres");
     expect(hrefs.filter((h) => /^https?:/.test(h))).toEqual([]);
   });
 

@@ -246,9 +246,9 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
       { icone: BOUCLIER, texte: TEXTES.tuileRienDeConfidentiel },
     ];
     return (
-      <section aria-labelledby="q-titre">
+      <section aria-labelledby="q-titre" className="q-accueil">
         {temoin}
-        <div className={`${carte} bg-halo-warm p-6 sm:p-9`}>
+        <div className={`${carte} q-accueil-carte bg-halo-warm p-6 sm:p-9`}>
           {reprise !== null ? (
             <span className={pastille}>{TEXTES.vousEnEtiez(Math.min(reprise + 1, n))}</span>
           ) : null}
@@ -266,7 +266,7 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
           </h1>
           <p className="text-fg-soft mt-4 text-[20px] leading-relaxed">{TEXTES.accueilLigne}</p>
         </div>
-        <ul className="mt-4 grid grid-cols-2 gap-3">
+        <ul className="q-tuiles mt-4 grid grid-cols-2 gap-3">
           {tuiles.map((t) => (
             <li key={t.texte} className={`${carte} flex flex-col items-start gap-2.5 p-4`}>
               <span className="bg-terracotta-soft text-terracotta-deep grid h-11 w-11 place-items-center rounded-xl">
@@ -278,12 +278,12 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
         </ul>
         <button
           type="button"
-          className={`${boutonPrincipal} mt-7 min-h-[60px] w-full text-[20px] sm:w-auto`}
+          className={`${boutonPrincipal} q-commencer mt-7 min-h-[60px] w-full text-[20px] sm:w-auto`}
           onClick={() => aller(reprise ?? 0)}
         >
           {reprise !== null ? TEXTES.reprendre : TEXTES.commencer} <I d={FLECHE} />
         </button>
-        <p className="text-fg-soft mt-4 text-[17px]">{TEXTES.accueilGarde}</p>
+        <p className="q-garde text-fg-soft mt-4 text-[17px]">{TEXTES.accueilGarde}</p>
       </section>
     );
   }
@@ -295,7 +295,7 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
     const r = reponses[q.id];
     const jsp = r?.j === true;
     return (
-      <section aria-labelledby="q-titre">
+      <section aria-labelledby="q-titre" className="q-etape">
         {temoin}
         <div className="flex items-center justify-between gap-3">
           <p id="q-progression" className="text-terracotta-deep text-[18px] font-bold">
@@ -420,7 +420,7 @@ export function QuestionnaireEnLigne({ questionnaireId, jeton, questions, erreur
   // ── Relecture, puis envoi ──────────────────────────────────────────────────
   const message = erreur ? MESSAGES_ERREUR[erreur] : undefined;
   return (
-    <section aria-labelledby="q-titre">
+    <section aria-labelledby="q-titre" className="q-etape q-relecture">
       {temoin}
       <span className={pastille}>{TEXTES.derniereEtape}</span>
       <h1

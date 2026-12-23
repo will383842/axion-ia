@@ -26,7 +26,7 @@ export const MODELES_REPONSE: ReadonlyArray<{
         p(
           "Merci pour votre demande d'audit IA. Je reviens vers vous pour planifier un premier échange et cadrer le périmètre.",
         ),
-        p("Quelles sont vos disponibilités cette semaine pour un appel de 45 minutes ?"),
+        p("Quelles sont vos disponibilités cette semaine pour un premier échange ?"),
         p("Cordialement,"),
       ],
     },

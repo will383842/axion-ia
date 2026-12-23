@@ -213,12 +213,12 @@ describe("GabaritCas", () => {
     expect(h).toContain("Aucun client cité");
   });
 
-  it("CtaMilieu : bouton principal Journée IA en terracotta, lien Diagnostic IA 45 min", () => {
+  it("CtaMilieu : bouton principal Journée IA en terracotta, lien premier échange gratuit", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));
     expect(milieu).toMatch(/class="btn btn--terracotta"[^>]*data-cta="journee"/);
     expect(milieu).toMatch(/data-cta="diagnostic"/);
-    expect(milieu).toContain("Diagnostic IA, 45 min");
+    expect(milieu).toContain("Un premier échange gratuit");
   });
 
   it("aucun mot interdit dans le balisage produit par le gabarit", () => {

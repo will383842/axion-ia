@@ -1,0 +1,115 @@
+{
+  "id": "PI-38",
+  "requete_principale": "simuler une embauche",
+  "titre_question": "Peut-on simuler une embauche avec l'IA ?",
+  "meta_description": "Simuler une embauche avec l'IA : comparez trois hypothèses, leur coût et leur point le plus bas avant de décider. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut vous aider à simuler une embauche en comparant plusieurs hypothèses : coût, marge attendue et effet cumulé sur la trésorerie. Axion-IA.com met en place ce simulateur avec les TPE et les PME ; vous fixez les hypothèses, comparez et tranchez.",
+  "definition": "Simuler une embauche, c'est calculer à l'avance, selon plusieurs hypothèses, ce que coûterait un poste nouveau et ce qu'il pourrait rapporter en marge, mois après mois.",
+  "intertitres": {
+    "gain": "Comparer avant de signer quoi que ce soit",
+    "demonstration": "Trois scénarios sur douze mois",
+    "situation": "Le salaire calculé sur un coin de nappe",
+    "moyen": "Vos hypothèses, puis le calcul",
+    "conditions": "Ce qu'une simulation ignore",
+    "validation": "Qui fixe les hypothèses ?",
+    "questions": "Vos questions sur la simulation d'embauche"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA applique vos hypothèses mois par mois, calcule chaque scénario et signale le moment où le cumul descend le plus bas.",
+  "demonstration": {
+    "entree": [
+      "Salaire et charges saisis : 3 200 € par mois.",
+      "Véhicule et outils : 600 € HT par mois.",
+      "Marge en plus : aucune pendant les mois 1 à 3.",
+      "Dès le mois 4, marge HT mensuelle : prudent 3 000 €, central 4 500 €, haut 6 000 €."
+    ],
+    "traitement": [
+      "Coût sur douze mois = (salaire et charges + véhicule et outils) × 12.",
+      "Marge sur douze mois = marge mensuelle × 9.",
+      "Cumul = marges moins coûts, suivi mois par mois."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : une embauche simulée sur douze mois, trois scénarios",
+      "colonnes": [
+        "Scénario",
+        "Marge HT, 12 mois",
+        "Coût HT, 12 mois",
+        "Cumul final",
+        "Point le plus bas"
+      ],
+      "lignes": [
+        ["Prudent", "27 000 €", "45 600 €", "−18 600 €", "−18 600 € (mois 12)"],
+        ["Central", "40 500 €", "45 600 €", "−5 100 €", "−11 400 € (mois 3)"],
+        ["Haut", "54 000 €", "45 600 €", "8 400 €", "−11 400 € (mois 3)"]
+      ]
+    },
+    "lecture": "Seul le scénario haut finit au-dessus de zéro. Tous passent par un manque d'au moins 11 400 € : vérifiez que votre trésorerie peut le supporter avant de recruter."
+  },
+  "prerequis": [
+    "Vos chiffres de base : ventes, marge et dépenses fixes.",
+    "Un coût mensuel du poste vérifié avec votre expert-comptable.",
+    "Une idée réaliste du délai avant les premiers résultats.",
+    "Le solde de trésorerie disponible au moment de décider."
+  ],
+  "limites": [
+    "Une marge espérée sans commandes pour la soutenir donne un tableau flatteur et une mauvaise décision.",
+    "Le cumul ignore les dates de règlement de vos clients, qui peuvent creuser davantage la trésorerie.",
+    "La simulation ne dit rien de la personne à recruter ni du temps passé à la former."
+  ],
+  "questions_longues": [
+    {
+      "question": "La simulation peut-elle prédire le résultat d'une embauche ?",
+      "reponse": "Non, la simulation ne prédit pas le résultat d'une embauche : elle calcule ce que donnent vos hypothèses. Si la marge attendue est trop optimiste, le tableau le sera aussi. Gardez toujours un scénario prudent, et comparez chaque mois le réel à ce que vous aviez supposé."
+    },
+    {
+      "question": "Quels coûts faut-il ajouter au salaire ?",
+      "reponse": "Ajoutez au salaire les charges, le véhicule, les outils, le poste de travail et le temps d'accompagnement. Listez ce que votre dernière embauche vous a réellement coûté : c'est une bonne base. Votre expert-comptable peut vérifier les montants qui dépendent de la paie avant votre décision."
+    },
+    {
+      "question": "Comment choisir la marge attendue les premiers mois ?",
+      "reponse": "Partez de ce que vous observez : commandes en attente, travaux refusés faute de bras et temps d'apprentissage habituel dans votre métier. Saisissez une marge nulle au début si la personne doit d'abord apprendre. Testez ensuite un démarrage plus long pour voir ce que cela change."
+    },
+    {
+      "question": "Peut-on comparer une embauche avec la sous-traitance ?",
+      "reponse": "Oui, l'embauche et la sous-traitance peuvent former deux scénarios calculés avec les mêmes ventes. L'un porte un coût fixe chaque mois, l'autre un coût qui suit les commandes. Regardez le cumul et le point le plus bas, puis jugez aussi la qualité et la disponibilité."
+    },
+    {
+      "question": "Quand refaire la simulation avant de décider ?",
+      "reponse": "Refaites la simulation dès qu'une hypothèse change : gros devis accepté ou perdu, hausse d'un coût, nouveau délai d'arrivée. Une mise à jour juste avant la décision évite de trancher sur des chiffres anciens. Conservez chaque version pour comprendre ensuite ce qui a bougé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : le coût horaire moyen du travail publié par l’Insee (recherche du 22/12/2026) est un chiffre de contexte, il ne mesure pas le problème traité ici.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois scénarios fictifs d'embauche ; le prudent, à −18 600 €, est mis en couleur.",
+    "legende": "Données fictives : le scénario prudent ne remonte pas.",
+    "lignes": [
+      ["Prudent", "−18 600 €"],
+      ["Central", "−5 100 €"],
+      ["Haut", "8 400 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une embauche se compare sur plusieurs hypothèses avant de décider",
+    "resume_court": "Changez une hypothèse et voyez son effet sur la marge et la trésorerie avant de vous engager.",
+    "ce_que_ca_change": "Vous comparez des scénarios avant de vous engager. Le coût complet et les mois sans résultat apparaissent noir sur blanc, au lieu de rester dans un calcul de tête.",
+    "situation_depart": "Votre carnet est plein, vous pensez recruter. Vous avez calculé le salaire sur un coin de nappe, mais oublié les charges, la camionnette et les trois mois avant que la personne rapporte. La décision se prend à moitié à l'aveugle.",
+    "moyen": "Un simulateur part de vos chiffres. Vous changez le coût, la marge ou la date d'arrivée, et le tableau recalcule chaque mois de chaque scénario. Les résultats s'affichent côte à côte, avec le point le plus bas de chacun.",
+    "etapes": [
+      "Vous fournissez vos chiffres de base",
+      "Le simulateur est construit avec vous",
+      "Vous fixez les hypothèses de chaque scénario",
+      "Vous comparez les résultats et tranchez"
+    ],
+    "validation_humaine": "Vous fixez les hypothèses et vous décidez seul de recruter ou non.",
+    "formation_associee": "Votre équipe apprend à changer une hypothèse et à comparer."
+  }
+}

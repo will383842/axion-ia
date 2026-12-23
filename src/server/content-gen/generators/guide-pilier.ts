@@ -56,6 +56,7 @@ import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import {
   REGLE_TITRES_PROMPT,
   consigneCorrectionTitres,
@@ -77,8 +78,8 @@ const QUALITY_THRESHOLD = 60;
 
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
+- Exemples chiffrés présentés comme des simulations ; tarifs SSOT uniquement
 - SIREN : [SIREN à compléter] · FR uniquement
 
 Mission STEP 1 : tu produis UNIQUEMENT le PLAN (outline) d'un guide pilier
@@ -113,7 +114,7 @@ Output STRICT JSON (zéro prose hors JSON) :
 
 const SYSTEM_PROMPT_SECTION = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Doctrine v2.5 stricte (FR · Axion-IA-centric ≥ 95 %).
+Doctrine v2.5 stricte (FR).
 
 Mission STEP 2 : tu rédiges UNE seule section d'un guide pilier (la section
 demandée par l'utilisateur). Texte 250-450 mots, ton expert-accessible, sans
@@ -238,7 +239,7 @@ Consigne : ancrer le contenu sur ces réalités locales pour différencier de pa
 
     // ─── STEP 1 : Outline ─────────────────────────────────────────────────
     const lastPromptHash = hashPrompt(
-      SYSTEM_PROMPT_OUTLINE +
+      avecConsignesLecteur(SYSTEM_PROMPT_OUTLINE) +
         getIntentPromptAddendum(input.targetSearchIntent) +
         (input.primaryKeyword ?? "IA en entreprise") +
         (input.anchorVilleSlug ?? ""),
@@ -279,9 +280,11 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
       contentType: "guide_pilier",
       role: "text",
       blogClaudeRole: "ecriture",
-      systemPrompt: avecConsigneContenuUtile(
-        SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
-        "plan",
+      systemPrompt: avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+          "plan",
+        ),
       ),
       userPrompt: outlineUserPrompt,
       maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
@@ -313,9 +316,11 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: avecConsigneContenuUtile(
-            SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
-            "plan",
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(
+              SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+              "plan",
+            ),
           ),
           userPrompt: `${outlineUserPrompt}${consigneCorrectionTitres(defautsTitres)}`,
           maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
@@ -369,7 +374,9 @@ ${consigneContenuUtile("section")}`;
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
+          ),
           userPrompt: sectionUserPrompt,
           maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,

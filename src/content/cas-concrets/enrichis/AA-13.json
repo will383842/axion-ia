@@ -1,0 +1,112 @@
+{
+  "id": "AA-13",
+  "requete_principale": "lien de paiement sur facture",
+  "titre_question": "Ajouter un lien de paiement sur facture avec l'IA ?",
+  "meta_description": "Ajouter un lien de paiement sur facture avec l'IA : règlement rapproché à son arrivée, rappels arrêtés. Exemple sur données fictives et limites.",
+  "reponse_directe": "Avec un lien de paiement sur facture, l'IA peut reconnaître chaque règlement reçu, le rattacher à sa facture et annuler les rappels devenus inutiles. Axion-IA.com met en place ce circuit avec les TPE et les PME ; un paiement partiel ou douteux attend votre décision.",
+  "definition": "Un lien de paiement sur facture est une adresse cliquable ou un code à scanner qui conduit votre client vers la page où régler la somme de cette facture.",
+  "intertitres": {
+    "gain": "Un paiement plus simple, des rappels mieux suivis",
+    "demonstration": "Quatre factures, quatre situations au 15 mai",
+    "situation": "La facture posée dans une pile",
+    "moyen": "Du clic du client à la facture soldée",
+    "conditions": "Ce qu'un lien ne règle pas",
+    "validation": "Qui garde la main sur les rappels ?",
+    "questions": "Vos questions sur le paiement en ligne"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les paiements reçus, les rattache aux factures, annule les rappels des factures soldées et signale les règlements incomplets.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 15 mai. Échéance des quatre factures : 20 mai.",
+      "F-101 Petit 180 €, F-102 Morel 320 €, F-103 Faure 450 €, F-104 Blanc 90 €.",
+      "Petit : 180 € payés par le lien.",
+      "Morel : 320 € reçus par virement.",
+      "Faure : 200 € payés par le lien. Blanc : rien reçu."
+    ],
+    "traitement": [
+      "Somme reçue égale au montant : facture soldée, rappel annulé.",
+      "Somme inférieure : reste dû noté, rappel suspendu jusqu'à votre décision.",
+      "Rien reçu : rappel maintenu à l'échéance."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : paiements et rappels de quatre factures",
+      "colonnes": ["Facture", "Montant TTC", "Reçu", "État", "Rappel"],
+      "lignes": [
+        ["F-101 Petit", "180 €", "180 € (lien)", "Soldée", "Annulé"],
+        ["F-102 Morel", "320 €", "320 € (virement)", "Soldée", "Annulé"],
+        ["F-103 Faure", "450 €", "200 € (lien)", "Reste 250 €", "Suspendu"],
+        ["F-104 Blanc", "90 €", "0 €", "Ouverte", "Prévu le 20 mai"]
+      ]
+    },
+    "lecture": "Deux rappels sont annulés sans saisie de votre part, y compris après un virement. Pour Faure, il reste 250 € à régler : vous choisissez quoi lui écrire, et quand."
+  },
+  "prerequis": [
+    "Des factures émises avec un numéro unique et un montant exact.",
+    "Un prestataire de paiement choisi après comparaison de ses commissions.",
+    "Un accès aux mouvements bancaires pour reconnaître aussi les virements.",
+    "Des rappels déjà écrits, avec les dates auxquelles ils partent."
+  ],
+  "limites": [
+    "Un virement sans numéro de facture ni nom clair peut rester à rattacher à la main.",
+    "Le lien facilite le paiement, mais ne répond pas à un client qui conteste la somme.",
+    "Si la banque est lue avec retard, un rappel peut partir à un client déjà en règle."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un lien de paiement sur facture coûte-t-il des commissions ?",
+      "reponse": "Oui, un lien de paiement sur facture entraîne en général des commissions, qui varient selon le prestataire et le moyen utilisé. Comparez les tarifs sur vos montants habituels avant de choisir. Pour les grosses factures, vous pouvez préférer proposer le virement et réserver le lien aux petites sommes."
+    },
+    {
+      "question": "Le client peut-il toujours payer par virement ?",
+      "reponse": "Oui, le client peut toujours payer par virement si vous laissez vos coordonnées bancaires sur la facture. Le règlement est alors reconnu à son arrivée sur le compte, à partir du montant, du nom et du numéro indiqué. Quand un doute subsiste, la ligne vous est proposée à confirmer."
+    },
+    {
+      "question": "Un paiement partiel arrête-t-il les rappels de la facture ?",
+      "reponse": "Oui, un paiement partiel suspend le rappel prévu, mais il ne solde pas la facture : le reste dû est noté. Vous décidez alors quoi faire, par exemple envoyer un message avec la somme restante ou appeler le client. Aucun rappel au montant complet ne part."
+    },
+    {
+      "question": "Faut-il changer de logiciel de facturation pour ajouter le lien ?",
+      "reponse": "Non, il n'est pas toujours nécessaire de changer de logiciel de facturation. On regarde d'abord si le vôtre sait ajouter un lien ou un code à vos factures, et s'il accepte un retour d'information après paiement. Un autre outil n'est envisagé que si ces deux points bloquent."
+    },
+    {
+      "question": "Comment rassurer un client qui se méfie du lien ?",
+      "reponse": "Annoncez le lien de paiement sur la facture et dans le message d'envoi, avec le nom du prestataire qui encaisse. Rappelez que le virement reste possible et qu'il peut vous appeler pour vérifier. Un client prudent a raison de contrôler l'adresse avant de saisir ses coordonnées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur le paiement d'une facture par un lien.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre factures fictives au 15 mai ; la ligne F-103, reste 250 €, est mise en couleur.",
+    "legende": "Données fictives : un paiement partiel attend votre décision.",
+    "lignes": [
+      ["F-101", "Soldée"],
+      ["F-102", "Soldée"],
+      ["F-103", "Reste 250 €"],
+      ["F-104", "Ouverte"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une facture que le client peut régler d'un clic, avec des rappels suivis",
+    "resume_court": "Chaque facture porte un lien ; le règlement est rattaché à son arrivée et les rappels devenus inutiles s'annulent.",
+    "ce_que_ca_change": "Votre client peut régler depuis la facture, sans chercher ni recopier vos coordonnées bancaires. Les rappels devenus inutiles sont annulés, pour ne pas réclamer une somme déjà payée et ménager la relation.",
+    "situation_depart": "Le client reçoit votre facture, la pose dans une pile, cherche les coordonnées bancaires, puis oublie. Plus tard, il reçoit un rappel alors que son virement est parti la veille. Il vous le fait remarquer sèchement, et vous vous excusez.",
+    "moyen": "Le lien mène à la page de votre prestataire de paiement. La somme reçue, par lien ou virement, est comparée aux factures ouvertes : soldée, la facture sort des rappels ; sinon, l'écart est signalé.",
+    "etapes": [
+      "Vous choisissez les moyens de paiement proposés",
+      "Le lien est relié à vos factures avec vous",
+      "Votre client paie depuis la facture reçue",
+      "Vous suivez les paiements et ajustez les rappels"
+    ],
+    "validation_humaine": "Vous pouvez suspendre ou adapter les règles d'envoi des rappels à tout moment.",
+    "formation_associee": "Votre équipe apprend à lire les paiements et à suspendre un rappel."
+  }
+}

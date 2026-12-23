@@ -1,0 +1,109 @@
+{
+  "id": "SP-13",
+  "requete_principale": "mandats de vente à échéance",
+  "titre_question": "Agence : suivre les mandats de vente à échéance avec l'IA ?",
+  "meta_description": "Suivre les mandats de vente à échéance avec l'IA : jours restants, visites et point vendeur préparé. Exemple d'agence sur données fictives.",
+  "reponse_directe": "L'IA peut aider une agence immobilière à suivre les mandats de vente à échéance, en réunissant date de fin, visites et avis des visiteurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le négociateur relit le point et appelle le vendeur.",
+  "definition": "Suivre les mandats de vente à échéance consiste à repérer assez tôt ceux qui se terminent bientôt, pour faire le point avec chaque vendeur avant cette date.",
+  "intertitres": {
+    "gain": "Parler au vendeur avant la dernière semaine",
+    "demonstration": "Trois biens, deux échéances proches",
+    "situation": "Des vendeurs sans nouvelles depuis des semaines",
+    "moyen": "De la fiche du bien au point vendeur",
+    "conditions": "Quand l'alerte manque sa cible",
+    "validation": "Qui parle du prix au vendeur ?",
+    "questions": "Vos questions sur le suivi des mandats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA calcule les jours restants, rassemble les visites notées, signale les mandats à traiter et rédige le point à partager.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027. Alerte choisie par le directeur : 30 jours avant la fin.",
+      "Appartement rue des Lilas : fin le 10 mars, quatre visites, cuisine jugée à refaire.",
+      "Maison allée Verte : fin le 26 mars, une visite, jardin apprécié.",
+      "Studio place du Marché : fin le 30 juin, aucune visite."
+    ],
+    "traitement": [
+      "Jours restants = date de fin moins date du jour.",
+      "Signaler les échéances sous 30 jours et les biens sans visite."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois mandats au 1er mars",
+      "colonnes": ["Bien", "Jours restants", "Visites et avis", "État"],
+      "lignes": [
+        ["Lilas", "9", "4, cuisine à refaire", "Point à relire"],
+        ["Verte", "25", "1, jardin apprécié", "Point à relire"],
+        ["Marché", "121", "0", "Sans visite"]
+      ]
+    },
+    "lecture": "Le mandat des Lilas se termine dans 9 jours : appelez ce vendeur d'abord. Le studio a du temps, mais son absence de visite mérite un échange."
+  },
+  "prerequis": [
+    "Une date de fin notée pour chaque mandat en cours.",
+    "Des visites et des retours saisis après chaque rendez-vous.",
+    "Un négociateur désigné pour chaque bien suivi par l'agence."
+  ],
+  "limites": [
+    "Une visite non saisie fait paraître un bien délaissé alors qu'il a été montré.",
+    "Les avis de quelques visiteurs ne suffisent pas à fixer seuls le prix d'un bien.",
+    "Une date de fin mal recopiée déclenche l'alerte trop tard pour préparer l'échange."
+  ],
+  "questions_longues": [
+    {
+      "question": "Combien de jours avant l'échéance faut-il être prévenu ?",
+      "reponse": "Le délai d'alerte avant l'échéance se choisit selon le temps qu'il vous faut pour voir le vendeur et préparer le point. Le directeur le fixe et peut le changer. Essayez une durée, puis observez si les rendez-vous se prennent sans précipitation avant la fin."
+    },
+    {
+      "question": "Que contient le point préparé pour le vendeur ?",
+      "reponse": "Le point préparé pour le vendeur reprend les visites faites, les retours notés et la date de fin du mandat. Des pistes peuvent y figurer, comme une présentation à revoir. Le négociateur retire ce qui ne doit pas être transmis et ajoute son propre avis."
+    },
+    {
+      "question": "Comment noter les retours des visiteurs sans y passer la soirée ?",
+      "reponse": "Les retours des visiteurs peuvent être dictés en quelques phrases après la visite, puis rangés dans la fiche du bien. Le négociateur relit le texte, surtout les noms et les chiffres. Une remarque courte mais notée le jour même vaut mieux qu'un résumé reconstitué plus tard."
+    },
+    {
+      "question": "Que devient la fiche quand un négociateur quitte l'agence ?",
+      "reponse": "La fiche du mandat reste à l'agence quand un négociateur part, avec les visites et les retours déjà saisis. La personne qui reprend le bien lit cet historique avant d'appeler. Ce qui n'a jamais été noté ne s'y trouve pas, d'où l'intérêt de saisir au fil des visites."
+    },
+    {
+      "question": "Le suivi peut-il estimer le prix du bien ?",
+      "reponse": "Le suivi des mandats n'estime pas le prix du bien à lui seul : il rassemble les visites et les remarques qui nourrissent la discussion. L'avis de prix reste celui de l'agence, fondé sur sa connaissance du secteur. Le directeur peut en parler avec le négociateur avant l'appel."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois mandats fictifs avec les jours restants ; celui des Lilas, neuf jours, est mis en couleur.",
+    "legende": "Données fictives : l'échéance la plus proche passe en premier.",
+    "lignes": [
+      ["Lilas", "9 jours"],
+      ["Verte", "25 jours"],
+      ["Marché", "121 jours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les mandats de vente suivis avant leur date de fin",
+    "resume_court": "Chaque échéance proche est signalée avec les visites et les avis à partager avec le vendeur.",
+    "ce_que_ca_change": "Le négociateur aborde le vendeur avec des faits notés avant la fin du mandat, et le directeur voit quels biens n'ont reçu aucune visite.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "L'agence gère des dizaines de mandats. L'un se termine dans dix jours sans qu'aucun rendez-vous soit pris. Un autre n'a plus de visite depuis des semaines, et son vendeur, resté sans nouvelles, commence à consulter un concurrent.",
+    "moyen": "Chaque bien a sa fiche : date de fin, visites et retours. Le calcul des jours restants fait ressortir les mandats à traiter, avec un brouillon de point destiné au vendeur, que le négociateur corrige.",
+    "etapes": [
+      "Le directeur choisit le délai d'alerte",
+      "La fiche et les rappels sont réglés ensemble",
+      "Les négociateurs notent les visites et retours",
+      "Le négociateur relit puis appelle le vendeur"
+    ],
+    "validation_humaine": "Le négociateur conduit l'échange avec le vendeur et discute du prix avec le directeur.",
+    "formation_associee": "Votre équipe apprend à tenir les fiches et à préparer le point avant la fin du mandat."
+  },
+  "a_verifier_droit": null
+}

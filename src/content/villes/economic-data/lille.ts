@@ -1,4 +1,4 @@
-// Lille (59350) — data économique enrichie sourcée V3 multi-taille.
+// Lille (59350) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°10.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -304,7 +304,7 @@ export const LILLE_ECONOMIC_DATA: VilleEconomicData = {
   // Champ honnêtement vide pour respecter zéro invention.
   vignoblesProches: [],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV à compléter Phase 2 du sprint (extraction CSV
   // data.economie.gouv.fr/explore/dataset/entreprises-du-patrimoine-vivant-epv).

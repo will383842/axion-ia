@@ -1,0 +1,106 @@
+{
+  "id": "SP-06",
+  "requete_principale": "comparer deux ateliers",
+  "titre_question": "Comparer deux ateliers chaque semaine avec l'IA ?",
+  "meta_description": "Comparer deux ateliers avec l'IA : rebuts, arrêts et heures comptés pareil, écarts en euros chaque lundi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à comparer deux ateliers chaque semaine sur les rebuts, les arrêts et les heures comptés de la même façon. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; les chefs d'atelier valident, puis vous décidez.",
+  "definition": "Comparer deux ateliers consiste à relever les mêmes mesures, avec les mêmes règles, sur la même période, pour voir où les coûts diffèrent et chercher pourquoi.",
+  "intertitres": {
+    "gain": "Voir où les coûts s'écartent",
+    "demonstration": "Une semaine, trois mesures, deux ateliers",
+    "situation": "Deux façons de noter un arrêt",
+    "moyen": "Des saisies à la page du lundi",
+    "conditions": "Quand deux ateliers se comparent mal",
+    "validation": "Qui valide les chiffres ?",
+    "questions": "Vos questions sur les deux ateliers"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les saisies des deux ateliers, les convertit en euros avec vos coûts, calcule les écarts et désigne le premier à examiner.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 8 mars 2027, 200 pièces semblables dans chaque atelier.",
+      "Atelier 1 : 2 bacs de rebut, 3 h d'arrêt, 120 h de travail.",
+      "Atelier 2 : 3 bacs de rebut, 5 h d'arrêt, 150 h de travail.",
+      "Coûts HT : bac 80 €, heure d'arrêt 50 €, heure de travail 30 €."
+    ],
+    "traitement": ["Coût = quantité relevée × coût unitaire.", "Écart = atelier 2 − atelier 1."],
+    "sortie": {
+      "titre": "Exemple fictif : coûts comparés de deux ateliers sur une semaine",
+      "colonnes": ["Mesure", "Atelier 1 HT", "Atelier 2 HT", "Écart HT"],
+      "lignes": [
+        ["Rebuts", "160 €", "240 €", "80 €"],
+        ["Arrêts", "150 €", "250 €", "100 €"],
+        ["Heures de travail", "3 600 €", "4 500 €", "900 €"],
+        ["Total", "3 910 €", "4 990 €", "1 080 €"]
+      ]
+    },
+    "lecture": "L'écart de 1 080 € HT vient surtout des heures : 900 € HT. Commencez par regarder pourquoi le second atelier demande davantage de temps pour les mêmes pièces."
+  },
+  "prerequis": [
+    "Trois définitions communes, écrites avec les deux chefs d'atelier.",
+    "Vos coûts de matière, d'arrêt et d'heure, à jour.",
+    "Une tablette accessible près des postes, dans chaque atelier."
+  ],
+  "limites": [
+    "Si les deux ateliers fabriquent des pièces très différentes, l'écart de coût ne prouve rien.",
+    "Des arrêts courts notés dans un atelier et ignorés dans l'autre faussent toute la comparaison.",
+    "La page montre où chercher, mais n'explique pas seule la cause d'un écart constaté."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter les arrêts de la même façon partout ?",
+      "reponse": "Les arrêts se notent de la même façon quand une seule règle est écrite : à partir de quelle durée, avec quel motif et par qui. Choisissez-la avec les deux chefs d'atelier, affichez-la près des postes, puis vérifiez après quelques semaines qu'elle est bien suivie."
+    },
+    {
+      "question": "Peut-on comparer des ateliers aux pièces différentes ?",
+      "reponse": "Des ateliers aux pièces différentes se comparent seulement sur les mesures qui gardent le même sens. Le rebut en valeur de matière peut se rapprocher ; les heures par pièce, beaucoup moins. La page indique alors les mesures écartées et les volumes, pour éviter une conclusion hâtive."
+    },
+    {
+      "question": "Les opérateurs vont-ils se sentir notés ?",
+      "reponse": "Les opérateurs peuvent se sentir notés si le but n'est pas expliqué. Les chiffres portent sur les machines, la matière et le total des heures d'atelier, pas sur une personne. Présentez la page à l'équipe avant le démarrage, et demandez ce qui complique la saisie."
+    },
+    {
+      "question": "Que faire si un chef d'atelier conteste un chiffre ?",
+      "reponse": "Un chiffre contesté se vérifie à partir des saisies du jour concerné, avec le chef d'atelier. Il le corrige ou le confirme avant la comparaison. Tant qu'un atelier n'a pas validé sa semaine, la page le signale, et vous attendez pour décider d'une action."
+    },
+    {
+      "question": "Que faire une fois la cause d'un écart trouvée ?",
+      "reponse": "Une fois la cause d'un écart trouvée, choisissez une seule action avec les deux chefs, par exemple reprendre dans un atelier un réglage qui fonctionne dans l'autre. Notez la date et le responsable. Regardez ensuite les semaines suivantes avant de conclure : un bon résultat isolé peut tromper."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts hors taxes entre deux ateliers fictifs ; les heures de travail sont mises en couleur.",
+    "legende": "Données fictives : l'écart vient surtout des heures.",
+    "lignes": [
+      ["Rebuts", "+80 € HT"],
+      ["Arrêts", "+100 € HT"],
+      ["Heures", "+900 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Deux ateliers, une seule façon de compter ce qui coûte",
+    "resume_court": "Rebuts, arrêts et heures relevés de la même façon dans les deux ateliers, puis comparés en euros chaque lundi.",
+    "ce_que_ca_change": "Vous voyez sur quelle mesure les deux ateliers s'écartent et pour quel montant. La discussion avec les deux chefs d'atelier part alors de chiffres relevés de la même façon.",
+    "situation_depart": "Vous avez repris un second atelier il y a deux ans. Au premier, un arrêt de machine se note après cinq minutes ; au second, après une heure. Vous sentez que l'un des deux coûte trop cher, sans savoir pourquoi.",
+    "moyen": "Vous fixez avec les deux chefs trois mesures communes : rebuts, arrêts, heures. Elles sont saisies sur tablette. Le lundi, une page compare les ateliers en euros, avec vos coûts.",
+    "etapes": [
+      "Vous fixez trois mesures communes avec les chefs",
+      "La saisie et la page sont réglées ensemble",
+      "Les opérateurs notent rebuts, arrêts et heures",
+      "Les chefs valident les chiffres, puis vous décidez"
+    ],
+    "validation_humaine": "Les chefs d'atelier valident leurs chiffres ; vous décidez avec eux.",
+    "formation_associee": "Votre équipe apprend à compter de la même façon dans les deux ateliers."
+  },
+  "a_verifier_droit": null
+}

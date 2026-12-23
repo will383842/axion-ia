@@ -1,0 +1,111 @@
+{
+  "id": "OC-37",
+  "requete_principale": "rapport d'intervention",
+  "titre_question": "Rédiger un rapport d'intervention avec l'IA ?",
+  "meta_description": "Rédiger un rapport d'intervention avec l'IA à partir de notes dictées, mesures et photos. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer un rapport d'intervention à partir de vos notes dictées, mesures et photos, et signaler ce qui manque. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous relisez, complétez, puis envoyez vous-même le rapport.",
+  "definition": "Un rapport d'intervention est le compte rendu remis après un dépannage ou une visite : ce qui a été constaté, ce qui a été fait et ce qui reste à prévoir.",
+  "intertitres": {
+    "gain": "Écrire tant que la visite est fraîche",
+    "demonstration": "Des notes dictées au rapport rangé",
+    "situation": "Le soir, on reconstitue de mémoire",
+    "moyen": "Vos mots dans votre trame",
+    "conditions": "Ce que le rapport ne devine pas",
+    "validation": "Votre relecture avant l'envoi",
+    "questions": "Vos questions sur les notes de terrain"
+  },
+  "forme": "document",
+  "role_ia": "L'IA range vos notes dictées dans les rubriques de votre modèle, joint les photos et indique les informations qui manquent.",
+  "demonstration": {
+    "entree": [
+      "Notes dictées chez M. Roux, mardi 6 octobre : chaudière arrêtée, pression trop basse.",
+      "Remise en eau faite : 0,4 bar avant, 1,5 bar après ; chaudière relancée.",
+      "Trois photos : chaudière, manomètre, raccord.",
+      "Joint du raccord à remplacer, date non fixée ; durée sur place non notée."
+    ],
+    "traitement": [
+      "Chaque information va dans la rubrique prévue par le modèle de l'entreprise.",
+      "Une information absente est marquée « À compléter », jamais supposée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapport préparé après une panne de chaudière",
+      "colonnes": ["Rubrique", "Contenu proposé", "État"],
+      "lignes": [
+        ["Constat", "Chaudière arrêtée, pression trop basse", "Rédigé"],
+        ["Travail fait", "Remise en eau, de 0,4 à 1,5 bar ; chaudière relancée", "Rédigé"],
+        ["Photos", "Chaudière, manomètre, raccord", "Jointes"],
+        ["Durée sur place", "Non notée", "À compléter"],
+        ["Suite à prévoir", "Remplacer le joint, date à fixer", "À compléter"]
+      ]
+    },
+    "lecture": "Deux rubriques attendent votre main : la durée passée chez M. Roux et la date de remplacement du joint. Vous les remplissez, relisez le reste, puis le rapport peut partir."
+  },
+  "prerequis": [
+    "Un modèle de rapport avec les rubriques que vous utilisez.",
+    "Un téléphone pour dicter et photographier pendant la visite.",
+    "Le nom du client et la date notés avec les photos."
+  ],
+  "limites": [
+    "Une mesure que personne n'a dictée ni photographiée ne peut pas apparaître dans le rapport.",
+    "Un bruit de chantier peut déformer un mot ou un chiffre : relisez surtout les valeurs.",
+    "Le rapport décrit ce que vous avez constaté, il ne pose pas de diagnostic à votre place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment dicter ses notes pour obtenir un rapport clair ?",
+      "reponse": "Pour obtenir un rapport clair, dictez vos notes dans l'ordre : le constat, le travail fait, puis ce qui reste à prévoir. Nommez chaque mesure avec son unité. Une phrase courte par point suffit, sans chercher de belles tournures : la mise en forme vient ensuite, à partir de votre modèle."
+    },
+    {
+      "question": "L'IA invente-t-elle ce qui manque dans les notes ?",
+      "reponse": "L'IA est réglée pour signaler un manque au lieu de le combler, mais elle peut tout de même mal interpréter une note. C'est pourquoi chaque rubrique se compare à ce que vous avez dit et photographié. En cas de doute sur une valeur, réécoutez la dictée ou regardez la photo du manomètre."
+    },
+    {
+      "question": "Peut-on travailler sans réseau pendant la visite ?",
+      "reponse": "Le travail sans réseau dépend de l'application utilisée sur votre téléphone, et se vérifie au départ. Les photos se prennent sans connexion, et une note vocale peut être enregistrée puis transmise plus tard. Faites un essai dans un sous-sol ou un local mal couvert avant de compter dessus."
+    },
+    {
+      "question": "Le modèle imposé par un client peut-il servir ?",
+      "reponse": "Oui, le modèle d'un client peut servir de trame si ses rubriques sont claires et si le fichier se laisse remplir. Fournissez un exemplaire vierge au départ. Les rubriques que vos notes n'alimentent pas restent marquées à compléter, ce qui montre ce qu'il faut penser à relever sur place."
+    },
+    {
+      "question": "Que faire des photos prises pendant l'intervention ?",
+      "reponse": "Les photos prises pendant l'intervention sont jointes au rapport avec une légende courte, que vous pouvez changer. Retirez celles qui sont floues, répétées ou sans rapport avec la panne que vous décrivez. Trois images parlantes aident mieux votre client qu'une longue série prise à la hâte."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : constat rédigé, photos jointes et durée sur place à compléter, mise en couleur.",
+    "legende": "Données fictives : la durée sur place reste à compléter.",
+    "lignes": [
+      ["Constat", "Rédigé"],
+      ["Photos", "Jointes"],
+      ["Durée sur place", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des notes dictées au rapport d'intervention à relire",
+    "resume_court": "Notes, mesures et photos sont rangées dans votre modèle, avec les informations manquantes signalées avant l'envoi.",
+    "ce_que_ca_change": "Le rapport se prépare tant que la visite reste en tête. Vous voyez les informations manquantes avant que le client les demande, et le bureau dispose d'un texte clair pour établir la facture.",
+    "ligne_des_comptes": "Chiffre d'affaires et frais de personnel",
+    "situation_depart": "Après un dépannage, les photos restent dans le téléphone et les mesures sur un bout de carton. Le rapport s'écrit le vendredi soir, de mémoire. Une valeur manque, et le client rappelle ensuite pour savoir ce qui a été fait.",
+    "moyen": "Vous dictez en sortant de chez le client et ajoutez vos photos. Les informations sont placées dans les rubriques de votre rapport habituel, puis les vides sont signalés pour que vous les complétiez avant l'envoi.",
+    "etapes": [
+      "Vous fournissez votre modèle de rapport",
+      "La dictée et les rubriques sont réglées avec vous",
+      "Vous relisez et complétez le brouillon",
+      "Vous envoyez le rapport au client"
+    ],
+    "validation_humaine": "Vous relisez le brouillon, corrigez les valeurs, complétez les vides et décidez de son envoi.",
+    "formation_associee": "Votre équipe apprend à dicter des notes utiles et à relire le brouillon."
+  },
+  "a_verifier_droit": null
+}

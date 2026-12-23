@@ -175,9 +175,8 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       "Information générale, à jour au 09/12/2026, ne remplace pas un conseil juridique. Sources : règlement (UE) 2024/1689 modifié par le règlement (UE) 2026/1744.",
     );
   });
-  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
-    expect(texte).toContain("Diagnostic IA");
-    expect(texte).toContain("45 minutes");
+  it("l'appel à l'action est le premier échange gratuit, sans engagement", () => {
+    expect(texte).toContain("premier échange");
     expect(texte).toContain("sans engagement");
   });
   it("vocabulaire client : ni « apporteur », ni « indépendant », ni « freelance », ni mise en relation", () => {

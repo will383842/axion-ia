@@ -4,33 +4,147 @@
  * Texte ≥ 16 px, cibles ≥ 44 px, dimensions fixées (CLS = 0), aucune largeur fixe.
  */
 .p27 .cm-hero {
-  padding-block: var(--s-3) clamp(2rem, 4vw, 4.5rem);
-  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 40%, var(--color-terracotta-soft) 100%);
+  padding-block: var(--s-3) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 88% 8%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+}
+/* Téléphone : étiquette, titre, visuel, chapô, bouton. Ordinateur : deux zones, le visuel à droite sur toute la hauteur. */
+.p27 .cm-hero-g {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
 }
 .p27 .cm-chip {
-  margin: var(--s-3) 0 0;
+  justify-self: start;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
   font-size: var(--fs-small);
   font-weight: 800;
-  letter-spacing: 0.02em;
   color: var(--color-terracotta-deep);
 }
 .p27 .cm-hero .p27-h--1 {
-  margin-top: var(--s-2);
-  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .p27 .cm-appui {
-  margin: var(--s-2) 0 0;
-  max-width: 58ch;
+  order: 4;
+  margin: 0;
+  max-width: 52ch;
   font-size: 1.1875rem;
-  font-weight: 500;
-  line-height: 1.5;
+  font-weight: 600;
+  line-height: 1.45;
   color: var(--color-fg-soft);
 }
+.p27 .cm-actions {
+  order: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.p27 .cm-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.p27 .cm-une {
+  order: 3;
+  position: relative;
+  margin: 0;
+  padding: var(--s-1) var(--s-2) 0;
+  border-radius: 32px;
+  background: var(--color-pep-peche);
+  overflow: hidden;
+}
+.p27 .cm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+}
+.p27 .cm-tampon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 146px;
+  height: 146px;
+  border: 3px double var(--color-terracotta-deep);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(-10deg);
+}
+.p27 .cm-tampon b {
+  display: block;
+  max-width: 8ch;
+  font-size: 1rem;
+}
+@media (min-width: 900px) {
+  .p27 .cm-hero {
+    padding-bottom: var(--s-8);
+  }
+  .p27 .cm-hero-g {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: var(--s-6);
+    row-gap: var(--s-3);
+    align-items: center;
+    margin-top: var(--s-2);
+  }
+  .p27 .cm-hero-g > * {
+    grid-column: 1;
+  }
+  .p27 .cm-une {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    padding: var(--s-4) var(--s-4) 0;
+    overflow: visible;
+  }
+  .p27 .cm-svg {
+    max-height: none;
+  }
+  .p27 .cm-tampon {
+    top: -24px;
+    left: auto;
+    right: -16px;
+    width: 148px;
+    height: 148px;
+    font-size: 0.9375rem;
+    box-shadow: var(--shadow-card);
+  }
+  .p27 .cm-tampon b {
+    font-size: 1.1875rem;
+  }
+}
+.p27 .cm-corps {
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 40%, var(--color-terracotta-soft) 100%);
+}
 .p27 .cm-bref {
-  margin: var(--s-3) 0 0;
-  max-width: 62ch;
+  margin: 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--color-sand-deep);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.55;
@@ -39,7 +153,6 @@
 .p27 .cm-g {
   display: grid;
   gap: var(--s-4);
-  margin-top: var(--s-6);
 }
 .p27 .cm-fiche {
   display: grid;
@@ -76,8 +189,12 @@
   align-items: center;
   min-height: 44px;
 }
+@media (max-width: 767px) {
+  .p27 .cm-btn {
+    width: 100%;
+  }
+}
 .p27 .cm-btn {
-  width: 100%;
   justify-content: center;
   gap: 10px;
   min-height: 56px;
@@ -268,4 +385,30 @@
   .p27 .cm-pdf {
     padding: 0 var(--s-6) var(--s-6);
   }
+}
+
+/* Visuel du premier écran : chaque forme prend un jeton */
+.p27 .cm-f-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .cm-f-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .cm-f-blanc {
+  fill: var(--color-paper);
+}
+.p27 .cm-f-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .cm-f-encre {
+  fill: var(--color-fg);
+}
+.p27 .cm-f-trait {
+  fill: var(--color-sand-deep);
+}
+.p27 .cm-t-onde {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 7;
+  stroke-linecap: round;
 }

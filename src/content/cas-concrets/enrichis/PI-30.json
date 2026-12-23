@@ -1,0 +1,112 @@
+{
+  "id": "PI-30",
+  "requete_principale": "ordres de fabrication en atelier",
+  "titre_question": "Suivre les ordres de fabrication en atelier avec l'IA ?",
+  "meta_description": "Suivre les ordres de fabrication en atelier avec l'IA : étape atteinte, date promise et retards à l'écran. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre les ordres de fabrication en atelier, étape par étape, et signaler ceux dont la date promise est passée. Axion-IA.com met en place cet écran avec les TPE et les PME ; le chef d'atelier décide des priorités.",
+  "definition": "Suivre les ordres de fabrication en atelier, c'est connaître l'étape atteinte par chaque commande, de la première opération à l'expédition, et la date promise au client.",
+  "intertitres": {
+    "gain": "Répondre au client sans chercher la feuille",
+    "demonstration": "Quatre ordres sur l'écran de l'atelier",
+    "situation": "Des feuilles punaisées au mur",
+    "moyen": "Du geste de l'opérateur à l'écran",
+    "conditions": "Quand l'écran ment sur l'avancement",
+    "validation": "Qui change l'ordre de passage ?",
+    "questions": "Vos questions sur le suivi des ordres"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les étapes signalées par les opérateurs, les compare aux dates promises et met en tête les ordres en retard.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 9 juin 2027. Étapes : découpe, assemblage, finition, expédition.",
+      "Ordre 101, Durand, promis le 11 juin : découpe faite.",
+      "Ordre 102, Bernard, promis le 10 juin : finition faite.",
+      "Ordre 103, Lopez, promis le 8 juin : assemblage en cours.",
+      "Ordre 104, Faure, promis le 18 juin : pas commencé."
+    ],
+    "traitement": [
+      "Date promise passée et ordre non expédié : « En retard ».",
+      "Finition faite à temps : « À expédier ».",
+      "Sinon : « En cours », ou « En attente » si rien n'a commencé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ordres de fabrication au 9 juin",
+      "colonnes": ["Ordre", "Étape atteinte", "Date promise", "État"],
+      "lignes": [
+        ["103 Lopez", "Assemblage en cours", "8 juin", "En retard"],
+        ["102 Bernard", "Finition faite", "10 juin", "À expédier"],
+        ["101 Durand", "Découpe faite", "11 juin", "En cours"],
+        ["104 Faure", "Pas commencé", "18 juin", "En attente"]
+      ]
+    },
+    "lecture": "L'ordre Lopez, promis la veille, passe en tête. Celui de Bernard est fini et promis pour demain. Le chef d'atelier choisit s'il déplace Durand pour avancer Lopez."
+  },
+  "prerequis": [
+    "Des étapes de fabrication nommées de la même façon par tous.",
+    "Un numéro et une date promise sur chaque ordre lancé.",
+    "Un poste ou un téléphone accessible pour signaler chaque étape."
+  ],
+  "limites": [
+    "Une étape terminée mais non signalée laisse l'ordre affiché au même endroit que la veille.",
+    "L'écran ne connaît pas une panne ou une matière manquante que personne n'a notée.",
+    "Des ordres découpés en trop d'étapes découragent la saisie : gardez celles qui éclairent une décision."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'opérateur signale-t-il la fin d'une étape ?",
+      "reponse": "L'opérateur signale la fin d'une étape en choisissant l'ordre sur un écran ou un téléphone, puis en validant l'étape terminée. Un code imprimé sur la feuille peut éviter de chercher le numéro. Essayez le geste avec ceux qui le feront, à leur poste de travail, avant de l'adopter."
+    },
+    {
+      "question": "Peut-on garder les ordres sur papier à côté ?",
+      "reponse": "Les ordres sur papier peuvent rester accrochés à côté de l'écran, avec les plans et les cotes. L'écran sert alors à dire où en est chaque commande, sans remplacer la feuille. Gardez le même numéro sur les deux, pour que personne ne confonde deux fabrications proches."
+    },
+    {
+      "question": "Comment noter une pièce à refaire ?",
+      "reponse": "Une pièce à refaire se note à l'étape où le défaut est vu, avec un mot sur la cause. L'ordre revient alors à l'étape concernée au lieu de paraître terminé. Ces notes, relues de temps en temps, montrent les postes ou les matières qui posent souvent problème."
+    },
+    {
+      "question": "Que répond le bureau à un client qui appelle ?",
+      "reponse": "Le bureau répond au client à partir de l'étape affichée et de la date promise, sans traverser l'atelier. L'écran ne donne pas de nouvelle date de lui-même. Si l'ordre est en retard, demandez au chef d'atelier une date réaliste avant de l'annoncer au client."
+    },
+    {
+      "question": "Peut-on suivre un ordre avec des pièces sous-traitées ?",
+      "reponse": "Un ordre avec des pièces sous-traitées peut avoir une étape chez le prestataire, avec la date de retour attendue. L'état change quand quelqu'un note le départ ou la réception. L'IA ne voit pas l'atelier du sous-traitant : un appel reste utile quand la date approche."
+    }
+  ],
+  "image": {
+    "alt": "Trois ordres fictifs du tableau ; l'ordre 103, en retard, est mis en couleur.",
+    "legende": "Données fictives : la commande en retard remonte en tête.",
+    "lignes": [
+      ["103 Lopez", "En retard"],
+      ["102 Bernard", "À expédier"],
+      ["101 Durand", "En cours"]
+    ],
+    "decisive": 0
+  },
+  "textes_reecrits": {
+    "titre": "Chaque ordre de fabrication visible étape par étape",
+    "resume_court": "Chaque ordre est suivi de la découpe à l'expédition, sur un écran partagé entre l'atelier et le bureau.",
+    "ce_que_ca_change": "Une commande dont la date promise est passée remonte en tête, et le chef d'atelier peut revoir l'ordre de passage avant de lancer une série moins pressée.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Les ordres de fabrication sont accrochés au mur de l'atelier. Un client appelle pour sa commande : le chef d'atelier quitte son poste, cherche la bonne feuille, puis interroge deux opérateurs avant de pouvoir enfin donner une réponse au téléphone.",
+    "moyen": "Chaque opérateur signale l'étape terminée. L'écran de l'atelier et du bureau se met à jour à partir de ces signalements, compare chaque étape avec la date promise et place les ordres dont la date est dépassée en tête.",
+    "etapes": [
+      "Vous décrivez les étapes de fabrication",
+      "Le suivi et l'écran sont réglés ensemble",
+      "Les opérateurs signalent chaque étape terminée",
+      "Le chef d'atelier revoit les priorités"
+    ],
+    "validation_humaine": "Le chef d'atelier choisit l'ordre de passage et annonce au bureau les dates qu'il peut tenir.",
+    "formation_associee": "Votre équipe apprend à signaler une étape et à changer une priorité."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null
+}

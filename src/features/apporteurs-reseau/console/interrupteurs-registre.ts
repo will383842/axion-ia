@@ -40,6 +40,7 @@ export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> 
   [CLES_EQUIPE.relancesEntreprise]: "envois",
   [CLES_EQUIPE.gardeDemandes]: "envois",
   [CLES_EQUIPE.fenetreRappel]: "envois",
+  [CLES_EQUIPE.emailsDemandeAppel]: "envois",
 };
 
 /** Thèmes de l'écran : l'ordre du tableau est l'ordre d'affichage. */
@@ -97,6 +98,7 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.accesDemandesContact]: "demandes",
   [C.fenetreRappel]: "demandes",
   [C.consoleAppels]: "demandes",
+  [C.emailsDemandeAppel]: "demandes",
   [C.fenetreDeclarationPage]: "demandes",
   [C.invitationAuto]: "envois",
   [C.rappels]: "envois",

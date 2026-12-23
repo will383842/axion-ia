@@ -63,6 +63,11 @@ export interface ReglagesCorpsApporteurs {
   fil?: ReactNode;
 }
 
+/** Libellé du bouton coupé avant son dernier mot (« Axion-IA.com »), pour le garder d'un seul tenant à l'écran. */
+const COUPE_LIBELLE = LIBELLE_BOUTON.lastIndexOf(" ") + 1;
+const LIBELLE_DEBUT = LIBELLE_BOUTON.slice(0, COUPE_LIBELLE);
+const LIBELLE_MARQUE = LIBELLE_BOUTON.slice(COUPE_LIBELLE);
+
 /** Bouton vers la réservation d'un échange apporteur (`?depuis=` = emplacement du clic, forme acceptée par `lireDepuis`). */
 function BoutonDevenir({
   place,
@@ -81,7 +86,11 @@ function BoutonDevenir({
       href={`${RESERVATION}?depuis=${depuis[place]}`}
       prefetch={false}
     >
-      {LIBELLE_BOUTON}
+      {/* Un seul enfant (le bouton est un flex), et le nom de la marque ne se coupe jamais après son trait d'union. */}
+      <span className="lap-lib">
+        {LIBELLE_DEBUT}
+        <span className="lap-nb">{LIBELLE_MARQUE}</span>
+      </span>
     </Link>
   );
 }
@@ -156,7 +165,7 @@ export function CorpsCommunApporteurs2027({
                 <p
                   className="lap-gros"
                   role="img"
-                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée`}
+                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée, à titre indicatif`}
                 >
                   <b aria-hidden="true">{COMMISSION}</b>
                   <small aria-hidden="true"> HT</small>

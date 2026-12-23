@@ -1,0 +1,110 @@
+{
+  "id": "NV-44",
+  "requete_principale": "suivre un dépôt-vente en boutique",
+  "titre_question": "Suivre un dépôt-vente en boutique avec l'IA ?",
+  "meta_description": "Suivre un dépôt-vente en boutique avec l'IA : pièces déposées, ventes du mois, factures à relire. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre un dépôt-vente en boutique en demandant les ventes chaque mois, puis en préparant les factures. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque facture et choisissez les pièces à reprendre.",
+  "definition": "Suivre un dépôt-vente en boutique consiste à savoir quelles pièces sont chez chaque commerçant, lesquelles sont vendues, lesquelles restent et ce qu'il vous doit.",
+  "intertitres": {
+    "gain": "Savoir où dorment vos pièces",
+    "demonstration": "Trois boutiques, deux factures à relire",
+    "situation": "« On en a vendu quelques-unes »",
+    "moyen": "Du bon de dépôt à la facture",
+    "conditions": "Quand le tableau s'éloigne du rayon",
+    "validation": "Reprendre ou laisser : votre choix",
+    "questions": "Vos questions sur vos pièces en boutique"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie chaque mois la demande de ventes, reporte les réponses dans le tableau, prépare les factures et signale les pièces immobiles.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre : point sur les boutiques fictives Alizé, Bruyère et Colza.",
+      "Alizé : 10 bagues, 30 € HT dus par pièce vendue. Réponse : 4 vendues.",
+      "Bruyère : 8 colliers, 45 € HT par pièce. Réponse : 2 vendus.",
+      "Colza : 6 bracelets déposés le 2 mars, 25 € HT par pièce. Réponse : aucune vente depuis le dépôt."
+    ],
+    "traitement": [
+      "Total à facturer = pièces vendues × prix HT noté au dépôt.",
+      "Pièces restantes = pièces déposées − pièces vendues.",
+      "Aucune vente depuis six mois : reprise à décider."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois dépôts au 5 octobre",
+      "colonnes": ["Boutique", "Vendues", "Total HT", "Restantes", "État"],
+      "lignes": [
+        ["Alizé", "4 bagues", "120 €", "6", "Facture à relire"],
+        ["Bruyère", "2 colliers", "90 €", "6", "Facture à relire"],
+        ["Colza", "0 bracelet", "0 €", "6", "Reprise à décider"]
+      ]
+    },
+    "lecture": "Deux factures attendent votre relecture, pour 210 € hors taxes au total. Chez Colza, les six bracelets n'ont pas bougé depuis mars : vous choisissez de les reprendre ou de les laisser."
+  },
+  "prerequis": [
+    "Un bon de dépôt lisible, pris en photo, pour chaque boutique.",
+    "Un prix hors taxes convenu et noté pour chaque pièce.",
+    "Une adresse de message à jour pour chaque boutique."
+  ],
+  "limites": [
+    "Une boutique qui compte mal ses ventes fausse le tableau, et l'IA ne voit pas le rayon.",
+    "Une pièce reprise ou échangée sans note reste affichée comme présente chez le commerçant.",
+    "Le suivi prépare la facture, mais ne remplace ni votre comptabilité ni vos relances."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une boutique ne répond pas au message ?",
+      "reponse": "Une boutique qui ne répond pas apparaît dans le tableau avec un état des ventes manquant. Ses pièces ne sont comptées ni comme vendues ni comme invendues. Vous choisissez d'appeler, d'attendre le mois suivant ou de passer sur place pour compter avec le commerçant."
+    },
+    {
+      "question": "Comment reprendre d'anciens dépôts mal notés ?",
+      "reponse": "Les anciens dépôts peuvent être repris dans le tableau, à partir de vos carnets, de vos photos et de vos souvenirs. Demandez ensuite à chaque boutique de compter les pièces présentes. Les écarts restent marqués à éclaircir tant que vous ne vous êtes pas mis d'accord."
+    },
+    {
+      "question": "Comment noter un nouveau dépôt chez un commerçant ?",
+      "reponse": "Un nouveau dépôt se note avec une photo du bon, prise au moment où vous laissez les pièces. La boutique, les quantités et les prix sont lus sur l'image. Relisez la saisie avant de partir, surtout quand le bon est écrit à la main."
+    },
+    {
+      "question": "Comment repérer les boutiques où vos pièces se vendent ?",
+      "reponse": "Les boutiques où vos pièces partent se repèrent en comparant, pour chacune, les quantités vendues aux quantités déposées sur une même période. Un petit dépôt récent se juge avec prudence. La comparaison vous aide à choisir où replacer les pièces reprises."
+    },
+    {
+      "question": "Faut-il que les boutiques installent un nouvel outil ?",
+      "reponse": "Les boutiques n'ont aucun outil à installer pour ce suivi : elles répondent au message mensuel qu'elles reçoivent. La réponse peut être une courte liste, par référence ou par type de pièce. Convenez avec elles de la forme, pour que la lecture reste simple."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Ventes fictives de trois boutiques ; Colza, sans bracelet vendu, est en couleur.",
+    "legende": "Données fictives : des bracelets immobiles ressortent du tableau.",
+    "lignes": [
+      ["Alizé", "4 bagues"],
+      ["Bruyère", "2 colliers"],
+      ["Colza", "0 bracelet"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos dépôts en boutique suivis, mois après mois",
+    "resume_court": "Pièces déposées, ventes annoncées et factures à relire sont réunies dans un tableau, qui signale aussi les pièces immobiles.",
+    "ce_que_ca_change": "Vous voyez par boutique ce qui est vendu, ce qui reste à facturer et les pièces immobiles que vous pourriez placer ailleurs.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous fabriquez vos bijoux et les laissez dans douze boutiques. Les nouvelles arrivent au hasard, par un bref message : « on en a vendu quelques-unes ». Vous ne savez plus où sont les pièces ni ce qu'on vous doit.",
+    "moyen": "Chaque bon de dépôt est photographié. Chaque mois, un message demande à la boutique ses ventes. La réponse met le tableau à jour et prépare la facture, que vous relisez avant de l'envoyer.",
+    "etapes": [
+      "Vous photographiez chaque bon de dépôt",
+      "Le tableau et le message mensuel sont réglés avec vous",
+      "Vous relisez chaque facture avant son envoi",
+      "Vous choisissez les pièces à reprendre"
+    ],
+    "validation_humaine": "Vous relisez chaque facture et décidez des pièces à reprendre ou à laisser en boutique.",
+    "formation_associee": "Vous apprenez à noter un dépôt par une photo du bon."
+  },
+  "a_verifier_droit": null
+}

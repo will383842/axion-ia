@@ -36,9 +36,9 @@ describe(NOM, () => {
       "Vous avez écrit à Axion-IA.com le 3 décembre 2026. Nous serions heureux d'en parler avec vous.",
     );
     expect(t).toContain(
-      "Le plus simple : choisissez un créneau pour un Diagnostic IA, en visio ou par téléphone.",
+      "Le plus simple : choisissez un créneau pour un échange gratuit, en visio ou par téléphone.",
     );
-    expect(t).toContain("Réserver un appel (45 min, gratuit)");
+    expect(t).toContain("Réserver un appel (gratuit)");
     expect(t).toContain("Une simple question ? Répondez à cet e-mail.");
     expect(t).toContain("Référence : ref-demande-1");
     expect(t).not.toContain("dernier");
@@ -57,7 +57,7 @@ describe(NOM, () => {
     );
     // §14.3 #16 : pas de ligne « Une simple question ? » (la phrase « répondez simplement » la remplace).
     expect(t).not.toContain("Une simple question");
-    expect(t).toContain("Réserver un appel (45 min, gratuit)");
+    expect(t).toContain("Réserver un appel (gratuit)");
     expect(t).toContain("Référence : ref-demande-1");
     expect(r.html).toContain("/fr/appel?depuis=email-relance-page-2");
     expect(r.html).not.toContain("depuis=email-relance-page-1");

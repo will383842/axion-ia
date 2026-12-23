@@ -16,6 +16,14 @@ export function Feuille2027() {
   return <FeuillePage2027 cle={FEUILLE_FAMILLE} />;
 }
 
+/**
+ * Titre ou extrait venu de la base, prêt à l'affichage : espace insécable devant « : ; ? ! » et à l'intérieur des guillemets,
+ * pour qu'un signe ne parte jamais seul en début de ligne. Affichage seulement : le JSON-LD garde le texte d'origine.
+ */
+export function typoFr(t: string): string {
+  return t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
 /** « 15 décembre 2026 » (UTC : la même date au build et à la requête). */
 export function dateLongue(d: Date | string): string {
   return new Date(d).toLocaleDateString("fr-FR", {
@@ -69,7 +77,8 @@ export function Visuel({
 }
 
 /**
- * Héros commun des deux listes : fil d'Ariane visible (+ BreadcrumbList), lien de retour de 44 px au téléphone, H1 unique,
+ * Héros commun des deux listes : fil d'Ariane visible (+ BreadcrumbList), lien de retour de 44 px au téléphone (facultatif : à omettre
+ * s'il répète le premier maillon du fil), H1 unique,
  * « En bref » toujours visible (citation pour les IA), puis le bloc de droite (brève à la une, chiffre-clé…).
  */
 export function Heros2027({
@@ -84,7 +93,7 @@ export function Heros2027({
 }: {
   fond: FondSection;
   fil: ReadonlyArray<{ nom: string; href: string }>;
-  retour: { nom: string; href: string };
+  retour?: { nom: string; href: string };
   titre: TexteAccent;
   bref: string;
   bas?: ReactNode;
@@ -96,9 +105,11 @@ export function Heros2027({
       <div className="p27-in">
         <div>
           <FilAriane items={fil} />
-          <Link className="ac-retour" href={`/fr${retour.href}`} prefetch={false}>
-            ‹ {retour.nom}
-          </Link>
+          {retour ? (
+            <Link className="ac-retour" href={`/fr${retour.href}`} prefetch={false}>
+              ‹ {retour.nom}
+            </Link>
+          ) : null}
           <Titre niveau={1} texte={titre} id="hero-heading" large />
           <div className="ac-bref">
             <b>En bref</b>

@@ -1,0 +1,109 @@
+{
+  "id": "MV-17",
+  "requete_principale": "remplacer un gros client perdu",
+  "titre_question": "Remplacer un gros client perdu avec l'IA ?",
+  "meta_description": "Remplacer un gros client perdu avec l'IA : poids de chaque client, seconde dépendance et prospects. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à remplacer un gros client perdu en mesurant le poids des clients restants et en préparant une liste de prospects à contacter en priorité. Axion-IA.com met cela en place avec les TPE et les PME ; la direction décide du plan.",
+  "definition": "Remplacer un gros client perdu consiste à retrouver des commandes auprès d'autres clients ou de prospects, sans que l'entreprise dépende de nouveau d'un seul acheteur.",
+  "intertitres": {
+    "gain": "Repartir avec une liste d'appels",
+    "demonstration": "Après Mécanor, un autre client pèse lourd",
+    "situation": "Un renouvellement qui ne vient pas",
+    "moyen": "Des ventes passées aux prochains appels",
+    "conditions": "Ce que le tableau ne dit pas",
+    "validation": "Qui choisit les prospects à appeler ?",
+    "questions": "Vos questions après la perte d'un client"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule le poids de chaque client, signale les dépendances et propose des prospects tirés de vos anciens devis et contacts.",
+  "demonstration": {
+    "entree": [
+      "Ventes HT sur douze mois : Mécanor 360 000 €, Delta 160 000 €, Orion 80 000 €, douze autres 200 000 €.",
+      "Mécanor ne renouvelle pas. Seuil d'alerte : 25 € sur 100.",
+      "Anciens devis sans suite : Vallon, Sirel."
+    ],
+    "traitement": [
+      "Poids = ventes du client ÷ total des ventes × 100.",
+      "Après la perte, le total exclut Mécanor ; parts arrondies."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : poids des clients avant et après une perte",
+      "colonnes": ["Client", "Ventes HT", "Sur 100 avant", "Sur 100 après", "Repère"],
+      "lignes": [
+        ["Mécanor", "360 000 €", "45", "0", "Perdu"],
+        ["Delta", "160 000 €", "20", "36", "Au-dessus du seuil"],
+        ["Orion", "80 000 €", "10", "18", "Sous le seuil"],
+        ["Douze autres", "200 000 €", "25", "45", "Groupe réparti"]
+      ]
+    },
+    "lecture": "Sans Mécanor, Delta passe de 20 à 36 sur 100, au-dessus du seuil. Vallon et Sirel, anciens devis sans suite, sont proposés au commercial, qui choisit qui appeler."
+  },
+  "prerequis": [
+    "Les ventes par client sur au moins douze mois, exportables.",
+    "Vos anciens devis et contacts rassemblés au même endroit.",
+    "Un commercial ou un dirigeant disponible pour appeler les prospects."
+  ],
+  "limites": [
+    "Un ancien devis sans suite ne signifie pas que le prospect a encore le même besoin aujourd'hui.",
+    "Des clients saisis sous plusieurs noms faussent leur poids tant que les fiches ne sont pas réunies.",
+    "Le tableau mesure les ventes passées, pas la marge ni les commandes que vos clients prévoient."
+  ],
+  "questions_longues": [
+    {
+      "question": "À partir de quand un client pèse-t-il trop lourd ?",
+      "reponse": "Un client pèse trop lourd au-delà du seuil que votre direction choisit selon votre métier, vos marges et vos charges fixes. Il n'existe pas de chiffre valable pour toutes les entreprises. Le tableau signale ensuite quand un client le dépasse, et vous décidez s'il faut agir."
+    },
+    {
+      "question": "Peut-on savoir pourquoi un client est parti ?",
+      "reponse": "La cause du départ d'un client ne se déduit pas avec certitude de ses commandes passées. L'historique des devis, des retards et des réclamations aide à formuler des hypothèses. La réponse la plus sûre vient souvent d'une conversation franche avec votre ancien interlocuteur, quand elle reste possible."
+    },
+    {
+      "question": "Où trouver les prospects à appeler en premier ?",
+      "reponse": "Les premiers prospects à appeler se trouvent souvent dans vos anciens devis, vos contacts et les entreprises proches de vos meilleurs clients. L'outil les rassemble et propose un ordre. Le commercial retire ceux qu'il sait hors sujet, ajoute ses propres pistes et garde la liste finale."
+    },
+    {
+      "question": "Faut-il baisser ses prix pour remplacer ce client ?",
+      "reponse": "Baisser vos prix pour remplacer un client perdu n'est pas une réponse automatique, et l'IA ne décide pas à votre place. Regardez d'abord ce que chaque commande vous rapporte et la capacité libérée dans l'atelier. La direction fixe les tarifs, avec l'aide de votre expert-comptable si besoin."
+    },
+    {
+      "question": "Ce tableau sert-il encore quand aucun client n'est perdu ?",
+      "reponse": "Oui, ce tableau des clients sert aussi avant toute perte, pour voir une dépendance se former au fil des ventes. Actualisé avec vos factures, il signale un client qui dépasse votre seuil. Vous pouvez alors prospecter tant que les commandes en cours occupent encore l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif après la perte ; Delta, à 36 sur 100, est mis en couleur.",
+    "legende": "Données fictives, parts arrondies : Delta devient une nouvelle dépendance.",
+    "lignes": [
+      ["Mécanor", "Perdu"],
+      ["Delta", "36 sur 100"],
+      ["Orion", "18 sur 100"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Remplacer un gros client perdu et surveiller votre dépendance",
+    "resume_court": "Le poids de chaque client est mesuré, les dépendances sont signalées et une liste de prospects est préparée pour relancer la prospection.",
+    "ce_que_ca_change": "Vous voyez quels clients pèsent désormais le plus et vous disposez d'une liste d'appels à trier. La prospection part de faits connus, pas de la seule inquiétude.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Sous-traitant, vous apprenez un jour qu'un de vos plus gros clients ne renouvelle pas sa commande. Vous découvrez combien l'activité dépendait de lui, aucun plan n'existe encore, et à l'atelier les équipes vous demandent ce qui va se passer maintenant.",
+    "moyen": "Les ventes par client viennent de votre logiciel de facturation. Un tableau calcule le poids de chacun. Après une perte, l'historique de la relation, les causes possibles et les anciens contacts sont réunis pour préparer les appels.",
+    "etapes": [
+      "La direction choisit son seuil d'alerte",
+      "Le tableau des clients est mis en place",
+      "Le commercial note les causes possibles",
+      "La direction décide, le commercial appelle les prospects"
+    ],
+    "validation_humaine": "La direction décide du plan et des tarifs ; le commercial choisit les prospects.",
+    "formation_associee": "Votre équipe apprend à mesurer ses dépendances et à relancer sa prospection."
+  },
+  "a_verifier_droit": null
+}

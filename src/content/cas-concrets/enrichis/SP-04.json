@@ -1,0 +1,109 @@
+{
+  "id": "SP-04",
+  "requete_principale": "demandes de reprise après chantier",
+  "titre_question": "Suivre les demandes de reprise après chantier avec l'IA ?",
+  "meta_description": "Suivre les demandes de reprise après chantier avec l'IA : photo, artisan, date de visite et état de chaque reprise. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre les demandes de reprise après chantier en réunissant la demande du client, la photo, l'artisan intervenu, la visite et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide et valide chaque message.",
+  "definition": "Les demandes de reprise après chantier sont les retouches ou réglages qu'un client signale après la remise des clés, suivis jusqu'à la visite et à la fin.",
+  "intertitres": {
+    "gain": "Retrouver chaque demande sans fouiller",
+    "demonstration": "Trois petites reprises et leur suite",
+    "situation": "La porte qui frotte depuis l'emménagement",
+    "moyen": "De l'appel du client à la visite",
+    "conditions": "Les demandes qui échappent à la liste",
+    "validation": "La décision du responsable de chantier",
+    "questions": "Vos questions sur les petites reprises"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rattache chaque demande au bon chantier, réunit photo et intervenant, puis prépare le message au client, à valider.",
+  "demonstration": {
+    "entree": [
+      "Liste du 14 septembre.",
+      "Mme Lenoir : porte de chambre qui frotte, photo reçue, menuisier Paul, visite le 17 septembre.",
+      "M. Faure : poignée de placard desserrée, photo reçue, menuisier Paul, date à fixer.",
+      "Mme Roy : joint de plinthe décollé, sans photo, peintre Nadia, date à fixer."
+    ],
+    "traitement": [
+      "Visite datée : « Visite prévue ».",
+      "Photo reçue sans date : « À planifier ».",
+      "Sans photo : « Photo à demander »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois demandes de reprise au 14 septembre",
+      "colonnes": ["Client", "Demande", "Artisan", "Visite", "État"],
+      "lignes": [
+        ["Mme Lenoir", "Porte qui frotte", "Paul", "17 septembre", "Visite prévue"],
+        ["M. Faure", "Poignée desserrée", "Paul", "à fixer", "À planifier"],
+        ["Mme Roy", "Joint décollé", "Nadia", "à fixer", "Photo à demander"]
+      ]
+    },
+    "lecture": "Une visite est prévue chez Mme Lenoir. Pour M. Faure, le responsable peut proposer une date à Paul ; pour Mme Roy, un message demandant une photo attend sa validation."
+  },
+  "prerequis": [
+    "La liste des chantiers livrés, avec le nom de chaque client.",
+    "Les artisans intervenus sur chaque chantier, notés par corps de métier.",
+    "Une adresse ou un numéro unique pour recevoir les demandes."
+  ],
+  "limites": [
+    "Une demande faite de vive voix sur un autre chantier reste absente tant que personne ne la saisit.",
+    "Une photo prise de trop près ne permet pas toujours de reconnaître la pièce ni le défaut signalé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment ajouter les chantiers livrés avant la mise en place ?",
+      "reponse": "Les chantiers déjà livrés peuvent être ajoutés à partir de vos devis, plannings et dossiers existants. Commencez par les plus récents et par ceux qui ont une demande en cours. Une fiche incomplète reste utile si le nom du client, l'adresse et les intervenants sont justes."
+    },
+    {
+      "question": "Le client reçoit-il des nouvelles de sa demande ?",
+      "reponse": "Le client peut recevoir un message préparé à chaque étape utile : demande notée, visite proposée, reprise faite. Le responsable relit et valide chaque message avant son départ. Il peut aussi préférer appeler, puis noter dans la liste ce qui a été convenu."
+    },
+    {
+      "question": "Que faire quand l'artisan ne répond pas ?",
+      "reponse": "Une demande sans réponse de l'artisan reste visible dans la liste avec sa date d'envoi. Le responsable peut le relancer, proposer un autre créneau ou confier la visite à un collègue. Le client est informé après cette décision, avec un message relu avant envoi."
+    },
+    {
+      "question": "Peut-on noter la visite depuis le chantier ?",
+      "reponse": "Oui, la visite peut être notée depuis un téléphone, avec une phrase dictée et une photo après intervention. La fiche propose alors un nouvel état. Le responsable vérifie que la reprise est bien terminée avant de clore la demande et de prévenir le client."
+    },
+    {
+      "question": "Que devient une reprise qui demande une seconde visite ?",
+      "reponse": "Une reprise qui demande une seconde visite reste ouverte dans la même fiche, avec ce qui a été fait et la pièce manquante. La nouvelle date s'ajoute à la première. Le responsable évite ainsi de redemander au client toute l'histoire depuis le début."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois demandes ; celle de Mme Lenoir, avec une visite prévue, est mise en couleur.",
+    "legende": "Données fictives : une visite prévue, deux demandes à avancer.",
+    "lignes": [
+      ["Lenoir", "Visite prévue"],
+      ["Faure", "À planifier"],
+      ["Roy", "Photo à demander"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le service après chantier suivi demande par demande",
+    "resume_court": "Chaque demande de reprise ouvre une fiche avec la photo, l'artisan intervenu, la date de visite et l'état.",
+    "ce_que_ca_change": "Le bureau voit où en est chaque demande et ce qui manque pour avancer. Le client obtient une réponse préparée à partir de sa propre fiche.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Quelque temps après la remise des clés, une cliente appelle : la porte de sa chambre frotte. Le bureau cherche quel menuisier était venu, où sont les photos et si quelqu'un a déjà proposé une visite.",
+    "moyen": "Chaque chantier livré a sa fiche avec les intervenants. La demande du client y est rattachée avec sa photo, puis suivie jusqu'à la visite et à la fin de la reprise.",
+    "etapes": [
+      "Le responsable choisit les rubriques",
+      "Les fiches sont mises en place",
+      "L'assistante enregistre demande et photo",
+      "Le responsable décide et valide"
+    ],
+    "validation_humaine": "Le responsable décide de la suite et valide chaque message au client.",
+    "formation_associee": "Votre équipe apprend à suivre une demande de reprise jusqu'à la visite."
+  },
+  "a_verifier_droit": null
+}

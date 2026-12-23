@@ -739,3 +739,125 @@
 .p27 .gg-det > ol {
   padding-left: calc(var(--s-3) + 1.25rem);
 }
+
+/*
+ * ===== Finition visuelle (22/12/2026) =====
+ * Règles des pages guides, outils IA et cartographie. La galerie charge aussi cette feuille : elle est exclue par
+ * `:not([data-page^="galerie"])`, son rendu ne change pas.
+ */
+
+/* Étapes d'un guide : le titre d'étape est un h2 dans le corps de l'article */
+.p27:not([data-page^="galerie"]) .gg-etapes {
+  margin-top: 0;
+}
+/* Guide en étapes : l'encadré et la mention suivent la largeur de la grille d'étapes */
+.p27:not([data-page^="galerie"]) .ac-corps > div:has(> .gg-etapes) > .ac-ess,
+.p27:not([data-page^="galerie"]) .ac-corps > div:has(> .gg-etapes) > .ac-ia {
+  max-width: none;
+}
+.p27:not([data-page^="galerie"]) .gg-etapes h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.p27:not([data-page^="galerie"]) .gg-etapes li:nth-child(3n + 2) {
+  background: var(--color-terracotta-soft);
+  border-color: var(--color-terracotta-soft);
+}
+
+/* Déroulé : trait qui relie les jalons (vertical au téléphone, horizontal à l'ordinateur) */
+.p27:not([data-page^="galerie"]) .gg-jalons {
+  gap: 0;
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li {
+  padding-bottom: var(--s-3);
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: calc(0.2rem + 30px);
+  bottom: 0;
+  width: 3px;
+  background: var(--color-terracotta-soft);
+}
+.p27:not([data-page^="galerie"]) .gg-jalons li:last-child::after {
+  display: none;
+}
+@media (min-width: 900px) {
+  .p27:not([data-page^="galerie"]) .gg-jalons {
+    gap: var(--s-3);
+  }
+  .p27:not([data-page^="galerie"]) .gg-jalons li {
+    padding-bottom: 0;
+  }
+  .p27:not([data-page^="galerie"]) .gg-jalons li::after {
+    left: 34px;
+    right: calc(4px - var(--s-3));
+    top: 12px;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+  }
+}
+.p27:not([data-page^="galerie"]) .gg-barres {
+  max-width: 45rem;
+}
+
+/* Verdict d'un outil : puces visibles, note détachée */
+.p27:not([data-page^="galerie"]) .gg-verdict ul {
+  list-style: disc;
+}
+.p27:not([data-page^="galerie"]) .gg-verdict li::marker {
+  color: var(--color-terracotta);
+}
+.p27:not([data-page^="galerie"]) .gg-verdict .gg-fort li::marker {
+  color: var(--color-pep-safran);
+}
+.p27:not([data-page^="galerie"]) .gg-verdict + .ac-src {
+  margin-top: var(--s-2);
+}
+
+/* Tuile d'outil : anneau de focus sur la tuile entière, survol sobre */
+.p27:not([data-page^="galerie"]) .gg-outil a:focus-visible {
+  outline: none;
+}
+.p27:not([data-page^="galerie"]) .gg-outil a:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .p27:not([data-page^="galerie"]) .gg-outil {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .p27:not([data-page^="galerie"]) .gg-outil:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-mocha) 12%, transparent);
+  }
+}
+
+/* Volets « doctrine » : signe d'ouverture (le triangle natif disparaît avec display: flex) */
+.p27:not([data-page^="galerie"]) .gg-det > summary {
+  justify-content: space-between;
+  gap: var(--s-2);
+  list-style: none;
+}
+.p27:not([data-page^="galerie"]) .gg-det > summary::-webkit-details-marker {
+  display: none;
+}
+.p27:not([data-page^="galerie"]) .gg-det > summary::after {
+  content: "+";
+  flex: none;
+  color: var(--color-terracotta);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.p27:not([data-page^="galerie"]) .gg-det[open] > summary::after {
+  content: "−";
+}

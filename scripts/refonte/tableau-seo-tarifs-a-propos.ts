@@ -27,7 +27,7 @@ sortie.push(
   ),
   l(
     "description",
-    "La Journée IA : prix, rapport sous 10 jours ouvrés, remboursement écrit. Formations, audit approfondi et projets IA : sur devis écrit.",
+    "La Journée IA : prix, remboursement écrit. Formations, audit approfondi et projets IA : sur devis écrit.",
     T.DESCRIPTION_META,
     "prix lu de pricing.ts",
   ),

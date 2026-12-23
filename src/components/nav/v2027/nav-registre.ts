@@ -8,16 +8,17 @@
  * Règles de ce fichier :
  *  - AUCUN prix ici. Le seul montant de la navigation est celui de la Journée IA, lu dans `pricing.ts`
  *    par `Header.tsx` et `Footer.tsx` (jamais écrit en dur).
- *  - Les `href` des cinq services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
+ *  - Les `href` des services viennent de `prestations-nav.ts` (donc du SSOT `services.ts`) : une
  *    route renommée là-bas suit ici sans retouche.
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
- *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES`) et retire l'entrée quand ils sont éteints.
+ *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES || casConcretsAllumes()`) et retire l'entrée quand ils sont éteints.
  *  - Les liens vers des pages « à créer » portent un `repli` : tant que la page n'existe pas, le lien
  *    pointe vers le repli (ex. « Plan du site » → `/sitemap-index.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
  */
 import { PREMIER_CONTACT } from "@/content/offre";
 import { ROUTES } from "@/lib/routes";
+import { LIGNE_INFO_AXION_EN_LIEN, LIGNE_INFO_AXION_LIEN } from "@/lib/marque/slogan";
 import { PRESTATIONS_NAV } from "../prestations-nav";
 
 export type IconeNav =
@@ -82,7 +83,7 @@ export const JOURNEE_IA: LienNav = {
   en: "The AI Day",
 };
 
-/** Les cinq prestations, dans l'ordre de la maquette. */
+/** Les prestations du menu, dans l'ordre de la maquette (la Journée IA est à part : carte vedette). */
 export const PRESTATIONS: readonly LienNav[] = [
   {
     id: "audit",
@@ -100,9 +101,9 @@ export const PRESTATIONS: readonly LienNav[] = [
     href: hrefService("formations"),
     fr: "Formations IA",
     en: "AI training",
-    descFr: "Vos équipes formées sur leurs vrais dossiers.",
+    descFr: "Vos équipes formées sur leurs propres dossiers.",
     descEn: "Your teams trained on their real files.",
-    descCourteFr: "Vos équipes, sur leurs vrais dossiers.",
+    descCourteFr: "Vos équipes, sur leurs propres dossiers.",
     descCourteEn: "Your teams, on their real files.",
     icone: "form",
   },
@@ -116,28 +117,6 @@ export const PRESTATIONS: readonly LienNav[] = [
     descCourteFr: "L’IA branchée sur vos tâches.",
     descCourteEn: "AI plugged into your tasks.",
     icone: "cog",
-  },
-  {
-    id: "coach",
-    href: hrefService("unAUn"),
-    fr: "Coaching IA",
-    en: "AI coaching",
-    descFr: "Un expert, en tête-à-tête, pour un dirigeant.",
-    descEn: "An expert, one to one, for a manager.",
-    descCourteFr: "Un expert, en tête-à-tête.",
-    descCourteEn: "An expert, one to one.",
-    icone: "talk",
-  },
-  {
-    id: "sites",
-    href: hrefService("sitesWeb"),
-    fr: "Sites web IA",
-    en: "AI websites",
-    descFr: "Votre site répond à vos clients, même le soir.",
-    descEn: "Your website answers your clients, even at night.",
-    descCourteFr: "Votre site répond, même le soir.",
-    descCourteEn: "Your site answers, even at night.",
-    icone: "web",
   },
 ];
 
@@ -160,7 +139,53 @@ export const AI_ACT: LienNav = {
   long: true,
 };
 
-/** Les ressources (menu « Ressources » de l'en-tête ; 7 entrées + « Toutes les ressources »). */
+/**
+ * Hub des cas concrets : même entrée dans le menu « Ressources » et dans le pied, sous interrupteur.
+ * Le hub 2027 n'existe qu'en français : en anglais, le lien partait vers une redirection.
+ */
+export const CAS_CONCRETS: LienNav = {
+  id: "cas",
+  href: "/cas-concrets",
+  fr: "Cas concrets",
+  en: "Case studies",
+  descFr: "Des exemples types, tâche par tâche.",
+  descEn: "Typical examples, task by task.",
+  icone: "form",
+  frSeulement: true,
+  interrupteur: "cas",
+};
+
+/**
+ * Coaching et sites web : pages en ligne, mais PAS des offres (cinq offres seulement). Rangés en fin de « Ressources »
+ * (menu et pied), jamais dans « Prestations ».
+ */
+export const COACHING: LienNav = {
+  id: "coach",
+  href: hrefService("unAUn"),
+  fr: "Coaching IA",
+  en: "AI coaching",
+  descFr: "Un expert, en tête-à-tête, pour un dirigeant.",
+  descEn: "An expert, one to one, for a manager.",
+  descCourteFr: "Un expert, en tête-à-tête.",
+  descCourteEn: "An expert, one to one.",
+  icone: "talk",
+};
+export const SITES_WEB: LienNav = {
+  id: "sites",
+  href: hrefService("sitesWeb"),
+  fr: "Sites web IA",
+  en: "AI websites",
+  descFr: "Votre site répond à vos clients, même le soir.",
+  descEn: "Your website answers your clients, even at night.",
+  descCourteFr: "Votre site répond, même le soir.",
+  descCourteEn: "Your site answers, even at night.",
+  icone: "web",
+};
+
+/**
+ * Les ressources (menu « Ressources » de l'en-tête ; 7 entrées, « Cas concrets » sous interrupteur, coaching, sites web, puis
+ * « Toutes les ressources »). À passer par `filtrer` avant tout rendu.
+ */
 export const RESSOURCES_MENU: readonly LienNav[] = [
   {
     id: "guide",
@@ -217,6 +242,9 @@ export const RESSOURCES_MENU: readonly LienNav[] = [
     descEn: "The words of AI, simply.",
     icone: "abc",
   },
+  CAS_CONCRETS,
+  COACHING,
+  SITES_WEB,
 ];
 
 export const TOUTES_RESSOURCES: LienNav = {
@@ -275,20 +303,16 @@ const PIED_PRESTATIONS: readonly LienNav[] = [JOURNEE_IA, ...PRESTATIONS, TARIFS
 
 export const RESSOURCES_PIED: readonly LienNav[] = [
   // Ordre de la maquette : Guide, Simulateur, Secteurs, FAQ, AI Act, Blog, Glossaire, Comparatifs,
-  // Observatoire, [Cas concrets sous interrupteur], Toutes les ressources.
+  // Observatoire, [Cas concrets sous interrupteur], Coaching, Sites web, Toutes les ressources.
   ...RESSOURCES_MENU.slice(0, 4),
   AI_ACT,
   RESSOURCES_MENU.find((l) => l.id === "blog")!,
   RESSOURCES_MENU.find((l) => l.id === "gloss")!,
   { id: "compar", href: "/comparaisons", fr: "Comparatifs", en: "Comparisons" },
   { id: "obs", href: ROUTES.barometre, fr: "Observatoire IA", en: "AI Observatory" },
-  {
-    id: "cas",
-    href: "/cas-concrets",
-    fr: "Cas concrets",
-    en: "Case studies",
-    interrupteur: "cas",
-  },
+  CAS_CONCRETS,
+  COACHING,
+  SITES_WEB,
   { ...TOUTES_RESSOURCES },
 ];
 
@@ -394,8 +418,8 @@ export const LEGAL: readonly LienNav[] = [
 export const REGIONS: LienNav = {
   id: "regions",
   href: "/implantations",
-  fr: "toutes nos régions",
-  en: "all our regions",
+  fr: LIGNE_INFO_AXION_LIEN,
+  en: LIGNE_INFO_AXION_EN_LIEN,
 };
 export const AIDE: LienNav = {
   id: "aide",

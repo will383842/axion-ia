@@ -1,0 +1,257 @@
+{
+  "slug": "manque-de-clients-carnet-de-commandes-vide",
+  "requete_principale": "carnet de commandes vide",
+  "titre_question": "Carnet de commandes vide : que faire ?",
+  "meta_description": "Carnet de commandes vide ou qui se vide : mesurez les mois à remplir, relancez vos contacts connus, puis choisissez où mettre votre effort.",
+  "reponse_directe": "Face à un carnet de commandes vide ou qui se vide, comptez d'abord les jours de travail déjà commandés, mois par mois, puis recontactez vos devis ouverts et vos anciens clients. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vous choisissez qui appeler.",
+  "definition": "Un carnet de commandes est vide quand le travail déjà confié par des clients ne suffit plus à occuper l'équipe dans les semaines à venir.",
+  "intro": "Les chantiers en cours se terminent et la suite reste floue. La prospection a attendu pendant que vous produisiez. Une publicité tourne peut-être, sans que vous sachiez ce qu'elle apporte.\n\nIl faut d'abord voir la taille du creux et sa date. Ensuite viennent les contacts les plus proches : devis ouverts, anciens clients, visiteurs rencontrés. La recherche d'inconnus demande souvent plus d'effort et vient en complément.",
+  "signaux": [
+    "Vous ne savez pas quel travail occupera votre équipe dans deux mois.",
+    "Vous avez prospecté pour la dernière fois quand l'activité ralentissait déjà.",
+    "Vos anciens clients n'ont pas eu de nouvelles de vous depuis longtemps.",
+    "Vous rapportez des cartes de visite d'un salon sans rappeler personne ensuite.",
+    "Vous payez de la publicité sans pouvoir nommer les clients venus par elle."
+  ],
+  "parties": [
+    {
+      "intertitre": "Voir le creux avant qu'il arrive",
+      "texte": "Notez les jours de travail disponibles et les jours déjà commandés pour chacun des prochains mois. La différence montre où agir. Ajoutez à part les affaires possibles, sans les compter comme acquises.\n\nRelisez ces chiffres à date fixe avec la personne qui vend.",
+      "cas": [
+        {
+          "id": "CV-23",
+          "slug": "voyez-vos-signatures-du-mois-a-venir",
+          "phrase": "Chaque lundi, vous voyez les affaires en cours avec leur montant, leur étape et leur prochaine action, dont celles qui n'avancent plus."
+        },
+        {
+          "id": "PI-19",
+          "slug": "objectif-annuel-suivi-etape-par-etape",
+          "phrase": "Votre objectif annuel est découpé en visites, devis et signatures, et le responsable est prévenu quand une étape prend du retard."
+        }
+      ]
+    },
+    {
+      "intertitre": "Reprendre contact avec ceux qui vous connaissent",
+      "texte": "Une personne qui a déjà acheté sait comment vous travaillez. Cherchez dans vos factures, vos devis et vos notes de visite ce qui reste à proposer.\n\nÉcrivez un message précis, lié à son besoin. Respectez sans discuter le souhait de ne plus être contacté.",
+      "cas": [
+        {
+          "id": "CV-22",
+          "slug": "fichier-clients-propre-avant-chaque-envoi",
+          "phrase": "Avant un envoi, vous validez les fiches à fusionner et les adresses à corriger ; les personnes qui ont refusé vos messages sont écartées."
+        },
+        {
+          "id": "NV-29",
+          "slug": "vendez-a-automne-travaux-hiver-occupez-equipe",
+          "phrase": "Dans un chantier naval, les constats faits à la sortie d'eau deviennent des propositions illustrées, puis, si le propriétaire accepte, des travaux placés sur le planning d'hiver."
+        },
+        {
+          "id": "CV-20",
+          "slug": "compte-rendu-de-rendez-vous-dicte-et-classe",
+          "phrase": "Après chaque visite, le commercial dicte quelques phrases ; le compte rendu est rangé dans la fiche du client, avec les actions à mener."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer un salon et donner suite",
+      "texte": "Un stand coûte de l'argent et des journées. Décidez avant qui vous voulez voir, ce que vous montrez et ce que vous attendez.\n\nSur place, notez le besoin de chaque visiteur. Au retour, appelez d'abord ceux qui ont un projet daté.",
+      "cas": [
+        {
+          "id": "MV-28",
+          "slug": "salon-prepare-rendez-vous-pris-avant",
+          "phrase": "Vous arrivez au salon avec des objectifs, des invitations parties, des rendez-vous pris, un planning d'équipe et des argumentaires relus par le commercial."
+        },
+        {
+          "id": "MV-29",
+          "slug": "contacts-de-salon-relances-des-le-retour",
+          "phrase": "Sur le stand, l'équipe note le besoin de chaque visiteur sur téléphone, et un message adapté est préparé dès le retour."
+        },
+        {
+          "id": "CV-48",
+          "slug": "transformez-les-contacts-d-evenements-en-ventes",
+          "phrase": "Après un salon ou des portes ouvertes, les contacts saisis par photo ou par liste reçoivent un message de suite adapté, que vous validez avant l'envoi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Mettre l'argent de la publicité au bon endroit",
+      "texte": "Demandez à chaque nouveau contact comment il vous a trouvé. Rapprochez ensuite les réponses de vos dépenses : annonces, stand, cartes, site.\n\nNe tranchez pas sur quelques jours. Gardez, changez ou arrêtez après avoir regardé les demandes réellement obtenues.",
+      "cas": [
+        {
+          "id": "CV-47",
+          "slug": "sachez-d-ou-viennent-vos-clients",
+          "phrase": "Chaque demande est reliée à son origine, et un rapport vous montre ce que coûte chaque client obtenu par salon, annonce ou carte."
+        },
+        {
+          "id": "OC-51",
+          "slug": "page-hebdomadaire-sur-vos-publicites",
+          "phrase": "Chaque semaine, vous lisez une page en mots simples qui dit quoi garder, changer ou arrêter, avec les chiffres utiles à côté."
+        },
+        {
+          "id": "OC-50",
+          "slug": "campagnes-publicitaires-surveillees-chaque-jour",
+          "phrase": "Vos campagnes en ligne sont examinées chaque jour, et une alerte signale à la personne responsable toute dépense qui s'écarte du prévu."
+        }
+      ]
+    },
+    {
+      "intertitre": "Nourrir les mois qui viennent",
+      "texte": "Le creux suivant se prépare pendant que vous travaillez. Réservez une heure par semaine à la vente, même quand le planning est chargé.\n\nProposez chaque offre avant la saison où le client en a besoin, et suivez les personnes qui vous apportent des affaires.",
+      "cas": [
+        {
+          "id": "OC-26",
+          "slug": "plan-de-publications-selon-les-ventes",
+          "phrase": "Vous validez chaque mois un plan de publications lié à vos creux et à vos saisons, avec les textes et les jours prévus."
+        },
+        {
+          "id": "MV-27",
+          "slug": "agents-commerciaux-informes-et-payes-a-temps",
+          "phrase": "Si vous vendez par des agents ou des distributeurs, leurs affaires déclarées et leurs commissions sont suivies, et la direction valide chaque paiement."
+        },
+        {
+          "id": "SP-13",
+          "slug": "mandats-de-vente-renouveles-avant-echeance",
+          "phrase": "En agence immobilière, chaque échéance de mandat est annoncée à temps, avec les visites et les avis à partager avec le vendeur."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Compter les jours qui restent à remplir",
+    "entree": "Une menuiserie fictive de deux personnes compte quarante jours de travail disponibles par mois. Elle retire les jours déjà commandés.",
+    "tableau": {
+      "titre": "Exemple fictif : jours à remplir sur quatre mois en menuiserie",
+      "colonnes": ["Mois", "Jours disponibles", "Jours commandés", "Jours à remplir"],
+      "lignes": [
+        ["Mars", "40", "36", "4"],
+        ["Avril", "40", "22", "18"],
+        ["Mai", "40", "10", "30"],
+        ["Juin", "40", "6", "34"]
+      ]
+    },
+    "lecture": "Sur quatre mois, 74 jours sont commandés et 86 restent à remplir. Mars est presque complet. L'effort porte d'abord sur avril : relancer les devis ouverts, puis appeler d'anciens clients."
+  },
+  "premier_pas": "Lundi, tracez trois colonnes pour les prochains mois : jours disponibles, jours commandés, jours à remplir. Remplissez-les avec votre agenda et vos devis acceptés.\n\nDressez ensuite une liste de vingt noms : devis sans réponse, puis anciens clients. Appelez-en cinq dans la journée. Notez pour chacun la réponse, la prochaine action et sa date.",
+  "limites": [
+    "L'IA ne crée pas la demande : si votre offre ne correspond plus au besoin, un meilleur suivi ne suffira pas.",
+    "L'IA ne décide ni vos prix ni les clients à relancer : une personne valide les messages et les dépenses.",
+    "L'IA dépend de vos fiches : des contacts anciens ou des origines non notées donnent des conclusions fragiles.",
+    "Si le creux menace déjà vos paiements, parlez-en sans attendre à votre expert-comptable et à votre banque."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par qui commencer quand le planning est presque vide ?",
+      "reponse": "Commencez par les devis restés sans réponse, puis par les clients satisfaits de vos derniers travaux. Ils connaissent déjà votre nom. Préparez pour chacun une raison précise de reprendre contact : une question sur le projet, un entretien à prévoir ou une période où vous êtes disponible."
+    },
+    {
+      "question": "Faut-il baisser ses prix pour remplir le planning ?",
+      "reponse": "Baisser vos prix n'est pas le premier geste à faire pour remplir le planning. Calculez d'abord ce que chaque travail vous coûte. Cherchez ensuite des clients à recontacter ou une offre mieux adaptée à la saison. Si vous accordez une remise, fixez-en la limite avant l'appel."
+    },
+    {
+      "question": "La publicité peut-elle remplir rapidement le carnet ?",
+      "reponse": "La publicité peut apporter des demandes, sans que vous puissiez en connaître le résultat à l'avance. Fixez un budget que vous acceptez de perdre, visez un métier et une zone précis, et notez l'origine de chaque contact. Regardez chaque semaine, puis arrêtez ce qui n'amène personne."
+    },
+    {
+      "question": "Comment prospecter quand on travaille toute la journée ?",
+      "reponse": "Réservez une plage courte et fixe dans la semaine, traitée comme un rendez-vous avec un client. Préparez la liste la veille. L'IA peut proposer les messages et rappeler les suites à donner. Les appels importants restent les vôtres, car votre interlocuteur attend souvent de vous entendre."
+    },
+    {
+      "question": "Que dire à un ancien client sans paraître insistant ?",
+      "reponse": "Rappelez le travail déjà fait, demandez si tout va bien et proposez une seule chose utile pour lui. Un message court suffit. Laissez-lui la possibilité de dire non ou de ne plus recevoir vos nouvelles, puis notez sa réponse pour ne pas le solliciter à tort."
+    },
+    {
+      "question": "Quand faut-il demander de l'aide extérieure ?",
+      "reponse": "Demandez de l'aide dès que le creux vous empêche de prévoir le paiement des salaires ou des fournisseurs. Votre expert-comptable lit avec vous les chiffres. Pour la vente, un confrère ou un conseiller peut relire votre offre. Arrivez avec votre tableau des mois à remplir."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des jours disponibles, commandés et à remplir de mars à juin ; avril est le mois à travailler en premier.",
+    "legende": "Exemple type : voir en mars le creux qui commence en avril.",
+    "lignes": [
+      ["Mars", "4 jours"],
+      ["Avril", "18 jours"],
+      ["Mai", "30 jours"],
+      ["Juin", "34 jours"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-23",
+      "slug": "voyez-vos-signatures-du-mois-a-venir"
+    },
+    {
+      "code": "PI-19",
+      "slug": "objectif-annuel-suivi-etape-par-etape"
+    },
+    {
+      "code": "CV-20",
+      "slug": "compte-rendu-de-rendez-vous-dicte-et-classe"
+    },
+    {
+      "code": "CV-48",
+      "slug": "transformez-les-contacts-d-evenements-en-ventes"
+    },
+    {
+      "code": "MV-28",
+      "slug": "salon-prepare-rendez-vous-pris-avant"
+    },
+    {
+      "code": "MV-29",
+      "slug": "contacts-de-salon-relances-des-le-retour"
+    },
+    {
+      "code": "CV-47",
+      "slug": "sachez-d-ou-viennent-vos-clients"
+    },
+    {
+      "code": "OC-51",
+      "slug": "page-hebdomadaire-sur-vos-publicites"
+    },
+    {
+      "code": "OC-50",
+      "slug": "campagnes-publicitaires-surveillees-chaque-jour"
+    },
+    {
+      "code": "CV-22",
+      "slug": "fichier-clients-propre-avant-chaque-envoi"
+    },
+    {
+      "code": "OC-26",
+      "slug": "plan-de-publications-selon-les-ventes"
+    },
+    {
+      "code": "NV-29",
+      "slug": "vendez-a-automne-travaux-hiver-occupez-equipe"
+    },
+    {
+      "code": "MV-27",
+      "slug": "agents-commerciaux-informes-et-payes-a-temps"
+    },
+    {
+      "code": "SP-13",
+      "slug": "mandats-de-vente-renouveles-avant-echeance"
+    },
+    {
+      "code": "CV-18",
+      "slug": "prospection-ciblee-toute-l-annee"
+    },
+    {
+      "code": "NV-20",
+      "slug": "voyez-creux-venir-relancez-avant-que-atelier"
+    },
+    {
+      "code": "NV-15",
+      "slug": "remplissez-hiver-avec-contrats-mensualises-travaux-vendus"
+    },
+    {
+      "code": "NV-23",
+      "slug": "trouvez-propres-clients-dependez-moins-deux-agences"
+    },
+    {
+      "code": "CV-37",
+      "slug": "lettre-d-information-reguliere-aux-clients"
+    }
+  ]
+}

@@ -11,9 +11,9 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
   pitchEn:
     "Saint-Cyr-l'École, commune des Yvelines (21 268 habitants en 2023, +13 % depuis 2017), se situe à 21,5 km à l'ouest de Paris, accolée à Versailles. Axion-IA.com y accompagne les TPE et PME du tissu local — commerces, prestataires de services, écosystème aéronautique autour de l'aérodrome historique et de l'Institut aérotechnique — dans la mise en place d'automatisations IA codées maison : devis, relances, suivi qualité, reporting. Approche artisanale, sans no-code, code livré au client.",
   directAnswerFr:
-    "Axion-IA.com intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
+    "Axion-IA.com intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
   directAnswerEn:
-    "Axion-IA.com intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
+    "Axion-IA.com intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
   seoHook: "aéronautique & enseignement",
   ecosystemFr:
     "Le tissu économique saint-cyrien combine l'écosystème aéronautique (aérodrome géré par Paris Aéroport, Institut aérotechnique fondé en 1911), le secteur de l'enseignement (Lycée militaire, écoles), et un réseau de TPE/PME dans le commerce et les services. Les communes voisines Versailles, Guyancourt, Montigny-le-Bretonneux, Bois-d'Arcy, Fontenay-le-Fleury et Bailly forment un bassin d'emploi dense de l'ouest francilien.",
@@ -244,7 +244,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Cyr-l'École ?",
-      a: "Principalement les TPE et PME du commerce, des services aux entreprises, de la filière aéronautique (aérodrome, Institut aérotechnique) et de l'enseignement. Plus marginalement, quelques ETI locales.",
+      a: "Principalement les TPE et PME du commerce, des services aux entreprises, de la filière aéronautique (aérodrome, Institut aérotechnique) et de l'enseignement.",
     },
     {
       q: "Pourquoi Axion-IA.com refuse les outils no-code à Saint-Cyr-l'École ?",

@@ -1,0 +1,114 @@
+{
+  "id": "SP-29",
+  "requete_principale": "chiffres de plusieurs hôtels",
+  "titre_question": "Réunir les chiffres de plusieurs hôtels avec l'IA ?",
+  "meta_description": "Réunir les chiffres de plusieurs hôtels avec l'IA : chambres vendues, prix moyen, réservations et avis sur une page. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à réunir les chiffres de plusieurs hôtels sur une page chaque matin : chambres vendues, prix moyen, réservations à venir et avis reçus. Axion-IA.com met en place cette page avec les TPE et les PME ; vous fixez chaque prix.",
+  "definition": "Réunir les chiffres de plusieurs hôtels consiste à présenter côte à côte les ventes de chambres, les prix et les réservations de chaque établissement, chaque matin.",
+  "intertitres": {
+    "gain": "Lire les trois maisons d'un coup d'œil",
+    "demonstration": "Trois hôtels, une date à regarder",
+    "situation": "Le samedi découvert le lundi",
+    "moyen": "Des logiciels à la page du matin",
+    "conditions": "Des maisons pas toujours comparables",
+    "validation": "Les dirigeants fixent chaque prix",
+    "questions": "Vos questions sur la page des hôtels"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les exports de chaque hôtel, les range côte à côte et attire l'attention sur les dates qui se remplissent vite.",
+  "demonstration": {
+    "entree": [
+      "Page du 14 septembre. Ventes d'hier : Centre 28 chambres sur 30, 80 € HT ; Gare 15 sur 25, 75 € HT ; Parc 12 sur 20, 90 € HT.",
+      "Réservées pour le 3 octobre : Centre 27, Gare 10, Parc 9.",
+      "Avis reçus hier : Centre 2, Gare 0, Parc 1.",
+      "Heures de ménage prévues : Centre 14, Gare 9, Parc 7."
+    ],
+    "traitement": [
+      "Dès neuf chambres sur dix réservées : « à regarder ».",
+      "Autre cas : « suivi »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : page du matin de trois hôtels, prix HT",
+      "colonnes": [
+        "Hôtel",
+        "Vendues hier",
+        "Prix moyen HT",
+        "Réservées, 3 octobre",
+        "Avis et ménage"
+      ],
+      "lignes": [
+        ["Centre", "28 sur 30", "80 €", "27 : à regarder", "2 avis, 14 h"],
+        ["Gare", "15 sur 25", "75 €", "10 : suivi", "0 avis, 9 h"],
+        ["Parc", "12 sur 20", "90 €", "9 : suivi", "1 avis, 7 h"]
+      ]
+    },
+    "lecture": "Au Centre, le 3 octobre compte déjà 27 chambres réservées sur 30, près de trois semaines avant. Vous pouvez regarder le prix des trois chambres restantes et décider."
+  },
+  "prerequis": [
+    "Un export des réservations disponible dans chaque logiciel d'hôtel.",
+    "Le nombre de chambres ouvertes à la vente dans chaque maison.",
+    "Une personne qui ouvre la page chaque matin et la lit."
+  ],
+  "limites": [
+    "Des logiciels qui nomment différemment leurs catégories de chambres rendent les prix moyens difficiles à comparer.",
+    "Une réservation de groupe peut remplir une date d'un coup sans dire que la demande monte."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on réunir trois logiciels d'hôtel différents ?",
+      "reponse": "Oui, trois logiciels d'hôtel différents peuvent souvent être réunis, à partir de leurs exports ou d'une connexion quand elle existe. La première étape consiste à vérifier ce que chacun sait sortir. Les libellés sont ensuite alignés, pour que les colonnes désignent la même chose."
+    },
+    {
+      "question": "L'alerte modifie-t-elle les tarifs en ligne ?",
+      "reponse": "Non, l'alerte ne modifie aucun tarif en ligne. Elle désigne une date et montre les chambres déjà réservées. Les dirigeants regardent le prix, la saison et ce qu'ils savent du quartier, puis changent eux-mêmes le tarif dans leur outil, ou le laissent."
+    },
+    {
+      "question": "Que montrent les heures de ménage sur la page ?",
+      "reponse": "Les heures de ménage apparaissent sur la page comme un total par hôtel, sur la même ligne que les chambres vendues. Aucun nom n'y figure et aucune réduction n'est proposée. Le total sert de repère pour lire la journée, avec ce que le responsable du lieu en sait."
+    },
+    {
+      "question": "Que faire quand un chiffre semble faux ?",
+      "reponse": "Un chiffre qui semble faux se vérifie dans le logiciel de l'hôtel concerné. Un export interrompu, une chambre hors service ou une réservation saisie deux fois expliquent souvent l'écart. Corrigez à la source, puis relancez la page plutôt que de modifier le tableau à la main."
+    },
+    {
+      "question": "Les avis de la veille sont-ils résumés ?",
+      "reponse": "Les avis de la veille peuvent être listés sous chaque hôtel, avec un court résumé et le texte complet à ouvrir. Un résumé peut manquer une nuance. Lisez les avis mécontents en entier avant de répondre ou d'en parler à l'équipe du lieu."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Page fictive de trois hôtels ; le Centre, avec 27 chambres réservées, est mis en couleur.",
+    "legende": "Données fictives : une date se remplit au Centre.",
+    "lignes": [
+      ["Centre", "27 réservées"],
+      ["Gare", "10 réservées"],
+      ["Parc", "9 réservées"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Deux ou trois hôtels indépendants suivis chaque matin sur une page",
+    "resume_court": "Chambres vendues, prix moyen, réservations et avis de chaque hôtel sont réunis sur une seule page.",
+    "ce_que_ca_change": "Vous pouvez revoir un prix pendant qu'il reste des chambres à vendre, et comparer vos maisons le matin sans ouvrir trois logiciels.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une famille tient trois hôtels. Le lundi, la fille des fondateurs ouvre trois logiciels et un cahier. Elle découvre que l'hôtel du centre était complet samedi, à un prix trop bas.",
+    "moyen": "Chaque matin, les exports des hôtels sont rassemblés sur une page avec les ventes, le prix moyen, les réservations à venir et les avis de la veille.",
+    "etapes": [
+      "Vous choisissez les chiffres utiles",
+      "La page est mise en place",
+      "Les exports arrivent chaque matin",
+      "Vous lisez et fixez les prix"
+    ],
+    "validation_humaine": "Les dirigeants fixent chaque prix ; la page attire seulement l'attention sur une date.",
+    "formation_associee": "Votre équipe apprend à lire ses chiffres d'hôtel chaque matin."
+  },
+  "a_verifier_droit": null
+}

@@ -15,7 +15,11 @@ import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  estSousDroitsReserves,
+  licenceAffichee,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -35,6 +39,7 @@ import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import { plafonnerDescriptionMeta } from "@/server/image-bank/utils/description-meta";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -114,8 +119,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
-    description: tr.metaDescription ?? tr.caption ?? tr.alt,
+    title: {
+      absolute: cleanImageTitle(tr.metaTitle ?? tr.title, { logo: tr.image.module === "logo" }),
+    },
+    description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
     publisher: "Axion-IA.com",
@@ -241,7 +248,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title), url: pageUrl },
+      { name: cleanImageTitle(tr.title, { logo: image.module === "logo" }), url: pageUrl },
     ],
   });
 
@@ -325,7 +332,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title);
+  const pageTitle = cleanImageTitle(tr.title, { logo: image.module === "logo" });
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -364,7 +371,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
   // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
   const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
+  const licence = licenceAffichee({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
   const attribution = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee

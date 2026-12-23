@@ -2,31 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import { alertesSondeurRobots, type SondeurRobotsLu } from "../../alertes/detecteurs";
 import {
-  analyserJournalRobots,
   CLE_SONDEUR_ROBOTS,
   echantillonTtfb,
   ECHANTILLON_TTFB,
   etatRobotsTxt,
   mesurerTtfb,
-  PARALLELISME_DNS,
   tacheSondeurRobots,
   typeDeUrl,
 } from "../sondeur-robots";
-
-const IP_GOOGLE = "66.249.66.1";
-const IP_FAUSSE = "203.0.113.9";
-const dns = {
-  reverse: async (ip: string) =>
-    ip === IP_GOOGLE ? ["crawl-66-249-66-1.googlebot.com"] : ["x.example.net"],
-  resolve: async () => [IP_GOOGLE],
-};
-const ligne = (ua: string, ip: string, uri: string, status: number, duration = 0.2) =>
-  JSON.stringify({
-    status,
-    duration,
-    request: { client_ip: ip, uri, headers: { "User-Agent": [ua] } },
-  });
-const GB = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 
 describe("typeDeUrl", () => {
   it("classe page, ?_rsc=, Markdown, plan, autre", () => {
@@ -41,56 +24,6 @@ describe("typeDeUrl", () => {
     expect(typeDeUrl("/robots.txt")).toBe("plan");
     expect(typeDeUrl("/_next/static/a.js")).toBe("autre");
     expect(typeDeUrl("/fr/logo.png")).toBe("autre");
-  });
-});
-
-describe("analyserJournalRobots", () => {
-  it("compte les robots vérifiés, écarte les imitateurs, et ne sort AUCUNE adresse ni chemin", async () => {
-    const lignes = [
-      ligne(GB, IP_GOOGLE, "/fr/audit", 200, 0.1),
-      ligne(GB, IP_GOOGLE, "/fr/appel?_rsc=z", 200, 0.3),
-      ligne(GB, IP_GOOGLE, "/api/markdown/faq/secret-slug", 429),
-      ligne(GB, IP_GOOGLE, "/fr/blog", 503),
-      ligne(GB, IP_FAUSSE, "/fr/audit", 200),
-      ligne("GPTBot/1.1", IP_FAUSSE, "/fr/audit", 200),
-      ligne("Mozilla/5.0 Firefox", IP_FAUSSE, "/fr", 200),
-      "pas du json",
-    ];
-    const r = await analyserJournalRobots(lignes, dns);
-    expect(r.ecartes).toBe(1);
-    const g = r.robots.find((x) => x.robot === "googlebot");
-    expect(g).toMatchObject({ verifie: true, total: 4, refus: 1, erreurs5xx: 1 });
-    expect(g?.parType).toEqual({ page: 2, rsc: 1, "fichiers-ia": 1, plan: 0, autre: 0 });
-    expect(g?.dureeP75Ms).toBe(200);
-    expect(r.robots.find((x) => x.robot === "gptbot")).toMatchObject({ verifie: false, total: 1 });
-    const sortie = JSON.stringify(r);
-    expect(sortie).not.toContain(IP_GOOGLE);
-    expect(sortie).not.toContain(IP_FAUSSE);
-    expect(sortie).not.toContain("secret-slug");
-  });
-});
-
-describe("analyserJournalRobots : DNS en parallèle borné", () => {
-  it("vérifie les adresses par lots de PARALLELISME_DNS, sans fuite d'adresse", async () => {
-    let enCours = 0;
-    let max = 0;
-    const dnsLent = {
-      reverse: async () => {
-        enCours += 1;
-        max = Math.max(max, enCours);
-        await new Promise((r) => setTimeout(r, 5));
-        enCours -= 1;
-        return ["crawl.googlebot.com"];
-      },
-      resolve: async () => ["198.51.100.1"],
-    };
-    const lignes = Array.from({ length: 20 }, (_, i) =>
-      ligne(GB, `198.51.100.${i + 1}`, "/fr", 200),
-    );
-    const r = await analyserJournalRobots(lignes, dnsLent);
-    expect(max).toBeGreaterThan(1);
-    expect(max).toBeLessThanOrEqual(PARALLELISME_DNS);
-    expect(JSON.stringify(r)).not.toMatch(/198\.51\.100/);
   });
 });
 
@@ -181,19 +114,18 @@ describe("tacheSondeurRobots", () => {
     );
     const r = await tacheSondeurRobots({
       prisma: p as never,
-      env: { EXPLORATION_SONDEUR_ROBOTS_ENABLED: "true", EXPLORATION_CADDY_LOG: "/j.log" },
+      env: { EXPLORATION_SONDEUR_ROBOTS_ENABLED: "true" },
       fetcher: fetcher as never,
-      lireJournal: async () => [ligne(GB, IP_GOOGLE, "/fr", 200)],
-      dns,
       pause: async () => undefined,
       maintenant: () => new Date("2026-12-08T07:47:00Z"),
     });
-    expect(r).toMatchObject({ issue: "fait", robots: 1 });
+    expect(r).toMatchObject({ issue: "fait", robots: null });
     const arg = (
       p.contentGenConfig.upsert.mock.calls[0] as unknown as [{ where: { key: string } }]
     )[0];
     expect(arg.where.key).toBe(CLE_SONDEUR_ROBOTS);
-    expect(JSON.stringify(arg)).not.toContain(IP_GOOGLE);
+    // Sans jeton Cloudflare : « indisponible » est écrit, jamais un faux « 0 vérifié ».
+    expect(JSON.stringify(arg)).toContain('"statut":"indisponible"');
   });
 });
 

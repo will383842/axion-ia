@@ -1,0 +1,409 @@
+/*
+ * `/fr/appel/confirme` v2027 (état confirmé) : feuille de la page, FICHIER STATIQUE lié seulement si le nouvel écran est
+ * rendu. Toutes les règles sous `.p27 .cf`. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px, cibles ≥ 44 px.
+ *
+ * Idée visuelle : un billet de rendez-vous détachable (créneau, perforation, talon tamponné), posé de travers sur un
+ * aplat pêche. Ordinateur : deux zones (titre et geste à gauche, billet à droite). Téléphone : recomposé par la grille
+ * nommée (fil, titre, billet, bouton). Un seul accent fort : l'orange brique ; le safran n'est que le tampon.
+ * Le tampon se pose une fois à l'arrivée, seulement hors `prefers-reduced-motion`.
+ */
+.p27 .cf-hero {
+  padding-block: clamp(1.25rem, 4vw, 4rem) clamp(2rem, 5vw, 4.5rem);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 12% 0%,
+      color-mix(in srgb, var(--color-pep-or-soft) 80%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .cf-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "visuel" "corps";
+  gap: var(--s-3);
+}
+.p27 .cf-z-tete {
+  grid-area: tete;
+  min-width: 0;
+}
+.p27 .cf-z-visuel {
+  grid-area: visuel;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 18px 14px 22px;
+}
+.p27 .cf-z-corps {
+  grid-area: corps;
+  min-width: 0;
+}
+/* L'aplat pêche et le disque safran derrière le billet. */
+.p27 .cf-z-visuel::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 4% 6%;
+  border-radius: 36px 120px 36px 96px;
+  background: var(--color-pep-peche);
+  transform: rotate(-2deg);
+}
+.p27 .cf-z-visuel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -14px;
+  right: 4%;
+  width: clamp(72px, 20vw, 120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+
+/* ── Fil : les trois temps, tous cochés ─────────────────────────────────────────────────────────────────────── */
+.p27 .cf-fil {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.p27 .cf-fil li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-fg-soft);
+}
+.p27 .cf-fil svg {
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  color: var(--color-paper);
+}
+.p27 .cf-fil li:last-child {
+  color: var(--color-fg);
+}
+.p27 .cf-fil li:last-child svg {
+  background: var(--color-terracotta);
+}
+.p27 .cf-h1 {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(2.25rem, 1rem + 4.4vw, 4.75rem);
+}
+.p27 .cf-soul {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.p27 .cf-soul svg {
+  position: absolute;
+  inset: auto 0 -0.12em;
+  width: 100%;
+  height: 0.16em;
+  color: var(--color-pep-safran);
+}
+
+/* ── Le billet ──────────────────────────────────────────────────────────────────────────────────────────────── */
+.p27 .cf-billet {
+  position: relative;
+  max-width: 470px;
+  margin-inline: auto;
+  background: var(--color-paper);
+  border-radius: 24px;
+  box-shadow: var(--shadow-elevated);
+  transform: rotate(1.6deg);
+}
+.p27 .cf-b-haut {
+  padding: clamp(16px, 4vw, 26px) clamp(16px, 4vw, 28px) clamp(14px, 3vw, 22px);
+}
+.p27 .cf-b-k {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cf-b-l {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 20px);
+}
+.p27 .cf-cal {
+  flex: none;
+  display: grid;
+  width: clamp(72px, 20vw, 96px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  text-align: center;
+  transform: rotate(-4deg);
+}
+.p27 .cf-cal span {
+  padding: 5px 0;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.p27 .cf-cal strong {
+  padding: 4px 0 8px;
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.p27 .cf-b-q {
+  margin: 0;
+  font-size: clamp(1.375rem, 1rem + 1.6vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.p27 .cf-b-s {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-soft);
+}
+/* La perforation : un pointillé, et deux encoches de la couleur de l'aplat. */
+.p27 .cf-b-perf {
+  position: relative;
+  height: 0;
+  margin-inline: 22px;
+  border-top: 3px dashed var(--color-sand-deep);
+}
+.p27 .cf-b-perf::before,
+.p27 .cf-b-perf::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-pep-peche);
+}
+.p27 .cf-b-perf::before {
+  left: -35px;
+}
+.p27 .cf-b-perf::after {
+  right: -35px;
+}
+.p27 .cf-b-talon {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: clamp(14px, 3vw, 20px) clamp(16px, 4vw, 28px) clamp(16px, 4vw, 24px);
+  padding-right: clamp(110px, 30vw, 150px);
+}
+.p27 .cf-b-qui {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.p27 .cf-nb {
+  white-space: nowrap;
+}
+.p27 .cf-b-g {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-fg-soft);
+}
+.p27 .cf-b-g svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--color-terracotta);
+}
+.p27 .cf-tampon {
+  position: absolute;
+  right: clamp(10px, 3vw, 22px);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 24vw, 112px);
+  aspect-ratio: 1;
+  border: 3px double var(--color-fg);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-fg);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transform: translateY(-50%) rotate(-12deg);
+}
+
+/* ── Geste ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+.p27 .cf-btn {
+  width: 100%;
+  gap: 10px;
+  font-weight: 800;
+}
+.p27 .cf-btn svg {
+  width: 24px;
+  height: 24px;
+}
+.p27 .cf-lien {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 14px;
+  background: var(--color-paper);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.p27 .cf-gerer {
+  margin: var(--s-2) 0 0;
+  max-width: 38ch;
+  text-wrap: pretty;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-fg-soft);
+}
+
+/* ── La suite : trois cartes numérotées sur sable, bord supérieur en courbe ─────────────────────────────────── */
+.p27 .cf-suite {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2.5rem, 6vw, 4.5rem);
+  border-radius: 50% 50% 0 0 / clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px) 0 0;
+  background: var(--color-sand);
+}
+.p27 .cf-suite h2 {
+  margin: 0 0 var(--s-3);
+}
+.p27 .cf-etapes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .cf-etapes li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-subtle);
+}
+.p27 .cf-etapes li:last-child {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .cf-n {
+  flex: none;
+  min-width: 0.7em;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 2rem + 4vw, 5rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--color-terracotta);
+}
+.p27 .cf-etapes li:last-child .cf-n {
+  color: var(--color-pep-safran);
+}
+.p27 .cf-etapes b {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27 .cf-t {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-mocha-fg-muted);
+}
+.p27 .cf-plus {
+  margin: var(--s-3) 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-fg-soft);
+}
+
+/* ── Ordinateur : deux zones ────────────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .p27 .cf-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "tete visuel" "corps visuel";
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    row-gap: var(--s-4);
+    min-height: min(540px, calc(100svh - 16rem));
+  }
+  .p27 .cf-z-tete {
+    align-self: end;
+  }
+  .p27 .cf-z-visuel {
+    align-self: center;
+    padding: 44px 40px 52px;
+  }
+  .p27 .cf-fil {
+    margin-bottom: var(--s-3);
+  }
+  .p27 .cf-btn {
+    width: auto;
+    min-width: 20rem;
+  }
+  .p27 .cf-etapes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+    align-items: start;
+  }
+  .p27 .cf-etapes li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 22px 24px 26px;
+  }
+  .p27 .cf-etapes li:nth-child(2) {
+    transform: translateY(18px) rotate(-1deg);
+  }
+  .p27 .cf-etapes li:nth-child(3) {
+    transform: rotate(1.2deg);
+  }
+  .p27 .cf-plus {
+    margin-top: var(--s-6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .cf-tampon {
+    animation: cf-tamponne 450ms var(--ease-out-editorial) 350ms backwards;
+  }
+  @keyframes cf-tamponne {
+    from {
+      opacity: 0;
+      transform: translateY(-50%) rotate(-2deg) scale(1.6);
+    }
+  }
+}

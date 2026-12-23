@@ -65,7 +65,7 @@ Pour les organismes d'assurance et les mutuelles, l'enjeu n'est pas seulement te
 - L'industrialisation des usages déjà éprouvés (fraude, gestion des sinistres simples, relation client) avec un cadre d'explicabilité et de supervision humaine.
 - L'auditabilité des modèles de scoring et de tarification, exigée à la fois par le RGPD (article 22) et par l'AI Act pour les systèmes à haut risque.
 
-Un cabinet d'audit et de conseil IA peut accompagner ces acteurs sur la cartographie des usages, l'évaluation de conformité réglementaire et l'implémentation maîtrisée, en articulant valeur opérationnelle et exigences de supervision.
+Axion-IA.com peut accompagner ces acteurs sur la cartographie des usages, l'évaluation de conformité réglementaire et l'implémentation maîtrisée, en articulant valeur opérationnelle et exigences de supervision.
 `,
     sources: [
       "https://www.franceassureurs.fr/nos-positions/lassurance-qui-protege/utilisation-responsable-ethique-intelligence-artificielle-assurance/",
@@ -306,7 +306,7 @@ Les marges de progression sont concrètes pour les acteurs de la filière :
 - **Industrialiser les preuves de concept** : passer de pilotes isolés à des déploiements maîtrisés en qualité et maintenance, avec mesure de la valeur.
 - **Sécuriser la conformité dès la conception** : intégrer AI Act, exigences d'homologation et RGPD en amont (privacy et safety by design) pour éviter les blocages tardifs.
 - **Accompagner l'électrification et la décarbonation** : l'IA peut soutenir l'optimisation énergétique des process et la transformation industrielle liée au véhicule électrique.
-- **Renforcer les sous-traitants** : les TPE, PME et ETI de la sous-traitance peuvent gagner en compétitivité via le contrôle qualité automatisé et la maintenance prédictive, à condition d'un cadrage adapté à leurs moyens.
+- **Renforcer les sous-traitants** : les TPE et PME de la sous-traitance peuvent gagner en compétitivité via le contrôle qualité automatisé et la maintenance prédictive, à condition d'un cadrage adapté à leurs moyens.
 
 Un accompagnement structuré (audit des cas d'usage, cadrage réglementaire, feuille de route) permet de prioriser les chantiers à fort retour et de maîtriser les risques propres au secteur.
 `,
@@ -369,7 +369,7 @@ La construction est un secteur fortement normé, ce qui structure tout projet IA
 
 ## Opportunités identifiées
 
-Pour un cabinet d'audit et de conseil, les opportunités se concentrent sur des cas d'usage à fort retour : fiabilisation du chiffrage et de la planification, réduction de la sinistralité par la détection visuelle de risques, et optimisation énergétique en lien avec la RE2020. La structure du tissu (majorité de TPE/PME) appelle des solutions sobres, intégrables aux outils métiers existants, et un accompagnement progressif. Un audit préalable permet d'identifier les usages réellement matures, d'écarter les promesses non étayées et de sécuriser la conformité (AI Act, RGPD) avant tout déploiement.
+Les opportunités se concentrent sur des cas d'usage à fort retour : fiabilisation du chiffrage et de la planification, réduction de la sinistralité par la détection visuelle de risques, et optimisation énergétique en lien avec la RE2020. La structure du tissu (majorité de TPE/PME) appelle des solutions sobres, intégrables aux outils métiers existants, et un accompagnement progressif. Un audit préalable permet d'identifier les usages réellement matures, d'écarter les promesses non étayées et de sécuriser la conformité (AI Act, RGPD) avant tout déploiement.
 `,
     sources: [
       "https://www.ffbatiment.fr/le-batiment-en-chiffres",
@@ -513,7 +513,7 @@ La pression réglementaire et la recherche d'efficacité convergent : les projet
 
 L'agriculture française demeure la première puissance agricole de l'Union européenne, avec environ 17 % de la production de l'UE et une production agricole évaluée à 89,3 milliards d'euros en 2024 (hors subventions). Le tissu productif repose sur un grand nombre d'exploitations : 416 346 exploitations étaient en activité en 2020 sur le territoire national (métropole et départements d'outre-mer), majoritairement de petite et moyenne taille. Ce secteur recouvre des réalités hétérogènes — grandes cultures, viticulture, arboriculture, maraîchage, élevage bovin, ovin, porcin et avicole — ainsi qu'un réseau dense de coopératives et d'agro-équipementiers.
 
-Pour les TPE et PME agricoles (exploitations familiales, jeunes installés) comme pour les structures plus importantes (coopératives, ETI agro-équipement), la pression économique, la volatilité des marchés, la transition agroécologique et les contraintes de main-d'œuvre poussent à rechercher des gains de productivité et de précision. Dans ce contexte, l'intelligence artificielle est présentée par les pouvoirs publics comme un levier au service de la souveraineté alimentaire et de la compétitivité de la « ferme France ».
+Pour les TPE et PME agricoles (exploitations familiales, jeunes installés) comme pour les structures plus importantes (coopératives, groupements de producteurs), la pression économique, la volatilité des marchés, la transition agroécologique et les contraintes de main-d'œuvre poussent à rechercher des gains de productivité et de précision. Dans ce contexte, l'intelligence artificielle est présentée par les pouvoirs publics comme un levier au service de la souveraineté alimentaire et de la compétitivité de la « ferme France ».
 
 ## Usages IA déployés en production
 
@@ -540,7 +540,7 @@ Tout projet IA agricole s'inscrit dans plusieurs cadres :
 
 ## Opportunités identifiées
 
-Les opportunités sont concrètes pour les TPE et PME agricoles d'abord, puis les coopératives, et en complément les ETI agro-équipement : réduction et optimisation des intrants, amélioration des rendements et de la qualité, allègement de la charge administrative et réglementaire, et anticipation des risques sanitaires et climatiques. Le rôle d'un cabinet de conseil consiste à qualifier les cas d'usage réellement matures, à sécuriser la conformité (PAC, traçabilité, AI Act, RGPD), à structurer la gouvernance des données et à dimensionner des déploiements proportionnés aux moyens de l'exploitation, en gardant l'humain au centre de la décision.
+Les opportunités sont concrètes pour les TPE et PME agricoles d'abord, puis les coopératives et les groupements de producteurs : réduction et optimisation des intrants, amélioration des rendements et de la qualité, allègement de la charge administrative et réglementaire, et anticipation des risques sanitaires et climatiques. Le rôle d'un cabinet de conseil consiste à qualifier les cas d'usage réellement matures, à sécuriser la conformité (PAC, traçabilité, AI Act, RGPD), à structurer la gouvernance des données et à dimensionner des déploiements proportionnés aux moyens de l'exploitation, en gardant l'humain au centre de la décision.
 `,
     sources: [
       "https://agriculture.gouv.fr/pac-politique-agricole-commune",
@@ -600,7 +600,7 @@ L'**accessibilité** numérique et physique des dispositifs (sites d'inscription
 
 ## Opportunités identifiées
 
-Pour les TPE, PME et ETI du secteur, plusieurs leviers se dégagent. La structuration des données (CRM, plateforme événementielle, outils de billetterie) conditionne tout projet IA fiable ; un audit préalable permet d'éviter les usages non conformes. Les gains les plus accessibles concernent l'automatisation de la relation participant (chatbots, e-mails personnalisés), l'optimisation tarifaire pour l'hôtellerie d'affaires et l'amélioration du matchmaking sur salons. La mise en conformité RGPD et AI Act, loin d'être un frein, devient un argument commercial vis-à-vis de clients corporate sensibles à la protection des données. Une démarche progressive — cadrage, expérimentation sur un périmètre limité, puis industrialisation — limite le risque et préserve les budgets contraints du secteur.
+Pour les TPE et PME du secteur, plusieurs leviers se dégagent. La structuration des données (CRM, plateforme événementielle, outils de billetterie) conditionne tout projet IA fiable ; un audit préalable permet d'éviter les usages non conformes. Les gains les plus accessibles concernent l'automatisation de la relation participant (chatbots, e-mails personnalisés), l'optimisation tarifaire pour l'hôtellerie d'affaires et l'amélioration du matchmaking sur salons. La mise en conformité RGPD et AI Act, loin d'être un frein, devient un argument commercial vis-à-vis de clients corporate sensibles à la protection des données. Une démarche progressive — cadrage, expérimentation sur un périmètre limité, puis industrialisation — limite le risque et préserve les budgets contraints du secteur.
 `,
     sources: [
       "https://www.unimev.fr/tout-savoir-sur-le-secteur/bilans-etudes/",
@@ -723,7 +723,7 @@ Enfin, les enjeux de sécurité (souveraineté, cloud de confiance, robustesse d
 
 Pour les administrations, l'IA offre des gains de productivité sur les tâches répétitives (traitement documentaire, synthèse, première réponse à l'usager) et une amélioration de la qualité de service. La condition de réussite tient à une gouvernance maîtrisée : cartographie des traitements, documentation de la logique décisionnelle, supervision humaine réelle et capable d'influer sur la décision, et information claire des usagers.
 
-Un cabinet de conseil accompagne ces organisations sur l'audit de conformité (AI Act, RGPD, CRPA), la qualification du niveau de risque des cas d'usage, la conception de dispositifs de transparence et de redevabilité, et l'implémentation outillée respectueuse de la doctrine d'usage de l'État. L'enjeu central reste l'équilibre entre efficacité du service public et protection des droits : la décision finale relève de l'agent, l'IA n'étant qu'un outil d'aide.
+Axion-IA.com accompagne ces organisations sur l'audit de conformité (AI Act, RGPD, CRPA), la qualification du niveau de risque des cas d'usage, la conception de dispositifs de transparence et de redevabilité, et l'implémentation outillée respectueuse de la doctrine d'usage de l'État. L'enjeu central reste l'équilibre entre efficacité du service public et protection des droits : la décision finale relève de l'agent, l'IA n'étant qu'un outil d'aide.
 `,
     sources: [
       "https://ia.numerique.gouv.fr/ressources/guide-dusage-de-lia/",

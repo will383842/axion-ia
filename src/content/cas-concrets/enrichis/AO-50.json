@@ -1,0 +1,111 @@
+{
+  "id": "AO-50",
+  "requete_principale": "remplir un bordereau de prix",
+  "titre_question": "Appel d'offres : remplir un bordereau de prix avec l'IA ?",
+  "meta_description": "Appel d'offres : remplir un bordereau de prix avec l'IA, depuis vos prix de référence, et voir les écarts de total. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à remplir un bordereau de prix avec vos prix de référence et les quantités de l'acheteur, puis signaler les postes vides et les écarts de total. Axion-IA.com met en place cette aide avec les TPE et les PME ; vous fixez chaque prix.",
+  "definition": "Remplir un bordereau de prix consiste à inscrire, pour chaque poste demandé par l'acheteur, votre prix unitaire, à le multiplier par la quantité, puis à additionner les lignes.",
+  "intertitres": {
+    "gain": "Recopier moins, vérifier chaque prix",
+    "demonstration": "Quatre postes, un prix à chiffrer",
+    "situation": "Quarante lignes recopiées d'un ancien dossier",
+    "moyen": "De vos prix aux cases du bordereau",
+    "conditions": "Les lignes qui demandent votre œil",
+    "validation": "Qui arrête les montants du bordereau ?",
+    "questions": "Vos questions sur le bordereau"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reprend vos prix de référence, calcule chaque ligne, laisse vide le poste sans prix et compare les totaux.",
+  "demonstration": {
+    "entree": [
+      "Bordereau de l'acheteur : cloisons 40 m², 6 portes, peinture 120 m², dépose au forfait.",
+      "Vos prix HT : cloison 45 € le m², porte 320 €, peinture 18 € le m².",
+      "Aucun prix de référence pour la dépose.",
+      "Total noté dans votre projet d'offre : 5 600 € HT."
+    ],
+    "traitement": [
+      "Total d'une ligne = quantité × prix unitaire hors taxes.",
+      "Sans prix de référence, la ligne reste vide et signalée. La somme est comparée au total du projet."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bordereau prérempli pour quatre postes",
+      "colonnes": ["Poste", "Quantité", "Prix unitaire HT", "Total HT", "État"],
+      "lignes": [
+        ["Cloisons", "40 m²", "45 €", "1 800 €", "Préremplie"],
+        ["Portes", "6", "320 €", "1 920 €", "Préremplie"],
+        ["Peinture", "120 m²", "18 €", "2 160 €", "Préremplie"],
+        ["Dépose", "1 forfait", "Vide", "Vide", "À chiffrer"],
+        ["Somme provisoire", "3 lignes", "Sans objet", "5 880 €", "Écart : 280 €"]
+      ]
+    },
+    "lecture": "Le bordereau dépasse déjà de 280 € HT le total de votre projet, alors que la dépose reste à chiffrer. Vous fixez ce prix, puis vous corrigez le total du projet."
+  },
+  "prerequis": [
+    "Vos prix de référence à jour, avec leur unité de mesure.",
+    "Le bordereau de l'acheteur dans un fichier que l'on peut remplir.",
+    "Une personne qui connaît vos coûts pour fixer chaque prix."
+  ],
+  "limites": [
+    "Un prix de référence ancien est recopié tel quel : vérifiez sa date avant de le garder.",
+    "Une unité différente, au mètre linéaire au lieu du mètre carré, peut fausser toute une ligne.",
+    "Des totaux concordants ne disent rien sur la rentabilité de vos prix ni sur un poste oublié."
+  ],
+  "questions_longues": [
+    {
+      "question": "Nos prix de référence sont-ils modifiés sans nous ?",
+      "reponse": "Non, vos prix de référence ne changent que lorsque vous les mettez à jour vous-même. Un prix ajusté pour une offre reste dans ce bordereau, avec la trace de la valeur de départ. Vous choisissez ensuite, ou non, de reporter ce nouveau prix dans vos références."
+    },
+    {
+      "question": "Que faire d'un poste sans prix de référence ?",
+      "reponse": "Un poste sans prix de référence reste vide et signalé « à chiffrer » dans le bordereau. Vous calculez son prix à partir de vos coûts, puis vous le saisissez. S'il revient souvent dans vos offres, ajoutez-le à vos références avec son unité."
+    },
+    {
+      "question": "Le fichier de l'acheteur garde-t-il sa forme ?",
+      "reponse": "Le fichier de l'acheteur peut souvent être rempli sans changer ses colonnes, ses formules ni l'ordre de ses lignes, selon son format. Ouvrez le résultat et vérifiez-le avant le dépôt. Un document scanné demande plutôt une saisie à partir d'un tableau préparé à côté."
+    },
+    {
+      "question": "Comment repérer un total qui ne concorde pas ?",
+      "reponse": "Un total qui ne concorde pas se repère en comparant la somme du bordereau avec le montant repris dans vos autres pièces de prix. L'écart est affiché avec les deux valeurs. Corrigez la source de l'erreur, puis relancez la comparaison avant de déposer."
+    },
+    {
+      "question": "Les quantités de l'acheteur peuvent-elles être vérifiées ?",
+      "reponse": "Les quantités de l'acheteur peuvent être comparées à vos propres relevés, quand vous en avez fait, et les différences sont listées. L'IA ne mesure pas le chantier à votre place. Gardez les quantités demandées dans le bordereau et posez votre question à l'acheteur en cas de doute."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau : totaux des cloisons et des portes, dépose à chiffrer en couleur.",
+    "legende": "Données fictives : un poste reste à chiffrer.",
+    "lignes": [
+      ["Cloisons", "1 800 € HT"],
+      ["Portes", "1 920 € HT"],
+      ["Dépose", "À chiffrer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le bordereau de prix prérempli avec vos prix de référence",
+    "resume_court": "Le bordereau est prérempli avec vos prix de référence, les postes vides et les écarts de total sont signalés avant le dépôt.",
+    "ce_que_ca_change": "Vos prix connus sont déjà repris et les lignes sans prix se voient. Vous gardez votre attention pour le montant de chaque poste et le total final.",
+    "ligne_des_comptes": "Marge commerciale",
+    "situation_depart": "Le bordereau de prix de l'acheteur compte quarante lignes. Vous recopiez les prix d'un ancien dossier, un poste reste vide sans que personne le voie, et le total ne correspond pas à celui que vous avez écrit ailleurs dans l'offre.",
+    "moyen": "Vos prix de référence sont rapprochés des postes de l'acheteur, et chaque ligne est calculée avec les quantités annoncées. Les lignes sans correspondance restent vides et le total est comparé à celui de vos autres pièces.",
+    "etapes": [
+      "Votre équipe fournit ses prix de référence",
+      "Le remplissage et les comparaisons sont réglés avec vous",
+      "Vous vérifiez chaque ligne sans prix",
+      "Vous ajustez et arrêtez le total"
+    ],
+    "validation_humaine": "Vous ajustez chaque prix et arrêtez le total.",
+    "formation_associee": "Votre équipe apprend à remplir un bordereau et à vérifier ses prix."
+  },
+  "a_verifier_droit": null
+}

@@ -173,9 +173,10 @@ it("fiche locale : trois clés, éteintes par défaut, coupe-circuit sans prére
   }
 });
 
-it("(10) 50 clés, toutes préfixées equipe.", () => {
+it("(10) 51 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(50);
+  expect(v.length).toBe(51);
+  expect(v).toContain("equipe.e_mails_demande_appel");
   expect(v).toContain("equipe.console_appels");
   expect(v).toContain("equipe.appel_reception");
   expect(v).toContain("equipe.avenant_appel");

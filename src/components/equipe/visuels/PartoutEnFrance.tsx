@@ -68,60 +68,73 @@ export function PartoutEnFrance({
         {phraseLieu ? (
           <p className="text-fg mt-3 max-w-3xl text-base font-medium">{phraseLieu}</p>
         ) : null}
-        <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-[minmax(0,2fr)_3fr]">
-          <div className="hidden lg:block">
-            <CarteFranceUnique
-              decoratif
-              titre="Carte de France : les villes où Axion-IA.com intervient"
-              taille="moyenne"
-              reperes={liste.flatMap((v) =>
-                v.point
-                  ? [{ id: v.slug, x: v.point.x, y: v.point.y, libelle: v.nom, taille: 26 }]
-                  : [],
-              )}
-            />
-          </div>
-          <div>
-            {regions.length > 0 ? (
-              <ul className="flex flex-wrap gap-2">
-                {regions.map((r) => (
-                  <li
-                    key={r}
-                    className="border-border-strong bg-paper text-fg rounded-full border px-3 py-1.5 text-sm font-medium"
-                  >
-                    {r}
+        {/* La carte de référence, visible à toutes les largeurs ; villes et régions suivent en toutes lettres. */}
+        <div className="mt-10 lg:mt-14">
+          <CarteFranceUnique
+            titre="Carte de France : les villes où Axion-IA.com intervient"
+            sansListes
+            reperes={liste.flatMap((v, i) =>
+              v.point
+                ? [
+                    {
+                      id: v.slug,
+                      x: v.point.x,
+                      y: v.point.y,
+                      libelle: v.nom,
+                      infobulle: false,
+                      nom: v.nom,
+                      poids: Math.max(1, liste.length - i),
+                      taille: 26,
+                    },
+                  ]
+                : [],
+            )}
+            // Jamais un nombre de régions : il ferait croire à une zone limitée.
+            compteurs={[
+              { libelle: liste.length > 1 ? "villes" : "ville", valeur: liste.length },
+            ].filter((c) => c.valeur > 0)}
+          />
+        </div>
+        <div className="mt-10">
+          {regions.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {regions.map((r) => (
+                <li
+                  key={r}
+                  className="border-border-strong bg-paper text-fg rounded-full border px-3 py-1.5 text-sm font-medium"
+                >
+                  {r}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {liste.length > 0 ? (
+            <>
+              <h3 className="text-fg mt-8 font-serif text-xl">{titreVilles}</h3>
+              <ul className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                {liste.map((v) => (
+                  <li key={v.slug}>
+                    <Link
+                      href={v.href as never}
+                      className="text-fg focus-visible:outline-terracotta hover:text-terracotta-deep inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      {`Nous intervenons à ${v.nom}`}
+                    </Link>
                   </li>
                 ))}
               </ul>
-            ) : null}
-            {liste.length > 0 ? (
-              <>
-                <h3 className="text-fg mt-8 font-serif text-xl">{titreVilles}</h3>
-                <ul className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-                  {liste.map((v) => (
-                    <li key={v.slug}>
-                      <Link
-                        href={v.href as never}
-                        className="text-fg focus-visible:outline-terracotta hover:text-terracotta-deep inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                      >
-                        {`Nous intervenons à ${v.nom}`}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {lienIndex ? (
-              <p className="mt-4">
-                <Link
-                  href={lienIndex.href as never}
-                  className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {lienIndex.libelle}
-                </Link>
-              </p>
-            ) : null}
-          </div>
+            </>
+          ) : null}
+          {lienIndex ? (
+            <p className="mt-4">
+              <Link
+                href={lienIndex.href as never}
+                className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {lienIndex.libelle}
+              </Link>
+            </p>
+          ) : null}
         </div>
       </Container>
     </section>

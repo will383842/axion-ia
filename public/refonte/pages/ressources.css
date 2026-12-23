@@ -270,3 +270,473 @@
 .p27[data-page="ressources"] .gr-flux li,.p27[data-page="ressources"] .gr-suite summary::after{transition:none}
 .p27[data-page="ressources"] .gr-flux li:hover{transform:none}
 }
+
+/*
+ * Baromètre (finition, maquette 29-glossaire-ressources/maquette-barometre.html). Toutes les règles sont sous
+ * [data-page="barometre"] : la page Ressources, qui charge aussi cette feuille, n'est pas touchée.
+ */
+/* Héros : le chiffre géant en Manrope 800, les deux barres 2024 / 2026 */
+.p27[data-page="barometre"] .gr-geant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+.p27[data-page="barometre"] .gr-geant b {
+  font: 800 clamp(5rem, 2rem + 14vw, 10rem) / 0.82 var(--font-sans);
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+.p27[data-page="barometre"] .gr-geant span {
+  max-width: 16ch;
+  font: 800 clamp(1.125rem, 1rem + 0.8vw, 1.5rem) / 1.2 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-vs {
+  gap: 10px;
+  max-width: 520px;
+  margin-top: var(--s-3);
+}
+.p27[data-page="barometre"] .gr-vs > div {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 12px;
+  font: 800 1.125rem/1 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-vs i {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-width: 84px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 800 1.125rem/1 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-vs > div:last-child i {
+  background: var(--color-terracotta-deep);
+}
+.p27[data-page="barometre"] .gr-limites,
+.p27[data-page="barometre"] .gr-note {
+  max-width: 70ch;
+  margin: var(--s-2) 0 0;
+}
+.p27[data-page="barometre"] .p27-h--3 {
+  max-width: 34ch;
+  margin-top: var(--s-6);
+  text-wrap: balance;
+}
+
+/* Chiffres clés : cartes à liseré mocha, source dépliée dans la carte */
+.p27[data-page="barometre"] .gr-cles {
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+}
+.p27[data-page="barometre"] .gr-cles > li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 2px solid var(--color-mocha);
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 var(--color-mocha);
+}
+.p27[data-page="barometre"] .gr-cles > li > b {
+  font: 800 clamp(2.75rem, 2rem + 3vw, 4.25rem) / 0.9 var(--font-sans);
+  letter-spacing: -0.06em;
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="barometre"] .gr-cles p {
+  margin: 0;
+  font: 600 1.0625rem/1.45 var(--font-sans);
+}
+.p27[data-page="barometre"] .rs-valeur-label {
+  font: 700 1.0625rem/1.35 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-cles .gr-det {
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.p27[data-page="barometre"] .gr-cles .gr-det > summary {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--color-terracotta-deep);
+  font: 800 1rem/1 var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27[data-page="barometre"] .gr-cles .gr-det > summary::after {
+  font-size: 1rem;
+}
+.p27[data-page="barometre"] .gr-cles .gr-det > .gr-corps {
+  padding: 0;
+}
+.p27[data-page="barometre"] .gr-cles small {
+  font: 500 1rem/1.4 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+
+/* Volets : signe + / – à droite du titre */
+.p27[data-page="barometre"] .gr-det {
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  border-color: var(--color-sand-deep);
+  border-radius: 18px;
+}
+.p27[data-page="barometre"] .gr-det > summary {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  font: 800 1.0625rem/1.3 var(--font-sans);
+  list-style: none;
+}
+.p27[data-page="barometre"] .gr-det > summary::-webkit-details-marker {
+  display: none;
+}
+.p27[data-page="barometre"] .gr-det > summary::after {
+  content: "+";
+  flex: none;
+  color: var(--color-terracotta);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.p27[data-page="barometre"] .gr-det[open] > summary::after {
+  content: "–";
+}
+.p27[data-page="barometre"] .gr-det > .gr-corps {
+  padding: 0 20px 20px;
+}
+.p27[data-page="barometre"] .gr-det .gr-corps p,
+.p27[data-page="barometre"] .gr-det .gr-liste-p {
+  max-width: 80ch;
+  margin-block: 0 12px;
+}
+.p27[data-page="barometre"] .gr-det .gr-tab {
+  margin-top: 0;
+}
+
+/* Tableaux à barres : la barre dans la cellule, la valeur écrite à droite */
+.p27[data-page="barometre"] .gr-tab {
+  margin: var(--s-4) 0 0;
+  overflow: visible;
+}
+.p27[data-page="barometre"] .gr-tab table {
+  background: none;
+  font-size: 1rem;
+}
+.p27[data-page="barometre"] .gr-tab caption:not(.gr-sr) {
+  max-width: 34ch;
+  padding: 0 0 var(--s-1);
+  font: 800 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.25 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.p27[data-page="barometre"] .gr-tab .gr-src {
+  max-width: 80ch;
+  margin-top: var(--s-2);
+  font: 500 1rem/1.45 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27[data-page="barometre"] .gr-bar {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+.p27[data-page="barometre"] .gr-bar th,
+.p27[data-page="barometre"] .gr-bar td {
+  padding: 0;
+  border: 0;
+  vertical-align: middle;
+  font: 600 1rem/1.3 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-bar thead th {
+  padding: 0 12px 6px 0;
+  background: none;
+  color: var(--color-fg-soft);
+  font: 800 0.875rem/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.p27[data-page="barometre"] .gr-bar tbody th {
+  width: 34%;
+  padding-right: 18px;
+  font-weight: 700;
+}
+.p27[data-page="barometre"] .gr-bar td.gr-t {
+  padding-right: 12px;
+  color: var(--color-fg-soft);
+}
+.p27[data-page="barometre"] .gr-c {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.75rem;
+  gap: 12px;
+  align-items: center;
+  padding-right: 14px;
+}
+.p27[data-page="barometre"] .gr-c i {
+  display: block;
+  width: var(--w);
+  min-width: 6px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-terracotta);
+}
+.p27[data-page="barometre"] .gr-c--2 i {
+  background: var(--color-hm-ocre-fonce);
+}
+.p27[data-page="barometre"] .gr-c--3 i {
+  background: var(--color-mocha);
+}
+.p27[data-page="barometre"] .gr-c--4 i {
+  background: var(--color-fg-soft);
+}
+.p27[data-page="barometre"] .gr-c b {
+  font: 800 1.0625rem/1.15 var(--font-sans);
+  text-align: right;
+}
+.p27[data-page="barometre"] .gr-c small {
+  display: block;
+  color: var(--color-fg-soft);
+  font: 600 0.875rem/1.2 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-bar--multi .gr-c {
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 8px;
+  padding-right: 10px;
+}
+
+/* Sources : tableau léger, liens de 44 px */
+.p27[data-page="barometre"] .gr-srcs {
+  border-collapse: collapse;
+}
+.p27[data-page="barometre"] .gr-srcs th,
+.p27[data-page="barometre"] .gr-srcs td {
+  padding: 10px 12px 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-sand-deep);
+  font: 500 1rem/1.4 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-srcs thead th {
+  background: none;
+  color: var(--color-fg-soft);
+  font: 800 0.875rem/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.p27[data-page="barometre"] .gr-srcs tbody th {
+  font-weight: 700;
+}
+.p27[data-page="barometre"] .gr-srcs a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Écarts et éléments voisins : cartes */
+.p27[data-page="barometre"] .gr-ecarts {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27[data-page="barometre"] .gr-ecarts > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 22px;
+  background: var(--color-paper);
+}
+.p27[data-page="barometre"] .rs-grand-nombre {
+  font: 800 clamp(2.5rem, 1.8rem + 2.4vw, 3.5rem) / 0.95 var(--font-sans);
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="barometre"] .rs-grand-nombre small {
+  color: var(--color-fg-soft);
+  font: 700 1rem/1 var(--font-sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.p27[data-page="barometre"] .gr-ecarts p {
+  margin: 0;
+  font: 400 1rem/1.5 var(--font-sans);
+}
+
+/* Enseignements : cartes numérotées sur fond mocha */
+.p27[data-page="barometre"] .gr-ens {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: e;
+}
+.p27[data-page="barometre"] .gr-ens > li {
+  margin: 0;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--color-mocha-fg) 22%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--color-paper) 8%, transparent);
+  counter-increment: e;
+}
+.p27[data-page="barometre"] .gr-ens > li::before {
+  content: counter(e);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font: 800 1.25rem/1 var(--font-sans);
+}
+.p27[data-page="barometre"] .gr-ens h3 {
+  font: 800 1.1875rem/1.25 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.p27[data-page="barometre"] .gr-ens p {
+  margin-top: 8px;
+  color: var(--color-hm-ivoire-doux);
+  font: 400 1.0625rem/1.5 var(--font-sans);
+}
+.p27[data-page="barometre"] .rs-plus {
+  max-width: 70ch;
+}
+
+@media (min-width: 768px) {
+  .p27[data-page="barometre"] .gr-cles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27[data-page="barometre"] .gr-cles > li {
+    grid-column: span 2;
+  }
+  .p27[data-page="barometre"] .gr-cles > li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .p27[data-page="barometre"] .gr-cles .rs-valeur-label,
+  .p27[data-page="barometre"] .gr-ecarts .rs-valeur-label {
+    display: none;
+  }
+  .p27[data-page="barometre"] .gr-ecarts,
+  .p27[data-page="barometre"] .gr-ens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27[data-page="barometre"] .gr-ecarts:not(.gr-ecarts--4) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .p27[data-page="barometre"] .gr-ecarts--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27[data-page="barometre"] .gr-ens {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Téléphone : cartes qui défilent (le libellé court remplace la phrase longue), tableaux empilés ligne par ligne */
+@media (max-width: 767px) {
+  .p27[data-page="barometre"] .gr-cles,
+  .p27[data-page="barometre"] .gr-ecarts,
+  .p27[data-page="barometre"] .gr-ens {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) var(--s-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .p27[data-page="barometre"] .gr-cles > li,
+  .p27[data-page="barometre"] .gr-ecarts > li,
+  .p27[data-page="barometre"] .gr-ens > li {
+    flex: 0 0 min(80%, 300px);
+    scroll-snap-align: start;
+  }
+  .p27[data-page="barometre"] .gr-cles > li {
+    box-shadow: 4px 4px 0 var(--color-mocha);
+  }
+  .p27[data-page="barometre"] .gr-cles > li > b {
+    font-size: clamp(2.25rem, 10vw, 2.75rem);
+  }
+  .p27[data-page="barometre"] .gr-ens {
+    align-items: flex-start;
+  }
+  .p27[data-page="barometre"] .gr-ens > li {
+    flex-basis: min(86%, 340px);
+    padding: 18px;
+  }
+  .p27[data-page="barometre"] .gr-cles .gr-long,
+  .p27[data-page="barometre"] .gr-ecarts .gr-long {
+    display: none;
+  }
+  .p27[data-page="barometre"] .gr-bar thead,
+  .p27[data-page="barometre"] .gr-srcs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .p27[data-page="barometre"] .gr-bar,
+  .p27[data-page="barometre"] .gr-bar caption,
+  .p27[data-page="barometre"] .gr-bar tbody,
+  .p27[data-page="barometre"] .gr-bar tr,
+  .p27[data-page="barometre"] .gr-bar th,
+  .p27[data-page="barometre"] .gr-bar td,
+  .p27[data-page="barometre"] .gr-srcs,
+  .p27[data-page="barometre"] .gr-srcs tbody,
+  .p27[data-page="barometre"] .gr-srcs tr,
+  .p27[data-page="barometre"] .gr-srcs th,
+  .p27[data-page="barometre"] .gr-srcs td {
+    display: block;
+  }
+  .p27[data-page="barometre"] .gr-bar tr,
+  .p27[data-page="barometre"] .gr-srcs tr {
+    padding: 8px 0 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+  .p27[data-page="barometre"] .gr-bar tbody th {
+    width: auto;
+    padding: 0 0 4px;
+  }
+  .p27[data-page="barometre"] .gr-bar td,
+  .p27[data-page="barometre"] .gr-bar td.gr-t,
+  .p27[data-page="barometre"] .gr-srcs th,
+  .p27[data-page="barometre"] .gr-srcs td {
+    padding: 2px 0;
+    border: 0;
+  }
+  .p27[data-page="barometre"] .gr-bar td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    margin: 6px 0 2px;
+    color: var(--color-fg-soft);
+    font: 700 1rem/1.2 var(--font-sans);
+  }
+  .p27[data-page="barometre"] .gr-bar thead th,
+  .p27[data-page="barometre"] .gr-srcs thead th {
+    font-size: 1rem;
+  }
+  .p27[data-page="barometre"] .gr-c small {
+    font-size: 1rem;
+  }
+  .p27[data-page="barometre"] .gr-c,
+  .p27[data-page="barometre"] .gr-bar--multi .gr-c {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    padding-right: 0;
+  }
+  .p27[data-page="barometre"] .gr-c i {
+    height: 22px;
+  }
+}

@@ -43,8 +43,8 @@ const VILLE_COPY: VilleCopy = {
       en: "Formation collective à Ozoir-la-Ferrière pour PME locales : automatisation devis-relances pour artisans BTP, synchronisation caisse-compta pour commerces de la Place Horizon, suivi tournées pour transporteurs. Code custom livré. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation d'agents IA à Ozoir-la-Ferrière pour PME-ETI seine-et-marnaises : tri automatique des emails clients, OCR factures fournisseurs, génération de bons de commande. Tarifs publics, devis sur cadrage.",
-      en: "Implémentation d'agents IA à Ozoir-la-Ferrière pour PME-ETI seine-et-marnaises : tri automatique des emails clients, OCR factures fournisseurs, génération de bons de commande. Tarifs publics, devis sur cadrage.",
+      fr: "Implémentation d'agents IA à Ozoir-la-Ferrière pour PME seine-et-marnaises : tri automatique des emails clients, OCR factures fournisseurs, génération de bons de commande. Tarifs publics, devis sur cadrage.",
+      en: "Implémentation d'agents IA à Ozoir-la-Ferrière pour PME seine-et-marnaises : tri automatique des emails clients, OCR factures fournisseurs, génération de bons de commande. Tarifs publics, devis sur cadrage.",
     },
     unAUn: {
       fr: "Accompagnement 1-à-1 à Ozoir-la-Ferrière pour dirigeants de TPE et PME : 4 sessions de coaching IA appliquées à votre métier (BTP, commerce, transport, libéral). À partir de {{price:intervention-dirigeants|flat}}.",

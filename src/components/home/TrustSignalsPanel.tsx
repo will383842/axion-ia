@@ -30,8 +30,8 @@ const SIGNALS = [
   },
   {
     Icon: Clock,
-    titleFr: "Un interlocuteur unique",
-    titleEn: "A single point of contact",
+    titleFr: "Un suivi à chaque étape",
+    titleEn: "Follow-up at every stage",
     descFr: "Un partenaire fiable, présent à chaque étape de votre projet.",
     descEn: "A reliable partner at every stage of your project.",
   },

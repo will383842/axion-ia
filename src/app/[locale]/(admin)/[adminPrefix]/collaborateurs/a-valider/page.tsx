@@ -50,7 +50,7 @@ import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionn
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Fiches à valider | Axion-IA Admin",
+  title: "Fiches à valider | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

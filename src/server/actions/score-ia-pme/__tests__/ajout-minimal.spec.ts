@@ -44,7 +44,7 @@ describe("T-4 — ajout minimal", () => {
     expect(data.satisfaction).toBeNull();
     expect(data.source).toBe(SOURCE_SCORE);
     expect(data.source).toBe("score-ia-pme");
-    expect(data.consentVersion).toBe("obs-score-v1");
+    expect(data.consentVersion).toBe("obs-score-v2");
     expect(data.codeRetraitHash).toBe(HASH_OK);
     for (const interdit of ["ip", "email", "userAgent", "score", "referer", "nom"]) {
       expect(Object.keys(data)).not.toContain(interdit);

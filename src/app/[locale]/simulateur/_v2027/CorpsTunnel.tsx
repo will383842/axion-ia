@@ -5,7 +5,7 @@
  *
  * L'outil est `SimulatorFlow`, RÉUTILISÉ TEL QUEL (déjà dans le chunk de l'ancienne page : 0 octet de plus). L'enveloppe
  * `.axion-vsl-shell` reste posée : c'est elle qui masque l'en-tête et le pied publics (écran de tunnel).
- * CSS : `public/refonte/pages/simulateur.css` + `simulateur-tunnel.css` (fichiers statiques, sous `.p27`).
+ * CSS : `public/refonte/pages/simulateur-tunnel.css` seul (fichier statique, sous `.p27`).
  */
 import { ShieldCheck } from "lucide-react";
 
@@ -43,7 +43,6 @@ export async function CorpsTunnel2027({
   return (
     <div className="axion-vsl-shell">
       <CadrePage2027 cle="simulateur-tunnel">
-        <FeuillePage2027 cle="simulateur" />
         <FeuillePage2027 cle="simulateur-tunnel" />
         <section className="sm-hero sm-tun" aria-labelledby="hero-heading">
           <div className="p27-in sm-tun-in">

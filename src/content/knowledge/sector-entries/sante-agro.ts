@@ -351,7 +351,7 @@ La coopérative gère simultanément plusieurs millésimes en cuve, avec des dé
 **Problème 3 — Conformité AOC et traçabilité des apports**
 Le cahier des charges de l'appellation impose des contraintes précises sur les cépages, les rendements par parcelle, les pratiques culturales (enherbement, taille) et l'élaboration en cave. Les contrôles sont réalisés par un organisme de contrôle certifié (OC), mais la traçabilité interne des apports parcellaires est partiellement manuelle, générant des risques d'erreur documentaire lors des audits de certification.
 
-## Diagnostic Axion-IA.com — Phase d'audit (3 à 4 jours sur site)
+## Audit IA Axion-IA.com (3 à 4 jours sur site)
 
 ### Inventaire des données disponibles
 

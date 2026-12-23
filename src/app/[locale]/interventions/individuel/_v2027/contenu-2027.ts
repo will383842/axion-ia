@@ -14,7 +14,11 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
   objet: "coaching-individuel-ia",
   nomFil: "Individuel",
   chip: "Coaching IA · Individuel",
-  h1: { avant: "Coaching IA individuel : ", accent: "plus productif", apres: " à votre poste" },
+  h1: {
+    avant: "Coaching IA individuel\u00a0: ",
+    accent: "plus productif",
+    apres: " à votre poste",
+  },
   h1Texte: "Coaching IA individuel : plus productif à votre poste",
   appui: "Un expert, une journée, vos tâches : choisissez votre format.",
   enBref:

@@ -4,7 +4,11 @@
  */
 import { notFound } from "next/navigation";
 
-import { Actions2027, Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import {
+  Actions2027,
+  FeuilleMaillage2027,
+  Maillage2027,
+} from "@/components/pages-2027/maillage/Maillage2027";
 import { termesPourOffre } from "@/content/maillage-glossaire";
 import { getIndexableRegions } from "@/content/regions";
 
@@ -46,7 +50,10 @@ export function SuiteBrique({ f }: { f: FicheBrique }) {
         }))}
         tous={{ href: `/fr${CHEMIN_TECHNO}`, nom: "Toutes les briques" }}
       />
+      {/* Une seule feuille « maillage » pour les deux blocs (elle n'est plus dédoublonnée par React). */}
+      <FeuilleMaillage2027 />
       <Actions2027
+        feuille={false}
         id="t-actions"
         titre={{ avant: "Passer à ", accent: "l’action" }}
         actions={[
@@ -63,6 +70,7 @@ export function SuiteBrique({ f }: { f: FicheBrique }) {
         ]}
       />
       <Maillage2027
+        feuille={false}
         termes={termesPourOffre("implementation", f.slug)}
         regions={getIndexableRegions()}
       />

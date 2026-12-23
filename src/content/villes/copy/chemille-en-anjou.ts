@@ -248,7 +248,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous aussi avec les TPE artisanales ou seulement les PME industrielles ?",
-      a: "Axion-IA.com cible en priorité les TPE (1-9 salariés) puis les PME (10-249 salariés) francophones. Les ETI sont l'exception, pas la cible. Notre forfait {{price:intervention-4h|flat}} est calibré pour les structures artisanales et familiales.",
+      a: "Axion-IA.com cible en priorité les TPE (1-9 salariés) puis les PME (10-249 salariés) francophones. Notre forfait {{price:intervention-4h|flat}} est calibré pour les structures artisanales et familiales.",
     },
   ],
 };

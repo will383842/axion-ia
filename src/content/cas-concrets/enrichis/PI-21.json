@@ -1,0 +1,120 @@
+{
+  "id": "PI-21",
+  "requete_principale": "stock par petites listes",
+  "titre_question": "Compter le stock par petites listes en rayon avec l'IA ?",
+  "meta_description": "Compter le stock par petites listes avec l'IA : quantité affichée, quantité comptée, écart et cause notée. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à compter le stock par petites listes, en proposant les articles à contrôler en rayon, puis en affichant chaque écart avec sa cause notée. Axion-IA.com met en place ce contrôle ; le responsable de stock valide chaque correction importante.",
+  "definition": "Compter le stock par petites listes consiste à contrôler régulièrement quelques articles en rayon, puis à comparer la quantité comptée avec la quantité affichée.",
+  "intertitres": {
+    "gain": "Annoncer au client ce qui est là",
+    "demonstration": "Quatre articles comptés, deux écarts",
+    "situation": "Trois à l'écran, rien en rayon",
+    "moyen": "De la liste courte à la correction",
+    "conditions": "Pourquoi un écart peut tromper",
+    "validation": "Qui valide une correction importante ?",
+    "questions": "Vos questions sur le comptage en rayon"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA choisit une liste courte d'articles à compter, calcule les écarts avec le stock affiché et présente les causes notées.",
+  "demonstration": {
+    "entree": [
+      "Liste du 8 mars 2027 : quatre articles parmi les plus demandés. Correction importante : écart de 3 unités ou plus.",
+      "Affiché : perceuse 3, ampoules 40, peinture blanche 12, rallonge 8.",
+      "Compté : perceuse 0, ampoules 38, peinture blanche 12, rallonge 8.",
+      "Notes du magasinier : perceuses, réception mal saisie ; ampoules, deux cassées."
+    ],
+    "traitement": [
+      "Écart = quantité comptée − quantité affichée.",
+      "Écart de 3 unités ou plus : « À valider »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : comptage de quatre articles en rayon le 8 mars",
+      "colonnes": ["Article", "Affiché", "Compté", "Écart", "Cause notée"],
+      "lignes": [
+        ["Perceuse", "3", "0", "−3, à valider", "Réception mal saisie"],
+        ["Ampoules", "40", "38", "−2", "Casse"],
+        ["Peinture blanche", "12", "12", "0", "Aucune"],
+        ["Rallonge", "8", "8", "0", "Aucune"]
+      ]
+    },
+    "lecture": "La perceuse affiche trois unités alors que le rayon est vide : son écart attend la validation du responsable de stock. Celui des ampoules reste petit et garde sa cause."
+  },
+  "prerequis": [
+    "Une liste d'articles avec leur emplacement en rayon ou réserve.",
+    "Les ventes et les réceptions enregistrées au fil de la journée.",
+    "Un magasinier qui note la cause quand il la connaît."
+  ],
+  "limites": [
+    "Une vente en cours pendant le comptage peut créer un écart qui n'existe pas.",
+    "Un article rangé à deux endroits paraît manquant si un seul emplacement est compté.",
+    "La liste courte ne remplace pas l'inventaire annuel et ne dit rien des articles non comptés."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels articles placer dans la petite liste ?",
+      "reponse": "La petite liste réunit les articles dont une erreur gêne le plus : les plus demandés, les plus chers et ceux dont la quantité affichée est souvent fausse. Ajoutez un article signalé par un vendeur. Gardez la liste assez courte pour qu'elle soit faite dans la journée."
+    },
+    {
+      "question": "Quand faire le comptage en rayon ?",
+      "reponse": "Le comptage en rayon se fait de préférence à un moment calme, avant l'ouverture ou quand peu de ventes passent. Notez l'heure sur la liste. Si une vente ou une réception intervient pendant le contrôle, recomptez l'article avant de corriger la quantité affichée."
+    },
+    {
+      "question": "Que faire quand la cause d'un écart reste inconnue ?",
+      "reponse": "Un écart sans cause connue se note comme inexpliqué, sans supposition. Recomptez l'article et vérifiez la réserve, les retours et la dernière réception. Si l'écart se répète, ajoutez l'article à la prochaine liste et regardez à quelle étape la quantité se dérègle."
+    },
+    {
+      "question": "Faut-il des codes-barres pour commencer ?",
+      "reponse": "Non, des codes-barres ne sont pas indispensables pour commencer les petites listes. Un nom clair et un emplacement précis suffisent sur quelques articles. Les codes-barres peuvent réduire les confusions entre références proches, ce qui s'évalue en regardant vos rayons et vos outils."
+    },
+    {
+      "question": "L'outil corrige-t-il le stock tout seul ?",
+      "reponse": "L'outil ne corrige pas seul une quantité importante : il affiche l'écart et attend. Le responsable de stock valide chaque correction importante après avoir regardé la cause notée. Vous choisissez au départ à partir de combien d'unités une correction est jugée importante."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comptage fictif de quatre articles ; la perceuse, avec trois unités manquantes, est mise en couleur.",
+    "legende": "Données fictives : un écart de trois unités attend une validation.",
+    "lignes": [
+      ["Perceuse", "−3"],
+      ["Ampoules", "−2"],
+      ["Peinture blanche", "0"],
+      ["Rallonge", "0"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un stock contrôlé par petites listes, écart par écart",
+    "resume_court": "Une liste courte d'articles est proposée, les écarts avec la quantité affichée apparaissent et le responsable valide les corrections importantes.",
+    "ce_que_ca_change": "Vos vendeurs s'appuient sur des quantités recomptées en rayon. Les écarts se lisent article par article, avec la cause quand elle est connue.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un vendeur annonce trois perceuses en rayon. Le client fait quarante minutes de route. Le rayon est vide, alors que l'écran affiche toujours trois : une réception avait été mal saisie.",
+    "moyen": "Ventes et réceptions mettent le stock à jour. Une courte liste est proposée, le magasinier compte et note, puis les différences s'affichent pour correction.",
+    "etapes": [
+      "Vous listez les articles et leurs emplacements",
+      "Le stock et les listes sont réglés ensemble",
+      "Le magasinier compte et note la cause",
+      "Le responsable de stock valide les corrections importantes"
+    ],
+    "validation_humaine": "Le responsable de stock valide chaque correction importante.",
+    "formation_associee": "Votre équipe apprend à compter, noter une cause et corriger.",
+    "secteurs": [
+      "commerce",
+      "négoce",
+      "industrie",
+      "hôtellerie-restauration",
+      "artisan",
+      "vente en ligne",
+      "agriculture"
+    ]
+  },
+  "a_verifier_droit": null
+}

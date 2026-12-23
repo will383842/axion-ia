@@ -85,6 +85,8 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
+  /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
+  emailsDemandeAppel: "equipe.e_mails_demande_appel",
   /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
@@ -406,7 +408,7 @@ export async function ecrireInterrupteurEquipe(
  * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
  */
 export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
-  "La réception « appel » ne fonctionne que si « equipe.garde_demandes » et « equipe.appel_reception » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) et « Demandes de clients : réception sous le régime appel » (equipe.appel_reception) sont allumés ensemble : sans le premier, aucune offre ne naît.";
 
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
@@ -551,7 +553,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:
-      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; le nouvel e-mail « page en ligne » part à la mise en ligne",
+      "la personne utilise la nouvelle « Ma page » : questions avec exemples, brouillon, aperçu avant la mise en ligne, puis « C'est bon pour moi » ou refus ; le nouvel e-mail « page en ligne » part à la mise en ligne",
     eteint:
       "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail « page en ligne » part comme aujourd'hui",
   },
@@ -673,6 +675,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.emailsDemandeAppel]: {
+    nom: "E-mails de suivi des demandes d'appel",
+    allume:
+      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
+    eteint:
+      "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

@@ -558,7 +558,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       >
                         Axion-IA.com team
                       </a>
-                      , a French operational AI consultancy —{" "}
+                      , a French start-up for AI in business —{" "}
                       {new Date(reviewedAt).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",

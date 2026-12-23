@@ -1,0 +1,109 @@
+{
+  "id": "OC-03",
+  "requete_principale": "répartir les e-mails de contact",
+  "titre_question": "Comment répartir les e-mails de contact avec l'IA ?",
+  "meta_description": "Comment répartir les e-mails de contact avec l'IA : un nom et une date par message, rappels internes. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut répartir les e-mails de contact entre vos collègues selon vos règles, noter une date de réponse et rappeler les retards en interne. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe répond et le responsable réattribue.",
+  "definition": "Répartir les e-mails de contact consiste à donner à chaque message de l'adresse commune une personne chargée de répondre et une date à tenir, visibles de toute l'équipe.",
+  "intertitres": {
+    "gain": "Voir qui doit répondre, et quand",
+    "demonstration": "Quatre messages arrivés sur l'adresse commune",
+    "situation": "Chacun croit qu'un autre a répondu",
+    "moyen": "De la réception au rappel",
+    "conditions": "Quand l'état affiché n'est pas le bon",
+    "validation": "Qui peut changer l'attribution ?",
+    "questions": "Vos questions sur la boîte partagée"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque message, propose son sujet, l'attribue selon vos règles et envoie un rappel interne après la date.",
+  "demonstration": {
+    "entree": [
+      "Mardi 13 octobre, 9 h, adresse contact@.",
+      "Reçus le 12 : livraison incomplète (M. Benali), demande de devis (Mme Roy).",
+      "Reçus le 9 : candidature spontanée, lettre d'information.",
+      "Règles : livraison, Marc, le jour même ; devis, Nora, un jour ouvré ; candidature, Léa, cinq jours ouvrés."
+    ],
+    "traitement": [
+      "Date dépassée : rappel interne et ligne visible au responsable.",
+      "Lettre d'information : aucune réponse attendue."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : messages de l'adresse commune le 13 octobre",
+      "colonnes": ["Message", "Attribué à", "Date à tenir", "État"],
+      "lignes": [
+        ["Livraison Benali", "Marc", "12 octobre", "En retard"],
+        ["Devis Roy", "Nora", "13 octobre", "Aujourd'hui"],
+        ["Candidature", "Léa", "16 octobre", "En attente"],
+        ["Lettre d'information", "Personne", "Aucune", "À classer"]
+      ]
+    },
+    "lecture": "Marc reçoit un rappel pour la livraison de M. Benali, attendue la veille. Le responsable voit ce retard et peut confier le message à un autre collègue."
+  },
+  "prerequis": [
+    "Une adresse commune à laquelle l'outil peut accéder.",
+    "Des règles simples : quel sujet revient à quelle personne.",
+    "Une façon unique de marquer un message comme traité."
+  ],
+  "limites": [
+    "Une réponse envoyée depuis une boîte personnelle peut laisser le message affiché comme en attente.",
+    "Un message classé à tort comme publicité risque de rester sans lecteur : vérifiez ce dossier régulièrement.",
+    "Un message qui mêle deux sujets demande souvent au responsable de choisir qui répond."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment éviter deux réponses au même client ?",
+      "reponse": "Deux réponses au même client s'évitent en affichant un seul nom par message, avec son état. Avant d'écrire, chacun regarde si la demande est déjà prise. Si une collègue dispose d'une information utile, elle la transmet à la personne désignée au lieu de répondre de son côté."
+    },
+    {
+      "question": "Que devient un message quand la personne désignée est absente ?",
+      "reponse": "Un message attribué à une personne absente peut aller à son remplaçant, si l'absence est indiquée avant. Sinon, la date passe, le rappel part et le responsable voit le retard. Il réattribue alors le message. Notez les congés au même endroit que les règles de répartition."
+    },
+    {
+      "question": "L'IA répond-elle elle-même aux clients ?",
+      "reponse": "Non, l'IA ne répond pas aux clients dans ce cas : elle répartit les messages et envoie des rappels à votre équipe. La personne désignée lit la demande en entier et rédige sa réponse. Une aide à la rédaction peut être étudiée à part, avec relecture avant envoi."
+    },
+    {
+      "question": "Que faire d'un message que l'IA ne sait pas classer ?",
+      "reponse": "Un message que l'IA ne sait pas classer arrive chez le responsable, avec la mention à attribuer. Il choisit la personne et, si le sujet revient souvent, ajoute une règle. Mieux vaut quelques messages à trier à la main qu'une attribution au hasard que personne ne relit."
+    },
+    {
+      "question": "Les rappels risquent-ils d'envahir les collègues ?",
+      "reponse": "Les rappels envahissent vite les collègues si tous les messages ont une date serrée. Fixez des dates réalistes par sujet et un seul envoi groupé par jour, par exemple le matin. Le rappel cesse quand le message est marqué traité ou classé par la personne chargée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des messages ; la livraison en retard est en couleur.",
+    "legende": "Données fictives : un message en retard ressort.",
+    "lignes": [
+      ["Benali", "En retard"],
+      ["Roy", "Aujourd'hui"],
+      ["Candidature", "En attente"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque message de l'adresse commune a une personne désignée",
+    "resume_court": "Chaque message de l'adresse commune reçoit un nom et une date, avec un rappel interne en cas de retard.",
+    "ce_que_ca_change": "Les messages en attente deviennent visibles avec un nom en face. L'équipe peut traiter un retard avant que le client ne doive relancer.",
+    "situation_depart": "Sur l'adresse contact@, chacun croit qu'un autre a répondu. Trois jours plus tard, un client relance, agacé, au sujet d'une livraison incomplète, et personne ne sait qui devait s'en occuper. En fin de semaine, on découvre des messages jamais ouverts.",
+    "moyen": "Chaque message entrant est lu pour en reconnaître le sujet, puis rattaché à un nom et à une date selon les règles écrites avec vous. Une liste commune montre à tous ce qui attend.",
+    "etapes": [
+      "Le responsable fixe qui traite quoi",
+      "L'attribution et les rappels sont réglés ensemble",
+      "Chaque personne répond à ses messages",
+      "Le responsable réattribue ce qui reste en attente"
+    ],
+    "validation_humaine": "Le responsable voit la liste des messages en attente et peut en changer l'attribution.",
+    "formation_associee": "Votre équipe apprend à suivre ses messages et à les marquer traités."
+  },
+  "a_verifier_droit": null
+}

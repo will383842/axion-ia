@@ -135,7 +135,7 @@ export const FICHE_BREST: FicheLocale = {
     },
     {
       q: "Venez-vous à Guipavas, Plouzané ou Plougastel-Daoulas ?",
-      a: "Oui, aucune des 8 communes de Brest Métropole n’est laissée de côté, de Bohars au Relecq-Kerhuon. Faute de local breton, nous venons dans vos murs. Adresse et date se règlent lors d’un entretien gratuit de 45 minutes, qui n’engage à rien et précède la réservation éventuelle d’une journée.",
+      a: "Oui, aucune des 8 communes de Brest Métropole n’est laissée de côté, de Bohars au Relecq-Kerhuon. Faute de local breton, nous venons dans vos murs. Adresse et date se règlent lors d’un entretien gratuit, qui n’engage à rien et précède la réservation éventuelle d’une journée.",
     },
     {
       q: "Le commerce domine-t-il l’emploi brestois ?",

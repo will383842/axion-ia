@@ -73,8 +73,8 @@ export function CorpsStack2027() {
         ]}
         retour={{ nom: "Accueil", href: "" }}
         titre={{
-          avant: "Outils IA en entreprise : ",
-          accent: "lesquels vous font gagner du temps ?",
+          avant: "Outils IA en entreprise\u00a0: ",
+          accent: "lesquels vous font gagner du temps\u00a0?",
         }}
         bref={BREF_STACK_2027}
         bas={<p className="ac-pastille">Pensé par usage, pas par marque</p>}
@@ -171,8 +171,7 @@ export function CorpsStack2027() {
         <p className="ac-plus">
           <Link className="ac-lien" href="/fr/formations" prefetch={false}>
             Voir nos formations
-          </Link>{" "}
-          ·{" "}
+          </Link>
           <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
             Voir la Journée IA
           </Link>

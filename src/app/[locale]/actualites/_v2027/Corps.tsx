@@ -21,6 +21,7 @@ import {
   Visuel,
   dateCourte,
   dateLongue,
+  typoFr,
 } from "./commun";
 import {
   BREF_ACTUALITES_2027,
@@ -121,8 +122,10 @@ export async function CorpsActualites2027() {
           { nom: "Accueil", href: "/" },
           { nom: "Actualités", href: "/actualites" },
         ]}
-        retour={{ nom: "Accueil", href: "" }}
-        titre={{ avant: "Actualités IA pour dirigeants : ", accent: "ce qui sert vos résultats" }}
+        titre={{
+          avant: "Actualités IA pour dirigeants\u00a0: ",
+          accent: "ce qui sert vos résultats",
+        }}
         bref={BREF_ACTUALITES_2027}
         bas={
           <>
@@ -166,10 +169,10 @@ export async function CorpsActualites2027() {
                       </h2>
                       <h3 className="ac-t">
                         <Link href={`/fr/actualites/${une.slug}`} prefetch={false}>
-                          {une.title}
+                          {typoFr(une.title)}
                         </Link>
                       </h3>
-                      {une.excerpt ? <p className="ac-chapo">{une.excerpt}</p> : null}
+                      {une.excerpt ? <p className="ac-chapo">{typoFr(une.excerpt)}</p> : null}
                       <Ligne b={une} />
                     </div>
                   </article>
@@ -181,12 +184,12 @@ export async function CorpsActualites2027() {
 
       <Section fond="sable" id="dernieres" etiquette="t-dernieres">
         <Titre niveau={2} texte={{ avant: "Les dernières ", accent: "brèves" }} id="t-dernieres" />
-        {autres.length === 0 ? (
-          <p>
+        {breves.length === 0 ? (
+          <p className="ac-vide">
             La veille arrive : les premières brèves sont en préparation. En attendant, suivez le
             flux RSS ou lisez le blog.
           </p>
-        ) : (
+        ) : autres.length === 0 ? null : (
           <ul className="ac-grille ac-grille--3">
             {autres.map((b) => {
               const im = image(b);
@@ -209,10 +212,10 @@ export async function CorpsActualites2027() {
                       {b.newsCategory ? <p className="ac-cat">{b.newsCategory}</p> : null}
                       <h3 className="ac-t">
                         <Link href={`/fr/actualites/${b.slug}`} prefetch={false}>
-                          {b.title}
+                          {typoFr(b.title)}
                         </Link>
                       </h3>
-                      {b.excerpt ? <p className="ac-chapo">{b.excerpt}</p> : null}
+                      {b.excerpt ? <p className="ac-chapo">{typoFr(b.excerpt)}</p> : null}
                       <Ligne b={b} />
                     </div>
                   </article>

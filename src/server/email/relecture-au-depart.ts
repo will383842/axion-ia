@@ -28,9 +28,11 @@ import {
   eligibiliteInvitationPage,
 } from "@/features/apporteurs-reseau/page-equipe-eligibilite";
 import {
+  interrupteurAllumeOuLeve,
   receptionAppelEnService,
   offreDejaPosee,
 } from "@/server/equipe/demandes/reception-en-service";
+import { declarationTranchee } from "@/server/equipe/demandes/declaration-tranchee";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -41,6 +43,7 @@ import {
 } from "@/lib/email/templates/formateur-independant-textes";
 import {
   NOM_APPEL_CLIENT_ESSAI,
+  NOM_APPEL_DECISION_DECLARATION,
   NOM_APPEL_QUESTION_DECLARATION,
   NOMS_APPEL_APPORTEUR,
   VERSION_CHARGE_APPEL,
@@ -704,7 +707,7 @@ const relireCodeDevis: LecteurAuDepart = async (job) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Règle « appel réel » (lot S3) — gabarits DORMANTS, relus au départ.
+// Règle « appel réel » (lot S3) — gabarits de `emetteurs-appel.ts`, relus au départ.
 //
 // 🔴 ÉCHEC OUVERT INTERDIT, ÉCHEC FERMÉ SILENCIEUX AUSSI : une lecture qui ÉCHOUE LÈVE (le job est réessayé et
 // l'échec se voit au journal) ; elle ne rend jamais un motif de retenue, qui clorait l'envoi « annulé » sans
@@ -758,6 +761,16 @@ async function motifReceptionHorsService(demandeId: string): Promise<string | nu
   const d = await demandeAppel(demandeId);
   if (d !== null && offreDejaPosee(d)) return null;
   return "interrupteur « equipe.garde_demandes » ou « equipe.appel_reception » éteint, aucune offre posée";
+}
+
+/**
+ * E-mails de suivi (A2, A10a, A10b) : l'interrupteur `equipe.e_mails_demande_appel` est relu au départ, car un e-mail
+ * en file ou garé en corbeille peut partir bien après l'extinction. Lecture SANS repli : une base muette lève.
+ */
+async function motifSuiviEteint(): Promise<string | null> {
+  return (await interrupteurAllumeOuLeve(prisma as never, CLES_EQUIPE.emailsDemandeAppel))
+    ? null
+    : "interrupteur « equipe.e_mails_demande_appel » éteint";
 }
 
 /**
@@ -835,6 +848,10 @@ type ReglePropre = (
 const reglePartagee: ReglePropre = (d, { job, limiteAt, maintenant }) =>
   motifRetenueAppel(job.template, ligneDuJob(d, job, limiteAt), maintenant);
 
+/** A2 : interrupteur des e-mails de suivi, puis la règle partagée. */
+const regleRappelOffre: ReglePropre = async (d, ctx) =>
+  (await motifSuiviEteint()) ?? reglePartagee(d, ctx);
+
 const reglesDelaiFini: ReglePropre = async (d, ctx) => {
   const motif = reglePartagee(d, ctx);
   if (motif !== null) return motif;
@@ -863,19 +880,35 @@ function lecteurApporteurAppel(
   };
 }
 
-/** A10a : la ligne du journal ne doit pas être déjà tranchée. */
-const relireQuestionDeclaration: LecteurAuDepart = async (job) => {
-  chargeAppel(job);
-  const id = (job.payload as Record<string, unknown>)["appelId"];
-  if (typeof id !== "string" || !UUID_APPEL.test(id))
-    chargeInconnue(job, "ligne du journal absente");
-  const ligne = await prisma.teamMemberDemandeAppel.findUnique({
-    where: { id },
-    select: { controleAt: true },
-  });
-  if (ligne === null) return "la ligne du journal n'existe plus";
-  return ligne.controleAt !== null ? "la ligne est déjà tranchée" : null;
-};
+/**
+ * A10a et A10b : interrupteur des e-mails de suivi allumé, apporteur non opposé et actif, ligne du journal présente.
+ * La question (A10a) est retenue si la ligne est déjà tranchée ; un examen seulement ouvert ne l'est pas.
+ */
+function lecteurDeclaration(options: { retenirSiTranchee: boolean }): LecteurAuDepart {
+  return async (job) => {
+    chargeAppel(job);
+    const id = (job.payload as Record<string, unknown>)["appelId"];
+    if (typeof id !== "string" || !UUID_APPEL.test(id)) {
+      chargeInconnue(job, "ligne du journal absente");
+    }
+    if (job.entityType !== "ApporteurReseau" || !job.entityId || !UUID_APPEL.test(job.entityId)) {
+      chargeInconnue(job, "apporteur absent");
+    }
+    const eteint = await motifSuiviEteint();
+    if (eteint !== null) return eteint;
+    if (await adresseOpposee(job)) return "l'apporteur s'est opposé aux e-mails";
+    const inactif = await motifApporteurInactif(job.entityId);
+    if (inactif !== null) return inactif;
+    const ligne = await prisma.teamMemberDemandeAppel.findUnique({
+      where: { id },
+      select: { controle: true, controleAt: true },
+    });
+    if (ligne === null) return "la ligne du journal n'existe plus";
+    return options.retenirSiTranchee && declarationTranchee(ligne)
+      ? "la ligne est déjà tranchée"
+      : null;
+  };
+}
 
 /**
  * C2 (client) : interrupteur éteint, client opposé, contact déclaré, délai fini, demande reprise, essai qui n'est plus en
@@ -946,9 +979,9 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F17, relireCodeSignature],
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
-  // Règle « appel réel » (lot S3) : dormants. Les noms viennent de `demande-appel-noms.ts`.
+  // Règle « appel réel » (lot S3) : relus juste avant l'envoi. Les noms viennent de `demande-appel-noms.ts`.
   [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],
-  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.rappelOffre, lecteurApporteurAppel(regleRappelOffre)],
   [NOMS_APPEL_APPORTEUR.coordonnees, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
@@ -958,7 +991,8 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
     NOMS_APPEL_APPORTEUR.attribuee,
     lecteurApporteurAppel(reglePartagee, { sansInterrupteur: true }),
   ],
-  [NOM_APPEL_QUESTION_DECLARATION, relireQuestionDeclaration],
+  [NOM_APPEL_QUESTION_DECLARATION, lecteurDeclaration({ retenirSiTranchee: true })],
+  [NOM_APPEL_DECISION_DECLARATION, lecteurDeclaration({ retenirSiTranchee: false })],
   [NOM_APPEL_CLIENT_ESSAI, relireClientEssai],
   ["apporteur-demande-via-page", lecteurReprise({ annonce: true })],
   ["garde-collaborateur-rappel", lecteurReprise({ annonce: false })],

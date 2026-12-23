@@ -168,7 +168,7 @@ export function verifyOutput(text: string, opts: VerifyOutputOptions = {}): Outp
         type: "price",
         value: `${price} €`,
         reason: KNOWN_PRICES.has(price)
-          ? "montant masqué au public (R7) : « sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes »"
+          ? "montant masqué au public (R7) : « sur devis, après un échange »"
           : "prix absent de pricing.ts (SSOT) — possible hallucination",
       });
     }
@@ -178,8 +178,7 @@ export function verifyOutput(text: string, opts: VerifyOutputOptions = {}): Outp
     violations.push({
       type: "price",
       value: brut,
-      reason:
-        "montant masqué au public (R7) : « sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes »",
+      reason: "montant masqué au public (R7) : « sur devis, après un échange »",
     });
   }
 

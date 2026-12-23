@@ -194,7 +194,7 @@ export default async function ImplementationByTechPage({ params }: Props) {
 
       <CtaBlock
         eyebrow={isFr ? "Premium" : "Premium"}
-        title={isFr ? "IA Custom · grands comptes" : "Custom AI · large accounts"}
+        title={isFr ? "IA Custom · sur mesure" : "Custom AI · tailor-made"}
         description={
           isFr
             ? "Pour les implémentations sur mesure, sur devis. Équipe dédiée, modèles fine-tuned sur vos données."

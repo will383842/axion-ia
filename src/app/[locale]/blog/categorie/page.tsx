@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   if (await pageNouvelle("blog-rubrique", locale)) {
-    const { metaCategories2027 } = await import("../_v2027/meta-2027");
+    const { metaCategories2027 } = await import("./_v2027/meta-2027");
     const auBuildStub = process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
     const total = auBuildStub
       ? 1
@@ -71,7 +71,7 @@ export default async function BlogCategoriesHub({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   if (await pageNouvelle("blog-rubrique", locale)) {
-    const { CorpsCategories2027 } = await import("../_v2027/CorpsCategories");
+    const { CorpsCategories2027 } = await import("./_v2027/Corps");
     return <CorpsCategories2027 />;
   }
   const loc = locale as Locale;

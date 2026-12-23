@@ -141,7 +141,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
     },
     {
       q: "Votre équipe vient-elle à Chamalières ou à Cournon-d’Auvergne ?",
-      a: "Oui, comme dans chacune des 21 communes de la métropole clermontoise, d’Aubière à Romagnat. Aucune antenne auvergnate n’existe : nous nous rendons chez le client. Pour choisir la date, un entretien gratuit de 45 minutes précède toute décision ; vous gardez la main sur le calendrier comme sur l’adresse retenue.",
+      a: "Oui, comme dans chacune des 21 communes de la métropole clermontoise, d’Aubière à Romagnat. Aucune antenne auvergnate n’existe : nous nous rendons chez le client. Pour choisir la date, un entretien gratuit précède toute décision ; vous gardez la main sur le calendrier comme sur l’adresse retenue.",
     },
     {
       q: "Quelles institutions publiques repérer autour de Clermont-Ferrand ?",
@@ -161,7 +161,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
       },
       {
         texte:
-          "Michelin a fait de Clermont-Ferrand sa ville d’attache à partir de 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle.",
+          "Michelin a fait de Clermont-Ferrand sa ville d’attache dès 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle.",
         sources: [
           "https://laventure.michelin.com/wp-content/uploads/2026/02/Dossier-de-Presse-LAventure-Michelin-2025.pdf",
         ],

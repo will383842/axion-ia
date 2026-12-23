@@ -94,6 +94,7 @@ import {
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
 import {
   fautesDures,
+  fautesAnciensSlogans,
   fautesFormulesRefusees,
   surfaceDepuisSortie,
 } from "@/server/content-gen/quality/doctrine-surface";
@@ -129,6 +130,7 @@ import {
   factCheckClaudeActif,
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
+import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
@@ -2520,6 +2522,8 @@ async function processJobInterne(
       }),
       // Formules refusées dans un titre, le metaTitle, la méta ou un intertitre : relecture.
       ...fautesFormulesRefusees(output),
+      // Anciens slogans : seulement pour un contenu NEUF, jamais pour la régénération d'un article existant.
+      ...fautesAnciensSlogans(output, { nouveauContenu: !idArticleARefaire }),
     ];
     const doctrineHardFail = doctrineHardFaults.length > 0;
     await logStep(
@@ -3029,14 +3033,7 @@ async function processJobInterne(
         ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
         : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
-      ...(barrieresFail
-        ? {
-            barrieresRelecture: barrieresRelecture.map((b) => ({
-              code: b.code,
-              libelle: b.libelle,
-            })),
-          }
-        : {}),
+      ...(barrieresFail ? { barrieresRelecture: barrieresAPersister(barrieresRelecture) } : {}),
       // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
       // retenu l'article pour correction humaine.
       doctrineHardFaults: doctrineHardFaults.map((v) => ({

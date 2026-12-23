@@ -1,33 +1,30 @@
 /**
  * Fiche secteur v2027 (`/fr/secteurs/<slug>`) : composant SERVEUR. Source : maquette 27-secteurs/maquette-secteur.html
  * (exemple BTP, état du 19/12/2026) et fiches/*.html. Ordre : tâches, avant/après, vocabulaire, prix, Bras droit IA,
- * FAQ, autres secteurs. Le prix, le seuil de la règle, la condition et la phrase du Bras droit IA sont LUS de leurs sources.
+ * FAQ, autres secteurs. Le prix, la phrase de remboursement, la condition et la phrase du Bras droit IA sont LUS de leurs sources.
  */
 import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { REGLE_REMBOURSEMENT, seuilEcrit } from "@/content/journee-ia-commun";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import {
   AppelNuit,
   BarreCollee,
-  BoutonPlein,
   BullesFaq,
   CarteTache,
-  Credits,
-  FilAriane,
   H2,
-  Micro,
   Prod,
   QuestionsReponses,
-  Vignette,
-  PhotoSecteur,
   urlSecteur,
 } from "./blocs";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+
 import { Feuille } from "./commun";
+import { HerosSecteur } from "./HerosSecteur";
 import { SECTEURS_2027, TITRES_FICHE, type Secteur2027 } from "./contenu-2027";
 import { Fleche, Icone } from "./icones";
 import { jsonLdSecteur } from "./jsonld-2027";
@@ -59,61 +56,13 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
   const autres = SECTEURS_2027.filter((x) => x.slug !== s.slug);
   const titres = TITRES_FICHE[s.slug];
   const [artMots, motsAccent] = VOCABULAIRE[s.slug] ?? ["de votre ", "métier"];
-  const seuil = insecable(`${seuilEcrit()} HT`);
   const prix = insecable(formatTierPrice(JOURNEE_IA_TIER));
   return (
     <CadrePage2027 cle="secteur">
       <Feuille />
+      <FeuillePage2027 cle="secteur-fiche" />
       <div className="sc-pg">
-        <section className="band mocha sc-hero sombre" aria-labelledby="hero-heading">
-          <div className="in">
-            <div>
-              <FilAriane
-                items={[
-                  { href: "/fr", nom: "Accueil" },
-                  { href: "/fr/secteurs", nom: "Secteurs" },
-                  { nom: s.label },
-                ]}
-              />
-              <span className="sc-pastille">
-                <span className="pp">
-                  <Icone id={s.pic} />
-                </span>
-                Secteur · <T>{s.label}</T>
-              </span>
-              <h1 className="sc-h1 long" id="hero-heading">
-                <T>{s.h1}</T>
-              </h1>
-              <div className="sc-bref">
-                <p data-en-bref>
-                  <T>{enBrefSecteur(s)}</T>
-                </p>
-              </div>
-              <div className="sc-act">
-                <BoutonPlein depuis={`secteur-${s.slug}`} />
-                <a className="lien-fl" href="#taches">
-                  Voir les tâches ↓
-                </a>
-              </div>
-              <Micro />
-            </div>
-            <figure className="sc-ph">
-              <PhotoSecteur
-                slug={s.slug}
-                taille={1200}
-                sizes="(max-width:899px) 100vw, 560px"
-                alt={s.alt}
-                haute
-              />
-              <figcaption>
-                Photo d’illustration :{" "}
-                <a href={s.credit.url} rel="nofollow noopener" target="_blank">
-                  {s.credit.nom}, Unsplash
-                </a>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
+        <HerosSecteur s={s} />
 
         <section className="band" id="taches" aria-labelledby="t-t">
           <div className="in">
@@ -198,10 +147,7 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 <span>la journée, dans vos locaux, partout en France</span>
               </div>
               <div className="reg">
-                <p className="f">
-                  Au moins {seuil} de gains identifiés par an. Sinon, la journée est remboursée
-                  intégralement.
-                </p>
+                <p className="f">{ponctuation(REGLE_REMBOURSEMENT.phrase)}</p>
                 <div className="cond">
                   <p className="c">{ponctuation(REGLE_REMBOURSEMENT.condition)}</p>
                   <p>
@@ -262,7 +208,9 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 {autres.map((o) => (
                   <li key={o.slug}>
                     <Link href={urlSecteur(o.slug)} prefetch={false}>
-                      <Vignette slug={o.slug} />
+                      <span className="sf-vig" aria-hidden="true">
+                        <Icone id={o.pic} />
+                      </span>
                       <span>
                         <T>{o.label}</T>
                       </span>
@@ -276,7 +224,6 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 </Link>
               </p>
               <Prod />
-              <Credits secteurs={[s]} />
             </div>
           </div>
         </section>

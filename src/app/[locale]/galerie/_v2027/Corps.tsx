@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { RelanceImages } from "@/components/galerie/RelanceImages";
 import { Feuilles2027, FinNuit2027, Icone2027 } from "@/components/pages-2027/ressources/commun";
 import { Heros2027, dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import {
@@ -74,6 +75,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
   return (
     <CadrePage2027 cle="galerie">
       <Feuilles2027 />
+      <RelanceImages />
       <JsonLd graphe={p.graphe} />
       <Heros2027
         fond="peche"

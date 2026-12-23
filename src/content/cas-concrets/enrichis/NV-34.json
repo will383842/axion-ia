@@ -1,0 +1,110 @@
+{
+  "id": "NV-34",
+  "requete_principale": "devis d'ébéniste",
+  "titre_question": "Compter les heures d'un devis d'ébéniste avec l'IA ?",
+  "meta_description": "Compter les heures d'un devis d'ébéniste avec l'IA : visites, dessin, fabrication, finition et pose. Exemple sur données fictives, avec ses limites.",
+  "reponse_directe": "L'IA peut aider à préparer un devis d'ébéniste qui compte les visites, le dessin, la fabrication, la finition et la pose. Axion-IA.com met en place cette trame avec les artisans qui travaillent seuls ; vous dictez vos heures, fixez votre prix et envoyez.",
+  "definition": "Un devis d'ébéniste est la proposition chiffrée d'un meuble ou d'un agencement, qui réunit les matières et toutes les heures de travail, de la première visite à la pose.",
+  "intertitres": {
+    "gain": "Voir le travail que le prix oublie",
+    "demonstration": "Une bibliothèque sur mesure, poste par poste",
+    "situation": "Un carnet plein, une rémunération faible",
+    "moyen": "Des heures dictées jusqu'à la trame de devis",
+    "conditions": "Quand les heures relevées trompent",
+    "validation": "Votre prix reste votre choix",
+    "questions": "Vos questions sur le chiffrage à l'atelier"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA transcrit les heures que vous dictez, les range par poste et les compare à celles de votre devis.",
+  "demonstration": {
+    "entree": [
+      "Bibliothèque fictive. Heures dictées : visites 3, dessin 5, fabrication 30, finition 9, pose 4.",
+      "Devis fait de tête : fabrication 30 h, finition 6 h, pose 4 h.",
+      "Prix d'exemple : 45 € HT l'heure, bois et quincaillerie comptés à part."
+    ],
+    "traitement": [
+      "Écart = heures relevées − heures du devis.",
+      "Montant = heures relevées × prix de l'heure hors taxes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures d'une bibliothèque sur mesure",
+      "colonnes": ["Poste", "Heures relevées", "Heures au devis", "Écart", "Montant HT"],
+      "lignes": [
+        ["Visites", "3 h", "0 h", "3 h", "135 €"],
+        ["Dessin", "5 h", "0 h", "5 h", "225 €"],
+        ["Fabrication", "30 h", "30 h", "0 h", "1 350 €"],
+        ["Finition", "9 h", "6 h", "3 h", "405 €"],
+        ["Pose", "4 h", "4 h", "0 h", "180 €"]
+      ]
+    },
+    "lecture": "Le devis de tête comptait 40 heures, soit 1 800 € HT ; le relevé en compte 51, soit 2 295 € HT. Visites, dessin et finition expliquent l'écart de 11 heures, un repère pour le prochain devis."
+  },
+  "prerequis": [
+    "Quelques commandes passées dont vous retrouvez les devis.",
+    "Une habitude de dicter vos heures en changeant de tâche.",
+    "Un prix de l'heure établi à partir de vos comptes."
+  ],
+  "limites": [
+    "Des heures reconstituées de mémoire plusieurs semaines après sous-estiment souvent les reprises, les essais et les trajets.",
+    "Un meuble très différent des précédents demande une estimation à part, car le passé renseigne mal.",
+    "La trame compte le travail, mais ne dit pas quel prix votre client est prêt à accepter."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment dicter ses heures sans quitter l'établi ?",
+      "reponse": "Dicter ses heures à l'établi tient en une courte phrase à chaque changement de tâche : le meuble, le geste et la durée. L'IA range la phrase dans le bon poste et signale une durée ou une commande manquante. Vous relisez la liste en fin de semaine, tant que vous vous en souvenez."
+    },
+    {
+      "question": "Comment trouver son coût à l'heure à l'atelier ?",
+      "reponse": "Le coût à l'heure à l'atelier part de vos charges de l'année et des heures que vous pouvez réellement vendre. Loyer, machines, assurances et votre rémunération souhaitée entrent dans le calcul. Reprenez ces montants avec votre expert-comptable, puis choisissez le prix que vous affichez."
+    },
+    {
+      "question": "Comment expliquer le prix d'un meuble à un client hésitant ?",
+      "reponse": "Le prix d'un meuble s'explique mieux quand vous connaissez le travail de chaque poste. Montrez le dessin, un échantillon de finition ou une photo d'assemblage, et dites ce que chaque étape apporte. Si le client veut dépenser moins, proposez une autre essence ou une forme plus simple, puis refaites le calcul."
+    },
+    {
+      "question": "Que faire quand la finition dépasse toujours la prévision ?",
+      "reponse": "Une finition qui dépasse souvent la prévision se chiffre à partir des durées réellement relevées, et non de l'intention. Notez l'essence du bois, le produit et le nombre de couches. La prochaine estimation reprend un cas proche, et vous ajustez la durée selon le meuble demandé."
+    },
+    {
+      "question": "Une ancienne commande peut-elle servir de modèle ?",
+      "reponse": "Oui, une ancienne commande peut servir de point de départ quand le meuble, le bois et la finition se ressemblent. L'IA retrouve ses postes et ses durées dans vos notes. Vous corrigez ce qui change, comme les dimensions ou la pose, avant de reprendre le moindre montant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif d'un devis ; les heures de dessin oubliées sont en couleur.",
+    "legende": "Données fictives : le dessin manquait au devis fait de tête.",
+    "lignes": [
+      ["Visites", "3 h oubliées"],
+      ["Dessin", "5 h oubliées"],
+      ["Finition", "3 h oubliées"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un devis d'atelier qui compte chaque étape du travail",
+    "resume_court": "Vos heures dictées sont rangées par poste, puis reprises dans une trame de devis que vous ajustez.",
+    "ce_que_ca_change": "Vous voyez quelles étapes votre devis laisse de côté. Vous fixez ensuite votre prix en sachant le temps que la commande peut demander.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous travaillez seul et votre carnet est plein pour six mois, mais vous vous versez peu. Le soir, vous chiffrez au jugé, sans compter le dessin, les retours chez le client ni la finition qui déborde sur le temps prévu.",
+    "moyen": "Vos anciennes commandes et vos heures dictées à l'établi sont rangées par poste. Elles alimentent une trame de devis. Chaque commande terminée permet ensuite de comparer le prévu au réel.",
+    "etapes": [
+      "Vous choisissez quelques commandes passées",
+      "Vous dictez vos heures pendant un mois",
+      "La trame de devis est réglée avec vous",
+      "Vous comparez ensuite prévu et réel"
+    ],
+    "validation_humaine": "Vous fixez le prix et l'expliquez vous-même à votre client.",
+    "formation_associee": "Vous apprenez à chiffrer un devis avec toutes ses heures."
+  },
+  "a_verifier_droit": null
+}

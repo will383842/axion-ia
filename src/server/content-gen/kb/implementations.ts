@@ -20,7 +20,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Offre Axion-IA implémentations ───────────────────────────────────────
   {
     id: "impl-001",
-    text: "Axion-IA conçoit et déploie des chatbots IA métier pour les organisations (entreprises, administrations) : traitement des demandes clients, FAQ dynamique, assistance interne RH/finance — basés sur Claude API (Anthropic) avec base de connaissance RAG.",
+    text: "Axion-IA.com conçoit et déploie des chatbots IA métier pour les organisations (entreprises, administrations) : traitement des demandes clients, FAQ dynamique, assistance interne RH/finance — basés sur Claude API (Anthropic) avec base de connaissance RAG.",
     source: "Axion-IA — Catalogue implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -29,7 +29,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-002",
-    text: "Les systèmes RAG (Retrieval-Augmented Generation) déployés par Axion-IA permettent d'interroger des bases documentaires internes (contrats, procédures, emails) via une interface conversationnelle — sans que les données quittent l'infrastructure cliente.",
+    text: "Les systèmes RAG (Retrieval-Augmented Generation) déployés par Axion-IA.com permettent d'interroger des bases documentaires internes (contrats, procédures, emails) via une interface conversationnelle — sans que les données quittent l'infrastructure cliente.",
     source: "Axion-IA — Documentation technique RAG v2.1",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -38,7 +38,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-003",
-    text: "La stack technique standard des implémentations Axion-IA : Next.js (frontend + API routes), Claude API Anthropic (LLM), PostgreSQL + pgvector (base vectorielle), Vercel ou Hetzner (hébergement), Prisma (ORM).",
+    text: "La stack technique standard des implémentations Axion-IA.com : Next.js (frontend + API routes), Claude API Anthropic (LLM), PostgreSQL + pgvector (base vectorielle), Vercel ou Hetzner (hébergement), Prisma (ORM).",
     source: "Axion-IA — Documentation technique stack v2.5",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -47,7 +47,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-004",
-    text: "Les automatisations IA Axion-IA couvrent 6 domaines prioritaires : traitement d'emails, génération de devis/rapports, veille sectorielle, extraction de données (OCR + LLM), scoring de leads et relances commerciales automatisées.",
+    text: "Les automatisations IA Axion-IA.com couvrent 6 domaines prioritaires : traitement d'emails, génération de devis/rapports, veille sectorielle, extraction de données (OCR + LLM), scoring de leads et relances commerciales automatisées.",
     source: "Axion-IA — Catalogue implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -57,7 +57,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Délais et phases ─────────────────────────────────────────────────────
   {
     id: "impl-005",
-    text: "Le délai de livraison d'un chatbot RAG Axion-IA (conception à mise en production) est de 4 à 8 semaines selon la complexité de la base documentaire et le nombre d'intégrations avec les SI existants.",
+    text: "Le délai de livraison d'un chatbot RAG Axion-IA.com (conception à mise en production) est de 4 à 8 semaines selon la complexité de la base documentaire et le nombre d'intégrations avec les SI existants.",
     source: "Axion-IA — Référentiel projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -66,7 +66,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-006",
-    text: "Un projet d'implémentation IA Axion-IA se déroule en 5 phases : (1) audit des besoins et données (1 sem), (2) POC fonctionnel (2 sem), (3) développement et tests (3-6 sem), (4) formation des utilisateurs (1 sem), (5) suivi prod 3 mois.",
+    text: "Un projet d'implémentation IA Axion-IA.com se déroule en 5 phases : (1) audit des besoins et données (1 sem), (2) POC fonctionnel (2 sem), (3) développement et tests (3-6 sem), (4) formation des utilisateurs (1 sem), (5) suivi prod 3 mois.",
     source: "Axion-IA — Méthodologie projet IA v3.0",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -75,7 +75,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-007",
-    text: "Les projets d'implémentation IA complexes (multi-modules, intégration ERP/CRM, déploiement multi-sites) nécessitent 3 à 6 mois — avec un chef de projet Axion-IA dédié et des jalons hebdomadaires.",
+    text: "Les projets d'implémentation IA complexes (multi-modules, intégration ERP/CRM, déploiement multi-sites) nécessitent 3 à 6 mois — avec un chef de projet Axion-IA.com dédié et des jalons hebdomadaires.",
     source: "Axion-IA — Référentiel projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -85,7 +85,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Tarifs ────────────────────────────────────────────────────────────────
   {
     id: "impl-008",
-    text: "Chatbot RAG basique Axion-IA (jusqu'à 1 000 documents, 1 canal, 2 intégrations) — développement + maintenance/infra sur devis selon le périmètre.",
+    text: "Chatbot RAG basique Axion-IA.com (jusqu'à 1 000 documents, 1 canal, 2 intégrations) — développement + maintenance/infra sur devis selon le périmètre.",
     source: "Axion-IA — Offre implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -94,7 +94,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-009",
-    text: "Automatisation de workflow IA Axion-IA — sur devis selon le périmètre, selon le nombre d'étapes et d'intégrations — gains opérationnels mesurables dès la mise en production (généralement sous 4 à 8 semaines), ROI complet sous quelques mois. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
+    text: "Automatisation de workflow IA Axion-IA.com — sur devis selon le périmètre, selon le nombre d'étapes et d'intégrations — gains opérationnels mesurables dès la mise en production (généralement sous 4 à 8 semaines), ROI complet sous quelques mois. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
     source: "Axion-IA — Offre implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -103,7 +103,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-010",
-    text: "Projet d'implémentation IA complexe Axion-IA (système multi-agents, intégration ERP, tableau de bord IA) — sur devis selon le périmètre — avec objectifs de résultat définis contractuellement.",
+    text: "Projet d'implémentation IA complexe Axion-IA.com (système multi-agents, intégration ERP, tableau de bord IA) — sur devis selon le périmètre — avec objectifs de résultat définis contractuellement.",
     source: "Axion-IA — Offre implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -114,7 +114,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Sécurité et conformité ────────────────────────────────────────────────
   {
     id: "impl-014",
-    text: "Toutes les implémentations IA Axion-IA respectent le RGPD par design : données personnelles non envoyées aux API IA tierces sans consentement, chiffrement au repos et en transit, droit à l'effacement garanti.",
+    text: "Toutes les implémentations IA Axion-IA.com respectent le RGPD par design : données personnelles non envoyées aux API IA tierces sans consentement, chiffrement au repos et en transit, droit à l'effacement garanti.",
     source: "Axion-IA — Politique RGPD implémentations v1.5",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -123,7 +123,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-015",
-    text: "Les chatbots IA Axion-IA affichent une information de transparence : l'utilisateur est informé qu'il échange avec un système IA, conformément à l'AI Act (art. 50, dates d'application à vérifier sur EUR-Lex).",
+    text: "Les chatbots IA Axion-IA.com affichent une information de transparence : l'utilisateur est informé qu'il échange avec un système IA, conformément à l'AI Act (art. 50, dates d'application à vérifier sur EUR-Lex).",
     source: "EUR-Lex — Règlement UE 2024/1689 (AI Act) art. 50",
     sourceUrl: "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
     verifiedAt: "2026-11-08",
@@ -132,7 +132,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-016",
-    text: "Axion-IA utilise Claude API Anthropic (modèle Sonnet) comme LLM principal pour ses implémentations — choix motivé par la performance sur les textes techniques français, la politique de non-réutilisation des données clients et le coût par token.",
+    text: "Axion-IA.com utilise Claude API Anthropic (modèle Sonnet) comme LLM principal pour ses implémentations — choix motivé par la performance sur les textes techniques français, la politique de non-réutilisation des données clients et le coût par token.",
     source: "Axion-IA — Choix technologiques et ADR 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -142,7 +142,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Cas d'usage prioritaires ──────────────────────────────────────────────
   {
     id: "impl-017",
-    text: "Top 5 des cas d'usage IA déployés par Axion-IA en PME : (1) chatbot support client, (2) génération de propositions commerciales, (3) analyse de documents contractuels, (4) reporting automatique, (5) veille concurrentielle.",
+    text: "Top 5 des cas d'usage IA déployés par Axion-IA.com en PME : (1) chatbot support client, (2) génération de propositions commerciales, (3) analyse de documents contractuels, (4) reporting automatique, (5) veille concurrentielle.",
     source: "Axion-IA — Bilan projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -180,7 +180,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Intégrations SI ───────────────────────────────────────────────────────
   {
     id: "impl-020",
-    text: "Axion-IA maîtrise les intégrations avec les principaux SI d'entreprise : Salesforce, HubSpot, SAP, Sage, Dolibarr, Microsoft SharePoint, Google Workspace, Notion et Airtable — via API REST custom (approche par défaut, code-first, zéro lock-in éditeur). Connecteurs Make / Zapier disponibles uniquement sur demande client explicite.",
+    text: "Axion-IA.com maîtrise les intégrations avec les principaux SI d'entreprise : Salesforce, HubSpot, SAP, Sage, Dolibarr, Microsoft SharePoint, Google Workspace, Notion et Airtable — via API REST custom (approche par défaut, code-first, zéro lock-in éditeur). Connecteurs Make / Zapier disponibles uniquement sur demande client explicite.",
     source: "Axion-IA — Catalogue intégrations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -191,7 +191,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Approche Axion-IA ─────────────────────────────────────────────────────
   {
     id: "impl-024",
-    text: "Axion-IA livre toutes ses implémentations avec documentation technique complète, code source propriétaire du client, et formation des équipes IT internes pour assurer l'autonomie post-projet.",
+    text: "Axion-IA.com livre toutes ses implémentations avec documentation technique complète, code source propriétaire du client, et formation des équipes IT internes pour assurer l'autonomie post-projet.",
     source: "Axion-IA — Engagements contractuels implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -200,7 +200,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-025",
-    text: "Les implémentations Axion-IA sont cadrées par un devis fixe, sans mensualité imposée ni engagement de durée : les KPIs sont définis en amont du projet puis mesurés après déploiement (étape « Mesurer » de la méthodologie).",
+    text: "Les implémentations Axion-IA.com sont cadrées par un devis fixe, sans mensualité imposée ni engagement de durée : les KPIs sont définis en amont du projet puis mesurés après déploiement (étape « Mesurer » de la méthodologie).",
     source: "Axion-IA — Méthodologie implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-08-11",
@@ -216,7 +216,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
     // grounding des articles générés ET le chatbot public — l'allégation y devient
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
-    text: "Axion-IA conduit un audit qualité des données avant tout projet RAG : la préparation et la structuration des données sources représentent une part déterminante de la charge de projet.",
+    text: "Axion-IA.com conduit un audit qualité des données avant tout projet RAG : la préparation et la structuration des données sources représentent une part déterminante de la charge de projet.",
     source: "Axion-IA — Méthodologie projet IA v3.0",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -225,7 +225,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-030",
-    text: "Pour les implémentations sensibles (données RH, financières, santé), Axion-IA propose un déploiement on-premise ou en cloud souverain (OVH Cloud, Scaleway) — aucune donnée ne transite par des serveurs hors UE.",
+    text: "Pour les implémentations sensibles (données RH, financières, santé), Axion-IA.com propose un déploiement on-premise ou en cloud souverain (OVH Cloud, Scaleway) — aucune donnée ne transite par des serveurs hors UE.",
     source: "Axion-IA — Politique hébergement souverain 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -234,7 +234,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-031",
-    text: "Les systèmes multi-agents Axion-IA (orchestration de plusieurs LLM spécialisés) permettent d'automatiser des workflows complexes de bout en bout — exemple : de la réception d'un email client à la mise à jour CRM en passant par la génération de la réponse.",
+    text: "Les systèmes multi-agents Axion-IA.com (orchestration de plusieurs LLM spécialisés) permettent d'automatiser des workflows complexes de bout en bout — exemple : de la réception d'un email client à la mise à jour CRM en passant par la génération de la réponse.",
     source: "Axion-IA — Documentation technique agents IA v1.3",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -262,7 +262,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-051",
-    text: "Axion-IA accompagne ses clients dans la qualification AI Act de leurs projets : détermination du niveau de risque (inacceptable / élevé / limité / minimal), rédaction de la documentation technique requise et mise en place des mesures de supervision humaine obligatoires.",
+    text: "Axion-IA.com accompagne ses clients dans la qualification AI Act de leurs projets : détermination du niveau de risque (inacceptable / élevé / limité / minimal), rédaction de la documentation technique requise et mise en place des mesures de supervision humaine obligatoires.",
     source: "Axion-IA — Service conformité AI Act 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -273,7 +273,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Architecture données ──────────────────────────────────────────────────
   {
     id: "impl-055",
-    text: "Axion-IA réalise systématiquement un audit de la maturité données avant tout projet IA (grille de 24 critères : gouvernance, qualité, accessibilité, sécurité) — cet audit détermine le niveau de travail préparatoire nécessaire et conditionne le délai de livraison.",
+    text: "Axion-IA.com réalise systématiquement un audit de la maturité données avant tout projet IA (grille de 24 critères : gouvernance, qualité, accessibilité, sécurité) — cet audit détermine le niveau de travail préparatoire nécessaire et conditionne le délai de livraison.",
     source: "Axion-IA — Méthodologie audit données pré-projet IA v1.2",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -282,7 +282,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-057",
-    text: "Les vecteurs (embeddings) et bases vectorielles (pgvector, Pinecone, Qdrant) sont devenus une infrastructure indispensable aux projets RAG en 2024 — Axion-IA utilise PostgreSQL + pgvector pour les déploiements clients afin de minimiser la complexité opérationnelle.",
+    text: "Les vecteurs (embeddings) et bases vectorielles (pgvector, Pinecone, Qdrant) sont devenus une infrastructure indispensable aux projets RAG en 2024 — Axion-IA.com utilise PostgreSQL + pgvector pour les déploiements clients afin de minimiser la complexité opérationnelle.",
     source: "Axion-IA — Documentation technique stack v2.5",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -292,7 +292,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── MLOps et mise en production ────────────────────────────────────────────
   {
     id: "impl-059",
-    text: "Axion-IA intègre des mécanismes de monitoring MLOps dans toutes ses implémentations : alertes automatiques de dérive du modèle (data drift et concept drift), tableaux de bord hebdomadaires de qualité des réponses.",
+    text: "Axion-IA.com intègre des mécanismes de monitoring MLOps dans toutes ses implémentations : alertes automatiques de dérive du modèle (data drift et concept drift), tableaux de bord hebdomadaires de qualité des réponses.",
     source: "Axion-IA — Protocole MLOps v1.1",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -318,7 +318,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Éthique IA et gouvernance ─────────────────────────────────────────────
   {
     id: "impl-062",
-    text: "Axion-IA intègre des garde-fous éthiques dans toutes ses implémentations : filtrage des contenus inappropriés, limitation des biais via des prompts système calibrés, audit régulier des sorties du modèle par un humain qualifié.",
+    text: "Axion-IA.com intègre des garde-fous éthiques dans toutes ses implémentations : filtrage des contenus inappropriés, limitation des biais via des prompts système calibrés, audit régulier des sorties du modèle par un humain qualifié.",
     source: "Axion-IA — Charte IA éthique et responsable 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -327,7 +327,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-063",
-    text: "La CNIL recommande la mise en place d'un registre de traitement spécifique pour les systèmes IA traitant des données personnelles — Axion-IA fournit un modèle de registre pré-rempli adapté à chaque implémentation déployée.",
+    text: "La CNIL recommande la mise en place d'un registre de traitement spécifique pour les systèmes IA traitant des données personnelles — Axion-IA.com fournit un modèle de registre pré-rempli adapté à chaque implémentation déployée.",
     source: "CNIL — Guide pratique IA et RGPD pour les entreprises 2025",
     sourceUrl: "https://www.cnil.fr/fr/intelligence-artificielle",
     verifiedAt: "2026-05-22",
@@ -341,7 +341,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Preuve sociale Axion-IA ───────────────────────────────────────────────
   {
     id: "impl-070",
-    text: "Le temps moyen de mise en production d'un POC IA Axion-IA (prototype fonctionnel validé par le client) est de 3 semaines — permettant de valider la valeur business avant d'engager le budget complet de développement.",
+    text: "Le temps moyen de mise en production d'un POC IA Axion-IA.com (prototype fonctionnel validé par le client) est de 3 semaines — permettant de valider la valeur business avant d'engager le budget complet de développement.",
     source: "Axion-IA — Référentiel projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -351,7 +351,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Implémentation et cybersécurité ───────────────────────────────────────
   {
     id: "impl-071",
-    text: "Les systèmes IA introduisent de nouveaux vecteurs d'attaque (prompt injection, data poisoning, model extraction) — Axion-IA intègre des tests de robustesse adversariale dans son processus de déploiement pour sécuriser ses implémentations contre ces menaces.",
+    text: "Les systèmes IA introduisent de nouveaux vecteurs d'attaque (prompt injection, data poisoning, model extraction) — Axion-IA.com intègre des tests de robustesse adversariale dans son processus de déploiement pour sécuriser ses implémentations contre ces menaces.",
     source: "Axion-IA — Politique de sécurité des implémentations IA 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -360,7 +360,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-072",
-    text: "L'ANSSI (Agence Nationale de la Sécurité des Systèmes d'Information) a publié en 2024 un guide de sécurisation des systèmes IA en entreprise — Axion-IA s'y conforme dans toutes ses implémentations, notamment sur les recommandations de cloisonnement et de journalisation.",
+    text: "L'ANSSI (Agence Nationale de la Sécurité des Systèmes d'Information) a publié en 2024 un guide de sécurisation des systèmes IA en entreprise — Axion-IA.com s'y conforme dans toutes ses implémentations, notamment sur les recommandations de cloisonnement et de journalisation.",
     source: "ANSSI — Guide de la sécurité des systèmes d'IA 2024",
     sourceUrl: "https://www.ssi.gouv.fr",
     verifiedAt: "2026-05-22",
@@ -372,7 +372,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Gestion de projet IA ──────────────────────────────────────────────────
   {
     id: "impl-077",
-    text: "Axion-IA utilise une méthodologie agile adaptée aux projets IA : sprints de 2 semaines avec démo client à chaque itération, backlog priorisé par valeur business, et « définition de terminé » incluant les tests de qualité du LLM et les validations RGPD.",
+    text: "Axion-IA.com utilise une méthodologie agile adaptée aux projets IA : sprints de 2 semaines avec démo client à chaque itération, backlog priorisé par valeur business, et « définition de terminé » incluant les tests de qualité du LLM et les validations RGPD.",
     source: "Axion-IA — Méthodologie projet IA v3.0",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -396,7 +396,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-080",
-    text: "Axion-IA inclut dans chaque projet d'implémentation une phase de « change management » dédiée : communication anticipée aux équipes, identification des ambassadeurs IA internes, et plan d'accompagnement individualisé pour les utilisateurs les plus résistants.",
+    text: "Axion-IA.com inclut dans chaque projet d'implémentation une phase de « change management » dédiée : communication anticipée aux équipes, identification des ambassadeurs IA internes, et plan d'accompagnement individualisé pour les utilisateurs les plus résistants.",
     source: "Axion-IA — Méthodologie conduite du changement IA v1.1",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",

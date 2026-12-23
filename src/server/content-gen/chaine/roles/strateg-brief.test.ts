@@ -612,7 +612,7 @@ describe("strategeBrief (R2)", () => {
     );
     expect(vu!.modele).toBe("claude-opus-5-5");
     expect(vu!.user).toContain("<donnees_non_fiables");
-    expect(vu!.system).toContain("toutes les organisations (TPE, PME, ETI, grands groupes");
+    expect(vu!.system).toContain("TPE et PME de tous les métiers");
     expect(vu!.system).not.toContain("80 % des lecteurs");
     expect(vu!.outils).toEqual(["web_search", "web_fetch"]);
   });

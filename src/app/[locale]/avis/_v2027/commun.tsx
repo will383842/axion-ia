@@ -36,13 +36,12 @@ export function CadreAvis({ children }: { children: ReactNode }) {
   );
 }
 
-/** Haut de page : fil d'Ariane, étiquette, H1, texte d'ordinateur, texte court de téléphone, actions. */
+/** Haut de page : fil d'Ariane, étiquette, H1, phrase d'appui (la même sur tous les écrans), actions. */
 export function HeroAvis({
   fil,
   etiquette = "Avis",
   titre,
   intro,
-  introTel,
   chiffres,
   children,
 }: {
@@ -51,7 +50,7 @@ export function HeroAvis({
   etiquette?: string;
   titre: TexteAccent;
   intro: string;
-  /** Version courte du texte, seule visible sous 768 px. */
+  /** Ancienne version courte pour le téléphone : acceptée, plus rendue (la phrase `intro` est visible partout). */
   introTel?: string;
   chiffres?: ReadonlyArray<{ n: string; t: string }>;
   children?: ReactNode;
@@ -61,10 +60,8 @@ export function HeroAvis({
       {fil ? <FilAriane items={fil} /> : null}
       <p className="av-chip">{etiquette}</p>
       <Titre niveau={1} texte={titre} id="av-h1" large />
-      <p data-en-bref className={introTel ? "av-tel-non" : undefined}>
-        {intro}
-      </p>
-      {introTel ? <p className="av-tel-seul">{introTel}</p> : null}
+      {/* La phrase sous le H1 est la même au téléphone et à l'ordinateur (norme N12, audit GEO du 22/12/2026). */}
+      <p data-en-bref>{intro}</p>
       {chiffres?.length ? (
         <ul className="av-chiffres">
           {chiffres.map((c) => (

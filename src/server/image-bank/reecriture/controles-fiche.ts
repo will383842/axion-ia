@@ -314,12 +314,12 @@ const REGLES: ReadonlyArray<Regle> = [
   { critere: 4, message: "mot « cabinet »", regex: motif("cabinets?") },
   {
     critere: 4,
-    message: "Axion-IA est une société française",
+    message: "Axion-IA.com est une société française",
     regex: motif("oü", "estoni\\p{L}*"),
   },
   {
     critere: 4,
-    message: "Axion-IA n'est ni un freelance ni un indépendant",
+    message: "Axion-IA.com n'est ni un freelance ni un indépendant",
     regex: motif(`${NOUS}${LIAISON}${SOLO}`),
   },
   {

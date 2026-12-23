@@ -1,0 +1,109 @@
+{
+  "id": "NV-46",
+  "requete_principale": "quantités au camion-restaurant",
+  "titre_question": "Prévoir les quantités au camion-restaurant avec l'IA ?",
+  "meta_description": "Prévoir les quantités au camion-restaurant avec l'IA : emplacement, jour, météo et ventes de la caisse. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut proposer les quantités au camion-restaurant d'après les ventes par emplacement, le jour, la saison et la météo annoncée pour le lendemain. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous ajustez chaque quantité avant les courses.",
+  "definition": "Prévoir les quantités au camion-restaurant consiste à estimer les portions de chaque plat pour le lendemain, d'après les ventes passées au même endroit et dans des conditions proches.",
+  "intertitres": {
+    "gain": "Cuisiner pour l'emplacement de demain",
+    "demonstration": "Un jeudi de pluie devant les bureaux",
+    "situation": "Des quantités décidées au jugé",
+    "moyen": "De la caisse à la liste du soir",
+    "conditions": "Quand demain ne ressemble à aucun autre jour",
+    "validation": "Qui fixe les quantités avant les courses ?",
+    "questions": "Vos questions sur les portions du lendemain"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA classe les ventes, retient les journées comparables, propose les portions et la liste de courses, puis envoie le message du soir.",
+  "demonstration": {
+    "entree": [
+      "Demain, jeudi 14 janvier 2027 : zone de bureaux, pluie annoncée.",
+      "Trois jeudis de pluie depuis novembre, au même endroit, plat du jour : 30, 34 et 32 ventes.",
+      "Wraps : 20, 18 et 22. Soupes : 24, 26 et 25, avec 200 g de légumes par portion."
+    ],
+    "traitement": [
+      "Seules les journées comparables sont retenues : même lieu, même jour, même période de l'année, pluie.",
+      "Quantité proposée = moyenne des trois ventes ; courses = portions × recette."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : portions proposées pour le jeudi 14 janvier",
+      "colonnes": ["Plat", "Jeudi A", "Jeudi B", "Jeudi C", "À préparer"],
+      "lignes": [
+        ["Plat du jour", "30", "34", "32", "32"],
+        ["Wrap", "20", "18", "22", "20"],
+        ["Soupe", "24", "26", "25", "25"]
+      ]
+    },
+    "lecture": "Pour 25 soupes, la liste de courses prévoit 5 kg de légumes. Vous pouvez baisser ou monter chaque quantité avant d'acheter, par exemple si une entreprise voisine est fermée."
+  },
+  "prerequis": [
+    "Des ventes en caisse détaillées par jour et par plat.",
+    "L'emplacement de chaque journée de vente, noté sans oubli.",
+    "Les ingrédients de chaque plat pour préparer la liste de courses."
+  ],
+  "limites": [
+    "Un plat vendu jusqu'à rupture cache la demande réelle : notez l'heure à laquelle il a manqué.",
+    "Trois journées comparables forment un repère fragile, qu'un seul événement inhabituel peut déformer.",
+    "Une prévision météo peut changer pendant la nuit, après les courses et le début de la préparation."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment prévoir un nouvel emplacement sans historique ?",
+      "reponse": "Pour un nouvel emplacement sans historique, partez des ventes d'un endroit qui lui ressemble et de votre estimation, avec une quantité prudente. L'IA n'a encore aucune vente propre à ce lieu. Notez ensuite les ventes et les ruptures de chaque passage pour construire un repère."
+    },
+    {
+      "question": "Que change une rupture dans les chiffres ?",
+      "reponse": "Une rupture dans les chiffres fait paraître la demande plus faible qu'elle ne l'était, puisque les clients suivants n'ont rien pu acheter. Signalez le plat et l'heure de fin. La journée est alors marquée, et vous pouvez relever la quantité proposée pour la fois suivante."
+    },
+    {
+      "question": "Peut-on comparer ce que rapporte chaque emplacement ?",
+      "reponse": "Oui, ce que rapporte chaque emplacement peut être comparé dans un tableau mensuel : ventes, marchandises achetées et frais de place saisis. Il ne compte ni le trajet ni votre temps de travail, sauf si vous les notez. Regardez plusieurs passages avant de décider de quitter un lieu."
+    },
+    {
+      "question": "Que faire si le temps change au matin ?",
+      "reponse": "Si le temps change au matin, gardez la liste du soir comme point de départ et ajustez la préparation encore à faire. Les courses déjà faites ne se reprennent pas : réduisez ou augmentez seulement ce qui se cuit au dernier moment. Notez le temps réel, pour que la journée soit bien classée ensuite."
+    },
+    {
+      "question": "Quand le message du soir arrive-t-il ?",
+      "reponse": "Le message du soir arrive à l'heure que vous choisissez, après la saisie des ventes de la journée et avant vos courses. Si la caisse n'a pas transmis ses chiffres, le message le signale. Vous gardez alors votre propre estimation ou vous complétez les ventes à la main."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Portions fictives à préparer : 32 plats du jour mis en couleur, 20 wraps et 25 soupes.",
+    "legende": "Données fictives : les portions d'un jeudi de pluie.",
+    "lignes": [
+      ["Plat du jour", "32"],
+      ["Wrap", "20"],
+      ["Soupe", "25"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos quantités du lendemain proposées selon l'emplacement et le temps",
+    "resume_court": "Chaque soir, les portions et les courses sont proposées d'après les ventes comparables, la saison et la météo.",
+    "ce_que_ca_change": "Vous préparez le lendemain à partir de ventes observées au même endroit. Chaque mois, un tableau vous aide aussi à choisir les emplacements à garder ou à remplacer.",
+    "ligne_des_comptes": "Chiffre d'affaires et achats de marchandises",
+    "situation_depart": "Un couple tient un « food truck » : elle cuisine, il sert. Un jeudi sous la pluie, la moitié des plats finit à la poubelle. Un vendredi au soleil, le camion ferme à treize heures, faute de marchandise, devant une file.",
+    "moyen": "Les ventes de la caisse sont classées par emplacement, jour et plat, avec le temps observé. Les journées proches de celle du lendemain servent de base. Un message propose ensuite portions et courses.",
+    "etapes": [
+      "Vous donnez accès aux ventes de caisse",
+      "Les journées sont classées avec la météo",
+      "Les portions et courses sont proposées",
+      "Vous ajustez avant d'acheter et de cuisiner",
+      "Chaque mois, vous comparez les emplacements"
+    ],
+    "validation_humaine": "Vous ajustez les quantités selon vos clients, les fêtes locales et ce que vous savez du lieu.",
+    "formation_associee": "Vous apprenez à lire vos ventes selon l'emplacement et la météo."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,111 @@
+{
+  "id": "AA-47",
+  "requete_principale": "demande d'achat avant commande",
+  "titre_question": "Traiter une demande d'achat avant commande avec l'IA ?",
+  "meta_description": "Traiter une demande d'achat avant commande avec l'IA : montant, destinataire et achats proches visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut orienter chaque demande d'achat avant commande vers la personne désignée selon le montant, et signaler les achats proches. Axion-IA.com met en place ce circuit avec les TPE et les PME ; la personne désignée accepte ou refuse avant toute commande.",
+  "definition": "Une demande d'achat avant commande est une courte fiche où un membre de l'équipe décrit son besoin et son montant, pour obtenir une réponse avant toute dépense.",
+  "intertitres": {
+    "gain": "Connaître la dépense avant la facture",
+    "demonstration": "Quatre demandes, une à compléter",
+    "situation": "L'accord perdu dans les messages",
+    "moyen": "Du besoin noté à la réponse",
+    "conditions": "Les achats qui échappent au circuit",
+    "validation": "Accepter ou refuser reste humain",
+    "questions": "Vos questions sur les demandes d'achat"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque fiche, la dirige selon vos montants, rapproche les besoins semblables et renvoie les demandes incomplètes.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 13 janvier 2027 : Paul, chef d'équipe, répond jusqu'à 200 € HT, le dirigeant au-dessus.",
+      "Karim demande des disques de coupe : 90 € HT.",
+      "Marc demande les mêmes disques : 60 € HT.",
+      "Léa demande un perforateur : 420 € HT. Nina demande des gants, sans montant."
+    ],
+    "traitement": [
+      "Le montant désigne la personne qui répond.",
+      "Une fiche sans montant retourne à son auteur ; deux articles identiques sont signalés ensemble."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes d'achat du 13 janvier",
+      "colonnes": ["Demande", "Montant HT", "Envoyée à", "État"],
+      "lignes": [
+        ["Disques, Karim", "90 €", "Paul", "En attente"],
+        ["Disques, Marc", "60 €", "Paul", "En attente"],
+        ["Perforateur, Léa", "420 €", "Dirigeant", "En attente"],
+        ["Gants, Nina", "Manquant", "Nina", "À compléter"]
+      ]
+    },
+    "lecture": "Les deux demandes de disques sont signalées ensemble : 150 € HT au total, sous la limite de Paul, qui peut les regrouper avant de répondre. Aucun achat de cette liste n'est encore accepté."
+  },
+  "prerequis": [
+    "Une liste des personnes qui répondent et de leurs remplaçants.",
+    "Des montants limites choisis par vous selon vos règles internes.",
+    "Un moyen simple pour que chacun dépose sa demande."
+  ],
+  "limites": [
+    "Un achat fait directement au comptoir d'un fournisseur, sans fiche, reste invisible jusqu'à la facture.",
+    "Deux articles décrits avec des mots très différents peuvent ne pas être rapprochés par l'IA.",
+    "Le montant annoncé est une estimation : les frais de livraison ou un changement de prix peuvent l'augmenter."
+  ],
+  "questions_longues": [
+    {
+      "question": "Et si la personne qui doit répondre est absente ?",
+      "reponse": "Si la personne qui doit répondre est absente, la demande est dirigée vers le remplaçant que vous avez désigné. Sans remplaçant, elle reste en attente et visible dans la liste. Décidez au départ du délai après lequel une relance part, pour les besoins qui ne peuvent pas patienter."
+    },
+    {
+      "question": "Comment traiter une panne qui impose d'acheter tout de suite ?",
+      "reponse": "Pour une panne qui impose d'acheter tout de suite, prévoyez une voie rapide avec un appel à la personne désignée. La fiche est remplie juste après, avec le motif de l'urgence. Relisez ces cas de temps en temps : une urgence qui revient signale souvent un stock à prévoir."
+    },
+    {
+      "question": "La fiche peut-elle être remplie depuis un chantier ?",
+      "reponse": "Oui, la fiche peut être remplie depuis un chantier sur un téléphone, avec l'article, la quantité, le montant estimé et le motif. Une photo de la référence aide à éviter les confusions. Sans réseau, la demande se note et se dépose au retour, avant tout achat."
+    },
+    {
+      "question": "Peut-on voir ce qui reste du budget d'un service ?",
+      "reponse": "Le reste du budget d'un service peut apparaître sur la fiche si ce budget et les achats déjà acceptés sont saisis. Le montant affiché est une indication de suivi, pas un solde comptable. Les factures arrivées hors circuit doivent y être ajoutées pour qu'il reste utile."
+    },
+    {
+      "question": "Que devient une demande refusée ?",
+      "reponse": "Une demande refusée reste dans la liste avec la réponse et, si vous le souhaitez, son motif. L'auteur est prévenu et peut proposer une autre solution dans une nouvelle fiche. Cette trace évite de rouvrir la même discussion de mémoire quelques semaines plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre demandes d'achat fictives ; le perforateur à 420 € est mis en couleur.",
+    "legende": "Données fictives : la plus grosse dépense remonte au dirigeant.",
+    "lignes": [
+      ["Disques Karim", "90 €"],
+      ["Disques Marc", "60 €"],
+      ["Perforateur", "420 €"],
+      ["Gants", "Manquant"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos demandes d'achat orientées vers la bonne personne avant la dépense",
+    "resume_court": "Chaque besoin est noté, envoyé à la personne désignée selon son montant, puis suivi jusqu'à sa réponse.",
+    "ce_que_ca_change": "Vous voyez les besoins avant que l'argent soit engagé. Deux demandes proches peuvent être regroupées, et chaque réponse reste attachée à la fiche au lieu de se perdre dans les messages.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Un chef d'équipe achète du matériel sans prévenir, dans l'urgence. Une collègue demande un accord par texto, introuvable ensuite. Quand la facture arrive à la fin du mois, vous découvrez un achat que personne ne vous avait montré.",
+    "moyen": "Chaque personne remplit une fiche courte avec le besoin et le montant estimé. La fiche part selon vos montants limites. La réponse est notée, puis la commande est passée par la personne que vous choisissez.",
+    "etapes": [
+      "Vous fixez les montants et les destinataires",
+      "La fiche de demande est mise en place",
+      "L'équipe note chaque besoin avant d'acheter",
+      "La personne désignée accepte ou refuse"
+    ],
+    "validation_humaine": "La personne désignée accepte ou refuse ; vous choisissez les montants limites.",
+    "formation_associee": "Votre équipe apprend à formuler une demande et à y répondre."
+  },
+  "a_verifier_droit": null
+}

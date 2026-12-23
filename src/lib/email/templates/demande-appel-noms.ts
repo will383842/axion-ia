@@ -1,8 +1,9 @@
 // Noms des gabarits de la règle « appel réel » (lot S3, chantier e-mails). Module PUR, sans React ni import :
 // le worker d'e-mails le lit (`relecture-au-depart.ts`) sans tirer les gabarits (mémoire du worker).
 //
-// DORMANTS : aucun émetteur. Ils sont inscrits dans `gabarits-dormants.ts`. Le jour où un émetteur est écrit,
-// il met en file avec `v: 1` dans la charge ; une charge sans `v: 1` fait ÉCHOUER le rendu (jamais de repli).
+// Tous ont un émetteur (`server/equipe/demandes/emetteurs-appel.ts`) ; A2, A10a et A10b sont derrière l'interrupteur
+// `equipe.e_mails_demande_appel`. Chaque émetteur met en file avec `v: 1` dans la charge ; une charge sans `v: 1` fait
+// ÉCHOUER le rendu (jamais de repli).
 
 /** Les neuf e-mails de l'apporteur relus au départ (A1 à A9 : interrupteur, opposition, apporteur actif). */
 export const NOMS_APPEL_APPORTEUR = {

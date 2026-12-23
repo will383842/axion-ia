@@ -1,0 +1,111 @@
+{
+  "id": "IS-05",
+  "requete_principale": "seconde vérification de la messagerie",
+  "titre_question": "Activer la seconde vérification de la messagerie avec l'IA ?",
+  "meta_description": "Mettre en place la seconde vérification de la messagerie avec l'IA : suivi par personne, guides et relances. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à déployer la seconde vérification de la messagerie, en préparant un guide par personne, le suivi des activations et les relances. Axion-IA.com active cette étape avec les TPE et les PME ; vous choisissez les outils et envoyez les relances.",
+  "definition": "La seconde vérification de la messagerie, ou double authentification, est une preuve demandée en plus du mot de passe à la connexion, par exemple un code affiché sur un téléphone.",
+  "intertitres": {
+    "gain": "Un mot de passe ne suffit plus",
+    "demonstration": "Quatre personnes, deux activations à faire",
+    "situation": "La facture payée à un inconnu",
+    "moyen": "Activer, personne après personne",
+    "conditions": "Ce que ce code ne bloque pas",
+    "validation": "Qui relance les retardataires ?",
+    "questions": "Vos questions sur la seconde vérification"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rédige le guide adapté à chaque personne, tient la liste des activations et prépare les relances ; la protection vient du réglage de l'outil.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 14 janvier 2027.",
+      "Nadia : messagerie et fichiers, activés le 7 janvier.",
+      "Paul : messagerie et comptabilité, activées le 8 janvier.",
+      "Léa : messagerie, pas encore activée.",
+      "Marc : messagerie, pas de téléphone professionnel."
+    ],
+    "traitement": [
+      "Une personne reste « À activer » tant que l'activation n'est pas confirmée.",
+      "Une solution est notée pour chaque blocage."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des activations au 14 janvier 2027",
+      "colonnes": ["Personne", "Outils", "État", "Depuis", "À faire"],
+      "lignes": [
+        ["Nadia", "Messagerie, fichiers", "Activée", "7 janvier", "Rien"],
+        ["Paul", "Messagerie, comptabilité", "Activée", "8 janvier", "Rien"],
+        ["Léa", "Messagerie", "À activer", "—", "Relance à envoyer"],
+        ["Marc", "Messagerie", "À activer", "—", "Prévoir une clé"]
+      ]
+    },
+    "lecture": "Deux personnes ont activé la seconde étape, deux doivent encore le faire. Léa attend une relance ; Marc a besoin d'un autre moyen, ici une petite clé à brancher sur l'ordinateur."
+  },
+  "prerequis": [
+    "La liste des personnes et des outils sensibles utilisés.",
+    "Un accès administrateur à la messagerie et aux fichiers.",
+    "Un responsable désigné pour suivre et aider chacun."
+  ],
+  "limites": [
+    "Un escroc peut encore écrire depuis une adresse ressemblante : invitez vos clients à vous appeler en cas de doute.",
+    "Un code saisi sur une fausse page, ou une demande validée sans lecture, peut laisser entrer un inconnu.",
+    "Un compte oublié ou partagé à plusieurs reste hors du suivi tant qu'il n'est pas listé."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA protège-t-elle à elle seule la messagerie ?",
+      "reponse": "Non, l'IA ne protège pas à elle seule la messagerie : la protection vient de la seconde étape réglée dans l'outil. L'IA sert à préparer les explications, à suivre qui a activé et à rédiger les relances. Le réglage doit être vérifié compte par compte."
+    },
+    {
+      "question": "Faudra-t-il taper un code à chaque connexion ?",
+      "reponse": "Un code n'est généralement pas redemandé à chaque connexion sur un appareil reconnu, mais cela dépend de l'outil et du réglage. Nous le choisissons avec vous. Sur un ordinateur partagé ou emprunté, mieux vaut ne jamais cocher la case qui mémorise l'appareil."
+    },
+    {
+      "question": "Comment faire sans téléphone professionnel ?",
+      "reponse": "Une personne sans téléphone professionnel peut utiliser un autre moyen, comme une petite clé à brancher sur l'ordinateur, si l'outil concerné l'accepte. Nous regardons le cas de chacun. Le moyen retenu est noté dans le suivi, avec la solution prévue en cas de perte."
+    },
+    {
+      "question": "Que se passe-t-il si un salarié perd son téléphone ?",
+      "reponse": "Un téléphone perdu ne doit pas bloquer le travail : des codes de secours et une personne désignée permettent de rétablir l'accès. Préparez-les le jour de l'activation et rangez-les à part. Retirez aussi l'appareil perdu de la liste des appareils reconnus."
+    },
+    {
+      "question": "Que faire si un client reçoit de nouvelles coordonnées bancaires ?",
+      "reponse": "De nouvelles coordonnées bancaires reçues par e-mail se vérifient par un appel à un numéro que le client connaît déjà. Prévenez vos clients de ce réflexe avant tout incident. La seconde étape renforce l'accès à votre boîte ; elle n'arrête pas les messages envoyés depuis une autre adresse."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif : nom et état de quatre personnes ; Léa, à activer, en couleur.",
+    "legende": "Données fictives : deux activations restent à faire.",
+    "lignes": [
+      ["Nadia", "Activée"],
+      ["Paul", "Activée"],
+      ["Léa", "À activer"],
+      ["Marc", "À activer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La messagerie protégée par une seconde étape à la connexion",
+    "resume_court": "Une seconde étape est activée sur la messagerie et les outils sensibles, avec un guide par personne et un suivi de qui l'a fait.",
+    "ce_que_ca_change": "Un mot de passe volé ne suffit plus, à lui seul, pour ouvrir la boîte protégée. C'est un obstacle de plus pour un inconnu qui voudrait lire vos factures et détourner un règlement.",
+    "situation_depart": "Une salariée saisit son mot de passe sur une fausse page. Pendant dix jours, un escroc lit la messagerie, attend une facture, puis écrit au client que les coordonnées bancaires ont changé. Le client paie, et l'argent n'arrive jamais.",
+    "moyen": "Les outils sensibles sont listés, puis la seconde étape est activée avec chaque personne, devant son écran. Un guide en images reprend les gestes et la marche à suivre en cas de perte. Le suivi montre qui reste à accompagner.",
+    "etapes": [
+      "Vous choisissez les outils à protéger d'abord",
+      "La seconde étape est activée avec chacun",
+      "L'équipe apprend le geste à la connexion",
+      "Le responsable relance les personnes restantes"
+    ],
+    "validation_humaine": "La direction choisit les outils ; le responsable relit puis envoie les relances.",
+    "formation_associee": "L'équipe apprend à protéger sa messagerie professionnelle pas à pas."
+  },
+  "a_verifier_droit": null
+}

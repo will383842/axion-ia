@@ -11,9 +11,11 @@ import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventa
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import {
+  construireFeuAccessibilite,
   construireFeuxSante,
   texteAFaireEquipe,
 } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 
 const LIEN =
   "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
@@ -47,6 +49,7 @@ export function SanteFeux({
   opportunites,
   inventaire,
   depensesEquipe,
+  controlesCi,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
@@ -58,9 +61,15 @@ export function SanteFeux({
   readonly inventaire?: VueInventaire | null | undefined;
   /** Dépenses de l'équipe (argent) : `null` = illisible, absent = non chargé ou rôle sans accès. */
   readonly depensesEquipe?: JournalEquipe | null | undefined;
+  /** R12 : contrôles de la CI (feu « Accessibilité ») ; `null` = illisible, absent = non chargé (feu absent). */
+  readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
 }) {
   const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
-  const feux = construireFeuxSante(vue, maintenant, inventaire, depensesEquipe);
+  const feuAccessibilite = construireFeuAccessibilite(controlesCi, maintenant);
+  const feux = [
+    ...construireFeuxSante(vue, maintenant, inventaire, depensesEquipe),
+    ...(feuAccessibilite ? [feuAccessibilite] : []),
+  ];
   const aFaireEquipe = texteAFaireEquipe(depensesEquipe ?? null);
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (

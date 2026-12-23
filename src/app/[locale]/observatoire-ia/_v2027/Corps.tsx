@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -43,6 +44,10 @@ import { chargerObservatoire } from "./donnees";
 import { jsonLdObservatoire2027 } from "./jsonld-2027";
 
 const PICTOS_METHODE = ["bulle", "personnes", "cadenas", "carte48"] as const;
+
+/** Espace insécable devant « ? ! : ; » et après un nombre : pas de ponctuation ni de nom orphelin en début de ligne. */
+const insecable = (texte: string) =>
+  texte.replace(/ ([?!:;])/g, "\u00a0$1").replace(/(\d) (?=\p{L})/gu, "$1\u00a0");
 
 const CSV_URL = `${SITE_URL}/api/observatoire/export-csv`;
 const JSON_URL = `${SITE_URL}/api/observatoire/export-json`;
@@ -130,7 +135,7 @@ export async function CorpsObservatoire2027({
         appui="Où en sont les entreprises avec l’IA ? Les résultats, la méthode, les limites."
         actions={
           <>
-            <Link className="p27-btn" href="/fr/observatoire-ia/participer" prefetch={false}>
+            <Link className="p27-btn" href="/fr/diagnostic#observatoire" prefetch={false}>
               Répondre à l’étude
             </Link>
             <a className="cx-lien" href="#constats">
@@ -228,7 +233,7 @@ export async function CorpsObservatoire2027({
                 </details>
               ) : null}
             </article>
-            <article className="cx-seg">
+            <article className="cx-seg cx-seg--region">
               <h3>
                 <span className="cx-pic e">
                   <Picto nom="carte48" />
@@ -236,15 +241,9 @@ export async function CorpsObservatoire2027({
                 Par région
               </h3>
               <p className="cx-n">{`n = ${effectif(seg["region"]).toLocaleString("fr-FR")} réponses`}</p>
-              <img
-                className="cx-carte"
-                src="/refonte/pages/accueil/visuels/carte-france-fond.svg"
-                alt=""
-                width="260"
-                height="316"
-                loading="lazy"
-                decoding="async"
-              />
+              <div className="cx-carte">
+                <CarteFranceUnique usage="regions" sansListes />
+              </div>
               <p className="cx-st">Une part par région, avec le nombre de réponses.</p>
               <Barres lignes={barresSeg(seg["region"], regionLabel, 99)} />
             </article>
@@ -273,7 +272,7 @@ export async function CorpsObservatoire2027({
               <span className="cx-pic t">
                 <Picto nom={PICTOS_METHODE[i] ?? "bulle"} />
               </span>
-              <span>{m}</span>
+              <span>{insecable(m)}</span>
             </li>
           ))}
         </ul>
@@ -352,7 +351,7 @@ export async function CorpsObservatoire2027({
                 if (dist.length === 0) return null;
                 return (
                   <article key={q.id} className="cx-seg">
-                    <h3>{t(`questions.${q.id}.label`)}</h3>
+                    <h3>{insecable(t(`questions.${q.id}.label`))}</h3>
                     <Barres
                       lignes={dist.map((x) => ({
                         id: x.value,
@@ -383,7 +382,7 @@ export async function CorpsObservatoire2027({
               </li>
             </ul>
             <div className="cx-act">
-              <Link className="p27-btn" href="/fr/observatoire-ia/participer" prefetch={false}>
+              <Link className="p27-btn" href="/fr/diagnostic#observatoire" prefetch={false}>
                 Répondre à l’étude
               </Link>
             </div>

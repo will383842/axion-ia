@@ -8,10 +8,10 @@ import type { FicheTextes } from "../types";
 export const MAQUETTE_DIRIGEANTS = {
   titreTuiles: { avant: "Quatre façons de ", accent: "commencer" },
   titreDeroule: { avant: "Le déroulé, ", accent: "simple" },
-  /** Les quatre étapes de la frise ; la deuxième porte l'appel au Diagnostic IA gratuit. */
+  /** Les quatre étapes de la frise ; la deuxième porte l'appel au premier échange gratuit. */
   etapes: [
     "Préparation sur votre poste",
-    "Diagnostic IA gratuit de 45 min",
+    "Premier échange gratuit",
     "Journée de 7 à 8 h",
     "Livrable écrit",
   ],
@@ -54,7 +54,7 @@ export function ficheDirigeants(): FicheTextes {
         numero: "3",
         titre: "Coaching d’un collaborateur clé",
         texte:
-          "Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses vrais dossiers.",
+          "Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses propres dossiers.",
       },
       {
         numero: "4",

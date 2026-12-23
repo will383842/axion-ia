@@ -1,0 +1,111 @@
+{
+  "id": "SA-03",
+  "requete_principale": "partager les salles de consultation",
+  "titre_question": "Partager les salles de consultation avec l'IA ?",
+  "meta_description": "Partager les salles de consultation avec l'IA : demandes réunies, chevauchements signalés, salles libres visibles. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à partager les salles de consultation en réunissant les demandes et en signalant celles qui se chevauchent. Axion-IA.com met en place ce planning avec les petites structures de santé ; le coordinateur arbitre et valide les récapitulatifs.",
+  "definition": "Partager les salles de consultation consiste à répartir les mêmes pièces entre plusieurs professionnels, heure par heure, pour que deux patients ne soient pas attendus au même endroit.",
+  "intertitres": {
+    "gain": "Voir les salles libres avant jeudi",
+    "demonstration": "Deux soignants, une seule salle A",
+    "situation": "Devant la porte avec un patient",
+    "moyen": "Des agendas au planning commun",
+    "conditions": "Ce qui brouille le planning",
+    "validation": "Qui arbitre entre deux demandes ?",
+    "questions": "Vos questions sur les salles partagées"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les demandes de salles, repère les heures qui se chevauchent, liste les salles libres et prépare un récapitulatif par professionnel.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 11 mars, salles A, B, C.",
+      "Inès, sage-femme : A, 9 h-12 h.",
+      "Nora, infirmière : A, 10 h-11 h.",
+      "Marc, kiné : B, 9 h-12 h.",
+      "Lou, diététicienne : sans salle, 14 h-17 h."
+    ],
+    "traitement": [
+      "Même salle, mêmes heures : conflit.",
+      "Sans salle : proposer les libres.",
+      "Attribution et envoi après accord du coordinateur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : salles d'une maison de santé un jeudi",
+      "colonnes": ["Professionnel", "Horaire", "Salle", "État"],
+      "lignes": [
+        ["Inès", "9 h à 12 h", "A", "En conflit"],
+        ["Nora", "10 h à 11 h", "A", "En conflit"],
+        ["Marc", "9 h à 12 h", "B", "Sans conflit"],
+        ["Lou", "14 h à 17 h", "A, B ou C libres", "À choisir"]
+      ]
+    },
+    "lecture": "Inès et Nora veulent la salle A de 10 h à 11 h, alors que la salle C est libre. Le coordinateur peut y placer l'une d'elles, puis attribuer une salle à Lou."
+  },
+  "prerequis": [
+    "La liste des salles, du matériel fixe et des règles de partage.",
+    "Les plages de chaque professionnel, même envoyées par simple message.",
+    "Un coordinateur désigné pour arbitrer les demandes qui se chevauchent."
+  ],
+  "limites": [
+    "Une absence signalée le matin même laisse une salle affichée comme occupée alors qu'elle est vide.",
+    "Le planning ne sait pas qu'un soin demande un lavabo ou une table si vous ne l'avez pas noté.",
+    "Un rendez-vous pris hors du planning commun recrée un conflit que personne ne verra à l'avance."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA repère-t-elle deux réservations de la même salle ?",
+      "reponse": "L'IA compare, salle par salle, les heures de début et de fin de chaque demande du planning commun. Quand deux plages se recouvrent, même quelques minutes, les deux lignes sont signalées en conflit. Elle ne devine pas un rendez-vous absent : chaque professionnel doit inscrire ses plages au même endroit."
+    },
+    {
+      "question": "Faut-il que tout le monde utilise le même agenda ?",
+      "reponse": "Non, chacun peut parfois garder son agenda s'il peut être relié au planning commun. Cela se vérifie logiciel par logiciel avant de décider quoi que ce soit. Sinon, les plages sont transmises chaque semaine à la personne qui tient le planning, avec une date limite convenue entre vous."
+    },
+    {
+      "question": "Le planning commun affiche-t-il le nom des patients ?",
+      "reponse": "Le planning commun des salles n'a pas besoin du nom des patients pour fonctionner. Il contient la salle, l'horaire et le professionnel, et rien sur le motif de la visite. Si vos agendas actuels portent des informations sur les patients, prévoyez de ne reprendre que ces trois éléments."
+    },
+    {
+      "question": "Que se passe-t-il quand un professionnel annule sa matinée ?",
+      "reponse": "Une annulation saisie libère la plage, et la salle apparaît comme disponible dans le planning. Les autres professionnels peuvent alors la demander au coordinateur. Sans saisie, la salle reste bloquée sur le papier : convenez d'une façon très courte de prévenir, par exemple un message dès que la décision est prise."
+    },
+    {
+      "question": "Peut-on voir les salles qui restent souvent vides ?",
+      "reponse": "Oui, les salles souvent vides apparaissent quand le planning est tenu pendant plusieurs semaines. Vous pouvez relire les demi-journées sans réservation et en parler en équipe. Une salle utilisée sans être réservée semblera libre, à tort : comparez avec ce que l'équipe constate sur place."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau : Inès et Nora en conflit, Nora en couleur, Lou à choisir.",
+    "legende": "Données fictives : la salle A est demandée par deux personnes.",
+    "lignes": [
+      ["Inès", "En conflit"],
+      ["Nora", "En conflit"],
+      ["Lou", "À choisir"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le planning commun des salles et des soignants d'une maison de santé",
+    "resume_court": "Un planning commun qui montre les plages libres et les demandes qui se chevauchent, à arbitrer par le coordinateur.",
+    "ce_que_ca_change": "Les chevauchements se voient avant le jour même, quand il est encore possible de déplacer quelqu'un. Les salles libres sont visibles, et vous pouvez les proposer à l'équipe.",
+    "situation_depart": "Jeudi matin, la sage-femme et l'infirmière arrivent devant la même salle, chacune avec un patient. Au bout du couloir, un cabinet est vide depuis mardi. Personne n'avait une vue d'ensemble des salles de la semaine.",
+    "moyen": "Chaque professionnel transmet ses plages et le matériel dont il a besoin. Elles sont placées salle par salle sur une même grille. Les recouvrements sont surlignés et les trous restent visibles. Après arbitrage, le coordinateur relit un récapitulatif par personne.",
+    "etapes": [
+      "Le coordinateur liste les salles, le matériel et les règles de partage.",
+      "Axion-IA.com réunit avec vous les plages dans un planning commun.",
+      "Chaque professionnel vérifie ses heures et signale ses absences.",
+      "Le coordinateur arbitre, valide les récapitulatifs et les envoie."
+    ],
+    "validation_humaine": "Le coordinateur arbitre les demandes qui se chevauchent, attribue les salles et valide chaque envoi.",
+    "formation_associee": "Votre équipe apprend à tenir le planning commun et à signaler une absence."
+  },
+  "a_verifier_droit": null
+}

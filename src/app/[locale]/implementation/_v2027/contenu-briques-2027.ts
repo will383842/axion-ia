@@ -629,8 +629,8 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
         icone: "t-pen",
       },
       {
-        titre: "Un interlocuteur identifié",
-        texte: "Un point de contact, de la conception à l’exploitation.",
+        titre: "Un suivi dans la durée",
+        texte: "Une équipe à vos côtés, de la conception à la mise en service.",
         public: "Tous",
         icone: "t-people",
       },

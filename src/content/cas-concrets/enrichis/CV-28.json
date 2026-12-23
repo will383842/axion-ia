@@ -1,0 +1,111 @@
+{
+  "id": "CV-28",
+  "requete_principale": "réservations par message au restaurant",
+  "titre_question": "Noter les réservations par message au restaurant avec l'IA ?",
+  "meta_description": "Noter les réservations par message au restaurant avec l'IA : planning, confirmations et demandes à arbitrer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut noter les réservations par message au restaurant et confirmer celles qui tiennent dans vos capacités. Axion-IA.com met en place ce planning avec les TPE et les PME ; vous arbitrez les créneaux complets et les grandes tablées avant toute réponse.",
+  "definition": "Les réservations par message au restaurant sont les demandes de table envoyées par écrit, depuis le site ou une messagerie, à inscrire au planning du service.",
+  "intertitres": {
+    "gain": "Le service sans le ticket volant",
+    "demonstration": "Samedi soir, quatre demandes de table",
+    "situation": "Le ticket posé près du comptoir",
+    "moyen": "Du message au planning du soir",
+    "conditions": "Les tables que le planning ne voit pas",
+    "validation": "Qui décide quand c'est complet ?",
+    "questions": "Vos questions sur les tables réservées"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit chaque demande, l'inscrit au planning, envoie la confirmation quand la place existe et vous transmet les autres avec une réponse préparée.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 4 juin 2027. Samedi à 20 h : 24 places ouvertes à la réservation, 18 prises.",
+      "D'abord, par le site : Morel, 4 personnes, samedi 20 h.",
+      "Puis, par message : Petit, 2 personnes, et ensuite Roux, 4 personnes, même heure.",
+      "Enfin, par message : Garnier, 12 personnes, même heure. Au-delà de 8, vous répondez vous-même.",
+      "Autre horaire ouvert : 21 h 30."
+    ],
+    "traitement": [
+      "Les demandes sont traitées dans leur ordre d'arrivée.",
+      "Place disponible et 8 personnes au plus : confirmation envoyée. Sinon, demande mise de côté pour vous."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes de table du samedi 5 juin",
+      "colonnes": ["Nom", "Personnes", "Heure demandée", "État"],
+      "lignes": [
+        ["Morel", "4", "20 h", "Confirmée"],
+        ["Petit", "2", "20 h", "Confirmée"],
+        ["Roux", "4", "20 h", "À arbitrer"],
+        ["Garnier", "12", "20 h", "À arbitrer"]
+      ]
+    },
+    "lecture": "Morel et Petit remplissent les 6 places restantes. Pour Roux, une proposition à 21 h 30 attend votre accord. Garnier dépasse le seuil : la réponse vous revient."
+  },
+  "prerequis": [
+    "Un planning unique où sont notées toutes les tables réservées.",
+    "Des capacités fixées pour chaque service, midi comme soir.",
+    "Un accès au formulaire du site et à la messagerie utilisée."
+  ],
+  "limites": [
+    "Une réservation prise au téléphone et non saisie laisse croire qu'une table reste libre.",
+    "Le planning compte des personnes : il ne sait pas si deux tables peuvent être rapprochées.",
+    "Un client qui ne vient pas reste inscrit tant que vous ne libérez pas la table."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les appels téléphoniques entrent-ils dans le même planning ?",
+      "reponse": "Les appels entrent dans le même planning quand la personne qui décroche les saisit aussitôt. L'IA ne décroche pas dans cet exemple : elle traite les demandes écrites. Prévoyez un écran ou un téléphone de salle pour noter le nom, l'heure et le nombre de personnes pendant l'appel."
+    },
+    {
+      "question": "Que reçoit le client quand le créneau est complet ?",
+      "reponse": "Le client dont le créneau est complet ne reçoit pas de confirmation. Une réponse proposant un autre horaire est préparée, puis vous l'envoyez, la modifiez ou l'écartez. Vous pouvez aussi choisir un court message d'attente, qui dit que sa demande est bien arrivée et que vous répondrez."
+    },
+    {
+      "question": "Comment garder des tables pour les clients de passage ?",
+      "reponse": "Les tables des clients de passage se gardent en n'ouvrant à la réservation qu'une partie de la salle. Dans l'exemple, 24 places sont ouvertes le samedi à 20 h. Vous changez ce nombre selon le jour, la météo pour la terrasse ou un événement près de chez vous."
+    },
+    {
+      "question": "Comment une annulation reçue par message est-elle traitée ?",
+      "reponse": "Une annulation reçue par message est rapprochée de la réservation concernée, puis les places redeviennent libres au planning. En cas de doute sur le nom ou la date, rien n'est effacé et la demande vous est montrée. Les demandes mises de côté restent à traiter par vous."
+    },
+    {
+      "question": "Les réservations des plateformes peuvent-elles être reprises ?",
+      "reponse": "Les réservations des plateformes peuvent être reprises seulement si la plateforme permet une liaison ou un export. Cela se vérifie une par une avant la mise en place. À défaut, quelqu'un les recopie dans le planning, sinon les places affichées comme libres seront fausses pour le service."
+    }
+  ],
+  "image": {
+    "alt": "Trois lignes du tableau fictif des tables ; la demande de Roux, à arbitrer, est mise en couleur.",
+    "legende": "Données fictives : la demande sans place libre revient au restaurateur.",
+    "lignes": [
+      ["Morel", "Confirmée"],
+      ["Petit", "Confirmée"],
+      ["Roux", "À arbitrer"]
+    ],
+    "decisive": 2
+  },
+  "textes_reecrits": {
+    "titre": "Les demandes de table inscrites au planning du restaurant",
+    "resume_court": "Les demandes écrites arrivent au planning, les confirmations partent quand la place existe et les cas particuliers vous reviennent.",
+    "ce_que_ca_change": "Pendant le service, l'équipe consulte un seul planning au lieu de chercher des tickets. Vous voyez les créneaux complets avant de promettre une table.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Samedi, 20 h 30, la salle est pleine. Le serveur lit un message, note « 4 personnes, 21 h » sur un ticket près du comptoir. Le ticket disparaît sous les additions. À 21 heures, quatre personnes attendent une table non gardée.",
+    "moyen": "Le site et la messagerie sont reliés à un planning réglé sur vos capacités. Chaque demande y est inscrite à sa date. La confirmation part quand la place existe ; sinon, la demande attend votre décision.",
+    "etapes": [
+      "Vous fixez les places ouvertes et les exceptions",
+      "Le site et la messagerie sont reliés avec vous",
+      "Vous traitez les demandes mises de côté",
+      "L'équipe consulte le planning avant le service"
+    ],
+    "validation_humaine": "Vous fixez les capacités, répondez aux grandes tablées et choisissez la suite pour les créneaux complets.",
+    "formation_associee": "Votre équipe apprend à saisir un appel et à libérer une table."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null
+}

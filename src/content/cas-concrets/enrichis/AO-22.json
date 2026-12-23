@@ -1,0 +1,106 @@
+{
+  "id": "AO-22",
+  "requete_principale": "liste des informations de l'entreprise",
+  "titre_question": "Tenir la liste des informations de l'entreprise avec l'IA ?",
+  "meta_description": "Tenir la liste des informations de l'entreprise avec l'IA : outil, usage et personne chargée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à tenir la liste des informations de l'entreprise : quoi, dans quel outil, pour quel usage et qui met à jour. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée pour un client.",
+  "definition": "La liste des informations de l'entreprise est un tableau interne qui dit quelles informations sont gardées, dans quel outil, pour quel usage et qui les met à jour.",
+  "intertitres": {
+    "gain": "Répondre au questionnaire sans tout rechercher",
+    "demonstration": "Trois lignes pour un client qui interroge",
+    "situation": "Le questionnaire arrive avant la signature",
+    "moyen": "Des réponses des services à la liste",
+    "conditions": "Ce qu'une liste interne ne voit pas",
+    "validation": "Qui relit la réponse au client ?",
+    "questions": "Vos questions sur la liste interne"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les réponses de chaque service, repère les lignes anciennes ou incomplètes et prépare un brouillon de réponse au client.",
+  "demonstration": {
+    "entree": [
+      "Au 2 septembre, un client professionnel envoie un questionnaire.",
+      "Clients : logiciel de ventes, devis, tenu par Léa, revu le 3 juin. Fournisseurs : logiciel de factures, paiements, tenu par Marc, revu le 12 août.",
+      "Contacts de salons : tableur, prospection, sans responsable, revu le 1er février."
+    ],
+    "traitement": ["Sans responsable ou revue avant juin : « À revoir ».", "Sinon : « Prête »."],
+    "sortie": {
+      "titre": "Exemple fictif : liste interne au 2 septembre",
+      "colonnes": ["Informations", "Outil", "Usage", "Mise à jour par", "État"],
+      "lignes": [
+        ["Clients", "Logiciel de ventes", "Devis", "Léa", "Prête"],
+        ["Fournisseurs", "Logiciel de factures", "Paiements", "Marc", "Prête"],
+        ["Contacts de salons", "Tableur", "Prospection", "Aucun nom", "À revoir"]
+      ]
+    },
+    "lecture": "Deux lignes sont prêtes et peuvent nourrir la réponse. Les contacts de salons datent de février et n'ont aucun responsable : désignez quelqu'un et vérifiez le fichier avant de répondre."
+  },
+  "prerequis": [
+    "Un correspondant par service pour répondre à quelques questions.",
+    "La liste des outils et logiciels utilisés dans l'entreprise.",
+    "Une personne chargée de relire la réponse au client."
+  ],
+  "limites": [
+    "Un fichier gardé sur un ordinateur personnel et jamais signalé manque dans la liste.",
+    "La liste reflète les réponses reçues : elle ne fouille pas seule vos outils.",
+    "Un questionnaire peut demander des points absents de la liste, à traiter avec votre conseil habituel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand un client envoie un questionnaire ?",
+      "reponse": "Quand un client envoie un questionnaire, commencez par comparer ses questions aux colonnes de votre liste. Complétez les lignes marquées à revoir, puis préparez la réponse. Les points que la liste ne couvre pas sont traités à part, avec la bonne personne."
+    },
+    {
+      "question": "Comment garder la liste à jour sans effort lourd ?",
+      "reponse": "Pour garder la liste à jour, demandez à chaque service de signaler tout nouvel outil ou fichier au moment où il apparaît. Fixez un rendez-vous de relecture à la fréquence qui vous convient. Une ligne sans responsable se voit tout de suite."
+    },
+    {
+      "question": "Qui doit remplir les lignes de la liste ?",
+      "reponse": "Chaque service remplit les lignes des outils qu'il utilise, à partir de quelques questions simples. Une personne rassemble les réponses et relit les formulations. La direction n'a alors plus besoin de tout reconstituer seule quand un client pose ses questions."
+    },
+    {
+      "question": "La réponse part-elle automatiquement au client ?",
+      "reponse": "Non, la réponse ne part pas automatiquement. L'IA prépare un brouillon à partir des lignes prêtes, et vous le relisez avant l'envoi. Retirez tout détail que le client n'a pas demandé, en particulier sur vos méthodes et vos tarifs internes."
+    },
+    {
+      "question": "Faut-il un logiciel spécial pour la liste ?",
+      "reponse": "Un logiciel spécial n'est pas nécessaire pour commencer : un tableau partagé suffit souvent. L'important est que chaque ligne ait un responsable et une date de revue. L'outil choisi peut évoluer ensuite, selon le nombre de services et de lignes à suivre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste interne fictive ; la ligne des contacts de salons, à revoir, est mise en couleur.",
+    "legende": "Données fictives : une ligne sans responsable est à revoir.",
+    "lignes": [
+      ["Clients", "Prête"],
+      ["Fournisseurs", "Prête"],
+      ["Salons", "À revoir"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La liste interne de vos informations, prête pour un client",
+    "resume_court": "Informations, outils, usages et personnes chargées réunis, pour répondre au questionnaire d'un client professionnel.",
+    "ce_que_ca_change": "Vous partez d'une liste existante pour répondre au client, et vous voyez les lignes à vérifier avant de lui écrire.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client important envoie un questionnaire avant de signer : quelles informations gardez-vous, et dans quels outils les rangez-vous ? Votre ancien tableau date de trois ans. Vous interrogez chaque service dans l'urgence pendant que ce client attend toujours votre réponse écrite.",
+    "moyen": "Chaque service répond à quelques questions sur ses outils et ses fichiers. Les réponses forment un tableau avec une personne par ligne. Les lignes anciennes ou sans nom ressortent, puis un brouillon de réponse au client est préparé pour vous.",
+    "etapes": [
+      "Chaque service décrit ses outils",
+      "La liste est réglée avec vous",
+      "L'équipe signale les nouveautés",
+      "Vous relisez la réponse client"
+    ],
+    "validation_humaine": "Vous relisez la réponse préparée et vous décidez de ce que le client reçoit.",
+    "formation_associee": "Votre équipe apprend à décrire un outil et à tenir sa ligne.",
+    "secteurs": ["cabinet", "commerce en ligne", "agence", "organisme de formation", "hôtel"]
+  },
+  "a_verifier_droit": null
+}

@@ -236,7 +236,7 @@ export type EmailJobName =
   | "garde-collaborateur-annulee"
   | "garde-client-temoin"
   | "garde-client-message"
-  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker AVANT leurs émetteurs ; aucun repli sûr (charge `v: 1` exigée).
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun repli sûr (charge `v: 1` exigée).
   | "demande-appel-offre"
   | "demande-appel-rappel-offre"
   | "demande-appel-coordonnees"

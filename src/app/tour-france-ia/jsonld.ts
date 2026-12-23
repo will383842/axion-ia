@@ -78,7 +78,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
         url,
         provider: organisation,
         areaServed: { "@type": "Country", name: "France" },
-        audience: { "@type": "BusinessAudience", name: "Entreprises, de la TPE à l’ETI" },
+        audience: { "@type": "BusinessAudience", name: "Entreprises, de la TPE à la PME" },
         // Dit comme le texte visible : la journée offerte, sa sélection et sa contrepartie.
         offers: {
           "@type": "Offer",

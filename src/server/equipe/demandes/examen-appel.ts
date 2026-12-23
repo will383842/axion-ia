@@ -200,6 +200,12 @@ export interface DepsExamen {
     ligneId: string;
     faits: string;
   }) => Promise<"envoye" | "deja" | "retenu" | "echec">;
+  /**
+   * Décision « maintenir » communiquée à l'apporteur (A10b), APRÈS la transaction. Derrière l'interrupteur des e-mails de
+   * suivi des demandes d'appel ; ne lève jamais d'échec visible : l'examen est écrit. Un envoi impossible est tracé et
+   * rejoué par le passage des demandes (`decision-maintenue.ts`). « ne pas retenir » a son courrier.
+   */
+  readonly decisionMaintenue?: (e: { demandeId: string; ligneId: string }) => Promise<unknown>;
   /** Prévient l'équipe d'un courrier non parti : identifiants seulement. */
   readonly alerterCourrierNonParti?: (demandeId: string, ligneId: string) => Promise<unknown>;
   readonly maintenant: () => Date;
@@ -256,6 +262,8 @@ export function depsExamenParDefaut(
     maintenant: () => new Date(),
     courrierNonRetenu: async (e) =>
       (await import("./courrier-examen-defavorable")).envoyerCourrierExamen(e),
+    decisionMaintenue: async (e) =>
+      (await import("./decision-maintenue")).envoyerDecisionMaintenue(e),
     alerterCourrierNonParti: async (demandeId, ligneId) =>
       (await import("./courrier-examen-defavorable")).signalerCourrierExamenNonParti(
         demandeId,
@@ -334,7 +342,9 @@ function valider<S extends z.ZodTypeAny>(schema: S, brut: unknown): Valide<z.inf
 }
 
 /** Session, puis rôle ET statut relus en base : la session seule ne suffit pas. */
-async function acces(d: DepsExamen): Promise<{ s: SessionExamen } | { r: ResultatExamen }> {
+async function acces(
+  d: Pick<DepsExamen, "session" | "interrupteur" | "db">,
+): Promise<{ s: SessionExamen } | { r: ResultatExamen }> {
   const s = await d.session().catch(() => null);
   if (!s || s.role !== "super_admin") return { r: refus("acces_refuse") };
   try {
@@ -403,7 +413,7 @@ async function verrouillerDemande(
 
 /** Transaction Serializable relancée sur conflit ; SIREN lu hors transaction, relu sous verrou (changé = on recommence). */
 async function sousVerrous<T>(
-  d: DepsExamen,
+  d: Pick<DepsExamen, "db">,
   demandeId: string,
   corps: (tx: TxExamen, dem: DemandeExamen, sirenSous: string | null) => Promise<T>,
 ): Promise<T> {
@@ -872,6 +882,13 @@ export async function cloreExamen(
       }
     }
   }
+  if (e.decision === "maintenir" && d.decisionMaintenue) {
+    try {
+      await d.decisionMaintenue({ demandeId: e.demandeId, ligneId: e.ligneId });
+    } catch {
+      // L'examen est écrit : on ne le défait pas.
+    }
+  }
   d.revalider(cheminsARafraichir(e.demandeId, adminPath));
   const suiteMessage =
     courrier === "echec"
@@ -892,3 +909,12 @@ export async function cloreExamen(
     ...(courrier === "echec" ? { courrierNonParti: true as const } : {}),
   };
 }
+
+// Gardes partagées avec la question à l'apporteur (`question-appel.ts`) : même accès, mêmes verrous, même relecture.
+export {
+  acces as accesExamen,
+  enRefus as enRefusExamen,
+  lireLigne as lireLigneExamen,
+  Refus as RefusExamen,
+  sousVerrous as sousVerrousExamen,
+};

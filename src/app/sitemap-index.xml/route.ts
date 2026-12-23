@@ -12,8 +12,8 @@
 //   Sans cet index, Googlebot ne découvre que le sub-sitemap pointé
 //   par robots.txt — il ne saurait pas que les autres sub-sitemaps
 //   `/sitemap/<id>.xml` existent. Avec cet index, un seul fetch
-//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~17 500
-//   routes SSG (cities, services × cities, blog, case studies, etc.).
+//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~1 700
+//   URL du plan (cities, services × cities, blog, case studies, etc.).
 //
 // Cet endpoint réutilise la même fonction `generateSitemaps()` que
 // `app/sitemap.ts`, garantissant que l'index reste synchronisé avec
@@ -26,6 +26,7 @@
 //     `xmlns:news`). Cf. `app/sitemap-news.xml/route.ts` + audit
 //     Sitemap+IndexNow 2026-05-15 AGENT 4 §4.1.3 P0-3.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import sitemap, {
   generateSitemaps,
   buildExcludeSlugsByType,
@@ -34,6 +35,7 @@ import sitemap, {
 import { SITE_URL } from "@/lib/seo";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 // Gating anti-vide des sitemaps news (fenêtres glissantes 48h / 90j → vides en
 // creux d'actu). On réutilise les MÊMES builders que les routes → cohérence
@@ -44,6 +46,9 @@ import { avisPublies } from "@/server/reviews/presence";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
+import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
+import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
@@ -110,7 +115,8 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   "/sitemap-images-blog.xml",
   "/sitemap-images-villes-t1.xml",
   // t2 et t3-t4 retirés (18/11/2026) : aucune ville indexée sous 100 000 habitants →
-  // sitemaps vides, refusés par Google. Les routes répondent 404.
+  // sitemaps vides, refusés par Google. Les routes répondent encore 200 avec quelques images : elles sont
+  // « retirées voulues » (le détecteur de P-sitemap-2 ne les alerte pas ; cf. `plans-du-site/index-coherence.ts`).
   // Module recrutement commercial (devenir-commercial-ia) — hubs T1+T2 indexables
   // + France + candidature. Route Handler isolé (ne touche pas sitemap.ts).
   "/sitemap-recrutement.xml",
@@ -233,6 +239,30 @@ async function getDifferentiatedLastmod(): Promise<{
   return result;
 }
 
+/**
+ * Date de la dernière image publiée de la galerie (`updatedAt`, jamais dans le futur), ou `null`.
+ * Base absente au build (stub), table absente ou panne : `null`, l'index garde sa date générale.
+ */
+async function dateDerniereImageGalerie(): Promise<Date | null> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return null;
+  try {
+    const r = await prisma.imageAsset.aggregate({
+      _max: { updatedAt: true },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        updatedAt: { lte: new Date() },
+        translations: { some: { languageCode: "fr", isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
+      },
+    });
+    return r?._max?.updatedAt ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function lastmodForGeneratedId(
   id: string,
   lastmods: Awaited<ReturnType<typeof getDifferentiatedLastmod>>,
@@ -263,7 +293,7 @@ function reponse503Index(err: SitemapDbIndisponibleError): Response {
   );
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   const sitemaps = await generateSitemaps();
   const lastmods = await getDifferentiatedLastmod();
 
@@ -355,12 +385,25 @@ export async function GET(): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }] = await Promise.all([
+      const [
+        { planCasConcrets },
+        { dateDernierePublication },
+        { planSituations, etatSituations },
+        { etatEffectifOuPlancher },
+      ] = await Promise.all([
         import("@/lib/cas-concrets/plan"),
         import("@/lib/cas-concrets/publication"),
+        import("@/lib/cas-concrets/situations-publication"),
+        import("@/lib/cas-concrets/etat-effectif"),
       ]);
-      if (planCasConcrets().length > 0)
-        lastmodCasConcrets = new Date(dateDernierePublication()).toISOString();
+      const etat = await etatEffectifOuPlancher();
+      if (planCasConcrets(etat).length > 0) {
+        const dates = [
+          dateDernierePublication(etat),
+          ...planSituations(etatSituations(etat)).map((e) => e.lastmod),
+        ];
+        lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
+      }
     } catch (err) {
       console.error("[sitemap-index] plan des cas concrets omis :", err);
     }
@@ -377,6 +420,18 @@ export async function GET(): Promise<Response> {
     fichesEquipe = [];
   }
   const imagesEquipe = fichesEquipe.filter((f) => f.avecPhoto);
+  // Pages génériques : dans `equipe.xml` seulement (ni plan « pages », ni images). Même règle et même date
+  // que la route ; lecture isolée, une erreur ici ne change rien au reste.
+  let generiquesEquipe: Array<{ updatedAt: Date }> = [];
+  try {
+    if (await generiquesIndexables()) {
+      generiquesEquipe = (await listFichesProvisoires()).map((p) => ({
+        updatedAt: dateMajPageGenerique(p.provisoireEnLigneAt),
+      }));
+    }
+  } catch {
+    generiquesEquipe = [];
+  }
   // Le plus récent `updatedAt`, jamais dans le futur (une date postérieure à maintenant est ignorée).
   const plusRecent = (l: ReadonlyArray<{ updatedAt: Date }>): Date | null => {
     const maintenant = new Date();
@@ -385,6 +440,9 @@ export async function GET(): Promise<Response> {
       null,
     );
   };
+
+  // Plan d'images de la galerie : date de la dernière image (même filtre que le plan lui-même).
+  const derniereImageGalerie = await dateDerniereImageGalerie();
 
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
@@ -432,20 +490,29 @@ export async function GET(): Promise<Response> {
       path === "/sitemap-cas-concrets.xml" && lastmodCasConcrets
         ? lastmodCasConcrets
         : path === "/sitemaps/equipe.xml"
-          ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-          : path === "/sitemaps/images-equipe.xml"
-            ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-            : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-              ? derniereModification(videosEnLigne).toISOString()
-              : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-                ? lastmods.news
-                : path === "/sitemap-knowledge.xml"
-                  ? lastmods.knowledge
-                  : // Blog (articles tier-1) + images blog : suivent les articles →
-                    // max(updatedAt) blog (signal de fraîcheur réel).
-                    path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                    ? lastmods.blog
-                    : lastmods.fallback;
+          ? // Tout ce que liste `equipe.xml` : fondateur, fiches publiées, pages génériques.
+            (
+              plusRecent([
+                { updatedAt: dateRevisionFondateur() },
+                ...fichesEquipe,
+                ...generiquesEquipe,
+              ]) ?? new Date(lastmods.fallback)
+            ).toISOString()
+          : path === "/sitemaps/images-fr.xml" && derniereImageGalerie
+            ? derniereImageGalerie.toISOString()
+            : path === "/sitemaps/images-equipe.xml"
+              ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+              : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
+                ? derniereModification(videosEnLigne).toISOString()
+                : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
+                  ? lastmods.news
+                  : path === "/sitemap-knowledge.xml"
+                    ? lastmods.knowledge
+                    : // Blog (articles tier-1) + images blog : suivent les articles →
+                      // max(updatedAt) blog (signal de fraîcheur réel).
+                      path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
+                      ? lastmods.blog
+                      : lastmods.fallback;
     return `  <sitemap>
     <loc>${SITE_URL}${path}</loc>
     <lastmod>${lm}</lastmod>
@@ -458,16 +525,14 @@ ${[...generatedBlocks, ...customBlocks].join("\n")}
 </sitemapindex>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
-      // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
-      // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
-      // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
-      // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
-      // memory cache du worker.
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
+    // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
+    // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
+    // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
+    // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
+    // memory cache du worker.
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

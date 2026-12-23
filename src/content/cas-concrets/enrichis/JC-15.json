@@ -1,0 +1,109 @@
+{
+  "id": "JC-15",
+  "requete_principale": "compte rendu de procédure collective",
+  "titre_question": "Préparer un compte rendu de procédure collective avec l'IA ?",
+  "meta_description": "Préparer un compte rendu de procédure collective avec l'IA : une page par dossier, manques listés, projet à relire. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer un projet de compte rendu de procédure collective à partir d'une page tenue par dossier, avec la liste des pièces manquantes. Axion-IA.com met en place cette page avec les petites et moyennes études ; le mandataire ou l'administrateur relit, complète et décide.",
+  "definition": "Un compte rendu de procédure collective est un document de travail qui résume, pour une audience, l'état du dossier d'une entreprise en difficulté : biens, contrats, trésorerie et points ouverts.",
+  "intertitres": {
+    "gain": "Arriver à l'audience avec le dossier en main",
+    "demonstration": "Quatre lignes sur une boulangerie fictive",
+    "situation": "Quatre classeurs et une collaboratrice absente",
+    "moyen": "De la page au projet rédigé",
+    "conditions": "Quand le projet induit en erreur",
+    "validation": "Qui décide et relit ?",
+    "questions": "Vos questions sur la page de procédure"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rassemble les lignes de la page du dossier, rédige un projet de compte rendu et signale chaque information ou pièce manquante.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 11 mars 2027. Audience fictive d'une boulangerie le 18 mars.",
+      "Caisse : 6 200 € au relevé du 10 mars, suivie par Léa.",
+      "Bail du magasin : poursuite à examiner le 15 mars, Me Roy.",
+      "Inventaire reçu ; attestation d'assurance absente, deux points suivis par Léa."
+    ],
+    "traitement": [
+      "Chaque information reprend sa date et son responsable.",
+      "Une pièce absente est marquée « Manquante »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : projet de compte rendu d'une boulangerie avant audience",
+      "colonnes": ["Rubrique", "Situation", "Suivi par", "État"],
+      "lignes": [
+        ["Trésorerie", "6 200 € au 10 mars", "Léa", "Renseignée"],
+        ["Bail du magasin", "À examiner le 15 mars", "Me Roy", "À décider"],
+        ["Inventaire", "Reçu", "Léa", "Renseigné"],
+        ["Assurance", "Attestation absente", "Léa", "Manquante"]
+      ]
+    },
+    "lecture": "Le projet de compte rendu est à relire. Il signale l'attestation d'assurance manquante et la décision attendue sur le bail, une semaine avant l'audience du 18 mars."
+  },
+  "prerequis": [
+    "Des rubriques communes, choisies par l'étude pour chaque dossier.",
+    "Une personne nommée pour tenir chaque ligne de la page.",
+    "Les pièces du dossier rangées en fichiers lisibles et datés."
+  ],
+  "limites": [
+    "Une ligne ancienne reprise sans vérification donne au projet une apparence d'exactitude trompeuse.",
+    "La page résume le dossier mais ne remplace pas la lecture des pièces avant de décider.",
+    "Un document mal numérisé peut être mal lu : contrôlez chaque montant et chaque date repris."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le projet de compte rendu peut-il partir tel quel ?",
+      "reponse": "Le projet de compte rendu ne part pas tel quel : le mandataire ou l'administrateur le relit, le complète et décide de son contenu. Les pièces manquantes sont listées en tête pour être réclamées. La suite, jusqu'à la transmission, se déroule selon les règles de votre étude."
+    },
+    {
+      "question": "Qui peut ouvrir la page d'un dossier ?",
+      "reponse": "La page d'un dossier est ouverte aux seules personnes qui le suivent. Les droits se donnent procédure par procédure, et se retirent quand une personne change d'affectation. Avant de choisir l'outil, demandez où les pièces sont conservées et qui, chez le prestataire, peut y accéder."
+    },
+    {
+      "question": "Un collègue peut-il reprendre un dossier au pied levé ?",
+      "reponse": "Un collègue peut reprendre un dossier plus facilement quand la page montre les prochaines dates, leur responsable et les points ouverts. Il lui reste à lire les pièces utiles avant toute décision. Notez aussi les échanges importants, sinon une promesse faite par téléphone lui échappera."
+    },
+    {
+      "question": "Comment les échéances des dossiers sont-elles suivies ?",
+      "reponse": "Les échéances des dossiers sont celles que l'étude saisit, chacune avec un responsable et une date de rappel. La page ne calcule aucun délai à votre place. La personne chargée du dossier vérifie les dates dans les pièces, puis les reporte, et les corrige quand elles changent."
+    },
+    {
+      "question": "Que faire des informations contradictoires entre deux pièces ?",
+      "reponse": "Les informations contradictoires entre deux pièces sont signalées côte à côte, avec leur date et leur origine, sans choisir à votre place. La collaboratrice ou le mandataire vérifie la source, puis retient la bonne valeur. Le projet de compte rendu est ensuite préparé avec cette correction."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du projet fictif ; l'attestation d'assurance manquante est mise en couleur.",
+    "legende": "Données fictives : une pièce manque avant l'audience.",
+    "lignes": [
+      ["Bail", "À décider"],
+      ["Inventaire", "Reçu"],
+      ["Assurance", "Manquante"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page par procédure et un compte rendu préparé avant l'audience",
+    "resume_court": "Biens, contrats, trésorerie et dates d'audience tiennent sur une page par dossier, qui sert à préparer le compte rendu.",
+    "ce_que_ca_change": "L'étude voit par dossier les dates, les responsables et les pièces manquantes. Pendant les congés, un collègue retrouve plus facilement l'état d'une procédure et sait ce qui attend une décision.",
+    "situation_depart": "Jeudi, 9 h, audience sur une boulangerie en difficulté. Le juge demande si le bail du magasin est poursuivi et ce qu'il reste en caisse. La collaboratrice du dossier est absente. L'étude cherche dans quatre classeurs, debout dans le couloir.",
+    "moyen": "Chaque procédure a sa page : biens, contrats, trésorerie, contacts, dates. Chaque ligne porte une échéance et un nom. Une semaine avant l'audience, un projet de compte rendu est rédigé.",
+    "etapes": [
+      "L'étude choisit les rubriques et les responsables",
+      "La page et ses rappels sont réglés avec vous",
+      "La collaboratrice met les lignes à jour",
+      "Le mandataire relit et complète le projet"
+    ],
+    "validation_humaine": "Le mandataire ou l'administrateur relit le projet, le corrige et garde toutes les décisions.",
+    "formation_associee": "Votre équipe apprend à tenir à jour la page d'une procédure."
+  },
+  "a_verifier_droit": null
+}

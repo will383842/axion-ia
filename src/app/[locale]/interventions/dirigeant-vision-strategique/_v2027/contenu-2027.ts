@@ -14,7 +14,7 @@ export const CONFIG_VISION: ConfigIntervention = {
   objet: "dirigeant-vision-strategique",
   nomFil: "Vision IA stratégique",
   chip: "Coaching IA · Dirigeants",
-  h1: { avant: "Vision IA stratégique : vos leviers de ", accent: "croissance" },
+  h1: { avant: "Vision IA stratégique\u00a0: vos leviers de ", accent: "croissance" },
   h1Texte: "Vision IA stratégique : vos leviers de croissance",
   appui: "Une journée à deux pour voir où gagner en rentabilité et en chiffre d’affaires.",
   enBref:

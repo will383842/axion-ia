@@ -14,9 +14,9 @@ import {
 describe("constantes du Score IA TPE-PME", () => {
   it("T-1 bis : le texte de consentement est la phrase exacte de Williams", () => {
     expect(TEXTE_CONSENTEMENT).toBe(
-      "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA. Je peux les retirer avec mon code.",
+      "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA.com. Je peux les retirer avec mon code.",
     );
-    expect(CONSENT_VERSION).toBe("obs-score-v1");
+    expect(CONSENT_VERSION).toBe("obs-score-v2");
   });
 
   it("I6 : version du questionnaire", () => {

@@ -1,0 +1,109 @@
+{
+  "id": "AO-16",
+  "requete_principale": "contrat client depuis une fiche",
+  "titre_question": "Préparer un contrat client depuis une fiche avec l'IA ?",
+  "meta_description": "Préparer un contrat client depuis une fiche avec l'IA : nom, adresse, mission, prix et date remplis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un contrat client depuis une fiche en remplissant les seuls champs prévus du modèle fourni par votre entreprise. Axion-IA.com met en place ce remplissage avec les TPE et les PME ; vous relisez chaque contrat, puis vous l'envoyez.",
+  "definition": "Préparer un contrat client depuis une fiche consiste à reporter le nom, l'adresse, la mission, le prix et la date de début dans le modèle de l'entreprise.",
+  "intertitres": {
+    "gain": "Une seule fiche pour remplir les champs",
+    "demonstration": "L'adresse d'un autre dossier restée en place",
+    "situation": "Le copier-coller d'un dossier à l'autre",
+    "moyen": "De la fiche au document à relire",
+    "conditions": "Les erreurs que la fiche transmet",
+    "validation": "Qui relit le contrat préparé ?",
+    "questions": "Vos questions sur le remplissage des champs"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reporte les informations de la fiche client dans les champs prévus du modèle et signale les champs restés vides ou différents.",
+  "demonstration": {
+    "entree": [
+      "Fiche « Atelier Orme » : adresse 8 rue Haute, mission « site vitrine », prix 3 000 € HT, début le 4 mai.",
+      "Ancienne copie faite à la main : Atelier Orme, adresse 2 quai Neuf restée d'un autre dossier, mission « site vitrine », 3 000 € HT, 4 mai."
+    ],
+    "traitement": [
+      "Seuls les champs prévus sont remplis depuis la fiche.",
+      "Un champ différent de la fiche est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrat d'Atelier Orme comparé à la fiche",
+      "colonnes": ["Champ", "Copie à la main", "Contrat préparé", "État"],
+      "lignes": [
+        ["Nom", "Atelier Orme", "Atelier Orme", "Identique"],
+        ["Adresse", "2 quai Neuf", "8 rue Haute", "Corrigée"],
+        ["Mission", "site vitrine", "site vitrine", "Identique"],
+        ["Prix HT", "3 000 €", "3 000 €", "Identique"],
+        ["Début", "4 mai", "4 mai", "Identique"]
+      ]
+    },
+    "lecture": "La copie gardait l'adresse d'un ancien dossier. Le contrat préparé reprend celle de la fiche. Vous relisez les cinq champs avant de l'envoyer au client."
+  },
+  "prerequis": [
+    "Un modèle de contrat fourni par votre entreprise, à jour.",
+    "Des champs clairement repérés dans ce modèle.",
+    "Une fiche client remplie et relue pour chaque dossier."
+  ],
+  "limites": [
+    "Une erreur présente dans la fiche se retrouve telle quelle dans le document préparé.",
+    "Une demande particulière du client hors des champs prévus doit être traitée par vous.",
+    "L'outil ne juge pas le texte du modèle, qui reste celui fourni par votre entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'outil réécrit-il le texte de notre modèle ?",
+      "reponse": "Non, l'outil ne réécrit pas votre modèle : il ne touche qu'aux champs prévus, comme le nom ou la date de début. Le reste du texte reste celui fourni par votre entreprise. Toute autre modification se fait par vous, en dehors du remplissage."
+    },
+    {
+      "question": "Que se passe-t-il si la fiche est incomplète ?",
+      "reponse": "Si la fiche est incomplète, le champ concerné reste vide et il est signalé avant tout envoi. Rien n'est inventé pour le combler. Demandez l'information au client ou à la personne qui suit le dossier, puis complétez la fiche et relancez la préparation."
+    },
+    {
+      "question": "Peut-on partir de notre logiciel actuel ?",
+      "reponse": "Oui, les fiches peuvent venir de votre logiciel actuel quand il permet un export ou une liaison. Sinon, un tableau simple rempli à l'accueil peut suffire. Le choix se fait après examen de vos outils et de vos habitudes de saisie."
+    },
+    {
+      "question": "Comment repérer un reste d'un ancien dossier ?",
+      "reponse": "Un reste d'ancien dossier se repère en comparant chaque champ du document à la fiche du client concerné. Une adresse, un nom ou un prix différent est signalé. Partez toujours du modèle vide, et jamais du contrat préparé pour un autre client."
+    },
+    {
+      "question": "Qui peut remplir la fiche client ?",
+      "reponse": "La fiche client peut être remplie par la personne qui reçoit la demande, dès le premier échange. Elle y note le nom, l'adresse, la mission, le prix et la date de début. Une relecture avant préparation évite de propager une faute de frappe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des cinq champs fictifs du contrat ; l'adresse corrigée est mise en couleur.",
+    "legende": "Données fictives : l'adresse de l'ancien dossier est remplacée.",
+    "lignes": [
+      ["Nom", "Identique"],
+      ["Adresse", "Corrigée"],
+      ["Début", "Identique"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos contrats clients remplis depuis une fiche unique",
+    "resume_court": "Nom, adresse, mission, prix et date de début reportés dans votre modèle, puis relus avant envoi.",
+    "ce_que_ca_change": "Vous ne recopiez plus chaque champ depuis un ancien document. Une différence avec la fiche se voit avant que le contrat parte chez le client.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Pour chaque nouveau client, vous rouvrez un ancien contrat et changez les informations à la main. Une adresse d'un autre dossier reste parfois en place. Vous découvrez l'erreur quand le client relit le document, et vous devez alors le renvoyer.",
+    "moyen": "Votre modèle reçoit des champs repérés. Les informations de la fiche y sont reportées, sans toucher au reste du texte. Les champs vides ou différents sont affichés, et le document attend votre relecture avant tout envoi au client.",
+    "etapes": [
+      "Vous fournissez votre modèle vide",
+      "Les champs sont reliés avec vous",
+      "L'équipe remplit la fiche client",
+      "Vous relisez puis envoyez"
+    ],
+    "validation_humaine": "Vous relisez chaque contrat préparé, puis vous décidez de l'envoyer au client.",
+    "formation_associee": "Votre équipe apprend à remplir une fiche et à relire les champs."
+  },
+  "a_verifier_droit": null
+}

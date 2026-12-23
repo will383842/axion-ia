@@ -1,0 +1,111 @@
+{
+  "id": "CV-19",
+  "requete_principale": "fiche client avant un rendez-vous",
+  "titre_question": "Fiche client avant un rendez-vous : la préparer avec l'IA ?",
+  "meta_description": "Fiche client avant un rendez-vous : l'IA réunit devis en attente, factures et points sensibles sur une page. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer la veille une fiche client avant un rendez-vous : historique, devis en attente, factures, points sensibles et actualité publique. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez la fiche et choisissez quoi aborder.",
+  "definition": "Une fiche client avant un rendez-vous est une page qui rassemble ce que l'entreprise sait déjà d'un client, pour préparer l'échange et ne pas oublier un sujet en cours.",
+  "intertitres": {
+    "gain": "Arriver en sachant où vous en êtes",
+    "demonstration": "Une fiche pour le rendez-vous de jeudi",
+    "situation": "Quand la question vous prend de court",
+    "moyen": "Ce que la veille rassemble pour vous",
+    "conditions": "Quand la fiche reste incomplète",
+    "validation": "Qui vérifie ce qui sera dit ?",
+    "questions": "Vos questions sur la fiche de rendez-vous"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rassemble les éléments déjà enregistrés sur le client et l'actualité publique, puis signale les informations qui manquent.",
+  "demonstration": {
+    "entree": [
+      "Rendez-vous jeudi chez la menuiserie Lambert ; nous sommes mercredi.",
+      "Devis 27 : 3 200 € HT, envoyé il y a trois semaines, sans réponse.",
+      "Commande 18 : livraison prévue lundi prochain.",
+      "Facture 112 : 1 800 € HT, réglée. Note : retard de livraison en mai.",
+      "Actualité publique : ouverture d'un second atelier. Nom du contact : jamais noté."
+    ],
+    "traitement": [
+      "Une seule page par rendez-vous.",
+      "Information absente : la fiche indique « à compléter »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche préparée la veille d'un rendez-vous",
+      "colonnes": ["Rubrique", "Ce qu'il faut savoir"],
+      "lignes": [
+        ["Devis en attente", "Devis 27, 3 200 € HT, sans réponse"],
+        ["Commande", "18 : livraison prévue lundi prochain"],
+        ["Factures", "112, 1 800 € HT, réglée"],
+        ["Point sensible", "Retard de livraison en mai"],
+        ["Actualité et contact", "Second atelier ; nom du contact à compléter"]
+      ]
+    },
+    "lecture": "Vous savez que le devis 27 attend et pouvez en parler en face à face. Préparez aussi la date de livraison, car un retard a déjà contrarié ce client."
+  },
+  "prerequis": [
+    "Un agenda où les rendez-vous portent le nom du client.",
+    "Devis, commandes et factures accessibles depuis vos outils.",
+    "Des notes d'échange saisies après chaque contact important."
+  ],
+  "limites": [
+    "Un appel jamais noté n'apparaît pas, même s'il a fâché le client.",
+    "Une actualité publique peut être ancienne ou concerner une autre société du même nom.",
+    "La fiche prépare la discussion, mais ne remplace pas l'écoute pendant le rendez-vous."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si les informations sur un client sont incomplètes ?",
+      "reponse": "Une fiche incomplète montre ce qui existe et signale ce qui manque. Vous pouvez demander l'information à un collègue avant de partir, ou la recueillir pendant le rendez-vous. La fiche s'enrichit à mesure que l'équipe note ses appels, ses visites et les points convenus."
+    },
+    {
+      "question": "Le commercial doit-il saisir des données en plus ?",
+      "reponse": "La préparation de la fiche s'appuie sur ce qui est déjà enregistré : agenda, devis, factures et notes. Le commercial la lit avant de partir. Une courte note après le rendez-vous reste utile, sinon la fiche suivante ignorera ce qui vient d'être dit."
+    },
+    {
+      "question": "D'où vient l'actualité sur l'entreprise visitée ?",
+      "reponse": "L'actualité de l'entreprise visitée vient de sources publiques, comme son site ou la presse locale. La fiche doit indiquer d'où vient chaque élément. Vérifiez-le avant de le citer au client, surtout quand le nom est courant ou que l'information date."
+    },
+    {
+      "question": "Comment aborder un devis en attente pendant le rendez-vous ?",
+      "reponse": "Un devis en attente s'aborde avec une question simple sur ce qui manque au client pour décider. Ayez le montant et le contenu sous les yeux. Notez ensuite sa réponse et la suite convenue : date de rappel, version modifiée, accord ou abandon."
+    },
+    {
+      "question": "Quand la fiche du rendez-vous doit-elle arriver ?",
+      "reponse": "La fiche du rendez-vous arrive la veille, pour laisser le temps de la lire et de préparer quelques questions. Un rendez-vous pris le jour même peut recevoir une fiche à la demande, si vos outils le permettent. L'heure d'envoi se choisit avec vous."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur la préparation d'un rendez-vous commercial.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Fiche fictive : devis 27 sans réponse en couleur, puis livraison, facture réglée et retard.",
+    "legende": "Données fictives : un devis attend une réponse.",
+    "lignes": [
+      ["Devis 27", "Sans réponse"],
+      ["Livraison", "Lundi"],
+      ["Facture 112", "Réglée"],
+      ["Retard", "En mai"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Arrivez au rendez-vous avec le dossier du client en une page",
+    "resume_court": "La veille, une page réunit les commandes, les devis, les factures et les points sensibles du client que vous allez voir.",
+    "ce_que_ca_change": "Vous n'improvisez plus quand le client demande où en est sa commande. Le devis en attente et ce qui l'a contrarié sont sous vos yeux avant d'entrer.",
+    "situation_depart": "Vous arrivez chez le client, le dernier échange à peine relu. Il demande : « Où en est-on sur ma commande ? » Vous improvisez, promettez de vérifier au retour, et le devis du mois dernier n'est même pas évoqué.",
+    "moyen": "Chaque rendez-vous inscrit à l'agenda déclenche la recherche du client dans vos devis, commandes, factures et notes. Les éléments trouvés sont rangés par rubrique, les plus utiles à l'échange en tête, et les absents sont signalés.",
+    "etapes": [
+      "Vous décidez ce que la fiche doit contenir",
+      "L'agenda est relié à vos données clients",
+      "La fiche arrive la veille",
+      "Vous la lisez et préparez vos questions"
+    ],
+    "validation_humaine": "Rien n'est envoyé au client : vous relisez la fiche et choisissez les sujets.",
+    "formation_associee": "Votre équipe apprend à lire la fiche et à préparer trois questions."
+  }
+}

@@ -1,0 +1,232 @@
+name: Image Bank · Import des nouvelles images
+
+# Création SEULE des fiches absentes de la base. Lancé par le job `import_images` de
+# deploy-coolify.yml quand le lot mis en ligne touche les images ; lançable à la main.
+# La portée est écrite en dur (`nouvelles-seulement`) : aucune entrée ne permet « toutes ».
+# Interrupteur : variable de dépôt IMPORT_IMAGES_AUTO (absente = éteint, essai, actif).
+# Mode d'emploi (allumer, rattraper un import manqué) : docs/runbooks/R39-import-images-interrupteur.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit mis en ligne (40 caractères)"
+        required: true
+        type: string
+      mode:
+        description: "essai = compte sans écrire ; reel = essai puis création"
+        required: true
+        default: "essai"
+        type: choice
+        options: ["essai", "reel"]
+
+permissions:
+  contents: read
+
+# Même groupe que image-bank-seed.yml : jamais deux semis à la fois, aucun perdu.
+concurrency:
+  group: image-bank-ecriture
+  cancel-in-progress: false
+  queue: max
+
+env:
+  PLAFOND: "40"
+
+jobs:
+  importer:
+    name: Essai à blanc puis import
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Contrôler le commit demandé
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Commit illisible."; exit 1; }
+
+      - name: Checkout du commit mis en ligne
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Le commit est sur main et la prod le sert
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$SHA" origin/main \
+            || { echo "::error::Commit absent de main."; exit 1; }
+          for i in $(seq 1 10); do
+            prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr | tr -d '\r' \
+              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+            # La prod sert ce commit, ou un commit plus récent qui le contient.
+            if [[ "$prod" =~ ^[0-9a-f]{7,40}$ ]] && git merge-base --is-ancestor "$SHA" "$prod"; then
+              echo "Prod : $prod"; exit 0
+            fi
+            echo "[$i/10] prod « ${prod:-illisible} », attente 15 s"; sleep 15
+          done
+          echo "::error::La prod ne sert pas ce commit : rien n'est importé."; exit 1
+
+      - name: Rassembler le script et les lots
+        run: |
+          set -euo pipefail
+          mkdir import
+          cp scripts/seed-images.cjs src/content/galerie/images-masquees.ts import/
+          cp docs/image-bank/williams/fiches.json import/fiches-williams-8.json
+          # La liste des lots vient du script : jamais une seconde liste à tenir.
+          node -e '
+            const fs = require("fs");
+            const { LOTS_SUPPLEMENTAIRES: lots } = require("./scripts/seed-images.cjs");
+            const base = "docs/image-bank/";
+            for (const l of lots) {
+              const source = `${base}${l.dossier}/fiches.json`;
+              if (l.facultatif && !fs.existsSync(source)) {
+                console.log(`Lot facultatif absent, ignoré : ${l.dossier}`);
+                continue;
+              }
+              fs.copyFileSync(source, `import/${l.nom}`);
+            }
+            const connus = new Set(["williams", ...lots.map((l) => l.dossier)]);
+            const oublies = fs.readdirSync(base).filter(
+              (d) => fs.existsSync(`${base}${d}/fiches.json`) && !connus.has(d));
+            if (oublies.length) {
+              console.error(`::error::Lot(s) non déclaré(s) dans seed-images.cjs : ${oublies.join(", ")}`);
+              process.exit(1);
+            }'
+
+      - name: Préparer la connexion
+        env:
+          CLE: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
+        run: |
+          set -euo pipefail
+          [ -n "$CLE" ] && [ -n "$HOTE" ] \
+            || { echo "::error::Secret HETZNER_SSH_KEY ou HETZNER_HOST absent."; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CLE" > ~/.ssh/id_rsa)
+          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host prod\n  HostName %s\n  User root\n  BatchMode yes\n  ConnectTimeout 10\n  HostKeyAlias %s\n' \
+            "$HOTE" "$HOTE" > ~/.ssh/config
+
+      - name: Trouver le conteneur sain et attendre la base
+        id: conteneur
+        env:
+          APP: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "$APP" ] || { echo "::error::Secret COOLIFY_APP_UUID absent."; exit 1; }
+          compte="const{PrismaClient}=require('/app/prisma/generated/client');new PrismaClient().imageAsset.count().then(()=>process.exit(0),()=>process.exit(1))"
+          for i in $(seq 1 18); do
+            # `docker ps` liste le plus récent d'abord : le nouveau conteneur, une fois sain.
+            nom=$(ssh prod 'docker ps --filter health=healthy --format "{{.Names}}"' \
+              | awk -v u="$APP" 'index($0, u) == 1 && !n {n = $0} END {print n}') || nom=""
+            if [ -n "$nom" ] && ssh prod "docker exec '$nom' node -e \"$compte\""; then
+              echo "nom=$nom" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "[$i/18] conteneur ou base pas prêts, attente 10 s"; sleep 10
+          done
+          echo "::error::Aucun conteneur sain avec une base joignable."; exit 1
+
+      - name: Copier dans le conteneur
+        env:
+          NOM: ${{ steps.conteneur.outputs.nom }}
+          DOSSIER: /tmp/import-images-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          tar -C import -cf - . \
+            | ssh prod "docker exec -i '$NOM' sh -c 'mkdir -p $DOSSIER && tar -xf - -C $DOSSIER'"
+
+      - name: Essai à blanc
+        id: essai
+        env:
+          NOM: ${{ steps.conteneur.outputs.nom }}
+          DOSSIER: /tmp/import-images-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ssh prod "docker exec '$NOM' node $DOSSIER/seed-images.cjs --portee=nouvelles-seulement --a-blanc --plafond=$PLAFOND 2>&1" \
+            | tee essai.txt
+          plan=$(grep -E '^PLAN creations=[0-9]+ .* attente=[0-9]+ ' essai.txt) \
+            || { echo "::error::Plan illisible : rien n'est importé."; exit 1; }
+          n=$(printf '%s\n' "$plan" | sed -E 's/^PLAN creations=([0-9]+) .*/\1/')
+          attente=$(printf '%s\n' "$plan" | sed -E 's/.* attente=([0-9]+) .*/\1/')
+          printf 'creations=%s\nattente=%s\n' "$n" "$attente" >> "$GITHUB_OUTPUT"
+          echo "$plan" >> "$GITHUB_STEP_SUMMARY"
+          [ "$attente" = 0 ] || echo "::warning::Fiches sans fichier image servi : $plan"
+
+      - name: Import réel
+        if: inputs.mode == 'reel' && steps.essai.outputs.creations != '0'
+        env:
+          NOM: ${{ steps.conteneur.outputs.nom }}
+          DOSSIER: /tmp/import-images-${{ github.run_id }}
+          ATTENDU: ${{ steps.essai.outputs.creations }}
+        run: |
+          set -euo pipefail
+          # Le plafond du passage réel est le nombre annoncé par l'essai : jamais plus.
+          ssh prod "docker exec '$NOM' node $DOSSIER/seed-images.cjs --portee=nouvelles-seulement --plafond=$ATTENDU 2>&1" \
+            | tee reel.txt
+          grep -qx "IMPORT creations=$ATTENDU" reel.txt \
+            || { echo "::error::Le nombre créé diffère de l'essai ($ATTENDU)."; exit 1; }
+          echo "$ATTENDU image(s) importée(s)." >> "$GITHUB_STEP_SUMMARY"
+
+      # Après l'import : les fiches complètes sont déjà créées, seule l'alerte part.
+      - name: Signaler les fiches en attente
+        if: inputs.mode == 'reel' && steps.essai.outputs.attente != '0'
+        env:
+          ATTENTE: ${{ steps.essai.outputs.attente }}
+        run: |
+          grep -F '(en attente :' essai.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "::error::$ATTENTE fiche(s) non créée(s), fichier image absent du site. Les autres sont importées."
+          exit 1
+
+      - name: Nettoyer le conteneur
+        if: always() && steps.conteneur.outputs.nom != ''
+        env:
+          NOM: ${{ steps.conteneur.outputs.nom }}
+          DOSSIER: /tmp/import-images-${{ github.run_id }}
+        run: ssh prod "docker exec '$NOM' rm -rf $DOSSIER" || true
+
+  alerte:
+    name: Alerte si l'import a échoué
+    needs: importer
+    if: ${{ always() && needs.importer.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      SHA: ${{ inputs.sha }}
+      MODE: ${{ inputs.mode }}
+      LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Issue import-images-alerte
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          corps="Import des nouvelles images arrêté ou incomplet (mode $MODE, commit ${SHA:0:9}). Le site est en ligne. Lire l'étape rouge : $LIEN"
+          gh label create import-images-alerte --force --color B23F16 \
+            --description "Import automatique des images en échec"
+          numero=$(gh issue list --label import-images-alerte --state open --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body "$corps"
+          else
+            gh issue create --title "Import des nouvelles images arrêté" --label import-images-alerte --body "$corps"
+          fi
+
+      - name: Telegram
+        if: always()
+        env:
+          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          set -uo pipefail
+          [ -n "$SECRET" ] || { echo "::warning::Secret absent, pas de Telegram."; exit 0; }
+          # deployResult « skipped » : la route n'inscrit pas de faux échec au journal des mises en ligne.
+          charge=$(jq -nc --arg sha "${SHA:0:8}-images" --arg lien "$LIEN" \
+            '{success:false,sha:$sha,branch:"main",actor:"import-images",subject:"Site EN LIGNE. Import des nouvelles images arrêté ou incomplet : voir le lien.",buildResult:"import images",deployResult:"skipped",runUrl:$lien}')
+          curl -fsS -o /dev/null -m 20 -X POST https://axion-ia.com/api/internal/deploy-notify \
+            -H "Content-Type: application/json" -H "X-Revalidate-Secret: $SECRET" --data "$charge" \
+            || echo "::warning::Telegram non délivré, l'issue fait foi."

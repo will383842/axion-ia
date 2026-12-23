@@ -62,10 +62,10 @@ export function ficheServices(): FicheTextes {
     apres: [],
     appel: {
       type: "mise-en-avant",
-      grand: "45 min",
+      grand: "Gratuit",
       sous: "visio ou téléphone",
       titre: "Le ",
-      accent: "Diagnostic IA",
+      accent: "premier échange",
       fin: " gratuit",
       texte: "Un premier échange pour regarder votre situation, sans engagement.",
     },

@@ -250,7 +250,7 @@ export const ALENCON_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour faire appel à Axion-IA.com à Alençon ?",
-      a: "Non, au contraire. Notre cible prioritaire à Alençon ce sont les TPE puis les PME, qui forment l'essentiel du tissu local. Nous accompagnons les artisans du centre historique, les commerces, les exploitations agricoles, les sous-traitants industriels, les structures de santé et les services aux entreprises. Les ETI locales comme Faurecia ou MPO ne représentent qu'une part marginale de notre activité.",
+      a: "Non, au contraire. Notre cible prioritaire à Alençon ce sont les TPE puis les PME, qui forment l'essentiel du tissu local. Nous accompagnons les artisans du centre historique, les commerces, les exploitations agricoles, les sous-traitants industriels, les structures de santé et les services aux entreprises.",
     },
   ],
 };

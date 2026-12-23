@@ -46,10 +46,10 @@ describe("clé « erreur » éteinte", () => {
     expect(html).toContain("notFoundTitle");
   });
 
-  it("les métadonnées de l'ancienne page sont rendues telles quelles", async () => {
+  it("les métadonnées de l'ancienne page : titre sans la marque (le gabarit du layout l'ajoute), noindex", async () => {
     const { metadata } = await charger("ancienne");
     expect(metadata).toEqual({
-      title: "Page introuvable · Page not found · Axion-IA.com",
+      title: "Page introuvable",
       robots: { index: false, follow: false },
       alternates: {},
     });
@@ -64,7 +64,7 @@ describe("clé « erreur » allumée", () => {
     expect(html).toContain('data-page="erreur"');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toMatch(/<form[^>]*action="\/fr\/recherche"/);
-    expect(html.match(/class="err-tuile"/g)).toHaveLength(4);
+    expect(html.match(/class="err-tuile[ "]/g)).toHaveLength(4);
     expect(html).not.toContain("notFoundTitle");
   });
 

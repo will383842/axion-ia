@@ -230,7 +230,7 @@ export const ALES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com accompagne-t-il les PME industrielles d'Alès ?",
-      a: "Oui, l'industrie et la sous-traitance issues de la reconversion du bassin minier sont au coeur de notre cible alésienne, ainsi que le BTP et le commerce. Nous travaillons en priorité avec les TPE et PME, l'accompagnement des ETI restant marginal.",
+      a: "Oui, l'industrie et la sous-traitance issues de la reconversion du bassin minier sont au coeur de notre cible alésienne, ainsi que le BTP et le commerce. Nous travaillons en priorité avec les TPE et PME.",
     },
     {
       q: "Quels gains IA pour un sous-traitant ou industriel alésien ?",

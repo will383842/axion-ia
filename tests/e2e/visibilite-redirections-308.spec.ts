@@ -4,7 +4,7 @@
 // avant la page, Next ne pourrait plus émettre le statut. Un test unitaire qui mocke
 // `permanentRedirect` ne le voit pas ; on lit donc la réponse brute, sans suivre la redirection.
 //
-// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `equipe-publication`).
+// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `console-publication`).
 import { expect, test } from "@playwright/test";
 
 import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";

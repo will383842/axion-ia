@@ -89,6 +89,7 @@ import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
 /**
  * Stats avis injectées par `renderEmailTemplate` juste avant le rendu (valeurs
@@ -813,7 +814,7 @@ const TXT = {
      * à un dirigeant de PME, une liste de services suggère
      * qu'on prend ce qui passe. La ligne dit désormais CE QU'EST la structure.
      */
-    tagline: "Le partenaire IA de bout en bout des PME",
+    tagline: SLOGAN_AXION_COURT,
     reviewsWord: "avis clients",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
@@ -862,7 +863,7 @@ const TXT = {
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
   },
   en: {
-    tagline: "The end-to-end AI partner for SMEs",
+    tagline: SLOGAN_AXION_COURT_EN,
     reviewsWord: "client reviews",
     ctaFallback: "Button not working? Copy this address:",
     soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",

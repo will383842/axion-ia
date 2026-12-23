@@ -18,7 +18,7 @@ export const PLACEHOLDER = "Ville, métier, mot";
 export const SUGGESTIONS = [
   "Journée IA",
   "Formation IA",
-  "AI Act",
+  "Guide IA",
   "Tarifs",
   "Audit",
   "Lyon",
@@ -49,7 +49,7 @@ export const ENTREES: ReadonlyArray<Entree> = [
   {
     href: "/fr/implementation",
     titre: "Mise en place de l’IA",
-    appui: "L’IA branchée sur vos tâches",
+    appui: "Vos tâches automatisées, dans vos outils",
     icone: "engrenage",
   },
   {
@@ -78,8 +78,8 @@ export const ENTREES_PLUS: ReadonlyArray<Entree> = [
   { href: "/fr/guide-ia", titre: "Guide IA entreprise", appui: "Par où commencer", icone: "livre" },
   {
     href: "/fr/faq/ai-act-2026",
-    titre: "AI Act, article 4",
-    appui: "Former vos équipes",
+    titre: "Former vos équipes",
+    appui: "Bien utiliser l’IA",
     icone: "bouclier",
   },
 ];
@@ -116,5 +116,13 @@ export const GROUPES = {
   services: "Services",
   kb: "Base de connaissances",
 } as const;
+
+/** Type de fiche sans libellé propre : jamais l'identifiant technique de la base. */
+export const TYPE_INCONNU = "Fiche";
+
+/** Noms du menu 2027, là où le nom officiel du service porte de l'anglais (« Coaching IA 1-to-1 »). */
+const NOMS_SERVICES: Readonly<Record<string, string>> = { "/un-a-un": "Coaching IA" };
+export const nomService = (s: { href: string; name: string }): string =>
+  NOMS_SERVICES[s.href] ?? s.name;
 
 export const nombreResultats = (n: number): string => `${n} résultat${n > 1 ? "s" : ""} pour`;

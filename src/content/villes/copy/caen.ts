@@ -22,14 +22,14 @@ import type { VilleCopy } from "./types";
 
 export const CAEN_COPY: VilleCopy = {
   pitchFr:
-    "Caen regroupe 11 288 établissements actifs, un tissu industriel ancré dans l'électronique et l'automobile (NXP Semiconductors, Robert Bosch, Renault Trucks), un campus de recherche majeur (UCN, ENSICAEN, GANIL, GREYC IA/cybersécurité) et un écosystème unique autour de la filière équine (pôle Hippolia). Axion-IA.com intervient sur site, des TPE caennaises aux ETI du bassin Caen la Mer.",
+    "Caen regroupe 11 288 établissements actifs, un tissu industriel ancré dans l'électronique et l'automobile (NXP Semiconductors, Robert Bosch, Renault Trucks), un campus de recherche majeur (UCN, ENSICAEN, GANIL, GREYC IA/cybersécurité) et un écosystème unique autour de la filière équine (pôle Hippolia). Axion-IA.com intervient sur site, des TPE caennaises aux PME du bassin Caen la Mer.",
   pitchEn:
-    "Caen hosts 11,288 active businesses, an industrial fabric rooted in electronics and automotive (NXP Semiconductors, Robert Bosch, Renault Trucks), a major research campus (UCN, ENSICAEN, GANIL, GREYC AI/cybersecurity) and a unique equine sector ecosystem (Hippolia hub). Axion-IA.com delivers on site, from Caen micro-businesses to mid-caps across the Caen la Mer area.",
+    "Caen hosts 11,288 active businesses, an industrial fabric rooted in electronics and automotive (NXP Semiconductors, Robert Bosch, Renault Trucks), a major research campus (UCN, ENSICAEN, GANIL, GREYC AI/cybersecurity) and a unique equine sector ecosystem (Hippolia hub). Axion-IA.com delivers on site, from Caen micro-businesses to SMEs across the Caen la Mer area.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Caen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, des TPE caennaises aux ETI industrielles du bassin (NXP, Bosch, Renault Trucks).",
-      en: "Operational AI audit in Caen: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Caen micro-businesses to industrial mid-caps across the Caen la Mer area (NXP, Bosch, Renault Trucks).",
+      fr: "Audit IA opérationnel à Caen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), des TPE caennaises aux entreprises industrielles du bassin (NXP, Bosch, Renault Trucks).",
+      en: "Operational AI audit in Caen: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Caen micro-businesses to industrial companies across the Caen la Mer area (NXP, Bosch, Renault Trucks).",
     },
     interventions: {
       fr: "Interventions IA à Caen : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -44,15 +44,15 @@ export const CAEN_COPY: VilleCopy = {
       en: "Individual AI coaching in Caen: 1-to-1 support for executives, managers and experts who want to build AI skills at their own pace — on-site or remote sessions, use cases grounded in your Caen sector reality.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI caennaises — site vitrine pour électronique embarquée, semi-conducteurs et automobile, espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Caen SMEs/mid-caps — showcase site for embedded electronics, semiconductors and automotive (NXP, Bosch, Renault Trucks), interactive customer space for EffiScience R&D or Hippolia equine cluster, business dashboard connected to your CRM/ERP or industrial systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME caennaises — site vitrine pour électronique embarquée, semi-conducteurs et automobile, espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Caen SMEs — showcase site for embedded electronics, semiconductors and automotive (NXP, Bosch, Renault Trucks), interactive customer space for EffiScience R&D or Hippolia equine cluster, business dashboard connected to your CRM/ERP or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Caen (14) dans vos locaux — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les entreprises, ETI et grandes entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Caen (14) dans vos locaux — hypercentre, technopôle EffiScience, plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île et communes du bassin Caen la Mer. Nous accompagnons les entreprises caennaises (industrie, électronique, santé, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Caen (14) at your premises — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses, SMEs, mid-caps and large enterprises (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Caen (14) at your premises — city centre, EffiScience technopole, Plateau Nord (UCN/ENSICAEN/CHU), ZAC Presqu'île and communes across the Caen la Mer area. We support Caen micro-businesses and SMEs (industry, electronics, health, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "agro, défense & santé",
 
@@ -78,7 +78,7 @@ export const CAEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Caen ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients dans le bassin Caen la Mer ?",
@@ -108,20 +108,20 @@ export const CAEN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise caennaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE de l'hypercentre aux ETI industrielles du bassin — NXP Semiconductors, Robert Bosch, Renault Trucks — et aux directions recherche du plateau Nord.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise caennaise et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis, aussi bien pour les TPE de l'hypercentre que pour les PME industrielles du bassin, les structures de recherche du plateau Nord, les associations et les collectivités.",
         whyHere: [
           "Caen concentre un tissu B2B industriel et technologique dense : semi-conducteurs (NXP Colombelles), électronique automobile (Bosch Mondeville), mobilités électriques (Renault Trucks Blainville) et services numériques (EffiScience) génèrent une demande forte d'audits IA opérationnels.",
           "Le campus plateau Nord (UCN, ENSICAEN, GANIL, GREYC IA/cybersécurité) produit un écosystème recherche-industrie propice aux déploiements IA avancés — nos audits s'ancrent dans cette réalité locale.",
           "Nos consultants se déplacent sur l'ensemble du bassin Caen la Mer : hypercentre, EffiScience, plateau Nord, ZAC Presqu'île, Hérouville-Saint-Clair, Mondeville, Colombelles, Ifs et communes environnantes.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux caennais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI industrielles du bassin avec des workflows de production ou de R&D complexes.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME industrielles du bassin avec des workflows de production ou de R&D complexes.",
           },
           {
             step: "Kick-off sur site",
@@ -147,13 +147,13 @@ export const CAEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets caennais jusqu'à une dizaine de collaborateurs — hypercentre, quartiers résidentiels, ZAC Presqu'île.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques d'EffiScience, les sociétés de services, les agences et les éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -173,11 +173,11 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Caen ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Électronique embarquée, santé, assurance : d'un secteur caennais à l'autre, le travail d'observation change. Il change aussi avec le nombre de processus à étudier. C'est pourquoi nous ne donnons pas de durée toute faite ; nous la fixons avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
-            q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle caennaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité électronique, contrôle production, qualification appels d'offres, lecture factures fournisseurs). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle caennaise ?",
+            a: "Vous le saurez à la lecture du livrable, pas avant, car il repose sur vos données. Rapports qualité électronique, contrôle de production, appels d'offres, factures fournisseurs : chaque tâche à automatiser y figure avec son gain estimé et son rang dans l'ordre des priorités. À vous ensuite de choisir le rythme.",
           },
           {
             q: "Mes données industrielles ou médicales restent-elles confidentielles ?",
@@ -200,7 +200,7 @@ export const CAEN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Caen business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Caen micro-businesses to large industrial mid-caps across the Caen la Mer area — NXP Semiconductors, Robert Bosch, Renault Trucks — and research leadership on Plateau Nord.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Caen business and quantifies the 12-24 month return on investment. The audit is drawn up on quote, for Caen micro-businesses as well as industrial SMEs across the Caen la Mer area, research organisations on Plateau Nord, associations and local authorities.",
         whyHere: [
           "Caen concentrates a dense industrial and tech B2B fabric: semiconductors (NXP Colombelles), automotive electronics (Bosch Mondeville), electric vehicles (Renault Trucks Blainville) and digital services (EffiScience) drive strong operational AI audit demand.",
           "Plateau Nord campus (UCN, ENSICAEN, GANIL, GREYC AI/cybersecurity) produces a research-industry ecosystem conducive to advanced AI deployments — our audits are grounded in this local reality.",
@@ -213,7 +213,7 @@ export const CAEN_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Caen la Mer industrial mid-caps with complex production or R&D workflows.",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Caen la Mer industrial SMEs with complex production or R&D workflows.",
           },
           {
             step: "On-site kick-off",
@@ -239,13 +239,13 @@ export const CAEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Caen freelancers, micro-firms and practices up to about ten staff — city centre, residential districts, ZAC Presqu'île.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for EffiScience digital SMEs, service companies, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -265,11 +265,11 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Caen?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Embedded electronics, healthcare, insurance: from one Caen sector to another, the observation work changes. It also changes with the number of processes to study. That is why we do not give a ready-made duration; we set it with you at the initial framing brief, before starting.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Caen?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (electronics quality reports, production tracking, tender qualification, supplier invoice reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Caen?",
+            a: "You will know when you read the deliverable, not before, because it rests on your data. Electronics quality reports, production tracking, tenders, supplier invoices: each task to automate appears there with its estimated gain and its rank in the order of priorities. The pace is then yours to choose.",
           },
           {
             q: "Does my industrial or medical data stay confidential?",
@@ -300,7 +300,7 @@ export const CAEN_COPY: VilleCopy = {
           "Tous les sites du bassin couverts en présentiel : hypercentre, plateau Nord (UCN/ENSICAEN/CHU), EffiScience, ZAC Presqu'île, Hérouville-Saint-Clair, Mondeville, Colombelles et communes limitrophes.",
           "Le format collectif (1 journée) est calibré pour les structures caennaises de quelques personnes à une centaine de collaborateurs, en particulier les PME d'EffiScience et les équipes de recherche appliquée.",
           "Le format Conférence convient aux plénières d'entreprise caennaises (amphithéâtres UCN/ENSICAEN, salles Parc des Expositions, espaces Normandie Incubation).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des groupes du bassin Caen la Mer.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des groupes du bassin Caen la Mer.",
           "Vocabulaire ajusté à votre secteur dominant : électronique, automobile/mobilités, santé/recherche médicale, filière équine, numérique. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -392,7 +392,7 @@ export const CAEN_COPY: VilleCopy = {
           "All basin sites covered in person: city centre, Plateau Nord (UCN/ENSICAEN/CHU), EffiScience, ZAC Presqu'île, Hérouville-Saint-Clair, Mondeville, Colombelles and surrounding communes.",
           "The one-day format is calibrated for Caen structures from a few people to about a hundred staff, particularly EffiScience digital SMEs and applied research teams.",
           "The Talk format suits Caen corporate plenaries (UCN/ENSICAEN auditoriums, Parc des Expositions rooms, Normandie Incubation spaces).",
-          "The Executives format enables in-camera framing for industrial mid-cap and large group executive committees across the Caen la Mer area.",
+          "The Executives format enables in-camera framing for industrial SME executive committees across the Caen la Mer area.",
           "Vocabulary adjusted to your dominant sector: electronics, automotive/mobility, health/medical research, equine industry, digital. No recycled generic session.",
         ],
         methodology: [
@@ -487,7 +487,7 @@ export const CAEN_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable technique.",
           "Recette finale toujours en présentiel à Caen : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier industriel.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques caennais : ETI industrielles (automatisation rapports qualité électronique, contrôle process), PME recherche ENSICAEN (analyse données expérimentales, documentation réglementaire), cabinets services Presqu'île (qualification prospects, génération documents), éditeurs logiciels EffiScience (agents support, copilotes développeurs).",
+          "Cas typiques caennais : PME industrielles (automatisation rapports qualité électronique, contrôle process), PME recherche ENSICAEN (analyse données expérimentales, documentation réglementaire), cabinets services Presqu'île (qualification prospects, génération documents), éditeurs logiciels EffiScience (agents support, copilotes développeurs).",
         ],
         methodology: [
           {
@@ -540,7 +540,7 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Caen ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -574,7 +574,7 @@ export const CAEN_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or technical manager.",
           "Final acceptance always in person in Caen: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or industrial workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Caen cases: industrial mid-caps (electronics quality report automation, process control), ENSICAEN research SMEs (experimental data analysis, regulatory documentation), Presqu'île service firms (prospect qualification, document generation), EffiScience software publishers (support agents, developer copilots).",
+          "Typical Caen cases: industrial SMEs (electronics quality report automation, process control), ENSICAEN research SMEs (experimental data analysis, regulatory documentation), Presqu'île service firms (prospect qualification, document generation), EffiScience software publishers (support agents, developer copilots).",
         ],
         methodology: [
           {
@@ -627,7 +627,7 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Caen take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -658,7 +658,7 @@ export const CAEN_COPY: VilleCopy = {
       fr: {
         hero: "Le coaching IA 1-to-1 Axion-IA.com à Caen accompagne individuellement les dirigeants, managers et experts qui veulent progresser sur l'IA à leur rythme. Sessions sur site dans vos locaux caennais ou à distance, cas d'usage construits autour de votre réalité sectorielle — électronique, automobile, santé, recherche, filière équine.",
         whyHere: [
-          "Caen concentre des profils techniques et académiques (ingénieurs ENSICAEN, chercheurs UCN/GANIL, managers ETI industrielles) pour qui un accompagnement individuel adapté à leur domaine est plus efficace qu'une session collective.",
+          "Caen concentre des profils techniques et académiques (ingénieurs ENSICAEN, chercheurs UCN/GANIL, managers de PME industrielles) pour qui un accompagnement individuel adapté à leur domaine est plus efficace qu'une session collective.",
           "L'écosystème caennais (EffiScience, CHU, Normandie Incubation) génère des dirigeants et experts qui veulent monter en compétence IA sans exposer leurs projets en formation collective.",
           "Sessions disponibles à Caen intra-muros et dans toutes les communes du bassin Caen la Mer — EffiScience, plateau Nord, Mondeville, Colombelles, Hérouville-Saint-Clair.",
           "Programme personnalisé dès le premier échange : vos outils, votre secteur, vos cas d'usage prioritaires — aucun syllabus générique imposé.",
@@ -750,7 +750,7 @@ export const CAEN_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Caen supports executives, managers and experts who want to build AI skills at their own pace. Sessions on site at your Caen offices or remote, use cases built around your sector reality — electronics, automotive, health, research, equine industry.",
         whyHere: [
-          "Caen concentrates technical and academic profiles (ENSICAEN engineers, UCN/GANIL researchers, industrial mid-cap managers) for whom individual coaching tailored to their domain is more effective than a group session.",
+          "Caen concentrates technical and academic profiles (ENSICAEN engineers, UCN/GANIL researchers, industrial SME managers) for whom individual coaching tailored to their domain is more effective than a group session.",
           "The Caen ecosystem (EffiScience, CHU, Normandie Incubation) generates executives and experts who want to build AI skills without exposing their projects in group training.",
           "Sessions available in Caen proper and across all Caen la Mer communes — EffiScience, Plateau Nord, Mondeville, Colombelles, Hérouville-Saint-Clair.",
           "Personalised programme from the very first exchange: your tools, your sector, your priority use cases — no imposed generic syllabus.",

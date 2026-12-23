@@ -114,11 +114,11 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Oui. Nous intervenons dans vos locaux, partout en France.",
       "Axion-IA.com ne fonctionne pas en réseau d’agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c’est plus efficace. Vous savez ce que vous payez avant de signer.",
-      "Les 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching IA, mise en place de l’IA, sites web IA.",
+      "Nos cinq offres sont accessibles sur tout le territoire : la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA.",
     ],
     points: [
       "Sur site ou à distance, selon ce que la mission exige vraiment",
-      "Les 5 prestations disponibles sur l’ensemble du territoire",
+      "Les cinq offres disponibles sur l’ensemble du territoire",
     ],
     chiffres: [],
     etapes: [],
@@ -143,22 +143,18 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Oui, dans toutes. Nos intervenants se déplacent à Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — et plus généralement dans toute ville française, métropole ou non.",
       "Vous connaissez le montant total avant de vous engager.",
-      "Sur place, l’intervention prend la forme qui sert votre besoin : formation collective en intra, de 4 h à 2 journées, pour un groupe de 2 à 15 participants ; journée de coaching IA de 7 à 8 heures sur le poste réel d’une seule personne ; ou phase de terrain d’un audit IA. Et si le déplacement n’apporte rien à votre cas, la mission se tient à distance.",
+      "Sur place, l’intervention prend la forme qui sert votre besoin : la Journée IA, avec l’audit le matin et la formation l’après-midi ; la phase de terrain d’un audit IA approfondi ; ou une formation IA en intra, de 4 h à 2 journées, pour un groupe de 2 à 15 participants. Et si le déplacement n’apporte rien à votre cas, la mission se tient à distance.",
     ],
     points: [
       "Toutes les capitales régionales, et plus largement toute ville française",
       "Intervention dans vos locaux, partout en France",
-      "Formation collective, coaching IA ou phase terrain d’audit",
+      "Journée IA, phase de terrain d’un audit IA approfondi ou formation IA",
       "Le format à distance reste possible quand le déplacement n’apporte rien",
     ],
     chiffres: [
       {
         valeur: "2-15",
         legende: "participants en intra",
-      },
-      {
-        valeur: "7-8 h",
-        legende: "journée de coaching IA",
       },
     ],
     etapes: [],
@@ -179,14 +175,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "geo-tpe-rural",
     cat: "general",
-    q: "Et pour les artisans, TPE, PME et ETI en zone rurale\u00a0?",
+    q: "Et pour les artisans, TPE, PME, associations et collectivités en zone rurale\u00a0?",
     reponse: [
-      "Oui, sans réserve. Artisans, commerçants, TPE, PME et ETI sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
+      "Oui, sans réserve. Artisans, commerçants, TPE, PME, associations et collectivités sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l’accès aux prestations, ni les conditions tarifaires : elles sont identiques d’un bout à l’autre du territoire.",
       "Quand le terrain est indispensable, parce qu’il faut voir un atelier, un poste de production ou réunir toute l’équipe, l’intervention sur site reste évidemment possible.",
       "Concrètement, un artisan ou un commerçant ne démarre pas par un chantier lourd.",
     ],
     points: [
-      "Artisans, commerçants, TPE, PME et ETI, partout en France",
+      "Artisans, commerçants, TPE, PME, associations et collectivités, partout en France",
       "Zones rurales et petites villes incluses, sans condition de taille",
       "Le distanciel fait gagner du temps, à qualité égale",
       "Sur site quand le terrain l’exige : atelier, production, équipe entière",
@@ -200,17 +196,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         valeur: "2-15",
         legende: "participants par groupe",
       },
-      {
-        valeur: "7-8 h",
-        legende: "journée de coaching IA",
-      },
     ],
     etapes: [],
     nuances: [
       {
         titre: "Le distanciel n’est pas un pis-aller",
         detail:
-          "Pour une petite structure, c’est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos vrais dossiers.",
+          "Pour une petite structure, c’est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos propres dossiers.",
       },
       {
         titre: "Ce n’est pas réservé aux entreprises déjà équipées",
@@ -254,19 +246,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Qu’est-ce qu’Axion-IA.com\u00a0?",
     reponse: [
-      "Axion-IA.com est un cabinet IA opérationnel pour entreprises, basé en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
-      "L’offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA, une journée de 7 à 8 heures avec une seule personne, sur son poste. L’Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. La Mise en place de l’IA, qui met en production les automatisations retenues. Et les Sites web IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.",
-      "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations et le coaching. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
+      "Axion-IA.com est une start-up française de l’IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
+      "Nous avons cinq offres. La Journée IA : l’audit le matin, la formation l’après-midi, sur vos tâches. L’audit IA approfondi, qui cartographie vos process et chiffre les opportunités, sur deux niveaux. Les formations IA en entreprise, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Les automatisations, pour que des tâches répétitives se fassent toutes seules, avec votre accord. Et la mise en place de l’IA, branchée sur vos outils.",
+      "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations. Le premier échange, gratuit, se fait en visio ou par téléphone.",
     ],
     points: [
-      "Cabinet IA opérationnel basé en France, intervenants seniors",
-      "Cinq prestations : formations, coaching IA, audit, mise en place de l’IA, sites web IA",
+      "Start-up française de l’IA en entreprise, intervenants seniors",
+      "Cinq offres : la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA",
       "On travaille sur vos outils et vos données réelles, pas sur des cas d’école",
     ],
     chiffres: [
       {
         valeur: "5",
-        legende: "prestations au catalogue",
+        legende: "offres",
       },
     ],
     etapes: [],
@@ -289,24 +281,24 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Quelles sont les prestations d’Axion-IA.com\u202f?",
     reponse: [
-      "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l’offre Axion-IA.com compte aujourd’hui cinq prestations, et c’est cette liste qui fait foi.",
-      "Les Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L’Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l’entreprise et le périmètre. La Mise en place de l’IA met en production les automatisations retenues, à la livraison. Les Sites web IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.",
-      "Ces cinq prestations sont indépendantes : rien n’oblige à les enchaîner dans cet ordre.",
+      "Axion-IA.com a cinq offres : la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA. C’est cette liste qui fait foi.",
+      "La Journée IA se passe dans vos locaux : l’audit le matin, la formation l’après-midi, sur vos tâches. L’audit IA approfondi cartographie vos process et chiffre les opportunités, sur deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Les formations IA en entreprise se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Les automatisations prennent en charge des tâches répétitives, avec votre accord. La mise en place de l’IA installe la solution retenue dans vos outils.",
+      "Chaque offre se choisit seule : rien n’oblige à les enchaîner dans cet ordre. Seule la Journée IA a un prix fixe ; les autres sont sur devis, après un échange.",
     ],
     points: [
-      "Cinq prestations aujourd’hui, et non plus trois modules",
-      "Formations IA : 4 heures à 2 journées, en intra, 2 à 15 participants",
-      "Coaching IA : une journée, une seule personne, sur son poste",
-      "Audit IA sur quatre niveaux ; Mise en place de l’IA livrée en production",
-      "Sites web IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
+      "La Journée IA : audit le matin, formation l’après-midi, sur vos tâches",
+      "L’audit IA approfondi : deux niveaux, ciblé ou stratégique",
+      "Les formations IA en entreprise : 4 heures à 2 journées, en intra, 2 à 15 participants",
+      "Les automatisations : des tâches répétitives prises en charge, avec votre accord",
+      "La mise en place de l’IA : la solution installée dans vos outils",
     ],
     chiffres: [
       {
         valeur: "5",
-        legende: "prestations au catalogue",
+        legende: "offres",
       },
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit IA",
       },
       {
@@ -317,9 +309,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Trois modules, cinq prestations",
+        titre: "Trois modules hier, cinq offres aujourd’hui",
         detail:
-          "Le mot « modules » vient du lancement, quand l’offre en comptait trois. La liste officielle en compte cinq : formations, coaching IA, audit, mise en place de l’IA, sites web IA.",
+          "Le mot « modules » vient du lancement, quand l’offre en comptait trois. La liste à jour en compte cinq : la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA.",
       },
     ],
     liees: ["definition-axion-ia", "tarifs-publics-transparents", "comment-commencer"],
@@ -384,7 +376,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quels outils IA utilisez-vous\u00a0?",
     reponse: [
       "Un mix, choisi cas par cas : des modèles open-source (Llama, Mistral) et des modèles propriétaires (GPT-4, Claude). Le choix est justifié dans chaque devis et il n’y a aucun lock-in technologique — vous n’êtes lié ni à un éditeur, ni à nous.",
-      "En formation et en coaching, on prend en main les assistants réellement utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion. La page Stack IA détaille les 11 outils que nous utilisons au quotidien, répartis en cinq usages : réfléchir, produire, capter, construire, orchestrer.",
+      "En formation, on prend en main les assistants réellement utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion. La page Stack IA détaille les 11 outils que nous utilisons au quotidien, répartis en cinq usages : réfléchir, produire, capter, construire, orchestrer.",
       "En implémentation, nous livrons du code sur mesure (Node.js, Python, TypeScript) dans vos systèmes plutôt que des workflows montés sur une plateforme tierce ; Make ou Zapier ne sont mobilisés que sur demande explicite. Pour les données sensibles, les modèles open-source peuvent tourner dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
     ],
     points: [
@@ -434,14 +426,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Utilisez-vous Zapier, Make ou des plateformes no-code\u00a0?",
     reponse: [
       "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production — Node.js, Python, TypeScript, infrastructures cloud-native — directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l’accès à vos données.",
-      "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et conformité AI Act native — traçabilité des actions, versioning git, tests automatisés.",
+      "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et traçabilité des actions, versioning git, tests automatisés.",
       "Make, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu’une bascule vers du custom reste faisable. C’est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
     ],
     points: [
       "Par défaut : du code custom livré dans vos systèmes, pas dans une plateforme louée",
       "Vous possédez le code, les workflows et la documentation",
       "Appels API directs, sans saut d’entrée-sortie entre chaque étape",
-      "Conformité AI Act native : traçabilité, versioning git, tests automatisés",
+      "Traçabilité, versioning git, tests automatisés",
       "n8n, Make, Zapier, Bubble, Airtable : uniquement sur demande explicite",
     ],
     chiffres: [
@@ -483,7 +475,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     points: [
       "Devis détaillé valable 30 jours : la commande est ferme à la signature",
-      "Règlement par virement bancaire, aucun abonnement ni engagement de durée",
+      "Un prix connu avant de commencer : devis écrit après un échange, règlement par virement",
       "Devis établis hors taxes — la TVA française à 20 % s’ajoute sur la facture",
       "Prestation reportable une fois sans frais en cas d’imprévu",
     ],
@@ -511,9 +503,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     nuances: [
       {
-        titre: "Ce n’est pas un abonnement",
+        titre: "Le prix se décide sur devis, après un échange",
         detail:
-          "Chaque prestation est un livrable autonome, sans engagement de durée. Seuls les formats explicitement récurrents — coaching régulier, maintenance — reposent sur un contrat, et c’est écrit au devis.",
+          "Vous savez ce que vous payez avant de commencer : chaque prestation est chiffrée sur devis, après un échange. Quand une intervention revient dans le temps, comme une maintenance, son rythme et sa durée sont écrits au devis.",
       },
       {
         titre: "Ce n’est pas de la régie",
@@ -533,35 +525,36 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Par où commencer avec l’IA dans mon entreprise\u00a0?",
     reponse: [
-      "Par un cas réel, pas par un plan stratégique. La première étape recommandée est une intervention de découverte — une demi-journée ou une journée — qui identifie 3 à 5 process candidats à l’IA dans votre contexte. L’intervenant arrive avec ses modèles, travaille sur vos données et démontre des gains concrets avant tout engagement.",
-      "Si vous voulez faire monter une équipe, ce sera une formation en intra. Si le sujet est votre propre poste, ce sera le coaching IA. Si vous cherchez une cartographie chiffrée de l’entreprise, ce sera l’audit IA.",
+      "Par un premier échange gratuit, puis par la Journée IA. C’est le premier pas que nous recommandons : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux. Vous partez de votre travail réel, pas d’un plan stratégique.",
+      "Votre besoin est déjà précis ? Chaque offre se choisit seule. Pour étudier plusieurs services en détail, c’est l’audit IA approfondi. Pour former d’autres équipes, ce sont les formations IA en entreprise. Pour qu’une tâche répétitive se fasse toute seule, ce sont les automatisations. Pour installer l’IA dans vos outils, c’est la mise en place de l’IA. Ces quatre offres sont sur devis, après un échange.",
       "Aucune compétence technique n’est requise, et aucune installation logicielle n’est demandée de votre côté, ni sur place ni à distance : la visioconférence se fait sur Zoom, depuis le navigateur.",
     ],
     points: [
-      "Commencer par un cas réel, pas par une stratégie IA",
-      "Journée de découverte : 3 à 5 process candidats identifiés sur vos données",
+      "D’abord un premier échange gratuit",
+      "Ensuite la Journée IA : audit le matin, formation l’après-midi sur vos tâches",
       "Aucune compétence technique requise, rien à installer, ni sur place ni à distance",
     ],
     chiffres: [
       {
-        valeur: "3-5",
-        legende: "process identifiés",
-      },
-      {
-        valeur: "J+1",
-        legende: "équipes opérationnelles",
+        valeur: "1",
+        legende: "journée, dans vos locaux",
       },
     ],
     etapes: [
       {
-        titre: "Journée de découverte",
+        titre: "Un premier échange gratuit",
         detail:
-          "Une demi-journée ou une journée sur vos données réelles : 3 à 5 process candidats à l’IA sont identifiés et les gains sont démontrés en direct.",
+          "Vous décrivez votre activité et ce qui vous prend du temps. Nous vous disons si la Journée IA convient à votre situation.",
       },
       {
-        titre: "Mise en pratique",
+        titre: "La Journée IA",
         detail:
-          "Les équipes appliquent dès le lendemain. Ce qui mérite d’être automatisé passe ensuite en implémentation.",
+          "Le matin, l’audit de vos tâches. L’après-midi, la formation de vos équipes sur ces mêmes tâches. Tout se passe dans vos locaux.",
+      },
+      {
+        titre: "La suite, si vous le souhaitez",
+        detail:
+          "Une automatisation ou une mise en place de l’IA peut suivre, sur devis, après un échange. Rien ne vous y oblige.",
       },
     ],
     nuances: [
@@ -571,14 +564,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "La première étape ne demande ni budget IT, ni installation, ni compétence technique : l’intervenant vient avec son propre équipement.",
       },
       {
-        titre: "Ce n’est pas un audit",
+        titre: "Ce n’est pas l’audit IA approfondi",
         detail:
-          "La journée de découverte porte sur 3 à 5 process. La cartographie complète de l’entreprise, avec scoring et chiffrage des opportunités, c’est l’audit IA — une prestation distincte.",
+          "L’audit du matin tient dans la Journée IA. Pour étudier en détail un ou plusieurs services, c’est l’audit IA approfondi, sur devis, après un échange.",
       },
       {
         titre: "Il n’y a pas d’ordre imposé",
         detail:
-          "Rien n’oblige à passer par la découverte avant une formation ou une implémentation. C’est un point d’entrée recommandé, pas un préalable.",
+          "Rien n’oblige à passer par la Journée IA avant une autre offre. C’est un point d’entrée recommandé, pas un préalable.",
       },
     ],
     liees: ["definition-axion-ia", "budget-demarrer-ia", "premier-diagnostic-ia"],
@@ -639,7 +632,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Le gain n’est pas automatique",
         detail:
-          "Sans prise en main, les outils restent inutilisés. C’est exactement ce que traitent la formation et le coaching IA : rendre les équipes autonomes sur leurs propres cas.",
+          "Sans prise en main, les outils restent inutilisés. C’est exactement ce que traitent les formations IA en entreprise : rendre les équipes autonomes sur leurs propres cas.",
       },
     ],
     liees: ["heures-semaine-pme", "pme-ia", "automatiser-taches-ia"],
@@ -762,54 +755,38 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "ai-act-2026",
     cat: "general",
-    q: "AI Act\u00a0: quelles obligations pour les entreprises qui utilisent l’IA\u00a0?",
+    q: "Formez-vous nos équipes à bien utiliser l’IA\u00a0?",
     reponse: [
-      "L’AI Act européen est entré en vigueur en 2024 et son application est échelonnée de 2025 à 2027. Il classe les systèmes d’IA par niveau de risque et fait porter des exigences différentes selon cette classification.",
-      "Pour une entreprise qui utilise de l’IA générative sans la développer, trois articles reviennent le plus souvent. L’article 4 porte sur la maîtrise de l’IA par les équipes (applicable depuis février 2025, réécrit en juillet 2026 par le règlement (UE) 2026/1744) : il vise des mesures adaptées au contexte, la formation étant l’une d’elles, pas une formation imposée à chacun. L’article 5 : ne pas recourir aux pratiques interdites (depuis février 2025). L’article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler les hypertrucages et certains textes d’intérêt public générés (en principe depuis le 2 août 2026). Les exigences « haut risque » (recrutement, suivi des salariés…) sont reportées au 2 décembre 2027 (annexe III). S’y ajoutent les obligations RGPD, qui continuent de s’appliquer pleinement aux données traitées.",
-      "Axion-IA.com peut aider à mettre en place des dispositifs techniques : étiquetage des contenus générés, traçabilité des traitements, versionnage. C’est un travail technique, pas une prestation juridique — la qualification exacte de vos systèmes et l’analyse de vos obligations relèvent de votre conseil.",
+      "Oui. Nous formons vos équipes à bien utiliser l’IA. La Journée IA comprend la formation de vos équipes l’après-midi, jusqu’à 15 personnes, avec une attestation par personne.",
+      "La formation se passe dans vos locaux, partout en France, avec vos outils habituels : chacun travaille sur ses propres tâches. Un kit règles d’usage de l’IA est inclus dans la Journée IA : des règles écrites, communes à toute l’équipe.",
+      "Des formations IA en entreprise existent aussi, sur devis écrit, après un échange. Ce n’est pas une prestation juridique : l’analyse de vos obligations relève de votre conseil.",
     ],
     points: [
-      "Entré en vigueur en 2024, application échelonnée de 2025 à 2027",
-      "Les systèmes d’IA sont classés par niveau de risque",
-      "Article 4 : maîtrise de l’IA par les équipes (réécrit en 2026)",
-      "Article 50 : selon votre rôle (fournisseur ou déployeur, c’est-à-dire utilisateur), informer de l’interaction avec une IA, signaler hypertrucages et certains textes d’intérêt public générés",
-      "Haut risque : reporté au 2 décembre 2027 (annexe III)",
-      "Le RGPD continue de s’appliquer en parallèle",
+      "Formation de la Journée IA : jusqu’à 15 personnes",
+      "Une attestation par personne",
+      "Dans vos locaux, sur les tâches de chacun",
+      "Un kit règles d’usage de l’IA, inclus dans la Journée IA",
+      "Le RGPD continue de s’appliquer à vos données",
     ],
     chiffres: [
       {
-        valeur: "2024",
-        legende: "entrée en vigueur",
+        valeur: "15",
+        legende: "personnes formées par Journée IA, au plus",
       },
       {
-        valeur: "02/02/2025",
-        legende: "maîtrise de l’IA et pratiques interdites",
-      },
-      {
-        valeur: "02/08/2026",
-        legende: "transparence (art. 50)",
-      },
-      {
-        valeur: "02/12/2027",
-        legende: "haut risque, après report",
+        valeur: "1",
+        legende: "attestation par personne",
       },
     ],
     etapes: [],
     nuances: [
       {
         titre: "Ce n’est pas une prestation juridique",
-        detail:
-          "Axion-IA.com met en place les dispositifs techniques : étiquetage, traçabilité, versionnage. La qualification de vos systèmes et l’analyse de vos obligations relèvent de votre conseil juridique.",
+        detail: "L’analyse de vos obligations relève de votre conseil juridique.",
       },
       {
-        titre: "Toutes les obligations ne visent pas tout le monde",
-        detail:
-          "Le règlement gradue les obligations selon le rôle tenu — fournisseur du système ou entreprise qui l’utilise — et selon le niveau de risque. Utiliser un assistant du marché n’emporte pas les mêmes exigences que publier un système à haut risque.",
-      },
-      {
-        titre: "L’échéance n’est pas unique",
-        detail:
-          "L’application est échelonnée de 2025 à 2027, étape par étape. Il n’y a pas une date unique à laquelle tout devient exigible d’un coup.",
+        titre: "Pas seulement des diapositives",
+        detail: "Des formations concrètes : chacun travaille sur ses propres tâches.",
       },
     ],
     liees: ["rgpd-ia", "ia-droit-auteur-contenu", "risques-ia-entreprise"],
@@ -817,7 +794,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "pme-ia",
     cat: "general",
-    q: "Comment l’IA aide-t-elle une TPE, PME ou ETI concrètement\u00a0?",
+    q: "Comment l’IA aide-t-elle une TPE, une PME, une association ou une collectivité concrètement\u00a0?",
     reponse: [
       "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d’e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d’informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.",
       "Ce sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n’a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.",
@@ -850,7 +827,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "L’outil seul ne suffit pas",
         detail:
-          "Un abonnement à un assistant ne produit aucun gain s’il n’est pas pris en main sur des dossiers concrets. C’est ce que fait la journée de formation ou de coaching.",
+          "Une licence d'assistant ne produit aucun gain si elle n’est pas prise en main sur des dossiers concrets. C’est ce que font les formations IA en entreprise.",
       },
     ],
     liees: ["heures-semaine-pme", "tpe-ia", "automatiser-taches-ia"],
@@ -862,7 +839,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Ce sont deux assistants conversationnels concurrents, très proches dans l’usage quotidien, qui se distinguent surtout par leur tempérament. ChatGPT, édité par OpenAI, est le plus répandu et le plus riche en fonctions annexes : génération d’images, exécution de code, écosystème d’extensions. Claude, édité par Anthropic, est réputé pour l’analyse de documents longs, la finesse rédactionnelle et une approche prudente sur les sujets sensibles.",
       "Dans les faits, un dirigeant qui teste les deux sur ses propres tâches constatera des écarts bien moins spectaculaires que ne le laissent croire les comparatifs en ligne. Les deux rédigent, résument, traduisent et raisonnent correctement. Ce qui fait vraiment la différence en entreprise, c’est le paramétrage de la confidentialité, l’intégration à vos outils existants et la qualité de vos consignes — pas la marque inscrite sur l’onglet.",
-      "Axion-IA.com est indépendant des éditeurs. Sur une journée de coaching IA de 7 à 8 heures, en tête-à-tête, on prend en main les 3 assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sur vos vrais dossiers. Vous tranchez ensuite en connaissance de cause.",
+      "Axion-IA.com est indépendant des éditeurs. En formation, on prend en main les 3 assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sur vos propres tâches. Vous tranchez ensuite en connaissance de cause.",
     ],
     points: [
       "Deux assistants concurrents, très proches dans l’usage courant",
@@ -875,14 +852,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "3",
         legende: "assistants pris en main",
-      },
-      {
-        valeur: "7-8 h",
-        legende: "en tête-à-tête",
-      },
-      {
-        valeur: "1",
-        legende: "seule personne accompagnée",
       },
     ],
     etapes: [],
@@ -906,14 +875,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
       "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d’implémentation priorisé.",
-      "Il existe quatre niveaux, calibrés sur la taille et le périmètre.",
-      "Le livrable est toujours un document écrit — de 8 à 15 pages pour l’audit sur place, jusqu’à 60 à 80 pages pour l’ETI — accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l’AI Act 2026.",
+      "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
+      "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
       "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
-      "Quatre niveaux : sur place (TPE), Ciblé, Stratégique PME, Stratégique ETI",
-      "Livrable écrit de 8-15 à 60-80 pages selon le niveau, plus une restitution",
-      "Chaque recommandation cadrée RGPD et vérifiée au regard de l’AI Act 2026",
+      "Deux niveaux : audit ciblé (un service), audit stratégique (plusieurs services)",
+      "Livrable écrit, plus une restitution",
+      "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
     ],
     chiffres: [
       {
@@ -921,7 +890,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "opportunités IA identifiées",
       },
       {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit",
       },
     ],
@@ -929,7 +898,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Cadrage du périmètre",
         detail:
-          "Un échange, en visio ou par téléphone, gratuit et sans engagement, fixe le niveau et le périmètre : une TPE entière, un département, plusieurs services ou un groupe multi-BU.",
+          "Un échange, en visio ou par téléphone, gratuit, fixe le niveau et le périmètre : un seul service, ou plusieurs services.",
       },
       {
         titre: "Cartographie des processus",
@@ -956,7 +925,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un état des lieux d’un poste",
         detail:
-          "L’audit porte sur des processus et des services. Pour faire monter une personne sur ses propres outils, sur son poste réel, c’est le coaching IA.",
+          "L’audit porte sur des processus et des services. Pour apprendre à vos équipes à se servir de l’IA sur leurs propres tâches, ce sont les formations IA en entreprise.",
       },
     ],
     liees: ["livrables-audit-ia", "duree-audit-ia", "cout-audit-ia-entreprise"],
@@ -1034,13 +1003,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Tous les secteurs économiques, parce que l’IA générative agit sur des tâches — écrire, chercher, résumer, classer, analyser — qui existent dans n’importe quelle activité. Ce qui change d’un secteur à l’autre, ce sont les cas d’usage prioritaires et les contraintes de confidentialité.",
       "Dix secteurs disposent d’une page dédiée sur le site : comptabilité et finance, BTP et immobilier, restauration et hôtellerie, santé et médecine, juridique, commerce et retail, industrie et logistique, artisanat et services, RH et recrutement, collectivités et secteur public. Huit formations sectorielles complètent le catalogue, avec des cas d’usage propres au métier.",
-      "Les cinq prestations Axion-IA.com sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles — santé, juridique, finance —, les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
+      "Les cinq offres d’Axion-IA.com sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles — santé, juridique, finance —, les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
     ],
     points: [
       "L’IA générative agit sur des tâches présentes dans tous les secteurs",
       "10 secteurs disposent d’une page dédiée sur le site",
       "8 formations sectorielles au catalogue, avec cas d’usage métier",
-      "Les cinq prestations sont disponibles quel que soit le secteur",
+      "Les cinq offres sont disponibles quel que soit le secteur",
       "Données sensibles : déploiement possible en local ou sur infrastructure UE dédiée",
     ],
     chiffres: [
@@ -1054,7 +1023,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       },
       {
         valeur: "5",
-        legende: "prestations, tous secteurs",
+        legende: "offres, tous secteurs",
       },
     ],
     etapes: [],
@@ -1080,9 +1049,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "choisir-cabinet-ia",
     cat: "audit",
-    q: "Comment choisir un cabinet IA\u00a0?",
+    q: "Comment choisir son accompagnement en IA\u00a0?",
     reponse: [
-      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
+      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
       "Axion-IA.com répond positivement aux quatre. Deux vérifications supplémentaires font la différence à l’usage. Demandez enfin ce qui reste chez vous à la fin — le rapport, les consignes testés et les méthodes doivent vous appartenir.",
     ],
     points: [
@@ -1100,7 +1069,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Un revendeur d’outil n’est pas un cabinet IA",
+        titre: "Un revendeur d’outil n’est pas un accompagnement",
         detail:
           "Beaucoup d’acteurs sont adossés à une seule plateforme et recommandent ce qu’ils vendent. La bonne question : quels modèles avez-vous écartés pour mon cas, et pourquoi ?",
       },
@@ -1159,7 +1128,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les modèles ouverts hébergés chez vous demandent du matériel et restent en retrait des meilleurs modèles propriétaires sur certaines tâches. On mesure l’écart sur vos cas réels avant de trancher.",
       },
       {
-        titre: "Ce n’est pas réservé aux grands comptes",
+        titre: "Ce n’est pas une question de taille",
         detail:
           "Le critère n’est pas votre taille mais la sensibilité de vos données. Un cabinet de quelques personnes qui manipule des dossiers médicaux ou juridiques est concerné avant une PME industrielle.",
       },
@@ -1247,11 +1216,11 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "heures-semaine-pme",
     cat: "general",
-    q: "Combien d’heures par semaine l’IA libère-t-elle en TPE, PME ou ETI\u00a0?",
+    q: "Combien d’heures par semaine l’IA libère-t-elle de la TPE à la PME\u00a0?",
     reponse: [
       "Cela dépend du poste : on ne peut pas l’annoncer sans regarder votre entreprise.",
       "Plus un poste comporte d’écrit et de recherche d’informations, plus il y a de temps à récupérer.",
-      "Ce gain n’est pas automatique : il vient de la prise en main sur des cas réels, pas de l’abonnement à un outil. C’est la raison pour laquelle les journées se déroulent sur vos propres dossiers.",
+      "Ce gain n’est pas automatique : il vient de la prise en main sur des cas réels, pas de la licence d’un outil. C’est la raison pour laquelle les journées se déroulent sur vos propres dossiers.",
     ],
     points: [
       "Le gain dépend du poste, pas d’une moyenne",
@@ -1284,9 +1253,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "tpe-ia",
     cat: "implementation",
-    q: "La mise en place de l’IA est-elle adaptée aux TPE, PME et ETI\u202f?",
+    q: "La mise en place de l’IA est-elle adaptée aux TPE, PME, associations et collectivités\u202f?",
     reponse: [
-      "Oui, et c’est souvent plus simple qu’en grande entreprise : moins de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
+      "Oui, et c’est souvent simple : peu de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
       "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
       "Aucune compétence technique n’est requise pour démarrer, et il n’y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches.",
     ],
@@ -1311,7 +1280,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux entreprises structurées",
         detail:
-          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme le grand groupe. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
+          "On couvre l’artisan qui veut fluidifier ses devis et son suivi client comme la PME de plusieurs services, l’association ou la collectivité. Le critère n’est pas la taille, mais l’existence d’une tâche répétitive à absorber.",
       },
       {
         titre: "Un pilote n’est pas un déploiement",
@@ -1393,7 +1362,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que se passe-t-il après la mise en place de l’IA\u202f?",
     reponse: [
       "Une fois la mise en place livrée, le code, les workflows et la documentation sont à vous. La livraison a lieu à la mise en production.",
-      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire — pas absorbé dans un abonnement flou.",
+      "Rien n’est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré à part, sur devis, après un échange : vous savez ce que vous payez avant de lancer.",
     ],
     points: [
       "Livraison à la mise en production : le code et la documentation sont à vous",
@@ -1403,20 +1372,20 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     chiffres: [
       {
         valeur: "0",
-        legende: "abonnement obligatoire",
+        legende: "maintenance imposée",
       },
     ],
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un abonnement déguisé",
+        titre: "La suite se décide sur devis, après un échange",
         detail:
-          "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
+          "Le contrat de maintenance est optionnel et se souscrit sur devis, après un échange. Si vous ne le prenez pas, rien ne s’arrête : la solution vous appartient et continue de fonctionner.",
       },
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
         detail:
-          "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les abonnements aux modèles restent à votre nom.",
+          "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
       },
       {
         titre: "Une évolution n’est pas une correction",
@@ -1433,21 +1402,21 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "cout-projet-ia-pme",
     cat: "pricing",
-    q: "Combien coûte un projet IA en TPE, PME ou ETI\u00a0?",
+    q: "Combien coûte un projet IA de la TPE à la PME\u00a0?",
     reponse: [
-      "Une journée de coaching IA, avec un collaborateur ou avec le dirigeant ; une journée collective en intra, pour un groupe de 2 à 15 participants — un prix par groupe, jamais par personne ; un audit IA d’une journée sur site, calibré pour une PME, ou les niveaux ciblé et stratégique : le montant dépend de l’effectif, du périmètre et du format. Seule la Journée IA a un prix fixe : {journee-ia}.",
+      "Seule la Journée IA a un prix fixe : {journee-ia}. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange. Le montant dépend de l’effectif, du périmètre et du format. Une formation a un prix par groupe, jamais par personne.",
       "L’implémentation se chiffre au périmètre. Le pilote se concentre sur un seul cas d’usage prioritaire ; les déploiements multi-cas en PME passent par un devis détaillé, parce que le nombre d’intégrations et de connexions à vos outils change tout. Une PME démarre presque toujours par une seule journée, pas par un programme.",
     ],
     points: [
-      "Cinq prestations, chacune chiffrée sur devis ; la Journée IA à prix fixe",
+      "Cinq offres : la Journée IA à prix fixe, les quatre autres sur devis, après un échange",
       "Formats collectifs facturés par groupe de 2 à 15 participants, jamais par personne",
-      "Coaching IA et audit sur site : le ticket d’entrée d’une PME",
+      "La Journée IA : le premier pas recommandé",
       "Implémentation chiffrée au périmètre, après cadrage écrit",
     ],
     chiffres: [
       {
         valeur: "5",
-        legende: "prestations au catalogue",
+        legende: "offres",
       },
       {
         valeur: "2-15",
@@ -1469,7 +1438,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Le coût du projet n’est pas seulement le devis",
         detail:
-          "Comptez aussi le temps de vos équipes, les abonnements aux outils IA retenus et, éventuellement, une maintenance optionnelle. Tout cela s’anticipe au cadrage.",
+          "Comptez aussi le temps de vos équipes, les licences des outils IA retenus et, éventuellement, une maintenance optionnelle. Tout cela s’anticipe au cadrage.",
       },
     ],
     liees: ["tarifs-publics-transparents", "budget-demarrer-ia", "cout-audit-ia-entreprise"],
@@ -1480,14 +1449,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce que le RGPD implique pour les projets IA\u00a0?",
     reponse: [
       "Le RGPD ne crée pas de régime spécial pour l’IA : il applique aux projets IA les mêmes obligations qu’à tout traitement de données personnelles. Cinq points reviennent systématiquement — une base légale pour chaque traitement, l’information des personnes concernées, le respect de leurs droits (accès, rectification, effacement), des durées de conservation définies, et des mesures de sécurité proportionnées au risque.",
-      "Deux réflexes propres à l’IA s’y ajoutent. D’abord, savoir où partent les données : un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer. Ensuite, ne pas confondre RGPD et AI Act : le second ajoute ses propres obligations, notamment l’information du public sur les contenus générés par IA (article 50).",
+      "Un réflexe propre à l’IA s’y ajoute : savoir où partent les données. Un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer.",
       "Axion-IA.com intègre ces exigences dans ses implémentations et conclut, le cas échéant, un accord de sous-traitance au titre de l’article 28. La qualification de vos traitements, elle, relève de votre responsable de traitement et se valide avec votre conseil. La CNIL reste l’autorité de contrôle compétente.",
     ],
     points: [
       "Mêmes obligations que pour tout traitement : pas de régime spécial IA",
       "Base légale, information, droits, durées de conservation, sécurité",
       "Un assistant en ligne est un traitement : hébergeur et transferts à encadrer",
-      "RGPD et AI Act sont deux textes distincts, à traiter en parallèle",
       "Accord de sous-traitance RGPD quand Axion-IA.com traite pour votre compte",
     ],
     chiffres: [
@@ -1498,10 +1466,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "art. 28",
         legende: "le contrat de sous-traitance",
-      },
-      {
-        valeur: "art. 50",
-        legende: "transparence AI Act",
       },
       {
         valeur: "CNIL",
@@ -1516,11 +1480,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Il encadre la donnée personnelle, pas la technologie. Beaucoup d’usages courants — synthèse de documents internes, rédaction, veille — n’en manipulent quasiment pas.",
       },
       {
-        titre: "RGPD et AI Act ne se recouvrent pas",
-        detail:
-          "L’un protège les personnes sur leurs données, l’autre encadre les systèmes d’IA eux-mêmes. Les deux se traitent en parallèle, pas l’un à la place de l’autre.",
-      },
-      {
         titre: "Cette page n’est pas un avis juridique",
         detail:
           "Elle décrit un cadre général. La conformité de vos traitements s’apprécie cas par cas, avec votre responsable de traitement et votre conseil.",
@@ -1533,12 +1492,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "interventions",
     q: "Formation IA générale ou intervention Axion-IA.com\u00a0: quelle différence\u00a0?",
     reponse: [
-      "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec de vrais dossiers, de vrais courriers, de vrais comptes rendus, et repartent avec ce qu’ils ont produit dessus.",
+      "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec leurs dossiers, leurs courriers, leurs comptes rendus, et repartent avec ce qu’ils ont produit dessus.",
       "Trois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l’on n’ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d’activité, plutôt qu’en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d’être exposée puis illustrée.",
       "Enfin, on n’apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
     ],
     points: [
-      "Les exercices portent sur vos vrais dossiers, pas sur des cas fabriqués",
+      "Les exercices portent sur vos propres dossiers, pas sur des cas fabriqués",
       "Sessions en intra uniquement, en groupe de 2 à 15 personnes",
       "Catalogue découpé par métier et par secteur d’activité, pas un tronc commun unique",
       "Démonstration courte puis pratique immédiate, notion par notion",
@@ -1628,7 +1587,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "À quoi sert le coaching IA pour les dirigeants\u202f?",
     reponse: [
-      "À prendre de la hauteur sur l’IA sans y passer vos soirées. Le coaching IA dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l’entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.",
+      "À prendre de la hauteur sur l’IA sans y passer vos soirées. C’est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. La journée ne porte pas sur l’entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.",
       "Les usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée.",
     ],
     points: [
@@ -1691,19 +1650,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "pricing",
     q: "Comment sont fixés les tarifs d’Axion-IA.com\u00a0?",
     reponse: [
-      "Sur devis, prestation par prestation. Coaching IA, formation collective pour 2 à 15 participants, audit IA, implémentation, plateforme web ou SaaS : le montant dépend de l’effectif, du périmètre et du format, et il est établi après un premier échange. Une seule prestation a un prix fixe affiché : la Journée IA, {journee-ia}.",
+      "Une seule offre a un prix fixe affiché : la Journée IA, {journee-ia}. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange. Le montant dépend de l’effectif, du périmètre et du format.",
       "Tous les montants sont hors taxes, la TVA s’ajoutant sur la facture, et les formats collectifs se lisent par groupe et non par personne. Le montant validé avant démarrage est celui que vous réglez.",
     ],
     points: [
-      "Chaque prestation chiffrée sur devis, après un premier échange",
+      "Les quatre autres offres : sur devis, après un échange",
       "Formats collectifs facturés par groupe de 2 à 15 participants",
       "Seule la Journée IA a un prix fixe affiché",
       "Montants hors taxes : la TVA s’ajoute sur la facture",
     ],
     chiffres: [
       {
-        valeur: "5",
-        legende: "prestations chiffrées sur devis",
+        valeur: "4",
+        legende: "offres sur devis, après un échange",
       },
       {
         valeur: "2-15",
@@ -1715,7 +1674,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Sur devis ne veut pas dire uniforme",
         detail:
-          "Le tarif dépend du profil accompagné et du format : une journée de coaching IA avec un collaborateur et une journée avec le dirigeant n’ont ni le même contenu ni le même prix.",
+          "Le tarif dépend du périmètre et du format : une formation pour un groupe et un audit de plusieurs services n’ont ni le même contenu ni le même prix.",
       },
       {
         titre: "Sur devis n’est pas un prix opaque",
@@ -1766,12 +1725,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "pricing",
     q: "Quel budget prévoir pour démarrer l’IA dans mon entreprise\u00a0?",
     reponse: [
-      "Le ticket d’entrée est celui d’une journée, pas celui d’un programme. Plusieurs portes existent. La Journée IA, à prix fixe ({journee-ia}), met l’IA au travail avec votre équipe dans vos locaux. La journée de coaching IA, sur le poste réel d’un collaborateur ou avec le dirigeant, allège tout de suite des tâches concrètes. La journée d’audit sur site cartographie l’entreprise et hiérarchise les opportunités avant d’investir. Pour faire monter une équipe entière, la journée collective réunit de 2 à 15 personnes, avec un prix par groupe.",
+      "Le ticket d’entrée est celui d’une journée, pas celui d’un programme. Le premier pas recommandé est la Journée IA, à prix fixe ({journee-ia}) : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux. Un premier échange gratuit la précède. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange.",
       "La méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote d’implémentation sur un seul cas d’usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu’un en interne pour porter le sujet après notre départ.",
     ],
     points: [
-      "Une journée suffit pour démarrer — coaching IA ou audit sur site",
-      "Journée collective facturée au groupe, de 2 à 15 participants",
+      "Une journée suffit pour démarrer : la Journée IA",
+      "Formation facturée au groupe, de 2 à 15 participants",
       "Commencer petit, mesurer le temps gagné, puis étendre",
       "Le pilote d’implémentation ne vient qu’après la preuve de valeur",
       "Prévoir aussi du temps interne et un porteur du sujet",
@@ -1786,7 +1745,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Une première journée",
         detail:
-          "Coaching IA sur un poste, ou audit sur site pour cartographier l’entreprise. Dans les deux cas, on travaille sur vos vrais dossiers, pas sur un cas d’école.",
+          "La Journée IA : l’audit le matin, la formation l’après-midi. On travaille sur vos propres tâches, pas sur un cas d’école.",
       },
       {
         titre: "Un pilote sur un seul cas",
@@ -1823,7 +1782,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Combien de temps dure un audit IA\u00a0?",
     reponse: [
-      "Les niveaux supérieurs sont des missions.",
+      "Les deux niveaux d’audit, ciblé et stratégique, sont des missions.",
       "Les entretiens sont planifiés au fil de l’eau, sans gel d’activité.",
     ],
     points: ["Charge interne de 6 à 15 h cumulées selon le niveau, sans gel d’activité"],
@@ -1836,8 +1795,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [
       {
         titre: "Cadrage et entretiens",
-        detail:
-          "Cadrage du périmètre puis entretiens terrain : de trois entretiens pour un audit Ciblé à trente pour un ETI, plus la collecte documentaire.",
+        detail: "Cadrage du périmètre puis entretiens terrain, plus la collecte documentaire.",
       },
       {
         titre: "Cartographie et scoring",
@@ -1846,15 +1804,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       },
       {
         titre: "Plan d’exécution et restitution",
-        detail:
-          "Remise du plan chiffré et atelier de restitution — en COMEX pour une PME, devant le comité exécutif et le board pour un audit ETI.",
+        detail: "Remise du plan chiffré et atelier de restitution, devant la direction.",
       },
     ],
     nuances: [
       {
-        titre: "Une journée sur site n’est pas une version au rabais",
+        titre: "La Journée IA n’est pas un niveau d’audit",
         detail:
-          "L’audit sur place couvre toute l’activité d’une TPE ou d’une petite entreprise. Ce n’est pas un extrait d’un audit plus long : c’est le format calibré pour une entreprise de 1 à 19 salariés.",
+          "La plupart des organisations commencent par elle, dans leurs locaux : l’audit du matin fixe les priorités, la formation de l’après-midi met les équipes au travail. L’audit ciblé ou stratégique convient quand une analyse plus poussée est nécessaire.",
       },
     ],
     liees: ["audit-ia-definition", "livrables-audit-ia", "audit-ia-tpe-pme"],
@@ -1865,27 +1822,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Que contient le rapport d’un audit IA\u00a0?",
     reponse: [
       "Le rapport d’audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d’usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l’architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C’est un document fait pour arbitrer, pas un rapport théorique.",
-      "Son volume suit le niveau d’audit : 8 à 15 pages pour l’audit sur place d’une TPE, jusqu’à 60 à 80 pages board-ready pour un audit Stratégique ETI.",
+      "Son volume suit le niveau d’audit et le périmètre fixé par le devis écrit.",
     ],
     points: [
       "Cartographie des processus et des points de friction",
       "Cas d’usage priorisés, chacun avec ROI et temps gagné estimés",
       "Outils et architecture recommandés, cadrés RGPD et souveraineté",
-      "Feuille de route séquencée : de 8-15 à 60-80 pages selon le niveau",
+      "Feuille de route séquencée",
       "Annexes selon le format : consignes testés, quick-wins, roadmap, gouvernance",
     ],
     chiffres: [
       {
         valeur: "5",
         legende: "blocs dans le rapport",
-      },
-      {
-        valeur: "8-15 p.",
-        legende: "pour l’audit sur place",
-      },
-      {
-        valeur: "60-80 p.",
-        legende: "pour l’audit ETI",
       },
       {
         valeur: "3-5",
@@ -1902,7 +1851,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux techniciens",
         detail:
-          "Le rapport est écrit pour être lu par un dirigeant, un COMEX ou un conseil d’administration selon le niveau. Le détail technique reste en annexe.",
+          "Le rapport est écrit pour être lu par un dirigeant, une équipe de direction ou un conseil d’administration. Le détail technique reste en annexe.",
       },
       {
         titre: "Ce n’est pas un rapport figé",
@@ -2164,9 +2113,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Un premier groupe qui pratique vraiment vaut mieux qu’une plénière suivie de rien. Si l’objectif est justement de réunir toute l’entreprise le même jour, le format séminaire monte jusqu’à 50 participants.",
       },
       {
-        titre: "Ce n’est pas la même chose qu’un coaching individuel",
+        titre: "Ce n’est pas la même chose qu’un accompagnement individuel",
         detail:
-          "Le Coaching IA accueille une seule personne, une journée entière, sur son poste. Les interventions collectives installent une pratique partagée dans une équipe.",
+          "Un accompagnement un à un porte sur une seule personne ; il s’étudie au cas par cas, sur devis, après un échange. Les interventions collectives installent une pratique partagée dans une équipe.",
       },
       {
         titre: "Un outil déployé n’est pas une compétence installée",
@@ -2367,7 +2316,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
-      "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, sans engagement, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.",
+      "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.",
       "Identifier, c’est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
@@ -3119,7 +3068,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Il n’existe pas de meilleur outil dans l’absolu, et il faut se méfier de qui vous l’affirme. Le bon choix dépend de 3 éléments : les usages réels de vos équipes, la suite bureautique que vous utilisez déjà, et vos contraintes de confidentialité.",
       "La logique d’écosystème pèse souvent plus lourd que les performances brutes. Copilot vit dans l’environnement Microsoft et travaille au plus près de vos fichiers et de votre messagerie ; Gemini fait de même côté Google ; ChatGPT et Claude s’emploient surtout comme assistants autonomes, solides sur le raisonnement, l’analyse de documents et la rédaction. Si toute votre entreprise est déjà sur une suite, commencer par l’assistant qui s’y intègre évite des mois de friction inutile.",
-      "Axion-IA.com est indépendant des éditeurs : la recommandation vient de votre contexte, jamais d’un partenariat commercial. Et la meilleure décision se prend après avoir essayé, sur vos propres dossiers, ce que chacun donne vraiment — en journée de coaching IA de 7 à 8 heures, ou en formation collective de 2 à 15 participants.",
+      "Axion-IA.com est indépendant des éditeurs : la recommandation vient de votre contexte, jamais d’un partenariat commercial. Et la meilleure décision se prend après avoir essayé, sur vos propres dossiers, ce que chacun donne vraiment — par exemple en formation, dans un groupe de 2 à 15 participants.",
     ],
     points: [
       "Aucun outil n’est meilleur dans l’absolu : tout dépend du contexte",
@@ -3132,10 +3081,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "3",
         legende: "critères qui décident",
-      },
-      {
-        valeur: "7-8 h",
-        legende: "journée de coaching IA",
       },
       {
         valeur: "2-15",
@@ -3185,7 +3130,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Pour découvrir, les versions gratuites suffisent largement. Pour un usage professionnel régulier, elles montrent vite leurs limites — et pas celles qu’on imagine.",
       "Le vrai sujet n’est pas la puissance du modèle, c’est la confidentialité. Sur les offres grand public gratuites, vos échanges peuvent être réutilisés pour améliorer les modèles ; sur les formules professionnelles et les accès API, les principaux fournisseurs s’engagent à ne pas s’entraîner sur vos données. Dès qu’un salarié colle un contrat, un fichier client ou un tableau de résultats dans un assistant, la question cesse d’être théorique. S’y ajoutent des limites d’usage plus hautes, des modèles plus performants et l’intégration à vos outils existants.",
-      "Ramené au temps gagné sur une seule tâche récurrente, l’abonnement d’un collaborateur se rentabilise vite. L’erreur classique n’est donc pas de payer trop tôt : c’est de payer sans configurer la confidentialité et sans expliquer aux équipes ce qu’elles ont le droit de saisir. Le paramétrage et les règles d’usage font davantage pour votre sécurité que le niveau d’abonnement.",
+      "Ramenée au temps gagné sur une seule tâche récurrente, la licence d’un collaborateur se rentabilise vite. L’erreur classique n’est donc pas de payer trop tôt : c’est de payer sans configurer la confidentialité et sans expliquer aux équipes ce qu’elles ont le droit de saisir. Le paramétrage et les règles d’usage font davantage pour votre sécurité que le niveau de licence.",
     ],
     points: [
       "Gratuit : très bien pour découvrir et se faire une opinion",
@@ -3198,7 +3143,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Un abonnement ne rend pas l’usage conforme",
+        titre: "Une licence ne rend pas l’usage conforme",
         detail:
           "La conformité RGPD dépend de ce que vos équipes saisissent et de la configuration retenue, pas de la ligne qui figure sur votre facture.",
       },
@@ -3221,23 +3166,19 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Oui dans la plupart des cas, mais la protection ne suit pas automatiquement. Les principaux outils autorisent l’usage commercial des contenus que vous générez — cela se vérifie dans leurs conditions du moment, qui évoluent. En revanche, en France comme dans l’Union européenne, le droit d’auteur suppose une création originale portant l’empreinte d’une personne : un contenu purement généré, sans apport humain, n’est pas automatiquement protégé.",
       "Deux points de vigilance en découlent. Un contenu non protégé peut être repris librement par un concurrent, ce qui compte pour une signature éditoriale, un slogan ou un visuel de marque. Et une sortie trop proche d’une œuvre existante — style reconnaissable, composition, formulation — reste une prise de risque, même si l’outil ne l’a pas signalée.",
-      "Trois réflexes suffisent le plus souvent : relire et réécrire pour y mettre votre valeur ajoutée, vérifier les ressemblances sur les contenus exposés publiquement, et informer le lecteur quand la loi l’exige — l’AI Act prévoit cette transparence à l’article 50. Pour un enjeu contractuel ou de marque, la question se tranche avec votre conseil.",
+      "Trois réflexes suffisent le plus souvent : relire et réécrire pour y mettre votre valeur ajoutée, vérifier les ressemblances sur les contenus exposés publiquement, et informer le lecteur quand un contenu est généré par l’IA. Pour un enjeu contractuel ou de marque, la question se tranche avec votre conseil.",
     ],
     points: [
       "Usage commercial généralement autorisé, à vérifier dans les conditions du moment",
       "Un contenu purement généré n’est pas automatiquement protégé",
       "Ce qui n’est pas protégé peut être repris par un concurrent",
       "Vigilance sur les ressemblances avec des œuvres existantes",
-      "Transparence sur les contenus générés : AI Act, article 50",
+      "Transparence sur les contenus générés",
     ],
     chiffres: [
       {
         valeur: "3",
         legende: "réflexes avant publication",
-      },
-      {
-        valeur: "art. 50",
-        legende: "transparence AI Act",
       },
       {
         valeur: "UE",
@@ -3335,7 +3276,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Identifier l’offre réellement utilisée",
         detail:
-          "Compte personnel gratuit, abonnement professionnel ou accès par API : ce n’est pas le même régime, et les équipes mélangent souvent les trois sans le savoir.",
+          "Compte personnel gratuit, formule professionnelle ou accès par API : ce n’est pas le même régime, et les équipes mélangent souvent les trois sans le savoir.",
       },
       {
         titre: "Régler les paramètres du compte",
@@ -3374,14 +3315,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Cinq erreurs reviennent presque toujours : vouloir tout automatiser d’un coup, choisir l’outil avant d’avoir défini le besoin, négliger la confidentialité des données, déployer sans former les équipes, et ne jamais mesurer ce que le projet a rapporté. Elles ont un point commun : elles font démarrer le projet par la technologie au lieu du travail réel.",
       "La méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d’un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d’autres process. Sur une journée de cartographie terrain, 3 à 5 process candidats suffisent à repérer les deux ou trois qui méritent vraiment un déploiement.",
-      "Un dernier réflexe : distinguer l’outil de l’usage. Un abonnement souscrit pour toute l’entreprise, sans référent, sans règle de relecture et sans cas d’usage identifié, ne produit pas d’IA dans l’entreprise — il produit une ligne de dépense.",
+      "Un dernier réflexe : distinguer l’outil de l’usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d’usage identifié, ne produit pas d’IA dans l’entreprise — elle produit une ligne de dépense.",
     ],
     points: [
       "Tout automatiser d’un coup : le piège le plus coûteux",
       "Choisir l’outil avant le besoin, c’est partir à l’envers",
       "Confidentialité et formation ne sont pas des options de fin de projet",
       "Un projet non mesuré ne se défend pas au budget suivant",
-      "Un abonnement sans référent ni cas d’usage n’est qu’une dépense",
+      "Une licence sans référent ni cas d’usage n’est qu’une dépense",
     ],
     chiffres: [
       {
@@ -3444,7 +3385,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qui doit piloter l’IA dans l’entreprise\u00a0?",
     reponse: [
       "Trois rôles, et surtout pas un service informatique dédié. La direction donne la vision et arbitre les priorités. Un référent métier motivé — le « champion » interne — porte l’usage au quotidien et sert de premier recours pour ses collègues. Un accompagnement externe apporte le cadrage et la montée en compétence, le temps que l’autonomie s’installe.",
-      "Dans les TPE, PME et ETI, c’est souvent le dirigeant lui-même qui impulse, et c’est une bonne nouvelle : les décisions se prennent vite. L’essentiel tient alors en deux conditions. Un sponsor clairement identifié à la direction, parce qu’un projet IA sans arbitre s’enlise dès qu’il touche à un process partagé entre plusieurs services. Et un premier cas d’usage concret, parce que rien n’embarque une équipe comme un collègue qui gagne des heures chaque semaine.",
+      "Dans les TPE, PME, associations et collectivités, c’est souvent le dirigeant lui-même qui impulse, et c’est une bonne nouvelle : les décisions se prennent vite. L’essentiel tient alors en deux conditions. Un sponsor clairement identifié à la direction, parce qu’un projet IA sans arbitre s’enlise dès qu’il touche à un process partagé entre plusieurs services. Et un premier cas d’usage concret, parce que rien n’embarque une équipe comme un collègue qui gagne des heures chaque semaine.",
       "Le référent n’a pas besoin d’être technicien. Il doit connaître le process, avoir envie d’essayer, et disposer de temps reconnu pour le faire. Une journée de cartographie terrain suffit généralement à désigner les bons candidats et à fixer le premier périmètre.",
     ],
     points: [
@@ -3491,20 +3432,20 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
   {
     id: "audit-ia-tpe-pme",
     cat: "audit",
-    q: "Quel audit IA pour une TPE, PME ou ETI\u00a0?",
+    q: "Quel audit IA pour une TPE, une PME, une association ou une collectivité\u00a0?",
     reponse: [
-      "Cela dépend surtout de votre effectif.",
+      "Cela dépend du périmètre : un service ou plusieurs.",
       "Dans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un premier échange permet de choisir le bon niveau, avant le devis : c’est le point de départ le plus sûr pour démarrer l’IA sans se disperser.",
     ],
     points: ["Un premier échange fixe le bon niveau, avant le devis"],
     chiffres: [
       {
-        valeur: "1-19",
-        legende: "salariés pour l’audit TPE",
+        valeur: "2",
+        legende: "niveaux d’audit : ciblé, stratégique",
       },
       {
         valeur: "2-4",
-        legende: "services en Stratégique PME",
+        legende: "services en audit stratégique",
       },
     ],
     etapes: [
@@ -3523,12 +3464,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas une formation",
         detail:
-          "L’audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C’est l’objet des formations collectives ou du coaching IA, souvent en suite d’audit.",
+          "L’audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C’est l’objet des formations IA en entreprise, souvent en suite d’audit.",
       },
       {
         titre: "Ce n’est pas un forfait unique",
         detail:
-          "Quatre niveaux existent selon la taille et le périmètre. L’audit d’une TPE et celui d’une PME multi-services ne mobilisent pas le même travail.",
+          "Deux niveaux existent selon le périmètre : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Ils ne mobilisent pas le même travail.",
       },
     ],
     liees: ["audit-ia-definition", "cout-audit-ia-entreprise", "premier-diagnostic-ia"],
@@ -3538,9 +3479,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Qu’est-ce qu’un audit de maturité IA d’entreprise\u00a0?",
     reponse: [
-      "C’est l’évaluation de votre point de départ, avant toute décision d’investissement. Un audit de maturité IA regarde cinq choses : les outils d’IA déjà utilisés dans l’entreprise, y compris les usages informels que personne n’a déclarés ; le niveau réel des équipes ; la qualité et l’accessibilité de vos données ; les processus automatisables ; et votre conformité, RGPD comme AI Act 2026.",
+      "C’est l’évaluation de votre point de départ, avant toute décision d’investissement. Un audit de maturité IA regarde cinq choses : les outils d’IA déjà utilisés dans l’entreprise, y compris les usages informels que personne n’a déclarés ; le niveau réel des équipes ; la qualité et l’accessibilité de vos données ; les processus automatisables ; et le respect du RGPD.",
       "Il en sort une photographie objective de votre situation et les prochaines étapes prioritaires. L’intérêt est d’éviter deux erreurs symétriques : investir dans des outils que personne n’utilisera parce que le niveau des équipes n’y est pas, ou lancer une automatisation sur des données trop dispersées pour être exploitables.",
-      "Chez Axion-IA.com, cette évaluation n’est pas une prestation séparée : elle constitue la première phase de l’audit IA, quel que soit le niveau retenu. Les entretiens terrain et la collecte documentaire servent d’abord à situer votre maturité, avant de scorer les opportunités par ROI estimé et complexité technique. Un échange, en visio ou par téléphone, gratuit et sans engagement, permet de dimensionner le périmètre à couvrir.",
+      "Chez Axion-IA.com, cette évaluation n’est pas une prestation séparée : elle constitue la première phase de l’audit IA, quel que soit le niveau retenu. Les entretiens terrain et la collecte documentaire servent d’abord à situer votre maturité, avant de scorer les opportunités par ROI estimé et complexité technique. Un échange, en visio ou par téléphone, gratuit, permet de dimensionner le périmètre à couvrir.",
     ],
     points: [
       "Cinq dimensions : outils en place, niveau des équipes, données, processus, conformité",
@@ -3555,11 +3496,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "dimensions évaluées",
       },
       {
-        valeur: "2026",
-        legende: "AI Act pris en compte",
-      },
-      {
-        valeur: "4",
+        valeur: "2",
         legende: "niveaux d’audit possibles",
       },
     ],
@@ -3571,9 +3508,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’intérêt n’est pas de recevoir une note mais de savoir quelle étape est bloquante : les données, les compétences ou la conformité.",
       },
       {
-        titre: "Ce n’est pas réservé aux grandes entreprises",
+        titre: "Ce n’est pas une question de taille",
         detail:
-          "Une TPE a une maturité IA comme une ETI. L’audit sur place d’une journée couvre exactement ce même terrain, à l’échelle d’une petite structure.",
+          "Une TPE a une maturité IA, comme une PME. Les cinq dimensions sont les mêmes ; seul le périmètre à regarder change.",
       },
       {
         titre: "Ce n’est pas une prestation distincte",
@@ -3589,19 +3526,18 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Combien coûte un audit IA pour une entreprise\u00a0?",
     reponse: [
       "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché.",
-      "Ce qui fait varier le montant, ce n’est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d’entretiens terrain, la profondeur des livrables, et la présence ou non d’un volet gouvernance. Un département simple traité à distance et un groupe multi-BU ne mobilisent pas le même travail.",
-      "Pour les groupes très grands, une phase de cadrage précède le devis afin de figer le périmètre.",
+      "Ce qui fait varier le montant, ce n’est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d’entretiens terrain, la profondeur des livrables, et la présence ou non d’un volet gouvernance. Un service simple traité à distance et plusieurs services regardés ensemble ne mobilisent pas le même travail.",
+      "Un échange précède toujours le devis, afin de figer le périmètre.",
     ],
     points: [
       "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
-      "Audit sur place pour une TPE : une journée dans vos locaux",
-      "Audit Ciblé : un département",
-      "Audits Stratégiques PME et ETI : plusieurs services ou BU",
+      "Audit ciblé : un service",
+      "Audit stratégique : plusieurs services",
     ],
     chiffres: [
       {
-        valeur: "4",
-        legende: "niveaux tarifés",
+        valeur: "2",
+        legende: "niveaux d’audit, sur devis",
       },
     ],
     etapes: [],
@@ -3609,7 +3545,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un forfait unique",
         detail:
-          "Quatre niveaux existent, du format TPE d’une journée à l’audit transverse multi-BU. Un montant annoncé sans périmètre défini ne veut rien dire.",
+          "Deux niveaux existent : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Un montant annoncé sans périmètre défini ne veut rien dire.",
       },
       {
         titre: "Un tarif d’entrée n’est pas le prix final",
@@ -3629,54 +3565,48 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Comment se passe le premier échange avec Axion-IA.com\u00a0?",
     reponse: [
-      "Tout commence par un échange, en visio ou par téléphone, gratuit et sans engagement : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L’analyse elle-même, c’est l’audit IA — une prestation à part entière, avec livrable écrit.",
-      "Il se déroule ensuite en trois temps. On repère les tâches chronophages automatisables et on teste l’IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d’usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.",
-      "Vous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s’active tout de suite, ce qui peut attendre, ce qu’il vaut mieux abandonner.",
+      "Le premier échange est gratuit, en visio ou par téléphone. Il sert à comprendre votre entreprise : vous décrivez votre activité, ce qui vous prend du temps et vos objectifs.",
+      "La suite habituelle est la Journée IA, à prix fixe ({journee-ia}) : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux.",
+      "L’audit IA approfondi vient ensuite, si vous en avez besoin, pour étudier en détail un ou plusieurs services. Il est sur devis, après un échange. Rien ne vous y oblige.",
     ],
     points: [
-      "Un premier échange d’abord, pour caler le périmètre et le niveau",
-      "L’analyse elle-même, c’est l’audit IA — une prestation à part entière",
-      "Observation des processus réels, y compris les procédures orales",
-      "2 à 3 cas d’usage à fort impact testés en direct sur vos vrais dossiers",
-      "En sortie : des actions classées par priorité, ROI et complexité",
+      "Un premier échange gratuit, en visio ou par téléphone, pour comprendre votre entreprise",
+      "La suite habituelle : la Journée IA, {journee-ia}",
+      "L’audit IA approfondi ensuite, si besoin, sur devis, après un échange",
     ],
-    chiffres: [
-      {
-        valeur: "3",
-        legende: "temps de l’audit",
-      },
-      {
-        valeur: "2-3",
-        legende: "cas d’usage prioritaires",
-      },
-    ],
+    chiffres: [],
     etapes: [
       {
         titre: "Le premier échange",
         detail:
-          "Vous décrivez votre activité, vos irritants et vos objectifs. On en déduit le périmètre prioritaire et le niveau d’audit adapté à votre taille.",
+          "Vous décrivez votre activité, ce qui vous prend du temps et vos objectifs. Nous vous disons si la Journée IA convient à votre situation.",
       },
       {
-        titre: "L’observation du terrain",
+        titre: "La Journée IA",
         detail:
-          "Entretiens et observation de vos processus et outils tels qu’ils fonctionnent vraiment, y compris les procédures orales qui ne sont écrites nulle part.",
+          "Le matin, l’audit de vos tâches. L’après-midi, la formation de vos équipes sur ces mêmes tâches. Tout se passe dans vos locaux.",
       },
       {
-        titre: "Les tests sur vos vrais cas",
+        titre: "L’audit IA approfondi, si besoin",
         detail:
-          "On teste l’IA en direct sur deux ou trois situations réelles de votre quotidien. Vous voyez ce qui marche, et tout aussi utile, ce qui ne marche pas.",
-      },
-      {
-        titre: "La priorisation",
-        detail:
-          "Chaque cas d’usage est scoré par ROI estimé et complexité, puis replacé dans un plan : ce qui démarre maintenant, ce qui attend, ce qu’on abandonne.",
+          "Il étudie en détail un ou plusieurs services de votre entreprise, sur devis, après un échange.",
       },
     ],
     nuances: [
       {
         titre: "Ce n’est pas un questionnaire à remplir",
         detail:
-          "On observe vos processus en situation. Les frictions d’équipe et les procédures orales ne remontent jamais dans un formulaire d’auto-évaluation.",
+          "C’est une conversation : vous parlez de votre travail avec vos mots, sans rien préparer de technique.",
+      },
+      {
+        titre: "Ce n’est pas encore un audit",
+        detail:
+          "Le premier échange sert à vous comprendre et à vous orienter. L’analyse de vos tâches commence le matin de la Journée IA.",
+      },
+      {
+        titre: "Votre besoin est déjà précis ?",
+        detail:
+          "Chaque offre se choisit seule. Dites-le dès le premier échange : nous irons directement à l’offre qui convient.",
       },
     ],
     liees: ["audit-ia-definition", "audit-maturite-ia-entreprise", "comment-commencer"],
@@ -3875,26 +3805,17 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "interventions",
     q: "Existe-t-il une formation IA pour dirigeants et managers\u00a0?",
     reponse: [
-      "Oui, sous deux formes qu’il vaut mieux ne pas confondre. Pour le dirigeant lui-même, le format le plus direct est la journée de coaching IA : 7 à 8 heures en tête-à-tête avec un intervenant senior, sur son poste réel et ses propres dossiers — préparation de réunions, analyse, rédaction, veille — avec un état des lieux de son poste et un plan d’action chiffré à la clé.",
-      "Pour une équipe de direction ou une ligne managériale, ce sont les interventions collectives : une journée en intra, en groupe de 2 à 15 personnes, sur site ou à distance, avec les mêmes fondamentaux que pour les autres équipes — formuler une demande structurée, choisir le bon assistant, vérifier avant de diffuser, protéger les données — appliqués cette fois aux tâches d’un manager.",
-      "Dans les deux cas, l’objectif est double : gagner du temps personnellement, et savoir cadrer puis piloter la démarche IA de ses équipes sans être un expert technique. Pour réunir toute l’entreprise le même jour, jusqu’à 50 participants, c’est le format séminaire qui prend le relais.",
+      "Oui. Les dirigeants et les managers suivent les formations IA en entreprise, sur leurs propres tâches : préparation de réunions, analyse, rédaction, veille. La Journée IA convient aussi : la formation de l’après-midi accueille du dirigeant aux collaborateurs, jusqu’à 15 personnes.",
+      "Pour une équipe de direction ou une ligne managériale, le format courant est une journée en intra, en groupe de 2 à 15 personnes, sur site ou à distance. Les fondamentaux sont les mêmes que pour les autres équipes — formuler une demande structurée, choisir le bon assistant, vérifier avant de diffuser, protéger les données — appliqués cette fois aux tâches d’un manager.",
+      "L’objectif est double : gagner du temps personnellement, et savoir cadrer puis piloter la démarche IA de ses équipes sans être un expert technique. Pour réunir toute l’entreprise le même jour, jusqu’à 50 participants, c’est le format séminaire qui prend le relais.",
     ],
     points: [
-      "Deux formats : la journée de coaching IA pour le dirigeant, l’intervention collective pour l’équipe de direction",
-      "Coaching IA : 7 à 8 heures en tête-à-tête, sur ses propres dossiers",
-      "Collectif : une journée en intra, 2 à 15 personnes, sur site ou à distance",
+      "Des formations IA en entreprise, sur les tâches du dirigeant et des managers",
+      "Une journée en intra, 2 à 15 personnes, sur site ou à distance",
       "Objectif double : gagner du temps et savoir piloter la démarche IA de ses équipes",
       "Séminaire jusqu’à 50 participants pour réunir toute l’entreprise le même jour",
     ],
     chiffres: [
-      {
-        valeur: "7-8 h",
-        legende: "en tête-à-tête",
-      },
-      {
-        valeur: "1",
-        legende: "seule personne en coaching IA",
-      },
       {
         valeur: "2-15",
         legende: "participants en collectif",
@@ -3912,9 +3833,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "On ne commente pas les tendances du marché : on travaille sur les dossiers réels du dirigeant ou de ses managers, et on repart avec des méthodes appliquées.",
       },
       {
-        titre: "Le coaching IA et le collectif ne se remplacent pas",
+        titre: "Seul ou en groupe, ce n’est pas le même travail",
         detail:
-          "Le coaching IA accueille une seule personne, une journée entière, sur son poste. L’intervention collective installe une pratique partagée dans une équipe.",
+          "Un accompagnement un à un porte sur le poste d’une seule personne ; il s’étudie au cas par cas, sur devis, après un échange. La formation en groupe installe une pratique partagée dans une équipe.",
       },
     ],
     liees: ["coaching-ia-cadres-managers", "coaching-1-to-1-dirigeant", "formation-ia-entreprise"],
@@ -3926,12 +3847,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est la conception et le déploiement d’une solution IA calée sur vos processus, et non sur ceux d’un logiciel du marché : automatisation d’un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.",
       "Le déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Pas d’effet tunnel : vous voyez la solution prendre forme à chaque sprint.",
-      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun abonnement n’est imposé et la maintenance reste optionnelle.",
+      "À la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Le prix est fixé sur devis, après un échange, et la maintenance reste optionnelle.",
     ],
     points: [
       "Une solution calée sur vos processus, pas un outil générique adapté",
       "Sprints courts, démos régulières, validation métier à chaque étape",
-      "Code et documentation livrés, équipes formées, aucun abonnement imposé",
+      "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
     chiffres: [
       {
@@ -3963,7 +3884,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Un outil du marché vous demande d’adapter vos process aux siens. Ici, c’est l’inverse : la solution se construit à partir de votre façon de travailler et de vos contraintes.",
       },
       {
-        titre: "Ce n’est pas un abonnement",
+        titre: "Le prix est sur devis, après un échange",
         detail:
           "Le projet est cadré et devisé, le code vous est livré avec sa documentation. Un contrat de maintenance existe, mais il reste optionnel.",
       },
@@ -4176,7 +4097,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "sites-web",
     q: "Axion-IA.com crée-t-il des sites web IA\u202f?",
     reponse: [
-      "Oui : les sites web et plateformes SaaS augmentés à l’IA font partie des cinq prestations du catalogue. On conçoit des sites où l’IA est intégrée dès la conception plutôt qu’ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l’inverse.",
+      "Un site web n’est pas une offre à part chez nous. Quand votre projet d’IA passe par votre site, il relève de la mise en place de l’IA, sur devis, après un échange. L’IA est alors intégrée dès la conception plutôt qu’ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l’inverse.",
       "Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l’ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
     ],
     points: [
@@ -4204,9 +4125,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "Les fonctions IA sont branchées sur vos contenus et vos données métier. Un widget générique répond à tout le monde pareil ; ici, il répond depuis votre périmètre.",
       },
       {
-        titre: "Ce n’est pas un abonnement à notre plateforme",
+        titre: "Le site est à vous, pas loué sur notre plateforme",
         detail:
-          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous. Aucun abonnement mensuel n’est imposé pour que le site continue de tourner.",
+          "Vous êtes propriétaire du code, des bases et des configurations, livrés chez vous : le site continue de tourner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "Ce n’est pas forcément une refonte",
@@ -4225,7 +4146,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "sites-web",
     q: "Développez-vous des applications IA sur mesure\u202f?",
     reponse: [
-      "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier appel, quitte à vous dire que le projet neuf n’est pas justifié.",
+      "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n’est pas justifié.",
       "Le développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
     ],
     points: [
@@ -4266,7 +4187,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un logiciel Axion-IA.com loué",
         detail:
-          "Vous ne payez pas un abonnement pour accéder à votre propre outil. Code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous.",
+          "L’outil est à vous : code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous. Le prix est fixé sur devis, après un échange.",
       },
       {
         titre: "IA-native ne veut pas dire tout automatique",
@@ -4399,13 +4320,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Proposez-vous un coaching IA individuel pour dirigeant\u202f?",
     reponse: [
-      "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie.",
-      "La confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n’est conservé après la journée.",
+      "Ce n’est pas une offre à part : un accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. Il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie.",
+      "La confidentialité fait partie du cadre : on travaille sur vos documents, vos comptes et vos chiffres, et rien n’est conservé après la journée.",
     ],
     points: [
       "Une seule personne accompagnée, par un intervenant senior",
       "Journée de 7 à 8 h, déclinable sur deux jours selon le périmètre",
-      "Vos vrais dossiers, rien de conservé après la journée",
+      "Vos documents, rien de conservé après la journée",
     ],
     chiffres: [
       {
@@ -4427,7 +4348,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un état des lieux de l’entreprise",
         detail:
-          "Le périmètre reste celui du dirigeant et de ses arbitrages. L’analyse chiffrée des processus de toute la structure relève de l’audit IA, qui est une autre prestation.",
+          "Le périmètre reste celui du dirigeant et de ses arbitrages. L’analyse chiffrée des processus de toute la structure relève de l’audit IA approfondi.",
       },
       {
         titre: "Ce n’est pas un engagement de durée",
@@ -4446,7 +4367,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Qu’est-ce qu’un mentorat IA pour dirigeant\u00a0?",
     reponse: [
-      "C’est le format qui s’inscrit dans la durée, là où la journée de coaching IA est ponctuelle. Entre deux sessions, vous appliquez sur votre propre terrain ; à la suivante, on repart de ce qui a réellement tenu et de ce qui a coincé, sans repasser par la théorie.",
+      "C’est le format qui s’inscrit dans la durée, là où la journée de coaching IA est ponctuelle. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. Entre deux sessions, vous appliquez sur votre propre terrain ; à la suivante, on repart de ce qui a réellement tenu et de ce qui a coincé, sans repasser par la théorie.",
       "L’intérêt n’est pas pédagogique, il est décisionnel. Les outils changent vite, vos priorités aussi, et un arbitrage pris en janvier ne se juge qu’en mars : le mentorat sert à trancher au bon moment — quel usage industrialiser, lequel abandonner, quand passer d’une pratique personnelle à un déploiement d’équipe, quand ne rien faire.",
     ],
     points: [
@@ -4492,11 +4413,11 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Le coaching IA est-il adapté aux cadres et aux managers\u00a0?",
     reponse: [
-      "Oui, et c’est souvent le profil sur lequel le retour est le plus visible. La journée de coaching IA s’adresse à n’importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d’équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.",
+      "Oui, et c’est souvent le profil sur lequel le retour est le plus visible. Une journée un à un convient à n’importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d’équipe. Ce n’est pas une offre à part : elle s’étudie au cas par cas, sur devis, après un échange. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.",
       "La particularité d’un manager, c’est le double bénéfice : ce qu’il gagne pour lui, et ce qu’il devient capable de transmettre à son équipe.",
     ],
     points: [
-      "Ouvert à tous les postes d’encadrement, au tarif collaborateur",
+      "Ouvert à tous les postes d’encadrement, sur devis, après un échange",
       "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
       "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
       "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
@@ -4540,7 +4461,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Un coaching IA pour prendre en main les outils\u00a0: possible\u00a0?",
     reponse: [
-      "Oui, et c’est le format le plus rapide pour devenir autonome. Le Coaching IA se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n’est générique : on travaille sur vos documents, vos données, votre quotidien. La journée se tient sur site, à distance ou en hybride.",
+      "C’est possible, mais ce n’est pas une offre à part : cela s’étudie au cas par cas, sur devis, après un échange. L’accompagnement se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n’est générique : on travaille sur vos documents, vos données, votre quotidien. La journée se tient sur site, à distance ou en hybride.",
     ],
     points: [
       "Une journée de 7 à 8 h, une seule personne — jamais un groupe",

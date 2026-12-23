@@ -1,0 +1,207 @@
+{
+  "slug": "erreurs-reprises-et-malfacons",
+  "requete_principale": "coût des erreurs et des reprises",
+  "titre_question": "Coût des erreurs et des reprises : que faire ?",
+  "meta_description": "Coût des erreurs et des reprises : notez ce qui est refait, chiffrez chaque cause, corrigez la plus lourde et vérifiez que le défaut ne revient pas.",
+  "reponse_directe": "Pour réduire le coût des erreurs et des reprises, notez d'abord chaque travail refait, sa cause et ce qu'il a coûté, puis traitez la cause la plus lourde. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vos équipes gardent les décisions.",
+  "definition": "Le coût des erreurs et des reprises réunit tout ce qu'un travail refait consomme en plus : heures, fournitures, trajets, avoirs et gestes accordés au client.",
+  "intro": "Un colis repart, une pièce est refaite, une équipe retourne chez le client. Chaque incident paraît petit et se règle dans la journée. Personne ne les additionne, et le même défaut revient.\n\nLa dépense se cache dans les heures, les fournitures, les trajets, les avoirs et les gestes commerciaux. Pour agir, il faut la rendre visible, cause par cause, puis choisir quoi corriger en premier.",
+  "signaux": [
+    "Vous avez déjà entendu la même remarque d'un client à plusieurs reprises.",
+    "Vos équipes repartent sur place pour finir un travail que vous pensiez terminé.",
+    "Vous accordez des avoirs sans noter pourquoi ils ont été nécessaires.",
+    "Plusieurs versions d'un même plan ou d'une même consigne circulent chez vous.",
+    "Vous découvrez une erreur quand le travail est déjà fabriqué ou posé."
+  ],
+  "parties": [
+    {
+      "intertitre": "Compter ce que chaque défaut vous prend",
+      "texte": "Tant qu'une erreur n'est notée nulle part, elle reste une mauvaise journée. Une ligne suffit : la date, le travail concerné, ce qui s'est passé, les heures refaites et les dépenses ajoutées.\n\nAprès quelques semaines, regroupez les lignes qui se ressemblent. Vous distinguez alors le défaut fréquent mais léger du défaut rare qui pèse lourd. Le classement porte sur les causes dans l'organisation, jamais sur une personne à blâmer.",
+      "cas": [
+        {
+          "id": "CV-43",
+          "slug": "corrigez-les-causes-des-reclamations",
+          "phrase": "Vous recevez chaque semaine les réclamations regroupées par cause, avec leur nombre et leur coût, pour choisir laquelle corriger en premier."
+        },
+        {
+          "id": "SP-07",
+          "slug": "reclamations-suivies-jusqu-a-la-cause-traitee",
+          "phrase": "En fabrication, vous ouvrez une fiche par réclamation, avec le produit, le lot et l'action décidée, et voyez quelles causes reviennent."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire confirmer avant de lancer la production",
+      "texte": "Beaucoup de reprises naissent avant le premier geste : une remarque oubliée, deux avis contraires chez le client, un accord donné au téléphone puis contesté. Demandez une réponse écrite sur une version précise.\n\nRassemblez les remarques en un seul endroit et faites trancher les points contradictoires. Ensuite seulement, lancez le travail. Vous gardez la trace de ce qui a été accepté.",
+      "cas": [
+        {
+          "id": "MC-42",
+          "slug": "epreuves-validees-commandes-suivies-atelier",
+          "phrase": "En imprimerie ou signalétique, seule l'épreuve approuvée par votre client part en fabrication, avec la date de son accord dans le dossier."
+        },
+        {
+          "id": "ME-48",
+          "slug": "retours-sur-maquette-en-une-seule-liste",
+          "phrase": "Pour une maquette, vous obtenez une liste unique des remarques, classées par sujet, avec les avis contraires que votre client doit départager."
+        },
+        {
+          "id": "SP-52",
+          "slug": "versions-et-validations-client-suivies",
+          "phrase": "En agence, vous voyez pour chaque contenu la dernière version approuvée, sa date et le nom de la personne qui l'a acceptée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Mettre le bon document entre toutes les mains",
+      "texte": "Un bon plan resté dans une boîte de messagerie ne protège personne. Désignez une version de référence, un responsable de sa mise à jour et la liste de ceux qui doivent la recevoir.\n\nQuand elle change, retirez l'ancienne des postes, des classeurs et des véhicules. Demandez aux destinataires de confirmer qu'ils ont bien la nouvelle.",
+      "cas": [
+        {
+          "id": "MC-17",
+          "slug": "bonne-version-plans-diffusee-chantier",
+          "phrase": "Architecte ou bureau d'études, vous savez qui a reçu le dernier plan et qui détient encore une version périmée."
+        },
+        {
+          "id": "OC-47",
+          "slug": "documents-qualite-a-jour-avant-l-audit",
+          "phrase": "Vous tenez chaque consigne qualité avec sa version en vigueur, son responsable et sa prochaine date de relecture, avant l'audit."
+        }
+      ]
+    },
+    {
+      "intertitre": "Vérifier que la correction tient vraiment",
+      "texte": "Dire qu'un problème est réglé ne suffit pas. Donnez à chaque action un nom et une date, puis faites constater le résultat là où le défaut est apparu.\n\nTant que ce contrôle n'a pas eu lieu, la ligne reste ouverte. Si le défaut réapparaît, rouvrez-la et cherchez une autre cause au lieu de refaire la même réparation.",
+      "cas": [
+        {
+          "id": "AO-26",
+          "slug": "defauts-suivis-jusqu-a-la-correction",
+          "phrase": "Vous suivez chaque défaut relevé sur un seul tableau, avec un responsable et des relances jusqu'à la vérification de la correction."
+        }
+      ]
+    },
+    {
+      "intertitre": "Retrouver les clients touchés par un défaut",
+      "texte": "Un défaut peut concerner plusieurs livraisons. Notez pour chaque produit son lot, son destinataire et les interventions faites. Sans cette trace, vous fouillez les bons et les messages un par un.\n\nAvec elle, vous savez qui appeler et dans quel ordre. La décision sur la suite à donner reste prise par une personne, jamais par l'IA.",
+      "cas": [
+        {
+          "id": "SA-33",
+          "slug": "controles-et-tracabilite-du-materiel-suivis",
+          "phrase": "Pour du matériel médical vendu ou loué, vous retrouvez vite les clients concernés par une alerte, avec le lot et les interventions."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Choisir la cause à corriger en premier",
+    "entree": "Un atelier fictif de pose de cuisines a noté ses reprises du trimestre. Le coût d'une reprise réunit ici les heures refaites, les fournitures et le trajet, en moyenne par cause.",
+    "tableau": {
+      "titre": "Exemple fictif : reprises d'un trimestre classées par coût total",
+      "colonnes": ["Cause", "Nombre de reprises", "Coût par reprise", "Coût total"],
+      "lignes": [
+        ["Ancien plan utilisé", "2", "900 €", "1 800 €"],
+        ["Mesure mal reportée", "3", "400 €", "1 200 €"],
+        ["Pièce abîmée au transport", "8", "100 €", "800 €"],
+        ["Accessoire oublié", "6", "50 €", "300 €"]
+      ]
+    },
+    "lecture": "Le total atteint 4 100 €. La pièce abîmée revient le plus souvent, mais l'ancien plan coûte le plus avec deux reprises seulement. L'atelier commence donc par la diffusion des plans, puis passe au report des mesures."
+  },
+  "premier_pas": "Lundi, ouvrez un cahier ou un tableur avec cinq colonnes : date, travail concerné, cause probable, heures refaites, dépenses ajoutées. Expliquez à l'équipe qu'on note les faits pour corriger l'organisation, pas pour chercher un coupable.\n\nRemontez ensuite vos derniers avoirs et vos derniers retours sur place. Inscrivez ceux dont vous vous souvenez bien. Vendredi, relisez la liste avec l'équipe et choisissez une seule cause à traiter.",
+  "limites": [
+    "L'IA ne voit pas un défaut que personne n'a noté : sans saisie régulière, son classement reste incomplet.",
+    "L'IA propose des regroupements et des causes probables, mais une personne de l'équipe vérifie ce qui s'est réellement passé.",
+    "L'IA ne répare pas la pièce et ne tranche pas un litige : pour un désaccord sérieux, voyez votre avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment calculer ce que coûte une reprise ?",
+      "reponse": "Additionnez les heures passées à refaire, les fournitures consommées, les trajets ajoutés et l'avoir ou le geste accordé. Donnez à l'heure un coût simple, fixé avec votre expert-comptable. Le résultat reste un ordre de grandeur, suffisant pour comparer les causes entre elles et choisir la première à traiter."
+    },
+    {
+      "question": "Comment obtenir que l'équipe note ses erreurs ?",
+      "reponse": "Rendez la saisie très courte et dites clairement qu'elle sert à corriger l'organisation, pas à sanctionner. Montrez chaque semaine ce qui a été changé grâce aux notes. Si une ligne déclenche un reproche public, les suivantes ne seront plus écrites et le même défaut restera invisible."
+    },
+    {
+      "question": "Par quelle erreur faut-il commencer ?",
+      "reponse": "Commencez par la cause dont le coût total est le plus élevé et sur laquelle vous pouvez agir. La plus fréquente n'est pas toujours la plus chère. Une cause rare qui touche un client important peut aussi passer devant : ce choix vous revient, chiffres sous les yeux."
+    },
+    {
+      "question": "Que faire quand le même défaut revient malgré la consigne ?",
+      "reponse": "Reprenez la cause à zéro, car la consigne n'a sans doute pas touché le bon moment du travail. Observez la tâche là où elle se fait, interrogez la personne qui l'exécute et vérifiez les documents utilisés. Changez ensuite un seul point, puis contrôlez le résultat."
+    },
+    {
+      "question": "Faut-il un logiciel de qualité pour suivre les reprises ?",
+      "reponse": "Un tableur partagé suffit souvent pour commencer à suivre les reprises. Il faut surtout une personne qui le relit à date fixe et des rubriques stables. Un outil plus complet devient utile quand les lignes sont nombreuses, ou quand plusieurs équipes doivent saisir et relancer au même endroit."
+    },
+    {
+      "question": "Comment éviter qu'un client conteste après la livraison ?",
+      "reponse": "Faites approuver par le client, par écrit, une version précise avant de produire, avec la date et son nom. Notez aussi les changements demandés ensuite et ce qu'ils modifient sur le prix ou le délai. En cas de désaccord, ce dossier montre les faits ; votre avocat vous dira leur portée."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des reprises d'un trimestre classées par coût total ; l'ancien plan utilisé vient en premier.",
+    "legende": "Exemple type : traiter d'abord la cause qui coûte le plus.",
+    "lignes": [
+      ["Ancien plan", "1 800 €"],
+      ["Mesure reportée", "1 200 €"],
+      ["Pièce abîmée", "800 €"],
+      ["Accessoire oublié", "300 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-43",
+      "slug": "corrigez-les-causes-des-reclamations"
+    },
+    {
+      "code": "SP-07",
+      "slug": "reclamations-suivies-jusqu-a-la-cause-traitee"
+    },
+    {
+      "code": "MC-42",
+      "slug": "epreuves-validees-commandes-suivies-atelier"
+    },
+    {
+      "code": "AO-26",
+      "slug": "defauts-suivis-jusqu-a-la-correction"
+    },
+    {
+      "code": "MC-17",
+      "slug": "bonne-version-plans-diffusee-chantier"
+    },
+    {
+      "code": "OC-47",
+      "slug": "documents-qualite-a-jour-avant-l-audit"
+    },
+    {
+      "code": "ME-48",
+      "slug": "retours-sur-maquette-en-une-seule-liste"
+    },
+    {
+      "code": "SP-52",
+      "slug": "versions-et-validations-client-suivies"
+    },
+    {
+      "code": "SA-33",
+      "slug": "controles-et-tracabilite-du-materiel-suivis"
+    },
+    {
+      "code": "SP-04",
+      "slug": "service-apres-reception-des-chantiers-suivi"
+    },
+    {
+      "code": "SP-10",
+      "slug": "rappel-de-produits-lots-et-clients-retrouves"
+    },
+    {
+      "code": "ME-35",
+      "slug": "lot-retrouve-de-la-matiere-au-client"
+    },
+    {
+      "code": "SA-16",
+      "slug": "reactifs-controles-et-preuves-sans-cahier"
+    }
+  ]
+}

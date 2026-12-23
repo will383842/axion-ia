@@ -359,8 +359,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       icon: MapPin,
       title: isFr ? "Sur site, partout en France" : "On site, across France",
       body: isFr
-        ? "Le formateur se déplace dans vos locaux, de la PME au grand groupe."
-        : "The trainer comes to your premises, from micro-business to large accounts.",
+        ? "Le formateur se déplace dans vos locaux, de la TPE à la PME."
+        : "The trainer comes to your premises, from micro-business to SMEs.",
     },
     {
       icon: Users,
@@ -552,8 +552,8 @@ export default async function FormationsEntreprise({ params }: Props) {
         titleEm={isFr ? "en entreprise" : "training"}
         description={
           isFr
-            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la PME au grand groupe, tous secteurs, tous métiers.`
-            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to large accounts, every sector, every role.`
+            ? `${total} formations opérationnelles, animées sur site partout en France, pour que vos équipes produisent avec l'IA dès le lendemain. De la TPE à la PME, tous secteurs, tous métiers.`
+            : `${total} operational trainings, delivered on site across France, so your teams produce with AI from the very next day. From micro-business to SMEs, every sector, every role.`
         }
         media={
           // Phase B : visuel héro = logo Qualiopi officiel (mention incluse) sur

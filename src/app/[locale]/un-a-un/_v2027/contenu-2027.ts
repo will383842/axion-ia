@@ -17,8 +17,11 @@ export const DATE_MAJ_LISIBLE = "19 décembre 2026";
 /** « 1 490 € HT », lu dans `pricing.ts`. */
 export const PRIX_JOURNEE_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
-/** Le gabarit du layout ajoute « · Axion-IA.com » : le titre rendu est celui de la FICHE-SEO (55 caractères). */
-export const TITRE_META = "Coaching IA : dirigeant ou collaborateur";
+/**
+ * Le gabarit du layout ajoute « · Axion-IA.com » : titre rendu de 58 caractères. « individuel » est le mot-clé de
+ * l'ancienne page (« Coaching IA individuel »), remis dans le title et dans la réponse sous le H1 (audit GEO du 22/12).
+ */
+export const TITRE_META = "Coaching IA individuel : dirigeants, cadres";
 export const MARQUE_TITRE = " · Axion-IA.com";
 export const DESCRIPTION_META =
   "Coaching IA : une journée en tête-à-tête avec un expert, sur vos vraies tâches, et un livrable écrit à votre nom. Dirigeant ou collaborateur. Sur devis.";
@@ -39,7 +42,7 @@ export const FIL = [
 ] as const;
 
 export const EN_BREF =
-  "Le Coaching IA d’Axion-IA.com est une journée de travail en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
+  "Le Coaching IA individuel d’Axion-IA.com est une journée en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
 
 export const PROFILS = {
   titre: { avant: "Dirigeant ou collaborateur : ", accent: "du temps rendu" },
@@ -163,7 +166,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Que se passe-t-il pendant le Coaching IA ?",
-    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos vrais dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
+    r: "Le Coaching IA se déroule en quatre temps : la préparation de votre poste et de vos outils, un premier échange pour choisir les dossiers, la journée à deux avec un expert Axion-IA.com sur vos propres dossiers, puis le livrable écrit. On utilise les assistants courants (ChatGPT, Claude, Gemini) ; les délais sont précisés au devis.",
   },
   {
     q: "Que reçois-je après la journée ?",

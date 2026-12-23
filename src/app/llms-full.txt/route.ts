@@ -72,6 +72,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { sectionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -122,6 +123,7 @@ export async function GET() {
     imagesPharesPourLlms(),
   ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
+  const sectionSituations = sectionSituationsLlms(await situationsPourLlms(), SITE_URL);
   // Avis clients (M20) : même règle que les pages /avis (rien tant qu'aucun avis n'est publié).
   const sectionAvis = (await avisPublies())
     ? `## Avis clients\n\nChaque avis est déposé par un client, relu à la main par le fondateur avant publication ; les avis positifs comme négatifs sont publiés, du plus récent au plus ancien, sans tri sur la note. Tous les avis : ${SITE_URL}/fr/avis. Règles de contrôle : ${SITE_URL}/fr/avis/charte. Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n\n`
@@ -211,7 +213,7 @@ Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa pa
 
 ${faqBlock}
 
-${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionAvis}## Qui sommes-nous, contact
+${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionSituations}${sectionAvis}## Qui sommes-nous, contact
 
 Axion-IA.com est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
 

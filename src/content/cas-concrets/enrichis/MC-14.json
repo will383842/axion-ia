@@ -1,0 +1,110 @@
+{
+  "id": "MC-14",
+  "requete_principale": "places libres aux cours",
+  "titre_question": "Proposer les places libres aux cours avec l'IA ?",
+  "meta_description": "Proposer les places libres aux cours avec l'IA : désistements, liste d'attente et paiements du club suivis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à remplir les places libres aux cours d'un club : elle suit inscriptions et paiements, puis propose chaque place à la liste d'attente. Axion-IA.com installe ce suivi dans les clubs et associations ; le responsable valide rappels de paiement, dérogations, remboursements et changements de créneaux.",
+  "definition": "Une place libre aux cours d'un club est une place prévue sur un créneau qui n'a pas d'inscrit, ou qu'un désistement rend de nouveau disponible en cours de saison.",
+  "intertitres": {
+    "gain": "Des places qui ne restent pas oubliées",
+    "demonstration": "Trois cours, deux offres de place envoyées",
+    "situation": "La rentrée entre chèques et messages",
+    "moyen": "De l'inscription à la place proposée",
+    "conditions": "Quand le suivi des places déraille",
+    "validation": "Quels cas restent à valider ?",
+    "questions": "Vos questions sur les inscriptions au club"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA tient les listes à jour, repère les dossiers incomplets, propose les places libérées et envoie les avis de changement prévus.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 8 septembre.",
+      "Judo lundi : 12 places, 12 inscrits, 2 en attente, 1 désistement ce matin.",
+      "Yoga mardi : 15 places, 11 inscrits, personne en attente.",
+      "Danse jeudi : 10 places, 9 inscrits, 1 en attente, 2 dossiers impayés."
+    ],
+    "traitement": [
+      "Places libres = places − inscrits après désistements.",
+      "Offre envoyée au premier de la liste d'attente.",
+      "Impayé : rappel préparé, sans retirer la place."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : places et suites de trois cours au 8 septembre",
+      "colonnes": ["Cours", "Inscrits", "Places libres", "En attente", "Suite"],
+      "lignes": [
+        ["Judo lundi", "11 sur 12", "1", "2", "Offre envoyée"],
+        ["Yoga mardi", "11 sur 15", "4", "0", "Places à annoncer"],
+        ["Danse jeudi", "9 sur 10", "1", "1", "Offre envoyée"]
+      ]
+    },
+    "lecture": "La place de judo libérée ce matin est déjà proposée à la première personne en attente. En danse, deux rappels de paiement attendent votre accord, sans que personne perde sa place."
+  },
+  "prerequis": [
+    "La liste des créneaux avec leur nombre de places.",
+    "Les tarifs, pièces demandées et modes de paiement acceptés.",
+    "Des règles écrites pour la liste d'attente et les désistements."
+  ],
+  "limites": [
+    "Un désistement annoncé à la porte du gymnase et jamais noté laisse la place affichée comme prise.",
+    "Un paiement en espèces saisi tard peut déclencher un rappel inutile auprès d'une famille déjà à jour.",
+    "Sans personne pour répondre aux cas particuliers, les familles attendent et les places restent en suspens."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une place proposée peut-elle être prise par deux personnes ?",
+      "reponse": "Non, si toutes les inscriptions passent par le même suivi : la place proposée est réservée à une seule personne pendant le délai que vous fixez. Passé ce délai, elle est proposée à la suivante. Une inscription prise à l'accueil et saisie trop tard peut faire proposer la même place deux fois."
+    },
+    {
+      "question": "Les familles sans internet peuvent-elles encore s'inscrire ?",
+      "reponse": "Oui, les familles sans internet peuvent s'inscrire à l'accueil : un bénévole saisit leur demande, leurs pièces et leur paiement. Le dossier rejoint le même suivi que les inscriptions en ligne. Prévoyez aussi de les prévenir par téléphone quand un cours change ou qu'une place se libère."
+    },
+    {
+      "question": "Comment prévenir tous les inscrits d'un cours annulé ?",
+      "reponse": "Un cours annulé se signale une fois dans le suivi, puis le même avis part aux inscrits du créneau selon le modèle validé. Vous voyez ensuite les messages qui n'ont pas pu être remis. Pour ces personnes, un appel avant l'heure du cours reste nécessaire."
+    },
+    {
+      "question": "Le suivi peut-il rappeler les cotisations non réglées ?",
+      "reponse": "Oui, le suivi peut préparer un rappel pour chaque cotisation non réglée, avec le montant et le mode de paiement prévu. Vérifiez les règlements reçus avant l'envoi. Les situations délicates restent au responsable, qui peut appeler la famille ou convenir d'un paiement en plusieurs fois."
+    },
+    {
+      "question": "Que faire d'un inscrit qui ne vient plus aux cours ?",
+      "reponse": "Contactez d'abord l'inscrit qui ne vient plus, car une absence n'est pas un désistement. Le suivi peut signaler plusieurs séances manquées de suite si les présences sont notées. La place est proposée à la liste d'attente seulement quand la personne confirme son départ et que le responsable l'enregistre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le suivi des places d'un club.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de trois cours ; le judo, avec une place libérée et proposée, est en couleur.",
+    "legende": "Données fictives : une place libérée est aussitôt proposée.",
+    "lignes": [
+      ["Judo", "Offre envoyée"],
+      ["Yoga", "4 places"],
+      ["Danse", "Offre envoyée"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "ligne_des_comptes": "Cotisations et inscriptions",
+    "titre": "Inscriptions, cotisations et places libres suivies au même endroit",
+    "resume_court": "Inscriptions, paiements et présences sont réunis, et chaque place libérée est proposée aux personnes en attente.",
+    "ce_que_ca_change": "Vous voyez les cotisations qui manquent et les places qui se libèrent. Le club peut les proposer et préparer ses dépenses de salles et de professeurs.",
+    "situation_depart": "Au début de saison, le club jongle entre formulaires papier, chèques et listes de présence. Un enfant quitte le judo du lundi, mais la personne en attente n'en sait rien et la place reste vide. Le trésorier cherche deux chèques.",
+    "moyen": "Chaque inscription entre dans une liste unique avec son créneau, ses pièces et son paiement. Un désistement libère la place, qui est proposée selon la liste d'attente. Les inscrits d'un cours modifié sont prévenus ensemble.",
+    "etapes": [
+      "Vous fixez les créneaux, les pièces et les conditions",
+      "L'inscription en ligne et les messages sont réglés avec vous",
+      "L'équipe saisit les désistements et suit les dossiers incomplets",
+      "Vous validez les rappels, dérogations et remboursements"
+    ],
+    "validation_humaine": "Les offres de place suivent vos règles ; rappels, dérogations, remboursements et changements de créneaux attendent votre accord.",
+    "formation_associee": "Votre équipe apprend à gérer les inscriptions et les places libres."
+  },
+  "a_verifier_droit": null
+}

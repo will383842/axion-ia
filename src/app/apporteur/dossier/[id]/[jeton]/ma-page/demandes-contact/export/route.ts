@@ -41,6 +41,9 @@ export async function GET(
       },
     });
   } catch {
-    return new NextResponse("Erreur", { status: 500, headers: ENTETES });
+    return new NextResponse("L'export n'a pas pu être préparé. Réessayez dans quelques minutes.", {
+      status: 500,
+      headers: ENTETES,
+    });
   }
 }

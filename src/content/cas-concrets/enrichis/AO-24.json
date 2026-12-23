@@ -1,0 +1,109 @@
+{
+  "id": "AO-24",
+  "requete_principale": "liste des prestataires informatiques",
+  "titre_question": "Dresser la liste des prestataires informatiques avec l'IA ?",
+  "meta_description": "Dresser la liste des prestataires informatiques avec l'IA : service, informations vues, fin de contrat. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut dresser la liste des prestataires informatiques avec leur service, les informations vues, la date de fin du contrat et un responsable. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée pour un client.",
+  "definition": "La liste des prestataires informatiques réunit les entreprises qui fournissent vos outils et services numériques, avec leur service, les informations qu'elles voient et leur fin de contrat.",
+  "intertitres": {
+    "gain": "Savoir qui fournit quoi chez vous",
+    "demonstration": "Deux contrats pour le même service",
+    "situation": "Retrouver ses fournisseurs prend des jours",
+    "moyen": "Des factures à la liste tenue",
+    "conditions": "Les services qui échappent à la liste",
+    "validation": "Qui garde ou arrête un contrat ?",
+    "questions": "Vos questions sur vos fournisseurs d'outils"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève dans les factures et contrats le nom, le service et la fin de chaque contrat, puis signale les services semblables.",
+  "demonstration": {
+    "entree": [
+      "Au 1er octobre 2026. Paie Claire : paie, fiches des salariés, fin le 31 décembre, Sami.",
+      "Nuage Nord : sauvegarde, fichiers du bureau, fin le 30 novembre, Léa.",
+      "Coffre Sud : sauvegarde, fichiers du bureau, fin le 15 mars 2027, Marc."
+    ],
+    "traitement": [
+      "Deux lignes au même service et aux mêmes informations sont marquées « à comparer ».",
+      "Un rappel précède chaque fin de contrat."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prestataires informatiques au 1er octobre 2026",
+      "colonnes": ["Prestataire", "Service", "Informations vues", "Fin", "Responsable"],
+      "lignes": [
+        ["Paie Claire", "Paie", "Fiches salariés", "31 décembre", "Sami"],
+        ["Nuage Nord", "Sauvegarde, à comparer", "Fichiers du bureau", "30 novembre", "Léa"],
+        ["Coffre Sud", "Sauvegarde, à comparer", "Fichiers du bureau", "15 mars 2027", "Marc"]
+      ]
+    },
+    "lecture": "Nuage Nord et Coffre Sud sauvegardent les mêmes fichiers. Léa et Marc peuvent comparer les deux contrats avant la première échéance, fixée au 30 novembre."
+  },
+  "prerequis": [
+    "Les factures et contrats de vos fournisseurs d'outils numériques.",
+    "Une personne responsable pour chaque outil utilisé.",
+    "La liste des outils gratuits que l'équipe utilise aussi."
+  ],
+  "limites": [
+    "Un outil gratuit ou payé sur une carte personnelle peut manquer dans la liste.",
+    "Deux services au même nom peuvent avoir des usages différents, à vérifier avant d'arrêter.",
+    "La liste dit qui fournit quoi, pas si un prestataire travaille bien."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que contient la réponse envoyée au client ?",
+      "reponse": "La réponse envoyée au client reprend les prestataires utiles à sa demande, leur service et les informations concernées. Elle ne contient ni prix ni information confidentielle. Vous la relisez avant l'envoi et vous retirez ce qui ne répond pas à sa question."
+    },
+    {
+      "question": "Comment retrouver les outils oubliés de la liste ?",
+      "reponse": "Pour retrouver les outils oubliés, parcourez les relevés de carte, les factures reçues par courriel et demandez à chaque équipe quels outils elle utilise. Les essais gratuits devenus permanents se découvrent souvent ainsi. Ajoutez-les à la liste avec un responsable."
+    },
+    {
+      "question": "Faut-il arrêter l'un des deux contrats semblables ?",
+      "reponse": "N'arrêtez aucun des deux contrats avant d'avoir vérifié ce que chacun sauvegarde vraiment, et depuis quand. Demandez aux deux responsables de comparer leurs outils. Vous décidez ensuite de garder les deux, d'en arrêter un ou de revoir l'offre avec le prestataire."
+    },
+    {
+      "question": "Qui met la liste à jour après un changement ?",
+      "reponse": "La personne qui ouvre ou ferme un outil le signale, et le responsable de la ligne complète la liste. Indiquez la date de chaque changement. Une relecture à la fréquence que vous choisissez rattrape ce qui a échappé entre deux mises à jour."
+    },
+    {
+      "question": "Quand faut-il regarder les fins de contrat ?",
+      "reponse": "Regardez les fins de contrat assez tôt pour avoir le temps de comparer et de décider. Le délai de rappel se règle pour chaque outil, selon l'effort que demanderait un changement. Un service de paie mérite souvent plus d'avance qu'un petit outil."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive de trois prestataires ; la seconde sauvegarde est mise en couleur.",
+    "legende": "Données fictives : deux contrats couvrent le même service.",
+    "lignes": [
+      ["Paie Claire", "Paie"],
+      ["Nuage Nord", "Sauvegarde"],
+      ["Coffre Sud", "Sauvegarde"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos prestataires informatiques réunis dans une seule liste",
+    "resume_court": "Prestataires, services, informations vues, fins de contrat et responsables réunis, avec une réponse client à relire.",
+    "ce_que_ca_change": "Vous répondez au client à partir d'une liste existante. Les services qui se ressemblent et les fins de contrat proches deviennent visibles.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Avant de signer, un client demande la liste de vos prestataires informatiques. La paie est chez l'un, les courriels chez un autre, les sauvegardes ailleurs. Vous fouillez les factures pendant des jours, sans savoir si vous avez vraiment tout retrouvé.",
+    "moyen": "Vos factures et contrats sont lus pour relever chaque prestataire. Vous complétez les informations vues et le responsable. Les fins de contrat déclenchent un rappel, et un brouillon de réponse au client est préparé, sans les prix payés.",
+    "etapes": [
+      "Vous réunissez factures et contrats",
+      "La liste est construite avec vous",
+      "Chaque responsable complète sa ligne",
+      "Vous relisez la réponse client"
+    ],
+    "validation_humaine": "Vous relisez la réponse avant de l'envoyer, et vous décidez de garder ou d'arrêter chaque contrat.",
+    "formation_associee": "Votre équipe apprend à tenir une ligne et à signaler un nouvel outil.",
+    "secteurs": ["cabinet", "prestataire informatique", "société de services", "commerce en ligne"]
+  },
+  "a_verifier_droit": null
+}

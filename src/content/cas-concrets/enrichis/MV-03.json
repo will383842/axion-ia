@@ -1,0 +1,108 @@
+{
+  "id": "MV-03",
+  "requete_principale": "ranger les démarches après création",
+  "titre_question": "Ranger les démarches après création d'entreprise avec l'IA ?",
+  "meta_description": "Ranger les démarches après création d'entreprise avec l'IA : liste de votre expert-comptable, rappels et preuves classées. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à ranger les démarches après création d'entreprise, à les rappeler et à classer chaque preuve de dépôt. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; votre expert-comptable fournit la liste et les dates.",
+  "definition": "Ranger les démarches après création consiste à réunir, dans un calendrier, chaque tâche administrative transmise par le conseil, sa date, sa pièce et sa preuve de dépôt.",
+  "intertitres": {
+    "gain": "Savoir ce qui arrive bientôt",
+    "demonstration": "Trois démarches aux dates fictives",
+    "situation": "Une date découverte par courrier",
+    "moyen": "Une liste saisie, puis des rappels",
+    "conditions": "La liste vient du conseil",
+    "validation": "Qui fournit la liste des dates ?",
+    "questions": "Vos questions après la création"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range la liste fournie par le cabinet, envoie les rappels et classe chaque preuve de dépôt avec sa démarche.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 13 mars, dates fictives fournies par le cabinet.",
+      "Assurance : 10 mars, preuve reçue. Déclaration A : 20 mars.",
+      "Cotisation B : 15 avril."
+    ],
+    "traitement": [
+      "Un rappel part sept jours avant chaque date.",
+      "Une preuve déposée classe la démarche comme faite."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : démarches suivies au 13 mars",
+      "colonnes": ["Démarche", "Date fictive", "Preuve", "État"],
+      "lignes": [
+        ["Assurance", "10 mars", "Rangée", "Faite"],
+        ["Déclaration A", "20 mars", "Attendue", "Rappel envoyé"],
+        ["Cotisation B", "15 avril", "Attendue", "Prévue"]
+      ]
+    },
+    "lecture": "Le 13 mars, sept jours avant le 20, le rappel de la déclaration A part. L'assurance est classée avec sa preuve, et la cotisation B reste prévue."
+  },
+  "prerequis": [
+    "La liste des démarches et des dates fournie par le cabinet.",
+    "Un endroit unique pour déposer les pièces et les preuves.",
+    "Un gérant qui lit les rappels et agit sans attendre."
+  ],
+  "limites": [
+    "Une démarche absente de la liste transmise ne sera ni rappelée ni signalée par le calendrier.",
+    "Un changement de date non reporté laisse le rappel partir au mauvais moment.",
+    "Le calendrier rappelle et range, mais il ne remplit ni ne dépose les déclarations."
+  ],
+  "questions_longues": [
+    {
+      "question": "Qui établit la liste des démarches à suivre ?",
+      "reponse": "Votre expert-comptable établit la liste des démarches à suivre et les dates, selon votre situation. L'outil ne les devine pas : il les range et les rappelle. Demandez au cabinet de signaler les changements, puis reportez-les dans le calendrier avant le prochain rappel prévu."
+    },
+    {
+      "question": "Que se passe-t-il quand un rappel arrive ?",
+      "reponse": "Quand un rappel arrive, vous voyez la démarche, sa date, la pièce à joindre et le lien utile quand le cabinet l'a fourni. Vous la préparez, puis vous la faites ou la transmettez. La preuve de dépôt rejoint ensuite la ligne, qui passe en démarche faite."
+    },
+    {
+      "question": "Comment ranger une preuve de dépôt reçue ?",
+      "reponse": "Pour ranger une preuve de dépôt, ajoutez le fichier ou la photo à la ligne de la démarche, le jour même. Nommez-le de façon claire, avec l'année. Vous pourrez le retrouver quand une question arrive, sans fouiller votre messagerie ni les papiers posés sur le bureau."
+    },
+    {
+      "question": "Le calendrier fait-il les déclarations tout seul ?",
+      "reponse": "Non, le calendrier ne fait pas les déclarations tout seul : il prévient et rassemble les pièces. Le dépôt reste fait par vous ou par votre conseil, sur le service prévu. Une ligne reste en attente tant que la preuve n'est pas rangée, pour ne rien croire terminé trop tôt."
+    },
+    {
+      "question": "Une personne seule peut-elle tenir ce calendrier ?",
+      "reponse": "Oui, une personne seule peut tenir ce calendrier avec une liste courte et des rappels sur son téléphone. Prenez un moment chaque semaine pour regarder les lignes à venir et les preuves manquantes. Cette habitude compte davantage que l'outil, surtout pendant les premiers mois."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois démarches fictives ; le rappel envoyé pour la déclaration A est mis en couleur.",
+    "legende": "Données fictives : un rappel part avant la date.",
+    "lignes": [
+      ["Assurance", "Faite"],
+      ["Déclaration A", "Rappel envoyé"],
+      ["Cotisation B", "Prévue"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les premières démarches rangées et rappelées",
+    "resume_court": "La liste transmise par votre expert-comptable est rangée dans un calendrier, avec rappels et preuves de dépôt.",
+    "ce_que_ca_change": "Le gérant voit ce qui arrive bientôt et retrouve chaque preuve, au lieu de découvrir une démarche par un courrier.",
+    "ligne_des_comptes": "Charges",
+    "situation_depart": "Un jeune bureau d'études découvre que créer l'entreprise n'est qu'un début. Assurances, déclarations et cotisations ont chacune leur date, et le gérant en apprend une par un courrier de relance.",
+    "moyen": "La liste et les dates transmises par le cabinet sont saisies dans un calendrier. Des rappels partent avant chaque date, et les preuves sont classées avec leur démarche.",
+    "etapes": [
+      "Le cabinet fournit la liste et les dates",
+      "Le calendrier et les rappels sont réglés avec vous",
+      "Le gérant prépare les pièces demandées",
+      "Chaque preuve de dépôt est rangée"
+    ],
+    "validation_humaine": "L'expert-comptable fournit la liste des démarches et les dates ; le gérant prépare les pièces et vérifie chaque preuve rangée.",
+    "formation_associee": "Votre équipe apprend à tenir un calendrier de démarches."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,108 @@
+{
+  "id": "MV-01",
+  "requete_principale": "calculer son prix de journée",
+  "titre_question": "Comment calculer son prix de journée avec l'IA ?",
+  "meta_description": "Comment calculer son prix de journée avec l'IA : charges, revenu visé et jours vendus, hors taxes. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un indépendant à calculer son prix de journée, à partir de ses charges, du revenu visé et des jours réellement facturés. Axion-IA.com met en place ce calcul avec les personnes qui créent leur entreprise ; vous fixez le tarif.",
+  "definition": "Calculer son prix de journée consiste à diviser ce que l'activité doit couvrir sur une année, charges et revenu compris, par le nombre de jours réellement facturés.",
+  "intertitres": {
+    "gain": "Un tarif tiré de vos propres chiffres",
+    "demonstration": "Un même besoin, trois rythmes de vente",
+    "situation": "Un tarif copié sur un ancien collègue",
+    "moyen": "De vos charges au prix hors taxes",
+    "conditions": "Quand le calcul induit en erreur",
+    "validation": "Qui décide du tarif annoncé ?",
+    "questions": "Vos questions sur votre tarif journalier"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA additionne les montants que vous donnez, calcule un prix pour chaque nombre de jours facturés et le compare au tarif envisagé.",
+  "demonstration": {
+    "entree": [
+      "Électricienne fictive : charges de l'année, 15 000 € HT.",
+      "Revenu souhaité : 30 000 € ; cotisations estimées : 15 000 €.",
+      "Tarif copié sur un ancien collègue : 280 € HT.",
+      "Hypothèses de jours facturés : 200, 150 ou 120."
+    ],
+    "traitement": [
+      "Total à couvrir = charges + revenu + cotisations.",
+      "Prix de journée = total à couvrir ÷ jours facturés."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prix de journée selon les jours facturés",
+      "colonnes": ["Jours facturés", "À couvrir HT", "Journée HT", "Manque par jour HT à 280 €"],
+      "lignes": [
+        ["200", "60 000 €", "300 € HT", "20 € HT"],
+        ["150", "60 000 €", "400 € HT", "120 € HT"],
+        ["120", "60 000 €", "500 € HT", "220 € HT"]
+      ]
+    },
+    "lecture": "À 150 jours facturés, il faut 400 € HT par jour, contre 280 € HT envisagés. Le nombre de jours change tout : vérifiez cette hypothèse avant d'annoncer un prix."
+  },
+  "prerequis": [
+    "La liste de vos charges prévues, avec leurs montants annuels.",
+    "Le revenu que vous souhaitez vous verser sur l'année.",
+    "Une estimation prudente du nombre de jours que vous facturerez."
+  ],
+  "limites": [
+    "Des jours facturés surestimés donnent un prix trop bas, même quand chaque addition est exacte.",
+    "Une charge oubliée, comme le remplacement d'un outil, fausse le résultat sans que rien l'indique.",
+    "Le calcul donne un prix plancher, pas la preuve que vos clients l'accepteront."
+  ],
+  "questions_longues": [
+    {
+      "question": "Combien de jours facturés faut-il retenir au départ ?",
+      "reponse": "Le nombre de jours facturés à retenir au départ est celui que vous pouvez défendre, après avoir retiré congés, devis, déplacements, gestion et périodes creuses. Testez plusieurs hypothèses, dont une basse. Comparez ensuite avec vos journées réellement vendues et refaites le calcul si l'écart est net."
+    },
+    {
+      "question": "Que faire si le prix obtenu paraît trop élevé ?",
+      "reponse": "Un prix qui paraît trop élevé se vérifie d'abord ligne par ligne : charges, revenu visé et jours facturés. Regardez ensuite ce qui peut réellement changer, sans gonfler les jours pour faire baisser le résultat. Vous pouvez aussi préciser votre offre pour mieux expliquer ce tarif."
+    },
+    {
+      "question": "Comment passer du prix de journée à un devis ?",
+      "reponse": "Du prix de journée à un devis, on passe en estimant la durée du chantier, puis en ajoutant à part les fournitures et les déplacements prévus. Préparez un modèle qui sépare ces lignes, hors taxes. Pour les informations à faire figurer sur le document, demandez conseil à votre expert-comptable."
+    },
+    {
+      "question": "Le même calcul aide-t-il à trouver ses premiers clients ?",
+      "reponse": "Le calcul du prix ne trouve pas de clients, mais la liste de vos premiers contacts peut être préparée juste après. Notez les personnes qui connaissent votre travail, choisissez qui appeler, puis relisez chaque message proposé avant de l'envoyer vous-même. Le tarif annoncé reste le vôtre."
+    },
+    {
+      "question": "Quand faut-il refaire le calcul du tarif ?",
+      "reponse": "Le calcul du tarif se refait dès qu'une charge importante change, que vos journées facturées s'éloignent de l'hypothèse ou que le revenu visé évolue. Fixez aussi un rendez-vous régulier avec vous-même. Mettez ensuite à jour votre modèle de devis avec le nouveau prix."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois rythmes de vente fictifs ; la journée à 400 € HT pour 150 jours est mise en couleur.",
+    "legende": "Données fictives : moins de jours vendus, prix plus élevé.",
+    "lignes": [
+      ["200 jours", "300 € HT"],
+      ["150 jours", "400 € HT"],
+      ["120 jours", "500 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un prix de journée calculé à partir de vos propres chiffres",
+    "resume_court": "Vos charges, votre revenu visé et vos jours facturés donnent un prix de journée à comparer avec celui que vous comptiez demander.",
+    "ce_que_ca_change": "Vous annoncez un tarif dont vous connaissez la composition, et vous voyez ce qu'un nombre de jours plus faible changerait.",
+    "situation_depart": "Une électricienne se met à son compte. Elle a choisi son nom et rempli ses formulaires, puis simplement repris le tarif d'un ancien collègue. Elle ignore encore si ce montant peut couvrir son véhicule, ses assurances et son propre revenu.",
+    "moyen": "Vous rassemblez charges, revenu souhaité et jours facturables. Le calcul donne ensuite un prix hors taxes pour chaque hypothèse. Vous préparez enfin votre modèle de devis et la liste de vos premiers contacts.",
+    "etapes": [
+      "Vous rassemblez charges, jours et revenu visé",
+      "Le calcul est mis en place avec vous",
+      "Vous listez vos premiers contacts",
+      "Vous prenez l'avis de l'expert-comptable"
+    ],
+    "validation_humaine": "Vous fixez votre prix ; pour le prévisionnel et le statut, demandez l'avis de votre expert-comptable.",
+    "formation_associee": "La formation aide à préparer sa création et ses premiers contacts."
+  },
+  "a_verifier_droit": null
+}

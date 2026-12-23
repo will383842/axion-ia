@@ -25,8 +25,8 @@ const redirectionsBrutes: unknown = require("../../content/cas-concrets/redirect
 /** Branche et commit de `axion-plans-prive` d'où viennent les deux fichiers copiés. */
 export const SOURCE_CATALOGUE = {
   depot: "will383842/axion-plans-prive",
-  branche: "guide-conviction-v2",
-  commit: "3db4e3764",
+  branche: "main",
+  commit: "f476b23e5",
   dossier: "guide/v2/cas/final",
   copieLe: "2026-12-22",
 } as const;

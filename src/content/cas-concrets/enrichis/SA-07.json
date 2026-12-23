@@ -1,0 +1,113 @@
+{
+  "id": "SA-07",
+  "requete_principale": "péremption des consommables dentaires",
+  "titre_question": "Suivre la péremption des consommables dentaires avec l'IA ?",
+  "meta_description": "Suivre la péremption des consommables dentaires avec l'IA : stocks, dates limites et registre de stérilisation. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut suivre la péremption des consommables dentaires, les stocks bas et les cycles de stérilisation incomplets. Axion-IA.com met en place ce suivi avec les cabinets et centres dentaires ; l'assistante corrige puis valide chaque commande proposée avant de l'envoyer au fournisseur.",
+  "definition": "La péremption des consommables dentaires désigne le dépassement de la date limite d'un produit du cabinet, comme un composite ou un implant, qui est alors mis de côté.",
+  "intertitres": {
+    "gain": "Voir la date avant le fond du tiroir",
+    "demonstration": "Quatre alertes à traiter ce 10 mai",
+    "situation": "Le stock découvert quand il manque",
+    "moyen": "Des entrées scannées au registre",
+    "conditions": "Ce qui échappe au suivi",
+    "validation": "Qui relit la commande de consommables ?",
+    "questions": "Vos questions sur le stock du cabinet"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les entrées scannées, compare stocks et dates aux repères du cabinet, signale les cycles incomplets et propose une commande.",
+  "demonstration": {
+    "entree": [
+      "Relevé du 10 mai dans un cabinet dentaire.",
+      "Gants taille M : 3 boîtes, seuil fixé à 5.",
+      "Composite A2 : 6 seringues, seuil 4, date limite le 31 mai.",
+      "Implant 4 × 10 : 2 en stock, seuil 1, date limite le 30 juin.",
+      "Cycle de stérilisation du matin : résultat non saisi."
+    ],
+    "traitement": [
+      "Stock sous le seuil : commande proposée.",
+      "Date limite à moins de 60 jours : produit signalé.",
+      "Cycle sans résultat : registre à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi du cabinet au 10 mai",
+      "colonnes": ["Élément", "Relevé", "Repère", "À faire"],
+      "lignes": [
+        ["Gants M", "3 boîtes", "Seuil : 5", "Commande proposée"],
+        ["Composite A2", "6 seringues", "21 jours restants", "Utiliser d'abord"],
+        ["Implant 4 × 10", "2 en stock", "51 jours restants", "Utiliser d'abord"],
+        ["Cycle du matin", "Résultat absent", "Registre", "À compléter"]
+      ]
+    },
+    "lecture": "Les gants passent sous le seuil et deux produits approchent de leur date. L'assistante valide la commande, place ces produits devant et fait saisir le résultat du cycle."
+  },
+  "prerequis": [
+    "La liste des produits suivis, avec un seuil pour chacun.",
+    "Des emballages portant une référence, un lot et une date lisibles.",
+    "Une personne qui scanne les livraisons dès leur arrivée."
+  ],
+  "limites": [
+    "Un produit sorti du tiroir sans être noté fausse le stock affiché et la commande proposée.",
+    "Une date mal lue sur un emballage abîmé doit être reprise à la main par l'assistante.",
+    "Le suivi rassemble des informations, mais ne juge pas si un cycle de stérilisation est conforme."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il scanner chaque paire de gants ?",
+      "reponse": "Les gants se suivent par boîte, et non paire par paire. Réservez un suivi plus fin aux produits qui coûtent cher, qui périment ou dont le lot compte pour vous, comme les implants. Le niveau de détail se choisit avec l'assistante."
+    },
+    {
+      "question": "Que faire si un cycle n'a pas de résultat saisi ?",
+      "reponse": "Un cycle sans résultat saisi apparaît dans la liste du jour, avec la mention à compléter. L'assistante demande l'information à la personne qui a lancé le cycle, puis la saisit. Si rien n'est retrouvé, elle en parle au praticien et laisse la ligne ouverte, sans la remplir au hasard. Les instruments concernés restent de côté jusqu'à sa décision."
+    },
+    {
+      "question": "Que se passe-t-il quand un implant approche de sa date ?",
+      "reponse": "Un implant proche de sa date limite apparaît dans la liste avec le nombre de jours restants. L'assistante le place en priorité, en parle au praticien ou contacte le fournisseur. Une fois la date passée, le produit est retiré selon les règles du cabinet."
+    },
+    {
+      "question": "La commande de consommables part-elle toute seule ?",
+      "reponse": "La commande de consommables ne part pas toute seule : elle est proposée à l'assistante, qui la corrige et la valide. L'assistante peut retirer une ligne, changer une quantité ou tenir compte d'une offre en cours chez le fournisseur avant de donner son accord."
+    },
+    {
+      "question": "Comment retrouver le lot d'un produit utilisé ?",
+      "reponse": "Le lot d'un produit se retrouve s'il a été noté à l'entrée et au moment de l'usage. Le scan à la livraison ne suffit pas à lui seul. Décidez quels produits méritent cette saisie au fauteuil, puis vérifiez régulièrement qu'elle est bien faite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif du cabinet ; le composite A2, à 21 jours de sa date, est mis en couleur.",
+    "legende": "Données fictives : un composite est à utiliser d'abord.",
+    "lignes": [
+      ["Gants M", "3 boîtes"],
+      ["Composite A2", "21 jours"],
+      ["Implant 4 × 10", "51 jours"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les consommables, les dates limites et le registre de stérilisation suivis",
+    "resume_court": "Stocks bas, dates limites proches et cycles incomplets apparaissent sur une même liste, avec une commande à valider.",
+    "ce_que_ca_change": "Le cabinet voit les produits à utiliser d'abord et les stocks à refaire. La commande suivante se prépare alors sans urgence, et les cycles restés incomplets ressortent le jour même.",
+    "situation_depart": "Vos gants, vos implants et vos produits sont commandés quand l'assistante voit qu'il n'en reste presque plus. Un composite dépasse sa date au fond d'un tiroir. Le registre de stérilisation se remplit à la main, parfois le soir.",
+    "moyen": "À chaque livraison, l'équipe scanne les produits ; références, lots et dates sont relevés puis vérifiés. Les sorties sont notées au fil des gestes. Après chaque cycle, le résultat est saisi. Une liste regroupe ensuite ce qui reste à traiter.",
+    "etapes": [
+      "L'assistante liste les produits à suivre et fixe un seuil pour chacun d'eux",
+      "Le suivi des stocks et le registre sont réglés avec vous",
+      "L'équipe scanne les livraisons, note les sorties et saisit chaque cycle",
+      "La liste signale les stocks bas, les dates proches et les cycles incomplets",
+      "L'assistante corrige puis valide la commande proposée avant de l'envoyer au fournisseur"
+    ],
+    "validation_humaine": "L'assistante corrige puis valide les commandes proposées, et fait compléter les lignes vides du registre.",
+    "formation_associee": "Votre équipe apprend à scanner les entrées et à suivre les dates limites.",
+    "ligne_des_comptes": "Achats, stocks"
+  },
+  "a_verifier_droit": null
+}

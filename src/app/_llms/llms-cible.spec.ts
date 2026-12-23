@@ -172,7 +172,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(`> ${DESCRIPTION_ENTITE_FR}`);
     expect(lignes[4]).toBe(
-      "On vous parle d’IA partout. Vous ne savez plus par où commencer. Nous, si.",
+      "Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.",
     );
   }, 30_000);
 
@@ -376,7 +376,7 @@ describe("3. Aucun doublon", () => {
 });
 
 describe("4. Les faits attendus sont là, lus dans les constantes", () => {
-  it("llms.txt : premier pas, prix, garantie, déduction, zone, tailles, contact", async () => {
+  it("llms.txt : premier pas, prix, garantie, déduction, zone, contact, sans borne d’effectif", async () => {
     const corps = await lireLlms();
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
     for (const attendu of [
@@ -391,12 +391,13 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
       "axionai.fr",
       "contact@axion-ia.com",
       "partout en France",
-      "de 2 à 250 salariés",
       "jusqu’à 15 personnes",
       "Williams Jullin",
     ]) {
       expect(corps, attendu).toContain(attendu);
     }
+    // Aucune borne d’effectif dans un texte public.
+    expect(corps).not.toMatch(/2 à 250/);
     expect(corps).not.toContain("{{");
   }, 30_000);
 

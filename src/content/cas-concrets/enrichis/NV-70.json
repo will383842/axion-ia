@@ -1,0 +1,109 @@
+{
+  "id": "NV-70",
+  "requete_principale": "heures d'un matériel partagé",
+  "titre_question": "Relever les heures d'un matériel partagé avec l'IA ?",
+  "meta_description": "Relever les heures d'un matériel partagé avec l'IA : compteur photographié, coût par engin, relevés à valider. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut relever les heures d'un matériel partagé à partir des photos du compteur, puis calculer le coût à l'heure de chaque engin. Axion-IA.com met en place ce suivi avec les coopératives et associations ; leur conseil fixe les tarifs et le trésorier valide chaque relevé.",
+  "definition": "Les heures d'un matériel partagé sont l'écart entre le compteur au départ et au retour, rattaché à l'adhérent qui avait réservé l'engin.",
+  "intertitres": {
+    "gain": "Faire payer à chacun son usage",
+    "demonstration": "Un tracteur, trois adhérents à relever",
+    "situation": "Quand les carnets sont illisibles",
+    "moyen": "De la photo du compteur au relevé",
+    "conditions": "Ce qui peut fausser les heures",
+    "validation": "Qui fixe le tarif à l'heure ?",
+    "questions": "Vos questions sur le matériel en commun"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit le compteur sur la photo, calcule les heures de chaque adhérent, classe les factures par engin et prépare les relevés.",
+  "demonstration": {
+    "entree": [
+      "Tracteur, compteur au départ du trimestre : 1 200 h.",
+      "Photos aux retours : Paul 1 212 h, Lise 1 230 h, Marc 1 240 h.",
+      "Factures HT du trimestre : carburant 640 €, entretien 360 €.",
+      "Tarif voté par le conseil : 22 € HT l'heure."
+    ],
+    "traitement": [
+      "Heures = compteur au retour − compteur précédent.",
+      "Coût à l'heure = factures du tracteur ÷ total des heures.",
+      "Montant = heures × tarif voté."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : relevé trimestriel d'un tracteur partagé",
+      "colonnes": ["Adhérent", "Compteur au retour", "Heures", "Montant HT"],
+      "lignes": [
+        ["Paul", "1 212 h", "12", "264 €"],
+        ["Lise", "1 230 h", "18", "396 €"],
+        ["Marc", "1 240 h", "10", "220 €"]
+      ]
+    },
+    "lecture": "Les 40 heures coûtent 25 € HT l'une, carburant et entretien compris, pour un tarif de 22 €. Le conseil voit l'écart avant de voter à nouveau."
+  },
+  "prerequis": [
+    "Un compteur d'heures lisible et en état sur chaque engin.",
+    "Un calendrier de réservation utilisé par tous les adhérents.",
+    "Les factures de carburant et de réparation rattachées à l'engin."
+  ],
+  "limites": [
+    "Une photo oubliée au retour mélange les heures de deux adhérents jusqu'à ce que le trésorier tranche.",
+    "Le coût d'un seul trimestre peut tromper quand une grosse réparation tombe pendant cette période.",
+    "Le carburant et l'entretien ne couvrent pas tout : assurance et remplacement sont à ajouter selon vos choix."
+  ],
+  "questions_longues": [
+    {
+      "question": "La photo du compteur peut-elle être mal lue ?",
+      "reponse": "Oui, la photo du compteur peut être mal lue si elle est floue, sombre ou couverte de poussière. La valeur lue est affichée à côté de l'image, et un écart surprenant avec le relevé précédent est signalé. Le trésorier corrige avant de valider le relevé de l'adhérent."
+    },
+    {
+      "question": "Que faire quand un adhérent oublie de photographier le compteur ?",
+      "reponse": "Partez de la photo suivante : son total d'heures couvre les deux utilisations. Le calendrier indique qui avait réservé entre les deux, et le trésorier partage selon la règle votée par la coopérative. Un rappel au retour prévu limite ces oublis, sans les supprimer tous."
+    },
+    {
+      "question": "Le suivi fonctionne-t-il sans réseau dans les champs ?",
+      "reponse": "La photo du compteur peut être prise sans réseau, puis envoyée au retour si l'outil retenu le permet. Ce point se teste avant de choisir, dans vos parcelles les plus isolées. Une note manuscrite de secours reste utile en cas de téléphone déchargé."
+    },
+    {
+      "question": "Comment calculer le coût réel à l'heure d'un engin ?",
+      "reponse": "Le coût réel à l'heure se calcule en divisant les dépenses rattachées à l'engin par ses heures utilisées. Choisissez les dépenses à inclure : carburant, entretien, réparations, et éventuellement une part pour le remplacement. Gardez la même règle chaque année pour comparer."
+    },
+    {
+      "question": "Les adhérents peuvent-ils vérifier leur relevé ?",
+      "reponse": "Oui, chaque adhérent peut recevoir son relevé avec les dates, les valeurs du compteur et les photos correspondantes. Une contestation porte alors sur une ligne précise, que le trésorier examine. Fixez à l'avance comment la signaler, avant que la facture correspondante ne soit établie."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le relevé des heures d'un matériel partagé.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Relevé fictif d'un tracteur partagé ; les dix-huit heures de Lise sont mises en évidence.",
+    "legende": "Données fictives : chacun paie ses propres heures.",
+    "lignes": [
+      ["Paul", "12 heures"],
+      ["Lise", "18 heures"],
+      ["Marc", "10 heures"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les heures réelles de chaque adhérent et le coût de chaque engin",
+    "resume_court": "Réservation partagée, compteur photographié au retour et coût à l'heure de chaque engin commun, avec un relevé par adhérent.",
+    "ce_que_ca_change": "Chacun peut vérifier ce qu'il paie, et le conseil compare le tarif au coût constaté avant de décider. Des relevés plus clairs peuvent être envoyés sans attendre la fin d'année.",
+    "situation_depart": "Vingt-cinq agriculteurs partagent deux tracteurs et une moissonneuse. Chacun note ses heures sur un carnet. En fin d'année, le trésorier les déchiffre, des pages manquent et les factures sont contestées. Personne ne sait si le tarif couvre l'entretien.",
+    "moyen": "Le matériel se réserve sur un calendrier commun. Au retour, l'adhérent photographie le compteur et ses heures sont rattachées à son compte. Les factures sont affectées à chaque engin, puis un relevé trimestriel est préparé.",
+    "etapes": [
+      "Le conseil d'administration fixe les tarifs",
+      "Le calendrier et le relevé par photo sont mis en place",
+      "Chaque adhérent photographie le compteur au retour",
+      "Le trésorier valide les relevés avant leur envoi"
+    ],
+    "validation_humaine": "Le conseil fixe les tarifs ; le trésorier valide les relevés avant envoi.",
+    "formation_associee": "Votre équipe apprend à photographier le compteur à la restitution."
+  },
+  "a_verifier_droit": null
+}

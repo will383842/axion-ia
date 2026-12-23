@@ -611,6 +611,10 @@
   text-decoration: none;
   color: var(--color-fg);
 }
+/* Panneau « Prestations » : trois entrées à côté de la carte, chaque lien remplit sa ligne (aucun vide en dessous). */
+.nv-panel-grid .nv-plist a {
+  height: 100%;
+}
 .nv-plist a:hover {
   background: var(--color-bg);
 }
@@ -659,6 +663,11 @@
 }
 .nv-rgrid a {
   padding-left: 16px;
+}
+/* Nombre impair d'entrées : « Toutes les ressources » prend la ligne entière, aucune case vide. */
+.nv-rgrid > li:last-child:nth-child(odd),
+.nv-d-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .nv-panel-foot {
   display: flex;
@@ -1540,6 +1549,10 @@
   font-weight: 700;
   margin-top: 8px !important;
   color: var(--txt);
+  /* Slogan unique (trois phrases) : largeur de lecture bornée, retours à la ligne équilibrés, aucun débordement. */
+  max-width: 36ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .pd-ident .pd-regions {
   max-width: 36ch;

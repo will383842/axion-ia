@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ADMIN = "aaaaaaaa-1111-4111-8111-111111111111";
+const DEMANDE = "11111111-1111-4111-8111-111111111111";
 
 const h = vi.hoisted(() => {
   const ecriture = (nom: string) => vi.fn(async (..._a: unknown[]) => ({ ok: true, nom }));
@@ -26,6 +27,7 @@ const h = vi.hoisted(() => {
     statut: "signe",
     traces: [] as Array<Record<string, unknown>>,
     prismaTouches: [] as string[],
+    regimeDemande: null as string | null,
     // Tout ce qui écrit en base, dépose un fichier ou met un e-mail en file.
     ecritures: {
       enregistrerActivite: ecriture("enregistrerActivite"),
@@ -47,6 +49,11 @@ const h = vi.hoisted(() => {
       viderBrouillon: ecriture("viderBrouillon"),
       demanderPreparation: ecriture("demanderPreparation"),
       envoyer: ecriture("envoyer"),
+      clicGarde: ecriture("clicGarde"),
+      evenement: ecriture("evenement"),
+      changerPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "mise_a_jour_partout" })),
+      revenirPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "mise_a_jour_partout" })),
+      retirerPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "retiree_par_moi" })),
     },
   };
 });
@@ -93,6 +100,13 @@ vi.mock("@/lib/prisma", () => ({
           h.traces.push(a.data);
           return a.data;
         },
+      },
+      teamMemberDemande: {
+        findFirst: async () => ({ id: DEMANDE, memberId: "m1", regime: h.regimeDemande }),
+      },
+      teamMemberEvent: {
+        findFirst: async () => null,
+        create: (...a: unknown[]) => h.ecritures.evenement(...a),
       },
     } as Record<string, unknown>,
     {
@@ -184,6 +198,22 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
 vi.mock("@/server/equipe/chef/demander", () => ({
   demanderPreparation: (...a: unknown[]) => h.ecritures.demanderPreparation(...a),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { fenetreRappel: "equipe.fenetre_rappel" },
+  interrupteurEquipeActif: async () => true,
+}));
+vi.mock("@/server/equipe/demandes/garde-clic", () => ({
+  enregistrerClicGarde: (...a: unknown[]) => h.ecritures.clicGarde(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () => ({
+  espaceV10Pour: () => true,
+}));
+vi.mock("@/server/equipe/photo-auto/circuit", () => ({
+  changerPhotoApporteur: (...a: unknown[]) => h.ecritures.changerPhoto(...a),
+  revenirPhotoPrecedente: (...a: unknown[]) => h.ecritures.revenirPhoto(...a),
+  retirerPhotoParLaPersonne: (...a: unknown[]) => h.ecritures.retirerPhoto(...a),
+}));
 vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: vi.fn() }));
 
 import { luhnValid } from "@/lib/siret";
@@ -194,6 +224,16 @@ import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/messa
 import { enregistrerActiviteAction } from "./actions";
 import { annulerChangementCompteAction, demanderChangementCompteAction } from "./actions-compte";
 import { annulerChangementEmailAction, demanderChangementEmailAction } from "./actions-email";
+import {
+  indiquerClicGardeAction,
+  indiquerEssaiPersonneAction,
+  indiquerRappelPersonneAction,
+} from "./demandes/actions";
+import {
+  changerPhotoAction,
+  retirerPhotoAction,
+  revenirPhotoAction,
+} from "./_v10/photo/actions-photo";
 import { demanderMaPageAction } from "./ma-page/actions";
 import {
   annulerRefusAction,
@@ -220,6 +260,7 @@ function formulaire(extra: Record<string, string | File> = {}): FormData {
   return fd;
 }
 
+const PHOTO = () => new File([new Uint8Array([1, 2, 3])], "p.jpg", { type: "image/jpeg" });
 const RIB = () => new File([new Uint8Array([1, 2, 3])], "rib.pdf", { type: "application/pdf" });
 
 /** Résultat normalisé : `refus` (message ou adresse de redirection) et `redirection`. */
@@ -354,6 +395,51 @@ const CAS: ReadonlyArray<Cas> = [
     appeler: () => annulerRefusAction(formulaire()),
     premiereEcriture: () => h.ecritures.annulerRefus,
   },
+  {
+    nom: "indiquerRappelPersonneAction",
+    acte: "geste_appel",
+    statut: "signe",
+    appeler: () => {
+      h.regimeDemande = "garde_v3";
+      return indiquerRappelPersonneAction(formulaire({ demandeId: DEMANDE }));
+    },
+    premiereEcriture: () => h.ecritures.clicGarde,
+  },
+  {
+    nom: "indiquerEssaiPersonneAction",
+    acte: "geste_appel",
+    statut: "signe",
+    appeler: () => indiquerEssaiPersonneAction(formulaire({ demandeId: DEMANDE })),
+    premiereEcriture: () => h.ecritures.evenement,
+  },
+  {
+    nom: "indiquerClicGardeAction",
+    acte: "acceptation_offre",
+    statut: "signe",
+    appeler: () => indiquerClicGardeAction(formulaire({ demandeId: DEMANDE })),
+    premiereEcriture: () => h.ecritures.clicGarde,
+  },
+  {
+    nom: "changerPhotoAction",
+    acte: "consentement_publication",
+    statut: "signe",
+    appeler: () => changerPhotoAction(formulaire({ photo: PHOTO() })),
+    premiereEcriture: () => h.ecritures.changerPhoto,
+  },
+  {
+    nom: "revenirPhotoAction",
+    acte: "consentement_publication",
+    statut: "signe",
+    appeler: () => revenirPhotoAction(formulaire()),
+    premiereEcriture: () => h.ecritures.revenirPhoto,
+  },
+  {
+    nom: "retirerPhotoAction",
+    acte: "consentement_publication",
+    statut: "signe",
+    appeler: () => retirerPhotoAction(formulaire()),
+    premiereEcriture: () => h.ecritures.retirerPhoto,
+  },
 ];
 
 function poser(mode: "consultation" | "action"): void {
@@ -366,7 +452,7 @@ function poser(mode: "consultation" | "action"): void {
 }
 
 function refuse(r: { resultat: unknown; url: string | null }): boolean {
-  if (r.url !== null) return /[?&](?:e|email)=emprunt\b/.test(r.url);
+  if (r.url !== null) return /[?&](?:e|email|n)=emprunt\b/.test(r.url);
   return (
     typeof r.resultat === "object" &&
     r.resultat !== null &&
@@ -399,6 +485,7 @@ beforeEach(() => {
   };
   h.traces = [];
   h.prismaTouches = [];
+  h.regimeDemande = null;
   h.cookie = undefined;
 });
 

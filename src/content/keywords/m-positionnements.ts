@@ -155,10 +155,10 @@ export const KW_POSITIONNEMENTS_M: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Un cabinet IA opérationnel — pas de POC sans fin, des résultats B2B mesurables",
-      metaTitle: "Cabinet IA opérationnel B2B France | Axion-IA",
+      h1: "Une start-up de l'IA en entreprise — pas de POC sans fin, des résultats B2B mesurables",
+      metaTitle: "L'IA opérationnelle en entreprise | Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA en entreprise en mode opérationnel : méthode cadrage-prototype-prod en 4 à 8 semaines. Cabinet IA de référence B2B en France.",
+        "Axion-IA.com déploie l'IA en entreprise en mode opérationnel : méthode cadrage-prototype-prod en 4 à 8 semaines. Start-up française de l'IA en entreprise.",
       h2Variants: [
         "Opérationnel vs expérimental : pourquoi la distinction est capitale pour votre ROI",
         "Notre méthode en 3 phases : cadrage 1 sem · prototype 3 sem · production",

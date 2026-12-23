@@ -1,0 +1,200 @@
+{
+  "slug": "dirigeant-deborde-tout-passe-par-vous",
+  "requete_principale": "dirigeant débordé",
+  "titre_question": "Dirigeant débordé : que faire quand tout passe par vous ?",
+  "meta_description": "Dirigeant débordé : notez ce qui remonte jusqu'à vous, triez les demandes, fixez des règles simples et confiez à l'IA la préparation, pas les décisions.",
+  "reponse_directe": "Un dirigeant débordé commence par noter pendant une semaine tout ce qui remonte jusqu'à lui, puis sépare ce qu'il doit décider de ce que d'autres peuvent traiter. Axion-IA.com aide les TPE et les PME à préparer ce tri avec l'IA ; le dirigeant garde les décisions.",
+  "definition": "Un dirigeant débordé est une personne à la tête d'une entreprise qui reçoit plus de demandes et de décisions qu'elle ne peut en traiter dans sa semaine.",
+  "intro": "Une question sur un devis, un fournisseur au téléphone, un message urgent, un planning à revoir : chaque sujet finit sur votre bureau. Vous répondez à tout, et les dossiers importants attendent la soirée ou le week-end.\n\nCe n'est pas seulement une affaire de volume. Souvent, personne d'autre ne sait où se trouve l'information, ni ce qu'il a le droit de décider. La sortie commence par rendre ces deux choses visibles.",
+  "signaux": [
+    "Vous êtes interrompu pour des questions que votre équipe pourrait trancher avec une consigne claire.",
+    "Vous ouvrez plusieurs logiciels le matin avant de savoir par quoi commencer.",
+    "Vos vrais dossiers passent le soir, quand le téléphone s'arrête enfin.",
+    "Vos absences bloquent des réponses, des commandes ou des rendez-vous.",
+    "Vous relisez de longs échanges pour retrouver ce qui a déjà été décidé.",
+    "Vos réunions se terminent sans que chacun sache clairement quoi faire."
+  ],
+  "parties": [
+    {
+      "intertitre": "Trier ce qui arrive avant d'y répondre",
+      "texte": "Répondre dans l'ordre d'arrivée donne la priorité au plus bruyant. Définissez avec vos mots ce qui est urgent, ce qui peut attendre et ce qui ne vous concerne pas. Désignez aussi la personne qui reçoit chaque type de demande.\n\nPour les longues conversations, demandez d'abord ce qui est décidé et ce qui reste ouvert, puis vérifiez les points sensibles dans les messages d'origine.",
+      "cas": [
+        {
+          "id": "OC-01",
+          "slug": "tri-boite-mail-du-dirigeant",
+          "phrase": "Vos messages sont classés par urgence, chacun avec la raison du classement ; vous corrigez les erreurs et lisez d'abord ce qui compte."
+        },
+        {
+          "id": "OC-05",
+          "slug": "resume-des-longs-echanges-par-message",
+          "phrase": "Un long fil de messages devient quelques lignes avec les décisions, les points ouverts et les personnes chargées d'agir, à vérifier avant réponse."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ouvrir la journée sur une seule page",
+      "texte": "Chercher l'information vous occupe avant même d'agir. Listez ce que vous regardez chaque matin : retards, rendez-vous, absences, chiffres de la veille. Gardez seulement ce qui peut changer votre journée.\n\nSi un responsable tient un site ou un magasin, donnez-lui sa propre page. Il règle les imprévus sur place et vous appelle pour les cas convenus.",
+      "cas": [
+        {
+          "id": "OC-17",
+          "slug": "point-du-matin-du-dirigeant",
+          "phrase": "Vous lisez chaque matin les urgences, les retards, les chiffres de la veille et les rendez-vous, puis vous décidez par où commencer."
+        },
+        {
+          "id": "PI-44",
+          "slug": "point-du-matin-du-responsable-de-site",
+          "phrase": "Votre responsable de site trouve l'équipe présente, les livraisons et les alertes sur une page, et répartit la journée sans attendre vos consignes."
+        },
+        {
+          "id": "AA-02",
+          "slug": "interrogez-vos-chiffres-en-une-question",
+          "phrase": "Vous posez une question sur vos comptes, à l'écrit ou à la voix, et la réponse montre le chiffre, son origine et la date des dernières données."
+        }
+      ]
+    },
+    {
+      "intertitre": "Confier à l'équipe sa propre feuille de route",
+      "texte": "Beaucoup de questions remontent parce que chacun attend de savoir quoi faire. Réunissez les tâches à un seul endroit, avec un nom et une échéance pour chacune.\n\nÉcrivez aussi ce que chacun peut décider sans vous, avec une limite claire : un type de client, un montant, un délai. Hors de cette limite, la question vous revient.",
+      "cas": [
+        {
+          "id": "OC-40",
+          "slug": "semaine-organisee-sans-longue-reunion",
+          "phrase": "Chaque lundi, chacun reçoit ses tâches, ses échéances, ses rendez-vous et ses retards ; vous ne gardez en réunion que les arbitrages."
+        },
+        {
+          "id": "PI-10",
+          "slug": "reunion-du-lundi-en-cinq-chiffres",
+          "phrase": "Avant la réunion, tout le monde lit les mêmes cinq chiffres et le suivi des décisions, pour débattre des actions plutôt que des totaux."
+        }
+      ]
+    },
+    {
+      "intertitre": "Protéger des plages pour vos dossiers",
+      "texte": "Un agenda ouvert à tous se remplit sans vous. Bloquez à l'avance quelques plages de travail au calme et dites à l'équipe qui appeler pendant ce temps.\n\nRegroupez les rendez-vous d'un même secteur. Pour les réunions lourdes, fixez une date limite de dépôt des documents, afin que la préparation ne repose pas sur vous la veille au soir.",
+      "cas": [
+        {
+          "id": "OC-15",
+          "slug": "agenda-du-dirigeant-qui-se-range",
+          "phrase": "Vous recevez des créneaux qui regroupent les déplacements et préservent vos plages de travail ; aucun rendez-vous n'est posé sans votre accord."
+        },
+        {
+          "id": "OC-20",
+          "slug": "dossier-du-conseil-pret-la-veille",
+          "phrase": "Pour le conseil ou la réunion d'associés, vous relisez un dossier déjà assemblé, avec chiffres, points ouverts, projets de décision et questions probables."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Voir qui devrait traiter chaque demande",
+    "entree": "Dans une entreprise fictive de dix personnes, le dirigeant note pendant cinq jours chaque demande qui arrive jusqu'à lui. Il en relève 40, puis les classe selon la personne qui doit agir.",
+    "tableau": {
+      "titre": "Exemple fictif : quarante demandes d'une semaine classées en quatre groupes",
+      "colonnes": ["Groupe", "Exemple de demande", "Nombre", "Suite donnée"],
+      "lignes": [
+        ["Règle pour l'équipe", "Déplacer une livraison", "16", "Un collaborateur décide"],
+        ["Préparé puis validé", "Répondre à un long échange", "12", "Brouillon relu par vous"],
+        ["Vous seul", "Accorder une remise importante", "8", "Vous décidez"],
+        ["Sans suite", "Publicité ou simple copie", "4", "Classé sans réponse"],
+        ["Total", "", "40", ""]
+      ]
+    },
+    "lecture": "Les quatre groupes donnent 16 + 12 + 8 + 4, soit 40 demandes. Seules 8 reposent entièrement sur le dirigeant. Les 16 premières demandent d'abord une règle écrite ; les 12 suivantes, une préparation qu'il relit avant envoi."
+  },
+  "premier_pas": "Lundi, posez une feuille près de vous. À chaque demande, notez qui la pose, le sujet et ce que vous avez répondu. Faites-le toute la semaine, sans rien changer à vos habitudes.\n\nVendredi, marquez chaque ligne : moi seul, quelqu'un avec une règle, à préparer, sans suite. Choisissez ensuite la demande la plus fréquente du groupe avec règle. Écrivez cette règle et remettez-la à une personne précise.",
+  "limites": [
+    "L'IA ne choisit pas à qui faire confiance ni ce qu'un collaborateur peut décider : ces limites sont les vôtres.",
+    "L'IA peut mal classer un message ou oublier un détail dans un résumé : une personne vérifie les points qui engagent l'entreprise.",
+    "L'IA dépend des informations saisies : un planning ou des comptes en retard donnent une page fausse.",
+    "L'IA ne remplace pas une embauche quand le travail dépasse réellement ce que votre équipe peut absorber."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par quoi commencer à déléguer quand on manque de temps pour expliquer ?",
+      "reponse": "Commencez par déléguer la demande qui revient le plus souvent et dont une erreur reste facile à corriger. Écrivez la règle en quelques lignes, avec un exemple et la limite au-delà de laquelle on vous appelle. Confiez-la à une seule personne, puis relisez ensemble les premiers cas traités."
+    },
+    {
+      "question": "Que puis-je confier à l'IA sans perdre la main ?",
+      "reponse": "L'IA peut préparer : classer les messages, résumer un échange, assembler un point du matin, proposer des créneaux ou rassembler un dossier. Vous gardez les décisions, les accords donnés aux clients et les sujets sensibles. Fixez pour chaque tâche qui relit le résultat et ce qui ne part jamais sans validation."
+    },
+    {
+      "question": "Comment faire si mon équipe revient toujours vers moi ?",
+      "reponse": "Une équipe revient vers vous quand elle ignore ce qu'elle a le droit de décider ou craint d'être reprise. Écrivez les limites, acceptez une réponse différente de la vôtre si elle respecte la règle, et corrigez la règle plutôt que la personne. Fixez un point court pour le reste."
+    },
+    {
+      "question": "Comment partir quelques jours sans que tout s'arrête ?",
+      "reponse": "Préparez votre absence en désignant une personne pour chaque type de demande, avec les limites de ce qu'elle décide. Indiquez les rares cas qui justifient de vous joindre. Demandez qu'elle note ses décisions au même endroit. À votre retour, vous lisez cette liste avant de rouvrir les messages."
+    },
+    {
+      "question": "Quels outils suffisent pour sortir du débordement ?",
+      "reponse": "Une feuille, votre messagerie, votre agenda et un tableur partagé suffisent pour repérer ce qui remonte et fixer les premières règles. Un nouveau logiciel n'est pas le point de départ. Vous verrez ensuite quelle tâche répétée mérite un outil, à partir de vos propres exemples."
+    },
+    {
+      "question": "Est-il prudent de laisser une IA lire mes messages ?",
+      "reponse": "La prudence impose de fixer les accès avant de laisser une IA lire vos messages : quels dossiers, quelles personnes, quelle conservation des données. Excluez les échanges sensibles. Demandez où les données sont traitées et vérifiez ce point avec la personne qui gère votre informatique avant de commencer."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quarante demandes classées en quatre groupes ; la règle confiée à l'équipe est le groupe le plus grand.",
+    "legende": "Exemple type : une règle écrite pour le groupe le plus fréquent.",
+    "lignes": [
+      ["Règle équipe", "16"],
+      ["Préparé, validé", "12"],
+      ["Vous seul", "8"],
+      ["Sans suite", "4"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "OC-01",
+      "slug": "tri-boite-mail-du-dirigeant"
+    },
+    {
+      "code": "OC-17",
+      "slug": "point-du-matin-du-dirigeant"
+    },
+    {
+      "code": "OC-15",
+      "slug": "agenda-du-dirigeant-qui-se-range"
+    },
+    {
+      "code": "OC-40",
+      "slug": "semaine-organisee-sans-longue-reunion"
+    },
+    {
+      "code": "OC-05",
+      "slug": "resume-des-longs-echanges-par-message"
+    },
+    {
+      "code": "OC-20",
+      "slug": "dossier-du-conseil-pret-la-veille"
+    },
+    {
+      "code": "PI-44",
+      "slug": "point-du-matin-du-responsable-de-site"
+    },
+    {
+      "code": "PI-10",
+      "slug": "reunion-du-lundi-en-cinq-chiffres"
+    },
+    {
+      "code": "AA-02",
+      "slug": "interrogez-vos-chiffres-en-une-question"
+    },
+    {
+      "code": "OC-07",
+      "slug": "compte-rendu-de-reunion-suivi-d-effet"
+    },
+    {
+      "code": "OC-19",
+      "slug": "rappel-des-promesses-faites-aux-clients"
+    },
+    {
+      "code": "G-13",
+      "slug": "qui-peut-engager-quelle-depense"
+    }
+  ]
+}
