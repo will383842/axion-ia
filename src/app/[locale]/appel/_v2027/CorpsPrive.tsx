@@ -2,7 +2,7 @@
  * Écran 1 des rendez-vous PRIVÉS v2027 (`/fr/appel/apporteur`, `salon-gofab`, `formateur-independant`, `tour-france-ia`) :
  * composant SERVEUR, mêmes composants et mêmes feuilles que `Corps.tsx`. Ce qui parle d'un autre rendez-vous n'y est pas :
  * ni les deux portes, ni l'aiguillage, ni la mention d'accès, ni la FAQ. Page en noindex : aucune description structurée,
- * seul le fil d'Ariane, qui ne nomme que l'adresse publique `/appel`.
+ * seul le fil d'Ariane, qui ne nomme que l'adresse publique `/appel` (la page courante y est affichée, pas structurée).
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -31,6 +31,24 @@ export function titreEnParties(titre: string): { avant: string; accent: string; 
   return { avant: m?.[1] ?? "", accent: m?.[2] ?? titre, apres: m?.[3] ?? "" };
 }
 
+/** « Ce qui va se passer » d'un rendez-vous privé : les étapes du type (écrans 1 et 2). */
+export function EtapesPrivees({ config }: { config: ConfigRendezVous }): ReactNode {
+  const surPlace = config.formats.includes("sur_place");
+  return (
+    <ListeEtapes
+      texteAuTelephone
+      etapes={[
+        { ...PRIVE.etapeEmail, texte: config.deuxiemeEtape },
+        {
+          ...(surPlace ? PRIVE.etapeRencontre : PRIVE.etapeEchange),
+          texte: config.troisiemeEtape,
+          picto: PICTO_ETAPE_3,
+        },
+      ]}
+    />
+  );
+}
+
 export interface PropsCorpsPrive2027 {
   readonly config: ConfigRendezVous;
   /** Lue chez Calendly ; absente si la liste des types est illisible. */
@@ -50,7 +68,6 @@ export function CorpsPrive2027({
 }: PropsCorpsPrive2027): ReactNode {
   const duree = dureeMinutes ? `${dureeMinutes} min` : null;
   const lieux = config.formats.map((f) => PRIVE.lieux[f]);
-  const surPlace = config.formats.includes("sur_place");
   return (
     <CadrePage2027 cle="appel">
       {/* Pas de feuille `appel-premier-ecran` : elle borne le H1 à la largeur de « Réserver / un appel » pour loger le
@@ -66,6 +83,7 @@ export function CorpsPrive2027({
                   { nom: "Accueil", href: "/" },
                   { nom: NOM_FIL, href: CHEMIN_APPEL },
                 ]}
+                pageCourante={PRIVE.surtitre}
               />
               <FilEtapes courante={1} />
               <TitreRdv texte={titreEnParties(config.titre)} id="hero-heading" court />
@@ -104,17 +122,7 @@ export function CorpsPrive2027({
               <h2 className="how-t" id="t-passe">
                 Ce qui va se passer
               </h2>
-              <ListeEtapes
-                texteAuTelephone
-                etapes={[
-                  { ...PRIVE.etapeEmail, texte: config.deuxiemeEtape },
-                  {
-                    ...(surPlace ? PRIVE.etapeRencontre : PRIVE.etapeEchange),
-                    texte: config.troisiemeEtape,
-                    picto: PICTO_ETAPE_3,
-                  },
-                ]}
-              />
+              <EtapesPrivees config={config} />
             </div>
             <ul className="gratuit">
               {[config.promesse, PRIVE.confirmation].map((t) => (
