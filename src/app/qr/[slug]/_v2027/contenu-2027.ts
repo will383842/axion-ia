@@ -7,6 +7,14 @@ import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 export const CLE_PAGE = "landing-qr" as const;
 export const TITRE = "QR code inactif · Axion-IA.com";
+/** Logo officiel : le fichier de l'en-tête v2027 (charte § 3 : 44 px de haut, version couleur sur ivoire). */
+export const LOGO = {
+  src: "/images/axion-ia-logo-vectoriel-couleur.svg",
+  alt: "Axion-IA.com, accueil",
+  href: "/fr",
+  largeur: 104,
+  hauteur: 44,
+} as const;
 export const KICK = "QR code";
 export const H1: TexteAccent = { avant: "Ce QR code n’est ", accent: "plus actif" };
 export const PHRASE = "Le lien a été désactivé ou n’existe pas.";
