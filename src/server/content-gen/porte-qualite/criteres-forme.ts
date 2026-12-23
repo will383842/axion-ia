@@ -3,7 +3,8 @@
  * Source unique, lue par `decision-unique.ts` ET par le contrat de la chaîne (`chaine/contrat-porte.ts`).
  * Tout critère absent de cette liste est du FOND par défaut. B11 n'y figure pas : la décision unique le
  * découpe cause par cause (les causes légères sont notées, les autres sont du fond).
- *  - B05 intention : cannibalisation, se corrige par la fiche d'intention ;
+ *  - B05 intention : cannibalisation, se corrige par la fiche d'intention. Exception : « sujet déjà
+ *    couvert » retient la publication SANS humain (`point-final.ts`) ;
  *  - B07 apport original (décision du 21/12 : forme) ;
  *  - B08 réponse directe en tête, B11a un seul H1, B11b pas de saut de titre, B11c réponse sous le H1 ;
  *  - B10 (non branché), B13 maillage interne sortant.
@@ -25,6 +26,7 @@ export const CRITERES_FORME_NON_BLOQUANTS: ReadonlySet<string> = new Set([
  * Critères qui dépendent d'une SOURCE réelle (intention, voisins sémantiques, liens testés). Source
  * indisponible = « non évalué » : noté, jamais bloquant (une panne de source n'est pas un défaut du
  * texte). Une ERREUR du contrôle lui-même, ou un échec réel (B06 : doublon trouvé), reste du fond.
+ * Exception : sans relecture humaine, B06 « non évalué » retient la publication (`point-final.ts`).
  */
 export const CRITERES_SOURCE_INDISPONIBLE_NOTEE: ReadonlySet<string> = new Set([
   "B05",

@@ -6,6 +6,19 @@
 
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
+/**
+ * Vrai si le registre dit que le sujet est DÉJÀ couvert : page publiée, autre contenu en cours, ou
+ * fusion à décider. Une intention absente ou une source indisponible ne le dit pas. Sur le chemin
+ * sans humain, le point final retient alors l'article (AUD-L6, P0-5).
+ */
+export function sujetDejaCouvert(x: ContextePorte): boolean {
+  const i = x.intention?.etat === "ok" ? x.intention.valeur : null;
+  if (!i) return false;
+  if (i.etat === "couverte") return x.miseAJourDeLaPageProprietaire !== true;
+  if (i.etat === "reservee") return !i.reserveePourCeContenu;
+  return i.etat === "a_fusionner";
+}
+
 export function evaluerB05(_c: ContenuPorte, x: ContextePorte): ResultatBrut {
   const src = x.intention;
   if (!src) {
