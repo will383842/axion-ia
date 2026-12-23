@@ -34,15 +34,9 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
-import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { KB_TYPES_SANS_PAGE_OUVERTE, buildKbPublicUrl } from "@/content/knowledge/routes";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
-
-/**
- * Types KB dont l'URL publique calculée ne mène à AUCUNE page de détail (404).
- * `guide` → `/guide-ia/<slug>` : seul le hub `/guide-ia` existe.
- */
-const KB_TYPES_SANS_PAGE_DETAIL: ReadonlySet<string> = new Set(["guide"]);
 
 /**
  * S2-3 — types dont la page cible (`/blog`, `/faq`, `/glossaire`) applique SA règle
@@ -118,7 +112,7 @@ export async function listKnowledgeSitemapEntries(
 
     const out: KnowledgeSitemapEntry[] = [];
     for (const e of entries) {
-      if (KB_TYPES_SANS_PAGE_DETAIL.has(String(e.type))) continue;
+      if ((KB_TYPES_SANS_PAGE_OUVERTE as readonly string[]).includes(String(e.type))) continue;
       // Filet (le `where` les écarte déjà) : jamais d'URL dont la page peut être noindex.
       if ((KB_TYPES_COUVERTS_PAR_LEUR_PLAN as readonly string[]).includes(String(e.type))) continue;
       const frT = e.translations.find((t) => t.locale === "fr");
