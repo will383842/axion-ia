@@ -245,13 +245,63 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(css).not.toMatch(/\.p27 \.hx \.chip/);
   });
 
-  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+  it("les cinq offres sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
-    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.match(/<li class="pc/g)).toHaveLength(5);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
+  });
+
+  it("règle du dirigeant : cinq offres, dans l'ordre ; ni coaching ni sites web présentés comme une offre", async () => {
+    const html = await rendu();
+    const ecran = html.slice(html.indexOf('id="offre"'), html.indexOf('id="bras-droit"'));
+    const titres = [...ecran.matchAll(/<h3 class="pc-t">([\s\S]*?)<\/h3>/g)].map((m) =>
+      texteVisible(m[1] ?? "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    expect(titres).toEqual([
+      "La Journée IA",
+      "Audit IA approfondi",
+      "Formations IA pour vos équipes",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const liens = [...ecran.matchAll(/<h3 class="pc-t"><a href="([^"]+)"/g)].map((m) => m[1]);
+    expect(liens).toEqual([
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ]);
+    // le bloc des offres : ni le mot, ni le lien, ni la carte
+    const t = texteVisible(ecran);
+    expect(t).not.toMatch(/coaching/i);
+    expect(t).not.toMatch(/sites? web/i);
+    expect(ecran).not.toMatch(/href="\/fr\/(?:un-a-un|sites-web-augmentes)/);
+    expect(ecran).not.toMatch(/pc-coaching-ia|pc-sites-web-ia/);
+    // deux cartes ne montrent jamais la même image
+    const images = [...ecran.matchAll(/<img class="pc-img" src="([^"]+)"/g)].map((m) => m[1]);
+    expect(images).toHaveLength(5);
+    expect(new Set(images).size).toBe(5);
+    // les deux autres endroits de la page qui nomment les offres : « Avec nous » et « En bref »
+    const pastilles = /<ul class="prest pastilles">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "";
+    expect([...pastilles.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1])).toEqual([
+      "Audit IA approfondi",
+      "Formations IA",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const bref = texteVisible(/<p[^>]*data-en-bref[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(bref).toContain(
+      "Audit IA approfondi, formations, automatisations et mise en place de l’IA ; la Journée IA est le point de départ :",
+    );
+    expect(bref).not.toMatch(/coaching|sites? web/i);
   });
 
   it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {
@@ -383,7 +433,14 @@ describe("accueil v2027 : liens finaux", () => {
   it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {
     const html = await rendu();
     const { PRESTATIONS } = await import("../contenu-2027");
-    for (const p of PRESTATIONS) expect(html).toContain(`href="/fr${p.href}"`);
+    // Le coaching et les sites web ne sont plus présentés comme une offre sur l'accueil : leurs pages restent en
+    // ligne, mais la page ne les lie plus. L'ItemList (`contenu-2027.ts`) les porte encore : à aligner dans le lot
+    // « contenu », puis retirer ce filtre.
+    const PLUS_UNE_OFFRE: ReadonlyArray<string> = ["/un-a-un", "/sites-web-augmentes"];
+    const offres = PRESTATIONS.filter((p) => !PLUS_UNE_OFFRE.includes(p.href));
+    expect(offres).toHaveLength(4);
+    for (const p of offres) expect(html).toContain(`href="/fr${p.href}"`);
+    for (const h of PLUS_UNE_OFFRE) expect(html).not.toContain(`href="/fr${h}"`);
   });
 
   it("une seule adresse d'appel (/fr/appel), sans ?depuis= ; événement Plausible posé (H10)", async () => {
