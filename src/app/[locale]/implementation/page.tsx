@@ -79,7 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       loc === "fr"
         ? "Appels d’offres, notes de frais, service client : nous automatisons vos tâches qui reviennent avec l’IA, reliée à vos outils actuels. Sur devis écrit."
-        : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours. Priced by written quote, after a conversation.",
+        : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours. Priced by written quote.",
     ...partageCarte("implementation-ia", SITE_URL),
   });
 }
