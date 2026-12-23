@@ -127,6 +127,6 @@ export const FAQ_CALCUL: readonly { id: string; question: string; answer: string
   {
     id: "temps-actuel-inconnu",
     question: "Et si je ne connais pas le temps actuel ?",
-    answer: "Relevez-le pendant deux semaines sur un vrai dossier avant tout calcul.",
+    answer: "Relevez-le pendant deux semaines sur l'un de vos propres dossiers avant tout calcul.",
   },
 ];
