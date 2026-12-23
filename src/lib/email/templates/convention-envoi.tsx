@@ -19,6 +19,7 @@
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -44,7 +45,6 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 const COPY = {
   fr: {
     title: "Votre convention de formation à signer",
-    intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (titre: string, client: string) =>
       `La convention de formation professionnelle relative à « ${titre} »${client ? `, établie avec ${client},` : ""} est prête à être signée.`,
     lecture:
@@ -60,7 +60,6 @@ const COPY = {
   },
   en: {
     title: "Your training agreement to sign",
-    intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (titre: string, client: string) =>
       `The professional training agreement for "${titre}"${client ? `, drawn up with ${client},` : ""} is ready to be signed.`,
     lecture:
@@ -120,7 +119,7 @@ export function ConventionEnvoiEmail({
          en clair dans le corps. Voir `convention-envoi.spec.tsx`. */
       ctaSecret
     >
-      <Text style={emailStyles.paragraphStyle}>{t.intro(field(p, "signataireNom", ""))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       {message !== "" &&
         message.split("\n").map((line, i) => (
           <Text key={i} style={emailStyles.paragraphStyle}>
