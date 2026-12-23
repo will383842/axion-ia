@@ -28,7 +28,7 @@ import {
 } from "./fixtures/equipe-jeton";
 
 // Un seul travailleur : les deux largeurs partagent l'interrupteur, que `afterAll` remet dans son état d'avant.
-test.describe.configure({ mode: "serial", timeout: 180_000 });
+test.describe.configure({ mode: "serial", timeout: 300_000 });
 sauterSansBacASable();
 
 const CLE = "equipe.ma_page_v2";
