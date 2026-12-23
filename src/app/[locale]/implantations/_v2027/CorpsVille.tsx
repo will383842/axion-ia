@@ -30,6 +30,9 @@ import {
   secteursLisibles,
 } from "@/content/villes/journee-ia-locale";
 import { fmtPopulation } from "@/lib/intl";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
+import { sourcePopulationVille, sourceSecteurs } from "@/content/sources-locales";
 
 import { AppelFinal, BandeauPrix, Feuille, Fil, LienFleche, Moments, adresse } from "./commun";
 import { MOMENTS_VILLE } from "./contenu-2027";
@@ -55,10 +58,13 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
   const region = getRegion(ville.region);
   if (!region) return null;
   const outreMer = estOutreMer(region.slug);
+  const secteurSource = sourceSecteurs(ville);
   const a = aVille(ville.nameFr);
   const brute = ville.copy ? ficheLocale(ville.slug) : undefined;
   const fiche = brute && !FORMULES_ANCIENNES.test(JSON.stringify(brute)) ? brute : undefined;
-  const enBref = ville.copy ? enBrefVille(ville, region, secteursDeLaVille(ville)) : [];
+  const enBref = ville.copy
+    ? enBrefVille(ville, region, secteursDeLaVille(ville), secteurSource !== null)
+    : [];
   const faq = [
     ...faqVille(ville),
     ...(brute ? brute.faqLocale.filter((f) => !FORMULES_ANCIENNES.test(`${f.q} ${f.a}`)) : []),
@@ -108,6 +114,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
                 <p key={i}>{p}</p>
               ))}
             </div>
+            {secteurSource ? <SourceChiffre source={secteurSource} className="p27-micro" /> : null}
           </Section>
         ) : null}
 
@@ -155,7 +162,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
               <span>département</span>
             </li>
           </ul>
-          <p className="p27-micro">Source : INSEE (population, code officiel géographique).</p>
+          <SourceChiffre source={sourcePopulationVille(ville.inseeCode)} className="p27-micro" />
           <LienFleche href={cheminRegion}>{`Toute la région ${region.nameFr}`}</LienFleche>
         </Section>
 
@@ -173,6 +180,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
             titreId="appel-titre"
           />
         </Section>
+        <SignaturePageLocale className="p27-micro" />
       </div>
     </CadrePage2027>
   );

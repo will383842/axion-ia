@@ -360,8 +360,9 @@
   color: var(--color-pep-vert);
 }
 
-/* ── Envoi qui n'a pas abouti (`error.tsx`, composant client hors du châssis) : mêmes fiche et titre. Ces règles ne
-   s'appliquent que si cette feuille est déjà dans la page ; sinon l'écran garde son habillage d'origine. */
+/* ── Envoi qui n'a pas abouti (`error.tsx`, composant client hors du châssis) : mêmes fiche et titre. L'écran
+   demande lui-même cette feuille quand la page est en version 2027. Ici, la fiche, cachée par défaut (`hidden`),
+   devient visible, et le bloc de texte perd sa carte (marge, fond, ombre). Sans la feuille : l'écran d'origine. */
 .qe-fig {
   display: block;
   height: 176px;

@@ -42,6 +42,7 @@ import {
   paragraphesDuCommunique,
 } from "./communique-2027";
 import { LOGOS, LOGO_HAUTEUR, LOGO_LARGEUR } from "./contenu-2027";
+import { typo } from "./Morceaux";
 import { VisuelCommunique } from "./visuel-communique";
 
 const ICONES = [Megaphone, FolderCheck, Mail] as const;
@@ -99,7 +100,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
             <p className="cm-chip">
               {NOM_FIL} · {type}
             </p>
-            <Titre id="hero-heading" niveau={1} texte={release.title} />
+            <Titre id="hero-heading" niveau={1} texte={typo(release.title)} />
             <p className="cm-appui">{release.dek}</p>
             <div className="cm-actions">
               <a
@@ -127,7 +128,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
         </div>
       </section>
 
-      <section className="p27-sec cm-corps" aria-labelledby="t-feuille">
+      <section className="p27-sec cm-corps" aria-label={LIBELLE_FEUILLE}>
         <div className="p27-in">
           <div className="cm-g">
             <aside className="cm-fiche" aria-label="Fiche du communiqué">
@@ -168,7 +169,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 <p className="date">
                   <time dateTime={release.publishedAt}>{date}</time> · {POUR_DIFFUSION}
                 </p>
-                <h2 id="t-feuille">{release.title}</h2>
+                <h2 id="t-feuille">{typo(release.title)}</h2>
                 <p className="dek">{release.dek}</p>
                 {release.pdfUrl ? null : paragraphes.map((p, i) => <p key={i}>{p}</p>)}
                 <div className="cm-apropos">

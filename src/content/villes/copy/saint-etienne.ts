@@ -655,7 +655,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4), vos livrables réels et les contraintes sectorielles de Saint-Étienne.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents : bons de commande industriels, fiches qualité, briefs créatifs design, comptes-rendus de réunion, devis techniques.",
           },

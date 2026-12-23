@@ -3,7 +3,8 @@
 //
 // Prérequis du serveur (sinon la spec se SAUTE avec son motif, elle ne rougit pas) : `APPORTEURS_CONTRAT_2_11=true`
 // ET une notice publique des personnes présentées qui annonce « trois ans à compter de » (la garde de
-// `contrat2_11Actif`). Données fictives ; aucun e-mail réel. Aides : `outillage/monde-avenant.ts`.
+// `contrat2_11Actif`). En CI, joué par l'étape « Parcours 19 » (second serveur), où un saut ROUGIT.
+// Données fictives ; aucun e-mail réel. Aides : `outillage/monde-avenant.ts`.
 import { execFileSync } from "node:child_process";
 
 import AxeBuilder from "@axe-core/playwright";

@@ -84,7 +84,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
           {
             step: "Livraison, formation et autonomie",
             detail:
-              "Mise en ligne, recette sur vos vrais cas, et formation de votre équipe pour gérer contenus, produits et briques IA en autonomie. Vous repartez avec le code, les accès et la documentation : transférable à tout prestataire de la région annemassienne ou repris en interne.",
+              "Mise en ligne, recette sur vos propres cas, et formation de votre équipe pour gérer contenus, produits et briques IA en autonomie. Vous repartez avec le code, les accès et la documentation : transférable à tout prestataire de la région annemassienne ou repris en interne.",
           },
         ],
         pricing: [

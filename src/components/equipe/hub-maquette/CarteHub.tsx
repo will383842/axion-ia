@@ -251,14 +251,12 @@ function CarteTracee({
                 <li key={r} className={`r-${r}`}>
                   <Marque role={r} />
                   <span className="lb">{LIBELLE_ROLE_PLURIEL[r]}</span>
-                  <span className="nb2">{compteRole(r)}</span>
                 </li>
               ))}
               {rolesOuverts.map((r) => (
                 <li key={r.slug} className="r-ouvert" style={{ ["--rc" as string]: r.couleur }}>
                   <Marque role={ROLE_DE_FORME[r.forme]} />
                   <span className="lb">{r.libellePluriel}</span>
-                  <span className="nb2">{r.nombre}</span>
                 </li>
               ))}
               {avecSiege ? (
@@ -275,7 +273,6 @@ function CarteTracee({
                 <li className="nv-leg">
                   <span className="nv-m" aria-hidden="true" />
                   <span className="lb">{MENTION_NOUVEL_ARRIVANT}</span>
-                  <span className="nb2">{nbNouveaux}</span>
                 </li>
               ) : null}
             </ul>
@@ -344,9 +341,6 @@ function EncartsOutreMer({
                     : " : voir la page de la région"}
                 </span>
               </a>
-              <span className="om-n" aria-hidden="true">
-                {personnes.length > 0 ? personnes.length : "·"}
-              </span>
               {amas ? (
                 <div className="om-pts">
                   {personnes.map((f) => (
@@ -453,14 +447,11 @@ export function ListeParRegion({
             return (
               <div key={r.cle} id={r.ancre} className="rc" data-roles={roles.join(" ")}>
                 <h4>{r.libelle}</h4>
-                <p className="rs">
-                  <span className="sh" aria-hidden="true">
+                <p className="rs" aria-hidden="true">
+                  <span className="sh">
                     {roles.map((ro) => (
                       <Marque key={ro} role={ro} className={`c-${ro}`} />
                     ))}
-                  </span>
-                  <span>
-                    {personnes.length} personne{personnes.length > 1 ? "s" : ""}
                   </span>
                 </p>
                 <ul>

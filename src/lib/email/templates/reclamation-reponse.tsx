@@ -62,8 +62,9 @@ export function ReclamationReponseEmail({
 }) {
   const p = payload as unknown as Payload;
   const t = COPY[locale];
+  // Famille A : ni lien ni en-tête d'opposition sur un message de droits ou de réclamation.
   return (
-    <EmailLayout famille="B" preview={t.preview} title={t.title} locale={locale}>
+    <EmailLayout famille="A" preview={t.preview} title={t.title} locale={locale}>
       <Text style={emailStyles.paragraphStyle}>{t.objet(p.numero)}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>{p.reponse}</Text>
       <Text style={emailStyles.paragraphStyle}>
