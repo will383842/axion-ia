@@ -21,9 +21,9 @@
   margin-top: var(--s-2);
   overflow-wrap: break-word;
 }
-/* Fiche : le titre du passage est long ; même échelle que le titre d'un communiqué (`presse-communique.css`). */
+/* Fiche : le titre du passage est long, donc plus petit que le grand titre du socle, mais toujours au-dessus des titres de section (`--fs-h2`). */
 .p27 #t-fiche {
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
 }
 /* Bouton sur fond sombre : ivoire chaud, texte brique foncé (charte § 9) ; la brique sur mocha ne fait que 2,61:1. */
 .p27 .p27-sec--mocha .p27-btn,
