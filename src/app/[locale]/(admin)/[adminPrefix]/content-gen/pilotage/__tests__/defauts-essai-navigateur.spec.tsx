@@ -8,6 +8,10 @@ import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
 import { PlansDuSite } from "../_v2/PlansDuSite";
 import { ControlesCi } from "../_v2/ControlesCi";
 import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import {
+  NON_VERIFIE_DEPENSES,
+  PREFIXE_PROBLEME_DEPENSE,
+} from "@/server/seo-pilotage/ecran/aujourdhui";
 import { RedirectionsEtRendu } from "../_v2/ReleveSondes";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
@@ -67,7 +71,7 @@ describe("Fiabilité des chiffres : l'erreur d'un chargement s'écrit en frança
     ["quota", "quota de Google atteint"],
     ["refus", "accès refusé par Google"],
     ["identifiants_absents", "identifiants Google absents"],
-    ["erreur", "Google a répondu par une erreur"],
+    ["erreur", "échec de l'appel à Google"],
     ["incomplet", "réponse de Google incomplète"],
     ["exception", "panne pendant le chargement"],
     ["tables_absentes", "base pas encore à jour"],
@@ -86,7 +90,16 @@ vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
 }));
 
 describe("Alertes envoyées : chaque alerte est datée", () => {
-  it("date du dernier envoi, heure de Paris", () => {
+  it("date illisible : dite inconnue, la page ne tombe pas", () => {
+    const html = renderToStaticMarkup(
+      <AlertesSeoEtats
+        lignes={[{ cle: "a", titre: "Essai", etat: "vue", renvois: 1, derniereLe: "abc" }]}
+      />,
+    );
+    expect(html).toContain("date inconnue");
+  });
+  // `derniereLe` avance à chaque détection, même quand rien n'est envoyé (alerte réglée, fausse, ou tue 24 h).
+  it("date de la dernière détection (pas « d'envoi »), heure de Paris", () => {
     const html = renderToStaticMarkup(
       <AlertesSeoEtats
         lignes={[
@@ -100,7 +113,8 @@ describe("Alertes envoyées : chaque alerte est datée", () => {
         ]}
       />,
     );
-    expect(html).toContain("dernier le 11/03/2026");
+    expect(html).toContain("détectée le 11/03/2026");
+    expect(html).not.toContain("dernier le");
   });
 });
 
@@ -168,6 +182,28 @@ describe("Feu « Écarts » : un inventaire lu n'est pas « pas encore de relev�
     }).find((f) => f.cle === "ecarts");
   it.each([0, 2])("%i écart(s) : le pied donne le jour de l'inventaire", (n) => {
     expect(feu(n)?.pied).toBe("Inventaire du 10/03/2026");
+  });
+});
+
+describe("Feu « Dépenses » : un plafond approché a bien été lu", () => {
+  const feu = (nonVerifie: string[], problemes: unknown[]) =>
+    construireFeuxSante(
+      { problemes, nonVerifie, taches: { etat: "indisponible" } } as unknown as Parameters<
+        typeof construireFeuxSante
+      >[0],
+      "2026-03-10T12:00:00Z",
+    ).find((f) => f.cle === "depenses");
+  const probleme = { id: `${PREFIXE_PROBLEME_DEPENSE}x`, gravite: "alerte", titre: "Plafond" };
+  it("en alerte : « Relevé du mois en cours lu. »", () => {
+    expect(feu([], [probleme])).toMatchObject({
+      etat: "alerte",
+      pied: "Relevé du mois en cours lu.",
+    });
+  });
+  it("dépense illisible : aucun pied rassurant", () => {
+    const f = feu([NON_VERIFIE_DEPENSES], []);
+    expect(f?.etat).toBe("indisponible");
+    expect(f?.pied).toBeUndefined();
   });
 });
 
