@@ -14,6 +14,7 @@ const f = (o: Partial<FacturePourArgent>): FacturePourArgent => ({
   statut: "emise",
   avoirDeId: null,
   montantHtCents: 100000,
+  montantTvaCents: 0,
   montantTtcCents: 120000,
   payments: [],
   avoirs: [],
@@ -33,11 +34,16 @@ describe("dejaFacture", () => {
     const r = dejaFactureCents([
       f({
         avoirs: [
-          { montantHtCents: -20000, montantTtcCents: -24000, statut: "emise" },
-          { montantHtCents: -50000, montantTtcCents: -60000, statut: "annulee" },
+          { montantHtCents: -20000, montantTvaCents: 0, montantTtcCents: -24000, statut: "emise" },
+          {
+            montantHtCents: -50000,
+            montantTvaCents: 0,
+            montantTtcCents: -60000,
+            statut: "annulee",
+          },
         ],
       }),
-      f({ avoirDeId: "x", montantHtCents: -20000, montantTtcCents: -24000 }),
+      f({ avoirDeId: "x", montantHtCents: -20000, montantTvaCents: 0, montantTtcCents: -24000 }),
     ]);
     expect(r.htCents).toBe(80000);
     expect(r.ttcCents).toBe(96000);
@@ -109,8 +115,20 @@ describe("resteMelangeHtTtc", () => {
     expect(resteMelangeHtTtc({ ...base, montantTtcCents: null })).toBe(true);
   });
   it("vrai pour un avoir non annulé sans TTC, faux s'il est annulé", () => {
-    const avoir = { montantHtCents: -100, montantTtcCents: null, statut: "emise" };
+    const avoir = {
+      montantHtCents: -100,
+      montantTvaCents: 0,
+      montantTtcCents: null,
+      statut: "emise",
+    };
     expect(resteMelangeHtTtc({ ...base, avoirs: [avoir] })).toBe(true);
     expect(resteMelangeHtTtc({ ...base, avoirs: [{ ...avoir, statut: "annulee" }] })).toBe(false);
+  });
+});
+
+describe("dejaFacture sans TTC", () => {
+  it("le TTC vaut HT + TVA", () => {
+    const r = dejaFactureCents([f({ montantTvaCents: 20000, montantTtcCents: null })]);
+    expect(r).toEqual({ htCents: 100000, ttcCents: 120000, nbSansTtc: 1 });
   });
 });

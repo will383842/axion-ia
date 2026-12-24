@@ -18,7 +18,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: { client: { findMany: vi.fn() } } }));
 
 import { prisma } from "@/lib/prisma";
-import { listClients } from "./clients";
+import { calculerEncoursDuCents, listClients, type FactureEncoursInput } from "./clients";
 
 type Mock = ReturnType<typeof vi.fn>;
 const mockFindMany = (prisma as unknown as { client: { findMany: Mock } }).client.findMany;
@@ -131,5 +131,71 @@ describe("stub-safe", () => {
     // Contrat historique du module : le build SSG ne doit jamais casser dessus.
     mockFindMany.mockRejectedValue(new Error("base indisponible"));
     await expect(listClients({ recherche: "SUN" })).resolves.toStrictEqual([]);
+  });
+});
+
+describe("encours — TTC non renseigné : TTC = HT + TVA", () => {
+  const piece = (ht: number, tva: number, statut = "emise") => ({
+    montantHtCents: ht,
+    montantTvaCents: tva,
+    montantTtcCents: null,
+    statut,
+  });
+  const facture = (over: Partial<FactureEncoursInput> = {}): FactureEncoursInput => ({
+    ...piece(100_000, 20_000),
+    avoirDeId: null,
+    payments: [],
+    avoirs: [],
+    ...over,
+  });
+
+  it("HT 1 000 + TVA 200 : encours 1 200", () => {
+    expect(calculerEncoursDuCents([facture()])).toBe(120_000);
+  });
+
+  it("avoir total : encours 0, aucun faux trop-perçu", () => {
+    const f = facture({ avoirs: [piece(-100_000, -20_000)] });
+    expect(calculerEncoursDuCents([f])).toBe(0);
+  });
+
+  it("600 encaissés puis avoir total : trop-perçu 600", () => {
+    const f = facture({
+      statut: "partiellement_payee",
+      payments: [{ amountCents: 60_000, status: "succeeded" }],
+      avoirs: [piece(-100_000, -20_000)],
+    });
+    expect(calculerEncoursDuCents([f])).toBe(-60_000);
+  });
+
+  it("annulée en deux avoirs arrondis : encours 0, sans centime résiduel", () => {
+    const f = facture({
+      montantHtCents: 10_003,
+      montantTvaCents: 2_001,
+      montantTtcCents: 12_004,
+      avoirs: [
+        {
+          montantHtCents: -5_001,
+          montantTvaCents: -1_000,
+          montantTtcCents: -6_001,
+          statut: "emise",
+        },
+        {
+          montantHtCents: -5_002,
+          montantTvaCents: -1_000,
+          montantTtcCents: -6_002,
+          statut: "emise",
+        },
+      ],
+    });
+    expect(calculerEncoursDuCents([f])).toBe(0);
+  });
+
+  it("un avoir annulé est ignoré", () => {
+    const f = facture({ avoirs: [piece(-100_000, -20_000, "annulee")] });
+    expect(calculerEncoursDuCents([f])).toBe(120_000);
+  });
+
+  it("TTC renseigné : résultat inchangé", () => {
+    expect(calculerEncoursDuCents([facture({ montantTtcCents: 110_000 })])).toBe(110_000);
   });
 });

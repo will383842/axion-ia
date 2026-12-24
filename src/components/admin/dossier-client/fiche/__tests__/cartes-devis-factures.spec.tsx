@@ -13,6 +13,7 @@ const partielle = {
   statut: "partiellement_payee",
   avoirDeId: null,
   montantHtCents: 120000,
+  montantTvaCents: 0,
   montantTtcCents: 144000,
   emiseAt: new Date("2026-10-01T10:00:00Z"),
   createdAt: new Date("2026-10-01T10:00:00Z"),
@@ -142,6 +143,7 @@ describe("cartes devis et factures", () => {
               statut: "emise",
               avoirDeId: "f1",
               montantHtCents: -50000,
+              montantTvaCents: 0,
               montantTtcCents: -60000,
               payments: [],
             },
@@ -335,6 +337,7 @@ describe("cartes devis et factures", () => {
       ...partielle,
       statut: "emise",
       montantHtCents: 100000,
+      montantTvaCents: 0,
       montantTtcCents: null,
       payments: [{ amountCents: 120000, status: "succeeded" }],
     };
@@ -372,7 +375,9 @@ describe("cartes devis et factures", () => {
       ...partielle,
       statut: "emise",
       payments: [],
-      avoirs: [{ montantHtCents: -10000, montantTtcCents: null, statut: "emise" }],
+      avoirs: [
+        { montantHtCents: -10000, montantTvaCents: 0, montantTtcCents: null, statut: "emise" },
+      ],
     };
     const carte = plat(
       renderToStaticMarkup(<CartesFactures qBase="/q" statuts={statuts} factures={[f]} />),
@@ -405,6 +410,7 @@ describe("cartes devis et factures", () => {
                 ...partielle,
                 statut: "en_retard",
                 montantHtCents: 100000,
+                montantTvaCents: 0,
                 montantTtcCents: 120000,
                 payments:
                   encaisseCents === 0 ? [] : [{ amountCents: encaisseCents, status: "succeeded" }],
@@ -414,6 +420,7 @@ describe("cartes devis et factures", () => {
                     : [
                         {
                           montantHtCents: avoirHtCents,
+                          montantTvaCents: 0,
                           montantTtcCents: avoirTtcCents,
                           statut: "emise",
                         },

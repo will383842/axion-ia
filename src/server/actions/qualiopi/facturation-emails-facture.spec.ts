@@ -170,3 +170,30 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     expect(d.factureFindUnique).not.toHaveBeenCalled();
   });
 });
+
+describe("envoyerFactureEmailAction — TTC non renseigné : HT + TVA", () => {
+  const montant = () =>
+    (d.enqueueEmail.mock.calls[0]![3] as Record<string, unknown>)["montantLabel"];
+
+  it("facture : le reste dû réclamé comprend la TVA", async () => {
+    d.factureFindUnique.mockResolvedValue(
+      facture({ montantTvaCents: 20000, montantTtcCents: null, payments: [] }),
+    );
+    await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(montant()).toMatch(/^1\s200,00\s€ TTC$/);
+  });
+
+  it("avoir : son montant comprend la TVA", async () => {
+    d.factureFindUnique.mockResolvedValue(
+      facture({
+        avoirDeId: "f-origine",
+        montantHtCents: -100000,
+        montantTvaCents: -20000,
+        montantTtcCents: null,
+        payments: [],
+      }),
+    );
+    await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(montant()).toMatch(/^-1\s200,00\s€ TTC$/);
+  });
+});

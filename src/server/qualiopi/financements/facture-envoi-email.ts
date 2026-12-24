@@ -26,6 +26,7 @@
  * règles.
  */
 
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { documentPdfKey } from "@/lib/r2-storage";
@@ -80,7 +81,14 @@ export async function preparerEnvoiFactureEmail(
       // Nécessaires au RESTE DÛ NET (voir plus bas) : sans eux, l'e-mail
       // réclamerait le TTC total d'une facture déjà partiellement réglée.
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   });
   if (!facture) return { error: "Facture introuvable." };
@@ -127,11 +135,12 @@ export async function preparerEnvoiFactureEmail(
   //
   // Un AVOIR garde son montant propre : il ne se « reste-dû » pas, il crédite.
   const montantDu = estAvoir
-    ? (facture.montantTtcCents ?? facture.montantHtCents)
+    ? ttcCents(facture)
     : resteDuNetCents({
         statut: facture.statut,
         avoirDeId: facture.avoirDeId,
         montantHtCents: facture.montantHtCents,
+        montantTvaCents: facture.montantTvaCents,
         montantTtcCents: facture.montantTtcCents,
         payments: facture.payments,
         avoirs: facture.avoirs,
