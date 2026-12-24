@@ -101,6 +101,7 @@ const DRAPEAUX_LES_DEUX = [
   "SUJETS_MOTCLE_PAR_TYPE_ENABLED",
   "SUJETS_MOTS_CLES_PROBLEMES_ENABLED",
   "SUJETS_VILLES_ORGANISATIONS_ENABLED",
+  "CLARITY_LECTURE_ENABLED",
   "PANEL_GEO_V2_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");

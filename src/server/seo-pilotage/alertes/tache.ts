@@ -29,6 +29,7 @@ import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horai
 import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
 import { lireAlertesBing } from "../bing/alertes";
+import { lireAlertesClarity } from "../clarity/tache";
 import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
@@ -690,6 +691,8 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...(await lireAlertesBing(d.prisma, maintenant, env)),
     // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
     ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
+    // R19 : gêne par page (Clarity) ; aucune lecture sans `CLARITY_LECTURE_ENABLED`.
+    ...(await lireAlertesClarity(d.prisma, maintenant, env)),
   ];
 }
 
