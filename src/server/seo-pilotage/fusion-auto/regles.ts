@@ -242,30 +242,63 @@ export interface PageLue {
   readonly html: string;
 }
 
+/** Entités numériques et échappements de script, remis en clair. Sert à REFUSER, jamais à admettre. */
+function enClair(html: string): string {
+  const lettre = (tout: string, code: number) =>
+    code <= 0x10ffff ? String.fromCodePoint(code) : tout;
+  return html
+    .replace(/&#x([0-9a-f]+);?/gi, (t, h: string) => lettre(t, parseInt(h, 16)))
+    .replace(/&#([0-9]+);?/g, (t, d: string) => lettre(t, parseInt(d, 10)))
+    .replace(/\\u\{([0-9a-f]+)\}/gi, (t, h: string) => lettre(t, parseInt(h, 16)))
+    .replace(/\\(?:u([0-9a-f]{4})|x([0-9a-f]{2}))/gi, (t, u?: string, x?: string) =>
+      lettre(t, parseInt(u ?? x ?? "", 16)),
+    );
+}
+
+/** Ce que le navigateur n'affiche pas comme balises : commentaires (même jamais fermés) et textes de script. */
+const RE_HORS_BALISES =
+  /<!--[\s\S]*?(?:-->|$)|<(script|style|template|textarea|title)\b[\s\S]*?(?:<\/\1\s*>|$)/gi;
+
+const canoniques = (html: string) =>
+  (html.match(/<link\b[^>]*>/gi) ?? []).filter((l) => /\brel\s*=\s*["']?canonical\b/i.test(l));
+
+/** Consigne posée ou redirection faite après coup par un script. */
+const RE_SCRIPT_DOUTEUX = [
+  /robots[^<>]{0,60}\bnone\b/i,
+  /googlebot[^<>]{0,60}\bnone\b/i,
+  /\bcontent\\*["']?\s*[:=,]\s*\\*["']\s*none\b/i,
+  /\blocation\s*\.\s*(?:replace|assign)\s*\(/i,
+];
+
 /**
- * La page EN LIGNE a-t-elle sa place au plan ? Réponse 200 sans redirection, aucun `noindex`, canonique
- * égale à elle-même. La liste des exclusions ne contient presque que des exclusions voulues, et le relevé
- * du site peut se tromper : la page servie tranche, et tout doute refuse.
+ * La page EN LIGNE a-t-elle sa place au plan ? Réponse 200 sans redirection, page entière, le mot
+ * `noindex` NULLE PART (texte, script, commentaire, entités), une seule canonique, égale à elle-même.
+ * La liste des exclusions ne contient presque que des exclusions voulues, et le relevé du site peut se
+ * tromper : la page servie tranche, et tout doute refuse.
  */
 export function pageAPublier(page: PageLue, url: string): boolean {
   if (page.status !== 200) return false;
   if (/noindex|none/i.test(page.entetes.get("x-robots-tag") ?? "")) return false;
   if (/rel\s*=\s*"?[^";,]*canonical/i.test(page.entetes.get("link") ?? "")) return false;
-  const metas = page.html.match(/<meta\b[^>]*>/gi) ?? [];
+  // Page coupée : ce qui manque ne se juge pas.
+  if (!/<\/html\s*>\s*$/i.test(page.html)) return false;
+  const clair = enClair(page.html);
+  if (/noindex/i.test(clair) || RE_SCRIPT_DOUTEUX.some((re) => re.test(clair))) return false;
+  // Brut ET en clair : une entité décodée (« > ») peut aussi couper une balise en deux.
+  const metas = `${page.html}\n${clair}`.match(/<meta\b[^>]*>/gi) ?? [];
   if (
     metas.some(
-      (m) =>
-        /noindex|http-equiv\s*=\s*["']?refresh/i.test(m) || (/bot/i.test(m) && /\bnone\b/i.test(m)),
+      (m) => /http-equiv\s*=\s*["']?refresh/i.test(m) || (/bot/i.test(m) && /\bnone\b/i.test(m)),
     )
   )
     return false;
-  // Balise que le navigateur poserait après coup, écrite dans un script de la page.
-  if (/robots[^<>]{0,60}noindex/i.test(page.html)) return false;
-  const canoniques = (page.html.match(/<link\b[^>]*>/gi) ?? []).filter((l) =>
-    /\brel\s*=\s*["']?canonical\b/i.test(l),
-  );
+  // Une seule en tout, et c'est une vraie balise : ni dans un commentaire, ni dans un script.
+  const vraies = canoniques(page.html.replace(RE_HORS_BALISES, ""));
   return (
-    canoniques.length === 1 && /\bhref\s*=\s*["']([^"']*)["']/i.exec(canoniques[0]!)?.[1] === url
+    vraies.length === 1 &&
+    canoniques(page.html).length === 1 &&
+    canoniques(clair).length === 1 &&
+    /\bhref\s*=\s*["']([^"']*)["']/i.exec(vraies[0]!)?.[1] === url
   );
 }
 

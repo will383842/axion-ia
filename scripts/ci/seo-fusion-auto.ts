@@ -194,22 +194,32 @@ export async function executer(
     return Buffer.from(r.content, "base64").toString("utf8");
   };
 
-  /** Page servie en ce moment, sans jeton et sans suivre de redirection. */
-  const enLigne = async (chemin: string): Promise<boolean> => {
+  /**
+   * Page servie en ce moment, sans jeton et sans suivre de redirection. Elle doit venir du commit de `main`
+   * lu par ce passage : une page plus ancienne (cache, mise en ligne en cours) peut avoir été exclue depuis.
+   */
+  const enLigne = async (chemin: string, main: string): Promise<boolean> => {
     const url = `${site}${chemin}`;
     const r = await f(url, { redirect: "manual", signal: AbortSignal.timeout(20_000) });
+    if (r.status === 200 && r.headers.get("x-axion-build-sha") !== main)
+      throw new Arret(
+        "la page en ligne ne vient pas du commit de main (mise en ligne à finir, puis passage neuf)",
+      );
     return pageAPublier({ status: r.status, entetes: r.headers, html: await r.text() }, url);
   };
+
+  const relire = async (pr: PrLue) =>
+    lireRelecture(
+      await ghListe(`/issues/${pr.number}/comments`, (v) => v as CommentaireLu[]),
+      depot.split("/")[0]!,
+      pr.head.sha,
+    );
 
   const juger = async (pr: PrLue) => {
     const sha = pr.head.sha;
     const surPr = jugerPr(pr, depot);
     if (surPr) return { motif: surPr };
-    const relecture = lireRelecture(
-      await ghListe(`/issues/${pr.number}/comments`, (v) => v as CommentaireLu[]),
-      depot.split("/")[0]!,
-      sha,
-    );
+    const relecture = await relire(pr);
     if ("motif" in relecture) return relecture;
     const ci = jugerCi(
       await ghListe(
@@ -219,8 +229,9 @@ export async function executer(
     );
     if (ci) return { motif: ci };
     // Comparaison ÉPINGLÉE au commit relu : la liste des fichiers de la PR suivrait sa tête.
+    const main = await shaDeMain();
     const diff = await gh<{ files?: FichierLu[]; merge_base_commit?: { sha?: string } }>(
-      `/compare/${await shaDeMain()}...${sha}`,
+      `/compare/${main}...${sha}`,
     );
     const lu = analyserDiff(diff.files ?? [], relecture.recette);
     if ("motif" in lu) return lu;
@@ -230,7 +241,7 @@ export async function executer(
     const [avant, apres] = [await lireFichier(fichier, base), await lireFichier(fichier, sha)];
     if (!verifierBloc(avant, apres, lu.chemins)) return { motif: "forme" as const };
     for (const chemin of lu.chemins)
-      if (!(await enLigne(chemin))) return { motif: "page_non_concernee" as const };
+      if (!(await enLigne(chemin, main))) return { motif: "page_non_concernee" as const };
     return { recette: relecture.recette, chemins: lu.chemins };
   };
 
@@ -265,16 +276,25 @@ export async function executer(
 
     for (const pr of prs) {
       const id = { pr: pr.number, sha: pr.head.sha };
+      const refuser = async (motif: Motif) => {
+        dire(`PR ${pr.number} : non fusionnée (${motif}).`);
+        if (aBlanc) return;
+        const t = await auSite({ action: "refus", ...id, motif });
+        if (!t.ok) throw new Arret(`trace refusée par le site : ${t.motif}`);
+      };
       const j = await juger(pr);
       if (!("recette" in j)) {
-        dire(`PR ${pr.number} : non fusionnée (${j.motif}).`);
-        if (aBlanc) continue;
-        const t = await auSite({ action: "refus", ...id, motif: j.motif });
-        if (!t.ok) throw new Arret(`trace refusée par le site : ${t.motif}`);
+        await refuser(j.motif);
         continue;
       }
       // Jeton AVANT la réservation : une App en panne ne brûle pas la tentative.
       const jeton = await jetonApp();
+      // EN DERNIER : un refus a pu être écrit pendant la lecture des pages, qui peut durer plusieurs minutes.
+      const relecture = await relire(pr);
+      if ("motif" in relecture || relecture.recette !== j.recette) {
+        await refuser("motif" in relecture ? relecture.motif : "recette");
+        continue;
+      }
       if (aBlanc) {
         dire(`PR ${pr.number} : à blanc, aurait demandé la fusion au site.`);
         continue;

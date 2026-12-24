@@ -57,12 +57,15 @@ const vert = CONTEXTES_EXIGES.map((name, id) => ({
 interface Monde {
   prs?: unknown[];
   commentaire?: string;
+  /** Ce que la conversation dit APRÈS la lecture des pages. */
+  commentairesApres?: string[];
   controles?: unknown[];
   fichiers?: unknown[];
   droits?: Record<string, string>;
   depots?: string;
   apres?: string;
-  page?: { status?: number; robots?: string; canonique?: string } | "panne";
+  page?:
+    { status?: number; robots?: string; canonique?: string; version?: string | null } | "panne";
   main?: unknown;
   branches?: string[];
   fusion?: { status: number; corps: unknown };
@@ -79,6 +82,7 @@ async function jouer(m: Monde = {}, env: Record<string, string | undefined> = EN
     corps: Record<string, unknown>;
     redirect: RequestRedirect | undefined;
   }[] = [];
+  let pageLue = false;
   const f = (async (entree: string, init: RequestInit) => {
     const url = String(entree);
     const methode = init.method ?? "GET";
@@ -90,10 +94,16 @@ async function jouer(m: Monde = {}, env: Record<string, string | undefined> = EN
     const rep = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
     if (url.startsWith("https://site.test/fr/")) {
       if (m.page === "panne") throw new Error("https://secret.test");
-      const { status = 200, robots = "index, follow", canonique = url } = m.page ?? {};
+      const {
+        status = 200,
+        robots = "index, follow",
+        canonique = url,
+        version = MAIN,
+      } = m.page ?? {};
+      pageLue = true;
       return new Response(
-        `<meta name="robots" content="${robots}"/><link rel="canonical" href="${canonique}"/>`,
-        { status },
+        `<html><meta name="robots" content="${robots}"/><link rel="canonical" href="${canonique}"/></html>`,
+        { status, headers: version === null ? {} : { "x-axion-build-sha": version } },
       );
     }
     if (url.startsWith("https://site.test")) {
@@ -118,15 +128,17 @@ async function jouer(m: Monde = {}, env: Record<string, string | undefined> = EN
       });
     if (url.endsWith("/access_tokens")) return rep({ token: "jeton-app" }, 201);
     if (chemin.startsWith("/pulls?")) return rep(m.prs ?? [pr()]);
-    if (chemin.includes("/comments"))
-      return rep([
-        {
-          body: m.commentaire ?? `VERDICT-FUSION BON ${SHA} absente_du_plan`,
+    if (chemin.includes("/comments")) {
+      const avant = [m.commentaire ?? `VERDICT-FUSION BON ${SHA} absente_du_plan`];
+      return rep(
+        (pageLue ? (m.commentairesApres ?? avant) : avant).map((body) => ({
+          body,
           user: { login: "will383842", type: "User" },
           created_at: LE,
           updated_at: LE,
-        },
-      ]);
+        })),
+      );
+    }
     if (chemin.includes("/check-runs")) return rep({ check_runs: m.controles ?? vert });
     if (chemin === "/git/ref/heads/main")
       return rep(m.main ?? { ref: "refs/heads/main", object: { type: "commit", sha: MAIN } });
@@ -279,6 +291,42 @@ describe("rien ne fusionne", () => {
     expect(r.code).toBe(1);
     expect(r.fusions).toEqual([]);
     expect(r.dit).not.toContain("secret.test");
+  });
+
+  it.each<[string, string | null]>([
+    ["plus ancienne que main", AUTRE],
+    ["sans version", null],
+    ["construite hors mise en ligne", "dev"],
+    ["version abrégée", MAIN.slice(0, 7)],
+  ])("page %s : arrêt clair, rien n'est réservé", async (_nom, version) => {
+    const r = await jouer({ page: { version } });
+    expect(r.code).toBe(1);
+    expect(r.fusions).toEqual([]);
+    expect(r.actions).toEqual([]);
+    expect(r.dit).toContain("la page en ligne ne vient pas du commit de main");
+  });
+
+  it.each<[string, string, string[]]>([
+    [
+      "un refus arrive",
+      "relecture_refus",
+      [`VERDICT-FUSION BON ${SHA} absente_du_plan`, `VERDICT-FUSION REFUS ${SHA}`],
+    ],
+    ["l'accord est supprimé", "sans_relecture", []],
+    ["l'accord change de recette", "recette", [`VERDICT-FUSION BON ${SHA} redirection`]],
+  ])("pendant la lecture des pages, %s : refus tracé", async (_nom, motif, commentairesApres) => {
+    const r = await jouer({ commentairesApres });
+    expect(r.fusions).toEqual([]);
+    expect(r.actions).toEqual([expect.objectContaining({ action: "refus", motif })]);
+    const aBlanc = await jouer({ commentairesApres }, { ...ENV, SEO_FUSION_A_BLANC: "true" });
+    expect(aBlanc.dit).toContain(`non fusionnée (${motif})`);
+    expect(aBlanc.actions).toEqual([]);
+  });
+
+  it("les commentaires sont relus en dernier, juste avant la réservation", async () => {
+    const { appels } = await jouer();
+    const reservation = appels.findIndex((a) => a.corps["action"] === "reserver");
+    expect(appels[reservation - 1]?.url).toContain("/issues/5/comments");
   });
 
   it("clé lisible depuis une autre branche que main", async () => {
@@ -456,6 +504,12 @@ describe("workflow seo-fusion-auto.yml", () => {
       .split("\n## ")[0]!;
     expect(section).toContain("ne fusionne jamais");
     expect(section).toContain("FUSION-AUTO.md");
+  });
+
+  it("FUSION-AUTO.md : refus avec le sha complet, passage neuf et jamais « Re-run »", () => {
+    const doc = readFileSync("docs/equipe-seo-geo/FUSION-AUTO.md", "utf8");
+    expect(doc).toContain("toujours écrire `VERDICT-FUSION REFUS <sha complet>`");
+    expect(doc).toContain("Toujours lancer un passage neuf, jamais « Re-run »");
   });
 
   it("les contextes exigés existent dans ci.yml", () => {

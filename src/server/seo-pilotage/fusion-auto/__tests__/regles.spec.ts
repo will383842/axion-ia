@@ -260,7 +260,7 @@ describe("page relue en ligne", () => {
   const URL_PAGE = "https://site.test/fr/simulateur";
   const html = (o: { robots?: string; canonique?: string; plus?: string } = {}) =>
     `<html><head><meta name="robots" content="${o.robots ?? "index, follow"}"/>` +
-    `<link rel="canonical" href="${o.canonique ?? URL_PAGE}"/>${o.plus ?? ""}</head></html>`;
+    `<link rel="canonical" href="${o.canonique ?? URL_PAGE}"/>${o.plus ?? ""}</head><body></body></html>`;
   const lue = (o: { status?: number; entetes?: Record<string, string>; html?: string } = {}) =>
     pageAPublier(
       { status: o.status ?? 200, entetes: new Headers(o.entetes), html: o.html ?? html() },
@@ -270,7 +270,14 @@ describe("page relue en ligne", () => {
   it("admet une page 200, indexable, canonique d'elle-même", () => {
     expect(lue()).toBe(true);
     expect(lue({ entetes: { link: '<https://site.test/fr/x>; rel="alternate"' } })).toBe(true);
-    expect(lue({ html: `<link href='${URL_PAGE}' rel='canonical'>` })).toBe(true);
+    expect(lue({ html: `<html><link href='${URL_PAGE}' rel='canonical'></html>\n` })).toBe(true);
+  });
+
+  it("une page ordinaire n'est pas refusée pour un mot voisin", () => {
+    const plus =
+      '<style>.a:before{content:none}</style><!--$--><script>x("display","none")</script>' +
+      "<p>Aucune, none, index, robots de cuisine</p>";
+    expect(lue({ html: html({ plus }) })).toBe(true);
   });
 
   it.each<[string, Parameters<typeof lue>[0]]>([
@@ -293,6 +300,58 @@ describe("page relue en ligne", () => {
     [
       "redirection dans la page",
       { html: html({ plus: '<meta http-equiv="refresh" content="0">' }) },
+    ],
+    ["noindex avant robots", { html: html({ plus: `<script>x("noindex","robots")</script>` }) }],
+    ["googlebot par script", { html: html({ plus: `<script>x("googlebot","noindex")</script>` }) }],
+    ["noindex loin de tout", { html: html({ plus: "<p>NoIndex</p>" }) }],
+    ["noindex en commentaire", { html: html({ plus: "<!-- noindex -->" }) }],
+    ["entités décimales", { html: html({ robots: "&#110;oindex" }) }],
+    ["entités hexadécimales, sans point-virgule", { html: html({ robots: "no&#X0069ndex" }) }],
+    ["échappement unicode", { html: html({ plus: '<script>x("\\u006eoindex")</script>' }) }],
+    ["échappement hexadécimal", { html: html({ plus: '<script>x("\\x6eoindex")</script>' }) }],
+    [
+      "none par script",
+      { html: html({ plus: '<script>x({"content":"none","name":"robots"})</script>' }) },
+    ],
+    [
+      "none par script, guillemets échappés",
+      {
+        html: html({ plus: '<script>x("name\\":\\"googlebot\\",\\"content\\":\\"none")</script>' }),
+      },
+    ],
+    [
+      "redirection par script",
+      { html: html({ plus: '<script>location.replace("/fr/roi")</script>' }) },
+    ],
+    [
+      "none dans une balise coupée par une entité",
+      { html: html({ plus: '<meta name="googlebot" title="&#62;" content=none>' }) },
+    ],
+    [
+      "seconde canonique coupée par une entité",
+      { html: html({ plus: '<link title="&#62;" rel="canonical" href="/fr/roi">' }) },
+    ],
+    ["page coupée", { html: html().replace("</html>", "") }],
+    [
+      "page coupée, fin citée plus haut",
+      { html: html().replace("</html>", "<!-- </html> --><p>") },
+    ],
+    ["page vide", { html: "" }],
+    [
+      "canonique en commentaire seulement",
+      { html: `<html><!-- <link rel="canonical" href="${URL_PAGE}"/> --></html>` },
+    ],
+    [
+      "canonique dans un commentaire jamais fermé",
+      { html: `<html><!-- <link rel="canonical" href="${URL_PAGE}"/></html>` },
+    ],
+    [
+      "canonique dans un script seulement",
+      { html: `<html><script>'<link rel="canonical" href="${URL_PAGE}"/>'</script></html>` },
+    ],
+    [
+      "seconde canonique en entités",
+      { html: html({ plus: '<link rel="&#99;anonical" href="https://site.test/fr/roi">' }) },
     ],
   ])("refuse : %s", (_nom, o) => {
     expect(lue(o)).toBe(false);

@@ -17,10 +17,10 @@ Classe A seulement (décision D3 du dirigeant) : la classe B n'existe pas dans l
 ## Ce que le programme vérifie, dans l'ordre
 
 1. La PR vient d'une branche `seo-equipe/…` de ce dépôt, vise `main`, n'est pas un brouillon.
-2. Le propriétaire du dépôt a écrit, après relecture, un commentaire qui contient **cette seule ligne, rien avant, rien après, jamais modifié** : `VERDICT-FUSION BON <sha complet> <recette>`. Toute autre ligne de sa main qui parle de `VERDICT-FUSION` vaut **refus** et bloque ce commit pour de bon, même mal écrite, citée ou cachée ; sauf si elle cite le sha complet d'un autre commit. Pour refuser : `VERDICT-FUSION REFUS <sha complet>`. En cas d'erreur de frappe dans un BON, il faut un nouveau commit.
+2. Le propriétaire du dépôt a écrit, après relecture, un commentaire qui contient **cette seule ligne, rien avant, rien après, jamais modifié** : `VERDICT-FUSION BON <sha complet> <recette>`. Toute autre ligne de sa main qui parle de `VERDICT-FUSION` vaut **refus** et bloque ce commit pour de bon, même mal écrite, citée ou cachée ; sauf si elle cite le sha complet d'un autre commit. Pour refuser, toujours écrire `VERDICT-FUSION REFUS <sha complet>`, avec le sha du commit refusé : un refus sans le mot `VERDICT-FUSION`, ou qui ne cite que le sha d'un autre commit, n'est pas lu. Les commentaires sont relus juste avant la réservation : un refus arrivé entre-temps compte. En cas d'erreur de frappe dans un BON, il faut un nouveau commit.
 3. Toute la CI de ce commit est verte ; les quatre contrôles exigés sont « réussis », pas « sautés ».
 4. Le diff de ce commit a la forme du tableau, en 60 lignes au plus. Les deux versions du fichier sont relues en entier : seul le bloc `EXCLUDED_FROM_INDEX` a changé.
-5. Chaque page est relue **en ligne** : réponse 200 sans redirection, aucun `noindex` (balise ou en-tête), adresse de référence égale à elle-même.
+5. Chaque page est relue **en ligne** : réponse 200 sans redirection, page entière, le mot `noindex` nulle part (en-tête, balise, texte, script, commentaire), une seule adresse de référence, égale à elle-même. La page doit venir du commit de `main` lu par le programme (en-tête `x-axion-build-sha`) ; sinon arrêt, le temps que la mise en ligne finisse. Dans le doute, c'est un refus : une page dont le texte parle de `noindex` se remet au plan à la main.
 6. Le site confirme : disjoncteur armé et non déclenché, recette éprouvée sur ce type de page et jamais nuisible, pages qui ont vraiment le défaut.
 7. Aucune autre fusion en cours, et moins d'une fusion automatique dans les 24 dernières heures.
 
@@ -56,9 +56,13 @@ La fusion demande à GitHub ce commit exact : si la branche a bougé, GitHub ref
 9. **Ne pas encore allumer** : voir l'encadré en haut. Le jour venu, une relecture sécurité faite, d'abord `SEO_FUSION_AUTO` = `a_blanc`, et lire le résumé d'au moins deux passages : tout y est jugé, sauf la réponse du site à l'étape 6 (disjoncteur, recette éprouvée, plafond), et rien n'est écrit.
 10. Quand une recette est éprouvée et que les passages à blanc sont bons : variable `SEO_FUSION_AUTO` = `true`.
 
+## Relancer un passage
+
+**Toujours lancer un passage neuf, jamais « Re-run »** : onglet Actions, « SEO · fusion automatique », « Run workflow », branche `main`. « Re-run » rejoue le programme de l'époque, sans les corrections faites depuis.
+
 ## Arrêter et revenir en arrière
 
 - **Arrêter tout de suite** : supprimer la variable `SEO_FUSION_AUTO`. Retirer aussi `SEO_FUSION_JETON` de Coolify ferme la route du site. Pour couper aussi l'App : la désinstaller.
 - **Arrêt général** : le disjoncteur de l'équipe, déjà en place, arrête aussi les fusions.
 - **Annuler une fusion** : bouton « Revert » de la PR, puis fusion à la main. Il n'y a pas d'annulation automatique.
-- **Passage coupé en route** : après 30 minutes, le passage suivant demande à GitHub si la PR est fusionnée et corrige la trace. Rien n'est planifié : une alerte Telegram part à chaque échec, et il faut relancer le workflow à la main avec « à blanc » décoché.
+- **Passage coupé en route** : après 30 minutes, le passage suivant demande à GitHub si la PR est fusionnée et corrige la trace. Rien n'est planifié : une alerte Telegram part à chaque échec, et il faut lancer un passage neuf à la main (« Run workflow », jamais « Re-run ») avec « à blanc » décoché.
