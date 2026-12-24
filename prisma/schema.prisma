@@ -21624,3 +21624,43 @@ model ApporteurPaiementTelegramJeton {
   @@index([expireAt], map: "apporteur_paiement_telegram_jeton_expire_idx")
   @@map("apporteur_paiement_telegram_jeton")
 }
+
+/// Opposition d'un apporteur, reçue du CRM Pro : une ligne par apporteur. `opposeeLe` : date de
+/// l'opposition ; `source` : `crm_optout` ou `crm_newsletter` (CHECK en base) ; `eventId` :
+/// évènement reçu. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model ApporteurReseauOpposition {
+  apporteurId String   @id @map("apporteur_id") @db.Uuid
+  opposeeLe   DateTime @map("opposee_le") @db.Timestamptz(3)
+  source      String
+  eventId     String?  @map("event_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("apporteur_reseau_opposition")
+}
+
+/// Démenti d'une présentation et suivi de son envoi au CRM Pro : une ligne par présentation.
+/// `dementiPar` : `entreprise` ou `personne` (CHECK en base) ; `saisiLe` / `confirmeLe` : saisie puis
+/// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
+/// `dernierEssaiLe` / `essais` : refus et essais. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model CrmReseauDementi {
+  presentationId String    @id @map("presentation_id") @db.Uuid
+  dementiPar     String    @map("dementi_par")
+  saisiLe        DateTime  @map("saisi_le") @db.Timestamptz(3)
+  confirmeLe     DateTime? @map("confirme_le") @db.Timestamptz(3)
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  resultat       String?
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode    String?   @map("dernier_code")
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_dementi")
+}
