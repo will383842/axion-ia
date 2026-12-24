@@ -147,6 +147,7 @@ const base: PresentationHistorique = {
   reservation: { reserveeJusquAt: TERME, echueAt: null, valideeAt: null, retenue: false },
   etablissement: { siret: "10000000000017", entreprise: false, etendueAt: null },
   forcee: false,
+  resilieAt: null,
 };
 const etapes = (p: Partial<PresentationHistorique>) =>
   etatsDe({ ...base, ...p }).map((e) => e.etape);
@@ -216,6 +217,34 @@ describe("etatsDe", () => {
       le: protegee,
     });
     expect(etatsDe({ ...base, ...p }).at(-1)!.le).toBe(TERME);
+  });
+
+  it.each([
+    ["après le terme, retenue", true, null, "2027-04-05", "2027-04-05"],
+    ["avant le terme, retenue", true, null, "2027-03-01", "terme"],
+    ["après le terme, non retenue", false, null, "2027-04-05", "terme"],
+    ["après le terme, échéance constatée", true, "2027-03-25", "2027-04-05", "2027-03-25"],
+  ])("fin de réservation, résiliation %s", (_n, retenue, echue, resilie, attendu) => {
+    const jour = (j: string) => d(`${j}T06:00:00Z`);
+    const fin = etatsDe({
+      ...base,
+      statut: "terminee",
+      reservation: { ...base.reservation!, retenue, echueAt: echue ? jour(echue) : null },
+      resilieAt: jour(resilie),
+    }).at(-1)!;
+    expect(fin.etape).toBe("echue-reservation");
+    expect(fin.le).toEqual(attendu === "terme" ? TERME : jour(attendu));
+  });
+
+  it("fin de protection : jamais avant la validation", () => {
+    const confirmee = d("2027-02-01T10:00:00+01:00");
+    const fin = etatsDe({
+      ...base,
+      statut: "terminee",
+      confirmeeAt: confirmee,
+      protegeeJusquAt: d("2027-01-20T10:00:00+01:00"),
+    }).at(-1)!;
+    expect(fin).toMatchObject({ etape: "echue-protection", le: confirmee });
   });
 
   it("extension : sans SIRET ; le SIRET reste sur ce qui la précède", () => {
@@ -413,6 +442,43 @@ describe("balayerHistoriqueReseau", () => {
     h.etat.reservations.push(reservation({ echueAt, rendezVousPrisAt: d("2027-03-01T10:00:00Z") }));
     await balayerHistoriqueReseau(MAINTENANT);
     expect(envoiDe("echue-reservation")?.le).toBe(echueAt.toISOString());
+  });
+
+  describe("contact tout juste posé : l'envoi du message peut encore échouer", () => {
+    const avant = (minutes: number) => new Date(MAINTENANT.getTime() - minutes * 60_000);
+
+    it("moins d'une heure et rien d'autre : rien en file", async () => {
+      presentation({ contactEnvoyeAt: avant(59) });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
+    });
+
+    it("plus d'une heure : déclarée et réservée", async () => {
+      presentation({ contactEnvoyeAt: avant(61) });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(envoiDe("declaree")).toBeDefined();
+      expect(envoiDe("reservee")).toBeDefined();
+    });
+
+    it("confirmée avec contact récent : les états partent", async () => {
+      presentation({ statut: "confirmee", confirmeeAt: avant(5), contactEnvoyeAt: avant(10) });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(envoiDe("declaree")).toBeDefined();
+      expect(envoiDe("validee")).toBeDefined();
+    });
+  });
+
+  it("résiliation après le terme d'une réservation retenue : rien avant sa date", async () => {
+    const resilieAt = d("2027-06-05T10:00:00+02:00");
+    const ligne = presentation();
+    h.etat.reservations.push(reservation({ rendezVousPrisAt: d("2027-03-01T10:00:00Z") }));
+    await balayerHistoriqueReseau(MAINTENANT);
+    for (const o of h.etat.outbox) o["status"] = "sent";
+    ligne.statut = "terminee";
+    Object.assign(ligne.apporteur, { statut: "resilie", resilieAt });
+    expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    await balayerHistoriqueReseau(d("2027-06-06T10:00:00+02:00"));
+    expect(envoiDe("echue-reservation")?.le).toBe(resilieAt.toISOString());
   });
 
   it("résilié : la fin seulement, et si le début est parti", async () => {
