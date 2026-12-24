@@ -41,7 +41,16 @@ const avec = (a: AlerteEmailsGsc) =>
   tacheEmailsGsc.mockImplementation(
     async (d: { alerter: (x: AlerteEmailsGsc) => Promise<boolean> }) => {
       resultats.push(await d.alerter(a));
-      return { issue: "fait", lus: 1, authentiques: 1, nonProuves: 0, illisibles: 0, alertes: 1 };
+      return {
+        issue: "fait",
+        lus: 1,
+        authentiques: 1,
+        nonProuves: 0,
+        illisibles: 0,
+        alertes: 1,
+        nonReconnus: 0,
+        enAttente: 0,
+      };
     },
   );
 

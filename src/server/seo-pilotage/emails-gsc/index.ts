@@ -22,7 +22,7 @@ import {
 } from "../adaptateur/axion-server-zoho-mail-client";
 import { buildStub } from "../interrupteur";
 import { lireBorne, type Fetcher } from "../sondes/http";
-import { estExpediteurSearchConsole, provenance } from "./authenticite";
+import { estAdresseGoogle, estExpediteurSearchConsole, provenance } from "./authenticite";
 import { classer, nommeNotreSite, type ClasseMessage } from "./classement";
 
 export const CLE_EMAILS_GSC = "seo:emails-gsc";
@@ -33,6 +33,8 @@ export const ENTETES_MAX_PAR_PASSAGE = 50;
 /** Au-delà, une réponse n'est pas gardée en mémoire. */
 export const REPONSE_MAX = 5_000_000;
 export const PANNE_ALERTE_HEURES = 24;
+/** Un message en erreur n'arrête pas les autres ; au-delà, c'est la boîte qui est en panne. */
+const ERREURS_MAX_PAR_PASSAGE = 3;
 const H = 3_600_000;
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -60,6 +62,8 @@ export type IssueEmailsGsc =
       readonly nonProuves: number;
       readonly illisibles: number;
       readonly alertes: number;
+      /** Prouvés de Google, mais ni graves ni courants : avis technique. */
+      readonly nonReconnus: number;
       /** Messages repris au passage suivant (alerte non partie, ou plafond de lectures). */
       readonly enAttente: number;
     };
@@ -76,7 +80,7 @@ export interface DepsEmailsGsc {
 interface Etat {
   readonly dernierLe: string | null;
   readonly panneDepuis: string | null;
-  /** Identifiant Zoho d'un message déjà traité → date de réception (oublié après la fenêtre). */
+  /** Identifiant Zoho d'un message déjà traité, ou clé d'une alerte grave déjà partie → date de réception (oublié après la fenêtre). */
   readonly traites: Readonly<Record<string, string>>;
 }
 
@@ -95,10 +99,17 @@ function lireConfig(env: Env): ConfigZohoMail | "identifiants_absents" | "boite_
 }
 
 class ReponseTropGrosse extends Error {}
+class BoiteNonDediee extends Error {}
 
-/** `fetch` borné : pas de redirection suivie, lecture arrêtée au plafond. */
-function fetchBorne(fetcher: Fetcher): Fetcher {
+/**
+ * `fetch` borné : pas de redirection suivie, lecture arrêtée au plafond. Refuse toute lecture du compte de
+ * contact@, même découvert par l'API (jeton distinct, `GSC_BOITE_ZOHO_ACCOUNT_ID` absent).
+ */
+function fetchBorne(fetcher: Fetcher, compteContact: string | undefined): Fetcher {
   return async (url, init) => {
+    if (compteContact && `${String(url)}/`.includes(`/api/accounts/${compteContact}/`)) {
+      throw new BoiteNonDediee();
+    }
     const res = await fetcher(url, { ...init, redirect: "error" });
     const { texte, coupe } = await lireBorne(res, REPONSE_MAX);
     if (coupe) throw new ReponseTropGrosse();
@@ -124,25 +135,24 @@ function lireEtat(brut: unknown, depuis: Date): Etat {
   return { dernierLe: date(v["dernierLe"]), panneDepuis: date(v["panneDepuis"]), traites };
 }
 
-const LIBELLES: Readonly<Record<Exclude<ClasseMessage, "autre">, string>> = {
+type ClasseGrave = Exclude<ClasseMessage, "autre" | "inconnu">;
+const LIBELLES: Readonly<Record<ClasseGrave, string>> = {
   securite: "un problème de sécurité",
   action_manuelle: "une action manuelle",
 };
 const OU_REGARDER =
   "Ouvrir soi-même search.google.com/search-console (sans cliquer de lien reçu par e-mail), puis le menu « Sécurité et actions manuelles ». Rien n'est corrigé automatiquement.";
 
+const empreinte = (s: string): string => createHash("sha256").update(s).digest("hex").slice(0, 32);
+
 function alerteMessage(
-  classe: Exclude<ClasseMessage, "autre">,
+  classe: ClasseGrave,
   m: MessageZoho,
   messageId: string | undefined,
 ): AlerteEmailsGsc {
   const recu = m.receivedAt.toISOString();
-  const empreinte = createHash("sha256")
-    .update(messageId?.trim() || m.messageId)
-    .digest("hex")
-    .slice(0, 32);
   return {
-    cle: `seo-emails-gsc:${empreinte}`,
+    cle: `seo-emails-gsc:${empreinte(messageId?.trim() || m.messageId)}`,
     grave: true,
     titre: `Google a écrit au sujet d'${LIBELLES[classe]}`,
     quoi: `Message de la Search Console reçu le ${recu.slice(0, 10)} à ${recu.slice(11, 16)} UTC, expéditeur Google vérifié. ${
@@ -163,11 +173,20 @@ const avisNonProuve = (maintenant: Date): AlerteEmailsGsc => ({
   action: `${OU_REGARDER} Si un vrai message y est, revoir le transfert vers la boîte (runbook R37).`,
 });
 
+const avisNonReconnu = (premier: MessageZoho): AlerteEmailsGsc => ({
+  // Un avis par passage au plus, pour tous les messages non reconnus de ce passage.
+  cle: `seo-emails-gsc:non-reconnu:${empreinte(premier.messageId)}`,
+  grave: false,
+  titre: "Boîte Search Console : message de Google non reconnu",
+  quoi: "Au moins un message vérifié comme venant de Google n'est ni un message courant connu, ni reconnu comme une action manuelle ou un problème de sécurité.",
+  action: `Lire le message dans la boîte dédiée, sans cliquer de lien. ${OU_REGARDER}`,
+});
+
 const avisPanne = (depuis: string): AlerteEmailsGsc => ({
   cle: `seo-emails-gsc:panne:${depuis}`,
   grave: false,
   titre: "Boîte Search Console illisible depuis plus de 24 h",
-  quoi: `Aucune lecture réussie depuis le ${depuis.slice(0, 10)}. Une action manuelle ou un problème de sécurité ne serait pas signalé.`,
+  quoi: `Lecture impossible ou incomplète depuis le ${depuis.slice(0, 10)}. Une action manuelle ou un problème de sécurité ne serait pas signalé.`,
   action:
     "Vérifier que la boîte existe toujours et que son jeton de lecture n'a pas été révoqué (runbook R37).",
 });
@@ -216,6 +235,7 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
 
   const traites: Record<string, string> = { ...etat.traites };
   const panne = async (e: unknown): Promise<IssueEmailsGsc> => {
+    if (e instanceof BoiteNonDediee) return { issue: "saute", motif: "boite_non_dediee" };
     const panneDepuis = etat.panneDepuis ?? maintenant.toISOString();
     await ecrire({ ...etat, traites, panneDepuis });
     if (maintenant.getTime() - Date.parse(panneDepuis) > PANNE_ALERTE_HEURES * H) {
@@ -224,7 +244,10 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
     return { issue: "saute", motif: motifPanne(e) };
   };
 
-  const client = creerClientZohoMail(config, fetchBorne(deps.fetcher ?? fetch));
+  const client = creerClientZohoMail(
+    config,
+    fetchBorne(deps.fetcher ?? fetch, env["ZOHO_MAIL_ACCOUNT_ID"]?.trim()),
+  );
   let messages: MessageZoho[];
   try {
     const recus = await client.listerMessagesRecus(depuis);
@@ -235,12 +258,14 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
   }
 
   const aVoir = messages
-    .filter((m) => !(m.messageId in traites) && estExpediteurSearchConsole(m.fromAddress))
+    .filter((m) => !(m.messageId in traites) && estAdresseGoogle(m.fromAddress))
     .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
   const traiter = (m: MessageZoho): void => {
     traites[m.messageId] = m.receivedAt.toISOString();
   };
   const nonProuves: MessageZoho[] = [];
+  const nonReconnus: MessageZoho[] = [];
+  const erreurs: unknown[] = [];
   let authentiques = 0;
   let illisibles = 0;
   let alertes = 0;
@@ -257,7 +282,10 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
         traiter(m);
         continue;
       }
-      return panne(e);
+      // Repris au passage suivant ; il ne doit pas cacher un vrai message arrivé après lui.
+      erreurs.push(e);
+      if (erreurs.length >= ERREURS_MAX_PAR_PASSAGE) break;
+      continue;
     }
     if (provenance(entetes) !== "prouvee") {
       nonProuves.push(m);
@@ -265,15 +293,24 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
     }
     authentiques += 1;
     const classe = classer(m.subject, m.summary);
+    if (
+      classe === "inconnu" ||
+      (classe !== "autre" && !estExpediteurSearchConsole(m.fromAddress))
+    ) {
+      nonReconnus.push(m);
+      continue;
+    }
     if (classe !== "autre") {
-      const partie = await deps
-        .alerter(alerteMessage(classe, m, entetes["message-id"]?.[0]))
-        .catch(() => false);
-      if (!partie) {
-        enAttente += 1;
-        continue;
+      const a = alerteMessage(classe, m, entetes["message-id"]?.[0]);
+      // Autre copie d'un message déjà signalé : la base le sait, même si Redis est vide.
+      if (!(a.cle in traites)) {
+        if (!(await deps.alerter(a).catch(() => false))) {
+          enAttente += 1;
+          continue;
+        }
+        alertes += 1;
+        traites[a.cle] = m.receivedAt.toISOString();
       }
-      alertes += 1;
     }
     traiter(m);
   }
@@ -283,6 +320,12 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
     if (parti) nonProuves.forEach(traiter);
     else enAttente += nonProuves.length;
   }
+  if (nonReconnus.length > 0) {
+    const parti = await deps.alerter(avisNonReconnu(nonReconnus[0]!)).catch(() => false);
+    if (parti) nonReconnus.forEach(traiter);
+    else enAttente += nonReconnus.length;
+  }
+  if (erreurs.length > 0) return panne(erreurs[0]);
 
   const ecrit = await ecrire({ dernierLe: maintenant.toISOString(), panneDepuis: null, traites });
   if (!ecrit) return { issue: "saute", motif: "ecriture_impossible" };
@@ -293,6 +336,7 @@ export async function tacheEmailsGsc(deps: DepsEmailsGsc): Promise<IssueEmailsGs
     nonProuves: nonProuves.length,
     illisibles,
     alertes,
+    nonReconnus: nonReconnus.length,
     enAttente,
   };
 }

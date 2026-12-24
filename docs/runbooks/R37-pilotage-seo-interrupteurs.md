@@ -352,7 +352,7 @@ Google n'offre aucune API pour les actions manuelles et les problèmes de sécur
 
 1. Créer un **compte** Zoho Mail dédié (centre de données « eu »), pas un alias ni un dossier de contact@.
 2. Dans la messagerie du propriétaire de la Search Console, poser un transfert **automatique** des messages
-   de `sc-noreply@google.com` vers cette boîte. Un transfert à la main crée un nouveau message : refusé.
+   de `sc-noreply@google.com` et `wmt-noreply@google.com` vers cette boîte. Un transfert à la main crée un nouveau message : refusé.
 3. Connecté à la boîte dédiée, créer un « Self Client » sur api-console.zoho.eu avec les seules portées
    `ZohoMail.messages.READ,ZohoMail.folders.READ,ZohoMail.accounts.READ`.
 4. Poser dans Coolify, sur le **worker** : `GSC_BOITE_ZOHO_CLIENT_ID`, `GSC_BOITE_ZOHO_CLIENT_SECRET`,
@@ -366,8 +366,9 @@ Google n'offre aucune API pour les actions manuelles et les problèmes de sécur
 après un transfert automatique qui ne modifie pas le message. **Ce qui ne l'est pas** : le site ne recalcule
 pas la signature, et un vrai message de Google peut concerner un autre site (l'alerte le dit alors).
 
-Avis techniques, sans gravité : expéditeur Google non vérifié (un par mois au plus) ; boîte illisible depuis
-plus de 24 h (un par panne). Motifs de saut : `eteint`, `identifiants_absents`, `boite_non_dediee`,
+Avis techniques, sans gravité : expéditeur Google non vérifié (un par mois au plus) ; message vérifié de
+Google mais non reconnu, ni courant ni grave (un par passage au plus) ; boîte illisible, même en partie,
+depuis plus de 24 h (un par panne). Motifs de saut : `eteint`, `identifiants_absents`, `boite_non_dediee`,
 `boite_refusee` (jeton révoqué), `boite_injoignable`, `reponse_trop_grosse`, `etat_illisible`,
 `ecriture_impossible`.
 

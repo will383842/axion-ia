@@ -2,7 +2,8 @@
  * Classement d'un message de la Search Console par règles FIXES (O12). Module PUR, sans IA.
  * Lit l'objet et le résumé calculé par Zoho, bornés ; jamais le corps entier.
  */
-export type ClasseMessage = "securite" | "action_manuelle" | "autre";
+/** « autre » : message courant RECONNU. « inconnu » : rien de reconnu, l'appelant doit le signaler. */
+export type ClasseMessage = "securite" | "action_manuelle" | "autre" | "inconnu";
 
 const OBJET_MAX = 500;
 const RESUME_MAX = 2_000;
@@ -43,11 +44,22 @@ const ACTION_MANUELLE = [
   /\bthin content\b/,
 ];
 
+/** Messages courants, sur l'OBJET seul : ce qui n'y figure pas est « inconnu », jamais écarté en silence. */
+const COURANT = [
+  /\bperformances?\b/,
+  /\b(clics?|clicks?|impressions?)\b/,
+  /\b(indexation|indexing|indexed|indexees?)\b/,
+  /\b(sitemaps?|plans? du site)\b/,
+  /\b(signaux web essentiels|core web vitals|ergonomie mobile|mobile usability)\b/,
+  /\b(donnees structurees|structured data|resultats enrichis|rich results)\b/,
+  /\b(fils? d ariane|breadcrumbs?|extraits? d avis|review snippets?|product snippets?|merchant listings?)\b/,
+];
+
 export function classer(objet: string, resume: string): ClasseMessage {
   const t = `${normaliser(objet.slice(0, OBJET_MAX))} | ${normaliser(resume.slice(0, RESUME_MAX))}`;
   if (SECURITE.some((r) => r.test(t))) return "securite";
   if (ACTION_MANUELLE.some((r) => r.test(t))) return "action_manuelle";
-  return "autre";
+  return COURANT.some((r) => r.test(normaliser(objet.slice(0, OBJET_MAX)))) ? "autre" : "inconnu";
 }
 
 /** L'objet ou le résumé nomme-t-il axion-ia.com, et pas un domaine qui lui ressemble ? */

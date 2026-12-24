@@ -1133,7 +1133,7 @@ export async function runSeoPilotageJob(
       }
       // Des nombres seulement : jamais une adresse, un objet ni un texte de message.
       console.log(
-        `[seo-pilotage-worker] emails-gsc (${mode}) : ${b.lus} message(s), ${b.authentiques} de Google vérifié(s), ${b.nonProuves} non prouvé(s), ${b.illisibles} illisible(s), ${b.alertes} alerte(s), ${b.enAttente} en attente`,
+        `[seo-pilotage-worker] emails-gsc (${mode}) : ${b.lus} message(s), ${b.authentiques} de Google vérifié(s), ${b.nonProuves} non prouvé(s), ${b.illisibles} illisible(s), ${b.alertes} alerte(s), ${b.nonReconnus} non reconnu(s), ${b.enAttente} en attente`,
       );
       return { issue: "fait", tache };
     }

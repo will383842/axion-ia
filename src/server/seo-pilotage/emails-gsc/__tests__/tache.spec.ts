@@ -28,6 +28,8 @@ interface Msg {
   spam?: boolean;
   age?: number;
   entetesEnormes?: boolean;
+  /** Statut HTTP de la lecture des en-têtes de CE message. */
+  statutEntetes?: number;
 }
 
 function monde(messages: Msg[], panne: { statut?: number; reseau?: boolean } = {}) {
@@ -43,6 +45,7 @@ function monde(messages: Msg[], panne: { statut?: number; reseau?: boolean } = {
         ? rep({ error: "invalid_code" })
         : rep({ access_token: "j", expires_in: 3600 });
     }
+    if (url.endsWith("/api/accounts")) return rep({ data: [{ accountId: "42" }] });
     if (url.endsWith("/folders")) {
       return rep({
         data: [
@@ -72,6 +75,7 @@ function monde(messages: Msg[], panne: { statut?: number; reseau?: boolean } = {
     const entete = /messages\/([^/]+)\/header/.exec(url);
     const m = messages.find((x) => x.id === entete?.[1]);
     if (!m) throw new Error("route inattendue");
+    if (m.statutEntetes) return rep({}, m.statutEntetes);
     return rep({
       data: {
         headerContent: {
@@ -160,6 +164,27 @@ describe("O12 : éteint, ou sans identifiants", () => {
   });
 });
 
+describe("O12 : compte découvert par l'API", () => {
+  const { GSC_BOITE_ZOHO_ACCOUNT_ID: _sans, ...SANS_COMPTE } = ENV;
+  it("🔴 c'est celui de contact@ : aucun message lu, rien d'écrit", async () => {
+    const m = monde([{ id: "1" }]);
+    expect(await m.passer({ ...SANS_COMPTE, ZOHO_MAIL_ACCOUNT_ID: "42" })).toEqual({
+      issue: "saute",
+      motif: "boite_non_dediee",
+    });
+    expect(m.appels.some((a) => /folders|messages/.test(a.url))).toBe(false);
+    expect(m.upsert).not.toHaveBeenCalled();
+    expect(m.alerter).not.toHaveBeenCalled();
+  });
+
+  it("c'est un autre compte : la boîte est lue", async () => {
+    const m = monde([{ id: "1" }]);
+    expect(await m.passer({ ...SANS_COMPTE, ZOHO_MAIL_ACCOUNT_ID: "4" })).toMatchObject({
+      alertes: 1,
+    });
+  });
+});
+
 describe("O12 : messages", () => {
   it("vrai message d'action manuelle : une alerte grave, sans aucun texte du message", async () => {
     const m = monde([{ id: "1" }]);
@@ -188,6 +213,51 @@ describe("O12 : messages", () => {
     const m = monde([{ id: "1", objet: "Vos performances de novembre" }]);
     expect(await m.passer()).toMatchObject({ authentiques: 1, alertes: 0 });
     expect(m.alerter).not.toHaveBeenCalled();
+  });
+
+  it("🔴 message prouvé de Google mais non reconnu : un avis technique, jamais le silence", async () => {
+    const m = monde([
+      { id: "1", objet: `Votre site ne respecte pas nos consignes ${SENSIBLE}` },
+      { id: "2", objet: "Nouveau propriétaire" },
+    ]);
+    expect(await m.passer()).toMatchObject({ authentiques: 2, alertes: 0, nonReconnus: 2 });
+    await m.passer();
+    expect(m.alertes).toHaveLength(1);
+    expect(m.alertes[0]).toMatchObject({ grave: false });
+    expect(m.alertes[0]!.titre).toContain("non reconnu");
+    expect(JSON.stringify([m.alertes, m.etat(), journaux])).not.toContain(SENSIBLE);
+  });
+
+  it("avis « non reconnu » non parti : repris au passage suivant", async () => {
+    const m = monde([{ id: "1", objet: "Objet neuf" }]);
+    m.alerter.mockResolvedValueOnce(false);
+    expect(await m.passer()).toMatchObject({ enAttente: 1 });
+    expect(await m.passer()).toMatchObject({ enAttente: 0, nonReconnus: 1 });
+  });
+
+  it("autre adresse de google.com, signée : un avis technique, pas d'alerte grave", async () => {
+    const m = monde([{ id: "1", de: "calendar-notification@google.com" }]);
+    expect(await m.passer()).toMatchObject({ authentiques: 1, alertes: 0, nonReconnus: 1 });
+    expect(m.alertes).toHaveLength(1);
+    expect(m.alertes[0]).toMatchObject({ grave: false });
+  });
+
+  it("🔴 un message dont les en-têtes échouent toujours ne bloque pas les suivants", async () => {
+    const m = monde([
+      { id: "casse", age: 120_000, statutEntetes: 500 },
+      { id: "vrai", age: 60_000 },
+    ]);
+    expect(await m.passer()).toEqual({ issue: "saute", motif: "boite_injoignable" });
+    expect(m.alertes.filter((a) => a.grave)).toHaveLength(1);
+    await m.passer();
+    expect(m.alertes.filter((a) => a.grave)).toHaveLength(1);
+    expect(m.etat()).toMatchObject({ panneDepuis: T0.toISOString() });
+  });
+
+  it("panne générale des en-têtes : trois essais au plus par passage", async () => {
+    const m = monde(Array.from({ length: 20 }, (_, i) => ({ id: `c${i}`, statutEntetes: 500 })));
+    await m.passer();
+    expect(m.appels.filter((a) => a.url.includes("/header"))).toHaveLength(3);
   });
 
   it("faux expéditeur : jamais d'alerte grave, un seul avis technique", async () => {
@@ -220,7 +290,8 @@ describe("O12 : messages", () => {
       { id: "2", messageId: "<m@google.com>" },
     ]);
     await m.passer();
-    expect(new Set(m.alertes.map((a) => a.cle)).size).toBe(1);
+    // Une seule, même quand Redis (la mémoire de `alerter`) est vide.
+    expect(m.alertes).toHaveLength(1);
   });
 
   it("alerte non partie : le message est repris au passage suivant", async () => {

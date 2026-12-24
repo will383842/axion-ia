@@ -22,6 +22,22 @@ describe("O12 : authenticité", () => {
     }
   });
 
+  it("accepte la forme relevée dans des messages publics reçus par Zoho", () => {
+    expect(
+      verdict([
+        "mx.zohomail.eu;\r\n\tdkim=pass;\r\n\tspf=pass (zohomail.eu: domain of x@scoutcamp.bounces.google.com designates 192.0.2.1 as permitted sender)  smtp.mailfrom=x@scoutcamp.bounces.google.com;\r\n\tdmarc=pass(p=reject dis=none)  header.from=&lt;sc-noreply@google.com&gt;",
+      ]),
+    ).toBe("prouvee");
+  });
+
+  it("refuse un « pass » glissé dans l'adresse d'enveloppe recopiée en commentaire", () => {
+    expect(
+      verdict([
+        'mx.zohomail.eu; spf=none (zohomail.eu: "x); dkim=pass header.d=google.com; (y"@example.com does not designate) smtp.mailfrom=y; dmarc=fail(p=reject dis=none) header.from=google.com',
+      ]),
+    ).toBe("non_prouvee");
+  });
+
   it("transfert automatique : SPF échoue, la signature de Google tient encore", () => {
     expect(
       verdict([

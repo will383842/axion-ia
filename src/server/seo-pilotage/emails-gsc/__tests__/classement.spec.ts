@@ -17,14 +17,19 @@ describe("O12 : classement par règles fixes", () => {
     ],
     ["Vos performances de novembre", "Clics et affichages du mois", "autre"],
     ["Nouveau problème d'indexation détecté", "Certaines pages ne sont pas indexées", "autre"],
-    ["", "", "autre"],
+    ["Problème d'expérience utilisateur : Signaux Web essentiels", "", "autre"],
+    // Rien de reconnu, ni grave ni courant : à signaler, jamais rangé « autre » en silence.
+    ["", "", "inconnu"],
+    ["Votre site ne respecte pas nos consignes", "", "inconnu"],
+    ["Nouveau propriétaire pour https://axion-ia.com/", "", "inconnu"],
+    ["Message pour https://axion-ia.com/", "Vos performances et votre indexation", "inconnu"],
   ])("%s → %s", (objet, resume, attendu) => {
     expect(classer(objet, resume)).toBe(attendu);
   });
 
   it("reste rapide sur un texte énorme", () => {
     const debut = Date.now();
-    expect(classer("a ".repeat(2_000_000), "regles ".repeat(500_000))).toBe("autre");
+    expect(classer("a ".repeat(2_000_000), "regles ".repeat(500_000))).toBe("inconnu");
     expect(Date.now() - debut).toBeLessThan(1_500);
   });
 

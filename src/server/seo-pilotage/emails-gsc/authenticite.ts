@@ -12,7 +12,7 @@
  * Dans le doute, le message est refusé.
  */
 
-/** Expéditeurs des messages de la Search Console. Adresse exacte seulement. */
+/** Expéditeurs connus de la Search Console, adresse exacte : eux seuls ouvrent une alerte grave. */
 export const EXPEDITEURS_SEARCH_CONSOLE: ReadonlyArray<string> = [
   "sc-noreply@google.com",
   "wmt-noreply@google.com",
@@ -37,6 +37,11 @@ export function adresseUnique(brut: string): string | null {
 export function estExpediteurSearchConsole(brut: string): boolean {
   const a = adresseUnique(brut);
   return a !== null && EXPEDITEURS_SEARCH_CONSOLE.includes(a);
+}
+
+/** Adresse unique du domaine exact `google.com` : une adresse d'envoi que nous ne connaissons pas encore. */
+export function estAdresseGoogle(brut: string): boolean {
+  return adresseUnique(brut)?.split("@")[1] === DOMAINE;
 }
 
 /** Retire commentaires (imbriqués) et chaînes entre guillemets : l'expéditeur peut y écrire ce qu'il veut. */
@@ -102,7 +107,7 @@ function prouveGoogle(resultats: ReadonlyArray<Resultat>): boolean {
  */
 export function provenance(entetes: Readonly<Record<string, readonly string[]>>): Provenance {
   const de = entetes["from"] ?? [];
-  if (de.length !== 1 || !estExpediteurSearchConsole(de[0]!)) return "non_prouvee";
+  if (de.length !== 1 || !estAdresseGoogle(de[0]!)) return "non_prouvee";
   const bruts = entetes["authentication-results"] ?? [];
   if (bruts.some((b) => b.length > LONGUEUR_MAX)) return "non_prouvee";
   const zoho = bruts.map(lireResultats).filter((r): r is Resultat[] => r !== null);
