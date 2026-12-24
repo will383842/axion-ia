@@ -109,6 +109,10 @@ function base(
       },
     },
     seoRedirection: {
+      findFirst: async (a: { where: Partial<Ligne> }) =>
+        lignes.find((l) =>
+          (["source", "cible", "etat", "auteur"] as const).every((k) => l[k] === a.where[k]),
+        ) ?? null,
       count: async (a: { where: { creeLe: { gte: Date } } }) =>
         lignes.filter((l) => l.creeLe >= a.where.creeLe.gte).length,
       findMany: async (a: { where?: { etat?: string; OR?: unknown[] } }) =>
@@ -231,6 +235,33 @@ describe("validerRedirection", () => {
       recette: "redirection_301",
       indicateur: "clics",
     });
+  });
+
+  it("double clic : le second envoi rend le résultat du premier, sans rien réécrire", async () => {
+    const b = base();
+    await valider(b);
+    expect(await valider(b)).toEqual({ ok: true, source: A, cible: B });
+    expect(b.lignes).toHaveLength(1);
+    expect(b.modifications).toHaveLength(1);
+  });
+
+  it.each([
+    ["un autre administrateur", "u2", 1_000],
+    ["plus d'une minute après", "u1", 61_000],
+  ])("proposition déjà traitée, %s : refus", async (_n, auteur, apres) => {
+    const b = base();
+    await valider(b);
+    const r = await validerRedirection(
+      {
+        prisma: b.prisma,
+        env: ENV as never,
+        fetchImpl: site(introuvable),
+        maintenant: () => new Date(T.getTime() + apres),
+      },
+      "o1",
+      auteur,
+    );
+    expect(r).toEqual({ ok: false, motif: "introuvable" });
   });
 
   it("éteint : aucune lecture ni écriture", async () => {

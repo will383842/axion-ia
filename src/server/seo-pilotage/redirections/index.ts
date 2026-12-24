@@ -154,7 +154,41 @@ async function creerRedirection<M extends MotifRefusFusion>(
   });
 }
 
+/** Deux envois du même administrateur à moins d'une minute : un double clic. */
+const DOUBLE_CLIC_MS = 60_000;
+
+/** La 301 que le premier envoi d'un double clic vient de créer, sinon `null`. */
+async function premierEnvoi(
+  { prisma, maintenant }: Deps,
+  correctionId: string,
+  auteur: string,
+): Promise<ResultatValidation | null> {
+  const faite = await prisma.seoOpportunite.findFirst({
+    where: { id: correctionId, detecteur: DETECTEUR, etat: "traitee" },
+  });
+  const d = (faite?.details ?? {}) as Record<string, unknown>;
+  const source = texte(d["chemin"]);
+  const cible = texte(d["cibleProposee"]);
+  if (!source || !cible) return null;
+  const ligne = await prisma.seoRedirection.findFirst({
+    where: { source, cible, auteur, etat: "active" },
+  });
+  const t = (maintenant ?? (() => new Date()))();
+  if (!ligne || Math.abs(t.getTime() - ligne.creeLe.getTime()) >= DOUBLE_CLIC_MS) return null;
+  return { ok: true, source, cible };
+}
+
 export async function validerRedirection(
+  deps: Deps,
+  correctionId: string,
+  auteur: string,
+): Promise<ResultatValidation> {
+  const r = await validerUneFois(deps, correctionId, auteur);
+  if (r.ok || r.motif === "eteint") return r;
+  return (await premierEnvoi(deps, correctionId, auteur)) ?? r;
+}
+
+async function validerUneFois(
   deps: Deps,
   correctionId: string,
   auteur: string,
