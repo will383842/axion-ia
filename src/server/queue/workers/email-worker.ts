@@ -70,6 +70,7 @@ import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-relance-retenue";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
 import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
+import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
   MOTIF_ECHEC_SANS_ENVOI,
@@ -507,7 +508,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           subject: subjectRendu,
           html,
           text,
-          famille,
         } = await renderEmailTemplate(template, locale, payloadDuRendu, {
           destinataire: to,
         });
@@ -517,16 +517,10 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
         const subject = job.data.sujet?.trim() ? job.data.sujet.trim() : subjectRendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).
-        // Marketing emails ET transactionnels qui contiennent un lien
-        // unsubscribe DOIVENT exposer les headers `List-Unsubscribe` +
-        // `List-Unsubscribe-Post` pour Gmail/Yahoo/Apple/Outlook 2024+.
-        //
-        // Lot 1b (2026-09-02) : hors famille A, l'en-tête porte le jeton
-        // d'OPPOSITION du destinataire quand le gabarit n'apporte pas de jeton
-        // newsletter. Le bouton natif « Se désabonner » de Gmail existe donc
-        // sur le rapport ROI, la confirmation de contact, le rappel — et il
-        // fait la même chose que le lien du pied de page. Jamais en famille A :
-        // une facture ou un lien de connexion ne se « désabonne » pas.
+        // En-tête posé SI ET SEULEMENT SI le corps rendu porte un lien d'opposition ou de
+        // désabonnement (S2-S1) : ni famille, ni liste de gabarits, qui divergeraient du corps.
+        // Jeton : celui de la lettre s'il y en a un, sinon celui de la page du guide, sinon
+        // le jeton d'OPPOSITION du destinataire (lot 1b).
         const jetonNewsletter =
           payload && typeof payload === "object" && "unsubscribeToken" in payload
             ? typeof (payload as { unsubscribeToken?: unknown }).unsubscribeToken === "string"
@@ -546,10 +540,9 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           lireJetonOpposition(jetonPage) === normaliserAdresse(to)
             ? jetonPage
             : undefined;
-        const unsubscribeToken =
-          jetonNewsletter ??
-          jetonOppositionPage ??
-          (famille !== null && famille !== "A" ? jetonOpposition(to) : undefined);
+        const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
+          ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
+          : undefined;
         transmissionTentee = true;
         const result = await sendEmail({
           to,
@@ -1327,6 +1320,11 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        // S2-S1 : même règle que les gabarits — l'en-tête suit le corps déjà rendu (la réponse à
+        // un candidat apporteur porte le lien d'opposition).
+        ...(corpsPorteLienDeDesabonnement(ligne.bodyHtml)
+          ? { unsubscribeToken: jetonOpposition(to) }
+          : {}),
         ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;

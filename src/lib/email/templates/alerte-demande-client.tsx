@@ -93,6 +93,7 @@ export function AlerteDemandeClientEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       preview={[type, nom, recuLe ? `reçu le ${recuLe}` : ""].filter(Boolean).join(" · ") + "."}
       title={type}
       /* L'URL mène à la console : on ne l'imprime pas en clair (préfixe secret). */

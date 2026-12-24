@@ -71,6 +71,8 @@ export interface BilanDeclarations {
   refus: number;
   conflits: number;
   anomalies: number;
+  /** Retenues seulement parce que la prise de contact n'est pas partie (depuis une heure). */
+  enAttente: number;
   /** Code de l'arrêt du passage, ou `null`. */
   arret: string | null;
 }
@@ -143,7 +145,12 @@ function ordre(a: Candidat, b: Candidat): number {
 }
 
 /** Avec `seule` : la même sélection et les mêmes filtres, pour cette présentation uniquement. */
-async function candidats(depuis: Date, maintenant: Date, seule?: string): Promise<Candidat[]> {
+async function candidats(
+  depuis: Date,
+  maintenant: Date,
+  seule?: string,
+  bilan?: BilanDeclarations,
+): Promise<Candidat[]> {
   const file: Candidat[] = [];
   for (let apres: string | null = null; ;) {
     const lignes: Ligne[] = await prisma.presentationEntreprise.findMany({
@@ -223,8 +230,11 @@ async function candidats(depuis: Date, maintenant: Date, seule?: string): Promis
       const siretParId = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
       for (const ligne of ouvertes) {
         if (!connus.has(ligne.apporteurId) || ecartes.has(ligne.apporteurId)) continue;
-        if (rebonds.has(ligne.id) || !parties.has(ligne.id)) continue;
-        if (!horsEssai.has(ligne.apporteurId)) continue;
+        if (rebonds.has(ligne.id) || !horsEssai.has(ligne.apporteurId)) continue;
+        if (!parties.has(ligne.id)) {
+          if (bilan) bilan.enAttente += 1;
+          continue;
+        }
         file.push({
           ligne,
           suivi: parId.get(ligne.id),
@@ -415,6 +425,7 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     refus: 0,
     conflits: 0,
     anomalies: 0,
+    enAttente: 0,
     arret: null,
   };
   // Drapeaux, configuration et date : AVANT toute lecture.
@@ -430,7 +441,11 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     }
 
     const debut = Date.now();
-    const prets = await preparer(await candidats(depuis, maintenant), maintenant, bilan);
+    const prets = await preparer(
+      await candidats(depuis, maintenant, undefined, bilan),
+      maintenant,
+      bilan,
+    );
 
     for (const pret of prets) {
       // Pas d'envoi qui pourrait dépasser le budget : le reste part au passage suivant.
