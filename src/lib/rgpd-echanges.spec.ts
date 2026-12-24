@@ -189,3 +189,18 @@ describe("export RGPD — réponses envoyées", () => {
     expect(avertissements.join()).toContain("notes internes de notre équipe ne sont pas incluses");
   });
 });
+
+describe("export RGPD — date d'échec d'une réponse", () => {
+  it.each(["pending", "sent", "delivered"])(
+    "une ligne `%s` qui garde une date de tentative n'est pas exportée comme échouée",
+    (deliveryStatus) => {
+      const ligne = {
+        ...envoyee(null),
+        deliveryStatus,
+        failedAt: new Date("2026-11-10T10:00:00Z"),
+      };
+      const { reponses } = exporterReponsesEnvoyees([ligne], null);
+      expect(reponses[0]?.echecLe).toBeNull();
+    },
+  );
+});
