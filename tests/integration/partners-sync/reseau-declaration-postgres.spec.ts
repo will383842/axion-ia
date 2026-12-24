@@ -138,4 +138,22 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
     expect(suivi?.resultat).toBe("entreprise_creee:contact_cree");
     expect(suivi?.acquitteLe).toBeInstanceOf(Date);
   });
+
+  it("rebonds lus par lot : la casse de l'adresse est ignorée (citext)", async () => {
+    const { lireAdressesEnRebondDur } = await import("@/features/apporteurs-reseau/rebonds");
+    const locale = randomUUID();
+    await prisma.emailLog.create({
+      data: {
+        recipient: `${locale}@Exemple.invalid`.toUpperCase(),
+        template: "rebond-consigne",
+        status: "bounced",
+        bounceType: "hard",
+      },
+    });
+    const lues = await lireAdressesEnRebondDur([
+      `${locale}@exemple.invalid`,
+      `autre-${locale}@exemple.invalid`,
+    ]);
+    expect([...lues]).toEqual([`${locale}@exemple.invalid`]);
+  });
 });

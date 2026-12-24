@@ -50,6 +50,7 @@ import {
   LIBELLE_TRAITEMENT_LONG,
   phaseApresSondage,
 } from "@/features/admin-job-applications/etat-envoi";
+import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
 
 type Phase =
   | { readonly nom: "repos" }
@@ -57,7 +58,13 @@ type Phase =
   | { readonly nom: "en_file"; readonly replyId: string }
   /** Accepté par le relais d'envoi (`sent`), remise non confirmée. */
   | { readonly nom: "envoye" }
-  | { readonly nom: "echec"; readonly message: string; readonly replyId?: string }
+  | {
+      readonly nom: "echec";
+      readonly message: string;
+      readonly replyId?: string;
+      /** Le serveur exige la vérification dans ZeptoMail avant tout renvoi. */
+      readonly verificationRequise?: boolean;
+    }
   /** Adresse refusée par le serveur du destinataire : jamais rejouable. */
   | { readonly nom: "rebond"; readonly message: string };
 
@@ -274,6 +281,7 @@ export function ComposerReponse({
           nom: "echec",
           // Le lien de complément expiré n'est jamais rejouable : pas de « Réessayer ».
           ...(r.error === "lien_complement_expire" ? {} : { replyId }),
+          ...(r.error === "verification_requise" ? { verificationRequise: true } : {}),
           message: LIBELLES_ERREUR_REPONSE[r.error] ?? r.error,
         });
       });
@@ -461,7 +469,14 @@ export function ComposerReponse({
           <span role="alert" className="admin-alert admin-alert-error">
             {" "}
             {phase.message}
-            {phase.replyId ? (
+            {phase.replyId && (phase.verificationRequise || estIssueInconnue(phase.message)) ? (
+              <RetryFailedReplyButton
+                replyId={phase.replyId}
+                gabarit="candidature-reponse"
+                incertain
+                onDone={() => setPhase({ nom: "en_file", replyId: phase.replyId! })}
+              />
+            ) : phase.replyId ? (
               <button
                 type="button"
                 className="admin-button-ghost"
@@ -470,7 +485,7 @@ export function ComposerReponse({
                 Réessayer
               </button>
             ) : null}
-            {phase.replyId && estIssueInconnue(phase.message) ? (
+            {phase.replyId && (phase.verificationRequise || estIssueInconnue(phase.message)) ? (
               <MarquerEnvoyeeButton
                 replyId={phase.replyId}
                 gabarit="candidature-reponse"

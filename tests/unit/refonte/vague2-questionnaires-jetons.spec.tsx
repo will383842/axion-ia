@@ -87,6 +87,13 @@ describe("arrêt des rappels", () => {
     expect(html).toContain("Ne plus recevoir de rappel pour ce questionnaire ?");
   });
 
+  it("l'erreur a les couleurs des autres pages (brique et pêche, jamais rose)", () => {
+    const css = lire("public/refonte/pages/questionnaire-rappels.css");
+    const regle = /\.esp \.qr-err \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(regle).toContain("background: var(--color-terracotta-soft)");
+    expect(css).not.toContain("framboise");
+  });
+
   it("une fois fait : plus de formulaire ni de bouton", () => {
     const html = renderToStaticMarkup(<Rappels2027 id="ID" jeton="j" essai fait erreur={null} />);
     expect(html).not.toContain("<form");

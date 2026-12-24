@@ -20058,6 +20058,26 @@ model SeoModification {
   @@map("seo_modifications")
 }
 
+/// Redirections 301 validées à l'écran (K10), lues par le proxy via `/api/interne/redirections`.
+/// `etat` : active | annulee (chaîne, pas d'énumération). Jamais supprimée : annuler change l'état.
+/// Contraintes CHECK hors schéma (migration.sql) : état connu, adresses internes, source ≠ cible.
+/// rgpd: technique — chemins publics du site ; `auteur` et `annuleePar` = identifiant admin seulement
+model SeoRedirection {
+  id         String    @id @default(cuid())
+  source     String    @unique(map: "seo_redirections_source_key") @db.VarChar(500)
+  cible      String    @db.VarChar(500)
+  etat       String    @default("active") @db.VarChar(20)
+  motif      String    @db.VarChar(300)
+  auteur     String    @db.VarChar(80)
+  creeLe     DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  annuleeLe  DateTime? @map("annulee_le") @db.Timestamptz(3)
+  annuleePar String?   @map("annulee_par") @db.VarChar(80)
+
+  @@index([etat, creeLe], map: "seo_redirections_etat_cree_le_idx")
+  @@index([cible], map: "seo_redirections_cible_idx")
+  @@map("seo_redirections")
+}
+
 /// Collaborateur affiché sur /fr/equipe/{slug} (personnes réelles uniquement). La plume IA reste dans
 /// AuthorProfile ; le fondateur reste servi en statique. Identité publique : PRÉNOM seul, aucun nom
 /// de famille, aucune adresse. Catégorie et statut sont des chaînes validées côté TypeScript

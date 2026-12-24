@@ -261,4 +261,21 @@ describe("5) lecture d'une réponse", () => {
     expect(await lireReponseManuelle("constructor", "x", "admin")).toBeNull();
     expect(h.subFindUnique).not.toHaveBeenCalled();
   });
+
+  it.each(["pending", "sent"])(
+    "une ligne `%s` qui garde une date de tentative ne s'affiche pas comme échouée",
+    async (deliveryStatus) => {
+      h.subFindUnique.mockResolvedValue({
+        ...ligneDemande("ck0000000000000000000001", "2026-11-10T09:00:00Z"),
+        bodyHtml: "<p>Bonjour</p>",
+        bodyText: "Bonjour",
+        internalNote: null,
+        submission: { ficheClientId: null },
+        deliveryStatus,
+        failedAt: new Date("2026-11-10T10:00:00Z"),
+      });
+      const r = await lireReponseManuelle("demande", "ck0000000000000000000001", "admin");
+      expect(r?.echecLe).toBeNull();
+    },
+  );
 });

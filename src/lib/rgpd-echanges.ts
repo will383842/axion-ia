@@ -112,6 +112,10 @@ function lireTexte(chiffre: string | null): { texte: string | null; illisible: b
   }
 }
 
+/** Un réessai date aussi `failedAt` : seul un statut d'échec en fait une date d'échec. */
+const dateEchec = (r: { deliveryStatus: string; failedAt: Date | null }): Date | null =>
+  r.deliveryStatus === "failed" || r.deliveryStatus === "bounced" ? r.failedAt : null;
+
 export function exporterReponsesEnvoyees(
   lignes: readonly ReponseEnvoyeeLue[],
   lookupHash: string | null,
@@ -134,7 +138,7 @@ export function exporterReponsesEnvoyees(
         objet: null,
         texte: null,
         etat: r.deliveryStatus,
-        echecLe: r.failedAt,
+        echecLe: dateEchec(r),
         livraisonEvenement: null,
         livraisonLe: null,
         livraisonMotif: null,
@@ -149,7 +153,7 @@ export function exporterReponsesEnvoyees(
       objet: r.subject,
       texte: r.bodyText,
       etat: r.deliveryStatus,
-      echecLe: r.failedAt,
+      echecLe: dateEchec(r),
       livraisonEvenement: r.livraisonEvenement,
       livraisonLe: r.livraisonLe,
       livraisonMotif: r.livraisonMotif,
