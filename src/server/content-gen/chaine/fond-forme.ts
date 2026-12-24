@@ -107,6 +107,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "plagiat",
   // Barrières de publication et faits avant publication
   "aucun-fait-de-base",
+  "chiffre-absent-extrait",
   "part-recopiee",
   "fidelite-kb",
   "fidelite-llm",
