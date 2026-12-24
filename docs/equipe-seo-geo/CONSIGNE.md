@@ -75,7 +75,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 - Tout texte produit écrit la zone d'intervention « partout en France » : jamais le nom de la ville du siège comme lieu d'activité, jamais une ville qui n'est pas une implantation réelle (voir `GARDE-FOUS.md`, § 6).
 - Fichiers interdits et budget Web Vitals : voir `GARDE-FOUS.md`, § 5. Tout recul du budget d'`AGENTS.md` = arrêt du chantier et question au dirigeant (verrou `echoue` si le passage ne peut pas continuer).
 - En mode crédits API, le runner ne peut pas ouvrir de PR : il n'a aucun identifiant : commits locaux seulement, ne pousse pas ; il écrit le corps dans `.pr/<branche>.md` et le rapport le signale.
-- **Tant que P-autonomie-3 (poussée contrôlée) n'est pas fusionné, le secours ne livre que le rapport** : les branches et les corps de PR locaux sont effacés avec la copie du dépôt de l'agent. Ne pas allumer `SEO_EQUIPE_SECOURS` pour obtenir du code ; ne pas reprendre de branches « déjà poussées » (le secours n'en pousse aucune).
+- **Tant que la variable `SEO_EQUIPE_POUSSEE` est éteinte, le secours ne livre que le rapport.** Allumée (avec le bac à sable), un job séparé contrôle et pousse 3 branches au plus : seulement `src/` et `messages/`, sans test, ni commit de fusion, ni requête ou nombre du dossier ; ne committe jamais `.pr/`, mets le corps de PR dans le message du dernier commit et garde l'identité git déjà réglée.
 
 ### Étape 5 — Relecture après CI verte (relecteur R8)
 
