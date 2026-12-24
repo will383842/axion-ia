@@ -562,6 +562,15 @@ describe("plafond, budget, base, journaux", () => {
     expect((await passage()).envoyes).toBe(1);
   });
 
+  it("une préparation lente ne mange pas le budget des envois", async () => {
+    h.calculer.mockImplementationOnce(async (ids: readonly string[]) => {
+      vi.setSystemTime(Date.now() + BUDGET_INDICATEURS_MS);
+      return new Map(ids.map((x) => [x, structuredClone(h.etat.ventes.get(x))]));
+    });
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("plus de 500 apporteurs : la pagination les voit tous", async () => {
     remplir(501);
     await passage();
