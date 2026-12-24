@@ -43,7 +43,7 @@ export const VSL_FORMULAIRE = {
       "Pour vous joindre au sujet de votre rendez-vous. Nous ne l'affichons jamais publiquement.",
     question: "Combien de dirigeants connaissez-vous à peu près ?",
     bouton: "Envoyer et choisir mon créneau",
-    micro: "Un échange de 15 minutes. Aucun engagement.",
+    micro: "Un court échange. Aucun engagement.",
     retour: "Modifier mes réponses précédentes",
   },
   annonceEtape: (n: number) => `Étape ${n} sur 2`,

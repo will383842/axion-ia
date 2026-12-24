@@ -175,7 +175,7 @@ export const VSL_PREUVES = {
     texte: "Versée quand l'entreprise a payé.",
   },
   echange: {
-    titre: "Un échange de 15 minutes avant tout engagement",
+    titre: "Un échange avant tout engagement",
   },
   /**
    * L'espace de l'apporteur (`src/app/apporteur/dossier/[id]/[jeton]/`) : après
@@ -237,7 +237,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       id: "apres",
       question: "Que se passe-t-il après ma demande ?",
       answer:
-        "Vous choisissez un créneau de 15 minutes et la confirmation vous est envoyée par e-mail ; si vous ne réservez pas tout de suite, le lien vous est envoyé un peu plus tard. Si nous poursuivons ensemble, vous complétez un dossier en ligne, puis un contrat vous est proposé.",
+        "Vous choisissez un créneau et la confirmation vous est envoyée par e-mail ; si vous ne réservez pas tout de suite, le lien vous est envoyé un peu plus tard. Si nous poursuivons ensemble, vous complétez un dossier en ligne, puis un contrat vous est proposé.",
     },
   ];
 }
