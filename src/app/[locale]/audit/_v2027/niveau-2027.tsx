@@ -50,7 +50,7 @@ export function VisuelHero({
   sur?: ReactNode;
 }) {
   return (
-    <figure className={`au-vis${sur ? "au-vis--sur" : ""}`}>
+    <figure className={`au-vis ${sur ? "au-vis--sur" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique de la maquette, dimensions réservées */}
       <img
         src={`${DOSSIER_VISUELS}/${fichier}`}

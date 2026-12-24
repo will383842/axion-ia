@@ -19,7 +19,7 @@ const ROBOTS = {
 /** Carte d'aperçu 1200 × 630 (maquettes : `27-secteurs/og/`, servie en statique), titre sans le suffixe du site. */
 function carte(base: Metadata, fichier: string, alt: string, titre: string): Metadata {
   const image = {
-    url: `${SITE_URL}/refonte/secteurs/og/${fichier}.jpg`,
+    url: `${SITE_URL}/refonte/secteurs/og/${fichier}.jpg?v=2`,
     width: 1200,
     height: 630,
     alt,
