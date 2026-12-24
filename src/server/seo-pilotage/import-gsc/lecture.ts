@@ -9,7 +9,7 @@
  * ⚠️ Noms de fichiers et d'en-têtes À ALIGNER sur un export réel (fixture à fournir par Will, comme
  * `liens/csv-gsc.ts`) : les fixtures des tests sont fabriquées d'après la documentation.
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 import { codeMotif } from "../motifs/codes";
 import { lireAmeliorations } from "./ameliorations";
 
