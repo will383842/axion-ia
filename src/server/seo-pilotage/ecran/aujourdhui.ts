@@ -304,6 +304,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: false,
   },
   {
+    cle: "clarity",
+    libelle: "Gêne des visiteurs par page (Microsoft Clarity)",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
     cle: "offres-google",
     libelle: "Retraits des offres expirées auprès de Google",
     cadence: "chaque jour",

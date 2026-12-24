@@ -7,6 +7,7 @@ import { Worker, type Job } from "bullmq";
 import { redis } from "@/lib/redis";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { gscSoumettreSitemap } from "@/server/content-gen/seo/gsc-client";
+import { compteServiceActif } from "@/server/google-compte-service";
 import {
   SITEMAP_SUBMIT_DERNIERE_CLE,
   SITEMAP_SUBMIT_QUEUE,
@@ -21,8 +22,10 @@ export async function traiterSoumissionSitemap(job: Pick<Job<{ sitemap: string }
     console.log(`[sitemap-submit] sitemap soumis : ${job.data.sitemap}`);
   } else if (etat === "portee_insuffisante") {
     console.warn(
-      "[sitemap-submit] ESCALADE portée Search Console : le jeton OAuth n'a pas la portée " +
-        "https://www.googleapis.com/auth/webmasters (écriture). Régénérer GSC_OAUTH_REFRESH_TOKEN.",
+      compteServiceActif()
+        ? "[sitemap-submit] non soumis : le compte de service Google est en lecture seule (R37)."
+        : "[sitemap-submit] ESCALADE portée Search Console : le jeton OAuth n'a pas la portée " +
+            "https://www.googleapis.com/auth/webmasters (écriture). Régénérer GSC_OAUTH_REFRESH_TOKEN.",
     );
   } else {
     console.warn(`[sitemap-submit] soumission non faite (${etat})`);

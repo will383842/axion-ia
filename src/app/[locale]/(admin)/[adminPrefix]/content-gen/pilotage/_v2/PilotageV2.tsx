@@ -76,6 +76,8 @@ import {
 } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { ClarityBloc } from "./ClarityBloc";
+import type { ClarityEcran } from "@/server/seo-pilotage/clarity/tache";
 import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
@@ -639,6 +641,8 @@ interface Props {
   readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Prospects » : gêne par page (Clarity) ; `undefined` = éteint, `null` = illisible. */
+  readonly clarity?: ClarityEcran | null | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
@@ -744,6 +748,7 @@ export function PilotageV2({
   verifications = [],
   journalControles,
   audience,
+  clarity,
   prospects = null,
   prospectsAutorise = false,
   depenses,
@@ -880,6 +885,7 @@ export function PilotageV2({
           {prospectsObjectifs !== undefined ? (
             <ProspectsObjectifsBloc donnees={prospectsObjectifs} />
           ) : null}
+          {clarity !== undefined ? <ClarityBloc donnees={clarity} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           {prospectsAutorise ? (
             <Prospects donnees={prospects} />

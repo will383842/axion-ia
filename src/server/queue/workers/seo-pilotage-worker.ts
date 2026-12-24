@@ -157,6 +157,9 @@ export const TACHES_SEO_PILOTAGE = [
   // O12 : e-mails de la Search Console (actions manuelles, sécurité), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_EMAILS_GSC_ENABLED`.
   "emails-gsc",
+  // R19 : Microsoft Clarity, hebdomadaire, À LA FIN (un ancien worker l'ignore). Éteinte par
+  // `CLARITY_LECTURE_ENABLED`.
+  "clarity",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -1050,6 +1053,25 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "clarity") {
+      // Interrupteur et jeton lus dans la tâche AVANT toute lecture.
+      const { tacheClarity } = await import("@/server/seo-pilotage/clarity/tache");
+      const b = await tacheClarity({ prisma });
+      if (b.issue === "saute") {
+        // Motif fixe : ni jeton, ni adresse, ni corps de réponse.
+        console.log(`[seo-pilotage-worker] clarity sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] clarity (${mode}) : ${b.alertes.length} alerte(s)`);
+      // Motifs fixes suivis de noms de mesures : jamais une adresse.
+      if (b.absentes.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_absente : ${b.absentes.join(", ")}`);
+      }
+      if (b.partielles.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_partielle : ${b.partielles.join(", ")}`);
+      }
       return { issue: "fait", tache };
     }
     if (tache === "sources-trafic") {

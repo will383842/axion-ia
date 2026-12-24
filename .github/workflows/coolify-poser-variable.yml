@@ -114,6 +114,8 @@ on:
           - SEO_EQUIPE_PLAFOND_SEMAINE_USD
           - SEO_EQUIPE_PLAFOND_MENSUEL_USD
           - SENTRY_READ_TOKEN
+          # P-gsc-10 : fichier JSON du compte de service Google (site ET worker, créé sur les deux).
+          - GSC_SA_JSON
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -208,6 +210,7 @@ jobs:
           SEO_EQUIPE_PLAFOND_SEMAINE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_SEMAINE_USD }}
           SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
           SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
@@ -233,6 +236,12 @@ jobs:
           #     placer EN TETE. Mesure du 2026-09-02 : 94 caracteres lus apres le trim
           #     des fins de ligne -> le parasite n'etait pas a la fin.
           valeur="${valeur#$'\xEF\xBB\xBF'}"
+          # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
+          # autre forme serait coupée à la première ligne : refusée. Jamais transformée ici (masquage).
+          if [ "$CIBLE" = "GSC_SA_JSON" ] && [[ ! "$valeur" =~ ^[A-Za-z0-9+/]+=*$ ]]; then
+            echo "::error::le secret GitHub GSC_SA_JSON doit être le fichier du compte de service en base64 (R37)."
+            exit 1
+          fi
           # Aucune information sur la valeur n'est journalisée (ni caractère, ni code).
           if [[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}" =~ ^[A-Za-z0-9_]$ || ! "${valeur: -1}" =~ ^[A-Za-z0-9_]$ ]]; then
             echo "bornes non alphanumériques"
@@ -243,6 +252,7 @@ jobs:
           fi
           # Plafonds de dépense : ni la valeur ni sa longueur ne sont journalisées.
           case "$CIBLE" in
+            GSC_SA_JSON) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
             SEO_EQUIPE_PLAFOND_*) echo "Valeur trouvée pour $CIBLE (rien n'est affiché)." ;;
             *) echo "Valeur trouvée pour $CIBLE (${#valeur} caractères — la valeur n'est pas affichée)." ;;
           esac
@@ -353,6 +363,7 @@ jobs:
           CRM_RESEAU_URL: ${{ secrets.CRM_RESEAU_URL }}
           CRM_RESEAU_KID: ${{ secrets.CRM_RESEAU_KID }}
           CRM_RESEAU_SECRET: ${{ secrets.CRM_RESEAU_SECRET }}
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
@@ -369,6 +380,7 @@ jobs:
           if [ "$existe" -eq 0 ]; then
             case "$CIBLE" in
               PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET) methode=POST ;;
+              GSC_SA_JSON) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;
@@ -377,6 +389,12 @@ jobs:
           valeur="${!CIBLE:-}"
           valeur="${valeur%%[$'\r\n']*}"
           valeur="${valeur#$'\xEF\xBB\xBF'}"
+          # GSC_SA_JSON : fichier de plusieurs lignes chez Google, déposé en base64 sur UNE ligne (R37). Toute
+          # autre forme serait coupée à la première ligne : refusée. Jamais transformée ici (masquage).
+          if [ "$CIBLE" = "GSC_SA_JSON" ] && [[ ! "$valeur" =~ ^[A-Za-z0-9+/]+=*$ ]]; then
+            echo "::error::le secret GitHub GSC_SA_JSON doit être le fichier du compte de service en base64 (R37)."
+            exit 1
+          fi
           [ -n "$valeur" ] || { echo "::error::secret GitHub « $CIBLE » vide"; exit 1; }
           jq -n --arg k "$CIBLE" --arg v "$valeur" \
             '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
