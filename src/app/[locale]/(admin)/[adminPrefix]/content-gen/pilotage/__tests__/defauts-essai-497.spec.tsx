@@ -1,0 +1,40 @@
+// Défauts relevés à l'écran par l'essai navigateur 497.
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
+  validerPropositionSeo: async () => {},
+  refuserPropositionSeo: async () => {},
+  annulerEnMesureSeo: async () => {},
+}));
+
+import { libelleChampModifie } from "@/server/seo-pilotage/ecran/libelles-champs";
+import { EnMesure } from "../_v2/EnMesure";
+
+const ligne = (champ: string) => ({
+  id: champ,
+  page: "/fr/x",
+  champ,
+  etat: "appliquee",
+  appliqueeLe: "2026-12-01T00:00:00.000Z",
+  echeance: "2026-12-29T00:00:00.000Z",
+  annulable: false,
+  recette: null,
+  verdict: null,
+});
+
+describe("nom du champ modifié", () => {
+  it.each([
+    ["title", "Titre dans Google"],
+    ["description", "Description dans Google"],
+    ["alt", "Texte de remplacement d'une image"],
+    ["retrait_du_plan", "Retrait du plan du site"],
+    ["exclusion_plan", "Retrait du plan du site"],
+    ["correction", "Correction"],
+  ])("%s s'écrit en français", (champ, attendu) => {
+    expect(libelleChampModifie(champ)).toBe(attendu);
+    const h = renderToStaticMarkup(<EnMesure lignes={[ligne(champ)]} />);
+    expect(h).not.toContain(`>${champ}<`);
+    expect(h).toContain(attendu.replace("'", "&#x27;"));
+  });
+});
