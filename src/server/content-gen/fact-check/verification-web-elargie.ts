@@ -25,6 +25,8 @@ export { PLAFOND_CONTENU_USD, TYPES_VERIFICATION_WEB };
 
 /** Lots de vérification par contenu (12 affirmations chacun), appelés en série. */
 export const MAX_LOTS = 2;
+/** Temps de job restant sous lequel aucun lot n'est lancé (un appel peut durer 5 min). */
+const TEMPS_MINIMAL_PAR_LOT_MS = 420_000;
 
 export function verificationWebActive(type: string, env: EnvFactCheck = process.env): boolean {
   return (
@@ -37,6 +39,8 @@ export function verificationWebActive(type: string, env: EnvFactCheck = process.
 }
 
 export interface DependancesVerificationWeb extends DependancesFactCheck {
+  /** Temps restant au job, en millisecondes. Absent = non borné. */
+  readonly tempsRestantMs?: () => number;
   readonly journaliser?: (
     jobId: string,
     message: string,
@@ -153,6 +157,10 @@ export async function verifierSortie(
           });
         });
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
+        if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
+          raison = "délai insuffisant";
+          break;
+        }
         let solde: number | undefined;
         try {
           const r = await verifierAffirmationsAvecClaude(

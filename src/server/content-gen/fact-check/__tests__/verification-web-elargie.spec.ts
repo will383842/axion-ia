@@ -111,24 +111,35 @@ describe("réglage et types", () => {
 });
 
 describe("getGenerator", () => {
-  it("éteint : le MÊME objet qu'avant", () => {
-    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
+  it.each([
+    ["éteint", ""],
+    ["allumé", "true"],
+  ])("%s : toujours l'objet du registre", (_nom, valeur) => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", valeur);
     vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
     expect(getGenerator("guide_pilier")).toBe(guidePilierGenerator);
   });
+});
 
-  it("allumé : enveloppe qui génère puis vérifie, sans changer le type", async () => {
-    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "true");
-    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
-    const sansFait = { ...sortie(0), faq: [] };
-    const espion = vi.spyOn(guidePilierGenerator, "generate").mockResolvedValue(sansFait);
-    const gen = getGenerator("guide_pilier");
-    expect(gen).not.toBe(guidePilierGenerator);
-    expect(gen.contentType).toBe("guide_pilier");
-    const out = await gen.generate({ jobId: "job1", contentType: "guide_pilier" } as never);
-    expect(espion).toHaveBeenCalledTimes(1);
-    expect(out.verificationWeb?.statut).toBe("complete");
-    espion.mockRestore();
+describe("temps restant du job (AUD-L5b-4)", () => {
+  it("insuffisant : aucune réservation, impossible « délai insuffisant »", async () => {
+    const d = deps();
+    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 419_999 });
+    expect(d.reserver).not.toHaveBeenCalled();
+    expect(d.appeler).not.toHaveBeenCalled();
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("insuffisant avant le lot 2 : partielle, une seule réservation", async () => {
+    const d = deps();
+    const tempsRestantMs = vi.fn().mockReturnValueOnce(420_000).mockReturnValue(100_000);
+    const out = await verifierSortie(sortie(20), CTX, { ...d, tempsRestantMs });
+    expect(d.reserver).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
   });
 });
 

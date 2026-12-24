@@ -1,0 +1,269 @@
+// @vitest-environment node
+/**
+ * AUD-L5b-4 — la vérification web élargie est lancée par le worker, APRÈS la sauvegarde du
+ * brouillon payé. Vrai passage dans le traitement du worker (même harnais que l'alerte de budget),
+ * arrêté juste après par la recherche de photo. Aucun appel réseau.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => {
+  const etat = {
+    processeur: null as null | ((job: unknown, token?: string) => Promise<unknown>),
+    ligne: {} as Record<string, unknown>,
+    brouillons: [] as Array<Record<string, unknown>>,
+    ordre: [] as string[],
+  };
+  const updateMany = vi.fn(async (a: { data: Record<string, unknown> }) => {
+    const brut = a.data["outputJsonRaw"] as Record<string, unknown> | undefined;
+    if (brut) {
+      etat.brouillons.push(brut);
+      etat.ordre.push("brouillon");
+    }
+    Object.assign(etat.ligne, a.data);
+    return { count: 1 };
+  });
+  const findUnique = vi.fn(async () => etat.ligne);
+  const prisma = new Proxy(
+    { contentGenJob: { updateMany, findUnique, findFirst: async () => null } } as Record<
+      string,
+      unknown
+    >,
+    {
+      get(cible, nom: string) {
+        if (nom in cible) return cible[nom];
+        return new Proxy(
+          {},
+          {
+            get: (_t, m: string) => async () =>
+              m === "count" ? 0 : m.startsWith("findMany") ? [] : null,
+          },
+        );
+      },
+    },
+  );
+  return {
+    etat,
+    prisma,
+    generate: vi.fn(),
+    verifier: vi.fn(),
+    cumul: vi.fn(async () => 0),
+    cumulHorsVerification: vi.fn(async () => 0),
+    logStep: vi.fn(async (..._a: unknown[]) => undefined),
+    photo: vi.fn(async () => {
+      throw new Error("ARRET_DU_TEST");
+    }),
+  };
+});
+
+vi.mock("bullmq", () => {
+  class Worker {
+    constructor(_nom: string, processeur: (job: unknown, token?: string) => Promise<unknown>) {
+      h.etat.processeur = processeur;
+    }
+    on() {
+      return this;
+    }
+    close() {
+      return Promise.resolve();
+    }
+  }
+  class Queue {
+    add() {
+      return Promise.resolve();
+    }
+  }
+  class UnrecoverableError extends Error {}
+  class DelayedError extends Error {}
+  return { Worker, Queue, UnrecoverableError, DelayedError };
+});
+vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+vi.mock("@/server/content-gen/shared/generation-log", () => ({
+  logStep: h.logStep,
+  logStepError: vi.fn(async () => undefined),
+  logGeneration: vi.fn(async () => undefined),
+}));
+vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
+  coutCumuleJobUsd: h.cumul,
+  coutHorsVerificationWebJobUsd: h.cumulHorsVerification,
+}));
+vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
+  ...(await orig<object>()),
+  verifierSortie: h.verifier,
+}));
+vi.mock("@/server/content-gen/queue/reecriture-fidele", async (orig) => ({
+  ...(await orig<object>()),
+  resoudrePhoto: h.photo,
+}));
+vi.mock("@/server/content-gen/chaine/branchement/repli-depot-io", () => ({
+  NOM_TACHE_RELECTURE: "chaine-relecture",
+  replierEnRelectureHumaine: vi.fn(async () => undefined),
+}));
+vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
+vi.mock("@/server/content-gen/queue/reservation-jour-io", () => ({
+  portReservationJourReel: () => ({
+    reserver: async () => 0,
+    liberer: async () => undefined,
+    depenseDuJour: async () => 0,
+  }),
+}));
+vi.mock("@/server/content-gen/queue/reports-et-reservation", async (orig) => ({
+  ...(await orig<object>()),
+  reserverPlafondJour: async () => ({ reserve: true }),
+}));
+vi.mock("@/server/content-gen/alertes-budget", () => ({
+  signalerBlocageJour: vi.fn(async () => undefined),
+  signalerSeuilJour: vi.fn(async () => undefined),
+  leverBlocageJour: vi.fn(async () => undefined),
+}));
+vi.mock("@/server/content-gen/queue/plafond-jour", () => ({
+  plafondJourUsdEffectif: async () => 15,
+  depenseDuJourParisUsd: async () => 0,
+}));
+vi.mock("@/server/content-gen/config-store", () => ({
+  readKillSwitchFailSafe: async () => ({ active: false }),
+}));
+vi.mock("@/server/content-gen/kb-health", () => ({
+  assertKbReady: async () => undefined,
+  KbNotReadyError: class extends Error {},
+}));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: async (_k: string, def: unknown) => def,
+}));
+vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
+  alertKbNotReady: vi.fn(),
+  alertBatchFail: vi.fn(),
+  alertNewReview: vi.fn(),
+  alertReportsMax: vi.fn(),
+}));
+vi.mock("./../content-quality-improver-worker", () => ({ addQualityLoopSpend: vi.fn() }));
+vi.mock("../lib-report-borne", () => ({ reporterBorne: vi.fn(async () => undefined) }));
+vi.mock("@/server/content-gen/generators", () => ({
+  getGenerator: () => ({ generate: h.generate }),
+}));
+vi.mock("@/server/content-gen/lib/keyword-lock", () => ({
+  acquireKeywordLock: async () => true,
+  releaseKeywordLock: vi.fn(async () => undefined),
+  KEYWORD_LOCK_TTL_SEC: 60,
+}));
+vi.mock("@/server/content-gen/lib/sujet-deja-publie", () => ({
+  slugSujetDejaPris: async () => null,
+}));
+vi.mock("@/server/content-gen/lib/mot-cle-deja-vise", async (orig) => ({
+  ...(await orig<object>()),
+  chargerMotsClesDejaVises: async () => ({ requetes: new Set(), titres: [], complet: true }),
+}));
+
+import { startContentGenWorker } from "../content-gen-worker";
+
+const SORTIE = {
+  title: "Sujet neuf",
+  bodyHtml: "<p>Texte.</p>",
+  bodyText: "Texte.",
+  directAnswer: "Réponse.",
+  faq: [],
+  totalCostUsd: 0.2,
+};
+const NOTE = { statut: "complete", verdicts: [], sources: [] };
+
+function lancer(outputJsonRaw: Record<string, unknown> | null = null) {
+  const inputPayload = { primaryKeyword: "sujet neuf" };
+  h.etat.ligne = {
+    id: "job-1",
+    status: "queued",
+    startedAt: null,
+    createdAt: new Date("2026-12-19T10:00:00Z"),
+    createdBy: "u1",
+    idempotencyKey: null,
+    inputPayload,
+    outputJsonRaw,
+    correlationId: null,
+    campaignId: null,
+  };
+  return h.etat.processeur!(
+    {
+      id: "bull-1",
+      name: "generate",
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+      data: { contentGenJobId: "job-1", contentType: "guide_pilier", inputPayload },
+      moveToDelayed: vi.fn(),
+    },
+    "tok",
+  ).catch(() => undefined);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
+  vi.stubEnv("REDIS_URL", "redis://localhost:6379");
+  vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "true");
+  vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+  h.etat.brouillons.length = 0;
+  h.etat.ordre.length = 0;
+  h.generate.mockResolvedValue(SORTIE);
+  h.verifier.mockImplementation(async (sortie: typeof SORTIE) => {
+    h.etat.ordre.push("verification");
+    return { ...sortie, totalCostUsd: sortie.totalCostUsd + 0.5, verificationWeb: NOTE };
+  });
+  startContentGenWorker();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("worker — vérification web élargie (AUD-L5b-4)", () => {
+  it("brouillon sauvé AVANT, puis resauvé avec la note et le coût compté une fois", async () => {
+    await lancer();
+    expect(h.etat.ordre).toEqual(["brouillon", "verification", "brouillon"]);
+    expect(h.etat.brouillons[0]).not.toHaveProperty("verificationWeb");
+    expect(h.etat.brouillons[1]).toMatchObject({ verificationWeb: NOTE, totalCostUsd: 0.7 });
+    expect(h.cumulHorsVerification).toHaveBeenCalled();
+    const deps = h.verifier.mock.calls[0]![2] as { tempsRestantMs: () => number };
+    expect(deps.tempsRestantMs()).toBeGreaterThan(19 * 60_000);
+    expect(deps.tempsRestantMs()).toBeLessThanOrEqual(20 * 60_000);
+  });
+
+  it("reprise d'un brouillon déjà noté : aucun nouvel appel", async () => {
+    const { MARQUEUR_GENERATION_TERMINEE } =
+      await import("@/server/content-gen/queue/reprise-et-budget");
+    await lancer({ ...SORTIE, verificationWeb: NOTE, [MARQUEUR_GENERATION_TERMINEE]: true });
+    expect(h.generate).not.toHaveBeenCalled();
+    expect(h.verifier).not.toHaveBeenCalled();
+    expect(h.photo).toHaveBeenCalled();
+  });
+
+  it("erreur de la vérification : l'article est gardé et l'erreur journalisée", async () => {
+    h.verifier.mockRejectedValue(new Error("module introuvable"));
+    await lancer();
+    expect(h.photo).toHaveBeenCalled();
+    expect(h.logStep).toHaveBeenCalledWith(
+      "job-1",
+      "validation",
+      expect.stringContaining("module introuvable"),
+      expect.anything(),
+    );
+  });
+
+  it("éteint : ni vérification ni nouveau cumul", async () => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
+    await lancer();
+    expect(h.photo).toHaveBeenCalled();
+    expect(h.verifier).not.toHaveBeenCalled();
+    expect(h.cumulHorsVerification).not.toHaveBeenCalled();
+    expect(h.cumul).toHaveBeenCalled();
+    expect(h.etat.ordre).toEqual(["brouillon"]);
+  });
+
+  it("source : le premier `await sauvegarderBrouillon(` précède `verifierSortie(`", () => {
+    const source = readFileSync(join(__dirname, "..", "content-gen-worker.ts"), "utf8");
+    const brouillon = source.indexOf("await sauvegarderBrouillon(");
+    const verification = source.indexOf("verifierSortie(");
+    expect(brouillon).toBeGreaterThan(0);
+    expect(verification).toBeGreaterThan(brouillon);
+  });
+});

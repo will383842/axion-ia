@@ -945,6 +945,8 @@ async function processJobInterne(
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
+    // AUD-L5b-4 — ce qu'il reste du délai maximal du job (compté depuis sa prise).
+    const tempsRestantMs = (): number => delaiJobMs() - (Date.now() - debut.getTime());
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
     if (porteur) porteur.jeton = debut;
@@ -2018,6 +2020,33 @@ async function processJobInterne(
         },
         jeton,
       );
+    }
+
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
+    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    if (verificationWebActive(contentType) && !parChaine && output.verificationWeb === undefined) {
+      await leverSiAnnule(contentGenJobId, jeton);
+      try {
+        const { verifierSortie } =
+          await import("@/server/content-gen/fact-check/verification-web-elargie");
+        output = await verifierSortie(
+          output,
+          { jobId: contentGenJobId, contentType },
+          { tempsRestantMs },
+        );
+        sortieEcrite = output;
+        // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
+        if (improvementFeedback === undefined) {
+          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+        }
+      } catch (err) {
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Vérification web élargie non faite, article gardé : ${err instanceof Error ? err.message : String(err)}`,
+          {},
+        );
+      }
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
